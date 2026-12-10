@@ -684,7 +684,7 @@ export function PromptInputModelPicker({
                         }
                       },
                     })}
-                    className="flex cursor-default items-start gap-2.5 rounded-control-sm px-2.5 py-2 outline-none focus:bg-tint aria-disabled:opacity-45 [&_svg]:shrink-0"
+                    className="flex cursor-default items-start gap-2.5 rounded-control-sm px-2.5 py-2 outline-none focus:bg-ink/[0.06] aria-disabled:opacity-45 [&_svg]:shrink-0"
                   >
                     {m.icon && (
                       <span aria-hidden className="mt-0.5 grid size-4 place-items-center text-ink-muted [&>svg]:size-4">

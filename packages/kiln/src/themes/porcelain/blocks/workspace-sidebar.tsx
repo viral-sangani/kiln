@@ -751,7 +751,7 @@ function WorkspaceMenu({
                       {...getItemProps({ onClick: () => choose(w.id) })}
                       role="menuitemradio"
                       aria-checked={w.id === current.id}
-                      className={`flex w-full items-center gap-2.5 rounded-control-sm px-2 py-1.5 text-left outline-none ${activeIndex === i ? "bg-tint" : ""}`}
+                      className={`flex w-full items-center gap-2.5 rounded-control-sm px-2 py-1.5 text-left outline-none ${activeIndex === i ? "bg-ink/[0.06]" : ""}`}
                     >
                       <BrandMark name={w.name} logo={w.logo} size={14} variant="tile" />
                       <span className="min-w-0 flex-1">
@@ -779,7 +779,7 @@ function WorkspaceMenu({
                       })}
                       role="menuitem"
                       className={`flex w-full items-center gap-2.5 rounded-control-sm px-2 py-1.5 text-left text-label font-medium leading-5 text-ink-muted outline-none ${
-                        activeIndex === workspaces.length ? "bg-tint text-ink" : ""
+                        activeIndex === workspaces.length ? "bg-ink/[0.06] text-ink" : ""
                       }`}
                     >
                       <span className="grid size-[25px] place-items-center">
