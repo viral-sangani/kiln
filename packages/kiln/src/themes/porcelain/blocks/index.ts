@@ -11,3 +11,4 @@ export * from "./prompt-cache.js";
 export * from "./sales-kpi-row.js";
 export * from "./sales-today.js";
 export { Delta, Panel, Sparkline, type DeltaProps, type HeadingLevel, type PanelProps, type SparklineProps } from "./parts.js";
+export * from "./records-table.js";

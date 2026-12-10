@@ -1,13 +1,14 @@
-// The tables track: Data table, Tree table, Filter toolbar and JSON viewer. Sorting, selection, tree keys, filters and
-// copying, in controlled and uncontrolled use, with axe on the states the demo mount never reaches. jsdom turns no key
-// press into a click, so where a native button would get Enter or Space, the test moves focus with the arrow keys and
-// then clicks the focused element.
+// The tables track: Data table, Tree table, Filter toolbar, JSON viewer and the Records table block. Sorting, selection,
+// tree keys, copying and the block's views, search and export, in controlled and uncontrolled use, with axe on the
+// states the demo mount never reaches. jsdom turns no key press into a click, so where a native button would get Enter
+// or Space, the test moves focus with the arrow keys and then clicks the focused element.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DataTable, FilterToolbar, JsonViewer, TreeTable, type DataTableColumn, type FilterToolbarField, type TreeTableColumn, type TreeTableRow } from "@kiln/ui/porcelain";
+import { RecordsTable, type RecordsTableColumn, type RecordsTableView } from "@kiln/ui/porcelain/blocks";
 
 async function violations(container: HTMLElement) {
   const result = await axe.run(container, {
@@ -454,6 +455,99 @@ describe("Filter toolbar", () => {
     expect(onSortChange).toHaveBeenLastCalledWith({ key: "title", direction: "asc" });
     fireEvent.click(within(panel).getByRole("radio", { name: "Descending" }));
     expect(onSortChange).toHaveBeenLastCalledWith({ key: "title", direction: "desc" });
+    await flush();
+  });
+});
+
+/* Records table --------------------------------------------------------------------------------- */
+
+interface Deal {
+  id: string;
+  name: string;
+  stage: "open" | "won";
+  value: number;
+}
+const DEALS: Deal[] = [
+  { id: "d1", name: "Renewal", stage: "open", value: 2000 },
+  { id: "d2", name: "Upgrade", stage: "won", value: 9000 },
+  { id: "d3", name: "Pilot, phase 2", stage: "won", value: 500 },
+  { id: "d4", name: "Seats", stage: "open", value: 1200 },
+];
+const DEAL_COLUMNS: RecordsTableColumn<Deal>[] = [
+  { key: "name", header: "Deal", sortable: true },
+  {
+    key: "stage",
+    header: "Stage",
+    filter: {
+      options: [
+        { value: "open", label: "Open" },
+        { value: "won", label: "Won" },
+      ],
+      value: (d) => d.stage,
+    },
+  },
+  { key: "value", header: "Value", numeric: true, sortable: true },
+];
+const VIEWS: RecordsTableView[] = [
+  { id: "all", label: "All" },
+  { id: "won", label: "Won", filters: { stage: ["won"] }, sort: { key: "value", direction: "desc" } },
+];
+
+describe("Records table", () => {
+  it("switches saved views, searches, and exports the matching rows as CSV", async () => {
+    const onExport = vi.fn();
+    const onViewChange = vi.fn();
+    const { container } = still(
+      <RecordsTable title="Deals" rows={DEALS} columns={DEAL_COLUMNS} views={VIEWS} onViewChange={onViewChange} onExport={onExport} itemLabel={{ one: "deal", other: "deals" }} />,
+    );
+    const table = screen.getByRole("table", { name: "Deals" });
+    expect(names(table)).toEqual(["Renewal", "Upgrade", "Pilot, phase 2", "Seats"]);
+    expect(screen.getByRole("tab", { name: /^Won/ }).textContent).toContain("2");
+    expect(await violations(container)).toEqual([]);
+
+    fireEvent.click(screen.getByRole("tab", { name: /^Won/ }));
+    expect(onViewChange).toHaveBeenLastCalledWith("won");
+    expect(names(table)).toEqual(["Upgrade", "Pilot, phase 2"]);
+    expect(screen.getByRole("columnheader", { name: /^Value/ }).getAttribute("aria-sort")).toBe("descending");
+    expect(screen.getByRole("button", { name: "Stage: Won" })).toBeTruthy();
+    expect(screen.getAllByRole("status").some((s) => s.textContent === "2 of 4 deals")).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
+    expect(onExport).toHaveBeenCalledTimes(1);
+    const [csv, rows] = onExport.mock.calls[0]!;
+    expect(csv).toBe(["Deal,Stage,Value", "Upgrade,won,9000", '"Pilot, phase 2",won,500'].join("\r\n"));
+    expect(rows).toEqual([DEALS[1], DEALS[2]]);
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), { target: { value: "pilot" } });
+    expect(names(table)).toEqual(["Pilot, phase 2"]);
+    expect(screen.getAllByRole("status").some((s) => s.textContent === "1 of 4 deals")).toBe(true);
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), { target: { value: "nothing like this" } });
+    expect(screen.getByText("No deals match")).toBeTruthy();
+    // Clearing filters keeps the view's sort: value, highest first.
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(names(table)).toEqual(["Upgrade", "Renewal", "Seats", "Pilot, phase 2"]);
+    expect(await violations(container)).toEqual([]);
+    await flush();
+  });
+
+  it("shows a bulk action bar for selected rows and hands the action their ids", async () => {
+    const onSelect = vi.fn();
+    const onExport = vi.fn();
+    const { container } = still(
+      <RecordsTable title="Deals" rows={DEALS} columns={DEAL_COLUMNS} onExport={onExport} bulkActions={[{ id: "archive", label: "Archive", tone: "critical", onSelect }]} />,
+    );
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Upgrade" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Seats" }));
+    const bar = screen.getByRole("group", { name: "Selected rows" });
+    expect(within(bar).getByText("2 selected")).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+
+    fireEvent.click(within(bar).getByRole("button", { name: "Export selected" }));
+    expect(onExport.mock.calls[0]![1]).toEqual([DEALS[1], DEALS[3]]);
+    fireEvent.click(within(bar).getByRole("button", { name: "Archive" }));
+    expect(onSelect).toHaveBeenCalledWith(["d2", "d4"]);
+    expect((screen.getByRole("checkbox", { name: "Select all rows" }) as HTMLInputElement).checked).toBe(false);
     await flush();
   });
 });

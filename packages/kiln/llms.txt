@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 76 components and 11 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 76 components and 12 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -146,6 +146,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - build-health (BuildHealth): How often CI goes green on the first try, as a week of daily columns against a target, with re-runs and median run time.
 - data-tests (DataTests): Last night's data tests: how many failed of how many ran, and each failing test with its model and failed rows.
 - parts (Panel, Delta, Sparkline): The pieces every block is built from, for making your own: Panel (a titled card), Delta (a signed change) and Sparkline (a small trend line).
+- records-table (RecordsTable, recordsTableMatches, recordsTableCsv): A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
 
 ## Core: `@kiln/ui`
 

@@ -297,6 +297,7 @@ Whole page sections built from components: an app shell and dashboard panels, pl
 - [Build health](build-health.md) (BuildHealth): How often CI goes green on the first try, as a week of daily columns against a target, with re-runs and median run time.
 - [Data tests](data-tests.md) (DataTests): Last night's data tests: how many failed of how many ran, and each failing test with its model and failed rows.
 - [Block parts](parts.md) (Panel, Delta, Sparkline): The pieces every block is built from, for making your own: Panel (a titled card), Delta (a signed change) and Sparkline (a small trend line).
+- [Records table](records-table.md) (RecordsTable, recordsTableMatches, recordsTableCsv): A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
 
 ## Sources
 

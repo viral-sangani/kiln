@@ -19,6 +19,9 @@ import {
 import { ChartColumn, Ellipsis, FolderKanban, House, Inbox, Settings, Share2, Users } from "lucide-react";
 import { useState } from "react";
 import type { Demo } from "../types";
+import { Badge } from "@kiln/ui/porcelain";
+import { RecordsTable, type RecordsTableBulkAction, type RecordsTableColumn, type RecordsTableView } from "@kiln/ui/porcelain/blocks";
+import { Archive, Plus, Trophy } from "lucide-react";
 
 // Sample data is invented for the playground. Blocks take everything through props.
 
@@ -199,6 +202,125 @@ const TODAY = [240, 150, 110, 60, 80, 130, 300, 610, 910, 1260, 1390, 1510, 1690
 /* Block parts ---------------------------------------------------------------------------------- */
 
 const SIGNUPS = [72, 75, 71, 80, 84, 79, 88, 86, 91, 95, 90, 98, 101, 104];
+
+/* Records table --------------------------------------------------------------------------------- */
+
+interface Deal {
+  id: string;
+  name: string;
+  company: string;
+  stage: "lead" | "qualified" | "proposal" | "won" | "lost";
+  owner: string;
+  value: number;
+  /** ISO date */
+  closes: string;
+}
+
+const DEALS: Deal[] = [
+  { id: "d-101", name: "Annual renewal", company: "Brightwell Studio", stage: "proposal", owner: "Mara Okafor", value: 24000, closes: "2026-12-18" },
+  { id: "d-102", name: "Team plan, 40 seats", company: "Quillbase", stage: "qualified", owner: "Tomas Lindqvist", value: 18400, closes: "2027-01-09" },
+  { id: "d-103", name: "Pilot for support team", company: "Tidewater Clinic", stage: "lead", owner: "Priya Raman", value: 6000, closes: "2027-02-01" },
+  { id: "d-104", name: "Data export add-on", company: "Marlow Analytics", stage: "won", owner: "Mara Okafor", value: 9600, closes: "2026-11-28" },
+  { id: "d-105", name: "Enterprise upgrade", company: "Ferncrest Supply", stage: "proposal", owner: "Jonah Weiss", value: 52000, closes: "2026-12-22" },
+  { id: "d-106", name: "Second workspace", company: "Northfield Cycles", stage: "won", owner: "Priya Raman", value: 7200, closes: "2026-12-02" },
+  { id: "d-107", name: "Agency partnership", company: "Alder & Finch", stage: "lost", owner: "Tomas Lindqvist", value: 15000, closes: "2026-11-20" },
+  { id: "d-108", name: "SSO and audit log", company: "Harbour Row Bakery", stage: "qualified", owner: "Jonah Weiss", value: 4800, closes: "2027-01-15" },
+  { id: "d-109", name: "Three-year commit", company: "Okafor & Lindqvist", stage: "proposal", owner: "Mara Okafor", value: 61000, closes: "2026-12-30" },
+  { id: "d-110", name: "Onboarding package", company: "Quillbase", stage: "won", owner: "Tomas Lindqvist", value: 3500, closes: "2026-12-05" },
+  { id: "d-111", name: "Usage overage plan", company: "Marlow Analytics", stage: "lead", owner: "Jonah Weiss", value: 11200, closes: "2027-02-12" },
+  { id: "d-112", name: "Regional rollout", company: "Tidewater Clinic", stage: "qualified", owner: "Priya Raman", value: 27500, closes: "2027-01-22" },
+  { id: "d-113", name: "API access tier", company: "Northfield Cycles", stage: "lost", owner: "Mara Okafor", value: 8400, closes: "2026-11-14" },
+  { id: "d-114", name: "Holiday campaign seats", company: "Brightwell Studio", stage: "won", owner: "Jonah Weiss", value: 5200, closes: "2026-12-08" },
+];
+
+const DEAL_STAGES = {
+  lead: { label: "Lead", tone: "neutral" },
+  qualified: { label: "Qualified", tone: "accent" },
+  proposal: { label: "Proposal", tone: "warning" },
+  won: { label: "Won", tone: "success" },
+  lost: { label: "Lost", tone: "danger" },
+} as const;
+
+const closeDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+const DEAL_COLUMNS: RecordsTableColumn<Deal>[] = [
+  { key: "name", header: "Deal", sortable: true },
+  { key: "company", header: "Company", sortable: true, hideBelow: 560 },
+  {
+    key: "stage",
+    header: "Stage",
+    width: 128,
+    hideBelow: 480,
+    text: (deal) => DEAL_STAGES[deal.stage].label,
+    cell: (deal) => (
+      <Badge tone={DEAL_STAGES[deal.stage].tone} size="sm">
+        {DEAL_STAGES[deal.stage].label}
+      </Badge>
+    ),
+    filter: {
+      options: (Object.keys(DEAL_STAGES) as Deal["stage"][]).map((stage) => ({ value: stage, label: DEAL_STAGES[stage].label })),
+      value: (deal) => deal.stage,
+    },
+  },
+  {
+    key: "owner",
+    header: "Owner",
+    hideBelow: 760,
+    filter: {
+      options: ["Jonah Weiss", "Mara Okafor", "Priya Raman", "Tomas Lindqvist"].map((name) => ({ value: name, label: name })),
+      value: (deal) => deal.owner,
+    },
+  },
+  { key: "closes", header: "Close date", sortable: true, width: 136, hideBelow: 640, cell: (deal) => closeDate.format(new Date(`${deal.closes}T12:00`)) },
+  { key: "value", header: "Value", sortable: true, numeric: true, width: 112, cell: (deal) => usd(deal.value) },
+];
+
+const DEAL_VIEWS: RecordsTableView[] = [
+  { id: "all", label: "All deals" },
+  { id: "open", label: "Open", filters: { stage: ["lead", "qualified", "proposal"] }, sort: { key: "closes", direction: "asc" } },
+  { id: "won", label: "Won", filters: { stage: ["won"] }, sort: { key: "value", direction: "desc" } },
+];
+
+function RecordsTableDemo() {
+  const [deals, setDeals] = useState(DEALS);
+  const actions: RecordsTableBulkAction[] = [
+    {
+      id: "won",
+      label: "Mark won",
+      icon: <Trophy aria-hidden strokeWidth={1.75} />,
+      onSelect: (ids) => setDeals((all) => all.map((d) => (ids.includes(d.id) ? { ...d, stage: "won" } : d))),
+    },
+    {
+      id: "archive",
+      label: "Archive",
+      icon: <Archive aria-hidden strokeWidth={1.75} />,
+      tone: "critical",
+      onSelect: (ids) => setDeals((all) => all.filter((d) => !ids.includes(d.id))),
+    },
+  ];
+
+  return (
+    <RecordsTable
+      title="Deals"
+      description="Q4 pipeline"
+      action={
+        <Button size="sm" variant="secondary" leadingIcon={<Plus aria-hidden strokeWidth={1.75} />}>
+          New deal
+        </Button>
+      }
+      rows={deals}
+      columns={DEAL_COLUMNS}
+      views={DEAL_VIEWS}
+      quickFilter="stage"
+      searchPlaceholder="Search deals"
+      bulkActions={actions}
+      itemLabel={{ one: "deal", other: "deals" }}
+      exportName="deals"
+      pageSize={6}
+      minWidth={320}
+    />
+  );
+}
 
 export const blocksDemos: Demo[] = [
   {
@@ -403,5 +525,15 @@ export const blocksDemos: Demo[] = [
         </div>
       </Panel>
     ),
+  },
+  {
+    slug: "records-table",
+    name: "Records table",
+    category: "blocks",
+    origin: "ported",
+    summary: "A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.",
+    keywords: ["records", "CRM table", "admin table", "saved views", "bulk actions", "export CSV", "data table page", "list view"],
+    span: "full",
+    render: () => <RecordsTableDemo />,
   },
 ];
