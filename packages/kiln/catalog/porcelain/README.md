@@ -297,4 +297,7 @@ Whole page sections built from components: an app shell and dashboard panels, pl
 ## Sources
 
 - UI Stacks free components (https://github.com/nazmijavier/uistacks), MIT, © 2026 UI Stacks (Meya Lab), commit 71248f2: the components (ported by scripts/port-uistacks.mjs).
+- Arc free components and blocks (https://github.com/kuratlielia/uiarc), MIT, © 2026 Elia Kuratli, commit 8302b52: overlays, menus, pickers, tables, inputs and charts, restyled onto Porcelain tokens.
+- beUI free components (https://github.com/starc007/ui-components), MIT, © 2026 Saurabh Chauhan, commit 76c1804: the AI chat and agent components, restyled onto Porcelain tokens.
+- Panelo UI free blocks (https://github.com/raycanvas-ai/paneloui), MIT, © 2026 Raycanvas, commit e619cf0: page blocks, rebuilt from Porcelain components.
 - The blocks are original Kiln work, built from this theme's components.

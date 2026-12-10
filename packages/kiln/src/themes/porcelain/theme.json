@@ -51,6 +51,30 @@
       "copyright": "© 2026 UI Stacks (Meya Lab)",
       "commit": "71248f2",
       "usedFor": "the components (ported by scripts/port-uistacks.mjs)"
+    },
+    {
+      "name": "Arc free components and blocks",
+      "url": "https://github.com/kuratlielia/uiarc",
+      "license": "MIT",
+      "copyright": "© 2026 Elia Kuratli",
+      "commit": "8302b52",
+      "usedFor": "overlays, menus, pickers, tables, inputs and charts, restyled onto Porcelain tokens"
+    },
+    {
+      "name": "beUI free components",
+      "url": "https://github.com/starc007/ui-components",
+      "license": "MIT",
+      "copyright": "© 2026 Saurabh Chauhan",
+      "commit": "76c1804",
+      "usedFor": "the AI chat and agent components, restyled onto Porcelain tokens"
+    },
+    {
+      "name": "Panelo UI free blocks",
+      "url": "https://github.com/raycanvas-ai/paneloui",
+      "license": "MIT",
+      "copyright": "© 2026 Raycanvas",
+      "commit": "e619cf0",
+      "usedFor": "page blocks, rebuilt from Porcelain components"
     }
   ],
   "originals": "The blocks are original Kiln work, built from this theme's components."

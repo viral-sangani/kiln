@@ -113,6 +113,10 @@ Add `.dark` to any ancestor (Kiln's `dark:` variant is `&:where(.dark, .dark *)`
 5. **Deltas are percent numbers**: `12.4` means +12.4%. Points carry a unit (`deltaLabel: "0.4 pts"`). `goodDirection` says which way is good news.
 6. **Blocks** take all of their data as props and own only UI state. Each block has `title`, `action`, `headingLevel` (2 to 4) and `className`, and lays itself out with container queries, so it fits any column.
 7. **JSDoc on every prop**, with a realistic example. Copy is in sentence case.
+8. **Layers.**
+   - Modal layers (dialogs, drawers, sheets, command palettes) trap focus, make the page behind inert, close on Escape and hand focus back to what opened them.
+   - Anchored layers (menus, hover cards, select lists, picker panels, suggestion lists) use `@floating-ui/react` to place themselves, close and move focus: `useFloating` with `autoUpdate`, `offset`, `flip` and `shift`; `useDismiss`, `useRole`, `useListNavigation` and `useTypeahead`; `FloatingFocusManager` and `FloatingPortal`. Popover, Tooltip and Combobox came before it and place themselves.
+   - A layer rendered in `document.body` keeps a nested dark scope: when its trigger sits inside `.dark`, the layer gets `dark` too, as Popover does.
 
 ### Accessibility
 
@@ -137,3 +141,4 @@ Add `.dark` to any ancestor (Kiln's `dark:` variant is `&:where(.dark, .dark *)`
 | The whole page passes axe with every demo at once (duplicate ids, landmarks), and the theme toggle and token dials reach `<html>` | `apps/playground/test/app.test.tsx` |
 | Built CSS contains the package's utilities and defines every token it reads | `apps/playground/scripts/verify-css.mjs` (runs after each playground build) |
 | `"use client"` survives into `dist/` for every client module | `packages/kiln/scripts/build.mjs` |
+| How it looks: demo tiles and opened layers, Light and Dark, desktop and phone widths | `pnpm shoot` (`scripts/shoot.mjs`) against a running playground, then read the PNGs |

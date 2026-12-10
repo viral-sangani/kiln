@@ -25,6 +25,7 @@ apps/playground/                      Vite app showing every demo (?theme=<id>)
 scripts/catalog.mjs                   builds the catalog; --check fails when it is stale or an example breaks
 scripts/port-uistacks.mjs             re-ports Porcelain's components from a UI Stacks checkout
 scripts/setup-agents.mjs              links the global `kiln` command and the kiln skill on this machine
+scripts/shoot.mjs                     screenshots of demo tiles and opened layers, Light and Dark, desktop and phone
 skills/kiln/SKILL.md                  the skill agents load in other projects
 docs/                                 design-system.md (the rules), license reviews, port report
 docs/local/                           not in git: inventories of paid libraries' patterns, kept out of the public repo
@@ -39,6 +40,8 @@ pnpm catalog           # regenerate the catalog after changing components, demos
 pnpm check             # everything: types, contrast, catalog, tests, builds. Run before you finish.
 pnpm setup:agents      # once per machine: the global `kiln` command and the skill links
 kiln search "<need>"   # in this repo the CLI reads the repo's catalog
+pnpm shoot --url "http://localhost:5173/?theme=porcelain" --out <folder outside the repo> --demos <category>-<slug>
+                       # screenshots to check your work; add --click "<selector>" --viewport for an opened layer
 ```
 
 ## Rules
@@ -81,7 +84,7 @@ The owner will name libraries they like. For each one:
 5. **Finish the theme:**
    - Write demos with summaries and keywords.
    - Run `pnpm catalog` and `pnpm check`.
-   - Look at it in Light and Dark, on desktop and phone widths.
+   - Look at it in Light and Dark, on desktop and phone widths, with `pnpm shoot`.
 
 ## Using Kiln in a project
 

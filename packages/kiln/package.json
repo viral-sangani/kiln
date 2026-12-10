@@ -50,6 +50,7 @@
     "check:contrast": "node scripts/check-contrast.mjs"
   },
   "dependencies": {
+    "@floating-ui/react": "^0.27.20",
     "lucide-react": "^1.77.0"
   },
   "peerDependencies": {
