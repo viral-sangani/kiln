@@ -67,8 +67,8 @@ const BUDGET: TreeTableRow<BudgetLine>[] = [
 const BUDGET_COLUMNS: TreeTableColumn<BudgetLine>[] = [
   { key: "name", header: "Team", sortable: true, width: "minmax(180px, 2fr)" },
   { key: "owner", header: "Owner", hideBelow: 600 },
-  { key: "budget", header: "Budget", numeric: true, sortable: true, cell: (row) => usd0.format(row.budget) },
-  { key: "spent", header: "Spent", numeric: true, sortable: true, cell: (row) => usd0.format(row.spent) },
+  { key: "budget", header: "Budget", numeric: true, sortable: true, width: 104, cell: (row) => usd0.format(row.budget) },
+  { key: "spent", header: "Spent", numeric: true, sortable: true, width: 104, cell: (row) => usd0.format(row.spent) },
   {
     key: "used",
     header: "Used",
