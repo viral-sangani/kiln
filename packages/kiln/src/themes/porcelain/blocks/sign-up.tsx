@@ -264,7 +264,7 @@ export function SignUp({
     <section aria-labelledby={`${id}-title`} className={`@container w-full ${className}`}>
       <div className="grid w-full overflow-hidden rounded-panel-lg bg-panel text-ink shadow-resting @3xl:min-h-[620px] @3xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         {/* The rail: brand, heading and progress on the dark spotlight band. A header with a step bar when narrow. */}
-        <div className="m-2.5 mb-0 flex flex-col rounded-panel bg-spotlight px-5 py-5 text-on-spotlight @3xl:mb-2.5 @3xl:px-8 @3xl:py-9">
+        <div className="m-2.5 mb-0 flex flex-col rounded-panel bg-spotlight ring-1 ring-inset ring-on-spotlight/10 px-5 py-5 text-on-spotlight @3xl:mb-2.5 @3xl:px-8 @3xl:py-9">
           {brand && <div className="flex min-w-0 items-center gap-2 text-body font-semibold leading-5">{brand}</div>}
           <Heading id={`${id}-title`} className={`text-title font-semibold leading-7 tracking-[-0.01em] @3xl:text-heading @3xl:leading-8 ${brand ? "mt-4 @3xl:mt-10" : ""}`}>
             {title}
