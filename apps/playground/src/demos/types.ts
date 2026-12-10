@@ -6,6 +6,7 @@ export const CATEGORIES = [
   { id: "actions", label: "Actions", about: "Buttons and other things you press to make something happen." },
   { id: "text-entry", label: "Text entry", about: "Fields people type into: text, numbers, money, codes, tags, phone numbers, search." },
   { id: "choice", label: "Choice", about: "Picking from options: checkboxes, radios, selects, switches, sliders, steppers, ratings." },
+  { id: "date-time", label: "Date and time", about: "Calendars, date and date-range pickers, and time pickers." },
   { id: "navigation", label: "Navigation", about: "Moving around an app: tabs, breadcrumbs, trees, accordions, pagination." },
   { id: "overlays", label: "Overlays", about: "Layers over the page: popovers and tooltips." },
   { id: "feedback", label: "Feedback", about: "Status and system state: alerts, badges, progress, skeletons, empty states." },

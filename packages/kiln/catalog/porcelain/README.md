@@ -188,6 +188,15 @@ Picking from options: checkboxes, radios, selects, switches, sliders, steppers, 
 - [Switch](switch.md) (Switch): A setting that turns on or off the moment it is flipped, with a label and a hint.
 - [Theme toggle](theme-toggle.md) (ThemeToggle): A two-way Light and Dark picker with a sliding thumb, as icons or as words.
 
+### Date and time
+
+Calendars, date and date-range pickers, and time pickers.
+
+- [Calendar](calendar.md) (Calendar): A month grid for picking one day, several days or a range, with unavailable days, locales and full keyboard support.
+- [Date picker](date-picker.md) (DatePickerField, DatePicker, datePickerPanelMotion): A form field that opens a calendar in a popover to pick one day, with a label, hint, error and clear button.
+- [Date range picker](date-range-picker.md) (DateRangePicker, dateRangePickerPresets): A field that opens two months and presets such as Last 7 days to pick a start and end date, then Apply.
+- [Time picker](time-picker.md) (TimePicker): A field that opens a list of times, or hour and minute columns, with a step, earliest and latest times and booked slots.
+
 ### Navigation
 
 Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.

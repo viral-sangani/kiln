@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 72 components and 11 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 76 components and 11 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -56,6 +56,13 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - step-slider (StepSlider): A slider that snaps to a few named levels, with a recommended stop and labelled ends.
 - switch (Switch): A setting that turns on or off the moment it is flipped, with a label and a hint.
 - theme-toggle (ThemeToggle): A two-way Light and Dark picker with a sliding thumb, as icons or as words.
+
+### Date and time
+
+- calendar (Calendar): A month grid for picking one day, several days or a range, with unavailable days, locales and full keyboard support.
+- date-picker (DatePickerField, DatePicker, datePickerPanelMotion): A form field that opens a calendar in a popover to pick one day, with a label, hint, error and clear button.
+- date-range-picker (DateRangePicker, dateRangePickerPresets): A field that opens two months and presets such as Last 7 days to pick a start and end date, then Apply.
+- time-picker (TimePicker): A field that opens a list of times, or hour and minute columns, with a step, earliest and latest times and booked slots.
 
 ### Navigation
 
