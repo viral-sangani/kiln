@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 72 components and 11 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 77 components and 11 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -44,6 +44,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - search-input (SearchInput): A search field with a ⌘K shortcut, a loading spinner and a list of recent searches.
 - textarea (Textarea): A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
 - time-input (TimeInput, formatTime): A time field with hour and minute segments, an AM/PM switch, suggested times and an “in 2 hours” hint.
+- file-dropzone (FileDropzone): Drag files in or browse for them, then watch each one's upload progress, errors and thumbnails in a list you can retry or remove from.
 
 ### Choice
 
@@ -56,6 +57,9 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - step-slider (StepSlider): A slider that snaps to a few named levels, with a recommended stop and labelled ends.
 - switch (Switch): A setting that turns on or off the moment it is flipped, with a label and a hint.
 - theme-toggle (ThemeToggle): A two-way Light and Dark picker with a sliding thumb, as icons or as words.
+- segmented-control (SegmentedControl): One choice from a few options side by side, with a thumb that slides under the chosen one, for views, periods and modes.
+- toggle-group (ToggleGroup, ToggleGroupItem): A toolbar of toggle buttons, either several on at once (bold, italic) or one at a time (alignment), with arrow-key navigation.
+- slider (Slider): Picks a number or a range by dragging thumbs along a track, with marks, a value bubble and an optional histogram for range filters.
 
 ### Navigation
 
@@ -80,6 +84,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - progress (Progress): Shows how far a task has got, as a bar, a row of steps or a ring, with an indeterminate mode for unknown lengths.
 - skeleton (Skeleton, SkeletonGroup, SkeletonLayout): Placeholder shapes that hold the layout while content loads and tell screen readers it is on its way.
 - status-icon (StatusIcon, WORKFLOW_STATUSES, STATUS_LABELS): A distinct shape for each step of an issue workflow, so the status reads without relying on colour.
+- toast (Toaster, toast): Short, non-blocking messages about what just happened, stacked in a corner, with an action such as Undo and a promise mode for work in progress.
 
 ### Data display
 

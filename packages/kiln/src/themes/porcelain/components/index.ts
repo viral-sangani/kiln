@@ -72,3 +72,8 @@ export * from "./text-entry/phone-input.js";
 export * from "./text-entry/search-input.js";
 export * from "./text-entry/textarea.js";
 export * from "./text-entry/time-input.js";
+export * from "./feedback/toast.js";
+export * from "./choice/segmented-control.js";
+export * from "./choice/toggle-group.js";
+export * from "./choice/slider.js";
+export * from "./text-entry/file-dropzone.js";
