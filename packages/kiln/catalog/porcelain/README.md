@@ -204,6 +204,11 @@ Layers over the page: popovers and tooltips.
 
 - [Popover](popover.md) (Popover): A small panel anchored to a button, for a quick choice or a short form, that hands focus back when it closes.
 - [Tooltip](tooltip.md) (Tooltip): A short hint with an optional shortcut that appears on hover or keyboard focus.
+- [Dialog](dialog.md) (Dialog): A modal window with a title, a scrolling body and footer actions, for a focused task such as a short form.
+- [Alert dialog](alert-dialog.md) (AlertDialog): A confirmation that interrupts before a destructive or important action, with a spinner while it runs.
+- [Drawer](drawer.md) (Drawer): A panel that slides in from an edge of the screen, for details or settings beside the page.
+- [Bottom sheet](bottom-sheet.md) (BottomSheet): A mobile sheet that rises from the bottom, rests at snap points and closes with a flick down.
+- [Command palette](command-palette.md) (CommandPalette): A searchable list of commands that opens with ⌘K, with groups, shortcuts, recent picks and nested pages.
 
 ### Feedback
 
