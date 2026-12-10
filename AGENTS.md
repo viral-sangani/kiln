@@ -1,6 +1,6 @@
 # Kiln: notes for agents
 
-Kiln (`@kiln/ui`) is the owner's personal React component SDK, used across their side projects and built almost entirely by agents. It is MIT open source but not published to npm or promoted: projects install it from a tarball with `kiln install`. Its job is to let an agent in any project find a ready-made component fast, so the catalog must always match the code.
+Kiln (`@kiln/ui`) is the owner's personal React component SDK, used across their side projects and built almost entirely by agents. It is MIT open source with a public GitHub repository (github.com/viral-sangani/kiln), but it is not published to npm or promoted: projects install it from a tarball with `kiln install`. Its job is to let an agent in any project find a ready-made component fast, so the catalog must always match the code.
 
 Components come in **themes**. A theme is one visual language: Porcelain today; more will follow as the owner names component libraries they like. A project uses one theme.
 
@@ -26,7 +26,8 @@ scripts/catalog.mjs                   builds the catalog; --check fails when it 
 scripts/port-uistacks.mjs             re-ports Porcelain's components from a UI Stacks checkout
 scripts/setup-agents.mjs              links the global `kiln` command and the kiln skill on this machine
 skills/kiln/SKILL.md                  the skill agents load in other projects
-docs/                                 design-system.md (the rules), license reviews, port report, pattern inventories
+docs/                                 design-system.md (the rules), license reviews, port report
+docs/local/                           not in git: inventories of paid libraries' patterns, kept out of the public repo
 ```
 
 ## Commands
@@ -66,7 +67,7 @@ The owner will name libraries they like. For each one:
    - Write down exactly what reuse is allowed in `docs/<library>-license-review.md`, quoting the sources.
    - Free and permissive (MIT, Apache-2.0, ISC, BSD): port the code, with attribution.
    - Anything else: rebuild from observed behaviour, without copying source.
-   - Paid tiers: leave them out entirely, and list their patterns in a doc as ideas for originals.
+   - Paid tiers: leave them out entirely. List their patterns as ideas for originals in `docs/local/`, which git ignores because the repo is public.
 2. **Pick the theme.** Compare the library's look with each `theme.json` `look`: surfaces, colour, shape, depth, type and motion. Same visual language: add to that theme, restyled onto its tokens. A distinct one, such as translucent "liquid glass": create a new theme. Themes are named after materials that go through a kiln: Porcelain, Glass, Stoneware, Terracotta, Raku, Celadon, Enamel. If the fit is unclear, ask the owner.
 3. **For a new theme**, copy Porcelain's skeleton:
    - `src/themes/<id>/`: `tokens.css` (every vocabulary token, Light and Dark), `styles.css`, `theme.json`, `components/index.ts`, and `blocks/index.ts` if it has blocks.

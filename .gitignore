@@ -12,3 +12,6 @@ test-results
 
 # Scratch output (scripts/catalog.mjs typechecks the examples in apps/playground/.cache)
 .cache/
+
+# Notes kept out of the public repository, such as inventories of paid libraries' patterns
+docs/local/
