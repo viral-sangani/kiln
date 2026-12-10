@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 87 components and 11 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 92 components and 12 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -123,6 +123,11 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 ### AI chat
 
 - generation-progress (GenerationProgress): A status card for a long AI job: its place in the queue, the stages, live output, then the result.
+- prompt-input (PromptInput, PromptInputModelPicker): The message box of an AI chat: it grows with the text, sends on Enter, takes files as chips, and turns Send into Stop while a reply streams.
+- message (Message): One chat message: a bubble for the person, flowing text for the assistant, with avatar, name, time, attachments, actions and an error state.
+- message-list (MessageList): The scrolling conversation: it follows a streaming reply, lets go when you scroll up, offers Jump to latest with a count, and holds its place when older messages load.
+- streaming-response (StreamingResponse): An AI reply that streams in behind a caret, reading paragraphs, lists and inline code safely while they are half written.
+- reasoning (Reasoning): A fold for a model's reasoning: “Thinking…” with a shimmer while it works, then “Thought for 12 s” with the steps inside.
 
 ### AI agents
 
@@ -160,6 +165,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - build-health (BuildHealth): How often CI goes green on the first try, as a week of daily columns against a target, with re-runs and median run time.
 - data-tests (DataTests): Last night's data tests: how many failed of how many ran, and each failing test with its model and failed rows.
 - parts (Panel, Delta, Sparkline): The pieces every block is built from, for making your own: Panel (a titled card), Delta (a signed change) and Sparkline (a small trend line).
+- chat-panel (ChatPanel): A complete AI chat: a header with the model and New chat, suggested prompts when empty, the streaming conversation and the message box, as a sidebar or a full pane.
 
 ## Core: `@kiln/ui`
 

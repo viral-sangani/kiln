@@ -268,6 +268,11 @@ Small charts for dashboards: bars, grouped bars, donuts, rings.
 Pieces of AI chat and generation screens.
 
 - [Generation progress](generation-progress.md) (GenerationProgress): A status card for a long AI job: its place in the queue, the stages, live output, then the result.
+- [Prompt input](prompt-input.md) (PromptInput, PromptInputModelPicker): The message box of an AI chat: it grows with the text, sends on Enter, takes files as chips, and turns Send into Stop while a reply streams.
+- [Message](message.md) (Message): One chat message: a bubble for the person, flowing text for the assistant, with avatar, name, time, attachments, actions and an error state.
+- [Message list](message-list.md) (MessageList): The scrolling conversation: it follows a streaming reply, lets go when you scroll up, offers Jump to latest with a count, and holds its place when older messages load.
+- [Streaming response](streaming-response.md) (StreamingResponse): An AI reply that streams in behind a caret, reading paragraphs, lists and inline code safely while they are half written.
+- [Reasoning](reasoning.md) (Reasoning): A fold for a model's reasoning: “Thinking…” with a shimmer while it works, then “Thought for 12 s” with the steps inside.
 
 ### AI agents
 
@@ -313,6 +318,7 @@ Whole page sections built from components: an app shell and dashboard panels, pl
 - [Build health](build-health.md) (BuildHealth): How often CI goes green on the first try, as a week of daily columns against a target, with re-runs and median run time.
 - [Data tests](data-tests.md) (DataTests): Last night's data tests: how many failed of how many ran, and each failing test with its model and failed rows.
 - [Block parts](parts.md) (Panel, Delta, Sparkline): The pieces every block is built from, for making your own: Panel (a titled card), Delta (a signed change) and Sparkline (a small trend line).
+- [Chat panel](chat-panel.md) (ChatPanel): A complete AI chat: a header with the model and New chat, suggested prompts when empty, the streaming conversation and the message box, as a sidebar or a full pane.
 
 ## Sources
 

@@ -3,6 +3,7 @@
 export * from "./app-shell.js";
 export * from "./approval-with-history.js";
 export * from "./build-health.js";
+export * from "./chat-panel.js";
 export * from "./customer-summary.js";
 export * from "./data-tests.js";
 export * from "./error-budget.js";
