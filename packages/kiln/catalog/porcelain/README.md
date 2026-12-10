@@ -282,6 +282,12 @@ Small charts for dashboards: bars, grouped bars, donuts, rings.
 - [Waffle chart](waffle-chart.md) (WaffleChart): A 10 × 10 grid of cells where each part of a whole fills its share, one cell per percent.
 - [Slope chart](slope-chart.md) (SlopeChart): Before and after values for several items joined by lines, showing who rose, who fell and how ranks changed.
 - [Funnel chart](funnel-chart.md) (FunnelChart): Conversion stages narrowing from first visit to purchase, with each stage's count and the rate between stages.
+- [Line chart](line-chart.md) (LineChart): One or more series over time, with a crosshair and tooltip, gaps for missing values and reference lines.
+- [Bar chart](bar-chart.md) (BarChart): Bars for one or more series, side by side or stacked, vertical or horizontal, with negative values below zero.
+- [Sparkline chart](sparkline.md) (SparklineChart): A tiny inline trend as a line, an area or bars, with a dot on the latest point and a text alternative.
+- [Gauge](gauge.md) (Gauge): A reading on a half or three-quarter arc, with status bands, a target tick and a label.
+- [Activity heatmap](activity-heatmap.md) (ActivityHeatmap): A year of daily counts as a calendar grid, with month and weekday labels, a tooltip and a legend.
+- [Treemap](treemap.md) (Treemap): Nested values as tiles sized by their share, with detail on hover and focus and zooming into a branch.
 
 ### AI chat
 
