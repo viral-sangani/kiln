@@ -23,6 +23,12 @@ import { ChatPanel, type ChatPanelMessage, type ChatPanelSuggestion } from "@kil
 import { CalendarClock, ChartLine, Mail } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { Demo } from "../types";
+import { SignIn, type SignInProvider } from "@kiln/ui/porcelain/blocks";
+import { SignUp, type SignUpPlan } from "@kiln/ui/porcelain/blocks";
+import { AppearanceSettings, type AppearanceSettingsValue, type AppearanceSwatch, type AppearanceToggle } from "@kiln/ui/porcelain/blocks";
+import { WorkspaceSidebar, type WorkspaceSidebarSection, type WorkspaceSidebarWorkspace } from "@kiln/ui/porcelain/blocks";
+import { PlannerCalendar, type PlannerEvent, type PlannerTodo, type PlannerTodoGroup } from "@kiln/ui/porcelain/blocks";
+import { Building2, CircleDot, Code, Feather, Fingerprint, GitPullRequest, Palette, Receipt, Smartphone } from "lucide-react";
 
 // Sample data is invented for the playground. Blocks take everything through props.
 
@@ -197,6 +203,355 @@ const KPIS: SalesKpi[] = [
 
 const YESTERDAY = [210, 140, 90, 70, 60, 110, 260, 520, 840, 1120, 1310, 1420, 1580, 1490, 1360, 1290, 1340, 1450, 1620, 1710, 1530, 1120, 760, 420];
 const TODAY = [240, 150, 110, 60, 80, 130, 300, 610, 910, 1260, 1390, 1510, 1690, 1580, 920];
+
+/* Sign in and sign up ---------------------------------------------------------------------------- */
+
+const authPause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+function FieldnoteBrand() {
+  return (
+    <>
+      <span aria-hidden className="grid size-7 place-items-center rounded-chip bg-contrast text-on-contrast">
+        <Feather size={15} strokeWidth={2} />
+      </span>
+      Fieldnote
+    </>
+  );
+}
+
+const SIGN_IN_PROVIDERS: SignInProvider[] = [
+  { id: "sso", name: "SSO", icon: <Building2 size={16} strokeWidth={1.75} /> },
+  { id: "passkey", name: "Passkey", icon: <Fingerprint size={16} strokeWidth={1.75} /> },
+];
+
+function SignInDemo() {
+  const [user, setUser] = useState<string | null>(null);
+  if (user) {
+    return (
+      <div className="grid min-h-[600px] place-items-center rounded-panel-lg bg-panel p-6 text-center shadow-resting">
+        <div>
+          <p className="text-body-lg font-semibold leading-6 text-ink">Signed in as {user}</p>
+          <p className="mt-1 text-label leading-5 text-ink-muted">Any password of 8 or more characters works in this demo.</p>
+          <Button className="mt-4" variant="secondary" size="sm" onClick={() => setUser(null)}>
+            Sign out
+          </Button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <SignIn
+      layout="split"
+      headingLevel={3}
+      title="Sign in to Fieldnote"
+      description="Welcome back. Enter your details to continue."
+      brand={<FieldnoteBrand />}
+      action={
+        <a href="#sign-up" className="rounded-chip text-label font-medium text-ink-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">
+          Create account
+        </a>
+      }
+      providers={SIGN_IN_PROVIDERS}
+      forgotPasswordHref="#reset"
+      artCaption={
+        <>
+          <p className="text-pretty">“We moved our whole research team over in an afternoon. Notes, tags and all.”</p>
+          <p className="mt-2 text-caption text-ink-muted">Jonah Weiss, Head of research at Northwind</p>
+        </>
+      }
+      onSubmit={async ({ email, password }) => {
+        await authPause(900);
+        if (password.length < 8) throw new Error("That email and password don't match. Try again or reset your password.");
+        setUser(email);
+      }}
+    />
+  );
+}
+
+const SIGN_UP_PLANS: SignUpPlan[] = [
+  { value: "free", label: "Free", description: "Up to 3 projects and 5 members", price: "$0" },
+  { value: "team", label: "Team", description: "Unlimited projects and shared views", price: "$12 / seat" },
+  { value: "business", label: "Business", description: "SSO, audit log and priority support", price: "$24 / seat" },
+];
+
+function SignUpDemo() {
+  return (
+    <SignUp
+      headingLevel={3}
+      title="Create your Fieldnote account"
+      brand={<FieldnoteBrand />}
+      domain="fieldnote.app"
+      plans={SIGN_UP_PLANS}
+      defaultValues={{ plan: "team" }}
+      onStepSubmit={(step) => (step === "account" ? authPause(700) : undefined)}
+      onComplete={() => authPause(900)}
+      continueHref="#workspace"
+    />
+  );
+}
+
+/* Appearance settings ---------------------------------------------------------------------------- */
+
+const APPEARANCE_SWATCHES: AppearanceSwatch[] = [
+  { value: "#2C68F6", label: "Blue" },
+  { value: "#6E56CF", label: "Violet" },
+  { value: "#D6406A", label: "Rose" },
+  { value: "#D9692B", label: "Orange" },
+  { value: "#24965E", label: "Green" },
+  { value: "#2B2F36", label: "Graphite" },
+];
+
+const APPEARANCE_TOGGLES: AppearanceToggle[] = [
+  { id: "sidebar", label: "Open with the sidebar showing", description: "Every page starts with the navigation visible." },
+  { id: "avatars", label: "Show teammates' avatars", description: "In lists, tables and comment threads." },
+  { id: "motion", label: "Reduce interface motion", description: "Swap slides and springs for quick fades." },
+];
+
+const APPEARANCE_START: AppearanceSettingsValue = {
+  logo: null,
+  brandColor: "#2C68F6",
+  theme: "system",
+  density: "comfortable",
+  toggles: { sidebar: true, avatars: true, motion: false },
+};
+
+function AppearanceSettingsDemo() {
+  return (
+    <AppearanceSettings
+      headingLevel={3}
+      description="How Fieldnote looks for everyone in Northwind Studio."
+      defaultValue={APPEARANCE_START}
+      swatches={APPEARANCE_SWATCHES}
+      toggles={APPEARANCE_TOGGLES}
+      onSave={() => authPause(800)}
+    />
+  );
+}
+
+/* Workspace sidebar ------------------------------------------------------------------------------- */
+
+const WORKSPACES: WorkspaceSidebarWorkspace[] = [
+  { id: "northwind", name: "Northwind Studio", detail: "Team plan · 12 members" },
+  { id: "fieldnote", name: "Fieldnote Labs", detail: "Free plan · 3 members" },
+  { id: "harbor", name: "Harbor & Pine", detail: "Business plan · 41 members" },
+];
+
+const WORKSPACE_SECTIONS: WorkspaceSidebarSection[] = [
+  {
+    id: "main",
+    items: [
+      { id: "home", label: "Home", icon: <House strokeWidth={1.5} />, href: "#home" },
+      { id: "inbox", label: "Inbox", icon: <Inbox strokeWidth={1.5} />, href: "#inbox", badge: 4 },
+      { id: "my-issues", label: "My issues", icon: <CircleDot strokeWidth={1.5} />, href: "#my-issues" },
+      { id: "reviews", label: "Reviews", icon: <GitPullRequest strokeWidth={1.5} />, href: "#reviews", badge: "New" },
+    ],
+  },
+  {
+    id: "projects",
+    label: "Projects",
+    addLabel: "New project",
+    items: [
+      {
+        id: "website",
+        label: "Website refresh",
+        icon: <FolderKanban strokeWidth={1.5} />,
+        children: [
+          { id: "website-roadmap", label: "Roadmap", href: "#website-roadmap" },
+          { id: "website-backlog", label: "Backlog", href: "#website-backlog", badge: 12 },
+          { id: "website-specs", label: "Specs", href: "#website-specs" },
+        ],
+      },
+      {
+        id: "mobile",
+        label: "Mobile app",
+        icon: <Smartphone strokeWidth={1.5} />,
+        children: [
+          { id: "mobile-board", label: "Board", href: "#mobile-board" },
+          { id: "mobile-releases", label: "Releases", href: "#mobile-releases", badge: 2 },
+        ],
+      },
+      { id: "billing", label: "Billing v2", icon: <Receipt strokeWidth={1.5} />, href: "#billing" },
+    ],
+  },
+  {
+    id: "teams",
+    label: "Teams",
+    items: [
+      {
+        id: "design",
+        label: "Design",
+        icon: <Palette strokeWidth={1.5} />,
+        children: [
+          { id: "design-critiques", label: "Critiques", href: "#design-critiques" },
+          { id: "design-system", label: "Design system", href: "#design-system" },
+        ],
+      },
+      { id: "engineering", label: "Engineering", icon: <Code strokeWidth={1.5} />, href: "#engineering" },
+    ],
+  },
+];
+
+function WorkspaceSidebarDemo() {
+  const [sections, setSections] = useState(WORKSPACE_SECTIONS);
+  const [active, setActive] = useState({ id: "website-roadmap", label: "Roadmap" });
+  return (
+    <div className="flex h-[620px] gap-3 rounded-nested bg-page p-2 ring-1 ring-line-soft">
+      <WorkspaceSidebar
+        headingLevel={3}
+        workspaces={WORKSPACES}
+        defaultWorkspaceId="northwind"
+        sections={sections}
+        activeId={active.id}
+        onNavigate={(item, event) => {
+          event.preventDefault();
+          setActive({ id: item.id, label: item.label });
+        }}
+        onItemCreate={(sectionId, label) =>
+          setSections((list) =>
+            list.map((section) =>
+              section.id === sectionId
+                ? { ...section, items: [...section.items, { id: `${sectionId}-${Date.now()}`, label, icon: <FolderKanban strokeWidth={1.5} />, href: "#new" }] }
+                : section,
+            ),
+          )
+        }
+        user={{ name: "Mira Chen", detail: "mira@example.com" }}
+        userAction={
+          <IconButton aria-label="Account settings" size="xs" variant="ghost">
+            <Settings strokeWidth={1.5} />
+          </IconButton>
+        }
+      />
+      <div className="hidden min-w-0 flex-1 flex-col gap-3 p-4 sm:flex">
+        <p className="text-title font-medium leading-7 text-ink">{active.label}</p>
+        <p className="max-w-prose text-body leading-6 text-ink-muted">Press / to search the sidebar. Every item filters, groups included, and the matches open.</p>
+        <div className="mt-2 h-40 rounded-nested bg-inset" />
+        <div className="h-24 rounded-nested bg-inset" />
+      </div>
+    </div>
+  );
+}
+
+/* Planner calendar -------------------------------------------------------------------------------- */
+
+// The sample week is the current one, so the now-line and the next-up card have something to show.
+const PLANNER_MONDAY = (() => {
+  const today = new Date();
+  return new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
+})();
+const plannerAt = (day: number, hour: number, minute = 0) => new Date(PLANNER_MONDAY.getFullYear(), PLANNER_MONDAY.getMonth(), PLANNER_MONDAY.getDate() + day, hour, minute);
+const plannerSoon = (() => {
+  const start = new Date(Math.ceil((Date.now() + 20 * 60_000) / (15 * 60_000)) * 15 * 60_000);
+  return { start, end: new Date(+start + 30 * 60_000) };
+})();
+
+const PLANNER_PEOPLE = {
+  mira: { id: "mira", name: "Mira Chen" },
+  tomas: { id: "tomas", name: "Tomás Reyes" },
+  priya: { id: "priya", name: "Priya Nair" },
+  jonah: { id: "jonah", name: "Jonah Weiss" },
+  lena: { id: "lena", name: "Lena Park" },
+};
+
+const PLANNER_EVENTS: PlannerEvent[] = [
+  ...[0, 1, 2, 3, 4].map(
+    (day): PlannerEvent => ({
+      id: `standup-${day}`,
+      title: "Team stand-up",
+      start: plannerAt(day, 9, 30),
+      end: plannerAt(day, 9, 45),
+      color: "accent",
+      meetingUrl: "https://meet.example.com/standup",
+      people: [PLANNER_PEOPLE.mira, PLANNER_PEOPLE.tomas, PLANNER_PEOPLE.priya],
+      replies: { tomas: "yes", priya: "yes" },
+      rsvp: "yes",
+    }),
+  ),
+  {
+    id: "roadmap",
+    title: "Q1 roadmap review",
+    start: plannerAt(0, 11),
+    end: plannerAt(0, 12, 30),
+    color: "violet",
+    location: "Studio, room 2",
+    description: "Agree the three bets for Q1 and who leads each. Bring one slide per bet.",
+    people: [PLANNER_PEOPLE.lena, PLANNER_PEOPLE.mira, PLANNER_PEOPLE.jonah, PLANNER_PEOPLE.priya],
+    replies: { mira: "yes", jonah: "maybe" },
+  },
+  { id: "lunch", title: "Lunch with Harbor & Pine", start: plannerAt(1, 12, 30), end: plannerAt(1, 13, 30), color: "amber", location: "Café Lumen, Pier St." },
+  {
+    id: "critique",
+    title: "Design critique",
+    start: plannerAt(1, 14),
+    end: plannerAt(1, 15),
+    color: "green",
+    meetingUrl: "https://meet.example.com/critique",
+    people: [PLANNER_PEOPLE.priya, PLANNER_PEOPLE.mira, PLANNER_PEOPLE.lena],
+    replies: { mira: "yes", lena: "no" },
+  },
+  { id: "focus-tue", title: "Focus: pricing copy", start: plannerAt(1, 14, 30), end: plannerAt(1, 16, 30) },
+  {
+    id: "interview",
+    title: "Interview: product designer",
+    start: plannerAt(2, 10, 30),
+    end: plannerAt(2, 11, 30),
+    color: "violet",
+    location: "Video call",
+    meetingUrl: "https://meet.example.com/interview",
+    people: [PLANNER_PEOPLE.jonah, PLANNER_PEOPLE.mira],
+    replies: { mira: "yes" },
+  },
+  { id: "one-on-one", title: "1:1 with Tomás", start: plannerAt(2, 15), end: plannerAt(2, 15, 30), color: "accent", people: [PLANNER_PEOPLE.mira, PLANNER_PEOPLE.tomas] },
+  { id: "demo-day", title: "Sprint demo", start: plannerAt(3, 16), end: plannerAt(3, 17), color: "green", location: "Studio, main room", description: "Ten minutes per team. Recordings go in the shared folder." },
+  { id: "focus-thu", title: "Focus: onboarding flow", start: plannerAt(3, 9, 45), end: plannerAt(3, 12) },
+  { id: "retro", title: "Retro", start: plannerAt(4, 15, 30), end: plannerAt(4, 16, 15), color: "accent", meetingUrl: "https://meet.example.com/retro" },
+  { id: "climb", title: "Climbing", start: plannerAt(5, 10), end: plannerAt(5, 12), color: "amber", location: "Boulder Barn" },
+  {
+    id: "pairing",
+    title: "Pairing: billing export",
+    ...plannerSoon,
+    color: "red",
+    meetingUrl: "https://meet.example.com/pairing",
+    people: [PLANNER_PEOPLE.tomas, PLANNER_PEOPLE.mira],
+    replies: { mira: "maybe" },
+  },
+];
+
+const PLANNER_TODO_GROUPS: PlannerTodoGroup[] = [
+  { id: "today", label: "Today" },
+  { id: "week", label: "This week" },
+  { id: "later", label: "Later", defaultClosed: true },
+];
+
+const PLANNER_TODOS: PlannerTodo[] = [
+  { id: "t1", label: "Send the Q1 bets deck", done: false, group: "today" },
+  { id: "t2", label: "Review Priya's onboarding draft", done: true, group: "today" },
+  { id: "t3", label: "Book the room for sprint demo", done: false, group: "today" },
+  { id: "t4", label: "Write the pricing page copy", done: false, group: "week" },
+  { id: "t5", label: "Reply to Harbor & Pine", done: false, group: "week" },
+  { id: "t6", label: "Plan the offsite agenda", done: false, group: "later" },
+];
+
+function PlannerCalendarDemo() {
+  const [events, setEvents] = useState(PLANNER_EVENTS);
+  const [todos, setTodos] = useState(PLANNER_TODOS);
+  return (
+    <div className="h-[720px]">
+      <PlannerCalendar
+        title="Studio planner"
+        headingLevel={3}
+        events={events}
+        todos={todos}
+        todoGroups={PLANNER_TODO_GROUPS}
+        onTodoToggle={(id, done) => setTodos((list) => list.map((todo) => (todo.id === id ? { ...todo, done } : todo)))}
+        onTodoCreate={(group, label) => setTodos((list) => [...list, { id: `todo-${Date.now()}`, label, done: false, group }])}
+        onSlotSelect={(slot) => setEvents((list) => [...list, { id: `event-${+slot.start}`, title: "New event", ...slot, color: "green" }])}
+        onRsvp={(event, rsvp) => setEvents((list) => list.map((e) => (e.id === event.id ? { ...e, rsvp } : e)))}
+        onEventDelete={(event) => setEvents((list) => list.filter((e) => e.id !== event.id))}
+      />
+    </div>
+  );
+}
 
 /* The demos ---------------------------------------------------------------------------------------- */
 
@@ -533,5 +888,55 @@ export const blocksDemos: Demo[] = [
     keywords: ["AI chat", "chatbot", "assistant panel", "copilot sidebar", "chat UI", "conversation", "ChatGPT style", "AI sidebar", "chat app"],
     span: "full",
     render: () => <ChatPanelDemo />,
+  },
+  {
+    slug: "sign-in",
+    name: "Sign in",
+    category: "blocks",
+    origin: "ported",
+    summary: "A sign-in page with email and password, Remember me, Forgot password, provider buttons and an art panel beside the form.",
+    keywords: ["login", "log in", "auth", "authentication", "login form", "sign in page", "SSO"],
+    span: "full",
+    render: () => <SignInDemo />,
+  },
+  {
+    slug: "sign-up",
+    name: "Sign up",
+    category: "blocks",
+    origin: "ported",
+    summary: "A three-step sign-up: the account, the workspace and its URL, then a plan and teammate invites, with a progress rail and a summary.",
+    keywords: ["register", "registration", "onboarding", "create account", "signup wizard", "multi-step form", "stepper"],
+    span: "full",
+    render: () => <SignUpDemo />,
+  },
+  {
+    slug: "appearance-settings",
+    name: "Appearance settings",
+    category: "blocks",
+    origin: "ported",
+    summary: "A settings section for logo, brand colour, theme and density, with layout toggles and Save and Reset that follow unsaved changes.",
+    keywords: ["settings page", "preferences", "theme picker", "dark mode setting", "branding", "customization", "color picker"],
+    span: "full",
+    render: () => <AppearanceSettingsDemo />,
+  },
+  {
+    slug: "workspace-sidebar",
+    name: "Workspace sidebar",
+    category: "blocks",
+    origin: "ported",
+    summary: "An app sidebar with a workspace switcher, a search that filters every item (press /), folding groups and badges, that collapses to an icon rail.",
+    keywords: ["sidebar", "side nav", "navigation", "nav menu", "team switcher", "collapsible sidebar", "tree nav"],
+    span: "wide",
+    render: () => <WorkspaceSidebarDemo />,
+  },
+  {
+    slug: "planner-calendar",
+    name: "Planner calendar",
+    category: "blocks",
+    origin: "ported",
+    summary: "An event calendar with day, week and month views, a now-line, a next-up card, event cards and a to-do sidebar.",
+    keywords: ["calendar", "scheduler", "week view", "agenda", "events", "planner", "google calendar", "month view"],
+    span: "full",
+    render: () => <PlannerCalendarDemo />,
   },
 ];

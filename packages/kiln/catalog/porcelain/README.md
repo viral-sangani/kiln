@@ -326,6 +326,11 @@ Whole page sections built from components: an app shell and dashboard panels, pl
 - [Data tests](data-tests.md) (DataTests): Last night's data tests: how many failed of how many ran, and each failing test with its model and failed rows.
 - [Block parts](parts.md) (Panel, Delta, Sparkline): The pieces every block is built from, for making your own: Panel (a titled card), Delta (a signed change) and Sparkline (a small trend line).
 - [Chat panel](chat-panel.md) (ChatPanel): A complete AI chat: a header with the model and New chat, suggested prompts when empty, the streaming conversation and the message box, as a sidebar or a full pane.
+- [Sign in](sign-in.md) (SignIn): A sign-in page with email and password, Remember me, Forgot password, provider buttons and an art panel beside the form.
+- [Sign up](sign-up.md) (SignUp): A three-step sign-up: the account, the workspace and its URL, then a plan and teammate invites, with a progress rail and a summary.
+- [Appearance settings](appearance-settings.md) (AppearanceSettings): A settings section for logo, brand colour, theme and density, with layout toggles and Save and Reset that follow unsaved changes.
+- [Workspace sidebar](workspace-sidebar.md) (WorkspaceSidebar): An app sidebar with a workspace switcher, a search that filters every item (press /), folding groups and badges, that collapses to an icon rail.
+- [Planner calendar](planner-calendar.md) (PlannerCalendar): An event calendar with day, week and month views, a now-line, a next-up card, event cards and a to-do sidebar.
 
 ## Sources
 
