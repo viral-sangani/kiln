@@ -19,6 +19,10 @@ import {
 import { Globe, Undo2 } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import type { Demo } from "../types";
+import { SegmentedControl, type SegmentedControlOption } from "@kiln/ui/porcelain";
+import { ToggleGroup, ToggleGroupItem } from "@kiln/ui/porcelain";
+import { Slider } from "@kiln/ui/porcelain";
+import { AlignCenter, AlignLeft, AlignRight, Bold, Columns3, Italic, LayoutList, MessageSquare, PenLine, Strikethrough, Underline } from "lucide-react";
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
@@ -378,6 +382,153 @@ function ThemeToggleDemo() {
   );
 }
 
+/* Segmented control: a calendar header's view switch (Year is on a higher plan) and a layout switch, plus a
+   full-width billing period with a saving tag. */
+
+const CALENDAR_VIEWS: SegmentedControlOption[] = [
+  { value: "day", label: "Day" },
+  { value: "week", label: "Week" },
+  { value: "month", label: "Month" },
+  { value: "year", label: "Year", disabled: true },
+];
+
+const CALENDAR_LAYOUTS: SegmentedControlOption[] = [
+  { value: "list", label: "List", icon: <LayoutList />, hideLabel: true },
+  { value: "board", label: "Board", icon: <Columns3 />, hideLabel: true },
+];
+
+const EVENTS_IN_VIEW: Record<string, string> = { day: "3 events today", week: "14 events this week", month: "52 events in December" };
+
+function SegmentedControlDemo() {
+  const [view, setView] = useState("week");
+  const [layout, setLayout] = useState("list");
+  const [billing, setBilling] = useState("yearly");
+  return (
+    <div className="flex w-full max-w-md flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <SegmentedControl aria-label="Calendar view" options={CALENDAR_VIEWS} value={view} onValueChange={setView} />
+          <SegmentedControl aria-label="Layout" size="sm" shape="pill" options={CALENDAR_LAYOUTS} value={layout} onValueChange={setLayout} />
+        </div>
+        <p className="text-label text-ink-muted">
+          {EVENTS_IN_VIEW[view]}, as a {layout}. Year view comes with the Team plan.
+        </p>
+      </div>
+      <SegmentedControl
+        aria-label="Billing period"
+        fullWidth
+        options={[
+          { value: "monthly", label: "Monthly" },
+          { value: "yearly", label: "Yearly", accessory: <span className="rounded-full bg-positive-wash px-1.5 text-caption leading-4 text-positive-ink">−20%</span> },
+        ]}
+        value={billing}
+        onValueChange={setBilling}
+      />
+    </div>
+  );
+}
+
+/* Toggle group: a comment editor's toolbar, with styles that combine, one alignment at a time, and a view filter
+   whose items carry icons and labels. */
+
+type TextStyle = "bold" | "italic" | "underline" | "strike";
+
+function ToggleGroupDemo() {
+  const [styles, setStyles] = useState<string[]>(["bold"]);
+  const [align, setAlign] = useState("left");
+  const [show, setShow] = useState<string[]>(["comments"]);
+  const on = (s: TextStyle) => styles.includes(s);
+  const decoration = [on("underline") && "underline", on("strike") && "line-through"].filter(Boolean).join(" ") || "none";
+  return (
+    <div className="flex w-full max-w-md flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <ToggleGroup type="multiple" aria-label="Text style" size="sm" value={styles} onValueChange={setStyles}>
+          <ToggleGroupItem value="bold" label="Bold">
+            <Bold />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="italic" label="Italic">
+            <Italic />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="underline" label="Underline">
+            <Underline />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="strike" label="Strikethrough">
+            <Strikethrough />
+          </ToggleGroupItem>
+        </ToggleGroup>
+        <ToggleGroup type="single" aria-label="Alignment" size="sm" deselectable={false} value={align} onValueChange={setAlign}>
+          <ToggleGroupItem value="left" label="Align left">
+            <AlignLeft />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="center" label="Align center">
+            <AlignCenter />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="right" label="Align right">
+            <AlignRight />
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+      <p
+        className="rounded-control bg-inset px-3 py-2.5 text-body text-ink"
+        style={{ fontWeight: on("bold") ? 600 : 400, fontStyle: on("italic") ? "italic" : "normal", textDecorationLine: decoration, textAlign: align as "left" | "center" | "right" }}
+      >
+        Ship the onboarding checklist on Thursday.
+      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+        <span className="text-label text-ink-muted">Show in margin</span>
+        <ToggleGroup type="multiple" aria-label="Show in margin" value={show} onValueChange={setShow}>
+          <ToggleGroupItem value="comments">
+            <MessageSquare /> Comments
+          </ToggleGroupItem>
+          <ToggleGroupItem value="suggestions">
+            <PenLine /> Suggestions
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+    </div>
+  );
+}
+
+/* Slider: a stay search's filters. A price range over a histogram of the listings, and a single distance limit with
+   labelled marks. */
+
+// 360 made-up nightly prices in euros, skewed toward the cheaper end like real listings.
+const NIGHTLY_PRICES = Array.from({ length: 360 }, (_, i) => {
+  const a = Math.abs(Math.sin(i * 78.233) * 43758.5453) % 1;
+  const b = Math.abs(Math.sin(i * 12.9898) * 24634.6345) % 1;
+  return Math.round(40 + 440 * Math.pow((a + b) / 2, 1.6));
+});
+
+const euro = (n: number) => `€${n}`;
+const DISTANCE_MARKS = [0, 5, 10, 15, 20].map((km) => ({ value: km, label: `${km} km` }));
+
+function SliderDemo() {
+  const [price, setPrice] = useState<[number, number]>([80, 260]);
+  const [distance, setDistance] = useState(10);
+  const matches = NIGHTLY_PRICES.filter((p, i) => p >= price[0] && p <= price[1] && i % 21 <= distance).length;
+  return (
+    <div className="flex w-full max-w-md flex-col gap-6">
+      <Slider
+        label="Price per night"
+        min={40}
+        max={480}
+        step={5}
+        minStepsBetweenThumbs={4}
+        value={price}
+        onValueChange={setPrice}
+        format={euro}
+        histogram={NIGHTLY_PRICES}
+        histogramBins={36}
+        thumbLabels={["Minimum price", "Maximum price"]}
+      />
+      <Slider label="Distance from the centre" min={0} max={20} step={1} marks={DISTANCE_MARKS} value={distance} onValueChange={setDistance} format={(km) => `${km} km`} />
+      <p aria-live="polite" className="border-t border-line pt-3 text-label text-ink-muted">
+        <span className="font-medium tabular-nums text-ink">{matches}</span> stays match
+      </p>
+    </div>
+  );
+}
+
 export const choiceDemos: Demo[] = [
   {
     slug: "checkbox",
@@ -459,5 +610,35 @@ export const choiceDemos: Demo[] = [
     summary: "A two-way Light and Dark picker with a sliding thumb, as icons or as words.",
     keywords: ["dark mode", "light mode", "theme switcher", "appearance", "color scheme", "segmented control"],
     render: () => <ThemeToggleDemo />,
+  },
+  {
+    slug: "segmented-control",
+    name: "Segmented control",
+    category: "choice",
+    origin: "ported",
+    summary: "One choice from a few options side by side, with a thumb that slides under the chosen one, for views, periods and modes.",
+    keywords: ["segmented control", "segmented button", "button group", "view switcher", "tabs toggle", "radio buttons", "pill switch"],
+    span: "wide",
+    render: () => <SegmentedControlDemo />,
+  },
+  {
+    slug: "toggle-group",
+    name: "Toggle group",
+    category: "choice",
+    origin: "ported",
+    summary: "A toolbar of toggle buttons, either several on at once (bold, italic) or one at a time (alignment), with arrow-key navigation.",
+    keywords: ["toggle group", "toolbar", "toggle buttons", "formatting toolbar", "button group", "text alignment", "pressed buttons"],
+    span: "wide",
+    render: () => <ToggleGroupDemo />,
+  },
+  {
+    slug: "slider",
+    name: "Slider",
+    category: "choice",
+    origin: "ported",
+    summary: "Picks a number or a range by dragging thumbs along a track, with marks, a value bubble and an optional histogram for range filters.",
+    keywords: ["slider", "range slider", "range input", "price filter", "histogram slider", "volume", "dual thumb"],
+    span: "wide",
+    render: () => <SliderDemo />,
   },
 ];
