@@ -58,6 +58,8 @@ export * from "./navigation/pagination.js";
 export * from "./navigation/tabs.js";
 export * from "./navigation/tree-view.js";
 export * from "./overlays/alert-dialog.js";
+export * from "./overlays/bottom-sheet.js";
+export * from "./overlays/command-palette.js";
 export * from "./overlays/dialog.js";
 export * from "./overlays/drawer.js";
 export * from "./overlays/popover.js";
