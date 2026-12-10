@@ -114,9 +114,9 @@ Add `.dark` to any ancestor (Kiln's `dark:` variant is `&:where(.dark, .dark *)`
 6. **Blocks** take all of their data as props and own only UI state. Each block has `title`, `action`, `headingLevel` (2 to 4) and `className`, and lays itself out with container queries, so it fits any column.
 7. **JSDoc on every prop**, with a realistic example. Copy is in sentence case.
 8. **Layers.**
-   - Modal layers (dialogs, drawers, sheets, command palettes) trap focus, make the page behind inert, close on Escape and hand focus back to what opened them.
+   - Modal layers (dialogs, drawers, sheets, command palettes) use the native `<dialog>` opened with `showModal()`: the browser makes the page behind inert, closes on Escape and hands focus back. The `<dialog>` element itself is a full-viewport box that neither clips nor transforms; the panel inside it is what animates.
    - Anchored layers (menus, hover cards, select lists, picker panels, suggestion lists) use `@floating-ui/react` to place themselves, close and move focus: `useFloating` with `autoUpdate`, `offset`, `flip` and `shift`; `useDismiss`, `useRole`, `useListNavigation` and `useTypeahead`; `FloatingFocusManager` and `FloatingPortal`. Popover, Tooltip and Combobox came before it and place themselves.
-   - A layer rendered in `document.body` keeps a nested dark scope: when its trigger sits inside `.dark`, the layer gets `dark` too, as Popover does.
+   - A layer that renders outside its trigger's DOM mounts where `useLayerHost` (`src/core/layer.ts`) says: inside the open dialog that holds the trigger, so it stays clickable and above it, or else in `document.body`. When the trigger sits in a nested `.dark` scope, the layer gets `dark` too.
 
 ### Accessibility
 

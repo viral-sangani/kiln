@@ -111,7 +111,7 @@ export interface PopoverProps {
   avoidCollisions?: boolean;
   /** Render the panel in `document.body` with fixed positioning, so a parent with `overflow: hidden` or its own
    *  stacking context can't clip or cover it. Tab still walks trigger → panel → the control after the trigger, and a
-   *  trigger inside `.dark` keeps the panel dark. */
+   *  trigger inside `.dark` keeps the panel dark. In an open modal dialog it mounts in that dialog, so it stays clickable. */
   portal?: boolean;
   /** Panel width in px, never wider than the viewport minus 16. */
   width?: number;

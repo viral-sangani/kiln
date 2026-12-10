@@ -126,6 +126,13 @@ const SPRINGS = { "420/34": "glide", "520/34": "snap", "600/18": "wobble" };
 /** Per-file edits: colours that are not tokens upstream, upstream names in sample text, and fixes. Each `from` must
  * be found; every occurrence is replaced. */
 const OVERRIDES = {
+  // With `portal`, the panel mounts in the open modal dialog that holds the trigger (src/core/layer.ts): a modal
+  // dialog makes the rest of the page inert, so a panel in document.body would be unclickable and behind it.
+  "overlays/popover.tsx": [
+    ['import { springs } from "../../../../core/motion.js";', 'import { springs } from "../../../../core/motion.js";\nimport { layerHost } from "../../../../core/layer.js";'],
+    ["createPortal(node, document.body)", "createPortal(node, layerHost(wrap.current).root ?? document.body)"],
+    ["trigger inside `.dark` keeps the panel dark. */", "trigger inside `.dark` keeps the panel dark. In an open modal dialog it mounts in that dialog, so it stays clickable. */"],
+  ],
   "actions/button.tsx": [
     ['round: "rounded-menu"', 'round: "rounded-control-lg"'],
     [
@@ -248,6 +255,7 @@ const OVERRIDES = {
 
 /** Behaviour changes, added to the file's header so a reader of the source sees them. */
 const NOTES = {
+  "overlays/popover.tsx": "with `portal`, the panel mounts in the open modal dialog that holds the trigger, so it stays clickable there.",
   "text-entry/search-input.tsx": "the Recent rows' remove control is pointer-only (accessibility fix, see the comment there).",
   "marketing/waitlist-form.tsx": "shareUrl defaults to an example.com placeholder.",
   "data-display/audio-player.tsx": "the timer-driven playhead never steps backwards (frame step clamped at 0).",

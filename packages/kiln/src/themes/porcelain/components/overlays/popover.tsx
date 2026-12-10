@@ -3,6 +3,7 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/overlays/popover.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: with `portal`, the panel mounts in the open modal dialog that holds the trigger, so it stays clickable there.
  */
 "use client";
 
@@ -28,6 +29,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { layerHost } from "../../../../core/layer.js";
 
 const noSubscribe = () => () => {};
 
@@ -57,7 +59,7 @@ export interface PopoverProps {
   avoidCollisions?: boolean;
   /** Render the panel in `document.body` with fixed positioning, so a parent with `overflow: hidden` or its own
    *  stacking context can't clip or cover it. Tab still walks trigger → panel → the control after the trigger, and a
-   *  trigger inside `.dark` keeps the panel dark. */
+   *  trigger inside `.dark` keeps the panel dark. In an open modal dialog it mounts in that dialog, so it stays clickable. */
   portal?: boolean;
   /** Panel width in px, never wider than the viewport minus 16. */
   width?: number;
@@ -319,7 +321,7 @@ export function Popover({
   };
 
   // The body only exists after hydration; until then a portalled panel is not rendered.
-  const layer = (node: ReactNode) => (portal ? hydrated && createPortal(node, document.body) : node);
+  const layer = (node: ReactNode) => (portal ? hydrated && createPortal(node, layerHost(wrap.current).root ?? document.body) : node);
   const top = pos.side === "top";
   const from = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: top ? 6 : -6 };
   const api: PopoverApi = { close: () => close(true) };
