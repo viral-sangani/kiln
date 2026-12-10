@@ -37,6 +37,8 @@ const fromRoot = (file) => posix(relative(ROOT, file));
 const fromPackage = (file) => posix(relative(KILN, file));
 const pascal = (slug) => slug.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase());
 const oneLine = (text) => text.replace(/\s+/g, " ").trim();
+/** Theme ids and slugs. bin/kiln.mjs reads only catalog/<theme>/<slug>.md pages made of these characters. */
+const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function fail(message) {
   console.error(`catalog: ${message}`);
@@ -657,6 +659,7 @@ let tokens = null;
 for (const id of themeIds) {
   const dir = join(SRC, "themes", id);
   const meta = JSON.parse(read(join(dir, "theme.json")));
+  if (!KEBAB.test(id)) fail(`theme folder "${id}": use lowercase letters, digits and hyphens`);
   if (meta.id !== id) fail(`${fromRoot(join(dir, "theme.json"))}: id "${meta.id}" should be "${id}"`);
   const theme = {
     ...meta,
@@ -677,6 +680,7 @@ for (const id of themeIds) {
 
   const themeItems = [];
   for (const demo of demos) {
+    if (!KEBAB.test(demo.slug ?? "")) fail(`demo slug "${demo.slug}" in theme "${id}": use lowercase letters, digits and hyphens`);
     const category = categoryById.get(demo.category);
     if (!category) fail(`demo "${demo.slug}" has unknown category "${demo.category}"`);
     const kind = demo.category === "blocks" ? "block" : "component";

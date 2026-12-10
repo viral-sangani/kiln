@@ -1,6 +1,6 @@
 // The kiln CLI (bin/kiln.mjs) against the committed catalog: what agents rely on to find components.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -115,6 +115,69 @@ describe("kiln CLI", () => {
     expect(JSON.parse(result.out).map((i: Item) => i.id)).not.toContain(repo.items[0].id);
     expect(result.err).toContain(`new: ${repo.items[0].id}`);
     expect(result.err).toContain("kiln install");
+  });
+
+  it("reads item pages only from inside an installed copy's catalog folder", () => {
+    const repo = JSON.parse(readFileSync(join(PKG, "catalog/catalog.json"), "utf8")) as { items: Item[] };
+    const app = project({ name: "app", kiln: { theme: "porcelain" } });
+    writeFileSync(join(app, "secret.txt"), "TOP SECRET");
+    // Linked in from a store folder, the way pnpm installs it.
+    const store = join(app, "node_modules/.pnpm/@kiln+ui/node_modules/@kiln/ui");
+    mkdirSync(join(store, "catalog/porcelain"), { recursive: true });
+    mkdirSync(join(app, "node_modules/@kiln"), { recursive: true });
+    symlinkSync(store, join(app, "node_modules/@kiln/ui"));
+    writeFileSync(join(store, "catalog/porcelain/button.md"), "# Button, from the installed copy\n");
+    // A tampered catalog: one page path climbs out of the package, and one page is a link to a file outside it.
+    const items = repo.items.map((i) => (i.slug === "combobox" ? { ...i, doc: "../../../../../../secret.txt" } : i));
+    symlinkSync(join(app, "secret.txt"), join(store, "catalog/porcelain/split-button.md"));
+    writeFileSync(join(store, "catalog/catalog.json"), JSON.stringify({ ...repo, items }));
+
+    expect(kiln(["show", "button"], app).out).toBe("# Button, from the installed copy\n");
+    for (const name of ["combobox", "split-button"]) {
+      const result = kiln(["show", name], app);
+      expect(result.code).toBe(1);
+      expect(result.out).not.toContain("TOP SECRET");
+      expect(result.err).toMatch(/refusing to read/);
+    }
+  });
+
+  it("rejects an installed catalog that is not one", () => {
+    const app = project({ name: "app" });
+    mkdirSync(join(app, "node_modules/@kiln/ui/catalog"), { recursive: true });
+    writeFileSync(join(app, "node_modules/@kiln/ui/catalog/catalog.json"), JSON.stringify({ items: "nope" }));
+    const result = kiln(["search", "button"], app);
+    expect(result.code).toBe(1);
+    expect(result.err).toMatch(/is not a Kiln catalog/);
+  });
+
+  it("tells a project's agents to run its own copy of the CLI, never a bare npx kiln", () => {
+    const forms = { "pnpm-lock.yaml": "pnpm exec kiln", "package-lock.json": "npx --no -- kiln", "yarn.lock": "yarn kiln", "bun.lock": "bun run kiln" };
+    for (const [lockfile, cli] of Object.entries(forms)) {
+      const app = project({ name: "app" });
+      writeFileSync(join(app, lockfile), "");
+      const out = kiln(["setup", "porcelain"], app).out;
+      const code = out.split("`").filter((_, i) => i % 2 === 1);
+      expect(code.filter((span) => /\bkiln (search|show|tokens)\b/.test(span))).toEqual([
+        `${cli} search "<what you need>"`,
+        `${cli} show <name>`,
+        `${cli} tokens`,
+      ]);
+      expect(out).toContain("not as a bare `npx kiln`");
+    }
+  });
+
+  it("installs from the repo's themes, not the project's current copy", () => {
+    const repo = JSON.parse(readFileSync(join(PKG, "catalog/catalog.json"), "utf8")) as { themes: { id: string }[] };
+    const app = project({ name: "app" });
+    mkdirSync(join(app, "node_modules/@kiln/ui/catalog"), { recursive: true });
+    // An old copy whose only theme the repo no longer has.
+    const old = { ...repo, sourceHash: "older", themes: [{ ...repo.themes[0], id: "retired" }], items: [] };
+    writeFileSync(join(app, "node_modules/@kiln/ui/catalog/catalog.json"), JSON.stringify(old));
+    expect(kiln(["setup", "porcelain"], app).code).toBe(0);
+    const install = kiln(["install", "nope"], app);
+    expect(install.code).toBe(1);
+    expect(install.err).toMatch(/no theme "nope"\. Themes: porcelain/);
+    expect(kiln(["themes"], app).err).toContain("new: theme porcelain");
   });
 
   it("knows the repo it belongs to", () => {

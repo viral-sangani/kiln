@@ -2,7 +2,7 @@
 
 Kiln is a personal React component SDK. It holds ready-made components and page blocks, grouped in themes, for React 19, Tailwind CSS 4 and Motion. A project uses one theme.
 
-**Agents:** read [`llms.txt`](llms.txt) first: it is the whole index in one page. Then run `npx kiln search "<what you need>"` and `npx kiln show <name>`.
+**Agents:** read [`llms.txt`](llms.txt) first: it is the whole index in one page. Then run `kiln search "<what you need>"` and `kiln show <name>` through the project's package manager, as [Find components](#find-components) shows.
 
 ## Add it to a project
 
@@ -38,19 +38,21 @@ import { springs, useReduceMotion } from "@kiln/ui";           // shared motion 
 ```
 
 - **Dark mode:** the `dark` class on `<html>`.
-- **Your own markup:** use the token utilities (`bg-panel`, `text-ink-muted`, `border-line`, `rounded-panel`, `shadow-resting`...). `npx kiln tokens` lists them with the theme's rules.
+- **Your own markup:** use the token utilities (`bg-panel`, `text-ink-muted`, `border-line`, `rounded-panel`, `shadow-resting`...). `kiln tokens` lists them with the theme's rules.
 - **Retheming:** override any `--kiln-*` variable after the import, or turn a theme's dials, such as `--kiln-signal-hue`.
 - **Server Components:** every component module starts with `"use client"`.
 
 ## Find components
 
+Run the project's own copy of the CLI: `pnpm exec kiln`, `yarn kiln`, `bun run kiln`, or `npx --no -- kiln` with npm. Avoid a bare `npx kiln`. If the project's copy is missing, npx downloads whatever package is called `kiln` on npm and runs it. In a shell without a TTY, such as an agent's, it does so without asking.
+
 | Command | What it does |
 | --- | --- |
-| `npx kiln search <words>` | Ranked matches, including synonyms (dropdown finds Combobox) |
-| `npx kiln show <name>` | Import line, a working example, props with defaults, types |
-| `npx kiln list` | Every component and block, one line each |
-| `npx kiln themes` | The themes, and what each is best for |
-| `npx kiln tokens` | Utilities and styling rules for your own markup |
+| `kiln search <words>` | Ranked matches, including synonyms (dropdown finds Combobox) |
+| `kiln show <name>` | Import line, a working example, props with defaults, types |
+| `kiln list` | Every component and block, one line each |
+| `kiln themes` | The themes, and what each is best for |
+| `kiln tokens` | Utilities and styling rules for your own markup |
 
 Each item's page is also in [`catalog/<theme>/<slug>.md`](catalog/), and each theme's in `catalog/<theme>/README.md`.
 

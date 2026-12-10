@@ -32,4 +32,5 @@ When the user names a library to add, follow "Adding a component library" in the
 
 ## If `kiln` is not found
 
-Run `pnpm setup:agents` in the Kiln repo; `realpath ~/.agents/skills/kiln/../..` prints the repo path. You can also call the CLI directly as `node <repo>/packages/kiln/bin/kiln.mjs`.
+- In a project that has Kiln installed, run the project's own copy: `pnpm exec kiln`, `yarn kiln`, `bun run kiln`, or `npx --no -- kiln` with npm. The project's AGENTS.md names the right one. Never use a bare `npx kiln`. If the project's copy is missing, npx downloads whatever package is called `kiln` on npm and runs it, and it does not ask first when there is no TTY.
+- On the machine with the Kiln repo, run `pnpm setup:agents` in the repo; `realpath ~/.agents/skills/kiln/../..` prints its path. You can also call the CLI directly as `node <repo>/packages/kiln/bin/kiln.mjs`.

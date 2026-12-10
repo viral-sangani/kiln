@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SELF = realpathSync(fileURLToPath(new URL("..", import.meta.url)));
@@ -72,20 +72,44 @@ function installedKiln() {
   return copy === SELF ? null : copy;
 }
 
-const installed = installedKiln();
+/**
+ * Reads a catalog.json and checks its shape. A project's installed copy is that project's data, so the CLI checks it
+ * rather than trusting it; readDoc guards the one place its contents become a file path.
+ */
+function loadCatalog(dir) {
+  const file = join(dir, "catalog/catalog.json");
+  let data;
+  try {
+    data = readJson(file);
+  } catch (error) {
+    die(`cannot read ${file}: ${error.message}`);
+  }
+  if (!["themes", "categories", "items"].every((key) => Array.isArray(data?.[key]))) {
+    die(`${file} is not a Kiln catalog. Reinstall Kiln in this project: kiln install`);
+  }
+  return data;
+}
+
+// pack, install, setup and repo act from this CLI's own copy: for the global kiln, the repo, which is what they install.
+// The other commands describe what a project can import, so they read its installed copy when it has one.
+const installed = ["pack", "install", "setup", "repo"].includes(command) ? null : installedKiln();
 const base = installed ?? SELF;
-const catalog = readJson(join(base, "catalog/catalog.json"));
+const own = loadCatalog(SELF);
+const catalog = installed ? loadCatalog(installed) : own;
 
 function newerInRepo() {
-  if (!installed || !REPO) return null;
-  const repo = readJson(join(SELF, "catalog/catalog.json"));
-  if (repo.sourceHash === catalog.sourceHash) return null;
-  const have = new Set(catalog.items.map((i) => i.id));
-  const added = repo.items.filter((i) => !have.has(i.id)).map((i) => i.id);
-  return `Note: the Kiln repo has changes this project's copy does not${added.length ? ` (new: ${added.join(", ")})` : ""}. Run \`kiln install\` here to update it.`;
+  if (!installed || !REPO || own.sourceHash === catalog.sourceHash) return null;
+  const haveThemes = new Set(catalog.themes.map((t) => t.id));
+  const haveItems = new Set(catalog.items.map((i) => i.id));
+  const themes = own.themes.filter((t) => !haveThemes.has(t.id)).map((t) => `theme ${t.id}`);
+  const items = own.items.filter((i) => haveThemes.has(i.theme) && !haveItems.has(i.id)).map((i) => i.id);
+  const listed = [...themes, ...items.slice(0, 8)];
+  const more = items.length > 8 ? ` and ${items.length - 8} more` : "";
+  return `Note: the Kiln repo has changes this project's copy does not${listed.length ? ` (new: ${listed.join(", ")}${more})` : ""}. Run \`kiln install\` here to update it.`;
 }
 
 const themeIds = catalog.themes.map((t) => t.id);
+/** The theme to use: --theme, else the project's package.json "kiln": { "theme" }, else the only theme there is. */
 function chosenTheme({ required = false } = {}) {
   const id = flags.theme ?? projectPkg?.kiln?.theme ?? (themeIds.length === 1 ? themeIds[0] : null);
   if (id && !themeIds.includes(id)) die(`no theme "${id}". Themes: ${themeIds.join(", ")}`);
@@ -195,6 +219,9 @@ Options
   --dir <path>   the project for install and setup (default: the nearest package.json)
   --no-write     install only: install the package but leave package.json, CSS and AGENTS.md alone
 
+In a project, run its own copy: pnpm exec kiln, yarn kiln, bun run kiln, or npx --no -- kiln with npm.
+Not a bare npx kiln: if the project's copy is missing, npx downloads whatever is called kiln on npm and runs it.
+
 Themes: ${catalog.themes.map((t) => `${t.id} (${t.name})`).join(", ")}. Index for reading: ${relative(process.cwd(), join(base, "llms.txt")) || "llms.txt"}`;
 
 function cmdThemes() {
@@ -264,9 +291,27 @@ function cmdShow() {
   }
   if (found.length > 1) die(`"${name}" is in more than one theme: ${found.map((i) => i.id).join(", ")}. Add --theme <id>.`);
   const item = found[0];
-  const markdown = readFileSync(join(base, item.doc), "utf8");
+  const markdown = readDoc(item);
   if (flags.json) return json({ ...item, markdown });
   process.stdout.write(markdown);
+}
+
+/**
+ * One item's page. The CLI reads only catalog/<theme>/<slug>.md inside the copy it describes. An installed copy's
+ * catalog is project data, so a page path that leaves the catalog folder, by ".." or through a link, is refused.
+ */
+function readDoc(item) {
+  const doc = item.doc;
+  if (typeof doc !== "string" || !/^catalog\/[a-z0-9-]+\/[a-z0-9-]+\.md$/.test(doc)) {
+    die(`refusing to read ${JSON.stringify(doc)} for ${item.id}: item pages are catalog/<theme>/<slug>.md. Reinstall Kiln here: kiln install`);
+  }
+  const file = join(base, doc);
+  if (!existsSync(file)) die(`${item.id} has no page at ${doc}: regenerate the catalog (pnpm catalog in the Kiln repo) or reinstall Kiln here`);
+  const real = realpathSync(file);
+  if (!real.startsWith(realpathSync(join(base, "catalog")) + sep)) {
+    die(`refusing to read ${doc} for ${item.id}: it leads outside the catalog folder. Reinstall Kiln here: kiln install`);
+  }
+  return readFileSync(real, "utf8");
 }
 
 function cmdTokens() {
@@ -291,16 +336,24 @@ function cmdTokens() {
   for (const g of t.guidance) say(`  - ${g}`);
 }
 
-function agentsNote(theme) {
-  const t = themeById(theme);
+/**
+ * How a project runs its own copy of this CLI. Never a bare `npx kiln`: when the project's copy is missing (not installed
+ * yet, or another folder), npx downloads whatever package is called kiln on npm and runs it, and in a shell without a
+ * TTY, like an agent's, it does not ask first. Each of these fails instead.
+ */
+const LOCAL_CLI = { pnpm: "pnpm exec kiln", npm: "npx --no -- kiln", yarn: "yarn kiln", bun: "bun run kiln" };
+
+function agentsNote(t, pm) {
+  const cli = LOCAL_CLI[pm];
   return `<!-- kiln:start -->
 ## UI: Kiln
 
 This project's UI is built with Kiln (\`@kiln/ui\`), theme **${t.name}**: ${t.summary.charAt(0).toLowerCase()}${t.summary.slice(1)}
 
-- Before building any UI, look in Kiln first: \`npx kiln search "<what you need>"\`, then \`npx kiln show <name>\` for the props and a working example. The full index is \`node_modules/@kiln/ui/llms.txt\`.
+- Before building any UI, look in Kiln first: \`${cli} search "<what you need>"\`, then \`${cli} show <name>\` for the props and a working example. The full index is \`node_modules/@kiln/ui/llms.txt\`.
 - Components come from \`${t.imports.components}\`, page blocks from \`${t.imports.blocks}\`, motion helpers from \`@kiln/ui\`.
-- Style your own markup only with Kiln's token utilities and this theme's rules (\`npx kiln tokens\`): no hex, rgb or Tailwind palette colours.
+- Style your own markup only with Kiln's token utilities and this theme's rules (\`${cli} tokens\`): no hex, rgb or Tailwind palette colours.
+- Run Kiln's CLI as written here, not as a bare \`npx kiln\`: if this project's copy is missing, that downloads whatever package is called kiln on npm and runs it.
 - Missing something reusable? Add it to Kiln (its repo's AGENTS.md says how), then run \`kiln install\` here, rather than building a one-off in this project.
 <!-- kiln:end -->`;
 }
@@ -309,13 +362,14 @@ function cmdSetup() {
   if (rest[0]) flags.theme = rest[0];
   const theme = chosenTheme({ required: true });
   const t = themeById(theme);
+  const pm = projectDir && !insideRepo ? packageManager(projectDir) : "pnpm";
   say(`Adding Kiln with the ${t.name} theme to a project (React 19, Tailwind CSS 4).
 
 Fastest, if the Kiln repo is on this machine: run \`kiln install ${theme}\` in the project root. It does all of this.
 
 By hand:
 1. Install the package from a tarball (deploys install it from the project's vendor/ folder):
-     kiln pack --out vendor && pnpm add ./vendor/<the .tgz it printed>
+     kiln pack --out vendor && ${pm} ${ADD[pm].join(" ")} ${pm === "yarn" ? "file:" : ""}./vendor/<the .tgz it printed>
    Peers: react and react-dom 19, motion 14, tailwindcss 4 (with @tailwindcss/vite or @tailwindcss/postcss).
 2. In the root stylesheet, right after Tailwind:
      @import "tailwindcss";
@@ -325,7 +379,7 @@ By hand:
 4. Dark mode: put the \`dark\` class on <html>.
 5. Tell the next agent. Add this to the project's AGENTS.md (or CLAUDE.md):
 
-${agentsNote(theme)}`);
+${agentsNote(t, pm)}`);
 }
 
 /* Repo-only: pack and install -------------------------------------------------------------------------- */
@@ -403,13 +457,14 @@ function cmdInstall() {
   if (insideRepo) die("this is the Kiln repo itself; run kiln install in the project that should use Kiln");
   if (rest[0]) flags.theme = rest[0];
   const theme = chosenTheme({ required: true });
-  const t = themeById(theme);
   const pm = packageManager(projectDir);
   const done = [];
 
   const vendor = join(projectDir, "vendor");
   mkdirSync(vendor, { recursive: true });
   const tarball = pack(vendor);
+  // pack regenerated the catalog from the source, so describe the theme as it was packed.
+  const t = loadCatalog(SELF).themes.find((x) => x.id === theme) ?? die(`theme "${theme}" is not in the regenerated catalog`);
   const spec = `./vendor/${basename(tarball)}`;
   run(pm, [...ADD[pm], pm === "yarn" ? `file:${spec}` : spec], projectDir);
   for (const old of readdirSync(vendor).filter((f) => /^kiln-ui-.*\.tgz$/.test(f) && f !== basename(tarball))) rmSync(join(vendor, old));
@@ -454,20 +509,21 @@ function cmdInstall() {
     }
 
     const agentsFile = ["AGENTS.md", "CLAUDE.md"].map((f) => join(projectDir, f)).find((f) => existsSync(f)) ?? join(projectDir, "AGENTS.md");
-    const block = agentsNote(theme);
+    const block = agentsNote(t, pm);
     const current = existsSync(agentsFile) ? readFileSync(agentsFile, "utf8") : "";
     const marked = /<!-- kiln:start -->[\s\S]*?<!-- kiln:end -->/;
     const next = marked.test(current) ? current.replace(marked, block) : `${current.trimEnd()}${current.trim() ? "\n\n" : ""}${block}\n`;
     if (next !== current) {
       writeFileSync(agentsFile, next);
-      done.push(`${basename(agentsFile)}: ${current ? "added" : "created with"} the Kiln section for agents`);
+      const how = marked.test(current) ? "updated" : current ? "added" : "created with";
+      done.push(`${basename(agentsFile)}: ${how} the Kiln section for agents`);
     }
   }
 
   say(`\nKiln (${t.name}) is set up in ${projectDir}:`);
   for (const d of done) say(`  - ${d}`);
   for (const w of warnings) say(`  ! ${w}`);
-  say(`\nNext: import from "${t.imports.components}", and find things with npx kiln search "<need>".`);
+  say(`\nNext: import from "${t.imports.components}", and find things with ${LOCAL_CLI[pm]} search "<need>".`);
 }
 
 function cmdRepo() {
@@ -498,6 +554,6 @@ if (flags.help) {
 }
 const handler = commands[command];
 if (!handler) die(`unknown command "${command}". Run kiln help.`);
-const notice = ["help", "pack", "repo", "install"].includes(command) ? null : newerInRepo();
+const notice = command === "help" ? null : newerInRepo();
 handler();
 if (notice) note(`\n${notice}`);

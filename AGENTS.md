@@ -84,4 +84,4 @@ The owner will name libraries they like. For each one:
 
 ## Using Kiln in a project
 
-Run `kiln install <theme>` in the project's root; `packages/kiln/README.md` explains what it does. In the project, agents find components with `npx kiln search` and read `node_modules/@kiln/ui/llms.txt`.
+Run `kiln install <theme>` in the project's root; `packages/kiln/README.md` explains what it does. In the project, agents read `node_modules/@kiln/ui/llms.txt` and run the project's own copy of the CLI, such as `pnpm exec kiln search`. The Kiln section that `kiln install` writes names the right command for the package manager. Never write a bare `npx kiln` in docs or notes: if the project's copy is missing, npx downloads and runs whatever package on npm is called `kiln`.
