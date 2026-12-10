@@ -2,7 +2,8 @@
  * Kiln · Porcelain · Message
  * Ported from beUI (https://github.com/starc007/ui-components), components/agents/message.tsx @ 76c1804.
  * Copyright (c) 2026 Saurabh Chauhan. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
- * Also from beUI, components/agents/message-bubble.tsx and components/agents/streaming-response.tsx (the actions row) @ 76c1804.
+ * Also from beUI (https://github.com/starc007/ui-components), components/agents/message-bubble.tsx @ 76c1804. Copyright (c) 2026 Saurabh Chauhan.
+ * Also from beUI (https://github.com/starc007/ui-components), components/agents/streaming-response.tsx (the actions row) @ 76c1804. Copyright (c) 2026 Saurabh Chauhan.
  * Changed for Kiln: one component instead of beUI's compound parts; tokens and utilities; plain English label props
  * instead of beUI's translation helpers; a bubble for the person and flowing text for the assistant; avatar, name and
  * time; copy, regenerate, thumbs up and down and edit, shown on hover and on keyboard focus (and always on touch

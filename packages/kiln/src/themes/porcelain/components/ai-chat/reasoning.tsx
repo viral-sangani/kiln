@@ -2,7 +2,8 @@
  * Kiln · Porcelain · Reasoning
  * Ported from beUI (https://github.com/starc007/ui-components), components/agents/loading-states/reasoning-text.tsx @ 76c1804.
  * Copyright (c) 2026 Saurabh Chauhan. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
- * Also from beUI, components/agents/loading-states/thinking-shimmer.tsx and lib/text-shimmer.ts @ 76c1804.
+ * Also from beUI (https://github.com/starc007/ui-components), components/agents/loading-states/thinking-shimmer.tsx @ 76c1804. Copyright (c) 2026 Saurabh Chauhan.
+ * Also from beUI (https://github.com/starc007/ui-components), lib/text-shimmer.ts @ 76c1804. Copyright (c) 2026 Saurabh Chauhan.
  * Changed for Kiln: a disclosure that holds the model's reasoning instead of a status line of cycling phrases;
  * "Thinking…" with beUI's shimmer sweep, drawn in Kiln's ink tokens, while it works, then "Thought for 12 s" from the
  * duration you pass or its own clock; open, defaultOpen and onOpenChange; the change is announced once. With reduced
