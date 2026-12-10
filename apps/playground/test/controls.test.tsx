@@ -320,6 +320,16 @@ describe("Slider", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("shows the focus ring once the keyboard moves a thumb a pointer focused", () => {
+    render(still(<Slider label="Volume" defaultValue={40} />));
+    const thumb = screen.getByRole("slider", { name: "Volume" });
+    act(() => thumb.focus({ focusVisible: false } as FocusOptions));
+    fireEvent.keyDown(thumb, { key: "ArrowRight" });
+    expect(thumb.hasAttribute("data-keyboard")).toBe(true);
+    fireEvent.blur(thumb);
+    expect(thumb.hasAttribute("data-keyboard")).toBe(false);
+  });
+
   it("follows a controlled value", () => {
     function Controlled() {
       const [value, setValue] = useState(5);

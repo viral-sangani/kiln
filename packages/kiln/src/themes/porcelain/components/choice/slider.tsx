@@ -217,6 +217,8 @@ interface ThumbProps {
   labelledBy?: string;
   active: boolean;
   lifted: boolean;
+  /** Moved with the keyboard since it took focus: the ring shows even when a pointer focused it first. */
+  keyboard: boolean;
   bubble: boolean;
   guide: boolean;
   disabled: boolean;
@@ -231,7 +233,7 @@ const bubbleRest = { opacity: 1, scale: 1, y: 0 };
 const bubbleOut = { opacity: 0, scale: 0.8, y: 4, transition: { duration: durations.instant, ease: out } };
 
 /** A thumb rides a layer as wide as the track, so a percentage transform places it without measuring. */
-function Thumb({ index, shown, value, text, low, high, name, labelledBy, active, lifted, bubble, guide, disabled, reduce, onKeyDown, onFocus, onBlur }: ThumbProps) {
+function Thumb({ index, shown, value, text, low, high, name, labelledBy, active, lifted, keyboard, bubble, guide, disabled, reduce, onKeyDown, onFocus, onBlur }: ThumbProps) {
   const x = useTransform(shown, (at) => `${at - 100}%`);
   return (
     <motion.div className="absolute inset-0" style={{ x, zIndex: active ? 2 : 1 }}>
@@ -257,13 +259,14 @@ function Thumb({ index, shown, value, text, low, high, name, labelledBy, active,
         aria-valuetext={text}
         aria-orientation="horizontal"
         aria-disabled={disabled || undefined}
+        data-keyboard={keyboard || undefined}
         initial={false}
         animate={{ scale: lifted ? 1.16 : 1 }}
         transition={reduce ? { duration: 0 } : springs.snap}
         onKeyDown={onKeyDown}
         onFocus={onFocus}
         onBlur={onBlur}
-        className={`pointer-events-auto absolute right-0 top-1/2 size-5 -translate-y-1/2 translate-x-1/2 rounded-full bg-on-spotlight shadow-button outline-none ring-1 ring-ink/15 after:absolute after:-inset-1 after:rounded-full after:content-[''] focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
+        className={`pointer-events-auto absolute right-0 top-1/2 size-5 -translate-y-1/2 translate-x-1/2 rounded-full bg-on-spotlight shadow-button outline-none ring-1 ring-ink/15 after:absolute after:-inset-1 after:rounded-full after:content-[''] focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page data-keyboard:ring-2 data-keyboard:ring-signal data-keyboard:ring-offset-2 data-keyboard:ring-offset-page ${
           disabled ? "cursor-not-allowed" : lifted ? "cursor-grabbing" : "cursor-grab"
         }`}
       />
@@ -648,6 +651,7 @@ export function Slider<T extends SliderValue = number>({
                   labelledBy={label ? labelId : undefined}
                   active={lastActive === index}
                   lifted={dragging === index}
+                  keyboard={keyFocus === index}
                   bubble={bubbleMode === "always" || (bubbleMode === "auto" && (dragging === index || keyFocus === index || linger === index))}
                   guide={bins > 0}
                   disabled={disabled}
