@@ -256,6 +256,12 @@ Small charts for dashboards: bars, grouped bars, donuts, rings.
 - [Grouped bar](grouped-bar.md) (GroupedBar): Side-by-side bars for a few series across categories, with a tooltip per group.
 - [Donut chart](donut-chart.md) (DonutChart): Shares of a whole as a ring; point at or pin a slice to read it in the centre.
 - [Ring stats](ring-stats.md) (RingStats): Progress towards two or three goals as nested rings, with a check once a goal is met.
+- [Streamgraph](streamgraph.md) (Streamgraph): Stacked areas flowing around a centre line, showing how the mix of several parts changes over time.
+- [Brush chart](brush-chart.md) (BrushChart): A detail line chart over an overview of the whole series, with a window you drag or resize to zoom.
+- [Ridgeline](ridgeline.md) (Ridgeline): Overlapping distribution curves, one per category, to compare the shape of many groups at a glance.
+- [Waffle chart](waffle-chart.md) (WaffleChart): A 10 × 10 grid of cells where each part of a whole fills its share, one cell per percent.
+- [Slope chart](slope-chart.md) (SlopeChart): Before and after values for several items joined by lines, showing who rose, who fell and how ranks changed.
+- [Funnel chart](funnel-chart.md) (FunnelChart): Conversion stages narrowing from first visit to purchase, with each stage's count and the rate between stages.
 
 ### AI chat
 
