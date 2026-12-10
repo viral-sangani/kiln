@@ -1,0 +1,108 @@
+# Password input
+
+Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
+
+A password field with a show toggle, a four-step strength meter and rules that tick off as you type.
+
+```tsx
+import { PasswordInput, DEFAULT_PASSWORD_RULES } from "@kiln/ui/porcelain";
+```
+
+Search words: password, show password, strength meter, sign up, password rules.
+
+## Example
+
+```tsx
+"use client";
+
+import { Button, PasswordInput, type PasswordStrength } from "@kiln/ui/porcelain";
+import { useState } from "react";
+
+export default function PasswordInputDemo() {
+  const [strength, setStrength] = useState<PasswordStrength>("empty");
+  const [created, setCreated] = useState(false);
+  const ready = strength === "good" || strength === "strong";
+  return (
+    <form
+      className="flex w-full max-w-[320px] flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (ready) setCreated(true);
+      }}
+    >
+      <PasswordInput
+        label="Create a password"
+        name="new-password"
+        onStrengthChange={(s) => {
+          setStrength(s);
+          setCreated(false);
+        }}
+      />
+      <Button type="submit" disabled={!ready}>
+        Create account
+      </Button>
+      <p role="status" className="text-label text-positive-ink">
+        {created ? "Account created. Check your inbox to confirm your email." : ""}
+      </p>
+    </form>
+  );
+}
+```
+
+## API
+
+### PasswordInput
+
+`PasswordInput(props: PasswordInputProps)`. Defaults: `rules = DEFAULT_PASSWORD_RULES`, `meter = true`, `defaultVisible = false`, `className = ""`, `placeholder = "Create a password"`.
+
+```ts
+export interface PasswordInputProps extends Omit<ComponentProps<"input">, "type" | "size" | "value" | "defaultValue"> {
+  label?: ReactNode;
+  /** Helper text under the field. An error message takes its place. */
+  hint?: ReactNode;
+  /** Error message under the field. Setting it turns the field red. */
+  error?: ReactNode;
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  /** Live rules under the meter. Defaults to 12+ characters, a number or symbol, and not a common password. */
+  rules?: PasswordRule[];
+  /** Show the 4-step meter and the rules. Turn it off on a sign-in form. */
+  meter?: boolean;
+  /** Called whenever the strength level changes. */
+  onStrengthChange?: (strength: PasswordStrength) => void;
+  /** Start with the password shown. */
+  defaultVisible?: boolean;
+  /** Class for the wrapper that holds the label, the field, the meter and the rules. */
+  className?: string;
+}
+```
+
+### Also exported
+
+```ts
+const DEFAULT_PASSWORD_RULES: PasswordRule[] = [
+  { label: "At least 12 characters", test: (v) => v.length >= 12 },
+  { label: "One number or symbol", test: (v) => /[\d\W_]/.test(v) },
+  {
+    label: "Not a common password",
+    test: (v) => {
+      const s = v.toLowerCase();
+      return v.length >= 8 && !COMMON.some((c) => s.includes(c)) && !/^(.)\1+$/.test(s);
+    },
+  },
+]
+```
+
+### Types
+
+```ts
+export type PasswordStrength = "empty" | "weak" | "fair" | "good" | "strong";
+
+export interface PasswordRule {
+  label: string;
+  test: (value: string) => boolean;
+}
+```
+
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/password-input.tsx`. Live demo: the playground (`pnpm dev`), Text entry.

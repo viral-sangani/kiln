@@ -1,0 +1,102 @@
+/*
+ * Kiln's shared theme layer, imported by every theme's styles.css. It maps the --kiln-* token vocabulary
+ * onto Tailwind v4 theme namespaces, so components (and your own markup) use utilities such as bg-panel,
+ * text-ink-muted, rounded-panel, shadow-floating and text-label. Each theme supplies the values in its own
+ * tokens.css. `inline` makes each utility read the raw token directly, so overriding a token on any element
+ * rethemes that subtree at runtime.
+ *
+ * The comment on each line is the token's role in every theme; scripts/catalog.mjs turns them into the token
+ * reference agents read (`kiln tokens`), so keep one on every line.
+ */
+
+@theme inline {
+  /* Colours: bg-*, text-*, border-*, ring-*, fill-*, stroke-* ... */
+  --color-page: var(--kiln-page); /* app background */
+  --color-backdrop: var(--kiln-backdrop); /* area behind a group of panels */
+  --color-panel: var(--kiln-panel); /* cards, fields and sheets */
+  --color-float: var(--kiln-float); /* menus and popovers over a panel */
+  --color-inset: var(--kiln-inset); /* sunken area inside a panel */
+  --color-tint: var(--kiln-tint); /* neutral control fill, hover wells */
+  --color-rail: var(--kiln-rail); /* tracks for bars, sliders and meters */
+  --color-rail-strong: var(--kiln-rail-strong); /* off-state tracks, emphasised rails */
+  --color-ink: var(--kiln-ink); /* primary text and icons */
+  --color-ink-muted: var(--kiln-ink-muted); /* secondary text */
+  --color-ink-faint: var(--kiln-ink-faint); /* hints, placeholders, tertiary text */
+  --color-line: var(--kiln-line); /* control outlines and dividers */
+  --color-line-soft: var(--kiln-line-soft); /* outline buttons, subtle separators */
+  --color-line-faint: var(--kiln-line-faint); /* hairlines on floating layers */
+  --color-signal: var(--kiln-signal); /* the one accent: selection, focus, current item, first data series */
+  --color-signal-wash: var(--kiln-signal-wash); /* accent background tint */
+  --color-signal-ink: var(--kiln-signal-ink); /* accent text, readable on signal-wash */
+  --color-positive: var(--kiln-positive); /* success: icons, dots, bars */
+  --color-positive-wash: var(--kiln-positive-wash); /* success background tint */
+  --color-positive-ink: var(--kiln-positive-ink); /* success text, readable on positive-wash */
+  --color-caution: var(--kiln-caution); /* warning: icons, dots, bars */
+  --color-caution-wash: var(--kiln-caution-wash); /* warning background tint */
+  --color-caution-ink: var(--kiln-caution-ink); /* warning text, readable on caution-wash */
+  --color-critical: var(--kiln-critical); /* error: icons, dots, bars */
+  --color-critical-wash: var(--kiln-critical-wash); /* error background tint */
+  --color-critical-ink: var(--kiln-critical-ink); /* error text, readable on critical-wash */
+  --color-critical-solid: var(--kiln-critical-solid); /* destructive button fill, under white text */
+  --color-contrast: var(--kiln-contrast); /* inverted fill: primary buttons, tooltips */
+  --color-on-contrast: var(--kiln-on-contrast); /* text on contrast */
+  --color-spotlight: var(--kiln-spotlight); /* dark feature band that stays dark in both modes */
+  --color-on-spotlight: var(--kiln-on-spotlight); /* text on spotlight */
+  --color-scrim: var(--kiln-scrim); /* dims the page behind a dialog or drawer */
+  --color-ai: var(--kiln-ai); /* AI accent: generated content, model activity */
+  --color-ai-wash: var(--kiln-ai-wash); /* AI background tint */
+  --color-ai-ink: var(--kiln-ai-ink); /* AI text, readable on ai-wash */
+  --color-viz-1: var(--kiln-viz-1); /* chart series 1 (the accent) */
+  --color-viz-2: var(--kiln-viz-2); /* chart series 2 */
+  --color-viz-3: var(--kiln-viz-3); /* chart series 3 */
+  --color-viz-4: var(--kiln-viz-4); /* chart series 4 */
+  --color-viz-5: var(--kiln-viz-5); /* chart series 5 */
+  --color-code-keyword: var(--kiln-code-keyword); /* code keywords */
+  --color-code-string: var(--kiln-code-string); /* code strings */
+
+  /* Radii: rounded-* */
+  --radius-micro: var(--kiln-radius-micro); /* ticks, chart bars */
+  --radius-mini: var(--kiln-radius-mini); /* swatches, small marks */
+  --radius-key: var(--kiln-radius-key); /* keycaps */
+  --radius-chip: var(--kiln-radius-chip); /* chips and tags */
+  --radius-control-xs: var(--kiln-radius-control-xs); /* 28 px controls */
+  --radius-control-sm: var(--kiln-radius-control-sm); /* 32 px controls */
+  --radius-control: var(--kiln-radius-control); /* 36 to 40 px controls */
+  --radius-control-lg: var(--kiln-radius-control-lg); /* 48 px controls */
+  --radius-menu: var(--kiln-radius-menu); /* menus and popovers */
+  --radius-nested: var(--kiln-radius-nested); /* cards inside cards */
+  --radius-panel: var(--kiln-radius-panel); /* cards and panels */
+  --radius-panel-lg: var(--kiln-radius-panel-lg); /* large sheets */
+
+  /* Elevation: shadow-* */
+  --shadow-resting: var(--kiln-shadow-resting); /* cards and panels at rest */
+  --shadow-floating: var(--kiln-shadow-floating); /* menus, popovers, dialogs */
+  --shadow-control: var(--kiln-shadow-control); /* outlined fields and controls */
+  --shadow-hairline: var(--kiln-shadow-hairline); /* a 1 px edge on floating layers */
+  --shadow-button: var(--kiln-shadow-button); /* secondary buttons */
+  --shadow-button-primary: var(--kiln-shadow-button-primary); /* the primary button */
+
+  /* Easing: ease-* */
+  --ease-glide: var(--kiln-ease-out); /* things arriving or settling */
+  --ease-sway: var(--kiln-ease-in-out); /* things moving from one place to another */
+}
+
+/* Type scale: text-*. In rem so it follows the reader's font size. Line height is set per use with
+   leading-*, so these carry none and inherit when a component does not set one. */
+@theme {
+  --text-micro: 0.6875rem; /* 11 */
+  --text-caption: 0.75rem; /* 12 */
+  --text-label: 0.8125rem; /* 13 */
+  --text-body: 0.875rem; /* 14 */
+  --text-body-lg: 0.9375rem; /* 15 */
+  --text-lead: 1rem; /* 16 */
+  --text-title-sm: 1.125rem; /* 18 */
+  --text-title: 1.25rem; /* 20 */
+  --text-heading: 1.5rem; /* 24 */
+  --text-display-sm: 1.75rem; /* 28 */
+  --text-display: 2rem; /* 32 */
+  --text-display-lg: 2.25rem; /* 36 */
+}
+
+/* Dark mode follows a `dark` class on any ancestor, in every theme. */
+@custom-variant dark (&:where(.dark, .dark *));

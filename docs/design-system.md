@@ -1,6 +1,6 @@
 # Kiln design system
 
-Kiln is a personal React component kit. Part 1 records how UI Stacks' free components are built; that study shaped Kiln. Part 2 is the set of rules Kiln follows, with its own tokens and names. Where the two differ, Part 2 wins.
+Kiln is a personal React component kit, organised in themes. Part 1 records how UI Stacks' free components are built; that study shaped Kiln and its first theme, Porcelain. Part 2 is the set of rules every Kiln theme follows, with Kiln's own tokens and names. Where the two differ, Part 2 wins.
 
 ## Part 1 · What UI Stacks does
 
@@ -38,9 +38,19 @@ Studied at commit `71248f2` (72 free components, MIT). Counts come from that che
 
 ## Part 2 · Kiln's rules
 
+### Themes
+
+A theme is one visual language: its token values, its components and blocks, and its `theme.json` (summary, what it is best for, look, dials, styling guidance and sources). Themes live in `packages/kiln/src/themes/<theme>/`. A project imports one theme's `styles.css` and its components from `@kiln/ui/<theme>`. All themes share:
+
+- the categories (`apps/playground/src/demos/types.ts`), so things are filed in the same place;
+- the token vocabulary below, so the same utilities work in every theme;
+- component names and core props where two themes have the same thing. Switching a project's theme should then mostly mean changing the import path.
+
+Themes are named after materials that go through a kiln. Porcelain is the first.
+
 ### Tokens
 
-Kiln's tokens live in `packages/kiln/src/styles/tokens.css` as `--kiln-*` variables. They are OKLCH, so lightness and chroma stay even across hues. `theme.css` exposes them to Tailwind without the prefix: `--kiln-panel` becomes `bg-panel`, `--kiln-radius-control` becomes `rounded-control`, `--kiln-shadow-resting` becomes `shadow-resting`.
+Kiln has one token vocabulary, shared by every theme. `packages/kiln/src/core/theme.css` maps each `--kiln-*` variable to a Tailwind utility without the prefix: `--kiln-panel` becomes `bg-panel`, `--kiln-radius-control` becomes `rounded-control`, `--kiln-shadow-resting` becomes `shadow-resting`. The comment on each line gives the token's role, and the catalog turns those comments into the reference agents read (`kiln tokens`). Each theme sets the values in its own `tokens.css`. Porcelain's are OKLCH, so lightness and chroma stay even across hues.
 
 | Role | Kiln token | UI Stacks name |
 | --- | --- | --- |
@@ -65,7 +75,7 @@ Kiln's tokens live in `packages/kiln/src/styles/tokens.css` as `--kiln-*` variab
 - Status colours mean status only. Never use them to brand a section.
 - `--kiln-signal-hue` (default 232) re-hues the accent family in both modes. After you change it, run `pnpm check:contrast --hue <deg>`.
 
-**Radius.** Every radius is `calc(N px × var(--kiln-roundness))`. Setting roundness to 0 squares the whole kit, and 1.8 rounds it.
+**Radius.** Every radius is `calc(N px × var(--kiln-roundness))`. The sizes below are Porcelain's. Setting roundness to 0 squares the whole kit, and 1.8 rounds it.
 
 | Token | px | Use |
 | --- | --- | --- |
@@ -88,15 +98,15 @@ Kiln's tokens live in `packages/kiln/src/styles/tokens.css` as `--kiln-*` variab
 
 Spacing stays on Tailwind's 4 px scale. Numbers that change or line up use `tabular-nums`.
 
-**Motion** (`@kiln/ui/tokens`): `springs.glide` (420/34, the default), `springs.snap` (520/34, small things that pop), `springs.wobble` (600/18, playful, use sparingly). `durations` run instant 100, fast 150, base 200 and slow 300 ms. `easings.out` is `[0.22, 1, 0.36, 1]`. Every animated component calls the shared `useReduceMotion()` hook. It honours the OS setting and `<MotionConfig reducedMotion="always">`, and it falls back to opacity or instant changes.
+**Motion** (`@kiln/ui`, shared by every theme): `springs.glide` (420/34, the default), `springs.snap` (520/34, small things that pop), `springs.wobble` (600/18, playful, use sparingly). `durations` run instant 100, fast 150, base 200 and slow 300 ms. `easings.out` is `[0.22, 1, 0.36, 1]`. Every animated component calls the shared `useReduceMotion()` hook. It honours the OS setting and `<MotionConfig reducedMotion="always">`, and it falls back to opacity or instant changes.
 
 ### Dark mode and theming
 
-Add `.dark` to any ancestor (Kiln's `dark:` variant is `&:where(.dark, .dark *)`). Tokens swap and `color-scheme` follows. Apply the theme before first paint (see `apps/playground/index.html`). To retheme, override `--kiln-*` variables after importing `@kiln/ui/styles.css`, or turn the two dials, `--kiln-signal-hue` and `--kiln-roundness`.
+Add `.dark` to any ancestor (Kiln's `dark:` variant is `&:where(.dark, .dark *)`). Tokens swap and `color-scheme` follows. Apply the theme before first paint (see `apps/playground/index.html`). To retheme, override `--kiln-*` variables after importing the theme's `@kiln/ui/<theme>/styles.css`, or turn its dials. Porcelain has two: `--kiln-signal-hue` and `--kiln-roundness`.
 
 ### Component API
 
-1. **One module per component**, with `"use client"` as its first statement. Shared code lives in `src/lib` and `src/tokens`, never copied between files.
+1. **One module per component**, with `"use client"` as its first statement. Shared code lives in `src/core`, never copied between files.
 2. **Props extend the native element** (`Omit<ComponentProps<"button">, …>`), and the consumer's `className` comes last.
 3. **Shared axes**: `variant`, `size` (`xs` to `xl` = 28 to 48 px), `shape` (`pill` | `rounded`, or `circle` | `square`), `tone` (`neutral` | `accent` | `success` | `warning` | `danger`). Each one is a string union with a lookup map.
 4. **State comes in pairs**: `value` / `defaultValue` / `onValueChange`, and likewise `checked`, `open`, `status`. A component works both controlled and uncontrolled.
@@ -119,7 +129,9 @@ Add `.dark` to any ancestor (Kiln's `dark:` variant is `&:where(.dark, .dark *)`
 | --- | --- |
 | Types (TypeScript 7, strict) | `pnpm typecheck` |
 | Contrast of every token pair, Badge tones and Avatar initials, Light and Dark | `pnpm check:contrast` (add `--hue <deg>` for other hues) |
-| Every `--kiln-*` a source file reads, including names built at runtime, exists | `packages/kiln/test/tokens.test.ts` |
+| Every `--kiln-*` a source file reads, including names built at runtime, exists in every theme | `packages/kiln/test/tokens.test.ts` |
+| The agent catalog (llms.txt, the per-item pages, catalog.json) matches the source, and every example typechecks | `pnpm catalog:check` |
+| The `kiln` CLI finds components by the words people use, and resolves slugs, names and exports | `packages/kiln/test/cli.test.ts` |
 | Every demo mounts in Light and Dark, with and without motion, error-free, and passes axe (WCAG 2.2 A/AA) | `apps/playground/test/demos.test.tsx` |
 | Opened states and transitions (lists, drawers, an empty search, a run leaving Done) pass axe | `apps/playground/test/open-states.test.tsx` |
 | The whole page passes axe with every demo at once (duplicate ids, landmarks), and the theme toggle and token dials reach `<html>` | `apps/playground/test/app.test.tsx` |

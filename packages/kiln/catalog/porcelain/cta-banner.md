@@ -1,0 +1,81 @@
+# CTA banner
+
+Porcelain theme · Marketing · component · ported from UI Stacks (MIT)
+
+The closing call to action of a page, on a card with a soft light travelling around its edge.
+
+```tsx
+import { CtaBanner } from "@kiln/ui/porcelain";
+```
+
+Search words: call to action, CTA, signup section, footer CTA, conversion, banner.
+
+## Example
+
+```tsx
+"use client";
+
+import { CtaBanner } from "@kiln/ui/porcelain";
+import { useState } from "react";
+
+// ─── CTA banner ─────────────────────────────────────────────────────────────────────────────────
+export default function CtaBannerDemo() {
+  const [note, setNote] = useState("");
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <CtaBanner
+        eyebrow="Kiln for teams"
+        title="Ship your next screen in an afternoon"
+        description="Every component in Light and Dark, wired to one set of tokens."
+        primary={{ label: "Start free trial", onClick: () => setNote("Workspace created. Your 14-day team trial has started.") }}
+        secondary={{ label: "Book a demo", onClick: () => setNote("Thanks. We'll email you a time within one working day.") }}
+      />
+      <p role="status" className="min-h-5 px-1 text-label leading-5 text-ink-muted">
+        {note}
+      </p>
+    </div>
+  );
+}
+```
+
+## API
+
+### CtaBanner
+
+The closing call to action of a page: headline, one line and two buttons on a card whose 1 px edge carries a soft
+light that travels slowly around it. The light is three stacked dashes of the same edge path (narrow and bright
+over wide and faint, plus a blurred glow), centred on one point, so its ends fade instead of stopping hard.
+
+`CtaBanner(props: CtaBannerProps)`. Defaults: `paused = false`, `lapDuration = 9000`, `headingLevel = 2`, `className = ""`.
+
+```ts
+export interface CtaBannerProps {
+  /** A short line above the headline. */
+  eyebrow?: ReactNode;
+  title: ReactNode;
+  /** One line under the headline. */
+  description?: ReactNode;
+  primary: CtaAction;
+  secondary?: CtaAction;
+  /** Holds the light where it is (also stopped under reduced motion). */
+  paused?: boolean;
+  /** One lap of the light around the edge, in ms. Default 9000. */
+  lapDuration?: number;
+  /** Heading level of the headline. Default 2. */
+  headingLevel?: 2 | 3;
+  className?: string;
+}
+```
+
+### Types
+
+```ts
+export interface CtaAction {
+  label: ReactNode;
+  /** Renders a link; without it the action is a button. */
+  href?: string;
+  onClick?: (event: MouseEvent<HTMLElement>) => void;
+}
+```
+
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/cta-banner.tsx`. Live demo: the playground (`pnpm dev`), Marketing.

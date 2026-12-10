@@ -1,0 +1,55 @@
+# Profit and loss
+
+Porcelain theme · Blocks · block · original Kiln work
+
+Net sales, costs, profit and margin with trends, over month-by-month net sales against costs.
+
+```tsx
+import { ProfitAndLoss } from "@kiln/ui/porcelain/blocks";
+```
+
+Search words: P&L, finance dashboard, revenue and costs, margin, profit, monthly chart.
+
+## Example
+
+```tsx
+import { ProfitAndLoss } from "@kiln/ui/porcelain/blocks";
+
+export default function ProfitAndLossExample() {
+  return (
+    <ProfitAndLoss
+      headingLevel={3}
+      months={["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]}
+      revenue={[142_000, 151_500, 148_200, 163_900, 171_400, 184_300]}
+      costs={[104_300, 108_900, 110_200, 114_600, 117_800, 121_500]}
+    />
+  );
+}
+```
+
+## API
+
+### ProfitAndLoss
+
+`ProfitAndLoss(props: ProfitAndLossProps)`. Defaults: `currency = "USD"`, `locale = "en-US"`, `title = "Profit and loss"`, `headingLevel = 2`, `className = ""`.
+
+```ts
+export interface ProfitAndLossProps {
+  /** Month labels, oldest first, e.g. "Jul". The last one is the month the figures describe. */
+  months: string[];
+  /** Net sales per month, in `currency`. */
+  revenue: number[];
+  /** Total costs per month, in `currency`. */
+  costs: number[];
+  currency?: string;
+  locale?: string;
+  title?: ReactNode;
+  /** Muted line under the title. Defaults to "<last month> vs <the month before>". */
+  description?: ReactNode;
+  action?: ReactNode;
+  headingLevel?: HeadingLevel;
+  className?: string;
+}
+```
+
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/profit-and-loss.tsx`. Live demo: the playground (`pnpm dev`), Blocks.

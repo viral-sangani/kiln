@@ -1,0 +1,11 @@
+/* Page styles shared by every theme's playground entry. They read only Kiln's shared token vocabulary. */
+html {
+  background: var(--kiln-page);
+  color: var(--kiln-ink);
+  -webkit-font-smoothing: antialiased;
+  scroll-padding-top: 88px;
+}
+
+body {
+  margin: 0;
+}

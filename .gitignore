@@ -6,3 +6,9 @@ coverage
 .env*
 .vite
 test-results
+
+# Packed tarballs (node packages/kiln/bin/kiln.mjs pack)
+*.tgz
+
+# Scratch output (scripts/catalog.mjs typechecks the examples in apps/playground/.cache)
+.cache/

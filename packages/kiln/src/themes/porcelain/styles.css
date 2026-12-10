@@ -1,0 +1,16 @@
+/*
+ * Kiln · Porcelain theme stylesheet. Import it once, right after Tailwind:
+ *
+ *   @import "tailwindcss";
+ *   @import "@kiln/ui/porcelain/styles.css";
+ *
+ * It brings Kiln's shared Tailwind mapping and dark variant (core/theme.css) and Porcelain's token values
+ * (tokens.css), and registers this theme's files as a Tailwind source, so every class its components and
+ * blocks use is generated.
+ */
+
+@import "../../core/theme.css";
+@import "./tokens.css";
+
+/* Scan this theme's compiled components and blocks (relative to this file) for class names. */
+@source "./";

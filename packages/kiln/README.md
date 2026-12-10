@@ -1,0 +1,59 @@
+# @kiln/ui
+
+Kiln is a personal React component SDK. It holds ready-made components and page blocks, grouped in themes, for React 19, Tailwind CSS 4 and Motion. A project uses one theme.
+
+**Agents:** read [`llms.txt`](llms.txt) first: it is the whole index in one page. Then run `npx kiln search "<what you need>"` and `npx kiln show <name>`.
+
+## Add it to a project
+
+From the project's root, with the Kiln repo on the machine:
+
+```bash
+kiln install porcelain
+```
+
+This does the following:
+- Builds Kiln and packs it into `vendor/kiln-ui-<version>-<hash>.tgz`. Commit `vendor/`, because deploys install from it.
+- Installs the tarball with the project's package manager, and adds `motion` if it is missing.
+- Sets `"kiln": { "theme": "porcelain" }` in package.json.
+- Imports `@kiln/ui/porcelain/styles.css` right after `@import "tailwindcss";`.
+- Adds a short Kiln section to AGENTS.md (or CLAUDE.md), so the project's agents know to use it.
+
+To update Kiln in the project later, run the same command again. `kiln setup porcelain` prints the steps if you prefer to do them by hand.
+
+Kiln needs React 19 and `react-dom` 19, Motion 14 (`motion`), and Tailwind CSS 4 (with `@tailwindcss/vite` or `@tailwindcss/postcss`).
+
+## Use it
+
+```css
+/* the root stylesheet */
+@import "tailwindcss";
+@import "@kiln/ui/porcelain/styles.css";
+```
+
+```tsx
+import { Button, Combobox } from "@kiln/ui/porcelain";   // components, tree-shaken
+import { AppShell, Panel } from "@kiln/ui/porcelain/blocks";   // page sections
+import { springs, useReduceMotion } from "@kiln/ui";           // shared motion helpers
+```
+
+- **Dark mode:** the `dark` class on `<html>`.
+- **Your own markup:** use the token utilities (`bg-panel`, `text-ink-muted`, `border-line`, `rounded-panel`, `shadow-resting`...). `npx kiln tokens` lists them with the theme's rules.
+- **Retheming:** override any `--kiln-*` variable after the import, or turn a theme's dials, such as `--kiln-signal-hue`.
+- **Server Components:** every component module starts with `"use client"`.
+
+## Find components
+
+| Command | What it does |
+| --- | --- |
+| `npx kiln search <words>` | Ranked matches, including synonyms (dropdown finds Combobox) |
+| `npx kiln show <name>` | Import line, a working example, props with defaults, types |
+| `npx kiln list` | Every component and block, one line each |
+| `npx kiln themes` | The themes, and what each is best for |
+| `npx kiln tokens` | Utilities and styling rules for your own markup |
+
+Each item's page is also in [`catalog/<theme>/<slug>.md`](catalog/), and each theme's in `catalog/<theme>/README.md`.
+
+## License
+
+Kiln's own code: MIT ([LICENSE](LICENSE)). The Porcelain components are ported from UI Stacks' free components, also MIT; their notice is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and in each ported file's header.

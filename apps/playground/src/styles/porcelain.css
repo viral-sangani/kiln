@@ -1,0 +1,8 @@
+/* The playground in the Porcelain theme: Tailwind, the theme's stylesheet, then the playground's own page styles.
+   Each theme has an entry like this one, and only the chosen theme's entry loads (see src/demos/index.ts). */
+@import "tailwindcss";
+@import "@kiln/ui/porcelain/styles.css";
+@import "./base.css";
+
+/* The playground's own markup (App.tsx and the demos) lives under src/. */
+@source "../";

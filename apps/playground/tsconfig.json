@@ -3,11 +3,13 @@
   "compilerOptions": {
     "noEmit": true,
     "types": ["node", "vite/client", "vitest/globals"],
+    "resolveJsonModule": true,
+    // vitest.config.ts imports "./vite.config.ts" with its extension, which Vite's native config loader needs.
+    "allowImportingTsExtensions": true,
+    // "@kiln/ui" is the shared core; "@kiln/ui/<theme>/..." maps onto packages/kiln/src/themes/<theme>/...
     "paths": {
       "@kiln/ui": ["../../packages/kiln/src/index.ts"],
-      "@kiln/ui/blocks": ["../../packages/kiln/src/blocks/index.ts"],
-      "@kiln/ui/tokens": ["../../packages/kiln/src/tokens/index.ts"],
-      "@kiln/ui/components/*": ["../../packages/kiln/src/components/*"]
+      "@kiln/ui/*": ["../../packages/kiln/src/themes/*"]
     }
   },
   "include": ["src", "test", "vite.config.ts", "vitest.config.ts"]

@@ -1,0 +1,149 @@
+# Textarea
+
+Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
+
+A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
+
+```tsx
+import { Textarea } from "@kiln/ui/porcelain";
+```
+
+Search words: textarea, multiline, comment box, message, auto-resize, character count.
+
+## Example
+
+```tsx
+"use client";
+
+import { Button, IconButton, Textarea } from "@kiln/ui/porcelain";
+import { Bold, Italic, List } from "lucide-react";
+import { useRef, useState } from "react";
+
+const REPLY =
+  "Hi Dana, thanks for flagging the duplicate charge. I’ve refunded $48.00 to the card ending 4417, so it should land in 3–5 business days.";
+
+const LIMIT = 280;
+
+export default function TextareaDemo() {
+  const field = useRef<HTMLTextAreaElement>(null);
+  const [text, setText] = useState(REPLY);
+  const [sent, setSent] = useState(false);
+
+  const edit = (next: string, caret: [number, number]) => {
+    const el = field.current;
+    if (!el || next.length > LIMIT) return;
+    setText(next);
+    setSent(false);
+    // Once React has written the new text, put the selection back around the same words.
+    requestAnimationFrame(() => el.setSelectionRange(caret[0], caret[1]));
+  };
+  // Wraps the selection in a Markdown mark.
+  const wrap = (mark: string) => {
+    const el = field.current;
+    if (!el) return;
+    const [a, b] = [el.selectionStart, el.selectionEnd];
+    edit(text.slice(0, a) + mark + text.slice(a, b) + mark + text.slice(b), [a + mark.length, b + mark.length]);
+  };
+  // Starts the current line with "- ".
+  const bullet = () => {
+    const el = field.current;
+    if (!el) return;
+    const at = el.selectionStart;
+    const line = text.lastIndexOf("\n", at - 1) + 1;
+    edit(`${text.slice(0, line)}- ${text.slice(line)}`, [at + 2, at + 2]);
+  };
+
+  return (
+    <div className="flex w-full max-w-[380px] flex-col gap-3">
+      <Textarea
+        ref={field}
+        label="Reply to Dana Whitfield"
+        value={text}
+        onValueChange={(v) => {
+          setText(v);
+          setSent(false);
+        }}
+        maxLength={LIMIT}
+        maxRows={6}
+        placeholder="Write a reply…"
+        hint="Markdown works here."
+        toolbar={
+          <>
+            {/* Pressing a tool keeps focus (and the selection) in the text. */}
+            <IconButton size="xs" shape="square" aria-label="Bold" onMouseDown={(e) => e.preventDefault()} onClick={() => wrap("**")}>
+              <Bold />
+            </IconButton>
+            <IconButton size="xs" shape="square" aria-label="Italic" onMouseDown={(e) => e.preventDefault()} onClick={() => wrap("_")}>
+              <Italic />
+            </IconButton>
+            <IconButton size="xs" shape="square" aria-label="Bulleted list" onMouseDown={(e) => e.preventDefault()} onClick={bullet}>
+              <List />
+            </IconButton>
+          </>
+        }
+      />
+      <div className="flex items-center justify-between gap-3">
+        <p role="status" className="text-label text-ink-muted">
+          {sent ? "Reply sent to Dana Whitfield." : "Dana gets this by email."}
+        </p>
+        <Button
+          size="sm"
+          disabled={!text.trim()}
+          onClick={() => {
+            setSent(true);
+            setText("");
+          }}
+        >
+          Send reply
+        </Button>
+      </div>
+    </div>
+  );
+}
+```
+
+## API
+
+### Textarea
+
+`Textarea(props: TextareaProps)`. Defaults: `validation = "none"`, `variant = "outline"`, `size = "md"`, `autoGrow = true`, `maxRows = 8`, `counter = true`, `className = ""`.
+
+```ts
+export interface TextareaProps extends Omit<ComponentProps<"textarea">, "size"> {
+  label?: ReactNode;
+  /** Helper text under the field. An error message takes its place. */
+  hint?: ReactNode;
+  /** Error message under the field. Setting it turns the field red. */
+  error?: ReactNode;
+  /** Mark the field without a message. `error` wins over this. */
+  validation?: TextareaValidation;
+  /** Outline: surface with a 1 px border. Filled: a grey well that turns white on focus. */
+  variant?: TextareaVariant;
+  size?: TextareaSize;
+  /** Grow with the text from `minRows` up to `maxRows`, then scroll. Default true. */
+  autoGrow?: boolean;
+  /** Visible lines when empty. Default 3 (md) or 4 (lg). */
+  minRows?: number;
+  maxRows?: number;
+  /** Show "used/limit" in the corner when `maxLength` is set. Default true. */
+  counter?: boolean;
+  /** Buttons on the left of the footer, e.g. bold, italic, list, link. */
+  toolbar?: ReactNode;
+  /** Called with the text on every change. */
+  onValueChange?: (value: string) => void;
+  /** Class for the wrapper that holds the label, the field and the message. */
+  className?: string;
+}
+```
+
+### Types
+
+```ts
+export type TextareaSize = "md" | "lg";
+
+export type TextareaVariant = "outline" | "filled";
+
+export type TextareaValidation = "none" | "error" | "success";
+```
+
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/textarea.tsx`. Live demo: the playground (`pnpm dev`), Text entry.

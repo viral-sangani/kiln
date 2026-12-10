@@ -1,35 +1,72 @@
 import type { ReactNode } from "react";
 
+/** The shared category list. Every theme files its components under these, so agents and people find things in
+ * the same place whichever theme a project uses. `about` says what belongs in each; the catalog shows it. */
 export const CATEGORIES = [
-  { id: "actions", label: "Actions" },
-  { id: "text-entry", label: "Text entry" },
-  { id: "choice", label: "Choice" },
-  { id: "navigation", label: "Navigation" },
-  { id: "overlays", label: "Overlays" },
-  { id: "feedback", label: "Feedback" },
-  { id: "data-display", label: "Data display" },
-  { id: "charts", label: "Charts" },
-  { id: "ai-chat", label: "AI chat" },
-  { id: "ai-agents", label: "AI agents" },
-  { id: "marketing", label: "Marketing" },
-  { id: "effects", label: "Effects" },
-  { id: "blocks", label: "Blocks" },
+  { id: "actions", label: "Actions", about: "Buttons and other things you press to make something happen." },
+  { id: "text-entry", label: "Text entry", about: "Fields people type into: text, numbers, money, codes, tags, phone numbers, search." },
+  { id: "choice", label: "Choice", about: "Picking from options: checkboxes, radios, selects, switches, sliders, steppers, ratings." },
+  { id: "navigation", label: "Navigation", about: "Moving around an app: tabs, breadcrumbs, trees, accordions, pagination." },
+  { id: "overlays", label: "Overlays", about: "Layers over the page: popovers and tooltips." },
+  { id: "feedback", label: "Feedback", about: "Status and system state: alerts, badges, progress, skeletons, empty states." },
+  { id: "data-display", label: "Data display", about: "Showing data and people: avatars, numbers, code, lists, timelines, media." },
+  { id: "charts", label: "Charts", about: "Small charts for dashboards: bars, grouped bars, donuts, rings." },
+  { id: "ai-chat", label: "AI chat", about: "Pieces of AI chat and generation screens." },
+  { id: "ai-agents", label: "AI agents", about: "Pieces of AI agent screens, such as human-in-the-loop approvals." },
+  { id: "marketing", label: "Marketing", about: "Landing page sections and parts: announcement pills, CTAs, signups, stats, testimonials, changelogs." },
+  { id: "effects", label: "Effects", about: "Moments of motion: confetti, reveal effects." },
+  { id: "blocks", label: "Blocks", about: "Whole page sections built from components: an app shell and dashboard panels, plus the parts to build more." },
 ] as const;
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];
 
+/**
+ * One component's (or block's) entry in the playground. Besides the live example, it is the source of the
+ * component's catalog entry: `scripts/catalog.mjs` reads the name, summary and keywords from here and turns the
+ * render function, with the helpers it uses, into the usage example agents see.
+ */
 export interface Demo {
   /** The component's file name without extension, e.g. "split-button". Blocks use their block slug. */
   slug: string;
   /** Display name, e.g. "Split button". */
   name: string;
   category: CategoryId;
-  /** "ported": from the MIT UI Stacks set. "original": written for Kiln. */
+  /** "ported": from a third-party library (see the theme's sources). "original": written for Kiln. */
   origin: "ported" | "original";
   /** One plain sentence on what it is for. */
   summary: string;
+  /** Words someone might search for instead of the name: synonyms, common names in other libraries, use cases. */
+  keywords: string[];
   /** How much of the grid row the tile takes. Default "normal" (one column). */
   span?: "normal" | "wide" | "full";
   /** Renders the live example. Keep any state inside a small component so it stays interactive. */
   render: () => ReactNode;
+}
+
+/** The descriptor each theme ships as `@kiln/ui/<theme>/theme.json` (packages/kiln/src/themes/<theme>/theme.json). */
+export interface ThemeMeta {
+  id: string;
+  name: string;
+  /** One sentence on the look. */
+  summary: string;
+  bestFor: string[];
+  look: Record<string, string>;
+  modes: string[];
+  /** Tokens meant to be turned per project, such as the accent hue. */
+  dials: { token: string; default: string; about: string }[];
+  /** How to style your own markup so it matches the theme: which utilities to use for pages, cards, text, colour and motion. */
+  guidance: string[];
+  /** Libraries the theme's components come from, with their licenses. */
+  sources: { name: string; url: string; license: string; copyright: string; commit?: string; usedFor: string }[];
+  originals?: string;
+}
+
+/** A theme as the playground shows it: its descriptor, a demo per component and block, and its stylesheet. */
+export interface ThemeDemos {
+  /** The theme's id, as in `@kiln/ui/<id>` and `packages/kiln/src/themes/<id>`. */
+  id: string;
+  meta: ThemeMeta;
+  demos: Demo[];
+  /** Loads the playground's Tailwind entry for this theme (Tailwind, the theme's styles.css, the page styles). */
+  stylesheet: () => Promise<unknown>;
 }

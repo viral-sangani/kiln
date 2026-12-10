@@ -1,0 +1,102 @@
+# Approval with run history
+
+Porcelain theme · Blocks · block · original Kiln work
+
+An agent's request for permission next to the steps its run took. The decision is written into the history.
+
+```tsx
+import { ApprovalWithHistory } from "@kiln/ui/porcelain/blocks";
+```
+
+Search words: agent run, approval, run log, timeline, audit trail, human in the loop, steps.
+
+## Example
+
+```tsx
+import { ApprovalWithHistory } from "@kiln/ui/porcelain/blocks";
+
+export default function ApprovalDemo() {
+  return (
+    <ApprovalWithHistory
+      headingLevel={3}
+      runLabel="Run #4182"
+      runDetail="Started 10:41 AM by the billing agent"
+      visibleSteps={3}
+      steps={[
+        { id: "s1", title: "Read support ticket 8841", detail: "Customer reports two charges for one order", time: "10:41 AM" },
+        { id: "s2", title: "Looked up order #10482", detail: "payments.lookup returned two settled charges", time: "10:42 AM" },
+        { id: "s3", title: "Tried to void the second charge", detail: "It had already settled, so it can't be voided", time: "10:42 AM", status: "failed" },
+        { id: "s4", title: "Checked the refund policy", detail: "Duplicate charges are refunded in full", time: "10:43 AM" },
+        { id: "s5", title: "Notify the account manager", detail: "Not needed for refunds under $5,000", time: "10:43 AM", status: "skipped" },
+      ]}
+      request={{
+        overline: "Billing agent · Ledger",
+        title: "Refund $1,240.00 to Harbor & Pine",
+        description: "Order #10482 was charged twice on Dec 8. The agent wants to refund the second charge.",
+        risk: "high",
+        warning: "Refunds can't be reversed once sent.",
+        expiry: "Expires in 9 min",
+        details: [
+          { label: "Tool", value: "payments.refund", mono: true },
+          { label: "Amount", value: "$1,240.00" },
+          { label: "Charge", value: "ch_3PqL…9xT", mono: true },
+        ],
+        allowAlways: true,
+      }}
+    />
+  );
+}
+```
+
+## API
+
+### ApprovalWithHistory
+
+`ApprovalWithHistory(props: ApprovalWithHistoryProps)`. Defaults: `runLabel = "Run history"`, `visibleSteps = 4`, `defaultStatus = "pending"`, `now = defaultNow`, `headingLevel = 2`, `className = ""`.
+
+```ts
+export interface ApprovalWithHistoryProps {
+  /** What the agent asks for. The block owns the decision, so status and its callbacks are left out: use `onDecision`. */
+  request: Omit<ApprovalRequestProps, "status" | "defaultStatus" | "onApprove" | "onDeny" | "className">;
+  /** The run so far, oldest first. It is shown newest first, under the waiting step. */
+  steps: RunStep[];
+  /** The history's heading, e.g. "Run #4182". */
+  runLabel?: string;
+  /** Muted line under it, e.g. "Started 10:42 AM by the billing agent". */
+  runDetail?: ReactNode;
+  /** Steps shown before the "Show N more" fold (default 4). */
+  visibleSteps?: number;
+  /** The decision, when you control it. */
+  status?: ApprovalStatus;
+  defaultStatus?: ApprovalStatus;
+  /** Called once, when the person decides. */
+  onDecision?: (decision: ApprovalDecision) => void;
+  /** Stamps the decision step. Defaults to the current time, e.g. "10:58 AM". */
+  now?: () => { time: string; dateTime: string };
+  headingLevel?: HeadingLevel;
+  className?: string;
+}
+```
+
+### Types
+
+```ts
+export type RunStepStatus = "done" | "failed" | "skipped";
+
+export interface RunStep {
+  id: string;
+  title: ReactNode;
+  /** A line under the title, e.g. the tool it called or what came back. */
+  detail?: ReactNode;
+  /** Shown on the right, e.g. "10:42 AM". */
+  time?: string;
+  /** Machine-readable time for the <time> element. */
+  dateTime?: string;
+  /** Done is neutral; Failed is red; Skipped is faint. Default "done". */
+  status?: RunStepStatus;
+}
+
+export type ApprovalDecision = Exclude<ApprovalStatus, "pending">;
+```
+
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/approval-with-history.tsx`. Live demo: the playground (`pnpm dev`), Blocks.

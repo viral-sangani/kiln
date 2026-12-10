@@ -1,0 +1,163 @@
+# Kiln
+
+> Kiln (`@kiln/ui`) is a personal React component SDK: ready-made components and page blocks, grouped in themes, built on React 19, Tailwind CSS v4 and Motion. A project uses one theme. Every theme files its components under the same categories and styles them with the same token vocabulary.
+
+Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by hand.
+
+## Using it in a project
+
+- Add it: run `kiln install <theme>` in the project. It packs Kiln from its repo into `vendor/`, installs it, records the theme in package.json and wires the stylesheet. Kiln needs React 19, Tailwind CSS 4 and `motion`.
+- Styles, once, in the root stylesheet right after Tailwind: `@import "tailwindcss";` then `@import "@kiln/ui/<theme>/styles.css";`.
+- Components: `import { Button } from "@kiln/ui/<theme>";`. Blocks: `@kiln/ui/<theme>/blocks`. Motion springs and `useReduceMotion`: `@kiln/ui`.
+- Dark mode: the `dark` class on `<html>`.
+- Before writing any UI, look for it here. `kiln search "<what you need>"` ranks matches; `kiln show <name>` prints one item's props, defaults and a working example (also in `catalog/<theme>/<slug>.md`). `kiln tokens` lists the utilities for your own markup.
+- Style your own markup only with token utilities (`bg-panel`, `text-ink-muted`, `border-line`, `rounded-panel`, `shadow-resting`, `text-body`...), never raw colours, and follow the theme's rules in `catalog/<theme>/README.md`.
+
+## Themes
+
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 72 components and 11 blocks. Rules and tokens: catalog/porcelain/README.md.
+
+## Porcelain: `@kiln/ui/porcelain`
+
+Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
+
+### Actions
+
+- button (Button): Five variants, five sizes, pill or rounded, with icons, a shortcut and a loading state.
+- icon-button (IconButton): A glyph-only button in four styles, round or square, that can act as a toggle or carry an unread dot.
+- split-button (SplitButton): One main action with a chevron beside it that opens the related actions, like scheduling or voiding an invoice.
+- bell-button (BellButton): A notification bell that rings when the unread count goes up and opens a panel of recent activity.
+- copy-button (CopyButton): Puts a value on the clipboard and confirms it in place, as a bare icon in a row or as a labelled button.
+
+### Text entry
+
+- chip-input (ChipInput): Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
+- copy-field (CopyField, maskSecret): A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
+- currency-input (CurrencyInput, CURRENCIES): An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
+- expanding-search (ExpandingSearch): A round search button that stretches into a field where it stands, with a live result count and a / shortcut.
+- inline-edit (InlineEdit): Text that becomes an input when clicked and saves on Enter or blur, with Saving and Saved feedback.
+- input (Input): A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states.
+- number-input (NumberInput): A number field with steppers on both sides or at the end, limits, a unit and press-and-hold repeat.
+- otp-input (OtpInput): One cell per character for a one-time code, with paste support, a split layout and a shake when it is wrong.
+- password-input (PasswordInput, DEFAULT_PASSWORD_RULES): A password field with a show toggle, a four-step strength meter and rules that tick off as you type.
+- phone-input (PhoneInput, flagOf, PHONE_COUNTRIES): A phone field that formats the number for the chosen country and reports it in E.164 form.
+- search-input (SearchInput): A search field with a ⌘K shortcut, a loading spinner and a list of recent searches.
+- textarea (Textarea): A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
+- time-input (TimeInput, formatTime): A time field with hour and minute segments, an AM/PM switch, suggested times and an “in 2 hours” hint.
+
+### Choice
+
+- checkbox (Checkbox): On or off choices, with a dash on a parent box when only some of its items are on.
+- combobox (Combobox): A searchable select that filters grouped options as you type, matching details and keywords too.
+- filter-chips (FilterChips): Pill toggles with counts that narrow a list, several at a time or just one.
+- quantity-stepper (QuantityStepper): Plus and minus buttons for a count, where minus becomes remove at the lowest value.
+- radio-group (RadioGroup): Exactly one pick from a short list, as plain radios or as cards with a price.
+- rating (Rating): Stars that show an average score or let someone leave their own, with a word for each level.
+- step-slider (StepSlider): A slider that snaps to a few named levels, with a recommended stop and labelled ends.
+- switch (Switch): A setting that turns on or off the moment it is flipped, with a label and a hint.
+- theme-toggle (ThemeToggle): A two-way Light and Dark picker with a sliding thumb, as icons or as words.
+
+### Navigation
+
+- accordion (Accordion): Stacked headers that open to show their content, one at a time or several together.
+- tree-view (TreeView): Nested folders and files that open, close and select by pointer or keyboard, with status badges.
+- breadcrumbs (Breadcrumbs): The trail from the root to the current page, folding its middle into a menu when it runs long.
+- tabs (Tabs): Switches between sibling views in one spot, with a sliding indicator and optional counts.
+- pagination (Pagination): Steps through a long list a page at a time, with a rows-per-page picker and the visible range.
+
+### Overlays
+
+- popover (Popover): A small panel anchored to a button, for a quick choice or a short form, that hands focus back when it closes.
+- tooltip (Tooltip): A short hint with an optional shortcut that appears on hover or keyboard focus.
+
+### Feedback
+
+- alert-banner (AlertBanner): A full-width notice that can carry an action, switch tone as things resolve, and fold away when dismissed.
+- badge (Badge): A small label for a status, count or plan, with a live mode that announces when its text changes.
+- date-chip (DateChip, getDateChipState): A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
+- empty-state (EmptyState): Explains why a view is empty and offers the next step, for a first visit, a search with no hits or a failed load.
+- priority-icon (PriorityIcon, PRIORITIES, PRIORITY_LABELS): A compact glyph for an issue's priority whose bars rise and fall as the level changes.
+- progress (Progress): Shows how far a task has got, as a bar, a row of steps or a ring, with an indeterminate mode for unknown lengths.
+- skeleton (Skeleton, SkeletonGroup, SkeletonLayout): Placeholder shapes that hold the layout while content loads and tell screen readers it is on its way.
+- status-icon (StatusIcon, WORKFLOW_STATUSES, STATUS_LABELS): A distinct shape for each step of an issue workflow, so the status reads without relying on colour.
+
+### Data display
+
+- audio-player (AudioPlayer): Plays short recordings like calls and voice notes, with a waveform you can click or drag to seek.
+- avatar (Avatar, AvatarGroup): A person's photo or initial, or a workspace logo, with an optional presence dot and a grouped form.
+- avatar-stack (AvatarStack): Overlapping faces for the people on a page, with name tags on hover and a count for the rest.
+- brand-mark (BrandLogoProvider, BrandMark, useBrandLogo, brandKey): Shows a company or tool's logo from your own set, and a neutral letter tile when you haven't added one.
+- code-block (CodeBlock, tokenize): Displays code with light syntax colour, line numbers, highlighted lines, language tabs and a copy button.
+- kbd (Kbd, KbdCombo): Draws keys and shortcuts, and can show a key held down as the person presses it.
+- leaderboard (Leaderboard): Ranks people by score for a chosen period, shows who moved, and keeps your own row in sight.
+- rolling-number (RollingNumber): A figure that counts to its new value when it changes, with a chip showing the change in green or red.
+- sortable-list (SortableList): A list people can put in their own order by dragging or with the keyboard, and remove rows from.
+- stat-card (StatCard): One headline number with its change and a small trend line you can scrub point by point.
+- timeline (Timeline): A record's history as dated events, grouped by day, with attachments and a fold for older entries.
+
+### Charts
+
+- compare-bars (CompareBars): Daily bars for one period at a time, with last week's figures drawn as dashed outlines to beat.
+- grouped-bar (GroupedBar): Side-by-side bars for a few series across categories, with a tooltip per group.
+- donut-chart (DonutChart): Shares of a whole as a ring; point at or pin a slice to read it in the centre.
+- ring-stats (RingStats): Progress towards two or three goals as nested rings, with a check once a goal is met.
+
+### AI chat
+
+- generation-progress (GenerationProgress): A status card for a long AI job: its place in the queue, the stages, live output, then the result.
+
+### AI agents
+
+- approval-request (ApprovalRequest): Asks a person to allow or deny an action an AI agent wants to take, with its risk and the details.
+
+### Marketing
+
+- announcement-pill (AnnouncementPill): A small tagged line above a hero; click it and the next announcement rolls in as the pill resizes.
+- changelog-entry (ChangelogEntry): One release with its version, date, tagged changes and longer notes behind Read more.
+- cta-banner (CtaBanner): The closing call to action of a page, on a card with a soft light travelling around its edge.
+- feature-tabs (FeatureTabs): A list of features beside a large preview that moves on by itself until someone picks a tab.
+- metric-strip (MetricStrip): A row of big numbers that count up once in view, each with a label and a change line.
+- copy-prompt-box (CopyPromptBox): A ready-made prompt for AI assistants with a one-click copy and a short Copied state.
+- newsletter-signup (NewsletterSignup): An email capture card that checks the address, shows a sending state and settles into Check your inbox.
+- stats-band (StatsBand): A wide band of big numbers beside a heading, counting up in turn as a hairline draws across.
+- sticky-signup (StickySignup): A floating email pill that slides up once the hero has scrolled away and tucks back near the footer.
+- testimonial-wall (TestimonialWall): Columns of short quotes drifting at their own pace, held while pointed at, with a pause button.
+- waitlist-form (WaitlistForm): A waitlist card that shows the place in line after joining, with a personal share link to copy.
+
+### Effects
+
+- confetti (Confetti, useConfetti, fireConfetti, clearConfetti, CONFETTI_COLORS): A burst from a button or two cannons from the corners, kept inside its box; a quiet sparkle under reduced motion.
+- content-resolve (ContentResolve): Shows content as skeleton bars in their real places while it is made, then wipes each piece in under a soft light.
+
+### Blocks (`@kiln/ui/porcelain/blocks`)
+
+- app-shell (AppShell): Sidebar with search, sections of links and the signed-in person; a breadcrumb header with actions; a content area that scrolls.
+- approval-with-history (ApprovalWithHistory): An agent's request for permission next to the steps its run took. The decision is written into the history.
+- sales-kpi-row (SalesKpiRow): Four headline numbers, each with a trend line and its change against the last period. Four, two or one across by the row's width.
+- customer-summary (CustomerSummary): Customers, repeat rate and average order over the top customers ranked by spend.
+- sales-today (SalesToday): Today's running total and change so far, over hourly sales drawn inside yesterday's.
+- profit-and-loss (ProfitAndLoss): Net sales, costs, profit and margin with trends, over month-by-month net sales against costs.
+- prompt-cache (PromptCache): This month's net savings from prompt caching, the requests and input tokens it served, and the reads and writes behind it.
+- error-budget (ErrorBudget): A 30-day SLO's budget: what's left, what went before today and today, and the burn rate over a few windows.
+- build-health (BuildHealth): How often CI goes green on the first try, as a week of daily columns against a target, with re-runs and median run time.
+- data-tests (DataTests): Last night's data tests: how many failed of how many ran, and each failing test with its model and failed rows.
+- parts (Panel, Delta, Sparkline): The pieces every block is built from, for making your own: Panel (a titled card), Delta (a signed change) and Sparkline (a small trend line).
+
+## Core: `@kiln/ui`
+
+Shared by every theme.
+
+- `springs` (glide, snap, wobble): Kiln motion tokens for `motion/react`.
+- `durations` (instant, fast, base, slow): Tween durations in seconds (mirrors --kiln-duration-* in tokens.css).
+- `easings` (out, inOut): Cubic-bezier curves (mirrors --kiln-ease-* in tokens.css).
+- `useReduceMotion`: True when motion should be reduced: the reader's system setting, or a parent `<MotionConfig reducedMotion="always">` (handy for frozen previews, screenshots and tests).
+
+## Token utilities
+
+The same names in every theme; `kiln tokens` gives each one's role.
+
+- Colours (bg-, text-, border-, ring-...): page, backdrop, panel, float, inset, tint, rail, rail-strong, ink, ink-muted, ink-faint, line, line-soft, line-faint, signal, signal-wash, signal-ink, positive, positive-wash, positive-ink, caution, caution-wash, caution-ink, critical, critical-wash, critical-ink, critical-solid, contrast, on-contrast, spotlight, on-spotlight, scrim, ai, ai-wash, ai-ink, viz-1, viz-2, viz-3, viz-4, viz-5, code-keyword, code-string
+- Radius (rounded-): micro, mini, key, chip, control-xs, control-sm, control, control-lg, menu, nested, panel, panel-lg
+- Shadows (shadow-): resting, floating, control, hairline, button, button-primary
+- Type sizes (text-): micro 11px, caption 12px, label 13px, body 14px, body-lg 15px, lead 16px, title-sm 18px, title 20px, heading 24px, display-sm 28px, display 32px, display-lg 36px
+- Easing (ease-): glide, sway

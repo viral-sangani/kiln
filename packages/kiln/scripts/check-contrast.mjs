@@ -1,11 +1,13 @@
 // Check Kiln's colour tokens against WCAG 2.2 contrast minimums, in Light and in Dark.
-// It reads src/styles/tokens.css, so run it after any retheme:  pnpm --filter @kiln/ui check:contrast
+// It reads the Porcelain theme's tokens (src/themes/porcelain/tokens.css), so run it after any retheme:
+//   pnpm --filter @kiln/ui check:contrast
+// The Badge and Avatar pairs below mirror Porcelain's component formulas; a new theme gets its own pairs.
 // Trying another signal hue (the --kiln-signal-hue dial)?  pnpm --filter @kiln/ui check:contrast --hue 160
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../src/styles/tokens.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../src/themes/porcelain/tokens.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 const block = (selector) => {
   const body = css.match(new RegExp(`${selector.replace(".", "\\.")}\\s*\\{([\\s\\S]*?)\\n\\}`))?.[1] ?? "";
   return Object.fromEntries([...body.matchAll(/--kiln-([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));

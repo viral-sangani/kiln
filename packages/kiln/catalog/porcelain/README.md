@@ -1,0 +1,300 @@
+# Porcelain
+
+Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour.
+
+Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products.
+
+## Look
+
+- **Surfaces**: Opaque white panels and sunken wells on a warm off-white page; Dark mode uses warm charcoals.
+- **Colour**: Warm neutrals plus one adjustable accent (signal) hue; green, amber and red for status; violet for AI.
+- **Shape**: Rounded but not soft: 8 to 14 px on controls, 18 to 22 px on panels, all scaled by one roundness dial.
+- **Depth**: Soft layered shadows and 1 px hairlines instead of heavy borders.
+- **Type**: Tailwind's default system sans stack; 13 to 14 px interface text, tight headings.
+- **Motion**: Short springs on state changes; every component honours reduced motion.
+
+## Setup
+
+In the root stylesheet, right after Tailwind:
+
+```css
+@import "tailwindcss";
+@import "@kiln/ui/porcelain/styles.css";
+```
+
+```tsx
+import { Button } from "@kiln/ui/porcelain";
+import { Panel } from "@kiln/ui/porcelain/blocks";
+import { springs, useReduceMotion } from "@kiln/ui";
+```
+
+Modes: light, dark. Dark mode: put the `dark` class on `<html>` (or any ancestor).
+
+## Dials
+
+Set on `:root` (or any element, to change only its subtree):
+
+- `--kiln-signal-hue` (default 232): Accent hue in OKLCH degrees, for example 232 blue, 190 teal, 150 green, 70 amber, 25 red, 295 violet.
+- `--kiln-roundness` (default 1): Multiplies every radius: 0 square, 0.5 crisp, 1 default, 1.4 soft, 1.8 round.
+
+## Styling your own markup
+
+- Page: bg-page text-ink. A group of cards may sit on bg-backdrop. Cards: bg-panel rounded-panel shadow-resting with p-5 (or the Panel block part). A card inside a card takes rounded-nested, on bg-inset when it should read as sunken. Menus and popovers: bg-float rounded-menu shadow-floating.
+- Text: text-ink for primary, text-ink-muted for secondary, text-ink-faint for hints and placeholders. Sizes: text-body (14 px) for interface text, text-label (13) for labels and table cells, text-caption (12) for meta, text-title or text-heading with font-semibold for headings. Use tabular-nums for numbers that change or line up.
+- Depth comes from shadows and hairlines, not heavy borders: dividers are border-line (or divide-line), outlined controls use shadow-control, floating layers shadow-floating.
+- Colour stays neutral. signal is the only accent: selection, focus, the current item and the first data series, never decoration. Status colours (positive, caution, critical) mean status only, as bg-*-wash with text-*-ink. The ai tokens mark AI-generated content and model activity.
+- Shape: match the radius to the control height: rounded-control-xs (28 px), rounded-control-sm (32), rounded-control (36 to 40), rounded-control-lg (48). rounded-chip for chips and tags, rounded-panel for cards. Spacing stays on Tailwind's 4 px scale.
+- Focus is always visible: focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page (ring-offset-panel inside a card).
+- Motion: motion/react with springs.glide from @kiln/ui for most moves and springs.snap for small pops. Check useReduceMotion() and fall back to a fade or no animation.
+- Never write hex, rgb or Tailwind palette colours such as bg-gray-100 or text-blue-600: with tokens only, Dark mode and the accent dial work for free.
+
+## Tokens
+
+### Colours
+
+Use with any colour utility: `bg-*`, `text-*`, `border-*`, `divide-*`, `ring-*`, `outline-*`, `fill-*`, `stroke-*`.
+
+| Name | Role |
+| --- | --- |
+| `page` | app background |
+| `backdrop` | area behind a group of panels |
+| `panel` | cards, fields and sheets |
+| `float` | menus and popovers over a panel |
+| `inset` | sunken area inside a panel |
+| `tint` | neutral control fill, hover wells |
+| `rail` | tracks for bars, sliders and meters |
+| `rail-strong` | off-state tracks, emphasised rails |
+| `ink` | primary text and icons |
+| `ink-muted` | secondary text |
+| `ink-faint` | hints, placeholders, tertiary text |
+| `line` | control outlines and dividers |
+| `line-soft` | outline buttons, subtle separators |
+| `line-faint` | hairlines on floating layers |
+| `signal` | the one accent: selection, focus, current item, first data series |
+| `signal-wash` | accent background tint |
+| `signal-ink` | accent text, readable on signal-wash |
+| `positive` | success: icons, dots, bars |
+| `positive-wash` | success background tint |
+| `positive-ink` | success text, readable on positive-wash |
+| `caution` | warning: icons, dots, bars |
+| `caution-wash` | warning background tint |
+| `caution-ink` | warning text, readable on caution-wash |
+| `critical` | error: icons, dots, bars |
+| `critical-wash` | error background tint |
+| `critical-ink` | error text, readable on critical-wash |
+| `critical-solid` | destructive button fill, under white text |
+| `contrast` | inverted fill: primary buttons, tooltips |
+| `on-contrast` | text on contrast |
+| `spotlight` | dark feature band that stays dark in both modes |
+| `on-spotlight` | text on spotlight |
+| `scrim` | dims the page behind a dialog or drawer |
+| `ai` | AI accent: generated content, model activity |
+| `ai-wash` | AI background tint |
+| `ai-ink` | AI text, readable on ai-wash |
+| `viz-1` | chart series 1 (the accent) |
+| `viz-2` | chart series 2 |
+| `viz-3` | chart series 3 |
+| `viz-4` | chart series 4 |
+| `viz-5` | chart series 5 |
+| `code-keyword` | code keywords |
+| `code-string` | code strings |
+
+### Radius
+
+`rounded-*`; every radius scales with `--kiln-roundness`.
+
+| Name | px | Use |
+| --- | --- | --- |
+| `micro` | 2 | ticks, chart bars |
+| `mini` | 4 | swatches, small marks |
+| `key` | 6 | keycaps |
+| `chip` | 8 | chips and tags |
+| `control-xs` | 8 | 28 px controls |
+| `control-sm` | 10 | 32 px controls |
+| `control` | 12 | 36 to 40 px controls |
+| `control-lg` | 14 | 48 px controls |
+| `menu` | 14 | menus and popovers |
+| `nested` | 16 | cards inside cards |
+| `panel` | 18 | cards and panels |
+| `panel-lg` | 22 | large sheets |
+
+### Shadows
+
+`shadow-*`.
+
+| Name | Use |
+| --- | --- |
+| `resting` | cards and panels at rest |
+| `floating` | menus, popovers, dialogs |
+| `control` | outlined fields and controls |
+| `hairline` | a 1 px edge on floating layers |
+| `button` | secondary buttons |
+| `button-primary` | the primary button |
+
+### Type sizes
+
+`text-*`, in rem; set line height with `leading-*`.
+
+`micro` 11 · `caption` 12 · `label` 13 · `body` 14 · `body-lg` 15 · `lead` 16 · `title-sm` 18 · `title` 20 · `heading` 24 · `display-sm` 28 · `display` 32 · `display-lg` 36
+
+### Easing
+
+`ease-*`.
+
+- `glide`: things arriving or settling
+- `sway`: things moving from one place to another
+
+## Contents
+
+### Actions
+
+Buttons and other things you press to make something happen.
+
+- [Button](button.md) (Button): Five variants, five sizes, pill or rounded, with icons, a shortcut and a loading state.
+- [Icon button](icon-button.md) (IconButton): A glyph-only button in four styles, round or square, that can act as a toggle or carry an unread dot.
+- [Split button](split-button.md) (SplitButton): One main action with a chevron beside it that opens the related actions, like scheduling or voiding an invoice.
+- [Bell button](bell-button.md) (BellButton): A notification bell that rings when the unread count goes up and opens a panel of recent activity.
+- [Copy button](copy-button.md) (CopyButton): Puts a value on the clipboard and confirms it in place, as a bare icon in a row or as a labelled button.
+
+### Text entry
+
+Fields people type into: text, numbers, money, codes, tags, phone numbers, search.
+
+- [Chip input](chip-input.md) (ChipInput): Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
+- [Copy field](copy-field.md) (CopyField, maskSecret): A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
+- [Currency input](currency-input.md) (CurrencyInput, CURRENCIES): An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
+- [Expanding search](expanding-search.md) (ExpandingSearch): A round search button that stretches into a field where it stands, with a live result count and a / shortcut.
+- [Inline edit](inline-edit.md) (InlineEdit): Text that becomes an input when clicked and saves on Enter or blur, with Saving and Saved feedback.
+- [Input](input.md) (Input): A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states.
+- [Number input](number-input.md) (NumberInput): A number field with steppers on both sides or at the end, limits, a unit and press-and-hold repeat.
+- [OTP input](otp-input.md) (OtpInput): One cell per character for a one-time code, with paste support, a split layout and a shake when it is wrong.
+- [Password input](password-input.md) (PasswordInput, DEFAULT_PASSWORD_RULES): A password field with a show toggle, a four-step strength meter and rules that tick off as you type.
+- [Phone input](phone-input.md) (PhoneInput, flagOf, PHONE_COUNTRIES): A phone field that formats the number for the chosen country and reports it in E.164 form.
+- [Search input](search-input.md) (SearchInput): A search field with a ⌘K shortcut, a loading spinner and a list of recent searches.
+- [Textarea](textarea.md) (Textarea): A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
+- [Time input](time-input.md) (TimeInput, formatTime): A time field with hour and minute segments, an AM/PM switch, suggested times and an “in 2 hours” hint.
+
+### Choice
+
+Picking from options: checkboxes, radios, selects, switches, sliders, steppers, ratings.
+
+- [Checkbox](checkbox.md) (Checkbox): On or off choices, with a dash on a parent box when only some of its items are on.
+- [Combobox](combobox.md) (Combobox): A searchable select that filters grouped options as you type, matching details and keywords too.
+- [Filter chips](filter-chips.md) (FilterChips): Pill toggles with counts that narrow a list, several at a time or just one.
+- [Quantity stepper](quantity-stepper.md) (QuantityStepper): Plus and minus buttons for a count, where minus becomes remove at the lowest value.
+- [Radio group](radio-group.md) (RadioGroup): Exactly one pick from a short list, as plain radios or as cards with a price.
+- [Rating](rating.md) (Rating): Stars that show an average score or let someone leave their own, with a word for each level.
+- [Step slider](step-slider.md) (StepSlider): A slider that snaps to a few named levels, with a recommended stop and labelled ends.
+- [Switch](switch.md) (Switch): A setting that turns on or off the moment it is flipped, with a label and a hint.
+- [Theme toggle](theme-toggle.md) (ThemeToggle): A two-way Light and Dark picker with a sliding thumb, as icons or as words.
+
+### Navigation
+
+Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
+
+- [Accordion](accordion.md) (Accordion): Stacked headers that open to show their content, one at a time or several together.
+- [Tree view](tree-view.md) (TreeView): Nested folders and files that open, close and select by pointer or keyboard, with status badges.
+- [Breadcrumbs](breadcrumbs.md) (Breadcrumbs): The trail from the root to the current page, folding its middle into a menu when it runs long.
+- [Tabs](tabs.md) (Tabs): Switches between sibling views in one spot, with a sliding indicator and optional counts.
+- [Pagination](pagination.md) (Pagination): Steps through a long list a page at a time, with a rows-per-page picker and the visible range.
+
+### Overlays
+
+Layers over the page: popovers and tooltips.
+
+- [Popover](popover.md) (Popover): A small panel anchored to a button, for a quick choice or a short form, that hands focus back when it closes.
+- [Tooltip](tooltip.md) (Tooltip): A short hint with an optional shortcut that appears on hover or keyboard focus.
+
+### Feedback
+
+Status and system state: alerts, badges, progress, skeletons, empty states.
+
+- [Alert banner](alert-banner.md) (AlertBanner): A full-width notice that can carry an action, switch tone as things resolve, and fold away when dismissed.
+- [Badge](badge.md) (Badge): A small label for a status, count or plan, with a live mode that announces when its text changes.
+- [Date chip](date-chip.md) (DateChip, getDateChipState): A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
+- [Empty state](empty-state.md) (EmptyState): Explains why a view is empty and offers the next step, for a first visit, a search with no hits or a failed load.
+- [Priority icon](priority-icon.md) (PriorityIcon, PRIORITIES, PRIORITY_LABELS): A compact glyph for an issue's priority whose bars rise and fall as the level changes.
+- [Progress](progress.md) (Progress): Shows how far a task has got, as a bar, a row of steps or a ring, with an indeterminate mode for unknown lengths.
+- [Skeleton](skeleton.md) (Skeleton, SkeletonGroup, SkeletonLayout): Placeholder shapes that hold the layout while content loads and tell screen readers it is on its way.
+- [Status icon](status-icon.md) (StatusIcon, WORKFLOW_STATUSES, STATUS_LABELS): A distinct shape for each step of an issue workflow, so the status reads without relying on colour.
+
+### Data display
+
+Showing data and people: avatars, numbers, code, lists, timelines, media.
+
+- [Audio player](audio-player.md) (AudioPlayer): Plays short recordings like calls and voice notes, with a waveform you can click or drag to seek.
+- [Avatar](avatar.md) (Avatar, AvatarGroup): A person's photo or initial, or a workspace logo, with an optional presence dot and a grouped form.
+- [Avatar stack](avatar-stack.md) (AvatarStack): Overlapping faces for the people on a page, with name tags on hover and a count for the rest.
+- [Brand mark](brand-mark.md) (BrandLogoProvider, BrandMark, useBrandLogo, brandKey): Shows a company or tool's logo from your own set, and a neutral letter tile when you haven't added one.
+- [Code block](code-block.md) (CodeBlock, tokenize): Displays code with light syntax colour, line numbers, highlighted lines, language tabs and a copy button.
+- [Kbd](kbd.md) (Kbd, KbdCombo): Draws keys and shortcuts, and can show a key held down as the person presses it.
+- [Leaderboard](leaderboard.md) (Leaderboard): Ranks people by score for a chosen period, shows who moved, and keeps your own row in sight.
+- [Rolling number](rolling-number.md) (RollingNumber): A figure that counts to its new value when it changes, with a chip showing the change in green or red.
+- [Sortable list](sortable-list.md) (SortableList): A list people can put in their own order by dragging or with the keyboard, and remove rows from.
+- [Stat card](stat-card.md) (StatCard): One headline number with its change and a small trend line you can scrub point by point.
+- [Timeline](timeline.md) (Timeline): A record's history as dated events, grouped by day, with attachments and a fold for older entries.
+
+### Charts
+
+Small charts for dashboards: bars, grouped bars, donuts, rings.
+
+- [Compare bars](compare-bars.md) (CompareBars): Daily bars for one period at a time, with last week's figures drawn as dashed outlines to beat.
+- [Grouped bar](grouped-bar.md) (GroupedBar): Side-by-side bars for a few series across categories, with a tooltip per group.
+- [Donut chart](donut-chart.md) (DonutChart): Shares of a whole as a ring; point at or pin a slice to read it in the centre.
+- [Ring stats](ring-stats.md) (RingStats): Progress towards two or three goals as nested rings, with a check once a goal is met.
+
+### AI chat
+
+Pieces of AI chat and generation screens.
+
+- [Generation progress](generation-progress.md) (GenerationProgress): A status card for a long AI job: its place in the queue, the stages, live output, then the result.
+
+### AI agents
+
+Pieces of AI agent screens, such as human-in-the-loop approvals.
+
+- [Approval request](approval-request.md) (ApprovalRequest): Asks a person to allow or deny an action an AI agent wants to take, with its risk and the details.
+
+### Marketing
+
+Landing page sections and parts: announcement pills, CTAs, signups, stats, testimonials, changelogs.
+
+- [Announcement pill](announcement-pill.md) (AnnouncementPill): A small tagged line above a hero; click it and the next announcement rolls in as the pill resizes.
+- [Changelog entry](changelog-entry.md) (ChangelogEntry): One release with its version, date, tagged changes and longer notes behind Read more.
+- [CTA banner](cta-banner.md) (CtaBanner): The closing call to action of a page, on a card with a soft light travelling around its edge.
+- [Feature tabs](feature-tabs.md) (FeatureTabs): A list of features beside a large preview that moves on by itself until someone picks a tab.
+- [Metric strip](metric-strip.md) (MetricStrip): A row of big numbers that count up once in view, each with a label and a change line.
+- [Copy prompt box](copy-prompt-box.md) (CopyPromptBox): A ready-made prompt for AI assistants with a one-click copy and a short Copied state.
+- [Newsletter signup](newsletter-signup.md) (NewsletterSignup): An email capture card that checks the address, shows a sending state and settles into Check your inbox.
+- [Stats band](stats-band.md) (StatsBand): A wide band of big numbers beside a heading, counting up in turn as a hairline draws across.
+- [Sticky signup](sticky-signup.md) (StickySignup): A floating email pill that slides up once the hero has scrolled away and tucks back near the footer.
+- [Testimonial wall](testimonial-wall.md) (TestimonialWall): Columns of short quotes drifting at their own pace, held while pointed at, with a pause button.
+- [Waitlist form](waitlist-form.md) (WaitlistForm): A waitlist card that shows the place in line after joining, with a personal share link to copy.
+
+### Effects
+
+Moments of motion: confetti, reveal effects.
+
+- [Confetti](confetti.md) (Confetti, useConfetti, fireConfetti, clearConfetti, CONFETTI_COLORS): A burst from a button or two cannons from the corners, kept inside its box; a quiet sparkle under reduced motion.
+- [Content resolve](content-resolve.md) (ContentResolve): Shows content as skeleton bars in their real places while it is made, then wipes each piece in under a soft light.
+
+### Blocks
+
+Whole page sections built from components: an app shell and dashboard panels, plus the parts to build more.
+
+- [App shell](app-shell.md) (AppShell): Sidebar with search, sections of links and the signed-in person; a breadcrumb header with actions; a content area that scrolls.
+- [Approval with run history](approval-with-history.md) (ApprovalWithHistory): An agent's request for permission next to the steps its run took. The decision is written into the history.
+- [Sales KPI row](sales-kpi-row.md) (SalesKpiRow): Four headline numbers, each with a trend line and its change against the last period. Four, two or one across by the row's width.
+- [Customer summary](customer-summary.md) (CustomerSummary): Customers, repeat rate and average order over the top customers ranked by spend.
+- [Sales today](sales-today.md) (SalesToday): Today's running total and change so far, over hourly sales drawn inside yesterday's.
+- [Profit and loss](profit-and-loss.md) (ProfitAndLoss): Net sales, costs, profit and margin with trends, over month-by-month net sales against costs.
+- [Prompt cache](prompt-cache.md) (PromptCache): This month's net savings from prompt caching, the requests and input tokens it served, and the reads and writes behind it.
+- [Error budget](error-budget.md) (ErrorBudget): A 30-day SLO's budget: what's left, what went before today and today, and the burn rate over a few windows.
+- [Build health](build-health.md) (BuildHealth): How often CI goes green on the first try, as a week of daily columns against a target, with re-runs and median run time.
+- [Data tests](data-tests.md) (DataTests): Last night's data tests: how many failed of how many ran, and each failing test with its model and failed rows.
+- [Block parts](parts.md) (Panel, Delta, Sparkline): The pieces every block is built from, for making your own: Panel (a titled card), Delta (a signed change) and Sparkline (a small trend line).
+
+## Sources
+
+- UI Stacks free components (https://github.com/nazmijavier/uistacks), MIT, © 2026 UI Stacks (Meya Lab), commit 71248f2: the components (ported by scripts/port-uistacks.mjs).
+- The blocks are original Kiln work, built from this theme's components.

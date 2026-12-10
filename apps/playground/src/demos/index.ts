@@ -1,34 +1,17 @@
-import { actionsDemos } from "./actions";
-import { aiAgentsDemos } from "./ai-agents";
-import { aiChatDemos } from "./ai-chat";
-import { blocksDemos } from "./blocks";
-import { chartsDemos } from "./charts";
-import { choiceDemos } from "./choice";
-import { dataDisplayDemos } from "./data-display";
-import { effectsDemos } from "./effects";
-import { feedbackDemos } from "./feedback";
-import { marketingDemos } from "./marketing";
-import { navigationDemos } from "./navigation";
-import { overlaysDemos } from "./overlays";
-import { textEntryDemos } from "./text-entry";
-import { CATEGORIES, type CategoryId, type Demo } from "./types";
+import porcelainMeta from "@kiln/ui/porcelain/theme.json";
+import { porcelainDemos } from "./porcelain";
+import type { ThemeDemos } from "./types";
 
-export { CATEGORIES, type CategoryId, type Demo };
+export { CATEGORIES, type CategoryId, type Demo, type ThemeDemos, type ThemeMeta } from "./types";
 
-export const ALL_DEMOS: Demo[] = [
-  ...actionsDemos,
-  ...textEntryDemos,
-  ...choiceDemos,
-  ...navigationDemos,
-  ...overlaysDemos,
-  ...feedbackDemos,
-  ...dataDisplayDemos,
-  ...chartsDemos,
-  ...aiChatDemos,
-  ...aiAgentsDemos,
-  ...marketingDemos,
-  ...effectsDemos,
-  ...blocksDemos,
+/** Every theme the playground shows. To add one: its descriptor, a demo for every component and block it ships,
+ * and a Tailwind entry in src/styles/<theme>.css. */
+export const THEMES: ThemeDemos[] = [
+  { id: "porcelain", meta: porcelainMeta, demos: porcelainDemos, stylesheet: () => import("../styles/porcelain.css") },
 ];
 
-export const demosIn = (category: CategoryId) => ALL_DEMOS.filter((d) => d.category === category);
+/** The theme named by `?theme=` in the address, or the first one. */
+export function themeFromUrl(search = typeof location === "undefined" ? "" : location.search): ThemeDemos {
+  const id = new URLSearchParams(search).get("theme");
+  return THEMES.find((t) => t.id === id) ?? THEMES[0];
+}

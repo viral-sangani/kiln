@@ -1,17 +1,13 @@
-// Every Kiln token a component or block reads must exist in tokens.css, in Light (:root) at least.
-// Includes names built at runtime from a token, such as Badge's `var(${token}-wash)`: those are checked against
-// the token names that appear as string literals in the same file.
-import { readFileSync, readdirSync, statSync } from "node:fs";
+// Every Kiln token that a theme's components, blocks and stylesheets read, or that the shared core reads, must exist in
+// that theme's tokens.css, in Light (:root) at least. Includes names built at runtime from a token, such as Badge's
+// `var(${token}-wash)`: those are checked against the token names that appear as string literals in the same file.
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "../src");
-const tokensCss = readFileSync(join(SRC, "styles/tokens.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-const rootBlock = tokensCss.match(/:root\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
-const defined = new Set([...rootBlock.matchAll(/(--kiln-[\w-]+)\s*:/g)].map((m) => m[1]));
-const darkBlock = tokensCss.match(/\.dark\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
-const darkDefined = new Set([...darkBlock.matchAll(/(--kiln-[\w-]+)\s*:/g)].map((m) => m[1]));
+const THEMES = readdirSync(join(SRC, "themes")).filter((t) => existsSync(join(SRC, "themes", t, "tokens.css")));
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -20,9 +16,19 @@ function walk(dir: string): string[] {
   });
 }
 
-const sources = walk(SRC).filter((file) => !file.endsWith("tokens.css"));
+const block = (css: string, selector: RegExp) => css.match(new RegExp(`${selector.source}\\s*\\{([\\s\\S]*?)\\n\\}`))?.[1] ?? "";
+const names = (css: string) => new Set([...css.matchAll(/(--kiln-[\w-]+)\s*:/g)].map((m) => m[1]));
 
-describe("design tokens", () => {
+it("finds at least one theme", () => {
+  expect(THEMES).toContain("porcelain");
+});
+
+describe.each(THEMES)("theme %s", (theme) => {
+  const tokensCss = readFileSync(join(SRC, "themes", theme, "tokens.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const defined = names(block(tokensCss, /:root/));
+  const darkDefined = names(block(tokensCss, /\.dark/));
+  const sources = [...walk(join(SRC, "themes", theme)), ...walk(join(SRC, "core"))].filter((file) => !file.endsWith("tokens.css"));
+
   it("defines every token in Light", () => {
     expect(defined.size).toBeGreaterThan(60);
   });

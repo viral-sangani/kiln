@@ -4,8 +4,8 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
 import { MotionConfig } from "motion/react";
 import { describe, expect, it } from "vitest";
-import { Combobox, GenerationProgress, SearchInput } from "@kiln/ui";
-import { AppShell } from "@kiln/ui/blocks";
+import { Combobox, GenerationProgress, SearchInput } from "@kiln/ui/porcelain";
+import { AppShell } from "@kiln/ui/porcelain/blocks";
 
 async function violations(container: HTMLElement) {
   const result = await axe.run(container, {

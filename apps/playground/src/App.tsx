@@ -1,8 +1,9 @@
-import { Badge, Button, IconButton, Popover, StepSlider, Switch, ThemeToggle, springs, type SpringName, type ThemeMode } from "@kiln/ui";
+import { springs, type SpringName } from "@kiln/ui";
+import { Badge, Button, IconButton, Popover, StepSlider, Switch, ThemeToggle, type ThemeMode } from "@kiln/ui/porcelain";
 import { MotionConfig, motion } from "motion/react";
 import { RotateCcw, SlidersHorizontal } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { ALL_DEMOS, CATEGORIES, demosIn, type Demo } from "./demos";
+import { CATEGORIES, THEMES, themeFromUrl, type CategoryId, type Demo, type ThemeMeta } from "./demos";
 
 /* Settings that live on <html>: the theme class and two token dials. Storage can be blocked, so every access is guarded. */
 
@@ -57,6 +58,12 @@ function useDial(key: string, property: string, fallback: string) {
 /* The page ----------------------------------------------------------------------------------------- */
 
 export function App() {
+  // The Kiln theme on show (?theme=), not to be confused with `theme` below, which is Light or Dark.
+  const kilnTheme = themeFromUrl();
+  const demosIn = (id: CategoryId) => kilnTheme.demos.filter((d) => d.category === id);
+  // The badge on ported demos names the license, when all of the theme's sources share one.
+  const licenses = [...new Set(kilnTheme.meta.sources.map((s) => s.license))];
+  const portLabel = licenses.length === 1 ? `${licenses[0]} port` : "Port";
   const [theme, setTheme] = useState<ThemeMode>(() => (document.documentElement.classList.contains("dark") ? "dark" : "light"));
   const [hue, setHue] = useDial("kiln-hue", "--kiln-signal-hue", String(DEFAULT_HUE));
   const [roundness, setRoundness] = useDial("kiln-roundness", "--kiln-roundness", DEFAULT_ROUNDNESS);
@@ -69,8 +76,8 @@ export function App() {
     store.set("kiln-theme", mode);
   };
 
-  const ported = ALL_DEMOS.filter((d) => d.origin === "ported").length;
-  const original = ALL_DEMOS.filter((d) => d.origin === "original").length;
+  const ported = kilnTheme.demos.filter((d) => d.origin === "ported").length;
+  const original = kilnTheme.demos.filter((d) => d.origin === "original").length;
 
   return (
     <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
@@ -91,9 +98,26 @@ export function App() {
           </a>
           <span className="hidden sm:block">
             <Badge size="sm" variant="outline">
-              0.1 · playground
+              {kilnTheme.meta.name} theme
             </Badge>
           </span>
+          {THEMES.length > 1 && (
+            // Each theme loads its own stylesheet, so switching reloads the page with ?theme=.
+            <nav aria-label="Themes" className="hidden items-center gap-1 md:flex">
+              {THEMES.map((t) => (
+                <a
+                  key={t.id}
+                  href={`?theme=${t.id}`}
+                  aria-current={t.id === kilnTheme.id ? "page" : undefined}
+                  className={`flex h-8 items-center rounded-full px-3 text-label font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal ${
+                    t.id === kilnTheme.id ? "bg-tint text-ink" : "text-ink-muted hover:bg-tint/70 hover:text-ink"
+                  }`}
+                >
+                  {t.meta.name}
+                </a>
+              ))}
+            </nav>
+          )}
 
           <div className="ml-auto flex items-center gap-2">
             <Popover
@@ -186,8 +210,8 @@ export function App() {
         </nav>
 
         <main id="content" className="min-w-0 flex-1 pb-24">
-          <Intro ported={ported} original={original} />
-          <TokensSection />
+          <Intro meta={kilnTheme.meta} ported={ported} original={original} />
+          <TokensSection themeId={kilnTheme.id} />
           {CATEGORIES.map((category) => {
             const demos = demosIn(category.id);
             return (
@@ -205,14 +229,14 @@ export function App() {
                 ) : (
                   <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
                     {demos.map((demo) => (
-                      <DemoTile key={demo.slug} demo={demo} />
+                      <DemoTile key={demo.slug} demo={demo} portLabel={portLabel} />
                     ))}
                   </div>
                 )}
               </section>
             );
           })}
-          <Footer />
+          <Footer meta={kilnTheme.meta} />
         </main>
       </div>
     </MotionConfig>
@@ -246,9 +270,10 @@ function useActiveSection(ids: string[]) {
 
 /* Intro -------------------------------------------------------------------------------------------- */
 
-function Intro({ ported, original }: { ported: number; original: number }) {
+function Intro({ meta, ported, original }: { meta: ThemeMeta; ported: number; original: number }) {
+  const licenses = [...new Set(meta.sources.map((source) => source.license))].join(" and ");
   const facts = [
-    { value: String(ported), label: "components ported under MIT" },
+    { value: String(ported), label: licenses ? `components ported under ${licenses}` : "ported components" },
     { value: String(original), label: "original blocks" },
     { value: "2", label: "modes, Light and Dark" },
     { value: "0", label: "runtime CSS-in-JS" },
@@ -257,8 +282,9 @@ function Intro({ ported, original }: { ported: number; original: number }) {
     <div className="pt-10 lg:pt-12">
       <h1 className="text-display font-semibold leading-10 tracking-[-0.025em] text-ink sm:text-display-lg sm:leading-[44px]">Kiln</h1>
       <p className="mt-3 max-w-2xl text-lead leading-7 text-ink-muted">
-        A personal React component kit: typed, tree-shakeable, styled with Tailwind and one set of OKLCH tokens. Every tile below
-        is live, so tab through it, switch the theme, or turn the dials in the header.
+        A personal React component SDK: themed sets of ready-made components, typed, tree-shakeable and styled with Tailwind and
+        OKLCH tokens. This is {meta.name}. {meta.summary} Every tile below is live, so tab through it, switch between Light and
+        Dark, or turn the dials in the header.
       </p>
       <dl className="mt-6 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
         {facts.map((fact) => (
@@ -307,14 +333,14 @@ const SHADOWS = [
   { name: "button-primary", className: "shadow-button-primary bg-[image:var(--kiln-button-primary-fill)]" },
 ];
 
-function TokensSection() {
+function TokensSection({ themeId }: { themeId: string }) {
   return (
     <section id="tokens" aria-labelledby="tokens-title" className="pt-14">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="tokens-title" className="text-heading font-semibold leading-8 tracking-[-0.015em] text-ink">
           Tokens
         </h2>
-        <p className="text-label leading-5 text-ink-muted">packages/kiln/src/styles/tokens.css</p>
+        <p className="text-label leading-5 text-ink-muted">packages/kiln/src/themes/{themeId}/tokens.css</p>
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
         <TokenCard title="Colour" note="Raw values are --kiln-*; Tailwind utilities drop the prefix: bg-panel, text-ink-muted, ring-signal." className="xl:col-span-2">
@@ -368,7 +394,7 @@ function TokensSection() {
           </ul>
         </TokenCard>
 
-        <TokenCard title="Motion" note="Three springs in src/tokens/motion.ts. Reduce motion makes them jump.">
+        <TokenCard title="Motion" note="Three springs in src/core/motion.ts, shared by every theme. Reduce motion makes them jump.">
           <SpringDemo />
         </TokenCard>
       </div>
@@ -409,13 +435,17 @@ function SpringDemo() {
 
 /* Footer ------------------------------------------------------------------------------------------- */
 
-function Footer() {
+function Footer({ meta }: { meta: ThemeMeta }) {
   return (
     <footer className="mt-20 border-t border-line-faint pt-6 text-label leading-5 text-ink-muted">
       <p>
-        Tiles marked “MIT port” are adapted from the free components of UI Stacks (github.com/nazmijavier/uistacks), © 2026 UI Stacks
-        (Meya Lab), under the MIT License; the notice ships in packages/kiln/THIRD_PARTY_NOTICES.md. Blocks and everything else are
-        original Kiln work.
+        {meta.sources.map((source) => (
+          <span key={source.url}>
+            Tiles marked “{source.license} port” in {meta.name} are adapted from {source.name} ({source.url.replace(/^https:\/\//, "")}),{" "}
+            {source.copyright}, under the {source.license} License.{" "}
+          </span>
+        ))}
+        The notices ship in packages/kiln/THIRD_PARTY_NOTICES.md. {meta.originals} Everything else is original Kiln work, MIT licensed.
       </p>
     </footer>
   );
@@ -423,7 +453,7 @@ function Footer() {
 
 /* Demo tile ---------------------------------------------------------------------------------------- */
 
-function DemoTile({ demo }: { demo: Demo }) {
+function DemoTile({ demo, portLabel }: { demo: Demo; portLabel: string }) {
   const span = demo.span === "full" ? "md:col-span-2 2xl:col-span-3" : demo.span === "wide" ? "md:col-span-2" : "";
   const block = demo.category === "blocks";
   const titleId = `${demo.category}-${demo.slug}-title`;
@@ -437,7 +467,7 @@ function DemoTile({ demo }: { demo: Demo }) {
           <p className="mt-0.5 text-label leading-5 text-ink-muted">{demo.summary}</p>
         </div>
         <Badge size="sm" tone={demo.origin === "original" ? "accent" : "neutral"} className="shrink-0">
-          {demo.origin === "original" ? "Original" : "MIT port"}
+          {demo.origin === "original" ? "Original" : portLabel}
         </Badge>
       </header>
       <div className={`@container relative flex min-h-48 flex-1 rounded-nested bg-backdrop ${block ? "p-2 sm:p-4" : "items-center justify-center p-4 sm:p-8"}`}>
