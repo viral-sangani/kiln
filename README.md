@@ -88,6 +88,7 @@ Requires Node 22+ and pnpm 10. `pnpm-workspace.yaml` sets `minimumReleaseAge: 10
 - [Design system](docs/design-system.md): the rules every theme follows (tokens, API, accessibility, motion, dark mode), and what was learned from UI Stacks.
 - [UI Stacks license review](docs/uistacks-license-review.md): exactly what UI Stacks allows, with quotes and sources.
 - [Port report](docs/port-report.md): what the port script changed in each Porcelain component.
+- License reviews of libraries considered for Porcelain: [Arc](docs/arc-license-review.md), [beUI](docs/beui-license-review.md), [Panelo UI](docs/panelo-license-review.md).
 
 ## License
 
