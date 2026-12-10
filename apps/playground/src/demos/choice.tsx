@@ -1,0 +1,454 @@
+import {
+  Button,
+  Checkbox,
+  Combobox,
+  FilterChips,
+  QuantityStepper,
+  RadioGroup,
+  Rating,
+  StepSlider,
+  Switch,
+  ThemeToggle,
+  type CheckedState,
+  type ComboboxGroup,
+  type FilterChipOption,
+  type RadioOption,
+  type StepSliderLevel,
+  type ThemeMode,
+} from "@kiln/ui";
+import { Globe, Undo2 } from "lucide-react";
+import { useEffect, useId, useState } from "react";
+import type { Demo } from "./types";
+
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+/* Checkbox: a parent box that goes mixed when only some of its items are on. */
+
+const ALERTS = [
+  { id: "mentions", label: "Mentions and replies", description: "When someone tags you or answers your comment." },
+  { id: "assigned", label: "Tasks assigned to me" },
+  { id: "digest", label: "Weekly project digest", description: "A Monday recap of what moved last week." },
+];
+
+function CheckboxDemo() {
+  const titleId = useId();
+  const [on, setOn] = useState<Record<string, boolean>>({ mentions: true, assigned: true, digest: false });
+  const count = ALERTS.filter((a) => on[a.id]).length;
+  const all: CheckedState = count === ALERTS.length ? true : count === 0 ? false : "mixed";
+  return (
+    <div role="group" aria-labelledby={titleId} className="flex w-full max-w-sm flex-col gap-3">
+      <p id={titleId} className="text-body font-medium text-ink">
+        Email me about
+      </p>
+      <Checkbox label="All project activity" checked={all} onCheckedChange={(next) => setOn(Object.fromEntries(ALERTS.map((a) => [a.id, next])))} />
+      <div className="flex flex-col gap-3 pl-6.5">
+        {ALERTS.map((a) => (
+          <Checkbox
+            key={a.id}
+            label={a.label}
+            description={a.description}
+            checked={on[a.id]}
+            onCheckedChange={(next) => setOn((prev) => ({ ...prev, [a.id]: next }))}
+          />
+        ))}
+      </div>
+      <div className="border-t border-line pt-3">
+        <Checkbox size="sm" label="Security alerts" description="Always on. Your workspace admin requires them." checked disabled />
+      </div>
+    </div>
+  );
+}
+
+/* Combobox: a grouped time zone picker that searches cities and abbreviations too. */
+
+const TIME_ZONES: ComboboxGroup[] = [
+  {
+    label: "Americas",
+    options: [
+      { value: "America/Los_Angeles", label: "Pacific Time", description: "Los Angeles, Vancouver", meta: "GMT-8", keywords: ["PST", "PDT", "Seattle", "San Francisco"] },
+      { value: "America/Denver", label: "Mountain Time", description: "Denver, Calgary", meta: "GMT-7", keywords: ["MST", "MDT", "Salt Lake City"] },
+      { value: "America/Chicago", label: "Central Time", description: "Chicago, Mexico City", meta: "GMT-6", keywords: ["CST", "CDT", "Dallas", "Houston"] },
+      { value: "America/New_York", label: "Eastern Time", description: "New York, Toronto", meta: "GMT-5", keywords: ["EST", "EDT", "Boston", "Miami"] },
+      { value: "America/Sao_Paulo", label: "Brasília Time", description: "São Paulo, Rio de Janeiro", meta: "GMT-3", keywords: ["BRT"] },
+    ],
+  },
+  {
+    label: "Europe and Africa",
+    options: [
+      { value: "Europe/London", label: "Greenwich Mean Time", description: "London, Dublin, Lisbon", meta: "GMT+0", keywords: ["UTC", "GMT", "BST"] },
+      { value: "Europe/Berlin", label: "Central European Time", description: "Berlin, Paris, Madrid", meta: "GMT+1", keywords: ["CET", "CEST", "Amsterdam", "Rome"] },
+      { value: "Europe/Athens", label: "Eastern European Time", description: "Athens, Helsinki, Cairo", meta: "GMT+2", keywords: ["EET", "EEST", "Bucharest"] },
+      { value: "Africa/Nairobi", label: "East Africa Time", description: "Nairobi, Addis Ababa", meta: "GMT+3", keywords: ["EAT"] },
+    ],
+  },
+  {
+    label: "Asia and Pacific",
+    options: [
+      { value: "Asia/Dubai", label: "Gulf Standard Time", description: "Dubai, Abu Dhabi", meta: "GMT+4", keywords: ["GST", "Muscat"] },
+      { value: "Asia/Kolkata", label: "India Standard Time", description: "Mumbai, Bengaluru, Delhi", meta: "GMT+5:30", keywords: ["IST", "Kolkata", "Chennai"] },
+      { value: "Asia/Singapore", label: "Singapore Time", description: "Singapore", meta: "GMT+8", keywords: ["SGT"] },
+      { value: "Asia/Tokyo", label: "Japan Standard Time", description: "Tokyo, Osaka", meta: "GMT+9", keywords: ["JST", "Sapporo"] },
+      { value: "Australia/Sydney", label: "Australian Eastern Time", description: "Sydney, Melbourne", meta: "GMT+10", keywords: ["AEST", "AEDT", "Canberra"] },
+      { value: "Pacific/Auckland", label: "New Zealand Time", description: "Auckland, Wellington", meta: "GMT+12", keywords: ["NZST", "NZDT"] },
+    ],
+  },
+];
+
+/** The current time, refreshed often enough for a clock that shows minutes. */
+function useNow() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 15_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
+}
+
+function ComboboxDemo() {
+  const [zone, setZone] = useState("America/New_York");
+  const now = useNow();
+  const time = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric", minute: "2-digit" }).format(now);
+  return (
+    <div className="w-full max-w-xs">
+      <Combobox
+        label="Time zone"
+        icon={<Globe />}
+        options={TIME_ZONES}
+        value={zone}
+        onValueChange={setZone}
+        hint={`It's ${time} there now. Meetings and reminders follow this zone.`}
+      />
+    </div>
+  );
+}
+
+/* Filter chips: stage chips (several at once) and owner chips (one at a time) narrowing a deal pipeline. */
+
+type Owner = "me" | "team" | "none";
+
+const STAGES: { value: string; label: string; deals: Record<Owner, number> }[] = [
+  { value: "lead", label: "Lead", deals: { me: 12, team: 23, none: 13 } },
+  { value: "qualified", label: "Qualified", deals: { me: 9, team: 17, none: 5 } },
+  { value: "proposal", label: "Proposal", deals: { me: 5, team: 8, none: 1 } },
+  { value: "negotiation", label: "Negotiation", deals: { me: 3, team: 4, none: 0 } },
+  { value: "won", label: "Won", deals: { me: 4, team: 5, none: 0 } },
+];
+
+const OWNERS: FilterChipOption[] = [
+  { value: "me", label: "Me" },
+  { value: "team", label: "Teammates" },
+  { value: "none", label: "Unassigned" },
+];
+
+function FilterChipsDemo() {
+  const [stages, setStages] = useState<string[]>(["qualified", "proposal"]);
+  const [owner, setOwner] = useState<string[]>([]);
+  const dealsFor = (deals: Record<Owner, number>) => (owner.length > 0 ? deals[owner[0] as Owner] : deals.me + deals.team + deals.none);
+  const options: FilterChipOption[] = STAGES.map((s) => ({ value: s.value, label: s.label, count: dealsFor(s.deals) }));
+  const shown = options.filter((o) => stages.length === 0 || stages.includes(o.value)).reduce((sum, o) => sum + (o.count ?? 0), 0);
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <FilterChips aria-label="Filter deals by stage" options={options} value={stages} onValueChange={setStages} />
+      <FilterChips
+        aria-label="Filter deals by owner"
+        multiple={false}
+        all="Any owner"
+        clearLabel={false}
+        size="sm"
+        options={OWNERS}
+        value={owner}
+        onValueChange={setOwner}
+      />
+      <p aria-live="polite" className="text-label text-ink-muted">
+        Showing <span className="font-medium tabular-nums text-ink">{shown}</span> {shown === 1 ? "deal" : "deals"}
+      </p>
+    </div>
+  );
+}
+
+/* Quantity stepper: cart lines whose minus turns into remove at a quantity of one. */
+
+const CART = [
+  { id: "throw", name: "Linen throw", detail: "Oat, 130 × 170 cm", price: 68 },
+  { id: "mugs", name: "Stoneware mugs, set of 2", detail: "Speckled sand", price: 34 },
+  { id: "candle", name: "Beeswax candle", detail: "Unscented, 40 hour burn", price: 18 },
+];
+
+function QuantityStepperDemo() {
+  const [qty, setQty] = useState<Record<string, number>>({ throw: 1, mugs: 2, candle: 3 });
+  const lines = CART.filter((item) => qty[item.id] > 0);
+  const removed = CART.length - lines.length;
+  const subtotal = lines.reduce((sum, item) => sum + item.price * qty[item.id], 0);
+  return (
+    <div className="flex w-full max-w-sm flex-col">
+      {lines.length > 0 ? (
+        <ul className="flex flex-col divide-y divide-line">
+          {lines.map((item) => (
+            <li key={item.id} className="flex items-center gap-3 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-body font-medium text-ink">{item.name}</p>
+                <p className="truncate text-label text-ink-muted">{item.detail}</p>
+              </div>
+              <QuantityStepper
+                size="sm"
+                min={1}
+                max={10}
+                value={qty[item.id]}
+                onValueChange={(n) => setQty((q) => ({ ...q, [item.id]: n }))}
+                onRemove={() => setQty((q) => ({ ...q, [item.id]: 0 }))}
+                aria-label={`Quantity, ${item.name}`}
+              />
+              <p className="w-16 shrink-0 text-right text-body tabular-nums text-ink">{usd.format(item.price * qty[item.id])}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="py-6 text-center text-body text-ink-muted">Your cart is empty.</p>
+      )}
+      <div className="flex min-h-11 items-center justify-between gap-3 border-t border-line pt-3">
+        {removed > 0 ? (
+          <Button
+            size="xs"
+            variant="ghost"
+            leadingIcon={<Undo2 />}
+            onClick={() => setQty((q) => Object.fromEntries(CART.map((item) => [item.id, q[item.id] || 1])))}
+          >
+            Put back {removed} {removed === 1 ? "item" : "items"}
+          </Button>
+        ) : (
+          <span className="text-label text-ink-muted">Ships in 2 to 3 days</span>
+        )}
+        <p className="text-body text-ink-muted">
+          Subtotal <span className="font-medium tabular-nums text-ink">{usd.format(subtotal)}</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* Radio group: shipping cards with a price each; the order total follows the pick. */
+
+const ITEMS_TOTAL = 186;
+const SHIPPING: (RadioOption & { cost: number })[] = [
+  { value: "standard", label: "Standard", description: "4 to 6 business days", cost: 0 },
+  { value: "express", label: "Express", description: "2 business days", cost: 12 },
+  { value: "overnight", label: "Overnight", description: "Next business day if you order by 2 PM", cost: 28 },
+  { value: "courier", label: "Same day courier", description: "Not available for this address", cost: 45, disabled: true },
+].map((o) => ({ ...o, meta: o.cost === 0 ? "Free" : usd.format(o.cost) }));
+
+function RadioGroupDemo() {
+  const [method, setMethod] = useState("express");
+  const shipping = SHIPPING.find((o) => o.value === method)?.cost ?? 0;
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-4">
+      <RadioGroup
+        label="Shipping method"
+        description="Every option comes with tracking."
+        layout="cards"
+        options={SHIPPING}
+        value={method}
+        onValueChange={setMethod}
+      />
+      <p className="flex items-center justify-between border-t border-line pt-3 text-body">
+        <span className="text-ink-muted">Order total</span>
+        <span className="font-medium tabular-nums text-ink">{usd.format(ITEMS_TOTAL + shipping)}</span>
+      </p>
+    </div>
+  );
+}
+
+/* Rating: a read-only average, a compact chip, and a guest leaving their own score. */
+
+const STAY_WORDS = ["Poor", "Fair", "Good", "Great", "Excellent"];
+
+function RatingDemo() {
+  const questionId = useId();
+  const [stars, setStars] = useState(0);
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="truncate text-body font-medium text-ink">Harbor Loft, Lisbon</p>
+          <Rating readOnly value={4.6} count={2184} size="sm" aria-label="Guest rating" />
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <span className="text-label text-ink-muted">Host</span>
+          <Rating variant="compact" value={4.9} count={318} aria-label="Host rating" />
+        </div>
+      </div>
+      <div className="flex flex-col gap-2 border-t border-line pt-4">
+        <p id={questionId} className="text-body font-medium text-ink">
+          How was your stay?
+        </p>
+        <Rating aria-labelledby={questionId} size="lg" step={1} labels={STAY_WORDS} value={stars} onValueChange={setStars} />
+        <p aria-live="polite" className="text-label text-ink-muted">
+          {stars > 0 ? `Thanks! You gave Harbor Loft ${stars} out of 5.` : "Pick a star. Pick it again to clear it."}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* Step slider: how long AI meeting summaries run, with a preview of the chosen level. */
+
+const SUMMARY_LEVELS: StepSliderLevel[] = [
+  { value: "headlines", label: "Headlines" },
+  { value: "brief", label: "Brief" },
+  { value: "standard", label: "Standard" },
+  { value: "detailed", label: "Detailed" },
+  { value: "full", label: "Full notes" },
+];
+
+const SUMMARY_PREVIEW: Record<string, string> = {
+  headlines: "Three bullet points: the decisions and who owns them.",
+  brief: "About 80 words: decisions, owners and due dates.",
+  standard: "About 200 words: decisions, open questions and next steps.",
+  detailed: "About 400 words, with the reasoning behind each decision.",
+  full: "Notes on every agenda item, with quotes and timestamps.",
+};
+
+function StepSliderDemo() {
+  const [length, setLength] = useState("standard");
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-4">
+      <StepSlider
+        label="Summary length"
+        help="Applies to meetings recorded from now on. Earlier summaries keep their length."
+        levels={SUMMARY_LEVELS}
+        value={length}
+        onValueChange={setLength}
+        recommended="standard"
+        startLabel="Shorter"
+        endLabel="Longer"
+      />
+      <p className="rounded-control bg-inset px-3 py-2.5 text-label text-ink-muted">{SUMMARY_PREVIEW[length]}</p>
+    </div>
+  );
+}
+
+/* Switch: notification settings rows, one locked on by an admin. */
+
+function SwitchDemo() {
+  const [prefs, setPrefs] = useState({ email: true, push: false, digest: true });
+  const set = (key: keyof typeof prefs) => (on: boolean) => setPrefs((p) => ({ ...p, [key]: on }));
+  const channels = [prefs.email && "email", prefs.push && "push"].filter(Boolean).join(" and ");
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-4">
+      <Switch side="left" label="Email notifications" description="Mentions, assignments and replies." checked={prefs.email} onCheckedChange={set("email")} />
+      <Switch side="left" label="Push notifications" description="On this device, outside quiet hours." checked={prefs.push} onCheckedChange={set("push")} />
+      <Switch side="left" label="Weekly digest" description="A Monday recap of what moved." checked={prefs.digest} onCheckedChange={set("digest")} />
+      <Switch side="left" label="Sign-in alerts" description="Required by your workspace admin." checked disabled />
+      <p aria-live="polite" className="border-t border-line pt-3 text-label text-ink-muted">
+        {channels ? `New activity reaches you by ${channels}.` : "You won't hear about new activity until you check in."}
+      </p>
+    </div>
+  );
+}
+
+/* Theme toggle: the icon version in a header and the labelled version in a settings row, sharing one value.
+   The value stays in this demo; the playground's own theme is left alone. */
+
+const THEME_HINT: Record<ThemeMode, string> = {
+  light: "Bright surfaces with dark text, best in daylight.",
+  dark: "Dim surfaces that are easier on the eyes at night.",
+};
+
+function ThemeToggleDemo() {
+  const labelId = useId();
+  const hintId = useId();
+  const [mode, setMode] = useState<ThemeMode>("light");
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-4">
+      <div className="flex items-center justify-between gap-3 rounded-control bg-inset py-1.5 pl-3 pr-1.5">
+        <span className="truncate text-body font-medium text-ink">Workspace settings</span>
+        <ThemeToggle value={mode} onValueChange={setMode} aria-label="Theme" />
+      </div>
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p id={labelId} className="text-body font-medium text-ink">
+            Appearance
+          </p>
+          <p id={hintId} className="text-label text-ink-muted">
+            {THEME_HINT[mode]}
+          </p>
+        </div>
+        <ThemeToggle content="labels" value={mode} onValueChange={setMode} aria-labelledby={labelId} aria-describedby={hintId} />
+      </div>
+    </div>
+  );
+}
+
+export const choiceDemos: Demo[] = [
+  {
+    slug: "checkbox",
+    name: "Checkbox",
+    category: "choice",
+    origin: "ported",
+    summary: "On or off choices, with a dash on a parent box when only some of its items are on.",
+    render: () => <CheckboxDemo />,
+  },
+  {
+    slug: "combobox",
+    name: "Combobox",
+    category: "choice",
+    origin: "ported",
+    summary: "A searchable select that filters grouped options as you type, matching details and keywords too.",
+    render: () => <ComboboxDemo />,
+  },
+  {
+    slug: "filter-chips",
+    name: "Filter chips",
+    category: "choice",
+    origin: "ported",
+    summary: "Pill toggles with counts that narrow a list, several at a time or just one.",
+    render: () => <FilterChipsDemo />,
+  },
+  {
+    slug: "quantity-stepper",
+    name: "Quantity stepper",
+    category: "choice",
+    origin: "ported",
+    summary: "Plus and minus buttons for a count, where minus becomes remove at the lowest value.",
+    render: () => <QuantityStepperDemo />,
+  },
+  {
+    slug: "radio-group",
+    name: "Radio group",
+    category: "choice",
+    origin: "ported",
+    summary: "Exactly one pick from a short list, as plain radios or as cards with a price.",
+    render: () => <RadioGroupDemo />,
+  },
+  {
+    slug: "rating",
+    name: "Rating",
+    category: "choice",
+    origin: "ported",
+    summary: "Stars that show an average score or let someone leave their own, with a word for each level.",
+    render: () => <RatingDemo />,
+  },
+  {
+    slug: "step-slider",
+    name: "Step slider",
+    category: "choice",
+    origin: "ported",
+    summary: "A slider that snaps to a few named levels, with a recommended stop and labelled ends.",
+    render: () => <StepSliderDemo />,
+  },
+  {
+    slug: "switch",
+    name: "Switch",
+    category: "choice",
+    origin: "ported",
+    summary: "A setting that turns on or off the moment it is flipped, with a label and a hint.",
+    render: () => <SwitchDemo />,
+  },
+  {
+    slug: "theme-toggle",
+    name: "Theme toggle",
+    category: "choice",
+    origin: "ported",
+    summary: "A two-way Light and Dark picker with a sliding thumb, as icons or as words.",
+    render: () => <ThemeToggleDemo />,
+  },
+];

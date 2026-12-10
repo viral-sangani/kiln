@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@import "@kiln/ui/styles.css";
+
+/* The playground's own markup lives here too. */
+@source "./";
+
+html {
+  background: var(--kiln-page);
+  color: var(--kiln-ink);
+  -webkit-font-smoothing: antialiased;
+  scroll-padding-top: 88px;
+}
+
+body {
+  margin: 0;
+}

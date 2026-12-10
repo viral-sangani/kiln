@@ -1,0 +1,560 @@
+#!/usr/bin/env node
+/**
+ * Port the MIT-licensed UI Stacks free components into Kiln.
+ *
+ *   git clone https://github.com/nazmijavier/uistacks ../uistacks
+ *   node scripts/port-uistacks.mjs --from ../uistacks
+ *
+ * Only `components/**` from that repository is read; it holds the free set, which is MIT licensed.
+ * UI Stacks Pro components, blocks and templates are not in that repository and must never be fed to
+ * this script.
+ *
+ * What the port changes, file by file:
+ *   1. Adds an attribution header (the MIT notice itself lives in THIRD_PARTY_NOTICES.md).
+ *   2. Renames every design token to Kiln's names: raw CSS variables become --kiln-*, theme utilities
+ *      such as text-fg become text-ink, and arbitrary values such as ring-[var(--select)] become
+ *      theme utilities (ring-signal).
+ *   3. Maps hard-coded radii and font sizes onto Kiln's radius and type tokens.
+ *   4. Replaces the per-file reduced-motion hook with the shared one, and inline springs with
+ *      Kiln's motion tokens.
+ *   5. Applies a short list of per-file edits (listed in OVERRIDES): hard-coded colours, sample text or
+ *      defaults that name UI Stacks or its demo products, and a few bug and accessibility fixes. Each fix is
+ *      explained where it is listed, and named in the file's header (NOTES).
+ * It then writes the barrel file and docs/port-report.md, and fails if any old token or upstream name survives
+ * outside the attribution header.
+ */
+
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const OUT = join(ROOT, "packages/kiln/src/components");
+const REPORT = join(ROOT, "docs/port-report.md");
+
+const args = process.argv.slice(2);
+const fromArg = args[args.indexOf("--from") + 1];
+if (!args.includes("--from") || !fromArg) {
+  console.error("Usage: node scripts/port-uistacks.mjs --from <path to a uistacks checkout>");
+  process.exit(1);
+}
+const FROM = resolve(fromArg);
+const SRC = join(FROM, "components");
+const license = readFileSync(join(FROM, "LICENSE"), "utf8");
+if (!/^MIT License/.test(license)) throw new Error("Upstream LICENSE is not MIT; refusing to port.");
+let commit = "unknown";
+try {
+  commit = execFileSync("git", ["-C", FROM, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim();
+} catch {}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* Token maps: upstream name -> Kiln name                                                           */
+/* ------------------------------------------------------------------------------------------------ */
+
+/** Colour roles. Upstream raw var --X becomes --kiln-Y, and theme utility *-X becomes *-Y. */
+const COLOR = {
+  bg: "page",
+  canvas: "backdrop",
+  fg: "ink",
+  "fg-muted": "ink-muted",
+  "fg-subtle": "ink-faint",
+  surface: "panel",
+  raised: "float",
+  subtle: "inset",
+  muted: "tint",
+  track: "rail",
+  "track-strong": "rail-strong",
+  border: "line",
+  "border-soft": "line-soft",
+  edge: "line-faint",
+  success: "positive",
+  "success-soft": "positive-wash",
+  "success-text": "positive-ink",
+  warning: "caution",
+  "warning-soft": "caution-wash",
+  "warning-text": "caution-ink",
+  danger: "critical",
+  "danger-soft": "critical-wash",
+  "danger-text": "critical-ink",
+  "danger-solid": "critical-solid",
+  select: "signal",
+  "select-soft": "signal-wash",
+  "select-text": "signal-ink",
+  inverse: "contrast",
+  "inverse-fg": "on-contrast",
+  "series-1": "viz-1",
+  "series-3": "viz-2",
+  "series-4": "viz-3",
+  feature: "spotlight",
+  "on-feature": "on-spotlight",
+  scrim: "scrim",
+};
+
+/** Non-colour raw vars. */
+const OTHER_VARS = {
+  "shadow-card": "shadow-resting",
+  "shadow-overlay": "shadow-floating",
+  "shadow-control": "shadow-control",
+  "shadow-hairline": "shadow-hairline",
+  "shadow-btn-secondary": "shadow-button",
+  "shadow-btn-primary": "shadow-button-primary",
+  "grad-primary": "button-primary-fill",
+};
+
+/** Kiln shadow tokens that have a shadow-* theme utility. */
+const SHADOW_UTILITIES = new Set(["shadow-resting", "shadow-floating", "shadow-control", "shadow-hairline", "shadow-button", "shadow-button-primary"]);
+
+/** Kiln colour names that exist as --color-* theme keys (so bg-[var(--kiln-x)] can become bg-x). */
+const KILN_COLORS = new Set([...Object.values(COLOR), "viz-4", "viz-5", "ai", "ai-wash", "ai-ink", "code-keyword", "code-string"]);
+
+/** Utility prefixes that take a colour. */
+const COLOR_PREFIXES = [
+  "bg", "text", "border", "border-t", "border-b", "border-l", "border-r", "border-x", "border-y", "border-s", "border-e",
+  "ring", "ring-offset", "inset-ring", "outline", "fill", "stroke", "from", "via", "to", "divide", "placeholder", "caret",
+  "accent", "decoration", "shadow", "inset-shadow",
+];
+
+const RADIUS = { 2: "micro", 4: "mini", 6: "key", 8: "chip", 10: "control-xs", 12: "control-sm", 14: "control", 16: "menu", 18: "nested", 20: "panel", 24: "panel-lg" };
+const FONT_PX = { 11: "micro", 12: "caption", 13: "label", 14: "body", 15: "body-lg", 16: "lead", 18: "title-sm", 20: "title", 24: "heading", 28: "display-sm", 32: "display", 36: "display-lg" };
+/** Tailwind's named sizes carry a line height; keep it with the /n modifier when the line sets no leading. */
+const FONT_NAMED = { xs: ["caption", 4], sm: ["body", 5], base: ["lead", 6] };
+const SPRINGS = { "420/34": "glide", "520/34": "snap", "600/18": "wobble" };
+
+/** Per-file edits: colours that are not tokens upstream, upstream names in sample text, and fixes. Each `from` must
+ * be found; every occurrence is replaced. */
+const OVERRIDES = {
+  "actions/button.tsx": [
+    ['round: "rounded-menu"', 'round: "rounded-control-lg"'],
+    [
+      "keeps the white label at AA in light (5.2:1) and dark, where --kiln-critical is lighter (5.5:1).",
+      "keeps the white label at AA with Kiln's tokens: 5.7:1 in Light, 5.2:1 in Dark (scripts/check-contrast.mjs).",
+    ],
+  ],
+  // Contrast fix: with Kiln's lighter amber, the Light letter (70% hue into ink) fell to 4.0:1 on its tile. The letter
+  // now uses the hue's -ink token in both modes: 4.9:1 or better at any signal hue.
+  "data-display/avatar.tsx": [
+    [
+      `// Dark takes a larger share of the hue and the light -text token, so amber reads as amber instead of olive brown
+// (every pair stays above 4.5:1).`,
+      `// The letter is the hue's -ink token in both modes, and Dark takes a larger share of the hue in the tile, so amber
+// reads as amber. Every pair stays above 4.5:1 at any signal hue (scripts/check-contrast.mjs checks them).`,
+    ],
+    ['"bg-[color-mix(in_srgb,var(--avatar-hue)_16%,var(--kiln-panel))] text-[color-mix(in_srgb,var(--avatar-hue)_70%,var(--kiln-ink))] dark:bg-[color-mix(in_srgb,var(--avatar-hue)_24%,var(--kiln-panel))] dark:text-[var(--avatar-hue-text)]"', '"bg-[color-mix(in_srgb,var(--avatar-hue)_16%,var(--kiln-panel))] text-[var(--avatar-hue-text)] dark:bg-[color-mix(in_srgb,var(--avatar-hue)_24%,var(--kiln-panel))]"'],
+  ],
+  "data-display/avatar-stack.tsx": [
+    [
+      `// The same tile as Avatar: Dark takes a larger share of the hue and the light -text token, so a person looks the same
+// in both components and the initial stays readable.`,
+      `// The same tile as Avatar (the hue's -ink letter on a tint of the hue), so a person looks the same in both components
+// and the initial stays readable.`,
+    ],
+    ['"bg-[color-mix(in_srgb,var(--avatar-hue)_16%,var(--kiln-panel))] text-[color-mix(in_srgb,var(--avatar-hue)_70%,var(--kiln-ink))] dark:bg-[color-mix(in_srgb,var(--avatar-hue)_24%,var(--kiln-panel))] dark:text-[var(--avatar-hue-text)]"', '"bg-[color-mix(in_srgb,var(--avatar-hue)_16%,var(--kiln-panel))] text-[var(--avatar-hue-text)] dark:bg-[color-mix(in_srgb,var(--avatar-hue)_24%,var(--kiln-panel))]"'],
+  ],
+  "feedback/badge.tsx": [["built from the UI Stacks tokens", "built from Kiln's tokens"]],
+  "data-display/brand-mark.tsx": [["UI Stacks ships no brand logo files", "Kiln ships no brand logo files"]],
+  "data-display/leaderboard.tsx": [['"Deals closed · Stacks CRM"', '"Deals closed · this quarter"']],
+  "charts/donut-chart.tsx": [['"Stacks Shop · October"', '"Online store · October"']],
+  "charts/ring-stats.tsx": [['"Nov 9 – 15 · Stacks CRM"', '"Nov 9 – 15 · Sales team"']],
+  "marketing/metric-strip.tsx": [['"UI Stacks in numbers"', '"The product in numbers"']],
+  // Accessibility fix: a focusable button inside role="option" is nested-interactive (axe, WCAG 4.1.2). The remove
+  // control becomes a pointer-only target; keyboard users already remove a highlighted search with Delete.
+  "text-entry/search-input.tsx": [
+    [
+      `                    <button
+                      type="button"
+                      tabIndex={-1}
+                      aria-label={\`Remove \${r}\`}
+                      onClick={(e) => {`,
+      `                    {/* Kiln: pointer-only, since a button inside role="option" is nested-interactive. Keyboard users press Delete. */}
+                    <span
+                      aria-hidden
+                      title={\`Remove \${r}\`}
+                      onClick={(e) => {`,
+    ],
+    [
+      `                      <X size={16} strokeWidth={1.5} />
+                    </button>`,
+      `                      <X size={16} strokeWidth={1.5} />
+                    </span>`,
+    ],
+  ],
+  // Robustness fix: a frame's timestamp can be earlier than the performance.now() taken when playback starts, so the
+  // first step could be negative and move the playhead backwards (below 0 at the start).
+  "data-display/audio-player.tsx": [["const dt = Math.min(0.25, (now - last) / 1000);", "const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));"]],
+  // The share link must point at the adopter's own waitlist; example.com is reserved for documentation (RFC 2606).
+  "marketing/waitlist-form.tsx": [
+    ['/** The base of the share link. Default "https://uistacks.dev/waitlist". */', '/** The base of the share link: set it to your own waitlist page. The default is a placeholder, "https://example.com/waitlist". */'],
+    ['shareUrl = "https://uistacks.dev/waitlist",', 'shareUrl = "https://example.com/waitlist",'],
+  ],
+  "ai-chat/generation-progress.tsx": [
+    ["text-[#5847c9] dark:text-[#b9afff]", "text-ai-ink"],
+    ['tone = "text-[#8C59FF] dark:text-[#B4A0FF]"', 'tone = "text-ai"'],
+    ["bg-[#5847c9]/25 dark:bg-[#b9afff]/30", "bg-ai/25"],
+    ["bg-[#5847c9] dark:bg-[#b9afff]", "bg-ai"],
+    ["bg-[#eeecfc] dark:bg-[#7c6cf0]/20", "bg-ai-wash"],
+    ["bg-[linear-gradient(90deg,#8f80f0,#5847c9)] dark:bg-[linear-gradient(90deg,#7c6cf0,#b9afff)]", "bg-[linear-gradient(90deg,var(--kiln-ai-from),var(--kiln-ai-to))]"],
+    // Accessibility fix: with reduced motion the output panel leaves at once, but the header's buttons faded out over
+    // the spring. For about half a second the Show/Hide button still said aria-expanded="true" and pointed at the
+    // removed panel (axe aria-valid-attr-value). With reduced motion the three header buttons now leave at once too.
+    ["exit={{ opacity: 0, scale: 0.9 }} transition={spring}", "exit={{ opacity: 0, scale: 0.9, transition: reduce ? { duration: 0 } : spring }} transition={spring}"],
+  ],
+  // Accessibility fix: the "no matches" message sat inside role="listbox", which may only hold options and groups
+  // (axe aria-required-children). It now follows the listbox inside the popup. The empty listbox is 0px tall, so
+  // nothing moves, and the live region still reads "0 results".
+  "choice/combobox.tsx": [
+    [
+      `                {flat.length === 0 && <div className="px-2.5 py-6 text-center text-label leading-5 text-ink-muted">{emptyText(query ?? "")}</div>}
+`,
+      "",
+    ],
+    [
+      `                })}
+              </div>
+            </motion.div>`,
+      `                })}
+              </div>
+              {/* Kiln: outside the listbox, which may only hold options and groups. */}
+              {flat.length === 0 && <div className="px-2.5 py-6 text-center text-label leading-5 text-ink-muted">{emptyText(query ?? "")}</div>}
+            </motion.div>`,
+    ],
+  ],
+  "data-display/code-block.tsx": [
+    ['kw: "text-[#7c3aed] dark:text-[#c4b5fd]"', 'kw: "text-code-keyword"'],
+    ['str: "text-[#157438] dark:text-[#86efac]"', 'str: "text-code-string"'],
+  ],
+  "effects/confetti.tsx": [
+    [
+      'export const CONFETTI_COLORS = ["#1e6af1", "#7fb2ff", "#a78bfa", "#7dd3b0", "#f5c45e", "#a1a1aa", "#d4d4d8"];',
+      'export const CONFETTI_COLORS = ["var(--kiln-signal)", "var(--kiln-viz-1)", "var(--kiln-ai)", "var(--kiln-positive)", "var(--kiln-caution)", "var(--kiln-ink-faint)", "var(--kiln-rail-strong)"];',
+    ],
+    ['|| "#1e6af1"', '|| "#0076a7"'],
+  ],
+  "feedback/empty-state.tsx": [
+    ['<stop stopColor="#8C59FF" />', '<stop style={{ stopColor: "var(--kiln-ai)" }} />'],
+    ['<stop offset="1" stopColor="#5DB7E1" />', '<stop offset="1" style={{ stopColor: "var(--kiln-signal)" }} />'],
+  ],
+  "charts/grouped-bar.tsx": [
+    [
+      'const PALETTE = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-3)", "var(--kiln-ink-faint)", "var(--kiln-rail-strong)"];',
+      'const PALETTE = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-3)", "var(--kiln-viz-4)", "var(--kiln-viz-5)"];',
+    ],
+    ["Defaults to the kit's series order: series-1, series-3, series-4.", "Defaults to Kiln's data colours, viz-1 to viz-5, in order."],
+    ["// The kit's chart series: color/series-1, series-3, series-4, then neutrals.", "// Kiln's data colours: one signal colour, then neutrals (--kiln-viz-1 to --kiln-viz-5)."],
+  ],
+};
+
+/** Behaviour changes, added to the file's header so a reader of the source sees them. */
+const NOTES = {
+  "text-entry/search-input.tsx": "the Recent rows' remove control is pointer-only (accessibility fix, see the comment there).",
+  "marketing/waitlist-form.tsx": "shareUrl defaults to an example.com placeholder.",
+  "data-display/audio-player.tsx": "the timer-driven playhead never steps backwards (frame step clamped at 0).",
+  "data-display/avatar.tsx": "initials use the hue's -ink token in both modes (contrast fix).",
+  "data-display/avatar-stack.tsx": "initials use the hue's -ink token in both modes (contrast fix).",
+  "choice/combobox.tsx": 'the "no matches" message follows the listbox instead of sitting inside it (accessibility fix).',
+  "ai-chat/generation-progress.tsx": "with reduced motion the header's buttons leave at once, like the output panel (accessibility fix: no stale aria-controls).",
+};
+
+/* ------------------------------------------------------------------------------------------------ */
+/* Helpers                                                                                          */
+/* ------------------------------------------------------------------------------------------------ */
+
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const byLength = (a, b) => b.length - a.length;
+const count = (s, re) => (s.match(re) || []).length;
+
+function walk(dir) {
+  return readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? walk(p) : p.endsWith(".tsx") ? [p] : [];
+  });
+}
+
+/** Remove names from `import { ... } from "<module>"` when they are no longer referenced. */
+function pruneImport(code, module, names) {
+  const re = new RegExp(`import\\s*\\{([^}]*)\\}\\s*from\\s*"${esc(module)}";\\n?`);
+  const m = code.match(re);
+  if (!m) return code;
+  const body = code.replace(m[0], "");
+  const specs = m[1].split(",").map((s) => s.trim()).filter(Boolean);
+  const kept = specs.filter((spec) => {
+    const local = spec.replace(/^type\s+/, "").split(/\s+as\s+/).pop();
+    return !names.includes(local) || new RegExp(`\\b${esc(local)}\\b`).test(body);
+  });
+  if (kept.length === specs.length) return code;
+  if (kept.length === 0) return code.replace(m[0], "");
+  return code.replace(m[0], `import { ${kept.join(", ")} } from "${module}";\n`);
+}
+
+function addImport(code, line) {
+  // After the last top-level import statement.
+  const imports = [...code.matchAll(/^import[\s\S]*?from\s*"[^"]+";$/gm)];
+  const last = imports[imports.length - 1];
+  const at = last ? last.index + last[0].length : code.indexOf("\n") + 1;
+  return `${code.slice(0, at)}\n${line}${code.slice(at)}`;
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* Transform                                                                                        */
+/* ------------------------------------------------------------------------------------------------ */
+
+/** The local `useReduce` hook upstream repeats in each file, with the doc comment right above it if present. */
+const REDUCE_FN = /(\/\*\*(?:(?!\*\/)[\s\S])*?Reduced motion(?:(?!\*\/)[\s\S])*?\*\/\n)?function useReduce\(\) \{\n([\s\S]*?)\n\}\n/;
+/** Its two known bodies (whitespace removed): system setting only, and system setting or MotionConfig. */
+const REDUCE_BODIES = new Set([
+  "constprefers=useReducedMotion();consthydrated=useSyncExternalStore(noSubscribe,()=>true,()=>false);returnhydrated&&Boolean(prefers);",
+  "constprefers=useReducedMotion();constforced=useReducedMotionConfig();consthydrated=useSyncExternalStore(noSubscribe,()=>true,()=>false);returnhydrated&&Boolean(prefers||forced);",
+]);
+
+function transform(code, rel) {
+  const stats = { reduceHook: false, springs: 0, vars: 0, classes: 0, arbitrary: 0, radii: 0, fonts: 0, overrides: 0, fontNotes: [] };
+
+  if (!code.startsWith('"use client";')) throw new Error(`${rel}: expected "use client" first`);
+
+  // 1. Shared reduced-motion hook. Only the two known shapes of the local hook are replaced.
+  const fn = code.match(REDUCE_FN);
+  if (fn && REDUCE_BODIES.has(fn[2].replace(/\s+/g, "").replace(/,\)/g, ")"))) {
+    code = code.replace(fn[0], "");
+    // Drop the no-op subscriber (and its orphaned comment) unless the file uses it elsewhere.
+    if (count(code, /\bnoSubscribe\b/g) === 1) code = code.replace(/(\/\*\* Reduced motion[^\n]*\*\/\n)?const noSubscribe = \(\) => \(\) => \{\};\n/, "");
+    code = code.replace(/\buseReduce\(\)/g, "useReduceMotion()");
+    code = pruneImport(code, "motion/react", ["useReducedMotion", "useReducedMotionConfig"]);
+    code = pruneImport(code, "react", ["useSyncExternalStore"]);
+    code = addImport(code, 'import { useReduceMotion } from "../../lib/use-reduce-motion.js";');
+    stats.reduceHook = true;
+  }
+
+  // 2. Springs -> motion tokens.
+  code = code.replace(/\{\s*type:\s*"spring",\s*stiffness:\s*(\d+),\s*damping:\s*(\d+)\s*\}( as const)?/g, (m, k, d) => {
+    const name = SPRINGS[`${k}/${d}`];
+    if (!name) return m;
+    stats.springs++;
+    return `springs.${name}`;
+  });
+  if (stats.springs) code = addImport(code, 'import { springs } from "../../tokens/motion.js";');
+
+  // 3. Raw CSS variables: --x -> --kiln-y.
+  const varMap = { ...Object.fromEntries(Object.entries(COLOR).map(([k, v]) => [k, v])), ...OTHER_VARS };
+  const varRe = new RegExp(`--(${Object.keys(varMap).sort(byLength).map(esc).join("|")})(?![\\w-])`, "g");
+  code = code.replace(varRe, (_, name) => {
+    stats.vars++;
+    return `--kiln-${varMap[name]}`;
+  });
+  // Fallbacks that are always defined in Kiln.
+  code = code
+    .replace(/var\(--kiln-viz-1,\s*var\(--kiln-signal\)\)/g, "var(--kiln-viz-1)")
+    .replace(/var\(--kiln-viz-2,\s*#697385\)/g, "var(--kiln-viz-2)")
+    .replace(/var\(--kiln-viz-3,\s*var\(--kiln-rail\)\)/g, "var(--kiln-viz-3)");
+
+  // 3b. Variable names built at runtime from a token, e.g. `var(${token}-soft)` in Badge and `var(${hue}-text)` in
+  //     Avatar. The token is already a Kiln name (--kiln-signal), so the suffix must follow Kiln too.
+  code = code.replace(/var\(\$\{(\w+)\}-(soft|text)\)/g, (_, name, suffix) => {
+    stats.vars++;
+    return `var(\${${name}}-${suffix === "soft" ? "wash" : "ink"})`;
+  });
+
+  // 4. Theme utilities: text-fg -> text-ink, bg-select-soft -> bg-signal-wash ...
+  const prefixRe = COLOR_PREFIXES.slice().sort(byLength).map(esc).join("|");
+  const names = Object.keys(COLOR).sort(byLength).map(esc).join("|");
+  const classRe = new RegExp(`(^|[\\s"'\`:!(])(-?)(${prefixRe})-(${names})(?=$|[\\s"'\`/!)\\]}])`, "gm");
+  code = code.replace(classRe, (_, pre, neg, prefix, name) => {
+    stats.classes++;
+    return `${pre}${neg}${prefix}-${COLOR[name]}`;
+  });
+
+  // 5. Arbitrary values that now point at a Kiln token become theme utilities.
+  const arbColor = new RegExp(`(^|[\\s"'\`:!(])(${prefixRe})-\\[(?:color:)?var\\(--kiln-([a-z0-9-]+)\\)\\]`, "gm");
+  code = code.replace(arbColor, (m, pre, prefix, token) => {
+    if (prefix === "shadow" && SHADOW_UTILITIES.has(token)) {
+      stats.arbitrary++;
+      return `${pre}${token}`;
+    }
+    if (prefix !== "shadow" && KILN_COLORS.has(token)) {
+      stats.arbitrary++;
+      return `${pre}${prefix}-${token}`;
+    }
+    return m;
+  });
+
+  // 6. Radii.
+  code = code.replace(/\brounded(-(?:t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee))?-\[(\d+)px\]/g, (m, side = "", px) => {
+    const name = RADIUS[px];
+    if (!name) return m;
+    stats.radii++;
+    return `rounded${side}-${name}`;
+  });
+
+  // 7. Font sizes.
+  code = code.replace(/(^|[\s"'`:!(])text-\[(\d+)px\]/gm, (m, pre, px) => {
+    const name = FONT_PX[px];
+    if (!name) return m;
+    stats.fonts++;
+    return `${pre}text-${name}`;
+  });
+  code = code
+    .split("\n")
+    .map((line, i) =>
+      line.replace(/(^|[\s"'`:!(])text-(xs|sm|base)(?=$|[\s"'`!)\]}])/g, (_, pre, size) => {
+        const [name, lh] = FONT_NAMED[size];
+        stats.fonts++;
+        if (/\bleading-/.test(line)) return `${pre}text-${name}`;
+        stats.fontNotes.push(`line ${i + 1}: text-${size} -> text-${name}/${lh} (kept Tailwind's line height)`);
+        return `${pre}text-${name}/${lh}`;
+      }),
+    )
+    .join("\n");
+
+  // 8. Per-file overrides.
+  for (const [from, to] of OVERRIDES[rel] ?? []) {
+    if (!code.includes(from)) throw new Error(`${rel}: override not found: ${from}`);
+    code = code.split(from).join(to);
+    stats.overrides++;
+  }
+
+  // 9. Attribution header.
+  const title = basename(rel, ".tsx")
+    .split("-")
+    .map((w, i) => (i ? w : w[0].toUpperCase() + w.slice(1)))
+    .join(" ");
+  // A legal comment (/*!) above the directive survives compilers and minifiers; comments may precede "use client".
+  const header = `/*!
+ * Kiln · ${title}
+ * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/${rel} @ ${commit}.
+ * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
+ * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.${NOTES[rel] ? `\n * Also: ${NOTES[rel]}` : ""}
+ */
+`;
+  code = header + code.replace(/\n{3,}/g, "\n\n");
+
+  return { code, stats };
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* Leftover check                                                                                   */
+/* ------------------------------------------------------------------------------------------------ */
+
+function leftovers(code) {
+  const found = [];
+  const oldVars = new RegExp(`var\\(--(${[...Object.keys(COLOR), ...Object.keys(OTHER_VARS)].sort(byLength).map(esc).join("|")})(?![\\w-])`, "g");
+  for (const m of code.matchAll(oldVars)) found.push(m[0]);
+  const prefixRe = COLOR_PREFIXES.slice().sort(byLength).map(esc).join("|");
+  const oldClasses = new RegExp(`(?:^|[\\s"'\`:!(])(?:${prefixRe})-(?:${Object.keys(COLOR).sort(byLength).map(esc).join("|")})(?=$|[\\s"'\`/!)\\]}])`, "gm");
+  for (const m of code.matchAll(oldClasses)) found.push(m[0].trim());
+  for (const m of code.matchAll(/var\(\$\{\w+\}-(?:soft|text)\)/g)) found.push(m[0]);
+  // Upstream names belong in the attribution header only.
+  const body = code.slice(code.indexOf("*/") + 2);
+  for (const m of body.matchAll(/uistacks|UI Stacks|\bStacks (?:Shop|CRM)\b/gi)) found.push(m[0]);
+  return found;
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* Run                                                                                              */
+/* ------------------------------------------------------------------------------------------------ */
+
+const files = walk(SRC).sort();
+rmSync(OUT, { recursive: true, force: true });
+const rows = [];
+let failed = false;
+
+for (const file of files) {
+  const rel = relative(SRC, file);
+  const { code, stats } = transform(readFileSync(file, "utf8"), rel);
+  const left = leftovers(code);
+  if (left.length) {
+    failed = true;
+    console.error(`${rel}: old tokens left: ${[...new Set(left)].join(", ")}`);
+  }
+  const hex = [...new Set(code.match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g) || [])];
+  const dest = join(OUT, rel);
+  mkdirSync(dirname(dest), { recursive: true });
+  writeFileSync(dest, code);
+  rows.push({ rel, stats, hex });
+}
+
+// Barrel. When two files export the same name, the file named after it keeps it (rolling-number.tsx owns
+// RollingNumber); the other file is re-exported by explicit name without it, and stays reachable by deep import.
+const pascal = (rel) => basename(rel, ".tsx").split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("");
+const exportsOf = (rel) =>
+  [...readFileSync(join(OUT, rel), "utf8").matchAll(/^export\s+(?:declare\s+)?(type|interface|function|const|class|enum)\s+([A-Za-z0-9_$]+)/gm)].map((m) => ({
+    name: m[2],
+    type: m[1] === "type" || m[1] === "interface",
+  }));
+const owners = new Map();
+for (const { rel } of rows) for (const { name } of exportsOf(rel)) owners.set(name, [...(owners.get(name) ?? []), rel]);
+const collisions = [];
+const barrelLines = rows.map(({ rel }) => {
+  const spec = `./${rel.replace(/\.tsx$/, ".js")}`;
+  const names = exportsOf(rel);
+  const dropped = names.filter(({ name }) => {
+    const files = owners.get(name);
+    if (files.length < 2) return false;
+    const owner = files.find((f) => name === pascal(f) || name.startsWith(pascal(f))) ?? files[0];
+    return owner !== rel;
+  });
+  if (!dropped.length) return `export * from "${spec}";`;
+  collisions.push(`\`${rel}\`: ${dropped.map((d) => d.name).join(", ")}`);
+  const kept = names.filter((n) => !dropped.includes(n));
+  return `export { ${kept.map((n) => (n.type ? `type ${n.name}` : n.name)).join(", ")} } from "${spec}";`;
+});
+writeFileSync(
+  join(OUT, "index.ts"),
+  `// Generated by scripts/port-uistacks.mjs. Every component, one module each, so bundlers can drop what you don't import.\n${barrelLines.join("\n")}\n`,
+);
+
+const total = (k) => rows.reduce((n, r) => n + (typeof r.stats[k] === "number" ? r.stats[k] : r.stats[k] ? 1 : 0), 0);
+const md = `# Port report
+
+Generated by \`scripts/port-uistacks.mjs\` from [UI Stacks](https://github.com/nazmijavier/uistacks) \`components/\` at commit \`${commit}\` (MIT).
+${rows.length} components ported into \`packages/kiln/src/components\`.
+
+| | Count |
+| --- | --- |
+| Files using the shared reduced-motion hook | ${total("reduceHook")} |
+| Inline springs replaced by motion tokens | ${total("springs")} |
+| CSS variables renamed to \`--kiln-*\` | ${total("vars")} |
+| Theme utilities renamed | ${total("classes")} |
+| Arbitrary \`[var(--…)]\` values turned into theme utilities | ${total("arbitrary")} |
+| Radii mapped to radius tokens | ${total("radii")} |
+| Font sizes mapped to type tokens | ${total("fonts")} |
+| Per-file edits (colours, upstream names, fixes) | ${total("overrides")} |
+
+## Files
+
+| File | Vars | Classes | Arbitrary | Radii | Fonts | Springs | Hook | Edits | Hex left (intentional) |
+| --- | --: | --: | --: | --: | --: | --: | :-: | --: | --- |
+${rows
+  .map(
+    ({ rel, stats: s, hex }) =>
+      `| \`${rel}\` | ${s.vars} | ${s.classes} | ${s.arbitrary} | ${s.radii} | ${s.fonts} | ${s.springs} | ${s.reduceHook ? "yes" : ""} | ${s.overrides} | ${hex.join(" ")} |`,
+  )
+  .join("\n")}
+
+## Behaviour changes
+
+${Object.entries(NOTES)
+  .map(([rel, note]) => `- \`${rel}\`: ${note}`)
+  .join("\n")}
+- \`feedback/badge.tsx\`, \`data-display/avatar.tsx\`, \`data-display/avatar-stack.tsx\`: token names built at runtime
+  (\`var(\${token}-soft)\`, \`var(\${hue}-text)\`) follow Kiln's names (\`-wash\`, \`-ink\`). Without this, soft badges lost
+  their fill and avatar letters lost their hue.
+
+## Notes
+
+- Hex values that remain are deliberate: flag artwork in the phone and currency inputs, white glyphs on
+  coloured icons, \`#000\` in mask gradients, and the always-white logo tile in Brand mark.
+- Files without the shared hook either do not animate with Motion (Brand mark, Confetti) or read
+  \`useReducedMotion\` from Motion directly, as upstream does (Feature tabs, Stats band, Sticky signup,
+  Testimonial wall, Waitlist form).
+${collisions.map((c) => `- Left out of the barrel because another file owns the name (deep import still works): ${c}`).join("\n")}
+${rows
+  .filter((r) => r.stats.fontNotes.length)
+  .map((r) => r.stats.fontNotes.map((n) => `- \`${r.rel}\` ${n}`).join("\n"))
+  .join("\n")}
+`;
+writeFileSync(REPORT, md);
+
+console.log(`Ported ${rows.length} components from ${commit} into ${relative(ROOT, OUT)}; report: ${relative(ROOT, REPORT)}`);
+if (failed) {
+  console.error("Old tokens remain; fix the maps above.");
+  process.exit(1);
+}

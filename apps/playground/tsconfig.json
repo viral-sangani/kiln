@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node", "vite/client", "vitest/globals"],
+    "paths": {
+      "@kiln/ui": ["../../packages/kiln/src/index.ts"],
+      "@kiln/ui/blocks": ["../../packages/kiln/src/blocks/index.ts"],
+      "@kiln/ui/tokens": ["../../packages/kiln/src/tokens/index.ts"],
+      "@kiln/ui/components/*": ["../../packages/kiln/src/components/*"]
+    }
+  },
+  "include": ["src", "test", "vite.config.ts", "vitest.config.ts"]
+}

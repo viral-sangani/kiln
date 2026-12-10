@@ -1,0 +1,127 @@
+# Kiln design system
+
+Kiln is a personal React component kit. Part 1 records how UI Stacks' free components are built; that study shaped Kiln. Part 2 is the set of rules Kiln follows, with its own tokens and names. Where the two differ, Part 2 wins.
+
+## Part 1 · What UI Stacks does
+
+Studied at commit `71248f2` (72 free components, MIT). Counts come from that checkout.
+
+**Structure and build.** Each component is one standalone `.tsx` file in a category folder (`actions/`, `text-entry/`, `choice/`, `navigation/`, `overlays/`, `feedback/`, `data-display/`, `charts/`, `ai-chat/`, `ai-agents/`, `marketing/`, `effects/`). There is no package and no build. You copy a file, or add it with the shadcn CLI from their registry, and your app compiles it. CI only typechecks. Every file starts with `"use client"`. The stack is React 19.2+ (with `ref` as a prop, so no `forwardRef`), Tailwind CSS 4, Motion 14 (`motion/react`) and lucide-react icons (stroke 1.5, 16 or 20 px).
+
+**Styling.** Everything is Tailwind utilities, and there is no `cn`/`clsx`/`tailwind-merge`. Classes are joined with template literals, and the consumer's `className` comes last. Variants are string unions with a `Record<Variant, string>` lookup map per axis. One `styles/tokens.css` holds raw CSS variables (`--bg`, `--fg`, `--surface`, `--select`…). `@theme inline` maps only the colours to utilities (`bg-surface`, `text-fg-muted`). Radii, font sizes and shadows are arbitrary values, such as `rounded-[20px]`, `text-[13px]` and `shadow-[var(--shadow-card)]`. Hover and press tint a `::before` overlay, so a fill keeps its own colour. Responsive parts use container queries (`@container`, `@md:`, `@[400px]:`), not viewport breakpoints.
+
+**Tokens.**
+- *Colour*: hex values. The neutrals are page, canvas, surface, raised, subtle, muted, track and border. Status comes in trios (`success`, `success-soft`, `success-text`). One accent, `select`, is used only for selection, focus and the first chart series. Chart series and gradients are separate variables.
+- *Spacing*: Tailwind's 4 px scale, with no custom tokens.
+- *Radius*: by role. Cards 20 px, menus 16, controls are pills or 8 to 14.
+- *Type*: 11 to 36 px as arbitrary sizes, with `text-xs/sm/base` mixed in. Text is never under 12 px except micro labels. Numbers use `tabular-nums`.
+- *Motion*: springs written inline (`stiffness 420 / damping 34` almost everywhere, `520/34` for snappy, `600/18` for a wobble), and tweens of 120 to 250 ms.
+
+**Theming and dark mode.** `@custom-variant dark (&:where(.dark, .dark *))`: Dark applies under any `.dark` ancestor. The `.dark` block overrides the same variables and sets `color-scheme: dark`. The site's "looks" and accent colours are theme CSS that rewrites those variables. Component code never branches on the theme except for a few `dark:` utilities.
+
+**Accessibility.**
+- Focus is `focus-visible:ring-2` in the accent with a 2 px offset in the page colour.
+- Disabled is `opacity .45` and `pointer-events-none`.
+- `useId` wires labels and descriptions (45 files).
+- ARIA patterns are used properly: combobox/listbox, tabs, radiogroup, slider, tree, menu, dialog-like popovers, and `role="status"` / `aria-live` for async results (24 files).
+- Every animated component checks reduced motion through a local `useReduce()` hook, copied into 65 files, and falls back to fades or instant changes.
+- Keyboard support follows the WAI-ARIA practices: arrows, Home/End, Escape, and Delete in lists.
+
+**API consistency.**
+- Props extend the native element's props, minus handlers that clash with Motion.
+- Shared axes keep the same names everywhere: `variant`, `size` (xs/sm/md/lg/xl = 28/32/36/40/48 px), `shape`, `tone`.
+- Every stateful component offers `value` / `defaultValue` / `onValueChange` (or `checked` / `open` / `status` pairs).
+- Controls without visible text require `aria-label`.
+- Every prop has a JSDoc line with an example.
+- State shows up as `data-*` attributes.
+- Copy is in sentence case.
+
+## Part 2 · Kiln's rules
+
+### Tokens
+
+Kiln's tokens live in `packages/kiln/src/styles/tokens.css` as `--kiln-*` variables. They are OKLCH, so lightness and chroma stay even across hues. `theme.css` exposes them to Tailwind without the prefix: `--kiln-panel` becomes `bg-panel`, `--kiln-radius-control` becomes `rounded-control`, `--kiln-shadow-resting` becomes `shadow-resting`.
+
+| Role | Kiln token | UI Stacks name |
+| --- | --- | --- |
+| Page, app backdrop | `page`, `backdrop` | `bg`, `canvas` |
+| Card, floating layer | `panel`, `float` | `surface`, `raised` |
+| Recessed fill, hover fill | `inset`, `tint` | `subtle`, `muted` |
+| Tracks (sliders, bars) | `rail`, `rail-strong` | `track`, `track-strong` |
+| Text: primary, secondary, tertiary | `ink`, `ink-muted`, `ink-faint` | `fg`, `fg-muted`, `fg-subtle` |
+| Lines | `line`, `line-soft`, `line-faint` | `border`, `border-soft`, `edge` |
+| Accent | `signal`, `signal-wash`, `signal-ink` | `select`, `select-soft`, `select-text` |
+| Status | `positive` / `caution` / `critical`, each with `-wash` and `-ink` | `success` / `warning` / `danger`, with `-soft` and `-text` |
+| Inverse | `contrast`, `on-contrast` | `inverse`, `inverse-fg` |
+| Hero band | `spotlight`, `on-spotlight` | `feature`, `on-feature` |
+| AI | `ai`, `ai-wash`, `ai-ink`, `ai-from`, `ai-to` | (hard-coded violet hexes) |
+| Charts | `viz-1` … `viz-5` | `series-1`, `series-3`, `series-4`, … |
+| Code | `code-keyword`, `code-string` | (hard-coded) |
+| Elevation | `shadow-resting`, `shadow-floating`, `shadow-control`, `shadow-hairline`, `shadow-button`, `shadow-button-primary` | `shadow-card`, `shadow-overlay`, … |
+
+**Colour rules.**
+- Stay calm and monochrome. `signal` is the only accent: use it for selection, focus rings, the current item and the first data series, never for decoration.
+- Text on a tint uses that hue's `-ink` token: `text-positive-ink` on `bg-positive-wash`.
+- Status colours mean status only. Never use them to brand a section.
+- `--kiln-signal-hue` (default 232) re-hues the accent family in both modes. After you change it, run `pnpm check:contrast --hue <deg>`.
+
+**Radius.** Every radius is `calc(N px × var(--kiln-roundness))`. Setting roundness to 0 squares the whole kit, and 1.8 rounds it.
+
+| Token | px | Use |
+| --- | --- | --- |
+| `micro`, `mini` | 2, 4 | ticks, chart bars, swatches |
+| `key`, `chip` | 6, 8 | keycaps, chips |
+| `control-xs`, `control-sm`, `control`, `control-lg` | 8, 10, 12, 14 | controls at 28, 32, 36–40 and 48 px |
+| `menu`, `nested` | 14, 16 | menus and popovers, cards inside cards |
+| `panel`, `panel-lg` | 18, 22 | cards and panels, large sheets |
+
+**Type.** These are sizes only (rem). Components set their own `leading-*`.
+
+| Token | px | Token | px |
+| --- | --- | --- | --- |
+| `text-micro` | 11 | `text-title-sm` | 18 |
+| `text-caption` | 12 | `text-title` | 20 |
+| `text-label` | 13 | `text-heading` | 24 |
+| `text-body` | 14 | `text-display-sm` | 28 |
+| `text-body-lg` | 15 | `text-display` | 32 |
+| `text-lead` | 16 | `text-display-lg` | 36 |
+
+Spacing stays on Tailwind's 4 px scale. Numbers that change or line up use `tabular-nums`.
+
+**Motion** (`@kiln/ui/tokens`): `springs.glide` (420/34, the default), `springs.snap` (520/34, small things that pop), `springs.wobble` (600/18, playful, use sparingly). `durations` run instant 100, fast 150, base 200 and slow 300 ms. `easings.out` is `[0.22, 1, 0.36, 1]`. Every animated component calls the shared `useReduceMotion()` hook. It honours the OS setting and `<MotionConfig reducedMotion="always">`, and it falls back to opacity or instant changes.
+
+### Dark mode and theming
+
+Add `.dark` to any ancestor (Kiln's `dark:` variant is `&:where(.dark, .dark *)`). Tokens swap and `color-scheme` follows. Apply the theme before first paint (see `apps/playground/index.html`). To retheme, override `--kiln-*` variables after importing `@kiln/ui/styles.css`, or turn the two dials, `--kiln-signal-hue` and `--kiln-roundness`.
+
+### Component API
+
+1. **One module per component**, with `"use client"` as its first statement. Shared code lives in `src/lib` and `src/tokens`, never copied between files.
+2. **Props extend the native element** (`Omit<ComponentProps<"button">, …>`), and the consumer's `className` comes last.
+3. **Shared axes**: `variant`, `size` (`xs` to `xl` = 28 to 48 px), `shape` (`pill` | `rounded`, or `circle` | `square`), `tone` (`neutral` | `accent` | `success` | `warning` | `danger`). Each one is a string union with a lookup map.
+4. **State comes in pairs**: `value` / `defaultValue` / `onValueChange`, and likewise `checked`, `open`, `status`. A component works both controlled and uncontrolled.
+5. **Deltas are percent numbers**: `12.4` means +12.4%. Points carry a unit (`deltaLabel: "0.4 pts"`). `goodDirection` says which way is good news.
+6. **Blocks** take all of their data as props and own only UI state. Each block has `title`, `action`, `headingLevel` (2 to 4) and `className`, and lays itself out with container queries, so it fits any column.
+7. **JSDoc on every prop**, with a realistic example. Copy is in sentence case.
+
+### Accessibility
+
+- Meet WCAG 2.2 AA. Text is at least 4.5:1 and UI parts and focus rings at least 3:1, in both modes. `scripts/check-contrast.mjs` proves the tokens, Badge tones, Avatar initials and the destructive button.
+- Focus is always visible: `focus-visible:ring-2 ring-signal`, offset in the surface colour.
+- Use native elements first, then the WAI-ARIA pattern (combobox, listbox, tabs, radiogroup, slider, tree, dialog). Never nest interactive controls; Search input's Recent rows were fixed for this. A listbox holds only options and groups, so an empty message sits next to it, not inside it (Combobox was fixed for this).
+- Every control has a name. Icon-only controls require `aria-label`. Charts carry `role="img"` with a summary, plus a hidden table or list when the values matter.
+- Async results announce through `role="status"` / `aria-live="polite"`.
+- Respect reduced motion everywhere. With it on, exits are instant as well as entrances, so a control never outlives the panel its `aria-controls` points at (Generation progress was fixed for this). Text is never under 12 px except micro labels. Touch targets are at least 28 px.
+
+### What keeps it honest
+
+| Check | Command |
+| --- | --- |
+| Types (TypeScript 7, strict) | `pnpm typecheck` |
+| Contrast of every token pair, Badge tones and Avatar initials, Light and Dark | `pnpm check:contrast` (add `--hue <deg>` for other hues) |
+| Every `--kiln-*` a source file reads, including names built at runtime, exists | `packages/kiln/test/tokens.test.ts` |
+| Every demo mounts in Light and Dark, with and without motion, error-free, and passes axe (WCAG 2.2 A/AA) | `apps/playground/test/demos.test.tsx` |
+| Opened states and transitions (lists, drawers, an empty search, a run leaving Done) pass axe | `apps/playground/test/open-states.test.tsx` |
+| The whole page passes axe with every demo at once (duplicate ids, landmarks), and the theme toggle and token dials reach `<html>` | `apps/playground/test/app.test.tsx` |
+| Built CSS contains the package's utilities and defines every token it reads | `apps/playground/scripts/verify-css.mjs` (runs after each playground build) |
+| `"use client"` survives into `dist/` for every client module | `packages/kiln/scripts/build.mjs` |
