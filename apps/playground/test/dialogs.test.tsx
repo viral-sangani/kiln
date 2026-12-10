@@ -2,19 +2,11 @@
 // from a controlled `open`, keeps Tab inside, closes on Escape (and the backdrop, where allowed), hands focus back,
 // and passes axe while open. jsdom has no showModal(), so the dialogs fall back to the `open` attribute here.
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import axe from "axe-core";
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { AlertDialog, BottomSheet, Button, CommandPalette, Dialog, Drawer, Input, Popover, type CommandPaletteItem } from "@kiln/ui/porcelain";
-
-async function violations(root: HTMLElement = document.body) {
-  const result = await axe.run(root, {
-    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-    rules: { "color-contrast": { enabled: false } },
-  });
-  return result.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
-}
+import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
 

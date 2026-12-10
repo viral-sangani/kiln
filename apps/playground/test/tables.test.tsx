@@ -3,20 +3,12 @@
 // states the demo mount never reaches. jsdom turns no key press into a click, so where a native button would get Enter
 // or Space, the test moves focus with the arrow keys and then clicks the focused element.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import axe from "axe-core";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DataTable, FilterToolbar, JsonViewer, TreeTable, type DataTableColumn, type FilterToolbarField, type TreeTableColumn, type TreeTableRow } from "@kiln/ui/porcelain";
 import { RecordsTable, type RecordsTableColumn, type RecordsTableView } from "@kiln/ui/porcelain/blocks";
-
-async function violations(container: HTMLElement) {
-  const result = await axe.run(container, {
-    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-    rules: { "color-contrast": { enabled: false } },
-  });
-  return result.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
-}
+import { violations } from "./axe";
 
 const still = (node: ReactNode) => render(<MotionConfig reducedMotion="always">{node}</MotionConfig>);
 const flush = () => act(async () => {});

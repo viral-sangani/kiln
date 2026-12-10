@@ -1,7 +1,6 @@
 // The inputs track: scrub input, mention input, shortcut recorder, signature pad, color picker and rich text editor.
 // Each is driven from the keyboard the way a person would, checked for its value, and run through axe once opened.
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import axe from "axe-core";
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -15,14 +14,7 @@ import {
   type MentionInputValue,
   type SignaturePadValue,
 } from "@kiln/ui/porcelain";
-
-async function violations(container: HTMLElement) {
-  const result = await axe.run(container, {
-    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-    rules: { "color-contrast": { enabled: false } },
-  });
-  return result.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
-}
+import { violations } from "./axe";
 
 const still = (node: ReactNode) => <MotionConfig reducedMotion="always">{node}</MotionConfig>;
 const frame = () => act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));

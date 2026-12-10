@@ -1,33 +1,11 @@
 // Menus, Context menu, Hover card, Select and Multi-select: opened from the keyboard, driven with keys, checked for
 // roles, names and state, and run through axe while open.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import axe from "axe-core";
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Button, ContextMenu, DropdownMenu, HoverCard, HoverCardProfile, MultiSelect, Select, type DropdownMenuEntry } from "@kiln/ui/porcelain";
-
-// Every browser Kiln supports has `inert`. jsdom doesn't, and Floating UI then forces in focus guards that the menus
-// turn off (Safari gives them an unnamed button role), so give jsdom the property.
-if (!("inert" in HTMLElement.prototype)) {
-  Object.defineProperty(HTMLElement.prototype, "inert", {
-    configurable: true,
-    get(this: HTMLElement) {
-      return this.hasAttribute("inert");
-    },
-    set(this: HTMLElement, on: boolean) {
-      this.toggleAttribute("inert", on);
-    },
-  });
-}
-
-async function violations(container: HTMLElement) {
-  const result = await axe.run(container, {
-    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-    rules: { "color-contrast": { enabled: false } },
-  });
-  return result.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
-}
+import { violations } from "./axe";
 
 const still = (ui: ReactNode) => <MotionConfig reducedMotion="always">{ui}</MotionConfig>;
 // Floating UI moves focus in a microtask or the next frame.
