@@ -72,3 +72,7 @@ export * from "./text-entry/phone-input.js";
 export * from "./text-entry/search-input.js";
 export * from "./text-entry/textarea.js";
 export * from "./text-entry/time-input.js";
+export * from "./date-time/calendar.js";
+export * from "./date-time/date-picker.js";
+export * from "./date-time/date-range-picker.js";
+export * from "./date-time/time-picker.js";
