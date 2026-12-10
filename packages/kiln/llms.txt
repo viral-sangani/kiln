@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 72 components and 11 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 78 components and 11 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -101,6 +101,12 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - grouped-bar (GroupedBar): Side-by-side bars for a few series across categories, with a tooltip per group.
 - donut-chart (DonutChart): Shares of a whole as a ring; point at or pin a slice to read it in the centre.
 - ring-stats (RingStats): Progress towards two or three goals as nested rings, with a check once a goal is met.
+- line-chart (LineChart): One or more series over time, with a crosshair and tooltip, gaps for missing values and reference lines.
+- bar-chart (BarChart): Bars for one or more series, side by side or stacked, vertical or horizontal, with negative values below zero.
+- sparkline (SparklineChart): A tiny inline trend as a line, an area or bars, with a dot on the latest point and a text alternative.
+- gauge (Gauge): A reading on a half or three-quarter arc, with status bands, a target tick and a label.
+- activity-heatmap (ActivityHeatmap): A year of daily counts as a calendar grid, with month and weekday labels, a tooltip and a legend.
+- treemap (Treemap): Nested values as tiles sized by their share, with detail on hover and focus and zooming into a branch.
 
 ### AI chat
 
