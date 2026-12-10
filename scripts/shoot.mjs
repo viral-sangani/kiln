@@ -16,7 +16,8 @@
 //   --hover <selector>    move the pointer onto this element before the shot
 //   --context <selector>  right-click this element before the shot
 //   --keys <k,...>        then press keys: Enter, Escape, Tab, Space, Backspace, Delete, Arrow{Up,Down,Left,Right},
-//                         Home, End, PageUp, PageDown or one character; add modifiers as Meta+k, Shift+Tab, Control+Enter
+//                         Home, End, PageUp, PageDown, ContextMenu, F1-F12 or one character; add modifiers as Meta+k,
+//                         Shift+Tab, Shift+F10, Control+Enter
 //   --type <text>         then type this text into the focused element
 //   --wait <ms>           pause after the actions, default 700
 //   --viewport            capture the whole viewport, not just the tile (for layers that open over the page)
@@ -141,7 +142,7 @@ async function centre(find) {
   })()`);
 }
 
-const KEYS = { Enter: 13, Escape: 27, Tab: 9, Space: 32, Backspace: 8, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Home: 36, End: 35, PageUp: 33, PageDown: 34 };
+const KEYS = { Enter: 13, Escape: 27, Tab: 9, Space: 32, Backspace: 8, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Home: 36, End: 35, PageUp: 33, PageDown: 34, ContextMenu: 93, ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`F${i + 1}`, 112 + i])) };
 const MODIFIERS = { Alt: 1, Control: 2, Meta: 4, Shift: 8 };
 async function press(combo) {
   const parts = combo.split("+");
