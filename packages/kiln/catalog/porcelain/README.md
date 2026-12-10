@@ -191,6 +191,8 @@ Picking from options: checkboxes, radios, selects, switches, sliders, steppers, 
 - [Segmented control](segmented-control.md) (SegmentedControl): One choice from a few options side by side, with a thumb that slides under the chosen one, for views, periods and modes.
 - [Toggle group](toggle-group.md) (ToggleGroup, ToggleGroupItem): A toolbar of toggle buttons, either several on at once (bold, italic) or one at a time (alignment), with arrow-key navigation.
 - [Slider](slider.md) (Slider): Picks a number or a range by dragging thumbs along a track, with marks, a value bubble and an optional histogram for range filters.
+- [Select](select.md) (Select): A button that opens a list of options and shows the one picked, with groups, descriptions, a placeholder and form support.
+- [Multi-select](multi-select.md) (MultiSelect): A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.
 
 ### Date and time
 
@@ -222,6 +224,9 @@ Layers over the page: popovers and tooltips.
 - [Drawer](drawer.md) (Drawer): A panel that slides in from an edge of the screen, for details or settings beside the page.
 - [Bottom sheet](bottom-sheet.md) (BottomSheet): A mobile sheet that rises from the bottom, rests at snap points and closes with a flick down.
 - [Command palette](command-palette.md) (CommandPalette): A searchable list of commands that opens with ⌘K, with groups, shortcuts, recent picks and nested pages.
+- [Dropdown menu](dropdown-menu.md) (DropdownMenu): A menu of actions behind a button, with icons, shortcuts, checkbox and radio rows, submenus and a danger row.
+- [Context menu](context-menu.md) (ContextMenu): A menu that opens where you right-click or long-press an item, or on Shift+F10, with the same rows as Dropdown menu.
+- [Hover card](hover-card.md) (HoverCard, HoverCardProfile): A rich preview of a person, a link or a repository that opens after a short hover or on keyboard focus.
 
 ### Feedback
 

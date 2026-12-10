@@ -10,6 +10,10 @@ import { Badge, Checkbox, FilterChips, Input, RadioGroup } from "@kiln/ui/porcel
 import { Archive, Copy, Keyboard, LayoutDashboard, LifeBuoy, LogOut, Monitor, Moon, Palette, Plus, Search, Settings, SlidersHorizontal, Smartphone, Sun, UserPlus } from "lucide-react";
 import { useRef } from "react";
 import type { Demo } from "../types";
+import { DropdownMenu, type DropdownMenuEntry } from "@kiln/ui/porcelain";
+import { ContextMenu } from "@kiln/ui/porcelain";
+import { HoverCard, HoverCardProfile } from "@kiln/ui/porcelain";
+import { ArrowDownUp, FileText, Folder, Link2, Mail, MapPin, MoreHorizontal, Pencil, Share2, Star, Trash2 } from "lucide-react";
 
 /* Popover: snooze an inbox thread. Picking a time closes the panel through its `close` API. */
 
@@ -486,6 +490,216 @@ function CommandPaletteDemo() {
   );
 }
 
+/* Dropdown menu: a file's actions behind a "⋯" button, and a View menu with checkbox and radio rows. */
+
+const FOLDERS = ["Roadmaps", "Board updates", "Archive 2025"];
+
+const FILE_ACTIONS: DropdownMenuEntry[] = [
+  { id: "rename", label: "Rename", icon: <Pencil />, shortcut: ["⌘", "R"] },
+  { id: "duplicate", label: "Duplicate", icon: <Copy />, shortcut: ["⌘", "D"] },
+  {
+    type: "sub",
+    id: "move",
+    label: "Move to",
+    icon: <Folder />,
+    items: FOLDERS.map((name) => ({ id: `move:${name}`, label: name })),
+  },
+  {
+    type: "sub",
+    id: "share",
+    label: "Share",
+    icon: <Share2 />,
+    items: [
+      { id: "copy-link", label: "Copy link", icon: <Link2 />, description: "Anyone in the workspace can view" },
+      { id: "email", label: "Send by email", icon: <Mail /> },
+    ],
+  },
+  { type: "separator" },
+  { id: "delete", label: "Delete", icon: <Trash2 />, tone: "danger", description: "Moves it to the trash for 30 days" },
+];
+
+const SORTS = [
+  { value: "name", label: "Name" },
+  { value: "edited", label: "Last edited" },
+  { value: "size", label: "Size" },
+];
+
+const FILES = [
+  { name: "Q3 planning", edited: "2 hours ago", size: "48 KB" },
+  { name: "Hiring plan", edited: "Yesterday", size: "112 KB" },
+  { name: "Launch checklist", edited: "Mon", size: "16 KB" },
+];
+
+function DropdownMenuDemo() {
+  const [sort, setSort] = useState("edited");
+  const [showSizes, setShowSizes] = useState(true);
+  const [pinned, setPinned] = useState(false);
+  const [last, setLast] = useState("");
+  const view: DropdownMenuEntry[] = [
+    { type: "radio", id: "sort", label: "Sort by", value: sort, onValueChange: setSort, options: SORTS },
+    { type: "separator" },
+    { type: "checkbox", id: "sizes", label: "Show file sizes", checked: showSizes, onCheckedChange: setShowSizes },
+    { type: "checkbox", id: "pinned", label: "Pinned first", checked: pinned, onCheckedChange: setPinned },
+  ];
+  return (
+    <div className="flex w-full max-w-md flex-col gap-2">
+      <div className="flex items-center justify-between">
+        <p className="text-body font-medium text-ink">Documents</p>
+        <DropdownMenu
+          align="end"
+          trigger={
+            <Button size="sm" variant="secondary" leadingIcon={<ArrowDownUp />}>
+              View
+            </Button>
+          }
+          items={view}
+        />
+      </div>
+      <ul className="flex flex-col rounded-panel bg-panel p-1 shadow-hairline">
+        {FILES.map((file) => (
+          <li key={file.name} className="flex items-center gap-3 rounded-control px-2.5 py-2">
+            <FileText aria-hidden size={18} className="shrink-0 text-ink-muted" />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-body text-ink">{file.name}</span>
+              <span className="block text-label text-ink-muted">
+                {file.edited}
+                {showSizes && ` · ${file.size}`}
+              </span>
+            </span>
+            <DropdownMenu
+              align="end"
+              trigger={
+                <IconButton aria-label={`Actions for ${file.name}`} size="sm">
+                  <MoreHorizontal />
+                </IconButton>
+              }
+              items={FILE_ACTIONS}
+              onAction={(id) => setLast(`${id.replace(/^move:/, "Move to ")} · ${file.name}`)}
+            />
+          </li>
+        ))}
+      </ul>
+      <p className="text-label text-ink-muted" aria-live="polite">
+        {last ? `Picked: ${last}` : `Sorted by ${SORTS.find((s) => s.value === sort)?.label.toLowerCase()}`}
+      </p>
+    </div>
+  );
+}
+
+/* Context menu: right-click, long-press, or Shift+F10 on a photo. The same actions sit behind its "⋯" button. */
+
+const PHOTOS = [
+  { id: "harbour", title: "Harbour at dusk" },
+  { id: "market", title: "Morning market" },
+  { id: "ridge", title: "Ridge trail" },
+];
+
+const PHOTO_ACTIONS: DropdownMenuEntry[] = [
+  { id: "open", label: "Open" },
+  { id: "favourite", label: "Add to favourites", icon: <Star /> },
+  { id: "copy-link", label: "Copy link", icon: <Link2 />, shortcut: ["⌘", "L"] },
+  { type: "separator" },
+  { id: "delete", label: "Delete", icon: <Trash2 />, tone: "danger" },
+];
+
+function ContextMenuDemo() {
+  const [last, setLast] = useState("");
+  return (
+    <div className="flex w-full max-w-md flex-col gap-3">
+      <p className="text-label text-ink-muted">Right-click a photo, long-press it, or focus it and press Shift+F10.</p>
+      <div className="grid grid-cols-3 gap-2">
+        {PHOTOS.map((photo) => (
+          <ContextMenu
+            key={photo.id}
+            items={PHOTO_ACTIONS}
+            menuLabel={`Actions for ${photo.title}`}
+            onAction={(id) => setLast(`${id} · ${photo.title}`)}
+            className="relative"
+          >
+            <button
+              type="button"
+              className="flex aspect-[4/3] w-full items-end rounded-control bg-panel p-2 shadow-hairline text-left text-label text-ink outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+              onClick={() => setLast(`open · ${photo.title}`)}
+            >
+              {photo.title}
+            </button>
+            {/* The same actions, in plain sight: a context menu alone is hard to discover. */}
+            <span className="absolute right-1 top-1">
+              <DropdownMenu
+                align="end"
+                trigger={
+                  <IconButton aria-label={`More actions for ${photo.title}`} size="xs">
+                    <MoreHorizontal />
+                  </IconButton>
+                }
+                items={PHOTO_ACTIONS}
+                onAction={(id) => setLast(`${id} · ${photo.title}`)}
+              />
+            </span>
+          </ContextMenu>
+        ))}
+      </div>
+      <p className="text-label text-ink-muted" aria-live="polite">
+        {last ? `Picked: ${last}` : "Nothing picked yet"}
+      </p>
+    </div>
+  );
+}
+
+/* Hover card: previews of a person and of a repository, from links that still go to the full pages. */
+
+function HoverCardDemo() {
+  return (
+    <p className="max-w-md text-body leading-6 text-ink">
+      Approved by{" "}
+      <HoverCard
+        content={
+          <HoverCardProfile
+            name="Ines Okafor"
+            role="Product designer, Payments"
+            bio="Leads the checkout redesign. Ask her about the refund flows."
+            stats={[
+              { label: "Reviews", value: 128 },
+              { label: "Projects", value: 9 },
+            ]}
+            meta={
+              <>
+                <MapPin aria-hidden /> Lisbon · 14:20 local time
+              </>
+            }
+          />
+        }
+      >
+        <a href="#people/ines-okafor" className="font-medium text-signal-ink underline-offset-2 outline-none hover:underline focus-visible:rounded-mini focus-visible:ring-2 focus-visible:ring-signal">
+          @ines.okafor
+        </a>
+      </HoverCard>{" "}
+      after the tests in{" "}
+      <HoverCard
+        side="top"
+        content={
+          <div className="grid gap-2">
+            <p className="text-body font-medium text-ink">northwind/ledger</p>
+            <p className="text-label leading-5 text-ink-muted">Double-entry accounting for small teams, with bank sync and monthly closes.</p>
+            <p className="flex items-center gap-3 text-caption text-ink-muted">
+              <span>TypeScript</span>
+              <span className="flex items-center gap-1">
+                <Star aria-hidden size={12} /> 2.4k
+              </span>
+              <span>Updated 3 days ago</span>
+            </p>
+          </div>
+        }
+      >
+        <a href="#repos/northwind-ledger" className="font-medium text-signal-ink underline-offset-2 outline-none hover:underline focus-visible:rounded-mini focus-visible:ring-2 focus-visible:ring-signal">
+          northwind/ledger
+        </a>
+      </HoverCard>{" "}
+      passed.
+    </p>
+  );
+}
+
 export const overlaysDemos: Demo[] = [
   {
     slug: "popover",
@@ -550,5 +764,34 @@ export const overlaysDemos: Demo[] = [
     keywords: ["cmdk", "command menu", "spotlight", "quick open", "kbar", "cmd k", "omnibar"],
     span: "wide",
     render: () => <CommandPaletteDemo />,
+  },
+  {
+    slug: "dropdown-menu",
+    name: "Dropdown menu",
+    category: "overlays",
+    origin: "ported",
+    summary: "A menu of actions behind a button, with icons, shortcuts, checkbox and radio rows, submenus and a danger row.",
+    keywords: ["dropdown", "menu button", "actions menu", "kebab menu", "overflow menu", "more menu", "submenu", "radix dropdown menu"],
+    span: "wide",
+    render: () => <DropdownMenuDemo />,
+  },
+  {
+    slug: "context-menu",
+    name: "Context menu",
+    category: "overlays",
+    origin: "ported",
+    summary: "A menu that opens where you right-click or long-press an item, or on Shift+F10, with the same rows as Dropdown menu.",
+    keywords: ["context menu", "right-click menu", "long press menu", "secondary click", "shortcut menu", "radix context menu"],
+    span: "wide",
+    render: () => <ContextMenuDemo />,
+  },
+  {
+    slug: "hover-card",
+    name: "Hover card",
+    category: "overlays",
+    origin: "ported",
+    summary: "A rich preview of a person, a link or a repository that opens after a short hover or on keyboard focus.",
+    keywords: ["hover card", "profile preview", "link preview", "user card", "mention preview", "peek", "rich tooltip"],
+    render: () => <HoverCardDemo />,
   },
 ];

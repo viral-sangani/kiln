@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 104 components and 17 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 109 components and 17 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -60,6 +60,8 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - segmented-control (SegmentedControl): One choice from a few options side by side, with a thumb that slides under the chosen one, for views, periods and modes.
 - toggle-group (ToggleGroup, ToggleGroupItem): A toolbar of toggle buttons, either several on at once (bold, italic) or one at a time (alignment), with arrow-key navigation.
 - slider (Slider): Picks a number or a range by dragging thumbs along a track, with marks, a value bubble and an optional histogram for range filters.
+- select (Select): A button that opens a list of options and shows the one picked, with groups, descriptions, a placeholder and form support.
+- multi-select (MultiSelect): A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.
 
 ### Date and time
 
@@ -85,6 +87,9 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - drawer (Drawer): A panel that slides in from an edge of the screen, for details or settings beside the page.
 - bottom-sheet (BottomSheet): A mobile sheet that rises from the bottom, rests at snap points and closes with a flick down.
 - command-palette (CommandPalette): A searchable list of commands that opens with ⌘K, with groups, shortcuts, recent picks and nested pages.
+- dropdown-menu (DropdownMenu): A menu of actions behind a button, with icons, shortcuts, checkbox and radio rows, submenus and a danger row.
+- context-menu (ContextMenu): A menu that opens where you right-click or long-press an item, or on Shift+F10, with the same rows as Dropdown menu.
+- hover-card (HoverCard, HoverCardProfile): A rich preview of a person, a link or a repository that opens after a short hover or on keyboard focus.
 
 ### Feedback
 

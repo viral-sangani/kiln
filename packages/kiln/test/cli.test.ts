@@ -43,7 +43,7 @@ describe("kiln CLI", () => {
 
   it("finds components by what people call them", () => {
     const first = (query: string) => kilnJson<Item[]>(["search", query])[0]?.slug;
-    expect(first("dropdown")).toBe("combobox");
+    expect(first("dropdown")).toBe("dropdown-menu");
     expect(first("tags input")).toBe("chip-input");
     expect(first("dark mode toggle")).toBe("theme-toggle");
     expect(first("kpi card")).toBe("stat-card");
