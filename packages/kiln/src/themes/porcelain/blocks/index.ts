@@ -11,6 +11,7 @@ export * from "./error-budget.js";
 export * from "./planner-calendar.js";
 export * from "./profit-and-loss.js";
 export * from "./prompt-cache.js";
+export * from "./records-table.js";
 export * from "./sales-kpi-row.js";
 export * from "./sales-today.js";
 export * from "./sign-in.js";

@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 115 components and 17 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 119 components and 18 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -122,6 +122,10 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - sortable-list (SortableList): A list people can put in their own order by dragging or with the keyboard, and remove rows from.
 - stat-card (StatCard): One headline number with its change and a small trend line you can scrub point by point.
 - timeline (Timeline): A record's history as dated events, grouped by day, with attachments and a fold for older entries.
+- data-table (DataTable, dataTableValue, dataTableCellText, sortDataTableRows): A table of records with sortable columns, row selection, a sticky header, loading and empty states, and a footer for pagination.
+- filter-toolbar (FilterToolbar, filterToolbarSummary): The bar above a list or table with search, filter chips, an add-filter menu, sort and view controls and a result count.
+- json-viewer (JsonViewer, jsonViewerPath, jsonViewerBranches): A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.
+- tree-table (TreeTable): A table whose rows nest, with expand and collapse, indentation guides, sorting within each level and selection that cascades.
 
 ### Charts
 
@@ -194,6 +198,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - appearance-settings (AppearanceSettings): A settings section for logo, brand colour, theme and density, with layout toggles and Save and Reset that follow unsaved changes.
 - workspace-sidebar (WorkspaceSidebar): An app sidebar with a workspace switcher, a search that filters every item (press /), folding groups and badges, that collapses to an icon rail.
 - planner-calendar (PlannerCalendar): An event calendar with day, week and month views, a now-line, a next-up card, event cards and a to-do sidebar.
+- records-table (RecordsTable, recordsTableMatches, recordsTableCsv): A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
 
 ## Core: `@kiln/ui`
 
