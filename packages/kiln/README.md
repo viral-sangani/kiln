@@ -58,4 +58,4 @@ Each item's page is also in [`catalog/<theme>/<slug>.md`](catalog/), and each th
 
 ## License
 
-Kiln's own code: MIT ([LICENSE](LICENSE)). The Porcelain components are ported from UI Stacks' free components, also MIT; their notice is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and in each ported file's header.
+Kiln's own code: MIT ([LICENSE](LICENSE)). Most Porcelain components and some blocks are ported from the free sets of UI Stacks, Arc, beUI and Panelo UI, all MIT; their notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and each ported file's header names its source.

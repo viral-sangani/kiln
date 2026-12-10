@@ -4,19 +4,19 @@ import type { ReactNode } from "react";
  * the same place whichever theme a project uses. `about` says what belongs in each; the catalog shows it. */
 export const CATEGORIES = [
   { id: "actions", label: "Actions", about: "Buttons and other things you press to make something happen." },
-  { id: "text-entry", label: "Text entry", about: "Fields people type into: text, numbers, money, codes, tags, phone numbers, search." },
-  { id: "choice", label: "Choice", about: "Picking from options: checkboxes, radios, selects, switches, sliders, steppers, ratings." },
+  { id: "text-entry", label: "Text entry", about: "Fields people type or drop into: text, numbers, money, codes, tags, phone numbers, search, mentions, rich text, shortcuts, signatures, files." },
+  { id: "choice", label: "Choice", about: "Picking from options: checkboxes, radios, selects and multi-selects, switches, segmented controls, sliders, steppers, ratings, colours." },
   { id: "date-time", label: "Date and time", about: "Calendars, date and date-range pickers, and time pickers." },
   { id: "navigation", label: "Navigation", about: "Moving around an app: tabs, breadcrumbs, trees, accordions, pagination." },
-  { id: "overlays", label: "Overlays", about: "Layers over the page: popovers and tooltips." },
-  { id: "feedback", label: "Feedback", about: "Status and system state: alerts, badges, progress, skeletons, empty states." },
-  { id: "data-display", label: "Data display", about: "Showing data and people: avatars, numbers, code, lists, timelines, media." },
-  { id: "charts", label: "Charts", about: "Small charts for dashboards: bars, grouped bars, donuts, rings." },
-  { id: "ai-chat", label: "AI chat", about: "Pieces of AI chat and generation screens." },
-  { id: "ai-agents", label: "AI agents", about: "Pieces of AI agent screens, such as human-in-the-loop approvals." },
+  { id: "overlays", label: "Overlays", about: "Layers over the page: dialogs, alert dialogs, drawers, bottom sheets, a command palette, menus, hover cards, popovers, tooltips." },
+  { id: "feedback", label: "Feedback", about: "Status and system state: alerts, toasts, badges, progress, skeletons, empty states." },
+  { id: "data-display", label: "Data display", about: "Showing data and people: tables and tree tables, filters, JSON, avatars, numbers, code, lists, timelines, media." },
+  { id: "charts", label: "Charts", about: "Charts for dashboards and reports: lines, bars, sparklines, donuts, gauges, funnels, heatmaps, treemaps, streamgraphs and more." },
+  { id: "ai-chat", label: "AI chat", about: "Pieces of AI chat and generation screens: the prompt box, messages, streaming text, reasoning, citations, a context meter." },
+  { id: "ai-agents", label: "AI agents", about: "Pieces of AI agent screens: approvals, tool calls, file diffs, run activity, to-do lists." },
   { id: "marketing", label: "Marketing", about: "Landing page sections and parts: announcement pills, CTAs, signups, stats, testimonials, changelogs." },
   { id: "effects", label: "Effects", about: "Moments of motion: confetti, reveal effects." },
-  { id: "blocks", label: "Blocks", about: "Whole page sections built from components: an app shell and dashboard panels, plus the parts to build more." },
+  { id: "blocks", label: "Blocks", about: "Whole page sections built from components: an app shell and sidebar, dashboard panels, sign in and sign up, settings, a planner, a records table, a chat panel, plus the parts to build more." },
 ] as const;
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];

@@ -50,7 +50,7 @@
       "license": "MIT",
       "copyright": "© 2026 UI Stacks (Meya Lab)",
       "commit": "71248f2",
-      "usedFor": "the components (ported by scripts/port-uistacks.mjs)"
+      "usedFor": "the first component set, from buttons and fields to marketing parts and effects (ported by scripts/port-uistacks.mjs)"
     },
     {
       "name": "Arc free components and blocks",
@@ -58,7 +58,7 @@
       "license": "MIT",
       "copyright": "© 2026 Elia Kuratli",
       "commit": "8302b52",
-      "usedFor": "overlays, menus, pickers, tables, inputs and charts, restyled onto Porcelain tokens"
+      "usedFor": "dialogs, drawers, sheets, menus and the command palette; calendars and pickers; tables, filters and the JSON viewer; editors, file drops and other inputs; sliders and toggles; toasts; most charts. Restyled onto Porcelain tokens"
     },
     {
       "name": "beUI free components",
@@ -66,7 +66,7 @@
       "license": "MIT",
       "copyright": "© 2026 Saurabh Chauhan",
       "commit": "76c1804",
-      "usedFor": "the AI chat and agent components, restyled onto Porcelain tokens"
+      "usedFor": "the AI chat and agent components, and parts of the menus, selects, command palette, colour picker and several charts. Restyled onto Porcelain tokens"
     },
     {
       "name": "Panelo UI free blocks",
@@ -74,8 +74,8 @@
       "license": "MIT",
       "copyright": "© 2026 Raycanvas",
       "commit": "e619cf0",
-      "usedFor": "page blocks, rebuilt from Porcelain components"
+      "usedFor": "the Sign in, Sign up, Appearance settings, Workspace sidebar, Planner calendar and Records table blocks, rebuilt from Porcelain components"
     }
   ],
-  "originals": "The blocks are original Kiln work, built from this theme's components."
+  "originals": "App shell, the dashboard blocks, Chat panel, the block parts and Alert dialog are original Kiln work, built from this theme's components."
 }

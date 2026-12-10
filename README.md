@@ -10,7 +10,7 @@ Kiln is built for coding agents. A generated catalog, a `kiln` CLI and a skill l
 
 | Theme | Look | Contents |
 | --- | --- | --- |
-| **Porcelain** (`@kiln/ui/porcelain`) | Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows, one accent colour | 72 components ported from the MIT-licensed free set of [UI Stacks](https://github.com/nazmijavier/uistacks) and restyled onto Kiln's tokens; 11 original blocks (app shell, agent approval, dashboard panels) |
+| **Porcelain** (`@kiln/ui/porcelain`) | Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows, one accent colour | 125 components: 72 from [UI Stacks](https://github.com/nazmijavier/uistacks) and 52 from [Arc](https://github.com/kuratlielia/uiarc) and [beUI](https://github.com/starc007/ui-components), ported from their MIT-licensed free sets and restyled onto Kiln's tokens, plus an original Alert dialog. 18 blocks: 12 original (app shell, chat panel, agent approval, dashboard panels) and 6 from [Panelo UI](https://github.com/raycanvas-ai/paneloui) (sign in, sign up, settings, sidebar, planner, records table) |
 
 More themes will come from other libraries, named after materials that go through a kiln: Glass for a "liquid glass" look, and so on. Every theme uses the same categories and token vocabulary, and the same component names where they overlap. The steps for adding a library are in [AGENTS.md](AGENTS.md#adding-a-component-library).
 
@@ -88,8 +88,8 @@ Requires Node 22+ and pnpm 10. `pnpm-workspace.yaml` sets `minimumReleaseAge: 10
 - [Design system](docs/design-system.md): the rules every theme follows (tokens, API, accessibility, motion, dark mode), and what was learned from UI Stacks.
 - [UI Stacks license review](docs/uistacks-license-review.md): exactly what UI Stacks allows, with quotes and sources.
 - [Port report](docs/port-report.md): what the port script changed in each Porcelain component.
-- License reviews of libraries considered for Porcelain: [Arc](docs/arc-license-review.md), [beUI](docs/beui-license-review.md), [Panelo UI](docs/panelo-license-review.md).
+- License reviews of the other libraries Porcelain ports from: [Arc](docs/arc-license-review.md), [beUI](docs/beui-license-review.md), [Panelo UI](docs/panelo-license-review.md).
 
 ## License
 
-MIT ([LICENSE](LICENSE)) for Kiln's own code. Porcelain's ported components stay under UI Stacks' MIT License. Their notice is in [packages/kiln/THIRD_PARTY_NOTICES.md](packages/kiln/THIRD_PARTY_NOTICES.md) and in each ported file's header.
+MIT ([LICENSE](LICENSE)) for Kiln's own code. Porcelain's ported components and blocks stay under the MIT licenses of UI Stacks, Arc, beUI and Panelo UI. Their notices are in [packages/kiln/THIRD_PARTY_NOTICES.md](packages/kiln/THIRD_PARTY_NOTICES.md), and each ported file's header names its source.

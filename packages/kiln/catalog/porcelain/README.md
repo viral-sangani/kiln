@@ -158,7 +158,7 @@ Buttons and other things you press to make something happen.
 
 ### Text entry
 
-Fields people type into: text, numbers, money, codes, tags, phone numbers, search.
+Fields people type or drop into: text, numbers, money, codes, tags, phone numbers, search, mentions, rich text, shortcuts, signatures, files.
 
 - [Chip input](chip-input.md) (ChipInput): Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
 - [Copy field](copy-field.md) (CopyField, maskSecret): A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
@@ -182,7 +182,7 @@ Fields people type into: text, numbers, money, codes, tags, phone numbers, searc
 
 ### Choice
 
-Picking from options: checkboxes, radios, selects, switches, sliders, steppers, ratings.
+Picking from options: checkboxes, radios, selects and multi-selects, switches, segmented controls, sliders, steppers, ratings, colours.
 
 - [Checkbox](checkbox.md) (Checkbox): On or off choices, with a dash on a parent box when only some of its items are on.
 - [Combobox](combobox.md) (Combobox): A searchable select that filters grouped options as you type, matching details and keywords too.
@@ -221,7 +221,7 @@ Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
 
 ### Overlays
 
-Layers over the page: popovers and tooltips.
+Layers over the page: dialogs, alert dialogs, drawers, bottom sheets, a command palette, menus, hover cards, popovers, tooltips.
 
 - [Popover](popover.md) (Popover): A small panel anchored to a button, for a quick choice or a short form, that hands focus back when it closes.
 - [Tooltip](tooltip.md) (Tooltip): A short hint with an optional shortcut that appears on hover or keyboard focus.
@@ -236,7 +236,7 @@ Layers over the page: popovers and tooltips.
 
 ### Feedback
 
-Status and system state: alerts, badges, progress, skeletons, empty states.
+Status and system state: alerts, toasts, badges, progress, skeletons, empty states.
 
 - [Alert banner](alert-banner.md) (AlertBanner): A full-width notice that can carry an action, switch tone as things resolve, and fold away when dismissed.
 - [Badge](badge.md) (Badge): A small label for a status, count or plan, with a live mode that announces when its text changes.
@@ -250,7 +250,7 @@ Status and system state: alerts, badges, progress, skeletons, empty states.
 
 ### Data display
 
-Showing data and people: avatars, numbers, code, lists, timelines, media.
+Showing data and people: tables and tree tables, filters, JSON, avatars, numbers, code, lists, timelines, media.
 
 - [Audio player](audio-player.md) (AudioPlayer): Plays short recordings like calls and voice notes, with a waveform you can click or drag to seek.
 - [Avatar](avatar.md) (Avatar, AvatarGroup): A person's photo or initial, or a workspace logo, with an optional presence dot and a grouped form.
@@ -270,7 +270,7 @@ Showing data and people: avatars, numbers, code, lists, timelines, media.
 
 ### Charts
 
-Small charts for dashboards: bars, grouped bars, donuts, rings.
+Charts for dashboards and reports: lines, bars, sparklines, donuts, gauges, funnels, heatmaps, treemaps, streamgraphs and more.
 
 - [Compare bars](compare-bars.md) (CompareBars): Daily bars for one period at a time, with last week's figures drawn as dashed outlines to beat.
 - [Grouped bar](grouped-bar.md) (GroupedBar): Side-by-side bars for a few series across categories, with a tooltip per group.
@@ -291,7 +291,7 @@ Small charts for dashboards: bars, grouped bars, donuts, rings.
 
 ### AI chat
 
-Pieces of AI chat and generation screens.
+Pieces of AI chat and generation screens: the prompt box, messages, streaming text, reasoning, citations, a context meter.
 
 - [Generation progress](generation-progress.md) (GenerationProgress): A status card for a long AI job: its place in the queue, the stages, live output, then the result.
 - [Prompt input](prompt-input.md) (PromptInput, PromptInputModelPicker): The message box of an AI chat: it grows with the text, sends on Enter, takes files as chips, and turns Send into Stop while a reply streams.
@@ -305,7 +305,7 @@ Pieces of AI chat and generation screens.
 
 ### AI agents
 
-Pieces of AI agent screens, such as human-in-the-loop approvals.
+Pieces of AI agent screens: approvals, tool calls, file diffs, run activity, to-do lists.
 
 - [Approval request](approval-request.md) (ApprovalRequest): Asks a person to allow or deny an action an AI agent wants to take, with its risk and the details.
 - [Tool call](tool-call.md) (ToolCall): One call an AI agent makes to a tool, with its status and timing, and its arguments and result folded underneath.
@@ -338,7 +338,7 @@ Moments of motion: confetti, reveal effects.
 
 ### Blocks
 
-Whole page sections built from components: an app shell and dashboard panels, plus the parts to build more.
+Whole page sections built from components: an app shell and sidebar, dashboard panels, sign in and sign up, settings, a planner, a records table, a chat panel, plus the parts to build more.
 
 - [App shell](app-shell.md) (AppShell): Sidebar with search, sections of links and the signed-in person; a breadcrumb header with actions; a content area that scrolls.
 - [Approval with run history](approval-with-history.md) (ApprovalWithHistory): An agent's request for permission next to the steps its run took. The decision is written into the history.
@@ -361,8 +361,8 @@ Whole page sections built from components: an app shell and dashboard panels, pl
 
 ## Sources
 
-- UI Stacks free components (https://github.com/nazmijavier/uistacks), MIT, © 2026 UI Stacks (Meya Lab), commit 71248f2: the components (ported by scripts/port-uistacks.mjs).
-- Arc free components and blocks (https://github.com/kuratlielia/uiarc), MIT, © 2026 Elia Kuratli, commit 8302b52: overlays, menus, pickers, tables, inputs and charts, restyled onto Porcelain tokens.
-- beUI free components (https://github.com/starc007/ui-components), MIT, © 2026 Saurabh Chauhan, commit 76c1804: the AI chat and agent components, restyled onto Porcelain tokens.
-- Panelo UI free blocks (https://github.com/raycanvas-ai/paneloui), MIT, © 2026 Raycanvas, commit e619cf0: page blocks, rebuilt from Porcelain components.
-- The blocks are original Kiln work, built from this theme's components.
+- UI Stacks free components (https://github.com/nazmijavier/uistacks), MIT, © 2026 UI Stacks (Meya Lab), commit 71248f2: the first component set, from buttons and fields to marketing parts and effects (ported by scripts/port-uistacks.mjs).
+- Arc free components and blocks (https://github.com/kuratlielia/uiarc), MIT, © 2026 Elia Kuratli, commit 8302b52: dialogs, drawers, sheets, menus and the command palette; calendars and pickers; tables, filters and the JSON viewer; editors, file drops and other inputs; sliders and toggles; toasts; most charts. Restyled onto Porcelain tokens.
+- beUI free components (https://github.com/starc007/ui-components), MIT, © 2026 Saurabh Chauhan, commit 76c1804: the AI chat and agent components, and parts of the menus, selects, command palette, colour picker and several charts. Restyled onto Porcelain tokens.
+- Panelo UI free blocks (https://github.com/raycanvas-ai/paneloui), MIT, © 2026 Raycanvas, commit e619cf0: the Sign in, Sign up, Appearance settings, Workspace sidebar, Planner calendar and Records table blocks, rebuilt from Porcelain components.
+- App shell, the dashboard blocks, Chat panel, the block parts and Alert dialog are original Kiln work, built from this theme's components.
