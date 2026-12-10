@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 99 components and 17 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 104 components and 17 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -80,6 +80,11 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 - popover (Popover): A small panel anchored to a button, for a quick choice or a short form, that hands focus back when it closes.
 - tooltip (Tooltip): A short hint with an optional shortcut that appears on hover or keyboard focus.
+- dialog (Dialog): A modal window with a title, a scrolling body and footer actions, for a focused task such as a short form.
+- alert-dialog (AlertDialog): A confirmation that interrupts before a destructive or important action, with a spinner while it runs.
+- drawer (Drawer): A panel that slides in from an edge of the screen, for details or settings beside the page.
+- bottom-sheet (BottomSheet): A mobile sheet that rises from the bottom, rests at snap points and closes with a flick down.
+- command-palette (CommandPalette): A searchable list of commands that opens with ⌘K, with groups, shortcuts, recent picks and nested pages.
 
 ### Feedback
 
