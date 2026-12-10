@@ -18,6 +18,9 @@ import {
 } from "@kiln/ui/porcelain";
 import { Globe, Undo2 } from "lucide-react";
 import { useEffect, useId, useState } from "react";
+import { Select, type SelectGroup, type SelectOption } from "@kiln/ui/porcelain";
+import { MultiSelect, type MultiSelectGroup } from "@kiln/ui/porcelain";
+import { Cloud, Server, Zap } from "lucide-react";
 import type { Demo } from "../types";
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -378,6 +381,102 @@ function ThemeToggleDemo() {
   );
 }
 
+/* Select: where a new project deploys, and how long its logs are kept. */
+
+const DEPLOY_REGIONS: (SelectOption | SelectGroup)[] = [
+  { value: "auto", label: "Nearest to visitors", description: "Serves from the closest of all regions", icon: <Zap /> },
+  {
+    label: "Americas",
+    options: [
+      { value: "us-east", label: "US East", description: "Virginia", icon: <Server /> },
+      { value: "us-west", label: "US West", description: "Oregon", icon: <Server /> },
+      { value: "sa-east", label: "South America", description: "São Paulo · waitlist only", icon: <Server />, disabled: true },
+    ],
+  },
+  {
+    label: "Europe",
+    options: [
+      { value: "eu-west", label: "Europe West", description: "Ireland", icon: <Cloud /> },
+      { value: "eu-central", label: "Europe Central", description: "Frankfurt", icon: <Cloud /> },
+    ],
+  },
+];
+
+const LOG_RETENTION: SelectOption[] = [
+  { value: "7", label: "7 days" },
+  { value: "30", label: "30 days" },
+  { value: "90", label: "90 days" },
+  { value: "365", label: "1 year" },
+];
+
+function SelectDemo() {
+  const [region, setRegion] = useState("eu-west");
+  const [retention, setRetention] = useState("");
+  const [tried, setTried] = useState(false);
+  return (
+    <form
+      className="flex w-full max-w-sm flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setTried(true);
+      }}
+    >
+      <Select label="Region" name="region" options={DEPLOY_REGIONS} value={region} onValueChange={setRegion} hint="You can move the project later." />
+      <Select
+        label="Keep logs for"
+        name="retention"
+        size="sm"
+        options={LOG_RETENTION}
+        value={retention}
+        onValueChange={setRetention}
+        placeholder="Choose a period"
+        required
+        error={tried && !retention ? "Choose how long to keep logs." : undefined}
+      />
+      <Button type="submit" size="sm" className="self-start">
+        Create project
+      </Button>
+    </form>
+  );
+}
+
+/* Multi-select: which teams can comment on a document, capped at four. */
+
+const SHARE_TEAMS: MultiSelectGroup[] = [
+  {
+    label: "Product",
+    options: [
+      { value: "design", label: "Design", description: "12 people" },
+      { value: "research", label: "Research", description: "5 people", keywords: ["ux"] },
+      { value: "pm", label: "Product management", description: "8 people", keywords: ["pm"] },
+    ],
+  },
+  {
+    label: "Engineering",
+    options: [
+      { value: "platform", label: "Platform", description: "21 people", keywords: ["infra"] },
+      { value: "mobile", label: "Mobile", description: "9 people", keywords: ["ios", "android"] },
+      { value: "security", label: "Security", description: "Ask an admin to add them", disabled: true },
+    ],
+  },
+  {
+    label: "Business",
+    options: [
+      { value: "sales", label: "Sales", description: "14 people" },
+      { value: "support", label: "Support", description: "17 people" },
+    ],
+  },
+];
+
+function MultiSelectDemo() {
+  const [teams, setTeams] = useState(["design", "research", "platform"]);
+  return (
+    <div className="w-full max-w-sm">
+      <MultiSelect label="Share with" name="teams" options={SHARE_TEAMS} value={teams} onValueChange={setTeams} max={4} placeholder="Choose teams" hint="Everyone on these teams can comment." />
+    </div>
+  );
+}
+
 export const choiceDemos: Demo[] = [
   {
     slug: "checkbox",
@@ -459,5 +558,23 @@ export const choiceDemos: Demo[] = [
     summary: "A two-way Light and Dark picker with a sliding thumb, as icons or as words.",
     keywords: ["dark mode", "light mode", "theme switcher", "appearance", "color scheme", "segmented control"],
     render: () => <ThemeToggleDemo />,
+  },
+  {
+    slug: "select",
+    name: "Select",
+    category: "choice",
+    origin: "ported",
+    summary: "A button that opens a list of options and shows the one picked, with groups, descriptions, a placeholder and form support.",
+    keywords: ["select", "dropdown select", "picker", "native select", "listbox", "single select", "option list", "radix select"],
+    render: () => <SelectDemo />,
+  },
+  {
+    slug: "multi-select",
+    name: "Multi-select",
+    category: "choice",
+    origin: "ported",
+    summary: "A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.",
+    keywords: ["multi select", "multiselect", "tags select", "chips select", "checkbox list", "multiple choice dropdown", "token picker"],
+    render: () => <MultiSelectDemo />,
   },
 ];

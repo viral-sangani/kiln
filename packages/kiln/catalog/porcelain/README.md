@@ -187,6 +187,8 @@ Picking from options: checkboxes, radios, selects, switches, sliders, steppers, 
 - [Step slider](step-slider.md) (StepSlider): A slider that snaps to a few named levels, with a recommended stop and labelled ends.
 - [Switch](switch.md) (Switch): A setting that turns on or off the moment it is flipped, with a label and a hint.
 - [Theme toggle](theme-toggle.md) (ThemeToggle): A two-way Light and Dark picker with a sliding thumb, as icons or as words.
+- [Select](select.md) (Select): A button that opens a list of options and shows the one picked, with groups, descriptions, a placeholder and form support.
+- [Multi-select](multi-select.md) (MultiSelect): A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.
 
 ### Navigation
 
@@ -204,6 +206,9 @@ Layers over the page: popovers and tooltips.
 
 - [Popover](popover.md) (Popover): A small panel anchored to a button, for a quick choice or a short form, that hands focus back when it closes.
 - [Tooltip](tooltip.md) (Tooltip): A short hint with an optional shortcut that appears on hover or keyboard focus.
+- [Dropdown menu](dropdown-menu.md) (DropdownMenu): A menu of actions behind a button, with icons, shortcuts, checkbox and radio rows, submenus and a danger row.
+- [Context menu](context-menu.md) (ContextMenu): A menu that opens where you right-click or long-press an item, or on Shift+F10, with the same rows as Dropdown menu.
+- [Hover card](hover-card.md) (HoverCard, HoverCardProfile): A rich preview of a person, a link or a repository that opens after a short hover or on keyboard focus.
 
 ### Feedback
 
