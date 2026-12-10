@@ -174,6 +174,11 @@ Fields people type into: text, numbers, money, codes, tags, phone numbers, searc
 - [Textarea](textarea.md) (Textarea): A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
 - [Time input](time-input.md) (TimeInput, formatTime): A time field with hour and minute segments, an AM/PM switch, suggested times and an “in 2 hours” hint.
 - [File dropzone](file-dropzone.md) (FileDropzone): Drag files in or browse for them, then watch each one's upload progress, errors and thumbnails in a list you can retry or remove from.
+- [Scrub input](scrub-input.md) (ScrubInput, scrubInputEvaluate): A number field you change by dragging its label, as in design tools, that still takes typing, sums and arrow keys.
+- [Mention input](mention-input.md) (MentionInput, mentionInputSerialize, mentionInputParse): A comment box where @ suggests people and # suggests channels, turning picks into tokens with a structured value.
+- [Shortcut recorder](shortcut-recorder.md) (ShortcutRecorder, shortcutRecorderNormalize, shortcutRecorderFromEvent, shortcutRecorderMatches, shortcutRecorderKeys, shortcutRecorderFormat, shortcutRecorderPlatform, shortcutRecorderReserved): Records a key combination for a settings page, shows it as key caps and warns about clashes and reserved keys.
+- [Signature pad](signature-pad.md) (SignaturePad, signaturePadIsEmpty, signaturePadToPath, signaturePadToSvg, signaturePadToDataUrl, signaturePadSize): Sign with a mouse, pen or finger in smooth ink, or type your name instead, with undo, clear and PNG or SVG export.
+- [Rich text editor](rich-text-editor.md) (RichTextEditor, richTextEditorNormalizeUrl, richTextEditorFromMarkdown, richTextEditorToMarkdown, richTextEditorSanitize): A small WYSIWYG editor with a formatting toolbar, Markdown shortcuts and clean HTML or Markdown output.
 
 ### Choice
 
@@ -193,6 +198,7 @@ Picking from options: checkboxes, radios, selects, switches, sliders, steppers, 
 - [Slider](slider.md) (Slider): Picks a number or a range by dragging thumbs along a track, with marks, a value bubble and an optional histogram for range filters.
 - [Select](select.md) (Select): A button that opens a list of options and shows the one picked, with groups, descriptions, a placeholder and form support.
 - [Multi-select](multi-select.md) (MultiSelect): A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.
+- [Color picker](color-picker.md) (ColorPicker, colorPickerToHex, colorPickerFormat, colorPickerParse): Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
 
 ### Date and time
 

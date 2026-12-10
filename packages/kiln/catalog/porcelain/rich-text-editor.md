@@ -1,0 +1,139 @@
+# Rich text editor
+
+Porcelain theme · Text entry · component · ported from Arc (MIT)
+
+A small WYSIWYG editor with a formatting toolbar, Markdown shortcuts and clean HTML or Markdown output.
+
+```tsx
+import { RichTextEditor, richTextEditorNormalizeUrl, richTextEditorFromMarkdown, richTextEditorToMarkdown, richTextEditorSanitize } from "@kiln/ui/porcelain";
+```
+
+Search words: WYSIWYG, text editor, contenteditable, formatting toolbar, markdown editor, rich text.
+
+## Example
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { RichTextEditor } from "@kiln/ui/porcelain";
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+const RELEASE_NOTES = `## What's new
+
+Shared views now **sync in real time**, and comments can _mention_ teammates.
+
+- Search is twice as fast
+- Every tool has a keyboard shortcut`;
+
+export default function RichTextEditorDemo() {
+  const [saved, setSaved] = useState<{ words: number; markdown: number } | null>(null);
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <RichTextEditor
+        label="Release notes"
+        defaultMarkdown={RELEASE_NOTES}
+        placeholder="Write the update"
+        minRows={7}
+        hint="Markdown works as you type: **bold**, - list, # heading."
+        onValueChange={(_, details) => setSaved({ words: details.text.split(/\s+/).filter(Boolean).length, markdown: details.markdown.length })}
+      />
+      <p role="status" className="text-label text-ink-muted">
+        {saved ? `${count(saved.words, "word", "words")}, saved as ${saved.markdown} characters of Markdown` : "Up to date"}
+      </p>
+    </div>
+  );
+}
+```
+
+## API
+
+### RichTextEditor
+
+A light rich text editor on contentEditable. Markdown shortcuts as you type, a toolbar with keyboard shortcuts, its own
+undo history, clean pasting, and HTML plus Markdown output. No dependencies beyond Motion and icons.
+
+Limits: bold, italic and strikethrough use the browser's `execCommand`, which is deprecated but still the only native way
+to format across several blocks with undo; where it is missing (or refuses) the editor wraps the selection itself, inside
+one block only. Inline code and links always wrap within one block. Pasted content keeps only the structure above; images,
+tables, colours and fonts are dropped. Undo is the editor's own history, not the browser's.
+
+`RichTextEditor(props: RichTextEditorProps)`. Defaults: `placeholder = "Start writing"`, `tools = ALL_TOOLS`, `readOnly = false`, `minRows = 6`, `className = ""`.
+
+```ts
+export interface RichTextEditorProps extends NativeDiv {
+  /** The visible label, e.g. "Release notes". Without one, pass `aria-label`. */
+  label?: ReactNode;
+  /** Helper text under the field, e.g. "Markdown shortcuts work: **bold**, - list, # heading." */
+  hint?: ReactNode;
+  /** The content as HTML. The editor only rewrites itself when this differs from what it last sent. */
+  value?: string;
+  /** The starting HTML when uncontrolled, e.g. "<p>Hello</p>". It is cleaned like a paste. */
+  defaultValue?: string;
+  /** The starting content as Markdown, used when there is no HTML, e.g. "## Notes\n\n- First". */
+  defaultMarkdown?: string;
+  /** Called on every edit with clean HTML, plus the same content as Markdown and plain text. */
+  onValueChange?: (html: string, details: RichTextEditorChangeDetails) => void;
+  /** Shown while the editor is empty, e.g. "Write an update". */
+  placeholder?: string;
+  /** The toolbar buttons, in order. Every one by default. */
+  tools?: RichTextEditorTool[];
+  /** Shows the content without the toolbar and without editing. */
+  readOnly?: boolean;
+  /** The editing area's minimum height in lines, e.g. 6. */
+  minRows?: number;
+  /** Imperative actions: focus, undo, redo, setMarkdown and clear. */
+  actionsRef?: Ref<RichTextEditorActions>;
+  /** Classes for the wrapper. */
+  className?: string;
+}
+```
+
+### Also exported
+
+```ts
+/** Adds a scheme to a bare address, so "example.com/docs" becomes "https://example.com/docs" and an email becomes a mailto: link. */
+function richTextEditorNormalizeUrl(input: string)
+
+/** Markdown to the editor's HTML: headings (three levels), lists, quotes, fenced code, rules and inline marks. */
+function richTextEditorFromMarkdown(markdown: string)
+
+/** The editor's HTML (or an element holding it) as Markdown. */
+function richTextEditorToMarkdown(input: string | HTMLElement)
+
+/**
+ * Cleans HTML down to the structure the editor writes: paragraphs, three heading levels, lists, quotes, code, rules, bold,
+ * italic, strikethrough, inline code and links. Every attribute goes except a safe link href (http, https, mailto, tel,
+ * or a relative path); scripts, styles, images and embeds are dropped. Bold and italic spans from other editors become marks.
+ */
+function richTextEditorSanitize(html: string)
+```
+
+### Types
+
+```ts
+export type RichTextEditorMark = "bold" | "italic" | "strike" | "code";
+
+export type RichTextEditorTool = RichTextEditorMark | "link" | "h1" | "h2" | "ul" | "ol" | "blockquote";
+
+export interface RichTextEditorChangeDetails {
+  /** The same content as Markdown, e.g. "**Ship** the _beta_". */
+  markdown: string;
+  /** Plain text, one line per block. */
+  text: string;
+  /** True when there is no text and no rule. */
+  empty: boolean;
+}
+
+export interface RichTextEditorActions {
+  focus: () => void;
+  undo: () => void;
+  redo: () => void;
+  /** Replaces the content with Markdown, as one undoable step. */
+  setMarkdown: (markdown: string) => void;
+  clear: () => void;
+}
+```
+
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/rich-text-editor.tsx`. Live demo: the playground (`pnpm dev`), Text entry.

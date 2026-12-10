@@ -22,6 +22,12 @@ import { Bold, Italic, List, Mail } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { Demo } from "../types";
 import { FileDropzone, type FileDropzoneFile } from "@kiln/ui/porcelain";
+import { ScrubInput } from "@kiln/ui/porcelain";
+import { MentionInput, mentionInputSerialize, type MentionInputActions, type MentionInputChannel, type MentionInputPerson, type MentionInputValue } from "@kiln/ui/porcelain";
+import { ShortcutRecorder, type ShortcutRecorderBinding } from "@kiln/ui/porcelain";
+import { SignaturePad, signaturePadIsEmpty, signaturePadToSvg, type SignaturePadValue } from "@kiln/ui/porcelain";
+import { RichTextEditor } from "@kiln/ui/porcelain";
+import { AtSign, Blend, RotateCw } from "lucide-react";
 
 const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i;
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -628,6 +634,163 @@ function FileDropzoneDemo() {
   );
 }
 
+// ---- Scrub input ----
+
+const SIZE_UNITS = ["px", "%"] as const;
+
+function ScrubInputDemo() {
+  const [width, setWidth] = useState(320);
+  const [unit, setUnit] = useState("px");
+  const [radius, setRadius] = useState(12);
+  const [rotation, setRotation] = useState(0);
+  const [opacity, setOpacity] = useState(85);
+  return (
+    <div className="flex w-full max-w-xs flex-col gap-3">
+      <div className="grid grid-cols-2 gap-2">
+        <ScrubInput label="W" aria-label="Width" value={width} onValueChange={setWidth} unit={unit} units={SIZE_UNITS} onUnitChange={setUnit} min={0} max={unit === "%" ? 100 : 1200} resetValue={320} />
+        <ScrubInput label="R" aria-label="Corner radius" value={radius} onValueChange={setRadius} unit="px" min={0} max={48} resetValue={12} />
+        <ScrubInput label={<RotateCw />} aria-label="Rotation" value={rotation} onValueChange={setRotation} unit="°" min={0} max={360} wrap resetValue={0} />
+        <ScrubInput label={<Blend />} aria-label="Opacity" value={opacity} onValueChange={setOpacity} unit="%" min={0} max={100} resetValue={100} />
+      </div>
+      <p className="text-label text-ink-muted">Drag a label, or type a sum such as 240 + 16. Shift steps by ten, Alt by a tenth.</p>
+    </div>
+  );
+}
+
+// ---- Mention input ----
+
+const PEOPLE: MentionInputPerson[] = [
+  { id: "u-maya", name: "Maya Ortiz", role: "Design lead" },
+  { id: "u-dana", name: "Dana Whitfield", role: "Product manager" },
+  { id: "u-marco", name: "Marco Ruiz", role: "Frontend engineer" },
+  { id: "u-priya", name: "Priya Raman", role: "User research" },
+  { id: "u-lena", name: "Lena Okafor", role: "Support lead" },
+];
+
+const CHANNELS: MentionInputChannel[] = [
+  { id: "c-launch", name: "launch", description: "Release planning", members: 24 },
+  { id: "c-design", name: "design-crit", description: "Weekly critique", members: 12 },
+  { id: "c-support", name: "support", description: "Customer questions", members: 41 },
+];
+
+const NO_TEXT: MentionInputValue = { text: "", mentions: [] };
+
+function MentionInputDemo() {
+  const [comment, setComment] = useState<MentionInputValue>(NO_TEXT);
+  const [sent, setSent] = useState<string | null>(null);
+  const actions = useRef<MentionInputActions>(null);
+  const names = comment.mentions.filter((m) => m.kind === "person").map((m) => m.label);
+  return (
+    <div className="flex w-full max-w-md flex-col gap-2">
+      <MentionInput
+        label="Comment"
+        placeholder="Reply, @mention a teammate or #channel"
+        people={PEOPLE}
+        channels={CHANNELS}
+        value={comment}
+        onValueChange={setComment}
+        submitOnEnter
+        onSubmit={(value) => {
+          setSent(mentionInputSerialize(value));
+          setComment(NO_TEXT);
+        }}
+        actionsRef={actions}
+        hint="Enter sends, Shift+Enter adds a line."
+      />
+      <div className="flex items-center gap-2">
+        <IconButton size="sm" aria-label="Mention a teammate" onClick={() => actions.current?.openSuggestions("person")}>
+          <AtSign />
+        </IconButton>
+        <p role="status" className="min-w-0 truncate text-label text-ink-muted">
+          {sent ? `Sent as ${sent}` : names.length ? `Notifies ${names.join(", ")}` : "No one mentioned yet"}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ---- Shortcut recorder ----
+
+const APP_SHORTCUTS: ShortcutRecorderBinding[] = [
+  { shortcut: "mod+f", label: "Search" },
+  { shortcut: "mod+shift+n", label: "New project" },
+];
+
+function ShortcutRecorderDemo() {
+  const [palette, setPalette] = useState<string | null>("mod+k");
+  const [focusMode, setFocusMode] = useState<string | null>(null);
+  return (
+    <div className="flex w-full max-w-xs flex-col gap-4">
+      <ShortcutRecorder label="Open command menu" value={palette} onValueChange={setPalette} resetValue="mod+k" bindings={APP_SHORTCUTS} />
+      <ShortcutRecorder label="Toggle focus mode" value={focusMode} onValueChange={setFocusMode} bindings={APP_SHORTCUTS} hint="Click, then press the keys. Esc cancels." />
+    </div>
+  );
+}
+
+// ---- Signature pad ----
+
+function SignaturePadDemo() {
+  const [signature, setSignature] = useState<SignaturePadValue>({ kind: "drawn", strokes: [] });
+  const [accepted, setAccepted] = useState<string | null>(null);
+  const empty = signaturePadIsEmpty(signature);
+  return (
+    <div className="flex w-full max-w-md flex-col gap-3">
+      <SignaturePad
+        label="Tenant signature"
+        signer="Jordan Avery, tenant"
+        value={signature}
+        onValueChange={(next) => {
+          setSignature(next);
+          setAccepted(null);
+        }}
+      />
+      <div className="flex items-center justify-between gap-3">
+        <p role="status" className="text-label text-ink-muted">
+          {accepted ?? (empty ? "Sign to accept the lease." : "Ready to accept.")}
+        </p>
+        <Button
+          size="sm"
+          disabled={empty}
+          onClick={() => {
+            const svg = signaturePadToSvg(signature);
+            setAccepted(`Accepted. A ${(new Blob([svg]).size / 1024).toFixed(1)} KB SVG is ready to attach.`);
+          }}
+        >
+          Accept lease
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// ---- Rich text editor ----
+
+const RELEASE_NOTES = `## What's new
+
+Shared views now **sync in real time**, and comments can _mention_ teammates.
+
+- Search is twice as fast
+- Every tool has a keyboard shortcut`;
+
+function RichTextEditorDemo() {
+  const [saved, setSaved] = useState<{ words: number; markdown: number } | null>(null);
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <RichTextEditor
+        label="Release notes"
+        defaultMarkdown={RELEASE_NOTES}
+        placeholder="Write the update"
+        minRows={7}
+        hint="Markdown works as you type: **bold**, - list, # heading."
+        onValueChange={(_, details) => setSaved({ words: details.text.split(/\s+/).filter(Boolean).length, markdown: details.markdown.length })}
+      />
+      <p role="status" className="text-label text-ink-muted">
+        {saved ? `${count(saved.words, "word", "words")}, saved as ${saved.markdown} characters of Markdown` : "Up to date"}
+      </p>
+    </div>
+  );
+}
+
 export const textEntryDemos: Demo[] = [
   {
     slug: "chip-input",
@@ -754,5 +917,53 @@ export const textEntryDemos: Demo[] = [
     summary: "Drag files in or browse for them, then watch each one's upload progress, errors and thumbnails in a list you can retry or remove from.",
     keywords: ["file upload", "dropzone", "drag and drop", "attachments", "file picker", "upload progress", "image upload"],
     render: () => <FileDropzoneDemo />,
+  },
+  {
+    slug: "scrub-input",
+    name: "Scrub input",
+    category: "text-entry",
+    origin: "ported",
+    summary: "A number field you change by dragging its label, as in design tools, that still takes typing, sums and arrow keys.",
+    keywords: ["drag to change number", "scrubber", "design tool input", "number slider", "inspector field", "dial input"],
+    render: () => <ScrubInputDemo />,
+  },
+  {
+    slug: "mention-input",
+    name: "Mention input",
+    category: "text-entry",
+    origin: "ported",
+    summary: "A comment box where @ suggests people and # suggests channels, turning picks into tokens with a structured value.",
+    keywords: ["@mention", "tag people", "autocomplete textarea", "comment composer", "hashtag", "user picker"],
+    span: "wide",
+    render: () => <MentionInputDemo />,
+  },
+  {
+    slug: "shortcut-recorder",
+    name: "Shortcut recorder",
+    category: "text-entry",
+    origin: "ported",
+    summary: "Records a key combination for a settings page, shows it as key caps and warns about clashes and reserved keys.",
+    keywords: ["hotkey input", "keyboard shortcut", "keybinding", "key combo", "accelerator", "hotkey recorder"],
+    render: () => <ShortcutRecorderDemo />,
+  },
+  {
+    slug: "signature-pad",
+    name: "Signature pad",
+    category: "text-entry",
+    origin: "ported",
+    summary: "Sign with a mouse, pen or finger in smooth ink, or type your name instead, with undo, clear and PNG or SVG export.",
+    keywords: ["e-signature", "draw signature", "sign here", "canvas drawing", "autograph", "consent"],
+    span: "wide",
+    render: () => <SignaturePadDemo />,
+  },
+  {
+    slug: "rich-text-editor",
+    name: "Rich text editor",
+    category: "text-entry",
+    origin: "ported",
+    summary: "A small WYSIWYG editor with a formatting toolbar, Markdown shortcuts and clean HTML or Markdown output.",
+    keywords: ["WYSIWYG", "text editor", "contenteditable", "formatting toolbar", "markdown editor", "rich text"],
+    span: "wide",
+    render: () => <RichTextEditorDemo />,
   },
 ];
