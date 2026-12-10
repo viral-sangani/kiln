@@ -211,9 +211,25 @@ for (const width of widths) {
       await sleep(acted ? wait : 300);
       let clip;
       if (!opt.viewport) {
+        // A tile taller than the window would get the page's sticky bars painted across it, so hide the sticky
+        // elements outside the tile that overlap it until the shot is taken. Opened layers are fixed, never sticky.
+        await evaluate(`(() => {
+          const target = document.getElementById(${JSON.stringify(id)});
+          const t = target.getBoundingClientRect();
+          window.__shootHidden = [];
+          for (const el of document.body.querySelectorAll("*")) {
+            if (getComputedStyle(el).position !== "sticky" || el.contains(target) || target.contains(el)) continue;
+            const r = el.getBoundingClientRect();
+            if (r.bottom > t.top && r.top < t.bottom && r.right > t.left && r.left < t.right) {
+              window.__shootHidden.push([el, el.style.visibility]);
+              el.style.visibility = "hidden";
+            }
+          }
+        })()`);
         clip = await evaluate(`(() => { const r = document.getElementById(${JSON.stringify(id)}).getBoundingClientRect(); return { x: Math.max(0, r.left + scrollX - 8), y: Math.max(0, r.top + scrollY - 8), width: Math.min(r.width + 16, document.documentElement.scrollWidth), height: r.height + 16, scale: 1 }; })()`);
       }
       const shot = await send("Page.captureScreenshot", { format: "png", ...(clip ? { clip, captureBeyondViewport: true } : {}) });
+      if (clip) await evaluate("(window.__shootHidden ?? []).forEach(([el, was]) => { el.style.visibility = was; })");
       const file = join(out, `${id}-${width}-${mode}${acted ? "-open" : ""}.png`);
       writeFileSync(file, Buffer.from(shot.data, "base64"));
       shots++;
