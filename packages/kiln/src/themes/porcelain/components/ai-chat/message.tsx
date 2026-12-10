@@ -15,7 +15,7 @@ import { useState, type ComponentProps, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { CircleAlert, FileText, Pencil, RotateCcw, RotateCw, Sparkles, ThumbsDown, ThumbsUp } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
-import { formatBytes, isImageType } from "../../../../core/ai-chat.js";
+import { formatBytes, isImageType } from "../../../../core/files.js";
 import { Button } from "../actions/button.js";
 import { CopyButton } from "../actions/copy-button.js";
 import { IconButton } from "../actions/icon-button.js";

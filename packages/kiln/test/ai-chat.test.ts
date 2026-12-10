@@ -1,6 +1,6 @@
-// The AI chat helpers: file sizes and types for attachments, and the partial-safe reader for streamed model text.
+// The AI chat helpers: the partial-safe reader for streamed model text. Attachment sizes and types are in files.test.ts.
 import { describe, expect, it } from "vitest";
-import { acceptsFile, chatPlainText, formatBytes, isImageType, parseChatText, type ChatTextBlock } from "../src/core/ai-chat.js";
+import { chatPlainText, parseChatText, type ChatTextBlock } from "../src/core/ai-chat.js";
 
 /** The blocks with offsets left out, so the expectations read like the text. */
 function shape(blocks: ChatTextBlock[]) {
@@ -11,42 +11,6 @@ function shape(blocks: ChatTextBlock[]) {
     return { [b.kind]: b.lines.map(line).join(" / ") };
   });
 }
-
-describe("formatBytes", () => {
-  it("reads like a file manager", () => {
-    expect(formatBytes(900)).toBe("900 B");
-    expect(formatBytes(1536)).toBe("1.5 KB");
-    expect(formatBytes(248_000)).toBe("242 KB");
-    expect(formatBytes(2_400_000)).toBe("2.3 MB");
-    expect(formatBytes(5 * 1024 ** 3)).toBe("5 GB");
-  });
-
-  it("gives nothing for a size it can't read", () => {
-    expect(formatBytes(Number.NaN)).toBe("");
-    expect(formatBytes(-1)).toBe("");
-  });
-});
-
-describe("isImageType and acceptsFile", () => {
-  it("knows images by MIME type", () => {
-    expect(isImageType("image/png")).toBe(true);
-    expect(isImageType("application/pdf")).toBe(false);
-    expect(isImageType(undefined)).toBe(false);
-  });
-
-  it("matches extensions, exact types and wildcards like the file input does", () => {
-    const pdf = { name: "Brief.PDF", type: "application/pdf" };
-    const png = { name: "screen.png", type: "image/png" };
-    const csv = { name: "export.csv", type: "" };
-    expect(acceptsFile(pdf, undefined)).toBe(true);
-    expect(acceptsFile(pdf, " ")).toBe(true);
-    expect(acceptsFile(pdf, ".pdf")).toBe(true);
-    expect(acceptsFile(pdf, "application/pdf")).toBe(true);
-    expect(acceptsFile(png, "image/*,.pdf")).toBe(true);
-    expect(acceptsFile(csv, "image/*, .csv")).toBe(true);
-    expect(acceptsFile(csv, "image/*,.pdf")).toBe(false);
-  });
-});
 
 describe("parseChatText", () => {
   it("reads paragraphs, line breaks, headings, lists and code", () => {

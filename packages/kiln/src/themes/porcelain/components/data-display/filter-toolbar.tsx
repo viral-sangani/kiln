@@ -15,7 +15,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowDownUp, ChevronLeft, ChevronRight, ListFilter, Search, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
-import { useControllableState } from "../../../../core/tables.js";
+import { useControllableState } from "../../../../core/state.js";
 import { Button } from "../actions/button.js";
 import { IconButton } from "../actions/icon-button.js";
 import { Checkbox } from "../choice/checkbox.js";

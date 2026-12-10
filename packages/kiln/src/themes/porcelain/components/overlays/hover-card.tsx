@@ -31,7 +31,8 @@ import {
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { claimEscape, useLayerHost } from "../../../../core/layer.js";
-import { originOf, placementOf, towardAnchor, useControllableState } from "../../../../core/menus.js";
+import { originOf, placementOf, towardAnchor } from "../../../../core/menus.js";
+import { useControllableState } from "../../../../core/state.js";
 import { Avatar } from "../data-display/avatar.js";
 
 export type HoverCardSide = "top" | "right" | "bottom" | "left";

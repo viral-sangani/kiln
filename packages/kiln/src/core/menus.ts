@@ -1,34 +1,11 @@
-"use client";
-
-// Shared by Kiln's anchored menus and lists (Dropdown menu, Context menu, Hover card, Select, Multi-select): state
-// that works controlled or uncontrolled, option groups, shortcut names for screen readers, and the side and corner a
-// floating panel grows from. Nothing here renders.
-
-import { useCallback, useState } from "react";
+// Shared by Kiln's anchored menus and lists (Dropdown menu, Context menu, Hover card, Select, Multi-select): option
+// groups, shortcut names for screen readers, and the side and corner a floating panel grows from. Nothing here
+// renders. Their controlled-or-uncontrolled state comes from state.ts.
 
 export type MenuSide = "top" | "right" | "bottom" | "left";
 export type MenuAlign = "start" | "center" | "end";
 /** A Floating UI placement, such as "bottom-start" or "right". */
 export type MenuPlacement = MenuSide | `${MenuSide}-${"start" | "end"}`;
-
-/**
- * A value that the caller may control (`value` + `onChange`) or leave to the component (`defaultValue`). Returns the
- * current value and a setter that updates the component's own copy when uncontrolled and reports every change.
- */
-export function useControllableState<T>(value: T | undefined, defaultValue: T, onChange?: (next: T) => void): [T, (next: T) => void] {
-  const [own, setOwn] = useState(defaultValue);
-  const controlled = value !== undefined;
-  const current = controlled ? value : own;
-  const set = useCallback(
-    (next: T) => {
-      if (Object.is(next, current)) return;
-      if (!controlled) setOwn(next);
-      onChange?.(next);
-    },
-    [controlled, current, onChange],
-  );
-  return [current, set];
-}
 
 /** The Floating UI placement for a side and an alignment. */
 export function placementOf(side: MenuSide, align: MenuAlign): MenuPlacement {

@@ -14,7 +14,8 @@ import { motion } from "motion/react";
 import { Brain, Check, ChevronDown, FileText, LoaderCircle, PencilLine, Search, SquareTerminal, Wrench, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
-import { AgentDisclosure, followEnd, formatAgentDuration, useAnnouncer, useControllableState, useRunClock, useStatusOpen } from "../../../../core/ai-agents.js";
+import { AgentDisclosure, followEnd, formatAgentDuration, useAnnouncer, useRunClock, useStatusOpen } from "../../../../core/ai-agents.js";
+import { useControllableState } from "../../../../core/state.js";
 
 export type AgentActivityKind = "thinking" | "searching" | "reading" | "editing" | "running" | "tool";
 export type AgentActivityStepStatus = "pending" | "running" | "done" | "failed";

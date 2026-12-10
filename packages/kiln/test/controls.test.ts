@@ -1,6 +1,6 @@
 // The pure helpers behind Toast, Segmented control, Toggle group, Slider and File dropzone (src/core/controls.ts).
 import { describe, expect, it } from "vitest";
-import { acceptsFile, clamp, decimalsOf, formatBytes, isFocusVisible, rovingIndex, rubberBand } from "../src/core/controls.js";
+import { clamp, decimalsOf, isFocusVisible, rovingIndex, rubberBand } from "../src/core/controls.js";
 
 describe("clamp and decimalsOf", () => {
   it("keeps a number between two limits", () => {
@@ -73,42 +73,5 @@ describe("isFocusVisible", () => {
       },
     } as unknown as Element;
     expect(isFocusVisible(old)).toBe(true);
-  });
-});
-
-describe("formatBytes", () => {
-  it("prints sizes as people read them", () => {
-    expect(formatBytes(812)).toBe("812 B");
-    expect(formatBytes(1024)).toBe("1 KB");
-    expect(formatBytes(48 * 1024)).toBe("48 KB");
-    expect(formatBytes(3.4 * 1024 * 1024)).toBe("3.4 MB");
-    expect(formatBytes(2 * 1024 * 1024)).toBe("2 MB");
-    expect(formatBytes(12.4 * 1024 * 1024)).toBe("12 MB");
-    expect(formatBytes(1.2 * 1024 ** 3)).toBe("1.2 GB");
-  });
-
-  it("never prints 1024 of a unit", () => {
-    expect(formatBytes(1024 * 1024 - 100)).toBe("1 MB");
-    expect(formatBytes(1024 ** 3 - 1000)).toBe("1 GB");
-  });
-});
-
-describe("acceptsFile", () => {
-  const pdf = { name: "Invoice March.PDF", type: "application/pdf" };
-  const png = { name: "scan.png", type: "image/png" };
-  const unknown = { name: "notes", type: "" };
-
-  it("accepts everything without a list", () => {
-    expect(acceptsFile(unknown, undefined)).toBe(true);
-    expect(acceptsFile(pdf, "")).toBe(true);
-  });
-
-  it("matches extensions without case, exact types and wildcards", () => {
-    expect(acceptsFile(pdf, ".pdf")).toBe(true);
-    expect(acceptsFile(png, "image/png")).toBe(true);
-    expect(acceptsFile(png, "image/*")).toBe(true);
-    expect(acceptsFile(pdf, "image/*, .docx")).toBe(false);
-    expect(acceptsFile(pdf, "image/*, .pdf")).toBe(true);
-    expect(acceptsFile(unknown, "image/*")).toBe(false);
   });
 });

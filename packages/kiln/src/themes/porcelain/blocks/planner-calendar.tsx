@@ -51,10 +51,10 @@ import {
   sameDay,
   startOfDay,
   startOfWeek,
-  useControllableState,
   useNarrowerThan,
   useNow,
 } from "../../../core/panelo-blocks.js";
+import { useControllableState } from "../../../core/state.js";
 import { Button } from "../components/actions/button.js";
 import { IconButton } from "../components/actions/icon-button.js";
 import { Checkbox } from "../components/choice/checkbox.js";

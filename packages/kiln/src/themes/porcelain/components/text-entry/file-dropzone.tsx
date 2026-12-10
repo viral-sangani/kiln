@@ -25,7 +25,8 @@ import { AnimatePresence, animate, motion, useIsPresent, useMotionTemplate, useM
 import { ArrowUp, CircleAlert, File as FileIcon, FileArchive, FileImage, FilePlay, FileSpreadsheet, FileText, RotateCw, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
-import { acceptsFile, clamp, formatBytes } from "../../../../core/controls.js";
+import { clamp } from "../../../../core/controls.js";
+import { acceptsFile, formatBytes } from "../../../../core/files.js";
 import { Progress } from "../feedback/progress.js";
 
 export type FileDropzoneStatus = "queued" | "uploading" | "uploaded" | "failed";

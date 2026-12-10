@@ -29,7 +29,8 @@ import {
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { claimEscape, useLayerHost } from "../../../../core/layer.js";
-import { flattenOptions, isOptionGroup, sectionOptions, useControllableState } from "../../../../core/menus.js";
+import { flattenOptions, isOptionGroup, sectionOptions } from "../../../../core/menus.js";
+import { useControllableState } from "../../../../core/state.js";
 import { Button } from "../actions/button.js";
 import { IconButton } from "../actions/icon-button.js";
 

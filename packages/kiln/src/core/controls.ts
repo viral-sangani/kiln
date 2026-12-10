@@ -43,30 +43,3 @@ export function isFocusVisible(element: Element): boolean {
     return true;
   }
 }
-
-/** A byte count as people read it: 812 B, 48 KB, 3.4 MB, 12 MB, 1.2 GB. */
-export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  const kb = bytes / 1024;
-  // Anything that would round up to 1024 moves to the next unit.
-  if (kb < 1023.5) return `${Math.round(kb)} KB`;
-  const mb = kb / 1024;
-  if (mb < 1023.5) return `${mb >= 10 ? Math.round(mb) : Number(mb.toFixed(1))} MB`;
-  const gb = mb / 1024;
-  return `${gb >= 10 ? Math.round(gb) : Number(gb.toFixed(1))} GB`;
-}
-
-/**
- * Whether a file matches an `accept` list as the file input reads it: extensions (".pdf"), exact MIME types
- * ("image/png") and wildcards ("image/*"). An empty or missing list accepts everything.
- */
-export function acceptsFile(file: { name: string; type: string }, accept: string | undefined): boolean {
-  const rules = (accept ?? "")
-    .split(",")
-    .map((rule) => rule.trim().toLowerCase())
-    .filter(Boolean);
-  if (rules.length === 0) return true;
-  const name = file.name.toLowerCase();
-  const type = (file.type || "").toLowerCase();
-  return rules.some((rule) => (rule.startsWith(".") ? name.endsWith(rule) : rule.endsWith("/*") ? type.startsWith(rule.slice(0, -1)) : type === rule));
-}

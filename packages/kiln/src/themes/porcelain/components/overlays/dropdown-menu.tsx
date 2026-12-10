@@ -61,7 +61,8 @@ import {
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
 import { claimEscape, useLayerHost, type LayerHost } from "../../../../core/layer.js";
-import { ariaKeyShortcuts, originOf, placementOf, towardAnchor, useControllableState } from "../../../../core/menus.js";
+import { ariaKeyShortcuts, originOf, placementOf, towardAnchor } from "../../../../core/menus.js";
+import { useControllableState } from "../../../../core/state.js";
 import { KbdCombo } from "../data-display/kbd.js";
 
 export type DropdownMenuSide = "top" | "right" | "bottom" | "left";

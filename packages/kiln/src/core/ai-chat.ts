@@ -1,44 +1,5 @@
 // Helpers shared by the AI chat components (Prompt input, Message, the Chat panel block). Pure functions, no styles.
 
-/** A file size for a chip or a card: 900 → "900 B", 1536 → "1.5 KB", 2_400_000 → "2.4 MB". */
-export function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes < 0) return "";
-  if (bytes < 1000) return `${Math.round(bytes)} B`;
-  const units = ["KB", "MB", "GB", "TB"];
-  let value = bytes / 1024;
-  let unit = 0;
-  while (value >= 1000 && unit < units.length - 1) {
-    value /= 1024;
-    unit += 1;
-  }
-  return `${value >= 10 ? Math.round(value) : Math.round(value * 10) / 10} ${units[unit]}`;
-}
-
-/** True for an image MIME type, such as "image/png". Images get a thumbnail instead of a file glyph. */
-export function isImageType(type: string | undefined): boolean {
-  return typeof type === "string" && type.startsWith("image/");
-}
-
-/**
- * Whether a file matches an `accept` list, as `<input type="file" accept>` reads it: extensions (".pdf"), exact types
- * ("application/pdf") and wildcards ("image/*"), separated by commas. An empty or missing list accepts everything. The
- * picker filters on its own; pasted and dropped files go through this.
- */
-export function acceptsFile(file: { name: string; type?: string }, accept: string | undefined): boolean {
-  const rules = (accept ?? "")
-    .split(",")
-    .map((rule) => rule.trim().toLowerCase())
-    .filter(Boolean);
-  if (rules.length === 0) return true;
-  const name = file.name.toLowerCase();
-  const type = (file.type ?? "").toLowerCase();
-  return rules.some((rule) => {
-    if (rule.startsWith(".")) return name.endsWith(rule);
-    if (rule.endsWith("/*")) return type.startsWith(rule.slice(0, -1));
-    return type === rule;
-  });
-}
-
 /* ---------------------------------------------------------------------------------------------- */
 /* Chat text: a small, partial-safe reader for the Markdown-style text models write                */
 /* ---------------------------------------------------------------------------------------------- */

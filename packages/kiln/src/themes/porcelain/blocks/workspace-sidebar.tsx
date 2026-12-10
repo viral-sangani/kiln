@@ -33,7 +33,8 @@ import { Check, ChevronDown, ChevronsUpDown, PanelLeftClose, PanelLeftOpen, Plus
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { springs } from "../../../core/motion.js";
 import { claimEscape, useLayerHost } from "../../../core/layer.js";
-import { filterTree, treePath, useControllableState, useGlobalKey } from "../../../core/panelo-blocks.js";
+import { filterTree, treePath, useGlobalKey } from "../../../core/panelo-blocks.js";
+import { useControllableState } from "../../../core/state.js";
 import { IconButton } from "../components/actions/icon-button.js";
 import { Avatar } from "../components/data-display/avatar.js";
 import { BrandMark } from "../components/data-display/brand-mark.js";

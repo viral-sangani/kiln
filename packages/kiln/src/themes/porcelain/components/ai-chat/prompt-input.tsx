@@ -46,7 +46,7 @@ import {
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { claimEscape, useLayerHost } from "../../../../core/layer.js";
-import { acceptsFile, formatBytes, isImageType } from "../../../../core/ai-chat.js";
+import { acceptsFile, formatBytes, isImageType } from "../../../../core/files.js";
 import { IconButton } from "../actions/icon-button.js";
 
 /** The chat's state, as the AI SDK's `useChat` names it. */

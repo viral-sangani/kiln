@@ -32,20 +32,7 @@ import {
 } from "@floating-ui/react";
 import { easings, springs } from "./motion.js";
 import { claimEscape, useLayerHost, type LayerHost } from "./layer.js";
-
-/** A value that is controlled when `value` is set and kept inside otherwise; `set` always reports the change. */
-export function useControllableState<T>(value: T | undefined, defaultValue: T, onChange?: (next: T) => void) {
-  const [inner, setInner] = useState(defaultValue);
-  const current = value === undefined ? inner : value;
-  const set = useCallback(
-    (next: T) => {
-      if (value === undefined) setInner(next);
-      onChange?.(next);
-    },
-    [value, onChange],
-  );
-  return [current, set, setInner] as const;
-}
+import { useControllableState } from "./state.js";
 
 /**
  * Open state for a fold that opens or closes itself when a status changes: a tool call that opens while it runs, a

@@ -13,22 +13,8 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 
 /* ---------------------------------------------------------------------------------------------- */
-/* State                                                                                          */
+/* Hooks                                                                                          */
 /* ---------------------------------------------------------------------------------------------- */
-
-/**
- * A state pair that works controlled (`value` given) and uncontrolled (`initial`), and always reports changes to
- * `onChange`. `undefined` means "uncontrolled", so `null` is a real controlled value.
- */
-export function useControllableState<T>(value: T | undefined, initial: T | (() => T), onChange?: (next: T) => void) {
-  const [own, setOwn] = useState<T>(initial);
-  const current = value !== undefined ? value : own;
-  const set = (next: T) => {
-    if (value === undefined) setOwn(next);
-    if (!Object.is(next, current)) onChange?.(next);
-  };
-  return [current, set] as const;
-}
 
 /**
  * True while the element is narrower than `below` px (its own width, so a block reflows in a narrow column, not

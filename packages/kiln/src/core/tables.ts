@@ -58,20 +58,6 @@ export function nextSort(current: TableSort | null | undefined, key: string): Ta
 export const sortWord = (direction: TableSortDirection) => (direction === "asc" ? "ascending" : "descending");
 
 /**
- * A controllable value: pass the `value` prop (controlled, `undefined` means uncontrolled; `null` is a value), its
- * `defaultValue` and its change callback. The setter updates the inner state only when uncontrolled.
- */
-export function useControllableState<V>(value: V | undefined, defaultValue: V, onChange?: (next: V) => void) {
-  const [own, setOwn] = useState(defaultValue);
-  const current = value === undefined ? own : value;
-  const set = (next: V) => {
-    if (value === undefined) setOwn(next);
-    onChange?.(next);
-  };
-  return [current, set] as const;
-}
-
-/**
  * True while the element's content is wider or taller than its box. A region that scrolls must be reachable from the
  * keyboard (WCAG 2.1.1), so it takes `tabIndex={0}` only then, and stays out of the Tab order when everything fits.
  */

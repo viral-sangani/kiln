@@ -30,7 +30,8 @@ import {
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { claimEscape, useLayerHost } from "../../../../core/layer.js";
-import { flattenOptions, sectionOptions, useControllableState } from "../../../../core/menus.js";
+import { flattenOptions, sectionOptions } from "../../../../core/menus.js";
+import { useControllableState } from "../../../../core/state.js";
 
 export type SelectSize = "sm" | "md" | "lg" | "xl";
 

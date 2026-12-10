@@ -20,7 +20,7 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from "react";
-import { useControllableState } from "../../../../core/menus.js";
+import { useControllableState } from "../../../../core/state.js";
 import { DropdownMenu, type DropdownMenuAnchor, type DropdownMenuEntry } from "./dropdown-menu.js";
 
 /** How long a finger or pen has to rest before the menu opens, and how far it may drift meanwhile. */
