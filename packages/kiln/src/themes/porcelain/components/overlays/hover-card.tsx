@@ -30,7 +30,7 @@ import {
 } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
-import { useLayerHost } from "../../../../core/layer.js";
+import { claimEscape, useLayerHost } from "../../../../core/layer.js";
 import { originOf, placementOf, towardAnchor, useControllableState } from "../../../../core/menus.js";
 import { Avatar } from "../data-display/avatar.js";
 
@@ -112,7 +112,8 @@ export function HoverCard({
 
   const floating = useFloating<HTMLElement>({
     open,
-    onOpenChange: (next) => {
+    onOpenChange: (next, event, reason) => {
+      claimEscape(event, reason);
       if (next) instant.current = warm();
       setOpen(next);
     },

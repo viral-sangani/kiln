@@ -32,7 +32,7 @@ import {
 import { Check, ChevronDown, ChevronsUpDown, PanelLeftClose, PanelLeftOpen, Plus, Search } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { springs } from "../../../core/motion.js";
-import { useLayerHost } from "../../../core/layer.js";
+import { claimEscape, useLayerHost } from "../../../core/layer.js";
 import { filterTree, treePath, useControllableState, useGlobalKey } from "../../../core/panelo-blocks.js";
 import { IconButton } from "../components/actions/icon-button.js";
 import { Avatar } from "../components/data-display/avatar.js";
@@ -578,7 +578,10 @@ function RailTip({ label, shortcut, children }: { label: string; shortcut?: stri
   const reduce = useReduceMotion();
   const { refs, floatingStyles, context } = useFloating({
     open,
-    onOpenChange: setOpen,
+    onOpenChange: (next, event, reason) => {
+      claimEscape(event, reason);
+      setOpen(next);
+    },
     placement: "right",
     whileElementsMounted: autoUpdate,
     middleware: [offset(10), flip({ padding: 8 }), shift({ padding: 8 })],
@@ -678,7 +681,10 @@ function WorkspaceMenu({
 
   const { refs, floatingStyles, context } = useFloating({
     open,
-    onOpenChange: setOpen,
+    onOpenChange: (next, event, reason) => {
+      claimEscape(event, reason);
+      setOpen(next);
+    },
     placement: collapsed ? "right-start" : "bottom-start",
     whileElementsMounted: autoUpdate,
     middleware: [offset(6), flip({ padding: 8 }), shift({ padding: 8 })],

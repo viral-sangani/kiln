@@ -266,7 +266,8 @@ export function BrushChart({
     if (to !== null) {
       e.preventDefault();
       movePoint(to);
-    } else if (e.key === "Escape") {
+    } else if (e.key === "Escape" && active !== null) {
+      e.preventDefault();
       setActive(null);
     }
   };

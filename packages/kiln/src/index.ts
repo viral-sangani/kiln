@@ -3,4 +3,4 @@
 // Run the package's CLI (`pnpm exec kiln themes` in a project) or read llms.txt in this package to see the themes.
 export { useReduceMotion } from "./core/use-reduce-motion.js";
 export { springs, durations, easings, type SpringName } from "./core/motion.js";
-export { layerHost, useLayerHost, type LayerHost } from "./core/layer.js";
+export { claimEscape, layerHost, useLayerHost, type LayerHost } from "./core/layer.js";

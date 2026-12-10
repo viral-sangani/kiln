@@ -99,18 +99,21 @@ export function AppShell({
     if (restoreFocus) menuRef.current?.focus();
   };
 
-  // The drawer takes focus when it opens, and Escape closes it.
+  // The drawer takes focus when it opens, and Escape closes it. Like a modal, it reads the key on the window after the
+  // page's own handlers: a menu or list open in the drawer, or a dialog opened from it, closes first.
   useEffect(() => {
     if (!open) return;
     closeRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        menuRef.current?.focus();
-      }
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      const dialog = event.target instanceof Element ? event.target.closest("dialog[open]") : null;
+      if (dialog && !dialog.contains(closeRef.current)) return;
+      event.preventDefault();
+      setOpen(false);
+      menuRef.current?.focus();
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
   return (

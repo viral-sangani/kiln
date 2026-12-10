@@ -23,6 +23,16 @@ export function layerHost(anchor: Element | null | undefined): LayerHost {
 }
 
 /**
+ * Cancels the Escape that closed a layer: call it from Floating UI's `onOpenChange` with its event and reason.
+ * Floating UI's useDismiss stops the key but does not cancel it, and a modal reads an uncancelled Escape as its own:
+ * the browser turns it into a close request for an open modal <dialog>, which it may carry out without asking the page
+ * (Chrome does when nobody has clicked or typed since the page last refused one).
+ */
+export function claimEscape(event: Event | undefined, reason: string | undefined): void {
+  if (reason === "escape-key" && event?.cancelable) event.preventDefault();
+}
+
+/**
  * `layerHost` for a layer that opens and closes, worked out again each time `open` turns true. Pass the anchor's ref
  * (or the element), then portal into `root` once it is set, e.g. `<FloatingPortal root={host.root}>`, and add `dark`
  * to the layer's class when `host.dark` is true.

@@ -29,7 +29,7 @@ import {
 } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
-import { useLayerHost } from "../../../../core/layer.js";
+import { claimEscape, useLayerHost } from "../../../../core/layer.js";
 import { flattenOptions, sectionOptions, useControllableState } from "../../../../core/menus.js";
 
 export type SelectSize = "sm" | "md" | "lg" | "xl";
@@ -179,7 +179,10 @@ export function Select({
 
   const { refs, floatingStyles, context } = useFloating<HTMLButtonElement>({
     open,
-    onOpenChange: setOpenState,
+    onOpenChange: (next, event, reason) => {
+      claimEscape(event, reason);
+      setOpenState(next);
+    },
     placement: "bottom-start",
     strategy: "fixed",
     middleware: [

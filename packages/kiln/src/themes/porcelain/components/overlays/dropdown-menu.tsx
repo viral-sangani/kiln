@@ -60,7 +60,7 @@ import {
 } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
-import { useLayerHost, type LayerHost } from "../../../../core/layer.js";
+import { claimEscape, useLayerHost, type LayerHost } from "../../../../core/layer.js";
 import { ariaKeyShortcuts, originOf, placementOf, towardAnchor, useControllableState } from "../../../../core/menus.js";
 import { KbdCombo } from "../data-display/kbd.js";
 
@@ -553,7 +553,8 @@ function SubMenu({ entry }: { entry: DropdownMenuSub }) {
   const floating = useFloating<HTMLElement>({
     nodeId,
     open,
-    onOpenChange: (next, _event, reason) => {
+    onOpenChange: (next, event, reason) => {
+      claimEscape(event, reason);
       setOwn(next);
       // Escape closes only this level (WAI-ARIA menu pattern) and hands focus back to the row that opened it.
       if (!next && reason === "escape-key") (floating.refs.domReference.current as HTMLElement | null)?.focus({ preventScroll: true });
@@ -671,7 +672,10 @@ function MenuRoot({
   const floating = useFloating<HTMLElement>({
     nodeId,
     open,
-    onOpenChange: (next) => setOpen(next),
+    onOpenChange: (next, event, reason) => {
+      claimEscape(event, reason);
+      setOpen(next);
+    },
     placement,
     strategy: "fixed",
     middleware: [offset(anchor ? 2 : 6), flip({ padding: 8, fallbackPlacements: anchor ? ["top-start", "bottom-end", "top-end"] : undefined }), shift({ padding: 8 }), fit],

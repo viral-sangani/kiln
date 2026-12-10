@@ -45,7 +45,7 @@ import {
 } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
-import { useLayerHost } from "../../../../core/layer.js";
+import { claimEscape, useLayerHost } from "../../../../core/layer.js";
 import { acceptsFile, formatBytes, isImageType } from "../../../../core/ai-chat.js";
 import { IconButton } from "../actions/icon-button.js";
 
@@ -597,7 +597,10 @@ export function PromptInputModelPicker({
 
   const { refs, floatingStyles, context } = useFloating({
     open,
-    onOpenChange: setOpen,
+    onOpenChange: (next, event, reason) => {
+      claimEscape(event, reason);
+      setOpen(next);
+    },
     placement: placement === "top" ? "top-start" : "bottom-start",
     whileElementsMounted: autoUpdate,
     middleware: [offset(8), flip({ padding: 8 }), shift({ padding: 8 })],

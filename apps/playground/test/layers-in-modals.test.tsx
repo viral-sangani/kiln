@@ -1,0 +1,372 @@
+// Layers from every family opened inside a modal layer, the way an app combines them. Each one mounts inside the open
+// <dialog> (a modal makes the page outside it inert), passes axe there, and closes on Escape on its own: the key is
+// cancelled, so the browser makes no close request for the dialog around it, and that dialog stays open, with focus
+// inside, until the next Escape. Both checks matter in a browser: a modal reads Escape after the layers inside it,
+// and an Escape whose default runs is a close request the browser may carry out without asking the page. The same
+// goes for a chart's highlight, which Escape clears before it closes anything, and for the App shell's nav drawer,
+// which leaves Escape to a menu open in it or a dialog opened from it.
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MotionConfig } from "motion/react";
+import type { ReactNode } from "react";
+import { describe, expect, it } from "vitest";
+import {
+  BarChart,
+  BrushChart,
+  Button,
+  CitationsMarker,
+  ContextMeter,
+  DatePicker,
+  Dialog,
+  DonutChart,
+  Drawer,
+  DropdownMenu,
+  FunnelChart,
+  GroupedBar,
+  HoverCard,
+  MentionInput,
+  MultiSelect,
+  Popover,
+  PromptInputModelPicker,
+  Select,
+  SlopeChart,
+  Streamgraph,
+  TimePicker,
+  Tooltip,
+  WaffleChart,
+} from "@kiln/ui/porcelain";
+import { AppShell } from "@kiln/ui/porcelain/blocks";
+import { violations } from "./axe";
+
+const TODAY = new Date(2026, 2, 18);
+const PRIORITIES = [
+  { value: "low", label: "Low" },
+  { value: "high", label: "High" },
+];
+const LABELS = [
+  { value: "bug", label: "Bug" },
+  { value: "docs", label: "Docs" },
+];
+const PEOPLE = [
+  { id: "u1", name: "Maya Ortiz" },
+  { id: "u2", name: "Marcus Lee" },
+];
+const MODELS = [
+  { value: "swift", label: "Swift" },
+  { value: "deep", label: "Deep" },
+];
+const SOURCE = { id: "cold", title: "How heat pumps cope with cold winters", url: "https://homeenergy.example/cold" };
+
+/** Floating UI places and focuses in a microtask or the next frame. */
+const flush = () => act(() => new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0))));
+const focus = async (el: HTMLElement) => {
+  await act(async () => el.focus());
+  await flush();
+};
+const keyDown = async (el: Element, key: string) => {
+  await act(async () => {
+    fireEvent.keyDown(el, { key });
+  });
+  await flush();
+};
+const click = async (el: Element) => {
+  await act(async () => {
+    fireEvent.click(el);
+  });
+  await flush();
+};
+/** Escape as the browser sends it to the focused element; returns whether something cancelled it. */
+const escape = async () => {
+  const target = document.activeElement ?? document.body;
+  const down = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+  await act(async () => {
+    target.dispatchEvent(down);
+    target.dispatchEvent(new KeyboardEvent("keyup", { key: "Escape", bubbles: true }));
+  });
+  await flush();
+  return down.defaultPrevented;
+};
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
+
+interface Case {
+  /** The control, as it sits in the dialog. */
+  ui: ReactNode;
+  /** Opens its layer the way a keyboard user would, and returns the layer. */
+  open: () => Promise<HTMLElement>;
+  /** Where focus is once Escape has closed the layer. */
+  back: () => HTMLElement;
+}
+
+const CASES: Record<string, Case> = {
+  "Dropdown menu": {
+    ui: <DropdownMenu trigger={<Button variant="secondary">More</Button>} items={[{ id: "copy", label: "Copy link" }, { id: "archive", label: "Archive" }]} />,
+    open: async () => {
+      await focus(button("More"));
+      await keyDown(button("More"), "ArrowDown");
+      return screen.getByRole("menu");
+    },
+    back: () => button("More"),
+  },
+  Select: {
+    ui: <Select label="Priority" options={PRIORITIES} defaultValue="low" />,
+    open: async () => {
+      const field = screen.getByRole("combobox", { name: "Priority" });
+      await focus(field);
+      await keyDown(field, "ArrowDown");
+      return screen.getByRole("listbox", { name: "Priority" });
+    },
+    back: () => screen.getByRole("combobox", { name: "Priority" }),
+  },
+  "Multi-select": {
+    ui: <MultiSelect label="Labels" options={LABELS} />,
+    open: async () => {
+      await focus(button(/^Labels/));
+      await click(button(/^Labels/));
+      return screen.getByRole("dialog", { name: "Labels" });
+    },
+    back: () => button(/^Labels/),
+  },
+  "Date picker": {
+    ui: <DatePicker label="Due date" today={TODAY} />,
+    open: async () => {
+      await focus(button(/^Due date/));
+      await keyDown(button(/^Due date/), "ArrowDown");
+      const panel = await screen.findByRole("dialog", { name: "Due date, choose a date" });
+      await waitFor(() => expect(panel.contains(document.activeElement)).toBe(true));
+      return panel;
+    },
+    back: () => button(/^Due date/),
+  },
+  "Time picker": {
+    ui: <TimePicker label="Start time" defaultValue="09:30" step={30} />,
+    open: async () => {
+      await focus(button(/^Start time/));
+      await keyDown(button(/^Start time/), "ArrowDown");
+      return screen.findByRole("listbox", { name: "Start time" });
+    },
+    back: () => button(/^Start time/),
+  },
+  Popover: {
+    ui: (
+      <Popover portal title="Link expiry" trigger={<Button variant="secondary">Change expiry</Button>}>
+        <p>Links expire after 7 days.</p>
+      </Popover>
+    ),
+    open: async () => {
+      await focus(button("Change expiry"));
+      await click(button("Change expiry"));
+      return (await screen.findByText("Links expire after 7 days.")).parentElement!;
+    },
+    back: () => button("Change expiry"),
+  },
+  "Hover card": {
+    ui: (
+      <HoverCard content={<p>Product designer, Payments</p>}>
+        <a href="/people/ines">@ines</a>
+      </HoverCard>
+    ),
+    open: async () => {
+      await focus(screen.getByRole("link", { name: "@ines" }));
+      return screen.getByRole("tooltip");
+    },
+    back: () => screen.getByRole("link", { name: "@ines" }),
+  },
+  "Mention input": {
+    ui: <MentionInput label="Comment" people={PEOPLE} />,
+    open: async () => {
+      const box = screen.getByRole("combobox", { name: "Comment" });
+      await focus(box);
+      await act(async () => {
+        fireEvent.change(box, { target: { value: "Ping @ma" } });
+      });
+      return screen.getByRole("listbox", { name: "People" });
+    },
+    back: () => screen.getByRole("combobox", { name: "Comment" }),
+  },
+  "Prompt input model picker": {
+    ui: <PromptInputModelPicker models={MODELS} defaultValue="swift" />,
+    open: async () => {
+      const trigger = screen.getByRole("combobox", { name: "Model, Swift" });
+      await focus(trigger);
+      await click(trigger);
+      return screen.getByRole("listbox", { name: "Model" });
+    },
+    back: () => screen.getByRole("combobox", { name: "Model, Swift" }),
+  },
+  "Citations marker": {
+    ui: (
+      <p>
+        Heat pumps work in the cold
+        <CitationsMarker index={1} source={SOURCE} />.
+      </p>
+    ),
+    open: async () => {
+      await focus(screen.getByRole("link", { name: /^Source 1/ }));
+      return screen.getByRole("tooltip");
+    },
+    back: () => screen.getByRole("link", { name: /^Source 1/ }),
+  },
+  "Context meter": {
+    ui: <ContextMeter segments={[{ key: "messages", label: "Messages", tokens: 62_400 }]} limit={200_000} />,
+    open: async () => {
+      await focus(button(/^Context window/));
+      return screen.getByRole("tooltip");
+    },
+    back: () => button(/^Context window/),
+  },
+  Tooltip: {
+    ui: (
+      <Tooltip content="Copies a link to this task" delay={0}>
+        <Button variant="secondary">Copy link</Button>
+      </Tooltip>
+    ),
+    open: async () => {
+      await focus(button("Copy link"));
+      return screen.getByRole("tooltip");
+    },
+    back: () => button("Copy link"),
+  },
+};
+
+function inModal(kind: "dialog" | "drawer", ui: ReactNode) {
+  const trigger = <Button>Edit task</Button>;
+  return render(
+    <MotionConfig reducedMotion="always">
+      {kind === "dialog" ? (
+        <Dialog trigger={trigger} title="Edit task">
+          {ui}
+        </Dialog>
+      ) : (
+        <Drawer trigger={trigger} title="Edit task">
+          {ui}
+        </Drawer>
+      )}
+    </MotionConfig>,
+  );
+}
+
+async function check(kind: "dialog" | "drawer", { ui, open, back }: Case) {
+  inModal(kind, ui);
+  const opener = button("Edit task");
+  await focus(opener);
+  await click(opener);
+  const modal = screen.getByRole("dialog", { name: "Edit task" });
+
+  const layer = await open();
+  expect(modal.contains(layer)).toBe(true);
+  expect(await violations()).toEqual([]);
+
+  expect(await escape()).toBe(true);
+  await waitFor(() => expect(layer.isConnected).toBe(false));
+  expect(screen.getByRole("dialog", { name: "Edit task" })).toBe(modal);
+  expect(modal.hasAttribute("open")).toBe(true);
+  await waitFor(() => expect(document.activeElement).toBe(back()));
+
+  // The next Escape belongs to the modal.
+  await escape();
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Edit task" })).toBeNull());
+  expect(document.activeElement).toBe(opener);
+}
+
+describe("A layer inside a Dialog", () => {
+  for (const [name, c] of Object.entries(CASES)) {
+    it(`${name}: mounts inside, and Escape closes only the layer`, () => check("dialog", c));
+  }
+});
+
+describe("A layer inside a Drawer", () => {
+  for (const name of ["Select", "Date picker", "Dropdown menu"]) {
+    it(`${name}: mounts inside, and Escape closes only the layer`, () => check("drawer", CASES[name]));
+  }
+});
+
+const MONTHS = ["Jul", "Aug", "Sep", "Oct"];
+const SHARES = [
+  { label: "Wind", value: 34 },
+  { label: "Gas", value: 23 },
+];
+const CHARTS: Record<string, ReactNode> = {
+  "Bar chart": <BarChart title="Revenue" categories={MONTHS} series={[{ name: "Revenue", values: [40, 45, 50, 48] }]} />,
+  "Grouped bar": <GroupedBar categories={MONTHS} series={[{ name: "Plan", values: [4, 5, 6, 5] }, { name: "Actual", values: [3, 6, 5, 7] }]} />,
+  "Brush chart": <BrushChart label="Sign-ups" categories={MONTHS} series={[{ name: "Sign-ups", values: [3, 5, 4, 6] }]} />,
+  "Funnel chart": <FunnelChart title="Checkout" stages={[{ label: "Visited", value: 1000 }, { label: "Added to cart", value: 400 }, { label: "Paid", value: 120 }]} />,
+  "Slope chart": <SlopeChart label="Conversion" categories={["Q2", "Q3"]} series={[{ name: "Email", values: [5.8, 5.2] }, { name: "Social", values: [1.2, 1.9] }]} />,
+  Streamgraph: <Streamgraph label="Tickets" categories={MONTHS} series={[{ name: "Billing", values: [3, 4, 5, 4] }, { name: "Login", values: [2, 2, 3, 1] }]} />,
+  "Donut chart": <DonutChart title="Electricity" slices={SHARES} />,
+  "Waffle chart": <WaffleChart label="Electricity" slices={SHARES} />,
+};
+
+describe("A chart's highlight inside a Dialog", () => {
+  for (const [name, chart] of Object.entries(CHARTS)) {
+    it(`${name}: the first Escape clears it, the next closes the dialog`, async () => {
+      inModal("dialog", <div data-chart>{chart}</div>);
+      const opener = button("Edit task");
+      await focus(opener);
+      await click(opener);
+      const modal = screen.getByRole("dialog", { name: "Edit task" });
+      // The chart's roving item, else its first legend button. Focus and an arrow key highlight an item.
+      const stop = (modal.querySelector<HTMLElement>('[data-chart] [tabindex="0"]') ?? modal.querySelector<HTMLElement>("[data-chart] button"))!;
+      await focus(stop);
+      await keyDown(stop, "ArrowRight");
+
+      expect(await escape()).toBe(true);
+      expect(opener.getAttribute("aria-expanded")).toBe("true");
+      expect(modal.hasAttribute("open")).toBe(true);
+
+      await escape();
+      await waitFor(() => expect(screen.queryByRole("dialog", { name: "Edit task" })).toBeNull());
+      expect(document.activeElement).toBe(opener);
+    });
+  }
+});
+
+describe("The App shell's nav drawer", () => {
+  const NAV = [{ id: "main", items: [{ id: "home", label: "Home", href: "#home" }] }];
+  const shell = (userAction: ReactNode) =>
+    render(
+      <MotionConfig reducedMotion="always">
+        <AppShell embedded nav={NAV} activeId="home" user={{ name: "Ines Okafor" }} userAction={userAction}>
+          <p>Overview</p>
+        </AppShell>
+      </MotionConfig>,
+    );
+  const drawerOpen = () => button("Open menu").getAttribute("aria-expanded") === "true";
+  const openDrawer = async () => {
+    await click(button("Open menu"));
+    expect(drawerOpen()).toBe(true);
+  };
+
+  it("leaves Escape to a menu open in it, and closes on the next", async () => {
+    shell(<DropdownMenu trigger={<Button size="xs" variant="ghost">Account</Button>} items={[{ id: "out", label: "Sign out" }]} />);
+    await openDrawer();
+    await focus(button("Account"));
+    await keyDown(button("Account"), "ArrowDown");
+    const menu = screen.getByRole("menu");
+    await escape();
+    await waitFor(() => expect(menu.isConnected).toBe(false));
+    expect(drawerOpen()).toBe(true);
+    expect(document.activeElement).toBe(button("Account"));
+
+    expect(await escape()).toBe(true);
+    expect(drawerOpen()).toBe(false);
+    expect(document.activeElement).toBe(button("Open menu"));
+  });
+
+  it("leaves Escape to a dialog opened from it", async () => {
+    shell(
+      <Dialog trigger={<Button size="xs" variant="ghost">Settings</Button>} title="Settings">
+        <p>Theme and language.</p>
+      </Dialog>,
+    );
+    await openDrawer();
+    await focus(button("Settings"));
+    await click(button("Settings"));
+    expect(screen.getByRole("dialog", { name: "Settings" })).toBeTruthy();
+    await escape();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Settings" })).toBeNull());
+    expect(drawerOpen()).toBe(true);
+    expect(document.activeElement).toBe(button("Settings"));
+
+    await escape();
+    expect(drawerOpen()).toBe(false);
+  });
+});

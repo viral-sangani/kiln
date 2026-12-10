@@ -337,7 +337,8 @@ export function Streamgraph({
     if (to !== null) {
       e.preventDefault();
       move(to);
-    } else if (e.key === "Escape") {
+    } else if (e.key === "Escape" && hover !== null) {
+      e.preventDefault();
       setHover(null);
     }
   };

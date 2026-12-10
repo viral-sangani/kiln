@@ -176,7 +176,8 @@ export function GroupedBar({
     if (to !== null) {
       e.preventDefault();
       move(to);
-    } else if (e.key === "Escape") {
+    } else if (e.key === "Escape" && active !== null) {
+      e.preventDefault();
       setActive(null);
     }
   };

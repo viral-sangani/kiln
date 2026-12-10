@@ -31,7 +31,7 @@ import {
   type UseInteractionsReturn,
 } from "@floating-ui/react";
 import { easings, springs } from "./motion.js";
-import { useLayerHost, type LayerHost } from "./layer.js";
+import { claimEscape, useLayerHost, type LayerHost } from "./layer.js";
 
 /** A value that is controlled when `value` is set and kept inside otherwise; `set` always reports the change. */
 export function useControllableState<T>(value: T | undefined, defaultValue: T, onChange?: (next: T) => void) {
@@ -232,7 +232,10 @@ export function useAgentPreview({ placement = "top", delay = 150 }: { placement?
   const [open, setOpen] = useState(false);
   const { refs, floatingStyles, context } = useFloating({
     open,
-    onOpenChange: setOpen,
+    onOpenChange: (next, event, reason) => {
+      claimEscape(event, reason);
+      setOpen(next);
+    },
     placement,
     middleware: [offset(8), flip({ padding: 8 }), shift({ padding: 8 })],
     whileElementsMounted: autoUpdate,

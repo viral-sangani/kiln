@@ -160,7 +160,10 @@ export function FunnelChart({
     if (to !== null) {
       e.preventDefault();
       move(to);
-    } else if (e.key === "Escape") setActive(null);
+    } else if (e.key === "Escape" && active !== null) {
+      e.preventDefault();
+      setActive(null);
+    }
   };
 
   const readout = (s: Stage, i: number) =>

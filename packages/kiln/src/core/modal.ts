@@ -7,10 +7,11 @@
 // the same way:
 //
 // - Escape is read on keydown at the window, after the page's own handlers have run, and only by the topmost modal
-//   layer. A layer opened inside it (a popover, a menu, a select list) that handles the key first and calls
-//   preventDefault or stopPropagation keeps the modal open. The modal prevents the key's default itself, so the
-//   browser's close request never closes the <dialog> before its exit animation has played. Other close requests
-//   (the Android back gesture) arrive as a `cancel` event and are treated like Escape.
+//   layer. A layer opened inside it (a popover, a menu, a select list) that uses the key first must cancel it with
+//   preventDefault (Floating UI layers call claimEscape from layer.ts): stopping it alone keeps it from this listener,
+//   but its default still runs, and that is the browser's close request for the <dialog>. The modal prevents the key's
+//   default itself, so that request never closes the <dialog> before its exit animation has played. Other close
+//   requests (the Android back gesture) arrive as a `cancel` event and are treated like Escape.
 // - Tab and Shift+Tab wrap around inside the topmost modal, as the WAI-ARIA dialog pattern asks.
 // - Page scroll is locked while any modal is open (counted, so nested modals unlock only when the last one closes).
 // - Focus moves in on open, and back to whatever opened the layer once it has closed.

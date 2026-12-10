@@ -115,9 +115,14 @@ export function Tooltip({
     if ((e.target as HTMLElement).matches(":focus-visible")) show();
   };
 
+  // Escape hides it, and is used up so a dialog around the trigger stays open.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      setOpen(false);
+    };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open, setOpen]);

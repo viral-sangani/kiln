@@ -28,7 +28,7 @@ import {
 } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
-import { useLayerHost } from "../../../../core/layer.js";
+import { claimEscape, useLayerHost } from "../../../../core/layer.js";
 import { flattenOptions, isOptionGroup, sectionOptions, useControllableState } from "../../../../core/menus.js";
 import { Button } from "../actions/button.js";
 import { IconButton } from "../actions/icon-button.js";
@@ -217,7 +217,10 @@ export function MultiSelect({
 
   const { refs, floatingStyles, context } = useFloating<HTMLButtonElement>({
     open,
-    onOpenChange: setOpenState,
+    onOpenChange: (next, event, reason) => {
+      claimEscape(event, reason);
+      setOpenState(next);
+    },
     placement: "bottom-start",
     strategy: "fixed",
     middleware: [

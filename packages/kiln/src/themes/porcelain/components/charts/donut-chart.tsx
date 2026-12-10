@@ -134,7 +134,8 @@ export function DonutChart({
     if (to !== null) {
       e.preventDefault();
       buttons.current[(to + n) % n]?.focus();
-    } else if (e.key === "Escape") {
+    } else if (e.key === "Escape" && (active !== null || pinned !== null)) {
+      e.preventDefault();
       setPin(null);
       setActive(null);
     }

@@ -266,7 +266,8 @@ export function WaffleChart({
     if (to !== null) {
       e.preventDefault();
       legendButtons.current[(to + n) % n]?.focus();
-    } else if (e.key === "Escape") {
+    } else if (e.key === "Escape" && (preview !== null || pinned !== null)) {
+      e.preventDefault();
       setPreview(null);
       if (pinned !== null) pin(null);
     }

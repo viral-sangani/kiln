@@ -34,7 +34,7 @@ import {
 } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { springs } from "../../../core/motion.js";
-import { useLayerHost } from "../../../core/layer.js";
+import { claimEscape, useLayerHost } from "../../../core/layer.js";
 import {
   addDays,
   addMonths,
@@ -977,7 +977,10 @@ function EventCard({
   const reduce = useReduceMotion();
   const { refs, floatingStyles, context } = useFloating({
     open: true,
-    onOpenChange: (open) => !open && onClose(),
+    onOpenChange: (open, event, reason) => {
+      claimEscape(event, reason);
+      if (!open) onClose();
+    },
     elements: { reference: anchor },
     placement: "right-start",
     whileElementsMounted: autoUpdate,
