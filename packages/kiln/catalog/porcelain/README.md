@@ -173,6 +173,11 @@ Fields people type into: text, numbers, money, codes, tags, phone numbers, searc
 - [Search input](search-input.md) (SearchInput): A search field with a ⌘K shortcut, a loading spinner and a list of recent searches.
 - [Textarea](textarea.md) (Textarea): A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
 - [Time input](time-input.md) (TimeInput, formatTime): A time field with hour and minute segments, an AM/PM switch, suggested times and an “in 2 hours” hint.
+- [Scrub input](scrub-input.md) (ScrubInput, scrubInputEvaluate): A number field you change by dragging its label, as in design tools, that still takes typing, sums and arrow keys.
+- [Mention input](mention-input.md) (MentionInput, mentionInputSerialize, mentionInputParse): A comment box where @ suggests people and # suggests channels, turning picks into tokens with a structured value.
+- [Shortcut recorder](shortcut-recorder.md) (ShortcutRecorder, shortcutRecorderNormalize, shortcutRecorderFromEvent, shortcutRecorderMatches, shortcutRecorderKeys, shortcutRecorderFormat, shortcutRecorderPlatform, shortcutRecorderReserved): Records a key combination for a settings page, shows it as key caps and warns about clashes and reserved keys.
+- [Signature pad](signature-pad.md) (SignaturePad, signaturePadIsEmpty, signaturePadToPath, signaturePadToSvg, signaturePadToDataUrl, signaturePadSize): Sign with a mouse, pen or finger in smooth ink, or type your name instead, with undo, clear and PNG or SVG export.
+- [Rich text editor](rich-text-editor.md) (RichTextEditor, richTextEditorNormalizeUrl, richTextEditorFromMarkdown, richTextEditorToMarkdown, richTextEditorSanitize): A small WYSIWYG editor with a formatting toolbar, Markdown shortcuts and clean HTML or Markdown output.
 
 ### Choice
 
@@ -187,6 +192,7 @@ Picking from options: checkboxes, radios, selects, switches, sliders, steppers, 
 - [Step slider](step-slider.md) (StepSlider): A slider that snaps to a few named levels, with a recommended stop and labelled ends.
 - [Switch](switch.md) (Switch): A setting that turns on or off the moment it is flipped, with a label and a hint.
 - [Theme toggle](theme-toggle.md) (ThemeToggle): A two-way Light and Dark picker with a sliding thumb, as icons or as words.
+- [Color picker](color-picker.md) (ColorPicker, colorPickerToHex, colorPickerFormat, colorPickerParse): Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
 
 ### Navigation
 

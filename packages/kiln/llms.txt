@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 72 components and 11 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 78 components and 11 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -44,6 +44,11 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - search-input (SearchInput): A search field with a ⌘K shortcut, a loading spinner and a list of recent searches.
 - textarea (Textarea): A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
 - time-input (TimeInput, formatTime): A time field with hour and minute segments, an AM/PM switch, suggested times and an “in 2 hours” hint.
+- scrub-input (ScrubInput, scrubInputEvaluate): A number field you change by dragging its label, as in design tools, that still takes typing, sums and arrow keys.
+- mention-input (MentionInput, mentionInputSerialize, mentionInputParse): A comment box where @ suggests people and # suggests channels, turning picks into tokens with a structured value.
+- shortcut-recorder (ShortcutRecorder, shortcutRecorderNormalize, shortcutRecorderFromEvent, shortcutRecorderMatches, shortcutRecorderKeys, shortcutRecorderFormat, shortcutRecorderPlatform, shortcutRecorderReserved): Records a key combination for a settings page, shows it as key caps and warns about clashes and reserved keys.
+- signature-pad (SignaturePad, signaturePadIsEmpty, signaturePadToPath, signaturePadToSvg, signaturePadToDataUrl, signaturePadSize): Sign with a mouse, pen or finger in smooth ink, or type your name instead, with undo, clear and PNG or SVG export.
+- rich-text-editor (RichTextEditor, richTextEditorNormalizeUrl, richTextEditorFromMarkdown, richTextEditorToMarkdown, richTextEditorSanitize): A small WYSIWYG editor with a formatting toolbar, Markdown shortcuts and clean HTML or Markdown output.
 
 ### Choice
 
@@ -56,6 +61,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - step-slider (StepSlider): A slider that snaps to a few named levels, with a recommended stop and labelled ends.
 - switch (Switch): A setting that turns on or off the moment it is flipped, with a label and a hint.
 - theme-toggle (ThemeToggle): A two-way Light and Dark picker with a sliding thumb, as icons or as words.
+- color-picker (ColorPicker, colorPickerToHex, colorPickerFormat, colorPickerParse): Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
 
 ### Navigation
 

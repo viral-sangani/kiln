@@ -19,6 +19,7 @@ import {
 import { Globe, Undo2 } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import type { Demo } from "../types";
+import { ColorPicker, type ColorPickerSwatch } from "@kiln/ui/porcelain";
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
@@ -378,6 +379,31 @@ function ThemeToggleDemo() {
   );
 }
 
+// ---- Color picker ----
+
+const LABEL_COLORS: ColorPickerSwatch[] = [
+  { value: "#2F6BFF", label: "Blue" },
+  { value: "#7C3AED", label: "Violet" },
+  { value: "#E5484D", label: "Red" },
+  { value: "#F59E0B", label: "Amber" },
+  { value: "#12A594", label: "Teal" },
+  { value: "#64748B", label: "Slate" },
+];
+
+function ColorPickerDemo() {
+  const [label, setLabel] = useState("#12A594");
+  const [accent, setAccent] = useState("#2F6BFF");
+  return (
+    <div className="flex w-full flex-wrap items-start gap-6">
+      <div className="flex flex-col gap-2">
+        <ColorPicker label="Label color" value={label} onValueChange={setLabel} swatches={LABEL_COLORS} alpha={false} />
+        <p className="text-label text-ink-muted">Opens a panel; Escape closes it.</p>
+      </div>
+      <ColorPicker inline label="Accent" value={accent} onValueChange={setAccent} swatches={LABEL_COLORS} />
+    </div>
+  );
+}
+
 export const choiceDemos: Demo[] = [
   {
     slug: "checkbox",
@@ -459,5 +485,15 @@ export const choiceDemos: Demo[] = [
     summary: "A two-way Light and Dark picker with a sliding thumb, as icons or as words.",
     keywords: ["dark mode", "light mode", "theme switcher", "appearance", "color scheme", "segmented control"],
     render: () => <ThemeToggleDemo />,
+  },
+  {
+    slug: "color-picker",
+    name: "Color picker",
+    category: "choice",
+    origin: "ported",
+    summary: "Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.",
+    keywords: ["colour picker", "color input", "hex picker", "swatches", "eyedropper", "HSL", "RGB"],
+    span: "wide",
+    render: () => <ColorPickerDemo />,
   },
 ];
