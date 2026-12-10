@@ -273,12 +273,19 @@ Pieces of AI chat and generation screens.
 - [Message list](message-list.md) (MessageList): The scrolling conversation: it follows a streaming reply, lets go when you scroll up, offers Jump to latest with a count, and holds its place when older messages load.
 - [Streaming response](streaming-response.md) (StreamingResponse): An AI reply that streams in behind a caret, reading paragraphs, lists and inline code safely while they are half written.
 - [Reasoning](reasoning.md) (Reasoning): A fold for a model's reasoning: “Thinking…” with a shimmer while it works, then “Thought for 12 s” with the steps inside.
+- [Citations](citations.md) (CitationsFavicon, CitationsMarker, CitationsStack, Citations): Numbered source markers for an AI answer that preview their source, with the list of sources underneath.
+- [Context meter](context-meter.md) (ContextMeter): Shows how full an AI chat's context window is, what fills it, and warns with an offer to compact near the limit.
+- [Voice orb](voice-orb.md) (VoiceOrb): An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
 
 ### AI agents
 
 Pieces of AI agent screens, such as human-in-the-loop approvals.
 
 - [Approval request](approval-request.md) (ApprovalRequest): Asks a person to allow or deny an action an AI agent wants to take, with its risk and the details.
+- [Tool call](tool-call.md) (ToolCall): One call an AI agent makes to a tool, with its status and timing, and its arguments and result folded underneath.
+- [File diff](file-diff.md) (FileDiff, fileDiffLines): An agent's change to one file as a unified diff, with line numbers, folded unchanged lines and accept or reject.
+- [Agent activity](agent-activity.md) (AgentActivity): What an AI agent is doing, step by step and as it happens, that folds into a one-line summary when the run ends.
+- [Todo list](todo-list.md) (TodoList): An agent's plan as a checklist whose tasks move from to do to in progress to done, with a running count.
 
 ### Marketing
 

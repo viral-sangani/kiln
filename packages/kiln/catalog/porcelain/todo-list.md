@@ -1,0 +1,114 @@
+# Todo list
+
+Porcelain theme · AI agents · component · ported from beUI (MIT)
+
+An agent's plan as a checklist whose tasks move from to do to in progress to done, with a running count.
+
+```tsx
+import { TodoList } from "@kiln/ui/porcelain";
+```
+
+Search words: task list, agent plan, checklist, progress steps, plan of action, to-do, task tracker.
+
+## Example
+
+```tsx
+"use client";
+
+import { Button } from "@kiln/ui/porcelain";
+import { RotateCcw } from "lucide-react";
+import { useState } from "react";
+import { TodoList, type TodoListItem } from "@kiln/ui/porcelain";
+import { ArrowRight } from "lucide-react";
+
+/* Todo list: an agent's plan for a dark mode feature. Step through it to see tasks start, finish and get skipped;
+   once everything is done the list folds away. */
+const PLAN: { id: string; title: string; skip?: boolean }[] = [
+  { id: "tokens", title: "Add dark colour tokens" },
+  { id: "toggle", title: "Build the theme toggle" },
+  { id: "persist", title: "Remember the choice across visits" },
+  { id: "system", title: "Follow the system setting by default" },
+  { id: "screens", title: "Update the screenshots in the docs", skip: true },
+  { id: "tests", title: "Test both modes" },
+];
+
+/** The plan after `step` tasks: those are finished (or skipped), the next one is in progress, the rest wait. */
+const planAt = (step: number): TodoListItem[] =>
+  PLAN.map(({ id, title, skip }, i) => ({
+    id,
+    title,
+    status: i < step ? (skip ? "skipped" : "done") : i === step ? "in-progress" : "pending",
+    detail: skip && i < step ? "The docs build makes new screenshots on its own." : undefined,
+  }));
+
+export default function TodoListDemo() {
+  const [step, setStep] = useState(2);
+  const finished = step >= PLAN.length;
+  return (
+    <div className="flex w-full flex-col items-center gap-4">
+      <TodoList title="Dark mode" items={planAt(step)} />
+      <Button
+        size="sm"
+        variant="secondary"
+        leadingIcon={finished ? <RotateCcw /> : undefined}
+        trailingIcon={finished ? undefined : <ArrowRight />}
+        onClick={() => setStep(finished ? 0 : step + 1)}
+      >
+        {finished ? "Start over" : "Next task"}
+      </Button>
+    </div>
+  );
+}
+```
+
+## API
+
+### TodoList
+
+`TodoList(props: TodoListProps)`. Defaults: `title = "Plan"`, `defaultOpen = true`, `collapseOnComplete = true`, `maxHeight = 280`, `` progressLabel = (done, total) => `${done} of ${total} done` ``, `emptyLabel = "No tasks yet"`, `className = ""`.
+
+```ts
+export interface TodoListProps extends Omit<ComponentProps<"div">, "children" | "title"> {
+  /** The plan, in order. Update each item's status as the agent works. */
+  items: TodoListItem[];
+  /** The header, e.g. "Plan" or "To-dos". */
+  title?: string;
+  /** Whether the list is open (controlled). */
+  open?: boolean;
+  /** Whether the list starts open (uncontrolled). */
+  defaultOpen?: boolean;
+  /** Called when the list opens or closes, from the header or when the plan finishes. */
+  onOpenChange?: (open: boolean) => void;
+  /** Fold the list once nothing is left to do. It opens again if a new item arrives. */
+  collapseOnComplete?: boolean;
+  /** Scroll the list past this height, in px, e.g. 280. */
+  maxHeight?: number;
+  /** Status words for screen readers, e.g. `{ skipped: "Not needed" }`. English by default. */
+  statusLabels?: Partial<Record<TodoListItemStatus, string>>;
+  /** The count for screen readers and announcements, e.g. `(done, total) => done + " of " + total + " finished"`. */
+  progressLabel?: (done: number, total: number) => string;
+  /** Shown when there are no items yet. */
+  emptyLabel?: string;
+}
+```
+
+### Types
+
+```ts
+export type TodoListItemStatus = "pending" | "in-progress" | "done" | "skipped";
+
+export interface TodoListItem {
+  /** A stable key for the item. */
+  id: string;
+  /** The task, e.g. "Write the migration". Struck through once done. */
+  title: string;
+  /** Default "pending". */
+  status?: TodoListItemStatus;
+  /** 0 to 100 while in progress: the ring fills to it. Leave it out and a partial ring turns. */
+  progress?: number;
+  /** Small text at the end of the row, e.g. "2 files" or "12s". */
+  detail?: ReactNode;
+}
+```
+
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-agents/todo-list.tsx`. Live demo: the playground (`pnpm dev`), AI agents.

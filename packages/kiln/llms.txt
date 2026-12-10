@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 92 components and 12 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 99 components and 12 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -128,10 +128,17 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - message-list (MessageList): The scrolling conversation: it follows a streaming reply, lets go when you scroll up, offers Jump to latest with a count, and holds its place when older messages load.
 - streaming-response (StreamingResponse): An AI reply that streams in behind a caret, reading paragraphs, lists and inline code safely while they are half written.
 - reasoning (Reasoning): A fold for a model's reasoning: “Thinking…” with a shimmer while it works, then “Thought for 12 s” with the steps inside.
+- citations (CitationsFavicon, CitationsMarker, CitationsStack, Citations): Numbered source markers for an AI answer that preview their source, with the list of sources underneath.
+- context-meter (ContextMeter): Shows how full an AI chat's context window is, what fills it, and warns with an offer to compact near the limit.
+- voice-orb (VoiceOrb): An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
 
 ### AI agents
 
 - approval-request (ApprovalRequest): Asks a person to allow or deny an action an AI agent wants to take, with its risk and the details.
+- tool-call (ToolCall): One call an AI agent makes to a tool, with its status and timing, and its arguments and result folded underneath.
+- file-diff (FileDiff, fileDiffLines): An agent's change to one file as a unified diff, with line numbers, folded unchanged lines and accept or reject.
+- agent-activity (AgentActivity): What an AI agent is doing, step by step and as it happens, that folds into a one-line summary when the run ends.
+- todo-list (TodoList): An agent's plan as a checklist whose tasks move from to do to in progress to done, with a running count.
 
 ### Marketing
 
