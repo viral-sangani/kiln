@@ -5,6 +5,7 @@ import { aiChatDemos } from "./ai-chat";
 import { blocksDemos } from "./blocks";
 import { chartsDemos } from "./charts";
 import { choiceDemos } from "./choice";
+import { dateTimeDemos } from "./date-time";
 import { dataDisplayDemos } from "./data-display";
 import { effectsDemos } from "./effects";
 import { feedbackDemos } from "./feedback";
@@ -18,6 +19,7 @@ export const porcelainDemos: Demo[] = [
   ...actionsDemos,
   ...textEntryDemos,
   ...choiceDemos,
+  ...dateTimeDemos,
   ...navigationDemos,
   ...overlaysDemos,
   ...feedbackDemos,

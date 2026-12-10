@@ -56,7 +56,7 @@ describe("kiln CLI", () => {
   });
 
   it("flags loose matches", () => {
-    expect(kiln(["search", "date picker"]).out).toMatch(/Only loose matches/);
+    expect(kiln(["search", "map view"]).out).toMatch(/Only loose matches/);
   });
 
   it("shows an item by slug, display name or export", () => {

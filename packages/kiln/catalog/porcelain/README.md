@@ -192,6 +192,15 @@ Picking from options: checkboxes, radios, selects, switches, sliders, steppers, 
 - [Toggle group](toggle-group.md) (ToggleGroup, ToggleGroupItem): A toolbar of toggle buttons, either several on at once (bold, italic) or one at a time (alignment), with arrow-key navigation.
 - [Slider](slider.md) (Slider): Picks a number or a range by dragging thumbs along a track, with marks, a value bubble and an optional histogram for range filters.
 
+### Date and time
+
+Calendars, date and date-range pickers, and time pickers.
+
+- [Calendar](calendar.md) (Calendar): A month grid for picking one day, several days or a range, with unavailable days, locales and full keyboard support.
+- [Date picker](date-picker.md) (DatePickerField, DatePicker, datePickerPanelMotion): A form field that opens a calendar in a popover to pick one day, with a label, hint, error and clear button.
+- [Date range picker](date-range-picker.md) (DateRangePicker, dateRangePickerPresets): A field that opens two months and presets such as Last 7 days to pick a start and end date, then Apply.
+- [Time picker](time-picker.md) (TimePicker): A field that opens a list of times, or hour and minute columns, with a step, earliest and latest times and booked slots.
+
 ### Navigation
 
 Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
