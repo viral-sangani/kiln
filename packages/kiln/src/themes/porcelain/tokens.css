@@ -127,7 +127,7 @@
   --kiln-line-soft: oklch(1 0 0 / 0.08);
   --kiln-line-faint: oklch(1 0 0 / 0.08);
 
-  --kiln-signal: oklch(0.555 0.125 calc(var(--kiln-signal-hue) + 6));
+  --kiln-signal: oklch(0.57 0.125 calc(var(--kiln-signal-hue) + 6));
   --kiln-signal-wash: oklch(0.32 0.05 calc(var(--kiln-signal-hue) + 3));
   --kiln-signal-ink: oklch(0.82 0.085 calc(var(--kiln-signal-hue) - 4));
 

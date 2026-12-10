@@ -594,7 +594,7 @@ function TimeGrid({ label, days, date, now, view, events, hour24, startHour, hou
                   }`}
                 >
                   {fmt(d, { weekday: "short" })}
-                  <span className={`grid min-w-6 place-items-center rounded-full px-1 text-label font-semibold tabular-nums leading-6 ${isToday ? "bg-signal text-on-contrast dark:text-panel" : "text-ink"}`}>
+                  <span className={`grid min-w-6 place-items-center rounded-full px-1 text-label font-semibold tabular-nums leading-6 ${isToday ? "bg-signal-ink text-on-contrast" : "text-ink"}`}>
                     {d.getDate()}
                   </span>
                 </button>
@@ -612,7 +612,7 @@ function TimeGrid({ label, days, date, now, view, events, hour24, startHour, hou
             ))}
             {now && todayIndex >= 0 && (
               <span
-                className="absolute right-1 z-10 -translate-y-1/2 rounded-chip bg-signal px-1.5 text-caption font-semibold leading-5 text-on-contrast tabular-nums dark:text-panel"
+                className="absolute right-1 z-10 -translate-y-1/2 rounded-chip bg-signal-ink px-1.5 text-caption font-semibold leading-5 text-on-contrast tabular-nums"
                 style={{ top: (minutesOf(now) / 60) * hourHeight }}
               >
                 {formatTime(now, hour24).replace(/\s[AP]M$/, "")}
@@ -899,7 +899,7 @@ function MonthGrid({
                       <span className="flex items-center justify-between gap-1 px-0.5">
                         <span
                           className={`grid size-6 place-items-center rounded-full text-label font-medium leading-none tabular-nums ${
-                            isToday ? "bg-signal text-on-contrast dark:text-panel" : outside ? "text-ink-faint" : "text-ink"
+                            isToday ? "bg-signal-ink text-on-contrast" : outside ? "text-ink-faint" : "text-ink"
                           }`}
                         >
                           {d.getDate()}

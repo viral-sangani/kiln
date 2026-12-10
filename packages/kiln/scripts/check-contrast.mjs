@@ -68,7 +68,7 @@ const PAIRS = [
   ["on-contrast", "contrast", 4.5],
   ["code-keyword", "panel", 4.5], ["code-string", "panel", 4.5], ["code-keyword", "inset", 4.5], ["code-string", "inset", 4.5],
   // Non-text: focus rings, selected outlines, the critical icon, white glyphs on the signal fill.
-  ["signal", "page", 3], ["signal", "panel", 3], ["critical", "panel", 3], ["white", "signal", 3],
+  ["signal", "page", 3], ["signal", "panel", 3], ["signal", "float", 3], ["critical", "panel", 3], ["white", "signal", 3],
 ];
 
 let failures = 0;

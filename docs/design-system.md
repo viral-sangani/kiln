@@ -72,6 +72,7 @@ Kiln has one token vocabulary, shared by every theme. `packages/kiln/src/core/th
 **Colour rules.**
 - Stay calm and monochrome. `signal` is the only accent: use it for selection, focus rings, the current item and the first data series, never for decoration.
 - Text on a tint uses that hue's `-ink` token: `text-positive-ink` on `bg-positive-wash`.
+- Text never sits on `signal`, which is only 3:1 in places and is for rings, outlines, marks and glyphs. A solid accent fill with text is `bg-signal-ink text-on-contrast`, as in Badge's solid accent (`pnpm check:contrast` checks that pair).
 - Status colours mean status only. Never use them to brand a section.
 - `--kiln-signal-hue` (default 232) re-hues the accent family in both modes. After you change it, run `pnpm check:contrast --hue <deg>`.
 
