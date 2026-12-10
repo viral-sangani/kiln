@@ -135,6 +135,43 @@ describe("Toast", () => {
     expect(document.activeElement).toBe(items()[0]);
     expect(items()[0]!.textContent).toContain("Second");
   });
+
+  it("moves into an open modal dialog and back, keeping a dark home's look there", async () => {
+    // jsdom has no :modal; treat every open dialog as modal.
+    const matches = Element.prototype.matches;
+    const spy = vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, selector: string) {
+      return selector === ":modal" ? this instanceof HTMLDialogElement && this.open : matches.call(this, selector);
+    });
+    const dialog = document.createElement("dialog");
+    document.body.append(dialog);
+    try {
+      render(
+        still(
+          <div className="dark">
+            <Toaster />
+          </div>,
+        ),
+      );
+      act(() => {
+        toast("Draft saved");
+      });
+      expect(region().classList.contains("dark")).toBe(false);
+      await act(async () => {
+        dialog.setAttribute("open", "");
+      });
+      expect(dialog.contains(region())).toBe(true);
+      expect(region().classList.contains("dark")).toBe(true);
+      expect(items()[0]!.textContent).toContain("Draft saved");
+      await act(async () => {
+        dialog.removeAttribute("open");
+      });
+      expect(dialog.contains(region())).toBe(false);
+      expect(region().classList.contains("dark")).toBe(false);
+    } finally {
+      spy.mockRestore();
+      dialog.remove();
+    }
+  });
 });
 
 const VIEWS = [

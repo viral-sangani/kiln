@@ -631,7 +631,7 @@ export function Toaster({
   const [dragging, setDragging] = useState(false);
   const [heights, setHeights] = useState<Record<string, number>>({});
   const [canPop, setCanPop] = useState(false);
-  const [host, setHost] = useState<{ dialog: HTMLDialogElement | null; settled: ReadonlySet<string> }>({ dialog: null, settled: new Set() });
+  const [host, setHost] = useState<{ dialog: HTMLDialogElement | null; dark: boolean; settled: ReadonlySet<string> }>({ dialog: null, dark: false, settled: new Set() });
   const [polite, setPolite] = useState<Announcement[]>([]);
   const [assertive, setAssertive] = useState<Announcement[]>([]);
   const regionRef = useRef<HTMLElement>(null);
@@ -678,13 +678,16 @@ export function Toaster({
 
   // A modal dialog makes everything outside it inert, toasts in the top layer included. While one is open the region
   // moves into it, so Undo and close stay clickable; the toasts already showing appear in place, without entering again.
+  // A region whose home is in a dark scope stays dark in a dialog outside that scope.
   useEffect(() => {
     let current: HTMLDialogElement | null = null;
+    let homeDark = false;
     const update = () => {
       const next = topModal();
       if (next === current) return;
+      if (!current) homeDark = !!regionRef.current?.closest(".dark");
       current = next;
-      setHost({ dialog: next, settled: new Set(getSnapshot().map((r) => r.id)) });
+      setHost({ dialog: next, dark: !!next && homeDark && !next.closest(".dark"), settled: new Set(getSnapshot().map((r) => r.id)) });
     };
     update();
     const observer = new MutationObserver(update);
@@ -785,7 +788,7 @@ export function Toaster({
       onFocus={onFocus}
       onBlur={onBlur}
       // The region only holds the list; it never blocks clicks outside the toasts themselves.
-      className={`pointer-events-none fixed z-50 m-0 inset-auto w-[min(22.5rem,calc(100vw-2rem))] overflow-visible border-0 bg-transparent p-0 text-ink max-[30rem]:inset-x-4 max-[30rem]:mx-0 max-[30rem]:w-auto ${PLACES[position]} ${
+      className={`pointer-events-none fixed z-50 m-0 inset-auto w-[min(22.5rem,calc(100vw-2rem))] overflow-visible border-0 bg-transparent p-0 text-ink max-[30rem]:inset-x-4 max-[30rem]:mx-0 max-[30rem]:w-auto ${host.dark ? "dark" : ""} ${PLACES[position]} ${
         dir < 0 ? "max-[30rem]:bottom-4" : "max-[30rem]:top-4"
       } ${className}`}
     >
