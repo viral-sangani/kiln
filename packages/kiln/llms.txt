@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 72 components and 11 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 79 components and 11 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -105,10 +105,17 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 ### AI chat
 
 - generation-progress (GenerationProgress): A status card for a long AI job: its place in the queue, the stages, live output, then the result.
+- citations (CitationsFavicon, CitationsMarker, CitationsStack, Citations): Numbered source markers for an AI answer that preview their source, with the list of sources underneath.
+- context-meter (ContextMeter): Shows how full an AI chat's context window is, what fills it, and warns with an offer to compact near the limit.
+- voice-orb (VoiceOrb): An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
 
 ### AI agents
 
 - approval-request (ApprovalRequest): Asks a person to allow or deny an action an AI agent wants to take, with its risk and the details.
+- tool-call (ToolCall): One call an AI agent makes to a tool, with its status and timing, and its arguments and result folded underneath.
+- file-diff (FileDiff, fileDiffLines): An agent's change to one file as a unified diff, with line numbers, folded unchanged lines and accept or reject.
+- agent-activity (AgentActivity): What an AI agent is doing, step by step and as it happens, that folds into a one-line summary when the run ends.
+- todo-list (TodoList): An agent's plan as a checklist whose tasks move from to do to in progress to done, with a running count.
 
 ### Marketing
 
