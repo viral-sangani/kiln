@@ -233,6 +233,10 @@ Showing data and people: avatars, numbers, code, lists, timelines, media.
 - [Sortable list](sortable-list.md) (SortableList): A list people can put in their own order by dragging or with the keyboard, and remove rows from.
 - [Stat card](stat-card.md) (StatCard): One headline number with its change and a small trend line you can scrub point by point.
 - [Timeline](timeline.md) (Timeline): A record's history as dated events, grouped by day, with attachments and a fold for older entries.
+- [Data table](data-table.md) (DataTable, dataTableValue, dataTableCellText, sortDataTableRows): A table of records with sortable columns, row selection, a sticky header, loading and empty states, and a footer for pagination.
+- [Filter toolbar](filter-toolbar.md) (FilterToolbar, filterToolbarSummary): The bar above a list or table with search, filter chips, an add-filter menu, sort and view controls and a result count.
+- [JSON viewer](json-viewer.md) (JsonViewer, jsonViewerPath, jsonViewerBranches): A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.
+- [Tree table](tree-table.md) (TreeTable): A table whose rows nest, with expand and collapse, indentation guides, sorting within each level and selection that cascades.
 
 ### Charts
 

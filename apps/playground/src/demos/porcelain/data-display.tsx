@@ -42,6 +42,11 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Demo } from "../types";
+import { DataTable, Pagination, sortDataTableRows, type DataTableColumn, type DataTableSort } from "@kiln/ui/porcelain";
+import { FilterToolbar, type FilterToolbarField, type FilterToolbarFilters, type FilterToolbarSort, type FilterToolbarView } from "@kiln/ui/porcelain";
+import { JsonViewer, type JsonViewerCopyDetail } from "@kiln/ui/porcelain";
+import { TreeTable, type TreeTableColumn, type TreeTableRow } from "@kiln/ui/porcelain";
+import { Flag, LayoutGrid, List, UserRound } from "lucide-react";
 
 /** The card most of these demos sit on, the way they would in an app. */
 const panel = "w-full rounded-panel bg-panel p-4 shadow-resting";
@@ -755,6 +760,342 @@ function TimelineDemo() {
   );
 }
 
+// ─── Data table ─────────────────────────────────────────────────────────────────────────────────
+
+interface Invoice {
+  id: string;
+  customer: string;
+  status: "paid" | "due" | "overdue" | "draft";
+  /** ISO date */
+  issued: string;
+  amount: number;
+}
+
+const INVOICES: Invoice[] = [
+  { id: "INV-2041", customer: "Brightwell Studio", status: "paid", issued: "2026-11-03", amount: 4200 },
+  { id: "INV-2042", customer: "Okafor & Lindqvist", status: "paid", issued: "2026-11-05", amount: 12850 },
+  { id: "INV-2043", customer: "Harbour Row Bakery", status: "overdue", issued: "2026-11-08", amount: 640 },
+  { id: "INV-2044", customer: "Quillbase", status: "paid", issued: "2026-11-12", amount: 9300 },
+  { id: "INV-2045", customer: "Ferncrest Supply", status: "due", issued: "2026-11-15", amount: 2275 },
+  { id: "INV-2046", customer: "Tidewater Clinic", status: "overdue", issued: "2026-11-18", amount: 5120 },
+  { id: "INV-2047", customer: "Northfield Cycles", status: "due", issued: "2026-11-22", amount: 1480 },
+  { id: "INV-2048", customer: "Brightwell Studio", status: "due", issued: "2026-11-26", amount: 3900 },
+  { id: "INV-2049", customer: "Marlow Analytics", status: "draft", issued: "2026-12-01", amount: 18600 },
+  { id: "INV-2050", customer: "Quillbase", status: "due", issued: "2026-12-03", amount: 7450 },
+  { id: "INV-2051", customer: "Alder & Finch", status: "draft", issued: "2026-12-06", amount: 860 },
+  { id: "INV-2052", customer: "Ferncrest Supply", status: "due", issued: "2026-12-08", amount: 3310 },
+];
+
+const INVOICE_STATUS = {
+  paid: { label: "Paid", tone: "success" },
+  due: { label: "Due", tone: "neutral" },
+  overdue: { label: "Overdue", tone: "danger" },
+  draft: { label: "Draft", tone: "neutral" },
+} as const;
+
+const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+const INVOICE_COLUMNS: DataTableColumn<Invoice>[] = [
+  { key: "id", header: "Invoice", sortable: true, width: 120 },
+  { key: "customer", header: "Customer", sortable: true },
+  {
+    key: "status",
+    header: "Status",
+    width: 120,
+    hideBelow: 520,
+    text: (row) => INVOICE_STATUS[row.status].label,
+    cell: (row) => (
+      <Badge tone={INVOICE_STATUS[row.status].tone} size="sm" dot>
+        {INVOICE_STATUS[row.status].label}
+      </Badge>
+    ),
+  },
+  { key: "issued", header: "Issued", sortable: true, width: 136, hideBelow: 640, cell: (row) => shortDate.format(new Date(`${row.issued}T12:00`)) },
+  { key: "amount", header: "Amount", sortable: true, numeric: true, width: 112, cell: (row) => usd0.format(row.amount) },
+];
+
+function DataTableDemo() {
+  const pageSize = 5;
+  const [sort, setSort] = useState<DataTableSort | null>({ key: "issued", direction: "desc" });
+  const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [opened, setOpened] = useState<string | null>(null);
+  // Sort every invoice, then show one page; `manualSort` tells the table the rows arrive in order.
+  const rows = sortDataTableRows(INVOICES, INVOICE_COLUMNS, sort).slice((page - 1) * pageSize, page * pageSize);
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <DataTable
+        label="Invoices"
+        rows={rows}
+        columns={INVOICE_COLUMNS}
+        manualSort
+        sort={sort}
+        onSortChange={(next) => {
+          setSort(next);
+          setPage(1);
+        }}
+        selectable
+        selected={selected}
+        onSelectedChange={setSelected}
+        onRowActivate={(row) => setOpened(row.id)}
+        minWidth={440}
+        footer={<Pagination total={INVOICES.length} page={page} onPageChange={setPage} pageSize={pageSize} variant="compact" itemLabel="invoices" />}
+      />
+      <p className="text-label leading-5 text-ink-muted">
+        {selected.length} selected · {opened ? `Opened ${opened}` : "Click a row to open it"}
+      </p>
+    </div>
+  );
+}
+
+// ─── Filter toolbar ─────────────────────────────────────────────────────────────────────────────
+
+interface Ticket {
+  id: string;
+  title: string;
+  status: "open" | "pending" | "closed";
+  priority: "urgent" | "high" | "normal" | "low";
+  assignee: string;
+  /** Minutes since the last reply. */
+  updated: number;
+}
+
+const TICKETS: Ticket[] = [
+  { id: "T-318", title: "Refund stuck in processing", status: "open", priority: "urgent", assignee: "Priya Raman", updated: 4 },
+  { id: "T-317", title: "Can't add a second admin", status: "open", priority: "high", assignee: "Jonah Weiss", updated: 18 },
+  { id: "T-316", title: "Invoice shows the old address", status: "pending", priority: "normal", assignee: "Priya Raman", updated: 42 },
+  { id: "T-315", title: "Export misses archived projects", status: "open", priority: "normal", assignee: "Aiko Tanaka", updated: 65 },
+  { id: "T-314", title: "SSO login loops on Safari", status: "open", priority: "urgent", assignee: "Jonah Weiss", updated: 90 },
+  { id: "T-313", title: "Change the billing currency", status: "closed", priority: "low", assignee: "Aiko Tanaka", updated: 140 },
+  { id: "T-312", title: "Webhook retries too often", status: "pending", priority: "high", assignee: "Luis Ferreira", updated: 210 },
+  { id: "T-311", title: "Dark mode on the mobile app", status: "closed", priority: "low", assignee: "Luis Ferreira", updated: 380 },
+  { id: "T-310", title: "Seats not freed after removal", status: "open", priority: "high", assignee: "Priya Raman", updated: 520 },
+  { id: "T-309", title: "Typo in the welcome email", status: "closed", priority: "low", assignee: "Aiko Tanaka", updated: 900 },
+];
+
+const ticketCount = (key: "status" | "priority" | "assignee", value: string) => TICKETS.filter((t) => t[key] === value).length;
+const PRIORITY_ORDER = ["urgent", "high", "normal", "low"];
+
+const TICKET_FIELDS: FilterToolbarField[] = [
+  {
+    id: "status",
+    label: "Status",
+    options: ["open", "pending", "closed"].map((v) => ({ value: v, label: v[0]!.toUpperCase() + v.slice(1), count: ticketCount("status", v) })),
+  },
+  {
+    id: "priority",
+    label: "Priority",
+    icon: <Flag aria-hidden strokeWidth={1.75} />,
+    options: PRIORITY_ORDER.map((v) => ({ value: v, label: v[0]!.toUpperCase() + v.slice(1), count: ticketCount("priority", v) })),
+  },
+  {
+    id: "assignee",
+    label: "Assignee",
+    icon: <UserRound aria-hidden strokeWidth={1.75} />,
+    options: ["Aiko Tanaka", "Jonah Weiss", "Luis Ferreira", "Priya Raman"].map((v) => ({ value: v, label: v, count: ticketCount("assignee", v) })),
+  },
+];
+
+const TICKET_SORTS = [
+  { key: "updated", label: "Last reply" },
+  { key: "priority", label: "Priority" },
+  { key: "title", label: "Title" },
+];
+
+const TICKET_VIEWS: FilterToolbarView[] = [
+  { value: "list", label: "List", icon: <List aria-hidden strokeWidth={1.75} /> },
+  { value: "board", label: "Board", icon: <LayoutGrid aria-hidden strokeWidth={1.75} /> },
+];
+
+const ago = (minutes: number) => (minutes < 60 ? `${minutes} min ago` : `${Math.round(minutes / 60)} h ago`);
+
+function FilterToolbarDemo() {
+  const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState<FilterToolbarFilters>({ status: ["open"], priority: ["urgent", "high"] });
+  const [sort, setSort] = useState<FilterToolbarSort | null>({ key: "updated", direction: "asc" });
+  const [view, setView] = useState("list");
+
+  const query = search.trim().toLowerCase();
+  const results = TICKETS.filter(
+    (t) =>
+      (!query || `${t.id} ${t.title}`.toLowerCase().includes(query)) &&
+      Object.entries(filters).every(([key, values]) => values.length === 0 || values.includes(t[key as "status" | "priority" | "assignee"])),
+  ).sort((a, b) => {
+    if (!sort) return 0;
+    const by = sort.key === "priority" ? PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority) : sort.key === "title" ? a.title.localeCompare(b.title) : a.updated - b.updated;
+    return sort.direction === "asc" ? by : -by;
+  });
+
+  return (
+    <div className={`${panel} flex flex-col gap-3`}>
+      <FilterToolbar
+        label="Ticket filters"
+        searchPlaceholder="Search tickets"
+        search={search}
+        onSearchChange={setSearch}
+        fields={TICKET_FIELDS}
+        quickFilter="status"
+        filters={filters}
+        onFiltersChange={setFilters}
+        sortOptions={TICKET_SORTS}
+        sort={sort}
+        onSortChange={setSort}
+        views={TICKET_VIEWS}
+        view={view}
+        onViewChange={setView}
+        resultCount={results.length}
+        totalCount={TICKETS.length}
+        itemLabel={{ one: "ticket", other: "tickets" }}
+      />
+      <ul className={view === "board" ? "grid grid-cols-1 gap-2 sm:grid-cols-2" : "flex flex-col divide-y divide-line-soft border-t border-line-soft"}>
+        {results.map((t) => (
+          <li key={t.id} className={view === "board" ? "rounded-nested bg-inset p-3" : "flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2.5"}>
+            <span className="text-caption leading-4 tabular-nums text-ink-muted">{t.id}</span>
+            <span className={`min-w-0 truncate text-label leading-5 text-ink ${view === "board" ? "mt-1 block" : "flex-1 basis-48"}`}>{t.title}</span>
+            <span className={`text-caption leading-4 text-ink-muted ${view === "board" ? "mt-1 block" : "shrink-0"}`}>
+              {t.assignee} · {ago(t.updated)}
+            </span>
+          </li>
+        ))}
+        {results.length === 0 && <li className="py-6 text-center text-label leading-5 text-ink-muted">No tickets match these filters.</li>}
+      </ul>
+    </div>
+  );
+}
+
+// ─── JSON viewer ────────────────────────────────────────────────────────────────────────────────
+
+const ORDER_EVENTS = ["created", "paid", "packed", "shipped"];
+
+const ORDER_RESPONSE = {
+  id: "ord_7Hq2LmX9",
+  status: "fulfilled",
+  livemode: false,
+  total: 18450,
+  currency: "usd",
+  discount: null,
+  customer: { id: "cus_41Ka", name: "Nadia Haddad", email: "nadia@ferncrest.example", tags: ["wholesale", "net-30"] },
+  items: [
+    { sku: "MUG-12-OAT", name: "Stoneware mug, oat", quantity: 24, unit_price: 450 },
+    { sku: "BWL-08-SLT", name: "Serving bowl, slate", quantity: 6, unit_price: 1280 },
+    { sku: "PLT-10-CHK", name: "Dinner plate, chalk", quantity: 12, unit_price: 0, gift: true },
+  ],
+  shipping: {
+    carrier: "Parcelwise",
+    tracking: "PW 4410 2286 19",
+    address: { line1: "18 Harbour Row", city: "Portsmouth", postal_code: "PO1 3AX", country: "GB" },
+  },
+  metadata: { source: "storefront", "campaign id": "winter-26" },
+  // 64 events: more than one page, so the array ends in a "Show more" row.
+  events: Array.from({ length: 64 }, (_, i) => ({
+    seq: i + 1,
+    type: ORDER_EVENTS[i % ORDER_EVENTS.length],
+    at: `2026-12-09T${String(8 + Math.floor(i / 6)).padStart(2, "0")}:${String((i * 7) % 60).padStart(2, "0")}:00Z`,
+  })),
+};
+
+function JsonViewerDemo() {
+  const [copied, setCopied] = useState<JsonViewerCopyDetail | null>(null);
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <JsonViewer
+        data={ORDER_RESPONSE}
+        rootName="order"
+        label="Order response"
+        defaultExpanded={["order", "order.customer", "order.items"]}
+        maxHeight={360}
+        onCopy={setCopied}
+      />
+      <p className="text-label leading-5 text-ink-muted">
+        {copied ? `Copied the ${copied.kind} of ${copied.path}` : "Pick a row, then copy its value or path, or press ⌘C / Ctrl+C."}
+      </p>
+    </div>
+  );
+}
+
+// ─── Tree table ─────────────────────────────────────────────────────────────────────────────────
+
+interface BudgetLine {
+  name: string;
+  owner: string;
+  budget: number;
+  spent: number;
+}
+
+const BUDGET: TreeTableRow<BudgetLine>[] = [
+  {
+    id: "product",
+    data: { name: "Product", owner: "Mara Okafor", budget: 184000, spent: 121500 },
+    children: [
+      {
+        id: "design",
+        data: { name: "Design", owner: "Aiko Tanaka", budget: 52000, spent: 38900 },
+        children: [
+          { id: "research", data: { name: "User research", owner: "Aiko Tanaka", budget: 18000, spent: 15200 } },
+          { id: "design-system", data: { name: "Design system", owner: "Luis Ferreira", budget: 34000, spent: 23700 } },
+        ],
+      },
+      {
+        id: "engineering",
+        data: { name: "Engineering", owner: "Jonah Weiss", budget: 132000, spent: 82600 },
+        children: [
+          { id: "api", data: { name: "Public API", owner: "Jonah Weiss", budget: 58000, spent: 41300 } },
+          { id: "web", data: { name: "Web app", owner: "Priya Raman", budget: 46000, spent: 27900 } },
+          { id: "mobile", data: { name: "Mobile app", owner: "Tomas Lindqvist", budget: 28000, spent: 13400 } },
+        ],
+      },
+    ],
+  },
+  {
+    id: "marketing",
+    data: { name: "Marketing", owner: "Nadia Haddad", budget: 96000, spent: 71200 },
+    children: [
+      { id: "campaigns", data: { name: "Paid campaigns", owner: "Nadia Haddad", budget: 54000, spent: 47800 } },
+      { id: "events", data: { name: "Events", owner: "Luis Ferreira", budget: 30000, spent: 18100 } },
+      { id: "content", data: { name: "Content", owner: "Priya Raman", budget: 12000, spent: 5300 } },
+    ],
+  },
+  { id: "operations", data: { name: "Operations", owner: "Tomas Lindqvist", budget: 41000, spent: 29800 } },
+];
+
+const BUDGET_COLUMNS: TreeTableColumn<BudgetLine>[] = [
+  { key: "name", header: "Team", sortable: true, width: "minmax(180px, 2fr)" },
+  { key: "owner", header: "Owner", hideBelow: 600 },
+  { key: "budget", header: "Budget", numeric: true, sortable: true, cell: (row) => usd0.format(row.budget) },
+  { key: "spent", header: "Spent", numeric: true, sortable: true, cell: (row) => usd0.format(row.spent) },
+  {
+    key: "used",
+    header: "Used",
+    numeric: true,
+    width: 72,
+    hideBelow: 480,
+    sortValue: (row) => row.spent / row.budget,
+    cell: (row) => <span className="text-ink-muted">{Math.round((row.spent / row.budget) * 100)}%</span>,
+  },
+];
+
+function TreeTableDemo() {
+  const [selected, setSelected] = useState<string[]>([]);
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <TreeTable
+        label="Budget by team"
+        rows={BUDGET}
+        columns={BUDGET_COLUMNS}
+        defaultExpanded={["product", "engineering"]}
+        selectable
+        selected={selected}
+        onSelectedChange={setSelected}
+        minWidth={420}
+      />
+      <p className="text-label leading-5 text-ink-muted">{selected.length ? `${selected.length} lines selected` : "Select lines to compare them. Arrow keys move and open rows."}</p>
+    </div>
+  );
+}
+
 export const dataDisplayDemos: Demo[] = [
   {
     slug: "audio-player",
@@ -856,5 +1197,45 @@ export const dataDisplayDemos: Demo[] = [
     summary: "A record's history as dated events, grouped by day, with attachments and a fold for older entries.",
     keywords: ["activity feed", "history", "audit log", "events", "changelog", "feed"],
     render: () => <TimelineDemo />,
+  },
+  {
+    slug: "data-table",
+    name: "Data table",
+    category: "data-display",
+    origin: "ported",
+    summary: "A table of records with sortable columns, row selection, a sticky header, loading and empty states, and a footer for pagination.",
+    keywords: ["table", "data grid", "datagrid", "sortable table", "TanStack table", "records", "rows", "select rows"],
+    span: "full",
+    render: () => <DataTableDemo />,
+  },
+  {
+    slug: "filter-toolbar",
+    name: "Filter toolbar",
+    category: "data-display",
+    origin: "ported",
+    summary: "The bar above a list or table with search, filter chips, an add-filter menu, sort and view controls and a result count.",
+    keywords: ["filter bar", "filters", "faceted search", "search and filter", "query builder", "table toolbar", "sort menu"],
+    span: "full",
+    render: () => <FilterToolbarDemo />,
+  },
+  {
+    slug: "json-viewer",
+    name: "JSON viewer",
+    category: "data-display",
+    origin: "ported",
+    summary: "A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.",
+    keywords: ["json tree", "object inspector", "api response viewer", "react-json-view", "json explorer", "payload viewer"],
+    span: "wide",
+    render: () => <JsonViewerDemo />,
+  },
+  {
+    slug: "tree-table",
+    name: "Tree table",
+    category: "data-display",
+    origin: "ported",
+    summary: "A table whose rows nest, with expand and collapse, indentation guides, sorting within each level and selection that cascades.",
+    keywords: ["treegrid", "tree grid", "nested table", "hierarchical table", "expandable rows", "folder table", "outline"],
+    span: "full",
+    render: () => <TreeTableDemo />,
   },
 ];
