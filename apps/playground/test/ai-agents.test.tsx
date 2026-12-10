@@ -1,7 +1,6 @@
 // The AI agent and AI chat pieces ported from beUI: what they announce, what opens and folds, and axe on the states
 // the mount test never reaches (expanded calls, opened previews, decided diffs).
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import axe from "axe-core";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -19,14 +18,7 @@ import {
   type ContextMeterSegment,
   type TodoListItem,
 } from "@kiln/ui/porcelain";
-
-async function violations(container: HTMLElement) {
-  const result = await axe.run(container, {
-    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-    rules: { "color-contrast": { enabled: false } },
-  });
-  return result.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
-}
+import { violations } from "./axe";
 
 const still = (node: ReactNode) => <MotionConfig reducedMotion="always">{node}</MotionConfig>;
 /** Lets queued timers, effects and promises settle. */

@@ -1,19 +1,11 @@
 // axe on states the mount test never reaches: lists, menus and panels that only exist once opened, and the
 // moments while one state animates into the next. Add a case here whenever a fix depends on such a state.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import axe from "axe-core";
 import { MotionConfig } from "motion/react";
 import { describe, expect, it } from "vitest";
 import { Combobox, GenerationProgress, SearchInput } from "@kiln/ui/porcelain";
 import { AppShell } from "@kiln/ui/porcelain/blocks";
-
-async function violations(container: HTMLElement) {
-  const result = await axe.run(container, {
-    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-    rules: { "color-contrast": { enabled: false } },
-  });
-  return result.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
-}
+import { violations } from "./axe";
 
 describe("opened states pass axe", () => {
   it("Search input with its Recent list open", async () => {

@@ -1,19 +1,11 @@
 // Toast, Segmented control, Toggle group, Slider and File dropzone: keyboard, roles and state, controlled and
 // uncontrolled, and axe on the states the mount test never reaches (a toast on screen, a refusal, a failed upload).
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import axe from "axe-core";
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FileDropzone, SegmentedControl, Slider, ToggleGroup, ToggleGroupItem, Toaster, toast, type FileDropzoneFile } from "@kiln/ui/porcelain";
-
-async function violations(container: HTMLElement) {
-  const result = await axe.run(container, {
-    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-    rules: { "color-contrast": { enabled: false } },
-  });
-  return result.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
-}
+import { violations } from "./axe";
 
 const still = (children: ReactNode) => <MotionConfig reducedMotion="always">{children}</MotionConfig>;
 const wait = (ms: number) => act(() => new Promise<void>((r) => setTimeout(r, ms)));

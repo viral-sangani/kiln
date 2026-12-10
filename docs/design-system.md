@@ -115,7 +115,7 @@ Add `.dark` to any ancestor (Kiln's `dark:` variant is `&:where(.dark, .dark *)`
 7. **JSDoc on every prop**, with a realistic example. Copy is in sentence case.
 8. **Layers.**
    - Modal layers (dialogs, drawers, sheets, command palettes) use the native `<dialog>` opened with `showModal()`: the browser makes the page behind inert, closes on Escape and hands focus back. The `<dialog>` element itself is a full-viewport box that neither clips nor transforms; the panel inside it is what animates.
-   - Anchored layers (menus, hover cards, select lists, picker panels, suggestion lists) use `@floating-ui/react` to place themselves, close and move focus: `useFloating` with `autoUpdate`, `offset`, `flip` and `shift`; `useDismiss`, `useRole`, `useListNavigation` and `useTypeahead`; `FloatingFocusManager` and `FloatingPortal`. Popover, Tooltip and Combobox came before it and place themselves.
+   - Anchored layers (menus, hover cards, select lists, picker panels, suggestion lists) use `@floating-ui/react` to place themselves, close and move focus: `useFloating` with `autoUpdate`, `offset`, `flip` and `shift`; `useDismiss`, `useRole`, `useListNavigation` and `useTypeahead`; `FloatingFocusManager` and `FloatingPortal`. Popover, Tooltip and Combobox came before it and place themselves. `FloatingFocusManager` keeps Tab order with empty focus guards; in Safari, Floating UI gives them `role="button"` without a name on purpose, so VoiceOver moves through them. Tests leave them out of axe (`apps/playground/test/axe.ts`).
    - A layer that renders outside its trigger's DOM mounts where `useLayerHost` (`src/core/layer.ts`) says: inside the open dialog that holds the trigger, so it stays clickable and above it, or else in `document.body`. When the trigger sits in a nested `.dark` scope, the layer gets `dark` too.
 
 ### Accessibility
@@ -137,7 +137,7 @@ Add `.dark` to any ancestor (Kiln's `dark:` variant is `&:where(.dark, .dark *)`
 | The agent catalog (llms.txt, the per-item pages, catalog.json) matches the source, and every example typechecks | `pnpm catalog:check` |
 | The `kiln` CLI finds components by the words people use, and resolves slugs, names and exports | `packages/kiln/test/cli.test.ts` |
 | Every demo mounts in Light and Dark, with and without motion, error-free, and passes axe (WCAG 2.2 A/AA) | `apps/playground/test/demos.test.tsx` |
-| Opened states and transitions (lists, drawers, an empty search, a run leaving Done) pass axe | `apps/playground/test/open-states.test.tsx` |
+| Opened states, keyboard paths and transitions (lists, drawers, pickers, menus, a run leaving Done) behave and pass axe | `apps/playground/test/open-states.test.tsx` and one file per family (`controls`, `date-time`, `ai-chat`, ...), all through `test/axe.ts` |
 | The whole page passes axe with every demo at once (duplicate ids, landmarks), and the theme toggle and token dials reach `<html>` | `apps/playground/test/app.test.tsx` |
 | Built CSS contains the package's utilities and defines every token it reads | `apps/playground/scripts/verify-css.mjs` (runs after each playground build) |
 | `"use client"` survives into `dist/` for every client module | `packages/kiln/scripts/build.mjs` |

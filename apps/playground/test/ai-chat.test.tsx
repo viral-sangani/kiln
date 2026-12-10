@@ -1,7 +1,6 @@
 // The AI chat pieces: Prompt input, Message, Message list, Streaming response, Reasoning and the Chat panel block.
 // Keyboard paths, roles and names, controlled and uncontrolled state, and axe on states the demo mount never reaches.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import axe from "axe-core";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -17,14 +16,7 @@ import {
   type PromptInputModel,
 } from "@kiln/ui/porcelain";
 import { ChatPanel, type ChatPanelMessage } from "@kiln/ui/porcelain/blocks";
-
-async function violations(container: HTMLElement, exclude: string[] = []) {
-  const result = await axe.run(exclude.length ? { include: [container], exclude: exclude.map((e) => [e]) } : container, {
-    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-    rules: { "color-contrast": { enabled: false } },
-  });
-  return result.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
-}
+import { violations } from "./axe";
 
 const still = (node: ReactNode) => <MotionConfig reducedMotion="always">{node}</MotionConfig>;
 
@@ -159,9 +151,7 @@ describe("Prompt input model picker", () => {
     const options = within(list).getAllByRole("option");
     expect(options.map((o) => o.getAttribute("aria-selected"))).toEqual(["true", "false", "false"]);
     expect(options[2].getAttribute("aria-disabled")).toBe("true");
-    // FloatingFocusManager's focus guards take role="button" where navigator.vendor is Apple, as jsdom's is: Floating
-    // UI's workaround so VoiceOver's cursor triggers them. They hand focus on at once and are not controls of ours.
-    expect(await violations(baseElement as HTMLElement, ["[data-floating-ui-focus-guard]"])).toEqual([]);
+    expect(await violations(baseElement as HTMLElement)).toEqual([]);
 
     await act(async () => {
       fireEvent.keyDown(options[1], { key: "Enter" });

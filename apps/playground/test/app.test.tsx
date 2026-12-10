@@ -2,10 +2,10 @@
 // and the full page (all demos together) passes axe. Page-level problems such as duplicate ids between demos only
 // show up here.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App";
 import { CATEGORIES } from "../src/demos";
+import { violations } from "./axe";
 
 const errors: string[] = [];
 beforeEach(() => {
@@ -49,11 +49,6 @@ describe("playground page", () => {
 
   it("passes axe as one page (WCAG 2.2 A and AA)", async () => {
     const { container } = render(<App />);
-    const result = await axe.run(container, {
-      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-      rules: { "color-contrast": { enabled: false } },
-    });
-    const violations = result.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
-    expect(violations).toEqual([]);
+    expect(await violations(container)).toEqual([]);
   }, 60_000);
 });

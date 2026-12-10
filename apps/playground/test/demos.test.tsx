@@ -4,10 +4,10 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { render } from "@testing-library/react";
-import axe from "axe-core";
 import { MotionConfig } from "motion/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { THEMES, type Demo } from "../src/demos";
+import { violations } from "./axe";
 
 const errors: string[] = [];
 beforeEach(() => {
@@ -39,12 +39,7 @@ describe.each(ALL)("%s", (_, demo) => {
 
   it("passes axe (WCAG 2.2 A and AA)", async () => {
     const { container } = mount(demo, "light", true);
-    const result = await axe.run(container, {
-      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-      rules: { "color-contrast": { enabled: false } },
-    });
-    const violations = result.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
-    expect(violations).toEqual([]);
+    expect(await violations(container)).toEqual([]);
   });
 });
 

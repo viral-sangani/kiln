@@ -1,21 +1,11 @@
 // The blocks ported from Panelo UI: Sign in, Sign up, Appearance settings, Workspace sidebar and Planner calendar.
 // Each one's behaviour (validation, steps, dirty state, search, keyboard), with axe on the states the demos never reach.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import axe from "axe-core";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppearanceSettings, PlannerCalendar, SignIn, SignUp, WorkspaceSidebar, type AppearanceSettingsValue, type PlannerEvent } from "@kiln/ui/porcelain/blocks";
-
-// Floating UI's focus guards are 1 px spans that hand focus on as soon as they get it. On Apple browsers (and jsdom,
-// which reports Apple as its vendor) they carry role="button" with no name, for VoiceOver's sake, so they are left out.
-async function violations(container: HTMLElement) {
-  const result = await axe.run({ include: [container], exclude: [["[data-floating-ui-focus-guard]"]] }, {
-    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-    rules: { "color-contrast": { enabled: false } },
-  });
-  return result.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
-}
+import { violations } from "./axe";
 
 function mount(ui: ReactNode) {
   return render(

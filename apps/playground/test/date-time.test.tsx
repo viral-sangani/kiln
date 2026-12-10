@@ -1,22 +1,11 @@
 // Calendar, Date picker, Date range picker and Time picker: the keyboard grid, selection in every mode, disabled days,
 // opening from the keyboard and handing focus back, presets, the time lists, and axe on every opened state.
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import axe from "axe-core";
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Calendar, DatePicker, DateRangePicker, TimePicker } from "@kiln/ui/porcelain";
-
-// Floating UI's focus guards (the hidden spans that keep Tab order around a portalled panel) take role="button" in
-// Safari, which jsdom claims to be, so VoiceOver's cursor triggers them. They are never named; axe would flag them on
-// every Floating UI layer, so they are left out here.
-async function violations(root: Element = document.body) {
-  const result = await axe.run({ include: [root], exclude: [["[data-floating-ui-focus-guard]"]] } as axe.ElementContext, {
-    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-    rules: { "color-contrast": { enabled: false } },
-  });
-  return result.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
-}
+import { violations } from "./axe";
 
 const still = (node: ReactNode) => <MotionConfig reducedMotion="always">{node}</MotionConfig>;
 const day = (y: number, m: number, d: number) => new Date(y, m - 1, d);
