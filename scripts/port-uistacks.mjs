@@ -163,7 +163,13 @@ const OVERRIDES = {
   "feedback/badge.tsx": [["built from the UI Stacks tokens", "built from Kiln's tokens"]],
   "data-display/brand-mark.tsx": [["UI Stacks ships no brand logo files", "Kiln ships no brand logo files"]],
   "data-display/leaderboard.tsx": [['"Deals closed · Stacks CRM"', '"Deals closed · this quarter"']],
-  "charts/donut-chart.tsx": [['"Stacks Shop · October"', '"Online store · October"']],
+  "charts/donut-chart.tsx": [
+    ['"Stacks Shop · October"', '"Online store · October"'],
+    // Escape fix: Escape clears the highlight only when there is one, and then cancels the key's default. Inside an
+    // open modal dialog, an uncancelled Escape is the browser's close request, so the dialog would close too
+    // (apps/playground/test/layers-in-modals.test.tsx).
+    ['} else if (e.key === "Escape") {\n      setPin(null);', '} else if (e.key === "Escape" && (active !== null || pinned !== null)) {\n      e.preventDefault();\n      setPin(null);'],
+  ],
   "charts/ring-stats.tsx": [['"Nov 9 – 15 · Stacks CRM"', '"Nov 9 – 15 · Sales team"']],
   "marketing/metric-strip.tsx": [['"UI Stacks in numbers"', '"The product in numbers"']],
   // Accessibility fix: a focusable button inside role="option" is nested-interactive (axe, WCAG 4.1.2). The remove
@@ -250,6 +256,15 @@ const OVERRIDES = {
     ],
     ["Defaults to the kit's series order: series-1, series-3, series-4.", "Defaults to Kiln's data colours, viz-1 to viz-5, in order."],
     ["// The kit's chart series: color/series-1, series-3, series-4, then neutrals.", "// Kiln's data colours: one signal colour, then neutrals (--kiln-viz-1 to --kiln-viz-5)."],
+    // Escape fix (as in donut-chart).
+    ['} else if (e.key === "Escape") {\n      setActive(null);', '} else if (e.key === "Escape" && active !== null) {\n      e.preventDefault();\n      setActive(null);'],
+  ],
+  // Escape fix (as in donut-chart): hiding the tooltip uses up the key, so a dialog around the trigger stays open.
+  "overlays/tooltip.tsx": [
+    [
+      '  useEffect(() => {\n    if (!open) return;\n    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);',
+      '  // Escape hides it, and is used up so a dialog around the trigger stays open.\n  useEffect(() => {\n    if (!open) return;\n    const onKey = (e: KeyboardEvent) => {\n      if (e.key !== "Escape") return;\n      e.preventDefault();\n      setOpen(false);\n    };',
+    ],
   ],
 };
 
@@ -263,6 +278,9 @@ const NOTES = {
   "data-display/avatar-stack.tsx": "initials use the hue's -ink token in both modes (contrast fix).",
   "choice/combobox.tsx": 'the "no matches" message follows the listbox instead of sitting inside it (accessibility fix).',
   "ai-chat/generation-progress.tsx": "with reduced motion the header's buttons leave at once, like the output panel (accessibility fix: no stale aria-controls).",
+  "charts/donut-chart.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
+  "charts/grouped-bar.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
+  "overlays/tooltip.tsx": "hiding on Escape uses up the key, so a dialog around the trigger stays open.",
 };
 
 /* ------------------------------------------------------------------------------------------------ */
