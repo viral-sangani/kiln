@@ -46,7 +46,8 @@ export interface TooltipProps {
   onOpenChange?: (open: boolean) => void;
   /** Stops it showing, e.g. while a menu from the same button is open. */
   disabled?: boolean;
-  /** One focusable element, such as a button or a link. It gets aria-describedby while the tooltip shows. */
+  /** One focusable element, such as a button or a link. It gets aria-describedby while the tooltip shows: the shortcut
+   *  alone when its aria-label already says the tip's words. */
   children: ReactElement<HTMLAttributes<HTMLElement>>;
   /** Classes for the inline wrapper around the trigger. */
   className?: string;
@@ -67,9 +68,9 @@ const ARROW: Record<TooltipPlacement, { w: number; h: number; d: string }> = {
   right: { w: 6, h: 12, d: "M6 0V12L1.41 7.41C0.63 6.63 0.63 5.37 1.41 4.59L6 0Z" },
 };
 
-function Keys({ keys }: { keys: string[] }) {
+function Keys({ id, keys }: { id: string; keys: string[] }) {
   return (
-    <span className="flex shrink-0 items-center gap-1">
+    <span id={id} className="flex shrink-0 items-center gap-1">
       {keys.map((k) => (
         <kbd
           key={k}
@@ -169,8 +170,14 @@ export function Tooltip({
     if (open) update();
   }, [open, side, update]);
 
+  const keys = shortcut && shortcut.length > 0 ? <Keys id={`${id}-keys`} keys={shortcut} /> : null;
+  // An icon button whose aria-label is the tip's own words ("Bold" under "Bold") would hear them twice: then the tip
+  // describes it with the shortcut alone, or not at all.
+  const label = children.props["aria-label"];
+  const echoes = typeof content === "string" && typeof label === "string" && label.trim().toLowerCase() === content.trim().toLowerCase();
+  const describedBy = echoes ? (keys ? `${id}-keys` : undefined) : id;
   const own = children.props["aria-describedby"];
-  const trigger = cloneElement(children, { "aria-describedby": open ? [own, id].filter(Boolean).join(" ") : own });
+  const trigger = cloneElement(children, { "aria-describedby": open ? [own, describedBy].filter(Boolean).join(" ") || undefined : own });
   const tip = ARROW[side];
   const at = middlewareData.arrow;
   const tipStyle: CSSProperties = { left: at?.x ?? "", top: at?.y ?? "", [EDGE_OF[side]]: 1 - TIP };
@@ -183,7 +190,6 @@ export function Tooltip({
         ? `${side === "left" ? "100%" : "0%"} ${at.y + tip.h / 2}px`
         : originOf(side);
   const from = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, ...towardAnchor(side, 4) };
-  const keys = shortcut && shortcut.length > 0 ? <Keys keys={shortcut} /> : null;
 
   return (
     <span ref={refs.setReference} {...getReferenceProps()} className={`relative inline-flex ${className}`}>

@@ -107,7 +107,8 @@ export interface TooltipProps {
   onOpenChange?: (open: boolean) => void;
   /** Stops it showing, e.g. while a menu from the same button is open. */
   disabled?: boolean;
-  /** One focusable element, such as a button or a link. It gets aria-describedby while the tooltip shows. */
+  /** One focusable element, such as a button or a link. It gets aria-describedby while the tooltip shows: the shortcut
+   *  alone when its aria-label already says the tip's words. */
   children: ReactElement<HTMLAttributes<HTMLElement>>;
   /** Classes for the inline wrapper around the trigger. */
   className?: string;

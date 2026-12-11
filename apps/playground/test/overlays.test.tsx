@@ -88,6 +88,36 @@ describe("Tooltip", () => {
     await leavesAtOnce(tip);
   });
 
+  it("describes a trigger whose aria-label is its words by the shortcut alone, so they are not read twice", async () => {
+    still(
+      <>
+        <Tooltip content="Bold" shortcut={["⌘", "B"]} delay={0}>
+          <Button variant="ghost" aria-label="Bold">
+            B
+          </Button>
+        </Tooltip>
+        <Tooltip content="Undo" delay={0}>
+          <Button variant="ghost" aria-label="Undo">
+            U
+          </Button>
+        </Tooltip>
+      </>,
+    );
+    const bold = screen.getByRole("button", { name: "Bold" });
+    await focus(bold);
+    const keys = document.getElementById(bold.getAttribute("aria-describedby") ?? "");
+    expect(keys?.textContent).toBe("⌘B");
+    const tip = screen.getByRole("tooltip");
+    expect(tip.contains(keys)).toBe(true);
+    await escape();
+    await leavesAtOnce(tip);
+
+    const undo = screen.getByRole("button", { name: "Undo" });
+    await focus(undo);
+    expect(screen.getByRole("tooltip").textContent).toBe("Undo");
+    expect(undo.getAttribute("aria-describedby")).toBeNull();
+  });
+
   it("opens on hover after the delay, stays while the pointer is on it, and hides on a press", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
