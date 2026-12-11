@@ -170,7 +170,7 @@ export function CopyField({
 
   return (
     <div
-      className={`@container relative flex w-full min-w-0 items-center gap-2 rounded-control-sm bg-inset shadow-control dark:bg-page dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.04)] transition-[box-shadow,opacity] duration-150 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-signal has-[input:focus-visible]:ring-offset-2 has-[input:focus-visible]:ring-offset-page ${s.field} ${
+      className={`@container relative flex w-full min-w-0 items-center gap-2 rounded-control-sm bg-inset shadow-control dark:bg-page dark:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-glint)_4%,transparent)] transition-[box-shadow,opacity] duration-150 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-signal has-[input:focus-visible]:ring-offset-2 has-[input:focus-visible]:ring-offset-page ${s.field} ${
         disabled ? "cursor-not-allowed opacity-50" : ""
       } ${className}`}
       onMouseDown={(e) => {

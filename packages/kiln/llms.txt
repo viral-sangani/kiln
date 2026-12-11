@@ -57,7 +57,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - combobox (Combobox): A searchable select that filters grouped options as you type, matching details and keywords too.
 - filter-chips (FilterChips): Pill toggles with counts that narrow a list, several at a time or just one.
 - quantity-stepper (QuantityStepper): Plus and minus buttons for a count, where minus becomes remove at the lowest value.
-- radio-group (RadioGroup): Exactly one pick from a short list, as plain radios or as cards with a price.
+- radio-group (RadioGroup): Exactly one pick from a short list, as plain radios or as cards with a price, stacked or in a grid.
 - rating (Rating): Stars that show an average score or let someone leave their own, with a word for each level.
 - step-slider (StepSlider): A slider that snaps to a few named levels, with a recommended stop and labelled ends.
 - switch (Switch): A setting that turns on or off the moment it is flipped, with a label and a hint.
@@ -148,7 +148,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### AI chat
 
-- generation-progress (GenerationProgress): A status card for a long AI job: its place in the queue, the stages, live output, then the result.
+- generation-progress (AiSparkle, GenerationProgress): A status card for a long AI job: its place in the queue, the stages, live output, then the result.
 - prompt-input (PromptInput, PromptInputModelPicker): The message box of an AI chat: it grows with the text, sends on Enter, takes files as chips, and turns Send into Stop while a reply streams.
 - message (Message): One chat message: a bubble for the person, flowing text for the assistant, with avatar, name, time, attachments, actions and an error state.
 - message-list (MessageList): The scrolling conversation: it follows a streaming reply, lets go when you scroll up, offers Jump to latest with a count, and holds its place when older messages load.
@@ -219,7 +219,7 @@ Shared by every theme.
 
 The same names in every theme; `kiln tokens` gives each one's role.
 
-- Colours (bg-, text-, border-, ring-...): page, backdrop, panel, float, inset, tint, rail, rail-strong, ink, ink-muted, ink-faint, line, line-soft, line-faint, signal, signal-wash, signal-ink, positive, positive-wash, positive-ink, caution, caution-wash, caution-ink, critical, critical-wash, critical-ink, critical-solid, contrast, on-contrast, spotlight, on-spotlight, scrim, ai, ai-wash, ai-ink, viz-1, viz-2, viz-3, viz-4, viz-5, code-keyword, code-string
+- Colours (bg-, text-, border-, ring-...): page, backdrop, panel, float, inset, tint, rail, rail-strong, ink, ink-muted, ink-faint, line, line-soft, line-faint, signal, signal-wash, signal-ink, positive, positive-wash, positive-ink, caution, caution-wash, caution-ink, critical, critical-wash, critical-ink, critical-solid, contrast, on-contrast, spotlight, on-spotlight, scrim, shade, glint, ai, ai-wash, ai-ink, viz-1, viz-2, viz-3, viz-4, viz-5, code-keyword, code-string
 - Radius (rounded-): micro, mini, key, chip, control-xs, control-sm, control, control-lg, menu, nested, panel, panel-lg
 - Shadows (shadow-): resting, floating, control, hairline, button, button-primary
 - Type sizes (text-): micro 11px, caption 12px, label 13px, body 14px, body-lg 15px, lead 16px, title-sm 18px, title 20px, heading 24px, display-sm 28px, display 32px, display-lg 36px

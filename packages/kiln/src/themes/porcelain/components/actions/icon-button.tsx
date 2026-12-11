@@ -3,6 +3,7 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/actions/icon-button.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`.
  */
 "use client";
 
@@ -32,6 +33,8 @@ export interface IconButtonProps extends NativeButton {
 }
 
 const spring = springs.glide;
+// A caller's absolute, fixed or sticky (in `className`) replaces the button's own `relative`.
+const POSITIONED = /(?:^|\s)(?:absolute|fixed|sticky)(?=\s|$)/;
 
 const SIZES: Record<IconButtonSize, { box: string; round: string; dot: string }> = {
   xs: { box: "size-7 [&_svg]:size-4", round: "rounded-control-xs", dot: "right-0.5 top-0.5 size-[7px]" },
@@ -72,7 +75,7 @@ export function IconButton({
       disabled={disabled}
       whileTap={reduce ? undefined : { scale: disabled ? 1 : 0.92 }}
       transition={spring}
-      className={`relative isolate inline-grid shrink-0 select-none place-items-center outline-none transition-[box-shadow,color,opacity] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:transition-opacity before:duration-150 focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-[0.45] ${s.box} ${shape === "circle" ? "rounded-full" : s.round} ${VARIANTS[variant]} ${className}`}
+      className={`${POSITIONED.test(className) ? "" : "relative "}isolate inline-grid shrink-0 select-none place-items-center outline-none transition-[box-shadow,color,opacity] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:transition-opacity before:duration-150 focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-[0.45] ${s.box} ${shape === "circle" ? "rounded-full" : s.round} ${VARIANTS[variant]} ${className}`}
     >
       {children}
       <AnimatePresence initial={false}>

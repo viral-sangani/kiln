@@ -10,7 +10,7 @@
  */
 
 import { useId, useRef, useState, type ReactNode } from "react";
-import { Sparkles, SquarePen } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { IconButton } from "../components/actions/icon-button.js";
 import { EmptyState } from "../components/feedback/empty-state.js";
 import { Message, type MessageAttachment, type MessageFeedback, type MessageFrom } from "../components/ai-chat/message.js";
@@ -24,6 +24,7 @@ import {
 } from "../components/ai-chat/prompt-input.js";
 import { Reasoning, type ReasoningStatus } from "../components/ai-chat/reasoning.js";
 import { StreamingResponse, type StreamingResponseStatus } from "../components/ai-chat/streaming-response.js";
+import { AiSparkle } from "../components/ai-chat/generation-progress.js";
 import type { HeadingLevel } from "./parts.js";
 
 export interface ChatPanelMessage {
@@ -187,7 +188,7 @@ export function ChatPanel({
     >
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line-faint px-3 @lg/chat:px-4">
         <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-control-xs bg-ai-wash text-ai-ink">
-          <Sparkles size={16} strokeWidth={1.5} />
+          <AiSparkle size={16} tone="text-ai-ink" />
         </span>
         <Heading id={headingId} className="min-w-0 truncate text-body font-medium leading-5 text-ink">
           {title}
@@ -215,7 +216,7 @@ export function ChatPanel({
       {empty ? (
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 overflow-y-auto px-4 py-8">
           <span aria-hidden className="grid size-10 place-items-center rounded-control bg-ai-wash text-ai-ink">
-            <Sparkles size={20} strokeWidth={1.5} />
+            <AiSparkle size={20} tone="text-ai-ink" />
           </span>
           <EmptyState title={emptyTitle} description={emptyDescription} headingAs={EMPTY_HEADING[headingLevel]} className="-mt-3" />
           {suggestions && suggestions.length > 0 && (

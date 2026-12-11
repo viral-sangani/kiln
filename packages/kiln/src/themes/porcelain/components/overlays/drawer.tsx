@@ -307,12 +307,9 @@ function DrawerFrame({
           )}
           {/* Last in the DOM, so the first field or action gets focus when it opens. */}
           {showClose && (
-            // IconButton is `relative` itself, so a wrapper places it in the corner.
-            <div className="absolute right-3 top-3 sm:right-4 sm:top-4">
-              <IconButton aria-label={closeLabel} size="sm" onClick={close}>
-                <X strokeWidth={1.75} />
-              </IconButton>
-            </div>
+            <IconButton aria-label={closeLabel} size="sm" onClick={close} className="absolute right-3 top-3 sm:right-4 sm:top-4">
+              <X strokeWidth={1.75} />
+            </IconButton>
           )}
         </motion.div>
       </div>

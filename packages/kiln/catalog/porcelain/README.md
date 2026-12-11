@@ -88,6 +88,8 @@ Use with any colour utility: `bg-*`, `text-*`, `border-*`, `divide-*`, `ring-*`,
 | `spotlight` | dark feature band that stays dark in both modes |
 | `on-spotlight` | text on spotlight |
 | `scrim` | dims the page behind a dialog or drawer |
+| `shade` | the colour shadows and dark edges are cast in, mixed with transparent |
+| `glint` | highlights and sheens: a lit top edge, a shimmer, mixed with transparent |
 | `ai` | AI accent: generated content, model activity |
 | `ai-wash` | AI background tint |
 | `ai-ink` | AI text, readable on ai-wash |
@@ -188,7 +190,7 @@ Picking from options: checkboxes, radios, selects and multi-selects, switches, s
 - [Combobox](combobox.md) (Combobox): A searchable select that filters grouped options as you type, matching details and keywords too.
 - [Filter chips](filter-chips.md) (FilterChips): Pill toggles with counts that narrow a list, several at a time or just one.
 - [Quantity stepper](quantity-stepper.md) (QuantityStepper): Plus and minus buttons for a count, where minus becomes remove at the lowest value.
-- [Radio group](radio-group.md) (RadioGroup): Exactly one pick from a short list, as plain radios or as cards with a price.
+- [Radio group](radio-group.md) (RadioGroup): Exactly one pick from a short list, as plain radios or as cards with a price, stacked or in a grid.
 - [Rating](rating.md) (Rating): Stars that show an average score or let someone leave their own, with a word for each level.
 - [Step slider](step-slider.md) (StepSlider): A slider that snaps to a few named levels, with a recommended stop and labelled ends.
 - [Switch](switch.md) (Switch): A setting that turns on or off the moment it is flipped, with a label and a hint.
@@ -293,7 +295,7 @@ Charts for dashboards and reports: lines, bars, sparklines, donuts, gauges, funn
 
 Pieces of AI chat and generation screens: the prompt box, messages, streaming text, reasoning, citations, a context meter.
 
-- [Generation progress](generation-progress.md) (GenerationProgress): A status card for a long AI job: its place in the queue, the stages, live output, then the result.
+- [Generation progress](generation-progress.md) (AiSparkle, GenerationProgress): A status card for a long AI job: its place in the queue, the stages, live output, then the result.
 - [Prompt input](prompt-input.md) (PromptInput, PromptInputModelPicker): The message box of an AI chat: it grows with the text, sends on Enter, takes files as chips, and turns Send into Stop while a reply streams.
 - [Message](message.md) (Message): One chat message: a bubble for the person, flowing text for the assistant, with avatar, name, time, attachments, actions and an error state.
 - [Message list](message-list.md) (MessageList): The scrolling conversation: it follows a streaming reply, lets go when you scroll up, offers Jump to latest with a count, and holds its place when older messages load.

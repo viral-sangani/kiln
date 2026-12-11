@@ -3,7 +3,7 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/ai-chat/generation-progress.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
- * Also: with reduced motion the header's buttons leave at once, like the output panel (accessibility fix: no stale aria-controls).
+ * Also: with reduced motion the header's buttons leave at once, like the output panel (accessibility fix: no stale aria-controls). `AiSparkle`, the AI mark, is exported.
  */
 "use client";
 
@@ -64,8 +64,17 @@ const violetText = "text-ai-ink";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-/* The AI mark: an outlined 4-point star, a small filled star and a dot, in violet. */
-function AiSparkle({ size = 20, className = "", tone = "text-ai" }: { size?: number; className?: string; tone?: string }) {
+export interface AiSparkleProps {
+  /** Width and height in px, e.g. 16 inside a 28 px avatar. Default 20. */
+  size?: number;
+  /** A text colour class for the mark, e.g. "text-ai-ink" on an `ai-wash` tile. Default "text-ai". */
+  tone?: string;
+  className?: string;
+}
+
+/** The AI mark: an outlined 4-point star, a small filled star and a dot, in violet. It is decorative (aria-hidden), so
+ *  say in text what it marks. */
+export function AiSparkle({ size = 20, className = "", tone = "text-ai" }: AiSparkleProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden className={`shrink-0 ${tone} ${className}`}>
       <path
@@ -440,7 +449,7 @@ export function GenerationProgress({
                 >
                   {status === "queued" ? (
                     // Waiting: a faint violet glint drifts along the empty track.
-                    <span className={`absolute inset-y-0 left-0 w-1/3 rounded-full bg-[linear-gradient(90deg,transparent,rgb(88_71_201/0.35),transparent)] dark:bg-[linear-gradient(90deg,transparent,rgb(185_175_255/0.4),transparent)] ${reduce ? "hidden" : "motion-safe:animate-[gpqueue_1.6s_ease-in-out_infinite]"}`} />
+                    <span className={`absolute inset-y-0 left-0 w-1/3 rounded-full bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-ai-ink)_35%,transparent),transparent)] dark:bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-ai-ink)_40%,transparent),transparent)] ${reduce ? "hidden" : "motion-safe:animate-[gpqueue_1.6s_ease-in-out_infinite]"}`} />
                   ) : (
                     <motion.span
                       className={`absolute inset-y-0 left-0 overflow-hidden rounded-full transition-colors duration-300 ${
@@ -451,7 +460,7 @@ export function GenerationProgress({
                       transition={reduce ? { duration: 0 } : { duration: 0.6, ease }}
                     >
                       {status === "generating" && !reduce && (
-                        <span className="absolute inset-y-0 left-0 w-2/5 bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.55),transparent)] motion-safe:animate-[gpshimmer_1.5s_linear_infinite]" />
+                        <span className="absolute inset-y-0 left-0 w-2/5 bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-glint)_55%,transparent),transparent)] motion-safe:animate-[gpshimmer_1.5s_linear_infinite]" />
                       )}
                     </motion.span>
                   )}

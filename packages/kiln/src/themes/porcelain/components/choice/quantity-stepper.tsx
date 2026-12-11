@@ -162,7 +162,7 @@ export function QuantityStepper({
   };
 
   const tap = reduce || disabled ? undefined : { scale: 0.92 };
-  const btn = `grid ${s.btn} shrink-0 place-items-center rounded-full bg-panel text-ink shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_1px_2px_rgb(0_0_0/0.06),0_2px_4px_rgb(0_0_0/0.04)] transition-opacity dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_1px_2px_rgb(0_0_0/0.4)] disabled:cursor-not-allowed disabled:opacity-40 ${ring}`;
+  const btn = `grid ${s.btn} shrink-0 place-items-center rounded-full bg-panel text-ink shadow-[0_0_0_1px_color-mix(in_srgb,var(--kiln-shade)_8%,transparent),0_1px_2px_color-mix(in_srgb,var(--kiln-shade)_6%,transparent),0_2px_4px_color-mix(in_srgb,var(--kiln-shade)_4%,transparent)] transition-opacity dark:shadow-[0_0_0_1px_color-mix(in_srgb,var(--kiln-glint)_8%,transparent),0_1px_2px_color-mix(in_srgb,var(--kiln-shade)_40%,transparent)] disabled:cursor-not-allowed disabled:opacity-40 ${ring}`;
   const swap = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6, rotate: -30 };
   const minusIcon: ReactNode = removable ? <Trash2 size={s.icon - 2} strokeWidth={1.5} /> : <Minus size={s.icon} strokeWidth={1.5} />;
 

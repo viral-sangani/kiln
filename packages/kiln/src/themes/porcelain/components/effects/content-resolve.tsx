@@ -318,7 +318,7 @@ export function ContentResolve({ loading, children, order = "flow", speed = 1, s
                 />
                 {resolving && !reduce && (
                   <motion.span
-                    className="absolute -inset-y-1.5 left-0 w-6 rounded-full bg-[radial-gradient(closest-side,rgb(124_108_240/0.55),rgb(124_108_240/0.18)_55%,transparent)] blur-[1px] dark:bg-[radial-gradient(closest-side,rgb(185_175_255/0.6),rgb(185_175_255/0.2)_55%,transparent)]"
+                    className="absolute -inset-y-1.5 left-0 w-6 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--kiln-ai)_55%,transparent),color-mix(in_srgb,var(--kiln-ai)_18%,transparent)_55%,transparent)] blur-[1px] dark:bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--kiln-ai-ink)_60%,transparent),color-mix(in_srgb,var(--kiln-ai-ink)_20%,transparent)_55%,transparent)]"
                     initial={{ x: -12, opacity: 0 }}
                     animate={{ x: [-12, -12, b.w - 12, b.w - 12], opacity: [0, 1, 1, 0] }}
                     transition={{ duration: dur, delay, times, ease: "linear" }}

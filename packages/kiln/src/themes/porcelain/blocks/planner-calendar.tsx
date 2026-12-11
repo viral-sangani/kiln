@@ -1111,7 +1111,7 @@ function EventCard({
                   ]}
                   value={e.rsvp}
                   onValueChange={(reply) => onRsvp(e, reply as PlannerReply)}
-                  className="[&>div:first-child]:sr-only @container"
+                  hideLabel
                 />
               </div>
             )}

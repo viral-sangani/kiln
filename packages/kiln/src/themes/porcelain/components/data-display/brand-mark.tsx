@@ -68,7 +68,7 @@ export function BrandMark({ name, logo, size = 16, variant = "glyph", round = fa
       <span
         {...a11y}
         style={{ width: box, height: box, borderRadius: round ? 9999 : Math.round(box * 0.28) }}
-        className={`relative grid shrink-0 place-items-center overflow-hidden bg-white text-[#18181b] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] ${className}`}
+        className={`relative grid shrink-0 place-items-center overflow-hidden bg-white text-[#18181b] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-shade)_8%,transparent)] ${className}`}
       >
         {mark ?? (
           <span className="font-medium leading-none" style={{ fontSize: Math.round(size * 0.8) }}>

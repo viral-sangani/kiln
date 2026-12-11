@@ -3,6 +3,7 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/choice/radio-group.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: `columns` lays the options out in a grid, and `hideLabel` keeps the label for screen readers only.
  */
 "use client";
 
@@ -37,6 +38,11 @@ export interface RadioGroupProps {
   /** List: a radio with its text. Cards: one bordered card per option. */
   layout?: "list" | "cards";
   orientation?: "vertical" | "horizontal";
+  /** Up to this many columns, in a grid that wraps, e.g. 3 for theme previews. A narrow container gets fewer, so a
+   *  column is never narrower than 9rem (cards) or 7rem (list). */
+  columns?: number;
+  /** Keep the label and description for screen readers only, when the context already says what the choice is. */
+  hideLabel?: boolean;
   /** Adds a hidden input so the value posts with a form. */
   name?: string;
   required?: boolean;
@@ -61,6 +67,8 @@ export function RadioGroup({
   size = "md",
   layout = "list",
   orientation = "vertical",
+  columns,
+  hideLabel = false,
   name,
   required,
   disabled = false,
@@ -107,12 +115,28 @@ export function RadioGroup({
     select(target);
   };
 
-  const gap = cards ? (orientation === "horizontal" ? "gap-3" : "gap-2") : orientation === "horizontal" ? "gap-x-6 gap-y-3" : "gap-3";
+  // Up to `columns` tracks, each at least its share of the row and never narrower than 9rem (cards) or 7rem (list),
+  // so a narrow container drops to fewer columns instead of squeezing them.
+  const grid =
+    columns && columns > 1
+      ? { gridTemplateColumns: `repeat(auto-fill, minmax(max(${cards ? 9 : 7}rem, calc((100% - ${(columns - 1) * (cards ? 0.75 : 1.5)}rem) / ${columns})), 1fr))` }
+      : undefined;
+  const gap = grid
+    ? cards
+      ? "gap-3"
+      : "gap-x-6 gap-y-3"
+    : cards
+      ? orientation === "horizontal"
+        ? "gap-3"
+        : "gap-2"
+      : orientation === "horizontal"
+        ? "gap-x-6 gap-y-3"
+        : "gap-3";
 
   return (
     <div className={`flex flex-col gap-3 ${className}`}>
       {(label || description) && (
-        <div className="flex flex-col gap-0.5">
+        <div className={`flex flex-col gap-0.5 ${hideLabel ? "sr-only" : ""}`}>
           {label && (
             <p id={`${id}-label`} className={`font-medium text-ink ${md ? "text-body leading-5" : "text-label leading-5"}`}>
               {label}
@@ -135,7 +159,8 @@ export function RadioGroup({
         aria-invalid={invalid || undefined}
         aria-required={required || undefined}
         aria-disabled={disabled || undefined}
-        className={`flex ${orientation === "horizontal" ? "flex-row flex-wrap" : "flex-col"} ${gap}`}
+        className={`${grid ? "grid" : `flex ${orientation === "horizontal" ? "flex-row flex-wrap" : "flex-col"}`} ${gap}`}
+        style={grid}
       >
         {options.map((o, i) => {
           const on = i === checkedIndex;

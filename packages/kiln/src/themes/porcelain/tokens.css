@@ -58,6 +58,8 @@
   --kiln-spotlight: oklch(0.22 0.008 60);
   --kiln-on-spotlight: oklch(1 0 0);
   --kiln-scrim: oklch(0.15 0.01 60 / 0.42);
+  --kiln-shade: oklch(0.25 0.01 60); /* as in the elevation tokens */
+  --kiln-glint: oklch(1 0 0);
 
   /* AI: generated content and model activity */
   --kiln-ai: oklch(0.52 0.19 300);
@@ -115,7 +117,7 @@
   --kiln-panel: oklch(0.255 0.005 70);
   --kiln-float: oklch(0.295 0.005 70);
   --kiln-inset: oklch(0.225 0.004 70);
-  --kiln-tint: oklch(0.3 0.005 70);
+  --kiln-tint: oklch(0.97 0.004 75 / 0.055); /* a translucent wash, so a hover well shows on panel and float alike */
   --kiln-rail: oklch(0.33 0.005 70);
   --kiln-rail-strong: oklch(0.39 0.006 70);
 
@@ -148,6 +150,7 @@
 
   --kiln-spotlight: oklch(0.24 0.005 70);
   --kiln-scrim: oklch(0 0 0 / 0.6);
+  --kiln-shade: oklch(0 0 0);
 
   --kiln-ai: oklch(0.76 0.12 300);
   --kiln-ai-wash: oklch(0.33 0.07 300);

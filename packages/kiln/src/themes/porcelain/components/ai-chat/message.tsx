@@ -7,18 +7,20 @@
  * Changed for Kiln: one component instead of beUI's compound parts; tokens and utilities; plain English label props
  * instead of beUI's translation helpers; a bubble for the person and flowing text for the assistant; avatar, name and
  * time; copy, regenerate, thumbs up and down and edit, shown on hover and on keyboard focus (and always on touch
- * screens); attachments; an error state with Retry; reduced motion fades instead of popping.
+ * screens); attachments; an error state with Retry; reduced motion fades instead of popping; the assistant's avatar
+ * is Kiln's AI mark (AiSparkle).
  */
 "use client";
 
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { CircleAlert, FileText, Pencil, RotateCcw, RotateCw, Sparkles, ThumbsDown, ThumbsUp } from "lucide-react";
+import { CircleAlert, FileText, Pencil, RotateCcw, RotateCw, ThumbsDown, ThumbsUp } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { formatBytes, isImageType } from "../../../../core/files.js";
 import { Button } from "../actions/button.js";
 import { CopyButton } from "../actions/copy-button.js";
 import { IconButton } from "../actions/icon-button.js";
+import { AiSparkle } from "./generation-progress.js";
 
 /** Who wrote it: the person ("user") or the model ("assistant"). */
 export type MessageFrom = "user" | "assistant";
@@ -140,7 +142,7 @@ export function Message({
       avatar
     ) : user ? null : (
       <span aria-hidden className="grid size-8 place-items-center rounded-full bg-ai-wash text-ai-ink">
-        <Sparkles size={16} strokeWidth={1.5} />
+        <AiSparkle size={16} tone="text-ai-ink" />
       </span>
     );
   const label = rest["aria-label"] ?? `${name ?? (user ? "You" : "Assistant")}${time ? `, ${time}` : ""}`;

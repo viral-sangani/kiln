@@ -3,6 +3,7 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/navigation/tabs.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: the panel is a Tab stop only while nothing in it can take focus (accessibility fix, WAI-ARIA APG).
  */
 "use client";
 
@@ -44,6 +45,8 @@ const spring = springs.glide;
 /** Width of the edge fade on a scrolling tab row (and the room kept around the selected tab). */
 const fade = 40;
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
+// What can take focus inside a panel.
+const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable]:not([contenteditable="false"])';
 
 const SIZES = {
   sm: { h: "h-8", text: "text-label", gap: "gap-1.5", box: "h-6 px-2", pill: "h-6 px-2.5", row: "px-2.5" },
@@ -68,6 +71,13 @@ export function Tabs({ items, value, defaultValue, onValueChange, variant = "und
   const stretch = layout === "stretch" && !vertical;
   const s = SIZES[size];
   const move = reduce ? { duration: 0 } : spring;
+  // The panel is a Tab stop only while nothing in it can take focus; otherwise Tab goes from the tab straight to
+  // the panel's first control.
+  const panel = useRef<HTMLDivElement>(null);
+  const [panelStop, setPanelStop] = useState(true);
+  useEffect(() => {
+    setPanelStop(!panel.current?.querySelector(TABBABLE));
+  });
 
   // A row that scrolls fades the edge that has more tabs past it, so a cut tab reads as "scroll", not a crop.
   const row = useRef<HTMLDivElement>(null);
@@ -247,7 +257,8 @@ export function Tabs({ items, value, defaultValue, onValueChange, variant = "und
           role="tabpanel"
           id={`${id}-panel-${active.value}`}
           aria-labelledby={`${id}-tab-${active.value}`}
-          tabIndex={0}
+          ref={panel}
+          tabIndex={panelStop ? 0 : undefined}
           // Opacity only: a y offset would push the panel's bottom edge out for a frame.
           initial={switched ? { opacity: 0 } : false}
           animate={{ opacity: 1 }}

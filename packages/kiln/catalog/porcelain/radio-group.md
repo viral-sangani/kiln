@@ -2,13 +2,13 @@
 
 Porcelain theme · Choice · component · ported from UI Stacks (MIT)
 
-Exactly one pick from a short list, as plain radios or as cards with a price.
+Exactly one pick from a short list, as plain radios or as cards with a price, stacked or in a grid.
 
 ```tsx
 import { RadioGroup } from "@kiln/ui/porcelain";
 ```
 
-Search words: radio buttons, single choice, option cards, plan picker, shipping options, radio cards.
+Search words: radio buttons, single choice, option cards, plan picker, shipping options, radio cards, radio grid, theme picker.
 
 ## Example
 
@@ -56,7 +56,7 @@ export default function RadioGroupDemo() {
 
 ### RadioGroup
 
-`RadioGroup(props: RadioGroupProps)`. Defaults: `validation = "none"`, `size = "md"`, `layout = "list"`, `orientation = "vertical"`, `disabled = false`, `className = ""`.
+`RadioGroup(props: RadioGroupProps)`. Defaults: `validation = "none"`, `size = "md"`, `layout = "list"`, `orientation = "vertical"`, `hideLabel = false`, `disabled = false`, `className = ""`.
 
 ```ts
 export interface RadioGroupProps {
@@ -75,6 +75,11 @@ export interface RadioGroupProps {
   /** List: a radio with its text. Cards: one bordered card per option. */
   layout?: "list" | "cards";
   orientation?: "vertical" | "horizontal";
+  /** Up to this many columns, in a grid that wraps, e.g. 3 for theme previews. A narrow container gets fewer, so a
+   *  column is never narrower than 9rem (cards) or 7rem (list). */
+  columns?: number;
+  /** Keep the label and description for screen readers only, when the context already says what the choice is. */
+  hideLabel?: boolean;
   /** Adds a hidden input so the value posts with a form. */
   name?: string;
   required?: boolean;

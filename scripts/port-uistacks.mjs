@@ -139,6 +139,12 @@ const OVERRIDES = {
       "keeps the white label at AA in light (5.2:1) and dark, where --kiln-critical is lighter (5.5:1).",
       "keeps the white label at AA with Kiln's tokens: 5.7:1 in Light, 5.2:1 in Dark (scripts/check-contrast.mjs).",
     ],
+    // As in icon-button: a caller's absolute, fixed or sticky replaces the button's own `relative`.
+    [
+      "const spring = springs.glide;\n",
+      "const spring = springs.glide;\n// A caller's absolute, fixed or sticky (in `className`) replaces the button's own `relative`.\nconst POSITIONED = /(?:^|\\s)(?:absolute|fixed|sticky)(?=\\s|$)/;\n",
+    ],
+    ["className={`relative isolate inline-flex", 'className={`${POSITIONED.test(className) ? "" : "relative "}isolate inline-flex'],
   ],
   // Contrast fix: with Kiln's lighter amber, the Light letter (70% hue into ink) fell to 4.0:1 on its tile. The letter
   // now uses the hue's -ink token in both modes: 4.9:1 or better at any signal hue.
@@ -161,6 +167,84 @@ const OVERRIDES = {
     ['"bg-[color-mix(in_srgb,var(--avatar-hue)_16%,var(--kiln-panel))] text-[color-mix(in_srgb,var(--avatar-hue)_70%,var(--kiln-ink))] dark:bg-[color-mix(in_srgb,var(--avatar-hue)_24%,var(--kiln-panel))] dark:text-[var(--avatar-hue-text)]"', '"bg-[color-mix(in_srgb,var(--avatar-hue)_16%,var(--kiln-panel))] text-[var(--avatar-hue-text)] dark:bg-[color-mix(in_srgb,var(--avatar-hue)_24%,var(--kiln-panel))]"'],
   ],
   "feedback/badge.tsx": [["built from the UI Stacks tokens", "built from Kiln's tokens"]],
+  // Accessibility fix: the label and the count ran together in a chip's name ("Open4"). A space text node between them
+  // makes it "Open 4"; white space between flex items isn't rendered, so nothing moves.
+  "choice/filter-chips.tsx": [["            <span>{o.label}</span>\n            {o.count !== undefined && (", '            <span>{o.label}</span>{" "}\n            {o.count !== undefined && (']],
+  // Target size: the clear button keeps its 24 px circle, and a ::before widens what it catches to 32 px. A clearable
+  // search field (type="search") also drew the browser's own clear glyph beside it; it now hides that one.
+  "text-entry/input.tsx": [
+    [
+      'className="grid size-6 shrink-0 place-items-center rounded-full text-ink-faint transition-colors hover:bg-tint',
+      'className="relative grid size-6 shrink-0 place-items-center rounded-full text-ink-faint transition-colors before:absolute before:-inset-1 before:rounded-full hover:bg-tint',
+    ],
+    [
+      "placeholder:text-ink-faint disabled:cursor-not-allowed ${s.text}`}",
+      'placeholder:text-ink-faint disabled:cursor-not-allowed ${clearable ? "[&::-webkit-search-cancel-button]:hidden" : ""} ${s.text}`}',
+    ],
+  ],
+  // A position utility in `className` (absolute, fixed, sticky) now replaces the button's own `relative`. Utilities for
+  // one property don't override each other by their order in `class`, so `relative` used to win over a caller's
+  // `absolute`. The other three still give the ::before layer and the indicator dot their containing block.
+  "actions/icon-button.tsx": [
+    [
+      "const spring = springs.glide;\n",
+      "const spring = springs.glide;\n// A caller's absolute, fixed or sticky (in `className`) replaces the button's own `relative`.\nconst POSITIONED = /(?:^|\\s)(?:absolute|fixed|sticky)(?=\\s|$)/;\n",
+    ],
+    ["className={`relative isolate inline-grid", 'className={`${POSITIONED.test(className) ? "" : "relative "}isolate inline-grid'],
+  ],
+  // Two additions the Panelo blocks needed: `columns` lays the options out in a grid (Appearance settings used
+  // arbitrary selectors for it), and `hideLabel` keeps the label for screen readers only (Planner calendar's "Going?").
+  "choice/radio-group.tsx": [
+    [
+      '  orientation?: "vertical" | "horizontal";\n',
+      '  orientation?: "vertical" | "horizontal";\n  /** Up to this many columns, in a grid that wraps, e.g. 3 for theme previews. A narrow container gets fewer, so a\n   *  column is never narrower than 9rem (cards) or 7rem (list). */\n  columns?: number;\n  /** Keep the label and description for screen readers only, when the context already says what the choice is. */\n  hideLabel?: boolean;\n',
+    ],
+    ['  orientation = "vertical",\n', '  orientation = "vertical",\n  columns,\n  hideLabel = false,\n'],
+    [
+      '  const gap = cards ? (orientation === "horizontal" ? "gap-3" : "gap-2") : orientation === "horizontal" ? "gap-x-6 gap-y-3" : "gap-3";',
+      '  // Up to `columns` tracks, each at least its share of the row and never narrower than 9rem (cards) or 7rem (list),\n  // so a narrow container drops to fewer columns instead of squeezing them.\n  const grid =\n    columns && columns > 1\n      ? { gridTemplateColumns: `repeat(auto-fill, minmax(max(${cards ? 9 : 7}rem, calc((100% - ${(columns - 1) * (cards ? 0.75 : 1.5)}rem) / ${columns})), 1fr))` }\n      : undefined;\n  const gap = grid\n    ? cards\n      ? "gap-3"\n      : "gap-x-6 gap-y-3"\n    : cards\n      ? orientation === "horizontal"\n        ? "gap-3"\n        : "gap-2"\n      : orientation === "horizontal"\n        ? "gap-x-6 gap-y-3"\n        : "gap-3";',
+    ],
+    ['        <div className="flex flex-col gap-0.5">\n          {label && (', '        <div className={`flex flex-col gap-0.5 ${hideLabel ? "sr-only" : ""}`}>\n          {label && ('],
+    [
+      'className={`flex ${orientation === "horizontal" ? "flex-row flex-wrap" : "flex-col"} ${gap}`}\n      >',
+      'className={`${grid ? "grid" : `flex ${orientation === "horizontal" ? "flex-row flex-wrap" : "flex-col"}`} ${gap}`}\n        style={grid}\n      >',
+    ],
+  ],
+  // Accessibility fix (WAI-ARIA APG, Tabs): the panel was always a Tab stop, so a panel that starts with a field took
+  // two Tabs to reach it, and its focus ring hugged the content. It is a stop now only while nothing in it can take focus.
+  "navigation/tabs.tsx": [
+    [
+      'const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";\n',
+      `const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
+// What can take focus inside a panel.
+const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable]:not([contenteditable="false"])';
+`,
+    ],
+    [
+      "  const move = reduce ? { duration: 0 } : spring;\n",
+      "  const move = reduce ? { duration: 0 } : spring;\n  // The panel is a Tab stop only while nothing in it can take focus; otherwise Tab goes from the tab straight to\n  // the panel's first control.\n  const panel = useRef<HTMLDivElement>(null);\n  const [panelStop, setPanelStop] = useState(true);\n  useEffect(() => {\n    setPanelStop(!panel.current?.querySelector(TABBABLE));\n  });\n",
+    ],
+    ["          tabIndex={0}\n          // Opacity only", "          ref={panel}\n          tabIndex={panelStop ? 0 : undefined}\n          // Opacity only"],
+  ],
+  // The Dark fills mixed hard-coded hex colours into transparent; they now mix the status tokens, at the same strengths.
+  "feedback/alert-banner.tsx": [
+    ["color-mix(in_srgb,#12a150_20%,transparent)", "color-mix(in_srgb,var(--kiln-positive)_20%,transparent)"],
+    ["color-mix(in_srgb,#f5a524_18%,transparent)", "color-mix(in_srgb,var(--kiln-caution)_18%,transparent)"],
+    ["color-mix(in_srgb,#e5484d_20%,transparent)", "color-mix(in_srgb,var(--kiln-critical)_20%,transparent)"],
+  ],
+  // The resolving glow mixed hard-coded violets; it now mixes the AI tokens, at the same strengths.
+  "effects/content-resolve.tsx": [
+    [
+      "bg-[radial-gradient(closest-side,rgb(124_108_240/0.55),rgb(124_108_240/0.18)_55%,transparent)]",
+      "bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--kiln-ai)_55%,transparent),color-mix(in_srgb,var(--kiln-ai)_18%,transparent)_55%,transparent)]",
+    ],
+    [
+      "dark:bg-[radial-gradient(closest-side,rgb(185_175_255/0.6),rgb(185_175_255/0.2)_55%,transparent)]",
+      "dark:bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--kiln-ai-ink)_60%,transparent),color-mix(in_srgb,var(--kiln-ai-ink)_20%,transparent)_55%,transparent)]",
+    ],
+  ],
+  // The artwork's Dark colour was white at 85%; it is the ink token at 85% (its Light colour is ink at 32%).
+  "marketing/cta-banner.tsx": [["dark:text-[color-mix(in_srgb,var(--kiln-glint)_85%,transparent)]", "dark:text-[color-mix(in_srgb,var(--kiln-ink)_85%,transparent)]"]],
   "data-display/brand-mark.tsx": [["UI Stacks ships no brand logo files", "Kiln ships no brand logo files"]],
   "data-display/leaderboard.tsx": [['"Deals closed · Stacks CRM"', '"Deals closed · this quarter"']],
   "charts/donut-chart.tsx": [
@@ -213,6 +297,16 @@ const OVERRIDES = {
     // the spring. For about half a second the Show/Hide button still said aria-expanded="true" and pointed at the
     // removed panel (axe aria-valid-attr-value). With reduced motion the three header buttons now leave at once too.
     ["exit={{ opacity: 0, scale: 0.9 }} transition={spring}", "exit={{ opacity: 0, scale: 0.9, transition: reduce ? { duration: 0 } : spring }} transition={spring}"],
+    // The queue's sweep mixed hard-coded violets; it now mixes the AI ink token, at the same strengths.
+    [
+      "bg-[linear-gradient(90deg,transparent,rgb(88_71_201/0.35),transparent)] dark:bg-[linear-gradient(90deg,transparent,rgb(185_175_255/0.4),transparent)]",
+      "bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-ai-ink)_35%,transparent),transparent)] dark:bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-ai-ink)_40%,transparent),transparent)]",
+    ],
+    // The AI mark is exported, so the chat components can share it (Message's assistant avatar, Chat panel).
+    [
+      '/* The AI mark: an outlined 4-point star, a small filled star and a dot, in violet. */\nfunction AiSparkle({ size = 20, className = "", tone = "text-ai" }: { size?: number; className?: string; tone?: string }) {',
+      'export interface AiSparkleProps {\n  /** Width and height in px, e.g. 16 inside a 28 px avatar. Default 20. */\n  size?: number;\n  /** A text colour class for the mark, e.g. "text-ai-ink" on an `ai-wash` tile. Default "text-ai". */\n  tone?: string;\n  className?: string;\n}\n\n/** The AI mark: an outlined 4-point star, a small filled star and a dot, in violet. It is decorative (aria-hidden), so\n *  say in text what it marks. */\nexport function AiSparkle({ size = 20, className = "", tone = "text-ai" }: AiSparkleProps) {',
+    ],
   ],
   // Accessibility fix: the "no matches" message sat inside role="listbox", which may only hold options and groups
   // (axe aria-required-children). It now follows the listbox inside the popup. The empty listbox is 0px tall, so
@@ -277,7 +371,13 @@ const NOTES = {
   "data-display/avatar.tsx": "initials use the hue's -ink token in both modes (contrast fix).",
   "data-display/avatar-stack.tsx": "initials use the hue's -ink token in both modes (contrast fix).",
   "choice/combobox.tsx": 'the "no matches" message follows the listbox instead of sitting inside it (accessibility fix).',
-  "ai-chat/generation-progress.tsx": "with reduced motion the header's buttons leave at once, like the output panel (accessibility fix: no stale aria-controls).",
+  "choice/filter-chips.tsx": 'a space between the label and the count, so a chip\'s name reads "Open 4" (accessibility fix).',
+  "text-entry/input.tsx": "the clear button catches pointers over 32 px, and a clearable search field hides the browser's own clear glyph.",
+  "actions/button.tsx": "a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`.",
+  "actions/icon-button.tsx": "a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`.",
+  "choice/radio-group.tsx": "`columns` lays the options out in a grid, and `hideLabel` keeps the label for screen readers only.",
+  "navigation/tabs.tsx": "the panel is a Tab stop only while nothing in it can take focus (accessibility fix, WAI-ARIA APG).",
+  "ai-chat/generation-progress.tsx": "with reduced motion the header's buttons leave at once, like the output panel (accessibility fix: no stale aria-controls). `AiSparkle`, the AI mark, is exported.",
   "charts/donut-chart.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
   "charts/grouped-bar.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
   "overlays/tooltip.tsx": "hiding on Escape uses up the key, so a dialog around the trigger stays open.",
@@ -335,7 +435,7 @@ const REDUCE_BODIES = new Set([
 ]);
 
 function transform(code, rel) {
-  const stats = { reduceHook: false, springs: 0, vars: 0, classes: 0, arbitrary: 0, radii: 0, fonts: 0, overrides: 0, fontNotes: [] };
+  const stats = { reduceHook: false, springs: 0, vars: 0, classes: 0, arbitrary: 0, radii: 0, fonts: 0, neutrals: 0, overrides: 0, fontNotes: [] };
 
   if (!code.startsWith('"use client";')) throw new Error(`${rel}: expected "use client" first`);
 
@@ -431,6 +531,14 @@ function transform(code, rel) {
       }),
     )
     .join("\n");
+
+  // 7b. Black and white at an alpha, in shadows, edges and sheens, become Kiln's shade and glint tokens, so a theme
+  //     can tint them: rgb(0_0_0/0.08) -> color-mix(in_srgb,var(--kiln-shade)_8%,transparent).
+  code = code.replace(/rgb\((0_0_0|255_255_255)\/(0?\.\d+)\)/g, (_, rgb, alpha) => {
+    stats.neutrals++;
+    const token = rgb === "0_0_0" ? "shade" : "glint";
+    return `color-mix(in_srgb,var(--kiln-${token})_${Math.round(Number(alpha) * 1000) / 10}%,transparent)`;
+  });
 
   // 8. Per-file overrides.
   for (const [from, to] of OVERRIDES[rel] ?? []) {
@@ -551,6 +659,7 @@ ${rows.length} components ported into \`packages/kiln/src/themes/${THEME}/compon
 | Arbitrary \`[var(--…)]\` values turned into theme utilities | ${total("arbitrary")} |
 | Radii mapped to radius tokens | ${total("radii")} |
 | Font sizes mapped to type tokens | ${total("fonts")} |
+| Black and white shadows and sheens mapped to \`--kiln-shade\` and \`--kiln-glint\` | ${total("neutrals")} |
 | Per-file edits (colours, upstream names, fixes) | ${total("overrides")} |
 
 ## Files

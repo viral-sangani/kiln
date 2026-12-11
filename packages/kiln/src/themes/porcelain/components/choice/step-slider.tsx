@@ -288,8 +288,8 @@ export function StepSlider({
               <span
                 className={`block size-5 rounded-full bg-on-spotlight transition-shadow duration-150 group-focus-visible/thumb:ring-2 group-focus-visible/thumb:ring-signal group-focus-visible/thumb:ring-offset-2 group-focus-visible/thumb:ring-offset-page ${
                   dragging
-                    ? "shadow-[0_0_0_4px_var(--kiln-rail-strong),0_0_0_0.5px_rgb(0_0_0/0.16),0_1px_2px_rgb(0_0_0/0.08),0_4px_14px_rgb(0_0_0/0.1)]"
-                    : "shadow-[0_0_0_0.5px_rgb(0_0_0/0.16),0_1px_2px_rgb(0_0_0/0.08),0_4px_14px_rgb(0_0_0/0.1)] group-hover/thumb:shadow-[0_0_0_4px_var(--kiln-line-faint),0_0_0_0.5px_rgb(0_0_0/0.16),0_1px_2px_rgb(0_0_0/0.08),0_4px_14px_rgb(0_0_0/0.1)]"
+                    ? "shadow-[0_0_0_4px_var(--kiln-rail-strong),0_0_0_0.5px_color-mix(in_srgb,var(--kiln-shade)_16%,transparent),0_1px_2px_color-mix(in_srgb,var(--kiln-shade)_8%,transparent),0_4px_14px_color-mix(in_srgb,var(--kiln-shade)_10%,transparent)]"
+                    : "shadow-[0_0_0_0.5px_color-mix(in_srgb,var(--kiln-shade)_16%,transparent),0_1px_2px_color-mix(in_srgb,var(--kiln-shade)_8%,transparent),0_4px_14px_color-mix(in_srgb,var(--kiln-shade)_10%,transparent)] group-hover/thumb:shadow-[0_0_0_4px_var(--kiln-line-faint),0_0_0_0.5px_color-mix(in_srgb,var(--kiln-shade)_16%,transparent),0_1px_2px_color-mix(in_srgb,var(--kiln-shade)_8%,transparent),0_4px_14px_color-mix(in_srgb,var(--kiln-shade)_10%,transparent)]"
                 }`}
               />
             </motion.span>

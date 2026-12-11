@@ -105,7 +105,7 @@ export function Avatar({ name, src, icon, logo, size = "md", shape = "circle", s
     >
       <span
         className={`relative grid size-full place-items-center overflow-hidden font-medium leading-none ${
-          logo != null ? "bg-white shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]" : initial ? HUE_TILE : "bg-tint text-ink-muted"
+          logo != null ? "bg-white shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-shade)_8%,transparent)]" : initial ? HUE_TILE : "bg-tint text-ink-muted"
         } ${s.text}`}
         style={{ borderRadius: shape === "circle" ? 9999 : s.radius, maskImage: cut, WebkitMaskImage: cut, ...(initial ? hueStyle(name!) : null) }}
       >

@@ -14,6 +14,7 @@ import { DropdownMenu, type DropdownMenuEntry } from "@kiln/ui/porcelain";
 import { ContextMenu } from "@kiln/ui/porcelain";
 import { HoverCard, HoverCardProfile } from "@kiln/ui/porcelain";
 import { ArrowDownUp, FileText, Folder, Link2, Mail, MapPin, MoreHorizontal, Pencil, Share2, Star, Trash2 } from "lucide-react";
+import { Apple, Mountain, Sailboat } from "lucide-react";
 
 /* Popover: snooze an inbox thread. Picking a time closes the panel through its `close` API. */
 
@@ -588,10 +589,11 @@ function DropdownMenuDemo() {
 
 /* Context menu: right-click, long-press, or Shift+F10 on a photo. The same actions sit behind its "⋯" button. */
 
+// Stand-ins for photos: a wash of colour and a glyph for each scene.
 const PHOTOS = [
-  { id: "harbour", title: "Harbour at dusk" },
-  { id: "market", title: "Morning market" },
-  { id: "ridge", title: "Ridge trail" },
+  { id: "harbour", title: "Harbour at dusk", scene: <Sailboat />, look: "from-ai-wash to-signal-wash text-signal-ink" },
+  { id: "market", title: "Morning market", scene: <Apple />, look: "from-caution-wash to-positive-wash text-caution-ink" },
+  { id: "ridge", title: "Ridge trail", scene: <Mountain />, look: "from-positive-wash to-signal-wash text-positive-ink" },
 ];
 
 const PHOTO_ACTIONS: DropdownMenuEntry[] = [
@@ -618,24 +620,25 @@ function ContextMenuDemo() {
           >
             <button
               type="button"
-              className="flex aspect-[4/3] w-full items-end rounded-control bg-panel p-2 shadow-hairline text-left text-label text-ink outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+              className="flex w-full flex-col gap-1.5 rounded-control text-left outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page"
               onClick={() => setLast(`open · ${photo.title}`)}
             >
-              {photo.title}
+              <span aria-hidden className={`grid aspect-[4/3] w-full place-items-center rounded-control bg-linear-to-br shadow-hairline [&_svg]:size-7 ${photo.look}`}>
+                {photo.scene}
+              </span>
+              <span className="truncate px-0.5 text-label text-ink">{photo.title}</span>
             </button>
             {/* The same actions, in plain sight: a context menu alone is hard to discover. */}
-            <span className="absolute right-1 top-1">
-              <DropdownMenu
-                align="end"
-                trigger={
-                  <IconButton aria-label={`More actions for ${photo.title}`} size="xs">
-                    <MoreHorizontal />
-                  </IconButton>
-                }
-                items={PHOTO_ACTIONS}
-                onAction={(id) => setLast(`${id} · ${photo.title}`)}
-              />
-            </span>
+            <DropdownMenu
+              align="end"
+              trigger={
+                <IconButton aria-label={`More actions for ${photo.title}`} size="xs" variant="soft" className="absolute right-1.5 top-1.5">
+                  <MoreHorizontal />
+                </IconButton>
+              }
+              items={PHOTO_ACTIONS}
+              onAction={(id) => setLast(`${id} · ${photo.title}`)}
+            />
           </ContextMenu>
         ))}
       </div>

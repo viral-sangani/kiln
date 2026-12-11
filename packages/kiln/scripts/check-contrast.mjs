@@ -120,6 +120,23 @@ for (const [name, theme] of Object.entries(themes)) {
   const r = ratio(WHITE, destructive);
   if (r < 4.5) failures++;
   console.log(`  ${r >= 4.5 ? "pass" : "FAIL"}  white on destructive button`.padEnd(42) + `${r.toFixed(2)}:1 (needs 4.5)`);
+  // A translucent tint (Dark) sits on float too, in menus and popovers: text on it must still read there.
+  if (color("tint").a < 1) {
+    for (const fg of ["ink", "ink-muted"]) {
+      const r = ratio(toSrgb(color(fg)), over(color("tint"), toSrgb(color("float"))));
+      if (r < 4.5) failures++;
+      console.log(`  ${r >= 4.5 ? "pass" : "FAIL"}  ${fg} on tint over float`.padEnd(42) + `${r.toFixed(2)}:1 (needs 4.5)`);
+    }
+  }
+  // Alert banner (feedback/alert-banner.tsx): in Dark the fill is the status colour mixed into transparent over the
+  // panel (signal 18%, positive 20%, caution 18%, critical 20%), under the status ink. Light uses the -wash tokens above.
+  if (name === "dark") {
+    for (const [hue, share] of [["signal", 0.18], ["positive", 0.2], ["caution", 0.18], ["critical", 0.2]]) {
+      const r = ratio(toSrgb(color(`${hue}-ink`)), over({ ...color(hue), a: share }, panel));
+      if (r < 4.5) failures++;
+      console.log(`  ${r >= 4.5 ? "pass" : "FAIL"}  alert banner, ${hue}`.padEnd(42) + `${r.toFixed(2)}:1 (needs 4.5)`);
+    }
+  }
 }
 
 if (failures) {

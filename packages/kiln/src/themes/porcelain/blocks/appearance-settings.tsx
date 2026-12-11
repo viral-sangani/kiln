@@ -96,9 +96,6 @@ const sameSettings = (a: AppearanceSettingsValue, b: AppearanceSettingsValue) =>
   a.density === b.density &&
   [...new Set([...Object.keys(a.toggles), ...Object.keys(b.toggles)])].every((k) => Boolean(a.toggles[k]) === Boolean(b.toggles[k]));
 
-// Cards wrap: one per row in a narrow column, then side by side.
-const cardGrid = "[&_[role=radiogroup]]:grid [&_[role=radiogroup]]:grid-cols-2 @xl:[&_[role=radiogroup]]:grid-cols-3";
-
 export function AppearanceSettings({
   title = "Appearance",
   description,
@@ -348,7 +345,7 @@ export function AppearanceSettings({
             layout="cards"
             size="sm"
             orientation="horizontal"
-            className={cardGrid}
+            columns={3}
             options={(["light", "dark", "system"] as const).map((theme) => ({
               value: theme,
               label: <Picture label={theme === "system" ? "System" : theme === "dark" ? "Dark" : "Light"}>{<ThemeThumbnail theme={theme} />}</Picture>,
@@ -364,7 +361,7 @@ export function AppearanceSettings({
             layout="cards"
             size="sm"
             orientation="horizontal"
-            className={cardGrid}
+            columns={3}
             options={(["comfortable", "compact"] as const).map((density) => ({
               value: density,
               label: <Picture label={density === "compact" ? "Compact" : "Comfortable"}>{<TableThumbnail density={density} />}</Picture>,

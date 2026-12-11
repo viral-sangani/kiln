@@ -3,6 +3,7 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/actions/button.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`.
  */
 "use client";
 
@@ -35,6 +36,8 @@ export interface ButtonProps extends NativeButton {
 }
 
 const spring = springs.glide;
+// A caller's absolute, fixed or sticky (in `className`) replaces the button's own `relative`.
+const POSITIONED = /(?:^|\s)(?:absolute|fixed|sticky)(?=\s|$)/;
 
 const SIZES: Record<ButtonSize, { box: string; round: string; icon: string; key: string }> = {
   xs: { box: "h-7 gap-1 px-2.5 text-caption leading-4", round: "rounded-control-xs", icon: "[&_svg]:size-4", key: "h-[18px] min-w-[18px] rounded-key" },
@@ -55,7 +58,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   ghost: "text-ink before:bg-ink hover:before:opacity-[0.06] active:before:opacity-[0.1]",
   // A deeper mix of --kiln-critical keeps the white label at AA with Kiln's tokens: 5.7:1 in Light, 5.2:1 in Dark (scripts/check-contrast.mjs).
   destructive:
-    "bg-[color-mix(in_srgb,var(--kiln-critical)_85%,black)] text-white shadow-[0_0_0_1px_rgb(0_0_0/0.08)] before:bg-black hover:before:opacity-[0.08] active:before:opacity-[0.16] dark:bg-[color-mix(in_srgb,var(--kiln-critical)_72%,black)]",
+    "bg-[color-mix(in_srgb,var(--kiln-critical)_85%,black)] text-white shadow-[0_0_0_1px_color-mix(in_srgb,var(--kiln-shade)_8%,transparent)] before:bg-black hover:before:opacity-[0.08] active:before:opacity-[0.16] dark:bg-[color-mix(in_srgb,var(--kiln-critical)_72%,black)]",
 };
 
 function Spinner() {
@@ -110,7 +113,7 @@ export function Button({
       // Keep whileTap mounted: removing it mid-press (Enter starts loading) would leave the button scaled down.
       whileTap={reduce ? undefined : { scale: disabled || loading ? 1 : 0.97 }}
       transition={spring}
-      className={`relative isolate inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-medium tracking-[-0.006em] outline-none transition-[box-shadow,color,opacity] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:transition-opacity before:duration-150 focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-[0.45] data-[loading]:pointer-events-none ${s.box} ${shape === "pill" ? "rounded-full" : s.round} ${VARIANTS[variant]} ${className}`}
+      className={`${POSITIONED.test(className) ? "" : "relative "}isolate inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-medium tracking-[-0.006em] outline-none transition-[box-shadow,color,opacity] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:transition-opacity before:duration-150 focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-[0.45] data-[loading]:pointer-events-none ${s.box} ${shape === "pill" ? "rounded-full" : s.round} ${VARIANTS[variant]} ${className}`}
     >
       {leadingIcon && (
         <span className={`grid shrink-0 place-items-center [&>*]:[grid-area:1/1] ${s.icon}`}>

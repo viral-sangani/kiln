@@ -169,7 +169,7 @@ export function StickySignup({
             </motion.p>
           )}
         </AnimatePresence>
-        <div className="rounded-full bg-[color-mix(in_srgb,var(--kiln-float)_88%,transparent)] p-2 shadow-[var(--kiln-shadow-resting),0_12px_32px_-12px_rgb(0_0_0/0.16),0_32px_64px_-24px_rgb(0_0_0/0.14)] backdrop-blur-xl">
+        <div className="rounded-full bg-[color-mix(in_srgb,var(--kiln-float)_88%,transparent)] p-2 shadow-[var(--kiln-shadow-resting),0_12px_32px_-12px_color-mix(in_srgb,var(--kiln-shade)_16%,transparent),0_32px_64px_-24px_color-mix(in_srgb,var(--kiln-shade)_14%,transparent)] backdrop-blur-xl">
           <AnimatePresence mode="popLayout" initial={false}>
             {status === "joined" || status === "dismissed" ? (
               <motion.div

@@ -3,6 +3,7 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/choice/filter-chips.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: a space between the label and the count, so a chip's name reads "Open 4" (accessibility fix).
  */
 "use client";
 
@@ -185,7 +186,7 @@ export function FilterChips({
               )}
             </AnimatePresence>
             {o.icon && <span className={`flex shrink-0 ${active ? "" : "text-ink-muted"}`}>{o.icon}</span>}
-            <span>{o.label}</span>
+            <span>{o.label}</span>{" "}
             {o.count !== undefined && (
               <span className={`tabular-nums ${s.count} ${active ? "text-signal-ink/70" : "text-ink-faint"}`}>{o.count.toLocaleString(locale)}</span>
             )}

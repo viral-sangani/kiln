@@ -57,9 +57,9 @@ function focusAround(box: HTMLElement) {
 // pastel Dark status inks would turn the success and warning fills grey).
 const VARIANTS: Record<AlertBannerVariant, { fill: string; ink: string; icon: ReactNode }> = {
   info: { fill: "bg-signal-wash dark:bg-[color-mix(in_srgb,var(--kiln-signal)_18%,transparent)]", ink: "text-signal-ink", icon: <Info size={20} strokeWidth={1.5} /> },
-  success: { fill: "bg-positive-wash dark:bg-[color-mix(in_srgb,#12a150_20%,transparent)]", ink: "text-positive-ink", icon: <CircleCheck size={20} strokeWidth={1.5} /> },
-  warning: { fill: "bg-caution-wash dark:bg-[color-mix(in_srgb,#f5a524_18%,transparent)]", ink: "text-caution-ink", icon: <TriangleAlert size={20} strokeWidth={1.5} /> },
-  danger: { fill: "bg-critical-wash dark:bg-[color-mix(in_srgb,#e5484d_20%,transparent)]", ink: "text-critical-ink", icon: <OctagonAlert size={20} strokeWidth={1.5} /> },
+  success: { fill: "bg-positive-wash dark:bg-[color-mix(in_srgb,var(--kiln-positive)_20%,transparent)]", ink: "text-positive-ink", icon: <CircleCheck size={20} strokeWidth={1.5} /> },
+  warning: { fill: "bg-caution-wash dark:bg-[color-mix(in_srgb,var(--kiln-caution)_18%,transparent)]", ink: "text-caution-ink", icon: <TriangleAlert size={20} strokeWidth={1.5} /> },
+  danger: { fill: "bg-critical-wash dark:bg-[color-mix(in_srgb,var(--kiln-critical)_20%,transparent)]", ink: "text-critical-ink", icon: <OctagonAlert size={20} strokeWidth={1.5} /> },
 };
 
 export function AlertBanner({

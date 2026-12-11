@@ -80,13 +80,13 @@ export function CtaBanner({ eyebrow, title, description, primary, secondary, pau
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className={`@container relative w-full overflow-visible rounded-panel-lg bg-panel bg-[radial-gradient(120%_90%_at_50%_0%,color-mix(in_srgb,var(--kiln-ink)_4%,transparent),transparent_70%)] shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-8px_rgb(0_0_0/0.08)] dark:shadow-none ${className}`}
+      className={`@container relative w-full overflow-visible rounded-panel-lg bg-panel bg-[radial-gradient(120%_90%_at_50%_0%,color-mix(in_srgb,var(--kiln-ink)_4%,transparent),transparent_70%)] shadow-[0_1px_2px_color-mix(in_srgb,var(--kiln-shade)_4%,transparent),0_8px_24px_-8px_color-mix(in_srgb,var(--kiln-shade)_8%,transparent)] dark:shadow-none ${className}`}
     >
       <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
         {/* The resting edge. */}
         <rect {...rect} stroke="color-mix(in srgb, var(--kiln-ink) 11%, transparent)" strokeWidth={1} />
         {/* The travelling light: currentColor, a soft grey in Light and near white with a glow in Dark. */}
-        <g className="text-[color-mix(in_srgb,var(--kiln-ink)_32%,transparent)] dark:text-[rgb(255_255_255/0.85)]">
+        <g className="text-[color-mix(in_srgb,var(--kiln-ink)_32%,transparent)] dark:text-[color-mix(in_srgb,var(--kiln-ink)_85%,transparent)]">
           <motion.rect {...rect} stroke="currentColor" strokeWidth={3} strokeDasharray="12 88" strokeLinecap="round" className="opacity-0 dark:opacity-35" style={{ ...rect.style, strokeDashoffset: mid, filter: "blur(3px)" }} />
           <motion.rect {...rect} stroke="currentColor" strokeWidth={1} strokeDasharray="18 82" opacity={0.25} style={{ ...rect.style, strokeDashoffset: wide }} />
           <motion.rect {...rect} stroke="currentColor" strokeWidth={1} strokeDasharray="12 88" opacity={0.5} style={{ ...rect.style, strokeDashoffset: mid }} />

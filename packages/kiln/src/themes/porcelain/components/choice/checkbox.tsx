@@ -73,7 +73,7 @@ export function Checkbox({
     : { initial: { pathLength: 0 }, animate: { pathLength: 1 }, exit: { pathLength: 0, transition: { duration: 0.1 } } };
 
   const box = on
-    ? `${error ? "bg-critical" : "bg-signal"} shadow-[inset_0_1px_0_rgb(255_255_255/0.12)] ${
+    ? `${error ? "bg-critical" : "bg-signal"} shadow-[inset_0_1px_0_color-mix(in_srgb,var(--kiln-glint)_12%,transparent)] ${
         disabled ? "" : error ? "group-hover:bg-[color-mix(in_oklab,var(--kiln-critical)_88%,white)]" : "group-hover:bg-[color-mix(in_oklab,var(--kiln-signal)_88%,white)]"
       }`
     : `bg-panel ${error ? "shadow-[inset_0_0_0_1px_var(--kiln-critical)]" : "shadow-[inset_0_0_0_1px_var(--kiln-ink-faint)]"} ${disabled ? "" : "group-hover:bg-inset"}`;

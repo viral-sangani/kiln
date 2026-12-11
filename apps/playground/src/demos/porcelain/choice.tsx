@@ -696,8 +696,8 @@ export const choiceDemos: Demo[] = [
     name: "Radio group",
     category: "choice",
     origin: "ported",
-    summary: "Exactly one pick from a short list, as plain radios or as cards with a price.",
-    keywords: ["radio buttons", "single choice", "option cards", "plan picker", "shipping options", "radio cards"],
+    summary: "Exactly one pick from a short list, as plain radios or as cards with a price, stacked or in a grid.",
+    keywords: ["radio buttons", "single choice", "option cards", "plan picker", "shipping options", "radio cards", "radio grid", "theme picker"],
     render: () => <RadioGroupDemo />,
   },
   {

@@ -43,6 +43,8 @@
   --color-spotlight: var(--kiln-spotlight); /* dark feature band that stays dark in both modes */
   --color-on-spotlight: var(--kiln-on-spotlight); /* text on spotlight */
   --color-scrim: var(--kiln-scrim); /* dims the page behind a dialog or drawer */
+  --color-shade: var(--kiln-shade); /* the colour shadows and dark edges are cast in, mixed with transparent */
+  --color-glint: var(--kiln-glint); /* highlights and sheens: a lit top edge, a shimmer, mixed with transparent */
   --color-ai: var(--kiln-ai); /* AI accent: generated content, model activity */
   --color-ai-wash: var(--kiln-ai-wash); /* AI background tint */
   --color-ai-ink: var(--kiln-ai-ink); /* AI text, readable on ai-wash */

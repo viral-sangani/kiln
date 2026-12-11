@@ -5,7 +5,7 @@ Porcelain theme · AI chat · component · ported from UI Stacks (MIT)
 A status card for a long AI job: its place in the queue, the stages, live output, then the result.
 
 ```tsx
-import { GenerationProgress } from "@kiln/ui/porcelain";
+import { AiSparkle, GenerationProgress } from "@kiln/ui/porcelain";
 ```
 
 Search words: AI job status, streaming output, progress, queue position, stages, LLM generation, long-running task.
@@ -104,6 +104,23 @@ export default function GenerationProgressDemo() {
 ```
 
 ## API
+
+### AiSparkle
+
+The AI mark: an outlined 4-point star, a small filled star and a dot, in violet. It is decorative (aria-hidden), so
+ say in text what it marks.
+
+`AiSparkle(props: AiSparkleProps)`. Defaults: `size = 20`, `className = ""`, `tone = "text-ai"`.
+
+```ts
+export interface AiSparkleProps {
+  /** Width and height in px, e.g. 16 inside a 28 px avatar. Default 20. */
+  size?: number;
+  /** A text colour class for the mark, e.g. "text-ai-ink" on an `ai-wash` tile. Default "text-ai". */
+  tone?: string;
+  className?: string;
+}
+```
 
 ### GenerationProgress
 

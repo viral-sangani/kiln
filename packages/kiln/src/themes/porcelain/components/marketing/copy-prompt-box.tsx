@@ -114,7 +114,7 @@ export function CopyPromptBox({
               <motion.span
                 key={round}
                 aria-hidden
-                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-panel)_70%,transparent),transparent)] dark:bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.08),transparent)]"
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-panel)_70%,transparent),transparent)] dark:bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-glint)_8%,transparent),transparent)]"
                 initial={{ x: "-100%" }}
                 animate={{ x: "220%" }}
                 exit={{ opacity: 0 }}

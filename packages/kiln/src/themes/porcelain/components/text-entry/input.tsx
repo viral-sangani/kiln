@@ -3,6 +3,7 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/text-entry/input.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: the clear button catches pointers over 32 px, and a clearable search field hides the browser's own clear glyph.
  */
 "use client";
 
@@ -152,7 +153,7 @@ export function Input({
             onChange?.(e);
             onValueChange?.(e.target.value);
           }}
-          className={`h-full min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-faint disabled:cursor-not-allowed ${s.text}`}
+          className={`h-full min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-faint disabled:cursor-not-allowed ${clearable ? "[&::-webkit-search-cancel-button]:hidden" : ""} ${s.text}`}
           // No spell-check squiggle under addresses (a spellCheck prop still wins).
           spellCheck={rest.type === "email" || rest.type === "url" ? false : undefined}
           {...rest}
@@ -171,7 +172,7 @@ export function Input({
               animate={{ opacity: 1, scale: 1 }}
               exit={pop}
               transition={spring}
-              className="grid size-6 shrink-0 place-items-center rounded-full text-ink-faint transition-colors hover:bg-tint hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+              className="relative grid size-6 shrink-0 place-items-center rounded-full text-ink-faint transition-colors before:absolute before:-inset-1 before:rounded-full hover:bg-tint hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page"
             >
               <X size={16} strokeWidth={1.5} />
             </motion.button>
