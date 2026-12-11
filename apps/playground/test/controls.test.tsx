@@ -1,10 +1,11 @@
 // Toast, Segmented control, Toggle group, Slider and File dropzone: keyboard, roles and state, controlled and
 // uncontrolled, and axe on the states the mount test never reaches (a toast on screen, a refusal, a failed upload).
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+// Toast also follows the modal dialog on top, keeping its toasts and their timers as it moves.
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Button, Dialog, FileDropzone, SegmentedControl, Slider, ToggleGroup, ToggleGroupItem, Toaster, toast, type FileDropzoneFile } from "@kiln/ui/porcelain";
+import { Button, Dialog, FileDropzone, Input, SegmentedControl, Slider, ToggleGroup, ToggleGroupItem, Toaster, toast, type FileDropzoneFile } from "@kiln/ui/porcelain";
 import { violations } from "./axe";
 
 const still = (children: ReactNode) => <MotionConfig reducedMotion="always">{children}</MotionConfig>;
@@ -23,6 +24,18 @@ function treatOpenDialogsAsModal() {
   return () => {
     Element.prototype.matches = matches;
   };
+}
+
+/** A modal opened over the toasts, the way an app does. */
+function ShareDialog({ open }: { open: boolean }) {
+  return (
+    <>
+      <Dialog open={open} title="Share project">
+        <Input aria-label="Email" defaultValue="maya@acme.co" />
+      </Dialog>
+      <Toaster />
+    </>
+  );
 }
 
 /**
@@ -160,39 +173,98 @@ describe("Toast", () => {
   });
 
   it("moves into an open modal dialog and back, keeping a dark home's look there", async () => {
-    // jsdom has no :modal; treat every open dialog as modal.
-    const matches = Element.prototype.matches;
-    const spy = vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, selector: string) {
-      return selector === ":modal" ? this instanceof HTMLDialogElement && this.open : matches.call(this, selector);
-    });
+    const restore = treatOpenDialogsAsModal();
     const dialog = document.createElement("dialog");
     document.body.append(dialog);
     try {
       render(
         still(
-          <div className="dark">
+          <div className="dark" data-testid="home">
             <Toaster />
           </div>,
         ),
       );
+      const home = screen.getByTestId("home");
       act(() => {
         toast("Draft saved");
       });
-      expect(region().classList.contains("dark")).toBe(false);
+      expect(region().closest(".dark")).toBe(home);
       await act(async () => {
         dialog.setAttribute("open", "");
       });
       expect(dialog.contains(region())).toBe(true);
-      expect(region().classList.contains("dark")).toBe(true);
+      // The dialog sits outside the dark scope, so the region brings its own.
+      expect(dialog.contains(region().closest(".dark"))).toBe(true);
       expect(items()[0]!.textContent).toContain("Draft saved");
       await act(async () => {
         dialog.removeAttribute("open");
       });
       expect(dialog.contains(region())).toBe(false);
-      expect(region().classList.contains("dark")).toBe(false);
+      expect(region().closest(".dark")).toBe(home);
     } finally {
-      spy.mockRestore();
+      restore();
       dialog.remove();
+    }
+  });
+
+  it("keeps each toast's remaining time through moves into a dialog and back", async () => {
+    // Only the toast's clock is fake; animation frames stay real, so Motion's frame loop is never left waiting.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const restore = treatOpenDialogsAsModal();
+    const onDismiss = vi.fn();
+    try {
+      const { rerender } = render(still(<ShareDialog open={false} />));
+      act(() => {
+        toast("Link copied", { duration: 4000, onDismiss });
+      });
+      const advance = (ms: number) =>
+        act(async () => {
+          await vi.advanceTimersByTimeAsync(ms);
+        });
+      await advance(2000);
+      rerender(still(<ShareDialog open />));
+      await advance(0);
+      expect(screen.getByRole("dialog", { name: "Share project" }).contains(region())).toBe(true);
+      await advance(1000);
+      rerender(still(<ShareDialog open={false} />));
+      // waitFor drains with a setTimeout, which the fake clock holds: wait frame by frame for the dialog to leave.
+      for (let frame = 0; frame < 60 && document.querySelector("dialog"); frame++) {
+        await act(() => new Promise<void>((r) => requestAnimationFrame(() => r())));
+      }
+      expect(document.querySelector("dialog")).toBeNull();
+      // 3 s in, after two moves: a timer that started over would still have most of its 4 s to go.
+      await advance(900);
+      expect(onDismiss).not.toHaveBeenCalled();
+      await advance(200);
+      expect(onDismiss).toHaveBeenCalledOnce();
+      vi.useRealTimers();
+      await waitFor(() => expect(items()).toHaveLength(0));
+    } finally {
+      vi.useRealTimers();
+      restore();
+    }
+  });
+
+  it("moves without re-mounting, so toasts on screen stay put and do not enter again", async () => {
+    const restore = treatOpenDialogsAsModal();
+    try {
+      const { rerender } = render(still(<ShareDialog open={false} />));
+      act(() => {
+        toast("Link copied");
+        toast.success("Invite sent");
+      });
+      const [regionBefore, itemsBefore] = [region(), items()];
+      rerender(still(<ShareDialog open />));
+      await waitFor(() => expect(screen.getByRole("dialog", { name: "Share project" }).contains(region())).toBe(true));
+      expect(region()).toBe(regionBefore);
+      expect(items()).toEqual(itemsBefore);
+      rerender(still(<ShareDialog open={false} />));
+      await waitFor(() => expect(document.querySelector("dialog")).toBeNull());
+      expect(region()).toBe(regionBefore);
+      expect(items()).toEqual(itemsBefore);
+      expect(items().map((item) => item.style.opacity)).toEqual(["1", "1"]);
+    } finally {
+      restore();
     }
   });
 

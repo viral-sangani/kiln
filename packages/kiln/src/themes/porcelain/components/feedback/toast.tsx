@@ -5,10 +5,11 @@
  * Also from Arc (https://github.com/kuratlielia/uiarc), registry/components/toast/toast.tsx @ 8302b52. Copyright (c) 2026 Elia Kuratli.
  * Changed for Kiln: tokens and utilities instead of the CSS modules; one app-wide queue behind a `toast()` function
  * (success, error, warning, info, loading, promise, dismiss) in place of a provider and hook; the region renders in the
- * top layer (popover="manual"), rises above an open modal dialog when a toast arrives and moves into that dialog so it
- * stays clickable; six positions, swipe toward the nearer edge; timers also pause while the window is in the
- * background; F8 jumps to the toasts; announcements go through hidden live regions, polite (role status) and assertive
- * for errors; Kiln's Button and IconButton; the shared reduced-motion hook, motion tokens and helpers.
+ * top layer (popover="manual"), rises above an open modal dialog when a toast arrives and moves into the modal on top
+ * so it stays clickable, without re-mounting, so timers keep their time and nothing enters again; six positions, swipe
+ * toward the nearer edge; timers also pause while the window is in the background; F8 jumps to the toasts;
+ * announcements go through hidden live regions, polite (role status) and assertive for errors; Kiln's Button and
+ * IconButton; the shared reduced-motion hook, motion tokens and helpers.
  */
 "use client";
 
@@ -267,6 +268,7 @@ const subscribeBackground = (listener: () => void) => {
   };
 };
 const inBackground = () => document.visibilityState === "hidden" || !document.hasFocus();
+const noSubscribe = () => () => {};
 const isModal = (dialog: HTMLDialogElement) => {
   try {
     return dialog.matches(":modal");
@@ -287,6 +289,13 @@ function topModal(): HTMLDialogElement | null {
     if (!layers.includes(dialog) && (!layer || layer.contains(dialog)) && isModal(dialog)) own = dialog;
   }
   return own ?? layer;
+}
+/** The element the region is portalled into. React never moves it, so the Toaster can, without re-mounting anything. */
+function createSlot() {
+  if (typeof document === "undefined") return null;
+  const slot = document.createElement("div");
+  slot.className = "contents";
+  return slot;
 }
 
 /**
@@ -321,8 +330,6 @@ interface ItemProps {
   expanded: boolean;
   front: boolean;
   hidden: boolean;
-  /** Already on screen before the region moved: appears in place instead of entering again. */
-  settled: boolean;
   paused: boolean;
   reduce: boolean;
   dir: number;
@@ -335,7 +342,7 @@ interface ItemProps {
   onHandOff: (leaving: HTMLElement, keyboard: boolean) => void;
 }
 
-function ToastItem({ toast: record, target, expanded, front, hidden, settled, paused, reduce, dir, swipeDir, base, closeButton, onMeasure, onDragChange, onTap, onHandOff }: ItemProps) {
+function ToastItem({ toast: record, target, expanded, front, hidden, paused, reduce, dir, swipeDir, base, closeButton, onMeasure, onDragChange, onTap, onHandOff }: ItemProps) {
   const { id } = record;
   const [isPresent, safeToRemove] = usePresence();
   const itemRef = useRef<HTMLLIElement>(null);
@@ -380,17 +387,12 @@ function ToastItem({ toast: record, target, expanded, front, hidden, settled, pa
     const entering = applied.current === null;
     const morph = !entering && applied.current !== expanded;
     applied.current = expanded;
-    if (reduce || (entering && settled)) {
+    if (reduce) {
       y.jump(target.y);
       scale.jump(target.scale);
       height.jump(target.height);
-      if (entering && settled) {
-        opacity.jump(target.opacity);
-        contentOpacity.jump(target.content);
-      } else {
-        animate(opacity, target.opacity, fade);
-        animate(contentOpacity, target.content, fade);
-      }
+      animate(opacity, target.opacity, fade);
+      animate(contentOpacity, target.content, fade);
       return;
     }
     if (entering) {
@@ -406,7 +408,7 @@ function ToastItem({ toast: record, target, expanded, front, hidden, settled, pa
     if (!entering) animate(height, target.height, spring);
     animate(opacity, target.opacity, entering ? enterFade : fade);
     animate(contentOpacity, target.content, fade);
-  }, [contentOpacity, dir, expanded, height, isPresent, opacity, reduce, scale, settled, target.content, target.height, target.opacity, target.scale, target.y, y]);
+  }, [contentOpacity, dir, expanded, height, isPresent, opacity, reduce, scale, target.content, target.height, target.opacity, target.scale, target.y, y]);
 
   // An update restarts the clock; pausing keeps whatever time is left.
   useEffect(() => {
@@ -643,10 +645,17 @@ export function Toaster({
   const [tapped, setTapped] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [heights, setHeights] = useState<Record<string, number>>({});
-  const [canPop, setCanPop] = useState(false);
-  const [host, setHost] = useState<{ dialog: HTMLDialogElement | null; dark: boolean; settled: ReadonlySet<string> }>({ dialog: null, dark: false, settled: new Set() });
   const [polite, setPolite] = useState<Announcement[]>([]);
   const [assertive, setAssertive] = useState<Announcement[]>([]);
+  // The region renders on the client only, into `slot`, which sits in `home` (where the Toaster is) or in a dialog.
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const [slot] = useState(createSlot);
+  const homeRef = useRef<HTMLDivElement>(null);
+  /** The open modal dialog around the region (it moved in, or its home is inside), or null while none is open. */
+  const placed = useRef<HTMLDialogElement | null>(null);
+  // The region lives in the top layer, so it paints above everything, an open modal dialog included. jsdom and old
+  // engines have no popover support: there it stays an ordinary fixed element.
+  const canPop = hydrated && typeof HTMLElement !== "undefined" && typeof HTMLElement.prototype.showPopover === "function";
   const regionRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -673,40 +682,46 @@ export function Toaster({
     else (document.activeElement as HTMLElement | null)?.blur();
   }, []);
 
-  // The region lives in the top layer, so it paints above everything, an open modal dialog included. jsdom and old
-  // engines have no popover support: there it stays an ordinary fixed element.
+  // A modal dialog makes everything outside it inert, toasts in the top layer included. While one is open the region
+  // moves into the one on top, so Undo and close stay clickable, and back home once none is left. The move is the slot's
+  // alone, so nothing re-mounts: timers keep their time and toasts stay where they are. It happens as the dialog opens
+  // or closes, before the next frame, so nothing blinks. A region whose home is in a dark scope stays dark in a dialog
+  // outside that scope.
+  useLayoutEffect(() => {
+    const home = homeRef.current;
+    if (!slot || !home) return;
+    const place = () => {
+      const top = topModal();
+      const dialog = top && !top.contains(home) ? top : null;
+      const parent = dialog ?? home;
+      placed.current = top;
+      slot.classList.toggle("dark", !!dialog && !!home.closest(".dark") && !dialog.closest(".dark"));
+      if (slot.parentNode === parent) return;
+      const focused = document.activeElement;
+      parent.append(slot);
+      // Moving takes the region out of the top layer and drops focus inside it: show it again, now above the dialog
+      // too, and put focus back.
+      const node = regionRef.current;
+      if (node?.hasAttribute("popover") && !node.matches(":popover-open")) node.showPopover();
+      if (focused instanceof HTMLElement && slot.contains(focused) && document.activeElement !== focused) focused.focus({ preventScroll: true });
+    };
+    place();
+    const observer = new MutationObserver(place);
+    observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
+    return () => {
+      observer.disconnect();
+      slot.remove();
+      placed.current = null;
+    };
+  }, [slot]);
   useLayoutEffect(() => {
     const node = regionRef.current;
-    if (!node || typeof node.showPopover !== "function") return;
-    setCanPop(true);
-  }, []);
-  useLayoutEffect(() => {
-    const node = regionRef.current;
-    if (!canPop || !node) return;
+    if (!canPop || !node?.isConnected) return;
     if (!node.matches(":popover-open")) node.showPopover();
     return () => {
       if (node.isConnected && node.matches(":popover-open")) node.hidePopover();
     };
-  }, [canPop, host.dialog]);
-
-  // A modal dialog makes everything outside it inert, toasts in the top layer included. While one is open the region
-  // moves into it, so Undo and close stay clickable; the toasts already showing appear in place, without entering again.
-  // A region whose home is in a dark scope stays dark in a dialog outside that scope.
-  useEffect(() => {
-    let current: HTMLDialogElement | null = null;
-    let homeDark = false;
-    const update = () => {
-      const next = topModal();
-      if (next === current) return;
-      if (!current) homeDark = !!regionRef.current?.closest(".dark");
-      current = next;
-      setHost({ dialog: next, dark: !!next && homeDark && !next.closest(".dark"), settled: new Set(getSnapshot().map((r) => r.id)) });
-    };
-    update();
-    const observer = new MutationObserver(update);
-    observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
-    return () => observer.disconnect();
-  }, []);
+  }, [canPop]);
 
   // A toast that arrives while a modal dialog is open shows the region again, which moves it to the top of the top
   // layer, above the dialog and anything it opened. Skipped while focus is in the region, which hiding would drop.
@@ -714,10 +729,10 @@ export function Toaster({
   useLayoutEffect(() => {
     const node = regionRef.current;
     if (!canPop || !node || !newest) return;
-    if (!host.dialog || node.contains(document.activeElement)) return;
+    if (!placed.current || node.contains(document.activeElement)) return;
     if (node.matches(":popover-open")) node.hidePopover();
     node.showPopover();
-  }, [canPop, newest, host.dialog]);
+  }, [canPop, newest]);
 
   // Each new toast, and each update to one, is read out once: errors and warnings at once, the rest politely.
   useEffect(() => {
@@ -801,7 +816,7 @@ export function Toaster({
       onFocus={onFocus}
       onBlur={onBlur}
       // The region only holds the list; it never blocks clicks outside the toasts themselves.
-      className={`pointer-events-none fixed z-50 m-0 inset-auto w-[min(22.5rem,calc(100vw-2rem))] overflow-visible border-0 bg-transparent p-0 text-ink max-[30rem]:inset-x-4 max-[30rem]:mx-0 max-[30rem]:w-auto ${host.dark ? "dark" : ""} ${PLACES[position]} ${
+      className={`pointer-events-none fixed z-50 m-0 inset-auto w-[min(22.5rem,calc(100vw-2rem))] overflow-visible border-0 bg-transparent p-0 text-ink max-[30rem]:inset-x-4 max-[30rem]:mx-0 max-[30rem]:w-auto ${PLACES[position]} ${
         dir < 0 ? "max-[30rem]:bottom-4" : "max-[30rem]:top-4"
       } ${className}`}
     >
@@ -828,7 +843,6 @@ export function Toaster({
               expanded={expanded}
               front={index === 0}
               hidden={index >= visibleToasts}
-              settled={host.settled.has(item.id)}
               paused={paused}
               reduce={reduce}
               dir={dir}
@@ -856,5 +870,11 @@ export function Toaster({
       </div>
     </section>
   );
-  return host.dialog ? createPortal(region, host.dialog) : region;
+  return (
+    <>
+      {/* Home: the region's place while no modal dialog is open. It has no box, so the region sits as if right here. */}
+      <div ref={homeRef} className="contents" />
+      {hydrated && slot ? createPortal(region, slot) : null}
+    </>
+  );
 }
