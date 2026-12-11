@@ -1651,6 +1651,35 @@ export function RichTextEditor({
   const faceTransition = reduce ? { duration: 0 } : { duration: durations.fast, ease: easings.out };
   const described = [hint ? hintId : null, describedBy].filter(Boolean).join(" ") || undefined;
   const shown = tools.filter((tool) => TOOLS[tool]);
+  const toolbar = !readOnly && shown.length > 0;
+
+  // Buttons that don't fit (a phone) stay on one row that scrolls sideways. data-scrolled and data-more fade the edges
+  // that hide buttons. The faces swap inside the toolbar, so it watches its children as well as its own size.
+  useEffect(() => {
+    const bar = toolbarRef.current;
+    if (!bar) return;
+    const update = () => {
+      const start = Math.abs(bar.scrollLeft);
+      bar.toggleAttribute("data-scrolled", start > 1);
+      bar.toggleAttribute("data-more", start + bar.clientWidth < bar.scrollWidth - 1);
+    };
+    const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    const watch = () => {
+      sizes?.disconnect();
+      sizes?.observe(bar);
+      for (const face of Array.from(bar.children)) sizes?.observe(face);
+      update();
+    };
+    watch();
+    const faces = new MutationObserver(watch);
+    faces.observe(bar, { childList: true });
+    bar.addEventListener("scroll", update, { passive: true });
+    return () => {
+      bar.removeEventListener("scroll", update);
+      sizes?.disconnect();
+      faces.disconnect();
+    };
+  }, [toolbar]);
 
   return (
     <div {...rest} className={`flex w-full min-w-0 flex-col ${className}`}>
@@ -1660,100 +1689,102 @@ export function RichTextEditor({
         </span>
       )}
       <div className="rounded-control bg-panel shadow-control transition-shadow has-[[data-editor]:focus-visible]:ring-2 has-[[data-editor]:focus-visible]:ring-signal has-[[data-editor]:focus-visible]:ring-offset-2 has-[[data-editor]:focus-visible]:ring-offset-page">
-        {!readOnly && shown.length > 0 && (
-          <div
-            ref={toolbarRef}
-            role="toolbar"
-            aria-label="Formatting"
-            aria-controls={editorId}
-            onKeyDown={onToolbarKey}
-            className="flex min-h-10 flex-wrap items-center gap-0.5 border-b border-line-soft px-1.5 py-1.5"
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              {face === "format" ? (
-                <motion.div
-                  key="format"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0, transition: faceTransition }}
-                  transition={faceTransition}
-                  className="flex flex-wrap items-center gap-0.5"
-                >
-                  {shown.map((tool, index) => {
-                    const spec = TOOLS[tool];
-                    const divider = index > 0 && TOOLS[shown[index - 1]!].group !== spec.group;
-                    const pressed = pressedOf(tool);
-                    return (
-                      <span key={tool} className="flex items-center gap-0.5">
-                        {divider && <span aria-hidden className="mx-1 h-5 w-px bg-line-soft" />}
-                        <Tooltip content={tool === "link" && formats.link ? "Edit link" : spec.label} shortcut={spec.keys.map((k) => keyLabel(k, mac))} placement="top">
-                          <button
-                            type="button"
-                            aria-label={tool === "link" && formats.link ? "Edit link" : spec.label}
-                            aria-pressed={pressed}
-                            aria-keyshortcuts={spec.aria}
-                            tabIndex={index === Math.min(roving, shown.length - 1) ? 0 : -1}
-                            onMouseDown={keepSelection}
-                            onFocus={() => setRoving(index)}
-                            onClick={(event) => {
-                              press(tool);
-                              // A key press keeps focus on the button, so the toolbar stays where the keyboard left it.
-                              if (event.detail === 0 && tool !== "link") requestAnimationFrame(() => toolbarRef.current?.querySelectorAll<HTMLButtonElement>("button")[index]?.focus());
-                            }}
-                            className={toolButton}
-                          >
-                            {spec.icon}
-                          </button>
-                        </Tooltip>
-                      </span>
-                    );
-                  })}
-                </motion.div>
-              ) : (
-                <motion.form
-                  key="link"
-                  initial={slide}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, transition: faceTransition }}
-                  transition={faceTransition}
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    applyLink();
-                  }}
-                  className="flex min-w-0 flex-1 items-center gap-1"
-                >
-                  <button type="button" aria-label="Back to formatting" onClick={() => closeLink()} className={toolButton}>
-                    <ArrowLeft strokeWidth={1.75} />
-                  </button>
-                  <input
-                    ref={linkInputRef}
-                    value={linkDraft}
-                    onChange={(event) => setLinkDraft(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Escape") {
-                        event.preventDefault();
-                        event.stopPropagation();
-                        closeLink();
-                      }
+        {toolbar && (
+          <div className="border-b border-line-soft">
+            <div
+              ref={toolbarRef}
+              role="toolbar"
+              aria-label="Formatting"
+              aria-controls={editorId}
+              onKeyDown={onToolbarKey}
+              className="flex min-h-10 items-center gap-0.5 overflow-x-auto overscroll-x-contain scroll-px-6 px-1.5 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [--fade-end:0px] [--fade-start:0px] data-more:[--fade-end:1.5rem] data-scrolled:[--fade-start:1.5rem] [mask-image:linear-gradient(to_right,transparent,#000_var(--fade-start),#000_calc(100%_-_var(--fade-end)),transparent)]"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                {face === "format" ? (
+                  <motion.div
+                    key="format"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, transition: faceTransition }}
+                    transition={faceTransition}
+                    className="flex shrink-0 items-center gap-0.5"
+                  >
+                    {shown.map((tool, index) => {
+                      const spec = TOOLS[tool];
+                      const divider = index > 0 && TOOLS[shown[index - 1]!].group !== spec.group;
+                      const pressed = pressedOf(tool);
+                      return (
+                        <span key={tool} className="flex items-center gap-0.5">
+                          {divider && <span aria-hidden className="mx-1 h-5 w-px bg-line-soft" />}
+                          <Tooltip content={tool === "link" && formats.link ? "Edit link" : spec.label} shortcut={spec.keys.map((k) => keyLabel(k, mac))} placement="top">
+                            <button
+                              type="button"
+                              aria-label={tool === "link" && formats.link ? "Edit link" : spec.label}
+                              aria-pressed={pressed}
+                              aria-keyshortcuts={spec.aria}
+                              tabIndex={index === Math.min(roving, shown.length - 1) ? 0 : -1}
+                              onMouseDown={keepSelection}
+                              onFocus={() => setRoving(index)}
+                              onClick={(event) => {
+                                press(tool);
+                                // A key press keeps focus on the button, so the toolbar stays where the keyboard left it.
+                                if (event.detail === 0 && tool !== "link") requestAnimationFrame(() => toolbarRef.current?.querySelectorAll<HTMLButtonElement>("button")[index]?.focus());
+                              }}
+                              className={toolButton}
+                            >
+                              {spec.icon}
+                            </button>
+                          </Tooltip>
+                        </span>
+                      );
+                    })}
+                  </motion.div>
+                ) : (
+                  <motion.form
+                    key="link"
+                    initial={slide}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, transition: faceTransition }}
+                    transition={faceTransition}
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      applyLink();
                     }}
-                    placeholder="Paste or type a link"
-                    aria-label="Link address"
-                    inputMode="url"
-                    autoComplete="off"
-                    spellCheck={false}
-                    className="h-7 min-w-0 flex-1 rounded-control-xs bg-inset px-2 text-label leading-5 text-ink outline-none placeholder:text-ink-faint focus-visible:ring-2 focus-visible:ring-signal"
-                  />
-                  {formats.link && (
-                    <button type="button" aria-label="Remove link" onClick={() => applyLink(true)} className={toolButton}>
-                      <Unlink strokeWidth={1.75} />
+                    className="flex min-w-0 flex-1 items-center gap-1"
+                  >
+                    <button type="button" aria-label="Back to formatting" onClick={() => closeLink()} className={toolButton}>
+                      <ArrowLeft strokeWidth={1.75} />
                     </button>
-                  )}
-                  <button type="submit" aria-label="Apply link" className={`${toolButton} text-ink`}>
-                    <Check strokeWidth={2} />
-                  </button>
-                </motion.form>
-              )}
-            </AnimatePresence>
+                    <input
+                      ref={linkInputRef}
+                      value={linkDraft}
+                      onChange={(event) => setLinkDraft(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape") {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          closeLink();
+                        }
+                      }}
+                      placeholder="Paste or type a link"
+                      aria-label="Link address"
+                      inputMode="url"
+                      autoComplete="off"
+                      spellCheck={false}
+                      className="h-7 min-w-0 flex-1 rounded-control-xs bg-inset px-2 text-label leading-5 text-ink outline-none placeholder:text-ink-faint focus-visible:ring-2 focus-visible:ring-signal"
+                    />
+                    {formats.link && (
+                      <button type="button" aria-label="Remove link" onClick={() => applyLink(true)} className={toolButton}>
+                        <Unlink strokeWidth={1.75} />
+                      </button>
+                    )}
+                    <button type="submit" aria-label="Apply link" className={`${toolButton} text-ink`}>
+                      <Check strokeWidth={2} />
+                    </button>
+                  </motion.form>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         )}
         <div
