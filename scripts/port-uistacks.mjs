@@ -23,6 +23,9 @@
  *      explained where it is listed, and named in the file's header (NOTES).
  * It then writes the barrel file and docs/port-report.md, and fails if any old token or upstream name survives
  * outside the attribution header.
+ *
+ * Components Kiln has since rewritten are listed in REWRITTEN. The port skips them: it neither regenerates nor deletes
+ * them, keeps their line in the barrel, and lists them in the report with the reason.
  */
 
 import { execFileSync } from "node:child_process";
@@ -123,6 +126,14 @@ const FONT_PX = { 11: "micro", 12: "caption", 13: "label", 14: "body", 15: "body
 const FONT_NAMED = { xs: ["caption", 4], sm: ["body", 5], base: ["lead", 6] };
 const SPRINGS = { "420/34": "glide", "520/34": "snap", "600/18": "wobble" };
 
+/** Upstream files Kiln has rewritten, with why, one line each. Their Kiln copies are maintained by hand and keep an
+ * attribution header that says "Based on UI Stacks" (so the cleanup below, which matches "Ported from UI Stacks",
+ * would pass them by anyway). */
+const REWRITTEN = {
+  "overlays/tooltip.tsx":
+    "rebuilt on Floating UI in a layer that mounts where useLayerHost says, so a parent's overflow or stacking context can't clip it and it works inside a modal dialog; the tip follows the side it lands on.",
+};
+
 /** Per-file edits: colours that are not tokens upstream, upstream names in sample text, and fixes. Each `from` must
  * be found; every occurrence is replaced. */
 const OVERRIDES = {
@@ -132,6 +143,42 @@ const OVERRIDES = {
     ['import { springs } from "../../../../core/motion.js";', 'import { springs } from "../../../../core/motion.js";\nimport { layerHost } from "../../../../core/layer.js";'],
     ["createPortal(node, document.body)", "createPortal(node, layerHost(wrap.current).root ?? document.body)"],
     ["trigger inside `.dark` keeps the panel dark. */", "trigger inside `.dark` keeps the panel dark. In an open modal dialog it mounts in that dialog, so it stays clickable. */"],
+    // With `portal` the panel is placed from the viewport, so the trigger's wrapper needn't make a box: it is
+    // display: contents, and a trigger in a grid cell or positioned absolutely (a calendar event) keeps its layout.
+    [
+      "In an open modal dialog it mounts in that dialog, so it stays clickable. */",
+      "In an open modal dialog it mounts in that dialog, so it stays clickable.\n   *  The trigger's wrapper takes no box then, so a trigger in a grid cell or positioned absolutely keeps its layout. */",
+    ],
+    [
+      '    <div ref={wrap} onBlur={onBlur} onClick={toggle} onKeyDown={portal ? onTab : undefined} className="relative inline-flex">',
+      '    // With `portal` the wrapper takes no box (display: contents): the panel is placed from the viewport, and the\n    // trigger keeps its own place in a grid or an absolute layout. Inline, the panel is placed in the wrapper.\n    <div ref={wrap} onBlur={onBlur} onClick={toggle} onKeyDown={portal ? onTab : undefined} className={portal ? "contents" : "relative inline-flex"}>',
+    ],
+    // `padding`: list-like content cancelled the fixed 16 px with negative margins. "sm" is the 6 px inset of
+    // Porcelain's menus (DropdownMenu, Select), and "none" leaves it to the content.
+    [
+      'export type PopoverAlign = "start" | "center" | "end";',
+      'export type PopoverAlign = "start" | "center" | "end";\n/** Space around the body: "md" is 16 px; "sm" is 6 px, the inset of Porcelain\'s menus; "none" leaves it to the content. */\nexport type PopoverPadding = "md" | "sm" | "none";',
+    ],
+    [
+      "  width?: number;\n",
+      '  width?: number;\n  /** Space around the body: "md" (16 px) for text and forms, "sm" (6 px, the inset of Porcelain\'s menus) for a list of\n   *  rows such as snooze times, or "none" for content that brings its own, e.g. a full-bleed image. */\n  padding?: PopoverPadding;\n  /** Place the panel against this element instead of the trigger, e.g. the table row whose menu button opens it. The\n   *  trigger still opens and closes it and gets focus back; placement, flip, shift and the arrow follow the anchor. */\n  anchor?: RefObject<Element | null>;\n',
+    ],
+    ["  width = 320,\n", '  width = 320,\n  padding = "md",\n  anchor,\n'],
+    [
+      "const EDGE = 8; // kept free at the viewport edge\n",
+      'const EDGE = 8; // kept free at the viewport edge\n/** The body\'s padding, alone and under a title. */\nconst BODY: Record<PopoverPadding, readonly [string, string]> = {\n  md: ["p-4", "px-4 pb-4 pt-3"],\n  sm: ["p-1.5", "px-1.5 pb-1.5 pt-3"],\n  none: ["", ""],\n};\n',
+    ],
+    ['<div className={title || description ? "px-4 pb-4 pt-3" : "p-4"}>', "<div className={BODY[padding][title || description ? 1 : 0]}>"],
+    // `anchor`: the panel is placed against another element (like Radix's Popover.Anchor); the trigger still owns it.
+    [
+      "  // Preferred side unless only the other has room, aligned to the trigger and shifted to stay\n  // on screen; the arrow keeps pointing at the trigger's centre.",
+      "  // Preferred side unless only the other has room, aligned to the trigger (or `anchor`) and shifted to stay\n  // on screen; the arrow keeps pointing at its centre.",
+    ],
+    ["    const t0 = w?.firstElementChild;", "    const t0 = anchor?.current ?? w?.firstElementChild;"],
+    ["  }, [placement, align, avoidCollisions, portal]);", "  }, [placement, align, avoidCollisions, portal, anchor]);"],
+    // Reduced motion: the panel leaves at once, as Kiln's rule asks (the exit took 0.12 s even then).
+    ["  const from = reduce ?", "  // With reduced motion it only fades in, and it leaves at once.\n  const from = reduce ?"],
+    ["exit={{ ...from, transition: { duration: 0.12 } }}", "exit={{ ...from, transition: reduce ? { duration: 0 } : { duration: 0.12 } }}"],
   ],
   "actions/button.tsx": [
     ['round: "rounded-menu"', 'round: "rounded-control-lg"'],
@@ -375,18 +422,12 @@ const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([ty
     // Escape fix (as in donut-chart).
     ['} else if (e.key === "Escape") {\n      setActive(null);', '} else if (e.key === "Escape" && active !== null) {\n      e.preventDefault();\n      setActive(null);'],
   ],
-  // Escape fix (as in donut-chart): hiding the tooltip uses up the key, so a dialog around the trigger stays open.
-  "overlays/tooltip.tsx": [
-    [
-      '  useEffect(() => {\n    if (!open) return;\n    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);',
-      '  // Escape hides it, and is used up so a dialog around the trigger stays open.\n  useEffect(() => {\n    if (!open) return;\n    const onKey = (e: KeyboardEvent) => {\n      if (e.key !== "Escape") return;\n      e.preventDefault();\n      setOpen(false);\n    };',
-    ],
-  ],
 };
 
 /** Behaviour changes, added to the file's header so a reader of the source sees them. */
 const NOTES = {
-  "overlays/popover.tsx": "with `portal`, the panel mounts in the open modal dialog that holds the trigger, so it stays clickable there.",
+  "overlays/popover.tsx":
+    "with `portal`, the panel mounts in the open modal dialog that holds the trigger, so it stays clickable there, and the trigger's wrapper takes no box; `padding` and `anchor` props; with reduced motion it leaves at once.",
   "text-entry/search-input.tsx": "the Recent rows' remove control is pointer-only (accessibility fix, see the comment there).",
   "marketing/waitlist-form.tsx": "shareUrl defaults to an example.com placeholder.",
   "data-display/audio-player.tsx": "the timer-driven playhead never steps backwards (frame step clamped at 0).",
@@ -405,7 +446,6 @@ const NOTES = {
   "ai-chat/generation-progress.tsx": "with reduced motion the header's buttons leave at once, like the output panel (accessibility fix: no stale aria-controls). `AiSparkle`, the AI mark, is exported.",
   "charts/donut-chart.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
   "charts/grouped-bar.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
-  "overlays/tooltip.tsx": "hiding on Escape uses up the key, so a dialog around the trigger stays open.",
 };
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -612,10 +652,17 @@ function leftovers(code) {
 /* Run                                                                                              */
 /* ------------------------------------------------------------------------------------------------ */
 
-const files = walk(SRC).sort();
-// Clear out the previous UI Stacks port only. Components from other sources, named in their headers, stay.
+for (const rel of Object.keys(REWRITTEN)) {
+  if (!existsSync(join(OUT, rel))) throw new Error(`${rel} is in REWRITTEN, but Kiln's copy is missing from ${relative(ROOT, OUT)}.`);
+  if (!existsSync(join(SRC, rel))) console.warn(`${rel} is in REWRITTEN, but upstream no longer has it.`);
+}
+const files = walk(SRC)
+  .sort()
+  .filter((file) => !Object.hasOwn(REWRITTEN, relative(SRC, file)));
+// Clear out the previous UI Stacks port only. Components from other sources, named in their headers, and the ones
+// Kiln has rewritten stay.
 const fromUiStacks = (file) => /^\/\*![\s\S]*?Ported from UI Stacks \(/.test(readFileSync(file, "utf8").slice(0, 800));
-if (existsSync(OUT)) for (const file of walk(OUT)) if (fromUiStacks(file)) rmSync(file);
+if (existsSync(OUT)) for (const file of walk(OUT)) if (!Object.hasOwn(REWRITTEN, relative(OUT, file)) && fromUiStacks(file)) rmSync(file);
 const rows = [];
 let failed = false;
 
@@ -664,6 +711,12 @@ const specOf = (line) => line.match(/from\s+"([^"]+)"/)?.[1] ?? "";
 const ours = new Set(rows.map(({ rel }) => `./${rel.replace(/\.tsx$/, ".js")}`));
 const barrel = join(OUT, "index.ts");
 const others = existsSync(barrel) ? readFileSync(barrel, "utf8").split("\n").filter((l) => l.startsWith("export") && !ours.has(specOf(l)) && existsSync(join(OUT, specOf(l).replace(/\.js$/, ".tsx")))) : [];
+// A rewritten component keeps its line; it gets one if the barrel had lost it.
+const kept = new Set(others.map(specOf));
+for (const rel of Object.keys(REWRITTEN)) {
+  const spec = `./${rel.replace(/\.tsx$/, ".js")}`;
+  if (!kept.has(spec)) others.push(`export * from "${spec}";`);
+}
 writeFileSync(
   barrel,
   `// Every Porcelain component, one module each, so bundlers can drop what you don't import. Add a line for each new\n// module. scripts/port-uistacks.mjs rewrites only the lines of the components it ports.\n${[...barrelLines, ...others].sort((a, b) => specOf(a).localeCompare(specOf(b))).join("\n")}\n`,
@@ -674,6 +727,7 @@ const md = `# Port report
 
 Generated by \`scripts/port-uistacks.mjs\` from [UI Stacks](https://github.com/nazmijavier/uistacks) \`components/\` at commit \`${commit}\` (MIT).
 ${rows.length} components ported into \`packages/kiln/src/themes/${THEME}/components\`: the Porcelain theme.
+${Object.keys(REWRITTEN).length === 1 ? "One more was ported once and has" : `${Object.keys(REWRITTEN).length} more were ported once and have`} since been rewritten for Kiln (listed at the end).
 
 | | Count |
 | --- | --- |
@@ -718,6 +772,15 @@ ${collisions.map((c) => `- Left out of the barrel because another file owns the 
 ${rows
   .filter((r) => r.stats.fontNotes.length)
   .map((r) => r.stats.fontNotes.map((n) => `- \`${r.rel}\` ${n}`).join("\n"))
+  .join("\n")}
+
+## Rewritten for Kiln
+
+These began as ports and have since been rewritten by hand. The port does not regenerate or delete them, and keeps
+their line in the barrel. Each keeps its attribution header ("Based on UI Stacks").
+
+${Object.entries(REWRITTEN)
+  .map(([rel, why]) => `- \`${rel}\`: ${why}`)
   .join("\n")}
 `;
 writeFileSync(REPORT, md);

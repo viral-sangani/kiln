@@ -278,7 +278,8 @@ function moduleApi(file, publicNames) {
   const components = values.filter((v) => v.kind === "component");
   const propsTypes = new Set(components.map((c) => c.propsType));
   const header = /^\/\*![\s\S]*?\*\//.exec(src)?.[0] ?? "";
-  const portedFrom = /Ported from ([^(\n,]+?)\s*\(/.exec(header)?.[1];
+  // "Ported from X (" for a port; "Based on X (" for one Kiln has since rewritten.
+  const source = /(Ported from|Based on) ([^(\n,]+?)\s*\(/.exec(header);
   const license = /\b(MIT|Apache-2\.0|ISC|BSD-[23]-Clause)\b/.exec(header)?.[1];
   return {
     components: components.map((c) => ({ ...c, props: c.propsType ? (types.get(c.propsType)?.text ?? null) : null })),
@@ -288,7 +289,7 @@ function moduleApi(file, publicNames) {
       values: values.map((v) => v.name),
       types: [...types.values()].filter((t) => t.isPublic).map((t) => t.name),
     },
-    provenance: portedFrom ? `ported from ${portedFrom}${license ? ` (${license})` : ""}` : null,
+    provenance: source ? `${source[1].toLowerCase()} ${source[2]}${license ? ` (${license})` : ""}` : null,
   };
 }
 

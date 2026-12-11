@@ -1,16 +1,24 @@
 /*!
  * Kiln · Porcelain · Tooltip
- * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/overlays/tooltip.tsx @ 71248f2.
+ * Based on UI Stacks (https://github.com/nazmijavier/uistacks), components/overlays/tooltip.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
- * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
- * Also: hiding on Escape uses up the key, so a dialog around the trigger stays open.
+ * Rewritten for Kiln: Floating UI places the bubble (offset, flip, shift, arrow, autoUpdate) in a layer that mounts
+ * where useLayerHost says, so a parent's overflow or stacking context can't clip it and it works inside an open modal
+ * dialog; the tip follows the side it lands on and keeps pointing at the trigger when the bubble shifts; Escape is used
+ * up, so a dialog around the trigger stays open; with reduced motion it only fades, and leaves at once. Kept from UI
+ * Stacks: the props, the one-line label and the 240 px card, the shortcut chips, the rounded tip, the hover delay and
+ * grace period, opening on keyboard focus only, and hiding on a press. scripts/port-uistacks.mjs leaves this file alone.
  */
 "use client";
 
-import { cloneElement, useCallback, useEffect, useId, useRef, useState, type FocusEvent, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
+import { cloneElement, useEffect, useId, useLayoutEffect, useMemo, useRef, type CSSProperties, type FocusEvent, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { FloatingPortal, arrow as tipMiddleware, autoUpdate, flip, offset, shift, useDismiss, useFloating, useHover, useInteractions, type ElementProps } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
-import { springs } from "../../../../core/motion.js";
+import { durations, springs } from "../../../../core/motion.js";
+import { claimEscape, useLayerHost } from "../../../../core/layer.js";
+import { originOf, towardAnchor } from "../../../../core/menus.js";
+import { useControllableState } from "../../../../core/state.js";
 
 export type TooltipPlacement = "top" | "bottom" | "left" | "right";
 
@@ -21,38 +29,42 @@ export interface TooltipProps {
   title?: string;
   /** Keys shown as chips, e.g. ["⌘", "D"]. */
   shortcut?: string[];
-  /** Preferred side; it flips to the opposite side when the viewport has no room. */
+  /** Preferred side; it flips to the opposite side when the viewport has no room, and above or below when neither
+   *  side has, e.g. a 240 px card to the right of a trigger on a phone. */
   placement?: TooltipPlacement;
   /** "sm" is a one-line label; "md" is a 240 px card with a title. */
   size?: "sm" | "md";
+  /** The rounded tip that points at the trigger. */
   arrow?: boolean;
   /** Milliseconds of hover or keyboard focus before it opens. */
   delay?: number;
+  /** Controlled open state, e.g. to show it during an onboarding step. */
   open?: boolean;
+  /** Starting open state when uncontrolled. */
   defaultOpen?: boolean;
+  /** Called when it shows or hides, e.g. setOpen. */
   onOpenChange?: (open: boolean) => void;
+  /** Stops it showing, e.g. while a menu from the same button is open. */
   disabled?: boolean;
   /** One focusable element, such as a button or a link. It gets aria-describedby while the tooltip shows. */
   children: ReactElement<HTMLAttributes<HTMLElement>>;
+  /** Classes for the inline wrapper around the trigger. */
   className?: string;
 }
 
-const OPPOSITE = { top: "bottom", bottom: "top", left: "right", right: "left" } as const;
-const OFFSET = 10; // trigger to bubble, arrow included
-
-const SIDE: Record<TooltipPlacement, { pos: string; origin: string; from: { x?: number; y?: number } }> = {
-  top: { pos: "bottom-full left-1/2 mb-1 -translate-x-1/2 flex-col", origin: "origin-bottom", from: { y: 4 } },
-  bottom: { pos: "top-full left-1/2 mt-1 -translate-x-1/2 flex-col-reverse", origin: "origin-top", from: { y: -4 } },
-  left: { pos: "right-full top-1/2 mr-1 -translate-y-1/2 flex-row", origin: "origin-right", from: { x: 4 } },
-  right: { pos: "left-full top-1/2 ml-1 -translate-y-1/2 flex-row-reverse", origin: "origin-left", from: { x: -4 } },
-};
+const GAP = 4; // trigger to the tip's point, or to the bubble when there is no tip
+const TIP = 6; // how far the tip stands out of the bubble
+const EDGE = 8; // kept free at the viewport edge
+const GRACE = 120; // ms the pointer has to cross from the trigger onto the bubble
+/** The bubble's edge the tip sits on, for each side the bubble lands on. */
+const EDGE_OF = { top: "bottom", bottom: "top", left: "right", right: "left" } as const;
 
 // The kit's rounded tip, one drawing per side (it points at the trigger).
-const ARROW: Record<TooltipPlacement, { w: number; h: number; d: string; overlap: string }> = {
-  top: { w: 12, h: 6, d: "M0 0H12L7.41 4.59C6.63 5.37 5.37 5.37 4.59 4.59L0 0Z", overlap: "-mt-px" },
-  bottom: { w: 12, h: 6, d: "M0 6H12L7.41 1.41C6.63 0.63 5.37 0.63 4.59 1.41L0 6Z", overlap: "-mb-px" },
-  left: { w: 6, h: 12, d: "M0 0V12L4.59 7.41C5.37 6.63 5.37 5.37 4.59 4.59L0 0Z", overlap: "-ml-px" },
-  right: { w: 6, h: 12, d: "M6 0V12L1.41 7.41C0.63 6.63 0.63 5.37 1.41 4.59L6 0Z", overlap: "-mr-px" },
+const ARROW: Record<TooltipPlacement, { w: number; h: number; d: string }> = {
+  top: { w: 12, h: 6, d: "M0 0H12L7.41 4.59C6.63 5.37 5.37 5.37 4.59 4.59L0 0Z" },
+  bottom: { w: 12, h: 6, d: "M0 6H12L7.41 1.41C6.63 0.63 5.37 0.63 4.59 1.41L0 6Z" },
+  left: { w: 6, h: 12, d: "M0 0V12L4.59 7.41C5.37 6.63 5.37 5.37 4.59 4.59L0 0Z" },
+  right: { w: 6, h: 12, d: "M6 0V12L1.41 7.41C0.63 6.63 0.63 5.37 1.41 4.59L6 0Z" },
 };
 
 function Keys({ keys }: { keys: string[] }) {
@@ -70,6 +82,11 @@ function Keys({ keys }: { keys: string[] }) {
   );
 }
 
+/**
+ * A short hint for a control, with an optional shortcut, shown after a short hover or on keyboard focus. It renders in
+ * a layer above the page, so a clipping parent never cuts it off, and it describes its trigger while it shows. It is
+ * never the only name of a control: an icon button still needs its own aria-label.
+ */
 export function Tooltip({
   content,
   title,
@@ -87,127 +104,140 @@ export function Tooltip({
 }: TooltipProps) {
   const id = useId();
   const reduce = useReduceMotion();
-  const [inner, setInner] = useState(defaultOpen);
-  const open = !disabled && (openProp ?? inner);
-  const [side, setSide] = useState<TooltipPlacement>(placement);
-  const wrap = useRef<HTMLSpanElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [isOpen, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
+  const open = !disabled && isOpen;
+  const tipRef = useRef<SVGSVGElement>(null);
+  const focusTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const setOpen = useCallback(
-    (next: boolean) => {
-      setInner(next);
-      onOpenChange?.(next);
+  const floating = useFloating<HTMLSpanElement>({
+    open,
+    onOpenChange: (next, event, reason) => {
+      // Escape hides it, and is used up so a dialog around the trigger stays open.
+      claimEscape(event, reason);
+      clearTimeout(focusTimer.current);
+      setOpen(next);
     },
-    [onOpenChange]
+    placement,
+    strategy: "fixed",
+    middleware: [
+      offset(arrow ? GAP + TIP - 1 : GAP),
+      // The opposite side first; when neither has room (a card beside a trigger on a phone), above or below. Overflow
+      // along the side is shift's to fix, so it never sends a tip at the top edge to the side instead of below.
+      flip({ padding: EDGE, crossAxis: false, fallbackAxisSideDirection: "end" }),
+      shift({ padding: EDGE }),
+      // Kept off the bubble's rounded corners.
+      arrow && tipMiddleware({ element: tipRef, padding: size === "sm" ? 8 : 14 }),
+    ],
+    whileElementsMounted: autoUpdate,
+  });
+  const { refs, floatingStyles, context, middlewareData, update } = floating;
+  const side = floating.placement.split("-")[0] as TooltipPlacement;
+
+  // Hover opens it after `delay`; the grace period lets the pointer cross onto the bubble, which stays hoverable.
+  // Without `move`, a pointer resting on the trigger after a press or Escape leaves it hidden until it comes back.
+  const hover = useHover(context, { enabled: !disabled, mouseOnly: true, move: false, delay: { open: delay, close: GRACE } });
+  // A press on the trigger hides it, and so does one anywhere else.
+  const dismiss = useDismiss(context, { referencePress: true });
+  // Keyboard focus opens it after the same delay; a click that focuses the trigger does not.
+  const focus = useMemo<ElementProps>(
+    () => ({
+      reference: {
+        onFocus(event: FocusEvent<Element>) {
+          if (disabled || !(event.target as Element).matches(":focus-visible")) return;
+          clearTimeout(focusTimer.current);
+          const show = () => context.onOpenChange(true, event.nativeEvent, "focus");
+          if (delay > 0) focusTimer.current = setTimeout(show, delay);
+          else show();
+        },
+        onBlur(event: FocusEvent<Element>) {
+          clearTimeout(focusTimer.current);
+          context.onOpenChange(false, event.nativeEvent, "focus-out");
+        },
+      },
+    }),
+    [context, delay, disabled],
   );
-  const show = () => {
-    clearTimeout(timer.current);
-    if (!open) timer.current = setTimeout(() => setOpen(true), delay);
-  };
-  // A short grace period lets the pointer cross the gap onto the bubble (it stays hoverable).
-  const hide = (wait = 0) => {
-    clearTimeout(timer.current);
-    if (!open) return;
-    if (wait) timer.current = setTimeout(() => setOpen(false), wait);
-    else setOpen(false);
-  };
-  // Keyboard focus opens it; a click that focuses the trigger does not.
-  const onFocus = (e: FocusEvent<HTMLSpanElement>) => {
-    if ((e.target as HTMLElement).matches(":focus-visible")) show();
-  };
-
-  // Escape hides it, and is used up so a dialog around the trigger stays open.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, setOpen]);
+  const { getReferenceProps, getFloatingProps } = useInteractions([hover, dismiss, focus]);
+  const host = useLayerHost(refs.domReference, open);
 
   useEffect(() => {
-    const t = timer;
-    return () => clearTimeout(t.current);
+    const timer = focusTimer;
+    return () => clearTimeout(timer.current);
   }, []);
+  // The tip's box turns with the side, so measure again once it has (a `placement` change while it shows).
+  useLayoutEffect(() => {
+    if (open) update();
+  }, [open, side, update]);
 
-  // Viewport-aware flip: measure once the bubble mounts, then take the opposite side if the preferred one has no room.
-  const place = useCallback(
-    (node: HTMLSpanElement | null) => {
-      const t = wrap.current?.getBoundingClientRect();
-      if (!node || !t) return;
-      const onScreen = t.bottom > 0 && t.right > 0 && t.top < window.innerHeight && t.left < window.innerWidth;
-      if (!onScreen) return setSide(placement);
-      const room = {
-        top: t.top - node.offsetHeight - OFFSET,
-        bottom: window.innerHeight - t.bottom - node.offsetHeight - OFFSET,
-        left: t.left - node.offsetWidth - OFFSET,
-        right: window.innerWidth - t.right - node.offsetWidth - OFFSET,
-      };
-      const flip = OPPOSITE[placement];
-      setSide(room[placement] < 0 && room[flip] > room[placement] ? flip : placement);
-    },
-    [placement]
-  );
-
-  const at = SIDE[side];
+  const own = children.props["aria-describedby"];
+  const trigger = cloneElement(children, { "aria-describedby": open ? [own, id].filter(Boolean).join(" ") : own });
   const tip = ARROW[side];
-  const from = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, ...at.from };
+  const at = middlewareData.arrow;
+  const tipStyle: CSSProperties = { left: at?.x ?? "", top: at?.y ?? "", [EDGE_OF[side]]: 1 - TIP };
+  // The bubble grows out of the tip, wherever the shift has put it.
+  const vertical = side === "top" || side === "bottom";
+  const origin =
+    arrow && at && vertical && at.x != null
+      ? `${at.x + tip.w / 2}px ${side === "top" ? "100%" : "0%"}`
+      : arrow && at && !vertical && at.y != null
+        ? `${side === "left" ? "100%" : "0%"} ${at.y + tip.h / 2}px`
+        : originOf(side);
+  const from = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, ...towardAnchor(side, 4) };
   const keys = shortcut && shortcut.length > 0 ? <Keys keys={shortcut} /> : null;
 
   return (
-    <span
-      ref={wrap}
-      onMouseEnter={show}
-      onMouseLeave={() => hide(120)}
-      onFocus={onFocus}
-      onBlur={() => hide()}
-      onPointerDown={() => hide()}
-      className={`relative inline-flex ${className}`}
-    >
-      {cloneElement(children, { "aria-describedby": open ? id : children.props["aria-describedby"] })}
+    <span ref={refs.setReference} {...getReferenceProps()} className={`relative inline-flex ${className}`}>
+      {trigger}
       <AnimatePresence>
-        {open && (
-          <motion.span
-            ref={place}
-            id={id}
-            role="tooltip"
-            initial={from}
-            animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-            exit={{ ...from, transition: { duration: 0.12 } }}
-            transition={springs.snap}
-            className={`absolute z-50 flex items-center ${at.pos} ${at.origin}`}
-          >
-            <span
-              className={`flex bg-contrast text-on-contrast shadow-resting ${
-                size === "sm" ? "h-7 items-center gap-2 whitespace-nowrap rounded-chip px-2.5" : "w-[240px] flex-col gap-1 rounded-menu px-3 py-2.5"
-              }`}
+        {open && host.root && (
+          <FloatingPortal key="tooltip" root={host.root} preserveTabOrder={false}>
+            <div
+              ref={refs.setFloating}
+              id={id}
+              role="tooltip"
+              data-side={side}
+              style={floatingStyles}
+              {...getFloatingProps({ onPointerDown: (event) => context.onOpenChange(false, event.nativeEvent, "click") })}
+              className={`z-50 ${host.dark ? "dark" : ""}`}
             >
-              {size === "sm" ? (
-                <>
-                  <span className="text-caption font-medium leading-4">{content}</span>
-                  {keys}
-                </>
-              ) : (
-                <>
-                  {(title || keys) && (
-                    <span className="flex items-center gap-2">
-                      <span className="min-w-0 flex-1 text-label font-medium leading-5">{title}</span>
+              <motion.span
+                initial={from}
+                animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+                exit={{ ...from, transition: reduce ? { duration: 0 } : { duration: 0.12 } }}
+                transition={reduce ? { duration: durations.instant } : springs.snap}
+                style={{ transformOrigin: origin }}
+                className="relative flex"
+              >
+                <span
+                  className={`flex bg-contrast text-on-contrast shadow-resting ${
+                    size === "sm" ? "h-7 items-center gap-2 whitespace-nowrap rounded-chip px-2.5" : "w-[240px] max-w-[calc(100vw-16px)] flex-col gap-1 rounded-menu px-3 py-2.5"
+                  }`}
+                >
+                  {size === "sm" ? (
+                    <>
+                      <span className="text-caption font-medium leading-4">{content}</span>
                       {keys}
-                    </span>
+                    </>
+                  ) : (
+                    <>
+                      {(title || keys) && (
+                        <span className="flex items-center gap-2">
+                          <span className="min-w-0 flex-1 text-label font-medium leading-5">{title}</span>
+                          {keys}
+                        </span>
+                      )}
+                      <span className="text-caption leading-4 text-[color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparent)]">{content}</span>
+                    </>
                   )}
-                  <span className="text-caption leading-4 text-[color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparent)]">{content}</span>
-                </>
-              )}
-            </span>
-            {arrow && (
-              <svg width={tip.w} height={tip.h} viewBox={`0 0 ${tip.w} ${tip.h}`} aria-hidden className={`shrink-0 text-contrast ${tip.overlap}`}>
-                <path d={tip.d} fill="currentColor" />
-              </svg>
-            )}
-          </motion.span>
+                </span>
+                {arrow && (
+                  <svg ref={tipRef} width={tip.w} height={tip.h} viewBox={`0 0 ${tip.w} ${tip.h}`} aria-hidden style={tipStyle} className="absolute text-contrast">
+                    <path d={tip.d} fill="currentColor" />
+                  </svg>
+                )}
+              </motion.span>
+            </div>
+          </FloatingPortal>
         )}
       </AnimatePresence>
     </span>

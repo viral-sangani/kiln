@@ -1,6 +1,6 @@
 # Tooltip
 
-Porcelain theme · Overlays · component · ported from UI Stacks (MIT)
+Porcelain theme · Overlays · component · based on UI Stacks (MIT)
 
 A short hint with an optional shortcut that appears on hover or keyboard focus.
 
@@ -76,6 +76,10 @@ export default function TooltipDemo() {
 
 ### Tooltip
 
+A short hint for a control, with an optional shortcut, shown after a short hover or on keyboard focus. It renders in
+a layer above the page, so a clipping parent never cuts it off, and it describes its trigger while it shows. It is
+never the only name of a control: an icon button still needs its own aria-label.
+
 `Tooltip(props: TooltipProps)`. Defaults: `placement = "top"`, `size = "sm"`, `arrow = true`, `delay = 300`, `defaultOpen = false`, `disabled = false`, `className = ""`.
 
 ```ts
@@ -86,19 +90,26 @@ export interface TooltipProps {
   title?: string;
   /** Keys shown as chips, e.g. ["⌘", "D"]. */
   shortcut?: string[];
-  /** Preferred side; it flips to the opposite side when the viewport has no room. */
+  /** Preferred side; it flips to the opposite side when the viewport has no room, and above or below when neither
+   *  side has, e.g. a 240 px card to the right of a trigger on a phone. */
   placement?: TooltipPlacement;
   /** "sm" is a one-line label; "md" is a 240 px card with a title. */
   size?: "sm" | "md";
+  /** The rounded tip that points at the trigger. */
   arrow?: boolean;
   /** Milliseconds of hover or keyboard focus before it opens. */
   delay?: number;
+  /** Controlled open state, e.g. to show it during an onboarding step. */
   open?: boolean;
+  /** Starting open state when uncontrolled. */
   defaultOpen?: boolean;
+  /** Called when it shows or hides, e.g. setOpen. */
   onOpenChange?: (open: boolean) => void;
+  /** Stops it showing, e.g. while a menu from the same button is open. */
   disabled?: boolean;
   /** One focusable element, such as a button or a link. It gets aria-describedby while the tooltip shows. */
   children: ReactElement<HTMLAttributes<HTMLElement>>;
+  /** Classes for the inline wrapper around the trigger. */
   className?: string;
 }
 ```

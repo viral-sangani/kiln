@@ -1,0 +1,268 @@
+// Tooltip and Popover: where their layers mount, how they open and close, what they say to assistive tech, and the
+// parts of placement jsdom can show (it has no layout, so rects are stubbed where a test needs them). Escape inside a
+// modal dialog is checked for both in layers-in-modals.test.tsx.
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MotionConfig } from "motion/react";
+import { useRef, type ReactNode } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Button, Dialog, Popover, Tooltip, type PopoverPadding } from "@kiln/ui/porcelain";
+import { violations } from "./axe";
+
+const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
+/** Floating UI places in a microtask; focus moves in the next frame. */
+const flush = () => act(() => new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0))));
+const focus = async (el: HTMLElement) => {
+  await act(async () => el.focus());
+  await flush();
+};
+const click = async (el: Element) => {
+  await act(async () => {
+    fireEvent.click(el);
+  });
+  await flush();
+};
+const escape = async () => {
+  await act(async () => {
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+  });
+  await flush();
+};
+const rect = (left: number, top: number, width: number, height: number): DOMRect =>
+  ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
+/** With reduced motion a layer leaves at once: well before the 120 ms exit it plays otherwise. */
+const leavesAtOnce = (el: Element) => waitFor(() => expect(el.isConnected).toBe(false), { timeout: 100, interval: 5 });
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("Tooltip", () => {
+  it("renders in a layer outside a parent that clips, and passes axe open", async () => {
+    const { container } = still(
+      <div data-testid="clip" style={{ overflow: "hidden", width: 40, height: 40 }}>
+        <Tooltip content="Copies a link to this task" shortcut={["⌘", "L"]} delay={0}>
+          <Button variant="secondary">Copy link</Button>
+        </Tooltip>
+      </div>,
+    );
+    await focus(screen.getByRole("button", { name: "Copy link" }));
+    const tip = screen.getByRole("tooltip");
+    expect(tip.textContent).toContain("Copies a link to this task");
+    expect(screen.getByTestId("clip").contains(tip)).toBe(false);
+    expect(container.contains(tip)).toBe(false);
+    expect(document.body.contains(tip)).toBe(true);
+    expect(await violations(document.body)).toEqual([]);
+  });
+
+  it("mounts inside the open modal dialog that holds its trigger", async () => {
+    still(
+      <Dialog trigger={<Button>Edit task</Button>} title="Edit task">
+        <Tooltip content="Copies a link to this task" delay={0}>
+          <Button variant="secondary">Copy link</Button>
+        </Tooltip>
+      </Dialog>,
+    );
+    await click(screen.getByRole("button", { name: "Edit task" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit task" });
+    await focus(screen.getByRole("button", { name: "Copy link" }));
+    expect(dialog.contains(screen.getByRole("tooltip"))).toBe(true);
+    expect(await violations()).toEqual([]);
+  });
+
+  it("describes its trigger only while it shows, and keeps the trigger's own description", async () => {
+    still(
+      <>
+        <p id="plan-note">Your plan allows 3 links.</p>
+        <Tooltip content="Copies a link to this task" delay={0}>
+          <Button variant="secondary" aria-describedby="plan-note">
+            Copy link
+          </Button>
+        </Tooltip>
+      </>,
+    );
+    const button = screen.getByRole("button", { name: "Copy link" });
+    expect(button.getAttribute("aria-describedby")).toBe("plan-note");
+    await focus(button);
+    const tip = screen.getByRole("tooltip");
+    expect(button.getAttribute("aria-describedby")).toBe(`plan-note ${tip.id}`);
+    await escape();
+    expect(button.getAttribute("aria-describedby")).toBe("plan-note");
+    await leavesAtOnce(tip);
+  });
+
+  it("opens on hover after the delay, stays while the pointer is on it, and hides on a press", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      still(
+        <Tooltip content="Bold" shortcut={["⌘", "B"]} delay={300}>
+          <Button variant="secondary">B</Button>
+        </Tooltip>,
+      );
+      const wrapper = screen.getByRole("button", { name: "B" }).parentElement!;
+      fireEvent.mouseEnter(wrapper);
+      await act(async () => vi.advanceTimersByTime(250));
+      expect(screen.queryByRole("tooltip")).toBeNull();
+      await act(async () => vi.advanceTimersByTime(60));
+      const tip = screen.getByRole("tooltip");
+
+      // Leaving starts the grace period; reaching the bubble within it keeps it open.
+      fireEvent.mouseLeave(wrapper);
+      await act(async () => vi.advanceTimersByTime(60));
+      fireEvent.mouseEnter(tip);
+      await act(async () => vi.advanceTimersByTime(500));
+      expect(screen.getByRole("tooltip")).toBe(tip);
+
+      // Leaving the bubble hides it once the grace period is over.
+      fireEvent.mouseLeave(tip);
+      await act(async () => vi.advanceTimersByTime(200));
+      expect(screen.getByRole("button", { name: "B" }).getAttribute("aria-describedby")).toBeNull();
+
+      // A press on the trigger hides it at once.
+      fireEvent.mouseEnter(wrapper);
+      await act(async () => vi.advanceTimersByTime(310));
+      expect(screen.getByRole("button", { name: "B" }).getAttribute("aria-describedby")).not.toBeNull();
+      fireEvent.pointerDown(screen.getByRole("button", { name: "B" }));
+      expect(screen.getByRole("button", { name: "B" }).getAttribute("aria-describedby")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("flips to the other side when the preferred one has no room", async () => {
+    still(
+      <Tooltip content="Archive" delay={0} placement="top">
+        <Button variant="secondary">Archive</Button>
+      </Tooltip>,
+    );
+    const button = screen.getByRole("button", { name: "Archive" });
+    // jsdom's viewport has no size; Floating UI reads it from the root element.
+    const root = document.documentElement;
+    Object.defineProperties(root, { clientWidth: { configurable: true, value: 1024 }, clientHeight: { configurable: true, value: 768 } });
+    try {
+      // The wrapper is the trigger Floating UI measures: a few pixels below the viewport's top edge.
+      vi.spyOn(button.parentElement!, "getBoundingClientRect").mockReturnValue(rect(200, 2, 80, 28));
+      await focus(button);
+      await flush();
+      expect(screen.getByRole("tooltip").getAttribute("data-side")).toBe("bottom");
+    } finally {
+      delete (root as { clientWidth?: number }).clientWidth;
+      delete (root as { clientHeight?: number }).clientHeight;
+    }
+  });
+
+  it("with reduced motion, leaves at once", async () => {
+    still(
+      <Tooltip content="Archive" delay={0}>
+        <Button variant="secondary">Archive</Button>
+      </Tooltip>,
+    );
+    await focus(screen.getByRole("button", { name: "Archive" }));
+    const tip = screen.getByRole("tooltip");
+    await escape();
+    await leavesAtOnce(tip);
+  });
+});
+
+describe("Popover", () => {
+  const body = () => screen.getByText("Pick a time.").parentElement!;
+
+  for (const [padding, alone, titled] of [
+    ["md", "p-4", "px-4 pb-4 pt-3"],
+    ["sm", "p-1.5", "px-1.5 pb-1.5 pt-3"],
+    ["none", "", ""],
+  ] as const) {
+    it(`pads its body for padding="${padding}", with and without a title`, async () => {
+      const { unmount } = still(
+        <Popover padding={padding as PopoverPadding} aria-label="Snooze" trigger={<Button>Snooze</Button>}>
+          <p>Pick a time.</p>
+        </Popover>,
+      );
+      await click(screen.getByRole("button", { name: "Snooze" }));
+      expect(body().className).toBe(alone);
+      expect(await violations()).toEqual([]);
+      unmount();
+      still(
+        <Popover padding={padding as PopoverPadding} title="Snooze this thread" trigger={<Button>Snooze</Button>}>
+          <p>Pick a time.</p>
+        </Popover>,
+      );
+      await click(screen.getByRole("button", { name: "Snooze" }));
+      expect(body().className).toBe(titled);
+    });
+  }
+
+  it('pads with 16 px ("md") by default', async () => {
+    still(
+      <Popover aria-label="Snooze" trigger={<Button>Snooze</Button>}>
+        <p>Pick a time.</p>
+      </Popover>,
+    );
+    await click(screen.getByRole("button", { name: "Snooze" }));
+    expect(body().className).toBe("p-4");
+  });
+
+  function Anchored({ portal }: { portal: boolean }) {
+    const row = useRef<HTMLDivElement>(null);
+    return (
+      <div>
+        <div ref={row} data-testid="row">
+          Invoice INV-2049
+        </div>
+        <Popover portal={portal} anchor={row} title="Invoice actions" trigger={<Button>More</Button>}>
+          <Button>Duplicate</Button>
+        </Popover>
+      </div>
+    );
+  }
+
+  for (const portal of [false, true]) {
+    it(`places the panel against \`anchor\`, not the trigger${portal ? ", in a portal" : ""}`, async () => {
+      still(<Anchored portal={portal} />);
+      const trigger = screen.getByRole("button", { name: "More" });
+      vi.spyOn(trigger, "getBoundingClientRect").mockReturnValue(rect(100, 40, 40, 32));
+      vi.spyOn(screen.getByTestId("row"), "getBoundingClientRect").mockReturnValue(rect(400, 200, 100, 40));
+      await focus(trigger);
+      await click(trigger);
+      const panel = screen.getByRole("dialog", { name: "Invoice actions" });
+      // Centred under the anchor (400 + 100 / 2; jsdom gives the panel no width) and 10 px below it (240 + 10).
+      expect(panel.style.left).toBe("450px");
+      expect(panel.style.top).toBe("250px");
+      expect(trigger.getAttribute("aria-expanded")).toBe("true");
+      // Focus moved in; Escape closes it and hands focus back to the trigger, which also toggles it.
+      await waitFor(() => expect(panel.contains(document.activeElement)).toBe(true));
+      await escape();
+      await waitFor(() => expect(panel.isConnected).toBe(false));
+      expect(document.activeElement).toBe(trigger);
+      await click(trigger);
+      expect(screen.getByRole("dialog", { name: "Invoice actions" })).toBeTruthy();
+      await click(trigger);
+      await waitFor(() => expect(screen.queryByRole("dialog", { name: "Invoice actions" })).toBeNull());
+    });
+  }
+
+  it("with `portal`, its wrapper takes no box, so the trigger keeps its own layout", async () => {
+    still(
+      <>
+        <Popover portal aria-label="Event" trigger={<Button>Standup</Button>}>
+          <p>9:30 – 9:45</p>
+        </Popover>
+        <Popover aria-label="Note" trigger={<Button>Note</Button>}>
+          <p>Bring the numbers.</p>
+        </Popover>
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Standup" }).parentElement!.className).toBe("contents");
+    // Inline, the panel is placed inside the wrapper, which stays a positioned box.
+    expect(screen.getByRole("button", { name: "Note" }).parentElement!.className).toBe("relative inline-flex");
+  });
+
+  it("with reduced motion, leaves at once", async () => {
+    still(
+      <Popover portal aria-label="Snooze" trigger={<Button>Snooze</Button>}>
+        <p>Pick a time.</p>
+      </Popover>,
+    );
+    await click(screen.getByRole("button", { name: "Snooze" }));
+    const panel = screen.getByRole("dialog", { name: "Snooze" });
+    await escape();
+    await leavesAtOnce(panel);
+  });
+});
