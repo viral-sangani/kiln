@@ -570,7 +570,8 @@ function SubMenu({ entry }: { entry: DropdownMenuSub }) {
   const hover = useHover(context, { enabled: !entry.disabled, delay: { open: 75 }, handleClose: safePolygon({ blockPointerEvents: true }) });
   const click = useClick(context, { event: "mousedown", toggle: false, ignoreMouse: true });
   const role = useRole(context, { role: "menu" });
-  const dismiss = useDismiss(context, { bubbles: true });
+  // A press outside closes the whole tree; Escape stays at this level, so it must not bubble to the parent menu.
+  const dismiss = useDismiss(context, { bubbles: { escapeKey: false, outsidePress: true } });
   const nav = useListNavigation(context, { listRef: elementsRef, activeIndex, nested: true, onNavigate: setActiveIndex, loop: store.loop });
   const typeahead = useTypeahead(context, { listRef: labelsRef, activeIndex, onMatch: open ? setActiveIndex : undefined });
   // Typeahead belongs to the open submenu's own rows, not to the row that opened it.

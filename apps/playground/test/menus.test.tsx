@@ -148,6 +148,23 @@ describe("Dropdown menu", () => {
     expect(focused()).toBe(trigger);
   });
 
+  it("closes only the open submenu on Escape, returning to its row; a second Escape closes the menu", async () => {
+    render(<FileMenu />);
+    const trigger = screen.getByRole("button", { name: "File" });
+    await key(trigger, "ArrowDown");
+    for (let i = 0; i < 2; i++) await key(focused(), "ArrowDown");
+    const moveRow = screen.getByRole("menuitem", { name: "Move to" });
+    await key(moveRow, "ArrowRight");
+    expect(screen.getAllByRole("menu")).toHaveLength(2);
+    await key(focused(), "Escape");
+    expect(screen.getAllByRole("menu")).toHaveLength(1);
+    expect(moveRow.getAttribute("aria-expanded")).toBe("false");
+    expect(focused()).toBe(moveRow);
+    await key(focused(), "Escape");
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(focused()).toBe(trigger);
+  });
+
   it("toggles checkbox rows and picks radio rows without closing", async () => {
     render(<FileMenu />);
     await key(screen.getByRole("button", { name: "File" }), "Enter");

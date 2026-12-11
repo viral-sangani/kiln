@@ -279,6 +279,43 @@ describe("A layer inside a Drawer", () => {
   }
 });
 
+describe("A submenu inside a Dialog", () => {
+  it("closes one level per Escape: the submenu, the menu, then the dialog", async () => {
+    const items = [
+      { id: "copy", label: "Copy link" },
+      { type: "sub" as const, id: "move", label: "Move to", items: [{ id: "drafts", label: "Drafts" }] },
+    ];
+    inModal("dialog", <DropdownMenu trigger={<Button variant="secondary">More</Button>} items={items} />);
+    const opener = button("Edit task");
+    await focus(opener);
+    await click(opener);
+    const modal = screen.getByRole("dialog", { name: "Edit task" });
+    await focus(button("More"));
+    await keyDown(button("More"), "ArrowDown");
+    await keyDown(document.activeElement!, "ArrowDown");
+    const moveRow = screen.getByRole("menuitem", { name: "Move to" });
+    expect(document.activeElement).toBe(moveRow);
+    await keyDown(moveRow, "ArrowRight");
+    const menus = screen.getAllByRole("menu");
+    expect(menus).toHaveLength(2);
+    expect(menus.every((menu) => modal.contains(menu))).toBe(true);
+
+    expect(await escape()).toBe(true);
+    await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(1));
+    expect(modal.hasAttribute("open")).toBe(true);
+    await waitFor(() => expect(document.activeElement).toBe(moveRow));
+
+    expect(await escape()).toBe(true);
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    expect(modal.hasAttribute("open")).toBe(true);
+    await waitFor(() => expect(document.activeElement).toBe(button("More")));
+
+    await escape();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Edit task" })).toBeNull());
+    expect(document.activeElement).toBe(opener);
+  });
+});
+
 const MONTHS = ["Jul", "Aug", "Sep", "Oct"];
 const SHARES = [
   { label: "Wind", value: 34 },
@@ -369,4 +406,5 @@ describe("The App shell's nav drawer", () => {
     await escape();
     expect(drawerOpen()).toBe(false);
   });
+
 });
