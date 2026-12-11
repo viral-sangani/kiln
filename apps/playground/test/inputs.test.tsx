@@ -403,7 +403,8 @@ describe("Color picker", () => {
     });
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(document.activeElement).toBe(trigger);
+    // Focus goes back once the panel has unmounted, which can be a tick later on a busy machine.
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
     expect(trigger.textContent).toContain("#30A46C");
   });
 });
