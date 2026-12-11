@@ -1,11 +1,11 @@
-// Tooltip: where its layer mounts, how it opens and closes, what it says to assistive tech, and the parts of placement
-// jsdom can show (it has no layout, so rects are stubbed where a test needs them). Escape inside a modal dialog is
-// checked in layers-in-modals.test.tsx.
+// Tooltip and Popover: where their layers mount, how they open and close, what they say to assistive tech, and the
+// parts of placement jsdom can show (it has no layout, so rects are stubbed where a test needs them). Escape inside a
+// modal dialog is checked for both in layers-in-modals.test.tsx.
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Button, Dialog, Tooltip } from "@kiln/ui/porcelain";
+import { Button, Dialog, Popover, Tooltip, type PopoverPadding } from "@kiln/ui/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -158,5 +158,111 @@ describe("Tooltip", () => {
     const tip = screen.getByRole("tooltip");
     await escape();
     await leavesAtOnce(tip);
+  });
+});
+
+describe("Popover", () => {
+  const body = () => screen.getByText("Pick a time.").parentElement!;
+
+  for (const [padding, alone, titled] of [
+    ["md", "p-4", "px-4 pb-4 pt-3"],
+    ["sm", "p-1.5", "px-1.5 pb-1.5 pt-3"],
+    ["none", "", ""],
+  ] as const) {
+    it(`pads its body for padding="${padding}", with and without a title`, async () => {
+      const { unmount } = still(
+        <Popover padding={padding as PopoverPadding} aria-label="Snooze" trigger={<Button>Snooze</Button>}>
+          <p>Pick a time.</p>
+        </Popover>,
+      );
+      await click(screen.getByRole("button", { name: "Snooze" }));
+      expect(body().className).toBe(alone);
+      expect(await violations()).toEqual([]);
+      unmount();
+      still(
+        <Popover padding={padding as PopoverPadding} title="Snooze this thread" trigger={<Button>Snooze</Button>}>
+          <p>Pick a time.</p>
+        </Popover>,
+      );
+      await click(screen.getByRole("button", { name: "Snooze" }));
+      expect(body().className).toBe(titled);
+    });
+  }
+
+  it('pads with 16 px ("md") by default', async () => {
+    still(
+      <Popover aria-label="Snooze" trigger={<Button>Snooze</Button>}>
+        <p>Pick a time.</p>
+      </Popover>,
+    );
+    await click(screen.getByRole("button", { name: "Snooze" }));
+    expect(body().className).toBe("p-4");
+  });
+
+  function Anchored({ portal }: { portal: boolean }) {
+    const row = useRef<HTMLDivElement>(null);
+    return (
+      <div>
+        <div ref={row} data-testid="row">
+          Invoice INV-2049
+        </div>
+        <Popover portal={portal} anchor={row} title="Invoice actions" trigger={<Button>More</Button>}>
+          <Button>Duplicate</Button>
+        </Popover>
+      </div>
+    );
+  }
+
+  for (const portal of [false, true]) {
+    it(`places the panel against \`anchor\`, not the trigger${portal ? ", in a portal" : ""}`, async () => {
+      still(<Anchored portal={portal} />);
+      const trigger = screen.getByRole("button", { name: "More" });
+      vi.spyOn(trigger, "getBoundingClientRect").mockReturnValue(rect(100, 40, 40, 32));
+      vi.spyOn(screen.getByTestId("row"), "getBoundingClientRect").mockReturnValue(rect(400, 200, 100, 40));
+      await focus(trigger);
+      await click(trigger);
+      const panel = screen.getByRole("dialog", { name: "Invoice actions" });
+      // Centred under the anchor (400 + 100 / 2; jsdom gives the panel no width) and 10 px below it (240 + 10).
+      expect(panel.style.left).toBe("450px");
+      expect(panel.style.top).toBe("250px");
+      expect(trigger.getAttribute("aria-expanded")).toBe("true");
+      // Focus moved in; Escape closes it and hands focus back to the trigger, which also toggles it.
+      await waitFor(() => expect(panel.contains(document.activeElement)).toBe(true));
+      await escape();
+      await waitFor(() => expect(panel.isConnected).toBe(false));
+      expect(document.activeElement).toBe(trigger);
+      await click(trigger);
+      expect(screen.getByRole("dialog", { name: "Invoice actions" })).toBeTruthy();
+      await click(trigger);
+      await waitFor(() => expect(screen.queryByRole("dialog", { name: "Invoice actions" })).toBeNull());
+    });
+  }
+
+  it("with `portal`, its wrapper takes no box, so the trigger keeps its own layout", async () => {
+    still(
+      <>
+        <Popover portal aria-label="Event" trigger={<Button>Standup</Button>}>
+          <p>9:30 – 9:45</p>
+        </Popover>
+        <Popover aria-label="Note" trigger={<Button>Note</Button>}>
+          <p>Bring the numbers.</p>
+        </Popover>
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Standup" }).parentElement!.className).toBe("contents");
+    // Inline, the panel is placed inside the wrapper, which stays a positioned box.
+    expect(screen.getByRole("button", { name: "Note" }).parentElement!.className).toBe("relative inline-flex");
+  });
+
+  it("with reduced motion, leaves at once", async () => {
+    still(
+      <Popover portal aria-label="Snooze" trigger={<Button>Snooze</Button>}>
+        <p>Pick a time.</p>
+      </Popover>,
+    );
+    await click(screen.getByRole("button", { name: "Snooze" }));
+    const panel = screen.getByRole("dialog", { name: "Snooze" });
+    await escape();
+    await leavesAtOnce(panel);
   });
 });

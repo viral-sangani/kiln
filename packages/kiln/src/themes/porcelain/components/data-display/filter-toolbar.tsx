@@ -349,6 +349,7 @@ export function FilterToolbar({
                 <Popover
                   portal
                   width={248}
+                  padding="sm"
                   aria-label={`${field.label} filter`}
                   onOpenChange={(open) => {
                     setEditing(open ? id : null);
@@ -362,9 +363,7 @@ export function FilterToolbar({
                     </button>
                   }
                 >
-                  <div className="-m-2.5">
-                    <ValueList field={field} values={values} onChange={(next) => setField(id, next)} locale={locale} />
-                  </div>
+                  <ValueList field={field} values={values} onChange={(next) => setField(id, next)} locale={locale} />
                 </Popover>
                 <button
                   type="button"
@@ -383,6 +382,7 @@ export function FilterToolbar({
           <Popover
             portal
             width={248}
+            padding="sm"
             aria-label={stepField ? `${stepField.label} filter` : "Add filter"}
             onOpenChange={(open) => {
               if (!open) {
@@ -396,7 +396,7 @@ export function FilterToolbar({
               </Button>
             }
           >
-            <div ref={stepList} className="-m-2.5">
+            <div ref={stepList}>
               {stepField ? (
                 <>
                   <div className="mb-1 flex items-center gap-1 border-b border-line-soft pb-1.5">

@@ -143,6 +143,42 @@ const OVERRIDES = {
     ['import { springs } from "../../../../core/motion.js";', 'import { springs } from "../../../../core/motion.js";\nimport { layerHost } from "../../../../core/layer.js";'],
     ["createPortal(node, document.body)", "createPortal(node, layerHost(wrap.current).root ?? document.body)"],
     ["trigger inside `.dark` keeps the panel dark. */", "trigger inside `.dark` keeps the panel dark. In an open modal dialog it mounts in that dialog, so it stays clickable. */"],
+    // With `portal` the panel is placed from the viewport, so the trigger's wrapper needn't make a box: it is
+    // display: contents, and a trigger in a grid cell or positioned absolutely (a calendar event) keeps its layout.
+    [
+      "In an open modal dialog it mounts in that dialog, so it stays clickable. */",
+      "In an open modal dialog it mounts in that dialog, so it stays clickable.\n   *  The trigger's wrapper takes no box then, so a trigger in a grid cell or positioned absolutely keeps its layout. */",
+    ],
+    [
+      '    <div ref={wrap} onBlur={onBlur} onClick={toggle} onKeyDown={portal ? onTab : undefined} className="relative inline-flex">',
+      '    // With `portal` the wrapper takes no box (display: contents): the panel is placed from the viewport, and the\n    // trigger keeps its own place in a grid or an absolute layout. Inline, the panel is placed in the wrapper.\n    <div ref={wrap} onBlur={onBlur} onClick={toggle} onKeyDown={portal ? onTab : undefined} className={portal ? "contents" : "relative inline-flex"}>',
+    ],
+    // `padding`: list-like content cancelled the fixed 16 px with negative margins. "sm" is the 6 px inset of
+    // Porcelain's menus (DropdownMenu, Select), and "none" leaves it to the content.
+    [
+      'export type PopoverAlign = "start" | "center" | "end";',
+      'export type PopoverAlign = "start" | "center" | "end";\n/** Space around the body: "md" is 16 px; "sm" is 6 px, the inset of Porcelain\'s menus; "none" leaves it to the content. */\nexport type PopoverPadding = "md" | "sm" | "none";',
+    ],
+    [
+      "  width?: number;\n",
+      '  width?: number;\n  /** Space around the body: "md" (16 px) for text and forms, "sm" (6 px, the inset of Porcelain\'s menus) for a list of\n   *  rows such as snooze times, or "none" for content that brings its own, e.g. a full-bleed image. */\n  padding?: PopoverPadding;\n  /** Place the panel against this element instead of the trigger, e.g. the table row whose menu button opens it. The\n   *  trigger still opens and closes it and gets focus back; placement, flip, shift and the arrow follow the anchor. */\n  anchor?: RefObject<Element | null>;\n',
+    ],
+    ["  width = 320,\n", '  width = 320,\n  padding = "md",\n  anchor,\n'],
+    [
+      "const EDGE = 8; // kept free at the viewport edge\n",
+      'const EDGE = 8; // kept free at the viewport edge\n/** The body\'s padding, alone and under a title. */\nconst BODY: Record<PopoverPadding, readonly [string, string]> = {\n  md: ["p-4", "px-4 pb-4 pt-3"],\n  sm: ["p-1.5", "px-1.5 pb-1.5 pt-3"],\n  none: ["", ""],\n};\n',
+    ],
+    ['<div className={title || description ? "px-4 pb-4 pt-3" : "p-4"}>', "<div className={BODY[padding][title || description ? 1 : 0]}>"],
+    // `anchor`: the panel is placed against another element (like Radix's Popover.Anchor); the trigger still owns it.
+    [
+      "  // Preferred side unless only the other has room, aligned to the trigger and shifted to stay\n  // on screen; the arrow keeps pointing at the trigger's centre.",
+      "  // Preferred side unless only the other has room, aligned to the trigger (or `anchor`) and shifted to stay\n  // on screen; the arrow keeps pointing at its centre.",
+    ],
+    ["    const t0 = w?.firstElementChild;", "    const t0 = anchor?.current ?? w?.firstElementChild;"],
+    ["  }, [placement, align, avoidCollisions, portal]);", "  }, [placement, align, avoidCollisions, portal, anchor]);"],
+    // Reduced motion: the panel leaves at once, as Kiln's rule asks (the exit took 0.12 s even then).
+    ["  const from = reduce ?", "  // With reduced motion it only fades in, and it leaves at once.\n  const from = reduce ?"],
+    ["exit={{ ...from, transition: { duration: 0.12 } }}", "exit={{ ...from, transition: reduce ? { duration: 0 } : { duration: 0.12 } }}"],
   ],
   "actions/button.tsx": [
     ['round: "rounded-menu"', 'round: "rounded-control-lg"'],
@@ -274,7 +310,8 @@ const OVERRIDES = {
 
 /** Behaviour changes, added to the file's header so a reader of the source sees them. */
 const NOTES = {
-  "overlays/popover.tsx": "with `portal`, the panel mounts in the open modal dialog that holds the trigger, so it stays clickable there.",
+  "overlays/popover.tsx":
+    "with `portal`, the panel mounts in the open modal dialog that holds the trigger, so it stays clickable there, and the trigger's wrapper takes no box; `padding` and `anchor` props; with reduced motion it leaves at once.",
   "text-entry/search-input.tsx": "the Recent rows' remove control is pointer-only (accessibility fix, see the comment there).",
   "marketing/waitlist-form.tsx": "shareUrl defaults to an example.com placeholder.",
   "data-display/audio-player.tsx": "the timer-driven playhead never steps backwards (frame step clamped at 0).",

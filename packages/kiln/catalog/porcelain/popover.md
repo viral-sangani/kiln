@@ -48,10 +48,11 @@ export default function PopoverDemo() {
           showClose
           align="end"
           width={300}
+          padding="sm"
           portal
         >
           {({ close }) => (
-            <ul className="-mx-2 flex flex-col gap-0.5">
+            <ul className="flex flex-col gap-0.5">
               {SNOOZE_TIMES.map((t) => (
                 <li key={t.id}>
                   <button
@@ -60,7 +61,7 @@ export default function PopoverDemo() {
                       setSnoozed(t);
                       close();
                     }}
-                    className="flex h-9 w-full items-center justify-between gap-3 rounded-control-sm px-2 text-left text-body text-ink outline-none transition-colors hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal"
+                    className="flex h-9 w-full items-center justify-between gap-3 rounded-control-sm px-2.5 text-left text-body text-ink outline-none transition-colors hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal"
                   >
                     <span>{t.label}</span>
                     <span className="text-label tabular-nums text-ink-muted">{t.when}</span>
@@ -90,7 +91,7 @@ export default function PopoverDemo() {
 
 ### Popover
 
-`Popover(props: PopoverProps)`. Defaults: `showClose = false`, `placement = "bottom"`, `align = "center"`, `avoidCollisions = true`, `portal = false`, `width = 320`, `arrow = true`, `defaultOpen = false`, `autoFocus = true`, `disabled = false`, `className = ""`.
+`Popover(props: PopoverProps)`. Defaults: `showClose = false`, `placement = "bottom"`, `align = "center"`, `avoidCollisions = true`, `portal = false`, `width = 320`, `padding = "md"`, `arrow = true`, `defaultOpen = false`, `autoFocus = true`, `disabled = false`, `className = ""`.
 
 ```ts
 export interface PopoverProps {
@@ -111,10 +112,17 @@ export interface PopoverProps {
   avoidCollisions?: boolean;
   /** Render the panel in `document.body` with fixed positioning, so a parent with `overflow: hidden` or its own
    *  stacking context can't clip or cover it. Tab still walks trigger → panel → the control after the trigger, and a
-   *  trigger inside `.dark` keeps the panel dark. In an open modal dialog it mounts in that dialog, so it stays clickable. */
+   *  trigger inside `.dark` keeps the panel dark. In an open modal dialog it mounts in that dialog, so it stays clickable.
+   *  The trigger's wrapper takes no box then, so a trigger in a grid cell or positioned absolutely keeps its layout. */
   portal?: boolean;
   /** Panel width in px, never wider than the viewport minus 16. */
   width?: number;
+  /** Space around the body: "md" (16 px) for text and forms, "sm" (6 px, the inset of Porcelain's menus) for a list of
+   *  rows such as snooze times, or "none" for content that brings its own, e.g. a full-bleed image. */
+  padding?: PopoverPadding;
+  /** Place the panel against this element instead of the trigger, e.g. the table row whose menu button opens it. The
+   *  trigger still opens and closes it and gets focus back; placement, flip, shift and the arrow follow the anchor. */
+  anchor?: RefObject<Element | null>;
   arrow?: boolean;
   open?: boolean;
   defaultOpen?: boolean;
@@ -137,6 +145,9 @@ export interface PopoverProps {
 export type PopoverPlacement = "top" | "bottom";
 
 export type PopoverAlign = "start" | "center" | "end";
+
+/** Space around the body: "md" is 16 px; "sm" is 6 px, the inset of Porcelain's menus; "none" leaves it to the content. */
+export type PopoverPadding = "md" | "sm" | "none";
 
 export interface PopoverApi {
   /** Closes the popover and hands focus back to the trigger. */

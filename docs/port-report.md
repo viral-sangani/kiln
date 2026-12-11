@@ -13,7 +13,7 @@ One more was ported once and has since been rewritten for Kiln (listed at the en
 | Arbitrary `[var(--…)]` values turned into theme utilities | 311 |
 | Radii mapped to radius tokens | 133 |
 | Font sizes mapped to type tokens | 372 |
-| Per-file edits (colours, upstream names, fixes) | 40 |
+| Per-file edits (colours, upstream names, fixes) | 52 |
 
 ## Files
 
@@ -76,7 +76,7 @@ One more was ported once and has since been rewritten for Kiln (listed at the en
 | `navigation/pagination.tsx` | 9 | 24 | 7 | 2 | 7 | 1 | yes | 0 |  |
 | `navigation/tabs.tsx` | 7 | 13 | 4 | 5 | 3 | 1 | yes | 0 | #000 |
 | `navigation/tree-view.tsx` | 3 | 17 | 2 | 2 | 2 | 0 | yes | 0 |  |
-| `overlays/popover.tsx` | 4 | 10 | 3 | 1 | 3 | 1 | yes | 3 |  |
+| `overlays/popover.tsx` | 4 | 10 | 3 | 1 | 3 | 1 | yes | 15 |  |
 | `text-entry/chip-input.tsx` | 10 | 21 | 7 | 3 | 8 | 1 | yes | 0 |  |
 | `text-entry/copy-field.tsx` | 8 | 12 | 7 | 1 | 5 | 1 | yes | 0 |  |
 | `text-entry/currency-input.tsx` | 9 | 20 | 7 | 4 | 9 | 1 | yes | 0 | #012169 #fff #c8102e #b22234 #3c3b6e #003399 #ffcc00 #d52b1e #bc002d #006847 #ce1126 #8c6a3b |
@@ -93,7 +93,7 @@ One more was ported once and has since been rewritten for Kiln (listed at the en
 
 ## Behaviour changes
 
-- `overlays/popover.tsx`: with `portal`, the panel mounts in the open modal dialog that holds the trigger, so it stays clickable there.
+- `overlays/popover.tsx`: with `portal`, the panel mounts in the open modal dialog that holds the trigger, so it stays clickable there, and the trigger's wrapper takes no box; `padding` and `anchor` props; with reduced motion it leaves at once.
 - `text-entry/search-input.tsx`: the Recent rows' remove control is pointer-only (accessibility fix, see the comment there).
 - `marketing/waitlist-form.tsx`: shareUrl defaults to an example.com placeholder.
 - `data-display/audio-player.tsx`: the timer-driven playhead never steps backwards (frame step clamped at 0).

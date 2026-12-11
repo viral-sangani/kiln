@@ -3,7 +3,7 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/overlays/popover.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
- * Also: with `portal`, the panel mounts in the open modal dialog that holds the trigger, so it stays clickable there.
+ * Also: with `portal`, the panel mounts in the open modal dialog that holds the trigger, so it stays clickable there, and the trigger's wrapper takes no box; `padding` and `anchor` props; with reduced motion it leaves at once.
  */
 "use client";
 
@@ -35,6 +35,8 @@ const noSubscribe = () => () => {};
 
 export type PopoverPlacement = "top" | "bottom";
 export type PopoverAlign = "start" | "center" | "end";
+/** Space around the body: "md" is 16 px; "sm" is 6 px, the inset of Porcelain's menus; "none" leaves it to the content. */
+export type PopoverPadding = "md" | "sm" | "none";
 
 export interface PopoverApi {
   /** Closes the popover and hands focus back to the trigger. */
@@ -59,10 +61,17 @@ export interface PopoverProps {
   avoidCollisions?: boolean;
   /** Render the panel in `document.body` with fixed positioning, so a parent with `overflow: hidden` or its own
    *  stacking context can't clip or cover it. Tab still walks trigger → panel → the control after the trigger, and a
-   *  trigger inside `.dark` keeps the panel dark. In an open modal dialog it mounts in that dialog, so it stays clickable. */
+   *  trigger inside `.dark` keeps the panel dark. In an open modal dialog it mounts in that dialog, so it stays clickable.
+   *  The trigger's wrapper takes no box then, so a trigger in a grid cell or positioned absolutely keeps its layout. */
   portal?: boolean;
   /** Panel width in px, never wider than the viewport minus 16. */
   width?: number;
+  /** Space around the body: "md" (16 px) for text and forms, "sm" (6 px, the inset of Porcelain's menus) for a list of
+   *  rows such as snooze times, or "none" for content that brings its own, e.g. a full-bleed image. */
+  padding?: PopoverPadding;
+  /** Place the panel against this element instead of the trigger, e.g. the table row whose menu button opens it. The
+   *  trigger still opens and closes it and gets focus back; placement, flip, shift and the arrow follow the anchor. */
+  anchor?: RefObject<Element | null>;
   arrow?: boolean;
   open?: boolean;
   defaultOpen?: boolean;
@@ -80,6 +89,12 @@ export interface PopoverProps {
 
 const GAP = 10; // trigger to panel, arrow included
 const EDGE = 8; // kept free at the viewport edge
+/** The body's padding, alone and under a title. */
+const BODY: Record<PopoverPadding, readonly [string, string]> = {
+  md: ["p-4", "px-4 pb-4 pt-3"],
+  sm: ["p-1.5", "px-1.5 pb-1.5 pt-3"],
+  none: ["", ""],
+};
 const spring = springs.snap;
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
 /** Every open panel, with the wrapper of the trigger that owns it. */
@@ -115,6 +130,8 @@ export function Popover({
   avoidCollisions = true,
   portal = false,
   width = 320,
+  padding = "md",
+  anchor,
   arrow = true,
   open: openProp,
   defaultOpen = false,
@@ -168,12 +185,12 @@ export function Popover({
     [setOpen]
   );
 
-  // Preferred side unless only the other has room, aligned to the trigger and shifted to stay
-  // on screen; the arrow keeps pointing at the trigger's centre.
+  // Preferred side unless only the other has room, aligned to the trigger (or `anchor`) and shifted to stay
+  // on screen; the arrow keeps pointing at its centre.
   const place = useCallback(() => {
     const w = wrap.current;
     const c = panel.current;
-    const t0 = w?.firstElementChild;
+    const t0 = anchor?.current ?? w?.firstElementChild;
     if (!w || !c || !t0) return;
     const t = t0.getBoundingClientRect();
     // In the body the panel is fixed, so it is placed from the viewport's edges instead of the wrapper's.
@@ -196,7 +213,7 @@ export function Popover({
     setPos((p) =>
       p.side === side && Math.abs(p.left - left) < 0.5 && Math.abs(p.y - y) < 0.5 && Math.abs(p.arrow - arrowX) < 0.5 && p.dark === dark && p.ready ? p : { side, left, y, arrow: arrowX, dark, ready: true }
     );
-  }, [placement, align, avoidCollisions, portal]);
+  }, [placement, align, avoidCollisions, portal, anchor]);
 
   const panelRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -323,11 +340,14 @@ export function Popover({
   // The body only exists after hydration; until then a portalled panel is not rendered.
   const layer = (node: ReactNode) => (portal ? hydrated && createPortal(node, layerHost(wrap.current).root ?? document.body) : node);
   const top = pos.side === "top";
+  // With reduced motion it only fades in, and it leaves at once.
   const from = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: top ? 6 : -6 };
   const api: PopoverApi = { close: () => close(true) };
 
   return (
-    <div ref={wrap} onBlur={onBlur} onClick={toggle} onKeyDown={portal ? onTab : undefined} className="relative inline-flex">
+    // With `portal` the wrapper takes no box (display: contents): the panel is placed from the viewport, and the
+    // trigger keeps its own place in a grid or an absolute layout. Inline, the panel is placed in the wrapper.
+    <div ref={wrap} onBlur={onBlur} onClick={toggle} onKeyDown={portal ? onTab : undefined} className={portal ? "contents" : "relative inline-flex"}>
       {cloneElement(trigger, {
         "aria-haspopup": "dialog",
         "aria-expanded": open,
@@ -348,7 +368,7 @@ export function Popover({
             tabIndex={-1}
             initial={from}
             animate={{ opacity: pos.ready ? 1 : 0, scale: 1, y: 0 }}
-            exit={{ ...from, transition: { duration: 0.12 } }}
+            exit={{ ...from, transition: reduce ? { duration: 0 } : { duration: 0.12 } }}
             transition={spring}
             style={{ width, maxWidth: `calc(100vw - ${EDGE * 2}px)`, left: pos.left, [top ? "bottom" : "top"]: pos.y, transformOrigin: `${pos.arrow}px ${top ? "100%" : "0%"}` }}
             className={`${portal ? `fixed ${pos.dark ? "dark" : ""}` : "absolute"} z-50 rounded-menu bg-panel text-left text-body leading-5 text-ink shadow-floating outline-none dark:bg-float ${className}`}
@@ -368,7 +388,7 @@ export function Popover({
                 )}
               </div>
             )}
-            <div className={title || description ? "px-4 pb-4 pt-3" : "p-4"}>{typeof children === "function" ? children(api) : children}</div>
+            <div className={BODY[padding][title || description ? 1 : 0]}>{typeof children === "function" ? children(api) : children}</div>
             {/* Last in the DOM, so the first field gets focus when it opens. */}
             {showClose && (
               <button

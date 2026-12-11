@@ -73,9 +73,9 @@ export default function DialogDemo() {
           <RadioGroup label="Role" options={INVITE_ROLES} value={role} onValueChange={setRole} />
           <div className="flex items-center justify-between gap-3 rounded-control bg-inset py-2 pl-3 pr-2">
             <p className="text-label text-ink-muted">Invite links expire after {expiry.label}.</p>
-            <Popover portal align="end" width={220} title="Link expiry" trigger={<Button size="xs" variant="ghost">Change</Button>}>
+            <Popover portal align="end" width={220} padding="sm" title="Link expiry" trigger={<Button size="xs" variant="ghost">Change</Button>}>
               {({ close }) => (
-                <ul className="-mx-2 flex flex-col gap-0.5">
+                <ul className="flex flex-col gap-0.5">
                   {INVITE_EXPIRY.map((option) => (
                     <li key={option.id}>
                       <button
@@ -85,7 +85,7 @@ export default function DialogDemo() {
                           setExpiry(option);
                           close();
                         }}
-                        className="flex h-9 w-full items-center rounded-control-sm px-2 text-left text-body text-ink outline-none transition-colors hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal aria-[current]:font-medium"
+                        className="flex h-9 w-full items-center rounded-control-sm px-2.5 text-left text-body text-ink outline-none transition-colors hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal aria-[current]:font-medium"
                       >
                         {option.label}
                       </button>
