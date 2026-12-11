@@ -3,6 +3,7 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/charts/compare-bars.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: the cards' minimum widths never exceed the container, and the header and total rows wrap (reflow fix at 320 px).
  */
 "use client";
 
@@ -174,8 +175,8 @@ export function CompareBars({
 
   return (
     <div className={`flex w-full min-w-0 flex-wrap items-stretch gap-4 ${className}`}>
-      <div className={`${card} flex min-w-[280px] flex-[2_1_360px] flex-col`}>
-        <div className="flex items-start justify-between gap-3">
+      <div className={`${card} flex min-w-[min(280px,100%)] flex-[2_1_360px] flex-col`}>
+        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
           <div className="min-w-0">
             <p className="text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>
             <div className="relative mt-0.5 h-5 overflow-hidden">
@@ -215,7 +216,7 @@ export function CompareBars({
           </div>
         </div>
 
-        <div className="mt-5 flex items-center gap-x-3">
+        <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1">
           <p className="text-display font-medium leading-10 tracking-[-0.02em] text-ink tabular-nums">
             <Rolling value={total} format={format} reduce={reduce} />
           </p>
@@ -340,7 +341,7 @@ export function CompareBars({
       </div>
 
       {stats && (
-        <div className="flex min-w-[200px] flex-[1_1_200px] flex-col gap-4">
+        <div className="flex min-w-[min(200px,100%)] flex-[1_1_200px] flex-col gap-4">
           <div className={`${card} flex flex-1 flex-col`}>
             <p className="flex items-center gap-2 text-label leading-5 text-ink-muted">
               <span aria-hidden className="size-2 rounded-full bg-viz-1" />

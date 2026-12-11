@@ -3,6 +3,7 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/ai-agents/approval-request.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: the buttons wrap on a narrow card, the approvals on the right (reflow fix at 320 px).
  */
 "use client";
 
@@ -166,7 +167,7 @@ export function ApprovalRequest({
         </dl>
       )}
 
-      {/* The expiry is a meta line of its own, so the three buttons always share one row. */}
+      {/* The expiry is a meta line of its own, so the three buttons share one row wherever they fit. */}
       {/* A ticking expiry ("Expires in 8:41") changes in place each time it ticks. */}
       {expiry && status === "pending" && (
         <p className="mt-3 flex items-center gap-1 text-label text-ink-muted">
@@ -179,7 +180,7 @@ export function ApprovalRequest({
         <AnimatePresence mode="popLayout" initial={false}>
           {status === "pending" ? (
             // Deny on the left, the approvals on the right.
-            <motion.div key="pending" className="flex w-full items-center gap-1.5 motion-reduce:transform-none!" initial={from} animate={to} exit={out} transition={move}>
+            <motion.div key="pending" className="flex w-full flex-wrap items-center justify-end gap-1.5 motion-reduce:transform-none!" initial={from} animate={to} exit={out} transition={move}>
               <button
                 type="button"
                 className={`${secondary} mr-auto`}

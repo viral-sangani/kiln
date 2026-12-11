@@ -32,7 +32,7 @@ function AnnouncementPillDemo() {
   const [index, setIndex] = useState(0);
   const current = ANNOUNCEMENTS[index];
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex w-full flex-col items-center gap-3">
       <AnnouncementPill tag={current.tag} onClick={() => setIndex((i) => (i + 1) % ANNOUNCEMENTS.length)}>
         {current.line}
       </AnnouncementPill>

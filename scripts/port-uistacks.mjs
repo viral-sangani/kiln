@@ -245,6 +245,28 @@ const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([ty
   ],
   // The artwork's Dark colour was white at 85%; it is the ink token at 85% (its Light colour is ink at 32%).
   "marketing/cta-banner.tsx": [["dark:text-[color-mix(in_srgb,var(--kiln-glint)_85%,transparent)]", "dark:text-[color-mix(in_srgb,var(--kiln-ink)_85%,transparent)]"]],
+  // At 320 px (WCAG reflow) the three buttons no longer fit one row: the approvals wrap under Deny, on the right.
+  "ai-agents/approval-request.tsx": [
+    ["so the three buttons always share one row.", "so the three buttons share one row wherever they fit."],
+    ['className="flex w-full items-center gap-1.5 motion-reduce:transform-none!"', 'className="flex w-full flex-wrap items-center justify-end gap-1.5 motion-reduce:transform-none!"'],
+  ],
+  // With one neighbour each side the row needs about 304 px, more than a 320 px phone leaves: below 21rem the
+  // neighbours step aside, as they already did for four-digit page counts below 560 px.
+  "navigation/pagination.tsx": [
+    ["1 keeps the pager at about 300 px, so it fits a phone.", "1 keeps the pager at about 300 px; in a narrower container only the ends and the current page show."],
+    [
+      "  // Four-digit pages don't fit a phone-width row: there the neighbours step aside and the arrows reach them.\n  const tight = count >= 1000;",
+      "  // Where the row would not fit, the neighbours step aside and the arrows reach them: below 21rem (a 320 px phone),\n  // or below 560 px once page numbers reach four digits.\n  const narrow = count >= 1000 ? \"@max-[560px]:hidden\" : \"@max-[21rem]:hidden\";",
+    ],
+    ['className={tight && s !== page && s !== 1 && s !== count ? "@max-[560px]:hidden" : undefined}', "className={s !== page && s !== 1 && s !== count ? narrow : undefined}"],
+  ],
+  // The cards' minimum widths could exceed their container on a 320 px phone; the header and the total row now wrap.
+  "charts/compare-bars.tsx": [
+    ["flex min-w-[280px] flex-[2_1_360px] flex-col", "flex min-w-[min(280px,100%)] flex-[2_1_360px] flex-col"],
+    ['<div className="flex items-start justify-between gap-3">', '<div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">'],
+    ['<div className="mt-5 flex items-center gap-x-3">', '<div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1">'],
+    ["flex min-w-[200px] flex-[1_1_200px] flex-col gap-4", "flex min-w-[min(200px,100%)] flex-[1_1_200px] flex-col gap-4"],
+  ],
   "data-display/brand-mark.tsx": [["UI Stacks ships no brand logo files", "Kiln ships no brand logo files"]],
   "data-display/leaderboard.tsx": [['"Deals closed · Stacks CRM"', '"Deals closed · this quarter"']],
   "charts/donut-chart.tsx": [
@@ -377,6 +399,9 @@ const NOTES = {
   "actions/icon-button.tsx": "a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`.",
   "choice/radio-group.tsx": "`columns` lays the options out in a grid, and `hideLabel` keeps the label for screen readers only.",
   "navigation/tabs.tsx": "the panel is a Tab stop only while nothing in it can take focus (accessibility fix, WAI-ARIA APG).",
+  "ai-agents/approval-request.tsx": "the buttons wrap on a narrow card, the approvals on the right (reflow fix at 320 px).",
+  "navigation/pagination.tsx": "below 21rem only the ends and the current page show (reflow fix at 320 px).",
+  "charts/compare-bars.tsx": "the cards' minimum widths never exceed the container, and the header and total rows wrap (reflow fix at 320 px).",
   "ai-chat/generation-progress.tsx": "with reduced motion the header's buttons leave at once, like the output panel (accessibility fix: no stale aria-controls). `AiSparkle`, the AI mark, is exported.",
   "charts/donut-chart.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
   "charts/grouped-bar.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",

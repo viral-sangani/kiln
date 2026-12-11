@@ -3,6 +3,7 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/navigation/pagination.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: below 21rem only the ends and the current page show (reflow fix at 320 px).
  */
 "use client";
 
@@ -26,7 +27,7 @@ export interface PaginationProps {
   onPageSizeChange?: (pageSize: number) => void;
   /** Choices for “Rows per page”. Pass an empty array to hide the select. */
   pageSizes?: number[];
-  /** Pages shown on each side of the current one before an ellipsis. 1 keeps the pager at about 300 px, so it fits a phone. */
+  /** Pages shown on each side of the current one before an ellipsis. 1 keeps the pager at about 300 px; in a narrower container only the ends and the current page show. */
   siblings?: number;
   /** Default: rows per page, the range and numbered pages. Compact: ‹ Page 2 of 16 ›. */
   variant?: PaginationVariant;
@@ -310,8 +311,9 @@ export function Pagination({
   }
 
   const slots = pageSlots(page, count, Math.max(0, siblings));
-  // Four-digit pages don't fit a phone-width row: there the neighbours step aside and the arrows reach them.
-  const tight = count >= 1000;
+  // Where the row would not fit, the neighbours step aside and the arrows reach them: below 21rem (a 320 px phone),
+  // or below 560 px once page numbers reach four digits.
+  const narrow = count >= 1000 ? "@max-[560px]:hidden" : "@max-[21rem]:hidden";
 
   return (
     // Narrower than 560 px: two aligned rows (size + range, then the pager edge to edge). Wider: one row.
@@ -335,7 +337,7 @@ export function Pagination({
         <ul className="flex items-center gap-0.5">
           {slots.map((s) =>
             typeof s === "number" ? (
-              <li key={s} className={tight && s !== page && s !== 1 && s !== count ? "@max-[560px]:hidden" : undefined}>
+              <li key={s} className={s !== page && s !== 1 && s !== count ? narrow : undefined}>
                 <button
                   type="button"
                   aria-label={`Page ${nf.format(s)}`}

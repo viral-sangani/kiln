@@ -62,7 +62,7 @@ export interface PaginationProps {
   onPageSizeChange?: (pageSize: number) => void;
   /** Choices for “Rows per page”. Pass an empty array to hide the select. */
   pageSizes?: number[];
-  /** Pages shown on each side of the current one before an ellipsis. 1 keeps the pager at about 300 px, so it fits a phone. */
+  /** Pages shown on each side of the current one before an ellipsis. 1 keeps the pager at about 300 px; in a narrower container only the ends and the current page show. */
   siblings?: number;
   /** Default: rows per page, the range and numbered pages. Compact: ‹ Page 2 of 16 ›. */
   variant?: PaginationVariant;
