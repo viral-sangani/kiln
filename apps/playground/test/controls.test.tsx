@@ -81,6 +81,24 @@ describe("Toast", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("hands the region to a caller's ref, as well as using it itself", async () => {
+    const objectRef = { current: null as HTMLElement | null };
+    const { unmount } = render(still(<Toaster ref={objectRef} />));
+    expect(objectRef.current).toBe(region());
+    unmount();
+    expect(objectRef.current).toBeNull();
+
+    const callback = vi.fn();
+    render(still(<Toaster ref={callback} />));
+    expect(callback).toHaveBeenLastCalledWith(region());
+    // It keeps working as before: F8 moves focus to the newest toast.
+    act(() => {
+      toast("Draft archived");
+    });
+    fireEvent.keyDown(document, { key: "F8" });
+    expect(document.activeElement).toBe(items()[0]);
+  });
+
   it("runs its action and closes, unless the action updates the toast in place", async () => {
     render(still(<Toaster />));
     const archive = vi.fn();

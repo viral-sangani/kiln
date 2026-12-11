@@ -619,10 +619,11 @@ function ToastItem({ toast: record, target, expanded, front, hidden, paused, red
 type Announcement = { key: number; text: string };
 
 /**
- * The region toasts appear in. Mount it once near the root of the app, then call `toast()` from anywhere. New toasts
- * rise from the edge and older ones tuck behind; hovering or focusing the stack fans it out. Timers pause while the
- * stack is open, while a toast is dragged and while the window is in the background. Swipe toward the edge, press the
- * close button or press Escape on a focused toast to close it; F8 moves focus to the toasts.
+ * The region toasts appear in. Mount it once near the root of the app, then call `toast()` from anywhere; one that
+ * unmounts and mounts again (in a layout a route change replaces) restarts the timers of toasts still showing and plays
+ * their entry again. New toasts rise from the edge and older ones tuck behind; hovering or focusing the stack fans it
+ * out. Timers pause while the stack is open, while a toast is dragged and while the window is in the background. Swipe
+ * toward the edge, press the close button or press Escape on a focused toast to close it; F8 moves focus to the toasts.
  */
 export function Toaster({
   position = "bottom-right",
@@ -634,6 +635,7 @@ export function Toaster({
   className = "",
   onFocus: onFocusProp,
   onBlur: onBlurProp,
+  ref,
   ...rest
 }: ToasterProps) {
   const toasts = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
@@ -657,6 +659,15 @@ export function Toaster({
   // engines have no popover support: there it stays an ordinary fixed element.
   const canPop = hydrated && typeof HTMLElement !== "undefined" && typeof HTMLElement.prototype.showPopover === "function";
   const regionRef = useRef<HTMLElement>(null);
+  // The region's own ref, and the caller's `ref` too.
+  const setRegion = useCallback(
+    (node: HTMLElement | null) => {
+      regionRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
   const listRef = useRef<HTMLOListElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const announced = useRef(new Map<string, number>());
@@ -810,7 +821,7 @@ export function Toaster({
   const region = (
     <section
       {...rest}
-      ref={regionRef}
+      ref={setRegion}
       popover={canPop ? "manual" : undefined}
       aria-label={name}
       onFocus={onFocus}

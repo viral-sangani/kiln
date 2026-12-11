@@ -91,10 +91,11 @@ export default function ToastDemo() {
 
 ### Toaster
 
-The region toasts appear in. Mount it once near the root of the app, then call `toast()` from anywhere. New toasts
-rise from the edge and older ones tuck behind; hovering or focusing the stack fans it out. Timers pause while the
-stack is open, while a toast is dragged and while the window is in the background. Swipe toward the edge, press the
-close button or press Escape on a focused toast to close it; F8 moves focus to the toasts.
+The region toasts appear in. Mount it once near the root of the app, then call `toast()` from anywhere; one that
+unmounts and mounts again (in a layout a route change replaces) restarts the timers of toasts still showing and plays
+their entry again. New toasts rise from the edge and older ones tuck behind; hovering or focusing the stack fans it
+out. Timers pause while the stack is open, while a toast is dragged and while the window is in the background. Swipe
+toward the edge, press the close button or press Escape on a focused toast to close it; F8 moves focus to the toasts.
 
 `Toaster(props: ToasterProps)`. Defaults: `position = "bottom-right"`, `visibleToasts = 3`, `duration = 5000`, `hotkey = "F8"`, `closeButton = true`, `label = "Notifications"`, `className = ""`.
 
