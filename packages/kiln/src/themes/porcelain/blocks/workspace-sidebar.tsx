@@ -22,8 +22,6 @@ import {
   useClick,
   useDismiss,
   useFloating,
-  useFocus,
-  useHover,
   useInteractions,
   useListNavigation,
   useRole,
@@ -41,6 +39,7 @@ import { BrandMark } from "../components/data-display/brand-mark.js";
 import { Kbd } from "../components/data-display/kbd.js";
 import { Badge } from "../components/feedback/badge.js";
 import { Input } from "../components/text-entry/input.js";
+import { Tooltip } from "../components/overlays/tooltip.js";
 import type { HeadingLevel } from "./parts.js";
 
 export interface WorkspaceSidebarWorkspace {
@@ -285,11 +284,11 @@ export function WorkspaceSidebar({
       {/* Search: a field when open, an icon in the rail that unfolds the sidebar and focuses it. */}
       <div className={`shrink-0 px-3 pt-2 ${collapsed ? "flex justify-center" : ""}`}>
         {collapsed ? (
-          <RailTip label="Search" shortcut={searchShortcut ? [searchShortcut] : undefined}>
+          <Tooltip content="Search" shortcut={searchShortcut ? [searchShortcut] : undefined} placement="right">
             <IconButton aria-label="Search" aria-keyshortcuts={searchShortcut || undefined} variant="ghost" size="sm" onClick={openSearch}>
               <Search strokeWidth={1.5} />
             </IconButton>
-          </RailTip>
+          </Tooltip>
         ) : (
           <Input
             ref={searchRef}
@@ -430,7 +429,8 @@ function Tree({ items, labelledBy, depth, idBase, active, activePath, folded, se
         const isActive = !kids && item.id === active;
         const groupId = `${idBase}-${item.id}-group`;
 
-        // The rail: top-level icons only, named by a tooltip and aria-label. A group unfolds the sidebar.
+        // The rail: top-level icons only, named by a tooltip and aria-label. A group unfolds the sidebar. The tooltip
+        // renders in a layer, so the rail's scrolling and the sidebar's rounded clip never cut it off.
         if (collapsed) {
           const holdsActive = Boolean(kids && activePath.includes(item.id));
           const look = `relative grid size-9 place-items-center rounded-control-sm transition-colors [&_svg]:size-4 ${focusRing} ${
@@ -443,7 +443,7 @@ function Tree({ items, labelledBy, depth, idBase, active, activePath, folded, se
           const name = `${item.label}${typeof item.badge === "number" || typeof item.badge === "string" ? `, ${item.badge}` : ""}`;
           return (
             <li key={item.id}>
-              <RailTip label={item.label}>
+              <Tooltip content={item.label} placement="right">
                 {kids ? (
                   <button type="button" data-sidebar-row="" aria-label={`${item.label}, open group`} aria-current={holdsActive ? "true" : undefined} onClick={() => onUnfold(item.id)} className={look}>
                     {glyph}
@@ -459,7 +459,7 @@ function Tree({ items, labelledBy, depth, idBase, active, activePath, folded, se
                     {dot}
                   </button>
                 )}
-              </RailTip>
+              </Tooltip>
             </li>
           );
         }
@@ -570,58 +570,6 @@ function Highlight({ text, query }: { text: string; query: string }) {
   );
 }
 
-/**
- * A rail item's name on hover and focus, to its right. It mounts where useLayerHost says, so the rail's scrolling and
- * the sidebar's rounded clip never cut it off. The item itself carries the same name as its aria-label.
- */
-function RailTip({ label, shortcut, children }: { label: string; shortcut?: string[]; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const reduce = useReduceMotion();
-  const { refs, floatingStyles, context } = useFloating({
-    open,
-    onOpenChange: (next, event, reason) => {
-      claimEscape(event, reason);
-      setOpen(next);
-    },
-    placement: "right",
-    whileElementsMounted: autoUpdate,
-    middleware: [offset(10), flip({ padding: 8 }), shift({ padding: 8 })],
-  });
-  const { getReferenceProps, getFloatingProps } = useInteractions([
-    useHover(context, { delay: { open: 300, close: 0 }, move: false }),
-    useFocus(context),
-    useDismiss(context),
-    useRole(context, { role: "tooltip" }),
-  ]);
-  const host = useLayerHost(refs.domReference, open);
-  return (
-    <>
-      <span ref={refs.setReference} {...getReferenceProps()} className="inline-flex">
-        {children}
-      </span>
-      {open && host.root && (
-        <FloatingPortal root={host.root}>
-          <div ref={refs.setFloating} style={floatingStyles} {...getFloatingProps()} className={`pointer-events-none z-50 ${host.dark ? "dark" : ""}`}>
-            <motion.span
-              initial={reduce ? { opacity: 0 } : { opacity: 0, x: -4, scale: 0.96 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              transition={reduce ? { duration: 0.1 } : springs.snap}
-              className="flex h-7 items-center gap-2 whitespace-nowrap rounded-chip bg-contrast px-2.5 text-caption font-medium leading-4 text-on-contrast shadow-resting"
-            >
-              {label}
-              {shortcut?.map((key) => (
-                <Kbd key={key} variant="inverse">
-                  {key}
-                </Kbd>
-              ))}
-            </motion.span>
-          </div>
-        </FloatingPortal>
-      )}
-    </>
-  );
-}
-
 /** An inline row for a new item's name: Enter adds it; Escape, or leaving it empty, cancels. */
 function NewItemRow({ label, onCreate, onCancel }: { label: string; onCreate: (name: string) => void; onCancel: () => void }) {
   const ref = useRef<HTMLInputElement>(null);
@@ -725,7 +673,14 @@ function WorkspaceMenu({
 
   return (
     <>
-      {collapsed ? <RailTip label={current.name}>{trigger}</RailTip> : trigger}
+      {collapsed ? (
+        // Hidden while the menu is open, so it never covers the rows.
+        <Tooltip content={current.name} placement="right" disabled={open}>
+          {trigger}
+        </Tooltip>
+      ) : (
+        trigger
+      )}
       {open && host.root && (
         <FloatingPortal root={host.root}>
           <FloatingFocusManager context={context} modal={false}>
