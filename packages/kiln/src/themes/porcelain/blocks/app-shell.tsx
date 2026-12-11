@@ -9,6 +9,7 @@
 
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
+import { ESCAPE_LAYER } from "../../../core/layer.js";
 import { IconButton } from "../components/actions/icon-button.js";
 import { Avatar } from "../components/data-display/avatar.js";
 import { Breadcrumbs, type BreadcrumbItem } from "../components/navigation/breadcrumbs.js";
@@ -100,7 +101,8 @@ export function AppShell({
   };
 
   // The drawer takes focus when it opens, and Escape closes it. Like a modal, it reads the key on the window after the
-  // page's own handlers: a menu or list open in the drawer, or a dialog opened from it, closes first.
+  // page's own handlers: a menu or list open in the drawer, or a dialog opened from it, closes first. Inside a modal,
+  // the ESCAPE_LAYER mark tells that modal to leave the key to the drawer while it is open.
   useEffect(() => {
     if (!open) return;
     closeRef.current?.focus();
@@ -122,6 +124,7 @@ export function AppShell({
 
       <div
         id={sidebarId}
+        {...(open && { [ESCAPE_LAYER]: "" })}
         className={`${open ? "flex" : "hidden"} absolute inset-y-0 left-0 z-20 w-64 max-w-[85%] flex-col gap-3 bg-float p-3 shadow-floating @3xl/shell:static @3xl/shell:z-auto @3xl/shell:flex @3xl/shell:w-60 @3xl/shell:max-w-none @3xl/shell:bg-transparent @3xl/shell:shadow-none`}
       >
         <div className="flex h-9 shrink-0 items-center justify-between gap-2 px-1">

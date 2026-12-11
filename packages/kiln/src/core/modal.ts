@@ -11,7 +11,8 @@
 //   preventDefault (Floating UI layers call claimEscape from layer.ts): stopping it alone keeps it from this listener,
 //   but its default still runs, and that is the browser's close request for the <dialog>. The modal prevents the key's
 //   default itself, so that request never closes the <dialog> before its exit animation has played. Other close
-//   requests (the Android back gesture) arrive as a `cancel` event and are treated like Escape.
+//   requests (the Android back gesture) arrive as a `cancel` event and are treated like Escape. A non-modal layer
+//   open inside the modal that reads Escape on the window too (marked with ESCAPE_LAYER from layer.ts) gets it first.
 // - Tab and Shift+Tab wrap around inside the topmost modal, as the WAI-ARIA dialog pattern asks.
 // - Page scroll is locked while any modal is open (counted, so nested modals unlock only when the last one closes).
 // - Focus moves in on open, and back to whatever opened the layer once it has closed.
@@ -33,7 +34,7 @@ import {
   type Ref,
   type RefObject,
 } from "react";
-import { layerHost, type LayerHost } from "./layer.js";
+import { ESCAPE_LAYER, layerHost, type LayerHost } from "./layer.js";
 
 /* Opening and closing ---------------------------------------------------------------------------------- */
 
@@ -108,6 +109,8 @@ function onKey(e: KeyboardEvent) {
   if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
   const entry = top();
   if (!entry) return;
+  // Its own listener runs after this one, which is older: leave the key to it, and it cancels the key itself.
+  if (entry.dialog.querySelector(`[${ESCAPE_LAYER}]`)) return;
   e.preventDefault();
   entry.escape();
 }

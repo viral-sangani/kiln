@@ -33,6 +33,14 @@ export function claimEscape(event: Event | undefined, reason: string | undefined
 }
 
 /**
+ * Marks an open non-modal layer that, like a modal, reads Escape on the window after the page's own handlers: the App
+ * shell's nav drawer. A modal around it has listened since before it opened, so it would hear the key first and close
+ * with the drawer still open. While a marked layer is open inside the topmost modal, that modal leaves Escape to it.
+ * Set the attribute (to "") only while the layer is open.
+ */
+export const ESCAPE_LAYER = "data-kiln-escape-layer";
+
+/**
  * `layerHost` for a layer that opens and closes, worked out again each time `open` turns true. Pass the anchor's ref
  * (or the element), then portal into `root` once it is set, e.g. `<FloatingPortal root={host.root}>`, and add `dark`
  * to the layer's class when `host.dark` is true.

@@ -407,4 +407,44 @@ describe("The App shell's nav drawer", () => {
     expect(drawerOpen()).toBe(false);
   });
 
+  it("inside a dialog, closes before that dialog: one Escape per layer, the topmost first", async () => {
+    inModal(
+      "dialog",
+      <AppShell
+        embedded
+        nav={NAV}
+        activeId="home"
+        user={{ name: "Ines Okafor" }}
+        userAction={
+          <Dialog trigger={<Button size="xs" variant="ghost">Settings</Button>} title="Settings">
+            <p>Theme and language.</p>
+          </Dialog>
+        }
+      >
+        <p>Overview</p>
+      </AppShell>,
+    );
+    const opener = button("Edit task");
+    await focus(opener);
+    await click(opener);
+    const modal = screen.getByRole("dialog", { name: "Edit task" });
+    await openDrawer();
+    await focus(button("Settings"));
+    await click(button("Settings"));
+    expect(screen.getByRole("dialog", { name: "Settings" })).toBeTruthy();
+
+    expect(await escape()).toBe(true);
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Settings" })).toBeNull());
+    expect(drawerOpen()).toBe(true);
+    expect(modal.hasAttribute("open")).toBe(true);
+
+    expect(await escape()).toBe(true);
+    expect(drawerOpen()).toBe(false);
+    expect(modal.hasAttribute("open")).toBe(true);
+    expect(document.activeElement).toBe(button("Open menu"));
+
+    await escape();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Edit task" })).toBeNull());
+    expect(document.activeElement).toBe(opener);
+  });
 });
