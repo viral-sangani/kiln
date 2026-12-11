@@ -168,4 +168,4 @@ export interface AppShellSearch {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/app-shell.tsx`. Live demo: the playground (`pnpm dev`), Blocks.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/app-shell.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/app-shell` in the playground.

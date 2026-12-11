@@ -119,4 +119,4 @@ export interface AlertDialogProps {
 export type AlertDialogTone = "neutral" | "danger";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/alert-dialog.tsx`. Live demo: the playground (`pnpm dev`), Overlays.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/alert-dialog.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/overlays/alert-dialog` in the playground.

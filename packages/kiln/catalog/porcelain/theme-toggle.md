@@ -89,4 +89,4 @@ export interface ThemeToggleProps {
 export type ThemeMode = "light" | "dark";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/theme-toggle.tsx`. Live demo: the playground (`pnpm dev`), Choice.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/theme-toggle.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/theme-toggle` in the playground.

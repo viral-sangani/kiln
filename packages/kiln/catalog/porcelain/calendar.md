@@ -139,4 +139,4 @@ export interface CalendarRangeProps {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/date-time/calendar.tsx`. Live demo: the playground (`pnpm dev`), Date and time.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/date-time/calendar.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/date-time/calendar` in the playground.

@@ -65,4 +65,4 @@ export interface PromptCacheProps {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/prompt-cache.tsx`. Live demo: the playground (`pnpm dev`), Blocks.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/prompt-cache.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/prompt-cache` in the playground.

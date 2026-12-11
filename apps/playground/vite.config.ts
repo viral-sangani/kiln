@@ -12,7 +12,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   // The playground puts every component on one page, so its single chunk is large on purpose. Apps that import
   // a few components get only those: the package is one ES module per component.
-  build: { chunkSizeWarningLimit: 1600 },
+  build: { chunkSizeWarningLimit: 2400 },
   resolve: {
     // "@kiln/ui" is the shared core; "@kiln/ui/<theme>[/blocks|/components/<group>/<name>|/styles.css|/theme.json]"
     // maps onto src/themes/<theme>/..., so a new theme needs no change here.

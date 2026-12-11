@@ -6,7 +6,9 @@
 //   pnpm shoot --url ... --out shots --demos overlays-popover --click "#overlays-popover button" --viewport
 //
 // Options:
-//   --url <url>           the running playground (pnpm dev, or pnpm --filter @kiln/playground dev --port <n>)
+//   --url <url>           the running playground (pnpm dev, or pnpm --filter @kiln/playground dev --port <n>). Without a
+//                         page ("#/charts", "#/charts/line-chart") it opens the everything page, "#/all", which holds
+//                         every tile and section
 //   --out <dir>           where the PNGs go; created if missing. Keep it outside the repository.
 //   --demos <ids>         comma-separated element ids: a demo tile is "<category>-<slug>", a section is "<category>"
 //   --widths <px,...>     viewport widths, default 1280,390
@@ -123,9 +125,16 @@ const send = (method, params = {}) =>
 const evaluate = async (expression) => (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
 const next = (method, ms) => Promise.race([new Promise((r) => waiting.set(method, r)), sleep(ms)]);
 
+const target = opt.url.includes("#") ? opt.url : `${opt.url}#/all`;
+
 async function load() {
+  // Going to the same address with a "#/…" page only moves within the page, so start from a blank page each time and
+  // the playground loads afresh.
+  const blank = next("Page.loadEventFired", 5_000);
+  await send("Page.navigate", { url: "about:blank" });
+  await blank;
   const loaded = next("Page.loadEventFired", 20_000);
-  await send("Page.navigate", { url: opt.url });
+  await send("Page.navigate", { url: target });
   await loaded;
   await sleep(1200);
 }
@@ -193,8 +202,13 @@ for (const width of widths) {
     await load();
     await evaluate("localStorage.clear()");
     await load();
-    const overflow = await evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth");
-    if (overflow > 0) console.log(`${width}px ${mode}: the page scrolls sideways by ${overflow}px`);
+    let sideways = 0;
+    const checkSideways = async () => {
+      const overflow = await evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth");
+      if (overflow > sideways) console.log(`${width}px ${mode}: the page scrolls sideways by ${overflow}px`);
+      sideways = Math.max(sideways, overflow);
+    };
+    await checkSideways();
     for (const id of demos) {
       if (acted) await load(); // each opened shot starts from a fresh page
       const found = await centre(`document.getElementById(${JSON.stringify(id)})`);
@@ -209,6 +223,7 @@ for (const width of widths) {
       for (const combo of opt.keys ? opt.keys.split(",") : []) await press(combo);
       if (opt.type) await send("Input.insertText", { text: opt.type });
       await sleep(acted ? wait : 300);
+      await checkSideways(); // again, as content that arrives late, such as a component page's docs, can widen it
       let clip;
       if (!opt.viewport) {
         // A tile taller than the window would get the page's sticky bars painted across it, so hide the sticky

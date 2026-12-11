@@ -133,4 +133,4 @@ export interface AvatarGroupPerson {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/avatar.tsx`. Live demo: the playground (`pnpm dev`), Data display.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/avatar.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/avatar` in the playground.

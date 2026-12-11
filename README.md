@@ -59,7 +59,7 @@ packages/kiln/                 @kiln/ui
   src/themes/porcelain/        tokens.css, styles.css, theme.json, components/<category>/, blocks/
   bin/kiln.mjs                 the CLI
   catalog/, llms.txt           the generated agent catalog
-apps/playground/               every demo, live (pnpm dev; ?theme=<id>)
+apps/playground/               the gallery: every demo by category, live, with code and props (pnpm dev; ?theme=<id>)
 scripts/                       catalog.mjs, port-uistacks.mjs, setup-agents.mjs
 skills/kiln/                   the skill agents load in other projects
 docs/                          design system, license review, port report, Pro pattern inventory

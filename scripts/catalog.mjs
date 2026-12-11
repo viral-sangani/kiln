@@ -508,7 +508,9 @@ function itemMarkdown(item, theme, category, api, example) {
     out.push(fence("ts", api.others.map((o) => (o.doc ? `${o.doc}\n` : "") + o.signature).join("\n\n")), "");
   }
   if (api.types.length) out.push("### Types", "", fence("ts", api.types.map((t) => t.text).join("\n\n")), "");
-  out.push(`Source in the Kiln repo: \`packages/kiln/${item.source}\`. Live demo: the playground (\`pnpm dev\`), ${category.label}.`);
+  out.push(
+    `Source in the Kiln repo: \`packages/kiln/${item.source}\`. Live demo: run \`pnpm dev\` in the Kiln repo and open \`/?theme=${theme.id}#/${item.category}/${item.slug}\` in the playground.`,
+  );
   return `${out.join("\n")}\n`;
 }
 

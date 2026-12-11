@@ -120,4 +120,4 @@ export interface ContextMenuProps extends Omit<ComponentProps<"div">, "onContext
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/context-menu.tsx`. Live demo: the playground (`pnpm dev`), Overlays.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/context-menu.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/overlays/context-menu` in the playground.

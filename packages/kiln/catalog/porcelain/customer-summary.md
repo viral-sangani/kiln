@@ -89,4 +89,4 @@ export interface TopCustomer {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/customer-summary.tsx`. Live demo: the playground (`pnpm dev`), Blocks.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/customer-summary.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/customer-summary` in the playground.

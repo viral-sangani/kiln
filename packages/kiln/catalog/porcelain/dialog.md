@@ -161,4 +161,4 @@ export interface DialogApi {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/dialog.tsx`. Live demo: the playground (`pnpm dev`), Overlays.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/dialog.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/overlays/dialog` in the playground.

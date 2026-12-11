@@ -149,4 +149,4 @@ export interface BreadcrumbItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/breadcrumbs.tsx`. Live demo: the playground (`pnpm dev`), Navigation.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/breadcrumbs.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/navigation/breadcrumbs` in the playground.

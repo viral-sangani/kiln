@@ -64,4 +64,4 @@ export interface NewsletterSignupProps {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/newsletter-signup.tsx`. Live demo: the playground (`pnpm dev`), Marketing.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/newsletter-signup.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/marketing/newsletter-signup` in the playground.

@@ -111,4 +111,4 @@ export interface QuantityStepperProps {
 export type QuantityStepperSize = "sm" | "md";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/quantity-stepper.tsx`. Live demo: the playground (`pnpm dev`), Choice.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/quantity-stepper.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/quantity-stepper` in the playground.

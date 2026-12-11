@@ -107,4 +107,4 @@ export type InputVariant = "outline" | "filled";
 export type InputValidation = "none" | "error" | "success";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/input.tsx`. Live demo: the playground (`pnpm dev`), Text entry.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/input.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/text-entry/input` in the playground.

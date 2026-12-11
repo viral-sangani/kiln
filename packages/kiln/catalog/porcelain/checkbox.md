@@ -85,4 +85,4 @@ export interface CheckboxProps extends Omit<ComponentProps<"input">, "type" | "s
 export type CheckedState = boolean | "mixed";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/checkbox.tsx`. Live demo: the playground (`pnpm dev`), Choice.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/checkbox.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/checkbox` in the playground.

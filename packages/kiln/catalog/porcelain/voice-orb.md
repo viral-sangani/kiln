@@ -86,4 +86,4 @@ export interface VoiceOrbProps extends Omit<ComponentProps<"div">, "children"> {
 export type VoiceOrbState = "idle" | "listening" | "thinking" | "speaking";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/voice-orb.tsx`. Live demo: the playground (`pnpm dev`), AI chat.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/voice-orb.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/ai-chat/voice-orb` in the playground.

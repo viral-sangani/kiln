@@ -153,4 +153,4 @@ export type SplitButtonVariant = "primary" | "secondary";
 export type SplitButtonSize = "sm" | "md" | "lg";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/split-button.tsx`. Live demo: the playground (`pnpm dev`), Actions.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/split-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/split-button` in the playground.

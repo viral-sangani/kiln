@@ -98,4 +98,4 @@ export interface CurrencyOption {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/currency-input.tsx`. Live demo: the playground (`pnpm dev`), Text entry.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/currency-input.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/text-entry/currency-input` in the playground.

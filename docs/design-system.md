@@ -141,7 +141,7 @@ Add `.dark` to any ancestor (Kiln's `dark:` variant is `&:where(.dark, .dark *)`
 | The `kiln` CLI finds components by the words people use, and resolves slugs, names and exports | `packages/kiln/test/cli.test.ts` |
 | Every demo mounts in Light and Dark, with and without motion, error-free, and passes axe (WCAG 2.2 A/AA) | `apps/playground/test/demos.test.tsx` |
 | Opened states, keyboard paths and transitions (lists, drawers, pickers, menus, a run leaving Done) behave and pass axe | `apps/playground/test/open-states.test.tsx` and one file per family (`controls`, `date-time`, `ai-chat`, ...), all through `test/axe.ts` |
-| The whole page passes axe with every demo at once (duplicate ids, landmarks), and the theme toggle and token dials reach `<html>` | `apps/playground/test/app.test.tsx` |
+| The playground's pages work and pass axe: the overview with its live covers, a component page with its props, and the page with every demo at once (duplicate ids, landmarks); the address, search and filter lead to them; the theme toggle and token dials reach `<html>` | `apps/playground/test/app.test.tsx` |
 | Built CSS contains the package's utilities and defines every token it reads | `apps/playground/scripts/verify-css.mjs` (runs after each playground build) |
 | `"use client"` survives into `dist/` for every client module | `packages/kiln/scripts/build.mjs` |
 | How it looks: demo tiles and opened layers, Light and Dark, desktop and phone widths | `pnpm shoot` (`scripts/shoot.mjs`) against a running playground, then read the PNGs |

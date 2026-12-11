@@ -1,29 +1,23 @@
-import { springs, type SpringName } from "@kiln/ui";
 import { Badge, Button, IconButton, Popover, StepSlider, Switch, ThemeToggle, type ThemeMode } from "@kiln/ui/porcelain";
-import { MotionConfig, motion } from "motion/react";
-import { RotateCcw, SlidersHorizontal } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
-import { CATEGORIES, THEMES, themeFromUrl, type CategoryId, type Demo, type ThemeMeta } from "./demos";
+import { MotionConfig } from "motion/react";
+import { LayoutGrid, Palette, RotateCcw, Rows3, SlidersHorizontal, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { CATEGORIES, THEMES, themeFromUrl, type ThemeDemos, type ThemeMeta } from "./demos";
+import { AllPage } from "./gallery/AllPage";
+import { CategoryPage } from "./gallery/CategoryPage";
+import { ComponentPage } from "./gallery/ComponentPage";
+import { CATEGORY_ICONS, categoryOf, demosIn } from "./gallery/meta";
+import { Overview } from "./gallery/Overview";
+import { hrefOf, useRoute, type Route } from "./gallery/route";
+import { SearchPalette } from "./gallery/Search";
+import { store } from "./gallery/store";
+import { TokenCards } from "./gallery/Tokens";
 
-/* Settings that live on <html>: the theme class and two token dials. Storage can be blocked, so every access is guarded. */
-
-const store = {
-  get(key: string) {
-    try {
-      return localStorage.getItem(key);
-    } catch {
-      return null;
-    }
-  },
-  set(key: string, value: string | null) {
-    try {
-      if (value === null) localStorage.removeItem(key);
-      else localStorage.setItem(key, value);
-    } catch {
-      /* private mode or blocked storage: the setting just isn't remembered */
-    }
-  },
-};
+/*
+ * The playground: a gallery of one Kiln theme. The overview shows every category with a live cover; a category page
+ * shows its demos side by side; a component page adds the example code and the props; and one page holds everything,
+ * for scanning, screenshots and the page-wide axe test. Pages live in the address after "#/" (see gallery/route.ts).
+ */
 
 const DEFAULT_HUE = 232;
 const DEFAULT_ROUNDNESS = "1";
@@ -43,6 +37,7 @@ const ROUNDNESS = [
   { value: "1.8", label: "Round" },
 ];
 
+/** A token dial on <html>, remembered between visits. */
 function useDial(key: string, property: string, fallback: string) {
   const [value, setValue] = useState(() => store.get(key) ?? fallback);
   useEffect(() => {
@@ -55,48 +50,84 @@ function useDial(key: string, property: string, fallback: string) {
   return [value, update] as const;
 }
 
-/* The page ----------------------------------------------------------------------------------------- */
+/** The title a page gives the browser tab. */
+function titleOf(route: Route, theme: ThemeDemos) {
+  switch (route.page) {
+    case "overview":
+      return `Kiln · ${theme.meta.name}`;
+    case "tokens":
+      return "Tokens · Kiln";
+    case "all":
+      return "Everything · Kiln";
+    case "category":
+      return `${categoryOf(route.category).label} · Kiln`;
+    case "component": {
+      const demo = theme.demos.find((d) => d.slug === route.slug && d.category === route.category);
+      return `${demo?.name ?? route.slug} · ${categoryOf(route.category).label} · Kiln`;
+    }
+  }
+}
+
+/**
+ * After a move to another page: back to the top, the tab's title, and focus on the new page's heading, so a screen
+ * reader announces where it landed and Tab starts from there. The first page keeps focus where the browser puts it.
+ */
+function usePageChange(route: Route, theme: ThemeDemos) {
+  const key = hrefOf(route);
+  const first = useRef(true);
+  useEffect(() => {
+    document.title = titleOf(route, theme);
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0 });
+    document.getElementById("page-title")?.focus({ preventScroll: true });
+    // `key` stands for the route: a new route object with the same address is the same page.
+  }, [key, theme]);
+}
 
 export function App() {
-  // The Kiln theme on show (?theme=), not to be confused with `theme` below, which is Light or Dark.
+  // The Kiln theme on show (?theme=), not to be confused with `mode` below, which is Light or Dark.
   const kilnTheme = themeFromUrl();
-  const demosIn = (id: CategoryId) => kilnTheme.demos.filter((d) => d.category === id);
-  // The badge on ported demos names the license, when all of the theme's sources share one.
-  const licenses = [...new Set(kilnTheme.meta.sources.map((s) => s.license))];
-  const portLabel = licenses.length === 1 ? `${licenses[0]} port` : "Port";
-  const [theme, setTheme] = useState<ThemeMode>(() => (document.documentElement.classList.contains("dark") ? "dark" : "light"));
+  const route = useRoute(kilnTheme.demos);
+  const [mode, setMode] = useState<ThemeMode>(() => (document.documentElement.classList.contains("dark") ? "dark" : "light"));
   const [hue, setHue] = useDial("kiln-hue", "--kiln-signal-hue", String(DEFAULT_HUE));
   const [roundness, setRoundness] = useDial("kiln-roundness", "--kiln-roundness", DEFAULT_ROUNDNESS);
   const [reduceMotion, setReduceMotion] = useState(false);
-  const active = useActiveSection(["tokens", ...CATEGORIES.map((c) => c.id)]);
+  usePageChange(route, kilnTheme);
 
-  const changeTheme = (mode: ThemeMode) => {
-    setTheme(mode);
-    document.documentElement.classList.toggle("dark", mode === "dark");
-    store.set("kiln-theme", mode);
+  const changeMode = (next: ThemeMode) => {
+    setMode(next);
+    document.documentElement.classList.toggle("dark", next === "dark");
+    store.set("kiln-theme", next);
   };
 
-  const ported = kilnTheme.demos.filter((d) => d.origin === "ported").length;
-  const original = kilnTheme.demos.filter((d) => d.origin === "original").length;
+  // The skip link moves focus without touching the address, which holds the page.
+  const skip = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    document.getElementById("page-title")?.focus();
+  };
 
   return (
     <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
       <a
         href="#content"
+        onClick={skip}
         className="sr-only z-50 rounded-full bg-contrast px-4 py-2 text-label font-medium text-on-contrast focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
-        Skip to the components
+        Skip to the page
       </a>
 
       <header className="sticky top-0 z-40 border-b border-line-faint bg-page/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:px-6">
-          <a href="#top" className="flex items-center gap-2.5 rounded-control-sm outline-none focus-visible:ring-2 focus-visible:ring-signal">
+          <a href={hrefOf({ page: "overview" })} className="flex items-center gap-2.5 rounded-control-sm outline-none focus-visible:ring-2 focus-visible:ring-signal">
             <span aria-hidden className="grid size-8 place-items-center rounded-control-sm bg-contrast text-body font-semibold text-on-contrast">
               K
             </span>
             <span className="text-body-lg font-semibold tracking-[-0.01em] text-ink">Kiln</span>
           </a>
-          <span className="hidden sm:block">
+          <span className="hidden md:block">
             <Badge size="sm" variant="outline">
               {kilnTheme.meta.name} theme
             </Badge>
@@ -107,7 +138,7 @@ export function App() {
               {THEMES.map((t) => (
                 <a
                   key={t.id}
-                  href={`?theme=${t.id}`}
+                  href={`?theme=${t.id}${location.hash}`}
                   aria-current={t.id === kilnTheme.id ? "page" : undefined}
                   className={`flex h-8 items-center rounded-full px-3 text-label font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal ${
                     t.id === kilnTheme.id ? "bg-tint text-ink" : "text-ink-muted hover:bg-tint/70 hover:text-ink"
@@ -120,6 +151,7 @@ export function App() {
           )}
 
           <div className="ml-auto flex items-center gap-2">
+            <SearchPalette theme={kilnTheme} />
             <Popover
               title="Tune the tokens"
               description="Every component on the page follows these, live."
@@ -179,63 +211,15 @@ export function App() {
                 </Button>
               </div>
             </Popover>
-            <ThemeToggle value={theme} onValueChange={changeTheme} />
+            <ThemeToggle value={mode} onValueChange={changeMode} />
           </div>
         </div>
       </header>
 
-      <div id="top" className="mx-auto flex max-w-[1440px] flex-col px-4 sm:px-6 lg:flex-row lg:gap-10">
-        <nav
-          aria-label="Sections"
-          className="sticky top-16 z-30 -mx-4 border-b border-line-faint bg-page/85 px-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:top-16 lg:mx-0 lg:h-[calc(100dvh-4rem)] lg:w-48 lg:shrink-0 lg:overflow-y-auto lg:border-0 lg:bg-transparent lg:px-0 lg:py-8 lg:backdrop-blur-none"
-        >
-          <ul className="flex gap-1 overflow-x-auto py-2 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:py-0">
-            {[{ id: "tokens", label: "Tokens", count: undefined as number | undefined }, ...CATEGORIES.map((c) => ({ id: c.id, label: c.label, count: demosIn(c.id).length }))].map(
-              (item) => (
-                <li key={item.id} className="shrink-0">
-                  <a
-                    href={`#${item.id}`}
-                    aria-current={active === item.id ? "location" : undefined}
-                    className={`flex h-8 items-center justify-between gap-3 rounded-full px-3 text-label font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal lg:rounded-control-sm lg:px-2.5 ${
-                      active === item.id ? "bg-tint text-ink" : "text-ink-muted hover:bg-tint/70 hover:text-ink"
-                    }`}
-                  >
-                    {item.label}
-                    {item.count !== undefined && <span className="hidden text-caption tabular-nums text-ink-faint lg:inline">{item.count}</span>}
-                  </a>
-                </li>
-              ),
-            )}
-          </ul>
-        </nav>
-
+      <div className="mx-auto flex max-w-[1440px] flex-col px-4 sm:px-6 lg:flex-row lg:gap-10">
+        <SideNav route={route} theme={kilnTheme} />
         <main id="content" className="min-w-0 flex-1 pb-24">
-          <Intro meta={kilnTheme.meta} ported={ported} original={original} />
-          <TokensSection themeId={kilnTheme.id} />
-          {CATEGORIES.map((category) => {
-            const demos = demosIn(category.id);
-            return (
-              <section key={category.id} id={category.id} aria-labelledby={`${category.id}-title`} className="pt-14">
-                <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h2 id={`${category.id}-title`} className="text-heading font-semibold leading-8 tracking-[-0.015em] text-ink">
-                    {category.label}
-                  </h2>
-                  <p className="text-label leading-5 text-ink-muted">
-                    {category.id === "blocks" ? `${demos.length} original blocks` : `${demos.length} ${demos.length === 1 ? "component" : "components"}`}
-                  </p>
-                </div>
-                {demos.length === 0 ? (
-                  <p className="rounded-panel bg-panel p-6 text-body text-ink-muted shadow-resting">Demos for this group are on their way.</p>
-                ) : (
-                  <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-                    {demos.map((demo) => (
-                      <DemoTile key={demo.slug} demo={demo} portLabel={portLabel} />
-                    ))}
-                  </div>
-                )}
-              </section>
-            );
-          })}
+          <Page key={hrefOf(route)} route={route} theme={kilnTheme} />
           <Footer meta={kilnTheme.meta} />
         </main>
       </div>
@@ -243,197 +227,132 @@ export function App() {
   );
 }
 
-/** The section nearest the top of the viewport, for the nav's current marker. */
-function useActiveSection(ids: string[]) {
-  const [active, setActive] = useState(ids[0]);
-  const key = ids.join(",");
-  useEffect(() => {
-    const sections = key
-      .split(",")
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-    if (!sections.length || typeof IntersectionObserver === "undefined") return;
-    const visible = new Map<string, boolean>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) visible.set(entry.target.id, entry.isIntersecting);
-        const first = sections.find((section) => visible.get(section.id));
-        if (first) setActive(first.id);
-      },
-      { rootMargin: "-96px 0px -55% 0px" },
-    );
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, [key]);
-  return active;
+function Page({ route, theme }: { route: Route; theme: ThemeDemos }) {
+  switch (route.page) {
+    case "overview":
+      return <Overview theme={theme} />;
+    case "all":
+      return <AllPage theme={theme} />;
+    case "tokens":
+      return (
+        <>
+          <header className="pt-10 pb-8 lg:pt-12">
+            <h1 id="page-title" tabIndex={-1} className="text-display font-semibold leading-10 tracking-[-0.025em] text-ink outline-none">
+              Tokens
+            </h1>
+            <p className="mt-3 max-w-2xl text-lead leading-7 text-ink-muted">
+              The values every {theme.meta.name} component is built from, live: turn the dials in the header or switch to Dark and watch them
+              change. They live in{" "}
+              <code className="rounded-micro bg-inset box-decoration-clone px-1 py-px font-mono text-[0.9em] text-ink wrap-anywhere">
+                packages/kiln/src/themes/{theme.id}/tokens.css
+              </code>
+              .
+            </p>
+          </header>
+          <TokenCards headingLevel={2} />
+        </>
+      );
+    case "category":
+      return <CategoryPage theme={theme} category={route.category} />;
+    case "component": {
+      const demo = theme.demos.find((d) => d.category === route.category && d.slug === route.slug);
+      return demo ? <ComponentPage theme={theme} demo={demo} /> : <CategoryPage theme={theme} category={route.category} />;
+    }
+  }
 }
 
-/* Intro -------------------------------------------------------------------------------------------- */
+/* Navigation ---------------------------------------------------------------------------------------------------- */
 
-function Intro({ meta, ported, original }: { meta: ThemeMeta; ported: number; original: number }) {
-  const licenses = [...new Set(meta.sources.map((source) => source.license))].join(" and ");
-  const facts = [
-    { value: String(ported), label: licenses ? `components ported under ${licenses}` : "ported components" },
-    { value: String(original), label: "original blocks" },
-    { value: "2", label: "modes, Light and Dark" },
-    { value: "0", label: "runtime CSS-in-JS" },
+function NavLink({ href, icon: Icon, label, count, current, onCurrent }: { href: string; icon?: LucideIcon; label: string; count?: number; current: boolean; onCurrent?: (node: HTMLAnchorElement | null) => void }) {
+  return (
+    <a
+      ref={current ? onCurrent : undefined}
+      href={href}
+      aria-current={current ? "page" : undefined}
+      className={`flex h-8 items-center gap-2.5 rounded-full px-3 text-label font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal lg:rounded-control-sm lg:px-2.5 ${
+        current ? "bg-tint text-ink" : "text-ink-muted hover:bg-tint/70 hover:text-ink"
+      }`}
+    >
+      {Icon && <Icon aria-hidden strokeWidth={1.75} className="hidden size-4 shrink-0 lg:block" />}
+      <span className="lg:flex-1">{label}</span>
+      {count !== undefined && <span className="hidden text-caption tabular-nums text-ink-faint lg:inline">{count}</span>}
+    </a>
+  );
+}
+
+/**
+ * Keeps the current link in view in the scrolling row or column. One function for every render, so React calls it only
+ * when a link becomes the current one, not each time the page re-renders.
+ */
+const scrollIn = (node: HTMLAnchorElement | null) => node?.scrollIntoView({ block: "nearest", inline: "nearest" });
+
+/**
+ * The pages and categories: a column beside the page from large screens, a row that scrolls sideways above it on
+ * smaller ones. The open category also lists its components in the column.
+ */
+function SideNav({ route, theme }: { route: Route; theme: ThemeDemos }) {
+  const openCategory = route.page === "category" || route.page === "component" ? route.category : null;
+  const pages = [
+    { route: { page: "overview" } as Route, icon: LayoutGrid, label: "Overview" },
+    { route: { page: "tokens" } as Route, icon: Palette, label: "Tokens" },
+    { route: { page: "all" } as Route, icon: Rows3, label: "Everything" },
   ];
   return (
-    <div className="pt-10 lg:pt-12">
-      <h1 className="text-display font-semibold leading-10 tracking-[-0.025em] text-ink sm:text-display-lg sm:leading-[44px]">Kiln</h1>
-      <p className="mt-3 max-w-2xl text-lead leading-7 text-ink-muted">
-        A personal React component SDK: themed sets of ready-made components, typed, tree-shakeable and styled with Tailwind and
-        OKLCH tokens. This is {meta.name}. {meta.summary} Every tile below is live, so tab through it, switch between Light and
-        Dark, or turn the dials in the header.
-      </p>
-      <dl className="mt-6 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
-        {facts.map((fact) => (
-          <div key={fact.label} className="flex flex-col rounded-nested bg-panel p-4 shadow-resting">
-            <dt className="text-label leading-5 text-ink-muted">{fact.label}</dt>
-            <dd className="order-first text-title font-semibold leading-7 tabular-nums text-ink">{fact.value}</dd>
-          </div>
+    <nav
+      aria-label="Pages"
+      className="sticky top-16 z-30 -mx-4 border-b border-line-faint bg-page/85 px-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:mx-0 lg:h-[calc(100dvh-4rem)] lg:w-56 lg:shrink-0 lg:overflow-y-auto lg:border-0 lg:bg-transparent lg:px-0 lg:pt-8 lg:pb-10 lg:backdrop-blur-none"
+    >
+      <ul className="flex gap-1 overflow-x-auto py-2 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:py-0">
+        {pages.map((page) => (
+          <li key={page.label} className="shrink-0">
+            <NavLink href={hrefOf(page.route)} icon={page.icon} label={page.label} current={route.page === page.route.page} onCurrent={scrollIn} />
+          </li>
         ))}
-      </dl>
-    </div>
-  );
-}
-
-/* Tokens ------------------------------------------------------------------------------------------- */
-
-const COLOR_GROUPS: { title: string; tokens: string[] }[] = [
-  { title: "Surfaces", tokens: ["page", "backdrop", "panel", "float", "inset", "tint", "rail", "rail-strong"] },
-  { title: "Ink and lines", tokens: ["ink", "ink-muted", "ink-faint", "line", "contrast", "spotlight"] },
-  { title: "Signal", tokens: ["signal", "signal-wash", "signal-ink"] },
-  { title: "Status", tokens: ["positive", "positive-wash", "caution", "caution-wash", "critical", "critical-wash"] },
-  { title: "AI", tokens: ["ai", "ai-wash", "ai-ink"] },
-  { title: "Data", tokens: ["viz-1", "viz-2", "viz-3", "viz-4", "viz-5"] },
-];
-
-const RADII = ["micro", "mini", "key", "chip", "control-xs", "control-sm", "control", "control-lg", "menu", "nested", "panel", "panel-lg"];
-
-// Literal class names, so Tailwind finds them when it scans this file.
-const TYPE_SCALE = [
-  { name: "display-lg", className: "text-display-lg font-semibold tracking-[-0.025em]" },
-  { name: "display", className: "text-display font-semibold tracking-[-0.02em]" },
-  { name: "heading", className: "text-heading font-semibold tracking-[-0.015em]" },
-  { name: "title", className: "text-title font-medium" },
-  { name: "lead", className: "text-lead" },
-  { name: "body", className: "text-body" },
-  { name: "label", className: "text-label" },
-  { name: "caption", className: "text-caption" },
-  { name: "micro", className: "text-micro" },
-];
-
-const SHADOWS = [
-  { name: "resting", className: "shadow-resting" },
-  { name: "floating", className: "shadow-floating" },
-  { name: "control", className: "shadow-control" },
-  { name: "hairline", className: "shadow-hairline" },
-  { name: "button", className: "shadow-button" },
-  { name: "button-primary", className: "shadow-button-primary bg-[image:var(--kiln-button-primary-fill)]" },
-];
-
-function TokensSection({ themeId }: { themeId: string }) {
-  return (
-    <section id="tokens" aria-labelledby="tokens-title" className="pt-14">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="tokens-title" className="text-heading font-semibold leading-8 tracking-[-0.015em] text-ink">
-          Tokens
-        </h2>
-        <p className="text-label leading-5 text-ink-muted">packages/kiln/src/themes/{themeId}/tokens.css</p>
-      </div>
-      <div className="grid gap-4 xl:grid-cols-2">
-        <TokenCard title="Colour" note="Raw values are --kiln-*; Tailwind utilities drop the prefix: bg-panel, text-ink-muted, ring-signal." className="xl:col-span-2">
-          <div className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
-            {COLOR_GROUPS.map((group) => (
-              <div key={group.title}>
-                <h4 className="text-label font-medium leading-5 text-ink">{group.title}</h4>
-                <ul className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2">
-                  {group.tokens.map((token) => (
-                    <li key={token} className="min-w-0">
-                      <span aria-hidden className="block h-11 rounded-control shadow-[inset_0_0_0_1px_var(--kiln-line-soft)]" style={{ background: `var(--kiln-${token})` }} />
-                      <code className="mt-1 block truncate font-mono text-caption leading-4 text-ink-muted">{token}</code>
-                    </li>
-                  ))}
+        <li aria-hidden className="mx-1 my-1.5 w-px shrink-0 bg-line-faint lg:mx-2.5 lg:my-3 lg:h-px lg:w-auto" />
+        {CATEGORIES.map((category) => {
+          const demos = demosIn(theme, category.id);
+          if (!demos.length) return null;
+          const open = openCategory === category.id;
+          return (
+            <li key={category.id} className="shrink-0">
+              <NavLink
+                href={hrefOf({ page: "category", category: category.id })}
+                icon={CATEGORY_ICONS[category.id]}
+                label={category.label}
+                count={demos.length}
+                current={route.page === "category" && open}
+                onCurrent={scrollIn}
+              />
+              {open && (
+                <ul className="mt-0.5 mb-2 ml-[1.0625rem] hidden flex-col gap-px border-l border-line-faint pl-2.5 lg:flex">
+                  {demos.map((demo) => {
+                    const current = route.page === "component" && route.slug === demo.slug;
+                    return (
+                      <li key={demo.slug}>
+                        <a
+                          ref={current ? scrollIn : undefined}
+                          href={hrefOf({ page: "component", category: demo.category, slug: demo.slug })}
+                          aria-current={current ? "page" : undefined}
+                          className={`flex min-h-7 items-center rounded-control-sm px-2 py-1 text-label leading-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal ${
+                            current ? "bg-tint font-medium text-ink" : "text-ink-muted hover:bg-tint/70 hover:text-ink"
+                          }`}
+                        >
+                          {demo.name}
+                        </a>
+                      </li>
+                    );
+                  })}
                 </ul>
-              </div>
-            ))}
-          </div>
-        </TokenCard>
-
-        <TokenCard title="Radius" note="Every radius is a multiple of --kiln-roundness; try the Roundness dial.">
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-3">
-            {RADII.map((name) => (
-              <li key={name} className="min-w-0">
-                <span aria-hidden className="block h-14 border border-line bg-inset" style={{ borderRadius: `var(--kiln-radius-${name})` }} />
-                <code className="mt-1 block truncate font-mono text-caption leading-4 text-ink-muted">{name}</code>
-              </li>
-            ))}
-          </ul>
-        </TokenCard>
-
-        <TokenCard title="Shadow" note="Two elevations for surfaces, four edges for controls.">
-          <ul className="grid grid-cols-2 gap-4 p-1 sm:grid-cols-3">
-            {SHADOWS.map((shadow) => (
-              <li key={shadow.name} className="min-w-0">
-                <span aria-hidden className={`block h-14 rounded-control bg-panel ${shadow.className}`} />
-                <code className="mt-2 block truncate font-mono text-caption leading-4 text-ink-muted">{shadow.name}</code>
-              </li>
-            ))}
-          </ul>
-        </TokenCard>
-
-        <TokenCard title="Type" note="Sizes only; components set their own line height.">
-          <ul className="flex flex-col gap-2">
-            {TYPE_SCALE.map((step) => (
-              <li key={step.name} className="flex min-w-0 items-baseline gap-4">
-                <code className="w-20 shrink-0 font-mono text-caption text-ink-faint">{step.name}</code>
-                <span className={`min-w-0 truncate leading-tight text-ink ${step.className}`}>Fired at 1,240°</span>
-              </li>
-            ))}
-          </ul>
-        </TokenCard>
-
-        <TokenCard title="Motion" note="Three springs in src/core/motion.ts, shared by every theme. Reduce motion makes them jump.">
-          <SpringDemo />
-        </TokenCard>
-      </div>
-    </section>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
-function TokenCard({ title, note, className = "", children }: { title: string; note: string; className?: string; children: ReactNode }) {
-  return (
-    <div className={`min-w-0 rounded-panel bg-panel p-5 shadow-resting ${className}`}>
-      <h3 className="text-body font-medium leading-5 text-ink">{title}</h3>
-      <p className="mt-0.5 mb-4 text-label leading-5 text-ink-muted">{note}</p>
-      {children}
-    </div>
-  );
-}
-
-function SpringDemo() {
-  const [moved, setMoved] = useState(false);
-  const names = Object.keys(springs) as SpringName[];
-  return (
-    <div className="flex flex-col gap-3">
-      {names.map((name) => (
-        <div key={name} className="flex items-center gap-3">
-          <code className="w-14 shrink-0 font-mono text-caption text-ink-muted">{name}</code>
-          <div className={`flex h-7 flex-1 items-center rounded-full bg-inset px-1 ${moved ? "justify-end" : "justify-start"}`}>
-            {/* A layout animation: the dot's place changes with the track's alignment, and the spring carries it there. */}
-            <motion.span layout aria-hidden className="size-5 rounded-full bg-signal shadow-button" transition={springs[name]} />
-          </div>
-        </div>
-      ))}
-      <Button size="sm" variant="secondary" className="self-start" onClick={() => setMoved((m) => !m)}>
-        {moved ? "Send them back" : "Play the springs"}
-      </Button>
-    </div>
-  );
-}
-
-/* Footer ------------------------------------------------------------------------------------------- */
+/* Footer ------------------------------------------------------------------------------------------------------- */
 
 function Footer({ meta }: { meta: ThemeMeta }) {
   return (
@@ -441,38 +360,12 @@ function Footer({ meta }: { meta: ThemeMeta }) {
       <p>
         {meta.sources.map((source) => (
           <span key={source.url}>
-            Tiles marked “{source.license} port” in {meta.name} are adapted from {source.name} ({source.url.replace(/^https:\/\//, "")}),{" "}
+            Components marked “{source.license} port” in {meta.name} are adapted from {source.name} ({source.url.replace(/^https:\/\//, "")}),{" "}
             {source.copyright}, under the {source.license} License.{" "}
           </span>
         ))}
         The notices ship in packages/kiln/THIRD_PARTY_NOTICES.md. {meta.originals} Everything else is original Kiln work, MIT licensed.
       </p>
     </footer>
-  );
-}
-
-/* Demo tile ---------------------------------------------------------------------------------------- */
-
-function DemoTile({ demo, portLabel }: { demo: Demo; portLabel: string }) {
-  const span = demo.span === "full" ? "md:col-span-2 2xl:col-span-3" : demo.span === "wide" ? "md:col-span-2" : "";
-  const block = demo.category === "blocks";
-  const titleId = `${demo.category}-${demo.slug}-title`;
-  return (
-    <article id={`${demo.category}-${demo.slug}`} aria-labelledby={titleId} className={`flex min-w-0 flex-col rounded-panel bg-panel p-1.5 shadow-resting ${span}`}>
-      <header className="flex items-start justify-between gap-3 px-3.5 pt-3 pb-3.5">
-        <div className="min-w-0">
-          <h3 id={titleId} className="text-body font-medium leading-5 text-ink">
-            {demo.name}
-          </h3>
-          <p className="mt-0.5 text-label leading-5 text-ink-muted">{demo.summary}</p>
-        </div>
-        <Badge size="sm" tone={demo.origin === "original" ? "accent" : "neutral"} className="shrink-0">
-          {demo.origin === "original" ? "Original" : portLabel}
-        </Badge>
-      </header>
-      <div className={`@container relative flex min-h-48 flex-1 rounded-nested bg-backdrop ${block ? "p-2 sm:p-4" : "items-center justify-center p-4 sm:p-8"}`}>
-        <div className={`w-full min-w-0 ${block ? "" : "flex justify-center"}`}>{demo.render()}</div>
-      </div>
-    </article>
   );
 }

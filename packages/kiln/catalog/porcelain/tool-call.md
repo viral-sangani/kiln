@@ -148,4 +148,4 @@ export type ToolCallKind = "tool" | "terminal" | "request" | "search" | "file";
 export type ToolCallResultFormat = "text" | "json" | "terminal";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-agents/tool-call.tsx`. Live demo: the playground (`pnpm dev`), AI agents.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-agents/tool-call.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/ai-agents/tool-call` in the playground.

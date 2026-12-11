@@ -128,4 +128,4 @@ export interface PhoneInputHandle {
 export type PhoneInputSize = "sm" | "md";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/phone-input.tsx`. Live demo: the playground (`pnpm dev`), Text entry.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/phone-input.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/text-entry/phone-input` in the playground.

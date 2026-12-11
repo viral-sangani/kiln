@@ -102,4 +102,4 @@ export interface SparklineChartProps extends Omit<ComponentProps<"div">, "childr
 export type SparklineChartTone = "accent" | "neutral" | "success" | "warning" | "danger";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/sparkline.tsx`. Live demo: the playground (`pnpm dev`), Charts.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/sparkline.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/charts/sparkline` in the playground.

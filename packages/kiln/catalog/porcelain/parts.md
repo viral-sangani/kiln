@@ -97,4 +97,4 @@ export interface SparklineProps {
 export type HeadingLevel = 2 | 3 | 4;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/parts.tsx`. Live demo: the playground (`pnpm dev`), Blocks.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/parts.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/parts` in the playground.

@@ -125,4 +125,4 @@ export type WorkflowStatus = "backlog" | "todo" | "in-progress" | "in-review" | 
 export type StatusIconSize = 14 | 16;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/status-icon.tsx`. Live demo: the playground (`pnpm dev`), Feedback.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/status-icon.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/feedback/status-icon` in the playground.

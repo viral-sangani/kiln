@@ -161,4 +161,4 @@ export interface SignInValues {
 export type SignInLayout = "card" | "split";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/sign-in.tsx`. Live demo: the playground (`pnpm dev`), Blocks.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/sign-in.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/sign-in` in the playground.

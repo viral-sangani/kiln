@@ -85,4 +85,4 @@ export interface PaginationProps {
 export type PaginationVariant = "default" | "compact";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/pagination.tsx`. Live demo: the playground (`pnpm dev`), Navigation.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/pagination.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/navigation/pagination` in the playground.

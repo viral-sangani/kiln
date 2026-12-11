@@ -101,4 +101,4 @@ export type RatingSize = "sm" | "md" | "lg";
 export type RatingVariant = "stars" | "compact";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/rating.tsx`. Live demo: the playground (`pnpm dev`), Choice.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/rating.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/rating` in the playground.

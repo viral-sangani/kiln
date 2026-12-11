@@ -86,4 +86,4 @@ export interface OtpInputProps {
 export type OtpInputMode = "numeric" | "alphanumeric";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/otp-input.tsx`. Live demo: the playground (`pnpm dev`), Text entry.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/otp-input.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/text-entry/otp-input` in the playground.

@@ -136,4 +136,4 @@ export type SkeletonShape = "line" | "circle" | "block";
 export type SkeletonLayoutKind = "list" | "card" | "table";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/skeleton.tsx`. Live demo: the playground (`pnpm dev`), Feedback.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/skeleton.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/feedback/skeleton` in the playground.

@@ -155,4 +155,4 @@ export interface AudioPlayerHandle {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/audio-player.tsx`. Live demo: the playground (`pnpm dev`), Data display.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/audio-player.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/audio-player` in the playground.

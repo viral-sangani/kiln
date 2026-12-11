@@ -170,4 +170,4 @@ export interface GenerationProgressProps {
 export type GenerationStatus = "queued" | "generating" | "done" | "failed" | "canceled";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/generation-progress.tsx`. Live demo: the playground (`pnpm dev`), AI chat.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/generation-progress.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/ai-chat/generation-progress` in the playground.

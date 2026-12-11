@@ -109,4 +109,4 @@ export type RollingNumberSize = "md" | "lg";
 export type RollingNumberDirection = "up" | "down";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/rolling-number.tsx`. Live demo: the playground (`pnpm dev`), Data display.
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/rolling-number.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/rolling-number` in the playground.
