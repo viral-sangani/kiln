@@ -32,6 +32,7 @@ import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { isFocusVisible, rubberBand } from "../../../../core/controls.js";
+import { openModals } from "../../../../core/modal.js";
 import { Button } from "../actions/button.js";
 import { IconButton } from "../actions/icon-button.js";
 
@@ -266,14 +267,26 @@ const subscribeBackground = (listener: () => void) => {
   };
 };
 const inBackground = () => document.visibilityState === "hidden" || !document.hasFocus();
-/** The open modal dialog on top, if any. Engines without `:modal` (jsdom) report none. */
-function topModal(): HTMLDialogElement | null {
-  const open = Array.from(document.querySelectorAll<HTMLDialogElement>("dialog[open]"));
+const isModal = (dialog: HTMLDialogElement) => {
   try {
-    return open.reverse().find((dialog) => dialog.matches(":modal")) ?? null;
+    return dialog.matches(":modal");
   } catch {
-    return null;
+    return false; // No :modal (jsdom, old engines).
   }
+};
+/**
+ * The open modal dialog on top, if any. Kiln's modal layers know the order they opened in, so the top one is the one
+ * opened last, wherever it sits in the DOM. A modal <dialog> the page opened itself (showModal) has no such record: it
+ * counts when it sits inside the top layer, or when no layer is open, and then the last one in DOM order wins.
+ */
+function topModal(): HTMLDialogElement | null {
+  const layers = openModals().filter((dialog) => dialog.isConnected);
+  const layer = layers[layers.length - 1] ?? null;
+  let own: HTMLDialogElement | null = null;
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>("dialog[open]")) {
+    if (!layers.includes(dialog) && (!layer || layer.contains(dialog)) && isModal(dialog)) own = dialog;
+  }
+  return own ?? layer;
 }
 
 /**

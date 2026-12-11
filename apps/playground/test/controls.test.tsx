@@ -4,11 +4,42 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FileDropzone, SegmentedControl, Slider, ToggleGroup, ToggleGroupItem, Toaster, toast, type FileDropzoneFile } from "@kiln/ui/porcelain";
+import { Button, Dialog, FileDropzone, SegmentedControl, Slider, ToggleGroup, ToggleGroupItem, Toaster, toast, type FileDropzoneFile } from "@kiln/ui/porcelain";
 import { violations } from "./axe";
 
 const still = (children: ReactNode) => <MotionConfig reducedMotion="always">{children}</MotionConfig>;
 const wait = (ms: number) => act(() => new Promise<void>((r) => setTimeout(r, ms)));
+
+/**
+ * jsdom has no :modal. A browser matches it on a dialog opened with showModal(); here, on any open dialog. A plain
+ * patch rather than a spy, which would record every one of the many `matches` calls a role query makes. Returns the
+ * function that undoes it.
+ */
+function treatOpenDialogsAsModal() {
+  const matches = Element.prototype.matches;
+  Element.prototype.matches = function (this: Element, selector: string) {
+    return selector === ":modal" ? this instanceof HTMLDialogElement && this.open : matches.call(this, selector);
+  } as typeof matches;
+  return () => {
+    Element.prototype.matches = matches;
+  };
+}
+
+/**
+ * Three modals, opened one by one as `step` rises. Settings and Billing open from the page; Leave workspace opens from
+ * its button in Settings, so it mounts inside Settings, earlier in the page than Billing, though it opens last.
+ */
+function WorkspaceDialogs({ step }: { step: number }) {
+  return (
+    <>
+      <Dialog open={step >= 1} title="Workspace settings">
+        <Dialog open={step >= 3} title="Leave workspace?" trigger={<Button>Leave workspace</Button>} />
+      </Dialog>
+      <Dialog open={step >= 2} title="Billing" trigger={<Button>Billing</Button>} />
+      <Toaster />
+    </>
+  );
+}
 
 describe("Toast", () => {
   afterEach(async () => {
@@ -162,6 +193,42 @@ describe("Toast", () => {
     } finally {
       spy.mockRestore();
       dialog.remove();
+    }
+  });
+
+  it("goes to the modal opened last, wherever it sits in the page, then back down the stack", async () => {
+    const restore = treatOpenDialogsAsModal();
+    try {
+      const { rerender } = render(still(<WorkspaceDialogs step={0} />));
+      act(() => {
+        toast("Draft saved");
+      });
+      const dialog = (name: string) => screen.getByRole("dialog", { name });
+      const step = async (n: number) => {
+        rerender(still(<WorkspaceDialogs step={n} />));
+        await act(() => new Promise<void>((r) => setTimeout(r, 300)));
+      };
+      await step(1);
+      expect(dialog("Workspace settings").contains(region())).toBe(true);
+      await step(2);
+      expect(dialog("Billing").contains(region())).toBe(true);
+      // Leave workspace opens from its button in Settings, so it sits in Settings, above Billing in the page.
+      await step(3);
+      const leave = dialog("Leave workspace?");
+      expect(leave.compareDocumentPosition(dialog("Billing")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(leave.contains(region())).toBe(true);
+      await step(2);
+      expect(dialog("Billing").contains(region())).toBe(true);
+      await step(1);
+      expect(dialog("Workspace settings").contains(region())).toBe(true);
+      await step(0);
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(items()[0]!.textContent).toContain("Draft saved");
+      fireEvent.click(within(items()[0]!).getByRole("button", { name: "Dismiss notification" }));
+      await wait(300);
+      expect(items()).toHaveLength(0);
+    } finally {
+      restore();
     }
   });
 });

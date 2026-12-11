@@ -15,6 +15,8 @@
 // - Tab and Shift+Tab wrap around inside the topmost modal, as the WAI-ARIA dialog pattern asks.
 // - Page scroll is locked while any modal is open (counted, so nested modals unlock only when the last one closes).
 // - Focus moves in on open, and back to whatever opened the layer once it has closed.
+// - The open layers are kept in the order they opened, so the one on top is known (`openModals`), whatever their
+//   order in the DOM. The Toaster follows it.
 // - jsdom has no showModal: the layer then falls back to the `open` attribute, so tests can mount it.
 
 import {
@@ -84,6 +86,15 @@ interface Entry {
 
 const stack: Entry[] = [];
 const top = () => stack[stack.length - 1];
+
+/**
+ * The <dialog> of every open modal layer, from the bottom one to the one on top, which is the one opened last. A
+ * layer that closes leaves this list as its <dialog> closes; one playing its exit is still in it.
+ */
+export function openModals(): HTMLDialogElement[] {
+  return stack.map((entry) => entry.dialog);
+}
+
 /** Where each open modal hands focus back to, so a layer opened from one that is closing can take its opener. */
 const openers = new WeakMap<HTMLDialogElement, () => HTMLElement | null>();
 /** What had focus just before each open dialog took it. */
