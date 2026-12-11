@@ -349,7 +349,7 @@ const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([ty
       'const PALETTE = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-3)", "var(--kiln-viz-4)", "var(--kiln-viz-5)"];',
     ],
     ["Defaults to the kit's series order: series-1, series-3, series-4.", "Defaults to Kiln's data colours, viz-1 to viz-5, in order."],
-    ["// The kit's chart series: color/series-1, series-3, series-4, then neutrals.", "// Kiln's data colours: one signal colour, then neutrals (--kiln-viz-1 to --kiln-viz-5)."],
+    ["// The kit's chart series: color/series-1, series-3, series-4, then neutrals.", "// Kiln's data colours in a fixed order: the signal colour, then four muted hues (--kiln-viz-1 to --kiln-viz-5)."],
     // Escape fix (as in donut-chart).
     ['} else if (e.key === "Escape") {\n      setActive(null);', '} else if (e.key === "Escape" && active !== null) {\n      e.preventDefault();\n      setActive(null);'],
   ],

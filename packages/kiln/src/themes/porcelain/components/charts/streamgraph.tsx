@@ -62,7 +62,7 @@ export interface StreamgraphProps extends Omit<ComponentProps<"div">, "children"
   emptyLabel?: string;
 }
 
-// Kiln's data colours: one signal colour, then neutrals (--kiln-viz-1 to --kiln-viz-5).
+// Kiln's data colours in a fixed order: the signal colour, then four muted hues (--kiln-viz-1 to --kiln-viz-5).
 const PALETTE = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-3)", "var(--kiln-viz-4)", "var(--kiln-viz-5)"];
 /** Samples across the plot: every layer is resampled onto the same grid, so datasets of any length morph into each other. */
 const N = 121;

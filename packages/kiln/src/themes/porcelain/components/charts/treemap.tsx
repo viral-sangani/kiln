@@ -58,7 +58,7 @@ export interface TreemapProps extends Omit<ComponentProps<"div">, "children" | "
 type Rect = { x: number; y: number; w: number; h: number };
 type Node = { id: string; key: string; label: string; value: number; path: string[]; names: string[]; hue: number; children: Node[] };
 
-// Kiln's data colours: one signal colour, then neutrals (--kiln-viz-1 to --kiln-viz-5).
+// Kiln's data colours in a fixed order: the signal colour, then four muted hues (--kiln-viz-1 to --kiln-viz-5).
 const PALETTE = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-3)", "var(--kiln-viz-4)", "var(--kiln-viz-5)"];
 const GAP = 2;
 const HEADER = 22;

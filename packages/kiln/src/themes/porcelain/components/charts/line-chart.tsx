@@ -81,7 +81,7 @@ export interface LineChartProps extends Omit<ComponentProps<"div">, "children" |
   locale?: string;
 }
 
-// Kiln's data colours: one signal colour, then neutrals (--kiln-viz-1 to --kiln-viz-5).
+// Kiln's data colours in a fixed order: the signal colour, then four muted hues (--kiln-viz-1 to --kiln-viz-5).
 const PALETTE = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-3)", "var(--kiln-viz-4)", "var(--kiln-viz-5)"];
 /** Value axis width, room right of the plot, above the top gridline and under the plot for the category labels. */
 const AXIS = 44;

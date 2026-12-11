@@ -11,7 +11,7 @@
   ],
   "look": {
     "surfaces": "Opaque white panels and sunken wells on a warm off-white page; Dark mode uses warm charcoals.",
-    "colour": "Warm neutrals plus one adjustable accent (signal) hue; green, amber and red for status; violet for AI.",
+    "colour": "Warm neutrals plus one adjustable accent (signal) hue; green, amber and red for status; violet for AI; four muted hues after the accent for chart series.",
     "shape": "Rounded but not soft: 8 to 14 px on controls, 18 to 22 px on panels, all scaled by one roundness dial.",
     "depth": "Soft layered shadows and 1 px hairlines instead of heavy borders.",
     "type": "Tailwind's default system sans stack; 13 to 14 px interface text, tight headings.",
@@ -37,7 +37,7 @@
     "Page: bg-page text-ink. A group of cards may sit on bg-backdrop. Cards: bg-panel rounded-panel shadow-resting with p-5 (or the Panel block part). A card inside a card takes rounded-nested, on bg-inset when it should read as sunken. Menus and popovers: bg-float rounded-menu shadow-floating.",
     "Text: text-ink for primary, text-ink-muted for secondary, text-ink-faint for hints and placeholders. Sizes: text-body (14 px) for interface text, text-label (13) for labels and table cells, text-caption (12) for meta, text-title or text-heading with font-semibold for headings. Use tabular-nums for numbers that change or line up.",
     "Depth comes from shadows and hairlines, not heavy borders: dividers are border-line (or divide-line), outlined controls use shadow-control, floating layers shadow-floating.",
-    "Colour stays neutral. signal is the only accent: selection, focus, the current item and the first data series, never decoration. Status colours (positive, caution, critical) mean status only, as bg-*-wash with text-*-ink. The ai tokens mark AI-generated content and model activity.",
+    "Colour stays neutral. signal is the only accent: selection, focus, the current item and the first data series, never decoration. Status colours (positive, caution, critical) mean status only, as bg-*-wash with text-*-ink. The ai tokens mark AI-generated content and model activity. Charts colour series with viz-1 to viz-5 in that order (the accent, then terracotta, teal, ochre and plum), for data only.",
     "Shape: match the radius to the control height: rounded-control-xs (28 px), rounded-control-sm (32), rounded-control (36 to 40), rounded-control-lg (48). rounded-chip for chips and tags, rounded-panel for cards. Spacing stays on Tailwind's 4 px scale.",
     "Focus is always visible: focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page (ring-offset-panel inside a card).",
     "Motion: motion/react with springs.glide from @kiln/ui for most moves and springs.snap for small pops. Check useReduceMotion() and fall back to a fade or no animation.",

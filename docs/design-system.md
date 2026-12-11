@@ -71,10 +71,11 @@ Kiln has one token vocabulary, shared by every theme. `packages/kiln/src/core/th
 
 **Colour rules.**
 - Stay calm and monochrome. `signal` is the only accent: use it for selection, focus rings, the current item and the first data series, never for decoration.
+- Chart series take `viz-1` … `viz-5` in that order: the signal colour, then four muted hues kept clear of the status colours. They colour data only, and a series keeps its colour when others are hidden.
 - Text on a tint uses that hue's `-ink` token: `text-positive-ink` on `bg-positive-wash`.
 - Text never sits on `signal`, which is only 3:1 in places and is for rings, outlines, marks and glyphs. A solid accent fill with text is `bg-signal-ink text-on-contrast`, as in Badge's solid accent (`pnpm check:contrast` checks that pair).
 - Status colours mean status only. Never use them to brand a section.
-- `--kiln-signal-hue` (default 232) re-hues the accent family in both modes. After you change it, run `pnpm check:contrast --hue <deg>`.
+- `--kiln-signal-hue` (default 232) re-hues the accent family in both modes. After you change it, run `pnpm check:contrast --hue <deg>`; it also fails when the new hue sits too close to another chart series.
 
 **Radius.** Every radius is `calc(N px × var(--kiln-roundness))`. The sizes below are Porcelain's. Setting roundness to 0 squares the whole kit, and 1.8 rounds it.
 

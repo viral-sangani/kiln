@@ -54,7 +54,7 @@ export interface WaffleChartProps extends Omit<ComponentProps<"div">, "children"
   emptyLabel?: string;
 }
 
-// Kiln's data colours: one signal colour, then neutrals (--kiln-viz-1 to --kiln-viz-5).
+// Kiln's data colours in a fixed order: the signal colour, then four muted hues (--kiln-viz-1 to --kiln-viz-5).
 const PALETTE = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-3)", "var(--kiln-viz-4)", "var(--kiln-viz-5)"];
 /** A second, colour-free channel: after the first slice, slices cycle through square, round and framed cells. */
 const SHAPES = ["square", "round", "framed"] as const;

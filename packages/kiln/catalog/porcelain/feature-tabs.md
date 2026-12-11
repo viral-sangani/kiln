@@ -22,7 +22,7 @@ const SWATCHES = [
   { name: "Inset", fill: "bg-inset" },
   { name: "Tint", fill: "bg-tint" },
   { name: "Signal", fill: "bg-signal" },
-  { name: "Viz 1", fill: "bg-viz-1" },
+  { name: "Viz 2", fill: "bg-viz-2" },
   { name: "Viz 3", fill: "bg-viz-3" },
 ];
 

@@ -63,8 +63,8 @@ export interface ContextMeterProps extends Omit<ComponentProps<"button">, "child
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const defaultFormat = (tokens: number) => compact.format(tokens).toLowerCase();
 
-// Kiln's data colours, skipping viz-3 (the rail colour, which would vanish on the track).
-const SHADES = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-4)", "var(--kiln-viz-5)"];
+// Kiln's data colours in their fixed order; a sixth segment onward reuses the last.
+const SHADES = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-3)", "var(--kiln-viz-4)", "var(--kiln-viz-5)"];
 const shade = (i: number) => SHADES[Math.min(i, SHADES.length - 1)];
 
 // The arc and the percent: ink while there is room, then the status inks (the solids are under 3:1 on a panel).

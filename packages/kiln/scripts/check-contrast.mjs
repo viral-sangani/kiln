@@ -45,8 +45,9 @@ const toSrgb = ({ L, C, h }) => {
     .map((v) => Math.min(1, Math.max(0, v)))
     .map((v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
 };
+const linear = (rgb) => rgb.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
 const lum = (rgb) => {
-  const [r, g, b] = rgb.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const [r, g, b] = linear(rgb);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 const ratio = (x, y) => {
@@ -55,6 +56,31 @@ const ratio = (x, y) => {
 };
 const over = (c, under) => toSrgb(c).map((v, i) => c.a * v + (1 - c.a) * under[i]);
 const WHITE = [1, 1, 1];
+
+// Chart series must look different, not only contrast: distance is OKLab ΔE ×100 between the colours as shown, for
+// normal vision and under simulated protanopia and deuteranopia (the Machado, Oliveira and Fernandes 2009 matrices at
+// severity 1, applied to linear sRGB).
+const CVD = {
+  protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+  deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+};
+const oklabOf = ([r, g, b]) => {
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+};
+const seenAs = (rgb, kind) => (kind ? CVD[kind].map((row) => Math.min(1, Math.max(0, row.reduce((sum, k, i) => sum + k * linear(rgb)[i], 0)))) : linear(rgb));
+const deltaE = (x, y, kind) => {
+  const [p, q] = [x, y].map((rgb) => oklabOf(seenAs(rgb, kind)));
+  return 100 * Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+};
+// color-mix(in oklab, x t, y), from the tokens' own OKLCH values.
+const labOf = ({ L, C, h }) => [L, C * Math.cos((h * Math.PI) / 180), C * Math.sin((h * Math.PI) / 180)];
+const mixOklab = (x, y, t) => {
+  const [L, a, b] = labOf(x).map((v, i) => v * t + labOf(y)[i] * (1 - t));
+  return toSrgb({ L, C: Math.hypot(a, b), h: (Math.atan2(b, a) * 180) / Math.PI });
+};
 
 // [foreground, background, minimum]. Translucent backgrounds sit on the panel. "white" is literal white.
 const PAIRS = [
@@ -137,6 +163,33 @@ for (const [name, theme] of Object.entries(themes)) {
       console.log(`  ${r >= 4.5 ? "pass" : "FAIL"}  alert banner, ${hue}`.padEnd(42) + `${r.toFixed(2)}:1 (needs 4.5)`);
     }
   }
+  // Chart series, --kiln-viz-1 to -5, in their fixed order. Each mark is 3:1 on the panel. Neighbours in the order sit
+  // 15 apart to normal vision and 8 apart to protan and deutan vision. Series 2 to 5 sit 8 from the status solids,
+  // which keep their meaning (series 1 is the signal colour, so it moves with the --hue dial). Treemap tiles mix a
+  // series into inset, 40% at most, under ink labels (charts/treemap.tsx).
+  const series = [1, 2, 3, 4, 5].map((n) => toSrgb(color(`viz-${n}`)));
+  series.forEach((mark, i) => {
+    const r = ratio(mark, panel);
+    if (r < 3) failures++;
+    console.log(`  ${r >= 3 ? "pass" : "FAIL"}  series ${i + 1} on panel`.padEnd(42) + `${r.toFixed(2)}:1 (needs 3)`);
+  });
+  for (let i = 0; i + 1 < series.length; i++) {
+    const normal = deltaE(series[i], series[i + 1]);
+    const blind = Math.min(deltaE(series[i], series[i + 1], "protan"), deltaE(series[i], series[i + 1], "deutan"));
+    const ok = normal >= 15 && blind >= 8;
+    if (!ok) failures++;
+    console.log(`  ${ok ? "pass" : "FAIL"}  series ${i + 1} and ${i + 2} apart`.padEnd(42) + `ΔE ${normal.toFixed(1)}, colour-blind ${blind.toFixed(1)} (needs 15, 8)`);
+  }
+  for (let i = 1; i < series.length; i++) {
+    const [status, d] = ["positive", "caution", "critical"].map((k) => [k, deltaE(series[i], toSrgb(color(k)))]).sort((x, y) => x[1] - y[1])[0];
+    if (d < 8) failures++;
+    console.log(`  ${d >= 8 ? "pass" : "FAIL"}  series ${i + 1} clear of status colours`.padEnd(42) + `ΔE ${d.toFixed(1)} from ${status} (needs 8)`);
+  }
+  [1, 2, 3, 4, 5].forEach((n) => {
+    const r = ratio(toSrgb(color("ink")), mixOklab(color(`viz-${n}`), color("inset"), 0.4));
+    if (r < 4.5) failures++;
+    console.log(`  ${r >= 4.5 ? "pass" : "FAIL"}  ink on treemap tile, series ${n}`.padEnd(42) + `${r.toFixed(2)}:1 (needs 4.5)`);
+  });
 }
 
 if (failures) {

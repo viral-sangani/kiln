@@ -31,7 +31,8 @@
   --kiln-line-faint: oklch(0.25 0.01 60 / 0.06); /* hairlines on floating layers */
 
   /* Signal: selection, focus and the first data series. Nothing else.
-     Turn --kiln-signal-hue (on :root) to re-hue all of it; then run `pnpm check:contrast`. */
+     Turn --kiln-signal-hue (on :root) to re-hue all of it; then run `pnpm check:contrast`, which also checks that
+     the first chart series still reads apart from the others. */
   --kiln-signal-hue: 232;
   --kiln-signal: oklch(0.53 0.125 var(--kiln-signal-hue));
   --kiln-signal-wash: oklch(0.962 0.022 var(--kiln-signal-hue));
@@ -68,12 +69,14 @@
   --kiln-ai-from: oklch(0.66 0.14 300);
   --kiln-ai-to: oklch(0.52 0.19 300);
 
-  /* Data visualisation, calm by default: one signal colour, then neutrals */
+  /* Data visualisation: five muted series hues in a fixed order, signal blue first, then terracotta, teal, ochre
+     and plum. They pass the categorical checks (lightness band, chroma, colour-blind and normal-vision separation of
+     neighbours, 3:1 on panel) and stay clear of the status colours; `pnpm check:contrast` re-checks them. */
   --kiln-viz-1: var(--kiln-signal);
-  --kiln-viz-2: oklch(0.6 0.025 70);
-  --kiln-viz-3: var(--kiln-rail);
-  --kiln-viz-4: var(--kiln-ink-faint);
-  --kiln-viz-5: var(--kiln-rail-strong);
+  --kiln-viz-2: oklch(0.62 0.12 48);
+  --kiln-viz-3: oklch(0.6 0.11 185);
+  --kiln-viz-4: oklch(0.64 0.11 92);
+  --kiln-viz-5: oklch(0.58 0.11 340);
 
   /* Code */
   --kiln-code-keyword: oklch(0.5 0.17 300);
@@ -159,7 +162,10 @@
   --kiln-ai-to: oklch(0.8 0.1 300);
 
   --kiln-viz-1: oklch(0.68 0.12 var(--kiln-signal-hue));
-  --kiln-viz-2: oklch(0.66 0.02 75);
+  --kiln-viz-2: oklch(0.68 0.115 48);
+  --kiln-viz-3: oklch(0.66 0.105 185);
+  --kiln-viz-4: oklch(0.69 0.11 92);
+  --kiln-viz-5: oklch(0.66 0.11 340);
 
   --kiln-code-keyword: oklch(0.82 0.09 300);
   --kiln-code-string: oklch(0.85 0.11 155);
