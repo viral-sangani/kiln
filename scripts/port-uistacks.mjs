@@ -622,12 +622,23 @@ function transform(code, rel) {
  * Kiln · Porcelain · ${title}
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/${rel} @ ${commit}.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
- * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.${NOTES[rel] ? `\n * Also: ${NOTES[rel]}` : ""}
+ * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.${NOTES[rel] ? `\n${wrapNote(NOTES[rel])}` : ""}
  */
 `;
   code = header + code.replace(/\n{3,}/g, "\n\n");
 
   return { code, stats };
+}
+
+/** A NOTES entry as header lines of at most 120 characters, starting "Also:". */
+function wrapNote(note, width = 120) {
+  const lines = [" * Also:"];
+  // A number keeps its unit on the same line ("320 px").
+  for (const word of note.split(/ (?!px\b)/)) {
+    if (`${lines.at(-1)} ${word}`.length > width) lines.push(" *");
+    lines[lines.length - 1] += ` ${word}`;
+  }
+  return lines.join("\n");
 }
 
 /* ------------------------------------------------------------------------------------------------ */

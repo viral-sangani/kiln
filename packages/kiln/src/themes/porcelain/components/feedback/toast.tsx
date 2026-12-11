@@ -6,8 +6,9 @@
  * Changed for Kiln: tokens and utilities instead of the CSS modules; one app-wide queue behind a `toast()` function
  * (success, error, warning, info, loading, promise, dismiss) in place of a provider and hook; the region renders in the
  * top layer (popover="manual"), rises above an open modal dialog when a toast arrives and moves into the modal on top
- * so it stays clickable, without re-mounting, so timers keep their time and nothing enters again; six positions, swipe
- * toward the nearer edge; timers also pause while the window is in the background; F8 jumps to the toasts;
+ * so it stays clickable, without re-mounting, so timers keep their time and nothing enters again; a Toaster that mounts
+ * again carries on the same way, so toasts outlive a route change; six positions, swipe toward the nearer edge; timers
+ * also pause while the window is in the background; F8 jumps to the toasts;
  * announcements go through hidden live regions, polite (role status) and assertive for errors; Kiln's Button and
  * IconButton; the shared reduced-motion hook, motion tokens and helpers.
  */
@@ -131,8 +132,23 @@ const LIMIT = 20;
 let records: ToastRecord[] = EMPTY;
 let seq = 0;
 const listeners = new Set<() => void>();
+/*
+ * What outlives a Toaster that unmounts and mounts again, as in a layout a route change replaces: each toast's time
+ * left on its current version, the toasts that have entered, and the version of each that was last read out. An entry
+ * goes when its toast leaves the queue.
+ */
+const clocks = new Map<string, { version: number; duration: number; left: number }>();
+const entered = new Set<string>();
+const announced = new Map<string, number>();
+const queued = (id: string) => records.some((r) => r.id === id);
 const commit = (next: ToastRecord[]) => {
   records = next;
+  for (const id of [...clocks.keys(), ...entered, ...announced.keys()]) {
+    if (queued(id)) continue;
+    clocks.delete(id);
+    entered.delete(id);
+    announced.delete(id);
+  }
   listeners.forEach((listener) => listener());
 };
 
@@ -360,7 +376,6 @@ function ToastItem({ toast: record, target, expanded, front, hidden, paused, red
   const applied = useRef<boolean | null>(null);
   const swiped = useRef(false);
   const duration = durationFor(record, base);
-  const remaining = useRef(duration);
   const gesture = useRef<Gesture | null>(null);
   const suppressClick = useRef(false);
   const pointerType = useRef("mouse");
@@ -384,13 +399,21 @@ function ToastItem({ toast: record, target, expanded, front, hidden, paused, red
       if (applied.current === null) opacity.jump(target.opacity);
       return;
     }
-    const entering = applied.current === null;
-    const morph = !entering && applied.current !== expanded;
+    // A toast that was on screen before its Toaster mounted again takes its place at once instead of entering again.
+    const returning = applied.current === null && entered.has(id);
+    const entering = applied.current === null && !returning;
+    const morph = !entering && !returning && applied.current !== expanded;
     applied.current = expanded;
-    if (reduce) {
+    if (queued(id)) entered.add(id);
+    if (reduce || returning) {
       y.jump(target.y);
       scale.jump(target.scale);
       height.jump(target.height);
+      if (returning) {
+        opacity.jump(target.opacity);
+        contentOpacity.jump(target.content);
+        return;
+      }
       animate(opacity, target.opacity, fade);
       animate(contentOpacity, target.content, fade);
       return;
@@ -408,19 +431,19 @@ function ToastItem({ toast: record, target, expanded, front, hidden, paused, red
     if (!entering) animate(height, target.height, spring);
     animate(opacity, target.opacity, entering ? enterFade : fade);
     animate(contentOpacity, target.content, fade);
-  }, [contentOpacity, dir, expanded, height, isPresent, opacity, reduce, scale, target.content, target.height, target.opacity, target.scale, target.y, y]);
+  }, [contentOpacity, dir, expanded, height, id, isPresent, opacity, reduce, scale, target.content, target.height, target.opacity, target.scale, target.y, y]);
 
-  // An update restarts the clock; pausing keeps whatever time is left.
+  // An update restarts the clock; pausing keeps whatever time is left, and so does unmounting: the time left is kept
+  // with the queue, so a Toaster that mounts again carries on from there.
   useEffect(() => {
-    remaining.current = duration;
-  }, [record.version, duration]);
-  useEffect(() => {
-    if (!isPresent || paused || !Number.isFinite(remaining.current) || duration <= 0) return;
+    if (!isPresent || paused || !Number.isFinite(duration) || duration <= 0) return;
+    const saved = clocks.get(id);
+    const left = saved && saved.version === record.version && saved.duration === duration ? saved.left : duration;
     const started = performance.now();
-    const timer = window.setTimeout(() => dismiss(id), Math.max(remaining.current, 0));
+    const timer = window.setTimeout(() => dismiss(id), Math.max(left, 0));
     return () => {
       window.clearTimeout(timer);
-      remaining.current -= performance.now() - started;
+      if (queued(id)) clocks.set(id, { version: record.version, duration, left: left - (performance.now() - started) });
     };
   }, [id, isPresent, paused, record.version, duration]);
 
@@ -619,11 +642,12 @@ function ToastItem({ toast: record, target, expanded, front, hidden, paused, red
 type Announcement = { key: number; text: string };
 
 /**
- * The region toasts appear in. Mount it once near the root of the app, then call `toast()` from anywhere; one that
- * unmounts and mounts again (in a layout a route change replaces) restarts the timers of toasts still showing and plays
- * their entry again. New toasts rise from the edge and older ones tuck behind; hovering or focusing the stack fans it
- * out. Timers pause while the stack is open, while a toast is dragged and while the window is in the background. Swipe
- * toward the edge, press the close button or press Escape on a focused toast to close it; F8 moves focus to the toasts.
+ * The region toasts appear in. Mount it once near the root of the app, then call `toast()` from anywhere. One that
+ * unmounts and mounts again, in a layout a route change replaces, carries on where it stopped: toasts still showing keep
+ * their place and the time they had left, and nothing is read out twice. New toasts rise from the edge and older ones
+ * tuck behind; hovering or focusing the stack fans it out. Timers pause while the stack is open, while a toast is
+ * dragged and while the window is in the background. Swipe toward the edge, press the close button or press Escape on a
+ * focused toast to close it; F8 moves focus to the toasts.
  */
 export function Toaster({
   position = "bottom-right",
@@ -670,7 +694,6 @@ export function Toaster({
   );
   const listRef = useRef<HTMLOListElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
-  const announced = useRef(new Map<string, number>());
   const timers = useRef(new Set<number>());
   if (tapped && toasts.length === 0) setTapped(false);
   const expanded = toasts.length > 0 && (hovered || focused || tapped);
@@ -745,13 +768,12 @@ export function Toaster({
     node.showPopover();
   }, [canPop, newest]);
 
-  // Each new toast, and each update to one, is read out once: errors and warnings at once, the rest politely.
+  // Each new toast, and each update to one, is read out once, even across Toasters: errors and warnings at once, the
+  // rest politely.
   useEffect(() => {
-    const seen = announced.current;
-    const next = new Map<string, number>();
     for (const r of [...toasts].reverse()) {
-      next.set(r.id, r.version);
-      if (seen.get(r.id) === r.version) continue;
+      if (announced.get(r.id) === r.version || !records.includes(r)) continue;
+      announced.set(r.id, r.version);
       const text = [r.loading ? "In progress" : TONE_NAMES[r.tone], ": ", r.title, r.description ? `. ${r.description}` : ""].join("");
       const message = { key: r.seq * 1000 + r.version, text };
       const urgent = !r.loading && (r.tone === "danger" || r.tone === "warning");
@@ -763,7 +785,6 @@ export function Toaster({
       }, 7000);
       timers.current.add(timer);
     }
-    announced.current = next;
   }, [toasts]);
   useEffect(() => {
     const pending = timers.current;

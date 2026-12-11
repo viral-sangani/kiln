@@ -3,7 +3,8 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/charts/compare-bars.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
- * Also: the cards' minimum widths never exceed the container, and the header and total rows wrap (reflow fix at 320 px).
+ * Also: the cards' minimum widths never exceed the container, and the header and total rows wrap (reflow fix at
+ * 320 px).
  */
 "use client";
 

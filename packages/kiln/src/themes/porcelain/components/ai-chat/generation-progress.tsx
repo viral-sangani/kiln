@@ -3,7 +3,8 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/ai-chat/generation-progress.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
- * Also: with reduced motion the header's buttons leave at once, like the output panel (accessibility fix: no stale aria-controls). `AiSparkle`, the AI mark, is exported.
+ * Also: with reduced motion the header's buttons leave at once, like the output panel (accessibility fix: no stale
+ * aria-controls). `AiSparkle`, the AI mark, is exported.
  */
 "use client";
 

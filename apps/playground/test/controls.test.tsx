@@ -286,6 +286,58 @@ describe("Toast", () => {
     }
   });
 
+  it("carries on where it stopped when the Toaster mounts again, as after a route change", async () => {
+    // The fake clock covers performance.now too, which a toast reads to know how much time it has left.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    // jsdom lays nothing out: give toasts a height, so they enter and take their place in the stack as in a browser.
+    const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(56);
+    const onDismiss = vi.fn();
+    const advance = (ms: number) =>
+      act(async () => {
+        await vi.advanceTimersByTimeAsync(ms);
+      });
+    const frames = async () => {
+      for (let i = 0; i < 3; i++) await act(() => new Promise<void>((r) => requestAnimationFrame(() => r())));
+    };
+    try {
+      // Full motion, so a toast that enters fades in from 0, which the frozen clock holds it at.
+      const first = render(<Toaster />);
+      act(() => {
+        toast("Link copied", { duration: 4000, onDismiss });
+      });
+      expect(screen.getByRole("status").textContent).toBe("Notice: Link copied");
+      await advance(3000);
+      first.unmount();
+      // While no Toaster shows it, its clock waits.
+      await advance(5000);
+      expect(onDismiss).not.toHaveBeenCalled();
+
+      render(<Toaster />);
+      await frames();
+      expect(items()).toHaveLength(1);
+      // In its place at once rather than entering again, and not read out a second time.
+      expect(items()[0]!.style.opacity).toBe("1");
+      expect(screen.getByRole("status").textContent).toBe("");
+      // A toast that is new to the page still enters.
+      act(() => {
+        toast("Invite sent");
+      });
+      await frames();
+      expect(items()[0]!.textContent).toContain("Invite sent");
+      expect(items()[0]!.style.opacity).toBe("0");
+      expect(screen.getByRole("status").textContent).toBe("Notice: Invite sent");
+
+      // 3 of its 4 s went before the unmount: a clock that started over would have most of 4 s to go.
+      await advance(900);
+      expect(onDismiss).not.toHaveBeenCalled();
+      await advance(200);
+      expect(onDismiss).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+      height.mockRestore();
+    }
+  });
+
   it("goes to the modal opened last, wherever it sits in the page, then back down the stack", async () => {
     const restore = treatOpenDialogsAsModal();
     try {
