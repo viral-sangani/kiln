@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 230 components and 50 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 232 components and 50 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -69,7 +69,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - input (Input): A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states.
 - number-input (NumberInput): A number field with steppers on both sides or at the end, limits, a unit and press-and-hold repeat.
 - otp-input (OtpInput): One cell per character for a one-time code, with paste support, a split layout and a shake when it is wrong.
-- password-input (PasswordInput, DEFAULT_PASSWORD_RULES): A password field with a show toggle, a four-step strength meter and rules that tick off as you type.
+- password-input (PasswordInput, DEFAULT_PASSWORD_RULES): A password field with an animated show toggle, a four-step strength meter and rules that tick off as you type.
 - phone-input (PhoneInput, flagOf, PHONE_COUNTRIES): A phone field that formats the number for the chosen country and reports it in E.164 form.
 - search-input (SearchInput): A search field with a ⌘K shortcut, a loading spinner and a list of recent searches.
 - textarea (Textarea): A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
@@ -85,19 +85,21 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 - checkbox (Checkbox): On or off choices, with a dash on a parent box when only some of its items are on.
 - combobox (Combobox): A searchable select that filters grouped options as you type, matching details and keywords too.
-- filter-chips (FilterChips): Pill toggles with counts that narrow a list, several at a time or just one.
+- filter-chips (FilterChips): Pill toggles with counts that narrow a list, several at a time or just one, with extras folded behind “+N more”.
 - quantity-stepper (QuantityStepper): Plus and minus buttons for a count, where minus becomes remove at the lowest value.
-- radio-group (RadioGroup): Exactly one pick from a short list, as plain radios or as cards with a price, stacked or in a grid.
+- radio-group (RadioGroup): Exactly one pick from a short list, as plain radios, as cards with a price, or as icon tiles with a gliding ring.
 - rating (Rating): Stars that show an average score or let someone leave their own, with a word for each level.
 - step-slider (StepSlider): A slider that snaps to a few named levels, with a recommended stop and labelled ends.
 - switch (Switch): A setting that turns on or off the moment it is flipped, with a label and a hint.
-- theme-toggle (ThemeToggle): A two-way Light and Dark picker with a sliding thumb, as icons or as words.
+- theme-toggle (ThemeToggle): A Light and Dark picker with a sliding thumb or a single icon button, that can repaint the page with a reveal, eclipse, split or rise.
 - segmented-control (SegmentedControl): One choice from a few options side by side, with a thumb that slides under the chosen one, for views, periods and modes.
 - toggle-group (ToggleGroup, ToggleGroupItem): A toolbar of toggle buttons, either several on at once (bold, italic) or one at a time (alignment), with arrow-key navigation.
 - slider (Slider): Picks a number or a range by dragging along a track, with marks, a value bubble, a histogram for range filters, an elastic feel, and inset, fluid and wave looks.
 - select (Select): A button that opens a list of options and shows the one picked, with groups, descriptions, a placeholder and form support.
 - multi-select (MultiSelect): A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.
 - color-picker (ColorPicker, colorPickerToHex, colorPickerFormat, colorPickerParse): Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
+- morph-select (MorphSelect): A select whose closed field grows into its own list in place, with search once the list gets long.
+- billing-toggle (BillingToggle, BillingTogglePrice): A Monthly and Yearly switch for pricing, with a savings note and a price that counts to its new amount.
 - ruler-slider (RulerSlider): Picks a precise number on a tape measure that slides under a fixed needle, with momentum, a rolling readout and a unit.
 - wheel-picker (WheelPicker): Picks one option on a turning 3D drum, like a phone's date wheels, by flick, scroll, tap, keys or typing.
 - arc-picker (ArcPicker): Picks one option from a short list laid along a curve that you drag or scroll like a dial, with brackets around the choice.

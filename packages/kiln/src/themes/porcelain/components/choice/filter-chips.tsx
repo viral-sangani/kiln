@@ -2,8 +2,11 @@
  * Kiln · Porcelain · Filter chips
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/choice/filter-chips.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
+ * Also from Arc (https://github.com/kuratlielia/uiarc), registry/components/chip-group/chip-group.tsx @ 8302b52 (the
+ * "+N more" fold). Copyright (c) 2026 Elia Kuratli.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
- * Also: a space between the label and the count, so a chip's name reads "Open 4" (accessibility fix).
+ * Also: a space between the label and the count, so a chip's name reads "Open 4" (accessibility fix). `maxVisible`
+ * folds the rest behind a "+N more" chip that opens them in a cascade, while the row's height follows.
  */
 "use client";
 
@@ -11,6 +14,8 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { useFollowHeight } from "../../../../core/forms.js";
+import { ActionSwapText } from "../actions/action-swap.js";
 
 export interface FilterChipOption {
   value: string;
@@ -41,6 +46,12 @@ export interface FilterChipsProps {
   size?: FilterChipsSize;
   /** BCP 47 locale for the counts, e.g. "id-ID" for 1.250. Default "en-US". */
   locale?: string;
+  /** Chips shown before the rest fold behind a "+N more" chip, e.g. 6. Chips picked before it folds stay in view. */
+  maxVisible?: number;
+  /** The fold chip's text while folded, e.g. (n) => `${n} more tags`. Default "+N more". */
+  moreLabel?: (hidden: number) => string;
+  /** The fold chip's text while open, e.g. "Fewer". Default "Show less". */
+  lessLabel?: string;
   disabled?: boolean;
   /** Names the group for screen readers, e.g. "Filter by stage". */
   "aria-label"?: string;
@@ -50,6 +61,8 @@ export interface FilterChipsProps {
 const spring = springs.snap;
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
 const ALL = "\u0000all";
+/** Roving-focus key of the "+N more" chip; the NUL keeps it from matching an option value. */
+const MORE = "\u0000more";
 
 const SIZES: Record<FilterChipsSize, { chip: string; text: string; count: string; icon: string; check: number }> = {
   sm: { chip: "h-7 gap-1.5 px-2.5", text: "text-label leading-5", count: "text-caption leading-4", icon: "[&_svg]:size-4", check: 14 },
@@ -75,6 +88,9 @@ export function FilterChips({
   clearLabel = "Clear",
   size = "md",
   locale = "en-US",
+  maxVisible,
+  moreLabel = (hidden) => `+${hidden} more`,
+  lessLabel = "Show less",
   disabled = false,
   "aria-label": ariaLabel = "Filters",
   className = "",
@@ -86,6 +102,16 @@ export function FilterChips({
   const on = new Set(selected);
   const chips = useRef(new Map<string, HTMLButtonElement>());
   const [focusKey, setFocusKey] = useState<string | null>(null);
+  // "+N more" (Arc's Chip group): the chips past maxVisible fold away; the ones picked when it last folded stay out.
+  const [expanded, setExpanded] = useState(false);
+  const [pinned, setPinned] = useState<string[]>(selected);
+  const foldable = maxVisible !== undefined && options.length > maxVisible;
+  const shown = !foldable || expanded ? options : options.filter((o, i) => i < maxVisible || pinned.includes(o.value) || on.has(o.value));
+  const hidden = options.length - shown.length;
+  const showMore = foldable && (expanded || hidden > 0);
+  const frame = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  useFollowHeight(frame, content, `${expanded}|${selected.join(",")}`, reduce);
 
   const commit = (next: string[]) => {
     if (value === undefined) setOwn(next);
@@ -102,10 +128,10 @@ export function FilterChips({
   const total = allCount ?? (options.some((o) => o.count !== undefined) ? options.reduce((n, o) => n + (o.count ?? 0), 0) : undefined);
   const items: (FilterChipOption & { key: string })[] = [
     ...(allLabel ? [{ value: ALL, key: ALL, label: allLabel, count: total }] : []),
-    ...options.map((o) => ({ ...o, key: o.value })),
+    ...shown.map((o) => ({ ...o, key: o.value })),
   ];
   const isOn = (k: string) => (k === ALL ? selected.length === 0 : on.has(k));
-  const enabled = items.filter((o) => !o.disabled && !disabled);
+  const enabled = [...items, ...(showMore ? [{ value: MORE, key: MORE, label: "" }] : [])].filter((o) => !o.disabled && !disabled);
   // One chip is in the Tab order: the last focused, else the first selected, else the first.
   const tabKey =
     (focusKey && enabled.some((o) => o.key === focusKey) ? focusKey : null) ?? enabled.find((o) => isOn(o.key))?.key ?? enabled[0]?.key;
@@ -127,72 +153,107 @@ export function FilterChips({
     const next = enabled[to].key;
     setFocusKey(next);
     chips.current.get(next)?.focus();
-    // a radio group selects as focus moves
+    // a radio group selects as focus moves (the fold chip only takes focus)
+    if (next === MORE) return;
     if (!multiple && next !== ALL) commit([next]);
     else if (!multiple && next === ALL) commit([]);
   };
 
   const showClear = clearLabel !== false && selected.length > 0 && !disabled;
   const pop = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.9 };
+  const toggleMore = () => {
+    if (expanded) setPinned(selected);
+    setExpanded(!expanded);
+  };
 
-  return (
+  const group = (
     <div
+      ref={content}
       role={multiple ? "group" : "radiogroup"}
       aria-label={ariaLabel}
       aria-disabled={disabled || undefined}
       className={`flex flex-wrap items-center gap-2 ${disabled ? "opacity-50" : ""} ${className}`}
     >
-      {items.map((o) => {
-        const active = isOn(o.key);
-        const off = disabled || o.disabled;
-        return (
+      <AnimatePresence initial={false} mode="popLayout">
+        {items.map((o) => {
+          const active = isOn(o.key);
+          const off = disabled || o.disabled;
+          // Chips the fold chip reveals grow in one after another, in reading order.
+          const order = options.findIndex((x) => x.value === o.key) - (maxVisible ?? 0);
+          return (
+            <motion.button
+              key={o.key}
+              initial={pop}
+              animate={{ opacity: 1, scale: 1, transition: reduce ? spring : { ...spring, delay: expanded && order >= 0 ? Math.min(order * 0.03, 0.3) : 0 } }}
+              exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.9, transition: { duration: 0.1 } }}
+              ref={(el) => {
+                if (el) chips.current.set(o.key, el);
+                else chips.current.delete(o.key);
+              }}
+              type="button"
+              layout={reduce ? false : "position"}
+              transition={spring}
+              role={multiple ? undefined : "radio"}
+              aria-pressed={multiple ? active : undefined}
+              aria-checked={multiple ? undefined : active}
+              disabled={off}
+              tabIndex={o.key === tabKey ? 0 : -1}
+              whileTap={reduce || off ? undefined : { scale: 0.96 }}
+              onFocus={() => setFocusKey(o.key)}
+              onKeyDown={(e) => onKeyDown(e, o.key)}
+              onClick={() => toggle(o.key)}
+              className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full font-medium transition-[background-color,color,box-shadow] duration-150 disabled:cursor-not-allowed ${s.chip} ${s.text} ${s.icon} ${
+                active
+                  ? "bg-signal-wash text-signal-ink shadow-[inset_0_0_0_1px_var(--kiln-signal)]"
+                  : `bg-panel text-ink shadow-[inset_0_0_0_1px_var(--kiln-line)] ${off ? "opacity-50" : "hover:bg-inset"}`
+              } ${ring}`}
+            >
+              {/* multi select: a check draws in on the chip; the row reflows around it */}
+              <AnimatePresence initial={false}>
+                {multiple && active && o.key !== ALL && (
+                  <motion.span
+                    key="check"
+                    initial={reduce ? { opacity: 0 } : { opacity: 0, width: 0, marginRight: -6 }}
+                    animate={{ opacity: 1, width: s.check, marginRight: 0 }}
+                    exit={reduce ? { opacity: 0 } : { opacity: 0, width: 0, marginRight: -6 }}
+                    transition={spring}
+                    className="flex shrink-0"
+                  >
+                    <Check size={s.check} reduce={reduce} />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+              {o.icon && <span className={`flex shrink-0 ${active ? "" : "text-ink-muted"}`}>{o.icon}</span>}
+              <span>{o.label}</span>{" "}
+              {o.count !== undefined && (
+                <span className={`tabular-nums ${s.count} ${active ? "text-signal-ink/70" : "text-ink-faint"}`}>{o.count.toLocaleString(locale)}</span>
+              )}
+            </motion.button>
+          );
+        })}
+        {showMore && (
           <motion.button
-            key={o.key}
+            key={MORE}
             ref={(el) => {
-              if (el) chips.current.set(o.key, el);
-              else chips.current.delete(o.key);
+              if (el) chips.current.set(MORE, el);
+              else chips.current.delete(MORE);
             }}
             type="button"
             layout={reduce ? false : "position"}
             transition={spring}
-            role={multiple ? undefined : "radio"}
-            aria-pressed={multiple ? active : undefined}
-            aria-checked={multiple ? undefined : active}
-            disabled={off}
-            tabIndex={o.key === tabKey ? 0 : -1}
-            whileTap={reduce || off ? undefined : { scale: 0.96 }}
-            onFocus={() => setFocusKey(o.key)}
-            onKeyDown={(e) => onKeyDown(e, o.key)}
-            onClick={() => toggle(o.key)}
-            className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full font-medium transition-[background-color,color,box-shadow] duration-150 disabled:cursor-not-allowed ${s.chip} ${s.text} ${s.icon} ${
-              active
-                ? "bg-signal-wash text-signal-ink shadow-[inset_0_0_0_1px_var(--kiln-signal)]"
-                : `bg-panel text-ink shadow-[inset_0_0_0_1px_var(--kiln-line)] ${off ? "opacity-50" : "hover:bg-inset"}`
-            } ${ring}`}
+            aria-expanded={expanded}
+            disabled={disabled}
+            tabIndex={MORE === tabKey ? 0 : -1}
+            whileTap={reduce || disabled ? undefined : { scale: 0.96 }}
+            onFocus={() => setFocusKey(MORE)}
+            onKeyDown={(e) => onKeyDown(e, MORE)}
+            onClick={toggleMore}
+            className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-inset font-medium tabular-nums text-ink-muted shadow-[inset_0_0_0_1px_var(--kiln-line)] transition-colors duration-150 hover:text-ink disabled:cursor-not-allowed ${s.chip} ${s.text} ${ring}`}
           >
-            {/* multi select: a check draws in on the chip; the row reflows around it */}
-            <AnimatePresence initial={false}>
-              {multiple && active && o.key !== ALL && (
-                <motion.span
-                  key="check"
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, width: 0, marginRight: -6 }}
-                  animate={{ opacity: 1, width: s.check, marginRight: 0 }}
-                  exit={reduce ? { opacity: 0 } : { opacity: 0, width: 0, marginRight: -6 }}
-                  transition={spring}
-                  className="flex shrink-0"
-                >
-                  <Check size={s.check} reduce={reduce} />
-                </motion.span>
-              )}
-            </AnimatePresence>
-            {o.icon && <span className={`flex shrink-0 ${active ? "" : "text-ink-muted"}`}>{o.icon}</span>}
-            <span>{o.label}</span>{" "}
-            {o.count !== undefined && (
-              <span className={`tabular-nums ${s.count} ${active ? "text-signal-ink/70" : "text-ink-faint"}`}>{o.count.toLocaleString(locale)}</span>
-            )}
+            <ActionSwapText text={expanded ? lessLabel : moreLabel(hidden)} effect="roll" />
           </motion.button>
-        );
-      })}
+        )}
+      </AnimatePresence>
       <AnimatePresence initial={false}>
         {showClear && (
           <motion.button
@@ -219,6 +280,15 @@ export function FilterChips({
           </motion.button>
         )}
       </AnimatePresence>
+    </div>
+  );
+
+  // With a fold, the chips sit in a frame that springs to their new height as the fold opens and closes.
+  return maxVisible === undefined ? (
+    group
+  ) : (
+    <div ref={frame} className="min-w-0">
+      {group}
     </div>
   );
 }

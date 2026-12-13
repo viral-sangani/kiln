@@ -247,7 +247,59 @@ const OVERRIDES = {
   "feedback/badge.tsx": [["built from the UI Stacks tokens", "built from Kiln's tokens"]],
   // Accessibility fix: the label and the count ran together in a chip's name ("Open4"). A space text node between them
   // makes it "Open 4"; white space between flex items isn't rendered, so nothing moves.
-  "choice/filter-chips.tsx": [["            <span>{o.label}</span>\n            {o.count !== undefined && (", '            <span>{o.label}</span>{" "}\n            {o.count !== undefined && (']],
+  // The "+N more" fold from Arc's Chip group (the forms track): `maxVisible`, the fold chip in the arrow-key order,
+  // a cascade as it opens, and a frame whose height follows (src/core/forms.tsx).
+  "choice/filter-chips.tsx": [
+    ["            <span>{o.label}</span>\n            {o.count !== undefined && (", '            <span>{o.label}</span>{" "}\n            {o.count !== undefined && ('],
+    [
+      "import { springs } from \"../../../../core/motion.js\";\n",
+      "import { springs } from \"../../../../core/motion.js\";\nimport { useFollowHeight } from \"../../../../core/forms.js\";\nimport { ActionSwapText } from \"../actions/action-swap.js\";\n",
+    ],
+    [
+      "  locale?: string;\n",
+      "  locale?: string;\n  /** Chips shown before the rest fold behind a \"+N more\" chip, e.g. 6. Chips picked before it folds stay in view. */\n  maxVisible?: number;\n  /** The fold chip's text while folded, e.g. (n) => `${n} more tags`. Default \"+N more\". */\n  moreLabel?: (hidden: number) => string;\n  /** The fold chip's text while open, e.g. \"Fewer\". Default \"Show less\". */\n  lessLabel?: string;\n",
+    ],
+    [
+      "const ALL = \"\\u0000all\";\n",
+      "const ALL = \"\\u0000all\";\n/** Roving-focus key of the \"+N more\" chip; the NUL keeps it from matching an option value. */\nconst MORE = \"\\u0000more\";\n",
+    ],
+    [
+      "  locale = \"en-US\",\n",
+      "  locale = \"en-US\",\n  maxVisible,\n  moreLabel = (hidden) => `+${hidden} more`,\n  lessLabel = \"Show less\",\n",
+    ],
+    [
+      "  const [focusKey, setFocusKey] = useState<string | null>(null);\n",
+      "  const [focusKey, setFocusKey] = useState<string | null>(null);\n  // \"+N more\" (Arc's Chip group): the chips past maxVisible fold away; the ones picked when it last folded stay out.\n  const [expanded, setExpanded] = useState(false);\n  const [pinned, setPinned] = useState<string[]>(selected);\n  const foldable = maxVisible !== undefined && options.length > maxVisible;\n  const shown = !foldable || expanded ? options : options.filter((o, i) => i < maxVisible || pinned.includes(o.value) || on.has(o.value));\n  const hidden = options.length - shown.length;\n  const showMore = foldable && (expanded || hidden > 0);\n  const frame = useRef<HTMLDivElement>(null);\n  const content = useRef<HTMLDivElement>(null);\n  useFollowHeight(frame, content, `${expanded}|${selected.join(\",\")}`, reduce);\n",
+    ],
+    [
+      "    ...options.map((o) => ({ ...o, key: o.value })),\n",
+      "    ...shown.map((o) => ({ ...o, key: o.value })),\n",
+    ],
+    [
+      "  const enabled = items.filter((o) => !o.disabled && !disabled);\n",
+      "  const enabled = [...items, ...(showMore ? [{ value: MORE, key: MORE, label: \"\" }] : [])].filter((o) => !o.disabled && !disabled);\n",
+    ],
+    [
+      "    // a radio group selects as focus moves\n",
+      "    // a radio group selects as focus moves (the fold chip only takes focus)\n    if (next === MORE) return;\n",
+    ],
+    [
+      "\n  return (\n    <div\n",
+      "  const toggleMore = () => {\n    if (expanded) setPinned(selected);\n    setExpanded(!expanded);\n  };\n\n  const group = (\n    <div\n      ref={content}\n",
+    ],
+    [
+      "      {items.map((o) => {\n        const active = isOn(o.key);\n        const off = disabled || o.disabled;\n        return (\n          <motion.button\n            key={o.key}\n            ref={(el) => {\n              if (el) chips.current.set(o.key, el);\n              else chips.current.delete(o.key);\n",
+      "      <AnimatePresence initial={false} mode=\"popLayout\">\n        {items.map((o) => {\n          const active = isOn(o.key);\n          const off = disabled || o.disabled;\n          // Chips the fold chip reveals grow in one after another, in reading order.\n          const order = options.findIndex((x) => x.value === o.key) - (maxVisible ?? 0);\n          return (\n            <motion.button\n              key={o.key}\n              initial={pop}\n              animate={{ opacity: 1, scale: 1, transition: reduce ? spring : { ...spring, delay: expanded && order >= 0 ? Math.min(order * 0.03, 0.3) : 0 } }}\n              exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.9, transition: { duration: 0.1 } }}\n              ref={(el) => {\n                if (el) chips.current.set(o.key, el);\n                else chips.current.delete(o.key);\n              }}\n              type=\"button\"\n              layout={reduce ? false : \"position\"}\n              transition={spring}\n              role={multiple ? undefined : \"radio\"}\n              aria-pressed={multiple ? active : undefined}\n              aria-checked={multiple ? undefined : active}\n              disabled={off}\n              tabIndex={o.key === tabKey ? 0 : -1}\n              whileTap={reduce || off ? undefined : { scale: 0.96 }}\n              onFocus={() => setFocusKey(o.key)}\n              onKeyDown={(e) => onKeyDown(e, o.key)}\n              onClick={() => toggle(o.key)}\n              className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full font-medium transition-[background-color,color,box-shadow] duration-150 disabled:cursor-not-allowed ${s.chip} ${s.text} ${s.icon} ${\n                active\n                  ? \"bg-signal-wash text-signal-ink shadow-[inset_0_0_0_1px_var(--kiln-signal)]\"\n                  : `bg-panel text-ink shadow-[inset_0_0_0_1px_var(--kiln-line)] ${off ? \"opacity-50\" : \"hover:bg-inset\"}`\n              } ${ring}`}\n            >\n              {/* multi select: a check draws in on the chip; the row reflows around it */}\n              <AnimatePresence initial={false}>\n                {multiple && active && o.key !== ALL && (\n                  <motion.span\n                    key=\"check\"\n                    initial={reduce ? { opacity: 0 } : { opacity: 0, width: 0, marginRight: -6 }}\n                    animate={{ opacity: 1, width: s.check, marginRight: 0 }}\n                    exit={reduce ? { opacity: 0 } : { opacity: 0, width: 0, marginRight: -6 }}\n                    transition={spring}\n                    className=\"flex shrink-0\"\n                  >\n                    <Check size={s.check} reduce={reduce} />\n                  </motion.span>\n                )}\n              </AnimatePresence>\n              {o.icon && <span className={`flex shrink-0 ${active ? \"\" : \"text-ink-muted\"}`}>{o.icon}</span>}\n              <span>{o.label}</span>{\" \"}\n              {o.count !== undefined && (\n                <span className={`tabular-nums ${s.count} ${active ? \"text-signal-ink/70\" : \"text-ink-faint\"}`}>{o.count.toLocaleString(locale)}</span>\n              )}\n            </motion.button>\n          );\n        })}\n        {showMore && (\n          <motion.button\n            key={MORE}\n            ref={(el) => {\n              if (el) chips.current.set(MORE, el);\n              else chips.current.delete(MORE);\n",
+    ],
+    [
+      "            role={multiple ? undefined : \"radio\"}\n            aria-pressed={multiple ? active : undefined}\n            aria-checked={multiple ? undefined : active}\n            disabled={off}\n            tabIndex={o.key === tabKey ? 0 : -1}\n            whileTap={reduce || off ? undefined : { scale: 0.96 }}\n            onFocus={() => setFocusKey(o.key)}\n            onKeyDown={(e) => onKeyDown(e, o.key)}\n            onClick={() => toggle(o.key)}\n            className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full font-medium transition-[background-color,color,box-shadow] duration-150 disabled:cursor-not-allowed ${s.chip} ${s.text} ${s.icon} ${\n              active\n                ? \"bg-signal-wash text-signal-ink shadow-[inset_0_0_0_1px_var(--kiln-signal)]\"\n                : `bg-panel text-ink shadow-[inset_0_0_0_1px_var(--kiln-line)] ${off ? \"opacity-50\" : \"hover:bg-inset\"}`\n            } ${ring}`}\n          >\n            {/* multi select: a check draws in on the chip; the row reflows around it */}\n            <AnimatePresence initial={false}>\n              {multiple && active && o.key !== ALL && (\n                <motion.span\n                  key=\"check\"\n                  initial={reduce ? { opacity: 0 } : { opacity: 0, width: 0, marginRight: -6 }}\n                  animate={{ opacity: 1, width: s.check, marginRight: 0 }}\n                  exit={reduce ? { opacity: 0 } : { opacity: 0, width: 0, marginRight: -6 }}\n                  transition={spring}\n                  className=\"flex shrink-0\"\n                >\n                  <Check size={s.check} reduce={reduce} />\n                </motion.span>\n              )}\n            </AnimatePresence>\n            {o.icon && <span className={`flex shrink-0 ${active ? \"\" : \"text-ink-muted\"}`}>{o.icon}</span>}\n            <span>{o.label}</span>{\" \"}\n            {o.count !== undefined && (\n              <span className={`tabular-nums ${s.count} ${active ? \"text-signal-ink/70\" : \"text-ink-faint\"}`}>{o.count.toLocaleString(locale)}</span>\n            )}\n          </motion.button>\n        );\n      })}\n",
+      "            aria-expanded={expanded}\n            disabled={disabled}\n            tabIndex={MORE === tabKey ? 0 : -1}\n            whileTap={reduce || disabled ? undefined : { scale: 0.96 }}\n            onFocus={() => setFocusKey(MORE)}\n            onKeyDown={(e) => onKeyDown(e, MORE)}\n            onClick={toggleMore}\n            className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-inset font-medium tabular-nums text-ink-muted shadow-[inset_0_0_0_1px_var(--kiln-line)] transition-colors duration-150 hover:text-ink disabled:cursor-not-allowed ${s.chip} ${s.text} ${ring}`}\n          >\n            <ActionSwapText text={expanded ? lessLabel : moreLabel(hidden)} effect=\"roll\" />\n          </motion.button>\n        )}\n      </AnimatePresence>\n",
+    ],
+    [
+      "    </div>\n  );\n}\n",
+      "    </div>\n  );\n\n  // With a fold, the chips sit in a frame that springs to their new height as the fold opens and closes.\n  return maxVisible === undefined ? (\n    group\n  ) : (\n    <div ref={frame} className=\"min-w-0\">\n      {group}\n    </div>\n  );\n}\n",
+    ],
+  ],
   // Target size: the clear button keeps its 24 px circle, and a ::before widens what it catches to 32 px. A clearable
   // search field (type="search") also drew the browser's own clear glyph beside it; it now hides that one.
   "text-entry/input.tsx": [
@@ -286,6 +338,76 @@ const OVERRIDES = {
     [
       'className={`flex ${orientation === "horizontal" ? "flex-row flex-wrap" : "flex-col"} ${gap}`}\n      >',
       'className={`${grid ? "grid" : `flex ${orientation === "horizontal" ? "flex-row flex-wrap" : "flex-col"}`} ${gap}`}\n        style={grid}\n      >',
+    ],
+    // Tiles, the gliding ring, per-option icons and a reason a disabled option is off, from Arc's Radio cards (the
+    // forms track; src/core/forms.tsx has the ring).
+    [
+      "import { springs } from \"../../../../core/motion.js\";\n",
+      "import { springs } from \"../../../../core/motion.js\";\nimport { useGlideRing } from \"../../../../core/forms.js\";\n",
+    ],
+    [
+      "  /** Right side of a card, e.g. a price. */\n  meta?: ReactNode;\n  disabled?: boolean;\n",
+      "  /** Right side of a card, e.g. a price. Under the text in a tile, in larger type. */\n  meta?: ReactNode;\n  /** A 16 px glyph before the label in cards and tiles, e.g. `<Truck />`. */\n  icon?: ReactNode;\n  disabled?: boolean;\n  /** Shown in place of the description while the option is disabled, e.g. \"Not available for PO boxes\". */\n  disabledReason?: ReactNode;\n",
+    ],
+    [
+      "  /** List: a radio with its text. Cards: one bordered card per option. */\n  layout?: \"list\" | \"cards\";\n",
+      "  /** List: a radio with its text. Cards: one bordered card per option. Tiles: cards in a grid, the radio in the corner\n   *  and the meta (a price) under the text, lined up across a row; for plans and shipping speeds. */\n  layout?: \"list\" | \"cards\" | \"tiles\";\n  /** One selection ring springs from card to card as the choice moves. On by default for tiles; cards and tiles only. */\n  glide?: boolean;\n",
+    ],
+    [
+      "  layout = \"list\",\n",
+      "  layout = \"list\",\n  glide,\n",
+    ],
+    [
+      "  const cards = layout === \"cards\";\n",
+      "  const tiles = layout === \"tiles\";\n  const cards = layout === \"cards\" || tiles;\n",
+    ],
+    [
+      "  const tabStop = enabled.includes(checkedIndex) ? checkedIndex : enabled[0];\n",
+      "  const tabStop = enabled.includes(checkedIndex) ? checkedIndex : enabled[0];\n  // One ring over the checked card that springs to the next one (Arc's Radio cards).\n  const gliding = cards && (glide ?? tiles);\n  const groupRef = useRef<HTMLDivElement>(null);\n  const ringStyle = useGlideRing(groupRef, checkedIndex, reduce, gliding);\n",
+    ],
+    [
+      "  // so a narrow container drops to fewer columns instead of squeezing them.\n",
+      "  // so a narrow container drops to fewer columns instead of squeezing them.\n  // Tiles without `columns` fill the row with as many 11rem columns as fit.\n",
+    ],
+    [
+      "      ? { gridTemplateColumns: `repeat(auto-fill, minmax(max(${cards ? 9 : 7}rem, calc((100% - ${(columns - 1) * (cards ? 0.75 : 1.5)}rem) / ${columns})), 1fr))` }\n      : undefined;\n",
+      "      ? { gridTemplateColumns: `repeat(auto-fill, minmax(max(${cards ? 9 : 7}rem, calc((100% - ${(columns - 1) * (cards ? 0.75 : 1.5)}rem) / ${columns})), 1fr))` }\n      : tiles\n        ? { gridTemplateColumns: \"repeat(auto-fill, minmax(min(100%, 11rem), 1fr))\" }\n        : undefined;\n",
+    ],
+    [
+      "        className={`${grid ? \"grid\" : `flex ${orientation === \"horizontal\" ? \"flex-row flex-wrap\" : \"flex-col\"}`} ${gap}`}\n",
+      "        ref={groupRef}\n        className={`${grid ? \"grid\" : `flex ${orientation === \"horizontal\" ? \"flex-row flex-wrap\" : \"flex-col\"}`} ${gap} ${gliding ? \"relative\" : \"\"}`}\n",
+    ],
+    [
+      "      >\n        {options.map((o, i) => {\n",
+      "      >\n        {gliding && <motion.span aria-hidden style={ringStyle} className=\"pointer-events-none absolute left-0 top-0 z-[1] rounded-menu shadow-[inset_0_0_0_1.5px_var(--kiln-signal)]\" />}\n        {options.map((o, i) => {\n",
+    ],
+    [
+      "          const red = invalid && !cards;\n",
+      "          const red = invalid && !cards;\n          const description = off && o.disabledReason ? o.disabledReason : o.description;\n",
+    ],
+    [
+      "              aria-describedby={[o.description && `${id}-${i}-description`, o.meta && `${id}-${i}-meta`].filter(Boolean).join(\" \") || undefined}\n",
+      "              aria-describedby={[description && `${id}-${i}-description`, o.meta && `${id}-${i}-meta`].filter(Boolean).join(\" \") || undefined}\n",
+    ],
+    [
+      "              className={`group flex text-left disabled:cursor-not-allowed disabled:opacity-50 ${\n                cards\n                  ? `items-center gap-3 rounded-menu transition-[background-color,box-shadow] duration-150 ${md ? \"p-4\" : \"p-3\"} ${orientation === \"horizontal\" ? \"min-w-0 flex-1\" : \"w-full\"} ${\n                      on ? \"bg-signal-wash shadow-[inset_0_0_0_1px_var(--kiln-signal)]\" : \"bg-panel shadow-[inset_0_0_0_1px_var(--kiln-line)] enabled:hover:bg-inset\"\n                    } ${FOCUS}`\n                  : \"items-start gap-2 outline-none\"\n",
+      "              data-glide-item={gliding ? \"\" : undefined}\n              className={`group text-left disabled:cursor-not-allowed disabled:opacity-50 ${\n                cards\n                  ? `${tiles ? \"grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1\" : \"flex items-center gap-3\"} rounded-menu transition-[background-color,box-shadow] duration-150 ${md ? \"p-4\" : \"p-3\"} ${orientation === \"horizontal\" ? \"min-w-0 flex-1\" : \"w-full\"} ${\n                      on\n                        ? `bg-signal-wash ${gliding ? \"shadow-[inset_0_0_0_1px_var(--kiln-line)]\" : \"shadow-[inset_0_0_0_1px_var(--kiln-signal)]\"}`\n                        : \"bg-panel shadow-[inset_0_0_0_1px_var(--kiln-line)] enabled:hover:bg-inset\"\n                    } ${FOCUS}`\n                  : \"flex items-start gap-2 outline-none\"\n",
+    ],
+    [
+      "              <span className=\"flex h-5 shrink-0 items-center\">\n",
+      "              <span className={`flex h-5 shrink-0 items-center ${tiles ? \"col-start-2 row-start-1\" : \"\"}`}>\n",
+    ],
+    [
+      "              <span className=\"flex min-w-0 flex-1 flex-col gap-0.5\">\n                <span id={`${id}-${i}-label`} className={`text-ink ${cards ? \"font-medium\" : \"\"} ${md ? \"text-body leading-5\" : \"text-label leading-5\"}`}>\n",
+      "              <span className={`flex min-w-0 flex-1 flex-col gap-0.5 ${tiles ? \"col-start-1 row-start-1\" : \"\"}`}>\n                <span id={`${id}-${i}-label`} className={`text-ink ${cards ? \"font-medium\" : \"\"} ${md ? \"text-body leading-5\" : \"text-label leading-5\"} ${o.icon && cards ? \"flex items-center gap-2\" : \"\"}`}>\n                  {o.icon && cards && <span className={`flex shrink-0 [&_svg]:size-4 ${on ? \"text-ink\" : \"text-ink-muted\"}`}>{o.icon}</span>}\n",
+    ],
+    [
+      "                {o.description && (\n                  <span id={`${id}-${i}-description`} className={`text-ink-muted ${md ? \"text-label leading-5\" : \"text-caption leading-4\"}`}>\n                    {o.description}\n",
+      "                {description && (\n                  <span id={`${id}-${i}-description`} className={`text-ink-muted ${md ? \"text-label leading-5\" : \"text-caption leading-4\"}`}>\n                    {description}\n",
+    ],
+    [
+      "                <span id={`${id}-${i}-meta`} className={`shrink-0 font-medium tabular-nums text-ink ${md ? \"text-body leading-5\" : \"text-label leading-5\"}`}>\n",
+      "                <span\n                  id={`${id}-${i}-meta`}\n                  className={`shrink-0 font-medium tabular-nums text-ink ${\n                    tiles ? `col-span-2 row-start-2 mt-2 ${md ? \"text-title-sm leading-6\" : \"text-body-lg leading-[22px]\"}` : md ? \"text-body leading-5\" : \"text-label leading-5\"\n                  }`}\n                >\n",
     ],
   ],
   // Accessibility fix (WAI-ARIA APG, Tabs): the panel was always a Tab stop, so a panel that starts with a field took
@@ -567,6 +689,98 @@ const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([ty
       "              {s.detail && <dd className=\"order-3 mt-1 text-pretty text-label leading-5 text-ink-muted\">{s.detail}</dd>}\n              {/* Visuals share the bottom row, all one height, so they line up whatever the copy above them does. */}\n              {withVisuals && (\n                <dd aria-hidden className=\"order-4 mt-auto flex h-20 flex-col justify-end pt-6\">\n                  {s.visual && <Visual visual={s.visual} shown={still || inView} still={still} start={i * step + duration * 0.45} />}\n                </dd>\n              )}\n            </div>\n",
     ],
   ],
+  // From Arc's Password strength and beUI's Password reveal (the forms track): the eyes, the reveal, the shake, rule
+  // counts and the morphing strength word (src/core/forms.tsx). The toggle keeps one name (accessibility fix).
+  "text-entry/password-input.tsx": [
+    [
+      "import { AnimatePresence, motion } from \"motion/react\";\nimport { Eye, EyeOff, Lock, Minus } from \"lucide-react\";\nimport { useReduceMotion } from \"../../../../core/use-reduce-motion.js\";\nimport { springs } from \"../../../../core/motion.js\";\n",
+      "import { AnimatePresence, animate, motion } from \"motion/react\";\nimport { Lock, Minus } from \"lucide-react\";\nimport { useReduceMotion } from \"../../../../core/use-reduce-motion.js\";\nimport { durations, easings, springs } from \"../../../../core/motion.js\";\nimport { EyeLidsGlyph, EyeSlashGlyph, useShake } from \"../../../../core/forms.js\";\nimport { ActionSwapText } from \"../actions/action-swap.js\";\n",
+    ],
+    [
+      "  test: (value: string) => boolean;\n",
+      "  test: (value: string) => boolean;\n  /** Characters still missing, shown beside the rule while it is unmet, e.g. (v) => Math.max(0, 12 - v.length). */\n  remaining?: (value: string) => number;\n",
+    ],
+    [
+      "  defaultVisible?: boolean;\n",
+      "  defaultVisible?: boolean;\n  /** The show toggle's eye. \"slash\": a slash draws across it while the password shows. \"lids\": the lids shut with\n   *  lashes while it is hidden, and open, the pupil follows the caret. */\n  eye?: \"slash\" | \"lids\";\n",
+    ],
+    [
+      "  defaultVisible = false,\n",
+      "  defaultVisible = false,\n  eye = \"slash\",\n",
+    ],
+    [
+      "  const [visible, setVisible] = useState(defaultVisible);\n",
+      "  const [visible, setVisible] = useState(defaultVisible);\n  // Dots and letters resolve into each other when the toggle flips (from Arc's Password strength); not on first paint.\n  const shownOnce = useRef(visible);\n  useEffect(() => {\n    if (shownOnce.current === visible) return;\n    shownOnce.current = visible;\n    if (reduce || !inner.current) return;\n    const run = animate(inner.current, { opacity: [0.35, 1], filter: [\"blur(2px)\", \"blur(0px)\"] }, { duration: durations.base, ease: easings.out });\n    return () => run.stop();\n  }, [visible, reduce]);\n  // A new error shakes the field once.\n  const shake = useShake(error, reduce);\n",
+    ],
+    [
+      "  const swap = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 };\n",
+      "",
+    ],
+    [
+      "      <div\n",
+      "      <motion.div\n        style={{ x: shake }}\n",
+    ],
+    [
+      "          aria-label={visible ? \"Hide password\" : \"Show password\"}\n",
+      "          // A pressed toggle keeps one name; aria-pressed says whether the password shows.\n          aria-label=\"Show password\"\n",
+    ],
+    [
+      "          <AnimatePresence mode=\"popLayout\" initial={false}>\n            <motion.span key={visible ? \"hide\" : \"show\"} initial={swap} animate={{ opacity: 1, scale: 1 }} exit={swap} transition={spring} className=\"flex\">\n              {visible ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}\n            </motion.span>\n          </AnimatePresence>\n        </button>\n      </div>\n",
+      "          {eye === \"lids\" ? <EyeLidsGlyph open={visible} reduce={reduce} input={inner} /> : <EyeSlashGlyph slashed={visible} reduce={reduce} />}\n        </button>\n      </motion.div>\n",
+    ],
+    [
+      "              {level.label || <Minus size={16} strokeWidth={1.5} aria-label=\"None yet\" />}\n",
+      "              {level.label ? <ActionSwapText text={level.label} /> : <Minus size={16} strokeWidth={1.5} aria-label=\"None yet\" />}\n",
+    ],
+    [
+      "            {rules.map((r, i) => (\n              <li key={keyAt(rules.map((x) => x.label), i)} className={`flex items-center gap-2 text-caption leading-4 transition-colors ${results[i] ? \"text-ink\" : \"text-ink-muted\"}`}>\n                <span className={`flex size-4 shrink-0 ${results[i] ? \"text-positive-ink\" : \"text-ink-faint\"}`}>\n                  {results[i] ? <Check reduce={reduce} /> : <Minus size={16} strokeWidth={1.5} aria-hidden />}\n                </span>\n                <span>\n                  {r.label}\n                  <span className=\"sr-only\">{results[i] ? \", met\" : \", not met yet\"}</span>\n                </span>\n              </li>\n            ))}\n",
+      "            {rules.map((r, i) => {\n              const left = current && !results[i] ? (r.remaining?.(current) ?? 0) : 0;\n              return (\n                <li key={keyAt(rules.map((x) => x.label), i)} className={`flex items-center gap-2 text-caption leading-4 transition-colors ${results[i] ? \"text-ink\" : \"text-ink-muted\"}`}>\n                  <span className={`flex size-4 shrink-0 ${results[i] ? \"text-positive-ink\" : \"text-ink-faint\"}`}>\n                    {results[i] ? <Check reduce={reduce} /> : <Minus size={16} strokeWidth={1.5} aria-hidden />}\n                  </span>\n                  <span>\n                    {r.label}\n                    <span className=\"sr-only\">{results[i] ? \", met\" : \", not met yet\"}</span>\n                  </span>\n                  {/* Characters still missing, counting down as you type (from Arc's Password strength). */}\n                  <AnimatePresence initial={false}>\n                    {left > 0 && (\n                      <motion.span\n                        key=\"left\"\n                        aria-hidden\n                        initial={{ opacity: 0 }}\n                        animate={{ opacity: 1 }}\n                        exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.12 } }}\n                        className=\"ml-auto pl-2 tabular-nums text-ink-muted\"\n                      >\n                        <ActionSwapText text={`${left} more`} />\n                      </motion.span>\n                    )}\n                  </AnimatePresence>\n                </li>\n              );\n            })}\n",
+    ],
+  ],
+  // From Arc's Theme switch and beUI's Theme toggle (the forms track): the one-button variant and the page transitions
+  // (src/core/forms.tsx).
+  "choice/theme-toggle.tsx": [
+    [
+      "import { animate, motion, useMotionValue, useTransform } from \"motion/react\";\n",
+      "import { AnimatePresence, animate, motion, useMotionValue, useTransform } from \"motion/react\";\n",
+    ],
+    [
+      "import { useReduceMotion } from \"../../../../core/use-reduce-motion.js\";\n",
+      "import { useReduceMotion } from \"../../../../core/use-reduce-motion.js\";\nimport { springs } from \"../../../../core/motion.js\";\nimport { themeTransition, type ThemeTransitionEffect } from \"../../../../core/forms.js\";\nimport { IconButton } from \"../actions/icon-button.js\";\n",
+    ],
+    [
+      "export type ThemeMode = \"light\" | \"dark\";\n",
+      "export type ThemeMode = \"light\" | \"dark\";\n/** How the page changes theme: at once, a cross-fade, or a shaped wipe (see ThemeToggleProps.transition). */\nexport type ThemeToggleTransition = ThemeTransitionEffect;\nexport type ThemeToggleVariant = \"segmented\" | \"button\";\n",
+    ],
+    [
+      "  onValueChange?: (mode: ThemeMode) => void;\n",
+      "  onValueChange?: (mode: ThemeMode) => void;\n  /** Segmented: Light and Dark side by side with a sliding thumb. Button: one round button whose sun turns into the\n   *  moon, a toggle named \"Dark mode\" (`content` doesn't apply). */\n  variant?: ThemeToggleVariant;\n  /** How the whole page changes to the picked theme (View Transitions; at once where unsupported or with reduced\n   *  motion). \"reveal\": a circle grows from the toggle. \"eclipse\": the next theme's disc crosses the page. \"split\": it\n   *  opens from a seam down the middle. \"rise\": it rises from the bottom edge. \"fade\": a cross-fade. \"none\" (default).\n   *  Apply the theme synchronously in onValueChange, e.g. by setting state that toggles the `.dark` class. */\n  transition?: ThemeToggleTransition;\n",
+    ],
+    [
+      "  /** Names the group (default \"Theme\"). */\n",
+      "  /** Names the group (default \"Theme\"), or the button with variant=\"button\" (default \"Dark mode\"). */\n",
+    ],
+    [
+      "  onValueChange,\n",
+      "  onValueChange,\n  variant = \"segmented\",\n  transition = \"none\",\n",
+    ],
+    [
+      "  const pick = (next: ThemeMode) => {\n    if (disabled || next === mode) return;\n    if (value === undefined) setOwn(next);\n    onValueChange?.(next);\n",
+      "  const pick = (next: ThemeMode, from?: Element | null) => {\n    if (disabled || next === mode) return;\n    themeTransition(\n      () => {\n        if (value === undefined) setOwn(next);\n        onValueChange?.(next);\n      },\n      { effect: transition, from, forward: next === \"dark\", reduce },\n    );\n",
+    ],
+    [
+      "    buttons.current[next === \"light\" ? 0 : 1]?.focus();\n    pick(next);\n",
+      "    const target = buttons.current[next === \"light\" ? 0 : 1];\n    target?.focus();\n    pick(next, target);\n",
+    ],
+    [
+      "  ];\n",
+      "  ];\n\n  if (variant === \"button\") {\n    const dark = mode === \"dark\";\n    return (\n      <IconButton\n        variant=\"soft\"\n        aria-label={ariaLabel ?? `${darkLabel} mode`}\n        aria-labelledby={labelledBy}\n        aria-describedby={describedBy}\n        aria-pressed={dark}\n        disabled={disabled}\n        onClick={(e) => pick(dark ? \"light\" : \"dark\", e.currentTarget)}\n        className={className}\n      >\n        {/* Both glyphs turn the same way (clockwise into Dark, back out of it), so the swap reads as one turn. */}\n        <AnimatePresence initial={false} mode=\"popLayout\">\n          <motion.span\n            key={mode}\n            aria-hidden\n            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.7, rotate: dark ? -30 : 30, filter: \"blur(1px)\" }}\n            animate={{ opacity: 1, scale: 1, rotate: 0, filter: \"blur(0px)\" }}\n            exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.7, rotate: dark ? 30 : -30, filter: \"blur(1px)\", transition: { duration: 0.15 } }}\n            transition={reduce ? { duration: 0.1 } : springs.snap}\n            className=\"grid place-items-center\"\n          >\n            {dark ? (darkIcon ?? <Moon size={16} strokeWidth={1.5} />) : (lightIcon ?? <Sun size={16} strokeWidth={1.5} />)}\n          </motion.span>\n        </AnimatePresence>\n      </IconButton>\n    );\n  }\n",
+    ],
+    [
+      "            onClick={() => pick(s.mode)}\n",
+      "            onClick={(e) => pick(s.mode, e.currentTarget)}\n",
+    ],
+  ],
 };
 
 /** Behaviour changes, added to the file's header so a reader of the source sees them. */
@@ -579,14 +793,14 @@ const NOTES = {
   "data-display/avatar.tsx": "initials use the hue's -ink token in both modes (contrast fix).",
   "data-display/avatar-stack.tsx": "initials use the hue's -ink token in both modes (contrast fix).",
   "choice/combobox.tsx": 'the "no matches" message follows the listbox instead of sitting inside it (accessibility fix).',
-  "choice/filter-chips.tsx": 'a space between the label and the count, so a chip\'s name reads "Open 4" (accessibility fix).',
+  "choice/filter-chips.tsx": "a space between the label and the count, so a chip's name reads \"Open 4\" (accessibility fix). `maxVisible` folds the rest behind a \"+N more\" chip that opens them in a cascade, while the row's height follows.",
   "text-entry/input.tsx": "the clear button catches pointers over 32 px, and a clearable search field hides the browser's own clear glyph.",
   "actions/button.tsx":
     "a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`; `ripple` spreads a soft ripple from where the pointer pressed.",
   "actions/icon-button.tsx": "a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`.",
   "marketing/cta-banner.tsx":
     'a centered layout (`align="center"`) and fine print under the buttons (`note`), from Arc (https://github.com/kuratlielia/uiarc), registry/blocks/cta-section/cta-section.tsx @ 8302b52. Copyright (c) 2026 Elia Kuratli.',
-  "choice/radio-group.tsx": "`columns` lays the options out in a grid, and `hideLabel` keeps the label for screen readers only.",
+  "choice/radio-group.tsx": "`columns` lays the options out in a grid, and `hideLabel` keeps the label for screen readers only. A \"tiles\" layout (cards in a grid, the meta under the text), a `glide` ring that springs from card to card, and per-option `icon` and `disabledReason`.",
   "navigation/tabs.tsx": "the panel is a Tab stop only while nothing in it can take focus (accessibility fix, WAI-ARIA APG).",
   "ai-agents/approval-request.tsx": "the buttons wrap on a narrow card, the approvals on the right (reflow fix at 320 px).",
   "navigation/pagination.tsx": "below 21rem only the ends and the current page show (reflow fix at 320 px).",
@@ -599,6 +813,8 @@ const NOTES = {
   "charts/donut-chart.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
   "charts/grouped-bar.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
   "navigation/accordion.tsx": "a \"split\" variant: rows joined in one card, where an open item springs out into a card of its own.",
+  "text-entry/password-input.tsx": "the show toggle keeps one name and says with aria-pressed whether the password shows (accessibility fix); `eye` picks a slash that draws across it or lids that shut; dots and letters resolve into each other on a toggle; a new error shakes the field once; a rule can count what it still needs (`remaining`); the strength word morphs.",
+  "choice/theme-toggle.tsx": "a \"button\" variant, one icon button that turns between Sun and Moon; `transition` repaints the page with a reveal, eclipse, split or rise on the View Transitions API, and applies the change at once without it or with reduced motion.",
 };
 
 /** Other sources a file takes code from, named in its header under the UI Stacks line. */
@@ -607,6 +823,10 @@ const ALSO_FROM = {
   "marketing/stats-band.tsx": "Arc (https://github.com/kuratlielia/uiarc), registry/blocks/stats-band/stats-band.tsx and stats-band-world.ts @ 8302b52 (the visuals under each figure). Copyright (c) 2026 Elia Kuratli.",
   "actions/button.tsx": "beUI (https://github.com/starc007/ui-components), components/motion/button/base.tsx @ 76c1804. Copyright (c) 2026 Saurabh Chauhan.",
   "navigation/accordion.tsx": "beUI (https://github.com/starc007/ui-components), components/motion/bouncy-accordion.tsx @ 76c1804 (the split variant). Copyright (c) 2026 Saurabh Chauhan.",
+  "choice/radio-group.tsx": "Arc (https://github.com/kuratlielia/uiarc), registry/components/radio-cards/radio-cards.tsx @ 8302b52\n * (tiles and the gliding ring). Copyright (c) 2026 Elia Kuratli.",
+  "choice/filter-chips.tsx": "Arc (https://github.com/kuratlielia/uiarc), registry/components/chip-group/chip-group.tsx @ 8302b52 (the\n * \"+N more\" fold). Copyright (c) 2026 Elia Kuratli.",
+  "text-entry/password-input.tsx": "Arc (https://github.com/kuratlielia/uiarc), registry/components/password-strength/password-strength.tsx @\n * 8302b52. Copyright (c) 2026 Elia Kuratli.\n * Also from beUI (https://github.com/starc007/ui-components), components/motion/password-reveal.tsx @ 76c1804 (the\n * lids). Copyright (c) 2026 Saurabh Chauhan.",
+  "choice/theme-toggle.tsx": "Arc (https://github.com/kuratlielia/uiarc), registry/components/theme-switch/theme-switch.tsx @ 8302b52\n * (the button; eclipse, split and rise rebuilt from their descriptions). Copyright (c) 2026 Elia Kuratli.\n * Also from beUI (https://github.com/starc007/ui-components), components/motion/theme-toggle.tsx @ 76c1804 (the\n * reveal). Copyright (c) 2026 Saurabh Chauhan.",
 };
 
 /* ------------------------------------------------------------------------------------------------ */
