@@ -226,10 +226,14 @@ Picking from options: checkboxes, radios, selects and multi-selects, switches, s
 - [Theme toggle](theme-toggle.md) (ThemeToggle): A two-way Light and Dark picker with a sliding thumb, as icons or as words.
 - [Segmented control](segmented-control.md) (SegmentedControl): One choice from a few options side by side, with a thumb that slides under the chosen one, for views, periods and modes.
 - [Toggle group](toggle-group.md) (ToggleGroup, ToggleGroupItem): A toolbar of toggle buttons, either several on at once (bold, italic) or one at a time (alignment), with arrow-key navigation.
-- [Slider](slider.md) (Slider): Picks a number or a range by dragging thumbs along a track, with marks, a value bubble and an optional histogram for range filters.
+- [Slider](slider.md) (Slider): Picks a number or a range by dragging along a track, with marks, a value bubble, a histogram for range filters, an elastic feel, and inset, fluid and wave looks.
 - [Select](select.md) (Select): A button that opens a list of options and shows the one picked, with groups, descriptions, a placeholder and form support.
 - [Multi-select](multi-select.md) (MultiSelect): A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.
 - [Color picker](color-picker.md) (ColorPicker, colorPickerToHex, colorPickerFormat, colorPickerParse): Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
+- [Ruler slider](ruler-slider.md) (RulerSlider): Picks a precise number on a tape measure that slides under a fixed needle, with momentum, a rolling readout and a unit.
+- [Wheel picker](wheel-picker.md) (WheelPicker): Picks one option on a turning 3D drum, like a phone's date wheels, by flick, scroll, tap, keys or typing.
+- [Arc picker](arc-picker.md) (ArcPicker): Picks one option from a short list laid along a curve that you drag or scroll like a dial, with brackets around the choice.
+- [Color swatches](color-swatches.md) (ColorSwatches): Picks one colour from a small palette of swatches, such as a product's finishes, with a ring that hops to the choice.
 
 ### Date and time
 
