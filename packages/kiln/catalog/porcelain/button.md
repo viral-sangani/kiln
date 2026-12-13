@@ -2,13 +2,13 @@
 
 Porcelain theme · Actions · component · ported from UI Stacks (MIT)
 
-Five variants, five sizes, pill or rounded, with icons, a shortcut and a loading state.
+Five variants, five sizes, pill or rounded, with icons, a shortcut, a loading state and an optional press ripple.
 
 ```tsx
 import { Button } from "@kiln/ui/porcelain";
 ```
 
-Search words: button, CTA, primary action, submit, loading button, keyboard shortcut, variants.
+Search words: button, CTA, primary action, submit, loading button, keyboard shortcut, variants, ripple, material ripple, press feedback.
 
 ## Example
 
@@ -52,6 +52,9 @@ export default function ButtonDemo() {
         <Button size="lg" variant="secondary" shortcut={["⌘", "K"]}>
           Search
         </Button>
+        <Button size="lg" variant="outline" ripple>
+          Add to cart
+        </Button>
       </div>
     </div>
   );
@@ -62,7 +65,7 @@ export default function ButtonDemo() {
 
 ### Button
 
-`Button(props: ButtonProps)`. Defaults: `variant = "primary"`, `size = "md"`, `shape = "pill"`, `loading = false`, `type = "button"`, `className = ""`.
+`Button(props: ButtonProps)`. Defaults: `variant = "primary"`, `size = "md"`, `shape = "pill"`, `loading = false`, `ripple = false`, `type = "button"`, `className = ""`.
 
 ```ts
 export interface ButtonProps extends NativeButton {
@@ -80,6 +83,8 @@ export interface ButtonProps extends NativeButton {
   trailingIcon?: ReactNode;
   /** Keys after the label, e.g. ["⌘", "↵"]. */
   shortcut?: string[];
+  /** A soft ripple spreads from where the pointer pressed. Off by default; skipped under reduced motion. */
+  ripple?: boolean;
 }
 ```
 

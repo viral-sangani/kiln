@@ -56,6 +56,9 @@ function ButtonDemo() {
         <Button size="lg" variant="secondary" shortcut={["⌘", "K"]}>
           Search
         </Button>
+        <Button size="lg" variant="outline" ripple>
+          Add to cart
+        </Button>
       </div>
     </div>
   );
@@ -346,8 +349,8 @@ export const actionsDemos: Demo[] = [
     name: "Button",
     category: "actions",
     origin: "ported",
-    summary: "Five variants, five sizes, pill or rounded, with icons, a shortcut and a loading state.",
-    keywords: ["button", "CTA", "primary action", "submit", "loading button", "keyboard shortcut", "variants"],
+    summary: "Five variants, five sizes, pill or rounded, with icons, a shortcut, a loading state and an optional press ripple.",
+    keywords: ["button", "CTA", "primary action", "submit", "loading button", "keyboard shortcut", "variants", "ripple", "material ripple", "press feedback"],
     span: "wide",
     render: () => <ButtonDemo />,
   },

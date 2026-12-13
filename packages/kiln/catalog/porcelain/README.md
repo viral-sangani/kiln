@@ -152,11 +152,22 @@ Use with any colour utility: `bg-*`, `text-*`, `border-*`, `divide-*`, `ring-*`,
 
 Buttons and other things you press to make something happen.
 
-- [Button](button.md) (Button): Five variants, five sizes, pill or rounded, with icons, a shortcut and a loading state.
+- [Button](button.md) (Button): Five variants, five sizes, pill or rounded, with icons, a shortcut, a loading state and an optional press ripple.
 - [Icon button](icon-button.md) (IconButton): A glyph-only button in four styles, round or square, that can act as a toggle or carry an unread dot.
 - [Split button](split-button.md) (SplitButton): One main action with a chevron beside it that opens the related actions, like scheduling or voiding an invoice.
 - [Bell button](bell-button.md) (BellButton): A notification bell that rings when the unread count goes up and opens a panel of recent activity.
 - [Copy button](copy-button.md) (CopyButton): Puts a value on the clipboard and confirms it in place, as a bare icon in a row or as a labelled button.
+- [Action button](action-button.md) (ActionButton): A button that runs an async action and shows its progress in place: pending, then success or an error, then back to rest.
+- [Action swap](action-swap.md) (ActionSwapText, ActionSwap): A button that steps through states such as Follow and Following, swapping its label with a morph, blur, roll or letter cascade.
+- [Arrow button](arrow-button.md) (ArrowButton): A large pill call to action whose knob of chevrons stretches across it on hover or focus.
+- [Button group](button-group.md) (ButtonGroup): Related actions joined into one surface with a gliding highlight, labels that swap to confirm, and a chevron for more actions.
+- [Confirm button](confirm-button.md) (ConfirmButton): A destructive action that asks in place: the pill morphs into a question, then a spinner, then a result with Undo.
+- [Expandable control](expandable-control.md) (ExpandableControl, ExpandableControlChip): An icon toggle that grows to show its label while on, and a chip that reveals an action such as remove.
+- [Expanding button group](expanding-button-group.md) (ExpandingButtonGroup): A compact pill of icon actions where the one you point at shows its label and can confirm in place.
+- [Floating button group](floating-button-group.md) (FloatingButtonGroup): Soft buttons in a tray with one shared highlight that morphs between them, for a canvas or selection toolbar.
+- [Hold to confirm](hold-to-confirm.md) (HoldToConfirm): A button that commits only after it is held, with a fill that tracks the hold and rewinds if let go early.
+- [Metallic button](metallic-button.md) (MetallicButton): A button with a polished chrome rim that drifts and catches a sweep of light on hover, for a premium call to action.
+- [Slide to confirm](slide-to-confirm.md) (SlideToConfirm): A track with a handle to drag to the end, for an action that should take a deliberate gesture, like paying.
 
 ### Text entry
 
@@ -335,6 +346,8 @@ Landing page sections and parts: announcement pills, CTAs, signups, stats, testi
 
 Moments of motion: confetti, reveal effects.
 
+- [Icon morph](icon-morph.md) (IconMorph): Icons that morph between two states, such as menu to close or play to pause, instead of swapping.
+- [Magnetic](magnetic.md) (Magnetic): A wrapper that draws a button a little toward the pointer and springs it back when the pointer leaves.
 - [Confetti](confetti.md) (Confetti, useConfetti, fireConfetti, clearConfetti, CONFETTI_COLORS): A burst from a button or two cannons from the corners, kept inside its box; a quiet sparkle under reduced motion.
 - [Content resolve](content-resolve.md) (ContentResolve): Shows content as skeleton bars in their real places while it is made, then wipes each piece in under a soft light.
 

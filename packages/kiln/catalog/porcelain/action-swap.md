@@ -1,0 +1,144 @@
+# Action swap
+
+Porcelain theme · Actions · component · ported from Arc (MIT)
+
+A button that steps through states such as Follow and Following, swapping its label with a morph, blur, roll or letter cascade.
+
+```tsx
+import { ActionSwapText, ActionSwap } from "@kiln/ui/porcelain";
+```
+
+Search words: toggle button, follow button, label morph, text swap, stateful button, subscribe button, copy button, animated label.
+
+## Example
+
+```tsx
+"use client";
+
+import { ActionSwap, type ActionSwapState } from "@kiln/ui/porcelain";
+import { Check, Link, Send, UserCheck, UserPlus } from "lucide-react";
+import { useState } from "react";
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+const FOLLOW: ActionSwapState[] = [
+  { id: "follow", label: "Follow", icon: <UserPlus /> },
+  { id: "following", label: "Following", icon: <UserCheck />, tone: "accent" },
+];
+
+const SEND: ActionSwapState[] = [
+  { id: "send", label: "Send report", icon: <Send /> },
+  { id: "sent", label: "Sent", icon: <Check />, tone: "success", pendingLabel: "Sending", holdFor: 1600 },
+];
+
+const COPY: ActionSwapState[] = [
+  { id: "copy", label: "Copy link", icon: <Link /> },
+  { id: "copied", label: "Copied", icon: <Check />, tone: "success", holdFor: 1400 },
+];
+
+export default function ActionSwapDemo() {
+  const [following, setFollowing] = useState(false);
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <ActionSwap variant="secondary" states={FOLLOW} value={following ? "following" : "follow"} onValueChange={(id) => setFollowing(id === "following")} />
+        <ActionSwap states={SEND} effect="roll" onAction={() => wait(900)} />
+        <ActionSwap variant="secondary" states={COPY} effect="blur" />
+      </div>
+      <p className="text-caption text-ink-muted">{following ? "You’ll see Maple Studio’s posts in your feed." : "Not following Maple Studio yet."}</p>
+    </div>
+  );
+}
+```
+
+## API
+
+### ActionSwapText
+
+A label that animates from one text to the next, keeping its width honest: it springs to each new text, or holds
+the widest of `reserve`. The visible letters are decoration; screen readers get the current text once. Use it
+inside any control whose label changes, e.g. Copy to Copied.
+
+`ActionSwapText(props: ActionSwapTextProps)`. Defaults: `effect = "morph"`, `align = "start"`, `className = ""`.
+
+```ts
+export interface ActionSwapTextProps extends Omit<ComponentProps<"span">, "children" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd"> {
+  /** The text to show; a new value plays the swap, e.g. "Saved". Screen readers read the current text. */
+  text: string;
+  /** How the old text leaves and the new one arrives. */
+  effect?: ActionSwapEffect;
+  /** Every other text this slot shows, e.g. ["Copied"]. The slot keeps the widest one's width and swaps in place;
+   *  without it the width springs to each new text. */
+  reserve?: readonly string[];
+  /** Where the text sits when the slot is wider than it (with `reserve`). */
+  align?: "start" | "center";
+}
+```
+
+### ActionSwap
+
+A compact button that steps through a few related states (Follow and Following, Send, Sending and Sent), morphing
+its width, tone, icon and letters together. A press can run an async action first: the pill shows a pending label,
+or folds into a round spinner, and shows the failure label if it fails. Each state can move on by itself after a
+moment. Every change can be interrupted mid-flight.
+
+`ActionSwap(props: ActionSwapProps)`. Defaults: `failureLabel = "Try again"`, `effect = "morph"`, `variant = "primary"`, `size = "md"`, `iconOnly = false`, `type = "button"`, `className = ""`.
+
+```ts
+export interface ActionSwapProps extends NativeButton {
+  /** The states the button steps through on each press, wrapping at the end, e.g. Follow then Following. */
+  states: ActionSwapState[];
+  /** The id of the state shown, for controlled use, e.g. following ? "following" : "follow". */
+  value?: string;
+  /** The state shown first when uncontrolled. Defaults to the first. */
+  defaultValue?: string;
+  /** Called with the next state's id, and the state, once a press has moved on, e.g. (id) => setFollowing(id === "following"). */
+  onValueChange?: (value: string, state: ActionSwapState) => void;
+  /** Runs on press before the button moves on, e.g. (next) => api.follow(next.id === "following"). Return a promise
+   *  to show the working state; a rejection shows `failureLabel`, then returns to where it was. */
+  onAction?: (next: ActionSwapState, current: ActionSwapState) => void | PromiseLike<unknown>;
+  /** Shown for a moment after `onAction` fails. */
+  failureLabel?: string;
+  /** How the label changes. */
+  effect?: ActionSwapEffect;
+  /** Primary fills with the contrast colour; Secondary is a raised white pill. A state's `tone` overrides it. */
+  variant?: ActionSwapVariant;
+  /** 32, 36 and 40 px tall. */
+  size?: ActionSwapSize;
+  /** Shows only the icon; the label becomes the button's name. */
+  iconOnly?: boolean;
+}
+```
+
+### Types
+
+```ts
+/** How one label turns into the next: "morph" keeps the letters two labels share and lifts the rest in; "blur" swaps
+ *  the whole label through a soft blur; "roll" rolls it up through its own slot; "cascade" rolls it letter by letter. */
+export type ActionSwapEffect = "morph" | "blur" | "roll" | "cascade";
+
+export type ActionSwapTone = "neutral" | "accent" | "success" | "warning" | "danger";
+
+export type ActionSwapVariant = "primary" | "secondary";
+
+export type ActionSwapSize = "sm" | "md" | "lg";
+
+export interface ActionSwapState {
+  /** Unique key, used as the value, e.g. "follow". */
+  id: string;
+  /** Text while this state shows, e.g. "Follow". It is also the button's name. */
+  label: string;
+  /** A 16 px icon before the label, e.g. <UserPlus />. */
+  icon?: ReactNode;
+  /** Colour while this state shows: "neutral" keeps the variant's look, "accent" fills with the accent, and "success",
+   *  "warning" and "danger" tint the pill and colour the icon, to confirm a result. */
+  tone?: ActionSwapTone;
+  /** Shown while `onAction` runs on the way into this state, e.g. "Sending" before "Sent". Without it the pill folds
+   *  into a round spinner. */
+  pendingLabel?: string;
+  /** Milliseconds to stay in this state before moving on by itself, for a brief confirmation such as "Sent". */
+  holdFor?: number;
+}
+```
+
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/action-swap.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/action-swap` in the playground.
