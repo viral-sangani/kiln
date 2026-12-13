@@ -2,15 +2,18 @@
  * Kiln · Porcelain · Button
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/actions/button.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
+ * Also from beUI (https://github.com/starc007/ui-components), components/motion/button/base.tsx @ 76c1804. Copyright (c) 2026 Saurabh Chauhan.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
- * Also: a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`.
+ * Also: a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`; `ripple`
+ * spreads a soft ripple from where the pointer pressed.
  */
 "use client";
 
 import type { ComponentProps, ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
-import { springs } from "../../../../core/motion.js";
+import { easings, springs } from "../../../../core/motion.js";
+import { useRipples } from "../../../../core/buttons.js";
 
 export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "destructive";
 export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
@@ -33,6 +36,8 @@ export interface ButtonProps extends NativeButton {
   trailingIcon?: ReactNode;
   /** Keys after the label, e.g. ["⌘", "↵"]. */
   shortcut?: string[];
+  /** A soft ripple spreads from where the pointer pressed. Off by default; skipped under reduced motion. */
+  ripple?: boolean;
 }
 
 const spring = springs.glide;
@@ -86,14 +91,17 @@ export function Button({
   leadingIcon,
   trailingIcon,
   shortcut,
+  ripple = false,
   type = "button",
   disabled,
   onClick,
+  onPointerDown,
   children,
   className = "",
   ...rest
 }: ButtonProps) {
   const reduce = useReduceMotion();
+  const [ripples, spawnRipple, dropRipple] = useRipples(ripple && !reduce);
   const s = SIZES[size];
   const hasLabel = children !== undefined && children !== null && children !== false && children !== "";
   const pop = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.5 };
@@ -104,17 +112,36 @@ export function Button({
       {...rest}
       type={type}
       disabled={disabled}
-      aria-busy={loading || undefined}
+      aria-busy={loading || rest["aria-busy"] || undefined}
       data-loading={loading || undefined}
       onClick={(e) => {
         if (loading) return e.preventDefault();
         onClick?.(e);
+      }}
+      onPointerDown={(e) => {
+        spawnRipple(e);
+        onPointerDown?.(e);
       }}
       // Keep whileTap mounted: removing it mid-press (Enter starts loading) would leave the button scaled down.
       whileTap={reduce ? undefined : { scale: disabled || loading ? 1 : 0.97 }}
       transition={spring}
       className={`${POSITIONED.test(className) ? "" : "relative "}isolate inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-medium tracking-[-0.006em] outline-none transition-[box-shadow,color,opacity] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:transition-opacity before:duration-150 focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-[0.45] data-[loading]:pointer-events-none ${s.box} ${shape === "pill" ? "rounded-full" : s.round} ${VARIANTS[variant]} ${className}`}
     >
+      {ripples.length > 0 && (
+        <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
+          {ripples.map((r) => (
+            <motion.span
+              key={r.id}
+              className="absolute rounded-full bg-current"
+              style={{ left: r.x, top: r.y, width: r.size, height: r.size, x: "-50%", y: "-50%" }}
+              initial={{ scale: 0.05, opacity: 0.24 }}
+              animate={{ scale: 1, opacity: 0 }}
+              transition={{ duration: 0.8, ease: easings.out }}
+              onAnimationComplete={() => dropRipple(r.id)}
+            />
+          ))}
+        </span>
+      )}
       {leadingIcon && (
         <span className={`grid shrink-0 place-items-center [&>*]:[grid-area:1/1] ${s.icon}`}>
           <motion.span className="grid place-items-center" initial={false} animate={loading ? pop : shown} transition={spring}>

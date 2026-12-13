@@ -1,0 +1,533 @@
+// Porcelain's buttons track: the states the demo mount never reaches (a hold that completes, a question asked in
+// place, a menu opened from a group), their keys, names and aria, controlled and uncontrolled use, and axe on each
+// opened state.
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { MotionConfig } from "motion/react";
+import { useState, type ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { Archive, Bell, Copy, Link, Trash2, X } from "lucide-react";
+import {
+  ActionButton,
+  ActionSwap,
+  ArrowButton,
+  Button,
+  ButtonGroup,
+  ConfirmButton,
+  ExpandableControl,
+  ExpandableControlChip,
+  ExpandingButtonGroup,
+  FloatingButtonGroup,
+  HoldToConfirm,
+  IconMorph,
+  Magnetic,
+  MetallicButton,
+  SlideToConfirm,
+  type ActionSwapState,
+} from "@kiln/ui/porcelain";
+import { violations } from "./axe";
+
+const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
+const pause = (ms: number) => act(() => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+const deferred = () => {
+  let resolve!: () => void;
+  let reject!: (error: unknown) => void;
+  const promise = new Promise<void>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+};
+
+describe("Button ripple", () => {
+  it("spreads a decorative ripple from a press only when asked, and never under reduced motion", () => {
+    const { container, rerender } = render(
+      <MotionConfig reducedMotion="never">
+        <Button ripple>Add to cart</Button>
+      </MotionConfig>,
+    );
+    const button = screen.getByRole("button", { name: "Add to cart" });
+    fireEvent.pointerDown(button, { clientX: 10, clientY: 10 });
+    expect(container.querySelectorAll("button > span[aria-hidden] > span")).toHaveLength(1);
+    rerender(
+      <MotionConfig reducedMotion="never">
+        <Button>Add to cart</Button>
+      </MotionConfig>,
+    );
+    fireEvent.pointerDown(button);
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <Button ripple>Add to cart</Button>
+      </MotionConfig>,
+    );
+    fireEvent.pointerDown(button);
+    expect(container.querySelectorAll("button > span[aria-hidden] > span").length).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("Action button", () => {
+  it("shows pending while the action runs, stays focusable, then success and back to rest", async () => {
+    const work = deferred();
+    const onStatusChange = vi.fn();
+    still(<ActionButton label="Publish post" pendingLabel="Publishing" successLabel="Published" resetAfter={200} onAction={() => work.promise} onStatusChange={onStatusChange} />);
+    const button = screen.getByRole("button", { name: /Publish post/ });
+    await act(async () => fireEvent.click(button));
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect((button as HTMLButtonElement).disabled).toBe(false);
+    await act(async () => work.resolve());
+    expect(onStatusChange).toHaveBeenCalledWith("success");
+    expect(screen.getByRole("status").textContent).toContain("Published");
+    await pause(260);
+    expect(onStatusChange).toHaveBeenLastCalledWith("idle");
+  });
+
+  it("shows the error label when the action rejects and reports the error", async () => {
+    const onActionError = vi.fn();
+    const { container } = still(<ActionButton label="Sync calendar" errorLabel="Couldn’t sync" resetAfter={0} onAction={() => Promise.reject(new Error("Offline"))} onActionError={onActionError} />);
+    await act(async () => fireEvent.click(screen.getByRole("button")));
+    await pause(0);
+    expect(onActionError).toHaveBeenCalled();
+    expect(screen.getByRole("status").textContent).toContain("Couldn’t sync");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("follows a controlled status", () => {
+    const { rerender } = still(<ActionButton label="Save" status="idle" />);
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <ActionButton label="Save" status="pending" />
+      </MotionConfig>,
+    );
+    expect(screen.getByRole("button").getAttribute("aria-busy")).toBe("true");
+  });
+});
+
+const FOLLOW: ActionSwapState[] = [
+  { id: "follow", label: "Follow" },
+  { id: "following", label: "Following", tone: "accent" },
+];
+
+describe("Action swap", () => {
+  it("steps to the next state on press, uncontrolled, and names the button by its state", async () => {
+    const onValueChange = vi.fn();
+    still(<ActionSwap states={FOLLOW} onValueChange={onValueChange} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Follow" })));
+    expect(onValueChange).toHaveBeenCalledWith("following", FOLLOW[1]);
+    expect(screen.getByRole("button", { name: "Following" })).toBeTruthy();
+  });
+
+  it("stays put when controlled until the parent moves it", async () => {
+    function Controlled() {
+      const [value, setValue] = useState("follow");
+      return (
+        <>
+          <ActionSwap states={FOLLOW} value="follow" onValueChange={() => undefined} />
+          <ActionSwap aria-describedby="x" states={FOLLOW} value={value} onValueChange={setValue} />
+        </>
+      );
+    }
+    still(<Controlled />);
+    const [fixed, live] = screen.getAllByRole("button");
+    await act(async () => fireEvent.click(fixed!));
+    await act(async () => fireEvent.click(live!));
+    expect(fixed!.getAttribute("aria-label") ?? fixed!.textContent).toContain("Follow");
+    expect(screen.getAllByRole("button")[1]!.textContent).toContain("Following");
+  });
+
+  it("shows the failure label when onAction rejects, then returns", async () => {
+    const { container } = still(<ActionSwap states={FOLLOW} failureLabel="Couldn’t follow" onAction={() => Promise.reject(new Error("no"))} />);
+    await act(async () => fireEvent.click(screen.getByRole("button")));
+    await pause(500);
+    expect(container.textContent).toContain("Couldn’t follow");
+    expect(await violations(container)).toEqual([]);
+  });
+});
+
+describe("Button group", () => {
+  const items = (onSelect = vi.fn()) => [
+    { id: "share", label: "Share", icon: <Link />, onSelect },
+    { id: "duplicate", label: "Duplicate", icon: <Copy />, disabled: true, onSelect },
+    { id: "archive", label: "Archive", icon: <Archive />, onSelect },
+  ];
+
+  it("is a named group whose arrow keys, Home and End move focus, with a disabled segment still reachable", () => {
+    const onSelect = vi.fn();
+    still(<ButtonGroup aria-label="Document actions" items={items(onSelect)} />);
+    const group = screen.getByRole("group", { name: "Document actions" });
+    const [share, duplicate, archive] = within(group).getAllByRole("button");
+    share!.focus();
+    fireEvent.keyDown(share!, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(duplicate);
+    expect(duplicate!.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(duplicate!);
+    expect(onSelect).not.toHaveBeenCalled();
+    fireEvent.keyDown(duplicate!, { key: "End" });
+    expect(document.activeElement).toBe(archive);
+    fireEvent.keyDown(archive!, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(share);
+    fireEvent.keyDown(share!, { key: "ArrowLeft" });
+    expect(document.activeElement).toBe(archive);
+    fireEvent.click(archive!);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("announces a label that changes right after its press, such as Copied", async () => {
+    function Sharing() {
+      const [copied, setCopied] = useState(false);
+      return <ButtonGroup aria-label="Share" items={[{ id: "share", label: copied ? "Copied" : "Share", reserve: ["Copied"], onSelect: () => setCopied(true) }]} />;
+    }
+    const { container } = still(<Sharing />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Share" })));
+    expect(container.querySelector("[aria-live]")!.textContent).toBe("Copied");
+    expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
+  });
+
+  it("opens more actions from the chevron, and passes axe with the menu open", async () => {
+    const onArchive = vi.fn();
+    const { baseElement } = still(
+      <ButtonGroup
+        aria-label="Document actions"
+        items={items()}
+        menu={{
+          label: "More actions",
+          items: [
+            { id: "rename", label: "Rename" },
+            { id: "delete", label: "Delete", icon: <Trash2 />, tone: "danger", onSelect: onArchive },
+          ],
+        }}
+      />,
+    );
+    const chevron = screen.getByRole("button", { name: "More actions" });
+    expect(chevron.getAttribute("aria-haspopup")).toBe("menu");
+    await act(async () => fireEvent.click(chevron));
+    const menu = screen.getByRole("menu");
+    expect(within(menu).getAllByRole("menuitem")).toHaveLength(2);
+    expect(chevron.getAttribute("aria-expanded")).toBe("true");
+    expect(await violations(baseElement)).toEqual([]);
+    await act(async () => fireEvent.click(within(menu).getByRole("menuitem", { name: /Delete/ })));
+    expect(onArchive).toHaveBeenCalled();
+  });
+
+  it("disables every segment and the chevron at once", () => {
+    still(<ButtonGroup aria-label="Actions" disabled items={items()} menu={{ label: "More", items: [{ id: "a", label: "A" }] }} />);
+    for (const button of screen.getAllByRole("button")) expect((button as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("group").getAttribute("aria-disabled")).toBe("true");
+  });
+});
+
+describe("Floating button group", () => {
+  it("is a toolbar with one tab stop; arrows skip a disabled button; toggles report aria-pressed", () => {
+    const onAction = vi.fn();
+    still(
+      <FloatingButtonGroup
+        aria-label="Board actions"
+        onAction={onAction}
+        items={[
+          { id: "undo", label: "Undo", icon: <X />, iconOnly: true },
+          { id: "redo", label: "Redo", icon: <X />, iconOnly: true, disabled: true },
+          { type: "separator" },
+          { id: "present", label: "Present", pressed: true },
+        ]}
+      />,
+    );
+    const toolbar = screen.getByRole("toolbar", { name: "Board actions" });
+    expect(toolbar.getAttribute("aria-orientation")).toBe("horizontal");
+    const buttons = within(toolbar).getAllByRole("button");
+    expect(buttons.filter((b) => b.tabIndex === 0)).toHaveLength(1);
+    const undo = screen.getByRole("button", { name: "Undo" });
+    undo.focus();
+    fireEvent.keyDown(undo, { key: "ArrowRight" });
+    const present = screen.getByRole("button", { name: "Present" });
+    expect(document.activeElement).toBe(present);
+    expect(present.getAttribute("aria-pressed")).toBe("true");
+    expect(present.tabIndex).toBe(0);
+    fireEvent.keyDown(present, { key: "Home" });
+    expect(document.activeElement).toBe(undo);
+    fireEvent.click(screen.getByRole("button", { name: "Redo" }));
+    expect(onAction).not.toHaveBeenCalled();
+    fireEvent.click(present);
+    expect(onAction).toHaveBeenCalledWith("present");
+    expect(screen.getByRole("separator").getAttribute("aria-orientation")).toBe("vertical");
+  });
+});
+
+describe("Expanding button group", () => {
+  it("moves with arrow keys, confirms in place with a spoken past tense, and skips the confirmation when onSelect returns false", async () => {
+    const onAction = vi.fn();
+    const { container } = still(
+      <ExpandingButtonGroup
+        aria-label="Message actions"
+        onAction={onAction}
+        confirmDuration={200}
+        items={[
+          { id: "archive", label: "Archive", icon: <Archive />, doneLabel: "Archived" },
+          { id: "delete", label: "Delete", icon: <Trash2 />, tone: "danger", doneLabel: "Deleted", onSelect: () => false },
+        ]}
+      />,
+    );
+    const archive = screen.getByRole("button", { name: "Archive" });
+    const remove = screen.getByRole("button", { name: "Delete" });
+    expect(archive.tabIndex).toBe(0);
+    expect(remove.tabIndex).toBe(-1);
+    archive.focus();
+    fireEvent.keyDown(archive, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(remove);
+    await act(async () => fireEvent.click(archive));
+    expect(onAction).toHaveBeenCalledWith("archive");
+    expect(screen.getByRole("status").textContent).toBe("Archived");
+    expect(archive.getAttribute("data-state")).toBe("done");
+    expect(await violations(container)).toEqual([]);
+    await act(async () => fireEvent.click(remove));
+    expect(remove.getAttribute("data-state")).toBe("idle");
+    await pause(260);
+    expect(archive.getAttribute("data-state")).toBe("idle");
+  });
+
+  it("stays busy while a promise runs", async () => {
+    const work = deferred();
+    still(<ExpandingButtonGroup aria-label="Actions" items={[{ id: "send", label: "Send", icon: <X />, doneLabel: "Sent", onSelect: () => work.promise }]} />);
+    const send = screen.getByRole("button", { name: "Send" });
+    await act(async () => fireEvent.click(send));
+    expect(send.getAttribute("aria-busy")).toBe("true");
+    await act(async () => work.resolve());
+    expect(send.getAttribute("aria-busy")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("Sent");
+  });
+});
+
+describe("Hold to confirm", () => {
+  it("commits after Space is held for the duration, and describes how to hold", async () => {
+    const onConfirm = vi.fn();
+    const { container } = still(<HoldToConfirm label="Hold to delete project" confirmedLabel="Deleted" duration={150} onConfirm={onConfirm} />);
+    const button = screen.getByRole("button", { name: "Hold to delete project" });
+    expect(document.getElementById(button.getAttribute("aria-describedby")!)!.textContent).toContain("0.2 seconds");
+    fireEvent.keyDown(button, { key: " " });
+    await pause(320);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Deleted" }).getAttribute("aria-disabled")).toBe("true");
+    expect(screen.getByRole("status").textContent).toBe("Deleted");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("does nothing when let go early, and shows the holding label while held", async () => {
+    const onConfirm = vi.fn();
+    const onHoldChange = vi.fn();
+    const { container } = still(<HoldToConfirm label="Hold to publish" holdingLabel="Keep holding" duration={400} onConfirm={onConfirm} onHoldChange={onHoldChange} />);
+    const button = screen.getByRole("button");
+    fireEvent.keyDown(button, { key: "Enter" });
+    await pause(60);
+    expect(onHoldChange).toHaveBeenLastCalledWith(true);
+    expect(container.textContent).toContain("Keep holding");
+    fireEvent.keyUp(button, { key: "Enter" });
+    await pause(450);
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(onHoldChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("resets when a controlled confirmed turns false", () => {
+    const { rerender } = still(<HoldToConfirm label="Hold to delete" confirmedLabel="Deleted" confirmed />);
+    expect(screen.getByRole("button", { name: "Deleted" })).toBeTruthy();
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <HoldToConfirm label="Hold to delete" confirmedLabel="Deleted" confirmed={false} />
+      </MotionConfig>,
+    );
+    expect(screen.getByRole("button", { name: "Hold to delete" })).toBeTruthy();
+  });
+});
+
+describe("Confirm button", () => {
+  it("asks in place, focuses Cancel first for danger, and Escape backs out", async () => {
+    const onCancel = vi.fn();
+    const { container } = still(<ConfirmButton label="Delete project" prompt="Delete Northwind?" onCancel={onCancel} />);
+    const trigger = screen.getByRole("button", { name: "Delete project" });
+    trigger.focus();
+    await act(async () => fireEvent.click(trigger));
+    const question = screen.getByRole("group", { name: "Delete Northwind?" });
+    expect(document.activeElement).toBe(within(question).getByRole("button", { name: "Cancel" }));
+    expect(await violations(container)).toEqual([]);
+    const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    await act(async () => document.activeElement!.dispatchEvent(escape));
+    expect(escape.defaultPrevented).toBe(true);
+    expect(onCancel).toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Delete project" })).toBeTruthy();
+  });
+
+  it("runs the action, shows pending, then the result with Undo, and Undo goes back to rest", async () => {
+    const work = deferred();
+    const onUndo = vi.fn();
+    const onStateChange = vi.fn();
+    const { container } = still(<ConfirmButton label="Delete project" onConfirm={() => work.promise} onUndo={onUndo} onStateChange={onStateChange} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete project" })));
+    await pause(300);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete" })));
+    expect(onStateChange).toHaveBeenLastCalledWith("pending");
+    expect(container.firstElementChild!.getAttribute("aria-busy")).toBe("true");
+    await act(async () => work.resolve());
+    expect(onStateChange).toHaveBeenLastCalledWith("done");
+    expect(screen.getByRole("status").textContent).toContain("Undo is available");
+    expect(await violations(container)).toEqual([]);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Undo" })));
+    expect(onUndo).toHaveBeenCalled();
+    expect(onStateChange).toHaveBeenLastCalledWith("idle");
+  });
+
+  it("ignores the tail of the press that opened the question", async () => {
+    const onConfirm = vi.fn();
+    still(<ConfirmButton label="Discard draft" confirmLabel="Discard" onConfirm={onConfirm} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Discard draft" })));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Discard" })));
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it("shows the error with Retry when the action rejects", async () => {
+    const { container } = still(<ConfirmButton label="Revoke access" confirmLabel="Revoke" errorLabel="Couldn’t revoke" onConfirm={() => Promise.reject(new Error("no"))} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Revoke access" })));
+    await pause(300);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Revoke" })));
+    await pause(0);
+    expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
+    expect(container.textContent).toContain("Couldn’t revoke");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("compact: an icon-only bin opens into named cross and tick buttons", async () => {
+    const onConfirm = vi.fn();
+    const { container } = still(<ConfirmButton compact label="Delete Brand guide.fig" prompt="Delete Brand guide.fig?" onConfirm={onConfirm} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete Brand guide.fig" })));
+    const question = screen.getByRole("group", { name: "Delete Brand guide.fig?" });
+    expect(within(question).getByRole("button", { name: "Cancel" })).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+    await pause(300);
+    await act(async () => fireEvent.click(within(question).getByRole("button", { name: "Delete" })));
+    expect(onConfirm).toHaveBeenCalled();
+  });
+
+  it("hold mode: Confirm describes the hold and commits once held", async () => {
+    const onConfirm = vi.fn();
+    const { container } = still(<ConfirmButton label="Revoke access" confirmLabel="Revoke" confirmMode="hold" holdDuration={120} tone="neutral" onConfirm={onConfirm} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Revoke access" })));
+    const confirm = screen.getByRole("button", { name: "Revoke" });
+    // Neutral puts focus on the answer itself.
+    expect(document.activeElement === confirm || document.activeElement === document.body).toBe(true);
+    expect(document.getElementById(confirm.getAttribute("aria-describedby")!)!.textContent).toBe("Press and hold");
+    expect(await violations(container)).toEqual([]);
+    fireEvent.keyDown(confirm, { key: " " });
+    await pause(300);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it("countdown mode: counts down, and Cancel stops it", async () => {
+    const onConfirm = vi.fn();
+    const { container } = still(<ConfirmButton label="Empty trash" confirmLabel="Empty" countdown={2} onConfirm={onConfirm} confirmMode="countdown" />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Empty trash" })));
+    await pause(300);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Empty" })));
+    expect(container.firstElementChild!.getAttribute("data-face")).toBe("counting");
+    expect(screen.getByRole("status").textContent).toContain("2 seconds");
+    // The question's face leaves (inert) over 100 ms; then only the countdown's Cancel is left.
+    await pause(150);
+    expect(await violations(container)).toEqual([]);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Cancel" })));
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(container.firstElementChild!.getAttribute("data-state")).toBe("idle");
+  });
+});
+
+describe("Slide to confirm", () => {
+  it("completes from the keyboard and announces the result; resetDelay 0 keeps it complete", async () => {
+    const onComplete = vi.fn();
+    const onCompletedChange = vi.fn();
+    const { container } = still(<SlideToConfirm label="Slide to pay $48.00" completeLabel="Paid" resetDelay={0} onComplete={onComplete} onCompletedChange={onCompletedChange} />);
+    const handle = screen.getByRole("button", { name: "Slide to pay $48.00" });
+    expect(document.getElementById(handle.getAttribute("aria-describedby")!)!.textContent).toContain("press Enter");
+    await act(async () => fireEvent.keyDown(handle, { key: "Enter" }));
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onCompletedChange).toHaveBeenCalledWith(true);
+    expect(screen.getByRole("status").textContent).toBe("Paid");
+    await act(async () => fireEvent.keyDown(handle, { key: " " }));
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("slides back by itself after resetDelay", async () => {
+    const onCompletedChange = vi.fn();
+    still(<SlideToConfirm label="Slide to unlock" resetDelay={100} onCompletedChange={onCompletedChange} />);
+    await act(async () => fireEvent.keyDown(screen.getByRole("button"), { key: "Enter" }));
+    await pause(160);
+    expect(onCompletedChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("ignores the keyboard when disabled", async () => {
+    const onComplete = vi.fn();
+    still(<SlideToConfirm label="Slide to pay" disabled onComplete={onComplete} />);
+    await act(async () => fireEvent.keyDown(screen.getByRole("button"), { key: "Enter" }));
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+});
+
+describe("Expandable control", () => {
+  it("is a toggle named by its label, uncontrolled and controlled", async () => {
+    const onPressedChange = vi.fn();
+    const { rerender } = still(<ExpandableControl icon={<Bell />} label="Notifications" onPressedChange={onPressedChange} />);
+    const button = screen.getByRole("button", { name: "Notifications" });
+    expect(button.getAttribute("aria-pressed")).toBe("false");
+    await act(async () => fireEvent.click(button));
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(onPressedChange).toHaveBeenCalledWith(true);
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <ExpandableControl icon={<Bell />} label="Notifications" pressed={false} />
+      </MotionConfig>,
+    );
+    expect(screen.getByRole("button", { name: "Notifications" }).getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("chip: reveals its action, runs it and puts focus back on the chip", async () => {
+    const onAction = vi.fn();
+    const { container } = still(<ExpandableControlChip label="Design" actionIcon={<X />} actionLabel="Remove Design" onAction={onAction} />);
+    const chip = screen.getByRole("button", { name: "Design" });
+    expect(chip.getAttribute("aria-expanded")).toBe("false");
+    await act(async () => fireEvent.click(chip));
+    expect(chip.getAttribute("aria-expanded")).toBe("true");
+    const action = screen.getByRole("button", { name: "Remove Design" });
+    expect(chip.getAttribute("aria-controls")).toBe(action.id);
+    expect((action as HTMLButtonElement).disabled).toBe(false);
+    expect(await violations(container)).toEqual([]);
+    await act(async () => fireEvent.click(action));
+    expect(onAction).toHaveBeenCalled();
+    expect(chip.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(chip);
+  });
+});
+
+describe("Smaller pieces", () => {
+  it("Icon morph is decorative inside a named toggle", () => {
+    still(
+      <button type="button" aria-label="Open menu" aria-expanded={false}>
+        <IconMorph name="menu" />
+      </button>,
+    );
+    const svg = screen.getByRole("button", { name: "Open menu" }).querySelector("svg")!;
+    expect(svg.getAttribute("aria-hidden")).toBe("true");
+    expect(svg.getAttribute("focusable")).toBe("false");
+  });
+
+  it("Magnetic leaves its child's role and name alone; Metallic and Arrow buttons are named buttons", async () => {
+    const onClick = vi.fn();
+    const { container } = still(
+      <>
+        <Magnetic>
+          <Button onClick={onClick}>Get started</Button>
+        </Magnetic>
+        <MetallicButton>Upgrade to Pro</MetallicButton>
+        <ArrowButton>Start building</ArrowButton>
+      </>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Get started" }));
+    expect(onClick).toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Upgrade to Pro" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Start building" })).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+  });
+});

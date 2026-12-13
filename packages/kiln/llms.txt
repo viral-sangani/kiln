@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 157 components and 22 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 170 components and 22 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -23,11 +23,22 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### Actions
 
-- button (Button): Five variants, five sizes, pill or rounded, with icons, a shortcut and a loading state.
+- button (Button): Five variants, five sizes, pill or rounded, with icons, a shortcut, a loading state and an optional press ripple.
 - icon-button (IconButton): A glyph-only button in four styles, round or square, that can act as a toggle or carry an unread dot.
 - split-button (SplitButton): One main action with a chevron beside it that opens the related actions, like scheduling or voiding an invoice.
 - bell-button (BellButton): A notification bell that rings when the unread count goes up and opens a panel of recent activity.
 - copy-button (CopyButton): Puts a value on the clipboard and confirms it in place, as a bare icon in a row or as a labelled button.
+- action-button (ActionButton): A button that runs an async action and shows its progress in place: pending, then success or an error, then back to rest.
+- action-swap (ActionSwapText, ActionSwap): A button that steps through states such as Follow and Following, swapping its label with a morph, blur, roll or letter cascade.
+- arrow-button (ArrowButton): A large pill call to action whose knob of chevrons stretches across it on hover or focus.
+- button-group (ButtonGroup): Related actions joined into one surface with a gliding highlight, labels that swap to confirm, and a chevron for more actions.
+- confirm-button (ConfirmButton): A destructive action that asks in place: the pill morphs into a question, then a spinner, then a result with Undo.
+- expandable-control (ExpandableControl, ExpandableControlChip): An icon toggle that grows to show its label while on, and a chip that reveals an action such as remove.
+- expanding-button-group (ExpandingButtonGroup): A compact pill of icon actions where the one you point at shows its label and can confirm in place.
+- floating-button-group (FloatingButtonGroup): Soft buttons in a tray with one shared highlight that morphs between them, for a canvas or selection toolbar.
+- hold-to-confirm (HoldToConfirm): A button that commits only after it is held, with a fill that tracks the hold and rewinds if let go early.
+- metallic-button (MetallicButton): A button with a polished chrome rim that drifts and catches a sweep of light on hover, for a premium call to action.
+- slide-to-confirm (SlideToConfirm): A track with a handle to drag to the end, for an action that should take a deliberate gesture, like paying.
 - like-button (LikeButton): A heart toggle with an optional count that blooms its fill and throws sparks when liked.
 - bookmark-button (BookmarkButton): A save toggle whose ribbon fills and stamps a check, with or without its Save and Saved words.
 - upvote-button (UpvoteButton): A vote toggle with a count, stacked for launch lists or as a pill, that floats a +1 when pressed.
@@ -212,6 +223,8 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### Effects
 
+- icon-morph (IconMorph): Icons that morph between two states, such as menu to close or play to pause, instead of swapping.
+- magnetic (Magnetic): A wrapper that draws a button a little toward the pointer and springs it back when the pointer leaves.
 - confetti (Confetti, useConfetti, fireConfetti, clearConfetti, CONFETTI_COLORS): A burst from a button or two cannons from the corners, kept inside its box; a quiet sparkle under reduced motion.
 - content-resolve (ContentResolve): Shows content as skeleton bars in their real places while it is made, then wipes each piece in under a soft light.
 - card-dealer (CardDealer): A card table with a face-down deck, a fanned hand and a pile, where cards arc between zones as you deal and play them.
