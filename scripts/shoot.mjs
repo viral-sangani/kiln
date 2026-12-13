@@ -62,7 +62,7 @@ if (!CHROME) {
   process.exit(1);
 }
 const profile = mkdtempSync(join(tmpdir(), "kiln-shoot-"));
-const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--disable-gpu", "about:blank"], { stdio: "ignore" });
+const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--disable-gpu", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const quit = (code) => {
   try {
@@ -225,7 +225,18 @@ for (const width of widths) {
       await sleep(acted ? wait : 300);
       await checkSideways(); // again, as content that arrives late, such as a component page's docs, can widen it
       let clip;
+      let grown = false;
       if (!opt.viewport) {
+        // Chrome misplaces captures that reach past the window's edge on a page as long as the everything page, so the
+        // tile must be inside the window: a tall one gets a window that holds it before it is measured.
+        const tall = await evaluate(`Math.ceil(document.getElementById(${JSON.stringify(id)}).getBoundingClientRect().height)`);
+        if (tall + 64 > height) {
+          grown = true;
+          await send("Emulation.setDeviceMetricsOverride", { width, height: tall + 64, deviceScaleFactor: 2, mobile: width < 600 });
+          await sleep(800);
+          await centre(`document.getElementById(${JSON.stringify(id)})`);
+          await sleep(400);
+        }
         // A tile taller than the window would get the page's sticky bars painted across it, so hide the sticky
         // elements outside the tile that overlap it until the shot is taken. Opened layers are fixed, never sticky.
         await evaluate(`(() => {
@@ -243,8 +254,9 @@ for (const width of widths) {
         })()`);
         clip = await evaluate(`(() => { const r = document.getElementById(${JSON.stringify(id)}).getBoundingClientRect(); return { x: Math.max(0, r.left + scrollX - 8), y: Math.max(0, r.top + scrollY - 8), width: Math.min(r.width + 16, document.documentElement.scrollWidth), height: r.height + 16, scale: 1 }; })()`);
       }
-      const shot = await send("Page.captureScreenshot", { format: "png", ...(clip ? { clip, captureBeyondViewport: true } : {}) });
+      const shot = await send("Page.captureScreenshot", { format: "png", ...(clip ? { clip, captureBeyondViewport: false } : {}) });
       if (clip) await evaluate("(window.__shootHidden ?? []).forEach(([el, was]) => { el.style.visibility = was; })");
+      if (grown) await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 2, mobile: width < 600 });
       const file = join(out, `${id}-${width}-${mode}${acted ? "-open" : ""}.png`);
       writeFileSync(file, Buffer.from(shot.data, "base64"));
       shots++;
