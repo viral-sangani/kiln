@@ -3,6 +3,7 @@
 // and Records table are ported from Panelo UI's free blocks; each file's header names its source.
 export * from "./app-shell.js";
 export * from "./appearance-settings.js";
+export * from "./appointment-calendar.js";
 export * from "./approval-with-history.js";
 export * from "./build-health.js";
 export * from "./chat-panel.js";
