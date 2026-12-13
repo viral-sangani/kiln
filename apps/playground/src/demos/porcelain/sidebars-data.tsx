@@ -611,7 +611,7 @@ export const sidebarsDataDemos: Demo[] = [
     category: "data-display",
     origin: "ported",
     summary: "A spreadsheet-like table that draws only the rows in view and loads more as you scroll, with editable cells, renamable, resizable and reorderable columns, and row and column menus; Data table is lighter for a page of records.",
-    keywords: ["virtualized table", "spreadsheet", "editable table", "infinite scroll table", "virtual list", "ag grid", "tanstack table", "inline edit grid"],
+    keywords: ["virtualized table", "spreadsheet", "editable table", "infinite scroll table", "virtual list", "ag grid", "tanstack table", "inline edit grid", "resize columns", "reorder columns"],
     span: "full",
     render: () => <DataGridDemo />,
   },

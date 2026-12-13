@@ -8,7 +8,7 @@ A spreadsheet-like table that draws only the rows in view and loads more as you 
 import { DataGrid, dataGridLabels } from "@kiln/ui/porcelain";
 ```
 
-Search words: virtualized table, spreadsheet, editable table, infinite scroll table, virtual list, ag grid, tanstack table, inline edit grid.
+Search words: virtualized table, spreadsheet, editable table, infinite scroll table, virtual list, ag grid, tanstack table, inline edit grid, resize columns, reorder columns.
 
 ## Example
 
