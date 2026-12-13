@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 141 components and 22 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 157 components and 22 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -28,6 +28,21 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - split-button (SplitButton): One main action with a chevron beside it that opens the related actions, like scheduling or voiding an invoice.
 - bell-button (BellButton): A notification bell that rings when the unread count goes up and opens a panel of recent activity.
 - copy-button (CopyButton): Puts a value on the clipboard and confirms it in place, as a bare icon in a row or as a labelled button.
+- like-button (LikeButton): A heart toggle with an optional count that blooms its fill and throws sparks when liked.
+- bookmark-button (BookmarkButton): A save toggle whose ribbon fills and stamps a check, with or without its Save and Saved words.
+- upvote-button (UpvoteButton): A vote toggle with a count, stacked for launch lists or as a pill, that floats a +1 when pressed.
+- follow-button (FollowButton): A follow toggle that confirms with a check, reads Following, and offers Unfollow on hover.
+- clap-button (ClapButton): Applause you can press or hold, with a running total, a bubble of your own claps and a per-person cap.
+- share-button (ShareButton): A share button that fans out a few round options, like copy link or email, and confirms the one you pick.
+- send-button (SendButton): A send button whose paper plane flies off while the message sends, then lands a check with Sent.
+- download-button (DownloadButton): A download button that fills with real progress and its percentage, then settles on Downloaded.
+- refresh-button (RefreshButton): A refresh button whose arrows wind up, spin while the reload runs and coast to a stop on Updated.
+- pin-button (PinButton): A pin toggle whose pin lifts and drops into place, for keeping a note, chat or item at the top.
+- add-to-cart (AddToCart): An add-to-cart button that morphs into a quantity stepper once the item is in the cart.
+- lock-toggle (LockToggle): A lock toggle whose shackle lifts and swings open, for locking a record, layer or setting.
+- mute-toggle (MuteToggle): A round speaker toggle whose sound waves fold away under a slash when muted.
+- resend-button (ResendButton): A resend-code button with its own countdown that charges up, then sends and starts over.
+- back-to-top (BackToTop): A round scroll-to-top button with a progress ring that shows once the reader is partway down.
 
 ### Text entry
 
@@ -200,6 +215,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - confetti (Confetti, useConfetti, fireConfetti, clearConfetti, CONFETTI_COLORS): A burst from a button or two cannons from the corners, kept inside its box; a quiet sparkle under reduced motion.
 - content-resolve (ContentResolve): Shows content as skeleton bars in their real places while it is made, then wipes each piece in under a soft light.
 - card-dealer (CardDealer): A card table with a face-down deck, a fanned hand and a pile, where cards arc between zones as you deal and play them.
+- click-burst (ClickBurst): Wraps any control and throws a small burst of stars and dots from where it was clicked.
 
 ### Blocks (`@kiln/ui/porcelain/blocks`)
 

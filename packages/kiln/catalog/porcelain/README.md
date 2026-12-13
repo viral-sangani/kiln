@@ -157,6 +157,21 @@ Buttons and other things you press to make something happen.
 - [Split button](split-button.md) (SplitButton): One main action with a chevron beside it that opens the related actions, like scheduling or voiding an invoice.
 - [Bell button](bell-button.md) (BellButton): A notification bell that rings when the unread count goes up and opens a panel of recent activity.
 - [Copy button](copy-button.md) (CopyButton): Puts a value on the clipboard and confirms it in place, as a bare icon in a row or as a labelled button.
+- [Like button](like-button.md) (LikeButton): A heart toggle with an optional count that blooms its fill and throws sparks when liked.
+- [Bookmark button](bookmark-button.md) (BookmarkButton): A save toggle whose ribbon fills and stamps a check, with or without its Save and Saved words.
+- [Upvote button](upvote-button.md) (UpvoteButton): A vote toggle with a count, stacked for launch lists or as a pill, that floats a +1 when pressed.
+- [Follow button](follow-button.md) (FollowButton): A follow toggle that confirms with a check, reads Following, and offers Unfollow on hover.
+- [Clap button](clap-button.md) (ClapButton): Applause you can press or hold, with a running total, a bubble of your own claps and a per-person cap.
+- [Share button](share-button.md) (ShareButton): A share button that fans out a few round options, like copy link or email, and confirms the one you pick.
+- [Send button](send-button.md) (SendButton): A send button whose paper plane flies off while the message sends, then lands a check with Sent.
+- [Download button](download-button.md) (DownloadButton): A download button that fills with real progress and its percentage, then settles on Downloaded.
+- [Refresh button](refresh-button.md) (RefreshButton): A refresh button whose arrows wind up, spin while the reload runs and coast to a stop on Updated.
+- [Pin button](pin-button.md) (PinButton): A pin toggle whose pin lifts and drops into place, for keeping a note, chat or item at the top.
+- [Add to cart](add-to-cart.md) (AddToCart): An add-to-cart button that morphs into a quantity stepper once the item is in the cart.
+- [Lock toggle](lock-toggle.md) (LockToggle): A lock toggle whose shackle lifts and swings open, for locking a record, layer or setting.
+- [Mute toggle](mute-toggle.md) (MuteToggle): A round speaker toggle whose sound waves fold away under a slash when muted.
+- [Resend button](resend-button.md) (ResendButton): A resend-code button with its own countdown that charges up, then sends and starts over.
+- [Back to top](back-to-top.md) (BackToTop): A round scroll-to-top button with a progress ring that shows once the reader is partway down.
 
 ### Text entry
 
@@ -353,6 +368,7 @@ Moments of motion: confetti, reveal effects.
 - [Confetti](confetti.md) (Confetti, useConfetti, fireConfetti, clearConfetti, CONFETTI_COLORS): A burst from a button or two cannons from the corners, kept inside its box; a quiet sparkle under reduced motion.
 - [Content resolve](content-resolve.md) (ContentResolve): Shows content as skeleton bars in their real places while it is made, then wipes each piece in under a soft light.
 - [Card dealer](card-dealer.md) (CardDealer): A card table with a face-down deck, a fanned hand and a pile, where cards arc between zones as you deal and play them.
+- [Click burst](click-burst.md) (ClickBurst): Wraps any control and throws a small burst of stars and dots from where it was clicked.
 
 ### Blocks
 
