@@ -2,13 +2,13 @@
 
 Porcelain theme · Choice · component · ported from UI Stacks (MIT)
 
-Pill toggles with counts that narrow a list, several at a time or just one.
+Pill toggles with counts that narrow a list, several at a time or just one, with extras folded behind “+N more”.
 
 ```tsx
 import { FilterChips } from "@kiln/ui/porcelain";
 ```
 
-Search words: filters, chips, tags, toggle group, facets, pill filters.
+Search words: filters, chips, tags, toggle group, facets, pill filters, chip group, show more chips.
 
 ## Example
 
@@ -18,7 +18,8 @@ Search words: filters, chips, tags, toggle group, facets, pill filters.
 import { FilterChips, type FilterChipOption } from "@kiln/ui/porcelain";
 import { useState } from "react";
 
-/* Filter chips: stage chips (several at once) and owner chips (one at a time) narrowing a deal pipeline. */
+/* Filter chips: stage chips (several at once, the last two folded behind "+2 more") and owner chips (one at a time)
+   narrowing a deal pipeline. */
 type Owner = "me" | "team" | "none";
 
 const STAGES: { value: string; label: string; deals: Record<Owner, number> }[] = [
@@ -43,7 +44,7 @@ export default function FilterChipsDemo() {
   const shown = options.filter((o) => stages.length === 0 || stages.includes(o.value)).reduce((sum, o) => sum + (o.count ?? 0), 0);
   return (
     <div className="flex w-full flex-col gap-3">
-      <FilterChips aria-label="Filter deals by stage" options={options} value={stages} onValueChange={setStages} />
+      <FilterChips aria-label="Filter deals by stage" options={options} value={stages} onValueChange={setStages} maxVisible={3} />
       <FilterChips
         aria-label="Filter deals by owner"
         multiple={false}
@@ -66,7 +67,7 @@ export default function FilterChipsDemo() {
 
 ### FilterChips
 
-`FilterChips(props: FilterChipsProps)`. Defaults: `multiple = true`, `all = true`, `clearLabel = "Clear"`, `size = "md"`, `locale = "en-US"`, `disabled = false`, `"aria-label" = "Filters"`, `className = ""`.
+`FilterChips(props: FilterChipsProps)`. Defaults: `multiple = true`, `all = true`, `clearLabel = "Clear"`, `size = "md"`, `locale = "en-US"`, `` moreLabel = (hidden) => `+${hidden} more` ``, `lessLabel = "Show less"`, `disabled = false`, `"aria-label" = "Filters"`, `className = ""`.
 
 ```ts
 export interface FilterChipsProps {
@@ -86,6 +87,12 @@ export interface FilterChipsProps {
   size?: FilterChipsSize;
   /** BCP 47 locale for the counts, e.g. "id-ID" for 1.250. Default "en-US". */
   locale?: string;
+  /** Chips shown before the rest fold behind a "+N more" chip, e.g. 6. Chips picked before it folds stay in view. */
+  maxVisible?: number;
+  /** The fold chip's text while folded, e.g. (n) => `${n} more tags`. Default "+N more". */
+  moreLabel?: (hidden: number) => string;
+  /** The fold chip's text while open, e.g. "Fewer". Default "Show less". */
+  lessLabel?: string;
   disabled?: boolean;
   /** Names the group for screen readers, e.g. "Filter by stage". */
   "aria-label"?: string;

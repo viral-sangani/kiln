@@ -2,21 +2,33 @@
 
 Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
 
-A password field with a show toggle, a four-step strength meter and rules that tick off as you type.
+A password field with an animated show toggle, a four-step strength meter and rules that tick off as you type.
 
 ```tsx
 import { PasswordInput, DEFAULT_PASSWORD_RULES } from "@kiln/ui/porcelain";
 ```
 
-Search words: password, show password, strength meter, sign up, password rules.
+Search words: password, show password, strength meter, sign up, password rules, password strength, password reveal, eye toggle.
 
 ## Example
 
 ```tsx
 "use client";
 
-import { Button, PasswordInput, type PasswordStrength } from "@kiln/ui/porcelain";
+import {
+  Button,
+  PasswordInput,
+  DEFAULT_PASSWORD_RULES,
+  type PasswordRule,
+  type PasswordStrength,
+} from "@kiln/ui/porcelain";
 import { useState } from "react";
+
+/* The default rules, with a count of the characters still missing beside the length rule. */
+const SIGN_UP_RULES: PasswordRule[] = [
+  { label: "At least 12 characters", test: (v) => v.length >= 12, remaining: (v) => Math.max(0, 12 - v.length) },
+  ...DEFAULT_PASSWORD_RULES.slice(1),
+];
 
 export default function PasswordInputDemo() {
   const [strength, setStrength] = useState<PasswordStrength>("empty");
@@ -33,6 +45,8 @@ export default function PasswordInputDemo() {
       <PasswordInput
         label="Create a password"
         name="new-password"
+        eye="lids"
+        rules={SIGN_UP_RULES}
         onStrengthChange={(s) => {
           setStrength(s);
           setCreated(false);
@@ -53,7 +67,7 @@ export default function PasswordInputDemo() {
 
 ### PasswordInput
 
-`PasswordInput(props: PasswordInputProps)`. Defaults: `rules = DEFAULT_PASSWORD_RULES`, `meter = true`, `defaultVisible = false`, `className = ""`, `placeholder = "Create a password"`.
+`PasswordInput(props: PasswordInputProps)`. Defaults: `rules = DEFAULT_PASSWORD_RULES`, `meter = true`, `defaultVisible = false`, `eye = "slash"`, `className = ""`, `placeholder = "Create a password"`.
 
 ```ts
 export interface PasswordInputProps extends Omit<ComponentProps<"input">, "type" | "size" | "value" | "defaultValue"> {
@@ -73,6 +87,9 @@ export interface PasswordInputProps extends Omit<ComponentProps<"input">, "type"
   onStrengthChange?: (strength: PasswordStrength) => void;
   /** Start with the password shown. */
   defaultVisible?: boolean;
+  /** The show toggle's eye. "slash": a slash draws across it while the password shows. "lids": the lids shut with
+   *  lashes while it is hidden, and open, the pupil follows the caret. */
+  eye?: "slash" | "lids";
   /** Class for the wrapper that holds the label, the field, the meter and the rules. */
   className?: string;
 }
@@ -102,6 +119,8 @@ export type PasswordStrength = "empty" | "weak" | "fair" | "good" | "strong";
 export interface PasswordRule {
   label: string;
   test: (value: string) => boolean;
+  /** Characters still missing, shown beside the rule while it is unmet, e.g. (v) => Math.max(0, 12 - v.length). */
+  remaining?: (value: string) => number;
 }
 ```
 

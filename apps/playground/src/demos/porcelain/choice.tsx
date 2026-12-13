@@ -15,8 +15,9 @@ import {
   type RadioOption,
   type StepSliderLevel,
   type ThemeMode,
+  type ThemeToggleTransition,
 } from "@kiln/ui/porcelain";
-import { Globe, Undo2 } from "lucide-react";
+import { Gift, Globe, Leaf, Package, Undo2 } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Select, type SelectGroup, type SelectOption } from "@kiln/ui/porcelain";
 import { MultiSelect, type MultiSelectGroup } from "@kiln/ui/porcelain";
@@ -130,7 +131,8 @@ function ComboboxDemo() {
   );
 }
 
-/* Filter chips: stage chips (several at once) and owner chips (one at a time) narrowing a deal pipeline. */
+/* Filter chips: stage chips (several at once, the last two folded behind "+2 more") and owner chips (one at a time)
+   narrowing a deal pipeline. */
 
 type Owner = "me" | "team" | "none";
 
@@ -156,7 +158,7 @@ function FilterChipsDemo() {
   const shown = options.filter((o) => stages.length === 0 || stages.includes(o.value)).reduce((sum, o) => sum + (o.count ?? 0), 0);
   return (
     <div className="flex w-full flex-col gap-3">
-      <FilterChips aria-label="Filter deals by stage" options={options} value={stages} onValueChange={setStages} />
+      <FilterChips aria-label="Filter deals by stage" options={options} value={stages} onValueChange={setStages} maxVisible={3} />
       <FilterChips
         aria-label="Filter deals by owner"
         multiple={false}
@@ -234,9 +236,16 @@ function QuantityStepperDemo() {
   );
 }
 
-/* Radio group: shipping cards with a price each; the order total follows the pick. */
+/* Radio group: packaging tiles with an icon each (the ring glides between them) and shipping cards with a price
+   each; the order total follows both picks. */
 
 const ITEMS_TOTAL = 186;
+const PACKAGING: (RadioOption & { cost: number })[] = [
+  { value: "box", label: "Recycled box", description: "Paper filler, no plastic", icon: <Package />, cost: 0 },
+  { value: "gift", label: "Gift wrap", description: "With a handwritten card", icon: <Gift />, cost: 6 },
+  { value: "mailer", label: "Eco mailer", description: "Compostable pouch", disabledReason: "Too small for this order", icon: <Leaf />, cost: 2, disabled: true },
+].map((o) => ({ ...o, meta: o.cost === 0 ? "Free" : usd.format(o.cost) }));
+
 const SHIPPING: (RadioOption & { cost: number })[] = [
   { value: "standard", label: "Standard", description: "4 to 6 business days", cost: 0 },
   { value: "express", label: "Express", description: "2 business days", cost: 12 },
@@ -246,9 +255,12 @@ const SHIPPING: (RadioOption & { cost: number })[] = [
 
 function RadioGroupDemo() {
   const [method, setMethod] = useState("express");
+  const [wrap, setWrap] = useState("box");
   const shipping = SHIPPING.find((o) => o.value === method)?.cost ?? 0;
+  const packaging = PACKAGING.find((o) => o.value === wrap)?.cost ?? 0;
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
+    <div className="flex w-full max-w-xl flex-col gap-5">
+      <RadioGroup label="Packaging" layout="tiles" options={PACKAGING} value={wrap} onValueChange={setWrap} />
       <RadioGroup
         label="Shipping method"
         description="Every option comes with tracking."
@@ -259,7 +271,7 @@ function RadioGroupDemo() {
       />
       <p className="flex items-center justify-between border-t border-line pt-3 text-body">
         <span className="text-ink-muted">Order total</span>
-        <span className="font-medium tabular-nums text-ink">{usd.format(ITEMS_TOTAL + shipping)}</span>
+        <span className="font-medium tabular-nums text-ink">{usd.format(ITEMS_TOTAL + packaging + shipping)}</span>
       </p>
     </div>
   );
@@ -353,23 +365,32 @@ function SwitchDemo() {
   );
 }
 
-/* Theme toggle: the icon version in a header and the labelled version in a settings row, sharing one value.
-   The value stays in this demo; the playground's own theme is left alone. */
+/* Theme toggle: the icon version in a header, the labelled version in a settings row, and the one-button version in
+   a toolbar, sharing one value. Each repaints with the picked effect where the browser has view transitions. The
+   value stays in this demo; the playground's own theme is left alone. */
 
 const THEME_HINT: Record<ThemeMode, string> = {
   light: "Bright surfaces with dark text, best in daylight.",
   dark: "Dim surfaces that are easier on the eyes at night.",
 };
 
+const THEME_EFFECTS: SegmentedControlOption[] = [
+  { value: "reveal", label: "Reveal" },
+  { value: "eclipse", label: "Eclipse" },
+  { value: "split", label: "Split" },
+  { value: "rise", label: "Rise" },
+];
+
 function ThemeToggleDemo() {
   const labelId = useId();
   const hintId = useId();
   const [mode, setMode] = useState<ThemeMode>("light");
+  const [effect, setEffect] = useState<ThemeToggleTransition>("reveal");
   return (
     <div className="flex w-full max-w-sm flex-col gap-4">
       <div className="flex items-center justify-between gap-3 rounded-control bg-inset py-1.5 pl-3 pr-1.5">
         <span className="truncate text-body font-medium text-ink">Workspace settings</span>
-        <ThemeToggle value={mode} onValueChange={setMode} aria-label="Theme" />
+        <ThemeToggle value={mode} onValueChange={setMode} transition={effect} aria-label="Theme" />
       </div>
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
@@ -380,7 +401,24 @@ function ThemeToggleDemo() {
             {THEME_HINT[mode]}
           </p>
         </div>
-        <ThemeToggle content="labels" value={mode} onValueChange={setMode} aria-labelledby={labelId} aria-describedby={hintId} />
+        <ThemeToggle
+          content="labels"
+          value={mode}
+          onValueChange={setMode}
+          transition={effect}
+          aria-labelledby={labelId}
+          aria-describedby={hintId}
+        />
+      </div>
+      <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
+        <SegmentedControl
+          aria-label="Repaint effect"
+          size="sm"
+          options={THEME_EFFECTS}
+          value={effect}
+          onValueChange={(next) => setEffect(next as ThemeToggleTransition)}
+        />
+        <ThemeToggle variant="button" value={mode} onValueChange={setMode} transition={effect} />
       </div>
     </div>
   );
@@ -678,8 +716,8 @@ export const choiceDemos: Demo[] = [
     name: "Filter chips",
     category: "choice",
     origin: "ported",
-    summary: "Pill toggles with counts that narrow a list, several at a time or just one.",
-    keywords: ["filters", "chips", "tags", "toggle group", "facets", "pill filters"],
+    summary: "Pill toggles with counts that narrow a list, several at a time or just one, with extras folded behind “+N more”.",
+    keywords: ["filters", "chips", "tags", "toggle group", "facets", "pill filters", "chip group", "show more chips"],
     render: () => <FilterChipsDemo />,
   },
   {
@@ -696,8 +734,8 @@ export const choiceDemos: Demo[] = [
     name: "Radio group",
     category: "choice",
     origin: "ported",
-    summary: "Exactly one pick from a short list, as plain radios or as cards with a price, stacked or in a grid.",
-    keywords: ["radio buttons", "single choice", "option cards", "plan picker", "shipping options", "radio cards", "radio grid", "theme picker"],
+    summary: "Exactly one pick from a short list, as plain radios, as cards with a price, or as icon tiles with a gliding ring.",
+    keywords: ["radio buttons", "single choice", "option cards", "plan picker", "shipping options", "radio cards", "radio grid", "theme picker", "radio tiles", "selectable cards"],
     render: () => <RadioGroupDemo />,
   },
   {
@@ -732,8 +770,8 @@ export const choiceDemos: Demo[] = [
     name: "Theme toggle",
     category: "choice",
     origin: "ported",
-    summary: "A two-way Light and Dark picker with a sliding thumb, as icons or as words.",
-    keywords: ["dark mode", "light mode", "theme switcher", "appearance", "color scheme", "segmented control"],
+    summary: "A Light and Dark picker with a sliding thumb or a single icon button, that can repaint the page with a reveal, eclipse, split or rise.",
+    keywords: ["dark mode", "light mode", "theme switcher", "appearance", "color scheme", "segmented control", "view transition", "theme reveal", "dark mode button"],
     render: () => <ThemeToggleDemo />,
   },
   {

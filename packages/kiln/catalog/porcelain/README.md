@@ -199,7 +199,7 @@ Fields people type or drop into: text, numbers, money, codes, tags, phone number
 - [Input](input.md) (Input): A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states.
 - [Number input](number-input.md) (NumberInput): A number field with steppers on both sides or at the end, limits, a unit and press-and-hold repeat.
 - [OTP input](otp-input.md) (OtpInput): One cell per character for a one-time code, with paste support, a split layout and a shake when it is wrong.
-- [Password input](password-input.md) (PasswordInput, DEFAULT_PASSWORD_RULES): A password field with a show toggle, a four-step strength meter and rules that tick off as you type.
+- [Password input](password-input.md) (PasswordInput, DEFAULT_PASSWORD_RULES): A password field with an animated show toggle, a four-step strength meter and rules that tick off as you type.
 - [Phone input](phone-input.md) (PhoneInput, flagOf, PHONE_COUNTRIES): A phone field that formats the number for the chosen country and reports it in E.164 form.
 - [Search input](search-input.md) (SearchInput): A search field with a ⌘K shortcut, a loading spinner and a list of recent searches.
 - [Textarea](textarea.md) (Textarea): A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
@@ -217,19 +217,21 @@ Picking from options: checkboxes, radios, selects and multi-selects, switches, s
 
 - [Checkbox](checkbox.md) (Checkbox): On or off choices, with a dash on a parent box when only some of its items are on.
 - [Combobox](combobox.md) (Combobox): A searchable select that filters grouped options as you type, matching details and keywords too.
-- [Filter chips](filter-chips.md) (FilterChips): Pill toggles with counts that narrow a list, several at a time or just one.
+- [Filter chips](filter-chips.md) (FilterChips): Pill toggles with counts that narrow a list, several at a time or just one, with extras folded behind “+N more”.
 - [Quantity stepper](quantity-stepper.md) (QuantityStepper): Plus and minus buttons for a count, where minus becomes remove at the lowest value.
-- [Radio group](radio-group.md) (RadioGroup): Exactly one pick from a short list, as plain radios or as cards with a price, stacked or in a grid.
+- [Radio group](radio-group.md) (RadioGroup): Exactly one pick from a short list, as plain radios, as cards with a price, or as icon tiles with a gliding ring.
 - [Rating](rating.md) (Rating): Stars that show an average score or let someone leave their own, with a word for each level.
 - [Step slider](step-slider.md) (StepSlider): A slider that snaps to a few named levels, with a recommended stop and labelled ends.
 - [Switch](switch.md) (Switch): A setting that turns on or off the moment it is flipped, with a label and a hint.
-- [Theme toggle](theme-toggle.md) (ThemeToggle): A two-way Light and Dark picker with a sliding thumb, as icons or as words.
+- [Theme toggle](theme-toggle.md) (ThemeToggle): A Light and Dark picker with a sliding thumb or a single icon button, that can repaint the page with a reveal, eclipse, split or rise.
 - [Segmented control](segmented-control.md) (SegmentedControl): One choice from a few options side by side, with a thumb that slides under the chosen one, for views, periods and modes.
 - [Toggle group](toggle-group.md) (ToggleGroup, ToggleGroupItem): A toolbar of toggle buttons, either several on at once (bold, italic) or one at a time (alignment), with arrow-key navigation.
 - [Slider](slider.md) (Slider): Picks a number or a range by dragging thumbs along a track, with marks, a value bubble and an optional histogram for range filters.
 - [Select](select.md) (Select): A button that opens a list of options and shows the one picked, with groups, descriptions, a placeholder and form support.
 - [Multi-select](multi-select.md) (MultiSelect): A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.
 - [Color picker](color-picker.md) (ColorPicker, colorPickerToHex, colorPickerFormat, colorPickerParse): Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
+- [Morph select](morph-select.md) (MorphSelect): A select whose closed field grows into its own list in place, with search once the list gets long.
+- [Billing toggle](billing-toggle.md) (BillingToggle, BillingTogglePrice): A Monthly and Yearly switch for pricing, with a savings note and a price that counts to its new amount.
 
 ### Date and time
 

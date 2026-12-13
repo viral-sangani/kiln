@@ -15,7 +15,9 @@ import {
   Textarea,
   TimeInput,
   formatTime,
+  DEFAULT_PASSWORD_RULES,
   type ChipInputSuggestion,
+  type PasswordRule,
   type PasswordStrength,
 } from "@kiln/ui/porcelain";
 import { Bold, Italic, List, Mail } from "lucide-react";
@@ -334,6 +336,12 @@ function OtpInputDemo() {
 
 // ---- Password input ----
 
+/* The default rules, with a count of the characters still missing beside the length rule. */
+const SIGN_UP_RULES: PasswordRule[] = [
+  { label: "At least 12 characters", test: (v) => v.length >= 12, remaining: (v) => Math.max(0, 12 - v.length) },
+  ...DEFAULT_PASSWORD_RULES.slice(1),
+];
+
 function PasswordInputDemo() {
   const [strength, setStrength] = useState<PasswordStrength>("empty");
   const [created, setCreated] = useState(false);
@@ -349,6 +357,8 @@ function PasswordInputDemo() {
       <PasswordInput
         label="Create a password"
         name="new-password"
+        eye="lids"
+        rules={SIGN_UP_RULES}
         onStrengthChange={(s) => {
           setStrength(s);
           setCreated(false);
@@ -869,8 +879,8 @@ export const textEntryDemos: Demo[] = [
     name: "Password input",
     category: "text-entry",
     origin: "ported",
-    summary: "A password field with a show toggle, a four-step strength meter and rules that tick off as you type.",
-    keywords: ["password", "show password", "strength meter", "sign up", "password rules"],
+    summary: "A password field with an animated show toggle, a four-step strength meter and rules that tick off as you type.",
+    keywords: ["password", "show password", "strength meter", "sign up", "password rules", "password strength", "password reveal", "eye toggle"],
     render: () => <PasswordInputDemo />,
   },
   {
