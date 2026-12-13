@@ -20,4 +20,5 @@ export * from "./sign-up.js";
 export * from "./workspace-sidebar.js";
 export * from "./company-record.js";
 export * from "./contact-record.js";
+export * from "./designer-profile.js";
 export { Delta, Panel, Sparkline, type DeltaProps, type HeadingLevel, type PanelProps, type SparklineProps } from "./parts.js";

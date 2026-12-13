@@ -7,9 +7,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CompanyRecord,
   ContactRecord,
+  DesignerProfile,
   type CompanyRecordGroup,
   type ContactRecordContact,
   type ContactRecordTask,
+  type DesignerProfileCaseStudy,
+  type DesignerProfileProps,
 } from "@kiln/ui/porcelain/blocks";
 import { violations } from "./axe";
 
@@ -400,5 +403,212 @@ describe("Contact record", () => {
     await press(screen.getByRole("tab", { name: /Email/ }));
     expect(screen.getByText("Re: Quote, unread")).toBeTruthy();
     expect(await violations(container)).toEqual([]);
+  });
+});
+
+/* Designer profile ------------------------------------------------------------------------------- */
+
+const STUDIES: DesignerProfileCaseStudy[] = [
+  { id: "s1", client: "Larkspur Health", title: "Booking in three taps", summary: "A new booking flow.", year: 2026, role: "Lead designer", skills: ["Product design", "UX research"], href: "https://larkspur.example" },
+  { id: "s2", client: "Orbit Freight", title: "A dispatcher’s board", summary: "One screen for every truck.", skills: ["Product design"] },
+  { id: "s3", client: "Mesa Grocers", title: "A site the team can edit", summary: "Webflow and a component library.", skills: ["Webflow"] },
+];
+
+const profile = (props: Partial<DesignerProfileProps> = {}) => (
+  <DesignerProfile
+    person={{ name: "Nadia Brandt", tagline: "Product designer", verified: true, online: true, replies: "Usually replies within a day", location: "Lisbon", website: "https://nadia.example", email: "nadia@nadia.example", href: "#people/nadia" }}
+    experience="Ten years on product teams."
+    about={["I design calm software."]}
+    more={["I take two clients at a time."]}
+    featured={[{ label: "Interface Almanac", href: "https://almanac.example" }]}
+    skills={["Product design", "UX research", "Webflow", "Branding"]}
+    caseStudies={STUDIES}
+    availableLists={["Shortlist", "Brand designers"]}
+    onHireRequest={() => {}}
+    onMessageSend={() => {}}
+    {...props}
+  />
+);
+
+/** The profile's own live region (a Checkbox in it has one too). */
+const said = (root: HTMLElement) => root.querySelector("section > p[aria-live=polite]")?.textContent?.replace(/\u00a0/g, "") ?? "";
+const cards = () => screen.queryAllByRole("button", { name: /^(Larkspur Health|Orbit Freight|Mesa Grocers):/ });
+const checked = (el: Element) => el.getAttribute("aria-checked") === "true" || (el as HTMLInputElement).checked === true;
+
+describe("Designer profile", () => {
+  it("follows and unfollows, uncontrolled and controlled", async () => {
+    const onFollowingChange = vi.fn();
+    const { container, unmount } = mount(profile({ onFollowingChange }));
+    const follow = screen.getByRole("button", { name: "Follow" });
+    expect(follow.getAttribute("aria-pressed")).toBe("false");
+    await press(follow);
+    expect(onFollowingChange).toHaveBeenCalledWith(true);
+    expect(screen.getByRole("button", { name: "Following" }).getAttribute("aria-pressed")).toBe("true");
+    expect(said(container)).toBe("You’re following Nadia");
+    unmount();
+
+    const onChange = vi.fn();
+    mount(profile({ following: false, onFollowingChange: onChange }));
+    await press(screen.getByRole("button", { name: "Follow" }));
+    expect(onChange).toHaveBeenCalledWith(true);
+    expect(screen.getByRole("button", { name: "Follow" }).getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("filters the case studies by skill, and clears the filter", async () => {
+    const onSkillChange = vi.fn();
+    mount(profile({ onSkillChange }));
+    const chips = screen.getByRole("radiogroup", { name: "Filter case studies by skill" });
+    expect(within(chips).getByRole("radio", { name: "All 3" }).getAttribute("aria-checked")).toBe("true");
+    expect(cards()).toHaveLength(3);
+    await press(within(chips).getByRole("radio", { name: "Product design 2" }));
+    expect(onSkillChange).toHaveBeenLastCalledWith("Product design");
+    expect(cards()).toHaveLength(2);
+    expect(screen.getByRole("region", { name: "Case studies, 2 projects" })).toBeTruthy();
+    await press(screen.getByRole("button", { name: "Clear the Product design filter" }));
+    expect(onSkillChange).toHaveBeenLastCalledWith(null);
+    expect(cards()).toHaveLength(3);
+    await press(within(chips).getByRole("radio", { name: "Branding 0" }));
+    expect(screen.getByText("No case studies tagged Branding yet.")).toBeTruthy();
+  });
+
+  it("takes a controlled skill", async () => {
+    const onSkillChange = vi.fn();
+    mount(profile({ skill: "Webflow", onSkillChange }));
+    expect(cards().map((c) => c.getAttribute("aria-label"))).toEqual(["Mesa Grocers: A site the team can edit"]);
+    await press(screen.getByRole("radio", { name: "All 3" }));
+    expect(onSkillChange).toHaveBeenCalledWith(null);
+    expect(cards()).toHaveLength(1);
+  });
+
+  it("checks the hire request, sends it and confirms", async () => {
+    const onHireRequest = vi.fn(() => Promise.resolve());
+    const { container } = mount(profile({ onHireRequest }));
+    await press(screen.getByRole("button", { name: "Hire me" }));
+    const dialog = screen.getByRole("dialog", { name: "Hire Nadia" });
+    await press(within(dialog).getByRole("button", { name: "Send request" }));
+    expect(onHireRequest).not.toHaveBeenCalled();
+    const details = within(dialog).getByRole("textbox", { name: /Project details/ });
+    expect(details.getAttribute("aria-invalid")).toBe("true");
+    expect(within(dialog).getAllByText("Add a sentence or two so Nadia can quote.").length).toBeGreaterThan(0);
+    expect(await violations(document.body)).toEqual([]);
+    await type(details, "  A booking app for clinics.  ");
+    await press(within(dialog).getByRole("button", { name: "Send request" }));
+    expect(onHireRequest).toHaveBeenCalledWith({ project: "Product design", budget: "$5k – $15k", start: "Within a month", details: "A booking app for clinics." });
+    expect(screen.getByRole("dialog", { name: "Request sent to Nadia" })).toBeTruthy();
+    expect(said(container)).toBe("Request sent to Nadia");
+    expect(await violations(document.body)).toEqual([]);
+  });
+
+  it("says so when the hire request fails", async () => {
+    mount(profile({ onHireRequest: () => Promise.reject(new Error("offline")), hireOptions: { projects: ["Audit"] } }));
+    await press(screen.getByRole("button", { name: "Hire me" }));
+    const dialog = screen.getByRole("dialog", { name: "Hire Nadia" });
+    await type(within(dialog).getByRole("textbox", { name: /Project details/ }), "An audit of our onboarding.");
+    await press(within(dialog).getByRole("button", { name: "Send request" }));
+    expect(within(dialog).getByRole("alert").textContent).toContain("didn’t go through");
+  });
+
+  it("sends a message with Enter, and keeps Shift+Enter for new lines", async () => {
+    const onMessageSend = vi.fn();
+    mount(profile({ onMessageSend, messages: [{ id: "m1", text: "Hi Nadia!", at: "9:12 AM" }, { id: "m2", text: "Hello!", at: "9:40 AM", from: "them" }] }));
+    await press(screen.getByRole("button", { name: "Message" }));
+    const dialog = screen.getByRole("dialog", { name: "Nadia Brandt" });
+    const thread = within(dialog).getByRole("list", { name: "Conversation with Nadia" });
+    expect(within(thread).getByText("Nadia · 9:40 AM")).toBeTruthy();
+    const box = within(dialog).getByRole("textbox", { name: "Message Nadia" });
+    expect((within(dialog).getByRole("button", { name: "Send" }) as HTMLButtonElement).disabled).toBe(true);
+    await type(box, "Are you free in March?");
+    await act(async () => {
+      fireEvent.keyDown(box, { key: "Enter", shiftKey: true });
+    });
+    expect(onMessageSend).not.toHaveBeenCalled();
+    await keyDown(box, "Enter");
+    expect(onMessageSend).toHaveBeenCalledWith("Are you free in March?");
+    expect((box as HTMLTextAreaElement).value).toBe("");
+    expect(await violations(document.body)).toEqual([]);
+  });
+
+  it("saves to lists, including a new one", async () => {
+    const onListsChange = vi.fn();
+    mount(profile({ onListsChange }));
+    await press(screen.getByRole("button", { name: "Add to list" }));
+    const panel = screen.getByRole("dialog", { name: "Save Nadia to" });
+    expect(await violations(document.body)).toEqual([]);
+    await press(within(panel).getByRole("checkbox", { name: "Shortlist" }));
+    expect(onListsChange).toHaveBeenLastCalledWith(["Shortlist"]);
+    expect(screen.getByRole("button", { name: "In Shortlist" })).toBeTruthy();
+    const name = within(panel).getByRole("textbox", { name: "New list name" });
+    await type(name, " Mentors ");
+    await act(async () => {
+      fireEvent.submit(name.closest("form")!);
+    });
+    await settle();
+    expect(onListsChange).toHaveBeenLastCalledWith(["Shortlist", "Mentors"]);
+    expect(checked(within(panel).getByRole("checkbox", { name: "Mentors" }))).toBe(true);
+    expect(screen.getByRole("button", { name: "In 2 lists" })).toBeTruthy();
+  });
+
+  it("copies the profile link, mutes and reports from the menu", async () => {
+    const writeText = vi.spyOn(navigator.clipboard, "writeText");
+    const onMutedChange = vi.fn();
+    const onReport = vi.fn();
+    const { container } = mount(profile({ onMutedChange, onReport }));
+    await press(screen.getByRole("button", { name: "More options" }));
+    expect(await violations(document.body)).toEqual([]);
+    await press(screen.getByRole("menuitem", { name: "Copy profile link" }));
+    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/^http.*#people\/nadia$/));
+    expect(said(container)).toBe("Profile link copied");
+    await press(screen.getByRole("button", { name: "More options" }));
+    await press(screen.getByRole("menuitemcheckbox", { name: "Mute updates" }));
+    expect(onMutedChange).toHaveBeenCalledWith(true);
+    expect(screen.getByRole("menuitemcheckbox", { name: "Mute updates" }).getAttribute("aria-checked")).toBe("true");
+    await press(screen.getByRole("menuitem", { name: "Report profile" }));
+    expect(onReport).toHaveBeenCalled();
+  });
+
+  it("opens a case study, and asks about it in a message", async () => {
+    mount(profile());
+    await press(screen.getByRole("button", { name: "Larkspur Health: Booking in three taps" }));
+    const dialog = screen.getByRole("dialog", { name: "Booking in three taps" });
+    expect(within(dialog).getByText("Larkspur Health · 2026 · Lead designer")).toBeTruthy();
+    expect(within(dialog).getByRole("link", { name: "Visit site, opens in a new tab" }).getAttribute("href")).toBe("https://larkspur.example");
+    expect(await violations(document.body)).toEqual([]);
+    await press(within(dialog).getByRole("button", { name: "Ask about this" }));
+    const box = screen.getByRole("textbox", { name: "Message Nadia" }) as HTMLTextAreaElement;
+    expect(box.value).toBe("About “Booking in three taps”: ");
+  });
+
+  it("expands the about card and shows every case study", async () => {
+    mount(profile());
+    const more = screen.getByRole("button", { name: "Read more" });
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+    await press(more);
+    expect(screen.getByRole("button", { name: "Read less" }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText("I take two clients at a time.")).toBeTruthy();
+    const all = screen.getByRole("button", { name: "View all 3" });
+    await press(all);
+    expect(all.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.queryByRole("region", { name: /Case studies,/ })).toBeNull();
+    expect(cards()).toHaveLength(3);
+  });
+
+  it("names its parts, sets its heading levels and passes axe", async () => {
+    const { container } = mount(profile({ headingLevel: 3 }));
+    expect(screen.getByRole("region", { name: "Nadia Brandt" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Nadia Brandt", level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "About me", level: 4 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Case studies", level: 4 })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Verified designer" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Online now" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "nadia.example, opens in a new tab" }).getAttribute("target")).toBe("_blank");
+    expect(screen.getByRole("link", { name: "nadia@nadia.example" }).getAttribute("href")).toBe("mailto:nadia@nadia.example");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("leaves out Hire me and Message without their callbacks", () => {
+    mount(profile({ onHireRequest: undefined, onMessageSend: undefined }));
+    expect(screen.queryByRole("button", { name: "Hire me" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Message" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Add to list" })).toBeTruthy();
   });
 });
