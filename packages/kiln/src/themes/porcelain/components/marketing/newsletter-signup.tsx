@@ -2,14 +2,52 @@
  * Kiln · Porcelain · Newsletter signup
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/newsletter-signup.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
+ * Also from Arc (https://github.com/kuratlielia/uiarc), registry/blocks/newsletter-signup/newsletter-signup.tsx @ 8302b52 (the stack of past issues). Copyright (c) 2026 Elia Kuratli.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: `issues` puts a stack of past issues in a tray at the top of the card; on success the upcoming issue, addressed
+ * to the reader, lands on the front (with reduced motion it only fades in).
  */
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, type Transition, type Variants } from "motion/react";
 import { ArrowLeft, Check, Loader2 } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { durations, springs } from "../../../../core/motion.js";
+
+/** One story teased in an issue. */
+export interface NewsletterSignupStory {
+  /** e.g. "Naming colours by role, not by hue". */
+  title: string;
+  /** Reading time in minutes, e.g. 5. */
+  minutes: number;
+  /** A square thumbnail, e.g. "/issues/52/reading-nook.jpg". It is decorative, so it has no alt text. */
+  image?: string;
+  /** Shown on a neutral tile when there is no image, e.g. <BookOpen size={16} strokeWidth={1.75} />. */
+  icon?: ReactNode;
+}
+
+/** One issue as it appears on the stack. */
+export interface NewsletterSignupIssue {
+  /** e.g. 52. */
+  number: number;
+  /** The send date as it should read, e.g. "Thursday, January 7". */
+  date: string;
+  /** e.g. "Tokens that survive a rebrand". */
+  subject: string;
+  /** Up to three stories; any more are left out. */
+  stories: NewsletterSignupStory[];
+}
+
+/** The newsletter behind the form: its recent issues, and the next one, which joins them when someone subscribes. */
+export interface NewsletterSignupPublication {
+  /** The masthead, e.g. "Slow Pixels". */
+  name: string;
+  /** The next issue. On success it lands on the front of the stack, addressed to the new reader. */
+  upcoming: NewsletterSignupIssue;
+  /** Recent issues, newest first; the first three make the stack. */
+  recent: NewsletterSignupIssue[];
+}
 
 export interface NewsletterSignupProps {
   /** The heading. */
@@ -29,6 +67,9 @@ export interface NewsletterSignupProps {
   resetLabel?: string;
   /** Shown when `onSubscribe` rejects without a message. */
   errorMessage?: string;
+  /** A stack of recent issues in a tray at the top of the card. On success the upcoming issue, addressed to the new
+   *  reader, lands on the front and the others step back. Leave it out for the plain card. */
+  issues?: NewsletterSignupPublication;
   className?: string;
 }
 
@@ -56,10 +97,110 @@ function AutoHeight({ children, reduce }: { children: ReactNode; reduce: boolean
   );
 }
 
+/** How far each issue behind the front one peeks out above it, in px. */
+const STEP = 12;
+/** An outline, and a shade that darkens the issues further back. Every depth has both shadows, so the change can ease. */
+const PAPER = [
+  "shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_12%,transparent),inset_0_0_0_999px_color-mix(in_srgb,var(--kiln-shade)_0%,transparent)]",
+  "shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_12%,transparent),inset_0_0_0_999px_color-mix(in_srgb,var(--kiln-shade)_3%,transparent)]",
+  "shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_12%,transparent),inset_0_0_0_999px_color-mix(in_srgb,var(--kiln-shade)_6%,transparent)]",
+];
+
+/** One issue: masthead, date (and on the new one, who it is for), subject, and up to three stories. */
+function IssueCard({ issue, name, to }: { issue: NewsletterSignupIssue; name: string; to?: string }) {
+  return (
+    <>
+      <span className="flex items-baseline justify-between gap-3">
+        <span className="truncate text-lead font-medium leading-6 tracking-[-0.011em] text-ink">{name}</span>
+        <span className="shrink-0 text-caption leading-4 tabular-nums text-ink-muted">Issue {issue.number}</span>
+      </span>
+      <span className="mt-0.5 flex min-w-0 gap-1.5 whitespace-nowrap text-caption leading-4 text-ink-muted">
+        {/* Once the issue is addressed, the reader matters more than the date on a narrow card. */}
+        <span className={to ? "@max-[24rem]:hidden" : ""}>{issue.date}</span>
+        {to && (
+          <>
+            <span aria-hidden className="@max-[24rem]:hidden">
+              ·
+            </span>
+            <span className="min-w-0 truncate">
+              To <span className="text-ink">{to}</span>
+            </span>
+          </>
+        )}
+      </span>
+      <span className="mt-4 block text-balance border-t border-line pt-4 text-lead font-medium leading-6 tracking-[-0.011em] text-ink">{issue.subject}</span>
+      <ul className="mt-3 grid gap-2.5">
+        {issue.stories.slice(0, 3).map((story) => (
+          <li key={story.title} className={`grid min-h-10 items-center gap-3 ${story.image || story.icon ? "grid-cols-[40px_minmax(0,1fr)_auto]" : "grid-cols-[minmax(0,1fr)_auto]"}`}>
+            {story.image ? (
+              <img src={story.image} alt="" width={40} height={40} className="block size-10 rounded-control-sm bg-tint object-cover" />
+            ) : story.icon ? (
+              <span aria-hidden className="grid size-10 place-items-center rounded-control-sm bg-tint text-ink-muted">
+                {story.icon}
+              </span>
+            ) : null}
+            <span className="line-clamp-2 text-body leading-5 text-ink-muted">{story.title}</span>
+            <span className="whitespace-nowrap text-caption leading-4 tabular-nums text-ink-muted @max-[22rem]:hidden">{story.minutes} min</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+type Placement = { depth: number; upcoming: boolean };
+
+/**
+ * Recent issues stacked in one grid cell: the front one flat, each one behind it raised and a little smaller so its
+ * top edge shows. On success the upcoming issue rises from the form onto the front and the oldest drops away behind.
+ */
+function IssueStack({ publication, to, reduce }: { publication: NewsletterSignupPublication; to: string; reduce: boolean }) {
+  const issues = (to ? [publication.upcoming, ...publication.recent] : publication.recent).slice(0, 3);
+  // Position rides the spring; opacity settles fast so two issues never read through each other. With reduced motion
+  // the issues take their places at once and only fade in, and leave at once.
+  const variants: Variants = reduce
+    ? {
+        placed: ({ depth }: Placement) => ({ opacity: 1, y: -depth * STEP, scale: 1 - depth * 0.045, transition: { duration: 0, opacity: { duration: durations.fast } } }),
+        away: { opacity: 0, transition: { duration: 0 } },
+      }
+    : {
+        placed: ({ depth }: Placement) => ({ opacity: 1, y: -depth * STEP, scale: 1 - depth * 0.045 }),
+        away: ({ upcoming }: Placement) => (upcoming ? { opacity: 0, y: 56, scale: 1 } : { opacity: 0, y: -3 * STEP, scale: 1 - 3 * 0.045 }),
+      };
+  const settle: Transition = { ...springs.glide, opacity: { duration: durations.instant } };
+  return (
+    <div className="grid h-full pt-6 [mask-image:linear-gradient(to_bottom,var(--kiln-ink)_calc(100%-64px),transparent)]">
+      <AnimatePresence initial={false}>
+        {issues.map((issue, depth) => {
+          const upcoming = issue === publication.upcoming;
+          return (
+            <motion.article
+              key={issue.number}
+              aria-hidden={depth > 0 || undefined}
+              aria-label={depth === 0 ? `${publication.name}, issue ${issue.number}` : undefined}
+              custom={{ depth, upcoming } satisfies Placement}
+              variants={variants}
+              initial="away"
+              animate="placed"
+              exit="away"
+              transition={settle}
+              style={{ zIndex: 3 - depth }}
+              className={`grid min-w-0 origin-top content-start self-start rounded-panel bg-panel px-5 pb-4 pt-5 transition-shadow duration-300 [grid-area:1/1] motion-reduce:transition-none ${PAPER[depth]}`}
+            >
+              <IssueCard issue={issue} name={publication.name} to={upcoming ? to : undefined} />
+            </motion.article>
+          );
+        })}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 /**
  * An email capture card: heading, one line, and the address field with its Subscribe button in one pill. The address
  * is checked before sending (an inline error line), the button shows a sending state while `onSubscribe` runs, and
- * the card settles into "Check your inbox" with the address and a way back to the form.
+ * the card settles into "Check your inbox" with the address and a way back to the form. With `issues`, a tray at the
+ * top holds a stack of recent issues, and subscribing drops the next one, addressed to the reader, onto the front.
  */
 export function NewsletterSignup({
   title = "Get the changelog by email",
@@ -71,6 +212,7 @@ export function NewsletterSignup({
   successTitle = "Check your inbox",
   resetLabel = "Use another email",
   errorMessage = "We couldn't sign you up. Try again in a moment.",
+  issues,
   className = "",
 }: NewsletterSignupProps) {
   const reduce = useReduceMotion();
@@ -123,8 +265,13 @@ export function NewsletterSignup({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className={`w-full max-w-[480px] rounded-panel bg-panel p-5 shadow-resting sm:p-6 ${className}`}
+      className={`w-full max-w-[480px] rounded-panel bg-panel p-5 shadow-resting sm:p-6 ${issues ? "@container overflow-hidden" : ""} ${className}`}
     >
+      {issues && (
+        <div className="-mx-5 -mt-5 mb-5 h-[232px] overflow-hidden border-b border-line bg-inset px-8 pt-5 @max-[26rem]:h-[216px] @max-[26rem]:px-5 sm:-mx-6 sm:-mt-6 sm:mb-6">
+          <IssueStack publication={issues} to={status === "done" ? email : ""} reduce={reduce} />
+        </div>
+      )}
       <p role="status" aria-live="polite" className="sr-only">
         {sending ? "Sending" : status === "done" ? `Subscribed. We sent a confirmation link to ${email}.` : ""}
       </p>

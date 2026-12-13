@@ -20,7 +20,8 @@
  *      Kiln's motion tokens.
  *   5. Applies a short list of per-file edits (listed in OVERRIDES): hard-coded colours, sample text or
  *      defaults that name UI Stacks or its demo products, and a few bug and accessibility fixes. Each fix is
- *      explained where it is listed, and named in the file's header (NOTES).
+ *      explained where it is listed, and named in the file's header (NOTES). Code folded in from another MIT
+ *      library is an OVERRIDES entry too, and the header credits it in an "Also from" line (ALSO_FROM).
  * It then writes the barrel file and docs/port-report.md, and fails if any old token or upstream name survives
  * outside the attribution header.
  *
@@ -422,6 +423,99 @@ const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([ty
     // Escape fix (as in donut-chart).
     ['} else if (e.key === "Escape") {\n      setActive(null);', '} else if (e.key === "Escape" && active !== null) {\n      e.preventDefault();\n      setActive(null);'],
   ],
+  // Arc's stack of past issues (see ALSO_FROM): the publication types, the `issues` prop, the issue card and stack,
+  // and the tray at the top of the card. Generated from a diff of the ported file; keep each hunk whole.
+  "marketing/newsletter-signup.tsx": [
+    [
+      "import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from \"react\";\nimport { AnimatePresence, motion } from \"motion/react\";\nimport { ArrowLeft, Check, Loader2 } from \"lucide-react\";\n",
+      "import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from \"react\";\nimport { AnimatePresence, motion, type Transition, type Variants } from \"motion/react\";\nimport { ArrowLeft, Check, Loader2 } from \"lucide-react\";\n",
+    ],
+    [
+      "import { useReduceMotion } from \"../../../../core/use-reduce-motion.js\";\n\n",
+      "import { useReduceMotion } from \"../../../../core/use-reduce-motion.js\";\nimport { durations, springs } from \"../../../../core/motion.js\";\n\n",
+    ],
+    [
+      "\nexport interface NewsletterSignupProps {\n",
+      "\n/** One story teased in an issue. */\nexport interface NewsletterSignupStory {\n  /** e.g. \"Naming colours by role, not by hue\". */\n  title: string;\n  /** Reading time in minutes, e.g. 5. */\n  minutes: number;\n  /** A square thumbnail, e.g. \"/issues/52/reading-nook.jpg\". It is decorative, so it has no alt text. */\n  image?: string;\n  /** Shown on a neutral tile when there is no image, e.g. <BookOpen size={16} strokeWidth={1.75} />. */\n  icon?: ReactNode;\n}\n\n/** One issue as it appears on the stack. */\nexport interface NewsletterSignupIssue {\n  /** e.g. 52. */\n  number: number;\n  /** The send date as it should read, e.g. \"Thursday, January 7\". */\n  date: string;\n  /** e.g. \"Tokens that survive a rebrand\". */\n  subject: string;\n  /** Up to three stories; any more are left out. */\n  stories: NewsletterSignupStory[];\n}\n\n/** The newsletter behind the form: its recent issues, and the next one, which joins them when someone subscribes. */\nexport interface NewsletterSignupPublication {\n  /** The masthead, e.g. \"Slow Pixels\". */\n  name: string;\n  /** The next issue. On success it lands on the front of the stack, addressed to the new reader. */\n  upcoming: NewsletterSignupIssue;\n  /** Recent issues, newest first; the first three make the stack. */\n  recent: NewsletterSignupIssue[];\n}\n\nexport interface NewsletterSignupProps {\n",
+    ],
+    [
+      "  errorMessage?: string;\n  className?: string;\n",
+      "  errorMessage?: string;\n  /** A stack of recent issues in a tray at the top of the card. On success the upcoming issue, addressed to the new\n   *  reader, lands on the front and the others step back. Leave it out for the plain card. */\n  issues?: NewsletterSignupPublication;\n  className?: string;\n",
+    ],
+    [
+      "\n/**\n",
+      "\n/** How far each issue behind the front one peeks out above it, in px. */\nconst STEP = 12;\n/** An outline, and a shade that darkens the issues further back. Every depth has both shadows, so the change can ease. */\nconst PAPER = [\n  \"shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_12%,transparent),inset_0_0_0_999px_color-mix(in_srgb,var(--kiln-shade)_0%,transparent)]\",\n  \"shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_12%,transparent),inset_0_0_0_999px_color-mix(in_srgb,var(--kiln-shade)_3%,transparent)]\",\n  \"shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_12%,transparent),inset_0_0_0_999px_color-mix(in_srgb,var(--kiln-shade)_6%,transparent)]\",\n];\n\n/** One issue: masthead, date (and on the new one, who it is for), subject, and up to three stories. */\nfunction IssueCard({ issue, name, to }: { issue: NewsletterSignupIssue; name: string; to?: string }) {\n  return (\n    <>\n      <span className=\"flex items-baseline justify-between gap-3\">\n        <span className=\"truncate text-lead font-medium leading-6 tracking-[-0.011em] text-ink\">{name}</span>\n        <span className=\"shrink-0 text-caption leading-4 tabular-nums text-ink-muted\">Issue {issue.number}</span>\n      </span>\n      <span className=\"mt-0.5 flex min-w-0 gap-1.5 whitespace-nowrap text-caption leading-4 text-ink-muted\">\n        {/* Once the issue is addressed, the reader matters more than the date on a narrow card. */}\n        <span className={to ? \"@max-[24rem]:hidden\" : \"\"}>{issue.date}</span>\n        {to && (\n          <>\n            <span aria-hidden className=\"@max-[24rem]:hidden\">\n              \u00b7\n            </span>\n            <span className=\"min-w-0 truncate\">\n              To <span className=\"text-ink\">{to}</span>\n            </span>\n          </>\n        )}\n      </span>\n      <span className=\"mt-4 block text-balance border-t border-line pt-4 text-lead font-medium leading-6 tracking-[-0.011em] text-ink\">{issue.subject}</span>\n      <ul className=\"mt-3 grid gap-2.5\">\n        {issue.stories.slice(0, 3).map((story) => (\n          <li key={story.title} className={`grid min-h-10 items-center gap-3 ${story.image || story.icon ? \"grid-cols-[40px_minmax(0,1fr)_auto]\" : \"grid-cols-[minmax(0,1fr)_auto]\"}`}>\n            {story.image ? (\n              <img src={story.image} alt=\"\" width={40} height={40} className=\"block size-10 rounded-control-sm bg-tint object-cover\" />\n            ) : story.icon ? (\n              <span aria-hidden className=\"grid size-10 place-items-center rounded-control-sm bg-tint text-ink-muted\">\n                {story.icon}\n              </span>\n            ) : null}\n            <span className=\"line-clamp-2 text-body leading-5 text-ink-muted\">{story.title}</span>\n            <span className=\"whitespace-nowrap text-caption leading-4 tabular-nums text-ink-muted @max-[22rem]:hidden\">{story.minutes} min</span>\n          </li>\n        ))}\n      </ul>\n    </>\n  );\n}\n\ntype Placement = { depth: number; upcoming: boolean };\n\n/**\n",
+    ],
+    [
+      "/**\n * An email capture card: heading, one line, and the address field with its Subscribe button in one pill. The address\n",
+      "/**\n * Recent issues stacked in one grid cell: the front one flat, each one behind it raised and a little smaller so its\n * top edge shows. On success the upcoming issue rises from the form onto the front and the oldest drops away behind.\n */\nfunction IssueStack({ publication, to, reduce }: { publication: NewsletterSignupPublication; to: string; reduce: boolean }) {\n  const issues = (to ? [publication.upcoming, ...publication.recent] : publication.recent).slice(0, 3);\n  // Position rides the spring; opacity settles fast so two issues never read through each other. With reduced motion\n  // the issues take their places at once and only fade in, and leave at once.\n  const variants: Variants = reduce\n    ? {\n        placed: ({ depth }: Placement) => ({ opacity: 1, y: -depth * STEP, scale: 1 - depth * 0.045, transition: { duration: 0, opacity: { duration: durations.fast } } }),\n        away: { opacity: 0, transition: { duration: 0 } },\n      }\n    : {\n        placed: ({ depth }: Placement) => ({ opacity: 1, y: -depth * STEP, scale: 1 - depth * 0.045 }),\n        away: ({ upcoming }: Placement) => (upcoming ? { opacity: 0, y: 56, scale: 1 } : { opacity: 0, y: -3 * STEP, scale: 1 - 3 * 0.045 }),\n      };\n  const settle: Transition = { ...springs.glide, opacity: { duration: durations.instant } };\n  return (\n    <div className=\"grid h-full pt-6 [mask-image:linear-gradient(to_bottom,var(--kiln-ink)_calc(100%-64px),transparent)]\">\n      <AnimatePresence initial={false}>\n        {issues.map((issue, depth) => {\n          const upcoming = issue === publication.upcoming;\n          return (\n            <motion.article\n              key={issue.number}\n              aria-hidden={depth > 0 || undefined}\n              aria-label={depth === 0 ? `${publication.name}, issue ${issue.number}` : undefined}\n              custom={{ depth, upcoming } satisfies Placement}\n              variants={variants}\n              initial=\"away\"\n              animate=\"placed\"\n              exit=\"away\"\n              transition={settle}\n              style={{ zIndex: 3 - depth }}\n              className={`grid min-w-0 origin-top content-start self-start rounded-panel bg-panel px-5 pb-4 pt-5 transition-shadow duration-300 [grid-area:1/1] motion-reduce:transition-none ${PAPER[depth]}`}\n            >\n              <IssueCard issue={issue} name={publication.name} to={upcoming ? to : undefined} />\n            </motion.article>\n          );\n        })}\n      </AnimatePresence>\n    </div>\n  );\n}\n\n/**\n * An email capture card: heading, one line, and the address field with its Subscribe button in one pill. The address\n",
+    ],
+    [
+      " * is checked before sending (an inline error line), the button shows a sending state while `onSubscribe` runs, and\n * the card settles into \"Check your inbox\" with the address and a way back to the form.\n */\n",
+      " * is checked before sending (an inline error line), the button shows a sending state while `onSubscribe` runs, and\n * the card settles into \"Check your inbox\" with the address and a way back to the form. With `issues`, a tray at the\n * top holds a stack of recent issues, and subscribing drops the next one, addressed to the reader, onto the front.\n */\n",
+    ],
+    [
+      "  errorMessage = \"We couldn't sign you up. Try again in a moment.\",\n  className = \"\",\n",
+      "  errorMessage = \"We couldn't sign you up. Try again in a moment.\",\n  issues,\n  className = \"\",\n",
+    ],
+    [
+      "      aria-labelledby={`${id}-title`}\n      className={`w-full max-w-[480px] rounded-panel bg-panel p-5 shadow-resting sm:p-6 ${className}`}\n    >\n",
+      "      aria-labelledby={`${id}-title`}\n      className={`w-full max-w-[480px] rounded-panel bg-panel p-5 shadow-resting sm:p-6 ${issues ? \"@container overflow-hidden\" : \"\"} ${className}`}\n    >\n",
+    ],
+    [
+      "    >\n      <p role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n",
+      "    >\n      {issues && (\n        <div className=\"-mx-5 -mt-5 mb-5 h-[232px] overflow-hidden border-b border-line bg-inset px-8 pt-5 @max-[26rem]:h-[216px] @max-[26rem]:px-5 sm:-mx-6 sm:-mt-6 sm:mb-6\">\n          <IssueStack publication={issues} to={status === \"done\" ? email : \"\"} reduce={reduce} />\n        </div>\n      )}\n      <p role=\"status\" aria-live=\"polite\" className=\"sr-only\">\n",
+    ],
+  ],
+  // Arc's visuals under each figure (see ALSO_FROM): the visual types, the `visual` field, the four small charts
+  // (the dotted world comes from src/core/content-blocks.ts), and the row they share. Generated like the one above.
+  "marketing/stats-band.tsx": [
+    [
+      "\nimport { useEffect, useRef, useSyncExternalStore, type ReactNode } from \"react\";\nimport { animate, motion, useInView, useReducedMotion } from \"motion/react\";\n",
+      "\nimport { useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from \"react\";\nimport { animate, motion, useInView, useReducedMotion } from \"motion/react\";\n",
+    ],
+    [
+      "import { animate, motion, useInView, useReducedMotion } from \"motion/react\";\n\n",
+      "import { animate, motion, useInView, useReducedMotion } from \"motion/react\";\nimport { CONTENT_WORLD, CONTENT_WORLD_LAND, contentWorldNearestLand } from \"../../../../core/content-blocks.js\";\n\n",
+    ],
+    [
+      "\nexport interface BandStat {\n",
+      "\n/**\n * A small chart under a stat that backs up its number. It draws in after the number has started counting.\n * - `trend`: a sparkline of a series, oldest first, e.g. twelve monthly totals.\n * - `uptime`: one bar per day as a percentage; a day with downtime is shorter and darker.\n * - `distribution`: a histogram of equal bins across 0 to `max`, darker below `marker` (e.g. the median).\n * - `map`: a dotted world with a dot lit for each [longitude, latitude] point.\n */\nexport type StatsBandVisual =\n  | { kind: \"trend\"; values: number[] }\n  | { kind: \"uptime\"; days: number[] }\n  | { kind: \"distribution\"; bins: number[]; max: number; marker: number }\n  | { kind: \"map\"; points: [number, number][] };\n\nexport interface BandStat {\n",
+    ],
+    [
+      "  decimals?: number;\n}\n",
+      "  decimals?: number;\n  /** A small chart under the stat, e.g. { kind: \"trend\", values: [141, 148, 162, 171, 184, 203] }. It is decorative, so\n   *  say what it shows in `detail` if it matters. */\n  visual?: StatsBandVisual;\n}\n",
+    ],
+    [
+      "}\n\n/**\n * A wide band of big numbers for a landing page: an optional heading on the left, three or four stats on the right.\n",
+      "}\n\ninterface DrawProps {\n  /** True once the band is in view. */\n  shown: boolean;\n  /** No transitions: reduced motion, `paused`, or before hydration. */\n  still: boolean;\n  /** When to start drawing, in ms. */\n  start: number;\n}\n\n/** A visual opens from the left once shown. It hides at once, so it only ever animates in. */\nconst wipe = ({ shown, still, start }: DrawProps) => ({\n  clipPath: shown ? \"inset(0 -4px 0 0)\" : \"inset(0 100% 0 0)\",\n  transition: shown && !still ? `clip-path 1100ms var(--kiln-ease-in-out) ${start}ms` : \"none\",\n});\n\nfunction Trend({ values, ...draw }: { values: number[] } & DrawProps) {\n  const min = Math.min(...values);\n  const span = Math.max(...values) - min || 1;\n  const points = values.map((v, i) => [values.length > 1 ? (i / (values.length - 1)) * 100 : 100, 36 - ((v - min) / span) * 32] as const);\n  const line = points.map(([x, y], i) => `${i ? \"L\" : \"M\"}${x.toFixed(2)} ${y.toFixed(2)}`).join(\" \");\n  const [endX, endY] = points.at(-1) ?? [100, 20];\n  const settle = draw.start + 1000;\n  return (\n    <div className=\"relative mr-[3px] h-full\">\n      <svg viewBox=\"0 0 100 40\" preserveAspectRatio=\"none\" className=\"block size-full overflow-visible\" style={wipe(draw)}>\n        <path d={`${line} L100 40 L0 40 Z`} className=\"fill-rail-strong opacity-30 transition-colors group-hover/stat:fill-viz-1\" />\n        <path d={line} fill=\"none\" strokeWidth={1.5} strokeLinecap=\"round\" strokeLinejoin=\"round\" vectorEffect=\"non-scaling-stroke\" className=\"stroke-ink-muted transition-colors group-hover/stat:stroke-viz-1\" />\n      </svg>\n      <span\n        className=\"absolute -ml-[3.5px] -mt-[3.5px] size-[7px] rounded-full bg-ink-muted shadow-[0_0_0_2px_var(--kiln-panel)] group-hover/stat:bg-viz-1\"\n        style={{\n          left: `${endX}%`,\n          top: `${(endY / 40) * 100}%`,\n          opacity: draw.shown ? 1 : 0,\n          transform: draw.shown ? \"none\" : \"scale(0.3)\",\n          transition: draw.shown && !draw.still ? `opacity 320ms ${settle}ms, transform 400ms var(--kiln-ease-out) ${settle}ms` : \"none\",\n        }}\n      />\n    </div>\n  );\n}\n\n/** Bars that grow from the baseline left to right. Dense ones (a day each) carve their gap out of their own slot. */\nfunction Bars({ bars, dense, shown, still, start }: { bars: { height: number; ink: boolean }[]; dense?: boolean } & DrawProps) {\n  return (\n    <div className={`flex items-end ${dense ? \"h-[56%]\" : \"h-full gap-[3px]\"}`}>\n      {bars.map((bar, j) => (\n        <span\n          key={j}\n          className={`h-full min-w-0 flex-1 origin-bottom ${dense ? \"[clip-path:inset(0_22%_0_22%)]\" : \"rounded-micro\"} ${\n            bar.ink ? \"bg-ink-muted group-hover/stat:bg-viz-1\" : \"bg-rail-strong group-hover/stat:bg-viz-1/40\"\n          }`}\n          style={{\n            transform: `scaleY(${shown ? bar.height : 0})`,\n            transition: shown && !still ? `background-color 200ms, transform 560ms var(--kiln-ease-out) ${start + (j / bars.length) * 420}ms` : \"none\",\n          }}\n        />\n      ))}\n    </div>\n  );\n}\n\nfunction WorldMap({ points, ...draw }: { points: [number, number][] } & DrawProps) {\n  const lit = useMemo(() => new Set(points.map(([lon, lat]) => contentWorldNearestLand(lon, lat))), [points]);\n  const { columns, rows } = CONTENT_WORLD;\n  const at = (i: number) => ({ cx: (i % columns) + 0.5, cy: Math.floor(i / columns) + 0.5 });\n  return (\n    <div className=\"flex h-full\">\n      <svg viewBox={`0 0 ${columns} ${rows}`} className=\"block aspect-[80/30] h-full w-auto overflow-visible\" style={wipe(draw)}>\n        {CONTENT_WORLD_LAND.map((land, i) => (land && !lit.has(i) ? <circle key={i} {...at(i)} r={0.3} className=\"fill-rail-strong group-hover/stat:fill-viz-1/40\" /> : null))}\n        {[...lit].map((i) => (\n          <circle key={i} {...at(i)} r={0.5} className=\"fill-ink-muted group-hover/stat:fill-viz-1\" />\n        ))}\n      </svg>\n    </div>\n  );\n}\n\nfunction Visual({ visual, ...draw }: { visual: StatsBandVisual } & DrawProps) {\n  switch (visual.kind) {\n    case \"trend\":\n      return <Trend values={visual.values} {...draw} />;\n    case \"uptime\":\n      return <Bars dense bars={visual.days.map((d) => ({ height: Math.min(1, Math.max(0.3, 1 - (100 - d) * 0.7)), ink: d < 100 }))} {...draw} />;\n    case \"distribution\": {\n      const peak = Math.max(...visual.bins) || 1;\n      const width = visual.max / visual.bins.length;\n      return <Bars bars={visual.bins.map((n, i) => ({ height: Math.max(0.04, n / peak), ink: i * width < visual.marker }))} {...draw} />;\n    }\n    case \"map\":\n      return <WorldMap points={visual.points} {...draw} />;\n  }\n}\n\n/**\n * A wide band of big numbers for a landing page: an optional heading on the left, three or four stats on the right.\n",
+    ],
+    [
+      " * The first time it scrolls into view each number counts up in turn while a hairline above it draws across, so the\n * eye follows the row. Numbers use tabular figures, so nothing jitters while they count.\n */\n",
+      " * The first time it scrolls into view each number counts up in turn while a hairline above it draws across, so the\n * eye follows the row. Numbers use tabular figures, so nothing jitters while they count. A stat can carry a small\n * chart (a trend, an uptime strip, a histogram or a dotted world) that draws in once its number is counting and takes\n * the data colour while the stat is hovered.\n */\n",
+    ],
+    [
+      "  const step = 140;\n\n",
+      "  const step = 140;\n  const withVisuals = stats.some((s) => s.visual);\n\n",
+    ],
+    [
+      "          {stats.map((s, i) => (\n            <div key={i} className=\"relative flex min-w-0 flex-col pt-5\">\n              {/* The hairline: a soft track with an ink line that draws across as the number counts. */}\n",
+      "          {stats.map((s, i) => (\n            <div key={i} className=\"group/stat relative flex min-w-0 flex-col pt-5\">\n              {/* The hairline: a soft track with an ink line that draws across as the number counts. */}\n",
+    ],
+    [
+      "              {s.detail && <dd className=\"order-3 mt-1 text-pretty text-label leading-5 text-ink-muted\">{s.detail}</dd>}\n            </div>\n",
+      "              {s.detail && <dd className=\"order-3 mt-1 text-pretty text-label leading-5 text-ink-muted\">{s.detail}</dd>}\n              {/* Visuals share the bottom row, all one height, so they line up whatever the copy above them does. */}\n              {withVisuals && (\n                <dd aria-hidden className=\"order-4 mt-auto flex h-20 flex-col justify-end pt-6\">\n                  {s.visual && <Visual visual={s.visual} shown={still || inView} still={still} start={i * step + duration * 0.45} />}\n                </dd>\n              )}\n            </div>\n",
+    ],
+  ],
+};
+
+/** Code folded in from another MIT-licensed library: the source, file, commit and copyright, and what came from it.
+ * It becomes an "Also from" line in the file's header; the code itself is in OVERRIDES. */
+const ALSO_FROM = {
+  "marketing/newsletter-signup.tsx":
+    "Arc (https://github.com/kuratlielia/uiarc), registry/blocks/newsletter-signup/newsletter-signup.tsx @ 8302b52 (the stack of past issues). Copyright (c) 2026 Elia Kuratli.",
+  "marketing/stats-band.tsx":
+    "Arc (https://github.com/kuratlielia/uiarc), registry/blocks/stats-band/stats-band.tsx and stats-band-world.ts @ 8302b52 (the visuals under each figure). Copyright (c) 2026 Elia Kuratli.",
 };
 
 /** Behaviour changes, added to the file's header so a reader of the source sees them. */
@@ -443,6 +537,10 @@ const NOTES = {
   "ai-agents/approval-request.tsx": "the buttons wrap on a narrow card, the approvals on the right (reflow fix at 320 px).",
   "navigation/pagination.tsx": "below 21rem only the ends and the current page show (reflow fix at 320 px).",
   "charts/compare-bars.tsx": "the cards' minimum widths never exceed the container, and the header and total rows wrap (reflow fix at 320 px).",
+  "marketing/newsletter-signup.tsx":
+    "`issues` puts a stack of past issues in a tray at the top of the card; on success the upcoming issue, addressed to the reader, lands on the front (with reduced motion it only fades in).",
+  "marketing/stats-band.tsx":
+    "a stat's `visual` draws a small chart under its number (a trend, an uptime strip, a histogram or a dotted world) once it starts counting, tinted with the data colour on hover.",
   "ai-chat/generation-progress.tsx": "with reduced motion the header's buttons leave at once, like the output panel (accessibility fix: no stale aria-controls). `AiSparkle`, the AI mark, is exported.",
   "charts/donut-chart.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
   "charts/grouped-bar.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
@@ -621,7 +719,7 @@ function transform(code, rel) {
   const header = `/*!
  * Kiln · Porcelain · ${title}
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/${rel} @ ${commit}.
- * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
+ * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.${ALSO_FROM[rel] ? `\n * Also from ${ALSO_FROM[rel]}` : ""}
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.${NOTES[rel] ? `\n${wrapNote(NOTES[rel])}` : ""}
  */
 `;
