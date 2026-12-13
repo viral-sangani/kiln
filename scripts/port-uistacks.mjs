@@ -192,6 +192,34 @@ const OVERRIDES = {
       "const spring = springs.glide;\n// A caller's absolute, fixed or sticky (in `className`) replaces the button's own `relative`.\nconst POSITIONED = /(?:^|\\s)(?:absolute|fixed|sticky)(?=\\s|$)/;\n",
     ],
     ["className={`relative isolate inline-flex", 'className={`${POSITIONED.test(className) ? "" : "relative "}isolate inline-flex'],
+    // `ripple`, from beUI's Button (components/motion/button/base.tsx @ 76c1804): a ripple from the press point, off by
+    // default and skipped under reduced motion. The ripples live in src/core/buttons.tsx (useRipples).
+    [
+      "import { springs } from \"../../../../core/motion.js\";\n",
+      "import { easings, springs } from \"../../../../core/motion.js\";\nimport { useRipples } from \"../../../../core/buttons.js\";\n",
+    ],
+    [
+      "  /** Keys after the label, e.g. [\"⌘\", \"↵\"]. */\n  shortcut?: string[];\n}",
+      "  /** Keys after the label, e.g. [\"⌘\", \"↵\"]. */\n  shortcut?: string[];\n  /** A soft ripple spreads from where the pointer pressed. Off by default; skipped under reduced motion. */\n  ripple?: boolean;\n}",
+    ],
+    [
+      "  shortcut,\n  type = \"button\",",
+      "  shortcut,\n  ripple = false,\n  type = \"button\",",
+    ],
+    [
+      "  onClick,\n  children,\n  className = \"\",\n  ...rest\n}: ButtonProps) {\n  const reduce = useReduceMotion();\n",
+      "  onClick,\n  onPointerDown,\n  children,\n  className = \"\",\n  ...rest\n}: ButtonProps) {\n  const reduce = useReduceMotion();\n  const [ripples, spawnRipple, dropRipple] = useRipples(ripple && !reduce);\n",
+    ],
+    [
+      "      onClick={(e) => {\n        if (loading) return e.preventDefault();\n        onClick?.(e);\n      }}\n",
+      "      onClick={(e) => {\n        if (loading) return e.preventDefault();\n        onClick?.(e);\n      }}\n      onPointerDown={(e) => {\n        spawnRipple(e);\n        onPointerDown?.(e);\n      }}\n",
+    ],
+    [
+      "    >\n      {leadingIcon && (",
+      "    >\n      {ripples.length > 0 && (\n        <span aria-hidden className=\"pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]\">\n          {ripples.map((r) => (\n            <motion.span\n              key={r.id}\n              className=\"absolute rounded-full bg-current\"\n              style={{ left: r.x, top: r.y, width: r.size, height: r.size, x: \"-50%\", y: \"-50%\" }}\n              initial={{ scale: 0.05, opacity: 0.24 }}\n              animate={{ scale: 1, opacity: 0 }}\n              transition={{ duration: 0.8, ease: easings.out }}\n              onAnimationComplete={() => dropRipple(r.id)}\n            />\n          ))}\n        </span>\n      )}\n      {leadingIcon && (",
+    ],
+    // A caller's aria-busy (Action button's pending state) is kept: the button's own came after the spread and won.
+    ["      aria-busy={loading || undefined}\n", "      aria-busy={loading || rest[\"aria-busy\"] || undefined}\n"],
   ],
   // Contrast fix: with Kiln's lighter amber, the Light letter (70% hue into ink) fell to 4.0:1 on its tile. The letter
   // now uses the hue's -ink token in both modes: 4.9:1 or better at any signal hue.
@@ -436,7 +464,8 @@ const NOTES = {
   "choice/combobox.tsx": 'the "no matches" message follows the listbox instead of sitting inside it (accessibility fix).',
   "choice/filter-chips.tsx": 'a space between the label and the count, so a chip\'s name reads "Open 4" (accessibility fix).',
   "text-entry/input.tsx": "the clear button catches pointers over 32 px, and a clearable search field hides the browser's own clear glyph.",
-  "actions/button.tsx": "a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`.",
+  "actions/button.tsx":
+    "a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`; `ripple` spreads a soft ripple from where the pointer pressed.",
   "actions/icon-button.tsx": "a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`.",
   "choice/radio-group.tsx": "`columns` lays the options out in a grid, and `hideLabel` keeps the label for screen readers only.",
   "navigation/tabs.tsx": "the panel is a Tab stop only while nothing in it can take focus (accessibility fix, WAI-ARIA APG).",
@@ -446,6 +475,11 @@ const NOTES = {
   "ai-chat/generation-progress.tsx": "with reduced motion the header's buttons leave at once, like the output panel (accessibility fix: no stale aria-controls). `AiSparkle`, the AI mark, is exported.",
   "charts/donut-chart.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
   "charts/grouped-bar.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
+};
+
+/** Other sources a file takes code from, named in its header under the UI Stacks line. */
+const ALSO_FROM = {
+  "actions/button.tsx": "beUI (https://github.com/starc007/ui-components), components/motion/button/base.tsx @ 76c1804. Copyright (c) 2026 Saurabh Chauhan.",
 };
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -621,7 +655,7 @@ function transform(code, rel) {
   const header = `/*!
  * Kiln · Porcelain · ${title}
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/${rel} @ ${commit}.
- * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
+ * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.${ALSO_FROM[rel] ? `\n * Also from ${ALSO_FROM[rel]}` : ""}
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.${NOTES[rel] ? `\n${wrapNote(NOTES[rel])}` : ""}
  */
 `;
