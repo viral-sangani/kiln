@@ -366,6 +366,11 @@ Whole page sections built from components: an app shell and sidebar, dashboard p
 - [Workspace sidebar](workspace-sidebar.md) (WorkspaceSidebar): An app sidebar with a workspace switcher, a search that filters every item (press /), folding groups and badges, that collapses to an icon rail.
 - [Planner calendar](planner-calendar.md) (PlannerCalendar): An event calendar with day, week and month views, a now-line, a next-up card, event cards and a to-do sidebar.
 - [Records table](records-table.md) (RecordsTable, recordsTableMatches, recordsTableCsv): A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
+- [FAQ section](faq-section.md) (FaqSection): A frequently asked questions section as an accordion, a list split into topics, or a searchable list that highlights matches.
+- [Comparison table](comparison-table.md) (ComparisonTable): A table that compares your product with alternatives feature by feature, with a sticky header, grouped rows and a switch to show only the differences.
+- [Plan comparison](plan-comparison.md) (PlanComparison): Two or three plans side by side with a billing switch whose prices roll, a feature list that can hide shared rows, and a button to choose a plan.
+- [Blog grid](blog-grid.md) (BlogGrid): A blog index with a featured post, category filters with counts and a paged grid of cards, where a card opens into a reader in place.
+- [Changelog feed](changelog-feed.md) (ChangelogFeed): A scrolling list of product updates grouped by month, with kind filters, a month bar that follows the scroll, expandable entries and a subscribe field.
 - [Social overview](social-overview.md) (SocialOverview): A social media page with a card per channel, revenue over time, the audience breakdown, a week of scheduled posts and each post's insights.
 - [Social dashboard](social-dashboard.md) (SocialDashboard): A social channels dashboard: today's tally on a goal gauge, audience growth with engagement lines, the busiest hours, and the audience by age and country.
 - [Workforce showcase](workforce-showcase.md) (WorkforceShowcase): A landing section that introduces AI agents with a featured agent card between a faded neighbour and an empty slot, over a heading and a call to action.
