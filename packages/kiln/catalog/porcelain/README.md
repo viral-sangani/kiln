@@ -327,7 +327,7 @@ Landing page sections and parts: announcement pills, CTAs, signups, stats, testi
 
 - [Announcement pill](announcement-pill.md) (AnnouncementPill): A small tagged line above a hero; click it and the next announcement rolls in as the pill resizes.
 - [Changelog entry](changelog-entry.md) (ChangelogEntry): One release with its version, date, tagged changes and longer notes behind Read more.
-- [CTA banner](cta-banner.md) (CtaBanner): The closing call to action of a page, on a card with a soft light travelling around its edge.
+- [CTA banner](cta-banner.md) (CtaBanner): The closing call to action of a page, on a card with a soft light travelling around its edge, aligned to the start or centred.
 - [Feature tabs](feature-tabs.md) (FeatureTabs): A list of features beside a large preview that moves on by itself until someone picks a tab.
 - [Metric strip](metric-strip.md) (MetricStrip): A row of big numbers that count up once in view, each with a label and a change line.
 - [Copy prompt box](copy-prompt-box.md) (CopyPromptBox): A ready-made prompt for AI assistants with a one-click copy and a short Copied state.
@@ -366,6 +366,12 @@ Whole page sections built from components: an app shell and sidebar, dashboard p
 - [Workspace sidebar](workspace-sidebar.md) (WorkspaceSidebar): An app sidebar with a workspace switcher, a search that filters every item (press /), folding groups and badges, that collapses to an icon rail.
 - [Planner calendar](planner-calendar.md) (PlannerCalendar): An event calendar with day, week and month views, a now-line, a next-up card, event cards and a to-do sidebar.
 - [Records table](records-table.md) (RecordsTable, recordsTableMatches, recordsTableCsv): A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
+- [Site header](site-header.md) (SiteHeader): A website header that sticks and turns solid on scroll, with mega menu panels and a menu sheet on narrow screens.
+- [Site footer](site-footer.md) (SiteFooter): A website footer with link columns, a newsletter signup, legal and social links and a system status.
+- [Hero section](hero-section.md) (HeroSectionWindow, HeroSection): A landing page hero with a headline, actions, an install line and a product shot that settles from a tilt.
+- [Page header](page-header.md) (PageHeader): The top of an app page with breadcrumbs, title, status, actions and tabs that condenses as the body scrolls.
+- [CTA section](cta-section.md) (CtaSectionSteps, CtaSection): A call to action as a centered closing card, a split layout beside a setup visual, or a dismissible banner.
+- [Contact section](contact-section.md) (ContactSection): A contact form that turns into a confirmation, ways to reach support, or office cards with live local time.
 
 ## Sources
 

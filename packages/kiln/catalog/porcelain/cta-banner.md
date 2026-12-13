@@ -2,33 +2,42 @@
 
 Porcelain theme · Marketing · component · ported from UI Stacks (MIT)
 
-The closing call to action of a page, on a card with a soft light travelling around its edge.
+The closing call to action of a page, on a card with a soft light travelling around its edge, aligned to the start or centred.
 
 ```tsx
 import { CtaBanner } from "@kiln/ui/porcelain";
 ```
 
-Search words: call to action, CTA, signup section, footer CTA, conversion, banner.
+Search words: call to action, CTA, signup section, footer CTA, conversion, banner, centered CTA, closing section.
 
 ## Example
 
 ```tsx
 "use client";
 
-import { CtaBanner } from "@kiln/ui/porcelain";
+import { CtaBanner, SegmentedControl } from "@kiln/ui/porcelain";
 import { useState } from "react";
 
 // ─── CTA banner ─────────────────────────────────────────────────────────────────────────────────
+const CTA_ALIGNS = [
+  { value: "start", label: "Start" },
+  { value: "center", label: "Center" },
+];
+
 export default function CtaBannerDemo() {
+  const [align, setAlign] = useState<"start" | "center">("start");
   const [note, setNote] = useState("");
   return (
     <div className="flex w-full flex-col gap-3">
+      <SegmentedControl className="self-start" aria-label="Banner alignment" size="sm" options={CTA_ALIGNS} value={align} onValueChange={(next) => setAlign(next as "start" | "center")} />
       <CtaBanner
+        align={align}
         eyebrow="Kiln for teams"
         title="Ship your next screen in an afternoon"
         description="Every component in Light and Dark, wired to one set of tokens."
         primary={{ label: "Start free trial", onClick: () => setNote("Workspace created. Your 14-day team trial has started.") }}
         secondary={{ label: "Book a demo", onClick: () => setNote("Thanks. We'll email you a time within one working day.") }}
+        note={align === "center" ? "No credit card required" : undefined}
       />
       <p role="status" className="min-h-5 px-1 text-label leading-5 text-ink-muted">
         {note}
@@ -46,7 +55,7 @@ The closing call to action of a page: headline, one line and two buttons on a ca
 light that travels slowly around it. The light is three stacked dashes of the same edge path (narrow and bright
 over wide and faint, plus a blurred glow), centred on one point, so its ends fade instead of stopping hard.
 
-`CtaBanner(props: CtaBannerProps)`. Defaults: `paused = false`, `lapDuration = 9000`, `headingLevel = 2`, `className = ""`.
+`CtaBanner(props: CtaBannerProps)`. Defaults: `paused = false`, `lapDuration = 9000`, `headingLevel = 2`, `align = "start"`, `className = ""`.
 
 ```ts
 export interface CtaBannerProps {
@@ -63,6 +72,10 @@ export interface CtaBannerProps {
   lapDuration?: number;
   /** Heading level of the headline. Default 2. */
   headingLevel?: 2 | 3;
+  /** "start": the copy and buttons side by side (default). "center": a centered closing section, the buttons under the copy. */
+  align?: "start" | "center";
+  /** Fine print under the buttons, e.g. "No credit card required". */
+  note?: ReactNode;
   className?: string;
 }
 ```
