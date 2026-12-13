@@ -14,14 +14,14 @@ One more was ported once and has since been rewritten for Kiln (listed at the en
 | Radii mapped to radius tokens | 133 |
 | Font sizes mapped to type tokens | 372 |
 | Black and white shadows and sheens mapped to `--kiln-shade` and `--kiln-glint` | 29 |
-| Per-file edits (colours, upstream names, fixes) | 84 |
+| Per-file edits (colours, upstream names, fixes) | 107 |
 
 ## Files
 
 | File | Vars | Classes | Arbitrary | Radii | Fonts | Springs | Hook | Edits | Hex left (intentional) |
 | --- | --: | --: | --: | --: | --: | --: | :-: | --: | --- |
 | `actions/bell-button.tsx` | 5 | 9 | 4 | 1 | 2 | 1 | yes | 0 |  |
-| `actions/button.tsx` | 14 | 9 | 6 | 10 | 6 | 1 | yes | 4 |  |
+| `actions/button.tsx` | 14 | 9 | 6 | 10 | 6 | 1 | yes | 11 |  |
 | `actions/copy-button.tsx` | 7 | 8 | 6 | 0 | 3 | 0 | yes | 0 |  |
 | `actions/icon-button.tsx` | 9 | 10 | 6 | 4 | 0 | 1 | yes | 2 |  |
 | `actions/split-button.tsx` | 10 | 16 | 7 | 2 | 6 | 2 | yes | 0 |  |
@@ -72,7 +72,7 @@ One more was ported once and has since been rewritten for Kiln (listed at the en
 | `marketing/sticky-signup.tsx` | 16 | 13 | 9 | 0 | 7 | 1 |  | 0 |  |
 | `marketing/testimonial-wall.tsx` | 5 | 10 | 4 | 2 | 4 | 0 |  | 0 |  |
 | `marketing/waitlist-form.tsx` | 18 | 22 | 10 | 1 | 11 | 1 |  | 2 |  |
-| `navigation/accordion.tsx` | 4 | 8 | 4 | 6 | 2 | 1 | yes | 0 |  |
+| `navigation/accordion.tsx` | 4 | 8 | 4 | 6 | 2 | 1 | yes | 16 |  |
 | `navigation/breadcrumbs.tsx` | 3 | 13 | 3 | 3 | 4 | 1 | yes | 0 |  |
 | `navigation/pagination.tsx` | 9 | 24 | 7 | 2 | 7 | 1 | yes | 3 |  |
 | `navigation/tabs.tsx` | 7 | 13 | 4 | 5 | 3 | 1 | yes | 3 | #000 |
@@ -103,7 +103,7 @@ One more was ported once and has since been rewritten for Kiln (listed at the en
 - `choice/combobox.tsx`: the "no matches" message follows the listbox instead of sitting inside it (accessibility fix).
 - `choice/filter-chips.tsx`: a space between the label and the count, so a chip's name reads "Open 4" (accessibility fix).
 - `text-entry/input.tsx`: the clear button catches pointers over 32 px, and a clearable search field hides the browser's own clear glyph.
-- `actions/button.tsx`: a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`.
+- `actions/button.tsx`: a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`; `ripple` spreads a soft ripple from where the pointer pressed.
 - `actions/icon-button.tsx`: a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`.
 - `choice/radio-group.tsx`: `columns` lays the options out in a grid, and `hideLabel` keeps the label for screen readers only.
 - `navigation/tabs.tsx`: the panel is a Tab stop only while nothing in it can take focus (accessibility fix, WAI-ARIA APG).
@@ -113,6 +113,7 @@ One more was ported once and has since been rewritten for Kiln (listed at the en
 - `ai-chat/generation-progress.tsx`: with reduced motion the header's buttons leave at once, like the output panel (accessibility fix: no stale aria-controls). `AiSparkle`, the AI mark, is exported.
 - `charts/donut-chart.tsx`: Escape clears a highlight and is then used up, so a dialog around the chart stays open.
 - `charts/grouped-bar.tsx`: Escape clears a highlight and is then used up, so a dialog around the chart stays open.
+- `navigation/accordion.tsx`: a "split" variant: rows joined in one card, where an open item springs out into a card of its own.
 - `feedback/badge.tsx`, `data-display/avatar.tsx`, `data-display/avatar-stack.tsx`: token names built at runtime
   (`var(${token}-soft)`, `var(${hue}-text)`) follow Kiln's names (`-wash`, `-ink`). Without this, soft badges lost
   their fill and avatar letters lost their hue.
