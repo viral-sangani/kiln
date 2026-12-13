@@ -25,7 +25,7 @@ packages/kiln/                        the package, @kiln/ui
 apps/playground/                      Vite app: a gallery of every demo by category, with each component's example and
                                       props on its own page (?theme=<id>, pages after #/: #/charts, #/charts/line-chart, #/all)
   src/demos/types.ts                  the shared categories, the Demo and ThemeMeta types
-  src/demos/<theme>/<category>.tsx    one Demo per component and block: the source of its catalog text and example
+  src/demos/<theme>/*.tsx             one Demo per component and block: the source of its catalog text and example
   test/                               every demo in Light and Dark, with and without motion, through axe (test/axe.ts);
                                       a file per family for opened states and keys; layers-in-modals for how they combine
 scripts/catalog.mjs                   builds the catalog; --check fails when it is stale or an example breaks
@@ -55,7 +55,7 @@ pnpm shoot --url "http://localhost:5173/?theme=porcelain" --out <folder outside 
 
 - **Follow docs/design-system.md, Part 2.** One module per component with `"use client"` first. Props extend the native element, and the caller's `className` comes last. State comes in pairs (`value` / `defaultValue` / `onValueChange`). Shared axes are `variant`, `size`, `shape` and `tone`. Every prop gets a JSDoc line.
 - **Style only with token utilities** (src/core/theme.css). A new token gets a line in core/theme.css with a role comment, and a value in every theme's tokens.css; `packages/kiln/test/tokens.test.ts` enforces this.
-- **Every component and block needs a demo** in `apps/playground/src/demos/<theme>/<category>.tsx`:
+- **Every component and block needs a demo** in `apps/playground/src/demos/<theme>/`, listed in that folder's `index.ts`. Files are named by category (`choice.tsx`) or, for a family ported together, by the family (`sliders.tsx`); search the folder for a component's name to find its demo. Each has:
   - a plain one-sentence `summary`;
   - at least three `keywords`: what people would search for instead of the name, such as synonyms and other libraries' names;
   - a `category` that matches the component's folder.
