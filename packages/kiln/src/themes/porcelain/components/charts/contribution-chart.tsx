@@ -1,0 +1,363 @@
+/*!
+ * Kiln · Porcelain · Contribution chart
+ * Ported from Panelo UI (https://github.com/raycanvas-ai/paneloui), components/panelo/blocks/charts/contribution-chart.tsx @ e619cf0.
+ * Copyright (c) 2026 Raycanvas. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
+ * Changed for Kiln: tokens and utilities; Activity heatmap's data (YYYY-MM-DD days, any range, weeks starting Sunday or
+ * Monday, your own nouns and levels) and its signal ramp; the view as a value you can control, switched with Segmented
+ * control; the four stats in a row above the board in both views instead of floating over it; side faces shaded with
+ * the theme's shade colour; one pointer listener for the board; the arrow keys move by day and week, Home and End jump
+ * to the ends, Escape lets go; a summary and the hovered day read out politely; the morph eases through the shared hook
+ * and jumps straight to its end with reduced motion.
+ */
+"use client";
+
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
+import { Box, Grid3x3 } from "lucide-react";
+import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { useControllableState } from "../../../../core/state.js";
+import { CHART_DAY, chartClamp, chartEase, chartLerp, contributionIso, contributionModel, useChartMorph } from "../../../../core/charts-cards.js";
+import { SegmentedControl } from "../choice/segmented-control.js";
+
+export interface ContributionChartDay {
+  /** The calendar day, as YYYY-MM-DD, e.g. "2026-12-08". */
+  date: string;
+  /** How much happened that day, e.g. 12. */
+  count: number;
+}
+
+/** Flat week-by-weekday calendar, or the same days risen into isometric bars. */
+export type ContributionChartView = "calendar" | "3d";
+
+export interface ContributionChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
+  /** One entry per day; days missing inside the range count as zero, and repeated days add up. */
+  days: ContributionChartDay[];
+  /** Show this many whole weeks, ending with the week of `end`, e.g. 53 for a year. Default: the data's own range. */
+  weeks?: number;
+  /** The last day shown, as YYYY-MM-DD. Defaults to the latest day in `days`. */
+  end?: string;
+  /** The first row of each week: 0 for Sunday (default) or 1 for Monday. */
+  weekStartsOn?: 0 | 1;
+  /** Nouns for the count (default contribution, contributions). */
+  unit?: { one: string; other: string };
+  /** Upper bounds of levels one to three; anything above is level four. Defaults to the quartiles of the busy days. */
+  thresholds?: [number, number, number];
+  /** The calendar or the 3D view, when you control it. */
+  view?: ContributionChartView;
+  /** The view at first when uncontrolled (default "calendar"). */
+  defaultView?: ContributionChartView;
+  /** Called with the new view when someone switches. */
+  onViewChange?: (view: ContributionChartView) => void;
+  /** Heading above the board. Defaults to the total and `period`, e.g. "1,284 contributions in the last year". */
+  title?: string;
+  /** Finishes the default title, e.g. "in 2026" (default "in the last year"). */
+  period?: string;
+  /** Names the board for screen readers, e.g. "Commits to kiln, 2026". Defaults to the title. */
+  label?: string;
+  /** Shows the total, busiest day and streaks above the board (default true). */
+  stats?: boolean;
+  /** Shown instead of the board when there are no days (default "No activity yet"). */
+  emptyLabel?: string;
+  /** Locale for month, weekday and number names, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+}
+
+/** The empty level is neutral; the four busy levels are washes of the signal colour, as in Activity heatmap. */
+const LEVELS = [
+  "var(--kiln-rail)",
+  "color-mix(in oklab, var(--kiln-signal) 28%, var(--kiln-signal-wash))",
+  "color-mix(in oklab, var(--kiln-signal) 52%, var(--kiln-signal-wash))",
+  "color-mix(in oklab, var(--kiln-signal) 76%, var(--kiln-signal-wash))",
+  "var(--kiln-signal)",
+];
+const S = 12; // a cell's edge, in drawing units
+const GAP = 0.16; // gap between cells, in cells
+const TALLEST = 9.5; // the busiest day's height, in cells
+const PLATE = 0.14; // empty days are thin plates
+const CORNER = 2; // a calendar tile's corner radius; it fades out as tiles turn into bars
+const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
+
+/** The tallest the board grows, in px: past it, the stage stops widening. */
+const MAX_BOARD = 440;
+
+function useWidth(fallback: number) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(fallback);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) setWidth(Math.round(entry.contentRect.width));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, width] as const;
+}
+
+export function ContributionChart({
+  days,
+  weeks,
+  end,
+  weekStartsOn = 0,
+  unit = { one: "contribution", other: "contributions" },
+  thresholds,
+  view: viewProp,
+  defaultView = "calendar",
+  onViewChange,
+  title,
+  period = "in the last year",
+  label,
+  stats = true,
+  emptyLabel = "No activity yet",
+  locale = "en-US",
+  className = "",
+  ...rest
+}: ContributionChartProps) {
+  const uid = useId();
+  const reduce = useReduceMotion();
+  const model = useMemo(() => contributionModel(days, { weeks, end, weekStartsOn, thresholds }), [days, weeks, end, weekStartsOn, thresholds]);
+  const [view, setView] = useControllableState<ContributionChartView>(viewProp, defaultView, onViewChange);
+  const [t] = useChartMorph(view === "3d", reduce);
+  const [active, setActive] = useState<number | null>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const [stageRef, stageWidth] = useWidth(720);
+  const formats = useMemo(
+    () => ({
+      long: new Intl.DateTimeFormat(locale, { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
+      day: new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }),
+      dayYear: new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
+      month: new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }),
+      weekday: new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }),
+      number: new Intl.NumberFormat(locale),
+    }),
+    [locale],
+  );
+  const noun = (n: number) => (n === 1 ? unit.one : unit.other);
+  const length = model?.counts.length ?? 0;
+  const lead = model?.lead ?? 0;
+  const cols = model?.weeks ?? 1;
+
+  // The two layouts share one drawing width (the isometric board's); the height eases between them.
+  const frame = useMemo(() => {
+    const corners = Array.from({ length }, (_, i) => [Math.floor((i + lead) / 7), (i + lead) % 7] as const);
+    if (!corners.length) return { minX: 0, vbW: 1, isoTop: 0, isoH: 1, gutter: 0, pitch: 1 };
+    const xs = corners.flatMap(([gx, gy]) => [contributionIso(gx, gy + 1, 0, S)[0], contributionIso(gx + 1, gy, 0, S)[0]]);
+    const minX = Math.min(...xs) - 6;
+    const vbW = Math.max(...xs) + 6 - minX;
+    const isoTop = Math.min(...corners.map(([gx, gy]) => contributionIso(gx, gy, TALLEST + PLATE, S)[1])) - 10;
+    const isoBottom = Math.max(...corners.map(([gx, gy]) => contributionIso(gx + 1, gy + 1, 0, S)[1])) + 8;
+    const gutter = 2.6 * S;
+    return { minX, vbW, isoTop, isoH: isoBottom - isoTop, gutter, pitch: (vbW - gutter - 4) / cols };
+  }, [length, lead, cols]);
+
+  const layout = chartEase(chartClamp(t / 0.62)); // tiles slide into the plane…
+  const rise = chartEase(chartClamp((t - 0.38) / 0.62)); // …then bars grow
+  const monthBand = 1.5 * S;
+  const flatH = monthBand + 7 * frame.pitch + 6;
+  const vbH = chartLerp(flatH, frame.isoH, layout);
+  const top = frame.isoTop;
+  const origin = { x: frame.minX + frame.gutter, y: top + monthBand };
+  const point = (x: number, y: number, z: number) => {
+    const fx = origin.x + x * frame.pitch;
+    const fy = origin.y + y * frame.pitch;
+    const [ix, iy] = contributionIso(x, y, z * rise, S);
+    return [chartLerp(fx, ix, layout), chartLerp(fy, iy, layout)] as const;
+  };
+  const poly = (pts: (readonly [number, number])[]) => pts.map(([px, py]) => `${px.toFixed(2)},${py.toFixed(2)}`).join(" ");
+
+  // A narrow calendar scrolls; keep the newest weeks in view, on load and while the morph changes its width.
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [t, length]);
+
+  if (!model || length === 0 || days.length === 0) {
+    return (
+      <div className={`flex w-full min-w-0 flex-col gap-4 ${className}`} {...rest}>
+        {title && <p className="truncate text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>}
+        <p role="status" className="grid min-h-32 place-items-center rounded-nested bg-inset px-4 text-label leading-5 text-ink-muted">
+          {emptyLabel}
+        </p>
+      </div>
+    );
+  }
+
+  const dateOf = (i: number) => new Date(model.start + i * CHART_DAY);
+  const max = Math.max(1, ...model.counts);
+  const heading = title ?? `${formats.number.format(model.total)} ${noun(model.total)} ${period}`;
+  const name = label ?? heading;
+  const range = (from: number, to: number, year = false) => (from === to ? (year ? formats.dayYear : formats.day).format(dateOf(from)) : `${(year ? formats.dayYear : formats.day).format(dateOf(from))} – ${(year ? formats.dayYear : formats.day).format(dateOf(to))}`);
+  const statItems = [
+    { label: "Total", value: formats.number.format(model.total), unit: noun(model.total), detail: range(0, length - 1, true) },
+    { label: "Busiest day", value: formats.number.format(model.counts[model.busiest]), unit: noun(model.counts[model.busiest]), detail: model.counts[model.busiest] ? formats.day.format(dateOf(model.busiest)) : "None yet" },
+    { label: "Longest streak", value: formats.number.format(model.longest.length), unit: model.longest.length === 1 ? "day" : "days", detail: model.longest.length ? range(model.longest.from, model.longest.to) : "None yet" },
+    { label: "Current streak", value: formats.number.format(model.current.length), unit: model.current.length === 1 ? "day" : "days", detail: model.current.length ? range(model.current.from, model.current.to) : "None today" },
+  ];
+  const dayText = (i: number) => `${model.counts[i] ? formats.number.format(model.counts[i]) : "No"} ${noun(model.counts[i])} on ${formats.long.format(dateOf(i))}`;
+  const activeDays = model.counts.filter((c) => c > 0).length;
+  const summary = `${heading}, on ${formats.number.format(activeDays)} of ${formats.number.format(length)} days. Busiest day ${formats.long.format(dateOf(model.busiest))}, ${formats.number.format(model.counts[model.busiest])}. Longest streak ${model.longest.length} ${model.longest.length === 1 ? "day" : "days"}; current streak ${model.current.length}.`;
+
+  const prisms = model.counts
+    .map((count, i) => {
+      const slot = i + lead;
+      const gx = Math.floor(slot / 7);
+      const gy = slot % 7;
+      return { i, gx, gy, depth: gx + gy, h: count ? PLATE + (count / max) * TALLEST : PLATE, color: LEVELS[model.levels[i]] };
+    })
+    .sort((a, b) => a.depth - b.depth || a.gx - b.gx);
+  const hovered = active === null ? null : prisms.find((p) => p.i === active) ?? null;
+  const anchor = hovered ? point(hovered.gx + 0.5, hovered.gy + 0.5 * layout, hovered.h) : null;
+
+  const months: { week: number; label: string }[] = [];
+  for (let i = 0; i < length; i++) {
+    const d = dateOf(i);
+    if (i === 0 || d.getUTCDate() === 1) months.push({ week: Math.floor((i + lead) / 7), label: formats.month.format(d) });
+  }
+  if (months.length > 1 && months[1].week - months[0].week < 3) months.shift();
+  const weekdayRows = [1, 3, 5].map((row) => ({ row, text: formats.weekday.format(new Date((3 + ((row + weekStartsOn) % 7)) * CHART_DAY)) }));
+
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = ({ ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 } as Record<string, number>)[e.key];
+    const from = active ?? length - 1;
+    const next = e.key === "Home" ? 0 : e.key === "End" ? length - 1 : step === undefined ? null : active === null ? length - 1 : from + step;
+    if (next !== null) {
+      e.preventDefault();
+      setActive(chartClamp(next, 0, length - 1));
+    } else if (e.key === "Escape" && active !== null) {
+      e.preventDefault();
+      setActive(null);
+    }
+  };
+  const onPointerOver = (e: PointerEvent<SVGSVGElement>) => {
+    const hit = (e.target as Element).closest?.("[data-day]");
+    if (hit) setActive(Number(hit.getAttribute("data-day")));
+  };
+  const tipX = anchor ? (anchor[0] - frame.minX) / frame.vbW : 0;
+  // Labels stay 12 px on screen, whatever the board's scale.
+  const labelSize = (12 * frame.vbW) / Math.max(stageWidth, 1);
+
+  return (
+    <div className={`@container flex w-full min-w-0 flex-col gap-4 ${className}`} {...rest}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="min-w-0 text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{heading}</p>
+        <SegmentedControl
+          aria-label="View"
+          size="sm"
+          options={[
+            { value: "calendar", label: "Calendar", icon: <Grid3x3 /> },
+            { value: "3d", label: "3D", icon: <Box /> },
+          ]}
+          value={view}
+          onValueChange={(v) => setView(v as ContributionChartView)}
+        />
+      </div>
+
+      {stats && (
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-4 @2xl:grid-cols-4 @2xl:gap-x-6">
+          {statItems.map((s) => (
+            <div key={s.label} className="flex min-w-0 flex-col">
+              <dt className="text-label leading-5 text-ink-muted">{s.label}</dt>
+              <dd className="mt-0.5 flex flex-wrap items-end gap-x-2 gap-y-0.5">
+                <span className="text-display-sm font-semibold leading-8 tracking-[-0.02em] text-ink tabular-nums">{s.value}</span>
+                <span className="flex min-w-0 flex-col pb-0.5 leading-tight">
+                  <span className="text-label text-ink">{s.unit}</span>
+                  <span className="text-caption text-ink-muted">{s.detail}</span>
+                </span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <div ref={scroller} className="-m-1.5 min-w-0 overflow-x-auto p-1.5 [scrollbar-width:thin]">
+        <div
+          ref={stageRef}
+          tabIndex={0}
+          role="group"
+          aria-roledescription="contribution chart"
+          aria-label={`${name}, ${view === "3d" ? "3D" : "calendar"} view`}
+          aria-describedby={`${uid}-summary ${uid}-hint`}
+          onKeyDown={onKey}
+          onBlur={() => setActive(null)}
+          onPointerLeave={(e) => {
+            if (e.currentTarget !== document.activeElement || !e.currentTarget.matches(":focus-visible")) setActive(null);
+          }}
+          className={`relative rounded-control-xs ${ring}`}
+          // A calendar needs room to stay legible, so it scrolls on a phone; the 3D board fits any width, and on a wide
+          // screen it stops growing once it is about 440px tall.
+          style={{ minWidth: Math.round(chartLerp(cols * 11 + 40, 0, layout)), maxWidth: Math.round((MAX_BOARD * frame.vbW) / vbH), marginInline: "auto" }}
+        >
+          <svg viewBox={`${frame.minX} ${top} ${frame.vbW} ${vbH}`} aria-hidden className="block h-auto w-full overflow-visible" onPointerOver={onPointerOver}>
+            {/* Calendar labels fade as the tiles leave the plane. */}
+            <g opacity={1 - layout} className="fill-ink-muted" style={{ fontSize: labelSize }}>
+              {months.map((m) => (
+                <text key={`${m.week}-${m.label}`} x={origin.x + m.week * frame.pitch} y={origin.y - 5}>
+                  {m.label}
+                </text>
+              ))}
+              {weekdayRows.map((w) => (
+                <text key={w.row} x={frame.minX} y={origin.y + (w.row + 0.5) * frame.pitch} dominantBaseline="central">
+                  {w.text}
+                </text>
+              ))}
+            </g>
+            {prisms.map((p) => {
+              const [x0, x1, y0, y1] = [p.gx + GAP / 2, p.gx + 1 - GAP / 2, p.gy + GAP / 2, p.gy + 1 - GAP / 2];
+              const on = active === p.i;
+              // Rounded tiles: the top face is inset by the radius, then a same-colour round-joined stroke grows it back,
+              // which rounds every corner. In 3D the radius is gone.
+              const round = CORNER * (1 - layout);
+              const inset = round / frame.pitch;
+              const face = poly([point(x0 + inset, y0 + inset, p.h), point(x1 - inset, y0 + inset, p.h), point(x1 - inset, y1 - inset, p.h), point(x0 + inset, y1 - inset, p.h)]);
+              return (
+                <g key={p.i} data-day={p.i}>
+                  {rise > 0.001 && (
+                    <>
+                      {/* Faces share the day's colour, darkened by their angle to the light. */}
+                      <polygon points={poly([point(x0, y1, p.h), point(x1, y1, p.h), point(x1, y1, 0), point(x0, y1, 0)])} fill={`color-mix(in oklab, ${p.color} 84%, var(--kiln-shade))`} />
+                      <polygon points={poly([point(x1, y0, p.h), point(x1, y1, p.h), point(x1, y1, 0), point(x1, y0, 0)])} fill={`color-mix(in oklab, ${p.color} 68%, var(--kiln-shade))`} />
+                    </>
+                  )}
+                  {/* The hover ring: the same rounded shape, a little wider, under the tile. */}
+                  {on && <polygon points={face} fill="var(--kiln-ink)" stroke="var(--kiln-ink)" strokeWidth={2 * round + 2.4} strokeLinejoin="round" />}
+                  <polygon points={face} fill={p.color} stroke={p.color} strokeWidth={2 * round} strokeLinejoin="round" />
+                </g>
+              );
+            })}
+          </svg>
+
+          {anchor && hovered && (
+            <span aria-hidden className="pointer-events-none absolute z-10" style={{ left: `${tipX * 100}%`, top: `${((anchor[1] - top) / vbH) * 100}%` }}>
+              <span
+                className={`absolute bottom-0 mb-2 w-max rounded-control-xs bg-contrast px-2.5 py-1.5 text-caption font-medium leading-4 text-on-contrast shadow-floating ${
+                  tipX < 0.18 ? "-left-3" : tipX > 0.82 ? "-right-3" : "left-0 -translate-x-1/2"
+                }`}
+              >
+                {dayText(hovered.i)}
+              </span>
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2 text-caption leading-4 text-ink-muted">
+        <div aria-hidden className="flex items-center gap-1.5">
+          <span>Less</span>
+          {LEVELS.map((color, level) => (
+            <span key={level} className="size-2.5 rounded-micro" style={{ background: color }} />
+          ))}
+          <span>More</span>
+        </div>
+      </div>
+      <p id={`${uid}-summary`} className="sr-only">
+        {summary}
+      </p>
+      <p id={`${uid}-hint`} className="sr-only">
+        Darker means more {unit.other}. Arrow keys move by day and week, Home and End go to the first and last day.
+      </p>
+      <p aria-live="polite" className="sr-only">
+        {active !== null ? dayText(active) : ""}
+      </p>
+    </div>
+  );
+}
