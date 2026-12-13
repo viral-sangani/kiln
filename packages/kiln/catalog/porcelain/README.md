@@ -254,6 +254,8 @@ Status and system state: alerts, toasts, badges, progress, skeletons, empty stat
 
 Showing data and people: tables and tree tables, filters, JSON, avatars, numbers, code, lists, timelines, media.
 
+- [Bracket](bracket.md) (Bracket): A knockout tournament as columns of match cards you page through, or as a wheel around the final.
+- [Seat map](seat-map.md) (SeatMap): A 3D aircraft cabin for choosing a seat for each passenger on a booking, with prices, taken seats and a total.
 - [Audio player](audio-player.md) (AudioPlayer): Plays short recordings like calls and voice notes, with a waveform you can click or drag to seek.
 - [Avatar](avatar.md) (Avatar, AvatarGroup): A person's photo or initial, or a workspace logo, with an optional presence dot and a grouped form.
 - [Avatar stack](avatar-stack.md) (AvatarStack): Overlapping faces for the people on a page, with name tags on hover and a count for the rest.
@@ -274,6 +276,10 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 
 Charts for dashboards and reports: lines, bars, sparklines, donuts, gauges, funnels, heatmaps, treemaps, streamgraphs and more.
 
+- [Sankey chart](sankey-chart.md) (SankeyChart): Weighted flows between stages, such as signups from each source through trial to paid, with each node's in and out.
+- [Bump chart](bump-chart.md) (BumpChart): How items rank against each other over time, one line per item, with rank changes and a pinnable highlight.
+- [Composition chart](composition-chart.md) (CompositionChart): Each part's share of a whole over time, as 100% stacked bars or areas, with a crosshair and a share legend.
+- [Status bar](status-bar.md) (StatusBar, STATUS_BAR_STATUSES): One bar per day coloured by status, like an uptime history on a status page, with a legend and incident notes.
 - [Compare bars](compare-bars.md) (CompareBars): Daily bars for one period at a time, with last week's figures drawn as dashed outlines to beat.
 - [Grouped bar](grouped-bar.md) (GroupedBar): Side-by-side bars for a few series across categories, with a tooltip per group.
 - [Donut chart](donut-chart.md) (DonutChart): Shares of a whole as a ring; point at or pin a slice to read it in the centre.

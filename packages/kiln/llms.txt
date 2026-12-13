@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 125 components and 18 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 131 components and 18 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -111,6 +111,8 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### Data display
 
+- bracket (Bracket): A knockout tournament as columns of match cards you page through, or as a wheel around the final.
+- seat-map (SeatMap): A 3D aircraft cabin for choosing a seat for each passenger on a booking, with prices, taken seats and a total.
 - audio-player (AudioPlayer): Plays short recordings like calls and voice notes, with a waveform you can click or drag to seek.
 - avatar (Avatar, AvatarGroup): A person's photo or initial, or a workspace logo, with an optional presence dot and a grouped form.
 - avatar-stack (AvatarStack): Overlapping faces for the people on a page, with name tags on hover and a count for the rest.
@@ -129,6 +131,10 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### Charts
 
+- sankey-chart (SankeyChart): Weighted flows between stages, such as signups from each source through trial to paid, with each node's in and out.
+- bump-chart (BumpChart): How items rank against each other over time, one line per item, with rank changes and a pinnable highlight.
+- composition-chart (CompositionChart): Each part's share of a whole over time, as 100% stacked bars or areas, with a crosshair and a share legend.
+- status-bar (StatusBar, STATUS_BAR_STATUSES): One bar per day coloured by status, like an uptime history on a status page, with a legend and incident notes.
 - compare-bars (CompareBars): Daily bars for one period at a time, with last week's figures drawn as dashed outlines to beat.
 - grouped-bar (GroupedBar): Side-by-side bars for a few series across categories, with a tooltip per group.
 - donut-chart (DonutChart): Shares of a whole as a ring; point at or pin a slice to read it in the centre.
