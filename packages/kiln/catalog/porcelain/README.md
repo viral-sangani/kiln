@@ -162,6 +162,7 @@ Buttons and other things you press to make something happen.
 
 Fields people type or drop into: text, numbers, money, codes, tags, phone numbers, search, mentions, rich text, shortcuts, signatures, files.
 
+- [Attachment upload](attachment-upload.md) (AttachmentUpload, attachmentUploadLabels): A dropzone over a list of mixed attachments, with files, image previews, links and voice clips that play, and upload progress, retry and remove on each row.
 - [Chip input](chip-input.md) (ChipInput): Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
 - [Copy field](copy-field.md) (CopyField, maskSecret): A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
 - [Currency input](currency-input.md) (CurrencyInput, CURRENCIES): An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
@@ -220,6 +221,7 @@ Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
 - [Breadcrumbs](breadcrumbs.md) (Breadcrumbs): The trail from the root to the current page, folding its middle into a menu when it runs long.
 - [Tabs](tabs.md) (Tabs): Switches between sibling views in one spot, with a sliding indicator and optional counts.
 - [Pagination](pagination.md) (Pagination): Steps through a long list a page at a time, with a rows-per-page picker and the visible range.
+- [Sidebar](sidebar.md) (SidebarProvider, Sidebar, SidebarTrigger, SidebarRail, SidebarInset, SidebarHeader, SidebarContent, SidebarFooter, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, useSidebar): A composable app sidebar that folds to an icon rail with tooltips (⌘B), has folding groups and a gliding highlight, and becomes a slide-over sheet on phones.
 
 ### Overlays
 
@@ -269,6 +271,7 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 - [Filter toolbar](filter-toolbar.md) (FilterToolbar, filterToolbarSummary): The bar above a list or table with search, filter chips, an add-filter menu, sort and view controls and a result count.
 - [JSON viewer](json-viewer.md) (JsonViewer, jsonViewerPath, jsonViewerBranches): A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.
 - [Tree table](tree-table.md) (TreeTable): A table whose rows nest, with expand and collapse, indentation guides, sorting within each level and selection that cascades.
+- [Data grid](data-grid.md) (DataGrid, dataGridLabels): A spreadsheet-like table that draws only the rows in view and loads more as you scroll, with editable cells, renamable, resizable and reorderable columns, and row and column menus; Data table is lighter for a page of records.
 
 ### Charts
 
@@ -304,6 +307,7 @@ Pieces of AI chat and generation screens: the prompt box, messages, streaming te
 - [Citations](citations.md) (CitationsFavicon, CitationsMarker, CitationsStack, Citations): Numbered source markers for an AI answer that preview their source, with the list of sources underneath.
 - [Context meter](context-meter.md) (ContextMeter): Shows how full an AI chat's context window is, what fills it, and warns with an offer to compact near the limit.
 - [Voice orb](voice-orb.md) (VoiceOrb): An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
+- [Voice note](voice-note.md) (VoiceNote, voiceNoteLabels): A mic button that springs open into a recording bar with a timer, a live waveform, discard and send, and folds back into the mic when you finish.
 
 ### AI agents
 
@@ -314,6 +318,7 @@ Pieces of AI agent screens: approvals, tool calls, file diffs, run activity, to-
 - [File diff](file-diff.md) (FileDiff, fileDiffLines): An agent's change to one file as a unified diff, with line numbers, folded unchanged lines and accept or reject.
 - [Agent activity](agent-activity.md) (AgentActivity): What an AI agent is doing, step by step and as it happens, that folds into a one-line summary when the run ends.
 - [Todo list](todo-list.md) (TodoList): An agent's plan as a checklist whose tasks move from to do to in progress to done, with a running count.
+- [AI sidebar](ai-sidebar.md) (AiSidebar, aiSidebarLabels): A tree of an agent's projects, folders, files and bookmarks that you can drag into place, move with the keyboard, rename in place and act on from a row menu.
 
 ### Marketing
 
@@ -360,6 +365,8 @@ Whole page sections built from components: an app shell and sidebar, dashboard p
 - [Workspace sidebar](workspace-sidebar.md) (WorkspaceSidebar): An app sidebar with a workspace switcher, a search that filters every item (press /), folding groups and badges, that collapses to an icon rail.
 - [Planner calendar](planner-calendar.md) (PlannerCalendar): An event calendar with day, week and month views, a now-line, a next-up card, event cards and a to-do sidebar.
 - [Records table](records-table.md) (RecordsTable, recordsTableMatches, recordsTableCsv): A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
+- [Resource sidebar](resource-sidebar.md) (ResourceSidebar): An icon rail of spaces beside a resizable panel of pages, a More menu and collections, which hides with [ and floats over the page on a narrow screen.
+- [Task table](task-table.md) (TaskTable): A project tracker section with search (⌘K), filters, sort and Overview, List and Table views of tasks grouped by label, assignee, status, parent or priority, each group paged.
 
 ## Sources
 
