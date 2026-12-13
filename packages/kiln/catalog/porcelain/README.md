@@ -191,6 +191,7 @@ Buttons and other things you press to make something happen.
 Fields people type or drop into: text, numbers, money, codes, tags, phone numbers, search, mentions, rich text, shortcuts, signatures, files.
 
 - [Morphing search](morphing-search.md) (MorphingSearch): A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.
+- [Attachment upload](attachment-upload.md) (AttachmentUpload, attachmentUploadLabels): A dropzone over a list of mixed attachments, with files, image previews, links and voice clips that play, and upload progress, retry and remove on each row.
 - [Chip input](chip-input.md) (ChipInput): Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
 - [Copy field](copy-field.md) (CopyField, maskSecret): A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
 - [Currency input](currency-input.md) (CurrencyInput, CURRENCIES): An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
@@ -256,6 +257,7 @@ Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
 - [Breadcrumbs](breadcrumbs.md) (Breadcrumbs): The trail from the root to the current page, folding its middle into a menu when it runs long.
 - [Tabs](tabs.md) (Tabs): Switches between sibling views in one spot, with a sliding indicator and optional counts.
 - [Pagination](pagination.md) (Pagination): Steps through a long list a page at a time, with a rows-per-page picker and the visible range.
+- [Sidebar](sidebar.md) (SidebarProvider, Sidebar, SidebarTrigger, SidebarRail, SidebarInset, SidebarHeader, SidebarContent, SidebarFooter, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, useSidebar): A composable app sidebar that folds to an icon rail with tooltips (⌘B), has folding groups and a gliding highlight, and becomes a slide-over sheet on phones.
 
 ### Overlays
 
@@ -325,6 +327,7 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 - [Project folder](project-folder.md) (ProjectFolder): A folder whose files fan out on hover and fly into an overlay showing them all when pressed.
 - [Card folder](card-folder.md) (CardFolder): A payment card in a sleeve that lifts out when pressed, with an eye button to show the full number and code.
 - [Masonry](masonry.md) (Masonry): A feed of cards in columns that loads more as you near the end, with loading, error and empty states.
+- [Data grid](data-grid.md) (DataGrid, dataGridLabels): A spreadsheet-like table that draws only the rows in view and loads more as you scroll, with editable cells, renamable, resizable and reorderable columns, and row and column menus; Data table is lighter for a page of records.
 
 ### Charts
 
@@ -365,6 +368,7 @@ Pieces of AI chat and generation screens: the prompt box, messages, streaming te
 - [Context meter](context-meter.md) (ContextMeter): Shows how full an AI chat's context window is, what fills it, and warns with an offer to compact near the limit.
 - [Voice orb](voice-orb.md) (VoiceOrb): An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
 - [Image generation](image-generation.md) (ImageGeneration): A placeholder for an image a model is making, with a moving dot field, a status line and the prompt.
+- [Voice note](voice-note.md) (VoiceNote, voiceNoteLabels): A mic button that springs open into a recording bar with a timer, a live waveform, discard and send, and folds back into the mic when you finish.
 
 ### AI agents
 
@@ -375,6 +379,7 @@ Pieces of AI agent screens: approvals, tool calls, file diffs, run activity, to-
 - [File diff](file-diff.md) (FileDiff, fileDiffLines): An agent's change to one file as a unified diff, with line numbers, folded unchanged lines and accept or reject.
 - [Agent activity](agent-activity.md) (AgentActivity): What an AI agent is doing, step by step and as it happens, that folds into a one-line summary when the run ends.
 - [Todo list](todo-list.md) (TodoList): An agent's plan as a checklist whose tasks move from to do to in progress to done, with a running count.
+- [AI sidebar](ai-sidebar.md) (AiSidebar, aiSidebarLabels): A tree of an agent's projects, folders, files and bookmarks that you can drag into place, move with the keyboard, rename in place and act on from a row menu.
 
 ### Marketing
 
@@ -432,6 +437,8 @@ Whole page sections built from components: an app shell and sidebar, dashboard p
 - [Company record](company-record.md) (CompanyRecord): A CRM company page: the company with how close you are, tabs over a filterable activity timeline with meeting guests, the team, and its facts, deal and lists.
 - [Contact record](contact-record.md) (ContactRecord): A CRM contact page: the person with quick actions, contact, about and company panels you can rearrange, and a tabbed history of activity, tasks, calls, deals and email.
 - [Designer profile](designer-profile.md) (DesignerProfile): A creative’s public profile: cover and avatar with follow, hire and message, an about card that expands, details with skills that filter the case studies, and a case-study carousel.
+- [Resource sidebar](resource-sidebar.md) (ResourceSidebar): An icon rail of spaces beside a resizable panel of pages, a More menu and collections, which hides with [ and floats over the page on a narrow screen.
+- [Task table](task-table.md) (TaskTable): A project tracker section with search (⌘K), filters, sort and Overview, List and Table views of tasks grouped by label, assignee, status, parent or priority, each group paged.
 - [Social overview](social-overview.md) (SocialOverview): A social media page with a card per channel, revenue over time, the audience breakdown, a week of scheduled posts and each post's insights.
 - [Social dashboard](social-dashboard.md) (SocialDashboard): A social channels dashboard: today's tally on a goal gauge, audience growth with engagement lines, the busiest hours, and the audience by age and country.
 - [Workforce showcase](workforce-showcase.md) (WorkforceShowcase): A landing section that introduces AI agents with a featured agent card between a faded neighbour and an empty slot, over a heading and a call to action.

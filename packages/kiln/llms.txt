@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 194 components and 28 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 199 components and 30 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -60,6 +60,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 ### Text entry
 
 - morphing-search (MorphingSearch): A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.
+- attachment-upload (AttachmentUpload, attachmentUploadLabels): A dropzone over a list of mixed attachments, with files, image previews, links and voice clips that play, and upload progress, retry and remove on each row.
 - chip-input (ChipInput): Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
 - copy-field (CopyField, maskSecret): A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
 - currency-input (CurrencyInput, CURRENCIES): An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
@@ -119,6 +120,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - breadcrumbs (Breadcrumbs): The trail from the root to the current page, folding its middle into a menu when it runs long.
 - tabs (Tabs): Switches between sibling views in one spot, with a sliding indicator and optional counts.
 - pagination (Pagination): Steps through a long list a page at a time, with a rows-per-page picker and the visible range.
+- sidebar (SidebarProvider, Sidebar, SidebarTrigger, SidebarRail, SidebarInset, SidebarHeader, SidebarContent, SidebarFooter, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, useSidebar): A composable app sidebar that folds to an icon rail with tooltips (⌘B), has folding groups and a gliding highlight, and becomes a slide-over sheet on phones.
 
 ### Overlays
 
@@ -182,6 +184,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - project-folder (ProjectFolder): A folder whose files fan out on hover and fly into an overlay showing them all when pressed.
 - card-folder (CardFolder): A payment card in a sleeve that lifts out when pressed, with an eye button to show the full number and code.
 - masonry (Masonry): A feed of cards in columns that loads more as you near the end, with loading, error and empty states.
+- data-grid (DataGrid, dataGridLabels): A spreadsheet-like table that draws only the rows in view and loads more as you scroll, with editable cells, renamable, resizable and reorderable columns, and row and column menus; Data table is lighter for a page of records.
 
 ### Charts
 
@@ -218,6 +221,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - context-meter (ContextMeter): Shows how full an AI chat's context window is, what fills it, and warns with an offer to compact near the limit.
 - voice-orb (VoiceOrb): An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
 - image-generation (ImageGeneration): A placeholder for an image a model is making, with a moving dot field, a status line and the prompt.
+- voice-note (VoiceNote, voiceNoteLabels): A mic button that springs open into a recording bar with a timer, a live waveform, discard and send, and folds back into the mic when you finish.
 
 ### AI agents
 
@@ -226,6 +230,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - file-diff (FileDiff, fileDiffLines): An agent's change to one file as a unified diff, with line numbers, folded unchanged lines and accept or reject.
 - agent-activity (AgentActivity): What an AI agent is doing, step by step and as it happens, that folds into a one-line summary when the run ends.
 - todo-list (TodoList): An agent's plan as a checklist whose tasks move from to do to in progress to done, with a running count.
+- ai-sidebar (AiSidebar, aiSidebarLabels): A tree of an agent's projects, folders, files and bookmarks that you can drag into place, move with the keyboard, rename in place and act on from a row menu.
 
 ### Marketing
 
@@ -277,6 +282,8 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - company-record (CompanyRecord): A CRM company page: the company with how close you are, tabs over a filterable activity timeline with meeting guests, the team, and its facts, deal and lists.
 - contact-record (ContactRecord): A CRM contact page: the person with quick actions, contact, about and company panels you can rearrange, and a tabbed history of activity, tasks, calls, deals and email.
 - designer-profile (DesignerProfile): A creative’s public profile: cover and avatar with follow, hire and message, an about card that expands, details with skills that filter the case studies, and a case-study carousel.
+- resource-sidebar (ResourceSidebar): An icon rail of spaces beside a resizable panel of pages, a More menu and collections, which hides with [ and floats over the page on a narrow screen.
+- task-table (TaskTable): A project tracker section with search (⌘K), filters, sort and Overview, List and Table views of tasks grouped by label, assignee, status, parent or priority, each group paged.
 - social-overview (SocialOverview): A social media page with a card per channel, revenue over time, the audience breakdown, a week of scheduled posts and each post's insights.
 - social-dashboard (SocialDashboard): A social channels dashboard: today's tally on a goal gauge, audience growth with engagement lines, the busiest hours, and the audience by age and country.
 - workforce-showcase (WorkforceShowcase): A landing section that introduces AI agents with a featured agent card between a faded neighbour and an empty slot, over a heading and a call to action.
