@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 199 components and 30 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 203 components and 30 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -94,10 +94,14 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - theme-toggle (ThemeToggle): A two-way Light and Dark picker with a sliding thumb, as icons or as words.
 - segmented-control (SegmentedControl): One choice from a few options side by side, with a thumb that slides under the chosen one, for views, periods and modes.
 - toggle-group (ToggleGroup, ToggleGroupItem): A toolbar of toggle buttons, either several on at once (bold, italic) or one at a time (alignment), with arrow-key navigation.
-- slider (Slider): Picks a number or a range by dragging thumbs along a track, with marks, a value bubble and an optional histogram for range filters.
+- slider (Slider): Picks a number or a range by dragging along a track, with marks, a value bubble, a histogram for range filters, an elastic feel, and inset, fluid and wave looks.
 - select (Select): A button that opens a list of options and shows the one picked, with groups, descriptions, a placeholder and form support.
 - multi-select (MultiSelect): A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.
 - color-picker (ColorPicker, colorPickerToHex, colorPickerFormat, colorPickerParse): Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
+- ruler-slider (RulerSlider): Picks a precise number on a tape measure that slides under a fixed needle, with momentum, a rolling readout and a unit.
+- wheel-picker (WheelPicker): Picks one option on a turning 3D drum, like a phone's date wheels, by flick, scroll, tap, keys or typing.
+- arc-picker (ArcPicker): Picks one option from a short list laid along a curve that you drag or scroll like a dial, with brackets around the choice.
+- color-swatches (ColorSwatches): Picks one colour from a small palette of swatches, such as a product's finishes, with a ring that hops to the choice.
 
 ### Date and time
 
