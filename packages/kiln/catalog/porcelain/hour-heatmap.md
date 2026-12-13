@@ -1,0 +1,100 @@
+# Hour heatmap
+
+Porcelain theme · Charts · component · ported from Panelo UI (MIT)
+
+Counts per hour of each day as a grid, by day, week, month or year, with a forecast for hours still to come and a table view.
+
+```tsx
+import { HourHeatmap } from "@kiln/ui/porcelain";
+```
+
+Search words: punch card, hour by day heatmap, time of day heatmap, traffic heatmap, busiest hours, weekly heatmap, matrix heatmap.
+
+## Example
+
+```tsx
+import { HourHeatmap, type HourHeatmapPoint } from "@kiln/ui/porcelain";
+
+/* Hour heatmap: visits to a shop's website each hour; the hours after 3:40 pm on December 12, 2026 are its forecast. */
+const VISITS_NOW = "2026-12-12T15:40";
+
+const VISITS: HourHeatmapPoint[] = Array.from({ length: 36 * 24 }, (_, i) => {
+  const at = new Date(Date.UTC(2026, 10, 7) + i * 3_600_000);
+  const weekend = at.getUTCDay() === 0 || at.getUTCDay() === 6;
+  const daytime = Math.exp(-((at.getUTCHours() - 14) ** 2) / 18);
+  const busy = 0.6 + ((Math.floor(i / 24) * 7) % 9) / 10; // some days are busier than others
+  return { time: at.toISOString().slice(0, 16), value: Math.round(((weekend ? 34 : 72) * daytime + 3 + ((i * 37) % 11)) * busy) };
+});
+
+export default function HourHeatmapExample() {
+  return (
+    <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
+      <HourHeatmap title="Store visits" description="Each hour, local time" points={VISITS} now={VISITS_NOW} hours={[6, 23]} />
+    </div>
+  );
+}
+```
+
+## API
+
+### HourHeatmap
+
+`HourHeatmap(props: HourHeatmapProps)`. Defaults: `defaultPeriod = "week"`, `weekDays = 14`, `weekStartsOn = 1`, `slotMinutes = 10`, `defaultTable = false`, `unit = { one: "visit", other: "visits" }`, `emptyLabel = "No activity yet"`, `locale = "en-US"`, `className = ""`.
+
+```ts
+export interface HourHeatmapProps extends Omit<ComponentProps<"div">, "children" | "title"> {
+  /** Hourly (or finer) values. Finer points unlock the day view, split into ten-minute slots. */
+  points: HourHeatmapPoint[];
+  /** Cells after the one holding this time read as forecast, in grey, e.g. "2026-12-11T15:00". */
+  now?: string;
+  /** First and last hour of the day shown, e.g. [8, 19] for 8 am to 7 pm. Defaults to the hours the data covers. */
+  hours?: [number, number];
+  /** The periods offered, in order (default day, week, month and year; day only with finer than hourly points). */
+  periods?: HourHeatmapPeriod[];
+  /** The period shown, when you control it. */
+  period?: HourHeatmapPeriod;
+  /** The period at first when uncontrolled (default "week"). */
+  defaultPeriod?: HourHeatmapPeriod;
+  /** Called with the new period when someone switches. */
+  onPeriodChange?: (period: HourHeatmapPeriod) => void;
+  /** Days across the week view: 7, or 14 (default) for two weeks. */
+  weekDays?: 7 | 14;
+  /** The first day of a week: 0 for Sunday or 1 for Monday (default). */
+  weekStartsOn?: 0 | 1;
+  /** Minutes in a day view slot (default 10). */
+  slotMinutes?: number;
+  /** Shows the numbers as a table instead of the grid, when you control it. */
+  table?: boolean;
+  /** The table at first when uncontrolled (default false). */
+  defaultTable?: boolean;
+  /** Called when someone switches between the grid and the table. */
+  onTableChange?: (table: boolean) => void;
+  /** Nouns for the value (default visit, visits). */
+  unit?: { one: string; other: string };
+  /** Formats a value in tooltips, the table and the spoken labels (default 1,284). */
+  format?: (value: number) => string;
+  /** Heading above the grid, e.g. "Visits by hour". */
+  title?: string;
+  /** Under the title, e.g. "All pages, local time". */
+  description?: string;
+  /** Names the grid for screen readers, e.g. "Visits by hour". Defaults to the title. */
+  label?: string;
+  /** Shown instead of the grid when there are no points (default "No activity yet"). */
+  emptyLabel?: string;
+  /** Locale for dates, hours and numbers, e.g. "en-GB" (default "en-US"). */
+  locale?: string;
+}
+```
+
+### Types
+
+```ts
+export interface HourHeatmapPoint {
+  /** When, as wall-clock time in the zone you want to show, e.g. "2026-12-08T14:00" (or with a zone, read as UTC). */
+  time: string;
+  /** How much happened then, e.g. 312 visits. Points in the same hour (or slot) add up. */
+  value: number;
+}
+```
+
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/hour-heatmap.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/charts/hour-heatmap` in the playground.
