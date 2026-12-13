@@ -194,3 +194,7 @@ export * from "./text-entry/shortcut-recorder.js";
 export * from "./text-entry/signature-pad.js";
 export * from "./text-entry/textarea.js";
 export * from "./text-entry/time-input.js";
+export * from "./choice/ruler-slider.js";
+export * from "./choice/wheel-picker.js";
+export * from "./choice/arc-picker.js";
+export * from "./choice/color-swatches.js";
