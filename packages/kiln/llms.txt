@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 125 components and 18 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 135 components and 18 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -86,6 +86,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### Overlays
 
+- lightbox (Lightbox): A grid of thumbnails that grow into a full-screen viewer with captions, paging, swipes and zoom.
 - popover (Popover): A small panel anchored to a button, for a quick choice or a short form, that hands focus back when it closes.
 - tooltip (Tooltip): A short hint with an optional shortcut that appears on hover or keyboard focus.
 - dialog (Dialog): A modal window with a title, a scrolling body and footer actions, for a focused task such as a short form.
@@ -126,6 +127,13 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - filter-toolbar (FilterToolbar, filterToolbarSummary): The bar above a list or table with search, filter chips, an add-filter menu, sort and view controls and a result count.
 - json-viewer (JsonViewer, jsonViewerPath, jsonViewerBranches): A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.
 - tree-table (TreeTable): A table whose rows nest, with expand and collapse, indentation guides, sorting within each level and selection that cascades.
+- carousel (Carousel): A slideshow you can swipe, flick or step through, as a row of slides or a turning 3D cylinder, with dots and optional autoplay.
+- swipe-deck (SwipeDeck): A stack of cards you swipe left or right, or decide with buttons and arrow keys, with undo.
+- image-compare (ImageCompare): Two images stacked with a divider you drag, or move with the arrow keys, to compare before and after.
+- bookshelf (Bookshelf): A row of book spines where picking one slides it off the shelf and turns it to show its cover.
+- project-folder (ProjectFolder): A folder whose files fan out on hover and fly into an overlay showing them all when pressed.
+- card-folder (CardFolder): A payment card in a sleeve that lifts out when pressed, with an eye button to show the full number and code.
+- masonry (Masonry): A feed of cards in columns that loads more as you near the end, with loading, error and empty states.
 
 ### Charts
 
@@ -157,6 +165,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - citations (CitationsFavicon, CitationsMarker, CitationsStack, Citations): Numbered source markers for an AI answer that preview their source, with the list of sources underneath.
 - context-meter (ContextMeter): Shows how full an AI chat's context window is, what fills it, and warns with an offer to compact near the limit.
 - voice-orb (VoiceOrb): An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
+- image-generation (ImageGeneration): A placeholder for an image a model is making, with a moving dot field, a status line and the prompt.
 
 ### AI agents
 
@@ -184,6 +193,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 - confetti (Confetti, useConfetti, fireConfetti, clearConfetti, CONFETTI_COLORS): A burst from a button or two cannons from the corners, kept inside its box; a quiet sparkle under reduced motion.
 - content-resolve (ContentResolve): Shows content as skeleton bars in their real places while it is made, then wipes each piece in under a soft light.
+- card-dealer (CardDealer): A card table with a face-down deck, a fanned hand and a pile, where cards arc between zones as you deal and play them.
 
 ### Blocks (`@kiln/ui/porcelain/blocks`)
 

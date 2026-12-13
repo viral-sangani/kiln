@@ -225,6 +225,7 @@ Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
 
 Layers over the page: dialogs, alert dialogs, drawers, bottom sheets, a command palette, menus, hover cards, popovers, tooltips.
 
+- [Lightbox](lightbox.md) (Lightbox): A grid of thumbnails that grow into a full-screen viewer with captions, paging, swipes and zoom.
 - [Popover](popover.md) (Popover): A small panel anchored to a button, for a quick choice or a short form, that hands focus back when it closes.
 - [Tooltip](tooltip.md) (Tooltip): A short hint with an optional shortcut that appears on hover or keyboard focus.
 - [Dialog](dialog.md) (Dialog): A modal window with a title, a scrolling body and footer actions, for a focused task such as a short form.
@@ -269,6 +270,13 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 - [Filter toolbar](filter-toolbar.md) (FilterToolbar, filterToolbarSummary): The bar above a list or table with search, filter chips, an add-filter menu, sort and view controls and a result count.
 - [JSON viewer](json-viewer.md) (JsonViewer, jsonViewerPath, jsonViewerBranches): A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.
 - [Tree table](tree-table.md) (TreeTable): A table whose rows nest, with expand and collapse, indentation guides, sorting within each level and selection that cascades.
+- [Carousel](carousel.md) (Carousel): A slideshow you can swipe, flick or step through, as a row of slides or a turning 3D cylinder, with dots and optional autoplay.
+- [Swipe deck](swipe-deck.md) (SwipeDeck): A stack of cards you swipe left or right, or decide with buttons and arrow keys, with undo.
+- [Image compare](image-compare.md) (ImageCompare): Two images stacked with a divider you drag, or move with the arrow keys, to compare before and after.
+- [Bookshelf](bookshelf.md) (Bookshelf): A row of book spines where picking one slides it off the shelf and turns it to show its cover.
+- [Project folder](project-folder.md) (ProjectFolder): A folder whose files fan out on hover and fly into an overlay showing them all when pressed.
+- [Card folder](card-folder.md) (CardFolder): A payment card in a sleeve that lifts out when pressed, with an eye button to show the full number and code.
+- [Masonry](masonry.md) (Masonry): A feed of cards in columns that loads more as you near the end, with loading, error and empty states.
 
 ### Charts
 
@@ -304,6 +312,7 @@ Pieces of AI chat and generation screens: the prompt box, messages, streaming te
 - [Citations](citations.md) (CitationsFavicon, CitationsMarker, CitationsStack, Citations): Numbered source markers for an AI answer that preview their source, with the list of sources underneath.
 - [Context meter](context-meter.md) (ContextMeter): Shows how full an AI chat's context window is, what fills it, and warns with an offer to compact near the limit.
 - [Voice orb](voice-orb.md) (VoiceOrb): An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
+- [Image generation](image-generation.md) (ImageGeneration): A placeholder for an image a model is making, with a moving dot field, a status line and the prompt.
 
 ### AI agents
 
@@ -337,6 +346,7 @@ Moments of motion: confetti, reveal effects.
 
 - [Confetti](confetti.md) (Confetti, useConfetti, fireConfetti, clearConfetti, CONFETTI_COLORS): A burst from a button or two cannons from the corners, kept inside its box; a quiet sparkle under reduced motion.
 - [Content resolve](content-resolve.md) (ContentResolve): Shows content as skeleton bars in their real places while it is made, then wipes each piece in under a soft light.
+- [Card dealer](card-dealer.md) (CardDealer): A card table with a face-down deck, a fanned hand and a pile, where cards arc between zones as you deal and play them.
 
 ### Blocks
 
