@@ -132,6 +132,8 @@ const SPRINGS = { "420/34": "glide", "520/34": "snap", "600/18": "wobble" };
 const REWRITTEN = {
   "overlays/tooltip.tsx":
     "rebuilt on Floating UI in a layer that mounts where useLayerHost says, so a parent's overflow or stacking context can't clip it and it works inside a modal dialog; the tip follows the side it lands on.",
+  "data-display/rolling-number.tsx":
+    "beUI's and Arc's number effects folded in: a digit roll on the reels Slot text uses (core/text-effects), a count-up the first time it scrolls into view, and masked digits that roll in when revealed.",
 };
 
 /** Per-file edits: colours that are not tokens upstream, upstream names in sample text, and fixes. Each `from` must
@@ -758,7 +760,8 @@ const exportsOf = (rel) =>
     type: m[1] === "type" || m[1] === "interface",
   }));
 const owners = new Map();
-for (const { rel } of rows) for (const { name } of exportsOf(rel)) owners.set(name, [...(owners.get(name) ?? []), rel]);
+// Rewritten components still own their names (quantity-stepper.tsx's RollingNumber yields to rolling-number.tsx).
+for (const rel of [...rows.map((row) => row.rel), ...Object.keys(REWRITTEN)]) for (const { name } of exportsOf(rel)) owners.set(name, [...(owners.get(name) ?? []), rel]);
 const collisions = [];
 const barrelLines = rows.map(({ rel }) => {
   const spec = `./${rel.replace(/\.tsx$/, ".js")}`;
