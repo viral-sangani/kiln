@@ -8,6 +8,7 @@ export * from "./build-health.js";
 export * from "./chat-panel.js";
 export * from "./customer-summary.js";
 export * from "./data-tests.js";
+export * from "./dispatch-board.js";
 export * from "./error-budget.js";
 export * from "./planner-calendar.js";
 export * from "./profit-and-loss.js";
