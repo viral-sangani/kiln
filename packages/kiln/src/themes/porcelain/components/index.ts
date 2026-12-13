@@ -1,10 +1,25 @@
 // Every Porcelain component, one module each, so bundlers can drop what you don't import. Add a line for each new
 // module. scripts/port-uistacks.mjs rewrites only the lines of the components it ports.
+export * from "./actions/add-to-cart.js";
+export * from "./actions/back-to-top.js";
 export * from "./actions/bell-button.js";
+export * from "./actions/bookmark-button.js";
 export * from "./actions/button.js";
+export * from "./actions/clap-button.js";
 export * from "./actions/copy-button.js";
+export * from "./actions/download-button.js";
+export * from "./actions/follow-button.js";
 export * from "./actions/icon-button.js";
+export * from "./actions/like-button.js";
+export * from "./actions/lock-toggle.js";
+export * from "./actions/mute-toggle.js";
+export * from "./actions/pin-button.js";
+export * from "./actions/refresh-button.js";
+export * from "./actions/resend-button.js";
+export * from "./actions/send-button.js";
+export * from "./actions/share-button.js";
 export * from "./actions/split-button.js";
+export * from "./actions/upvote-button.js";
 export * from "./ai-agents/agent-activity.js";
 export * from "./ai-agents/approval-request.js";
 export * from "./ai-agents/file-diff.js";
@@ -69,6 +84,7 @@ export * from "./date-time/calendar.js";
 export * from "./date-time/date-picker.js";
 export * from "./date-time/date-range-picker.js";
 export * from "./date-time/time-picker.js";
+export * from "./effects/click-burst.js";
 export * from "./effects/confetti.js";
 export * from "./effects/content-resolve.js";
 export * from "./feedback/alert-banner.js";
