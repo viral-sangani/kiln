@@ -1,0 +1,226 @@
+/*
+ * Kiln · Liquid Glass tokens: the values of Kiln's token vocabulary for this theme.
+ *
+ * Glass is a translucent material. Surfaces (panel, float, inset, tint, rails, lines, washes) carry alpha, so what
+ * sits behind them glows through, and material.css adds the blur, saturation, lit edges and sheen. Text stays AA
+ * because every surface is opaque enough over the backdrops this theme supports:
+ *
+ *   Light: any backdrop with OKLCH lightness >= 0.70 (any hue, chroma up to 0.2), white included.
+ *   Dark:  any backdrop with OKLCH lightness <= 0.45 (any hue, chroma up to 0.2), black included.
+ *
+ * `pnpm check:contrast` composites every surface over a grid of backdrops across that range and checks the worst
+ * one. A photo or brand colour outside it belongs behind bg-page, or turn on reduced transparency.
+ *
+ * Light is the default; a `dark` class on any ancestor (usually <html>) switches the subtree. Override any token
+ * after importing @kiln/ui/glass/styles.css. Tokens named --kiln-glass-* are this theme's material dials: they are
+ * read only by material.css, not mapped to utilities.
+ */
+
+:root {
+  /* Surfaces, back to front. The page is opaque; everything above it is glass. */
+  --kiln-page: oklch(0.958 0.012 255); /* app background, under the ambient light */
+  --kiln-backdrop: oklch(0.94 0.016 258); /* area behind a group of panels */
+  --kiln-panel: oklch(0.995 0.004 255 / 0.76); /* cards, fields, sheets: frosted glass */
+  --kiln-float: oklch(0.99 0.005 255 / 0.85); /* menus and popovers: denser glass */
+  --kiln-inset: oklch(0.42 0.03 258 / 0.06); /* sunken area inside a panel: a shadowed well */
+  --kiln-tint: oklch(0.42 0.03 258 / 0.085); /* neutral control fill, hover wells */
+  --kiln-rail: oklch(0.42 0.03 258 / 0.13); /* tracks for bars, sliders, meters */
+  --kiln-rail-strong: oklch(0.42 0.03 258 / 0.24); /* off-state tracks, emphasised rails */
+
+  /* Ink (text and glyphs): a cool near-black, so it reads on any tint the glass picks up */
+  --kiln-ink: oklch(0.2 0.02 262);
+  --kiln-ink-muted: oklch(0.39 0.025 260); /* secondary text */
+  --kiln-ink-faint: oklch(0.45 0.025 258); /* hints and placeholders */
+
+  /* Lines: translucent, so they take the colour of what is behind them */
+  --kiln-line: oklch(0.42 0.03 258 / 0.17); /* control outlines, dividers */
+  --kiln-line-soft: oklch(0.42 0.03 258 / 0.11); /* outline buttons, subtle separators */
+  --kiln-line-faint: oklch(0.42 0.03 258 / 0.09); /* hairlines on floating layers */
+
+  /* Signal: selection, focus and the first data series. Nothing else. A clear system blue.
+     Turn --kiln-signal-hue (a plain number of degrees, 0 to 360, no unit) to re-hue all of it. Every hue stays AA:
+     the lightness and chroma below leave room for the hues that sRGB cannot show at full chroma (teal and green
+     clip lighter). After a change, `pnpm check:contrast --theme glass --hue <deg>`. */
+  --kiln-signal-hue: 252;
+  --kiln-signal: oklch(0.53 0.17 var(--kiln-signal-hue));
+  --kiln-signal-wash: oklch(0.6 0.15 var(--kiln-signal-hue) / 0.13);
+  --kiln-signal-ink: oklch(0.41 0.15 calc(var(--kiln-signal-hue) + 3));
+
+  /* Status: a solid, a translucent wash and an ink that reads on the wash */
+  --kiln-positive: oklch(0.6 0.15 152);
+  --kiln-positive-wash: oklch(0.62 0.15 152 / 0.12);
+  --kiln-positive-ink: oklch(0.43 0.11 152);
+  --kiln-caution: oklch(0.65 0.145 66);
+  --kiln-caution-wash: oklch(0.7 0.15 70 / 0.11);
+  --kiln-caution-ink: oklch(0.46 0.1 62);
+  --kiln-critical: oklch(0.58 0.2 25);
+  --kiln-critical-wash: oklch(0.6 0.2 25 / 0.11);
+  --kiln-critical-ink: oklch(0.48 0.18 26);
+  --kiln-critical-solid: oklch(0.53 0.21 27);
+
+  /* Contrast: smoked glass for primary buttons and tooltips */
+  --kiln-contrast: oklch(0.23 0.02 262 / 0.92);
+  --kiln-on-contrast: oklch(1 0 0);
+  --kiln-button-primary-fill: linear-gradient(180deg, oklch(0.33 0.025 262 / 0.93) 0%, oklch(0.22 0.02 262 / 0.95) 100%);
+
+  /* Spotlight: a dark feature surface that stays dark in both modes */
+  --kiln-spotlight: oklch(0.21 0.025 266);
+  --kiln-on-spotlight: oklch(1 0 0);
+  --kiln-scrim: oklch(0.28 0.03 260 / 0.3); /* light, because material.css also blurs what it covers */
+  --kiln-shade: oklch(0.3 0.04 262); /* the cool colour glass casts shadows in */
+  --kiln-glint: oklch(1 0 0); /* the light on a glass edge */
+
+  /* AI: generated content and model activity */
+  --kiln-ai: oklch(0.52 0.19 300);
+  --kiln-ai-wash: oklch(0.6 0.16 300 / 0.12);
+  --kiln-ai-ink: oklch(0.45 0.18 300);
+  --kiln-ai-from: oklch(0.66 0.15 285);
+  --kiln-ai-to: oklch(0.55 0.19 315);
+
+  /* Data visualisation: the accent first, then coral, teal, ochre and orchid, checked like Porcelain's. Series 1 is
+     the accent at full colour while its hue sits in 177 to 335 (cyan, blue, violet, magenta). Outside that arc (red,
+     orange, amber, green) the accent would read as coral, above all to protan and deutan eyes, so series 1 steps to a
+     deep tone in Light and a pale one in Dark and stays apart by lightness. The clamp() is that step. */
+  --kiln-viz-1: oklch(calc(0.4 + 0.13 * clamp(0, min(var(--kiln-signal-hue) - 176, 336 - var(--kiln-signal-hue)) * 100, 1)) calc(0.12 + 0.05 * clamp(0, min(var(--kiln-signal-hue) - 176, 336 - var(--kiln-signal-hue)) * 100, 1)) var(--kiln-signal-hue));
+  --kiln-viz-2: oklch(0.58 0.13 42);
+  --kiln-viz-3: oklch(0.56 0.1 190);
+  --kiln-viz-4: oklch(0.58 0.11 95);
+  --kiln-viz-5: oklch(0.55 0.13 330);
+
+  /* Code */
+  --kiln-code-keyword: oklch(0.47 0.17 300);
+  --kiln-code-string: oklch(0.46 0.11 155);
+
+  /* Elevation. Glass has two edges: a lit inner rim (glint, brightest on top) and a thin cool outer line, then a
+     soft shadow cast in the shade colour. */
+  --kiln-shadow-resting: inset 0 1px 0 oklch(1 0 0 / 0.9), inset 0 0 0 1px oklch(1 0 0 / 0.42), inset 0 -1px 0 oklch(0.3 0.04 262 / 0.05), 0 0 0 0.5px oklch(0.3 0.04 262 / 0.16), 0 1px 2px oklch(0.3 0.04 262 / 0.06), 0 12px 32px -12px oklch(0.3 0.04 262 / 0.24);
+  --kiln-shadow-floating: inset 0 1px 0 oklch(1 0 0 / 0.95), inset 0 0 0 1px oklch(1 0 0 / 0.5), 0 0 0 0.5px oklch(0.3 0.04 262 / 0.18), 0 4px 10px -2px oklch(0.3 0.04 262 / 0.08), 0 20px 44px -12px oklch(0.3 0.04 262 / 0.3), 0 44px 88px -28px oklch(0.3 0.04 262 / 0.22);
+  --kiln-shadow-control: inset 0 0 0 1px var(--kiln-line), inset 0 1px 0 oklch(1 0 0 / 0.6);
+  --kiln-shadow-hairline: inset 0 1px 0 oklch(1 0 0 / 0.6), 0 0 0 1px var(--kiln-line-faint);
+  --kiln-shadow-button: inset 0 1px 0 oklch(1 0 0 / 0.95), inset 0 0 0 1px oklch(1 0 0 / 0.45), inset 0 -1px 1px oklch(0.3 0.04 262 / 0.06), 0 0 0 0.5px oklch(0.3 0.04 262 / 0.18), 0 2px 6px -2px oklch(0.3 0.04 262 / 0.16);
+  --kiln-shadow-button-primary: inset 0 1px 0 oklch(1 0 0 / 0.24), inset 0 0 0 1px oklch(1 0 0 / 0.08), 0 1px 2px oklch(0.3 0.04 262 / 0.2), 0 8px 18px -8px oklch(0.3 0.04 262 / 0.45);
+
+  /* Shape: glass is soft. Every radius scales with one dial: 1 is the default, 0 is square. */
+  --kiln-roundness: 1;
+  --kiln-radius-micro: calc(2px * var(--kiln-roundness));
+  --kiln-radius-mini: calc(5px * var(--kiln-roundness));
+  --kiln-radius-key: calc(7px * var(--kiln-roundness));
+  --kiln-radius-chip: calc(10px * var(--kiln-roundness));
+  --kiln-radius-control-xs: calc(10px * var(--kiln-roundness));
+  --kiln-radius-control-sm: calc(12px * var(--kiln-roundness));
+  --kiln-radius-control: calc(14px * var(--kiln-roundness));
+  --kiln-radius-control-lg: calc(18px * var(--kiln-roundness));
+  --kiln-radius-menu: calc(18px * var(--kiln-roundness));
+  --kiln-radius-nested: calc(20px * var(--kiln-roundness));
+  --kiln-radius-panel: calc(24px * var(--kiln-roundness));
+  --kiln-radius-panel-lg: calc(30px * var(--kiln-roundness));
+
+  /* Motion (CSS side; the Motion springs live in @kiln/ui). A long, liquid settle. */
+  --kiln-duration-instant: 100ms;
+  --kiln-duration-fast: 150ms;
+  --kiln-duration-base: 220ms;
+  --kiln-duration-slow: 320ms;
+  --kiln-ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --kiln-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Material dials, read by material.css only */
+  --kiln-glass-blur: 22px; /* cards, sheets and sticky bars */
+  --kiln-glass-blur-float: 30px; /* menus, popovers and dialogs */
+  --kiln-glass-blur-control: 14px; /* buttons and fields */
+  --kiln-glass-blur-scrim: 6px; /* what a dialog's scrim does to the page behind it */
+  --kiln-glass-saturate: 180%; /* how much colour the glass pulls from behind it */
+  --kiln-glass-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.42) 0%, oklch(1 0 0 / 0) 42%), radial-gradient(120% 70% at 100% 100%, oklch(1 0 0 / 0.16) 0%, oklch(1 0 0 / 0) 60%); /* light falling on the top edge, and its refraction at the far corner */
+  --kiln-glass-ambient: radial-gradient(62% 58% at 6% 0%, oklch(0.86 0.09 250 / 0.7) 0%, oklch(0.86 0.09 250 / 0) 100%), radial-gradient(52% 50% at 100% 12%, oklch(0.88 0.08 318 / 0.55) 0%, oklch(0.88 0.08 318 / 0) 100%), radial-gradient(60% 55% at 62% 108%, oklch(0.9 0.08 186 / 0.55) 0%, oklch(0.9 0.08 186 / 0) 100%); /* the coloured light glass refracts, painted on bg-page and bg-backdrop; set to none for a flat page */
+  --kiln-glass-panel-solid: oklch(0.995 0.004 255); /* panel without its alpha: glyphs cut out of a fill (text-panel) */
+}
+
+.dark {
+  --kiln-page: oklch(0.17 0.02 268);
+  --kiln-backdrop: oklch(0.155 0.022 268);
+  --kiln-panel: oklch(0.26 0.02 266 / 0.66);
+  --kiln-float: oklch(0.25 0.02 266 / 0.8);
+  --kiln-inset: oklch(0.08 0.02 266 / 0.22);
+  --kiln-tint: oklch(1 0 0 / 0.075);
+  --kiln-rail: oklch(1 0 0 / 0.12);
+  --kiln-rail-strong: oklch(1 0 0 / 0.2);
+
+  --kiln-ink: oklch(0.965 0.005 260);
+  --kiln-ink-muted: oklch(0.81 0.012 260);
+  --kiln-ink-faint: oklch(0.77 0.014 260);
+
+  --kiln-line: oklch(1 0 0 / 0.15);
+  --kiln-line-soft: oklch(1 0 0 / 0.1);
+  --kiln-line-faint: oklch(1 0 0 / 0.1);
+
+  --kiln-signal: oklch(0.63 0.15 calc(var(--kiln-signal-hue) + 4));
+  --kiln-signal-wash: oklch(0.66 0.15 var(--kiln-signal-hue) / 0.2);
+  --kiln-signal-ink: oklch(0.85 0.09 calc(var(--kiln-signal-hue) - 4));
+
+  --kiln-positive: oklch(0.8 0.13 155);
+  --kiln-positive-wash: oklch(0.8 0.13 155 / 0.15);
+  --kiln-positive-ink: oklch(0.87 0.11 155);
+  --kiln-caution: oklch(0.81 0.14 78);
+  --kiln-caution-wash: oklch(0.81 0.14 78 / 0.15);
+  --kiln-caution-ink: oklch(0.87 0.11 80);
+  --kiln-critical: oklch(0.71 0.17 22);
+  --kiln-critical-wash: oklch(0.71 0.17 22 / 0.17);
+  --kiln-critical-ink: oklch(0.8 0.12 22);
+  --kiln-critical-solid: oklch(0.6 0.2 25);
+
+  --kiln-contrast: oklch(0.96 0.006 255 / 0.93);
+  --kiln-on-contrast: oklch(0.17 0.02 268);
+  --kiln-button-primary-fill: linear-gradient(180deg, oklch(0.99 0.004 255 / 0.95) 0%, oklch(0.9 0.01 255 / 0.93) 100%);
+
+  --kiln-spotlight: oklch(0.21 0.026 268);
+  --kiln-scrim: oklch(0.05 0.01 265 / 0.5);
+  --kiln-shade: oklch(0 0 0);
+
+  --kiln-ai: oklch(0.76 0.12 300);
+  --kiln-ai-wash: oklch(0.72 0.14 300 / 0.2);
+  --kiln-ai-ink: oklch(0.85 0.09 300);
+  --kiln-ai-from: oklch(0.62 0.15 285);
+  --kiln-ai-to: oklch(0.8 0.11 315);
+
+  --kiln-viz-1: oklch(calc(0.84 - 0.14 * clamp(0, min(var(--kiln-signal-hue) - 176, 336 - var(--kiln-signal-hue)) * 100, 1)) calc(0.12 + 0.01 * clamp(0, min(var(--kiln-signal-hue) - 176, 336 - var(--kiln-signal-hue)) * 100, 1)) var(--kiln-signal-hue));
+  --kiln-viz-2: oklch(0.66 0.115 50);
+  --kiln-viz-3: oklch(0.7 0.105 190);
+  --kiln-viz-4: oklch(0.74 0.11 95);
+  --kiln-viz-5: oklch(0.7 0.12 330);
+
+  --kiln-code-keyword: oklch(0.84 0.09 300);
+  --kiln-code-string: oklch(0.86 0.11 155);
+
+  --kiln-shadow-resting: inset 0 1px 0 oklch(1 0 0 / 0.17), inset 0 0 0 1px oklch(1 0 0 / 0.09), inset 0 -1px 0 oklch(0 0 0 / 0.2), 0 0 0 0.5px oklch(0 0 0 / 0.55), 0 14px 34px -12px oklch(0 0 0 / 0.55);
+  --kiln-shadow-floating: inset 0 1px 0 oklch(1 0 0 / 0.2), inset 0 0 0 1px oklch(1 0 0 / 0.11), 0 0 0 0.5px oklch(0 0 0 / 0.6), 0 4px 10px oklch(0 0 0 / 0.3), 0 22px 48px -12px oklch(0 0 0 / 0.55), 0 44px 88px -24px oklch(0 0 0 / 0.45);
+  --kiln-shadow-control: inset 0 0 0 1px var(--kiln-line), inset 0 1px 0 oklch(1 0 0 / 0.06);
+  --kiln-shadow-hairline: inset 0 1px 0 oklch(1 0 0 / 0.1), 0 0 0 1px var(--kiln-line-faint);
+  --kiln-shadow-button: inset 0 1px 0 oklch(1 0 0 / 0.18), inset 0 0 0 1px oklch(1 0 0 / 0.1), inset 0 -1px 1px oklch(0 0 0 / 0.2), 0 0 0 0.5px oklch(0 0 0 / 0.5), 0 2px 8px -2px oklch(0 0 0 / 0.45);
+  --kiln-shadow-button-primary: inset 0 1px 0 oklch(1 0 0), inset 0 -1px 1px oklch(0 0 0 / 0.14), 0 0 0 0.5px oklch(0 0 0 / 0.4), 0 8px 20px -8px oklch(0 0 0 / 0.6);
+
+  --kiln-glass-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.06) 0%, oklch(1 0 0 / 0) 40%), radial-gradient(120% 70% at 100% 100%, oklch(1 0 0 / 0.03) 0%, oklch(1 0 0 / 0) 60%);
+  --kiln-glass-ambient: radial-gradient(62% 58% at 6% 0%, oklch(0.42 0.12 258 / 0.6) 0%, oklch(0.42 0.12 258 / 0) 100%), radial-gradient(52% 50% at 100% 12%, oklch(0.38 0.13 312 / 0.5) 0%, oklch(0.38 0.13 312 / 0) 100%), radial-gradient(60% 55% at 62% 108%, oklch(0.4 0.09 190 / 0.45) 0%, oklch(0.4 0.09 190 / 0) 100%);
+  --kiln-glass-panel-solid: oklch(0.27 0.02 266);
+
+  color-scheme: dark;
+}
+
+/* Reduced transparency: the same colours, frosted solid. material.css also drops the blur, sheen and ambient light. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --kiln-panel: oklch(0.995 0.004 255);
+    --kiln-float: oklch(0.995 0.004 255);
+    --kiln-inset: oklch(0.965 0.008 258);
+    --kiln-contrast: oklch(0.23 0.02 262);
+    --kiln-button-primary-fill: linear-gradient(180deg, oklch(0.33 0.025 262) 0%, oklch(0.22 0.02 262) 100%);
+    --kiln-scrim: oklch(0.2 0.03 260 / 0.55);
+  }
+
+  .dark {
+    --kiln-panel: oklch(0.255 0.02 266);
+    --kiln-float: oklch(0.285 0.02 266);
+    --kiln-inset: oklch(0.2 0.02 266);
+    --kiln-contrast: oklch(0.96 0.006 255);
+    --kiln-button-primary-fill: linear-gradient(180deg, oklch(0.99 0.004 255) 0%, oklch(0.9 0.01 255) 100%);
+    --kiln-scrim: oklch(0 0 0 / 0.7);
+  }
+}

@@ -33,6 +33,7 @@ import { statsPagesDemos } from "./stats-pages";
 import { siteBlocksDemos } from "./site-blocks";
 import { contentBlocksDemos } from "./content-blocks";
 import { authStatesDemos } from "./auth-states";
+import { analyticsDashboardDemos } from "./analytics-dashboard";
 
 /** Every Porcelain component and block, one demo each. */
 export const porcelainDemos: Demo[] = [
@@ -69,4 +70,5 @@ export const porcelainDemos: Demo[] = [
   ...siteBlocksDemos,
   ...contentBlocksDemos,
   ...authStatesDemos,
+  ...analyticsDashboardDemos,
 ];

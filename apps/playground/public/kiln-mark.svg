@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 129.1 98" role="img" aria-labelledby="t">
+  <title id="t">Kiln</title>
+  <!-- Kiln's mark: a stem, and two arms whose curved inner edges meet in a point just short of it. Fill is white for
+       rust or dark grounds; inline the paths with fill="currentColor" to take the surrounding text colour. -->
+  <path fill="#fff" d="M0 0H33.3V98H0Z M80.5 0H129.1V34.1C123.15 40.48 79.32 47.34 40.3 48.7C63.23 41.92 80.5 25.62 80.5 0Z M80.5 98H129.1V64.5C122.11 57.84 78.46 50.2 41.3 50.2C63.24 55.24 80.5 73.81 80.5 98Z"/>
+</svg>

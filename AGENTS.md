@@ -2,7 +2,9 @@
 
 Kiln (`@kiln/ui`) is the owner's personal React component SDK, used across their side projects and built almost entirely by agents. It is MIT open source with a public GitHub repository (github.com/viral-sangani/kiln), but it is not published to npm or promoted: projects install it from a tarball with `kiln install`. Its job is to let an agent in any project find a ready-made component fast, so the catalog must always match the code.
 
-Components come in **themes**. A theme is one visual language: Porcelain today; more will follow as the owner names component libraries they like. A project uses one theme.
+Components come in **themes**. A theme is one visual language: Porcelain and Liquid Glass (`glass`) today; more will follow as the owner names component libraries they like. A project uses one theme.
+
+Liquid Glass wears Porcelain's components: one implementation, two looks. Each of its modules is an `export * from` Porcelain's, written by `packages/kiln/scripts/glass-modules.mjs`, so it has no code or demos of its own to keep up to date.
 
 ## Layout
 
@@ -55,6 +57,8 @@ pnpm shoot --url "http://localhost:5173/?theme=porcelain" --out <folder outside 
 
 - **Follow docs/design-system.md, Part 2.** One module per component with `"use client"` first. Props extend the native element, and the caller's `className` comes last. State comes in pairs (`value` / `defaultValue` / `onValueChange`). Shared axes are `variant`, `size`, `shape` and `tone`. Every prop gets a JSDoc line.
 - **Style only with token utilities** (src/core/theme.css). A new token gets a line in core/theme.css with a role comment, and a value in every theme's tokens.css; `packages/kiln/test/tokens.test.ts` enforces this.
+- **Liquid Glass follows Porcelain's list by itself.** `pnpm catalog` and the package build run `packages/kiln/scripts/glass-modules.mjs` first; `pnpm catalog:check` only reports drift.
+- **A theme that re-exports another's modules inherits their demos.** The catalog rewrites the import paths and theme name in each example, and marks the item as shared, so the CLI and llms.txt list it once. A `.tsx` demo of the theme's own with the same slug wins.
 - **Every component and block needs a demo** in `apps/playground/src/demos/<theme>/`, listed in that folder's `index.ts`. Files are named by category (`choice.tsx`) or, for a family ported together, by the family (`sliders.tsx`); search the folder for a component's name to find its demo. Each has:
   - a plain one-sentence `summary`;
   - at least three `keywords`: what people would search for instead of the name, such as synonyms and other libraries' names;

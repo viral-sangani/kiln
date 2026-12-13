@@ -1,0 +1,119 @@
+/*
+ * Kiln · Liquid Glass material. Imported by glass/styles.css after tokens.css.
+ *
+ * tokens.css makes the surfaces translucent and lights their edges (the shadow tokens carry the glint rims). This
+ * file adds what a token cannot: the backdrop blur and saturation behind glass surfaces, a sheen on their face, and
+ * the coloured ambient light on the page that the glass refracts. Every value comes from a token, and every rule
+ * hangs off one of Kiln's own utility classes, so nothing outside Kiln-styled markup is touched: no element, html or
+ * body selectors, no globals.
+ *
+ * The rules sit in @layer components, below Tailwind's utilities, so a className on a component (backdrop-blur-none,
+ * bg-none, bg-linear-to-b ...) still wins.
+ *
+ * Which classes are glass:
+ *   shadow-resting (cards, sheets) and sticky bars on panel, page, float or inset   --kiln-glass-blur
+ *   shadow-floating and bg-float (menus, popovers, dialogs)                        --kiln-glass-blur-float
+ *   shadow-button and shadow-control (secondary buttons, fields)                  --kiln-glass-blur-control
+ *   bg-scrim (behind dialogs and drawers)                                          --kiln-glass-blur-scrim
+ *   bg-page and bg-backdrop paint --kiln-glass-ambient                             (set it to none for a flat page)
+ */
+
+@layer components {
+  .shadow-resting,
+  .sticky:is(.bg-panel, .bg-page, .bg-float, .bg-inset) {
+    -webkit-backdrop-filter: blur(var(--kiln-glass-blur)) saturate(var(--kiln-glass-saturate));
+    backdrop-filter: blur(var(--kiln-glass-blur)) saturate(var(--kiln-glass-saturate));
+  }
+
+  .shadow-floating,
+  .bg-float {
+    -webkit-backdrop-filter: blur(var(--kiln-glass-blur-float)) saturate(var(--kiln-glass-saturate));
+    backdrop-filter: blur(var(--kiln-glass-blur-float)) saturate(var(--kiln-glass-saturate));
+  }
+
+  .shadow-button,
+  .shadow-control {
+    -webkit-backdrop-filter: blur(var(--kiln-glass-blur-control)) saturate(var(--kiln-glass-saturate));
+    backdrop-filter: blur(var(--kiln-glass-blur-control)) saturate(var(--kiln-glass-saturate));
+  }
+
+  .bg-scrim {
+    -webkit-backdrop-filter: blur(var(--kiln-glass-blur-scrim));
+    backdrop-filter: blur(var(--kiln-glass-blur-scrim));
+  }
+
+  /* Light on the face of a glass sheet: only on glass fills, never on a solid colour (a badge, a primary button). */
+  :is(.shadow-resting, .shadow-floating):is(.bg-panel, .bg-float),
+  .bg-float {
+    background-image: var(--kiln-glass-sheen);
+  }
+
+  /* The ambient light the glass picks up. After the sheen, so a page-coloured card (App shell's content area) keeps it. */
+  .bg-page,
+  .bg-backdrop {
+    background-image: var(--kiln-glass-ambient);
+  }
+}
+
+/* A glyph cut out of a fill (a check on a green dot) must stay solid: the panel colour without its alpha. A utility,
+   so it sits with text-panel and a state variant such as hover:text-ink still overrides it. */
+@layer utilities {
+  .text-panel {
+    color: var(--kiln-glass-panel-solid);
+  }
+}
+
+/* Reduced transparency: tokens.css makes the fills opaque; here the blur, sheen and ambient light go. The blur rules
+   are unlayered, so they also beat a blur a component asks for (a dialog's backdrop-blur-xs scrim): the reader's
+   setting wins. The sheen and ambient light stay in the layer, so a caller's own gradient still shows. */
+@media (prefers-reduced-transparency: reduce) {
+  .shadow-resting,
+  .shadow-floating,
+  .shadow-button,
+  .shadow-control,
+  .bg-float,
+  .bg-scrim,
+  [class*="bg-scrim/"],
+  .sticky:is(.bg-panel, .bg-page, .bg-float, .bg-inset) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @layer components {
+    :is(.shadow-resting, .shadow-floating):is(.bg-panel, .bg-float),
+    .bg-float,
+    .bg-page,
+    .bg-backdrop {
+      background-image: none;
+    }
+  }
+}
+
+/* Forced colours (Windows High Contrast): the system draws the colours, so the blur, sheen and ambient light go.
+   core/theme.css gives every theme the system-coloured edges and focus outlines that replace the box-shadows. */
+@media (forced-colors: active) {
+  .shadow-resting,
+  .shadow-floating,
+  .shadow-button,
+  .shadow-control,
+  .shadow-hairline,
+  .bg-float,
+  .bg-page,
+  .bg-backdrop,
+  .bg-scrim,
+  [class*="bg-scrim/"],
+  .sticky:is(.bg-panel, .bg-page, .bg-float, .bg-inset) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @layer components {
+    .shadow-resting,
+    .shadow-floating,
+    .bg-float,
+    .bg-page,
+    .bg-backdrop {
+      background-image: none;
+    }
+  }
+}

@@ -69,12 +69,13 @@ export default defineConfig({
   build: { chunkSizeWarningLimit: 4000 },
   resolve: {
     // "@kiln/ui" is the shared core; "@kiln/ui/<theme>[/blocks|/components/<group>/<name>|/styles.css|/theme.json]"
-    // maps onto src/themes/<theme>/..., so a new theme needs no change here.
+    // maps onto src/themes/<theme>/..., so a new theme needs no change here. Component modules resolve without an
+    // extension: Porcelain's are .tsx, Liquid Glass's are .ts shims that re-export Porcelain's.
     alias: fromDist
       ? []
       : [
           { find: /^@kiln\/ui$/, replacement: src("index.ts") },
-          { find: /^@kiln\/ui\/([\w-]+)\/components\/(.+)$/, replacement: src("themes/$1/components/$2.tsx") },
+          { find: /^@kiln\/ui\/([\w-]+)\/components\/(.+)$/, replacement: src("themes/$1/components/$2") },
           { find: /^@kiln\/ui\/([\w-]+)\/blocks$/, replacement: src("themes/$1/blocks/index.ts") },
           { find: /^@kiln\/ui\/([\w-]+)\/(styles\.css|theme\.json)$/, replacement: src("themes/$1/$2") },
           { find: /^@kiln\/ui\/([\w-]+)$/, replacement: src("themes/$1/index.ts") },

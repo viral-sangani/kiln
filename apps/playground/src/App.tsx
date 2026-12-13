@@ -1,3 +1,4 @@
+import { LayoutTemplate } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { type MouseEvent, useEffect, useRef } from "react";
 import { CATEGORIES, themeFromUrl, type ThemeDemos, type ThemeMeta } from "./demos";
@@ -7,8 +8,10 @@ import { ComponentPage } from "./gallery/ComponentPage";
 import { categoryOf, demosIn } from "./gallery/meta";
 import { ModeControl } from "./gallery/ModeControl";
 import { Overview } from "./gallery/Overview";
+import { KilnLogo } from "./gallery/KilnLogo";
 import { hrefOf, useRoute, type Route } from "./gallery/route";
 import { SearchPalette } from "./gallery/Search";
+import { ThemeControl } from "./gallery/ThemeControl";
 import { TokenCards } from "./gallery/Tokens";
 
 /*
@@ -59,6 +62,8 @@ export function App() {
   const kilnTheme = themeFromUrl();
   const route = useRoute(kilnTheme.demos);
   usePageChange(route, kilnTheme);
+  // The blocks page is a gallery of whole sections: it takes the full width, without the category column.
+  const blocksPage = route.page === "category" && route.category === "blocks";
 
   // The skip link moves focus without touching the address, which holds the page.
   const skip = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -78,20 +83,36 @@ export function App() {
 
       <header className="sticky top-0 z-40 border-b border-line-faint bg-page/85 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-3 px-4 sm:px-6">
-          <a href={hrefOf({ page: "overview" })} className="flex items-center gap-2 rounded-control-sm outline-none focus-visible:ring-2 focus-visible:ring-signal">
-            <span aria-hidden className="grid size-7 place-items-center rounded-control-sm bg-contrast text-label font-semibold text-on-contrast">
-              K
-            </span>
-            <span className="text-body-lg font-semibold tracking-[-0.01em] text-ink">Kiln</span>
+          <a
+            href={hrefOf({ page: "overview" })}
+            aria-label="Kiln home"
+            className="flex shrink-0 items-center gap-2 rounded-control-sm outline-none focus-visible:ring-2 focus-visible:ring-signal"
+          >
+            <KilnLogo className="size-8 shrink-0" />
+            <span className="text-body-lg font-semibold tracking-[-0.01em] text-ink max-sm:sr-only">Kiln</span>
           </a>
-          <div className="ml-auto flex items-center gap-2">
+          <a
+            href={hrefOf({ page: "category", category: "blocks" })}
+            aria-current={blocksPage ? "page" : undefined}
+            className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2 text-label sm:ml-2 sm:px-3 font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal ${
+              blocksPage ? "bg-contrast text-on-contrast" : "bg-tint text-ink hover:bg-tint/70"
+            }`}
+          >
+            <LayoutTemplate aria-hidden strokeWidth={1.75} className="size-4" />
+            {/* On a phone the header needs the room for the theme switch: the icon shows, the name is still read out. */}
+            <span className="max-sm:sr-only">Blocks</span>
+          </a>
+          <div className="ml-auto flex min-w-0 items-center gap-2">
+            <div className="-my-1 min-w-0 overflow-x-auto py-1">
+              <ThemeControl theme={kilnTheme} />
+            </div>
             <SearchPalette theme={kilnTheme} />
           </div>
         </div>
       </header>
 
       <div className="mx-auto flex max-w-[1440px] flex-col px-4 sm:px-6 lg:flex-row lg:gap-10">
-        <SideNav route={route} theme={kilnTheme} />
+        {!blocksPage && <SideNav route={route} theme={kilnTheme} />}
         <main id="content" className="min-w-0 flex-1 pb-20">
           <Page key={hrefOf(route)} route={route} theme={kilnTheme} />
           <Footer meta={kilnTheme.meta} />

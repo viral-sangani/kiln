@@ -8,6 +8,7 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App";
 import { CATEGORIES, THEMES } from "../src/demos";
+import { setMode } from "../src/gallery/mode";
 import { kilnPrompt } from "../src/prompt";
 import { violations } from "./axe";
 
@@ -36,9 +37,14 @@ vi.mock("../src/originals", () => {
   return { useOriginals: (slug: string) => found[slug] ?? none };
 });
 
+// Another theme is a full page load, which jsdom can't do: record where the page would go instead.
+const loads = vi.hoisted(() => [] as string[]);
+vi.mock("../src/gallery/navigate", () => ({ loadPage: (href: string) => loads.push(href) }));
+
 const errors: string[] = [];
 beforeEach(() => {
   errors.length = 0;
+  loads.length = 0;
   document.documentElement.className = "";
   document.documentElement.removeAttribute("style");
   localStorage.clear();
@@ -142,7 +148,7 @@ describe("copying the prompt", () => {
     render(<App />);
     vi.useFakeTimers();
     await press(screen.getByRole("button", { name: "Copy prompt" }));
-    expect(writeText).toHaveBeenCalledExactlyOnceWith(kilnPrompt);
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(kilnPrompt(theme));
     expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
     expect(announced()).toContain("Prompt copied to the clipboard");
 
@@ -172,19 +178,30 @@ describe("copying the prompt", () => {
       render(<App />);
       await press(screen.getByRole("button", { name: "Copy prompt" }));
       expect(execCommand).toHaveBeenCalledWith("copy");
-      expect(selected).toBe(kilnPrompt);
+      expect(selected).toBe(kilnPrompt(theme));
       expect(screen.getByRole("button", { name: button })).toBeTruthy();
       expect(announced()).toContain(message);
       expect(document.querySelector("textarea[readonly]")).toBeNull();
     });
   });
 
-  it("hands over a prompt that installs from the repository, never from the registry", () => {
-    expect(kilnPrompt).toContain("https://github.com/viral-sangani/kiln");
-    expect(kilnPrompt).toContain("packages/kiln/bin/kiln.mjs install porcelain");
-    expect(kilnPrompt).toContain("never run a bare `npx kiln`");
+  it.each(THEMES.map((t) => [t.meta.name, t] as const))("hands over a %s prompt that installs from the repository, never from the registry", (_, t) => {
+    const prompt = kilnPrompt(t);
+    expect(prompt).toContain("https://github.com/viral-sangani/kiln");
+    expect(prompt).toContain(`packages/kiln/bin/kiln.mjs install ${t.id}`);
+    expect(prompt).toContain("never run a bare `npx kiln`");
     // Every other mention of npx names the project's own copy.
-    expect(kilnPrompt.replaceAll("never run a bare `npx kiln`", "")).not.toMatch(/npx kiln/);
+    expect(prompt.replaceAll("never run a bare `npx kiln`", "")).not.toMatch(/npx kiln/);
+    // Imports and catalog pages are the theme's own, and every theme is named so the agent knows the choice.
+    expect(prompt).toContain(`\`@kiln/ui/${t.id}\``);
+    expect(prompt).toContain(`\`@kiln/ui/${t.id}/blocks\``);
+    expect(prompt).toContain(`catalog/${t.id}/<slug>.md`);
+    for (const other of THEMES.filter((o) => o.id !== t.id)) {
+      expect(prompt).not.toContain(`@kiln/ui/${other.id}\``);
+      expect(prompt).not.toContain(`catalog/${other.id}/`);
+      expect(prompt).not.toContain(`install ${other.id}`);
+    }
+    for (const any of THEMES) expect(prompt).toContain(any.meta.name);
   });
 });
 
@@ -290,14 +307,14 @@ describe("a component's preview", () => {
 
   it("offers Kiln's theme and the originals that have this component, and nothing else", () => {
     open("#/actions/button");
-    expect(looks()).toEqual([theme.meta.name, "UI Stacks", "Panelo"]);
+    expect(looks()).toEqual([...THEMES.map((t) => t.meta.name), "UI Stacks", "Panelo"]);
     expect(checked("Look", theme.meta.name)).toBe(true);
   });
 
-  it("names the theme, with no picker, for a component no original has", () => {
+  it("offers only Kiln's themes for a component no original has", () => {
     open("#/charts/line-chart");
-    expect(screen.queryByRole("radiogroup", { name: "Look" })).toBeNull();
-    expect(within(preview()).getByText(theme.meta.name)).toBeTruthy();
+    expect(looks()).toEqual(THEMES.map((t) => t.meta.name));
+    expect(checked("Look", theme.meta.name)).toBe(true);
   });
 
   it("shows one live preview at a time, and switches back to Porcelain", async () => {
@@ -324,14 +341,15 @@ describe("a component's preview", () => {
 
   it("switches looks with the arrow keys", async () => {
     open("#/actions/button");
-    const first = radio("Look", theme.meta.name);
-    first.focus();
+    await press(radio("Look", "UI Stacks"));
+    const from = radio("Look", "UI Stacks");
+    from.focus();
     await act(async () => {
-      fireEvent.keyDown(first, { key: "ArrowRight" });
+      fireEvent.keyDown(from, { key: "ArrowRight" });
     });
-    expect(checked("Look", "UI Stacks")).toBe(true);
-    expect(document.activeElement).toBe(radio("Look", "UI Stacks"));
-    expect(original("UI Stacks")).not.toBeNull();
+    expect(checked("Look", "Panelo")).toBe(true);
+    expect(document.activeElement).toBe(radio("Look", "Panelo"));
+    expect(original("Panelo")).not.toBeNull();
   });
 
   it("keeps Light and Dark apart from the look: each changes without the other, and the preview keeps its state", async () => {
@@ -414,6 +432,144 @@ describe("a component's preview", () => {
     await press(radio("Mode", "Dark"));
     expect(await violations(container)).toEqual([]);
   }, 60_000);
+});
+
+// Kiln's themes: Porcelain first, Liquid Glass (`?theme=glass`) on the same demos. Each theme compiles its own stylesheet,
+// so moving between them is a page load with a new `?theme=`, recorded here by the navigate stand-in.
+describe("the themes", () => {
+  const glass = THEMES.find((t) => t.id === "glass")!;
+  const stage = () => screen.getByTestId("preview-stage");
+
+  it("registers Liquid Glass with every Porcelain demo, the same objects in the same order", () => {
+    expect(glass.meta.id).toBe("glass");
+    expect(glass.meta.name).toBe("Liquid Glass");
+    expect(glass.demos.map((d) => `${d.category}/${d.slug}`)).toEqual(theme.demos.map((d) => `${d.category}/${d.slug}`));
+  });
+
+  it.each([
+    ["no theme", "/#/", "porcelain"],
+    ["?theme=glass", "/?theme=glass#/", "glass"],
+    ["?theme=porcelain", "/?theme=porcelain#/", "porcelain"],
+    ["an unknown theme", "/?theme=stoneware#/", "porcelain"],
+  ])("shows the theme the address names: %s", (_, address, id) => {
+    const shown = THEMES.find((t) => t.id === id)!;
+    open(address);
+    expect(document.title).toBe(`Kiln · ${shown.meta.name}`);
+    expect(screen.getByText(`${shown.demos.length} in ${withDemos.length} categories · ${shown.meta.name}`)).toBeTruthy();
+    expect(checked("Theme", shown.meta.name)).toBe(true);
+  });
+
+  it("keeps the page when the header switches theme, and loads nothing for the theme on show", async () => {
+    open("/?theme=glass#/charts");
+    await press(radio("Theme", "Liquid Glass"));
+    expect(loads).toEqual([]);
+    await press(radio("Theme", "Porcelain"));
+    expect(loads).toEqual(["?theme=porcelain#/charts"]);
+  });
+
+  it("copies the Liquid Glass prompt from the Liquid Glass overview", async () => {
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    open("/?theme=glass#/");
+    await press(screen.getByRole("button", { name: "Copy prompt" }));
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(kilnPrompt(glass));
+    expect(writeText.mock.calls[0]![0]).toContain("kiln.mjs install glass");
+  });
+
+  it("offers both themes and the originals on a component page, and moves between them", async () => {
+    open("/?theme=glass#/actions/button");
+    expect(within(screen.getByRole("radiogroup", { name: "Look" })).getAllByRole("radio").map((r) => r.textContent)).toEqual([
+      "Porcelain",
+      "Liquid Glass",
+      "UI Stacks",
+      "Panelo",
+    ]);
+    expect(checked("Look", "Liquid Glass")).toBe(true);
+    expect(within(preview()).getByRole("button", { name: "New invoice" })).toBeTruthy();
+    // The theme's backdrop, which Liquid Glass paints with colour, sits behind its own preview.
+    expect(stage().classList.contains("bg-backdrop")).toBe(true);
+    expect(stage().classList.contains("bg-none")).toBe(false);
+
+    // An original keeps to itself: shown on a flat stage, no colour from the theme behind it.
+    await press(radio("Look", "UI Stacks"));
+    expect(within(preview()).getByRole("button", { name: /^UI Stacks fixture/ })).toBeTruthy();
+    expect(stage().classList.contains("bg-none")).toBe(true);
+    await press(radio("Look", "Liquid Glass"));
+    expect(stage().classList.contains("bg-none")).toBe(false);
+    expect(loads).toEqual([]);
+
+    await press(radio("Look", "Porcelain"));
+    expect(loads).toEqual(["?theme=porcelain#/actions/button"]);
+    // Another theme isn't remembered as this component's look: the address says the theme.
+    expect(localStorage.getItem("kiln-looks")).toBeNull();
+    expect(errors).toEqual([]);
+  });
+
+  it("goes from Porcelain to Liquid Glass on the same component, keeping the address's other settings", async () => {
+    open("/?theme=porcelain&debug=1#/charts/line-chart");
+    await press(radio("Look", "Liquid Glass"));
+    expect(loads).toEqual(["?theme=glass&debug=1#/charts/line-chart"]);
+  });
+
+  it("shows Liquid Glass's example code, importing from @kiln/ui/glass", async () => {
+    open("/?theme=glass#/actions/button");
+    await press(screen.getByRole("button", { name: "Show code" }));
+    expect(await screen.findByText("button-demo.tsx")).toBeTruthy();
+    const code = document.getElementById("example-code")!.textContent!;
+    expect(code).toContain("@kiln/ui/glass");
+    expect(code).not.toContain("@kiln/ui/porcelain");
+  });
+
+  it("passes axe in Liquid Glass: the overview, a category and a component page, in Light and Dark", async () => {
+    for (const address of ["/?theme=glass#/", "/?theme=glass#/choice", "/?theme=glass#/actions/button"]) {
+      const { container, unmount } = open(address);
+      expect(await violations(container), address).toEqual([]);
+      await act(async () => setMode("dark"));
+      expect(await violations(container), `${address} dark`).toEqual([]);
+      unmount();
+    }
+  }, 120_000);
+});
+
+describe("the Blocks link", () => {
+  // The site header comes first; some blocks have a header of their own.
+  const header = () => screen.getAllByRole("banner")[0]!;
+
+  it("sits in the header on every page and opens the blocks gallery at full width, without the category column", async () => {
+    open("#/charts");
+    const link = within(header()).getByRole("link", { name: "Blocks" });
+    expect(link.getAttribute("href")).toBe("#/blocks");
+    expect(link.getAttribute("aria-current")).toBeNull();
+    expect(screen.getByRole("navigation", { name: "Categories" })).toBeTruthy();
+
+    await go("#/blocks");
+    expect(within(header()).getByRole("link", { name: "Blocks" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.queryByRole("navigation", { name: "Categories" })).toBeNull();
+
+    await go("#/charts");
+    expect(screen.getByRole("navigation", { name: "Categories" })).toBeTruthy();
+  });
+
+  it("is there in Liquid Glass too", () => {
+    open("/?theme=glass#/blocks");
+    expect(within(header()).getByRole("link", { name: "Blocks" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.queryByRole("navigation", { name: "Categories" })).toBeNull();
+  });
+});
+
+describe("the Kiln logo", () => {
+  it("links home from the header in both themes, named once, with the drawn mark hidden from assistive tech", () => {
+    for (const address of ["#/charts", "/?theme=glass#/charts"]) {
+      const { unmount } = open(address);
+      const home = within(screen.getAllByRole("banner")[0]!).getByRole("link", { name: "Kiln home" });
+      expect(home.getAttribute("href")).toBe("#/");
+      const logo = home.querySelector("svg")!;
+      expect(logo.getAttribute("aria-hidden")).toBe("true");
+      // Drawn as vectors, never an embedded picture.
+      expect(logo.querySelector("image")).toBeNull();
+      expect(logo.querySelectorAll("path")).toHaveLength(1);
+      unmount();
+    }
+  });
 });
 
 // Not in the navigation: `pnpm shoot` loads it.

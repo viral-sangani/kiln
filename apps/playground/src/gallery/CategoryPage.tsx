@@ -1,10 +1,17 @@
 import type { CategoryId, ThemeDemos } from "../demos";
+import { BlocksPage } from "./BlocksPage";
 import { DemoTile } from "./DemoTile";
 import { categoryOf, countLabel, demosIn } from "./meta";
 import { ModeControl } from "./ModeControl";
 
-/** One category: each of its components, live, on a tile that opens the component's page. */
+/** One category: each of its components, live, on a tile that opens the component's page. Blocks get their own
+ * browser, one wide preview at a time (BlocksPage). */
 export function CategoryPage({ theme, category }: { theme: ThemeDemos; category: CategoryId }) {
+  if (category === "blocks") return <BlocksPage theme={theme} />;
+  return <ComponentTiles theme={theme} category={category} />;
+}
+
+function ComponentTiles({ theme, category }: { theme: ThemeDemos; category: CategoryId }) {
   const { label } = categoryOf(category);
   const demos = demosIn(theme, category);
   return (

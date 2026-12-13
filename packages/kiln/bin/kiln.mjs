@@ -118,6 +118,18 @@ function chosenTheme({ required = false } = {}) {
 }
 const themeById = (id) => catalog.themes.find((t) => t.id === id);
 const itemsFor = (theme) => catalog.items.filter((i) => !theme || i.theme === theme);
+/**
+ * Themes can share implementations. With no theme chosen, a shared item is listed once, as the theme that holds its
+ * code has it; `alsoIn` names the others.
+ */
+function once(items) {
+  const ids = new Set(items.map((i) => i.id));
+  return items.filter((i) => !(i.shares && ids.has(i.shares)));
+}
+function withAlsoIn(item, theme) {
+  const alsoIn = theme ? [] : catalog.items.filter((i) => i.shares === item.id).map((i) => i.theme);
+  return alsoIn.length ? { ...item, alsoIn } : item;
+}
 const categoryLabel = (id) => catalog.categories.find((c) => c.id === id)?.label ?? id;
 
 /* Search ---------------------------------------------------------------------------------------------- */
@@ -180,19 +192,23 @@ function score(item, query) {
 const STRONG = 15;
 
 function search(query, theme) {
-  return itemsFor(theme)
+  const results = itemsFor(theme)
     .map((item) => ({ item, score: score(item, query) }))
     .filter((r) => r.score >= 4)
     .sort((a, b) => b.score - a.score);
+  const kept = new Set(once(results.map((r) => r.item)));
+  return results.filter((r) => kept.has(r.item)).map((r) => ({ ...r, item: withAlsoIn(r.item, theme) }));
 }
 
 function resolveItems(name, theme) {
   const pool = itemsFor(theme);
   const key = name.trim().toLowerCase().replace(/[\s_]+/g, "-");
-  const exact = pool.filter((i) => i.slug === key || i.id === key || i.name.toLowerCase().replace(/\s+/g, "-") === key);
-  if (exact.length) return exact;
-  const flat = key.replace(/-/g, "");
-  return pool.filter((i) => [...i.exports.values, ...i.exports.types].some((e) => e.toLowerCase() === flat));
+  let found = pool.filter((i) => i.slug === key || i.id === key || i.name.toLowerCase().replace(/\s+/g, "-") === key);
+  if (!found.length) {
+    const flat = key.replace(/-/g, "");
+    found = pool.filter((i) => [...i.exports.values, ...i.exports.types].some((e) => e.toLowerCase() === flat));
+  }
+  return once(found).map((i) => withAlsoIn(i, theme));
 }
 
 /* Commands ------------------------------------------------------------------------------------------ */
@@ -214,7 +230,8 @@ Using Kiln in a project
   kiln repo                     print the Kiln repo's path  (repo copy)
 
 Options
-  --theme <id>   limit to one theme. Default: the project's package.json "kiln": { "theme" }, else every theme
+  --theme <id>   limit to one theme. Default: the project's package.json "kiln": { "theme" }, else every theme,
+                 with a component two themes share listed once
   --json         JSON output, for themes, list, search, show and tokens
   --dir <path>   the project for install and setup (default: the nearest package.json)
   --no-write     install only: install the package but leave package.json, CSS and AGENTS.md alone
@@ -232,6 +249,7 @@ function cmdThemes() {
     say(`  ${t.summary}`);
     say(`  Best for: ${t.bestFor.join("; ")}.`);
     say(`  ${t.counts.components} components, ${t.counts.blocks} blocks. Import from "${t.imports.components}"; styles "${t.imports.styles}".`);
+    if (t.base) say(`  Wears ${t.base.name}'s components: ${t.base.count} items with the same names and props.`);
     say(`  Look: ${Object.entries(t.look).map(([k, v]) => `${k}: ${v}`).join(" ")}`);
     say();
   }
@@ -243,10 +261,12 @@ function cmdList() {
   const category = flags.category;
   if (category && !catalog.categories.some((c) => c.id === category)) die(`no category "${category}". Categories: ${catalog.categories.map((c) => c.id).join(", ")}`);
   const items = itemsFor(theme).filter((i) => !category || i.category === category);
-  if (flags.json) return json(items);
+  const listed = once(items);
+  if (flags.json) return json(listed.map((i) => withAlsoIn(i, theme)));
   for (const t of catalog.themes.filter((t) => !theme || t.id === theme)) {
-    const own = items.filter((i) => i.theme === t.id);
+    const own = listed.filter((i) => i.theme === t.id);
     say(`${t.name}: ${t.counts.components} components and ${t.counts.blocks} blocks. import from "${t.imports.components}" (blocks: "${t.imports.blocks}")`);
+    if (!theme && t.base) say(`  ${t.base.count} are ${t.base.name}'s, listed above, with the same names and props (--theme ${t.id} lists them here).`);
     for (const c of catalog.categories) {
       const inCategory = own.filter((i) => i.category === c.id);
       if (!inCategory.length) continue;
@@ -273,7 +293,8 @@ function cmdSearch() {
   }
   if (results[0].score < STRONG) say(`Only loose matches for "${query}": Kiln may not have it. Check the summaries before using one.\n`);
   results.forEach(({ item }, n) => {
-    say(`${n + 1}. ${item.name} (${item.slug}) · ${categoryLabel(item.category)}${catalog.themes.length > 1 ? ` · ${item.theme}` : ""}`);
+    const themes = [item.theme, ...(item.alsoIn ?? [])].join(", ");
+    say(`${n + 1}. ${item.name} (${item.slug}) · ${categoryLabel(item.category)}${catalog.themes.length > 1 ? ` · ${themes}` : ""}`);
     say(`   ${item.summary}`);
     say(`   ${item.import}`);
   });
@@ -294,6 +315,7 @@ function cmdShow() {
   const markdown = readDoc(item);
   if (flags.json) return json({ ...item, markdown });
   process.stdout.write(markdown);
+  if (item.alsoIn) note(`\nAlso in ${item.alsoIn.map((id) => `${themeById(id).name} (--theme ${id})`).join(", ")}, with the same props.`);
 }
 
 /**
@@ -371,6 +393,8 @@ By hand:
 1. Install the package from a tarball (deploys install it from the project's vendor/ folder):
      kiln pack --out vendor && ${pm} ${ADD[pm].join(" ")} ${pm === "yarn" ? "file:" : ""}./vendor/<the .tgz it printed>
    Peers: react and react-dom 19, motion 14, tailwindcss 4 (with @tailwindcss/vite or @tailwindcss/postcss).
+   Your code imports motion and lucide-react itself (Kiln's examples do), so declare any the project lacks:
+     ${pm} ${ADD[pm].join(" ")} ${Object.entries(companions()).map(([name, range]) => `"${name}@${range}"`).join(" ")}
 2. In the root stylesheet, right after Tailwind:
      @import "tailwindcss";
      @import "${t.imports.styles}";
@@ -433,6 +457,29 @@ function packageManager(dir) {
 
 const ADD = { pnpm: ["add"], bun: ["add"], yarn: ["add"], npm: ["install"] };
 
+/**
+ * What a project declares next to Kiln, because its own code imports them: motion, and the lucide-react icons Kiln's
+ * examples use. Under pnpm a project cannot import a package that only Kiln depends on. The ranges are Kiln's own.
+ */
+function companions() {
+  const { peerDependencies, dependencies } = readJson(join(SELF, "package.json"));
+  return { motion: peerDependencies.motion, "lucide-react": dependencies["lucide-react"] };
+}
+
+/** The version of a dependency the project gets, or null when there is no node_modules copy to read. */
+function installedVersion(dir, name) {
+  const root = up(dir, (d) => existsSync(join(d, "node_modules", name, "package.json")));
+  return root ? readJson(join(root, "node_modules", name, "package.json")).version : null;
+}
+
+/** Whether a version satisfies a caret range. Text with no number in it ("latest", "catalog:") is left alone. */
+function fitsCaret(version, range) {
+  const parts = (text) => /(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(text)?.slice(1).map((n) => Number(n ?? 0));
+  const have = parts(version);
+  const need = parts(range);
+  return !have || (have[0] === need[0] && (have[1] - need[1] || have[2] - need[2]) >= 0);
+}
+
 /** Stylesheets in the project that import Tailwind: where the theme's styles.css belongs. */
 function tailwindEntries(dir) {
   const found = [];
@@ -472,11 +519,19 @@ function cmdInstall() {
 
   const pkg = readJson(join(projectDir, "package.json"));
   const deps = { ...pkg.dependencies, ...pkg.devDependencies };
-  if (!deps.motion) {
-    run(pm, [...ADD[pm], "motion@^14"], projectDir);
-    done.push("added motion, which Kiln animates with");
+  const wanted = Object.entries(companions());
+  const missing = wanted.filter(([name]) => !deps[name]);
+  if (missing.length) {
+    run(pm, [...ADD[pm], ...missing.map(([name, range]) => `${name}@${range}`)], projectDir);
+    done.push(`added ${missing.map(([name]) => name).join(" and ")}, which your code imports alongside Kiln`);
   }
   const warnings = [];
+  // A version the project already chose stays as it is; say so when Kiln's code and examples expect another.
+  for (const [name, range] of wanted) {
+    if (!deps[name]) continue;
+    const version = installedVersion(projectDir, name) ?? deps[name];
+    if (!fitsCaret(version, range)) warnings.push(`Kiln uses ${name} ${range}; this project has ${version}, which was left as it is. Kiln's components or examples may not compile with it`);
+  }
   const major = (range) => Number(/(\d+)/.exec(range ?? "")?.[1] ?? NaN);
   if (major(deps.react) < 19) warnings.push(`Kiln needs React 19; this project has react ${deps.react}`);
   if (!deps.tailwindcss) warnings.push("Kiln needs Tailwind CSS 4: add tailwindcss with @tailwindcss/vite (Vite) or @tailwindcss/postcss (Next.js)");
@@ -484,7 +539,9 @@ function cmdInstall() {
 
   if (flags.write) {
     const fresh = readJson(join(projectDir, "package.json"));
-    if (fresh.kiln?.theme !== theme) {
+    const previous = fresh.kiln?.theme;
+    if (previous && previous !== theme) warnings.push(`this project used the ${previous} theme: change imports of "@kiln/ui/${previous}" in its code to "@kiln/ui/${theme}"`);
+    if (previous !== theme) {
       fresh.kiln = { ...fresh.kiln, theme };
       writeFileSync(join(projectDir, "package.json"), `${JSON.stringify(fresh, null, 2)}\n`);
       done.push(`package.json: "kiln": { "theme": "${theme}" }`);

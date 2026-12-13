@@ -1,32 +1,79 @@
-// Check Kiln's colour tokens against WCAG 2.2 contrast minimums, in Light and in Dark.
-// It reads the Porcelain theme's tokens (src/themes/porcelain/tokens.css), so run it after any retheme:
-//   pnpm --filter @kiln/ui check:contrast
-// The Badge and Avatar pairs below mirror Porcelain's component formulas; a new theme gets its own pairs.
+// Check Kiln's colour tokens against WCAG 2.2 contrast minimums, in Light and in Dark, for every theme.
+// It reads each theme's tokens (src/themes/<theme>/tokens.css), so run it after any retheme:
+//   pnpm --filter @kiln/ui check:contrast                 every theme
+//   pnpm --filter @kiln/ui check:contrast --theme glass   one theme
+// The Badge and Avatar pairs below mirror the shared component formulas (Glass re-exports Porcelain's components).
 // Trying another signal hue (the --kiln-signal-hue dial)?  pnpm --filter @kiln/ui check:contrast --hue 160
+//
+// Translucent themes. A theme listed in BACKDROPS has glass surfaces: its page is opaque, but panel, float, contrast
+// and the washes carry alpha and show whatever is behind them. Each pair is then checked over every backdrop in the
+// range the theme supports (a grid of OKLCH colours, plus its own page and its ambient light), and the worst one
+// counts. Blur only averages the backdrop, so the worst single colour is a safe bound; saturate() pushes colours
+// toward the gamut edge, which the grid's high-chroma, gamut-clipped samples cover.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../src/themes/porcelain/tokens.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-const block = (selector) => {
-  const body = css.match(new RegExp(`${selector.replace(".", "\\.")}\\s*\\{([\\s\\S]*?)\\n\\}`))?.[1] ?? "";
-  return Object.fromEntries([...body.matchAll(/--kiln-([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+const here = dirname(fileURLToPath(import.meta.url));
+const arg = (flag) => {
+  const at = process.argv.indexOf(flag);
+  return at > 0 ? process.argv[at + 1] : undefined;
 };
-const root = block(":root");
-const hueAt = process.argv.indexOf("--hue");
-if (hueAt > 0) {
-  const hue = Number(process.argv[hueAt + 1]);
-  if (!Number.isFinite(hue)) throw new Error("--hue takes a number of degrees, e.g. --hue 160");
-  root["signal-hue"] = String(((hue % 360) + 360) % 360);
-  console.log(`Signal hue: ${root["signal-hue"]}`);
-}
-const themes = { light: root, dark: { ...root, ...block(".dark") } };
+const THEME_IDS = arg("--theme") ? [arg("--theme")] : ["porcelain", "glass"];
+const hueArg = arg("--hue");
+const hueOverride = hueArg === undefined ? undefined : Number(hueArg);
+if (hueArg !== undefined && !Number.isFinite(hueOverride)) throw new Error("--hue takes a number of degrees, e.g. --hue 160");
 
-/** Substitute var(--kiln-*) and evaluate simple calc(a ± b) so every value becomes a literal. */
+// The backdrops a glass theme promises AA over (see the theme's tokens.css): OKLCH lightness steps, every 30° of hue,
+// chroma 0, 0.1 and 0.2.
+const grid = (lightness) => lightness.flatMap((L) => [0, 0.1, 0.2].flatMap((C) => (C === 0 ? [{ L, C, h: 0, a: 1 }] : Array.from({ length: 12 }, (_, i) => ({ L, C, h: i * 30, a: 1 })))));
+const BACKDROPS = {
+  glass: { light: grid([0.7, 0.8, 0.9, 1]), dark: grid([0, 0.1, 0.2, 0.3, 0.4, 0.45]) },
+};
+
+function loadTheme(id) {
+  const css = readFileSync(join(here, `../src/themes/${id}/tokens.css`), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const block = (selector) => {
+    const body = css.match(new RegExp(`${selector.replace(".", "\\.")}\\s*\\{([\\s\\S]*?)\\n\\}`))?.[1] ?? "";
+    return Object.fromEntries([...body.matchAll(/--kiln-([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+  };
+  const root = block(":root");
+  if (hueOverride !== undefined) root["signal-hue"] = String(((hueOverride % 360) + 360) % 360);
+  const modes = { light: root, dark: { ...root, ...block(".dark") } };
+  // A theme that answers prefers-reduced-transparency is checked with those values too.
+  const reduced = css.match(/@media\s*\(prefers-reduced-transparency:\s*reduce\)\s*\{([\s\S]*?)\n\}/)?.[1];
+  if (reduced) {
+    const inner = (selector) => Object.fromEntries([...(reduced.match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`))?.[1] ?? "").matchAll(/--kiln-([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+    modes["light, reduced transparency"] = { ...modes.light, ...inner(":root") };
+    modes["dark, reduced transparency"] = { ...modes.dark, ...inner("\\.dark") };
+  }
+  return modes;
+}
+if (hueOverride !== undefined) console.log(`Signal hue: ${((hueOverride % 360) + 360) % 360}`);
+
+/**
+ * Substitute var(--kiln-*) and evaluate the CSS math in it (calc, min, max, clamp and bare parentheses, over plain
+ * numbers) so every value becomes a literal. A calc() result is wrapped into 0..360, as a hue would be; lightness and
+ * chroma results already sit inside that range.
+ */
+const MATH = /(?<![\w-])(calc|min|max|clamp)?\(([^()]*)\)/;
+const arithmetic = (expr) => {
+  if (!/^[\d.\s+\-*/eE]+$/.test(expr)) throw new Error(`Cannot evaluate CSS math: ${expr}`);
+  return Function(`"use strict"; return (${expr});`)();
+};
+function evaluate(value) {
+  let out = value;
+  for (let m = out.match(MATH); m && (m[1] || /^[\d.\s+\-*/,eE]+$/.test(m[2])); m = out.match(MATH)) {
+    const args = m[2].split(",").map(arithmetic);
+    const fn = m[1] ?? "";
+    const n = fn === "min" ? Math.min(...args) : fn === "max" ? Math.max(...args) : fn === "clamp" ? Math.min(Math.max(args[1], args[0]), args[2]) : args[0];
+    out = out.slice(0, m.index) + String(fn === "calc" ? ((n % 360) + 360) % 360 : n) + out.slice(m.index + m[0].length);
+  }
+  return out;
+}
 function resolve(theme, value, depth = 0) {
   if (depth > 8) throw new Error(`Token cycle near ${value}`);
-  const out = value.replace(/var\(--kiln-([\w-]+)\)/g, (_, name) => resolve(theme, theme[name] ?? "", depth + 1));
-  return out.replace(/calc\(\s*(-?[\d.]+)\s*([+-])\s*([\d.]+)\s*\)/g, (_, a, op, b) => String(((op === "+" ? +a + +b : +a - +b) + 360) % 360));
+  return evaluate(value.replace(/var\(--kiln-([\w-]+)\)/g, (_, name) => resolve(theme, theme[name] ?? "", depth + 1)));
 }
 
 // OKLCH -> sRGB (gamma-encoded, 0..1), alpha compositing in sRGB, WCAG relative luminance.
@@ -75,14 +122,19 @@ const deltaE = (x, y, kind) => {
   const [p, q] = [x, y].map((rgb) => oklabOf(seenAs(rgb, kind)));
   return 100 * Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 };
-// color-mix(in oklab, x t, y), from the tokens' own OKLCH values.
-const labOf = ({ L, C, h }) => [L, C * Math.cos((h * Math.PI) / 180), C * Math.sin((h * Math.PI) / 180)];
+// color-mix(in oklab, x t, y) of two colours as shown (sRGB).
+const fromOklab = ([L, a, b]) => toSrgb({ L, C: Math.hypot(a, b), h: (Math.atan2(b, a) * 180) / Math.PI });
 const mixOklab = (x, y, t) => {
-  const [L, a, b] = labOf(x).map((v, i) => v * t + labOf(y)[i] * (1 - t));
-  return toSrgb({ L, C: Math.hypot(a, b), h: (Math.atan2(b, a) * 180) / Math.PI });
+  const [p, q] = [x, y].map((rgb) => oklabOf(linear(rgb)));
+  return fromOklab(p.map((v, i) => v * t + q[i] * (1 - t)));
 };
+const srgbMix = (x, y, t) => x.map((v, i) => v * t + y[i] * (1 - t));
+const toLabColour = ({ L, C, h }) => toSrgb({ L, C, h });
 
-// [foreground, background, minimum]. Translucent backgrounds sit on the panel. "white" is literal white.
+// [foreground, background, minimum]. "white" is literal white. Backgrounds in DIRECT sit straight on the backdrop
+// (in an opaque theme, that is the panel); every other translucent background (inset, tint, the washes) sits on the
+// panel.
+const DIRECT = new Set(["page", "backdrop", "panel", "float", "contrast", "spotlight", "signal", "critical"]);
 const PAIRS = [
   ...["page", "panel", "float", "inset", "tint"].flatMap((bg) => [["ink", bg, 4.5], ["ink-muted", bg, 4.5]]),
   ...["page", "panel", "float", "inset"].map((bg) => ["ink-faint", bg, 4.5]),
@@ -97,99 +149,141 @@ const PAIRS = [
   ["signal", "page", 3], ["signal", "panel", 3], ["signal", "float", 3], ["critical", "panel", 3], ["white", "signal", 3],
 ];
 
-let failures = 0;
-for (const [name, theme] of Object.entries(themes)) {
+/** All the oklch() colours in a token value (gradient stops, layered images). */
+const stops = (value) => [...value.matchAll(/oklch\([^)]*\)/g)].map((m) => parse(m[0]));
+
+/** Every check for one theme in one mode, measured over one backdrop colour B (sRGB). Returns [label, ratio, min]. */
+function measure(theme, mode, B, glass) {
   const color = (k) => parse(resolve(theme, theme[k]));
-  const panel = toSrgb(color("panel"));
-  const rgb = (k) => (k === "white" ? WHITE : color(k).a < 1 ? over(color(k), panel) : toSrgb(color(k)));
-  console.log(`\n${name}`);
-  for (const [fg, bg, min] of PAIRS) {
-    const b = rgb(bg);
-    const f = fg === "white" ? WHITE : color(fg).a < 1 ? over(color(fg), b) : toSrgb(color(fg));
-    const r = ratio(f, b);
-    if (r < min) failures++;
-    console.log(`  ${r >= min ? "pass" : "FAIL"}  ${fg} on ${bg}`.padEnd(42) + `${r.toFixed(2)}:1 (needs ${min})`);
-  }
-  // Avatar initials (Avatar, AvatarStack): the tile is color-mix(in srgb) of the hue into the panel (16% Light, 24% Dark),
-  // and the letter is the hue's -ink token.
-  const srgbMix = (x, y, t) => x.map((v, i) => v * t + y[i] * (1 - t));
+  const out = [];
+  const check = (label, fg, bg, min) => out.push([label, ratio(fg, bg), min]);
+  const panel = over(color("panel"), B);
+  const surface = (k) => {
+    if (k === "white") return WHITE;
+    const c = color(k);
+    if (c.a === 1) return toSrgb(c);
+    return over(c, DIRECT.has(k) ? B : panel);
+  };
+  const on = (fg, bg) => (fg === "white" ? WHITE : color(fg).a < 1 ? over(color(fg), bg) : toSrgb(color(fg)));
+  for (const [fg, bg, min] of PAIRS) check(`${fg} on ${bg}`, on(fg, surface(bg)), surface(bg), min);
+
+  // Avatar initials (Avatar, AvatarStack): the tile is color-mix(in srgb) of the hue into the panel (16% Light, 24%
+  // Dark), and the letter is the hue's -ink token. Mixing into a translucent panel and then showing it over B is the
+  // same as mixing into the panel as shown, so `panel` here is already composited.
   for (const hue of ["signal", "positive", "caution"]) {
-    const tile = srgbMix(toSrgb(color(hue)), panel, name === "light" ? 0.16 : 0.24);
-    const letter = toSrgb(color(`${hue}-ink`));
-    const r = ratio(letter, tile);
-    if (r < 4.5) failures++;
-    console.log(`  ${r >= 4.5 ? "pass" : "FAIL"}  avatar initial, ${hue}`.padEnd(42) + `${r.toFixed(2)}:1 (needs 4.5)`);
+    const tile = srgbMix(toSrgb(color(hue)), panel, mode === "light" ? 0.16 : 0.24);
+    check(`avatar initial, ${hue}`, toSrgb(color(`${hue}-ink`)), tile, 4.5);
   }
   // Badge tones (feedback/badge.tsx). Soft: the text is the hue mixed into ink (62%) on the hue's wash; Accent uses
   // signal-ink. Solid: a deep fill (80% hue into ink, or signal-ink) under on-contrast; Warning is amber under a dark mix.
   const ink = toSrgb(color("ink"));
   const onContrast = toSrgb(color("on-contrast"));
   const washOf = (hue) => over(color(`${hue}-wash`), panel);
-  const badgePairs = [
-    ["soft success", srgbMix(toSrgb(color("positive")), ink, 0.62), washOf("positive")],
-    ["soft warning", srgbMix(toSrgb(color("caution")), ink, 0.62), washOf("caution")],
-    ["soft danger", srgbMix(toSrgb(color("critical")), ink, 0.62), washOf("critical")],
-    ["soft accent", toSrgb(color("signal-ink")), washOf("signal")],
-    ["solid success", onContrast, srgbMix(toSrgb(color("positive")), ink, 0.8)],
-    ["solid danger", onContrast, srgbMix(toSrgb(color("critical")), ink, 0.8)],
-    ["solid accent", onContrast, toSrgb(color("signal-ink"))],
-    ["solid warning", srgbMix(toSrgb(color("caution")), [0, 0, 0], 0.25), toSrgb(color("caution"))],
-  ];
-  for (const [label, fg, bg] of badgePairs) {
-    const r = ratio(fg, bg);
-    if (r < 4.5) failures++;
-    console.log(`  ${r >= 4.5 ? "pass" : "FAIL"}  badge ${label}`.padEnd(42) + `${r.toFixed(2)}:1 (needs 4.5)`);
-  }
+  check("badge soft success", srgbMix(toSrgb(color("positive")), ink, 0.62), washOf("positive"), 4.5);
+  check("badge soft warning", srgbMix(toSrgb(color("caution")), ink, 0.62), washOf("caution"), 4.5);
+  check("badge soft danger", srgbMix(toSrgb(color("critical")), ink, 0.62), washOf("critical"), 4.5);
+  check("badge soft accent", toSrgb(color("signal-ink")), washOf("signal"), 4.5);
+  check("badge solid success", onContrast, srgbMix(toSrgb(color("positive")), ink, 0.8), 4.5);
+  check("badge solid danger", onContrast, srgbMix(toSrgb(color("critical")), ink, 0.8), 4.5);
+  check("badge solid accent", onContrast, toSrgb(color("signal-ink")), 4.5);
+  check("badge solid warning", srgbMix(toSrgb(color("caution")), [0, 0, 0], 0.25), toSrgb(color("caution")), 4.5);
   // Destructive button: white label on critical mixed with black (85% in Light, 72% in Dark).
-  const mix = name === "light" ? 0.85 : 0.72;
-  const destructive = toSrgb(color("critical")).map((v) => v * mix);
-  const r = ratio(WHITE, destructive);
-  if (r < 4.5) failures++;
-  console.log(`  ${r >= 4.5 ? "pass" : "FAIL"}  white on destructive button`.padEnd(42) + `${r.toFixed(2)}:1 (needs 4.5)`);
-  // A translucent tint (Dark) sits on float too, in menus and popovers: text on it must still read there.
+  check("white on destructive button", WHITE, toSrgb(color("critical")).map((v) => v * (mode === "light" ? 0.85 : 0.72)), 4.5);
+  // A translucent tint sits on float too, in menus and popovers: text on it must still read there.
   if (color("tint").a < 1) {
-    for (const fg of ["ink", "ink-muted"]) {
-      const r = ratio(toSrgb(color(fg)), over(color("tint"), toSrgb(color("float"))));
-      if (r < 4.5) failures++;
-      console.log(`  ${r >= 4.5 ? "pass" : "FAIL"}  ${fg} on tint over float`.padEnd(42) + `${r.toFixed(2)}:1 (needs 4.5)`);
-    }
+    const tintOnFloat = over(color("tint"), surface("float"));
+    for (const fg of ["ink", "ink-muted"]) check(`${fg} on tint over float`, on(fg, tintOnFloat), tintOnFloat, 4.5);
   }
   // Alert banner (feedback/alert-banner.tsx): in Dark the fill is the status colour mixed into transparent over the
   // panel (signal 18%, positive 20%, caution 18%, critical 20%), under the status ink. Light uses the -wash tokens above.
-  if (name === "dark") {
+  if (mode === "dark") {
     for (const [hue, share] of [["signal", 0.18], ["positive", 0.2], ["caution", 0.18], ["critical", 0.2]]) {
-      const r = ratio(toSrgb(color(`${hue}-ink`)), over({ ...color(hue), a: share }, panel));
-      if (r < 4.5) failures++;
-      console.log(`  ${r >= 4.5 ? "pass" : "FAIL"}  alert banner, ${hue}`.padEnd(42) + `${r.toFixed(2)}:1 (needs 4.5)`);
+      check(`alert banner, ${hue}`, toSrgb(color(`${hue}-ink`)), over({ ...color(hue), a: share }, panel), 4.5);
     }
   }
-  // Chart series, --kiln-viz-1 to -5, in their fixed order. Each mark is 3:1 on the panel. Neighbours in the order sit
-  // 15 apart to normal vision and 8 apart to protan and deutan vision. Series 2 to 5 sit 8 from the status solids,
-  // which keep their meaning (series 1 is the signal colour, so it moves with the --hue dial). Treemap tiles mix a
-  // series into inset, 40% at most, under ink labels (charts/treemap.tsx).
-  const series = [1, 2, 3, 4, 5].map((n) => toSrgb(color(`viz-${n}`)));
-  series.forEach((mark, i) => {
-    const r = ratio(mark, panel);
-    if (r < 3) failures++;
-    console.log(`  ${r >= 3 ? "pass" : "FAIL"}  series ${i + 1} on panel`.padEnd(42) + `${r.toFixed(2)}:1 (needs 3)`);
-  });
-  for (let i = 0; i + 1 < series.length; i++) {
-    const normal = deltaE(series[i], series[i + 1]);
-    const blind = Math.min(deltaE(series[i], series[i + 1], "protan"), deltaE(series[i], series[i + 1], "deutan"));
-    const ok = normal >= 15 && blind >= 8;
-    if (!ok) failures++;
-    console.log(`  ${ok ? "pass" : "FAIL"}  series ${i + 1} and ${i + 2} apart`.padEnd(42) + `ΔE ${normal.toFixed(1)}, colour-blind ${blind.toFixed(1)} (needs 15, 8)`);
+  // Chart marks are 3:1 on the panel; treemap tiles mix a series into inset, 40% at most, under ink labels.
+  [1, 2, 3, 4, 5].forEach((n) => check(`series ${n} on panel`, toSrgb(color(`viz-${n}`)), panel, 3));
+  [1, 2, 3, 4, 5].forEach((n) => check(`ink on treemap tile, series ${n}`, ink, mixOklab(toSrgb(color(`viz-${n}`)), surface("inset"), 0.4), 4.5));
+
+  if (glass) {
+    // The primary button's fill: every stop of the gradient, over the backdrop, under on-contrast.
+    stops(theme["button-primary-fill"]).forEach((stop, i) => check(`on-contrast on primary fill stop ${i + 1}`, onContrast, over(stop, B), 4.5));
+    // The sheen material.css lays on glass faces, at its brightest (the top edge), over panel and float.
+    const sheen = stops(theme["glass-sheen"] ?? "")[0];
+    if (sheen) {
+      for (const bg of ["panel", "float"]) {
+        const lit = over(sheen, surface(bg));
+        for (const fg of ["ink", "ink-muted", "ink-faint", "signal-ink"]) check(`${fg} on ${bg} under the sheen`, on(fg, lit), lit, 4.5);
+      }
+    }
   }
-  for (let i = 1; i < series.length; i++) {
-    const [status, d] = ["positive", "caution", "critical"].map((k) => [k, deltaE(series[i], toSrgb(color(k)))]).sort((x, y) => x[1] - y[1])[0];
-    if (d < 8) failures++;
-    console.log(`  ${d >= 8 ? "pass" : "FAIL"}  series ${i + 1} clear of status colours`.padEnd(42) + `ΔE ${d.toFixed(1)} from ${status} (needs 8)`);
+  return out;
+}
+
+/** The ambient light material.css paints on bg-page and bg-backdrop: each wash at full strength over its surface. */
+function ambientChecks(theme) {
+  const color = (k) => parse(resolve(theme, theme[k]));
+  const out = [];
+  for (const base of ["page", "backdrop"]) {
+    stops(theme["glass-ambient"] ?? "").filter((s) => s.a > 0).forEach((wash, i) => {
+      const bg = over(wash, toSrgb(color(base)));
+      for (const fg of ["ink", "ink-muted", "ink-faint", "signal-ink"]) out.push([`${fg} on ${base} under ambient ${i + 1}`, ratio(toSrgb(color(fg)), bg), 4.5]);
+      out.push([`signal on ${base} under ambient ${i + 1}`, ratio(toSrgb(color("signal")), bg), 3]);
+    });
   }
-  [1, 2, 3, 4, 5].forEach((n) => {
-    const r = ratio(toSrgb(color("ink")), mixOklab(color(`viz-${n}`), color("inset"), 0.4));
-    if (r < 4.5) failures++;
-    console.log(`  ${r >= 4.5 ? "pass" : "FAIL"}  ink on treemap tile, series ${n}`.padEnd(42) + `${r.toFixed(2)}:1 (needs 4.5)`);
-  });
+  return out;
+}
+
+/** Glass themes also promise their backdrops sit inside the range: the page and every ambient wash over it. */
+function backdropsFor(id, mode, theme) {
+  const range = BACKDROPS[id]?.[mode];
+  if (!range) return { glass: false, list: [{ label: "panel", rgb: toSrgb(parse(resolve(theme, theme.panel))) }] };
+  const page = toSrgb(parse(resolve(theme, theme.page)));
+  const ambient = stops(theme["glass-ambient"] ?? "").filter((s) => s.a > 0).map((s, i) => ({ label: `ambient ${i + 1} on page`, rgb: over(s, page) }));
+  const grid = range.map((c) => ({ label: `oklch(${c.L} ${c.C} ${c.h})`, rgb: toLabColour(c) }));
+  return { glass: true, list: [{ label: "page", rgb: page }, ...ambient, ...grid] };
+}
+
+let failures = 0;
+for (const id of THEME_IDS) {
+  const modes = loadTheme(id);
+  for (const [mode, theme] of Object.entries(modes)) {
+    const base = mode.startsWith("dark") ? "dark" : "light";
+    const { glass, list } = backdropsFor(id, base, theme);
+    console.log(`\n${id} · ${mode}${glass ? ` (worst of ${list.length} backdrops)` : ""}`);
+    // Worst ratio of each check across the backdrops.
+    const worst = new Map();
+    for (const B of list) {
+      for (const [label, r, min] of measure(theme, base, B.rgb, glass)) {
+        const was = worst.get(label);
+        if (!was || r < was.r) worst.set(label, { r, min, at: B.label });
+      }
+    }
+    if (glass) for (const [label, r, min] of ambientChecks(theme)) worst.set(label, { r, min, at: "" });
+    for (const [label, { r, min, at }] of worst) {
+      if (r < min) failures++;
+      const where = glass && at ? `  over ${at}` : "";
+      console.log(`  ${r >= min ? "pass" : "FAIL"}  ${label}`.padEnd(50) + `${r.toFixed(2)}:1 (needs ${min})${r < min ? where : ""}`);
+    }
+
+    // Chart series must look different, not only contrast (independent of the backdrop). Neighbours in the order sit
+    // 15 apart to normal vision and 8 apart to protan and deutan vision. Series 2 to 5 sit 8 from the status solids,
+    // which keep their meaning (series 1 is the signal colour, so it moves with the --hue dial).
+    const color = (k) => parse(resolve(theme, theme[k]));
+    const series = [1, 2, 3, 4, 5].map((n) => toSrgb(color(`viz-${n}`)));
+    for (let i = 0; i + 1 < series.length; i++) {
+      const normal = deltaE(series[i], series[i + 1]);
+      const blind = Math.min(deltaE(series[i], series[i + 1], "protan"), deltaE(series[i], series[i + 1], "deutan"));
+      const ok = normal >= 15 && blind >= 8;
+      if (!ok) failures++;
+      console.log(`  ${ok ? "pass" : "FAIL"}  series ${i + 1} and ${i + 2} apart`.padEnd(50) + `ΔE ${normal.toFixed(1)}, colour-blind ${blind.toFixed(1)} (needs 15, 8)`);
+    }
+    for (let i = 1; i < series.length; i++) {
+      const [status, d] = ["positive", "caution", "critical"].map((k) => [k, deltaE(series[i], toSrgb(color(k)))]).sort((x, y) => x[1] - y[1])[0];
+      if (d < 8) failures++;
+      console.log(`  ${d >= 8 ? "pass" : "FAIL"}  series ${i + 1} clear of status colours`.padEnd(50) + `ΔE ${d.toFixed(1)} from ${status} (needs 8)`);
+    }
+  }
 }
 
 if (failures) {

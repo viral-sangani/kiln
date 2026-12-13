@@ -15,7 +15,8 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 241 components and 50 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 241 components and 51 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `glass` Liquid Glass: Translucent, light-bending product UI: frosted glass panels that blur and saturate a softly lit backdrop, lit edges, deep cool shadows and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 241 components and 51 blocks. Rules and tokens: catalog/glass/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -303,6 +304,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### Blocks (`@kiln/ui/porcelain/blocks`)
 
+- analytics-dashboard (AnalyticsDashboard): A full analytics page with a collapsible sidebar, headline metric cards, a traffic chart with a time range control and a filterable, sortable campaigns table.
 - sign-in-steps (SignInSteps): A passwordless sign-in card that asks for an email, then a one-time code, then welcomes the person back, with passkey and SSO shortcuts.
 - passkey-login (PasskeyLogin): A centred login page that leads with a passkey, falls back to an emailed code or SSO, and switches between sign in and sign up.
 - sign-up-card (SignUpCard): A one-card registration form with name, email and password checks, a terms box and a welcome state once the account exists.
@@ -353,6 +355,10 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - week-dashboard (WeekDashboard): A personal work page with sprint hours, delivery against a goal, the latest activity and tabs for issues on you, opened by you and watched.
 - dispatch-board (DispatchBoard): A day timeline of visits by person or by client, with travel links, a coverage row, a week summary, a visit card and a new visit form that avoids clashes.
 - appointment-calendar (AppointmentCalendar): A booking calendar with day, week, month and staff views, stat cards, a details card, a booking form that warns about clashes and a waitlist that books the next free slot.
+
+## Liquid Glass: `@kiln/ui/glass`
+
+292 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
 
 ## Core: `@kiln/ui`
 

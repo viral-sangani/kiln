@@ -1,0 +1,97 @@
+{
+  "id": "glass",
+  "name": "Liquid Glass",
+  "summary": "Translucent, light-bending product UI: frosted glass panels that blur and saturate a softly lit backdrop, lit edges, deep cool shadows and one clear blue accent.",
+  "bestFor": [
+    "consumer apps and media players",
+    "dashboards and widgets over imagery or colour",
+    "AI assistants and chat overlays",
+    "settings, control centres and floating toolbars",
+    "marketing pages that want depth and motion"
+  ],
+  "look": {
+    "surfaces": "An opaque cool page lit by soft coloured ambient light (blue, orchid, teal washes). Above it everything is glass: panels at about 76% (Light) or 66% (Dark) opacity with a 22 px backdrop blur and 180% saturation; menus, popovers and dialogs denser at 85% (Light) or 80% (Dark) with a 30 px blur; buttons and fields blur 14 px. Dark mode is smoked glass over a deep ink-blue page.",
+    "colour": "Cool neutral glass that takes its tint from what is behind it, one adjustable accent (signal, a clear system blue at hue 252), green, amber and red for status, violet for AI, and chart series in a fixed order: the accent, coral, teal, ochre, orchid (a warm or green accent leads the series in a deep tone, in Light, or a pale one, in Dark).",
+    "shape": "Soft and continuous: 14 px controls, 18 px menus, 24 px panels and 30 px sheets, all scaled by one roundness dial.",
+    "depth": "Each glass surface has a lit inner rim (brightest on the top edge), a thin cool outer line, a sheen across its face and a wide, soft shadow cast in a cool shade colour, instead of hard borders.",
+    "type": "Tailwind's default system sans stack; 13 to 14 px interface text in a cool near-black (Light) or near-white (Dark) that stays AA over the glass.",
+    "motion": "A long, liquid settle (ease-out cubic-bezier(0.32, 0.72, 0, 1)) and Kiln's shared springs; every component honours reduced motion. The material adds no motion of its own."
+  },
+  "modes": [
+    "light",
+    "dark"
+  ],
+  "dials": [
+    {
+      "token": "--kiln-signal-hue",
+      "default": "252",
+      "about": "Accent hue in OKLCH degrees, a plain number from 0 to 360 with no unit, for example 252 blue, 190 teal, 150 green, 70 amber, 25 red, 295 violet. Every hue keeps AA in Light, Dark and reduced transparency. Outside 177 to 335 the first chart series turns deep (Light) or pale (Dark) so it never reads as the coral second series. Run pnpm check:contrast --theme glass --hue <deg> after changing it."
+    },
+    {
+      "token": "--kiln-roundness",
+      "default": "1",
+      "about": "Multiplies every radius: 0 square, 0.5 crisp, 1 default, 1.4 soft, 1.8 round."
+    },
+    {
+      "token": "--kiln-glass-blur",
+      "default": "22px",
+      "about": "Backdrop blur behind cards, sheets and sticky bars (menus use --kiln-glass-blur-float, 30px; buttons and fields --kiln-glass-blur-control, 14px)."
+    },
+    {
+      "token": "--kiln-glass-saturate",
+      "default": "180%",
+      "about": "How much colour the glass pulls from behind it; 100% for neutral frost."
+    },
+    {
+      "token": "--kiln-glass-ambient",
+      "default": "three soft radial washes",
+      "about": "The coloured light painted on bg-page and bg-backdrop that the glass refracts. Set it to none for a flat page, or to your own background-image layers that stay inside the supported backdrop range."
+    }
+  ],
+  "guidance": [
+    "Liquid Glass has the same components, names and props as Porcelain; only the stylesheet and the import path change (@kiln/ui/glass, @kiln/ui/glass/styles.css). Use the same token utilities as Porcelain: the glass look comes from this theme's token values and its material layer, never from extra classes in your markup.",
+    "Page: bg-page text-ink. bg-page and bg-backdrop carry the theme's ambient light, so glass has colour to refract with no extra markup. Glass keeps text AA over any backdrop with OKLCH lightness of at least 0.70 in Light, or at most 0.45 in Dark (any hue, chroma up to 0.2). Put brighter or darker imagery under bg-page, not straight under a card. Cards: bg-panel rounded-panel shadow-resting with p-5. Menus and popovers: bg-float rounded-menu shadow-floating. A card inside a card takes rounded-nested on bg-inset.",
+    "Text: text-ink for primary, text-ink-muted for secondary, text-ink-faint for hints and placeholders. Keep body text on panels, not straight on a busy backdrop. Sizes: text-body, text-label, text-caption, text-title or text-heading with font-semibold. Use tabular-nums for numbers that change or line up.",
+    "Depth comes from the material: shadow-resting, shadow-floating, shadow-button and shadow-control surfaces (and bg-float, bg-scrim and sticky bars on bg-panel) get the backdrop blur, the lit rim and the sheen from the theme's material.css. Dividers are border-line (or divide-line). Do not stack more than two glass layers, because a third turns muddy.",
+    "Colour stays neutral. signal is the only accent: selection, focus, the current item and the first data series, never decoration. Status colours (positive, caution, critical) mean status only, as bg-*-wash with text-*-ink. The ai tokens mark AI-generated content and model activity. Charts colour series with viz-1 to viz-5 in that order (the accent, then coral, teal, ochre and orchid), for data only.",
+    "Shape: match the radius to the control height: rounded-control-xs (28 px), rounded-control-sm (32), rounded-control (36 to 40), rounded-control-lg (48). rounded-chip for chips and tags, rounded-panel for cards. Spacing stays on Tailwind's 4 px scale.",
+    "Focus is always visible: focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page (ring-offset-panel inside a card).",
+    "Motion: motion/react with springs.glide from @kiln/ui for most moves and springs.snap for small pops. Check useReduceMotion() and fall back to a fade or no animation.",
+    "Never write hex, rgb, Tailwind palette colours or your own backdrop-blur on Kiln surfaces. Use tokens only: then Dark mode, reduced transparency (the glass turns opaque and the blur, sheen and ambient light go), forced colours (surfaces get system outlines) and the accent dial all work with no extra code."
+  ],
+  "sources": [
+    {
+      "name": "UI Stacks free components",
+      "url": "https://github.com/nazmijavier/uistacks",
+      "license": "MIT",
+      "copyright": "© 2026 UI Stacks (Meya Lab)",
+      "commit": "71248f2",
+      "usedFor": "the first component set, from buttons and fields to marketing parts and effects (ported by scripts/port-uistacks.mjs)"
+    },
+    {
+      "name": "Arc free components and blocks",
+      "url": "https://github.com/kuratlielia/uiarc",
+      "license": "MIT",
+      "copyright": "© 2026 Elia Kuratli",
+      "commit": "8302b52",
+      "usedFor": "dialogs, drawers, sheets, menus and the command palette; calendars and pickers; tables, filters and the JSON viewer; editors, file drops and other inputs; sliders and toggles; toasts; most charts; text effects; comments, reactions and notifications; steppers, countdowns and onboarding; marketing, content and sign-in blocks. Restyled onto Porcelain tokens"
+    },
+    {
+      "name": "beUI free components",
+      "url": "https://github.com/starc007/ui-components",
+      "license": "MIT",
+      "copyright": "© 2026 Saurabh Chauhan",
+      "commit": "76c1804",
+      "usedFor": "the AI chat and agent components; buttons and micro-interactions; media, gesture and container components; text effects, sidebars, the data grid and social pieces; parts of the menus, selects, command palette, colour picker and several charts. Restyled onto Porcelain tokens"
+    },
+    {
+      "name": "Panelo UI free blocks",
+      "url": "https://github.com/raycanvas-ai/paneloui",
+      "license": "MIT",
+      "copyright": "© 2026 Raycanvas",
+      "commit": "e619cf0",
+      "usedFor": "blocks rebuilt from Porcelain components (sign-in and sign-up, settings, sidebars, planner, tables, dashboards, work, CRM and profile pages) and a few chart components"
+    }
+  ],
+  "originals": "The Liquid Glass look (its token values and material layer) is original Kiln work, rebuilt from the observed visual language of translucent, light-bending interfaces; no source was copied. Its components and blocks are Porcelain's implementations, re-exported, so they keep Porcelain's sources and attribution headers: App shell, the dashboard blocks, Chat panel, the block parts and Alert dialog are original Kiln work, built from this theme's components."
+}

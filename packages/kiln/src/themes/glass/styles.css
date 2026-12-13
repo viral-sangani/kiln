@@ -1,0 +1,19 @@
+/*
+ * Kiln · Liquid Glass theme stylesheet. Import it once, right after Tailwind:
+ *
+ *   @import "tailwindcss";
+ *   @import "@kiln/ui/glass/styles.css";
+ *
+ * It brings Kiln's shared Tailwind mapping and dark variant (core/theme.css), Liquid Glass's token values
+ * (tokens.css) and its material layer (material.css: the translucent, blurred surfaces), and registers the files
+ * its components come from as Tailwind sources, so every class they use is generated.
+ */
+
+@import "../../core/theme.css";
+@import "./tokens.css";
+@import "./material.css";
+
+/* Liquid Glass's components and blocks re-export Porcelain's implementations, so scan both (relative to this file). */
+@source "./";
+@source "../porcelain/components/";
+@source "../porcelain/blocks/";

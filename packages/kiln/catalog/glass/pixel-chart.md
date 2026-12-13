@@ -1,0 +1,101 @@
+# Pixel chart
+
+Liquid Glass theme · Charts · component · ported from Panelo UI (MIT)
+
+Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
+
+```tsx
+import { PixelChart } from "@kiln/ui/glass";
+```
+
+Search words: dot matrix chart, pixel bar chart, led bar chart, stacked column chart, sales trend, waffle columns.
+
+## Example
+
+```tsx
+"use client";
+
+import { PixelChart, type PixelChartSeries } from "@kiln/ui/glass";
+
+/* Pixel chart: a bakery's orders through one week, online and in the shop. */
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+const ORDERS: PixelChartSeries[] = [
+  { name: "Online", values: [142, 168, 155, 190, 231, 264, 198] },
+  { name: "In the shop", values: [88, 94, 90, 104, 152, 210, 176] },
+];
+
+export default function PixelChartExample() {
+  return (
+    <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
+      <PixelChart title="Orders this week" description="Online and in the shop, December 7 to 13" categories={WEEKDAYS} series={ORDERS} format={(v) => `${v} orders`} categoryName="Day" />
+    </div>
+  );
+}
+```
+
+## API
+
+### PixelChart
+
+`PixelChart(props: PixelChartProps)`. Defaults: `ticks = 3`, `rows = 24`, `groupLabel = (c) => c`, `height = 240`, `categoryName = "Category"`, `emptyLabel = "No data yet"`, `defaultActive = null`, `locale = "en-US"`, `className = ""`.
+
+```ts
+export interface PixelChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
+  /** The groups along the x axis, e.g. months. */
+  categories: string[];
+  /** One or more series, stacked from the bottom in this order. */
+  series: PixelChartSeries[];
+  /** Top of the value axis. Defaults to a round number above the tallest stack. */
+  max?: number;
+  /** Gridline intervals on the value axis (default 3). */
+  ticks?: number;
+  /** Squares in a full column (default 24). Rounded to fit the axis's intervals. */
+  rows?: number;
+  /** Columns per category, e.g. 5. Defaults to as many as keep each square near 10 px wide (an odd number). */
+  columns?: number;
+  /** Tooltip values and the spoken labels, e.g. "$18,000". */
+  format?: (value: number) => string;
+  /** Value-axis labels, e.g. "$20k". */
+  formatAxis?: (value: number) => string;
+  /** The tooltip heading for a category, e.g. "June 2026". Defaults to the category. */
+  groupLabel?: (category: string, index: number) => string;
+  /** Plot height in px (default 240). The width follows the container. */
+  height?: number;
+  /** Names the chart for screen readers, e.g. "Revenue by month, 2026". Defaults to the title. */
+  label?: string;
+  /** Heading above the chart, e.g. "Revenue". */
+  title?: string;
+  /** Under the title, e.g. "New and returning customers". */
+  description?: string;
+  /** The series key above the plot. Default: shown when there is more than one series. */
+  legend?: boolean;
+  /** Names the categories in the data table read by screen readers, e.g. "Month" (default "Category"). */
+  categoryName?: string;
+  /** Shown in the plot when there is nothing to draw (default "No data yet"). */
+  emptyLabel?: string;
+  /** The highlighted category (index), or null. Hover and the arrow keys move it; it stays where the pointer left it. */
+  active?: number | null;
+  /** The category highlighted at first when uncontrolled, e.g. 5. */
+  defaultActive?: number | null;
+  /** Called as the guide moves, and with null after Escape; use it to drive a headline readout. */
+  onActiveChange?: (index: number | null) => void;
+  /** Locale for the default number formats, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+}
+```
+
+### Types
+
+```ts
+export interface PixelChartSeries {
+  /** Legend and tooltip name, e.g. "New customers". */
+  name: string;
+  /** One value per category, in the same order as `categories`; `null` counts as nothing. Series stack bottom up. */
+  values: (number | null)[];
+  /** Any CSS color. Defaults to Kiln's data colours, viz-1 to viz-5, in order. */
+  color?: string;
+}
+```
+
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/pixel-chart.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/charts/pixel-chart` in the playground.

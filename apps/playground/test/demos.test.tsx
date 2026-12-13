@@ -1,3 +1,4 @@
+// Every theme's demos run here, Porcelain's and Liquid Glass's alike (glass reuses Porcelain's under its own id).
 // Every demo must mount in Light and in Dark, with full and with reduced motion, without a runtime
 // error or a React warning, and pass axe's WCAG 2.2 A/AA rules (colour contrast is checked separately
 // by `pnpm check:contrast`, since jsdom cannot paint).
@@ -49,8 +50,10 @@ describe.each(THEMES.map((theme) => [theme.id, theme] as const))("coverage: %s",
   const root = join(__dirname, `../../../packages/kiln/src/themes/${id}`);
   const files = (dir: string, skip: string[] = []) =>
     readdirSync(dir)
-      .filter((f) => f.endsWith(".tsx") && !skip.includes(f))
-      .map((f) => f.replace(/\.tsx$/, ""));
+      .filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".d.ts") && f !== "index.ts" && !skip.includes(f))
+      .map((f) => f.replace(/\.tsx?$/, ""));
+  // A theme's module is .tsx, or .ts for a theme such as Liquid Glass whose modules re-export Porcelain's.
+  const module = (dir: string, slug: string) => existsSync(join(dir, `${slug}.tsx`)) || existsSync(join(dir, `${slug}.ts`));
 
   it("has a demo for every component", () => {
     const groups = readdirSync(join(root, "components")).filter((d) => statSync(join(root, "components", d)).isDirectory());
@@ -58,7 +61,7 @@ describe.each(THEMES.map((theme) => [theme.id, theme] as const))("coverage: %s",
     const demoed = new Set(theme.demos.filter((d) => d.category !== "blocks").map((d) => d.slug));
     expect(slugs.filter((s) => !demoed.has(s))).toEqual([]);
     // The catalog finds a component at components/<category>/<slug>.tsx, so the demo's category must match the folder.
-    const misfiled = theme.demos.filter((d) => d.category !== "blocks" && !existsSync(join(root, "components", d.category, `${d.slug}.tsx`)));
+    const misfiled = theme.demos.filter((d) => d.category !== "blocks" && !module(join(root, "components", d.category), d.slug));
     expect(misfiled.map((d) => `${d.category}/${d.slug}`)).toEqual([]);
   });
 

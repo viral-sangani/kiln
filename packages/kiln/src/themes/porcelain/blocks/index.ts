@@ -1,6 +1,7 @@
 // Kiln blocks: page sections composed from Kiln components. Most are original Kiln work, designed from one-line
 // descriptions of what each section shows. Sign in, Sign up, Appearance settings, Workspace sidebar, Planner calendar
 // and Records table are ported from Panelo UI's free blocks; each file's header names its source.
+export * from "./analytics-dashboard.js";
 export * from "./app-shell.js";
 export * from "./appearance-settings.js";
 export * from "./appointment-calendar.js";

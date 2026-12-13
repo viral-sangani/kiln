@@ -1,8 +1,9 @@
 // Every Kiln token that a theme's components, blocks and stylesheets read, or that the shared core reads, must exist in
 // that theme's tokens.css, in Light (:root) at least. Includes names built at runtime from a token, such as Badge's
 // `var(${token}-wash)`: those are checked against the token names that appear as string literals in the same file.
+// A theme that re-exports another theme's modules, or imports its stylesheets, is checked against those files too.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
@@ -18,16 +19,34 @@ function walk(dir: string): string[] {
 
 const block = (css: string, selector: RegExp) => css.match(new RegExp(`${selector.source}\\s*\\{([\\s\\S]*?)\\n\\}`))?.[1] ?? "";
 const names = (css: string) => new Set([...css.matchAll(/(--kiln-[\w-]+)\s*:/g)].map((m) => m[1]));
+const uncommented = (file: string) => readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+
+/** A theme's files, plus every file of another theme that they re-export or import. */
+function themeSources(theme: string): string[] {
+  const found = new Set(walk(join(SRC, "themes", theme)));
+  for (const file of found) {
+    for (const [, spec] of uncommented(file).matchAll(/(?:^export \* from|^@import)\s+["'](\.[^"']+)["']/gm)) {
+      const path = resolve(dirname(file), spec.replace(/\.js$/, ""));
+      if (!relative(join(SRC, "themes"), path).startsWith("..")) {
+        const target = [path, `${path}.tsx`, `${path}.ts`].find((f) => existsSync(f) && statSync(f).isFile());
+        if (target) found.add(target); // a Set visits what is added while it is being iterated
+      }
+    }
+  }
+  return [...found];
+}
 
 it("finds at least one theme", () => {
   expect(THEMES).toContain("porcelain");
 });
 
 describe.each(THEMES)("theme %s", (theme) => {
-  const tokensCss = readFileSync(join(SRC, "themes", theme, "tokens.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-  const defined = names(block(tokensCss, /:root/));
-  const darkDefined = names(block(tokensCss, /\.dark/));
-  const sources = [...walk(join(SRC, "themes", theme)), ...walk(join(SRC, "core"))].filter((file) => !file.endsWith("tokens.css"));
+  const files = themeSources(theme);
+  // Its own tokens.css and any it imports from another theme.
+  const tokenFiles = files.filter((file) => file.endsWith("tokens.css"));
+  const defined = new Set(tokenFiles.flatMap((file) => [...names(block(uncommented(file), /:root/))]));
+  const darkDefined = new Set(tokenFiles.flatMap((file) => [...names(block(uncommented(file), /\.dark/))]));
+  const sources = [...files, ...walk(join(SRC, "core"))].filter((file) => !file.endsWith("tokens.css"));
 
   it("defines every token in Light", () => {
     expect(defined.size).toBeGreaterThan(60);

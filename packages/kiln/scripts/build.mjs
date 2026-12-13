@@ -8,6 +8,10 @@ import { fileURLToPath } from "node:url";
 const pkg = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(pkg, "dist");
 
+// Liquid Glass re-exports one module per Porcelain module: refresh those generated shims first, so a component or
+// block added to Porcelain reaches Glass in the same build (commit the files it writes, like the catalog).
+execFileSync(process.execPath, [join(pkg, "scripts/glass-modules.mjs")], { stdio: "inherit" });
+
 rmSync(dist, { recursive: true, force: true });
 execFileSync(join(pkg, "node_modules/.bin/tsc"), ["-p", join(pkg, "tsconfig.build.json")], { stdio: "inherit" });
 
@@ -26,6 +30,21 @@ if (missing.length) {
   process.exit(1);
 }
 const themes = readdirSync(join(pkg, "src/themes")).filter((t) => existsSync(join(pkg, "src/themes", t, "index.ts")));
-const count = (theme, dir) => clientSources.filter((f) => f.includes(`/src/themes/${theme}/${dir}/`)).length;
+// Count modules, not client modules: a theme that re-exports another's implementations has no directives of its own.
+const modules = walk(join(pkg, "src/themes")).filter((f) => /\.tsx?$/.test(f) && !f.endsWith("/index.ts"));
+const count = (theme, dir) => modules.filter((f) => f.includes(`/src/themes/${theme}/${dir}/`)).length;
 const summary = themes.map((t) => `${t}: ${count(t, "components")} components, ${count(t, "blocks")} block modules`).join("; ");
+// Each theme's styles.css, and every stylesheet it imports by relative path, must ship.
+const broken = themes.flatMap((t) => {
+  const entry = join(dist, "themes", t, "styles.css");
+  if (!existsSync(entry)) return [`${t}: styles.css`];
+  return [...readFileSync(entry, "utf8").matchAll(/@import\s+"(\.[^"]+)"/g)]
+    .map((m) => m[1])
+    .filter((spec) => !existsSync(join(dirname(entry), spec)))
+    .map((spec) => `${t}: styles.css imports ${spec}`);
+});
+if (broken.length) {
+  console.error(`Missing stylesheets in dist:\n${broken.join("\n")}`);
+  process.exit(1);
+}
 console.log(`Built ${themes.length} theme${themes.length === 1 ? "" : "s"} into dist/ (${summary}), every client module keeping "use client".`);

@@ -1,0 +1,163 @@
+# Rolling number
+
+Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
+
+A figure that counts or rolls its digits to a new value, counts up in view, can hide behind dots, and shows the change in a chip.
+
+```tsx
+import { RollingNumber } from "@kiln/ui/glass";
+```
+
+Search words: animated number, counter, odometer, number ticker, count up, delta chip, digit roll, animated counter, hide balance, masked number.
+
+## Example
+
+```tsx
+"use client";
+
+import { Button, RollingNumber } from "@kiln/ui/glass";
+import { ArrowDownLeft, ArrowUpRight, Eye } from "lucide-react";
+import { useState } from "react";
+import { IconButton } from "@kiln/ui/glass";
+import { EyeOff } from "lucide-react";
+
+/** The card most of these demos sit on, the way they would in an app. */
+const panel = "w-full rounded-panel bg-panel p-4 shadow-resting";
+
+// ─── Rolling number ─────────────────────────────────────────────────────────────────────────────
+export default function RollingNumberDemo() {
+  // Whole cents, so every sum stays exact.
+  const [balance, setBalance] = useState(1_248_035);
+  const [hidden, setHidden] = useState(false);
+  const [tickets, setTickets] = useState(42);
+  const [visitors, setVisitors] = useState(3_918);
+  return (
+    <div className={`${panel} flex flex-col gap-5`}>
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-1">
+          <p className="text-label leading-5 text-ink-muted">Available balance</p>
+          <IconButton
+            size="xs"
+            variant="ghost"
+            aria-label={hidden ? "Show balance" : "Hide balance"}
+            aria-pressed={hidden}
+            onClick={() => setHidden((h) => !h)}
+          >
+            {hidden ? <EyeOff /> : <Eye />}
+          </IconButton>
+        </div>
+        {/* Masked, the digits turn to dots and the chip hides; screen readers hear the mask label instead. */}
+        <RollingNumber value={balance / 100} label="Available balance" masked={hidden} maskLabel="Balance hidden" />
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button size="sm" leadingIcon={<ArrowDownLeft />} onClick={() => setBalance((b) => b + 128_460)}>
+            Receive $1,284.60
+          </Button>
+          <Button size="sm" variant="secondary" leadingIcon={<ArrowUpRight />} disabled={balance < 48_000} onClick={() => setBalance((b) => b - 48_000)}>
+            Pay $480.00
+          </Button>
+        </div>
+      </div>
+      <div className="flex flex-col gap-1 border-t border-line pt-4">
+        <p className="text-label leading-5 text-ink-muted">Open support tickets</p>
+        {/* Fewer tickets is the good news here, so a drop shows green. */}
+        <RollingNumber
+          value={tickets}
+          size="md"
+          format={(v) => Math.round(v).toLocaleString("en-US")}
+          goodDirection="down"
+          label="Open support tickets"
+        />
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button size="xs" variant="secondary" disabled={tickets === 0} onClick={() => setTickets((t) => Math.max(0, t - 5))}>
+            Resolve 5
+          </Button>
+          <Button size="xs" variant="ghost" onClick={() => setTickets((t) => t + 2)}>
+            2 new tickets
+          </Button>
+        </div>
+      </div>
+      <div className="flex flex-col gap-1 border-t border-line pt-4">
+        <p className="text-label leading-5 text-ink-muted">Visitors right now</p>
+        {/* Each digit rolls on its own reel, the first time in view and on every change after. */}
+        <RollingNumber
+          value={visitors}
+          size="md"
+          animation="roll"
+          startOnView
+          delta={false}
+          announce={false}
+          format={(v) => Math.round(v).toLocaleString("en-US")}
+        />
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button size="xs" variant="secondary" onClick={() => setVisitors((v) => v + 47)}>
+            47 arrive
+          </Button>
+          <Button size="xs" variant="ghost" disabled={visitors < 120} onClick={() => setVisitors((v) => v - 120)}>
+            120 leave
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+```
+
+## API
+
+### RollingNumber
+
+A number that counts from the last shown value to the new one in place, with a chip for the change: up in green,
+down in red. It can roll its digits like an odometer instead, count up as it scrolls into view, and hide its digits
+behind dots.
+
+`RollingNumber(props: RollingNumberProps)`. Defaults: `format = formatUsd`, `size = "lg"`, `goodDirection = "up"`, `animation = "count"`, `stagger = 0.04`, `startOnView = false`, `masked = false`, `maskLabel = "Hidden"`, `announce = true`, `className = ""`.
+
+```ts
+export interface RollingNumberProps {
+  /** The number to show. When it changes, it counts from the last shown value to the new one, in place. */
+  value: number;
+  /** Turns the number into text, on every frame of the count; currency, separators and units stay put. Default: US dollars with cents. */
+  format?: (value: number) => string;
+  /** md: 20 px figures with a 20 px chip. lg: 36 px figures with a 24 px chip (default). */
+  size?: RollingNumberSize;
+  /**
+   * The chip after the number. Leave it out and it shows the last change once the value moves
+   * (+$1,284.60); pass a number to show that change instead; false hides it.
+   */
+  delta?: number | false;
+  /** Formats the chip's amount, without its sign. Defaults to `format`. */
+  formatDelta?: (amount: number) => string;
+  /** Which way is good news: up (default) shows a rise in green and a fall in red; down swaps them. */
+  goodDirection?: RollingNumberDirection;
+  /**
+   * How a change plays: "count" (default) runs the whole number from the old value to the new one; "roll" turns each
+   * digit on its own reel, like an odometer, in the direction the number moved, e.g. for a live visitor count.
+   */
+  animation?: RollingNumberAnimation;
+  /** Seconds between digits as they land, left to right, when they roll in on entry or out of `masked`, e.g. 0.06. */
+  stagger?: number;
+  /** Count (or roll) up from zero the first time it scrolls into view, e.g. for a row of stats on a landing page. */
+  startOnView?: boolean;
+  /** Shows a dot in place of each digit, e.g. to hide a balance until asked; turning it off rolls the digits in. The chip hides too. */
+  masked?: boolean;
+  /** What screen readers hear in place of the value while it is masked, e.g. "Balance hidden". */
+  maskLabel?: string;
+  /** Reads the final value out once each count lands, in a polite live region (default true). Turn it off for numbers that change every second. */
+  announce?: boolean;
+  /** Spoken before the value in the announcement, e.g. "Available balance". */
+  label?: string;
+  className?: string;
+}
+```
+
+### Types
+
+```ts
+export type RollingNumberSize = "md" | "lg";
+
+export type RollingNumberDirection = "up" | "down";
+
+export type RollingNumberAnimation = "count" | "roll";
+```
+
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/rolling-number.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/rolling-number` in the playground.

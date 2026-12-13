@@ -4,6 +4,10 @@ Kiln's own code is MIT licensed (see LICENSE). Kiln also contains code from the 
 require that the copyright notice and the permission notice travel with every copy, so this file ships inside
 the `@kiln/ui` package.
 
+The Liquid Glass theme (`src/themes/glass/`) copies no third-party code. Its component and block modules only
+re-export Porcelain's, so the notices below cover them through the Porcelain files they point to; its look
+(tokens and material layer) is original Kiln work.
+
 ## UI Stacks: free components (MIT)
 
 - Source: <https://github.com/nazmijavier/uistacks>, directory `components/`, commit `71248f2`.

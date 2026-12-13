@@ -1,8 +1,8 @@
 // The kiln CLI (bin/kiln.mjs) against the committed catalog: what agents rely on to find components.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
 const PKG = join(__dirname, "..");
@@ -12,6 +12,8 @@ interface Item {
   id: string;
   slug: string;
   theme: string;
+  shares?: string;
+  alsoIn?: string[];
   category: string;
   doc: string;
   exports: { values: string[]; types: string[] };
@@ -34,6 +36,47 @@ afterAll(() => {
   for (const dir of temp) rmSync(dir, { recursive: true, force: true });
 });
 
+/**
+ * A stand-in for the Kiln repo and for pnpm, so `kiln install` runs for real without building, packing or touching
+ * the network. Its pnpm writes an empty tarball for `pack` and records what `add` was asked for.
+ */
+function fakeRepo() {
+  const root = project({ name: "fake-kiln" });
+  const pkg = join(root, "packages/kiln");
+  for (const dir of ["bin", "catalog", "src"]) mkdirSync(join(pkg, dir), { recursive: true });
+  mkdirSync(join(root, "scripts"));
+  mkdirSync(join(root, "path"));
+  writeFileSync(join(root, "pnpm-workspace.yaml"), "");
+  writeFileSync(join(root, "scripts/catalog.mjs"), "");
+  for (const file of ["bin/kiln.mjs", "catalog/catalog.json", "package.json"]) copyFileSync(join(PKG, file), join(pkg, file));
+  const log = join(root, "added.log");
+  writeFileSync(
+    join(root, "path/pnpm"),
+    `#!/usr/bin/env node
+const fs = require("node:fs");
+const args = process.argv.slice(2);
+if (args[0] === "pack") fs.writeFileSync(args[2] + "/kiln.tgz", "");
+if (args[0] === "add") fs.appendFileSync(${JSON.stringify(log)}, args.slice(1).join(" ") + "\\n");
+`,
+  );
+  chmodSync(join(root, "path/pnpm"), 0o755);
+
+  /** Runs `kiln install` in an app. Returns the output and what it added besides Kiln's own tarball. */
+  return function install(app: string) {
+    rmSync(log, { force: true });
+    const env = { ...process.env, PATH: `${join(root, "path")}${delimiter}${process.env.PATH}` };
+    const result = spawnSync(process.execPath, [join(pkg, "bin/kiln.mjs"), "install", "porcelain"], { cwd: app, env, encoding: "utf8" });
+    expect(result.status, result.stderr).toBe(0);
+    const added = readFileSync(log, "utf8").trim().split("\n").filter((line) => !line.startsWith("./vendor/"));
+    return { out: result.stdout, added };
+  };
+}
+
+function installedPackage(app: string, name: string, version: string) {
+  mkdirSync(join(app, "node_modules", name), { recursive: true });
+  writeFileSync(join(app, "node_modules", name, "package.json"), JSON.stringify({ name, version }));
+}
+
 describe("kiln CLI", () => {
   it("lists the themes", () => {
     const themes = kilnJson<{ id: string; counts: { components: number; blocks: number } }[]>(["themes"]);
@@ -53,6 +96,50 @@ describe("kiln CLI", () => {
   it("returns nothing, and says so, when nothing matches", () => {
     expect(kilnJson<Item[]>(["search", "xylophone quartz"])).toEqual([]);
     expect(kiln(["search", "xylophone quartz"]).out).toMatch(/Nothing in Kiln matches/);
+  });
+
+  it("lists a component two themes share once, until a theme is chosen", () => {
+    const found = kilnJson<Item[]>(["search", "dropdown"]);
+    expect(new Set(found.map((i) => i.slug)).size).toBe(found.length);
+    expect(found[0]).toMatchObject({ id: "porcelain/dropdown-menu", alsoIn: ["glass"] });
+    expect(kiln(["search", "dropdown"]).out).toContain("· porcelain, glass");
+
+    const inGlass = kilnJson<Item[]>(["search", "dropdown", "--theme", "glass"]);
+    expect(inGlass.map((i) => i.slug)).toEqual(found.map((i) => i.slug));
+    expect(inGlass.every((i) => i.theme === "glass" && !i.alsoIn)).toBe(true);
+
+    const listed = kilnJson<Item[]>(["list"]);
+    expect(new Set(listed.map((i) => i.slug)).size).toBe(listed.length);
+    expect(kiln(["list"]).out.match(/^ {2}split-button \(/gm)).toHaveLength(1);
+  });
+
+  it("finds, shows and sets up Liquid Glass with its own import paths", () => {
+    const app = project({ name: "app", kiln: { theme: "glass" } });
+    const shown = kiln(["show", "SplitButtonAction"], app);
+    expect(shown.code).toBe(0);
+    expect(shown.out).toMatch(/import \{ SplitButton \} from "@kiln\/ui\/glass";/);
+    expect(shown.out).not.toContain("@kiln/ui/porcelain");
+    expect(kiln(["show", "app-shell"], app).out).toContain('from "@kiln/ui/glass/blocks";');
+    expect(kiln(["show", "glass/button"]).out).toContain("Liquid Glass theme");
+    const setup = kiln(["setup", "glass"]).out;
+    expect(setup).toContain('@import "@kiln/ui/glass/styles.css";');
+    expect(setup).toContain("theme **Liquid Glass**");
+    expect(kilnJson<{ theme: string }>(["tokens", "--theme", "glass"]).theme).toBe("glass");
+  });
+
+  it("has every Porcelain item in Liquid Glass, under the same names, with no Porcelain imports", () => {
+    const { items } = JSON.parse(readFileSync(join(PKG, "catalog/catalog.json"), "utf8")) as { items: Item[] };
+    const of = (theme: string) => items.filter((i) => i.theme === theme);
+    const shape = (i: Item) => ({ slug: i.slug, category: i.category, exports: i.exports });
+    expect(of("glass").map(shape)).toEqual(of("porcelain").map(shape));
+    expect(of("glass").every((i) => i.shares === `porcelain/${i.slug}`)).toBe(true);
+    expect(of("glass").filter((i) => readFileSync(join(PKG, i.doc), "utf8").includes("@kiln/ui/porcelain"))).toEqual([]);
+  });
+
+  it("keeps llms.txt to one line per shared component", () => {
+    const index = readFileSync(join(PKG, "llms.txt"), "utf8");
+    expect(index.match(/^- split-button \(/gm)).toHaveLength(1);
+    expect(index).toContain("## Liquid Glass: `@kiln/ui/glass`");
   });
 
   it("flags loose matches", () => {
@@ -85,7 +172,8 @@ describe("kiln CLI", () => {
   });
 
   it("gives the token utilities and the theme's rules", () => {
-    const tokens = kilnJson<{ theme: string; tokens: { color: { name: string; role: string }[] }; guidance: string[] }>(["tokens"]);
+    expect(kiln(["tokens"]).err).toMatch(/pick a theme: porcelain, glass/);
+    const tokens = kilnJson<{ theme: string; tokens: { color: { name: string; role: string }[] }; guidance: string[] }>(["tokens", "--theme", "porcelain"]);
     expect(tokens.theme).toBe("porcelain");
     expect(tokens.tokens.color.find((c) => c.name === "panel")?.role).toBeTruthy();
     expect(tokens.guidance.length).toBeGreaterThan(3);
@@ -95,6 +183,7 @@ describe("kiln CLI", () => {
     const out = kiln(["setup", "porcelain"]).out;
     expect(out).toContain('@import "@kiln/ui/porcelain/styles.css";');
     expect(out).toContain("<!-- kiln:start -->");
+    expect(out).toMatch(/pnpm add "motion@\^14[\d.]*" "lucide-react@\^1[\d.]*"/);
   });
 
   it("uses the project's theme from package.json", () => {
@@ -178,6 +267,39 @@ describe("kiln CLI", () => {
     expect(install.code).toBe(1);
     expect(install.err).toMatch(/no theme "nope"\. Themes: porcelain/);
     expect(kiln(["themes"], app).err).toContain("new: theme porcelain");
+  });
+
+  it("declares motion and lucide-react in a project that has neither, at Kiln's own ranges", () => {
+    const own = JSON.parse(readFileSync(join(PKG, "package.json"), "utf8")) as { dependencies: Record<string, string>; peerDependencies: Record<string, string> };
+    const motion = `motion@${own.peerDependencies.motion}`;
+    const lucide = `lucide-react@${own.dependencies["lucide-react"]}`;
+    const install = fakeRepo();
+    const fresh = install(project({ name: "app" }));
+    expect(fresh.added).toEqual([`${motion} ${lucide}`]);
+    expect(fresh.out).toContain("added motion and lucide-react");
+    // Only the missing one, wherever the project declares the other.
+    expect(install(project({ name: "app", devDependencies: { motion: "^14.20.0" } })).added).toEqual([lucide]);
+    expect(install(project({ name: "app", dependencies: { "lucide-react": "^1.90.0" } })).added).toEqual([motion]);
+  });
+
+  it("keeps the versions a project already declares, and warns only about ones Kiln cannot use", () => {
+    const install = fakeRepo();
+    const compatible = project({ name: "app", dependencies: { motion: "^14.20.0", "lucide-react": "^1.0.0" } });
+    installedPackage(compatible, "motion", "14.20.1");
+    installedPackage(compatible, "lucide-react", "1.90.0");
+    const kept = install(compatible);
+    expect(kept.added).toEqual([]);
+    expect(kept.out).not.toMatch(/left as it is/);
+
+    const old = project({ name: "app", dependencies: { motion: "^14.0.0", "lucide-react": "^0.460.0" } });
+    installedPackage(old, "motion", "14.0.3");
+    const warned = install(old);
+    expect(warned.added).toEqual([]);
+    // Read from node_modules where there is a copy, else from the declared range.
+    expect(warned.out).toMatch(/uses motion \S+; this project has 14\.0\.3, which was left as it is/);
+    expect(warned.out).toMatch(/uses lucide-react \S+; this project has \^0\.460\.0, which was left as it is/);
+    const declared = JSON.parse(readFileSync(join(old, "package.json"), "utf8")) as { dependencies: Record<string, string> };
+    expect(declared.dependencies).toMatchObject({ motion: "^14.0.0", "lucide-react": "^0.460.0" });
   });
 
   it("knows the repo it belongs to", () => {

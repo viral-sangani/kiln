@@ -1,12 +1,13 @@
 import { Button, CodeBlock, IconButton, SegmentedControl, Skeleton } from "@kiln/ui/porcelain";
 import { ArrowLeft, ArrowRight, Code, Monitor, RotateCcw, Smartphone } from "lucide-react";
 import { Component, useState, type ReactNode } from "react";
-import { THEMES, type Demo, type ThemeDemos } from "../demos";
+import { THEMES, themeHref, type Demo, type ThemeDemos } from "../demos";
 import { useOriginals } from "../originals";
 import { useDoc } from "./docs";
 import { categoryOf, demosIn, neighbours } from "./meta";
 import { useMode } from "./mode";
 import { ModeControl } from "./ModeControl";
+import { loadPage } from "./navigate";
 import { hrefOf } from "./route";
 import { store } from "./store";
 
@@ -54,7 +55,7 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
   const choose = (value: string) => {
     if (value.startsWith("theme:") && value !== own) {
       // Each Kiln theme compiles its own stylesheet, so another theme is a reload with ?theme=.
-      location.assign(`?theme=${value.slice("theme:".length)}${location.hash}`);
+      loadPage(themeHref(value.slice("theme:".length)));
       return;
     }
     setChosen(value);
@@ -110,7 +111,11 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
           </div>
         </div>
 
-        <div className={`relative flex min-h-96 rounded-nested bg-backdrop ${block ? "p-2 sm:p-4" : "items-center justify-center p-4 sm:p-10"}`}>
+        {/* The theme's backdrop (Liquid Glass paints colour on it); an original's preview gets it flat, without images. */}
+        <div
+          data-testid="preview-stage"
+          className={`relative flex min-h-96 rounded-nested bg-backdrop ${original ? "bg-none" : ""} ${block ? "p-2 sm:p-4" : "items-center justify-center p-4 sm:p-10"}`}
+        >
           <div
             key={`${look}-${run}`}
             className={`@container min-w-0 ${width === "phone" ? "mx-auto w-full max-w-[390px] rounded-nested border border-dashed border-line p-3" : "w-full"} ${

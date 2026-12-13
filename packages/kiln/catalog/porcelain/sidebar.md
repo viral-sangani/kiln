@@ -177,6 +177,8 @@ export interface SidebarProviderProps extends ComponentProps<"div"> {
   shortcut?: string | false;
   /** Below this viewport width in px the sidebar becomes a sheet that slides over the page (default 768). false keeps it docked. */
   mobileBelow?: number | false;
+  /** Forces the layout: true always uses the sheet, false always docks, e.g. from a container query of your own. Leave it out to go by `mobileBelow`. */
+  mobile?: boolean;
   /** The expanded width, any CSS length (default "16rem"). */
   width?: string;
   /** The width of the folded icon rail (default "3.5rem"). */

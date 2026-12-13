@@ -4,6 +4,13 @@ Kiln is a personal React component SDK. It holds ready-made components and page 
 
 **Agents:** read [`llms.txt`](llms.txt) first: it is the whole index in one page. Then run `kiln search "<what you need>"` and `kiln show <name>` through the project's package manager, as [Find components](#find-components) shows.
 
+| Theme | Id | Look |
+| --- | --- | --- |
+| Porcelain | `porcelain` | Calm, opaque product UI: white panels, hairline borders, soft shadows, one accent colour |
+| Liquid Glass | `glass` | Translucent, blurred panels over a vivid backdrop, bright edges, deep soft shadows |
+
+Liquid Glass has every component and block Porcelain has, with the same names and props: they are Porcelain's implementations, re-exported, and the theme's tokens and material layer change how they look. The examples below use Porcelain; for Liquid Glass, write `glass` where they say `porcelain`.
+
 ## Add it to a project
 
 From the project's root, with the Kiln repo on the machine:
@@ -14,14 +21,15 @@ kiln install porcelain
 
 This does the following:
 - Builds Kiln and packs it into `vendor/kiln-ui-<version>-<hash>.tgz`. Commit `vendor/`, because deploys install from it.
-- Installs the tarball with the project's package manager, and adds `motion` if it is missing.
+- Installs the tarball with the project's package manager.
+- Adds `motion` and `lucide-react` to the project's dependencies if it does not declare them, because your code imports them too: Kiln's examples do, and under pnpm a project cannot import what only Kiln depends on. A version the project already declares is left as it is, with a warning if Kiln expects another.
 - Sets `"kiln": { "theme": "porcelain" }` in package.json.
 - Imports `@kiln/ui/porcelain/styles.css` right after `@import "tailwindcss";`.
 - Adds a short Kiln section to AGENTS.md (or CLAUDE.md), so the project's agents know to use it.
 
-To update Kiln in the project later, run the same command again. `kiln setup porcelain` prints the steps if you prefer to do them by hand.
+To update Kiln in the project later, run the same command again. `kiln setup porcelain` prints the steps if you prefer to do them by hand. To switch themes, run `kiln install` with the other id, then change the project's imports from `@kiln/ui/<old>` to `@kiln/ui/<new>`.
 
-Kiln needs React 19 and `react-dom` 19, Motion 14 (`motion`), and Tailwind CSS 4 (with `@tailwindcss/vite` or `@tailwindcss/postcss`).
+Kiln needs React 19 and `react-dom` 19, Motion 14 (`motion`), and Tailwind CSS 4 (with `@tailwindcss/vite` or `@tailwindcss/postcss`). Its icons are `lucide-react` 1.
 
 ## Use it
 
@@ -54,8 +62,10 @@ Run the project's own copy of the CLI: `pnpm exec kiln`, `yarn kiln`, `bun run k
 | `kiln themes` | The themes, and what each is best for |
 | `kiln tokens` | Utilities and styling rules for your own markup |
 
+`--theme <id>` limits a command to one theme; in a project, the theme in package.json is the default. Without either, a component both themes have is listed once, as Porcelain's.
+
 Each item's page is also in [`catalog/<theme>/<slug>.md`](catalog/), and each theme's in `catalog/<theme>/README.md`.
 
 ## License
 
-Kiln's own code: MIT ([LICENSE](LICENSE)). Most Porcelain components and some blocks are ported from the free sets of UI Stacks, Arc, beUI and Panelo UI, all MIT; their notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and each ported file's header names its source.
+Kiln's own code: MIT ([LICENSE](LICENSE)). Most Porcelain components and some blocks, which Liquid Glass re-exports, are ported from the free sets of UI Stacks, Arc, beUI and Panelo UI, all MIT; their notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and each ported file's header names its source.

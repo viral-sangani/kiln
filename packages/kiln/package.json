@@ -2,7 +2,7 @@
   "name": "@kiln/ui",
   "version": "0.1.0",
   "private": true,
-  "description": "Kiln: a personal React component SDK. Themed sets of ready-made components (Porcelain, ...) for React 19, Tailwind CSS v4 and Motion, with a catalog and CLI agents can search.",
+  "description": "Kiln: a personal React component SDK. Themed sets of ready-made components (Porcelain, Liquid Glass, ...) for React 19, Tailwind CSS v4 and Motion, with a catalog and CLI agents can search.",
   "license": "MIT",
   "type": "module",
   "sideEffects": [
@@ -40,6 +40,20 @@
     },
     "./porcelain/styles.css": "./dist/themes/porcelain/styles.css",
     "./porcelain/theme.json": "./dist/themes/porcelain/theme.json",
+    "./glass": {
+      "types": "./dist/themes/glass/index.d.ts",
+      "default": "./dist/themes/glass/index.js"
+    },
+    "./glass/blocks": {
+      "types": "./dist/themes/glass/blocks/index.d.ts",
+      "default": "./dist/themes/glass/blocks/index.js"
+    },
+    "./glass/components/*": {
+      "types": "./dist/themes/glass/components/*.d.ts",
+      "default": "./dist/themes/glass/components/*.js"
+    },
+    "./glass/styles.css": "./dist/themes/glass/styles.css",
+    "./glass/theme.json": "./dist/themes/glass/theme.json",
     "./catalog.json": "./catalog/catalog.json",
     "./package.json": "./package.json"
   },

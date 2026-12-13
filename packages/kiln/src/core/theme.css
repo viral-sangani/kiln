@@ -102,3 +102,81 @@
 
 /* Dark mode follows a `dark` class on any ancestor, in every theme. */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * System settings, in every theme. These rules sit outside any layer, so they beat Tailwind's utilities: a user's
+ * setting wins over a component's outline-none or backdrop-blur-xs. Each one hangs off one of Kiln's own utility
+ * classes (or Kiln's Switch markup), so markup that doesn't use Kiln's tokens is left alone.
+ */
+
+/* Forced colours (Windows High Contrast): the system repaints text and fills and drops box-shadows, which carry
+   Kiln's control edges and focus rings, and leaves SVG fills alone. */
+@media (forced-colors: active) {
+  /* Edges drawn as box-shadows become a system-coloured outline that takes no space. */
+  .shadow-resting,
+  .shadow-floating,
+  .shadow-button,
+  .shadow-button-primary,
+  .shadow-control,
+  .shadow-hairline,
+  [class*="shadow-[0_0_0_1px"],
+  [class*="shadow-[inset_0_0_0_1px"] {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  /* Focus rings are box-shadows too: a system outline instead. After the edges, and more specific, so it replaces
+     a control's edge while it has focus. */
+  [class*="focus-visible:ring"]:focus-visible,
+  [class*="focus-within:ring"]:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  /* Switch: its track and knob are fills, which the system would paint over with Canvas. Draw them in system colours:
+     an outlined track with a knob in ButtonText, filled with Highlight when on. */
+  [role="switch"]:is(.bg-signal, .bg-rail-strong) {
+    forced-color-adjust: none;
+    background-color: Canvas;
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+  }
+  [role="switch"]:is(.bg-signal, .bg-rail-strong) > * {
+    background-color: ButtonText;
+  }
+  [role="switch"][aria-checked="true"]:is(.bg-signal, .bg-rail-strong) {
+    background-color: Highlight;
+    outline-color: Highlight;
+  }
+  [role="switch"][aria-checked="true"]:is(.bg-signal, .bg-rail-strong) > * {
+    background-color: HighlightText;
+  }
+  [role="switch"]:is(.bg-signal, .bg-rail-strong):disabled {
+    background-color: Canvas;
+    outline-color: GrayText;
+  }
+  [role="switch"]:is(.bg-signal, .bg-rail-strong):disabled > * {
+    background-color: GrayText;
+  }
+  [role="switch"]:is(.bg-signal, .bg-rail-strong):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  /* Chart labels and other SVG text keep their token fill, which can vanish on a system background. */
+  :is(text, tspan):is(.fill-ink, .fill-ink-muted, .fill-ink-faint) {
+    fill: CanvasText;
+  }
+  :is(text, tspan):is(.fill-ink, .fill-ink-muted, .fill-ink-faint)[stroke] {
+    stroke: Canvas;
+  }
+}
+
+/* Reduced transparency: nothing blurs the page behind a dialog or drawer, whatever blur the component asked for. */
+@media (prefers-reduced-transparency: reduce) {
+  .bg-scrim,
+  [class*="bg-scrim/"] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

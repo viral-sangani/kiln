@@ -126,6 +126,8 @@ export interface SidebarProviderProps extends ComponentProps<"div"> {
   shortcut?: string | false;
   /** Below this viewport width in px the sidebar becomes a sheet that slides over the page (default 768). false keeps it docked. */
   mobileBelow?: number | false;
+  /** Forces the layout: true always uses the sheet, false always docks, e.g. from a container query of your own. Leave it out to go by `mobileBelow`. */
+  mobile?: boolean;
   /** The expanded width, any CSS length (default "16rem"). */
   width?: string;
   /** The width of the folded icon rail (default "3.5rem"). */
@@ -149,6 +151,7 @@ export function SidebarProvider({
   onOpenMobileChange,
   shortcut = "b",
   mobileBelow = 768,
+  mobile: mobileProp,
   width = "16rem",
   railWidth = "3.5rem",
   mobileWidth = "18rem",
@@ -160,7 +163,8 @@ export function SidebarProvider({
 }: SidebarProviderProps) {
   const id = useId();
   const reduce = useReduceMotion();
-  const mobile = useViewportBelow(mobileBelow);
+  const viewportMobile = useViewportBelow(mobileProp === undefined ? mobileBelow : false);
+  const mobile = mobileProp ?? viewportMobile;
   const root = useRef<HTMLDivElement | null>(null);
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const [openMobile, setOpenMobile] = useControllableState(openMobileProp, defaultOpenMobile, onOpenMobileChange);

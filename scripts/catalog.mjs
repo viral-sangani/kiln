@@ -13,6 +13,13 @@
  * its name, summary and keywords, plus its render function with the helpers and imports it uses, which becomes the
  * example. Every example is typechecked against the source.
  *
+ * A theme can wear another theme's components: its modules are each one `export * from` the other theme's. Those items
+ * take the other theme's demos, with the import paths and theme name rewritten, so there is one demo per
+ * implementation. A .tsx demo of the theme's own, for the same slug, wins.
+ *
+ * Liquid Glass's re-export modules are written by packages/kiln/scripts/glass-modules.mjs, which runs first, so a new
+ * Porcelain component is picked up. With --check it only reports and changes nothing.
+ *
  *   node scripts/catalog.mjs           regenerate (pnpm catalog)
  *   node scripts/catalog.mjs --check   fail if a file is stale or an example does not typecheck (part of pnpm check)
  */
@@ -206,6 +213,21 @@ function reExports(indexFile) {
   }
   return map;
 }
+
+/** The module that holds a component's code: `file` itself, or what it re-exports when it is only `export * from`. */
+function implementation(file) {
+  const statements = parse(file).ast.body.filter((s) => !(s.type === "ExpressionStatement" && s.directive));
+  const only = statements.length === 1 ? statements[0] : null;
+  if (only?.type !== "ExportAllDeclaration" || only.exported) return file;
+  const target = moduleFile(join(dirname(file), only.source.value.replace(/\.js$/, "")));
+  if (!target) fail(`${fromRoot(file)} re-exports ${only.source.value}, which does not exist`);
+  return implementation(target);
+}
+
+/** The source file for a module path without extension. */
+const moduleFile = (path) => [`${path}.tsx`, `${path}.ts`].find((f) => existsSync(f)) ?? null;
+
+const themeOf = (file) => posix(relative(join(SRC, "themes"), file)).split("/")[0];
 
 function describeFunction(name, fn, doc, src) {
   const kind = /^use[A-Z]/.test(name) ? "hook" : /^[A-Z]/.test(name) ? "component" : "function";
@@ -529,8 +551,13 @@ function tokensMarkdown(tokens) {
   return out;
 }
 
+/** How a theme that wears another theme's components says so. */
+const sharedNote = (theme) =>
+  `${theme.base.count} of its items are ${theme.base.name}'s implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet.`;
+
 function themeMarkdown(theme, categories, items, tokens) {
   const out = [`# ${theme.name}`, "", theme.summary, "", `Best for: ${theme.bestFor.join("; ")}.`, ""];
+  if (theme.base) out.push(sharedNote(theme), "");
   out.push("## Look", "", ...Object.entries(theme.look).map(([k, v]) => `- **${k[0].toUpperCase()}${k.slice(1)}**: ${v}`), "");
   out.push("## Setup", "", "In the root stylesheet, right after Tailwind:", "", fence("css", `@import "tailwindcss";\n@import "${theme.imports.styles}";`), "");
   out.push(
@@ -583,9 +610,14 @@ function llmsTxt(pkg, themes, categories, items, core, tokens) {
   out.push("");
   for (const theme of themes) {
     out.push(`## ${theme.name}: \`${theme.imports.components}\``, "");
-    out.push("Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.", "");
+    // Shared items are listed once, under the theme that holds their code, so the index stays one read.
+    if (theme.base) {
+      out.push(`${sharedNote(theme)} Find them in ${theme.base.name}'s list, and import from \`${theme.imports.components}\` or \`${theme.imports.blocks}\`. \`kiln show <slug> --theme ${theme.id}\` prints the example with those imports.`, "");
+    }
+    const listed = items.filter((i) => i.theme === theme.id && !i.shares);
+    if (listed.length) out.push("Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.", "");
     for (const category of categories) {
-      const inCategory = items.filter((i) => i.theme === theme.id && i.category === category.id);
+      const inCategory = listed.filter((i) => i.category === category.id);
       if (!inCategory.length) continue;
       const where = category.id === "blocks" ? ` (\`${theme.imports.blocks}\`)` : "";
       out.push(`### ${category.label}${where}`, "");
@@ -648,15 +680,40 @@ function sourceHash() {
 const pkg = JSON.parse(read(join(KILN, "package.json")));
 const categories = readCategories();
 const categoryById = new Map(categories.map((c) => [c.id, c]));
+// Before anything reads the themes' modules.
+try {
+  execFileSync(process.execPath, [join(KILN, "scripts/glass-modules.mjs"), ...(CHECK ? ["--check"] : [])], { stdio: "inherit" });
+} catch {
+  process.exit(1); // it has said what is wrong
+}
 const themeIds = readdirSync(join(SRC, "themes"))
   .filter((id) => existsSync(join(SRC, "themes", id, "theme.json")))
   .sort();
 if (!themeIds.length) fail("no themes in packages/kiln/src/themes");
 
+/** Each theme's public modules, and the themes whose code it re-exports. */
+const modules = new Map(
+  themeIds.map((id) => {
+    const dir = join(SRC, "themes", id);
+    const index = (folder) => (existsSync(join(dir, folder, "index.ts")) ? reExports(join(dir, folder, "index.ts")) : new Map());
+    const publicNames = new Map([...index("components"), ...index("blocks")]);
+    const bases = new Set();
+    for (const path of publicNames.keys()) {
+      const file = moduleFile(path);
+      if (file) bases.add(themeOf(implementation(file)));
+    }
+    bases.delete(id);
+    return [id, { publicNames, bases: [...bases].sort() }];
+  }),
+);
+// Themes with their own code come first: they are the default the CLI shows, and their demos are inherited.
+themeIds.sort((a, b) => modules.get(a).bases.length - modules.get(b).bases.length || a.localeCompare(b));
+
 const files = new Map(); // package-relative path → content
 const examples = new Map(); // <theme>/<slug>.tsx → code
 const themes = [];
 const items = [];
+const demosByTheme = new Map();
 let tokens = null;
 
 for (const id of themeIds) {
@@ -668,16 +725,25 @@ for (const id of themeIds) {
     ...meta,
     imports: { components: `@kiln/ui/${id}`, blocks: `@kiln/ui/${id}/blocks`, styles: `@kiln/ui/${id}/styles.css` },
   };
-  const themeTokens = readTokens(read(join(dir, "tokens.css")));
+  const { publicNames, bases } = modules.get(id);
+  // The theme's own values come first, so they win over the ones it takes from the theme it builds on.
+  const themeTokens = readTokens([id, ...bases].map((t) => read(join(SRC, "themes", t, "tokens.css"))).join("\n"));
   tokens ??= themeTokens;
-  const publicNames = new Map([...reExports(join(dir, "components/index.ts")), ...(existsSync(join(dir, "blocks/index.ts")) ? reExports(join(dir, "blocks/index.ts")) : [])]);
 
   const demoDir = join(DEMOS, id);
   if (!existsSync(demoDir)) fail(`no demos for theme "${id}": add apps/playground/src/demos/${id}/`);
-  const demos = readdirSync(demoDir)
+  const own = readdirSync(demoDir)
     .filter((f) => f.endsWith(".tsx"))
     .sort()
     .flatMap((f) => readDemoFile(join(demoDir, f)));
+  const ownSlugs = new Set(own.map((d) => d.slug));
+  const inherited = bases.flatMap((base) =>
+    (demosByTheme.get(base) ?? fail(`theme "${id}" re-exports "${base}", which re-exports another theme itself`))
+      .filter((d) => !ownSlugs.has(d.slug))
+      .map((d) => ({ ...d, from: base })),
+  );
+  demosByTheme.set(id, own);
+  const demos = [...own, ...inherited];
   const order = (d) => categories.findIndex((c) => c.id === d.category);
   demos.sort((a, b) => order(a) - order(b));
 
@@ -687,12 +753,23 @@ for (const id of themeIds) {
     const category = categoryById.get(demo.category);
     if (!category) fail(`demo "${demo.slug}" has unknown category "${demo.category}"`);
     const kind = demo.category === "blocks" ? "block" : "component";
-    const file = kind === "block" ? join(dir, "blocks", `${demo.slug}.tsx`) : join(dir, "components", demo.category, `${demo.slug}.tsx`);
-    if (!existsSync(file)) fail(`demo "${id}/${demo.slug}" has no module at ${fromRoot(file)}`);
-    const names = publicNames.get(file.replace(/\.tsx$/, ""));
+    const path = kind === "block" ? join(dir, "blocks", demo.slug) : join(dir, "components", demo.category, demo.slug);
+    const file = moduleFile(path);
+    if (!file) fail(`demo "${id}/${demo.slug}" has no module at ${fromRoot(path)}.tsx or .ts`);
+    const names = publicNames.get(path);
     if (!names) fail(`${fromRoot(file)} is not exported from its theme's index.ts`);
-    const api = moduleApi(file, names);
-    if (!api.exports.values.length) fail(`${fromRoot(file)} exports no components or values`);
+    const code = implementation(file);
+    const shares = themeOf(code) === id ? null : `${themeOf(code)}/${demo.slug}`;
+    // The other theme's words, said about this one: its import paths and its name.
+    const reword = demo.from
+      ? (text) =>
+          text
+            .replaceAll(new RegExp(`@kiln/ui/${demo.from}(?![\\w-])`, "g"), `@kiln/ui/${id}`)
+            .replaceAll(new RegExp(`\\b${themes.find((t) => t.id === demo.from).name}\\b`, "g"), theme.name)
+      : (text) => text;
+    const example = reword(demo.example);
+    const api = moduleApi(code, names);
+    if (!api.exports.values.length) fail(`${fromRoot(code)} exports no components or values`);
     const origin = demo.origin === "ported" ? (api.provenance ?? "ported (see the theme's sources)") : "original Kiln work";
     const entry = kind === "block" ? theme.imports.blocks : theme.imports.components;
     const valueList = api.exports.values.join(", ");
@@ -702,6 +779,7 @@ for (const id of themeIds) {
       slug: demo.slug,
       name: demo.name,
       kind,
+      ...(shares ? { shares } : {}),
       category: demo.category,
       origin,
       summary: demo.summary,
@@ -710,14 +788,16 @@ for (const id of themeIds) {
       exports: api.exports,
       props: api.components.map((c) => ({ component: c.name, type: c.propsType })),
       doc: `catalog/${id}/${demo.slug}.md`,
-      source: fromPackage(file),
+      source: fromPackage(code),
     };
     themeItems.push(item);
-    examples.set(`${id}/${demo.slug}.tsx`, demo.example);
-    files.set(item.doc, itemMarkdown(item, theme, category, api, demo.example));
+    examples.set(`${id}/${demo.slug}.tsx`, example);
+    files.set(item.doc, reword(itemMarkdown(item, theme, category, api, example)));
   }
   const duplicates = themeItems.map((i) => i.slug).filter((s, i, all) => all.indexOf(s) !== i);
   if (duplicates.length) fail(`theme "${id}" has two demos for: ${duplicates.join(", ")}`);
+  const [base] = bases;
+  if (base) theme.base = { id: base, name: themes.find((t) => t.id === base).name, count: themeItems.filter((i) => i.shares?.startsWith(`${base}/`)).length };
   files.set(`catalog/${id}/README.md`, themeMarkdown(theme, categories, themeItems, themeTokens));
   const blocks = themeItems.filter((i) => i.kind === "block").length;
   themes.push({ ...theme, counts: { components: themeItems.length - blocks, blocks }, readme: `catalog/${id}/README.md`, tokens: themeTokens });

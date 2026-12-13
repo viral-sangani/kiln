@@ -1,0 +1,14 @@
+/* The playground in the Liquid Glass theme: Tailwind, the theme's stylesheet, then the playground's own page styles.
+   Only the chosen theme's entry loads (see src/demos/index.ts), so nothing here reaches Porcelain or the originals. */
+@import "tailwindcss";
+@import "@kiln/ui/glass/styles.css";
+@import "./base.css";
+
+@source "../";
+@source not "../originals";
+
+/*
+ * The stage needs no styles here: glass is only visible over colour, and the theme paints its ambient washes
+ * (--kiln-glass-ambient, Light and Dark) on every `bg-backdrop` and `bg-page` surface, which is what the previews sit
+ * on. The component page adds `bg-none` while an original library's preview is shown, so originals get a flat stage.
+ */

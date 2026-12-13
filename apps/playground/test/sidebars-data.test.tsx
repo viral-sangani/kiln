@@ -173,6 +173,20 @@ describe("Sidebar", () => {
     await settle();
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("takes the layout it is told with `mobile`, whatever the viewport", async () => {
+    const { unmount } = mount(<Shell mobile />);
+    expect(screen.queryByRole("complementary", { name: "Workspace" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Toggle sidebar" }));
+    await settle();
+    expect(screen.getByRole("dialog", { name: "Workspace" }).getAttribute("aria-modal")).toBe("true");
+    unmount();
+
+    restoreViewport = phoneViewport();
+    mount(<Shell mobile={false} />);
+    expect(screen.getByRole("complementary", { name: "Workspace" })).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
 });
 
 /* AI sidebar ------------------------------------------------------------------------------------- */

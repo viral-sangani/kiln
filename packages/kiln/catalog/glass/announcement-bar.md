@@ -1,0 +1,140 @@
+# Announcement bar
+
+Liquid Glass theme · Marketing · component · ported from Arc (MIT)
+
+A slim band across the top of a page that rotates short announcements, with a call to action, an optional countdown and a dismissal it can remember.
+
+```tsx
+import { AnnouncementBar, announcementBarClearDismissal } from "@kiln/ui/glass";
+```
+
+Search words: top banner, promo bar, site-wide notice, hello bar, sale banner, notification bar, ticker.
+
+## Example
+
+```tsx
+"use client";
+
+import { AnnouncementBar, Button, SegmentedControl, type AnnouncementBarMessage } from "@kiln/ui/glass";
+import { useState } from "react";
+
+/* Announcement bar: two campaign messages, one counting down. */
+const SALE_ENDS = Date.now() + (2 * 24 * 60 + 5 * 60 + 42) * 60_000;
+
+const ANNOUNCEMENTS: AnnouncementBarMessage[] = [
+  { id: "workflows", message: "Workflows are now in public beta.", action: { label: "Try it", onClick: () => {} } },
+  { id: "winter-sale", message: "Winter sale: 30% off annual plans.", countdown: { to: SALE_ENDS, label: "Ends in" }, action: { label: "See plans", onClick: () => {} } },
+];
+
+const BAR_VARIANTS = [
+  { value: "subtle", label: "Subtle" },
+  { value: "contrast", label: "Contrast" },
+  { value: "accent", label: "Accent" },
+];
+
+export default function AnnouncementBarDemo() {
+  const [variant, setVariant] = useState("subtle");
+  const [open, setOpen] = useState(true);
+  return (
+    <div className="grid w-full gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <SegmentedControl aria-label="Band colour" size="sm" options={BAR_VARIANTS} value={variant} onValueChange={setVariant} />
+        <Button size="sm" variant="ghost" disabled={open} onClick={() => setOpen(true)}>
+          Show again
+        </Button>
+      </div>
+      <div className="w-full overflow-hidden rounded-panel bg-panel shadow-resting dark:bg-float">
+        <AnnouncementBar messages={ANNOUNCEMENTS} variant={variant as "subtle" | "contrast" | "accent"} controls open={open} onOpenChange={setOpen} />
+        <div className="grid gap-2 p-5" aria-hidden>
+          <div className="h-3 w-1/3 rounded-mini bg-rail-strong" />
+          <div className="h-2.5 w-3/4 rounded-mini bg-rail" />
+        </div>
+      </div>
+    </div>
+  );
+}
+```
+
+## API
+
+### AnnouncementBar
+
+A slim bar for the very top of a page: a launch, a sale with a countdown, a maintenance window. Several messages
+rotate, each rising in while the bar springs to its height; rotation pauses on hover, focus or a hidden tab, and
+`controls` adds previous, next and a pause ring. Dismissing collapses it so the page eases up, and with
+`storageKey` the dismissal is remembered.
+
+`AnnouncementBar(props: AnnouncementBarProps)`. Defaults: `defaultOpen = true`, `defaultIndex = 0`, `interval = 6000`, `autoPlay = true`, `controls = false`, `dismissible = true`, `variant = "subtle"`, `label = "Announcements"`, `className = ""`.
+
+```ts
+export interface AnnouncementBarProps extends NativeSection {
+  /** The messages, shown one at a time, e.g. [{ id: "launch", message: "Kiln 2.0 is here", action: { label: "Read more", href: "/blog" } }]. */
+  messages: AnnouncementBarMessage[];
+  /** Remembers a dismissal in localStorage under this key, e.g. "spring-sale-2026". A new key shows a new campaign to everyone again. */
+  storageKey?: string;
+  /** Controlled: whether the bar shows. */
+  open?: boolean;
+  /** Uncontrolled: whether it starts shown. A dismissal remembered under `storageKey` hides it anyway. */
+  defaultOpen?: boolean;
+  /** Called with false when it is dismissed. */
+  onOpenChange?: (open: boolean) => void;
+  /** Controlled: the message on show, by position. */
+  index?: number;
+  /** Uncontrolled: the first message on show. */
+  defaultIndex?: number;
+  /** Called with the new position whenever the message changes. */
+  onIndexChange?: (index: number) => void;
+  /** Milliseconds each message stays before the next, e.g. 6000. */
+  interval?: number;
+  /** Rotate on its own. It pauses on hover, on focus and in a hidden tab, and never runs under reduced motion. */
+  autoPlay?: boolean;
+  /** Previous, next and a pause ring when there are several messages. Off: only the close button shows. */
+  controls?: boolean;
+  /** A close button that collapses the bar, so the page below eases up. */
+  dismissible?: boolean;
+  /** The band's colour. */
+  variant?: AnnouncementBarVariant;
+  /** Called when a message's action is used, e.g. for analytics. */
+  onAction?: (message: AnnouncementBarMessage) => void;
+  /** Called when a message's countdown reaches zero, e.g. to swap the sale message for "Sale ended". */
+  onCountdownEnd?: (message: AnnouncementBarMessage) => void;
+  /** The region's accessible name, e.g. "Announcements". */
+  label?: string;
+}
+```
+
+### Also exported
+
+```ts
+/** Forgets a dismissal remembered under `storageKey`, so the bar shows again. */
+function announcementBarClearDismissal(storageKey: string): void
+```
+
+### Types
+
+```ts
+export interface AnnouncementBarAction {
+  /** The link's words, e.g. "See what's new". */
+  label: string;
+  /** Where it goes, e.g. "/changelog". Without it the action is a button. */
+  href?: string;
+  /** Runs on click, link or button. */
+  onClick?: () => void;
+}
+
+export interface AnnouncementBarMessage {
+  /** Stable id, reported to the callbacks, e.g. "spring-sale". */
+  id: string;
+  /** The line itself, e.g. "Spring sale: 30% off every annual plan." */
+  message: ReactNode;
+  /** A call to action after the line. */
+  action?: AnnouncementBarAction;
+  /** Counts down to a moment after the line, e.g. { to: "2026-04-01T00:00:00Z", label: "Ends in" }. */
+  countdown?: { to: Date | string | number; label?: string; timeZone?: string };
+}
+
+/** subtle: a quiet band on the page colour; contrast: the inverted band; accent: a wash of the accent. */
+export type AnnouncementBarVariant = "subtle" | "contrast" | "accent";
+```
+
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/announcement-bar.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/marketing/announcement-bar` in the playground.

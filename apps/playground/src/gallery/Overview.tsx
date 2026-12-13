@@ -28,7 +28,7 @@ export function Overview({ theme }: { theme: ThemeDemos }) {
             {theme.demos.length} in {categories.length} categories · {theme.meta.name}
           </p>
         </div>
-        <CopyPrompt />
+        <CopyPrompt theme={theme} />
       </header>
 
       <div className="mt-6">
@@ -109,21 +109,22 @@ export function Overview({ theme }: { theme: ThemeDemos }) {
   );
 }
 
-/** Copies a write-up an agent can paste into another project, with "Copied" for a moment after. */
-function CopyPrompt() {
+/** Copies a write-up an agent can paste into another project, for the theme on show, with "Copied" for a moment after. */
+function CopyPrompt({ theme }: { theme: ThemeDemos }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const copy = async () => {
+    const prompt = kilnPrompt(theme);
     let ok = false;
     try {
-      await navigator.clipboard.writeText(kilnPrompt);
+      await navigator.clipboard.writeText(prompt);
       ok = true;
     } catch {
       // No clipboard API or no permission: fall back to a hidden text area.
       const area = document.createElement("textarea");
-      area.value = kilnPrompt;
+      area.value = prompt;
       area.setAttribute("readonly", "");
       area.style.position = "fixed";
       area.style.opacity = "0";
