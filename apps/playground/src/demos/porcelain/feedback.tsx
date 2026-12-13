@@ -19,6 +19,7 @@ import {
   type EmptyStateProps,
   type EmptyStateVariant,
   type Priority,
+  type StatusIconSyncStatus,
   type WorkflowStatus,
 } from "@kiln/ui/porcelain";
 import { Plus, RotateCw, Upload } from "lucide-react";
@@ -112,7 +113,8 @@ function BadgeDemo() {
             </div>
             <span className="text-body leading-5 tabular-nums text-ink">{inv.amount}</span>
             {/* A draft is not a payment state yet, so it gets the quieter outline. */}
-            <Badge tone={inv.tone} variant={inv.tone === "neutral" ? "outline" : "soft"} dot={inv.tone !== "neutral"}>
+            {/* Overdue pulses: it is the one that needs someone now. */}
+            <Badge tone={inv.tone} variant={inv.tone === "neutral" ? "outline" : "soft"} dot={inv.tone !== "neutral"} pulse={inv.status === "Overdue"}>
               {inv.status}
             </Badge>
           </li>
@@ -124,7 +126,8 @@ function BadgeDemo() {
           <Badge tone="pro" size="sm">
             Pro
           </Badge>
-          <Badge live dot tone={SYNC[sync].tone}>
+          {/* A dot at rest, a spinner while it works, and the tone's own check once it lands. */}
+          <Badge live tone={SYNC[sync].tone} dot={sync === "idle"} loading={sync === "syncing"} statusIcon={sync === "synced"}>
             {SYNC[sync].label}
           </Badge>
         </div>
@@ -433,8 +436,28 @@ const NEXT_STEP: Record<WorkflowStatus, { label: string; to: WorkflowStatus }> =
   blocked: { label: "Unblock", to: "in-progress" },
 };
 
+const SAVE_COPY: Record<StatusIconSyncStatus, string> = {
+  idle: "No changes yet",
+  syncing: "Saving…",
+  success: "Saved to the cloud",
+  warning: "Saved, with one conflict to review",
+  error: "Couldn't save; you're offline",
+};
+
 function StatusIconDemo() {
   const [status, setStatus] = useState<WorkflowStatus>("in-progress");
+  // The sync states morph: the arc spins while saving, then closes into the outcome.
+  const [save, setSave] = useState<StatusIconSyncStatus>("idle");
+  const [outcome, setOutcome] = useState<"success" | "warning" | "error">("success");
+  useEffect(() => {
+    if (save !== "syncing") return;
+    const id = setTimeout(() => setSave(outcome), 1600);
+    return () => clearTimeout(id);
+  }, [save, outcome]);
+  const saveAs = (next: "success" | "warning" | "error") => {
+    setOutcome(next);
+    setSave("syncing");
+  };
   const captionId = useId();
   const next = NEXT_STEP[status];
   return (
@@ -465,6 +488,23 @@ function StatusIconDemo() {
             {STATUS_LABELS[s]}
           </Button>
         ))}
+      </div>
+      <div className="mt-4 flex items-center gap-2.5 border-t border-line pt-3">
+        <StatusIcon status={save} label={null} />
+        <span className="min-w-0 truncate text-body leading-5 text-ink" role="status">
+          {SAVE_COPY[save]}
+        </span>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1">
+        <Button size="sm" variant="secondary" onClick={() => saveAs("success")}>
+          Save
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => saveAs("warning")}>
+          Save with a conflict
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => saveAs("error")}>
+          Save offline
+        </Button>
       </div>
     </div>
   );
@@ -548,8 +588,8 @@ export const feedbackDemos: Demo[] = [
     name: "Badge",
     category: "feedback",
     origin: "ported",
-    summary: "A small label for a status, count or plan, with a live mode that announces when its text changes.",
-    keywords: ["badge", "tag", "label", "status pill", "chip", "count"],
+    summary: "A small label for a status, count or plan, with tone icons, a loading spinner, a live pulse and a mode that announces when its text changes.",
+    keywords: ["badge", "tag", "label", "status pill", "chip", "count", "status badge", "loading badge", "live indicator", "pulse"],
     render: () => <BadgeDemo />,
   },
   {
@@ -602,8 +642,8 @@ export const feedbackDemos: Demo[] = [
     name: "Status icon",
     category: "feedback",
     origin: "ported",
-    summary: "A distinct shape for each step of an issue workflow, so the status reads without relying on colour.",
-    keywords: ["issue status", "workflow state", "todo in progress done", "status glyph", "kanban status"],
+    summary: "A distinct shape for each step of an issue workflow, plus sync states that morph from a spinning arc into done, warning or failed, so status reads without relying on colour.",
+    keywords: ["issue status", "workflow state", "todo in progress done", "status glyph", "kanban status", "sync status", "saving indicator", "autosave"],
     render: () => <StatusIconDemo />,
   },
   {

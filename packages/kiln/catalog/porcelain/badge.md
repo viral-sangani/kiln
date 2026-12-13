@@ -2,13 +2,13 @@
 
 Porcelain theme · Feedback · component · ported from UI Stacks (MIT)
 
-A small label for a status, count or plan, with a live mode that announces when its text changes.
+A small label for a status, count or plan, with tone icons, a loading spinner, a live pulse and a mode that announces when its text changes.
 
 ```tsx
 import { Badge } from "@kiln/ui/porcelain";
 ```
 
-Search words: badge, tag, label, status pill, chip, count.
+Search words: badge, tag, label, status pill, chip, count, status badge, loading badge, live indicator, pulse.
 
 ## Example
 
@@ -64,7 +64,8 @@ export default function BadgeDemo() {
             </div>
             <span className="text-body leading-5 tabular-nums text-ink">{inv.amount}</span>
             {/* A draft is not a payment state yet, so it gets the quieter outline. */}
-            <Badge tone={inv.tone} variant={inv.tone === "neutral" ? "outline" : "soft"} dot={inv.tone !== "neutral"}>
+            {/* Overdue pulses: it is the one that needs someone now. */}
+            <Badge tone={inv.tone} variant={inv.tone === "neutral" ? "outline" : "soft"} dot={inv.tone !== "neutral"} pulse={inv.status === "Overdue"}>
               {inv.status}
             </Badge>
           </li>
@@ -76,7 +77,8 @@ export default function BadgeDemo() {
           <Badge tone="pro" size="sm">
             Pro
           </Badge>
-          <Badge live dot tone={SYNC[sync].tone}>
+          {/* A dot at rest, a spinner while it works, and the tone's own check once it lands. */}
+          <Badge live tone={SYNC[sync].tone} dot={sync === "idle"} loading={sync === "syncing"} statusIcon={sync === "synced"}>
             {SYNC[sync].label}
           </Badge>
         </div>
@@ -93,7 +95,7 @@ export default function BadgeDemo() {
 
 ### Badge
 
-`Badge(props: BadgeProps)`. Defaults: `tone = "neutral"`, `variant = "soft"`, `size = "md"`, `dot = false`, `live = false`, `className = ""`.
+`Badge(props: BadgeProps)`. Defaults: `tone = "neutral"`, `variant = "soft"`, `size = "md"`, `dot = false`, `live = false`, `statusIcon = false`, `loading = false`, `pulse = false`, `className = ""`.
 
 ```ts
 export interface BadgeProps extends ComponentProps<"span"> {
@@ -109,6 +111,12 @@ export interface BadgeProps extends ComponentProps<"span"> {
   icon?: ReactNode;
   /** Announce label changes to screen readers (for a status that updates, e.g. "Syncing" to "Synced"). */
   live?: boolean;
+  /** The tone's own icon before the label: a circle, info, check, warning, cross or bolt. A new tone rolls it in. */
+  statusIcon?: boolean;
+  /** Work in progress: a spinning loader leads the label, e.g. "Deploying". */
+  loading?: boolean;
+  /** The dot or icon breathes a halo, for a status that is live right now, e.g. "Recording". */
+  pulse?: boolean;
 }
 ```
 

@@ -2,13 +2,19 @@
  * Kiln · Porcelain · Status icon
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/feedback/status-icon.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
+ * Also from beUI (https://github.com/starc007/ui-components), components/motion/status-icon.tsx @ 76c1804.
+ * Copyright (c) 2026 Saurabh Chauhan.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: sync states from beUI's status icon ("idle", "syncing", "success", "warning", "error") that morph into each
+ * other: the arc spins and breathes while syncing, then closes into a filled ring whose check, "!" or cross draws in.
+ * They fill in the -ink status colours, so the marks keep AA contrast.
  */
 "use client";
 
-import { type ComponentProps } from "react";
-import { AnimatePresence, motion, type Variants } from "motion/react";
+import { useEffect, useRef, type ComponentProps } from "react";
+import { AnimatePresence, animate, motion, useAnimationFrame, useMotionValue, useMotionValueEvent, type AnimationPlaybackControls, type Variants } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { easings, springs } from "../../../../core/motion.js";
 
 export type WorkflowStatus = "backlog" | "todo" | "in-progress" | "in-review" | "ready" | "done" | "canceled" | "blocked";
 export type StatusIconSize = 14 | 16;
@@ -27,8 +33,26 @@ export const STATUS_LABELS: Record<WorkflowStatus, string> = {
   blocked: "Blocked",
 };
 
+/** States for work that runs on its own, such as saving, syncing or a build. One icon morphs between them. */
+export type StatusIconSyncStatus = "idle" | "syncing" | "success" | "warning" | "error";
+
+/** The sync states in order: idle, syncing, then the three ways it can settle. */
+export const STATUS_ICON_SYNC_STATUSES: StatusIconSyncStatus[] = ["idle", "syncing", "success", "warning", "error"];
+
+export const STATUS_ICON_SYNC_LABELS: Record<StatusIconSyncStatus, string> = {
+  idle: "Idle",
+  syncing: "Syncing",
+  success: "Done",
+  warning: "Needs attention",
+  error: "Failed",
+};
+
 export interface StatusIconProps extends Omit<ComponentProps<"svg">, "children"> {
-  status?: WorkflowStatus;
+  /**
+   * A workflow stage, e.g. "in-review", or a sync state that morphs: "syncing" spins an arc, and "success", "warning"
+   * or "error" closes it into a filled ring whose check, "!" or cross draws in; "idle" is a faint ring.
+   */
+  status?: WorkflowStatus | StatusIconSyncStatus;
   /** 16 for rows, menus and boards; 14 for badges, chips and mentions. */
   size?: StatusIconSize;
   /**
@@ -159,10 +183,135 @@ function Marks({ status, g, still }: { status: WorkflowStatus; g: (typeof GRID)[
   }
 }
 
+// The sync states fill in the -ink status colours, so the marks drawn on them in the surface colour keep AA contrast.
+const SYNC_TONE: Record<StatusIconSyncStatus, string> = {
+  idle: "text-ink-faint",
+  syncing: "text-ink",
+  success: "text-positive-ink",
+  warning: "text-caution-ink",
+  error: "text-critical-ink",
+};
+
+const isSync = (status: WorkflowStatus | StatusIconSyncStatus): status is StatusIconSyncStatus => (STATUS_ICON_SYNC_STATUSES as string[]).includes(status);
+
+// The arc turns like a wheel: syncing spins it up to a steady speed while its length breathes. When the work settles it
+// coasts on with the speed it had and eases to rest as the ring closes, the fill swells in and the mark draws.
+const SPEED = 420; // degrees per second at full spin
+// An ease-out quad leaves at twice its average speed, so coasting COAST seconds over speed × COAST / 2 degrees hands
+// the wheel's speed on without a jolt.
+const COAST = 0.42;
+const ARC_SHORT = 0.16;
+const ARC_LONG = 0.62;
+const OUT = { duration: 0.14, ease: easings.out };
+
+function SyncGlyph({ status, size, still }: { status: StatusIconSyncStatus; size: StatusIconSize; still: boolean }) {
+  const syncing = status === "syncing";
+  const settled = status === "success" || status === "warning" || status === "error";
+  const arc = useRef<SVGGElement>(null);
+  const rotate = useMotionValue(0);
+  const speed = useMotionValue(0);
+  const spinning = useRef(false);
+  const length = useMotionValue(settled ? 1 : ARC_SHORT);
+  const arcOpacity = useMotionValue(syncing || settled ? 1 : 0);
+  const running = useRef<AnimationPlaybackControls[]>([]);
+  const session = useRef(0);
+
+  // A <g> would turn round its own box, which moves as the arc grows; the angle goes in an attribute, round the centre.
+  useMotionValueEvent(rotate, "change", (angle) => arc.current?.setAttribute("transform", `rotate(${angle % 360} 12 12)`));
+  useAnimationFrame((_, delta) => {
+    if (spinning.current) rotate.set(rotate.get() + (speed.get() * Math.min(delta, 50)) / 1000);
+  });
+
+  useEffect(() => {
+    const current = ++session.current;
+    for (const controls of running.current) controls.stop();
+    running.current = [];
+    const run = (controls: AnimationPlaybackControls) => running.current.push(controls);
+    const coast = () => {
+      const velocity = spinning.current ? speed.get() : 0;
+      spinning.current = false;
+      speed.set(0);
+      if (velocity > 0) run(animate(rotate, rotate.get() + (velocity * COAST) / 2, { duration: COAST, ease: [0.5, 1, 0.89, 1] }));
+    };
+    if (syncing) {
+      run(animate(arcOpacity, 1, OUT));
+      if (still) {
+        length.set(0.3);
+        return;
+      }
+      // Spin up from whatever speed it has, never from a standing jolt; a closed ring first opens to the short arc.
+      speed.set(spinning.current ? speed.get() : Math.max(0, rotate.getVelocity()));
+      spinning.current = true;
+      run(animate(speed, SPEED, { duration: 0.4, ease: easings.out }));
+      run(
+        animate(length, ARC_SHORT, {
+          duration: 0.3,
+          ease: easings.out,
+          onComplete: () => {
+            if (current === session.current) run(animate(length, [ARC_SHORT, ARC_LONG], { duration: 1.4, ease: easings.inOut, repeat: Infinity, repeatType: "reverse" }));
+          },
+        }),
+      );
+    } else if (settled) {
+      run(animate(arcOpacity, 1, OUT));
+      if (still) {
+        length.set(1);
+        return;
+      }
+      coast();
+      run(animate(length, 1, { type: "spring", duration: 0.5, bounce: 0, velocity: length.getVelocity() }));
+    } else {
+      run(animate(arcOpacity, 0, OUT));
+      if (!still) coast();
+    }
+    return () => {
+      for (const controls of running.current) controls.stop();
+    };
+  }, [syncing, settled, still, rotate, speed, length, arcOpacity]);
+
+  useEffect(
+    () => () => {
+      spinning.current = false;
+    },
+    [],
+  );
+
+  // A mark draws while its state shows and fades when it leaves; with reduced motion it fades in place.
+  const mark = (shown: boolean) => ({
+    initial: false as const,
+    animate: still ? { opacity: shown ? 1 : 0 } : { pathLength: shown ? 1 : 0, opacity: shown ? 1 : 0 },
+    transition: still ? { duration: shown ? 0.12 : 0 } : shown ? { duration: 0.24, ease: easings.out, delay: 0.18 } : OUT,
+  });
+  const ink = { fill: "none", stroke: "var(--kiln-panel)", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" overflow="visible" className={`transition-colors duration-200 ${SYNC_TONE[status]}`}>
+      <g ref={arc}>
+        <motion.circle cx={12} cy={12} r={9.5} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" transform="rotate(-90 12 12)" style={{ pathLength: length, opacity: arcOpacity }} />
+      </g>
+      <motion.circle cx={12} cy={12} r={9.5} fill="none" stroke="currentColor" strokeWidth={2} initial={false} animate={{ opacity: status === "idle" ? 0.9 : 0 }} transition={still ? { duration: 0 } : OUT} />
+      <motion.circle
+        cx={12}
+        cy={12}
+        r={10.5}
+        fill="currentColor"
+        initial={false}
+        animate={still ? { opacity: settled ? 1 : 0 } : { opacity: settled ? 1 : 0, scale: settled ? 1 : 0.6 }}
+        transition={still ? { duration: settled ? 0.12 : 0 } : settled ? { ...springs.snap, delay: 0.1 } : OUT}
+        style={{ transformBox: "fill-box", transformOrigin: "center" }}
+      />
+      <motion.path d="M7.8 12.3l2.8 2.8 5.6-5.8" {...ink} {...mark(status === "success")} />
+      <motion.path d="M12 7.4v5.2" {...ink} {...mark(status === "warning")} />
+      <motion.path d="M12 16.3v.01" {...ink} strokeWidth={2.6} {...mark(status === "warning")} />
+      <motion.path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6" {...ink} {...mark(status === "error")} />
+    </svg>
+  );
+}
+
 export function StatusIcon({ status = "backlog", size = 16, label, className = "", ...rest }: StatusIconProps) {
   const reduce = useReduceMotion();
   const g = GRID[size];
-  const name = label === undefined ? `Status: ${STATUS_LABELS[status]}` : label;
+  const name = label === undefined ? `Status: ${isSync(status) ? STATUS_ICON_SYNC_LABELS[status] : STATUS_LABELS[status]}` : label;
 
   return (
     <svg
@@ -177,19 +326,26 @@ export function StatusIcon({ status = "backlog", size = 16, label, className = "
       {...rest}
     >
       {name && <title>{name}</title>}
-      {/* No entrance on first paint; a new status turns in and draws its mark (a cross-fade with reduced motion). */}
+      {/* No entrance on first paint; a new status turns in and draws its mark (a cross-fade with reduced motion). The sync
+          states share one glyph that morphs from state to state. */}
       <AnimatePresence initial={false}>
-        <motion.g
-          key={status}
-          variants={reduce ? fade : glyph}
-          initial="hidden"
-          animate="shown"
-          exit="gone"
-          className={TONE[status]}
-          style={{ transformBox: "fill-box", transformOrigin: "center" }}
-        >
-          <Marks status={status} g={g} still={reduce} />
-        </motion.g>
+        {isSync(status) ? (
+          <motion.g key="sync" variants={fade} initial="hidden" animate="shown" exit="gone">
+            <SyncGlyph status={status} size={size} still={reduce} />
+          </motion.g>
+        ) : (
+          <motion.g
+            key={status}
+            variants={reduce ? fade : glyph}
+            initial="hidden"
+            animate="shown"
+            exit="gone"
+            className={TONE[status]}
+            style={{ transformBox: "fill-box", transformOrigin: "center" }}
+          >
+            <Marks status={status} g={g} still={reduce} />
+          </motion.g>
+        )}
       </AnimatePresence>
     </svg>
   );

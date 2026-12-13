@@ -237,6 +237,8 @@ Picking from options: checkboxes, radios, selects and multi-selects, switches, s
 - [Wheel picker](wheel-picker.md) (WheelPicker): Picks one option on a turning 3D drum, like a phone's date wheels, by flick, scroll, tap, keys or typing.
 - [Arc picker](arc-picker.md) (ArcPicker): Picks one option from a short list laid along a curve that you drag or scroll like a dial, with brackets around the choice.
 - [Color swatches](color-swatches.md) (ColorSwatches): Picks one colour from a small palette of swatches, such as a product's finishes, with a ring that hops to the choice.
+- [Poll](poll.md) (Poll): A question with options to vote on that turns into result bars with percentages once you vote.
+- [Task check](task-check.md) (TaskCheck): A round to-do checkbox whose label is struck through with a drawn line when the task is done.
 
 ### Date and time
 
@@ -265,6 +267,7 @@ Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
 - [Tabs](tabs.md) (Tabs): Switches between sibling views in one spot, with a sliding indicator and optional counts.
 - [Pagination](pagination.md) (Pagination): Steps through a long list a page at a time, with a rows-per-page picker and the visible range.
 - [Sidebar](sidebar.md) (SidebarProvider, Sidebar, SidebarTrigger, SidebarRail, SidebarInset, SidebarHeader, SidebarContent, SidebarFooter, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, useSidebar): A composable app sidebar that folds to an icon rail with tooltips (⌘B), has folding groups and a gliding highlight, and becomes a slide-over sheet on phones.
+- [User menu](user-menu.md) (UserMenu, USER_MENU_STATUSES): The account menu behind a person's photo, with their status, theme switch, shortcuts and sign out.
 - [Scroll-to button](scroll-to-button.md) (ScrollToButton): A button that glides the page or a panel to a section, such as Jump to pricing, and moves keyboard focus there.
 
 ### Overlays
@@ -292,19 +295,23 @@ Status and system state: alerts, toasts, badges, progress, skeletons, empty stat
 
 - [Spinner](spinner.md) (Spinner): A loading indicator in twelve styles, from a plain ring to braille glyphs and orbiting dots, announced as a status.
 - [Alert banner](alert-banner.md) (AlertBanner): A full-width notice that can carry an action, switch tone as things resolve, and fold away when dismissed.
-- [Badge](badge.md) (Badge): A small label for a status, count or plan, with a live mode that announces when its text changes.
+- [Badge](badge.md) (Badge): A small label for a status, count or plan, with tone icons, a loading spinner, a live pulse and a mode that announces when its text changes.
 - [Date chip](date-chip.md) (DateChip, getDateChipState): A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
 - [Empty state](empty-state.md) (EmptyState): Explains why a view is empty and offers the next step, for a first visit, a search with no hits or a failed load.
 - [Priority icon](priority-icon.md) (PriorityIcon, PRIORITIES, PRIORITY_LABELS): A compact glyph for an issue's priority whose bars rise and fall as the level changes.
 - [Progress](progress.md) (Progress): Shows how far a task has got, as a bar, a row of steps or a ring, with an indeterminate mode for unknown lengths.
 - [Skeleton](skeleton.md) (Skeleton, SkeletonGroup, SkeletonLayout): Placeholder shapes that hold the layout while content loads and tell screen readers it is on its way.
-- [Status icon](status-icon.md) (StatusIcon, WORKFLOW_STATUSES, STATUS_LABELS): A distinct shape for each step of an issue workflow, so the status reads without relying on colour.
+- [Status icon](status-icon.md) (StatusIcon, WORKFLOW_STATUSES, STATUS_LABELS, STATUS_ICON_SYNC_STATUSES, STATUS_ICON_SYNC_LABELS): A distinct shape for each step of an issue workflow, plus sync states that morph from a spinning arc into done, warning or failed, so status reads without relying on colour.
 - [Toast](toast.md) (Toaster, toast): Short, non-blocking messages about what just happened, stacked in a corner, with an action such as Undo and a promise mode for work in progress.
 - [Pull to refresh](pull-to-refresh.md) (PullToRefresh): A scroll area that reloads its content when pulled down from the top, with a Refresh button for keyboards.
 - [Dynamic island](dynamic-island.md) (DynamicIsland, DynamicIslandView): A dark pill that springs open into the live activity that is running, such as a call, a timer or a download.
 - [Feedback widget](feedback-widget.md) (FeedbackWidget): A corner button that grows into a short feedback form, shows sending on its button, and thanks the person with a burst before closing.
 - [Cookie consent](cookie-consent.md) (CookieConsent, cookieConsentRead, cookieConsentClear, COOKIE_CONSENT_CATEGORIES): A cookie banner that opens into a preferences panel and folds into a small button that reopens it, with refusing as easy as accepting.
 - [Onboarding checklist](onboarding-checklist.md) (OnboardingChecklist, onboardingChecklistNext): A getting-started checklist with a progress ring, steps that strike through and fold into a completed group, and step actions that can fail.
+- [Reactions](reactions.md) (Reactions): A row of reaction pills with counts under a post or comment, plus a button that opens a picker to add one.
+- [Reaction picker](reaction-picker.md) (ReactionPickerGlyph, ReactionPickerTray, ReactionPicker, REACTION_PICKER_OPTIONS): One reaction button that opens a tray of choices and flies the picked one back into the button, Facebook style.
+- [Notification stack](notification-stack.md) (NotificationStack): Recent notifications stacked like cards that fan out into a list on hover or tap, with an optional View all link.
+- [Notification center](notification-center.md) (NotificationCenterPanel, NotificationCenter): A bell with an unread count that opens an inbox of updates with All and Unread views, mark read and dismiss.
 
 ### Data display
 
@@ -343,6 +350,7 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 - [Card folder](card-folder.md) (CardFolder): A payment card in a sleeve that lifts out when pressed, with an eye button to show the full number and code.
 - [Masonry](masonry.md) (Masonry): A feed of cards in columns that loads more as you near the end, with loading, error and empty states.
 - [Data grid](data-grid.md) (DataGrid, dataGridLabels): A spreadsheet-like table that draws only the rows in view and loads more as you scroll, with editable cells, renamable, resizable and reorderable columns, and row and column menus; Data table is lighter for a page of records.
+- [Comment thread](comment-thread.md) (CommentThread): A threaded discussion with nested replies, reactions, mentions, edit and delete, that folds away when resolved.
 - [Expandable text](expandable-text.md) (ExpandableText): Long text clamped to a few lines with a soft fade, and a Read more toggle that opens it smoothly to its full height.
 
 ### Charts
@@ -390,6 +398,7 @@ Pieces of AI chat and generation screens: the prompt box, messages, streaming te
 - [Voice orb](voice-orb.md) (VoiceOrb): An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
 - [Image generation](image-generation.md) (ImageGeneration): A placeholder for an image a model is making, with a moving dot field, a status line and the prompt.
 - [Voice note](voice-note.md) (VoiceNote, voiceNoteLabels): A mic button that springs open into a recording bar with a timer, a live waveform, discard and send, and folds back into the mic when you finish.
+- [Message status](message-status.md) (MessageStatus, MESSAGE_STATUS_LABELS): The ticks under a chat message that go from sending to sent, delivered and read, with an optional word.
 
 ### AI agents
 

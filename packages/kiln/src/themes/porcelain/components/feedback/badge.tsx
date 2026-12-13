@@ -2,13 +2,17 @@
  * Kiln · Porcelain · Badge
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/feedback/badge.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
+ * Also from beUI (https://github.com/starc007/ui-components), components/motion/animated-badge.tsx @ 76c1804.
+ * Copyright (c) 2026 Saurabh Chauhan.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: from beUI's animated badge, `statusIcon` (each tone's own icon, which rolls in when the tone changes),
+ * `loading` (a spinning loader) and `pulse` (a halo that breathes behind the dot or icon, never under the label).
  */
 "use client";
 
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Zap } from "lucide-react";
+import { Check, Circle, Info, LoaderCircle, TriangleAlert, X, Zap } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 
@@ -29,6 +33,12 @@ export interface BadgeProps extends ComponentProps<"span"> {
   icon?: ReactNode;
   /** Announce label changes to screen readers (for a status that updates, e.g. "Syncing" to "Synced"). */
   live?: boolean;
+  /** The tone's own icon before the label: a circle, info, check, warning, cross or bolt. A new tone rolls it in. */
+  statusIcon?: boolean;
+  /** Work in progress: a spinning loader leads the label, e.g. "Deploying". */
+  loading?: boolean;
+  /** The dot or icon breathes a halo, for a status that is live right now, e.g. "Recording". */
+  pulse?: boolean;
 }
 
 const spring = springs.glide;
@@ -76,10 +86,56 @@ const SIZES: Record<BadgeSize, { box: string; dot: number; icon: string }> = {
   lg: { box: "h-6 gap-1.5 px-2.5 text-label leading-5", dot: 8, icon: "[&_svg]:size-4" },
 };
 
-export function Badge({ tone = "neutral", variant = "soft", size = "md", dot = false, icon, live = false, children, className = "", style, ...rest }: BadgeProps) {
+// Each tone's own icon, for `statusIcon`: shape as well as colour says what the badge means.
+const STATUS_ICONS: Record<BadgeTone, ReactNode> = {
+  neutral: <Circle strokeWidth={2} />,
+  accent: <Info strokeWidth={2} />,
+  success: <Check strokeWidth={2.25} />,
+  warning: <TriangleAlert strokeWidth={2} />,
+  danger: <X strokeWidth={2.25} />,
+  pro: <Zap fill="currentColor" strokeWidth={1.5} />,
+};
+
+export function Badge({
+  tone = "neutral",
+  variant = "soft",
+  size = "md",
+  dot = false,
+  icon,
+  live = false,
+  statusIcon = false,
+  loading = false,
+  pulse = false,
+  children,
+  className = "",
+  style,
+  ...rest
+}: BadgeProps) {
   const reduce = useReduceMotion();
   const s = SIZES[size];
-  const lead = icon ?? (tone === "pro" ? <Zap fill="currentColor" strokeWidth={1.5} /> : null);
+  const lead = loading ? (
+    reduce ? (
+      <LoaderCircle />
+    ) : (
+      <motion.span className="grid" animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }}>
+        <LoaderCircle />
+      </motion.span>
+    )
+  ) : (
+    (icon ?? (statusIcon ? STATUS_ICONS[tone] : tone === "pro" ? <Zap fill="currentColor" strokeWidth={1.5} /> : null))
+  );
+  // A new lead (another tone's icon, the loader, a custom icon) rolls in like the label.
+  const leadKey = loading ? "loading" : icon ? "icon" : statusIcon ? tone : "lead";
+  // A halo breathes behind the dot or icon: it never sits under the label, so the label's contrast holds.
+  const halo = pulse && !reduce && (
+    <motion.span
+      aria-hidden
+      className="pointer-events-none absolute inset-0 rounded-full bg-current"
+      initial={{ opacity: 0.3, scale: 0.6 }}
+      animate={{ opacity: [0.3, 0], scale: [0.6, 1.5] }}
+      transition={{ duration: 1.6, repeat: Infinity, ease: "easeOut" }}
+    />
+  );
   // A new label slides in; a changed number in it ("3 new" to "4 new"), or any other content, just updates in place.
   const labelKey = typeof children === "string" ? children.replace(/\d+/g, "#") : "label";
 
@@ -93,8 +149,22 @@ export function Badge({ tone = "neutral", variant = "soft", size = "md", dot = f
       className={`relative inline-flex shrink-0 items-center overflow-hidden whitespace-nowrap rounded-full font-medium transition-[background-color,color,box-shadow] duration-200 ${s.box} ${VARIANTS[variant]} ${className}`}
     >
       {lead ? (
-        <span className={`grid shrink-0 place-items-center ${s.icon}`}>{lead}</span>
-      ) : dot ? (
+        <span className={`relative grid shrink-0 place-items-center ${s.icon}`}>
+          {halo}
+          <AnimatePresence initial={false}>
+            <motion.span
+              key={leadKey}
+              className="col-start-1 row-start-1 grid place-items-center"
+              initial={{ opacity: 0, y: reduce ? 0 : 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: reduce ? 0 : -6, transition: { duration: reduce ? 0 : 0.12 } }}
+              transition={reduce ? { duration: 0 } : spring}
+            >
+              {lead}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+      ) : dot || pulse ? (
         // An SVG circle stays round at any zoom.
         <motion.svg
           key={tone}
@@ -103,12 +173,25 @@ export function Badge({ tone = "neutral", variant = "soft", size = "md", dot = f
           width={s.dot}
           height={s.dot}
           viewBox="0 0 8 8"
+          overflow="visible"
           className={`shrink-0 ${variant === "soft" ? "text-[var(--tone)]" : ""}`}
           initial={reduce ? false : { scale: 0.3 }}
           animate={{ scale: 1 }}
           transition={{ type: "spring", stiffness: 520, damping: 20 }}
         >
           <circle cx={4} cy={4} r={4} fill="currentColor" />
+          {pulse && !reduce && (
+            <motion.circle
+              cx={4}
+              cy={4}
+              r={4}
+              fill="currentColor"
+              initial={{ opacity: 0.4, scale: 1 }}
+              animate={{ opacity: [0.4, 0], scale: [1, 2.2] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: "easeOut" }}
+              style={{ transformBox: "fill-box", transformOrigin: "center" }}
+            />
+          )}
         </motion.svg>
       ) : null}
       <AnimatePresence mode="popLayout" initial={false}>

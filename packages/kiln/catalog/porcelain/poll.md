@@ -1,0 +1,84 @@
+# Poll
+
+Porcelain theme · Choice · component · ported from beUI (MIT)
+
+A question with options to vote on that turns into result bars with percentages once you vote.
+
+```tsx
+import { Poll } from "@kiln/ui/porcelain";
+```
+
+Search words: vote, survey, poll results, quick poll, voting, twitter poll, social.
+
+## Example
+
+```tsx
+"use client";
+
+import { Poll, type PollOption } from "@kiln/ui/porcelain";
+import { useState } from "react";
+
+// ─── Poll ───────────────────────────────────────────────────────────────────────────────────────
+const OFFSITE_OPTIONS: PollOption[] = [
+  { id: "lisbon", label: "Lisbon", votes: 18 },
+  { id: "kyoto", label: "Kyoto", votes: 11 },
+  { id: "oaxaca", label: "Oaxaca", votes: 7 },
+  { id: "tromso", label: "Tromsø", votes: 4 },
+];
+
+export default function PollDemo() {
+  const [vote, setVote] = useState<string | null>(null);
+  return (
+    <div className="w-full max-w-sm rounded-panel bg-panel p-4 shadow-resting">
+      <Poll question="Where should the spring offsite be?" caption="Closes Friday" options={OFFSITE_OPTIONS} value={vote} onValueChange={setVote} />
+    </div>
+  );
+}
+```
+
+## API
+
+### Poll
+
+A poll answered with one tap. Your pick's ring fills and draws a check, your bar fills first and the rest follow in a
+wave, each share slides in and counts up, and the total ticks over. Picking another choice moves every bar at once.
+
+`Poll(props: PollProps)`. Defaults: `defaultValue = null`, `closed = false`, `` formatTotal = (n) => `${microActionsFormatCount(n)} ${n === 1 ? "vote" : "votes"}` ``, `className = ""`.
+
+```ts
+export interface PollProps extends Omit<ComponentProps<"fieldset">, "defaultValue" | "onChange" | "children"> {
+  /** The choices, in order. */
+  options: PollOption[];
+  /** The viewer's vote, or null before they vote, for controlled use. */
+  value?: string | null;
+  /** The starting vote when uncontrolled, e.g. null. */
+  defaultValue?: string | null;
+  /** Called with the option id when the viewer votes or moves their vote, e.g. `(id) => vote(poll.id, id)`. */
+  onValueChange?: (value: string) => void;
+  /** The question, shown above the choices and naming the group, e.g. "What should we build next?". */
+  question?: ReactNode;
+  /** A line after the vote total, e.g. "Closes in 2 days". */
+  caption?: ReactNode;
+  /** Results only: the choices can't be picked, and every share shows, e.g. once the poll has ended. */
+  closed?: boolean;
+  /** Turns the total into words, e.g. `(n) => `${n} responses``. Default: "1,284 votes". */
+  formatTotal?: (total: number) => string;
+  /** Names the group when there is no `question`, e.g. "Feature poll". */
+  "aria-label"?: string;
+}
+```
+
+### Types
+
+```ts
+export interface PollOption {
+  /** Unique key, passed to `onValueChange` on a vote, e.g. "dark-mode". */
+  id: string;
+  /** The choice's text, e.g. "Dark mode for reports". */
+  label: string;
+  /** Votes before the viewer's, e.g. 128. Their vote adds one to this option's share. */
+  votes: number;
+}
+```
+
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/poll.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/poll` in the playground.
