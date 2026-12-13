@@ -2,7 +2,9 @@
  * Kiln · Porcelain · Accordion
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/navigation/accordion.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
+ * Also from beUI (https://github.com/starc007/ui-components), components/motion/bouncy-accordion.tsx @ 76c1804 (the split variant). Copyright (c) 2026 Saurabh Chauhan.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: a "split" variant: rows joined in one card, where an open item springs out into a card of its own.
  */
 "use client";
 
@@ -12,7 +14,7 @@ import { ChevronDown } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 
-export type AccordionVariant = "plain" | "contained" | "separated";
+export type AccordionVariant = "plain" | "contained" | "separated" | "split";
 
 export interface AccordionItem {
   value: string;
@@ -25,7 +27,8 @@ export interface AccordionItem {
 
 export interface AccordionProps {
   items: AccordionItem[];
-  /** Plain divider rows, rows inside one card, or one card per item. */
+  /** Plain divider rows, rows inside one card, one card per item, or "split": rows joined in one card, where an open
+   *  item springs out into a card of its own. */
   variant?: AccordionVariant;
   size?: "sm" | "md";
   /** "single" keeps one item open at a time; "multiple" lets several stay open. */
@@ -47,23 +50,27 @@ const ROOT: Record<AccordionVariant, string> = {
   plain: "flex flex-col",
   contained: `flex flex-col gap-0.5 rounded-menu p-1 ${card}`,
   separated: "flex flex-col",
+  split: "flex flex-col",
 };
 
 const SIZE = {
   md: {
     text: "text-body leading-5",
-    trigger: { plain: "min-h-12 gap-3 px-3 py-3", contained: "min-h-12 gap-3 px-3 py-3", separated: "min-h-12 gap-3 px-4 py-3" },
-    body: { plain: "px-3 pb-3", contained: "px-3 pb-4", separated: "px-4 pb-4" },
+    trigger: { plain: "min-h-12 gap-3 px-3 py-3", contained: "min-h-12 gap-3 px-3 py-3", separated: "min-h-12 gap-3 px-4 py-3", split: "min-h-12 gap-3 px-4 py-3" },
+    body: { plain: "px-3 pb-3", contained: "px-3 pb-4", separated: "px-4 pb-4", split: "px-4 pb-4" },
     radius: "rounded-control",
     // separated cards sit 12 px apart so their shadows don't meet
     stack: "gap-3",
+    // split: how far an open item stands apart from the rows around it, in px
+    split: 12,
   },
   sm: {
     text: "text-label leading-5",
-    trigger: { plain: "min-h-10 gap-2.5 px-2.5 py-2.5", contained: "min-h-10 gap-2.5 px-2.5 py-2.5", separated: "min-h-10 gap-2.5 px-3.5 py-2.5" },
-    body: { plain: "px-2.5 pb-2.5", contained: "px-2.5 pb-3", separated: "px-3.5 pb-3" },
+    trigger: { plain: "min-h-10 gap-2.5 px-2.5 py-2.5", contained: "min-h-10 gap-2.5 px-2.5 py-2.5", separated: "min-h-10 gap-2.5 px-3.5 py-2.5", split: "min-h-10 gap-2.5 px-3.5 py-2.5" },
+    body: { plain: "px-2.5 pb-2.5", contained: "px-2.5 pb-3", separated: "px-3.5 pb-3", split: "px-3.5 pb-3" },
     radius: "rounded-control-sm",
     stack: "gap-2",
+    split: 8,
   },
 };
 
@@ -96,21 +103,41 @@ export function Accordion({ items, variant = "plain", size = "md", type = "singl
 
   return (
     <div onKeyDown={onKeyDown} className={`w-full ${ROOT[variant]} ${variant === "separated" ? s.stack : ""} ${className}`}>
-      {items.map((item) => {
+      {items.map((item, index) => {
         const open = openValues.includes(item.value);
+        // split: an open item, and the rows either side of it, round their corners and stand apart.
+        const prevOpen = index > 0 && openValues.includes(items[index - 1]!.value);
+        const nextOpen = index < items.length - 1 && openValues.includes(items[index + 1]!.value);
+        const startsGroup = open || index === 0 || prevOpen;
+        const endsGroup = open || index === items.length - 1 || nextOpen;
+        const apart = index > 0 && (open || prevOpen);
         const triggerId = `${id}-trigger-${item.value}`;
         const panelId = `${id}-panel-${item.value}`;
         const shape =
-          variant === "separated" ? (open ? "rounded-t-menu" : "rounded-menu") : s.radius;
+          variant === "separated"
+            ? open
+              ? "rounded-t-menu"
+              : "rounded-menu"
+            : variant === "split"
+              ? `${startsGroup ? "rounded-t-menu" : ""} ${endsGroup && !open ? "rounded-b-menu" : ""}`
+              : s.radius;
         const wrapper =
           variant === "plain"
             ? "border-b border-line py-1"
             : variant === "contained"
               ? `${s.radius} transition-colors ${open ? "bg-tint" : ""}`
-              : `rounded-menu ${card}`;
+              : variant === "split"
+                ? `${card} transition-[border-radius] duration-300 ease-glide ${startsGroup ? "rounded-t-menu" : ""} ${endsGroup ? "rounded-b-menu" : ""}`
+                : `rounded-menu ${card}`;
 
         return (
-          <div key={item.value} className={wrapper}>
+          <motion.div
+            key={item.value}
+            className={wrapper}
+            initial={false}
+            animate={variant === "split" ? { marginTop: apart ? s.split : 0 } : undefined}
+            transition={reduce ? { duration: 0 } : spring}
+          >
             <Heading>
               <button
                 type="button"
@@ -125,7 +152,7 @@ export function Accordion({ items, variant = "plain", size = "md", type = "singl
               >
                 {item.icon && <span className="flex shrink-0 text-ink-muted">{item.icon}</span>}
                 <span className={`min-w-0 flex-1 font-medium text-ink ${s.text}`}>{item.title}</span>
-                <motion.span aria-hidden initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring} className="flex shrink-0 text-ink-muted">
+                <motion.span aria-hidden initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : variant === "split" ? springs.wobble : spring} className="flex shrink-0 text-ink-muted">
                   <ChevronDown size={size === "md" ? 20 : 16} strokeWidth={1.5} />
                 </motion.span>
               </button>
@@ -139,15 +166,16 @@ export function Accordion({ items, variant = "plain", size = "md", type = "singl
                   aria-labelledby={triggerId}
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={reduce ? { duration: 0 } : { height: spring, opacity: { duration: 0.2 } }}
+                  // split opens on a springy bounce; every variant closes without one, so the height never dips below 0.
+                  exit={{ height: 0, opacity: 0, transition: reduce ? { duration: 0 } : { height: spring, opacity: { duration: 0.2 } } }}
+                  transition={reduce ? { duration: 0 } : { height: variant === "split" ? springs.wobble : spring, opacity: { duration: 0.2 } }}
                   className="overflow-hidden"
                 >
                   <div className={`${s.body[variant]} ${s.text} text-pretty text-ink-muted`}>{item.content}</div>
                 </motion.div>
               )}
             </AnimatePresence>
-          </div>
+          </motion.div>
         );
       })}
     </div>

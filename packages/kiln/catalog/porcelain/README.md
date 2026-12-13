@@ -241,6 +241,8 @@ Calendars, date and date-range pickers, and time pickers.
 
 Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
 
+- [Collapsible](collapsible.md) (Collapsible, CollapsibleTrigger, CollapsibleContent, CollapsibleIndicator, useCollapsible): One trigger that shows and hides a section with a smooth height animation, for advanced options or extra detail.
+- [Resizable panels](resizable-panels.md) (ResizablePanel, ResizablePanels): Side-by-side panes with draggable, keyboard-operable dividers, minimum widths and panes that snap closed.
 - [Accordion](accordion.md) (Accordion): Stacked headers that open to show their content, one at a time or several together.
 - [Tree view](tree-view.md) (TreeView): Nested folders and files that open, close and select by pointer or keyboard, with status badges.
 - [Breadcrumbs](breadcrumbs.md) (Breadcrumbs): The trail from the root to the current page, folding its middle into a menu when it runs long.
@@ -267,6 +269,7 @@ Layers over the page: dialogs, alert dialogs, drawers, bottom sheets, a command 
 
 Status and system state: alerts, toasts, badges, progress, skeletons, empty states.
 
+- [Spinner](spinner.md) (Spinner): A loading indicator in twelve styles, from a plain ring to braille glyphs and orbiting dots, announced as a status.
 - [Alert banner](alert-banner.md) (AlertBanner): A full-width notice that can carry an action, switch tone as things resolve, and fold away when dismissed.
 - [Badge](badge.md) (Badge): A small label for a status, count or plan, with a live mode that announces when its text changes.
 - [Date chip](date-chip.md) (DateChip, getDateChipState): A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
@@ -283,6 +286,11 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 
 - [Bracket](bracket.md) (Bracket): A knockout tournament as columns of match cards you page through, or as a wheel around the final.
 - [Seat map](seat-map.md) (SeatMap): A 3D aircraft cabin for choosing a seat for each passenger on a booking, with prices, taken seats and a total.
+- [Card](card.md) (Card, CardMedia, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, CardStatus, CARD_TARGET_CLASS): A panel for one item, made of media, header, content and footer parts, that can lift as one target or open a quick look that grows out of it.
+- [Expandable card](expandable-card.md) (ExpandableCard): A compact summary card that springs open in width and height to show its details, and closes on Escape.
+- [Aspect ratio](aspect-ratio.md) (AspectRatio, AspectRatioImage): A frame that holds its content to a width-to-height ratio and glides when the ratio changes.
+- [Scroll area](scroll-area.md) (ScrollArea): A scrolling box with soft faded edges and a thin overlay scrollbar that appears while you scroll.
+- [QR code](qr-code.md) (QrCode): A scannable QR code drawn on a canvas that can build itself piece by piece in one of four styles.
 - [Audio player](audio-player.md) (AudioPlayer): Plays short recordings like calls and voice notes, with a waveform you can click or drag to seek.
 - [Avatar](avatar.md) (Avatar, AvatarGroup): A person's photo or initial, or a workspace logo, with an optional presence dot and a grouped form.
 - [Avatar stack](avatar-stack.md) (AvatarStack): Overlapping faces for the people on a page, with name tags on hover and a count for the rest.
@@ -378,6 +386,10 @@ Moments of motion: confetti, reveal effects.
 
 - [Icon morph](icon-morph.md) (IconMorph): Icons that morph between two states, such as menu to close or play to pause, instead of swapping.
 - [Magnetic](magnetic.md) (Magnetic): A wrapper that draws a button a little toward the pointer and springs it back when the pointer leaves.
+- [Tilt card](tilt-card.md) (TiltCard): A card that leans toward the pointer in 3D with a soft glare, staying flat for touch and reduced motion.
+- [Marquee](marquee.md) (Marquee): An endless scrolling strip of logos or items that pauses on hover, on focus or with its pause button.
+- [Hover highlight](hover-highlight.md) (HoverHighlight): A soft pill that glides between the items of a list or nav to follow the pointer and keyboard focus.
+- [Shader background](shader-background.md) (ShaderBackground): A quiet animated WebGL background of drifting colour, ribbons or dots, coloured from the theme for hero sections.
 - [Confetti](confetti.md) (Confetti, useConfetti, fireConfetti, clearConfetti, CONFETTI_COLORS): A burst from a button or two cannons from the corners, kept inside its box; a quiet sparkle under reduced motion.
 - [Content resolve](content-resolve.md) (ContentResolve): Shows content as skeleton bars in their real places while it is made, then wipes each piece in under a soft light.
 - [Card dealer](card-dealer.md) (CardDealer): A card table with a face-down deck, a fanned hand and a pile, where cards arc between zones as you deal and play them.
