@@ -33,6 +33,16 @@ So porting the 72 free components into your own library is allowed, including re
 - `packages/kiln/THIRD_PARTY_NOTICES.md` holds the full MIT text and ships in the package's `files`.
 - The playground footer credits UI Stacks for the tiles marked "MIT port".
 
+## Copies in the playground
+
+Since 2026-12-13 `apps/playground/src/originals/uistacks/` holds upstream code so a component page can show the original beside Kiln's version. It is not part of `@kiln/ui`.
+
+- `components/`: 72 free component files at commit `71248f2`. Each is byte-identical to upstream below an added header naming the source path, commit and copyright. No free blocks or Pro code.
+- `tokens.upstream.css` (upstream `styles/tokens.css`) and `LICENSE` (the full MIT text) are unchanged copies. `uistacks.css` restates the token values under `.uistacks-original`.
+- `previews/` and `wrapper.tsx` are Kiln's own code: the demo scenes and their scope.
+
+The headers are ordinary comments, so a minified build drops them. If a built playground is ever hosted or shared, ship `uistacks/LICENSE` with it.
+
 ## What is not allowed, and how Kiln handles it
 
 | Material | License | Kiln |

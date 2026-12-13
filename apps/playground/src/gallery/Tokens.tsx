@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { useState, type ReactNode } from "react";
 
 /* The theme's tokens as swatches: colour, radius, shadow, type and motion. Every one reads the live value, so the
-   header's dials and the Light and Dark switch show here at once. */
+   Light and Dark switch shows here at once. */
 
 const COLOR_GROUPS: { title: string; tokens: string[] }[] = [
   { title: "Surfaces", tokens: ["page", "backdrop", "panel", "float", "inset", "tint", "rail", "rail-strong"] },

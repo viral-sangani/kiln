@@ -68,12 +68,6 @@ export const demosIn = (theme: ThemeDemos, category: CategoryId) => theme.demos.
 
 export const categoryOf = (id: CategoryId) => CATEGORIES.find((c) => c.id === id)!;
 
-/** The badge on ported demos names the license, when all of the theme's sources share one. */
-export function portLabelOf(theme: ThemeDemos) {
-  const licenses = [...new Set(theme.meta.sources.map((s) => s.license))];
-  return licenses.length === 1 ? `${licenses[0]} port` : "Port";
-}
-
 /** The items before and after one in a list, for previous and next links. */
 export function neighbours<T>(list: readonly T[], index: number): { previous?: T; next?: T } {
   return { previous: index > 0 ? list[index - 1] : undefined, next: index >= 0 && index < list.length - 1 ? list[index + 1] : undefined };

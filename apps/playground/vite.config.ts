@@ -1,15 +1,69 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 
 // By default the playground runs on the package source for instant reloads. KILN_FROM=dist builds it
 // against the compiled package instead, the way an app installs it.
 const fromDist = process.env.KILN_FROM === "dist";
 const src = (path: string) => fileURLToPath(new URL(`../../packages/kiln/src/${path}`, import.meta.url));
 
+// The licences of the code this site ships require their notices to travel with it, and minifying drops the
+// source headers. The build gathers them into one text file, linked from the page's <head> so nothing shows:
+// first the files that hold the notices of vendored code, then the LICENSE and NOTICE files of every npm package
+// whose code ends up in the bundle (React DOM, Floating UI, Motion, Paper Shaders, ...), found from the module
+// graph so a new dependency cannot be missed. A missing file, or a bundled package without one, fails the build.
+const NOTICE_FILES = [
+  "../../packages/kiln/THIRD_PARTY_NOTICES.md", // Kiln's components, ported from the four libraries
+  "src/originals/uistacks/LICENSE",
+  "src/originals/arc/NOTICE.md",
+  "src/originals/beui/LICENSE-beui.txt",
+  "src/originals/panelo/bundle/LICENSES.txt", // the packages compiled into Panelo's bundle, which is imported raw
+];
+const LICENSE_FILE = /^(licen[cs]e|notice|copying)(\.|-|$)/i;
+
+/** The packages under node_modules that the bundled modules come from, as "name@version" -> package folder. */
+function bundledPackages(moduleIds: Iterable<string>) {
+  const packages = new Map<string, string>();
+  for (const raw of moduleIds) {
+    const id = raw.replace(/^\0/, "").split("?")[0].replaceAll("\\", "/");
+    const at = id.lastIndexOf("/node_modules/");
+    if (at < 0) continue;
+    const rest = id.slice(at + "/node_modules/".length).split("/");
+    const name = rest[0].startsWith("@") ? `${rest[0]}/${rest[1]}` : rest[0];
+    const dir = id.slice(0, at) + "/node_modules/" + name;
+    if (!existsSync(join(dir, "package.json"))) continue;
+    const { version } = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as { version: string };
+    packages.set(`${name}@${version}`, dir);
+  }
+  return new Map([...packages].sort(([a], [b]) => a.localeCompare(b)));
+}
+
+const thirdPartyNotices = (): Plugin => ({
+  name: "third-party-notices",
+  apply: "build",
+  generateBundle(_options, bundle) {
+    const vendored = NOTICE_FILES.map((path) => {
+      const text = readFileSync(new URL(path, import.meta.url), "utf8").trim();
+      return `===== ${path.replace("../../", "")} =====\n\n${text}\n`;
+    });
+    const ids = Object.values(bundle).flatMap((file) => (file.type === "chunk" ? file.moduleIds : []));
+    const packages = [...bundledPackages(ids)].map(([key, dir]) => {
+      const files = readdirSync(dir).filter((file) => LICENSE_FILE.test(file)).sort();
+      if (files.length === 0) this.error(`${key} is in the bundle but has no LICENSE or NOTICE file to ship.`);
+      const { license } = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as { license?: string };
+      const texts = files.map((file) => readFileSync(join(dir, file), "utf8").trim());
+      return `===== npm: ${key}${license ? ` (${license})` : ""} =====\n\n${texts.join("\n\n")}\n`;
+    });
+    this.emitFile({ type: "asset", fileName: "third-party-notices.txt", source: [...vendored, ...packages].join("\n\n") });
+  },
+  transformIndexHtml: () => [{ tag: "link", attrs: { rel: "license", href: "/third-party-notices.txt" }, injectTo: "head" }],
+});
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), thirdPartyNotices()],
   // The playground puts every component on one page, so its single chunk is large on purpose. Apps that import
   // a few components get only those: the package is one ES module per component.
   build: { chunkSizeWarningLimit: 4000 },

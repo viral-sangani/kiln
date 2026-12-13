@@ -6,3 +6,6 @@
 
 /* The playground's own markup (App.tsx and the demos) lives under src/. */
 @source "../";
+/* The originals (src/originals) bring their own styles: scoped to a wrapper, or inside a frame. Scanning them would
+   add their classes, unscoped, to Kiln's stylesheet, so their adapters must not count on a class only they use. */
+@source not "../originals";

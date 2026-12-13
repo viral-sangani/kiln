@@ -1,0 +1,142 @@
+/*
+ * What beUI's own page gives its components, limited to a beUI preview (.beui-scope): the colour values of beUI's
+ * "Current" theme in Light and Dark, its base rules and its preview stage. Values are copied from beUI's
+ * src/styles/globals.css and components/app/docs/preview-card.tsx @ 76c1804 (MIT, Copyright (c) 2026 Saurabh Chauhan).
+ * The utilities themselves are in styles.generated.css. beUI's fonts (Inter, Plus Jakarta Sans, JetBrains Mono) are
+ * named but not bundled: they are used when installed, and the system fonts stand in otherwise.
+ */
+.beui-scope {
+  --font-ui: "Inter Variable", "Inter";
+  --font-head: "Plus Jakarta Sans Variable", "Plus Jakarta Sans";
+  --font-code: "JetBrains Mono Variable", "JetBrains Mono";
+
+  /* Light: beUI Current. */
+  --background: oklch(99% 0 0);
+  --foreground: oklch(15% 0 0);
+  --card: oklch(97% 0 0);
+  --muted-foreground: oklch(50% 0 0);
+  --border: oklch(15% 0 0 / 0.06);
+  --border-strong: oklch(15% 0 0 / 0.12);
+  --accent-fg: oklch(15% 0 0);
+  --neon: oklch(80% 0.22 145);
+  --danger: oklch(62% 0.22 25);
+  --success: oklch(70% 0.18 155);
+  --warning: oklch(78% 0.18 75);
+  --glass-bg: oklch(99% 0 0 / 0.55);
+  --glass-border: oklch(15% 0 0 / 0.08);
+  --glass-strong-bg: rgb(255 255 255 / 0.7);
+  --glass-thin-bg: rgb(255 255 255 / 0.45);
+  --gradient-bg: linear-gradient(135deg, oklch(99% 0 0) 0%, oklch(96% 0.008 210) 100%);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: #171717;
+  --primary-foreground: #fafafa;
+  --secondary: var(--card);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--card);
+  --accent: oklch(72% 0.18 195);
+  --accent-foreground: var(--accent-fg);
+  --destructive: var(--danger);
+  --input: var(--border);
+  --ring: var(--border-strong);
+
+  /* beUI's Tailwind theme names, which a few components read in inline styles. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-neon: var(--neon);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  color-scheme: light;
+  color: var(--foreground);
+  font-family: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Dark: beUI Current. */
+.beui-scope.beui-dark {
+  --background: #151515;
+  --foreground: oklch(96% 0 0);
+  --card: #1c1c1c;
+  --muted-foreground: oklch(62% 0 0);
+  --border: rgb(255 255 255 / 0.05);
+  --border-strong: rgb(255 255 255 / 0.1);
+  --accent: oklch(80% 0.18 195);
+  --accent-fg: #151515;
+  --primary: #f5f5f5;
+  --primary-foreground: #151515;
+  --glass-bg: rgb(28 28 28 / 0.55);
+  --glass-border: rgb(255 255 255 / 0.08);
+  --glass-strong-bg: rgb(28 28 28 / 0.6);
+  --glass-thin-bg: rgb(21 21 21 / 0.45);
+  --gradient-bg: linear-gradient(135deg, oklch(19% 0 0) 0%, oklch(22% 0.008 210) 100%);
+  color-scheme: dark;
+}
+
+/* beUI's base layer. Utilities (.beui-scope .x) outrank these, as they do upstream. */
+.beui-scope :is(button:not(:disabled), [role="button"]:not(:disabled), a) {
+  cursor: pointer;
+}
+.beui-scope :is(h1, h2, h3) {
+  font-family: var(--font-head), var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+}
+.beui-scope :is(h1, h2, h3, .font-display) {
+  word-spacing: 0.08em;
+}
+.beui-scope ::selection {
+  background: color-mix(in oklch, var(--accent) 30%, transparent);
+  color: var(--foreground);
+}
+@media (prefers-reduced-motion: reduce) {
+  .beui-scope *,
+  .beui-scope *::before,
+  .beui-scope *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The preview stage on beui.dev: centred on the page background, 48 px above and below, at least 360 px tall. */
+.beui-scope.beui-stage {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-height: 360px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  background: var(--background);
+  padding: 3rem 1rem;
+}
+
+/* The portal root holds fixed and absolutely placed layers only; it takes no space and paints nothing itself. */
+.beui-scope.beui-portal {
+  position: static;
+  background: none;
+}

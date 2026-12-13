@@ -1,0 +1,42 @@
+/*
+ * Kiln's wrapper styles for the Arc previews. foundation.css (vendored) holds Arc's tokens scoped to .arc-scope; this
+ * file gives the scope the page basics Arc's own site sets on <body>: its type, ink and surface. No Tailwind here:
+ * the playground's Tailwind scan skips src/originals.
+ */
+.arc-scope {
+  /* Arc names Geist and Inter through these variables (set by next/font on its site). Neither is bundled here, so
+     they resolve to an installed copy, or to the system sans. */
+  --font-geist: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-inter: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-body);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.arc-preview {
+  /* A flex item in the page's centred preview box: without this its content's min-content width (a table's header
+     row, a chart) pushes it past a phone screen instead of letting Arc's own narrow layouts take over. */
+  min-width: 0;
+  max-width: 100%;
+  background: var(--background);
+  color-scheme: inherit;
+  isolation: isolate;
+}
+/* A preview whose top element asks for the full width (a chart, a table, a stack with a max width) gets it, centred
+   up to that max. Otherwise the scope is only as wide as its content, and a chart with no width of its own collapses. */
+.arc-preview:has(> [style*="width: 100%"], > .arc-stack, > .arc-center) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+/* Layers portal here: on <body>, carrying the scope's tokens and theme, with no box of its own. */
+.arc-portal-host { display: contents; }
+
+/* A preview with several Arc pieces stacks them with Arc's own spacing. */
+.arc-stack { display: flex; flex-direction: column; gap: var(--space-6); align-items: stretch; width: 100%; }
+.arc-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.arc-center { display: flex; justify-content: center; align-items: center; width: 100%; }
+.arc-caption { font-size: var(--text-xs); color: var(--text-muted); margin: 0; }

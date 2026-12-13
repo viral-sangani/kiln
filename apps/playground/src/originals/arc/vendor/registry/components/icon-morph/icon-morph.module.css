@@ -1,0 +1,7 @@
+/* From Arc (https://github.com/kuratlielia/uiarc), registry/components/icon-morph/icon-morph.module.css @ 8302b52. MIT, Copyright (c) 2026 Elia Kuratli; see ../NOTICE.md.
+ * Vendored for the playground's comparison previews by vendor.mjs: imports, dark-mode scope and sample content changed. */
+.icon { display: block; flex: none; overflow: visible; }
+
+/* Liked hearts take the like color; it defaults to the danger role, the conventional red of a like. */
+.heart { transition: color var(--duration-fast) var(--ease-standard); }
+.heart[data-on] { color: var(--icon-morph-like, var(--danger)); }

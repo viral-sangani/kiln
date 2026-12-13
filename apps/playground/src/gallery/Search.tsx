@@ -1,5 +1,5 @@
 import { CommandPalette, Kbd, type CommandPaletteItem } from "@kiln/ui/porcelain";
-import { LayoutGrid, Palette, Rows3, Search } from "lucide-react";
+import { LayoutGrid, Palette, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { CATEGORIES, type ThemeDemos } from "../demos";
 import { CATEGORY_ICONS, categoryOf, countLabel, demosIn } from "./meta";
@@ -27,9 +27,8 @@ export function SearchPalette({ theme }: { theme: ThemeDemos }) {
 
   const items = useMemo<CommandPaletteItem[]>(() => {
     const pages: CommandPaletteItem[] = [
-      { id: hrefOf({ page: "overview" }), label: "Overview", description: "Every category at a glance", group: "Pages", icon: <LayoutGrid />, keywords: ["home", "start"] },
+      { id: hrefOf({ page: "overview" }), label: "Overview", description: "Copy the prompt, browse categories", group: "Pages", icon: <LayoutGrid />, keywords: ["home", "start"] },
       { id: hrefOf({ page: "tokens" }), label: "Tokens", description: "Colour, radius, shadow, type and motion", group: "Pages", icon: <Palette />, keywords: ["colors", "theme"] },
-      { id: hrefOf({ page: "all" }), label: "Everything on one page", description: "Every demo in one scroll", group: "Pages", icon: <Rows3 />, keywords: ["all"] },
     ];
     const categories = CATEGORIES.filter((c) => demosIn(theme, c.id).length > 0).map((c): CommandPaletteItem => {
       const Icon = CATEGORY_ICONS[c.id];
