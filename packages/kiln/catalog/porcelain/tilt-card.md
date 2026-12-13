@@ -1,0 +1,57 @@
+# Tilt card
+
+Porcelain theme · Effects · component · ported from beUI (MIT)
+
+A card that leans toward the pointer in 3D with a soft glare, staying flat for touch and reduced motion.
+
+```tsx
+import { TiltCard } from "@kiln/ui/porcelain";
+```
+
+Search words: tilt, 3D card, parallax card, hover tilt, glare, ticket card.
+
+## Example
+
+```tsx
+import { Badge, TiltCard } from "@kiln/ui/porcelain";
+import { Sparkles } from "lucide-react";
+
+/* Tilt card: an event pass that leans toward the pointer. */
+export default function TiltCardDemo() {
+  return (
+    <TiltCard className="w-full max-w-xs p-5">
+      <div className="flex items-center justify-between">
+        <Badge tone="accent">Speaker</Badge>
+        <Sparkles aria-hidden className="size-5 text-ai" />
+      </div>
+      <p className="mt-6 text-caption uppercase tracking-wide text-ink-muted">Field Notes Summit · Lisbon</p>
+      <p className="mt-1 text-title font-medium text-ink">Ana Ribeiro</p>
+      <p className="text-body text-ink-muted">Pass 0427 · Hall B</p>
+    </TiltCard>
+  );
+}
+```
+
+## API
+
+### TiltCard
+
+A card that leans toward the pointer in 3D, with a soft glare that follows it. Decorative: it never moves on touch screens or with reduced motion.
+
+`TiltCard(props: TiltCardProps)`. Defaults: `max = 12`, `glare = true`, `surface = true`, `className = ""`.
+
+```ts
+export interface TiltCardProps extends NativeDiv {
+  /** What tilts: a product shot, a pass, a pricing card. */
+  children: ReactNode;
+  /** The tilt range edge to edge, in degrees, e.g. 12, so each edge leans half of it. */
+  max?: number;
+  /** A soft highlight that follows the pointer. */
+  glare?: boolean;
+  /** Porcelain's card look (a panel with a soft shadow and a card's corners). Turn it off to tilt your own surface. */
+  surface?: boolean;
+  ref?: Ref<HTMLDivElement>;
+}
+```
+
+Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/tilt-card.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/effects/tilt-card` in the playground.

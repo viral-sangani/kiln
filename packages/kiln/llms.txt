@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 125 components and 18 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 137 components and 18 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -78,6 +78,8 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### Navigation
 
+- collapsible (Collapsible, CollapsibleTrigger, CollapsibleContent, CollapsibleIndicator, useCollapsible): One trigger that shows and hides a section with a smooth height animation, for advanced options or extra detail.
+- resizable-panels (ResizablePanel, ResizablePanels): Side-by-side panes with draggable, keyboard-operable dividers, minimum widths and panes that snap closed.
 - accordion (Accordion): Stacked headers that open to show their content, one at a time or several together.
 - tree-view (TreeView): Nested folders and files that open, close and select by pointer or keyboard, with status badges.
 - breadcrumbs (Breadcrumbs): The trail from the root to the current page, folding its middle into a menu when it runs long.
@@ -99,6 +101,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### Feedback
 
+- spinner (Spinner): A loading indicator in twelve styles, from a plain ring to braille glyphs and orbiting dots, announced as a status.
 - alert-banner (AlertBanner): A full-width notice that can carry an action, switch tone as things resolve, and fold away when dismissed.
 - badge (Badge): A small label for a status, count or plan, with a live mode that announces when its text changes.
 - date-chip (DateChip, getDateChipState): A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
@@ -111,6 +114,11 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### Data display
 
+- card (Card, CardMedia, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, CardStatus, CARD_TARGET_CLASS): A panel for one item, made of media, header, content and footer parts, that can lift as one target or open a quick look that grows out of it.
+- expandable-card (ExpandableCard): A compact summary card that springs open in width and height to show its details, and closes on Escape.
+- aspect-ratio (AspectRatio, AspectRatioImage): A frame that holds its content to a width-to-height ratio and glides when the ratio changes.
+- scroll-area (ScrollArea): A scrolling box with soft faded edges and a thin overlay scrollbar that appears while you scroll.
+- qr-code (QrCode): A scannable QR code drawn on a canvas that can build itself piece by piece in one of four styles.
 - audio-player (AudioPlayer): Plays short recordings like calls and voice notes, with a waveform you can click or drag to seek.
 - avatar (Avatar, AvatarGroup): A person's photo or initial, or a workspace logo, with an optional presence dot and a grouped form.
 - avatar-stack (AvatarStack): Overlapping faces for the people on a page, with name tags on hover and a count for the rest.
@@ -182,6 +190,10 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### Effects
 
+- tilt-card (TiltCard): A card that leans toward the pointer in 3D with a soft glare, staying flat for touch and reduced motion.
+- marquee (Marquee): An endless scrolling strip of logos or items that pauses on hover, on focus or with its pause button.
+- hover-highlight (HoverHighlight): A soft pill that glides between the items of a list or nav to follow the pointer and keyboard focus.
+- shader-background (ShaderBackground): A quiet animated WebGL background of drifting colour, ribbons or dots, coloured from the theme for hero sections.
 - confetti (Confetti, useConfetti, fireConfetti, clearConfetti, CONFETTI_COLORS): A burst from a button or two cannons from the corners, kept inside its box; a quiet sparkle under reduced motion.
 - content-resolve (ContentResolve): Shows content as skeleton bars in their real places while it is made, then wipes each piece in under a soft light.
 
