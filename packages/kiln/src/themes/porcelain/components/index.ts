@@ -1,9 +1,20 @@
 // Every Porcelain component, one module each, so bundlers can drop what you don't import. Add a line for each new
 // module. scripts/port-uistacks.mjs rewrites only the lines of the components it ports.
+export * from "./actions/action-button.js";
+export * from "./actions/action-swap.js";
+export * from "./actions/arrow-button.js";
 export * from "./actions/bell-button.js";
+export * from "./actions/button-group.js";
 export * from "./actions/button.js";
+export * from "./actions/confirm-button.js";
 export * from "./actions/copy-button.js";
+export * from "./actions/expandable-control.js";
+export * from "./actions/expanding-button-group.js";
+export * from "./actions/floating-button-group.js";
+export * from "./actions/hold-to-confirm.js";
 export * from "./actions/icon-button.js";
+export * from "./actions/metallic-button.js";
+export * from "./actions/slide-to-confirm.js";
 export * from "./actions/split-button.js";
 export * from "./ai-agents/agent-activity.js";
 export * from "./ai-agents/approval-request.js";
@@ -71,6 +82,8 @@ export * from "./date-time/date-range-picker.js";
 export * from "./date-time/time-picker.js";
 export * from "./effects/confetti.js";
 export * from "./effects/content-resolve.js";
+export * from "./effects/icon-morph.js";
+export * from "./effects/magnetic.js";
 export * from "./feedback/alert-banner.js";
 export * from "./feedback/badge.js";
 export * from "./feedback/date-chip.js";
