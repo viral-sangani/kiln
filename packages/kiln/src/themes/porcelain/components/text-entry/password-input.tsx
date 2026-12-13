@@ -2,21 +2,32 @@
  * Kiln · Porcelain · Password input
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/text-entry/password-input.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
+ * Also from Arc (https://github.com/kuratlielia/uiarc), registry/components/password-strength/password-strength.tsx @
+ * 8302b52. Copyright (c) 2026 Elia Kuratli.
+ * Also from beUI (https://github.com/starc007/ui-components), components/motion/password-reveal.tsx @ 76c1804 (the
+ * lids). Copyright (c) 2026 Saurabh Chauhan.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: the show toggle keeps one name and says with aria-pressed whether the password shows (accessibility fix); `eye`
+ * picks a slash that draws across it or lids that shut; dots and letters resolve into each other on a toggle; a new
+ * error shakes the field once; a rule can count what it still needs (`remaining`); the strength word morphs.
  */
 "use client";
 
 import { useEffect, useId, useImperativeHandle, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { Eye, EyeOff, Lock, Minus } from "lucide-react";
+import { AnimatePresence, animate, motion } from "motion/react";
+import { Lock, Minus } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
-import { springs } from "../../../../core/motion.js";
+import { durations, easings, springs } from "../../../../core/motion.js";
+import { EyeLidsGlyph, EyeSlashGlyph, useShake } from "../../../../core/forms.js";
+import { ActionSwapText } from "../actions/action-swap.js";
 
 export type PasswordStrength = "empty" | "weak" | "fair" | "good" | "strong";
 
 export interface PasswordRule {
   label: string;
   test: (value: string) => boolean;
+  /** Characters still missing, shown beside the rule while it is unmet, e.g. (v) => Math.max(0, 12 - v.length). */
+  remaining?: (value: string) => number;
 }
 
 export interface PasswordInputProps extends Omit<ComponentProps<"input">, "type" | "size" | "value" | "defaultValue"> {
@@ -36,6 +47,9 @@ export interface PasswordInputProps extends Omit<ComponentProps<"input">, "type"
   onStrengthChange?: (strength: PasswordStrength) => void;
   /** Start with the password shown. */
   defaultVisible?: boolean;
+  /** The show toggle's eye. "slash": a slash draws across it while the password shows. "lids": the lids shut with
+   *  lashes while it is hidden, and open, the pupil follows the caret. */
+  eye?: "slash" | "lids";
   /** Class for the wrapper that holds the label, the field, the meter and the rules. */
   className?: string;
 }
@@ -94,6 +108,7 @@ export function PasswordInput({
   meter = true,
   onStrengthChange,
   defaultVisible = false,
+  eye = "slash",
   className = "",
   id,
   ref,
@@ -114,6 +129,17 @@ export function PasswordInput({
   const [own, setOwn] = useState(defaultValue ?? "");
   const current = value ?? own;
   const [visible, setVisible] = useState(defaultVisible);
+  // Dots and letters resolve into each other when the toggle flips (from Arc's Password strength); not on first paint.
+  const shownOnce = useRef(visible);
+  useEffect(() => {
+    if (shownOnce.current === visible) return;
+    shownOnce.current = visible;
+    if (reduce || !inner.current) return;
+    const run = animate(inner.current, { opacity: [0.35, 1], filter: ["blur(2px)", "blur(0px)"] }, { duration: durations.base, ease: easings.out });
+    return () => run.stop();
+  }, [visible, reduce]);
+  // A new error shakes the field once.
+  const shake = useShake(error, reduce);
 
   const results = rules.map((r) => current.length > 0 && r.test(current));
   const strength = strengthOf(current, results.filter(Boolean).length, rules.length);
@@ -144,7 +170,6 @@ export function PasswordInput({
   const ring = `has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-offset-2 has-[input:focus-visible]:ring-offset-page ${
     invalid ? "has-[input:focus-visible]:ring-critical" : "has-[input:focus-visible]:ring-signal"
   }`;
-  const swap = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 };
 
   return (
     <div className={`flex w-full flex-col ${className}`}>
@@ -154,7 +179,8 @@ export function PasswordInput({
         </label>
       )}
 
-      <div
+      <motion.div
+        style={{ x: shake }}
         className={`flex h-9 items-center gap-2 rounded-control bg-panel px-3 transition-[background-color,box-shadow] duration-150 ${edge} ${ring} ${
           disabled ? "cursor-not-allowed opacity-50" : "cursor-text hover:not-focus-within:bg-inset"
         }`}
@@ -191,19 +217,16 @@ export function PasswordInput({
         <button
           type="button"
           disabled={disabled}
-          aria-label={visible ? "Hide password" : "Show password"}
+          // A pressed toggle keeps one name; aria-pressed says whether the password shows.
+          aria-label="Show password"
           aria-pressed={visible}
           aria-controls={inputId}
           onClick={() => setVisible((v) => !v)}
           className="-mr-1.5 grid size-7 shrink-0 place-items-center rounded-full text-ink-muted transition-colors hover:bg-tint hover:text-ink disabled:pointer-events-none outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page"
         >
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={visible ? "hide" : "show"} initial={swap} animate={{ opacity: 1, scale: 1 }} exit={swap} transition={spring} className="flex">
-              {visible ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
-            </motion.span>
-          </AnimatePresence>
+          {eye === "lids" ? <EyeLidsGlyph open={visible} reduce={reduce} input={inner} /> : <EyeSlashGlyph slashed={visible} reduce={reduce} />}
         </button>
-      </div>
+      </motion.div>
 
       <AnimatePresence initial={false}>
         {message && (
@@ -240,21 +263,39 @@ export function PasswordInput({
             <span aria-hidden className="text-ink-muted">Password strength</span>
             <span aria-live="polite" className={`font-medium ${level.text}`}>
               <span className="sr-only">Password strength: </span>
-              {level.label || <Minus size={16} strokeWidth={1.5} aria-label="None yet" />}
+              {level.label ? <ActionSwapText text={level.label} /> : <Minus size={16} strokeWidth={1.5} aria-label="None yet" />}
             </span>
           </div>
           <ul className="mt-2 flex flex-col gap-1">
-            {rules.map((r, i) => (
-              <li key={keyAt(rules.map((x) => x.label), i)} className={`flex items-center gap-2 text-caption leading-4 transition-colors ${results[i] ? "text-ink" : "text-ink-muted"}`}>
-                <span className={`flex size-4 shrink-0 ${results[i] ? "text-positive-ink" : "text-ink-faint"}`}>
-                  {results[i] ? <Check reduce={reduce} /> : <Minus size={16} strokeWidth={1.5} aria-hidden />}
-                </span>
-                <span>
-                  {r.label}
-                  <span className="sr-only">{results[i] ? ", met" : ", not met yet"}</span>
-                </span>
-              </li>
-            ))}
+            {rules.map((r, i) => {
+              const left = current && !results[i] ? (r.remaining?.(current) ?? 0) : 0;
+              return (
+                <li key={keyAt(rules.map((x) => x.label), i)} className={`flex items-center gap-2 text-caption leading-4 transition-colors ${results[i] ? "text-ink" : "text-ink-muted"}`}>
+                  <span className={`flex size-4 shrink-0 ${results[i] ? "text-positive-ink" : "text-ink-faint"}`}>
+                    {results[i] ? <Check reduce={reduce} /> : <Minus size={16} strokeWidth={1.5} aria-hidden />}
+                  </span>
+                  <span>
+                    {r.label}
+                    <span className="sr-only">{results[i] ? ", met" : ", not met yet"}</span>
+                  </span>
+                  {/* Characters still missing, counting down as you type (from Arc's Password strength). */}
+                  <AnimatePresence initial={false}>
+                    {left > 0 && (
+                      <motion.span
+                        key="left"
+                        aria-hidden
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.12 } }}
+                        className="ml-auto pl-2 tabular-nums text-ink-muted"
+                      >
+                        <ActionSwapText text={`${left} more`} />
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}

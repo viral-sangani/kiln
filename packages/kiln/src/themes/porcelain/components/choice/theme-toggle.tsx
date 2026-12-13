@@ -2,21 +2,42 @@
  * Kiln · Porcelain · Theme toggle
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/choice/theme-toggle.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
+ * Also from Arc (https://github.com/kuratlielia/uiarc), registry/components/theme-switch/theme-switch.tsx @ 8302b52
+ * (the button; eclipse, split and rise rebuilt from their descriptions). Copyright (c) 2026 Elia Kuratli.
+ * Also from beUI (https://github.com/starc007/ui-components), components/motion/theme-toggle.tsx @ 76c1804 (the
+ * reveal). Copyright (c) 2026 Saurabh Chauhan.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: a "button" variant, one icon button that turns between Sun and Moon; `transition` repaints the page with a
+ * reveal, eclipse, split or rise on the View Transitions API, and applies the change at once without it or with reduced
+ * motion.
  */
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { animate, motion, useMotionValue, useTransform } from "motion/react";
+import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
 import { Moon, Sun } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { springs } from "../../../../core/motion.js";
+import { themeTransition, type ThemeTransitionEffect } from "../../../../core/forms.js";
+import { IconButton } from "../actions/icon-button.js";
 
 export type ThemeMode = "light" | "dark";
+/** How the page changes theme: at once, a cross-fade, or a shaped wipe (see ThemeToggleProps.transition). */
+export type ThemeToggleTransition = ThemeTransitionEffect;
+export type ThemeToggleVariant = "segmented" | "button";
 
 export interface ThemeToggleProps {
   value?: ThemeMode;
   defaultValue?: ThemeMode;
   onValueChange?: (mode: ThemeMode) => void;
+  /** Segmented: Light and Dark side by side with a sliding thumb. Button: one round button whose sun turns into the
+   *  moon, a toggle named "Dark mode" (`content` doesn't apply). */
+  variant?: ThemeToggleVariant;
+  /** How the whole page changes to the picked theme (View Transitions; at once where unsupported or with reduced
+   *  motion). "reveal": a circle grows from the toggle. "eclipse": the next theme's disc crosses the page. "split": it
+   *  opens from a seam down the middle. "rise": it rises from the bottom edge. "fade": a cross-fade. "none" (default).
+   *  Apply the theme synchronously in onValueChange, e.g. by setting state that toggles the `.dark` class. */
+  transition?: ThemeToggleTransition;
   /** Icons only (74 × 36, for headers and sidebars) or the mode names (138 × 36, for settings pages). */
   content?: "icons" | "labels";
   /** The names of the two modes: shown with `content="labels"`, and always the radios' accessible names. */
@@ -27,7 +48,7 @@ export interface ThemeToggleProps {
   darkIcon?: ReactNode;
   disabled?: boolean;
   className?: string;
-  /** Names the group (default "Theme"). */
+  /** Names the group (default "Theme"), or the button with variant="button" (default "Dark mode"). */
   "aria-label"?: string;
   "aria-labelledby"?: string;
   /** Ties the group to a note, such as a settings row's hint. */
@@ -49,6 +70,8 @@ export function ThemeToggle({
   value,
   defaultValue = "light",
   onValueChange,
+  variant = "segmented",
+  transition = "none",
   content = "icons",
   lightLabel = "Light",
   darkLabel = "Dark",
@@ -80,10 +103,15 @@ export function ThemeToggle({
     return () => run.stop();
   }, [mode, reduce, t]);
 
-  const pick = (next: ThemeMode) => {
+  const pick = (next: ThemeMode, from?: Element | null) => {
     if (disabled || next === mode) return;
-    if (value === undefined) setOwn(next);
-    onValueChange?.(next);
+    themeTransition(
+      () => {
+        if (value === undefined) setOwn(next);
+        onValueChange?.(next);
+      },
+      { effect: transition, from, forward: next === "dark", reduce },
+    );
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -95,14 +123,46 @@ export function ThemeToggle({
           : undefined;
     if (!next) return;
     e.preventDefault();
-    buttons.current[next === "light" ? 0 : 1]?.focus();
-    pick(next);
+    const target = buttons.current[next === "light" ? 0 : 1];
+    target?.focus();
+    pick(next, target);
   };
 
   const segments = [
     { mode: "light" as const, label: lightLabel, icon: lightIcon ?? <Sun size={16} strokeWidth={1.5} /> },
     { mode: "dark" as const, label: darkLabel, icon: darkIcon ?? <Moon size={16} strokeWidth={1.5} /> },
   ];
+
+  if (variant === "button") {
+    const dark = mode === "dark";
+    return (
+      <IconButton
+        variant="soft"
+        aria-label={ariaLabel ?? `${darkLabel} mode`}
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
+        aria-pressed={dark}
+        disabled={disabled}
+        onClick={(e) => pick(dark ? "light" : "dark", e.currentTarget)}
+        className={className}
+      >
+        {/* Both glyphs turn the same way (clockwise into Dark, back out of it), so the swap reads as one turn. */}
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.span
+            key={mode}
+            aria-hidden
+            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.7, rotate: dark ? -30 : 30, filter: "blur(1px)" }}
+            animate={{ opacity: 1, scale: 1, rotate: 0, filter: "blur(0px)" }}
+            exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.7, rotate: dark ? 30 : -30, filter: "blur(1px)", transition: { duration: 0.15 } }}
+            transition={reduce ? { duration: 0.1 } : springs.snap}
+            className="grid place-items-center"
+          >
+            {dark ? (darkIcon ?? <Moon size={16} strokeWidth={1.5} />) : (lightIcon ?? <Sun size={16} strokeWidth={1.5} />)}
+          </motion.span>
+        </AnimatePresence>
+      </IconButton>
+    );
+  }
 
   return (
     <div
@@ -133,7 +193,7 @@ export function ThemeToggle({
             title={labels ? undefined : s.label}
             tabIndex={on && !disabled ? 0 : -1}
             disabled={disabled}
-            onClick={() => pick(s.mode)}
+            onClick={(e) => pick(s.mode, e.currentTarget)}
             onKeyDown={onKeyDown}
             className={`relative flex h-7 min-w-0 items-center justify-center whitespace-nowrap rounded-full transition-colors duration-200 disabled:cursor-not-allowed ${
               labels ? "min-w-16 px-3 text-label font-medium leading-5 tracking-[-0.003em]" : "w-8"
