@@ -57,9 +57,10 @@ describe("the overview", () => {
     await act(async () => {
       fireEvent.change(filter, { target: { value: "upload" } });
     });
-    await waitFor(() => expect(screen.getByText("1 match in 1 category")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("2 matches in 1 category")).toBeTruthy());
     const section = screen.getByRole("region", { name: "Categories" });
     expect(within(section).getAllByRole("link", { name: /File dropzone/ })).toHaveLength(1);
+    expect(within(section).getAllByRole("link", { name: /Attachment upload/ })).toHaveLength(1);
     expect(within(section).queryByRole("link", { name: "Charts" })).toBeNull();
 
     await act(async () => {
