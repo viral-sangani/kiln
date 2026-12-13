@@ -339,6 +339,11 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 
 Charts for dashboards and reports: lines, bars, sparklines, donuts, gauges, funnels, heatmaps, treemaps, streamgraphs and more.
 
+- [Pixel chart](pixel-chart.md) (PixelChart): Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
+- [Contribution chart](contribution-chart.md) (ContributionChart): A year of daily counts as a calendar grid that turns into 3D towers, with totals, the busiest day and streaks.
+- [Link graph](link-graph.md) (LinkGraph): A network of pages or sites around a few hubs, with zoom, a 3D orbit view, search, type filters and a selection card.
+- [Pie chart](pie-chart.md) (PieChart): A filled pie with rounded slices in shades of one colour, labels inside the slices and a legend that pins one.
+- [Hour heatmap](hour-heatmap.md) (HourHeatmap): Counts per hour of each day as a grid, by day, week, month or year, with a forecast for hours still to come and a table view.
 - [Sankey chart](sankey-chart.md) (SankeyChart): Weighted flows between stages, such as signups from each source through trial to paid, with each node's in and out.
 - [Bump chart](bump-chart.md) (BumpChart): How items rank against each other over time, one line per item, with rank changes and a pinnable highlight.
 - [Composition chart](composition-chart.md) (CompositionChart): Each part's share of a whole over time, as 100% stacked bars or areas, with a crosshair and a share legend.
@@ -450,6 +455,9 @@ Whole page sections built from components: an app shell and sidebar, dashboard p
 - [Workspace sidebar](workspace-sidebar.md) (WorkspaceSidebar): An app sidebar with a workspace switcher, a search that filters every item (press /), folding groups and badges, that collapses to an icon rail.
 - [Planner calendar](planner-calendar.md) (PlannerCalendar): An event calendar with day, week and month views, a now-line, a next-up card, event cards and a to-do sidebar.
 - [Records table](records-table.md) (RecordsTable, recordsTableMatches, recordsTableCsv): A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
+- [Revenue card](revenue-card.md) (RevenueCard): A period's revenue total and change over a daily line drawn against the period before, with a 7, 14 or 28 day switch.
+- [Trends card](trends-card.md) (TrendsCard): Several metrics' percentage changes on one band around zero, with each value read out above at the crosshair.
+- [Balance card](balance-card.md) (BalanceCard): A balance split into accounts, month by month as stacked bars or a table, with the latest month's figures on top.
 - [Company record](company-record.md) (CompanyRecord): A CRM company page: the company with how close you are, tabs over a filterable activity timeline with meeting guests, the team, and its facts, deal and lists.
 - [Contact record](contact-record.md) (ContactRecord): A CRM contact page: the person with quick actions, contact, about and company panels you can rearrange, and a tabbed history of activity, tasks, calls, deals and email.
 - [Designer profile](designer-profile.md) (DesignerProfile): A creative’s public profile: cover and avatar with follow, hire and message, an about card that expands, details with skills that filter the case studies, and a case-study carousel.

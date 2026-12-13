@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 215 components and 30 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 220 components and 33 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -194,6 +194,11 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### Charts
 
+- pixel-chart (PixelChart): Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
+- contribution-chart (ContributionChart): A year of daily counts as a calendar grid that turns into 3D towers, with totals, the busiest day and streaks.
+- link-graph (LinkGraph): A network of pages or sites around a few hubs, with zoom, a 3D orbit view, search, type filters and a selection card.
+- pie-chart (PieChart): A filled pie with rounded slices in shades of one colour, labels inside the slices and a legend that pins one.
+- hour-heatmap (HourHeatmap): Counts per hour of each day as a grid, by day, week, month or year, with a forecast for hours still to come and a table view.
 - sankey-chart (SankeyChart): Weighted flows between stages, such as signups from each source through trial to paid, with each node's in and out.
 - bump-chart (BumpChart): How items rank against each other over time, one line per item, with rank changes and a pinnable highlight.
 - composition-chart (CompositionChart): Each part's share of a whole over time, as 100% stacked bars or areas, with a crosshair and a share legend.
@@ -295,6 +300,9 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - workspace-sidebar (WorkspaceSidebar): An app sidebar with a workspace switcher, a search that filters every item (press /), folding groups and badges, that collapses to an icon rail.
 - planner-calendar (PlannerCalendar): An event calendar with day, week and month views, a now-line, a next-up card, event cards and a to-do sidebar.
 - records-table (RecordsTable, recordsTableMatches, recordsTableCsv): A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
+- revenue-card (RevenueCard): A period's revenue total and change over a daily line drawn against the period before, with a 7, 14 or 28 day switch.
+- trends-card (TrendsCard): Several metrics' percentage changes on one band around zero, with each value read out above at the crosshair.
+- balance-card (BalanceCard): A balance split into accounts, month by month as stacked bars or a table, with the latest month's figures on top.
 - company-record (CompanyRecord): A CRM company page: the company with how close you are, tabs over a filterable activity timeline with meeting guests, the team, and its facts, deal and lists.
 - contact-record (ContactRecord): A CRM contact page: the person with quick actions, contact, about and company panels you can rearrange, and a tabbed history of activity, tasks, calls, deals and email.
 - designer-profile (DesignerProfile): A creative’s public profile: cover and avatar with follow, hire and message, an about card that expands, details with skills that filter the case studies, and a case-study carousel.
