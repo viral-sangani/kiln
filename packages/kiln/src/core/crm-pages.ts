@@ -8,6 +8,8 @@
  */
 "use client";
 
+import { useEffect, useState } from "react";
+
 // Tested in packages/kiln/test/crm-pages.test.ts.
 
 /** "1 item", "3 items"; `other` defaults to `one` + "s". */
@@ -62,6 +64,15 @@ export function crmTruncate(text: string, limit: number): string | null {
   return text.slice(0, space > 0 ? space : limit).replace(/[\s,;:.]+$/, "");
 }
 
+/** A link that may be relative, made absolute against the page (or `base`) for the clipboard or a share sheet. */
+export function crmAbsoluteUrl(href: string, base?: string): string {
+  try {
+    return new URL(href, base ?? (typeof location === "undefined" ? undefined : location.href)).href;
+  } catch {
+    return href;
+  }
+}
+
 /**
  * Puts `text` on the clipboard. Resolves true when it got there: the async Clipboard API first, then a hidden
  * textarea and `execCommand("copy")` where that API is missing or refuses (an insecure origin, an old browser).
@@ -91,4 +102,29 @@ export async function crmCopy(text: string): Promise<boolean> {
   }
   area.remove();
   return ok;
+}
+
+/** A message for a block's live region and its visible chip. `n` changes with every message, repeats included. */
+export interface CrmNotice {
+  text: string;
+  ok: boolean;
+  n: number;
+}
+
+/**
+ * One message at a time for a block's polite live region and a chip that shows it for `ms`. `liveText` alternates a
+ * no-break space at its end, so saying the same thing twice is still announced; the live region keeps the last text.
+ */
+export function useCrmNotice(ms = 2400) {
+  const [notice, setNotice] = useState<CrmNotice | null>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!notice) return;
+    setShown(true);
+    const t = setTimeout(() => setShown(false), ms);
+    return () => clearTimeout(t);
+  }, [notice, ms]);
+  const say = (text: string, ok = true) => setNotice((prev) => ({ text, ok, n: (prev?.n ?? 0) + 1 }));
+  const liveText = notice ? `${notice.text}${notice.n % 2 ? "" : "\u00a0"}` : "";
+  return { notice, shown, say, liveText };
 }

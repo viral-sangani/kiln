@@ -50,7 +50,7 @@ import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { durations, easings } from "../../../core/motion.js";
 import { useControllableState } from "../../../core/state.js";
 import { looksLikeEmail, useNow } from "../../../core/panelo-blocks.js";
-import { crmCopy, crmMovePanel, crmPlural, crmTruncate } from "../../../core/crm-pages.js";
+import { crmAbsoluteUrl, crmCopy, crmMovePanel, crmPlural, crmTruncate, useCrmNotice } from "../../../core/crm-pages.js";
 import { Button } from "../components/actions/button.js";
 import { IconButton } from "../components/actions/icon-button.js";
 import { RadioGroup } from "../components/choice/radio-group.js";
@@ -356,37 +356,10 @@ type SubHeading = "h3" | "h4" | "h5";
 
 /** "+1 (555) 014-2290" → "+15550142290", for tel: links. */
 const dialable = (number: string) => number.replace(/[^\d+]/g, "");
-/** A link that may be relative, made absolute for the clipboard. */
-const absolute = (href: string) => {
-  try {
-    return new URL(href, typeof location === "undefined" ? "https://example.com" : location.href).href;
-  } catch {
-    return href;
-  }
-};
 
 /* ---------------------------------------------------------------------------------------------- */
 /* Hooks                                                                                          */
 /* ---------------------------------------------------------------------------------------------- */
-
-type Notice = { text: string; ok: boolean; n: number };
-
-/**
- * One message for the live region and the chip in the top bar. Repeating a message still announces it: a
- * no-break space alternates at its end. The chip hides after a moment; the live region keeps the last text.
- */
-function useNotice() {
-  const [notice, setNotice] = useState<Notice | null>(null);
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    if (!notice) return;
-    setShown(true);
-    const t = setTimeout(() => setShown(false), 2400);
-    return () => clearTimeout(t);
-  }, [notice]);
-  const say = (text: string, ok = true) => setNotice((prev) => ({ text, ok, n: (prev?.n ?? 0) + 1 }));
-  return { notice, shown, say };
-}
 
 /** Ids that were not in the previous render's list, for a moment after they arrive (not on first render). */
 function useFresh(ids: string[]) {
@@ -505,7 +478,7 @@ function CopyLink({ href, onDone }: { href: string; onDone: (ok: boolean) => voi
     <button
       type="button"
       onClick={async () => {
-        const ok = await crmCopy(absolute(href));
+        const ok = await crmCopy(crmAbsoluteUrl(href));
         setDone(ok);
         onDone(ok);
       }}
@@ -1227,7 +1200,7 @@ export function ContactRecord({
   const [editing, setEditing] = useState(false);
   const [drag, setDrag] = useState<ContactRecordPanel | null>(null);
   const [landed, setLanded] = useState<{ panel: ContactRecordPanel; n: number } | null>(null);
-  const { notice, shown, say } = useNotice();
+  const { notice, shown, say, liveText } = useCrmNotice();
   const freshActivity = useFresh(activity.map((a) => a.id));
   const freshTasks = useFresh(tasks.map((t) => t.id));
 
@@ -1438,7 +1411,7 @@ export function ContactRecord({
   ];
   const moreItems: DropdownMenuEntry[] = [
     ...(contact.email ? [{ id: "copy-email", label: "Copy email", icon: <Copy strokeWidth={1.75} />, onSelect: () => void copy(contact.email!, "Email copied") }] : []),
-    ...(contact.href ? [{ id: "copy-link", label: "Copy link to contact", icon: <Link2 strokeWidth={1.75} />, onSelect: () => void copy(absolute(contact.href!), "Link copied") }] : []),
+    ...(contact.href ? [{ id: "copy-link", label: "Copy link to contact", icon: <Link2 strokeWidth={1.75} />, onSelect: () => void copy(crmAbsoluteUrl(contact.href!), "Link copied") }] : []),
     ...(contact.email || contact.href ? [{ type: "separator" as const, id: "sep" }] : []),
     archived
       ? {
@@ -1648,7 +1621,7 @@ export function ContactRecord({
       </div>
 
       <p aria-live="polite" className="sr-only">
-        {notice ? `${notice.text}${notice.n % 2 ? "" : " "}` : ""}
+        {liveText}
       </p>
 
       <ComposeDialog

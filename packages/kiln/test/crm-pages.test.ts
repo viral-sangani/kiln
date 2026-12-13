@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // The pure helpers behind the record and profile blocks (company record, contact record, designer profile).
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { crmCopy, crmCountKinds, crmFilterGroups, crmFindPanel, crmMovePanel, crmPlural, crmTruncate } from "../src/core/crm-pages.js";
+import { act, renderHook } from "@testing-library/react";
+import { crmAbsoluteUrl, crmCopy, crmCountKinds, crmFilterGroups, crmFindPanel, crmMovePanel, crmPlural, crmTruncate, useCrmNotice } from "../src/core/crm-pages.js";
 
 const groups = [
   { id: "upcoming", label: "Upcoming", items: [{ id: "a", kind: "meeting" }] },
@@ -105,5 +106,43 @@ describe("crmCopy", () => {
     vi.stubGlobal("navigator", {});
     Object.defineProperty(document, "execCommand", { value: () => false, configurable: true });
     await expect(crmCopy("nope")).resolves.toBe(false);
+  });
+});
+
+describe("crmAbsoluteUrl", () => {
+  it("resolves a relative link against the base or the page", () => {
+    expect(crmAbsoluteUrl("/@rosa", "https://kiln.example/people/")).toBe("https://kiln.example/@rosa");
+    expect(crmAbsoluteUrl("#people/rosa", "https://kiln.example/app")).toBe("https://kiln.example/app#people/rosa");
+    expect(crmAbsoluteUrl("#people/rosa")).toBe(`${location.origin}${location.pathname}${location.search}#people/rosa`);
+  });
+
+  it("keeps an absolute link, and hands back what it can't parse", () => {
+    expect(crmAbsoluteUrl("https://rosa.example/work", "https://kiln.example/")).toBe("https://rosa.example/work");
+    expect(crmAbsoluteUrl("rosa", "not a url")).toBe("rosa");
+  });
+});
+
+describe("useCrmNotice", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("shows a message for a while and changes the live text when it repeats", () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useCrmNotice(1000));
+    expect(result.current.liveText).toBe("");
+    act(() => result.current.say("Saved"));
+    expect(result.current.shown).toBe(true);
+    expect(result.current.notice).toMatchObject({ text: "Saved", ok: true });
+    const first = result.current.liveText;
+    act(() => result.current.say("Saved"));
+    expect(result.current.liveText).not.toBe(first);
+    expect(result.current.liveText.trim()).toBe("Saved");
+    act(() => result.current.say("Couldn’t copy", false));
+    expect(result.current.notice).toMatchObject({ text: "Couldn’t copy", ok: false });
+    act(() => vi.advanceTimersByTime(1000));
+    expect(result.current.shown).toBe(false);
+    // The live region keeps the last message after the chip hides.
+    expect(result.current.liveText.trim()).toBe("Couldn’t copy");
   });
 });
