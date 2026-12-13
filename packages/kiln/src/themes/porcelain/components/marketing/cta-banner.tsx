@@ -3,6 +3,9 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/cta-banner.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: a centered layout (`align="center"`) and fine print under the buttons (`note`), from Arc
+ * (https://github.com/kuratlielia/uiarc), registry/blocks/cta-section/cta-section.tsx @ 8302b52. Copyright (c) 2026
+ * Elia Kuratli.
  */
 "use client";
 
@@ -32,6 +35,10 @@ export interface CtaBannerProps {
   lapDuration?: number;
   /** Heading level of the headline. Default 2. */
   headingLevel?: 2 | 3;
+  /** "start": the copy and buttons side by side (default). "center": a centered closing section, the buttons under the copy. */
+  align?: "start" | "center";
+  /** Fine print under the buttons, e.g. "No credit card required". */
+  note?: ReactNode;
   className?: string;
 }
 
@@ -60,10 +67,11 @@ function Action({ a, className, children }: { a: CtaAction; className: string; c
  * light that travels slowly around it. The light is three stacked dashes of the same edge path (narrow and bright
  * over wide and faint, plus a blurred glow), centred on one point, so its ends fade instead of stopping hard.
  */
-export function CtaBanner({ eyebrow, title, description, primary, secondary, paused = false, lapDuration = 9000, headingLevel = 2, className = "" }: CtaBannerProps) {
+export function CtaBanner({ eyebrow, title, description, primary, secondary, paused = false, lapDuration = 9000, headingLevel = 2, align = "start", note, className = "" }: CtaBannerProps) {
   const reduce = useReduceMotion();
   const id = useId();
   const H = `h${headingLevel}` as "h2" | "h3";
+  const centered = align === "center";
 
   // The edge is measured as 100 units (pathLength), so the dash sizes hold for any card size.
   const offset = useMotionValue(START);
@@ -94,24 +102,31 @@ export function CtaBanner({ eyebrow, title, description, primary, secondary, pau
         </g>
       </svg>
 
-      <div className="relative flex flex-col gap-6 p-6 @2xl:flex-row @2xl:items-center @2xl:justify-between @2xl:gap-10 @2xl:p-10">
-        <div className="min-w-0 max-w-[520px]">
+      <div
+        className={`relative flex flex-col gap-6 ${
+          centered ? "items-center px-6 py-14 text-center @2xl:gap-8 @2xl:px-10 @2xl:py-20" : "p-6 @2xl:flex-row @2xl:items-center @2xl:justify-between @2xl:gap-10 @2xl:p-10"
+        }`}
+      >
+        <div className={`min-w-0 ${centered ? "max-w-[560px]" : "max-w-[520px]"}`}>
           {eyebrow && <p className="mb-2 text-label font-medium leading-5 text-ink-muted">{eyebrow}</p>}
           <H id={`${id}-title`} className="text-balance text-heading font-medium leading-[30px] tracking-[-0.022em] text-ink @2xl:text-display-sm @2xl:leading-[34px]">
             {title}
           </H>
           {description && <p className="mt-2 text-pretty text-body-lg leading-[22px] text-ink-muted">{description}</p>}
         </div>
-        <div className="flex shrink-0 flex-col gap-3 @md:flex-row @md:items-center">
-          <Action a={primary} className={`${btn} group bg-[image:var(--kiln-button-primary-fill)] text-on-contrast shadow-button-primary`}>
-            {primary.label}
-            <ArrowRight size={16} strokeWidth={1.5} aria-hidden className="transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
-          </Action>
-          {secondary && (
-            <Action a={secondary} className={`${btn} bg-inset text-ink shadow-button relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 dark:bg-float`}>
-              {secondary.label}
+        <div className={`flex shrink-0 flex-col gap-3 ${centered ? "self-stretch @md:items-center @md:self-auto" : ""}`}>
+          <div className={`flex flex-col gap-3 @md:flex-row @md:items-center ${centered ? "@md:justify-center" : ""}`}>
+            <Action a={primary} className={`${btn} group bg-[image:var(--kiln-button-primary-fill)] text-on-contrast shadow-button-primary`}>
+              {primary.label}
+              <ArrowRight size={16} strokeWidth={1.5} aria-hidden className="transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
             </Action>
-          )}
+            {secondary && (
+              <Action a={secondary} className={`${btn} bg-inset text-ink shadow-button relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 dark:bg-float`}>
+                {secondary.label}
+              </Action>
+            )}
+          </div>
+          {note && <p className={`text-label leading-5 text-ink-muted ${centered ? "text-center" : "@2xl:text-right"}`}>{note}</p>}
         </div>
       </div>
     </section>

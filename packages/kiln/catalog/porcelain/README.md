@@ -398,7 +398,7 @@ Landing page sections and parts: announcement pills, CTAs, signups, stats, testi
 
 - [Announcement pill](announcement-pill.md) (AnnouncementPill): A small tagged line above a hero; click it and the next announcement rolls in as the pill resizes.
 - [Changelog entry](changelog-entry.md) (ChangelogEntry): One release with its version, date, tagged changes and longer notes behind Read more.
-- [CTA banner](cta-banner.md) (CtaBanner): The closing call to action of a page, on a card with a soft light travelling around its edge.
+- [CTA banner](cta-banner.md) (CtaBanner): The closing call to action of a page, on a card with a soft light travelling around its edge, aligned to the start or centred.
 - [Feature tabs](feature-tabs.md) (FeatureTabs): A list of features beside a large preview that moves on by itself until someone picks a tab.
 - [Metric strip](metric-strip.md) (MetricStrip): A row of big numbers that count up once in view, each with a label and a change line.
 - [Copy prompt box](copy-prompt-box.md) (CopyPromptBox): A ready-made prompt for AI assistants with a one-click copy and a short Copied state.
@@ -463,6 +463,12 @@ Whole page sections built from components: an app shell and sidebar, dashboard p
 - [Designer profile](designer-profile.md) (DesignerProfile): A creative’s public profile: cover and avatar with follow, hire and message, an about card that expands, details with skills that filter the case studies, and a case-study carousel.
 - [Resource sidebar](resource-sidebar.md) (ResourceSidebar): An icon rail of spaces beside a resizable panel of pages, a More menu and collections, which hides with [ and floats over the page on a narrow screen.
 - [Task table](task-table.md) (TaskTable): A project tracker section with search (⌘K), filters, sort and Overview, List and Table views of tasks grouped by label, assignee, status, parent or priority, each group paged.
+- [Site header](site-header.md) (SiteHeader): A website header that sticks and turns solid on scroll, with mega menu panels and a menu sheet on narrow screens.
+- [Site footer](site-footer.md) (SiteFooter): A website footer with link columns, a newsletter signup, legal and social links and a system status.
+- [Hero section](hero-section.md) (HeroSectionWindow, HeroSection): A landing page hero with a headline, actions, an install line and a product shot that settles from a tilt.
+- [Page header](page-header.md) (PageHeader): The top of an app page with breadcrumbs, title, status, actions and tabs that condenses as the body scrolls.
+- [CTA section](cta-section.md) (CtaSectionSteps, CtaSection): A call to action as a centered closing card, a split layout beside a setup visual, or a dismissible banner.
+- [Contact section](contact-section.md) (ContactSection): A contact form that turns into a confirmation, ways to reach support, or office cards with live local time.
 - [Social overview](social-overview.md) (SocialOverview): A social media page with a card per channel, revenue over time, the audience breakdown, a week of scheduled posts and each post's insights.
 - [Social dashboard](social-dashboard.md) (SocialDashboard): A social channels dashboard: today's tally on a goal gauge, audience growth with engagement lines, the busiest hours, and the audience by age and country.
 - [Workforce showcase](workforce-showcase.md) (WorkforceShowcase): A landing section that introduces AI agents with a featured agent card between a faded neighbour and an empty slot, over a heading and a call to action.

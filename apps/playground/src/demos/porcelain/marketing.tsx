@@ -7,6 +7,7 @@ import {
   FeatureTabs,
   MetricStrip,
   NewsletterSignup,
+  SegmentedControl,
   StatsBand,
   StickySignup,
   TestimonialWall,
@@ -45,16 +46,25 @@ function AnnouncementPillDemo() {
 
 // ─── CTA banner ─────────────────────────────────────────────────────────────────────────────────
 
+const CTA_ALIGNS = [
+  { value: "start", label: "Start" },
+  { value: "center", label: "Center" },
+];
+
 function CtaBannerDemo() {
+  const [align, setAlign] = useState<"start" | "center">("start");
   const [note, setNote] = useState("");
   return (
     <div className="flex w-full flex-col gap-3">
+      <SegmentedControl className="self-start" aria-label="Banner alignment" size="sm" options={CTA_ALIGNS} value={align} onValueChange={(next) => setAlign(next as "start" | "center")} />
       <CtaBanner
+        align={align}
         eyebrow="Kiln for teams"
         title="Ship your next screen in an afternoon"
         description="Every component in Light and Dark, wired to one set of tokens."
         primary={{ label: "Start free trial", onClick: () => setNote("Workspace created. Your 14-day team trial has started.") }}
         secondary={{ label: "Book a demo", onClick: () => setNote("Thanks. We'll email you a time within one working day.") }}
+        note={align === "center" ? "No credit card required" : undefined}
       />
       <p role="status" className="min-h-5 px-1 text-label leading-5 text-ink-muted">
         {note}
@@ -255,8 +265,8 @@ export const marketingDemos: Demo[] = [
     name: "CTA banner",
     category: "marketing",
     origin: "ported",
-    summary: "The closing call to action of a page, on a card with a soft light travelling around its edge.",
-    keywords: ["call to action", "CTA", "signup section", "footer CTA", "conversion", "banner"],
+    summary: "The closing call to action of a page, on a card with a soft light travelling around its edge, aligned to the start or centred.",
+    keywords: ["call to action", "CTA", "signup section", "footer CTA", "conversion", "banner", "centered CTA", "closing section"],
     span: "wide",
     render: () => <CtaBannerDemo />,
   },
