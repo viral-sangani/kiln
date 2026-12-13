@@ -168,6 +168,8 @@ Buttons and other things you press to make something happen.
 - [Hold to confirm](hold-to-confirm.md) (HoldToConfirm): A button that commits only after it is held, with a fill that tracks the hold and rewinds if let go early.
 - [Metallic button](metallic-button.md) (MetallicButton): A button with a polished chrome rim that drifts and catches a sweep of light on hover, for a premium call to action.
 - [Slide to confirm](slide-to-confirm.md) (SlideToConfirm): A track with a handle to drag to the end, for an action that should take a deliberate gesture, like paying.
+- [Action bar](action-bar.md) (ActionBar): A floating toolbar of icon actions whose labels slide out when it is hovered or focused.
+- [Overflow actions](overflow-actions.md) (OverflowActions): A row of main actions whose extra actions slide out of a More button instead of a dropdown.
 - [Like button](like-button.md) (LikeButton): A heart toggle with an optional count that blooms its fill and throws sparks when liked.
 - [Bookmark button](bookmark-button.md) (BookmarkButton): A save toggle whose ribbon fills and stamps a check, with or without its Save and Saved words.
 - [Upvote button](upvote-button.md) (UpvoteButton): A vote toggle with a count, stacked for launch lists or as a pill, that floats a +1 when pressed.
@@ -188,6 +190,7 @@ Buttons and other things you press to make something happen.
 
 Fields people type or drop into: text, numbers, money, codes, tags, phone numbers, search, mentions, rich text, shortcuts, signatures, files.
 
+- [Morphing search](morphing-search.md) (MorphingSearch): A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.
 - [Chip input](chip-input.md) (ChipInput): Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
 - [Copy field](copy-field.md) (CopyField, maskSecret): A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
 - [Currency input](currency-input.md) (CurrencyInput, CURRENCIES): An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
@@ -243,6 +246,11 @@ Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
 
 - [Collapsible](collapsible.md) (Collapsible, CollapsibleTrigger, CollapsibleContent, CollapsibleIndicator, useCollapsible): One trigger that shows and hides a section with a smooth height animation, for advanced options or extra detail.
 - [Resizable panels](resizable-panels.md) (ResizablePanel, ResizablePanels): Side-by-side panes with draggable, keyboard-operable dividers, minimum widths and panes that snap closed.
+- [Expandable tabs](expandable-tabs.md) (ExpandableTabs): A bottom tab bar whose tabs open a panel that grows out of the bar, as on a phone.
+- [Morphing tabs](morphing-tabs.md) (MorphingTabs, morphingTabsPath): Tabs that join their panel in one liquid shape, and can be dragged to reorder or closed like browser tabs.
+- [Dock](dock.md) (Dock, DockItem, DockSeparator): A floating bar of app icons with tooltips, a gliding highlight on the open one, and optional magnification.
+- [Preview rail](preview-rail.md) (PreviewRail): A rail of thin ticks for jumping between sections, which previews each section in a card as you point at it.
+- [Bounce nav](bounce-nav.md) (BounceNav): A vertical list of links whose small dot hops along an arc to the current page.
 - [Accordion](accordion.md) (Accordion): Stacked headers that open to show their content, one at a time or several together.
 - [Tree view](tree-view.md) (TreeView): Nested folders and files that open, close and select by pointer or keyboard, with status badges.
 - [Breadcrumbs](breadcrumbs.md) (Breadcrumbs): The trail from the root to the current page, folding its middle into a menu when it runs long.
@@ -253,6 +261,7 @@ Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
 
 Layers over the page: dialogs, alert dialogs, drawers, bottom sheets, a command palette, menus, hover cards, popovers, tooltips.
 
+- [Bloom menu](bloom-menu.md) (BloomMenu): A button that blooms into a grid of actions from its own centre, such as a Create menu.
 - [Lightbox](lightbox.md) (Lightbox): A grid of thumbnails that grow into a full-screen viewer with captions, paging, swipes and zoom.
 - [Popover](popover.md) (Popover): A small panel anchored to a button, for a quick choice or a short form, that hands focus back when it closes.
 - [Tooltip](tooltip.md) (Tooltip): A short hint with an optional shortcut that appears on hover or keyboard focus.
@@ -279,6 +288,8 @@ Status and system state: alerts, toasts, badges, progress, skeletons, empty stat
 - [Skeleton](skeleton.md) (Skeleton, SkeletonGroup, SkeletonLayout): Placeholder shapes that hold the layout while content loads and tell screen readers it is on its way.
 - [Status icon](status-icon.md) (StatusIcon, WORKFLOW_STATUSES, STATUS_LABELS): A distinct shape for each step of an issue workflow, so the status reads without relying on colour.
 - [Toast](toast.md) (Toaster, toast): Short, non-blocking messages about what just happened, stacked in a corner, with an action such as Undo and a promise mode for work in progress.
+- [Pull to refresh](pull-to-refresh.md) (PullToRefresh): A scroll area that reloads its content when pulled down from the top, with a Refresh button for keyboards.
+- [Dynamic island](dynamic-island.md) (DynamicIsland, DynamicIslandView): A dark pill that springs open into the live activity that is running, such as a call, a timer or a download.
 
 ### Data display
 
@@ -306,6 +317,7 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 - [Filter toolbar](filter-toolbar.md) (FilterToolbar, filterToolbarSummary): The bar above a list or table with search, filter chips, an add-filter menu, sort and view controls and a result count.
 - [JSON viewer](json-viewer.md) (JsonViewer, jsonViewerPath, jsonViewerBranches): A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.
 - [Tree table](tree-table.md) (TreeTable): A table whose rows nest, with expand and collapse, indentation guides, sorting within each level and selection that cascades.
+- [Swipe actions](swipe-actions.md) (SwipeActions, SwipeActionsRow): A list whose rows slide sideways to reveal actions such as archive and delete, with a menu for keyboards.
 - [Carousel](carousel.md) (Carousel): A slideshow you can swipe, flick or step through, as a row of slides or a turning 3D cylinder, with dots and optional autoplay.
 - [Swipe deck](swipe-deck.md) (SwipeDeck): A stack of cards you swipe left or right, or decide with buttons and arrow keys, with undo.
 - [Image compare](image-compare.md) (ImageCompare): Two images stacked with a divider you drag, or move with the arrow keys, to compare before and after.
