@@ -256,6 +256,7 @@ Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
 - [Breadcrumbs](breadcrumbs.md) (Breadcrumbs): The trail from the root to the current page, folding its middle into a menu when it runs long.
 - [Tabs](tabs.md) (Tabs): Switches between sibling views in one spot, with a sliding indicator and optional counts.
 - [Pagination](pagination.md) (Pagination): Steps through a long list a page at a time, with a rows-per-page picker and the visible range.
+- [Scroll-to button](scroll-to-button.md) (ScrollToButton): A button that glides the page or a panel to a section, such as Jump to pricing, and moves keyboard focus there.
 
 ### Overlays
 
@@ -309,7 +310,7 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 - [Code block](code-block.md) (CodeBlock, tokenize): Displays code with light syntax colour, line numbers, highlighted lines, language tabs and a copy button.
 - [Kbd](kbd.md) (Kbd, KbdCombo): Draws keys and shortcuts, and can show a key held down as the person presses it.
 - [Leaderboard](leaderboard.md) (Leaderboard): Ranks people by score for a chosen period, shows who moved, and keeps your own row in sight.
-- [Rolling number](rolling-number.md) (RollingNumber): A figure that counts to its new value when it changes, with a chip showing the change in green or red.
+- [Rolling number](rolling-number.md) (RollingNumber): A figure that counts or rolls its digits to a new value, counts up in view, can hide behind dots, and shows the change in a chip.
 - [Sortable list](sortable-list.md) (SortableList): A list people can put in their own order by dragging or with the keyboard, and remove rows from.
 - [Stat card](stat-card.md) (StatCard): One headline number with its change and a small trend line you can scrub point by point.
 - [Timeline](timeline.md) (Timeline): A record's history as dated events, grouped by day, with attachments and a fold for older entries.
@@ -325,6 +326,7 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 - [Project folder](project-folder.md) (ProjectFolder): A folder whose files fan out on hover and fly into an overlay showing them all when pressed.
 - [Card folder](card-folder.md) (CardFolder): A payment card in a sleeve that lifts out when pressed, with an eye button to show the full number and code.
 - [Masonry](masonry.md) (Masonry): A feed of cards in columns that loads more as you near the end, with loading, error and empty states.
+- [Expandable text](expandable-text.md) (ExpandableText): Long text clamped to a few lines with a soft fade, and a Read more toggle that opens it smoothly to its full height.
 
 ### Charts
 
@@ -406,6 +408,16 @@ Moments of motion: confetti, reveal effects.
 - [Content resolve](content-resolve.md) (ContentResolve): Shows content as skeleton bars in their real places while it is made, then wipes each piece in under a soft light.
 - [Card dealer](card-dealer.md) (CardDealer): A card table with a face-down deck, a fanned hand and a pile, where cards arc between zones as you deal and play them.
 - [Click burst](click-burst.md) (ClickBurst): Wraps any control and throws a small burst of stars and dots from where it was clicked.
+- [Text reveal](text-reveal.md) (TextReveal): A headline or sentence that rises into place word by word or letter by letter, sharpening out of a soft blur as it appears.
+- [Scroll reveal](scroll-reveal.md) (ScrollReveal, ScrollRevealTitle): Fades and lifts content into place as it scrolls into view, with section titles that blur in, rise, open their letter spacing or wipe in.
+- [Text morph](text-morph.md) (TextMorph): A short word or label that morphs into the next one in place, keeping the letters they share and gliding to its new width.
+- [Text shimmer](text-shimmer.md) (TextShimmer): A soft light sweeping across a status line such as Generating summary while work goes on, settling to solid text when it is done.
+- [Text scramble](text-scramble.md) (TextScramble): Text that scrambles through random characters and resolves letter by letter when it changes, mounts or is pointed at.
+- [Chromatic text](chromatic-text.md) (ChromaticText): A headline whose last word is revealed by a moving edge of colour, cycling through several words in the same place.
+- [Slot text](slot-text.md) (SlotText): Text and numbers that spin into a new value on slot-machine reels, or roll over letter by letter, landing left to right.
+- [Wave reveal](wave-reveal.md) (WaveReveal): Two screens in one box, such as a checkout and its confirmation, where a coloured wave from the pressed button carries in the second.
+- [Parallax](parallax.md) (Parallax): Content that drifts at its own pace as the page scrolls, for depth in a hero or between sections.
+- [Scroll progress](scroll-progress.md) (ScrollProgress): How far the reader is through the page or an article, as a thin accent bar along the top or a small ring.
 
 ### Blocks
 

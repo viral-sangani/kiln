@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 194 components and 22 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 206 components and 22 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -119,6 +119,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - breadcrumbs (Breadcrumbs): The trail from the root to the current page, folding its middle into a menu when it runs long.
 - tabs (Tabs): Switches between sibling views in one spot, with a sliding indicator and optional counts.
 - pagination (Pagination): Steps through a long list a page at a time, with a rows-per-page picker and the visible range.
+- scroll-to-button (ScrollToButton): A button that glides the page or a panel to a section, such as Jump to pricing, and moves keyboard focus there.
 
 ### Overlays
 
@@ -166,7 +167,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - code-block (CodeBlock, tokenize): Displays code with light syntax colour, line numbers, highlighted lines, language tabs and a copy button.
 - kbd (Kbd, KbdCombo): Draws keys and shortcuts, and can show a key held down as the person presses it.
 - leaderboard (Leaderboard): Ranks people by score for a chosen period, shows who moved, and keeps your own row in sight.
-- rolling-number (RollingNumber): A figure that counts to its new value when it changes, with a chip showing the change in green or red.
+- rolling-number (RollingNumber): A figure that counts or rolls its digits to a new value, counts up in view, can hide behind dots, and shows the change in a chip.
 - sortable-list (SortableList): A list people can put in their own order by dragging or with the keyboard, and remove rows from.
 - stat-card (StatCard): One headline number with its change and a small trend line you can scrub point by point.
 - timeline (Timeline): A record's history as dated events, grouped by day, with attachments and a fold for older entries.
@@ -182,6 +183,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - project-folder (ProjectFolder): A folder whose files fan out on hover and fly into an overlay showing them all when pressed.
 - card-folder (CardFolder): A payment card in a sleeve that lifts out when pressed, with an eye button to show the full number and code.
 - masonry (Masonry): A feed of cards in columns that loads more as you near the end, with loading, error and empty states.
+- expandable-text (ExpandableText): Long text clamped to a few lines with a soft fade, and a Read more toggle that opens it smoothly to its full height.
 
 ### Charts
 
@@ -253,6 +255,16 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - content-resolve (ContentResolve): Shows content as skeleton bars in their real places while it is made, then wipes each piece in under a soft light.
 - card-dealer (CardDealer): A card table with a face-down deck, a fanned hand and a pile, where cards arc between zones as you deal and play them.
 - click-burst (ClickBurst): Wraps any control and throws a small burst of stars and dots from where it was clicked.
+- text-reveal (TextReveal): A headline or sentence that rises into place word by word or letter by letter, sharpening out of a soft blur as it appears.
+- scroll-reveal (ScrollReveal, ScrollRevealTitle): Fades and lifts content into place as it scrolls into view, with section titles that blur in, rise, open their letter spacing or wipe in.
+- text-morph (TextMorph): A short word or label that morphs into the next one in place, keeping the letters they share and gliding to its new width.
+- text-shimmer (TextShimmer): A soft light sweeping across a status line such as Generating summary while work goes on, settling to solid text when it is done.
+- text-scramble (TextScramble): Text that scrambles through random characters and resolves letter by letter when it changes, mounts or is pointed at.
+- chromatic-text (ChromaticText): A headline whose last word is revealed by a moving edge of colour, cycling through several words in the same place.
+- slot-text (SlotText): Text and numbers that spin into a new value on slot-machine reels, or roll over letter by letter, landing left to right.
+- wave-reveal (WaveReveal): Two screens in one box, such as a checkout and its confirmation, where a coloured wave from the pressed button carries in the second.
+- parallax (Parallax): Content that drifts at its own pace as the page scrolls, for depth in a hero or between sections.
+- scroll-progress (ScrollProgress): How far the reader is through the page or an article, as a thin accent bar along the top or a small ring.
 
 ### Blocks (`@kiln/ui/porcelain/blocks`)
 
