@@ -439,7 +439,7 @@ function Sentence({ item, ctx }: { item: CompanyRecordActivity; ctx: TimelineCon
           <span className={`${token} ${item.done ? "text-ink-muted line-through decoration-ink-faint" : ""}`}>
             {item.done ? <SquareCheck aria-hidden strokeWidth={1.75} className="!text-positive" /> : <Square aria-hidden strokeWidth={1.75} />}
             <span className="truncate">{item.title}</span>
-            {item.done && <span className="sr-only"> (done)</span>}
+            {item.done && <span className="sr-only">, done</span>}
           </span>
         </>
       );
@@ -1058,14 +1058,16 @@ export function CompanyRecord({
                 const inner = (
                   <>
                     <ChevronLeft aria-hidden size={16} strokeWidth={1.75} />
-                    <span className="truncate">{up.label}</span>
+                    <span aria-hidden={up.href ? true : undefined} className="truncate">
+                      {up.label}
+                    </span>
                   </>
                 );
                 const cls = "inline-flex max-w-full items-center gap-1 rounded-control-xs py-1 pl-1 pr-2 text-label leading-5 text-ink-muted";
                 return up.href ? (
                   <a href={up.href} className={`${cls} transition-colors hover:bg-inset hover:text-ink @md:hidden ${focusRing}`}>
-                    <span className="sr-only">Back to </span>
                     {inner}
+                    <span className="sr-only">{`Back to ${up.label}`}</span>
                   </a>
                 ) : (
                   <span className={`${cls} @md:hidden`}>{inner}</span>
@@ -1109,9 +1111,11 @@ export function CompanyRecord({
                 {lastEmail && (
                   <button type="button" onClick={() => setTab("emails")} className={`${chip} transition-colors hover:bg-tint hover:text-ink ${focusRing}`}>
                     <Mail aria-hidden strokeWidth={1.75} />
-                    <span className="sr-only">Last email from</span>
-                    <span className="text-ink">{lastEmail.from}</span>
-                    {lastEmail.when}
+                    <span className="sr-only">{`Last email from ${lastEmail.from}, ${lastEmail.when}`}</span>
+                    <span aria-hidden className="text-ink">
+                      {lastEmail.from}
+                    </span>
+                    <span aria-hidden>{lastEmail.when}</span>
                   </button>
                 )}
               </div>
