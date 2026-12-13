@@ -80,7 +80,7 @@ export function Dock({ children, size = "md", magnify = false, "aria-label": lab
         }}
         // Magnified items grow up out of the bar, which keeps its height.
         style={{ height: px + 12, ...style }}
-        className={`inline-flex max-w-full items-end gap-1.5 rounded-full bg-float px-1.5 py-1.5 shadow-floating ${className}`}
+        className={`inline-flex max-w-full items-end gap-1.5 max-sm:gap-0.5 rounded-full bg-float px-1.5 py-1.5 shadow-floating ${className}`}
       >
         {children}
       </nav>
@@ -128,7 +128,7 @@ export function DockItem({ label, children, href, active = false, tooltip = true
     "aria-label": label,
     "aria-current": active ? (href ? ("page" as const) : true) : undefined,
     style: { ...box, ...style },
-    className: `relative flex shrink-0 items-center justify-center rounded-full text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-float aria-[current]:text-ink ${
+    className: `relative flex min-w-7 items-center justify-center rounded-full text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-float aria-[current]:text-ink ${
       disabled ? "pointer-events-none opacity-50" : ""
     } ${className}`,
   };
@@ -162,7 +162,8 @@ export function DockItem({ label, children, href, active = false, tooltip = true
   );
 
   return (
-    <Tooltip content={label} placement="top" disabled={!tooltip || disabled}>
+    // min-w-0: on a narrow phone the items give up width (to 28 px) before the bar leaves the screen.
+    <Tooltip content={label} placement="top" disabled={!tooltip || disabled} className="min-w-0">
       {item}
     </Tooltip>
   );

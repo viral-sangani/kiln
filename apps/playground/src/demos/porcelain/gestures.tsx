@@ -281,7 +281,7 @@ const DOC_MORE: OverflowActionsItem[] = [
 function OverflowActionsDemo() {
   const [last, setLast] = useState<string | null>(null);
   return (
-    <div className="flex w-full flex-col items-center gap-4">
+    <div className="flex w-full min-w-0 flex-col items-center gap-4">
       <OverflowActions aria-label="Document actions" primaryActions={DOC_PRIMARY} overflowActions={DOC_MORE} onAction={(item) => setLast(item.label)} />
       <p className="h-5 text-label text-ink-muted" aria-live="polite">
         {last ? `${last} chosen` : "Nothing chosen yet"}
@@ -435,7 +435,7 @@ const APPS = [
 function DockDemo() {
   const [open, setOpen] = useState("home");
   return (
-    <div className="flex min-h-40 items-end justify-center pb-2">
+    <div className="flex min-h-40 w-full min-w-0 items-end justify-center pb-2">
       <Dock aria-label="Apps" magnify>
         {APPS.map((app) => (
           <DockItem key={app.id} label={app.label} active={open === app.id} onClick={() => setOpen(app.id)}>

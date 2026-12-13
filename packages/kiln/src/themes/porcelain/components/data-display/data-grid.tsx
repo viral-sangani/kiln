@@ -541,6 +541,7 @@ export function DataGrid<T>({
                         />
                       )}
                     </motion.div>
+                    {/* Inside its own cell: the next sticky header would paint over a handle that hung past the edge. */}
                     {resizable && (
                       <div
                         role="separator"
@@ -560,7 +561,7 @@ export function DataGrid<T>({
                             return others;
                           })
                         }
-                        className="absolute inset-y-1.5 -right-1.5 z-10 w-3 cursor-col-resize touch-none rounded-full outline-none after:absolute after:inset-y-0 after:left-1/2 after:w-px after:-translate-x-1/2 after:bg-line after:transition-colors hover:after:w-0.5 hover:after:bg-signal focus-visible:after:w-0.5 focus-visible:after:bg-signal"
+                        className="absolute inset-y-1.5 right-0 z-10 w-2.5 cursor-col-resize touch-none rounded-full outline-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line after:transition-colors hover:after:w-0.5 hover:after:bg-signal focus-visible:after:w-0.5 focus-visible:after:bg-signal"
                       />
                     )}
                   </th>

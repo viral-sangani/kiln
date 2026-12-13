@@ -135,7 +135,7 @@ function ButtonGroupDemo() {
   ];
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex w-full min-w-0 flex-col items-center gap-4">
       <ButtonGroup
         aria-label="Document actions"
         items={items}

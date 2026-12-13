@@ -498,7 +498,7 @@ export function ResourceSidebar({
         <div
           id={`${id}-panel`}
           inert={!open}
-          style={{ width: `min(${w}px, calc(100vw - ${RAIL + 16}px))`, insetInlineStart: RAIL }}
+          style={{ width: `min(${w}px, calc(100% - ${RAIL + 8}px))`, insetInlineStart: RAIL }}
           className={`absolute inset-y-0 z-30 rounded-e-panel border-e border-line-soft shadow-floating ${panelSurface} ${railEdge} ${slide} ${open ? "translate-x-0 opacity-100" : "pointer-events-none -translate-x-3 opacity-0 rtl:translate-x-3"} ${panelClassName}`}
         >
           {body}

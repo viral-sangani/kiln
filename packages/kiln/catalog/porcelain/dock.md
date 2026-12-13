@@ -31,7 +31,7 @@ const APPS = [
 export default function DockDemo() {
   const [open, setOpen] = useState("home");
   return (
-    <div className="flex min-h-40 items-end justify-center pb-2">
+    <div className="flex min-h-40 w-full min-w-0 items-end justify-center pb-2">
       <Dock aria-label="Apps" magnify>
         {APPS.map((app) => (
           <DockItem key={app.id} label={app.label} active={open === app.id} onClick={() => setOpen(app.id)}>

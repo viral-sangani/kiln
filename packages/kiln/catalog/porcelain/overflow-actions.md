@@ -34,7 +34,7 @@ const DOC_MORE: OverflowActionsItem[] = [
 export default function OverflowActionsDemo() {
   const [last, setLast] = useState<string | null>(null);
   return (
-    <div className="flex w-full flex-col items-center gap-4">
+    <div className="flex w-full min-w-0 flex-col items-center gap-4">
       <OverflowActions aria-label="Document actions" primaryActions={DOC_PRIMARY} overflowActions={DOC_MORE} onAction={(item) => setLast(item.label)} />
       <p className="h-5 text-label text-ink-muted" aria-live="polite">
         {last ? `${last} chosen` : "Nothing chosen yet"}

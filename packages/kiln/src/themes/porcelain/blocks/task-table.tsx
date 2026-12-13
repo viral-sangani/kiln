@@ -400,7 +400,7 @@ export function TaskTable({
 
       <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-line-soft px-4 pt-1 @5xl:flex-nowrap">
         <Tabs label="Views" size="sm" value={view} onValueChange={(v) => setView(v as TaskTableView)} items={VIEWS.map((v) => ({ value: v.value, label: v.label, icon: v.icon }))} className="-mb-px min-w-0 flex-1" />
-        <div className="flex w-full items-center gap-1.5 pb-2 @5xl:w-auto">
+        <div className="flex w-full flex-wrap items-center gap-1.5 pb-2 @5xl:w-auto">
           <Tooltip content="Only my tasks">
             <IconButton aria-label="Only my tasks" aria-pressed={mine} size="sm" variant={mine ? "soft" : "outline"} disabled={!currentUserId} onClick={() => setMine(!mine)}>
               <CircleUser />
