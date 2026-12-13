@@ -18,4 +18,5 @@ export * from "./sales-today.js";
 export * from "./sign-in.js";
 export * from "./sign-up.js";
 export * from "./workspace-sidebar.js";
+export * from "./company-record.js";
 export { Delta, Panel, Sparkline, type DeltaProps, type HeadingLevel, type PanelProps, type SparklineProps } from "./parts.js";
