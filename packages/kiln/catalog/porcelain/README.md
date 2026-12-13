@@ -362,6 +362,8 @@ Whole page sections built from components: an app shell and sidebar, dashboard p
 - [Records table](records-table.md) (RecordsTable, recordsTableMatches, recordsTableCsv): A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
 - [Social overview](social-overview.md) (SocialOverview): A social media page with a card per channel, revenue over time, the audience breakdown, a week of scheduled posts and each post's insights.
 - [Social dashboard](social-dashboard.md) (SocialDashboard): A social channels dashboard: today's tally on a goal gauge, audience growth with engagement lines, the busiest hours, and the audience by age and country.
+- [Workforce showcase](workforce-showcase.md) (WorkforceShowcase): A landing section that introduces AI agents with a featured agent card between a faded neighbour and an empty slot, over a heading and a call to action.
+- [Workforce command](workforce-command.md) (WorkforceCommand): A landing section with a command palette in the page that searches AI agents and tasks, runs one with Enter and reports the hand-off.
 
 ## Sources
 

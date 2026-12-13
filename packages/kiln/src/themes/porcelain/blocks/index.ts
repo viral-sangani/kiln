@@ -19,5 +19,7 @@ export * from "./sign-in.js";
 export * from "./sign-up.js";
 export * from "./social-dashboard.js";
 export * from "./social-overview.js";
+export * from "./workforce-command.js";
+export * from "./workforce-showcase.js";
 export * from "./workspace-sidebar.js";
 export { Delta, Panel, Sparkline, type DeltaProps, type HeadingLevel, type PanelProps, type SparklineProps } from "./parts.js";

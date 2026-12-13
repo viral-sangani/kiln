@@ -1,6 +1,6 @@
-// The stats blocks ported from Panelo UI: Social overview and Social dashboard. Each one's behaviour (ranges, channel
-// focus, the week strip, post menus, search, the gauge, the heat grid), controlled and uncontrolled, with axe on the
-// opened states the demos never reach.
+// The stats and workforce blocks ported from Panelo UI: Social overview, Social dashboard, Workforce showcase and
+// Workforce command. Each one's behaviour (ranges, channel focus, the week strip, post menus, search, the gauge, the
+// heat grid, the command list), controlled and uncontrolled, with axe on the opened states the demos never reach.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
@@ -8,6 +8,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SocialDashboard,
   SocialOverview,
+  WorkforceCommand,
+  WorkforceShowcase,
   type SocialDashboardActivity,
   type SocialDashboardAgeGroup,
   type SocialDashboardChannel,
@@ -18,6 +20,8 @@ import {
   type SocialOverviewChannel,
   type SocialOverviewPost,
   type SocialOverviewProps,
+  type WorkforceCommandGroup,
+  type WorkforceShowcaseAgent,
 } from "@kiln/ui/porcelain/blocks";
 import { violations } from "./axe";
 
@@ -49,6 +53,16 @@ async function choose(name: string, option: string | RegExp) {
   await click(screen.getByRole("combobox", { name }));
   await click(within(screen.getByRole("listbox", { name })).getByRole("option", { name: option }));
   await settle();
+}
+
+function deferred() {
+  let resolve!: () => void;
+  let reject!: (reason: Error) => void;
+  const promise = new Promise<void>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
 }
 
 afterEach(() => {
@@ -499,5 +513,182 @@ describe("Social dashboard", () => {
     await choose("Granularity", "Weekly");
     expect(screen.getByRole("img", { name: /Engagement per channel, weekly/ })).toBeTruthy();
     expect(await violations(container)).toEqual([]);
+  });
+});
+
+/* Workforce command ------------------------------------------------------------------------------ */
+
+const GROUPS: WorkforceCommandGroup[] = [
+  {
+    id: "agents",
+    label: "Agents",
+    items: [
+      { id: "iris", label: "Iris · Support", description: "Hand the support queue to Iris", agent: "Iris" },
+      { id: "otto", label: "Otto · Finance", description: "Ask for the spending report", agent: "Otto" },
+    ],
+  },
+  {
+    id: "actions",
+    label: "Actions",
+    items: [
+      { id: "triage", label: "Triage new tickets", agent: "Iris" },
+      { id: "notes", label: "Draft release notes", agent: "Otto" },
+    ],
+  },
+];
+
+const combobox = () => screen.getByRole("combobox", { name: "Ask an agent or run a task" }) as HTMLInputElement;
+const status = () => screen.getAllByRole("status").find((s) => /Workforce ready|Sending|Handed|Couldn't/.test(s.textContent ?? ""))!;
+
+describe("Workforce command", () => {
+  it("moves through the rows with the arrows, wrapping, and runs one with Enter", async () => {
+    const run = deferred();
+    const onRun = vi.fn(() => run.promise);
+    const { container } = mount(<WorkforceCommand headingLevel={2} groups={GROUPS} onRun={onRun} onlineCount={2} />);
+    const input = combobox();
+    const list = screen.getByRole("listbox", { name: "Agents and actions" });
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    expect(input.getAttribute("aria-controls")).toBe(list.id);
+    expect(within(list).getByRole("group", { name: "Agents" })).toBeTruthy();
+    const options = within(list).getAllByRole("option");
+    expect(options).toHaveLength(4);
+    expect(input.getAttribute("aria-activedescendant")).toBe(options[0]!.id);
+    expect(options[0]!.getAttribute("aria-selected")).toBe("true");
+    expect(status().textContent).toBe("Workforce ready");
+    expect(container.textContent).toContain("2 agents online");
+
+    await press(input, "ArrowUp");
+    expect(input.getAttribute("aria-activedescendant")).toBe(options[3]!.id);
+    await press(input, "ArrowDown");
+    expect(input.getAttribute("aria-activedescendant")).toBe(options[0]!.id);
+    await press(input, "ArrowDown");
+    expect(options[1]!.getAttribute("aria-selected")).toBe("true");
+
+    await press(input, "Enter");
+    expect(onRun).toHaveBeenCalledWith(GROUPS[0]!.items[1]);
+    expect(status().textContent).toBe("Sending to Otto: Otto · Finance");
+    expect(await violations(container)).toEqual([]);
+    await act(async () => {
+      run.resolve();
+      await run.promise;
+    });
+    expect(status().textContent).toBe("Handed to Otto: Otto · Finance");
+  });
+
+  it("filters by every word, says when nothing matches, and Escape clears the search", async () => {
+    const { container } = mount(<WorkforceCommand headingLevel={2} groups={GROUPS} />);
+    const input = combobox();
+    fireEvent.change(input, { target: { value: "report otto" } });
+    expect(within(screen.getByRole("listbox")).getAllByRole("option").map((o) => o.textContent)).toEqual([expect.stringContaining("Otto · Finance")]);
+    expect(screen.queryByRole("group", { name: "Actions" })).toBeNull();
+
+    fireEvent.change(input, { target: { value: "zzz" } });
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+    expect(input.getAttribute("aria-activedescendant")).toBeNull();
+    expect(screen.getByText("No agents or actions match “zzz”")).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+
+    // Escape clears a search, and is left alone (not prevented) when there is none.
+    expect(fireEvent.keyDown(input, { key: "Escape" })).toBe(false);
+    expect(input.value).toBe("");
+    expect(screen.getAllByRole("option")).toHaveLength(4);
+    expect(fireEvent.keyDown(input, { key: "Escape" })).toBe(true);
+
+    // The clear button does the same and keeps focus in the field.
+    fireEvent.change(input, { target: { value: "tri" } });
+    await click(screen.getByRole("button", { name: "Clear search" }));
+    expect(input.value).toBe("");
+    expect(document.activeElement).toBe(input);
+  });
+
+  it("shows a failed hand-off, and ignores a run that settles after a newer one", async () => {
+    const first = deferred();
+    const second = deferred();
+    const onRun = vi.fn().mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise).mockImplementationOnce(() => Promise.reject(new Error("offline")));
+    mount(<WorkforceCommand headingLevel={2} groups={GROUPS} onRun={onRun} />);
+    const options = screen.getAllByRole("option");
+    await click(options[0]!);
+    await click(options[2]!);
+    expect(status().textContent).toBe("Sending to Iris: Triage new tickets");
+    await act(async () => {
+      second.resolve();
+      await second.promise;
+    });
+    expect(status().textContent).toBe("Handed to Iris: Triage new tickets");
+    await act(async () => {
+      first.reject(new Error("late"));
+      await first.promise.catch(() => {});
+    });
+    expect(status().textContent).toBe("Handed to Iris: Triage new tickets");
+
+    await click(options[3]!);
+    await settle();
+    expect(status().textContent).toBe("Couldn't reach Otto: Draft release notes");
+  });
+
+  it("runs without a promise, and a click on a row runs it", async () => {
+    const onRun = vi.fn();
+    mount(<WorkforceCommand headingLevel={2} groups={GROUPS} onRun={onRun} />);
+    await click(screen.getByRole("option", { name: /Triage new tickets/ }));
+    expect(onRun).toHaveBeenCalledWith(GROUPS[1]!.items[0]);
+    expect(status().textContent).toBe("Handed to Iris: Triage new tickets");
+    expect(document.activeElement).toBe(combobox());
+  });
+
+  it("jumps into the search with ⌘K or Ctrl+K and with its button, unless the shortcut is off", async () => {
+    const { unmount } = mount(<WorkforceCommand headingLevel={2} groups={GROUPS} action={<button type="button">Docs</button>} />);
+    const docs = screen.getByRole("button", { name: "Docs" });
+    docs.focus();
+    await press(window as unknown as Element, "k", { metaKey: true });
+    expect(document.activeElement).toBe(combobox());
+    docs.focus();
+    await press(window as unknown as Element, "K", { ctrlKey: true });
+    expect(document.activeElement).toBe(combobox());
+    docs.focus();
+    await click(screen.getByRole("button", { name: /Open command menu/ }));
+    expect(document.activeElement).toBe(combobox());
+    unmount();
+
+    mount(<WorkforceCommand headingLevel={2} groups={GROUPS} shortcut={false} openLabel="Search agents" />);
+    const button = screen.getByRole("button", { name: "Search agents" });
+    button.focus();
+    await press(window as unknown as Element, "k", { metaKey: true });
+    expect(document.activeElement).toBe(button);
+  });
+});
+
+/* Workforce showcase ----------------------------------------------------------------------------- */
+
+const AGENTS: WorkforceShowcaseAgent[] = [
+  { id: "iris", name: "Iris", role: "Support agent", description: "Answers questions.", lastActive: "5 minutes ago" },
+  { id: "otto", name: "Otto", role: "Finance analyst", description: "Reconciles invoices every night and flags what does not add up.", lastActive: "1 hour ago" },
+];
+
+describe("Workforce showcase", () => {
+  it("features the last agent with its actions, and hides the faded neighbour from everyone", async () => {
+    const onAgentCall = vi.fn();
+    const onAgentConfigure = vi.fn();
+    const { container } = mount(<WorkforceShowcase headingLevel={2} agents={AGENTS} onAgentCall={onAgentCall} onAgentConfigure={onAgentConfigure} action={<button type="button">Add agent</button>} />);
+    expect(screen.getByRole("heading", { level: 2, name: "Build your AI workforce" })).toBeTruthy();
+    const featured = screen.getByRole("article", { name: "Otto, Finance analyst" });
+    expect(featured.textContent).toContain("Last active 1 hour ago");
+    // The neighbour and the empty slot are decoration.
+    expect(screen.queryByRole("article", { name: "Iris, Support agent" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Call Iris" })).toBeNull();
+    await click(within(featured).getByRole("button", { name: "Call Otto" }));
+    await click(within(featured).getByRole("button", { name: "Configure Otto" }));
+    expect(onAgentCall).toHaveBeenCalledWith(AGENTS[1]);
+    expect(onAgentConfigure).toHaveBeenCalledWith(AGENTS[1]);
+    expect(screen.getByRole("button", { name: "Add agent" })).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("features the agent it is told to, and shows only the actions it is given", () => {
+    mount(<WorkforceShowcase headingLevel={3} agents={AGENTS} featured="iris" onAgentCall={() => {}} title="Meet the team" />);
+    expect(screen.getByRole("heading", { level: 3, name: "Meet the team" })).toBeTruthy();
+    const featured = screen.getByRole("article", { name: "Iris, Support agent" });
+    expect(within(featured).getByRole("button", { name: "Call Iris" })).toBeTruthy();
+    expect(within(featured).queryByRole("button", { name: "Configure Iris" })).toBeNull();
   });
 });

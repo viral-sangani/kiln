@@ -2,6 +2,8 @@ import { Avatar, BellButton, Button, DropdownMenu, toast } from "@kiln/ui/porcel
 import {
   SocialDashboard,
   SocialOverview,
+  WorkforceCommand,
+  WorkforceShowcase,
   type SocialDashboardActivity,
   type SocialDashboardAgeGroup,
   type SocialDashboardChannel,
@@ -15,8 +17,11 @@ import {
   type SocialOverviewMetric,
   type SocialOverviewPost,
   type SocialOverviewSeries,
+  type WorkforceCommandGroup,
+  type WorkforceCommandItem,
+  type WorkforceShowcaseAgent,
 } from "@kiln/ui/porcelain/blocks";
-import { Plus } from "lucide-react";
+import { ChartNoAxesColumn, FileText, Inbox, LifeBuoy, MessagesSquare, Plus, Scale, UserPlus } from "lucide-react";
 import { useState } from "react";
 import type { Demo } from "../types";
 
@@ -317,6 +322,80 @@ function SocialDashboardDemo() {
   );
 }
 
+/* Workforce showcase ----------------------------------------------------------------------------- */
+
+const WS_AGENTS: WorkforceShowcaseAgent[] = [
+  {
+    id: "agent-iris",
+    name: "Iris",
+    role: "Support agent",
+    description: "Answers common questions in seconds, tags every ticket and hands tricky cases to the right teammate.",
+    lastActive: "5 minutes ago",
+  },
+  {
+    id: "agent-otto",
+    name: "Otto",
+    role: "Finance analyst",
+    description: "Reconciles invoices against the ledger each night and flags anything that does not add up by morning.",
+    lastActive: "1 hour ago",
+  },
+];
+
+function WorkforceShowcaseDemo() {
+  return (
+    <WorkforceShowcase
+      headingLevel={3}
+      agents={WS_AGENTS}
+      description="Deploy specialised agents that work around the clock, from support to finance, each one built for a single role."
+      onAgentCall={(agent) => toast(`Calling ${agent.name}…`)}
+      onAgentConfigure={(agent) => toast(`${agent.name}'s settings`, { description: "Tools, permissions and working hours." })}
+      action={
+        <Button shape="rounded" leadingIcon={<UserPlus />}>
+          Add agent
+        </Button>
+      }
+    />
+  );
+}
+
+/* Workforce command ------------------------------------------------------------------------------ */
+
+const WC_GROUPS: WorkforceCommandGroup[] = [
+  {
+    id: "agents",
+    label: "Agents",
+    items: [
+      { id: "iris", label: "Iris · Support", description: "Hand the support queue to Iris", icon: <LifeBuoy />, agent: "Iris" },
+      { id: "otto", label: "Otto · Finance analyst", description: "Ask for this month's spending report", icon: <ChartNoAxesColumn />, agent: "Otto" },
+      { id: "juno", label: "Juno · Legal reviewer", description: "Check a contract against our standard terms", icon: <Scale />, agent: "Juno" },
+    ],
+  },
+  {
+    id: "actions",
+    label: "Actions",
+    items: [
+      { id: "triage", label: "Triage new support tickets", description: "14 tickets waiting in the queue", icon: <Inbox />, agent: "Iris" },
+      { id: "notes", label: "Draft this week's release notes", description: "From the 23 merged pull requests", icon: <FileText />, agent: "Otto" },
+      { id: "feedback", label: "Summarise customer feedback", description: "Across 52 recent conversations", icon: <MessagesSquare />, agent: "Iris" },
+    ],
+  },
+];
+
+/** Stands in for your agent API: the hand-off takes a moment. */
+const wcHandOff = (_item: WorkforceCommandItem) => new Promise((resolve) => setTimeout(resolve, 1200));
+
+function WorkforceCommandDemo() {
+  return (
+    <WorkforceCommand
+      headingLevel={3}
+      groups={WC_GROUPS}
+      onRun={wcHandOff}
+      onlineCount={3}
+      description="Summon any agent or run a task from anywhere. One keystroke opens your whole workforce."
+    />
+  );
+}
+
 /* The demos -------------------------------------------------------------------------------------- */
 
 export const statsPagesDemos: Demo[] = [
@@ -339,5 +418,25 @@ export const statsPagesDemos: Demo[] = [
     keywords: ["analytics dashboard", "social analytics", "engagement chart", "heatmap", "world map", "audience demographics", "KPI dashboard", "admin overview"],
     span: "full",
     render: () => <SocialDashboardDemo />,
+  },
+  {
+    slug: "workforce-showcase",
+    name: "Workforce showcase",
+    category: "blocks",
+    origin: "ported",
+    summary: "A landing section that introduces AI agents with a featured agent card between a faded neighbour and an empty slot, over a heading and a call to action.",
+    keywords: ["AI agents", "agent cards", "team section", "hero section", "AI workforce", "feature section", "landing page"],
+    span: "full",
+    render: () => <WorkforceShowcaseDemo />,
+  },
+  {
+    slug: "workforce-command",
+    name: "Workforce command",
+    category: "blocks",
+    origin: "ported",
+    summary: "A landing section with a command palette in the page that searches AI agents and tasks, runs one with Enter and reports the hand-off.",
+    keywords: ["command menu", "cmdk", "spotlight search", "AI agents", "inline command palette", "launcher", "hero section"],
+    span: "full",
+    render: () => <WorkforceCommandDemo />,
   },
 ];
