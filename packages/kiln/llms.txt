@@ -15,7 +15,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 220 components and 45 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 220 components and 50 blocks. Rules and tokens: catalog/porcelain/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -251,8 +251,8 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - feature-tabs (FeatureTabs): A list of features beside a large preview that moves on by itself until someone picks a tab.
 - metric-strip (MetricStrip): A row of big numbers that count up once in view, each with a label and a change line.
 - copy-prompt-box (CopyPromptBox): A ready-made prompt for AI assistants with a one-click copy and a short Copied state.
-- newsletter-signup (NewsletterSignup): An email capture card that checks the address, shows a sending state and settles into Check your inbox.
-- stats-band (StatsBand): A wide band of big numbers beside a heading, counting up in turn as a hairline draws across.
+- newsletter-signup (NewsletterSignup): An email capture card that checks the address, shows a sending state and settles into Check your inbox, optionally under a stack of past issues.
+- stats-band (StatsBand): A wide band of big numbers beside a heading, counting up in turn as a hairline draws across, each with an optional small chart.
 - sticky-signup (StickySignup): A floating email pill that slides up once the hero has scrolled away and tucks back near the footer.
 - testimonial-wall (TestimonialWall): Columns of short quotes drifting at their own pace, held while pointed at, with a pause button.
 - waitlist-form (WaitlistForm): A waitlist card that shows the place in line after joining, with a personal share link to copy.
@@ -309,6 +309,11 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - revenue-card (RevenueCard): A period's revenue total and change over a daily line drawn against the period before, with a 7, 14 or 28 day switch.
 - trends-card (TrendsCard): Several metrics' percentage changes on one band around zero, with each value read out above at the crosshair.
 - balance-card (BalanceCard): A balance split into accounts, month by month as stacked bars or a table, with the latest month's figures on top.
+- faq-section (FaqSection): A frequently asked questions section as an accordion, a list split into topics, or a searchable list that highlights matches.
+- comparison-table (ComparisonTable): A table that compares your product with alternatives feature by feature, with a sticky header, grouped rows and a switch to show only the differences.
+- plan-comparison (PlanComparison): Two or three plans side by side with a billing switch whose prices roll, a feature list that can hide shared rows, and a button to choose a plan.
+- blog-grid (BlogGrid): A blog index with a featured post, category filters with counts and a paged grid of cards, where a card opens into a reader in place.
+- changelog-feed (ChangelogFeed): A scrolling list of product updates grouped by month, with kind filters, a month bar that follows the scroll, expandable entries and a subscribe field.
 - company-record (CompanyRecord): A CRM company page: the company with how close you are, tabs over a filterable activity timeline with meeting guests, the team, and its facts, deal and lists.
 - contact-record (ContactRecord): A CRM contact page: the person with quick actions, contact, about and company panels you can rearrange, and a tabbed history of activity, tasks, calls, deals and email.
 - designer-profile (DesignerProfile): A creative’s public profile: cover and avatar with follow, hire and message, an about card that expands, details with skills that filter the case studies, and a case-study carousel.

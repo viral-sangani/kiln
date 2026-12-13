@@ -14,12 +14,73 @@ import {
   WaitlistForm,
   type WallQuote,
 } from "@kiln/ui/porcelain";
-import { ChartColumn, Code, Keyboard, MessageSquare, Palette, SquareTerminal } from "lucide-react";
+import { BookOpen, ChartColumn, Code, Contrast, Keyboard, MessageSquare, MousePointerClick, Palette, SquareTerminal, Type } from "lucide-react";
 import { useRef, useState } from "react";
 import type { Demo } from "../types";
 
 /** Stands in for a network call: resolves after `ms`. Nothing is sent anywhere. */
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+// ─── Newsletter signup ──────────────────────────────────────────────────────────────────────────
+
+/** Past issues for the tray, newest first; the upcoming one lands on top when someone subscribes. */
+const NEWSLETTER_ISSUES = {
+  name: "Kiln Dispatch",
+  upcoming: {
+    number: 25,
+    date: "Thursday, January 7",
+    subject: "Tokens that survive a rebrand",
+    stories: [
+      { title: "Naming colours by role, not by hue", minutes: 5, icon: <Palette size={16} strokeWidth={1.75} /> },
+      { title: "A type scale that reads at 12 px", minutes: 4, icon: <Type size={16} strokeWidth={1.75} /> },
+      { title: "Checking contrast in both modes", minutes: 6, icon: <Contrast size={16} strokeWidth={1.75} /> },
+    ],
+  },
+  recent: [
+    {
+      number: 24,
+      date: "Thursday, December 3",
+      subject: "Charts that follow your theme",
+      stories: [
+        { title: "Five data colours, one accent", minutes: 4, icon: <ChartColumn size={16} strokeWidth={1.75} /> },
+        { title: "Keyboard paths through a scatter plot", minutes: 6, icon: <Keyboard size={16} strokeWidth={1.75} /> },
+        { title: "Writing alt text for a sparkline", minutes: 3, icon: <BookOpen size={16} strokeWidth={1.75} /> },
+      ],
+    },
+    {
+      number: 23,
+      date: "Thursday, November 5",
+      subject: "Press states you can feel",
+      stories: [
+        { title: "How far a button should sink", minutes: 3, icon: <MousePointerClick size={16} strokeWidth={1.75} /> },
+        { title: "Motion that finishes in 300 ms", minutes: 5, icon: <Code size={16} strokeWidth={1.75} /> },
+        { title: "When to skip the animation", minutes: 4, icon: <SquareTerminal size={16} strokeWidth={1.75} /> },
+      ],
+    },
+    {
+      number: 22,
+      date: "Thursday, October 1",
+      subject: "Empty states worth reading",
+      stories: [
+        { title: "One sentence, one next step", minutes: 4, icon: <MessageSquare size={16} strokeWidth={1.75} /> },
+        { title: "Illustrations without the clip art", minutes: 5, icon: <Palette size={16} strokeWidth={1.75} /> },
+        { title: "Search that admits it found nothing", minutes: 3, icon: <BookOpen size={16} strokeWidth={1.75} /> },
+      ],
+    },
+  ],
+};
+
+// ─── Stats band ─────────────────────────────────────────────────────────────────────────────────
+
+/** Where the teams are, as [longitude, latitude]. */
+const BAND_CITIES: [number, number][] = [
+  [-123.1, 49.3], [-122.7, 45.5], [-104.9, 39.7], [-93.3, 44.9], [-71.1, 42.4], [-73.6, 45.5], [-90.1, 29.9], [-58.4, -34.6],
+  [-43.2, -22.9], [-9.1, 38.7], [-2.2, 53.5], [10.8, 59.9], [13.4, 52.5], [14.4, 50.1], [24.9, 60.2], [30.5, 50.4],
+  [31.2, 30], [18.4, -33.9], [77.6, 13], [100.5, 13.8], [121.5, 25], [135.5, 34.7], [144.9, -37.8], [174.8, -41.3],
+];
+
+/** 90 days of uptime, oldest first, with two short incidents. */
+const BAND_UPTIME = Array.from({ length: 90 }, (_, day) => (day === 58 ? 99.2 : day === 66 ? 99.9 : 100));
 
 // ─── Announcement pill ──────────────────────────────────────────────────────────────────────────
 
@@ -351,13 +412,14 @@ export const marketingDemos: Demo[] = [
     name: "Newsletter signup",
     category: "marketing",
     origin: "ported",
-    summary: "An email capture card that checks the address, shows a sending state and settles into Check your inbox.",
-    keywords: ["newsletter", "email capture", "subscribe", "mailing list", "signup form"],
+    summary: "An email capture card that checks the address, shows a sending state and settles into Check your inbox, optionally under a stack of past issues.",
+    keywords: ["newsletter", "email capture", "subscribe", "mailing list", "signup form", "issue stack", "past issues"],
     render: () => (
       <NewsletterSignup
         title="Get the Kiln changelog by email"
         description="New components, fixes and upgrade notes, once a month."
         onSubscribe={() => wait(900)}
+        issues={NEWSLETTER_ISSUES}
       />
     ),
   },
@@ -366,19 +428,33 @@ export const marketingDemos: Demo[] = [
     name: "Stats band",
     category: "marketing",
     origin: "ported",
-    summary: "A wide band of big numbers beside a heading, counting up in turn as a hairline draws across.",
-    keywords: ["stats section", "numbers band", "social proof", "metrics", "landing page", "about section"],
+    summary: "A wide band of big numbers beside a heading, counting up in turn as a hairline draws across, each with an optional small chart.",
+    keywords: ["stats section", "numbers band", "social proof", "metrics", "landing page", "about section", "sparkline", "uptime bars", "world map"],
     span: "full",
     render: () => (
       <StatsBand
         eyebrow="Kiln in production"
         title="Built for teams that ship every week"
-        description="Figures from the last 30 days across every workspace."
+        description="Figures from the last 90 days across every workspace."
         stats={[
-          { value: 3200, suffix: "+", label: "Teams", detail: "From two-person studios to 400-seat product groups" },
-          { value: 1.8, decimals: 1, suffix: "M", label: "Weekly installs", detail: "Across npm, pnpm and Yarn" },
-          { value: 74, label: "Components", detail: "Every one in Light and Dark" },
-          { value: 4.9, decimals: 1, suffix: "/5", label: "Average rating", detail: "From 612 reviews" },
+          { value: 3200, suffix: "+", label: "Teams", detail: "In 41 countries, from two-person studios up", visual: { kind: "map", points: BAND_CITIES } },
+          {
+            value: 1.8,
+            decimals: 1,
+            suffix: "M",
+            label: "Weekly installs",
+            detail: "Up from 1.1M in June",
+            visual: { kind: "trend", values: [1.1, 1.15, 1.12, 1.24, 1.31, 1.29, 1.42, 1.5, 1.58, 1.63, 1.71, 1.8] },
+          },
+          { value: 99.98, decimals: 2, suffix: "%", label: "Docs uptime", detail: "Two short incidents, both in October", visual: { kind: "uptime", days: BAND_UPTIME } },
+          {
+            value: 3.1,
+            decimals: 1,
+            suffix: " KB",
+            label: "Median component size",
+            detail: "Gzipped, with its styles",
+            visual: { kind: "distribution", bins: [3, 9, 14, 11, 8, 6, 4, 3, 2, 2, 1, 1], max: 12, marker: 3.1 },
+          },
         ]}
       />
     ),

@@ -402,8 +402,8 @@ Landing page sections and parts: announcement pills, CTAs, signups, stats, testi
 - [Feature tabs](feature-tabs.md) (FeatureTabs): A list of features beside a large preview that moves on by itself until someone picks a tab.
 - [Metric strip](metric-strip.md) (MetricStrip): A row of big numbers that count up once in view, each with a label and a change line.
 - [Copy prompt box](copy-prompt-box.md) (CopyPromptBox): A ready-made prompt for AI assistants with a one-click copy and a short Copied state.
-- [Newsletter signup](newsletter-signup.md) (NewsletterSignup): An email capture card that checks the address, shows a sending state and settles into Check your inbox.
-- [Stats band](stats-band.md) (StatsBand): A wide band of big numbers beside a heading, counting up in turn as a hairline draws across.
+- [Newsletter signup](newsletter-signup.md) (NewsletterSignup): An email capture card that checks the address, shows a sending state and settles into Check your inbox, optionally under a stack of past issues.
+- [Stats band](stats-band.md) (StatsBand): A wide band of big numbers beside a heading, counting up in turn as a hairline draws across, each with an optional small chart.
 - [Sticky signup](sticky-signup.md) (StickySignup): A floating email pill that slides up once the hero has scrolled away and tucks back near the footer.
 - [Testimonial wall](testimonial-wall.md) (TestimonialWall): Columns of short quotes drifting at their own pace, held while pointed at, with a pause button.
 - [Waitlist form](waitlist-form.md) (WaitlistForm): A waitlist card that shows the place in line after joining, with a personal share link to copy.
@@ -464,6 +464,11 @@ Whole page sections built from components: an app shell and sidebar, dashboard p
 - [Revenue card](revenue-card.md) (RevenueCard): A period's revenue total and change over a daily line drawn against the period before, with a 7, 14 or 28 day switch.
 - [Trends card](trends-card.md) (TrendsCard): Several metrics' percentage changes on one band around zero, with each value read out above at the crosshair.
 - [Balance card](balance-card.md) (BalanceCard): A balance split into accounts, month by month as stacked bars or a table, with the latest month's figures on top.
+- [FAQ section](faq-section.md) (FaqSection): A frequently asked questions section as an accordion, a list split into topics, or a searchable list that highlights matches.
+- [Comparison table](comparison-table.md) (ComparisonTable): A table that compares your product with alternatives feature by feature, with a sticky header, grouped rows and a switch to show only the differences.
+- [Plan comparison](plan-comparison.md) (PlanComparison): Two or three plans side by side with a billing switch whose prices roll, a feature list that can hide shared rows, and a button to choose a plan.
+- [Blog grid](blog-grid.md) (BlogGrid): A blog index with a featured post, category filters with counts and a paged grid of cards, where a card opens into a reader in place.
+- [Changelog feed](changelog-feed.md) (ChangelogFeed): A scrolling list of product updates grouped by month, with kind filters, a month bar that follows the scroll, expandable entries and a subscribe field.
 - [Company record](company-record.md) (CompanyRecord): A CRM company page: the company with how close you are, tabs over a filterable activity timeline with meeting guests, the team, and its facts, deal and lists.
 - [Contact record](contact-record.md) (ContactRecord): A CRM contact page: the person with quick actions, contact, about and company panels you can rearrange, and a tabbed history of activity, tasks, calls, deals and email.
 - [Designer profile](designer-profile.md) (DesignerProfile): A creative’s public profile: cover and avatar with follow, hire and message, an about card that expands, details with skills that filter the case studies, and a case-study carousel.
