@@ -3,11 +3,13 @@
 // and Records table are ported from Panelo UI's free blocks; each file's header names its source.
 export * from "./app-shell.js";
 export * from "./appearance-settings.js";
+export * from "./appointment-calendar.js";
 export * from "./approval-with-history.js";
 export * from "./build-health.js";
 export * from "./chat-panel.js";
 export * from "./customer-summary.js";
 export * from "./data-tests.js";
+export * from "./dispatch-board.js";
 export * from "./error-budget.js";
 export * from "./planner-calendar.js";
 export * from "./profit-and-loss.js";
@@ -19,6 +21,7 @@ export * from "./sign-in.js";
 export * from "./sign-up.js";
 export * from "./social-dashboard.js";
 export * from "./social-overview.js";
+export * from "./week-dashboard.js";
 export * from "./workforce-command.js";
 export * from "./workforce-showcase.js";
 export * from "./workspace-sidebar.js";

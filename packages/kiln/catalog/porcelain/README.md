@@ -433,6 +433,9 @@ Whole page sections built from components: an app shell and sidebar, dashboard p
 - [Social dashboard](social-dashboard.md) (SocialDashboard): A social channels dashboard: today's tally on a goal gauge, audience growth with engagement lines, the busiest hours, and the audience by age and country.
 - [Workforce showcase](workforce-showcase.md) (WorkforceShowcase): A landing section that introduces AI agents with a featured agent card between a faded neighbour and an empty slot, over a heading and a call to action.
 - [Workforce command](workforce-command.md) (WorkforceCommand): A landing section with a command palette in the page that searches AI agents and tasks, runs one with Enter and reports the hand-off.
+- [Week dashboard](week-dashboard.md) (WeekDashboard): A personal work page with sprint hours, delivery against a goal, the latest activity and tabs for issues on you, opened by you and watched.
+- [Dispatch board](dispatch-board.md) (DispatchBoard): A day timeline of visits by person or by client, with travel links, a coverage row, a week summary, a visit card and a new visit form that avoids clashes.
+- [Appointment calendar](appointment-calendar.md) (AppointmentCalendar): A booking calendar with day, week, month and staff views, stat cards, a details card, a booking form that warns about clashes and a waitlist that books the next free slot.
 
 ## Sources
 
