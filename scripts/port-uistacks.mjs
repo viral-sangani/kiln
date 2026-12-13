@@ -422,6 +422,27 @@ const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([ty
     // Escape fix (as in donut-chart).
     ['} else if (e.key === "Escape") {\n      setActive(null);', '} else if (e.key === "Escape" && active !== null) {\n      e.preventDefault();\n      setActive(null);'],
   ],
+  // The split variant, folded in from beUI's bouncy accordion (named in the header through ALSO_FROM): rows joined in
+  // one card; an open item springs out (springs.wobble on the height) and stands apart, and its neighbours round their
+  // corners. Every variant closes on the plain spring, so a height never dips below 0.
+  "navigation/accordion.tsx": [
+    ["export type AccordionVariant = \"plain\" | \"contained\" | \"separated\";", "export type AccordionVariant = \"plain\" | \"contained\" | \"separated\" | \"split\";"],
+    ["  /** Plain divider rows, rows inside one card, or one card per item. */", "  /** Plain divider rows, rows inside one card, one card per item, or \"split\": rows joined in one card, where an open\n   *  item springs out into a card of its own. */"],
+    ["  separated: \"flex flex-col\",\n};", "  separated: \"flex flex-col\",\n  split: \"flex flex-col\",\n};"],
+    ["trigger: { plain: \"min-h-12 gap-3 px-3 py-3\", contained: \"min-h-12 gap-3 px-3 py-3\", separated: \"min-h-12 gap-3 px-4 py-3\" },", "trigger: { plain: \"min-h-12 gap-3 px-3 py-3\", contained: \"min-h-12 gap-3 px-3 py-3\", separated: \"min-h-12 gap-3 px-4 py-3\", split: \"min-h-12 gap-3 px-4 py-3\" },"],
+    ["body: { plain: \"px-3 pb-3\", contained: \"px-3 pb-4\", separated: \"px-4 pb-4\" },", "body: { plain: \"px-3 pb-3\", contained: \"px-3 pb-4\", separated: \"px-4 pb-4\", split: \"px-4 pb-4\" },"],
+    ["trigger: { plain: \"min-h-10 gap-2.5 px-2.5 py-2.5\", contained: \"min-h-10 gap-2.5 px-2.5 py-2.5\", separated: \"min-h-10 gap-2.5 px-3.5 py-2.5\" },", "trigger: { plain: \"min-h-10 gap-2.5 px-2.5 py-2.5\", contained: \"min-h-10 gap-2.5 px-2.5 py-2.5\", separated: \"min-h-10 gap-2.5 px-3.5 py-2.5\", split: \"min-h-10 gap-2.5 px-3.5 py-2.5\" },"],
+    ["body: { plain: \"px-2.5 pb-2.5\", contained: \"px-2.5 pb-3\", separated: \"px-3.5 pb-3\" },", "body: { plain: \"px-2.5 pb-2.5\", contained: \"px-2.5 pb-3\", separated: \"px-3.5 pb-3\", split: \"px-3.5 pb-3\" },"],
+    ["    stack: \"gap-3\",\n", "    stack: \"gap-3\",\n    // split: how far an open item stands apart from the rows around it, in px\n    split: 12,\n"],
+    ["    stack: \"gap-2\",\n", "    stack: \"gap-2\",\n    split: 8,\n"],
+    ["      {items.map((item) => {\n        const open = openValues.includes(item.value);\n", "      {items.map((item, index) => {\n        const open = openValues.includes(item.value);\n        // split: an open item, and the rows either side of it, round their corners and stand apart.\n        const prevOpen = index > 0 && openValues.includes(items[index - 1]!.value);\n        const nextOpen = index < items.length - 1 && openValues.includes(items[index + 1]!.value);\n        const startsGroup = open || index === 0 || prevOpen;\n        const endsGroup = open || index === items.length - 1 || nextOpen;\n        const apart = index > 0 && (open || prevOpen);\n"],
+    ["          variant === \"separated\" ? (open ? \"rounded-t-menu\" : \"rounded-menu\") : s.radius;", "          variant === \"separated\"\n            ? open\n              ? \"rounded-t-menu\"\n              : \"rounded-menu\"\n            : variant === \"split\"\n              ? `${startsGroup ? \"rounded-t-menu\" : \"\"} ${endsGroup && !open ? \"rounded-b-menu\" : \"\"}`\n              : s.radius;"],
+    ["              : `rounded-menu ${card}`;", "              : variant === \"split\"\n                ? `${card} transition-[border-radius] duration-300 ease-glide ${startsGroup ? \"rounded-t-menu\" : \"\"} ${endsGroup ? \"rounded-b-menu\" : \"\"}`\n                : `rounded-menu ${card}`;"],
+    ["          <div key={item.value} className={wrapper}>", "          <motion.div\n            key={item.value}\n            className={wrapper}\n            initial={false}\n            animate={variant === \"split\" ? { marginTop: apart ? s.split : 0 } : undefined}\n            transition={reduce ? { duration: 0 } : spring}\n          >"],
+    ["            </AnimatePresence>\n          </div>\n", "            </AnimatePresence>\n          </motion.div>\n"],
+    ["animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring}", "animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : variant === \"split\" ? springs.wobble : spring}"],
+    ["                  exit={{ height: 0, opacity: 0 }}\n                  transition={reduce ? { duration: 0 } : { height: spring, opacity: { duration: 0.2 } }}", "                  // split opens on a springy bounce; every variant closes without one, so the height never dips below 0.\n                  exit={{ height: 0, opacity: 0, transition: reduce ? { duration: 0 } : { height: spring, opacity: { duration: 0.2 } } }}\n                  transition={reduce ? { duration: 0 } : { height: variant === \"split\" ? springs.wobble : spring, opacity: { duration: 0.2 } }}"],
+  ],
 };
 
 /** Behaviour changes, added to the file's header so a reader of the source sees them. */
@@ -446,6 +467,12 @@ const NOTES = {
   "ai-chat/generation-progress.tsx": "with reduced motion the header's buttons leave at once, like the output panel (accessibility fix: no stale aria-controls). `AiSparkle`, the AI mark, is exported.",
   "charts/donut-chart.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
   "charts/grouped-bar.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
+  "navigation/accordion.tsx": "a \"split\" variant: rows joined in one card, where an open item springs out into a card of its own.",
+};
+
+/** A second source a file takes code from, named in its header under the UI Stacks lines. */
+const ALSO_FROM = {
+  "navigation/accordion.tsx": "Also from beUI (https://github.com/starc007/ui-components), components/motion/bouncy-accordion.tsx @ 76c1804 (the split variant). Copyright (c) 2026 Saurabh Chauhan.",
 };
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -621,7 +648,7 @@ function transform(code, rel) {
   const header = `/*!
  * Kiln · Porcelain · ${title}
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/${rel} @ ${commit}.
- * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
+ * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.${ALSO_FROM[rel] ? `\n * ${ALSO_FROM[rel]}` : ""}
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.${NOTES[rel] ? `\n${wrapNote(NOTES[rel])}` : ""}
  */
 `;

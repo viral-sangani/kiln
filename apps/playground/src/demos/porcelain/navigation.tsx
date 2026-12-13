@@ -1,9 +1,10 @@
-import { Accordion, Breadcrumbs, Button, Pagination, Tabs, TreeView, type AccordionItem, type BreadcrumbItem, type TabItem, type TreeNode } from "@kiln/ui/porcelain";
+import { Accordion, Breadcrumbs, Button, Pagination, SegmentedControl, Tabs, TreeView, type AccordionItem, type AccordionVariant, type BreadcrumbItem, type SegmentedControlOption, type TabItem, type TreeNode } from "@kiln/ui/porcelain";
 import { Circle, CircleCheck, FileText, Folder, HardDrive } from "lucide-react";
 import { useState } from "react";
 import type { Demo } from "../types";
 
-/* Accordion: a billing FAQ where several answers can stay open, with expand and collapse all. */
+/* Accordion: a billing FAQ where several answers can stay open, with expand and collapse all, as one contained card
+   or split, where an open answer springs out into a card of its own. */
 
 const BILLING_FAQ: AccordionItem[] = [
   {
@@ -28,19 +29,28 @@ const BILLING_FAQ: AccordionItem[] = [
   },
 ];
 
+const ACCORDION_LOOKS: SegmentedControlOption[] = [
+  { value: "contained", label: "Contained" },
+  { value: "split", label: "Split" },
+];
+
 function AccordionDemo() {
   const [open, setOpen] = useState<string[]>(["switch"]);
+  const [look, setLook] = useState<AccordionVariant>("contained");
   const allOpen = open.length === BILLING_FAQ.length;
   return (
     <div className="flex w-full max-w-md flex-col gap-2">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-body font-medium text-ink">Billing questions</p>
-        <Button size="xs" variant="ghost" onClick={() => setOpen(allOpen ? [] : BILLING_FAQ.map((q) => q.value))}>
-          {allOpen ? "Collapse all" : "Expand all"}
-        </Button>
+        <div className="flex items-center gap-2">
+          <SegmentedControl aria-label="Accordion style" size="sm" options={ACCORDION_LOOKS} value={look} onValueChange={(v) => setLook(v as AccordionVariant)} />
+          <Button size="xs" variant="ghost" onClick={() => setOpen(allOpen ? [] : BILLING_FAQ.map((q) => q.value))}>
+            {allOpen ? "Collapse all" : "Expand all"}
+          </Button>
+        </div>
       </div>
       {/* Level 4: the questions sit under the tile's own heading. */}
-      <Accordion items={BILLING_FAQ} type="multiple" variant="contained" value={open} onValueChange={setOpen} headingLevel={4} />
+      <Accordion items={BILLING_FAQ} type="multiple" variant={look} value={open} onValueChange={setOpen} headingLevel={4} />
     </div>
   );
 }
@@ -301,7 +311,7 @@ export const navigationDemos: Demo[] = [
     category: "navigation",
     origin: "ported",
     summary: "Stacked headers that open to show their content, one at a time or several together.",
-    keywords: ["accordion", "collapsible", "FAQ", "disclosure", "expand collapse", "details"],
+    keywords: ["accordion", "collapsible", "FAQ", "disclosure", "expand collapse", "details", "bouncy accordion", "split accordion"],
     render: () => <AccordionDemo />,
   },
   {
