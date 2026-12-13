@@ -216,6 +216,8 @@ Picking from options: checkboxes, radios, selects and multi-selects, switches, s
 - [Select](select.md) (Select): A button that opens a list of options and shows the one picked, with groups, descriptions, a placeholder and form support.
 - [Multi-select](multi-select.md) (MultiSelect): A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.
 - [Color picker](color-picker.md) (ColorPicker, colorPickerToHex, colorPickerFormat, colorPickerParse): Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
+- [Poll](poll.md) (Poll): A question with options to vote on that turns into result bars with percentages once you vote.
+- [Task check](task-check.md) (TaskCheck): A round to-do checkbox whose label is struck through with a drawn line when the task is done.
 
 ### Date and time
 
@@ -235,6 +237,7 @@ Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
 - [Breadcrumbs](breadcrumbs.md) (Breadcrumbs): The trail from the root to the current page, folding its middle into a menu when it runs long.
 - [Tabs](tabs.md) (Tabs): Switches between sibling views in one spot, with a sliding indicator and optional counts.
 - [Pagination](pagination.md) (Pagination): Steps through a long list a page at a time, with a rows-per-page picker and the visible range.
+- [User menu](user-menu.md) (UserMenu, USER_MENU_STATUSES): The account menu behind a person's photo, with their status, theme switch, shortcuts and sign out.
 
 ### Overlays
 
@@ -257,14 +260,18 @@ Layers over the page: dialogs, alert dialogs, drawers, bottom sheets, a command 
 Status and system state: alerts, toasts, badges, progress, skeletons, empty states.
 
 - [Alert banner](alert-banner.md) (AlertBanner): A full-width notice that can carry an action, switch tone as things resolve, and fold away when dismissed.
-- [Badge](badge.md) (Badge): A small label for a status, count or plan, with a live mode that announces when its text changes.
+- [Badge](badge.md) (Badge): A small label for a status, count or plan, with tone icons, a loading spinner, a live pulse and a mode that announces when its text changes.
 - [Date chip](date-chip.md) (DateChip, getDateChipState): A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
 - [Empty state](empty-state.md) (EmptyState): Explains why a view is empty and offers the next step, for a first visit, a search with no hits or a failed load.
 - [Priority icon](priority-icon.md) (PriorityIcon, PRIORITIES, PRIORITY_LABELS): A compact glyph for an issue's priority whose bars rise and fall as the level changes.
 - [Progress](progress.md) (Progress): Shows how far a task has got, as a bar, a row of steps or a ring, with an indeterminate mode for unknown lengths.
 - [Skeleton](skeleton.md) (Skeleton, SkeletonGroup, SkeletonLayout): Placeholder shapes that hold the layout while content loads and tell screen readers it is on its way.
-- [Status icon](status-icon.md) (StatusIcon, WORKFLOW_STATUSES, STATUS_LABELS): A distinct shape for each step of an issue workflow, so the status reads without relying on colour.
+- [Status icon](status-icon.md) (StatusIcon, WORKFLOW_STATUSES, STATUS_LABELS, STATUS_ICON_SYNC_STATUSES, STATUS_ICON_SYNC_LABELS): A distinct shape for each step of an issue workflow, plus sync states that morph from a spinning arc into done, warning or failed, so status reads without relying on colour.
 - [Toast](toast.md) (Toaster, toast): Short, non-blocking messages about what just happened, stacked in a corner, with an action such as Undo and a promise mode for work in progress.
+- [Reactions](reactions.md) (Reactions): A row of reaction pills with counts under a post or comment, plus a button that opens a picker to add one.
+- [Reaction picker](reaction-picker.md) (ReactionPickerGlyph, ReactionPickerTray, ReactionPicker, REACTION_PICKER_OPTIONS): One reaction button that opens a tray of choices and flies the picked one back into the button, Facebook style.
+- [Notification stack](notification-stack.md) (NotificationStack): Recent notifications stacked like cards that fan out into a list on hover or tap, with an optional View all link.
+- [Notification center](notification-center.md) (NotificationCenterPanel, NotificationCenter): A bell with an unread count that opens an inbox of updates with All and Unread views, mark read and dismiss.
 
 ### Data display
 
@@ -294,6 +301,7 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 - [Project folder](project-folder.md) (ProjectFolder): A folder whose files fan out on hover and fly into an overlay showing them all when pressed.
 - [Card folder](card-folder.md) (CardFolder): A payment card in a sleeve that lifts out when pressed, with an eye button to show the full number and code.
 - [Masonry](masonry.md) (Masonry): A feed of cards in columns that loads more as you near the end, with loading, error and empty states.
+- [Comment thread](comment-thread.md) (CommentThread): A threaded discussion with nested replies, reactions, mentions, edit and delete, that folds away when resolved.
 
 ### Charts
 
@@ -334,6 +342,7 @@ Pieces of AI chat and generation screens: the prompt box, messages, streaming te
 - [Context meter](context-meter.md) (ContextMeter): Shows how full an AI chat's context window is, what fills it, and warns with an offer to compact near the limit.
 - [Voice orb](voice-orb.md) (VoiceOrb): An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
 - [Image generation](image-generation.md) (ImageGeneration): A placeholder for an image a model is making, with a moving dot field, a status line and the prompt.
+- [Message status](message-status.md) (MessageStatus, MESSAGE_STATUS_LABELS): The ticks under a chat message that go from sending to sent, delivered and read, with an optional word.
 
 ### AI agents
 
