@@ -256,6 +256,7 @@ Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
 - [Dock](dock.md) (Dock, DockItem, DockSeparator): A floating bar of app icons with tooltips, a gliding highlight on the open one, and optional magnification.
 - [Preview rail](preview-rail.md) (PreviewRail): A rail of thin ticks for jumping between sections, which previews each section in a card as you point at it.
 - [Bounce nav](bounce-nav.md) (BounceNav): A vertical list of links whose small dot hops along an arc to the current page.
+- [Stepper](stepper.md) (Stepper): Numbered steps joined by a line that fills as you go, for a checkout or setup flow, with finished steps you can go back to.
 - [Accordion](accordion.md) (Accordion): Stacked headers that open to show their content, one at a time or several together.
 - [Tree view](tree-view.md) (TreeView): Nested folders and files that open, close and select by pointer or keyboard, with status badges.
 - [Breadcrumbs](breadcrumbs.md) (Breadcrumbs): The trail from the root to the current page, folding its middle into a menu when it runs long.
@@ -269,6 +270,8 @@ Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
 Layers over the page: dialogs, alert dialogs, drawers, bottom sheets, a command palette, menus, hover cards, popovers, tooltips.
 
 - [Bloom menu](bloom-menu.md) (BloomMenu): A button that blooms into a grid of actions from its own centre, such as a Create menu.
+- [Morph dialog](morph-dialog.md) (MorphDialog): A modal whose content moves between views inside one panel that springs to each view's height, and can unfold from its centre.
+- [Morph popover](morph-popover.md) (MorphPopover, morphPopoverClip): A popover whose full-size panel is revealed from the corner nearest its trigger and retraces the same clip when it closes.
 - [Lightbox](lightbox.md) (Lightbox): A grid of thumbnails that grow into a full-screen viewer with captions, paging, swipes and zoom.
 - [Popover](popover.md) (Popover): A small panel anchored to a button, for a quick choice or a short form, that hands focus back when it closes.
 - [Tooltip](tooltip.md) (Tooltip): A short hint with an optional shortcut that appears on hover or keyboard focus.
@@ -297,6 +300,9 @@ Status and system state: alerts, toasts, badges, progress, skeletons, empty stat
 - [Toast](toast.md) (Toaster, toast): Short, non-blocking messages about what just happened, stacked in a corner, with an action such as Undo and a promise mode for work in progress.
 - [Pull to refresh](pull-to-refresh.md) (PullToRefresh): A scroll area that reloads its content when pulled down from the top, with a Refresh button for keyboards.
 - [Dynamic island](dynamic-island.md) (DynamicIsland, DynamicIslandView): A dark pill that springs open into the live activity that is running, such as a call, a timer or a download.
+- [Feedback widget](feedback-widget.md) (FeedbackWidget): A corner button that grows into a short feedback form, shows sending on its button, and thanks the person with a burst before closing.
+- [Cookie consent](cookie-consent.md) (CookieConsent, cookieConsentRead, cookieConsentClear, COOKIE_CONSENT_CATEGORIES): A cookie banner that opens into a preferences panel and folds into a small button that reopens it, with refusing as easy as accepting.
+- [Onboarding checklist](onboarding-checklist.md) (OnboardingChecklist, onboardingChecklistNext): A getting-started checklist with a progress ring, steps that strike through and fold into a completed group, and step actions that can fail.
 
 ### Data display
 
@@ -325,6 +331,8 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 - [JSON viewer](json-viewer.md) (JsonViewer, jsonViewerPath, jsonViewerBranches): A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.
 - [Tree table](tree-table.md) (TreeTable): A table whose rows nest, with expand and collapse, indentation guides, sorting within each level and selection that cascades.
 - [Swipe actions](swipe-actions.md) (SwipeActions, SwipeActionsRow): A list whose rows slide sideways to reveal actions such as archive and delete, with a menu for keyboards.
+- [Usage meter](usage-meter.md) (UsageMeter, usageMeterStatus): A meter for a plan allowance such as storage or seats, split by category, with the space left, a limit marker and a struck-through overage.
+- [Timeline scrubber](timeline-scrubber.md) (TimelineScrubber, timelineScrubberGeometry, timelineScrubberX, timelineScrubberScale, timelineScrubberYears): A horizontal timeline of event cards around a fixed playhead that you drag, flick, swipe or step through with the arrow keys.
 - [Carousel](carousel.md) (Carousel): A slideshow you can swipe, flick or step through, as a row of slides or a turning 3D cylinder, with dots and optional autoplay.
 - [Swipe deck](swipe-deck.md) (SwipeDeck): A stack of cards you swipe left or right, or decide with buttons and arrow keys, with undo.
 - [Image compare](image-compare.md) (ImageCompare): Two images stacked with a divider you drag, or move with the arrow keys, to compare before and after.
@@ -396,6 +404,8 @@ Pieces of AI agent screens: approvals, tool calls, file diffs, run activity, to-
 
 Landing page sections and parts: announcement pills, CTAs, signups, stats, testimonials, changelogs.
 
+- [Announcement bar](announcement-bar.md) (AnnouncementBar, announcementBarClearDismissal): A slim band across the top of a page that rotates short announcements, with a call to action, an optional countdown and a dismissal it can remember.
+- [Countdown](countdown.md) (Countdown, countdownToEpoch, countdownParts, countdownSpoken): A countdown to a date with rolling digits, in large type, as a compact pill, or inline in a sentence, that says when it reaches zero.
 - [Announcement pill](announcement-pill.md) (AnnouncementPill): A small tagged line above a hero; click it and the next announcement rolls in as the pill resizes.
 - [Changelog entry](changelog-entry.md) (ChangelogEntry): One release with its version, date, tagged changes and longer notes behind Read more.
 - [CTA banner](cta-banner.md) (CtaBanner): The closing call to action of a page, on a card with a soft light travelling around its edge, aligned to the start or centred.
