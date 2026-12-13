@@ -437,6 +437,12 @@ Moments of motion: confetti, reveal effects.
 
 Whole page sections built from components: an app shell and sidebar, dashboard panels, sign in and sign up, settings, a planner, a records table, a chat panel, plus the parts to build more.
 
+- [Sign in steps](sign-in-steps.md) (SignInSteps): A passwordless sign-in card that asks for an email, then a one-time code, then welcomes the person back, with passkey and SSO shortcuts.
+- [Passkey login](passkey-login.md) (PasskeyLogin): A centred login page that leads with a passkey, falls back to an emailed code or SSO, and switches between sign in and sign up.
+- [Sign up card](sign-up-card.md) (SignUpCard): A one-card registration form with name, email and password checks, a terms box and a welcome state once the account exists.
+- [Painted login](painted-login.md) (PaintedLogin): An editorial login card over a generated painting, with a large serif headline, two quiet fields and an arrow that appears once both are filled.
+- [Empty scenes](empty-scenes.md) (EmptyScenes): One animated drawing for four empty states, no results, offline, caught up and not found, whose shapes morph as the scene or its action changes.
+- [Not found](not-found.md) (NotFound): A 404 page with the code drawn five ways, scrambling, magnetic, spotlight, a fanned deck or a terminal, plus a title and ways back.
 - [App shell](app-shell.md) (AppShell): Sidebar with search, sections of links and the signed-in person; a breadcrumb header with actions; a content area that scrolls.
 - [Approval with run history](approval-with-history.md) (ApprovalWithHistory): An agent's request for permission next to the steps its run took. The decision is written into the history.
 - [Sales KPI row](sales-kpi-row.md) (SalesKpiRow): Four headline numbers, each with a trend line and its change against the last period. Four, two or one across by the row's width.
