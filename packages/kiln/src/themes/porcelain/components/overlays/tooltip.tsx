@@ -57,6 +57,8 @@ const GAP = 4; // trigger to the tip's point, or to the bubble when there is no 
 const TIP = 6; // how far the tip stands out of the bubble
 const EDGE = 8; // kept free at the viewport edge
 const GRACE = 120; // ms the pointer has to cross from the trigger onto the bubble
+// A caller's absolute, fixed or sticky (in `className`) replaces the wrapper's own `relative`.
+const POSITIONED = /(?:^|\s)(?:absolute|fixed|sticky)(?=\s|$)/;
 /** The bubble's edge the tip sits on, for each side the bubble lands on. */
 const EDGE_OF = { top: "bottom", bottom: "top", left: "right", right: "left" } as const;
 
@@ -192,7 +194,7 @@ export function Tooltip({
   const from = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, ...towardAnchor(side, 4) };
 
   return (
-    <span ref={refs.setReference} {...getReferenceProps()} className={`relative inline-flex ${className}`}>
+    <span ref={refs.setReference} {...getReferenceProps()} className={`${POSITIONED.test(className) ? "" : "relative "}inline-flex ${className}`}>
       {trigger}
       <AnimatePresence>
         {open && host.root && (

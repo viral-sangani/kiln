@@ -5,11 +5,11 @@
  * Also from beUI (https://github.com/starc007/ui-components), components/motion/button/base.tsx @ 76c1804. Copyright (c) 2026 Saurabh Chauhan.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
  * Also: a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`; `ripple`
- * spreads a soft ripple from where the pointer pressed.
+ * spreads a soft ripple from where the pointer pressed; a label can truncate, and a screen-reader-only one adds no gap.
  */
 "use client";
 
-import type { ComponentProps, ReactNode } from "react";
+import { isValidElement, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
@@ -103,7 +103,9 @@ export function Button({
   const reduce = useReduceMotion();
   const [ripples, spawnRipple, dropRipple] = useRipples(ripple && !reduce);
   const s = SIZES[size];
-  const hasLabel = children !== undefined && children !== null && children !== false && children !== "";
+  // Text for screen readers alone is out of flow: it needs no label box, so it adds no gap beside the icon.
+  const unseen = isValidElement<{ className?: string }>(children) && /(?:^|\s)sr-only(?=\s|$)/.test(children.props.className ?? "");
+  const hasLabel = !unseen && children !== undefined && children !== null && children !== false && children !== "";
   const pop = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.5 };
   const shown = { opacity: 1, scale: 1 };
 
@@ -157,9 +159,10 @@ export function Button({
         </span>
       )}
       {/* An icon-only button has no label box: an empty one would still take the gap and push the icon off centre. */}
-      {(hasLabel || trailingIcon || (shortcut && shortcut.length > 0)) && (
+      {hasLabel || trailingIcon || (shortcut && shortcut.length > 0) ? (
         <motion.span
-          className="inline-flex items-center gap-[inherit]"
+          // min-w-0, so a label given `truncate` shortens inside a narrow button instead of spilling out of it.
+          className="inline-flex min-w-0 items-center gap-[inherit]"
           initial={false}
           animate={{ opacity: loading && !leadingIcon ? 0 : 1 }}
           transition={{ duration: 0.15 }}
@@ -180,7 +183,9 @@ export function Button({
             </kbd>
           )}
         </motion.span>
-      )}
+      ) : unseen ? (
+        children
+      ) : null}
       <AnimatePresence>
         {loading && !leadingIcon && (
           <motion.span key="cover" className={`absolute inset-0 grid place-items-center ${s.icon}`} initial={pop} animate={shown} exit={pop} transition={spring}>

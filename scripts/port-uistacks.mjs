@@ -226,6 +226,10 @@ const OVERRIDES = {
     ],
     // A caller's aria-busy (Action button's pending state) is kept: the button's own came after the spread and won.
     ["      aria-busy={loading || undefined}\n", "      aria-busy={loading || rest[\"aria-busy\"] || undefined}\n"],
+    ["import type { ComponentProps, ReactNode } from \"react\";\n", "import { isValidElement, type ComponentProps, type ReactNode } from \"react\";\n"],
+    ["  const hasLabel = children !== undefined && children !== null && children !== false && children !== \"\";\n", "  // Text for screen readers alone is out of flow: it needs no label box, so it adds no gap beside the icon.\n  const unseen = isValidElement<{ className?: string }>(children) && /(?:^|\\s)sr-only(?=\\s|$)/.test(children.props.className ?? \"\");\n  const hasLabel = !unseen && children !== undefined && children !== null && children !== false && children !== \"\";\n"],
+    ["      {(hasLabel || trailingIcon || (shortcut && shortcut.length > 0)) && (\n        <motion.span\n          className=\"inline-flex items-center gap-[inherit]\"\n", "      {hasLabel || trailingIcon || (shortcut && shortcut.length > 0) ? (\n        <motion.span\n          // min-w-0, so a label given `truncate` shortens inside a narrow button instead of spilling out of it.\n          className=\"inline-flex min-w-0 items-center gap-[inherit]\"\n"],
+    ["        </motion.span>\n      )}\n      <AnimatePresence>\n        {loading && !leadingIcon && (\n", "        </motion.span>\n      ) : unseen ? (\n        children\n      ) : null}\n      <AnimatePresence>\n        {loading && !leadingIcon && (\n"],
   ],
   // Contrast fix: with Kiln's lighter amber, the Light letter (70% hue into ink) fell to 4.0:1 on its tile. The letter
   // now uses the hue's -ink token in both modes: 4.9:1 or better at any signal hue.
@@ -802,10 +806,14 @@ const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([ty
       "            onClick={(e) => pick(s.mode, e.currentTarget)}\n",
     ],
   ],
+  "text-entry/textarea.tsx": [
+    ["    if (!el || !autoGrow) return;\n    el.style.height = \"auto\";\n    const cs = getComputedStyle(el);\n    const max = parseFloat(cs.lineHeight) * maxRows + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);\n    el.style.height = `${Math.min(el.scrollHeight, max)}px`;\n    el.style.overflowY = el.scrollHeight > max ? \"auto\" : \"hidden\";\n  }, [current, autoGrow, maxRows, rows]);\n", "    if (!el || !autoGrow) return;\n    const fit = () => {\n      el.style.height = \"auto\";\n      // Not laid out (a closed dialog, a hidden tab): it keeps its rows, and is measured when it shows.\n      if (!el.scrollHeight) return;\n      const cs = getComputedStyle(el);\n      const max = parseFloat(cs.lineHeight) * maxRows + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);\n      el.style.height = `${Math.min(el.scrollHeight, max)}px`;\n      el.style.overflowY = el.scrollHeight > max ? \"auto\" : \"hidden\";\n    };\n    fit();\n    if (typeof ResizeObserver === \"undefined\") return;\n    // A new width wraps the text differently. The height is ours, so only the width is worth a new measure.\n    let width = el.offsetWidth;\n    const watch = new ResizeObserver(() => {\n      if (el.offsetWidth === width) return;\n      width = el.offsetWidth;\n      fit();\n    });\n    watch.observe(el);\n    return () => watch.disconnect();\n  }, [current, autoGrow, maxRows, rows]);\n"],
+  ],
 };
 
 /** Behaviour changes, added to the file's header so a reader of the source sees them. */
 const NOTES = {
+  "text-entry/textarea.tsx": "auto-grow measures again when the field is first shown or changes width, so it no longer shrinks to one line inside a closed dialog.",
   "overlays/popover.tsx":
     "with `portal`, the panel mounts in the open modal dialog that holds the trigger, so it stays clickable there, and the trigger's wrapper takes no box; `padding` and `anchor` props; with reduced motion it leaves at once.",
   "text-entry/search-input.tsx": "the Recent rows' remove control is pointer-only (accessibility fix, see the comment there).",
@@ -817,7 +825,7 @@ const NOTES = {
   "choice/filter-chips.tsx": "a space between the label and the count, so a chip's name reads \"Open 4\" (accessibility fix). `maxVisible` folds the rest behind a \"+N more\" chip that opens them in a cascade, while the row's height follows.",
   "text-entry/input.tsx": "the clear button catches pointers over 32 px, and a clearable search field hides the browser's own clear glyph.",
   "actions/button.tsx":
-    "a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`; `ripple` spreads a soft ripple from where the pointer pressed.",
+    "a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`; `ripple` spreads a soft ripple from where the pointer pressed; a label can truncate, and a screen-reader-only one adds no gap.",
   "actions/icon-button.tsx": "a position utility in `className` (absolute, fixed or sticky) replaces the button's own `relative`.",
   "marketing/cta-banner.tsx":
     'a centered layout (`align="center"`) and fine print under the buttons (`note`), from Arc (https://github.com/kuratlielia/uiarc), registry/blocks/cta-section/cta-section.tsx @ 8302b52. Copyright (c) 2026 Elia Kuratli.',

@@ -3,6 +3,8 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/text-entry/textarea.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: auto-grow measures again when the field is first shown or changes width, so it no longer shrinks to one line
+ * inside a closed dialog.
  */
 "use client";
 
@@ -95,11 +97,26 @@ export function Textarea({
   useLayoutEffect(() => {
     const el = inner.current;
     if (!el || !autoGrow) return;
-    el.style.height = "auto";
-    const cs = getComputedStyle(el);
-    const max = parseFloat(cs.lineHeight) * maxRows + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-    el.style.height = `${Math.min(el.scrollHeight, max)}px`;
-    el.style.overflowY = el.scrollHeight > max ? "auto" : "hidden";
+    const fit = () => {
+      el.style.height = "auto";
+      // Not laid out (a closed dialog, a hidden tab): it keeps its rows, and is measured when it shows.
+      if (!el.scrollHeight) return;
+      const cs = getComputedStyle(el);
+      const max = parseFloat(cs.lineHeight) * maxRows + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      el.style.height = `${Math.min(el.scrollHeight, max)}px`;
+      el.style.overflowY = el.scrollHeight > max ? "auto" : "hidden";
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    // A new width wraps the text differently. The height is ours, so only the width is worth a new measure.
+    let width = el.offsetWidth;
+    const watch = new ResizeObserver(() => {
+      if (el.offsetWidth === width) return;
+      width = el.offsetWidth;
+      fit();
+    });
+    watch.observe(el);
+    return () => watch.disconnect();
   }, [current, autoGrow, maxRows, rows]);
 
   const filled = variant === "filled" && !readOnly;
