@@ -13,6 +13,7 @@ Search words: feature comparison, us vs them, competitor table, versus page, fea
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { Button } from "@kiln/ui/glass";
 import {
   ComparisonTable,

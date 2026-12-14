@@ -13,6 +13,7 @@ Search words: loading reveal, skeleton, AI generating, shimmer, content placehol
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, ContentResolve, type ResolveOrder } from "@kiln/ui/glass";

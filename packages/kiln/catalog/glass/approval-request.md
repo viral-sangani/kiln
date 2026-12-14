@@ -13,6 +13,7 @@ Search words: human in the loop, permission prompt, tool call approval, consent,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { ApprovalRequest, Button, type ApprovalRequestProps, type ApprovalStatus } from "@kiln/ui/glass";

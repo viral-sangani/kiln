@@ -13,6 +13,7 @@ Search words: page title, app header, project header, toolbar, sticky page heade
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { AvatarStack, Badge } from "@kiln/ui/glass";

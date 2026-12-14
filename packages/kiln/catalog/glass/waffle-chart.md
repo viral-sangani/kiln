@@ -13,6 +13,7 @@ Search words: unit chart, square pie, grid chart, share of total, parts of a who
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { WaffleChart } from "@kiln/ui/glass";

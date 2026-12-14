@@ -13,6 +13,7 @@ Search words: column chart, stacked bar chart, horizontal bar chart, histogram, 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { BarChart } from "@kiln/ui/glass";

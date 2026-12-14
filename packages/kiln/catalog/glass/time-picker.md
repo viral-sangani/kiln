@@ -13,6 +13,7 @@ Search words: time picker, time select, clock, appointment slots, hour minute, A
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { TimePicker } from "@kiln/ui/glass";

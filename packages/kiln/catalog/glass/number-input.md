@@ -13,6 +13,7 @@ Search words: number field, stepper, numeric input, spin button, increment, quan
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { NumberInput } from "@kiln/ui/glass";

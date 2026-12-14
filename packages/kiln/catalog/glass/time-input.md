@@ -13,6 +13,7 @@ Search words: time picker, time field, schedule, hour and minute, AM PM, reminde
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { TimeInput, formatTime } from "@kiln/ui/glass";

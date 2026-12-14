@@ -13,6 +13,7 @@ Search words: money input, price, amount, currency, payments, formatted number.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { CurrencyInput } from "@kiln/ui/glass";

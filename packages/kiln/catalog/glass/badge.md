@@ -13,6 +13,7 @@ Search words: badge, tag, label, status pill, chip, count, status badge, loading
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Badge, Button, type BadgeTone } from "@kiln/ui/glass";

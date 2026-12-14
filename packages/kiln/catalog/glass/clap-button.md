@@ -13,6 +13,7 @@ Search words: applause, clap, kudos, medium style claps, reaction counter, hold 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { ClapButton } from "@kiln/ui/glass";

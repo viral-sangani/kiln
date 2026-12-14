@@ -13,6 +13,7 @@ Search words: read more, show more, line clamp, truncate text, collapsible text,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { ExpandableText } from "@kiln/ui/glass";
 
 const tile = "w-full rounded-panel bg-panel p-5 shadow-resting";

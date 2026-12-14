@@ -36,6 +36,7 @@ import { useControllableState } from "../../../../core/state.js";
 import { useLayerHost } from "../../../../core/layer.js";
 import { useModal } from "../../../../core/modal.js";
 import { RollingText } from "../../../../core/containers.js";
+import { useSkin } from "../../../../core/skin.js";
 
 export type CardVariant = "raised" | "outlined" | "muted";
 export type CardSize = "sm" | "md";
@@ -226,12 +227,15 @@ export function Card({
     : null;
   const context: CardContextValue = { size, side: "card", hovered, interactive, reduce, quickLook };
   const v = VARIANTS[variant];
+  // A theme that draws its material (Liquid Glass) puts it here, under the content.
+  const skin = useSkin("card", variant);
   const Root = motion[as] as typeof motion.div;
 
   return (
     <CardContext.Provider value={context}>
       <Root
         {...rest}
+        {...skin?.host}
         ref={setRef as Ref<HTMLDivElement>}
         onPointerDown={press}
         onPointerEnter={enter}
@@ -243,6 +247,7 @@ export function Card({
         style={{ ...style, ...(interactive ? { y, scale } : null), opacity: away && !reduce ? 0 : style?.opacity }}
         className={`relative isolate flex min-w-0 flex-col overflow-hidden rounded-panel text-ink transition-[box-shadow,background-color] duration-200 ${v.rest} ${ROOT_SIZE[size]} ${interactive ? `cursor-pointer ${v.lift} ${focusWithin}` : ""} ${selected ? "ring-2 ring-signal" : ""} ${className}`}
       >
+        {skin?.layer}
         {children}
       </Root>
       {hasDetails &&

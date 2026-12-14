@@ -13,6 +13,7 @@ Search words: virtualized table, spreadsheet, editable table, infinite scroll ta
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Badge, DataGrid, type DataGridColumn, type DataGridInsertPosition } from "@kiln/ui/glass";

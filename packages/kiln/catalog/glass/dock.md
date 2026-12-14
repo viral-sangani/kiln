@@ -13,6 +13,7 @@ Search words: app dock, macos dock, launcher, icon bar, floating nav, magnify.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useState } from "react";

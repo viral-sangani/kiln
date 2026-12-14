@@ -13,6 +13,7 @@ Search words: checkbox, tick box, indeterminate, select all, multi-select, optio
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Checkbox, type CheckedState } from "@kiln/ui/glass";

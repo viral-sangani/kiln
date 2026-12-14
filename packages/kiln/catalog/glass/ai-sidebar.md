@@ -13,6 +13,7 @@ Search words: file tree, resource tree, drag and drop tree, project explorer, ch
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { AiSidebar, type AiSidebarItem } from "@kiln/ui/glass";

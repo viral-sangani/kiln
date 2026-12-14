@@ -13,6 +13,7 @@ Search words: aspect ratio, ratio box, media frame, 16:9, image container, respo
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { AspectRatio, SegmentedControl, type SegmentedControlOption } from "@kiln/ui/glass";

@@ -61,6 +61,7 @@ import {
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
 import { claimEscape, useLayerHost, type LayerHost } from "../../../../core/layer.js";
+import { useSkin } from "../../../../core/skin.js";
 import { ariaKeyShortcuts, originOf, placementOf, towardAnchor } from "../../../../core/menus.js";
 import { useControllableState } from "../../../../core/state.js";
 import { KbdCombo } from "../data-display/kbd.js";
@@ -509,6 +510,16 @@ function Surface({ floating, floatingProps, nested, entries, width, className = 
   const present = useIsPresent();
   const { refs, floatingStyles, context, placement } = floating;
   const from = store.reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, ...towardAnchor(placement, 4) };
+  // A theme that draws its material (Liquid Glass) puts it here. The panel is then its host, so its rows scroll in a
+  // box of their own inside it (the material must not scroll with them), and it hears when the panel moves.
+  const skin = useSkin("menu", "float");
+  const panel = useRef<HTMLDivElement>(null);
+  const moved = skin?.moved;
+  const { transform, top, left } = floatingStyles;
+  useLayoutEffect(() => {
+    if (moved && panel.current) moved(panel.current);
+  }, [moved, transform, top, left]);
+  const rows = "flex-col gap-0.5 overflow-y-auto overscroll-contain p-1.5";
   return (
     // No focus guards: Safari gives them an unnamed button role. Tab is handled by the menu itself (see MenuRoot).
     // A submenu mounts inside its parent's portal, so it paints above the parent.
@@ -521,14 +532,26 @@ function Surface({ floating, floatingProps, nested, entries, width, className = 
           className={`z-50 flex outline-none ${store.host.dark ? "dark" : ""} ${present ? "" : "pointer-events-none"}`}
         >
           <motion.div
+            {...skin?.host}
+            ref={panel}
             initial={from}
             animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
             exit={store.reduce ? { opacity: 0, transition: { duration: 0 } } : { ...from, scale: 0.98, transition: { duration: 0.12 } }}
             transition={store.reduce ? { duration: durations.fast } : { ...springs.snap, opacity: { duration: durations.fast } }}
+            onAnimationStart={moved && (() => panel.current && moved(panel.current))}
             style={{ transformOrigin: originOf(placement), width }}
-            className={`flex min-w-52 max-w-full flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-menu bg-float p-1.5 text-left shadow-floating ${className}`}
+            className={`flex min-w-52 max-w-full rounded-menu bg-float text-left shadow-floating ${skin ? "flex-col overflow-hidden" : rows} ${className}`}
           >
-            <Entries entries={entries} />
+            {skin ? (
+              <>
+                {skin.layer}
+                <div className={`flex min-h-0 flex-1 ${rows}`}>
+                  <Entries entries={entries} />
+                </div>
+              </>
+            ) : (
+              <Entries entries={entries} />
+            )}
           </motion.div>
         </div>
       </FloatingFocusManager>

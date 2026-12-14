@@ -53,6 +53,8 @@ export interface ThemeMeta {
   bestFor: string[];
   look: Record<string, string>;
   modes: string[];
+  /** An export of the theme's components entry that a project renders once around the app, when its look needs one. */
+  wrapper?: string;
   /** Tokens meant to be turned per project, such as the accent hue. */
   dials: { token: string; default: string; about: string }[];
   /** How to style your own markup so it matches the theme: which utilities to use for pages, cards, text, colour and motion. */

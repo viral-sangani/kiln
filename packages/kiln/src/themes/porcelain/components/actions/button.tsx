@@ -14,6 +14,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 import { useRipples } from "../../../../core/buttons.js";
+import { useSkin } from "../../../../core/skin.js";
 
 export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "destructive";
 export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
@@ -101,6 +102,8 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const reduce = useReduceMotion();
+  // A theme that draws its material (Liquid Glass) puts it here; it then answers the press itself.
+  const skin = useSkin("button", variant, disabled);
   const [ripples, spawnRipple, dropRipple] = useRipples(ripple && !reduce);
   const s = SIZES[size];
   // Text for screen readers alone is out of flow: it needs no label box, so it adds no gap beside the icon.
@@ -112,6 +115,7 @@ export function Button({
   return (
     <motion.button
       {...rest}
+      {...skin?.host}
       type={type}
       disabled={disabled}
       aria-busy={loading || rest["aria-busy"] || undefined}
@@ -125,10 +129,11 @@ export function Button({
         onPointerDown?.(e);
       }}
       // Keep whileTap mounted: removing it mid-press (Enter starts loading) would leave the button scaled down.
-      whileTap={reduce ? undefined : { scale: disabled || loading ? 1 : 0.97 }}
+      whileTap={reduce || skin ? undefined : { scale: disabled || loading ? 1 : 0.97 }}
       transition={spring}
       className={`${POSITIONED.test(className) ? "" : "relative "}isolate inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-medium tracking-[-0.006em] outline-none transition-[box-shadow,color,opacity] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:transition-opacity before:duration-150 focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-[0.45] data-[loading]:pointer-events-none ${s.box} ${shape === "pill" ? "rounded-full" : s.round} ${VARIANTS[variant]} ${className}`}
     >
+      {skin?.layer}
       {ripples.length > 0 && (
         <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
           {ripples.map((r) => (

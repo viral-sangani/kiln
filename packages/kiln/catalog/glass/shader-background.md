@@ -13,6 +13,7 @@ Search words: shader, WebGL background, mesh gradient, animated gradient, hero b
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import {

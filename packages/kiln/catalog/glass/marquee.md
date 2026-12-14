@@ -13,6 +13,7 @@ Search words: marquee, logo cloud, ticker, infinite scroll, carousel strip, logo
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { Marquee } from "@kiln/ui/glass";
 import { Anchor, Gem, Hexagon, Leaf, Mountain, Sun, Waves } from "lucide-react";
 

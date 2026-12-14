@@ -1,9 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
+import { ownImports, scopeCss, stageScope } from "./src/styles/scope-css.ts";
 
 // By default the playground runs on the package source for instant reloads. KILN_FROM=dist builds it
 // against the compiled package instead, the way an app installs it.
@@ -62,8 +63,30 @@ const thirdPartyNotices = (): Plugin => ({
   transformIndexHtml: () => [{ tag: "link", attrs: { rel: "license", href: "/third-party-notices.txt" }, injectTo: "head" }],
 });
 
+// `virtual:kiln-stage/<theme>.css`: a theme's own stylesheets (tokens.css, material.css ...), scoped to the
+// playground's preview stages, so the shell stays Porcelain and the theme shows only where a preview is
+// (src/styles/scope-css.ts). Read from the package as it resolves, so KILN_FROM=dist scopes the compiled files.
+const STAGE_PREFIX = "virtual:kiln-stage/";
+const kilnStages = (): Plugin => ({
+  name: "kiln-stages",
+  enforce: "pre",
+  resolveId(id) {
+    if (id.startsWith(STAGE_PREFIX) && id.endsWith(".css")) return `\0${id}`;
+  },
+  async load(id) {
+    if (!id.startsWith(`\0${STAGE_PREFIX}`)) return;
+    const theme = id.slice(STAGE_PREFIX.length + 1, -".css".length);
+    const styles = await this.resolve(`@kiln/ui/${theme}/styles.css`);
+    if (!styles) this.error(`kiln-stages: no stylesheet for the theme "${theme}".`);
+    const stylesPath = styles.id.split("?")[0];
+    const files = ownImports(readFileSync(stylesPath, "utf8")).map((file) => join(dirname(stylesPath), file));
+    files.forEach((file) => this.addWatchFile(file));
+    return files.map((file) => scopeCss(readFileSync(file, "utf8"), stageScope(theme))).join("\n");
+  },
+});
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), thirdPartyNotices()],
+  plugins: [kilnStages(), react(), tailwindcss(), thirdPartyNotices()],
   // The playground puts every component on one page, so its single chunk is large on purpose. Apps that import
   // a few components get only those: the package is one ES module per component.
   build: { chunkSizeWarningLimit: 4000 },

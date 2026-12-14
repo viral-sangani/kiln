@@ -13,6 +13,7 @@ Search words: activity rings, radial progress, goals, concentric rings, progress
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { RingStats } from "@kiln/ui/glass";
 
 export default function RingStatsExample() {

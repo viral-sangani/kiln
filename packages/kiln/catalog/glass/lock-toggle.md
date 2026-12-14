@@ -13,6 +13,7 @@ Search words: padlock, lock button, unlock, read only, protect, freeze, aspect r
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { LockToggle } from "@kiln/ui/glass";

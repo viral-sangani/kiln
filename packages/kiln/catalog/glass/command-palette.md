@@ -13,6 +13,7 @@ Search words: cmdk, command menu, spotlight, quick open, kbar, cmd k, omnibar.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button } from "@kiln/ui/glass";

@@ -13,6 +13,7 @@ Search words: agent run, approval, run log, timeline, audit trail, human in the 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { ApprovalWithHistory } from "@kiln/ui/glass/blocks";
 
 export default function ApprovalDemo() {

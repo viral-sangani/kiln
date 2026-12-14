@@ -13,6 +13,7 @@ Search words: reveal on scroll, animate on scroll, AOS, in view, fade in, scroll
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useRef } from "react";

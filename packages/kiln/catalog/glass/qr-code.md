@@ -13,6 +13,7 @@ Search words: QR code, qrcode, barcode, scan to join, invite code, share link.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import {

@@ -13,6 +13,7 @@ Search words: stacked notifications, notification cards, ios notifications, acti
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { NotificationStack, type NotificationStackItem } from "@kiln/ui/glass";
 import { CalendarClock, CreditCard, GitPullRequest, MessageSquare } from "lucide-react";
 

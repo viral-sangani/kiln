@@ -13,6 +13,7 @@ Search words: split pane, resizable, splitter, panel group, divider, react-resiz
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { ResizablePanel, ResizablePanels } from "@kiln/ui/glass";
 import { Archive, Inbox, Send } from "lucide-react";
 

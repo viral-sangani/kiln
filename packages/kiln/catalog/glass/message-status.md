@@ -13,6 +13,7 @@ Search words: read receipt, delivery status, double tick, seen, message ticks, w
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, MessageStatus, type MessageStatusValue } from "@kiln/ui/glass";

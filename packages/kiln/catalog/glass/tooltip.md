@@ -13,6 +13,7 @@ Search words: tooltip, hint, hover text, help text, shortcut hint.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { IconButton, Tooltip } from "@kiln/ui/glass";

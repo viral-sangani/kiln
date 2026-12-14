@@ -13,6 +13,7 @@ Search words: setup checklist, getting started, todo list, progress tracker, fir
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { OnboardingChecklist, type OnboardingChecklistStep } from "@kiln/ui/glass";
 
 /* Onboarding checklist: setting up a new workspace. One action fails once, to show the error. */

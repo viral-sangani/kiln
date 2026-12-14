@@ -13,6 +13,7 @@ Search words: customers, top customers, repeat rate, average order value, ecomme
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { CustomerSummary } from "@kiln/ui/glass/blocks";
 
 export default function CustomerSummaryExample() {

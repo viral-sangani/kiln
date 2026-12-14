@@ -13,6 +13,7 @@ Search words: conversion funnel, sales funnel, pipeline chart, drop-off, checkou
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { FunnelChart } from "@kiln/ui/glass";
 
 // Funnel chart: the online store's checkout, November 2026.

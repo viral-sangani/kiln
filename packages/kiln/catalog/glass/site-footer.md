@@ -13,6 +13,7 @@ Search words: footer, page footer, sitemap links, newsletter footer, marketing f
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { SegmentedControl } from "@kiln/ui/glass";

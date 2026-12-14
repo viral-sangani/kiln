@@ -13,6 +13,7 @@ Search words: pagination, pager, page numbers, rows per page, table footer, next
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Pagination } from "@kiln/ui/glass";

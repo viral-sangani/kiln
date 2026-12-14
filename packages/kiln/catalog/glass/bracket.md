@@ -13,6 +13,7 @@ Search words: tournament bracket, knockout bracket, playoff bracket, elimination
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Bracket, type BracketMatch, type BracketRound } from "@kiln/ui/glass";

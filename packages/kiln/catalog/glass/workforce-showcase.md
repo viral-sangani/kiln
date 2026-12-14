@@ -13,6 +13,7 @@ Search words: AI agents, agent cards, team section, hero section, AI workforce, 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, toast } from "@kiln/ui/glass";

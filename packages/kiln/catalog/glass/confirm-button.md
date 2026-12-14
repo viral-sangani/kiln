@@ -13,6 +13,7 @@ Search words: delete button, inline confirmation, are you sure, confirm morph, u
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { ConfirmButton } from "@kiln/ui/glass";

@@ -13,6 +13,7 @@ Search words: CI, pipeline, pass rate, flaky builds, build times, devops dashboa
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { BuildHealth } from "@kiln/ui/glass/blocks";
 
 export default function BuildHealthExample() {

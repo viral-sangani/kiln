@@ -13,6 +13,7 @@ Search words: blog index, articles, posts grid, news page, journal, magazine lay
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { Button } from "@kiln/ui/glass";
 import { BlogGrid, type BlogGridPost } from "@kiln/ui/glass/blocks";
 import { Compass, Layers, PenLine, Rss, Ruler, Sparkles, Timer, Users, type LucideIcon } from "lucide-react";

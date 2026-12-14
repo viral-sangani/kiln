@@ -13,6 +13,7 @@ Search words: meter, dial, speedometer, radial gauge, progress arc, KPI gauge, t
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Gauge } from "@kiln/ui/glass";

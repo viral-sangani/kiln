@@ -13,6 +13,7 @@ Search words: revenue chart, sales over time, compare periods, this month vs las
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { RevenueCard } from "@kiln/ui/glass/blocks";

@@ -13,6 +13,7 @@ Search words: card, panel, section card, delta, trend, sparkline, KPI tile, dash
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { Delta, Panel, Sparkline } from "@kiln/ui/glass/blocks";
 
 const SIGNUPS = [72, 75, 71, 80, 84, 79, 88, 86, 91, 95, 90, 98, 101, 104];

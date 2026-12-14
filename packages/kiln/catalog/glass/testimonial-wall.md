@@ -13,6 +13,7 @@ Search words: testimonials, reviews, social proof, quotes, marquee, customer lov
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { TestimonialWall, type WallQuote } from "@kiln/ui/glass";
 
 // ─── Testimonial wall ───────────────────────────────────────────────────────────────────────────

@@ -13,6 +13,7 @@ Search words: sparkle, particle burst, celebration, delight, pop effect, click e
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Checkbox, ClickBurst } from "@kiln/ui/glass";

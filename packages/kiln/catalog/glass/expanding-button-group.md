@@ -13,6 +13,7 @@ Search words: message actions, hover toolbar, icon toolbar, expanding labels, ro
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { ExpandingButtonGroup, type ExpandingButtonGroupItem } from "@kiln/ui/glass";
 import { Archive, Clock, Reply, Trash2 } from "lucide-react";
 

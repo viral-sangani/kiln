@@ -13,6 +13,7 @@ Search words: newsletter, email capture, subscribe, mailing list, signup form, i
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { NewsletterSignup } from "@kiln/ui/glass";

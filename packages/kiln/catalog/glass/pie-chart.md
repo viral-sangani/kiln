@@ -13,6 +13,7 @@ Search words: pie graph, rounded pie, share of total, proportion chart, traffic 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { PieChart, type PieChartSlice } from "@kiln/ui/glass";

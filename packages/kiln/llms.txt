@@ -10,13 +10,14 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 - Styles, once, in the root stylesheet right after Tailwind: `@import "tailwindcss";` then `@import "@kiln/ui/<theme>/styles.css";`.
 - Components: `import { Button } from "@kiln/ui/<theme>";`. Blocks: `@kiln/ui/<theme>/blocks`. Motion springs and `useReduceMotion`: `@kiln/ui`.
 - Dark mode: the `dark` class on `<html>`.
+- Liquid Glass only: render `<GlassSurfaces>` (`import { GlassSurfaces } from "@kiln/ui/glass";`) once at the app root, around everything, and put `bg-page text-ink min-h-dvh` on `<body>`. Without it there is no WebGL glass, only the CSS look.
 - Before writing any UI, look for it here. `kiln search "<what you need>"` ranks matches; `kiln show <name>` prints one item's props, defaults and a working example (also in `catalog/<theme>/<slug>.md`). `kiln tokens` lists the utilities for your own markup.
 - Style your own markup only with token utilities (`bg-panel`, `text-ink-muted`, `border-line`, `rounded-panel`, `shadow-resting`, `text-body`...), never raw colours, and follow the theme's rules in `catalog/<theme>/README.md`.
 
 ## Themes
 
 - `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 241 components and 51 blocks. Rules and tokens: catalog/porcelain/README.md.
-- `glass` Liquid Glass: Translucent, light-bending product UI: frosted glass panels that blur and saturate a softly lit backdrop, lit edges, deep cool shadows and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 241 components and 51 blocks. Rules and tokens: catalog/glass/README.md.
+- `glass` Liquid Glass: Translucent, light-bending product UI: buttons, cards, menus, popovers and dialogs of real WebGL glass that bend, frost and tint the backdrop at their rounded rims and swell on springs under the pointer, over frosted panels, lit edges and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 241 components and 51 blocks. Rules and tokens: catalog/glass/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -304,7 +305,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### Blocks (`@kiln/ui/porcelain/blocks`)
 
-- analytics-dashboard (AnalyticsDashboard): A full analytics page with a collapsible sidebar, headline metric cards, a traffic chart with a time range control and a filterable, sortable campaigns table.
+- analytics-dashboard (AnalyticsDashboard): A full analytics page with a collapsible sidebar, headline metric cards, a traffic chart with a time range control and a sortable campaigns table that searches by name, channel, owner and status.
 - sign-in-steps (SignInSteps): A passwordless sign-in card that asks for an email, then a one-time code, then welcomes the person back, with passkey and SSO shortcuts.
 - passkey-login (PasskeyLogin): A centred login page that leads with a passkey, falls back to an emailed code or SSO, and switches between sign in and sign up.
 - sign-up-card (SignUpCard): A one-card registration form with name, email and password checks, a terms box and a welcome state once the account exists.
@@ -358,7 +359,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ## Liquid Glass: `@kiln/ui/glass`
 
-292 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
+292 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
 
 ## Core: `@kiln/ui`
 

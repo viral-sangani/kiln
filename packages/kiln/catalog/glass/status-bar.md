@@ -13,6 +13,7 @@ Search words: uptime bar, status page, uptime history, incident timeline, health
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { StatusBar, type StatusBarDatum } from "@kiln/ui/glass";
 
 /* Status bar: the public API's last 90 days, one bar a day, ending Dec 11 2026. */

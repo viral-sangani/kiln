@@ -13,6 +13,7 @@ Search words: sankey diagram, flow diagram, alluvial chart, user journey, budget
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { SankeyChart, type SankeyChartLink, type SankeyChartNode } from "@kiln/ui/glass";

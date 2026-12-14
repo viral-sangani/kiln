@@ -13,6 +13,7 @@ Search words: smooth scroll, anchor link, jump to section, scroll into view, ski
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useId, useRef } from "react";

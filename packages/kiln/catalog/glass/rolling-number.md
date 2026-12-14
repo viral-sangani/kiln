@@ -13,6 +13,7 @@ Search words: animated number, counter, odometer, number ticker, count up, delta
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, RollingNumber } from "@kiln/ui/glass";

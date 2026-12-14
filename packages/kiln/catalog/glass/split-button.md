@@ -13,6 +13,7 @@ Search words: split button, dropdown button, menu button, button group, more act
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { SplitButton, type SplitButtonAction } from "@kiln/ui/glass";

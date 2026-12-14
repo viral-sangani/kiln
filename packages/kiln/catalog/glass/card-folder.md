@@ -13,6 +13,7 @@ Search words: credit card, wallet, payment card, card details, reveal, debit car
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { CardFolder, IconButton } from "@kiln/ui/glass";
 import { EllipsisVertical } from "lucide-react";
 

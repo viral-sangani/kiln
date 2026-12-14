@@ -13,6 +13,7 @@ Search words: waitlist, early access, beta signup, referral, share link, positio
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { WaitlistForm } from "@kiln/ui/glass";

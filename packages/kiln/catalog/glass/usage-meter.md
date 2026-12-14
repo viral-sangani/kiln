@@ -13,6 +13,7 @@ Search words: quota, storage bar, plan usage, stacked progress, capacity, limit,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { SegmentedControl, UsageMeter, type UsageMeterSegment } from "@kiln/ui/glass";

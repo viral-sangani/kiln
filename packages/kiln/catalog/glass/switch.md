@@ -13,6 +13,7 @@ Search words: toggle, switch, on off, settings toggle, preference.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Switch } from "@kiln/ui/glass";

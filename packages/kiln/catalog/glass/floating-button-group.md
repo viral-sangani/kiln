@@ -13,6 +13,7 @@ Search words: toolbar, floating toolbar, selection toolbar, action bar, canvas c
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { FloatingButtonGroup, type FloatingButtonGroupItem } from "@kiln/ui/glass";

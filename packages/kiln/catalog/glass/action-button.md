@@ -13,6 +13,7 @@ Search words: async button, stateful button, submit button, save button, loading
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { ActionButton } from "@kiln/ui/glass";

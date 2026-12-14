@@ -13,6 +13,7 @@ Search words: magnetic button, cursor follow, hover attraction, playful CTA, poi
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, Magnetic } from "@kiln/ui/glass";

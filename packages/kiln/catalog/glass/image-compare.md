@@ -13,6 +13,7 @@ Search words: before after, comparison slider, image slider, reveal, diff, juxta
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { ImageCompare } from "@kiln/ui/glass";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */

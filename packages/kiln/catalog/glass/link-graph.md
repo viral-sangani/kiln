@@ -13,6 +13,7 @@ Search words: network graph, force graph, node link diagram, site map, backlinks
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { LinkGraph, type LinkGraphLink, type LinkGraphNode } from "@kiln/ui/glass";
 
 /* Link graph: how the pages of a product's help centre link to each other. */

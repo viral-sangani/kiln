@@ -13,6 +13,7 @@ Search words: books, reading list, library, spines, 3d, covers.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Bookshelf, type BookshelfBook } from "@kiln/ui/glass";

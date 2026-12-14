@@ -13,6 +13,7 @@ Search words: token usage, context window, token counter, usage ring, context li
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button } from "@kiln/ui/glass";

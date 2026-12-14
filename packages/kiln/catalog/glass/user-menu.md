@@ -13,6 +13,7 @@ Search words: account menu, profile menu, avatar dropdown, user dropdown, sign o
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { UserMenu, type UserMenuItem } from "@kiln/ui/glass";

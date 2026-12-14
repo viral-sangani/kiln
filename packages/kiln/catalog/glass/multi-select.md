@@ -8,11 +8,12 @@ A field for picking several options, shown as removable chips, with search, sele
 import { MultiSelect } from "@kiln/ui/glass";
 ```
 
-Search words: multi select, multiselect, tags select, chips select, checkbox list, multiple choice dropdown, token picker.
+Search words: multi select, multiselect, tags select, chips select, checkbox list, multiple choice dropdown, token picker, assignee picker, people picker, user picker, pick multiple people.
 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useState } from "react";

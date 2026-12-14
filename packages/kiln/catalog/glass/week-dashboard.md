@@ -13,6 +13,7 @@ Search words: my work, personal dashboard, issues assigned to me, my issues, spr
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useState } from "react";

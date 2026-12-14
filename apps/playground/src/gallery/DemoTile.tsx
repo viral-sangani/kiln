@@ -1,10 +1,13 @@
 import { ArrowUpRight } from "lucide-react";
-import type { Demo } from "../demos";
+import { themeFromUrl, type Demo } from "../demos";
 import { hrefOf } from "./route";
+import { stageProps } from "./stage";
+import { StageSkin } from "./StageSkin";
 
 /**
  * One live demo on a tile, as on the category pages and the hidden #/all page. Its id, "<category>-<slug>", is what
- * `pnpm shoot --demos` looks for; the name links to the component's own page.
+ * `pnpm shoot --demos` looks for; the name links to the component's own page. The tile is the shell's (Porcelain);
+ * the box the demo renders in is a stage in the page's theme (gallery/stage.ts).
  */
 export function DemoTile({ demo, headingLevel = 3 }: { demo: Demo; headingLevel?: 2 | 3 }) {
   const span = demo.span === "full" ? "md:col-span-2 2xl:col-span-3" : demo.span === "wide" ? "md:col-span-2" : "";
@@ -22,8 +25,8 @@ export function DemoTile({ demo, headingLevel = 3 }: { demo: Demo; headingLevel?
           <ArrowUpRight aria-hidden strokeWidth={1.75} className="size-3.5 text-ink-faint transition-colors group-hover/title:text-ink" />
         </a>
       </Heading>
-      <div className={`@container relative flex min-h-48 flex-1 rounded-nested bg-backdrop ${block ? "p-2 sm:p-4" : "items-center justify-center p-4 sm:p-8"}`}>
-        <div className={`w-full min-w-0 ${block ? "" : "flex justify-center"}`}>{demo.render()}</div>
+      <div {...stageProps(themeFromUrl())} className={`@container relative flex min-h-48 flex-1 rounded-nested bg-backdrop ${block ? "p-2 sm:p-4" : "items-center justify-center p-4 sm:p-8"}`}>
+        <div className={`w-full min-w-0 ${block ? "" : "flex justify-center"}`}><StageSkin theme={themeFromUrl().id}>{demo.render()}</StageSkin></div>
       </div>
     </article>
   );

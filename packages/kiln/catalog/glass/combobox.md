@@ -13,6 +13,7 @@ Search words: select, dropdown, autocomplete, typeahead, searchable select, pick
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Combobox, type ComboboxGroup } from "@kiln/ui/glass";

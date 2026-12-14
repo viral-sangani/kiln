@@ -13,6 +13,7 @@ Search words: subscribe button, follow toggle, connect, add friend, unfollow, so
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Avatar, FollowButton } from "@kiln/ui/glass";

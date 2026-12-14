@@ -13,6 +13,7 @@ Search words: calendar, month view, date grid, day picker, react-day-picker, boo
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Calendar } from "@kiln/ui/glass";

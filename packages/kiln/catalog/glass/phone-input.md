@@ -13,6 +13,7 @@ Search words: phone number, telephone, country code, E.164, mobile number.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, PhoneInput } from "@kiln/ui/glass";

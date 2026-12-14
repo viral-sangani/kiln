@@ -16,6 +16,7 @@ import { X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useModal, useModalState, useScrollEdges, type ModalTrigger } from "../../../../core/modal.js";
+import { useSkin } from "../../../../core/skin.js";
 import { IconButton } from "../actions/icon-button.js";
 
 export type DialogSize = "sm" | "md" | "lg";
@@ -196,6 +197,9 @@ function DialogFrame({
     pressedBackdrop.current = false;
   };
   const hasBody = children !== undefined && children !== null && children !== false;
+  // A theme that draws its material (Liquid Glass) puts it in the panel, and follows the panel's entrance and exit.
+  const skin = useSkin("dialog", "panel");
+  const moved = skin?.moved;
 
   return (
     <dialog
@@ -224,13 +228,16 @@ function DialogFrame({
       />
       <div className="absolute inset-0 flex items-center justify-center p-4 sm:p-6" onPointerDown={down} onClick={click}>
         <motion.div
+          {...skin?.host}
           ref={panel}
           initial={from}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={leave}
           transition={enter}
+          onAnimationStart={moved && (() => panel.current && moved(panel.current))}
           className={`group/panel relative flex max-h-full w-full flex-col overflow-hidden rounded-panel-lg bg-panel text-left text-body leading-5 text-ink shadow-floating dark:bg-float ${SIZES[size]} ${className}`}
         >
+          {skin?.layer}
           <header
             className={`shrink-0 border-b border-transparent px-5 pt-5 transition-colors duration-150 group-data-[scrolled]/panel:border-line-soft sm:px-6 sm:pt-6 ${hasBody ? "pb-4" : "pb-2"} ${showClose ? "pr-14 sm:pr-16" : ""}`}
           >

@@ -13,6 +13,7 @@ Search words: LLM costs, token usage, prompt caching, AI spend, savings, cache h
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { PromptCache } from "@kiln/ui/glass/blocks";
 
 export default function PromptCacheExample() {

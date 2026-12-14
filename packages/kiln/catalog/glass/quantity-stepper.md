@@ -13,6 +13,7 @@ Search words: quantity, stepper, cart, plus minus, counter, remove item.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, QuantityStepper } from "@kiln/ui/glass";

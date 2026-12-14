@@ -13,6 +13,7 @@ Search words: punch card, hour by day heatmap, time of day heatmap, traffic heat
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { HourHeatmap, type HourHeatmapPoint } from "@kiln/ui/glass";
 
 /* Hour heatmap: visits to a shop's website each hour; the hours after 3:40 pm on December 12, 2026 are its forecast. */

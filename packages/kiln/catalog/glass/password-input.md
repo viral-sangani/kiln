@@ -13,6 +13,7 @@ Search words: password, show password, strength meter, sign up, password rules, 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import {

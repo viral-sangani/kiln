@@ -13,6 +13,7 @@ Search words: filters, chips, tags, toggle group, facets, pill filters, chip gro
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { FilterChips, type FilterChipOption } from "@kiln/ui/glass";

@@ -13,6 +13,7 @@ Search words: create menu, grid menu, morphing menu, new item menu, quick add, l
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useState } from "react";

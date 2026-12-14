@@ -13,6 +13,7 @@ Search words: cookie banner, gdpr, consent manager, privacy preferences, cmp, on
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, CookieConsent, type CookieConsentValue } from "@kiln/ui/glass";

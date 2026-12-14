@@ -13,6 +13,7 @@ Search words: sidebar, dual sidebar, icon rail, navigation rail, collections sid
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Avatar, IconButton } from "@kiln/ui/glass";

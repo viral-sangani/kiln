@@ -13,6 +13,7 @@ Search words: expanding card, disclosure card, summary card, details card, morph
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { ExpandableCard } from "@kiln/ui/glass";
 import { HardDrive } from "lucide-react";
 

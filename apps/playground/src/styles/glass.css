@@ -1,14 +1,47 @@
-/* The playground in the Liquid Glass theme: Tailwind, the theme's stylesheet, then the playground's own page styles.
-   Only the chosen theme's entry loads (see src/demos/index.ts), so nothing here reaches Porcelain or the originals. */
+/* The playground in the Liquid Glass theme. The shell (header, navigation, pages, tiles) stays Porcelain, plain and
+   neutral, in every theme; Liquid Glass shows only inside the previews. main.tsx adds `virtual:kiln-stage/glass.css`:
+   Glass's tokens.css and material.css, scoped to [data-kiln-stage="glass"] stages and the layers they open (see
+   src/styles/scope-css.ts). Only the chosen theme's entry loads (see src/demos/index.ts), so nothing here reaches
+   ?theme=porcelain or the originals. */
 @import "tailwindcss";
-@import "@kiln/ui/glass/styles.css";
+@import "@kiln/ui/porcelain/styles.css";
 @import "./base.css";
 
+/* Liquid Glass's components re-export Porcelain's, so Porcelain's sources (brought by its styles.css) cover them. */
 @source "../";
 @source not "../originals";
 
 /*
- * The stage needs no styles here: glass is only visible over colour, and the theme paints its ambient washes
- * (--kiln-glass-ambient, Light and Dark) on every `bg-backdrop` and `bg-page` surface, which is what the previews sit
- * on. The component page adds `bg-none` while an original library's preview is shown, so originals get a flat stage.
+ * The stage glass sits on. Glass is only visible over something: a flat colour shows neither the blur nor the
+ * refraction. So the stage paints a quiet scene in the theme's own colours (Light and Dark come with the tokens):
+ * three soft washes of light, a fine dot grid and a few hairline rings, whose sharp edges are what the glass bends and
+ * frosts. Behind text it stays inside the range Glass's tokens are checked over (tokens.css: L >= 0.70 in Light,
+ * <= 0.45 in Dark). Only the stage itself gets it; panels and blocks inside keep the theme's own ambient light.
  */
+[data-kiln-stage="glass"] {
+  --stage-dot: color-mix(in oklch, var(--kiln-ink) 13%, transparent);
+  --stage-ring: color-mix(in oklch, var(--kiln-ink) 9%, transparent);
+  color: var(--kiln-ink);
+  background-color: var(--kiln-backdrop);
+  background-image:
+    radial-gradient(circle at 82% 26%, transparent 0 56px, var(--stage-ring) 56px 57px, transparent 57px 96px, var(--stage-ring) 96px 97px, transparent 97px 140px, var(--stage-ring) 140px 141px, transparent 141px),
+    radial-gradient(circle, var(--stage-dot) 0.8px, transparent 1.3px),
+    radial-gradient(36% 52% at 12% 16%, color-mix(in oklch, var(--kiln-signal) 34%, transparent), transparent 72%),
+    radial-gradient(30% 46% at 90% 20%, color-mix(in oklch, var(--kiln-ai) 26%, transparent), transparent 72%),
+    radial-gradient(42% 58% at 58% 104%, color-mix(in oklch, var(--kiln-viz-3) 30%, transparent), transparent 74%),
+    radial-gradient(24% 34% at 32% 64%, color-mix(in oklch, var(--kiln-viz-2) 16%, transparent), transparent 70%);
+  background-size:
+    auto,
+    14px 14px,
+    auto,
+    auto,
+    auto,
+    auto;
+}
+
+/* The system draws the colours: the scene goes, as the theme's own ambient light does. */
+@media (forced-colors: active) {
+  [data-kiln-stage="glass"] {
+    background-image: none;
+  }
+}

@@ -13,6 +13,7 @@ Search words: navbar, top navigation, mega menu, marketing header, website nav, 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { SegmentedControl } from "@kiln/ui/glass";

@@ -13,6 +13,7 @@ Search words: command menu, cmdk, spotlight search, AI agents, inline command pa
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import {
   WorkforceCommand,
   type WorkforceCommandGroup,

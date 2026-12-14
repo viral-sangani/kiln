@@ -13,6 +13,7 @@ Search words: empty state, no results, zero state, error state, blank slate, fir
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, EmptyState, type EmptyStateProps, type EmptyStateVariant } from "@kiln/ui/glass";

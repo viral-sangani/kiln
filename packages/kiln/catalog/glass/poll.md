@@ -13,6 +13,7 @@ Search words: vote, survey, poll results, quick poll, voting, twitter poll, soci
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Poll, type PollOption } from "@kiln/ui/glass";

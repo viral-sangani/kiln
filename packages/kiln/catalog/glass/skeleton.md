@@ -13,6 +13,7 @@ Search words: skeleton, loading placeholder, shimmer, content loader, ghost.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Avatar, Badge, Checkbox, Skeleton, SkeletonLayout, type BadgeTone } from "@kiln/ui/glass";

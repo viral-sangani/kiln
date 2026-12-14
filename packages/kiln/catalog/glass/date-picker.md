@@ -13,6 +13,7 @@ Search words: date picker, datepicker, date input, date field, calendar popover,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { DatePicker } from "@kiln/ui/glass";

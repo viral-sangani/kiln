@@ -13,6 +13,7 @@ Search words: slot machine, odometer, flip text, rolling text, price change, tex
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useState } from "react";

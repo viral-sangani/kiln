@@ -13,6 +13,7 @@ Search words: json tree, object inspector, api response viewer, react-json-view,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useState } from "react";

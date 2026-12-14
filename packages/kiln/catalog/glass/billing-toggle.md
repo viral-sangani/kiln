@@ -13,6 +13,7 @@ Search words: pricing toggle, monthly yearly, annual billing, billing period, pl
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { BillingToggle, BillingTogglePrice, Button, type BillingToggleOption } from "@kiln/ui/glass";

@@ -13,6 +13,7 @@ Search words: sticky CTA, floating signup, email capture, scroll-triggered, bott
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, StickySignup } from "@kiln/ui/glass";

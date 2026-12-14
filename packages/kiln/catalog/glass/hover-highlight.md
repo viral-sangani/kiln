@@ -13,6 +13,7 @@ Search words: hover background, shared layout, sliding highlight, magic hover, n
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { HoverHighlight } from "@kiln/ui/glass";

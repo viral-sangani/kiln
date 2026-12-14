@@ -13,6 +13,7 @@ Search words: tags input, multiple emails, recipients, token input, invite peopl
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, ChipInput, type ChipInputSuggestion } from "@kiln/ui/glass";

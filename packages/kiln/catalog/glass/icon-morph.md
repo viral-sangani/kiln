@@ -13,6 +13,7 @@ Search words: animated icon, hamburger to close, play pause, icon transition, li
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { IconButton, IconMorph, type IconMorphName } from "@kiln/ui/glass";

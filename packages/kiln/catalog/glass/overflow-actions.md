@@ -13,6 +13,7 @@ Search words: more actions, overflow menu, kebab, action group, expandable butto
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useState } from "react";

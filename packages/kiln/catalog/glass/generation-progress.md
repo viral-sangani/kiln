@@ -13,6 +13,7 @@ Search words: AI job status, streaming output, progress, queue position, stages,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, GenerationProgress, type GenerationStatus } from "@kiln/ui/glass";

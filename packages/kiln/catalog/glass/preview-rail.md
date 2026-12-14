@@ -13,6 +13,7 @@ Search words: table of contents, scroll spy, section nav, minimap, page outline,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useState } from "react";

@@ -830,7 +830,7 @@ export const choiceDemos: Demo[] = [
     category: "choice",
     origin: "ported",
     summary: "A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.",
-    keywords: ["multi select", "multiselect", "tags select", "chips select", "checkbox list", "multiple choice dropdown", "token picker"],
+    keywords: ["multi select", "multiselect", "tags select", "chips select", "checkbox list", "multiple choice dropdown", "token picker", "assignee picker", "people picker", "user picker", "pick multiple people"],
     render: () => <MultiSelectDemo />,
   },
   {

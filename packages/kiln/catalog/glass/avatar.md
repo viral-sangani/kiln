@@ -13,6 +13,7 @@ Search words: avatar, profile picture, user image, initials, presence, online st
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Avatar, AvatarGroup, Button, type AvatarStatus } from "@kiln/ui/glass";

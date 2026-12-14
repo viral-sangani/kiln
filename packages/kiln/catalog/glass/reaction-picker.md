@@ -13,6 +13,7 @@ Search words: like button, react, emoji picker, facebook reactions, reaction tra
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { ReactionPicker } from "@kiln/ui/glass";

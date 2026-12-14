@@ -13,6 +13,7 @@ Search words: changelog, release notes, what's new, version history, updates.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { ChangelogEntry } from "@kiln/ui/glass";
 
 export default function ChangelogEntryExample() {

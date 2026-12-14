@@ -13,6 +13,7 @@ Search words: ai image, generating, text to image, loading image, diffusion, pla
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, ImageGeneration, type ImageGenerationStatus } from "@kiln/ui/glass";

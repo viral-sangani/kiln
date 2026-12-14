@@ -9,6 +9,9 @@ import { FullScreen, trapTab, useMovable } from "./full-screen";
 import { countLabel, neighbours } from "./meta";
 import { setMode, useMode, type Mode } from "./mode";
 import { hrefOf } from "./route";
+import { stageProps } from "./stage";
+import { StageSkin } from "./StageSkin";
+import { ThemeControl } from "./ThemeControl";
 
 /*
  * The Blocks page (#/blocks): one block at a time, wide and live, picked from a group (Featured, Dashboards, Sidebar,
@@ -187,6 +190,7 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
                       { value: "mobile", label: "Mobile, 390 px", icon: <Smartphone />, hideLabel: true },
                     ]}
                   />
+                  <ThemeControl theme={theme} />
                   <ModeToggle />
                   <IconButton size="sm" variant="ghost" aria-label="Reload the preview" onClick={() => setRun((n) => n + 1)}>
                     <RotateCcw strokeWidth={1.75} />
@@ -215,12 +219,15 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
               {/* The preview stays mounted while the code shows, so what someone typed or opened is still there after. */}
               <div
                 data-testid="block-stage"
+                {...stageProps(theme)}
                 hidden={view !== "preview"}
                 className={`overflow-auto rounded-nested bg-backdrop p-2 sm:p-4 ${expanded ? "min-h-0 flex-1" : "min-h-[32rem]"}`}
               >
                 <div data-testid="block-frame" data-viewport={viewport} className={`mx-auto min-w-0 ${FRAME[viewport]}`}>
                   <div key={`${block.slug}-${run}`} className="@container w-full min-w-0">
-                    <PreviewBoundary name={block.name}>{block.render()}</PreviewBoundary>
+                    <PreviewBoundary name={block.name}>
+                      <StageSkin theme={theme.id}>{block.render()}</StageSkin>
+                    </PreviewBoundary>
                   </div>
                 </div>
               </div>

@@ -13,6 +13,7 @@ Search words: grouped bar chart, clustered bars, multi-series, comparison chart,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { GroupedBar } from "@kiln/ui/glass";

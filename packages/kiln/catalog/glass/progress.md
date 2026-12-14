@@ -13,6 +13,7 @@ Search words: progress bar, loader, steps, progress ring, percent complete, inde
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, Progress } from "@kiln/ui/glass";

@@ -13,6 +13,7 @@ Search words: sparkline, mini chart, inline chart, trend line, micro chart, tiny
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { SparklineChart } from "@kiln/ui/glass";
 
 // Bar chart: revenue by month, stacked, with refunds below zero.

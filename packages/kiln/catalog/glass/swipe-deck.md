@@ -13,6 +13,7 @@ Search words: tinder cards, card stack, swipe cards, triage, like or pass, flash
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { SwipeDeck, type SwipeDeckDecision } from "@kiln/ui/glass";

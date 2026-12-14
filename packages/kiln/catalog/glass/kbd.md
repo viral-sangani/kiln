@@ -13,6 +13,7 @@ Search words: keyboard shortcut, kbd, hotkey, key cap, keys.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Kbd, KbdCombo } from "@kiln/ui/glass";

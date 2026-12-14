@@ -13,6 +13,7 @@ Search words: hero, landing page, above the fold, headline, jumbotron, product s
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { AnnouncementPill, Badge, SegmentedControl } from "@kiln/ui/glass";

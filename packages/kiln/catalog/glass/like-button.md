@@ -13,6 +13,7 @@ Search words: heart button, favorite, favourite, reaction, like toggle, love but
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { LikeButton } from "@kiln/ui/glass";

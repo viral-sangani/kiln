@@ -13,6 +13,7 @@ Search words: register, registration, onboarding, create account, signup wizard,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { SignUp, type SignUpPlan } from "@kiln/ui/glass/blocks";

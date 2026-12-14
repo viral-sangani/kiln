@@ -13,6 +13,7 @@ Search words: icon button, toolbar button, toggle button, glyph, unread dot, squ
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { IconButton } from "@kiln/ui/glass";

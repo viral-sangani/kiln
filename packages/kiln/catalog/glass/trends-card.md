@@ -13,6 +13,7 @@ Search words: percent change chart, metrics trends, year over year, growth lines
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { TrendsCard, type TrendsCardSeries } from "@kiln/ui/glass/blocks";

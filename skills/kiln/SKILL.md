@@ -19,9 +19,17 @@ Kiln is the user's personal component SDK for side projects. Use it instead of w
 
 1. Pick the theme with `kiln themes`: match the project's look and purpose (Porcelain: calm, opaque product UI; Liquid Glass: translucent panels over a vivid backdrop). If it is unclear, ask the user.
 2. Run `kiln install <theme>` in the project root. It packs Kiln into `vendor/`, installs it (adding `motion` and `lucide-react` if the project does not declare them), records the theme in package.json, imports the theme's stylesheet right after Tailwind, and adds a Kiln section to AGENTS.md (or CLAUDE.md). Kiln needs React 19 and Tailwind CSS 4. Commit `vendor/`, because deploys install from it.
-3. Import components from `@kiln/ui/<theme>`, page blocks from `@kiln/ui/<theme>/blocks`, and `springs` and `useReduceMotion` from `@kiln/ui`.
-4. Style your own markup only with Kiln's token utilities (`bg-page`, `bg-panel`, `text-ink`, `text-ink-muted`, `border-line`, `rounded-panel`, `shadow-resting`, `text-body`...). Never use hex, rgb or palette classes such as `bg-gray-100`. Dark mode is the `dark` class on `<html>`.
-5. To update Kiln in a project, run `kiln install` there again. To switch between Porcelain and Liquid Glass, run `kiln install <other theme>` and change the imports from `@kiln/ui/<old>` to `@kiln/ui/<new>`; names and props stay.
+3. Liquid Glass only: wrap the app once, at its root (Next.js: around `{children}` in `app/layout.tsx`), and put `bg-page text-ink min-h-dvh` on `<body>`. `kiln install` does not edit app code, so do this yourself. Without it, buttons, cards, menus and dialogs keep a frosted CSS look instead of the WebGL glass the gallery shows.
+
+   ```tsx
+   import { GlassSurfaces } from "@kiln/ui/glass";
+
+   <GlassSurfaces>{children}</GlassSurfaces>
+   ```
+
+4. Import components from `@kiln/ui/<theme>`, page blocks from `@kiln/ui/<theme>/blocks`, and `springs` and `useReduceMotion` from `@kiln/ui`.
+5. Style your own markup only with Kiln's token utilities (`bg-page`, `bg-panel`, `text-ink`, `text-ink-muted`, `border-line`, `rounded-panel`, `shadow-resting`, `text-body`...). Never use hex, rgb or palette classes such as `bg-gray-100`. Dark mode is the `dark` class on `<html>`.
+6. To update Kiln in a project, run `kiln install` there again. To switch between Porcelain and Liquid Glass, run `kiln install <other theme>`, change the imports from `@kiln/ui/<old>` to `@kiln/ui/<new>` (names and props stay), and add or remove `GlassSurfaces`.
 
 ## When Kiln lacks something
 

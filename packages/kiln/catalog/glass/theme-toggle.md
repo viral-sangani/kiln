@@ -13,6 +13,7 @@ Search words: dark mode, light mode, theme switcher, appearance, color scheme, s
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { ThemeToggle, type ThemeMode, type ThemeToggleTransition } from "@kiln/ui/glass";

@@ -13,6 +13,7 @@ Search words: drag to change number, scrubber, design tool input, number slider,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useState } from "react";

@@ -13,6 +13,7 @@ Search words: sidebar, side nav, navigation, nav menu, team switcher, collapsibl
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { IconButton } from "@kiln/ui/glass";

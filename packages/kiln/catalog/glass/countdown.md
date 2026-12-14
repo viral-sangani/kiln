@@ -13,6 +13,7 @@ Search words: countdown timer, launch timer, time remaining, sale ends, clock, d
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Countdown } from "@kiln/ui/glass";

@@ -13,6 +13,7 @@ Search words: top banner, promo bar, site-wide notice, hello bar, sale banner, n
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { AnnouncementBar, Button, SegmentedControl, type AnnouncementBarMessage } from "@kiln/ui/glass";

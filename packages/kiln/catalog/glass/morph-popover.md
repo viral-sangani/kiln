@@ -13,6 +13,7 @@ Search words: popover, share menu, flyout, dropdown panel, reveal, clip path, po
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, Input, MorphPopover, Switch } from "@kiln/ui/glass";

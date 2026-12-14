@@ -13,6 +13,7 @@ Search words: empty state, zero state, no results, offline, inbox zero, illustra
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { EmptyScenes, type EmptyScenesScene } from "@kiln/ui/glass/blocks";
 
 // Stands in for a network call in these examples. A signal lets a cancelled passkey prompt stop waiting.

@@ -13,6 +13,7 @@ Search words: steps, progress steps, wizard, multi-step form, checkout progress,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, Stepper, type StepperStep } from "@kiln/ui/glass";

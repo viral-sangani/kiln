@@ -553,13 +553,23 @@ function tokensMarkdown(tokens) {
 
 /** How a theme that wears another theme's components says so. */
 const sharedNote = (theme) =>
-  `${theme.base.count} of its items are ${theme.base.name}'s implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet.`;
+  `${theme.base.count} of its items are ${theme.base.name}'s implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet${theme.wrapper ? `, and adding or removing \`<${theme.wrapper}>\`` : ""}.`;
+
+/** The import of a theme's root wrapper (theme.json "wrapper"). */
+const wrapperImport = (theme) => `import { ${theme.wrapper} } from "${theme.imports.components}";`;
+
+/** The first line of an example whose theme needs a root wrapper, so copied code does not lose the theme's look. */
+const wrapperComment = (theme) => (theme.wrapper ? `// ${theme.name}: render <${theme.wrapper}> once, around your whole app. ${wrapperImport(theme)}\n` : "");
 
 function themeMarkdown(theme, categories, items, tokens) {
   const out = [`# ${theme.name}`, "", theme.summary, "", `Best for: ${theme.bestFor.join("; ")}.`, ""];
   if (theme.base) out.push(sharedNote(theme), "");
   out.push("## Look", "", ...Object.entries(theme.look).map(([k, v]) => `- **${k[0].toUpperCase()}${k.slice(1)}**: ${v}`), "");
   out.push("## Setup", "", "In the root stylesheet, right after Tailwind:", "", fence("css", `@import "tailwindcss";\n@import "${theme.imports.styles}";`), "");
+  if (theme.wrapper) {
+    out.push(`Wrap the app once, at its root, or the components keep their CSS look without ${theme.name}'s WebGL glass. Put \`bg-page text-ink min-h-dvh\` on \`<body>\`, so the glass has light to bend.`, "");
+    out.push(fence("tsx", `${wrapperImport(theme)}\n\n<${theme.wrapper}>\n  <App />\n</${theme.wrapper}>`), "");
+  }
   out.push(
     fence("tsx", `import { Button } from "${theme.imports.components}";\nimport { Panel } from "${theme.imports.blocks}";\nimport { springs, useReduceMotion } from "@kiln/ui";`),
     "",
@@ -595,6 +605,7 @@ function llmsTxt(pkg, themes, categories, items, core, tokens) {
     "- Styles, once, in the root stylesheet right after Tailwind: `@import \"tailwindcss\";` then `@import \"@kiln/ui/<theme>/styles.css\";`.",
     "- Components: `import { Button } from \"@kiln/ui/<theme>\";`. Blocks: `@kiln/ui/<theme>/blocks`. Motion springs and `useReduceMotion`: `@kiln/ui`.",
     "- Dark mode: the `dark` class on `<html>`.",
+    ...themes.filter((t) => t.wrapper).map((t) => `- ${t.name} only: render \`<${t.wrapper}>\` (\`${wrapperImport(t)}\`) once at the app root, around everything, and put \`bg-page text-ink min-h-dvh\` on \`<body>\`. Without it there is no WebGL glass, only the CSS look.`),
     "- Before writing any UI, look for it here. `kiln search \"<what you need>\"` ranks matches; `kiln show <name>` prints one item's props, defaults and a working example (also in `catalog/<theme>/<slug>.md`). `kiln tokens` lists the utilities for your own markup.",
     "- Style your own markup only with token utilities (`bg-panel`, `text-ink-muted`, `border-line`, `rounded-panel`, `shadow-resting`, `text-body`...), never raw colours, and follow the theme's rules in `catalog/<theme>/README.md`.",
     "",
@@ -767,7 +778,7 @@ for (const id of themeIds) {
             .replaceAll(new RegExp(`@kiln/ui/${demo.from}(?![\\w-])`, "g"), `@kiln/ui/${id}`)
             .replaceAll(new RegExp(`\\b${themes.find((t) => t.id === demo.from).name}\\b`, "g"), theme.name)
       : (text) => text;
-    const example = reword(demo.example);
+    const example = `${wrapperComment(theme)}${reword(demo.example)}`;
     const api = moduleApi(code, names);
     if (!api.exports.values.length) fail(`${fromRoot(code)} exports no components or values`);
     const origin = demo.origin === "ported" ? (api.provenance ?? "ported (see the theme's sources)") : "original Kiln work";

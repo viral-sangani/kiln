@@ -13,6 +13,7 @@ Search words: CTA, hero button, get started, expanding arrow, animated button, l
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { ArrowButton } from "@kiln/ui/glass";
 
 export default function ArrowButtonDemo() {

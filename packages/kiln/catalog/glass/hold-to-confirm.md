@@ -13,6 +13,7 @@ Search words: press and hold, long press, hold button, destructive confirm, hold
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, HoldToConfirm } from "@kiln/ui/glass";

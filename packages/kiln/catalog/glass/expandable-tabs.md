@@ -13,6 +13,7 @@ Search words: tab bar, bottom navigation, morphing tabs panel, expanding tabs, m
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { Avatar } from "@kiln/ui/glass";
 import { ExpandableTabs, type ExpandableTabsItem } from "@kiln/ui/glass";
 import { Bell, Home, Search, User } from "lucide-react";

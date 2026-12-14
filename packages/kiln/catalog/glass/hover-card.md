@@ -13,6 +13,7 @@ Search words: hover card, profile preview, link preview, user card, mention prev
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { HoverCard, HoverCardProfile } from "@kiln/ui/glass";
 import { MapPin, Star } from "lucide-react";
 

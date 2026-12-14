@@ -13,6 +13,7 @@ Search words: feedback form, send feedback, bug report, suggestion box, floating
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { FeedbackWidget, Switch } from "@kiln/ui/glass";

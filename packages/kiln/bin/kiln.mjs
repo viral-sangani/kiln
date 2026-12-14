@@ -153,6 +153,12 @@ const words = (text) =>
     .filter(Boolean)
     .map(stem);
 
+/**
+ * Words of a sentence that rarely name a component ("confirm before deleting something"). They score where they hit,
+ * as "before" does for an image comparison, but an item loses nothing for missing them.
+ */
+const FILLER = new Set(words("anything before can need please should some something that thing this user want when"));
+
 /** How well an item matches a query: names count most, then keywords, export names, summary and category. */
 function score(item, query) {
   const q = words(query).filter((w) => !STOP.has(w));
@@ -160,6 +166,8 @@ function score(item, query) {
   const phrase = q.join(" ");
   const nameWords = [...new Set([...words(item.name), ...words(item.slug)])];
   const exportNames = [...item.exports.values, ...item.exports.types].map((e) => e.toLowerCase());
+  // Whole words of what the item exports, not substrings, and not type names: "map" is no part of BrandLogoMap's job.
+  const exportWords = new Set(item.exports.values.flatMap((e) => words(e.replace(/([a-z0-9])([A-Z])/g, "$1 $2"))));
   const keywordPhrases = item.keywords.map((k) => words(k).join(" "));
   const keywordWords = [...new Set(keywordPhrases.flatMap((k) => k.split(" ")))];
   const summaryWords = new Set(words(item.summary));
@@ -172,20 +180,22 @@ function score(item, query) {
     else if (k.includes(" ") && ` ${phrase} `.includes(` ${k} `)) total += 14;
   }
   let matched = 0;
-  for (const w of q) {
+  let asked = 0;
+  for (const w of new Set(q)) {
     let hit = 0;
     if (nameWords.includes(w)) hit += 12;
     else if (starts(nameWords, w)) hit += 6;
     if (keywordWords.includes(w)) hit += 7;
     else if (starts(keywordWords, w)) hit += 3;
-    if (w.length > 2 && exportNames.some((e) => e.includes(w))) hit += 4;
+    if (w.length > 2 && (exportWords.has(w) || exportNames.includes(w))) hit += 4;
     if (summaryWords.has(w)) hit += 2;
     if (words(item.category).includes(w)) hit += 8;
     if (hit) matched++;
+    if (hit || !FILLER.has(w)) asked++;
     total += hit;
   }
   // Items that match more of the query's words rank above items that match one word strongly.
-  return total * (matched / q.length);
+  return matched ? total * (matched / asked) : 0;
 }
 
 /** Below this, a top result is a loose match, and Kiln probably lacks the thing. */
@@ -250,6 +260,7 @@ function cmdThemes() {
     say(`  Best for: ${t.bestFor.join("; ")}.`);
     say(`  ${t.counts.components} components, ${t.counts.blocks} blocks. Import from "${t.imports.components}"; styles "${t.imports.styles}".`);
     if (t.base) say(`  Wears ${t.base.name}'s components: ${t.base.count} items with the same names and props.`);
+    if (t.wrapper) say(`  Render <${t.wrapper}> once around the app (kiln setup ${t.id} shows how).`);
     say(`  Look: ${Object.entries(t.look).map(([k, v]) => `${k}: ${v}`).join(" ")}`);
     say();
   }
@@ -365,6 +376,16 @@ function cmdTokens() {
  */
 const LOCAL_CLI = { pnpm: "pnpm exec kiln", npm: "npx --no -- kiln", yarn: "yarn kiln", bun: "bun run kiln" };
 
+/** The import of a theme's root wrapper (theme.json "wrapper"): without it the theme's drawn material is missing. */
+const wrapperImport = (t) => `import { ${t.wrapper} } from "${t.imports.components}";`;
+
+/** What a project does, once, for a theme with a root wrapper. */
+const wrapperStep = (t) => `Wrap the app once, at its root (Next.js: around {children} in app/layout.tsx):
+     ${wrapperImport(t)}
+     <${t.wrapper}>{children}</${t.wrapper}>
+   and put class="bg-page text-ink min-h-dvh" on <body>, so the glass has light to bend. Without the wrapper there is no WebGL
+   glass, only the CSS look. Do not wrap single components or pages again.`;
+
 function agentsNote(t, pm) {
   const cli = LOCAL_CLI[pm];
   return `<!-- kiln:start -->
@@ -373,7 +394,11 @@ function agentsNote(t, pm) {
 This project's UI is built with Kiln (\`@kiln/ui\`), theme **${t.name}**: ${t.summary.charAt(0).toLowerCase()}${t.summary.slice(1)}
 
 - Before building any UI, look in Kiln first: \`${cli} search "<what you need>"\`, then \`${cli} show <name>\` for the props and a working example. The full index is \`node_modules/@kiln/ui/llms.txt\`.
-- Components come from \`${t.imports.components}\`, page blocks from \`${t.imports.blocks}\`, motion helpers from \`@kiln/ui\`.
+- Components come from \`${t.imports.components}\`, page blocks from \`${t.imports.blocks}\`, motion helpers from \`@kiln/ui\`.${
+    t.wrapper
+      ? `\n- The app root is wrapped once in \`<${t.wrapper}>\` (\`${wrapperImport(t)}\`), with \`bg-page text-ink min-h-dvh\` on \`<body>\`. Keep it, or add it if it is missing: without it there is no WebGL glass.`
+      : ""
+  }
 - Style your own markup only with Kiln's token utilities and this theme's rules (\`${cli} tokens\`): no hex, rgb or Tailwind palette colours.
 - Run Kiln's CLI as written here, not as a bare \`npx kiln\`: if this project's copy is missing, that downloads whatever package is called kiln on npm and runs it.
 - Missing something reusable? Add it to Kiln (its repo's AGENTS.md says how), then run \`kiln install\` here, rather than building a one-off in this project.
@@ -385,25 +410,29 @@ function cmdSetup() {
   const theme = chosenTheme({ required: true });
   const t = themeById(theme);
   const pm = projectDir && !insideRepo ? packageManager(projectDir) : "pnpm";
-  say(`Adding Kiln with the ${t.name} theme to a project (React 19, Tailwind CSS 4).
-
-Fastest, if the Kiln repo is on this machine: run \`kiln install ${theme}\` in the project root. It does all of this.
-
-By hand:
-1. Install the package from a tarball (deploys install it from the project's vendor/ folder):
+  const steps = [
+    `Install the package from a tarball (deploys install it from the project's vendor/ folder):
      kiln pack --out vendor && ${pm} ${ADD[pm].join(" ")} ${pm === "yarn" ? "file:" : ""}./vendor/<the .tgz it printed>
    Peers: react and react-dom 19, motion 14, tailwindcss 4 (with @tailwindcss/vite or @tailwindcss/postcss).
    Your code imports motion and lucide-react itself (Kiln's examples do), so declare any the project lacks:
-     ${pm} ${ADD[pm].join(" ")} ${Object.entries(companions()).map(([name, range]) => `"${name}@${range}"`).join(" ")}
-2. In the root stylesheet, right after Tailwind:
+     ${pm} ${ADD[pm].join(" ")} ${Object.entries(companions()).map(([name, range]) => `"${name}@${range}"`).join(" ")}`,
+    `In the root stylesheet, right after Tailwind:
      @import "tailwindcss";
-     @import "${t.imports.styles}";
-3. Record the theme in package.json, so kiln defaults to it here:
-     "kiln": { "theme": "${theme}" }
-4. Dark mode: put the \`dark\` class on <html>.
-5. Tell the next agent. Add this to the project's AGENTS.md (or CLAUDE.md):
+     @import "${t.imports.styles}";`,
+    ...(t.wrapper ? [wrapperStep(t)] : []),
+    `Record the theme in package.json, so kiln defaults to it here:
+     "kiln": { "theme": "${theme}" }`,
+    "Dark mode: put the `dark` class on <html>.",
+    `Tell the next agent. Add this to the project's AGENTS.md (or CLAUDE.md):
 
-${agentsNote(t, pm)}`);
+${agentsNote(t, pm)}`,
+  ];
+  say(`Adding Kiln with the ${t.name} theme to a project (React 19, Tailwind CSS 4).
+
+Fastest, if the Kiln repo is on this machine: run \`kiln install ${theme}\` in the project root. It does ${t.wrapper ? `all of this except step ${steps.indexOf(wrapperStep(t)) + 1}, the wrapper in your own code` : "all of this"}.
+
+By hand:
+${steps.map((step, n) => `${n + 1}. ${step}`).join("\n")}`);
 }
 
 /* Repo-only: pack and install -------------------------------------------------------------------------- */
@@ -540,7 +569,10 @@ function cmdInstall() {
   if (flags.write) {
     const fresh = readJson(join(projectDir, "package.json"));
     const previous = fresh.kiln?.theme;
-    if (previous && previous !== theme) warnings.push(`this project used the ${previous} theme: change imports of "@kiln/ui/${previous}" in its code to "@kiln/ui/${theme}"`);
+    if (previous && previous !== theme) {
+      const dropped = loadCatalog(SELF).themes.find((x) => x.id === previous)?.wrapper;
+      warnings.push(`this project used the ${previous} theme: ${dropped ? `remove <${dropped}> from its root, and ` : ""}change imports of "@kiln/ui/${previous}" in its code to "@kiln/ui/${theme}"`);
+    }
     if (previous !== theme) {
       fresh.kiln = { ...fresh.kiln, theme };
       writeFileSync(join(projectDir, "package.json"), `${JSON.stringify(fresh, null, 2)}\n`);
@@ -580,7 +612,7 @@ function cmdInstall() {
   say(`\nKiln (${t.name}) is set up in ${projectDir}:`);
   for (const d of done) say(`  - ${d}`);
   for (const w of warnings) say(`  ! ${w}`);
-  say(`\nNext: import from "${t.imports.components}", and find things with ${LOCAL_CLI[pm]} search "<need>".`);
+  say(`\nNext: ${t.wrapper ? `\n1. Unless the root already has it: ${wrapperStep(t)}\n2. Then ` : ""}import from "${t.imports.components}", and find things with ${LOCAL_CLI[pm]} search "<need>".`);
 }
 
 function cmdRepo() {

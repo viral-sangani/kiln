@@ -13,6 +13,7 @@ Search words: expandable toolbar, floating toolbar, selection actions, bulk acti
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useState } from "react";

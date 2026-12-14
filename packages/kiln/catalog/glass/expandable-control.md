@@ -13,6 +13,7 @@ Search words: expanding button, removable chip, tag chip, icon toggle, reveal la
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, ExpandableControl, ExpandableControlChip } from "@kiln/ui/glass";

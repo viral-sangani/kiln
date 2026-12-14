@@ -14,6 +14,7 @@ import {
   useEffect,
   useEffectEvent,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -30,6 +31,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { useSkin } from "../../../../core/skin.js";
 import { layerHost } from "../../../../core/layer.js";
 
 const noSubscribe = () => () => {};
@@ -108,6 +110,7 @@ function Arrow({ side, x }: { side: PopoverPlacement; x: number }) {
   return (
     <svg
       aria-hidden
+      data-popover-arrow=""
       width="16"
       height="8"
       viewBox="0 0 16 8"
@@ -344,6 +347,12 @@ export function Popover({
   // With reduced motion it only fades in, and it leaves at once.
   const from = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: top ? 6 : -6 };
   const api: PopoverApi = { close: () => close(true) };
+  // A theme that draws its material (Liquid Glass) puts it in the panel, and hears when the panel moves.
+  const skin = useSkin("popover", "panel");
+  const moved = skin?.moved;
+  useLayoutEffect(() => {
+    if (moved && panel.current) moved(panel.current);
+  }, [moved, pos.left, pos.y, pos.side]);
 
   return (
     // With `portal` the wrapper takes no box (display: contents): the panel is placed from the viewport, and the
@@ -358,6 +367,7 @@ export function Popover({
       <AnimatePresence onExitComplete={restore}>
         {open && (
           <motion.div
+            {...skin?.host}
             ref={panelRef}
             id={id}
             data-popover-panel=""
@@ -371,9 +381,11 @@ export function Popover({
             animate={{ opacity: pos.ready ? 1 : 0, scale: 1, y: 0 }}
             exit={{ ...from, transition: reduce ? { duration: 0 } : { duration: 0.12 } }}
             transition={spring}
+            onAnimationStart={moved && (() => panel.current && moved(panel.current))}
             style={{ width, maxWidth: `calc(100vw - ${EDGE * 2}px)`, left: pos.left, [top ? "bottom" : "top"]: pos.y, transformOrigin: `${pos.arrow}px ${top ? "100%" : "0%"}` }}
             className={`${portal ? `fixed ${pos.dark ? "dark" : ""}` : "absolute"} z-50 rounded-menu bg-panel text-left text-body leading-5 text-ink shadow-floating outline-none dark:bg-float ${className}`}
           >
+            {skin?.layer}
             {arrow && <Arrow side={pos.side} x={pos.arrow} />}
             {(title || description) && (
               <div className={`px-4 pt-4 ${showClose ? "pr-12" : ""}`}>

@@ -13,6 +13,7 @@ Search words: contact form, contact us, support channels, get in touch, office l
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, CopyField, SegmentedControl } from "@kiln/ui/glass";

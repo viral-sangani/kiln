@@ -13,6 +13,7 @@ Search words: image viewer, gallery, photo viewer, fullscreen image, zoom, fancy
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { Lightbox, type LightboxImage } from "@kiln/ui/glass";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */

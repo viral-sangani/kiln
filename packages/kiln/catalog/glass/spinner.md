@@ -13,6 +13,7 @@ Search words: spinner, loader, loading indicator, busy, activity indicator, prog
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { Spinner, type SpinnerVariant } from "@kiln/ui/glass";
 
 /* Spinner: every style, each with its own label. */

@@ -13,6 +13,7 @@ Search words: editable text, click to edit, rename, in-place editing, contentedi
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { InlineEdit } from "@kiln/ui/glass";

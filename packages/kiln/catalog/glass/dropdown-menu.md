@@ -13,6 +13,7 @@ Search words: dropdown, menu button, actions menu, kebab menu, overflow menu, mo
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, IconButton } from "@kiln/ui/glass";

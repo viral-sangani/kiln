@@ -13,6 +13,7 @@ Search words: features section, product tour, feature showcase, tabs with previe
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { FeatureTabs } from "@kiln/ui/glass";
 import { ChartColumn, Keyboard, Palette } from "lucide-react";
 

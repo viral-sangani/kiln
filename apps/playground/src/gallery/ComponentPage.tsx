@@ -9,6 +9,8 @@ import { useMode } from "./mode";
 import { ModeControl } from "./ModeControl";
 import { loadPage } from "./navigate";
 import { hrefOf } from "./route";
+import { stageProps } from "./stage";
+import { StageSkin } from "./StageSkin";
 import { store } from "./store";
 
 type Width = "full" | "phone";
@@ -111,9 +113,12 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
           </div>
         </div>
 
-        {/* The theme's backdrop (Liquid Glass paints colour on it); an original's preview gets it flat, without images. */}
+        {/* Kiln's preview is a stage in the page's theme (gallery/stage.ts): the theme's look applies only inside it, and
+            Liquid Glass paints the scene glass is seen over. An original's preview is not a stage: the shell's flat
+            backdrop, without images. */}
         <div
           data-testid="preview-stage"
+          {...(original ? {} : stageProps(theme))}
           className={`relative flex min-h-96 rounded-nested bg-backdrop ${original ? "bg-none" : ""} ${block ? "p-2 sm:p-4" : "items-center justify-center p-4 sm:p-10"}`}
         >
           <div
@@ -122,7 +127,7 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
               block ? "" : "flex justify-center"
             }`}
           >
-            <PreviewBoundary name={`${lookLabel} preview`}>{original ? <original.Preview dark={mode === "dark"} /> : demo.render()}</PreviewBoundary>
+            <PreviewBoundary name={`${lookLabel} preview`}>{original ? <original.Preview dark={mode === "dark"} /> : <StageSkin theme={theme.id}>{demo.render()}</StageSkin>}</PreviewBoundary>
           </div>
         </div>
 

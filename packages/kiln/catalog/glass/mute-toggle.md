@@ -13,6 +13,7 @@ Search words: sound toggle, volume button, mute button, audio on off, speaker, u
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { MuteToggle } from "@kiln/ui/glass";

@@ -13,6 +13,7 @@ Search words: pie chart, donut, ring chart, share of total, breakdown, proportio
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { DonutChart } from "@kiln/ui/glass";
 
 const usd = (v: number) => `$${Math.round(v).toLocaleString("en-US")}`;

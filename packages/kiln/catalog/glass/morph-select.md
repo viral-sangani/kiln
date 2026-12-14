@@ -13,6 +13,7 @@ Search words: select, dropdown, morphing select, expanding picker, listbox, anim
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { MorphSelect, type MorphSelectGroup, type MorphSelectOption } from "@kiln/ui/glass";

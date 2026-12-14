@@ -4,9 +4,83 @@ Kiln's own code is MIT licensed (see LICENSE). Kiln also contains code from the 
 require that the copyright notice and the permission notice travel with every copy, so this file ships inside
 the `@kiln/ui` package.
 
-The Liquid Glass theme (`src/themes/glass/`) copies no third-party code. Its component and block modules only
-re-export Porcelain's, so the notices below cover them through the Porcelain files they point to; its look
-(tokens and material layer) is original Kiln work.
+The Liquid Glass theme (`src/themes/glass/`) re-exports most of Porcelain's components and blocks, so the notices for
+Porcelain's sources cover them through the files they point to. Its WebGL glass comes from Liquid Glass UI, below.
+Its tokens, its CSS material layer and the skin that puts the glass on Kiln's components (`src/core/skin.tsx`
+and the wrapper code in `liquid/surfaces.tsx`) are original Kiln work.
+
+## Liquid Glass UI: WebGL glass engine (MIT)
+
+- Source: <https://github.com/bilalgursen/liquid-glass>, directory `src/components/liquid-glass/`, commit `ce60ac1`.
+  Site: <https://liquidglass.onemorethink.dev>. The license review is in the repository's
+  `docs/liquid-glass-license-review.md`.
+- Used in: `src/themes/glass/liquid/engine.ts`, `glass-layer.tsx` and `dom-snapshot.ts`, vendored from the upstream
+  files of the same names (each header names Kiln's changes), and `src/themes/glass/liquid/surfaces.tsx`, whose
+  card and control optics are the values of upstream's `glass-card.tsx` and button (the card bends in the engine's
+  `bezel` mode, Glisse's, instead of `radial`).
+- Not included: the other upstream components, the documentation site and its artwork, sponsors' logos, and
+  UI SDK (`@ui-sdk/*`), which the vendored files do not use.
+
+```
+MIT License
+
+Copyright (c) 2026 Bilal Abdullah Gürşen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Projects credited inside the Liquid Glass engine (MIT)
+
+Liquid Glass UI's source says these parts of the engine come from other MIT projects. Their notices travel with it.
+
+- Glisse, <https://github.com/0kzh/glisse>: the bezel bend and the light on its rim (`engine.ts`), and the card's dark
+  tint, frost and saturation (`surfaces.tsx`).
+- Glass HQ liquid-glass 0.0.2, <https://github.com/Glass-HQ/liquid-glass>: the light under the pointer, the pull
+  after a drag, and the motion of a surface that opens (`engine.ts`).
+- Liquid Glass Studio, <https://github.com/iyinchao/liquid-glass-studio>: the fusion of glass shapes that come near
+  each other (`engine.ts`).
+
+```
+MIT License
+
+Copyright (c) 2026 Kelvin Zhang (Glisse)
+Copyright (c) 2026 Glass HQ (liquid-glass)
+Copyright (c) 2024 Charles Yin (Liquid Glass Studio)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## UI Stacks: free components (MIT)
 

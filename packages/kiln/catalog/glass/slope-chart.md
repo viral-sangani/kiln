@@ -13,6 +13,7 @@ Search words: slopegraph, before and after, change between two periods, rank cha
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { SlopeChart } from "@kiln/ui/glass";

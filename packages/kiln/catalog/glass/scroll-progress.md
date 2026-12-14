@@ -13,6 +13,7 @@ Search words: reading progress, progress bar, scroll indicator, scroll bar, read
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useRef } from "react";

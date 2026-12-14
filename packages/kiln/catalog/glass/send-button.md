@@ -13,6 +13,7 @@ Search words: submit button, send message, paper plane, async button, loading bu
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { SendButton, Textarea } from "@kiln/ui/glass";

@@ -13,6 +13,7 @@ Search words: line graph, time series, trend chart, area chart, multi-line chart
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { LineChart } from "@kiln/ui/glass";

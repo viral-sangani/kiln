@@ -1,5 +1,5 @@
-// The playground as a whole: the overview and its "Copy prompt" button, the pages a reader moves between (a category,
-// a component, the tokens), the search that leads to them, a component's one live preview with its looks and its
+// The playground as a whole: the start page and its "Copy prompt" button, the Components index, the pages a reader
+// moves between (a category, a component, the tokens), the search that leads to them, a component's one live preview with its looks and its
 // Light and Dark switch, and axe on each kind of page. The registry of original libraries is a fixture here, so these
 // don't depend on which originals exist; originals.test.tsx covers the real one. #/all is a tooling page (pnpm shoot
 // uses it): problems between demos, such as duplicate ids, only show up there.
@@ -94,12 +94,61 @@ const radio = (group: string, name: string) => within(screen.getByRole("radiogro
 const checked = (group: string, name: string) => radio(group, name).getAttribute("aria-checked") === "true";
 const isDark = () => document.documentElement.classList.contains("dark");
 
-describe("the overview", () => {
-  it("lists each category once, with its count and a link, and leaves the components to the category pages", () => {
+describe("the start page", () => {
+  it("offers the prompt and two quiet ways to browse, and nothing else", () => {
+    const { container } = render(<App />);
+    expect(heading().textContent).toBe("Kiln");
+    expect(document.title).toBe("Kiln");
+    expect(screen.getByRole("main")).toBeTruthy();
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Copy prompt"]);
+    const browse = screen.getByRole("navigation", { name: "Browse" });
+    expect(within(browse).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Components", "#/components"],
+      ["Blocks", "#/blocks"],
+    ]);
+    expect(container.querySelectorAll("a")).toHaveLength(2);
+    // No site header, category list, theme switch, search or live previews.
+    expect(screen.queryByRole("banner")).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Categories" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Categories" })).toBeNull();
+    expect(screen.queryByRole("radiogroup")).toBeNull();
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.queryByRole("contentinfo")).toBeNull();
+    expect(errors).toEqual([]);
+  });
+
+  it("is the start page in every theme, with no theme switch", () => {
+    open("/?theme=glass#/");
+    expect(heading().textContent).toBe("Kiln");
+    expect(screen.queryByRole("radiogroup", { name: "Theme" })).toBeNull();
+  });
+
+  it("opens the Components page from its link, and comes back from the header's logo", async () => {
     render(<App />);
+    await go("#/components");
     expect(heading().textContent).toBe("Components");
-    expect(document.title).toBe(`Kiln · ${theme.meta.name}`);
-    expect(screen.getByText(`${demos.length} in ${withDemos.length} categories · ${theme.meta.name}`)).toBeTruthy();
+    expect(document.activeElement).toBe(heading());
+    const home = within(screen.getAllByRole("banner")[0]!).getByRole("link", { name: "Kiln home" });
+    expect(home.getAttribute("href")).toBe("#/");
+    await go("#/");
+    expect(heading().textContent).toBe("Kiln");
+    expect(document.activeElement).toBe(heading());
+  });
+
+  it("passes axe in Light and Dark (WCAG 2.2 A and AA)", async () => {
+    const { container } = render(<App />);
+    expect(await violations(container)).toEqual([]);
+    await act(async () => setMode("dark"));
+    expect(await violations(container)).toEqual([]);
+  }, 60_000);
+});
+
+describe("the Components page", () => {
+  it("lists each category once, with its count and a link, and leaves the components to the category pages", () => {
+    open("#/components");
+    expect(heading().textContent).toBe("Components");
+    expect(document.title).toBe("Components · Kiln");
+    expect(screen.getByText(`${demos.length} in ${withDemos.length} categories`)).toBeTruthy();
 
     const section = screen.getByRole("region", { name: "Categories" });
     const links = within(section).getAllByRole("link");
@@ -113,7 +162,7 @@ describe("the overview", () => {
   });
 
   it("searches by a component's name, summary or search words, and links each match to its page", async () => {
-    render(<App />);
+    open("#/components");
     const field = screen.getByRole("combobox", { name: "Search components" });
     await type(field, "upload");
     await waitFor(() => expect(screen.getByText("2 matches")).toBeTruthy());
@@ -134,8 +183,16 @@ describe("the overview", () => {
     await waitFor(() => expect(screen.getByRole("region", { name: "Categories" })).toBeTruthy());
   });
 
+  it("keeps a smaller Copy prompt for whoever browses first", async () => {
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    open("#/components");
+    await press(screen.getByRole("button", { name: "Copy prompt" }));
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(kilnPrompt(theme));
+    expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
+  });
+
   it("passes axe, live covers included (WCAG 2.2 A and AA)", async () => {
-    const { container } = render(<App />);
+    const { container } = open("#/components");
     expect(await violations(container)).toEqual([]);
   }, 60_000);
 });
@@ -229,11 +286,11 @@ describe("moving between pages", () => {
     expect(heading().textContent).toBe("Line chart");
     // Back to the start.
     await go("#/");
-    expect(heading().textContent).toBe("Components");
+    expect(heading().textContent).toBe("Kiln");
     expect(errors).toEqual([]);
   });
 
-  it.each(["#/", "#/actions", "#/actions/button", "#/tokens"])("offers no way to an everything page and no token dials from %s", (hash) => {
+  it.each(["#/", "#/components", "#/actions", "#/actions/button", "#/tokens"])("offers no way to an everything page and no token dials from %s", (hash) => {
     const { container } = open(hash);
     expect(container.querySelector('a[href="#/all"]')).toBeNull();
     expect(screen.queryByRole("button", { name: "Tune the tokens" })).toBeNull();
@@ -275,7 +332,7 @@ describe("moving between pages", () => {
     { query: "gauge", hash: "#/charts/gauge", title: "Gauge" },
     { query: "tokens", hash: "#/tokens", title: "Tokens" },
   ])("opens $title from the search, which / opens", async ({ query, hash, title }) => {
-    render(<App />);
+    open("#/components");
     await act(async () => {
       fireEvent.keyDown(document.body, { key: "/" });
     });
@@ -451,23 +508,20 @@ describe("the themes", () => {
     ["?theme=glass", "/?theme=glass#/", "glass"],
     ["?theme=porcelain", "/?theme=porcelain#/", "porcelain"],
     ["an unknown theme", "/?theme=stoneware#/", "porcelain"],
-  ])("shows the theme the address names: %s", (_, address, id) => {
+  ])("previews the theme the address names: %s", (_, address, id) => {
     const shown = THEMES.find((t) => t.id === id)!;
-    open(address);
-    expect(document.title).toBe(`Kiln · ${shown.meta.name}`);
-    expect(screen.getByText(`${shown.demos.length} in ${withDemos.length} categories · ${shown.meta.name}`)).toBeTruthy();
-    expect(checked("Theme", shown.meta.name)).toBe(true);
+    open(`${address}actions/button`);
+    expect(checked("Look", shown.meta.name)).toBe(true);
   });
 
-  it("keeps the page when the header switches theme, and loads nothing for the theme on show", async () => {
-    open("/?theme=glass#/charts");
-    await press(radio("Theme", "Liquid Glass"));
+  // Themes are compared inside a preview (the Look control and the previews' own pickers), never from the site's chrome.
+  it.each(["#/components", "#/charts", "#/actions/button", "#/blocks", "#/tokens"])("has no theme switch in the site header on %s", (hash) => {
+    open(`/?theme=glass${hash}`);
+    expect(within(screen.getAllByRole("banner")[0]!).queryByRole("radiogroup")).toBeNull();
     expect(loads).toEqual([]);
-    await press(radio("Theme", "Porcelain"));
-    expect(loads).toEqual(["?theme=porcelain#/charts"]);
   });
 
-  it("copies the Liquid Glass prompt from the Liquid Glass overview", async () => {
+  it("copies the Liquid Glass prompt from the start page of ?theme=glass", async () => {
     const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
     open("/?theme=glass#/");
     await press(screen.getByRole("button", { name: "Copy prompt" }));
@@ -519,8 +573,8 @@ describe("the themes", () => {
     expect(code).not.toContain("@kiln/ui/porcelain");
   });
 
-  it("passes axe in Liquid Glass: the overview, a category and a component page, in Light and Dark", async () => {
-    for (const address of ["/?theme=glass#/", "/?theme=glass#/choice", "/?theme=glass#/actions/button"]) {
+  it("passes axe in Liquid Glass: the start page, the Components page, a category and a component page, in Light and Dark", async () => {
+    for (const address of ["/?theme=glass#/", "/?theme=glass#/components", "/?theme=glass#/choice", "/?theme=glass#/actions/button"]) {
       const { container, unmount } = open(address);
       expect(await violations(container), address).toEqual([]);
       await act(async () => setMode("dark"));
@@ -530,7 +584,7 @@ describe("the themes", () => {
   }, 120_000);
 });
 
-describe("the Blocks link", () => {
+describe("the header's links", () => {
   // The site header comes first; some blocks have a header of their own.
   const header = () => screen.getAllByRole("banner")[0]!;
 
@@ -547,6 +601,21 @@ describe("the Blocks link", () => {
 
     await go("#/charts");
     expect(screen.getByRole("navigation", { name: "Categories" })).toBeTruthy();
+  });
+
+  it("marks Components on its own page and inside it, and Blocks inside the blocks", async () => {
+    const current = (name: string) => within(header()).getByRole("link", { name }).getAttribute("aria-current");
+    open("#/components");
+    expect(within(header()).getByRole("link", { name: "Components" }).getAttribute("href")).toBe("#/components");
+    expect([current("Components"), current("Blocks")]).toEqual(["page", null]);
+    await go("#/charts");
+    expect([current("Components"), current("Blocks")]).toEqual(["true", null]);
+    await go("#/charts/line-chart");
+    expect([current("Components"), current("Blocks")]).toEqual(["true", null]);
+    await go(`#/blocks/${demos.find((d) => d.category === "blocks")!.slug}`);
+    expect([current("Components"), current("Blocks")]).toEqual([null, "true"]);
+    await go("#/tokens");
+    expect([current("Components"), current("Blocks")]).toEqual([null, null]);
   });
 
   it("is there in Liquid Glass too", () => {

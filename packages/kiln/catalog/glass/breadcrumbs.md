@@ -13,6 +13,7 @@ Search words: breadcrumbs, path, location trail, hierarchy navigation, back navi
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Breadcrumbs, Button, type BreadcrumbItem } from "@kiln/ui/glass";

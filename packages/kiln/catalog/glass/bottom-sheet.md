@@ -13,6 +13,7 @@ Search words: action sheet, mobile drawer, vaul, swipe up panel, snap points, de
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button } from "@kiln/ui/glass";

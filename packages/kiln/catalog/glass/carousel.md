@@ -13,6 +13,7 @@ Search words: slider, slideshow, gallery, cover flow, cylinder, embla, swiper, i
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Carousel, SegmentedControl, type CarouselLayout } from "@kiln/ui/glass";

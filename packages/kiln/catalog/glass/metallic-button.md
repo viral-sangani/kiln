@@ -13,6 +13,7 @@ Search words: chrome button, shiny button, premium CTA, upgrade button, shimmer,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { MetallicButton } from "@kiln/ui/glass";
 import { Sparkles } from "lucide-react";
 

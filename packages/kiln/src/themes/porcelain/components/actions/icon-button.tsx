@@ -11,6 +11,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { useSkin } from "../../../../core/skin.js";
 
 export type IconButtonVariant = "solid" | "outline" | "ghost" | "soft";
 export type IconButtonShape = "circle" | "square";
@@ -66,17 +67,21 @@ export function IconButton({
   ...rest
 }: IconButtonProps) {
   const reduce = useReduceMotion();
+  // A theme that draws its material (Liquid Glass) puts it here; it then answers the press itself.
+  const skin = useSkin("icon-button", variant, disabled);
   const s = SIZES[size];
 
   return (
     <motion.button
       {...rest}
+      {...skin?.host}
       type={type}
       disabled={disabled}
-      whileTap={reduce ? undefined : { scale: disabled ? 1 : 0.92 }}
+      whileTap={reduce || skin ? undefined : { scale: disabled ? 1 : 0.92 }}
       transition={spring}
       className={`${POSITIONED.test(className) ? "" : "relative "}isolate inline-grid shrink-0 select-none place-items-center outline-none transition-[box-shadow,color,opacity] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:transition-opacity before:duration-150 focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-[0.45] ${s.box} ${shape === "circle" ? "rounded-full" : s.round} ${VARIANTS[variant]} ${className}`}
     >
+      {skin?.layer}
       {children}
       <AnimatePresence initial={false}>
         {indicator && (

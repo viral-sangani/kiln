@@ -13,6 +13,7 @@ Search words: text animation, split text, word reveal, blur in, hero headline, s
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useState } from "react";

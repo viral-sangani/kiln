@@ -13,6 +13,7 @@ Search words: stats section, numbers band, social proof, metrics, landing page, 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { StatsBand } from "@kiln/ui/glass";
 
 // ─── Stats band ─────────────────────────────────────────────────────────────────────────────────

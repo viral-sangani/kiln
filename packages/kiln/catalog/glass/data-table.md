@@ -13,6 +13,7 @@ Search words: table, data grid, datagrid, sortable table, TanStack table, record
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Badge } from "@kiln/ui/glass";

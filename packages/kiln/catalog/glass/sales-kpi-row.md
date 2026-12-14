@@ -13,6 +13,7 @@ Search words: KPIs, metrics, stat cards, dashboard header, sales numbers, trends
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { SalesKpiRow, type SalesKpi } from "@kiln/ui/glass/blocks";
 
 // Sample data is invented for the playground. Blocks take everything through props.

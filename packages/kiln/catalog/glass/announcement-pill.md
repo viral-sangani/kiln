@@ -13,6 +13,7 @@ Search words: announcement, hero badge, what's new, release pill, eyebrow, launc
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { AnnouncementPill } from "@kiln/ui/glass";

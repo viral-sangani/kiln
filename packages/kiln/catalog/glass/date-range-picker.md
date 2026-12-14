@@ -13,6 +13,7 @@ Search words: date range, range picker, from to dates, report period, presets, c
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { DateRangePicker, type DateRangePickerValue } from "@kiln/ui/glass";

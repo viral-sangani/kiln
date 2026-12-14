@@ -13,6 +13,7 @@ Search words: cards, deal, fan, hand of cards, flashcards, deck.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, CardDealer, type CardDealerCard } from "@kiln/ui/glass";

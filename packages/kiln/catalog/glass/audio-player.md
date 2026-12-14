@@ -13,6 +13,7 @@ Search words: audio, waveform, voice note, call recording, media player, playbac
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { AudioPlayer, type AudioPlayerHandle } from "@kiln/ui/glass";

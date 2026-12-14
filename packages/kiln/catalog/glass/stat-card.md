@@ -13,6 +13,7 @@ Search words: KPI card, metric, stat, sparkline, trend, dashboard tile.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, StatCard } from "@kiln/ui/glass";

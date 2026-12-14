@@ -13,6 +13,7 @@ Search words: card, tile, panel, quick look, preview card, shadcn card, project 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import {
   Badge,
   Card,

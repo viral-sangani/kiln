@@ -13,6 +13,7 @@ Search words: pinterest grid, infinite scroll, waterfall, feed, masonry grid, lo
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Masonry } from "@kiln/ui/glass";

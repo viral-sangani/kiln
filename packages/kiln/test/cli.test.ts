@@ -62,10 +62,10 @@ if (args[0] === "add") fs.appendFileSync(${JSON.stringify(log)}, args.slice(1).j
   chmodSync(join(root, "path/pnpm"), 0o755);
 
   /** Runs `kiln install` in an app. Returns the output and what it added besides Kiln's own tarball. */
-  return function install(app: string) {
+  return function install(app: string, theme = "porcelain") {
     rmSync(log, { force: true });
     const env = { ...process.env, PATH: `${join(root, "path")}${delimiter}${process.env.PATH}` };
-    const result = spawnSync(process.execPath, [join(pkg, "bin/kiln.mjs"), "install", "porcelain"], { cwd: app, env, encoding: "utf8" });
+    const result = spawnSync(process.execPath, [join(pkg, "bin/kiln.mjs"), "install", theme], { cwd: app, env, encoding: "utf8" });
     expect(result.status, result.stderr).toBe(0);
     const added = readFileSync(log, "utf8").trim().split("\n").filter((line) => !line.startsWith("./vendor/"));
     return { out: result.stdout, added };
@@ -144,6 +144,52 @@ describe("kiln CLI", () => {
 
   it("flags loose matches", () => {
     expect(kiln(["search", "map view"]).out).toMatch(/Only loose matches/);
+  });
+
+  describe.each(["porcelain", "glass"])("judging how sure it is, in %s", (theme) => {
+    const search = (query: string) => kiln(["search", query, "--theme", theme]).out;
+    const top = (query: string, count = 1) => kilnJson<Item[]>(["search", query, "--theme", theme]).slice(0, count).map((i) => i.slug);
+
+    it("does not take part of another word for a match", () => {
+      // "marker" shares a stem with "mark", and "map" sits inside the type name BrandLogoMap.
+      for (const query of ["map with markers", "map markers", "interactive map with location pins"]) {
+        expect(search(query), query).toMatch(/Only loose matches/);
+        expect(top(query), query).not.toContain("brand-mark");
+      }
+    });
+
+    it("is not put off by the filler words of a sentence", () => {
+      for (const query of ["confirm before deleting something", "I want to confirm before deleting something", "ask the user to confirm when they delete something"]) {
+        expect(search(query), query).not.toMatch(/Only loose matches/);
+        expect(top(query), query).toEqual(["confirm-button"]);
+      }
+      expect(top("need a date picker")).toEqual(["date-picker"]);
+      // Words that are filler elsewhere still count where they mean something.
+      expect(top("before and after comparison")).toEqual(["image-compare"]);
+    });
+
+    it("still doubts a sentence about something it lacks", () => {
+      for (const query of ["something for payments", "show something loading on a pdf viewer"]) {
+        expect(search(query), query).toMatch(/Only loose matches/);
+      }
+      expect(search("xylophone quartz before something")).toMatch(/Nothing in Kiln matches/);
+    });
+  });
+
+  describe.each(["porcelain", "glass"])("the words people use for it, in %s", (theme) => {
+    it("finds Multi-select when asked for a way to pick people", () => {
+      const found = (query: string) => kilnJson<Item[]>(["search", query, "--theme", theme]).map((i) => i.slug);
+      for (const query of ["assignee picker", "people picker", "user picker", "pick multiple people"]) {
+        expect(kiln(["search", query, "--theme", theme]).out, query).not.toMatch(/Only loose matches/);
+      }
+      for (const query of ["assignee picker", "people picker", "pick multiple people"]) expect(found(query)[0], query).toBe("multi-select");
+      // Mention input answers to "user picker" too.
+      expect(found("user picker").slice(0, 2)).toContain("multi-select");
+    });
+
+    it("says what the dashboard's table search looks at", () => {
+      expect(kiln(["show", "analytics-dashboard", "--theme", theme]).out).toContain("searches by name, channel, owner and status");
+    });
   });
 
   it("shows an item by slug, display name or export", () => {
@@ -300,6 +346,39 @@ describe("kiln CLI", () => {
     expect(warned.out).toMatch(/uses lucide-react \S+; this project has \^0\.460\.0, which was left as it is/);
     const declared = JSON.parse(readFileSync(join(old, "package.json"), "utf8")) as { dependencies: Record<string, string> };
     expect(declared.dependencies).toMatchObject({ motion: "^14.0.0", "lucide-react": "^0.460.0" });
+  });
+
+  describe("Liquid Glass's root wrapper", () => {
+    const line = 'import { GlassSurfaces } from "@kiln/ui/glass";';
+
+    it("is in the setup steps, the agent note, the themes and every example, and only Liquid Glass's", () => {
+      const setup = kiln(["setup", "glass"]).out;
+      expect(setup).toContain(line);
+      expect(setup).toContain("<GlassSurfaces>{children}</GlassSurfaces>");
+      expect(setup).toContain("bg-page text-ink min-h-dvh");
+      expect(setup).toContain("all of this except step 3");
+      expect(setup.split("<!-- kiln:start -->")[1]).toContain(line);
+      expect(kiln(["themes"]).out.match(/Render <GlassSurfaces> once/g)).toHaveLength(1);
+      for (const name of ["button", "app-shell"]) {
+        expect(kiln(["show", name, "--theme", "glass"]).out, name).toContain(line);
+        expect(kiln(["show", name, "--theme", "porcelain"]).out, name).not.toContain("GlassSurfaces");
+      }
+      expect(kiln(["setup", "porcelain"]).out).not.toContain("GlassSurfaces");
+    });
+
+    it("is asked for after install, and its removal after a switch back", () => {
+      const install = fakeRepo();
+      const app = project({ name: "app" });
+      const agents = () => readFileSync(join(app, "AGENTS.md"), "utf8");
+
+      expect(install(app, "glass").out).toContain(line);
+      expect(agents()).toContain(line);
+
+      const back = install(app, "porcelain").out;
+      expect(back).toContain("remove <GlassSurfaces> from its root");
+      expect(back).not.toContain(line);
+      expect(agents()).not.toContain("GlassSurfaces");
+    });
   });
 
   it("knows the repo it belongs to", () => {

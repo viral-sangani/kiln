@@ -13,6 +13,7 @@ Search words: inbox, notifications panel, bell menu, activity feed, unread, mark
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { NotificationCenter, type NotificationCenterItem } from "@kiln/ui/glass";

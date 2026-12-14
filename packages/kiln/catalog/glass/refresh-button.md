@@ -13,6 +13,7 @@ Search words: reload button, sync button, refetch, spinner button, update data, 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { RefreshButton } from "@kiln/ui/glass";

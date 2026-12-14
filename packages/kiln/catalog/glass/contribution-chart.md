@@ -13,6 +13,7 @@ Search words: github contributions, commit calendar, calendar heatmap, isometric
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { ContributionChart, type ContributionChartDay } from "@kiln/ui/glass";
 
 /* Contribution chart: a year of commits to one repository, ending Saturday, December 12, 2026. */

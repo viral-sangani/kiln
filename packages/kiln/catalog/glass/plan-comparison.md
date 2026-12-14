@@ -13,6 +13,7 @@ Search words: pricing table, plan picker, compare plans, pricing comparison, mon
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import {
   PlanComparison,
   type PlanComparisonFeature,

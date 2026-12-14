@@ -13,6 +13,7 @@ Search words: todo, to-do item, checklist, task list, strikethrough, complete ta
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { TaskCheck } from "@kiln/ui/glass";

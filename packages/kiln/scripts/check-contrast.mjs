@@ -216,6 +216,23 @@ function measure(theme, mode, B, glass) {
         for (const fg of ["ink", "ink-muted", "ink-faint", "signal-ink"]) check(`${fg} on ${bg} under the sheen`, on(fg, lit), lit, 4.5);
       }
     }
+    // The WebGL glass (liquid/surfaces.tsx): Button, IconButton and Card draw their own glass, a tint over the bent,
+    // frosted backdrop. The tokens mirror the least cover it gives. Bending only moves backdrop pixels around, so the
+    // worst backdrop still bounds it. Text and the hover tint must hold on it.
+    // Menus, popovers and dialogs wear --kiln-glass-clear-fill-float; a dialog's glass lies over its scrim as well.
+    const scrimmed = over(color("scrim"), B);
+    for (const [token, label, back] of [
+      ["glass-clear-fill", "glass control", B],
+      ["glass-clear-fill-card", "glass card", B],
+      ["glass-clear-fill-float", "glass menu or popover", B],
+      ["glass-clear-fill-float", "glass dialog on scrim", scrimmed],
+    ]) {
+      if (!theme[token]) continue;
+      const fill = over(parse(resolve(theme, theme[token])), back);
+      for (const fg of ["ink", "ink-muted", "ink-faint", "signal-ink"]) check(`${fg} on ${label}`, on(fg, fill), fill, 4.5);
+      const tinted = over(color("tint"), fill);
+      for (const fg of ["ink", "ink-muted"]) check(`${fg} on tint over ${label}`, on(fg, tinted), tinted, 4.5);
+    }
   }
   return out;
 }

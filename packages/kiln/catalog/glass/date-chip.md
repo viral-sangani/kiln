@@ -13,6 +13,7 @@ Search words: due date, deadline, overdue, date badge, relative date.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Checkbox, DateChip } from "@kiln/ui/glass";

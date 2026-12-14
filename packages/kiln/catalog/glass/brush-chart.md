@@ -13,6 +13,7 @@ Search words: range selector, zoom chart, time series, brush, focus and context,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { BrushChart } from "@kiln/ui/glass";

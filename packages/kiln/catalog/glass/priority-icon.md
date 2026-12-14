@@ -13,6 +13,7 @@ Search words: priority, urgency, issue priority, signal bars, triage.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, PRIORITIES, PRIORITY_LABELS, PriorityIcon, type Priority } from "@kiln/ui/glass";

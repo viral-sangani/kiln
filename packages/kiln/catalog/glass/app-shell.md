@@ -13,6 +13,7 @@ Search words: layout, sidebar, navigation, dashboard shell, app frame, breadcrum
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, IconButton } from "@kiln/ui/glass";

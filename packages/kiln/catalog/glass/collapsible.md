@@ -13,6 +13,7 @@ Search words: collapsible, disclosure, show more, toggle section, expand, detail
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import {
   Collapsible,
   CollapsibleContent,

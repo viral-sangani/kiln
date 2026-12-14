@@ -13,6 +13,7 @@ Search words: timeline, history, release history, scrubber, carousel timeline, m
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { TimelineScrubber, type TimelineScrubberEvent } from "@kiln/ui/glass";
 
 /* Timeline scrubber: a product's release history, each card with a small chart of the week after. */

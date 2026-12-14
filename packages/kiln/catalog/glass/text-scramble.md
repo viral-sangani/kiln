@@ -13,6 +13,7 @@ Search words: scramble text, decrypt effect, hacker text, glitch text, shuffle l
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useState } from "react";

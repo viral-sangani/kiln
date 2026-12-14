@@ -13,6 +13,7 @@ Search words: resend code, resend email, cooldown button, countdown, verificatio
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { ResendButton } from "@kiln/ui/glass";

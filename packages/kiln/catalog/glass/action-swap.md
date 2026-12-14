@@ -13,6 +13,7 @@ Search words: toggle button, follow button, label morph, text swap, stateful but
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { ActionSwap, type ActionSwapState } from "@kiln/ui/glass";

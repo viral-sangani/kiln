@@ -13,6 +13,7 @@ Search words: multi-step modal, wizard dialog, morphing modal, view transition, 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, MorphDialog } from "@kiln/ui/glass";

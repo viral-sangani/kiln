@@ -16,6 +16,13 @@
  *   shadow-button and shadow-control (secondary buttons, fields)                  --kiln-glass-blur-control
  *   bg-scrim (behind dialogs and drawers)                                          --kiln-glass-blur-scrim
  *   bg-page and bg-backdrop paint --kiln-glass-ambient                             (set it to none for a flat page)
+ *
+ * Button, IconButton, Card and the panels of menus, popovers and dialogs also draw Liquid Glass UI's WebGL2 glass
+ * (liquid/surfaces.tsx). Until its first frame, and for good without WebGL2, under reduced transparency or in forced
+ * colours, they keep the look above. Once the
+ * glass draws, the engine marks the host data-glass-ready and clears its fill, border and shadow (its own CSS,
+ * GLASS_CSS in liquid/glass-layer.tsx); the rules at the end of this file give back what Kiln needs on top of that:
+ * the focus ring, and the drop shadows of cards and floating panels.
  */
 
 @layer components {
@@ -61,6 +68,7 @@
   .text-panel {
     color: var(--kiln-glass-panel-solid);
   }
+
 }
 
 /* Reduced transparency: tokens.css makes the fills opaque; here the blur, sheen and ambient light go. The blur rules
@@ -116,4 +124,32 @@
       background-image: none;
     }
   }
+}
+
+/* The WebGL glass (liquid/). Once it draws, the engine's own rule clears the host's box-shadow with !important, and
+   Kiln's focus ring is a box-shadow: an outline takes its place, so focus stays visible on glass. A card gets its
+   drop shadow back as an outer shadow, which never paints inside the glass. */
+[data-kiln-glass]:is([data-kiln-glass="button"], [data-kiln-glass="icon-button"], [data-kiln-glass="card"])[data-glass-ready]:focus-visible,
+[data-kiln-glass="card"][data-glass-ready]:has(.kiln-card-target:focus-visible) {
+  outline: 2px solid var(--kiln-signal);
+  outline-offset: 2px;
+}
+
+[data-kiln-glass="card"][data-glass-host][data-glass-ready] {
+  box-shadow: var(--kiln-glass-card-drop) !important;
+}
+
+/* Menus, popovers and dialogs: their glass takes its tint colour from the theme, not from the page behind the portal
+   (a dark scope's layer mounts in a light body), and keeps shadow-floating's outer shadows. A popover's arrow, which
+   the glass does not draw, takes the glass's least cover so it reads as part of the panel. */
+:is([data-kiln-glass="menu"], [data-kiln-glass="popover"], [data-kiln-glass="dialog"])[data-glass-host] {
+  --glass-tint: var(--kiln-glass-float-tint);
+}
+
+:is([data-kiln-glass="menu"], [data-kiln-glass="popover"], [data-kiln-glass="dialog"])[data-glass-host][data-glass-ready] {
+  box-shadow: var(--kiln-glass-float-drop) !important;
+}
+
+[data-kiln-glass="popover"][data-glass-ready] > [data-popover-arrow] path:first-child {
+  fill: var(--kiln-glass-clear-fill-float);
 }

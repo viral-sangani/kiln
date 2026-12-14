@@ -13,6 +13,7 @@ Search words: data quality, dbt tests, failing tests, data pipeline, warehouse c
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { DataTests } from "@kiln/ui/glass/blocks";
 
 export default function DataTestsExample() {

@@ -13,6 +13,7 @@ Search words: webauthn, face id, touch id, passwordless, login page, biometric, 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { PasskeyLogin, type PasskeyLoginLink, type PasskeyLoginProvider } from "@kiln/ui/glass/blocks";

@@ -8,7 +8,7 @@ A field for picking several options, shown as removable chips, with search, sele
 import { MultiSelect } from "@kiln/ui/porcelain";
 ```
 
-Search words: multi select, multiselect, tags select, chips select, checkbox list, multiple choice dropdown, token picker.
+Search words: multi select, multiselect, tags select, chips select, checkbox list, multiple choice dropdown, token picker, assignee picker, people picker, user picker, pick multiple people.
 
 ## Example
 

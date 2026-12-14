@@ -13,6 +13,7 @@ Search words: scroll area, scrollbar, overflow, scroll container, fade edges, cu
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { ScrollArea } from "@kiln/ui/glass";
 
 /* Scroll area: a long activity feed in a short box, with soft edges and a thin overlay scrollbar. */

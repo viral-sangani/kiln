@@ -13,6 +13,7 @@ Search words: star rating, review, stars, feedback score, average rating.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Rating } from "@kiln/ui/glass";

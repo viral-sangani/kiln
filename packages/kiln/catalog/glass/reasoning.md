@@ -13,6 +13,7 @@ Search words: thinking, chain of thought, reasoning trace, thought process, coll
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button } from "@kiln/ui/glass";

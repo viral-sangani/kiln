@@ -13,6 +13,7 @@ Search words: pin to top, sticky, keep on top, favourite, pushpin, pin toggle.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { PinButton } from "@kiln/ui/glass";

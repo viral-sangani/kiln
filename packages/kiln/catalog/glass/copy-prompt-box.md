@@ -13,6 +13,7 @@ Search words: prompt, AI prompt, copy text, instructions box, LLM setup.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { CopyPromptBox } from "@kiln/ui/glass";
 import { Code, MessageSquare, SquareTerminal } from "lucide-react";
 

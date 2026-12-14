@@ -13,6 +13,7 @@ Search words: sidebar nav, side navigation, vertical nav, nav indicator, menu li
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useState } from "react";

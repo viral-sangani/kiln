@@ -13,6 +13,7 @@ Search words: activity feed, history, audit log, events, changelog, feed.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Badge, Button, Timeline, type TimelineEvent } from "@kiln/ui/glass";

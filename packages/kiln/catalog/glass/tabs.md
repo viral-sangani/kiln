@@ -13,6 +13,7 @@ Search words: tabs, tab bar, segmented navigation, views, tab list.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { Tabs, type TabItem } from "@kiln/ui/glass";
 import { Circle, CircleCheck, FileText } from "lucide-react";
 

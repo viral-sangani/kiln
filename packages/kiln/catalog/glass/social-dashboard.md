@@ -13,6 +13,7 @@ Search words: analytics dashboard, social analytics, engagement chart, heatmap, 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, DropdownMenu, toast } from "@kiln/ui/glass";

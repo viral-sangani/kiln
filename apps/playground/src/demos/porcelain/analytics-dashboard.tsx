@@ -134,7 +134,7 @@ export const analyticsDashboardDemos: Demo[] = [
     name: "Analytics dashboard",
     category: "blocks",
     origin: "original",
-    summary: "A full analytics page with a collapsible sidebar, headline metric cards, a traffic chart with a time range control and a filterable, sortable campaigns table.",
+    summary: "A full analytics page with a collapsible sidebar, headline metric cards, a traffic chart with a time range control and a sortable campaigns table that searches by name, channel, owner and status.",
     keywords: ["admin dashboard", "dashboard-01", "SaaS dashboard", "KPI cards", "area chart", "data table", "sidebar layout", "analytics page", "reporting"],
     span: "full",
     render: () => <AnalyticsDashboardDemo />,

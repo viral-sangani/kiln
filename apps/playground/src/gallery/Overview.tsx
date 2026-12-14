@@ -1,8 +1,7 @@
-import { Button, EmptyState, SearchInput } from "@kiln/ui/porcelain";
-import { Check, Copy } from "lucide-react";
-import { useDeferredValue, useEffect, useRef, useState } from "react";
+import { EmptyState, SearchInput } from "@kiln/ui/porcelain";
+import { useDeferredValue, useState } from "react";
 import { CATEGORIES, type Demo, type ThemeDemos } from "../demos";
-import { kilnPrompt } from "../prompt";
+import { CopyPrompt } from "./CopyPrompt";
 import { categoryOf, countLabel, coverOf, demosIn } from "./meta";
 import { hrefOf } from "./route";
 
@@ -10,8 +9,9 @@ import { hrefOf } from "./route";
 const matches = (demo: Demo, query: string) =>
   demo.name.toLowerCase().includes(query) || demo.summary.toLowerCase().includes(query) || demo.keywords.some((keyword) => keyword.toLowerCase().includes(query));
 
-/** The start page: copy the prompt, search, or open a category. */
-export function Overview({ theme }: { theme: ThemeDemos }) {
+/** The Components page (#/components), the catalog's index: search every component, or open a category. The start
+ * page (Landing.tsx) only copies the prompt; this one keeps a smaller Copy prompt for whoever browses first. */
+export function ComponentsOverview({ theme }: { theme: ThemeDemos }) {
   const [query, setQuery] = useState("");
   const needle = useDeferredValue(query.trim().toLowerCase());
   const categories = CATEGORIES.filter((c) => demosIn(theme, c.id).length > 0);
@@ -25,7 +25,7 @@ export function Overview({ theme }: { theme: ThemeDemos }) {
             Components
           </h1>
           <p className="mt-1 text-label leading-5 text-ink-muted">
-            {theme.demos.length} in {categories.length} categories · {theme.meta.name}
+            {theme.demos.length} in {categories.length} categories
           </p>
         </div>
         <CopyPrompt theme={theme} />
@@ -106,51 +106,6 @@ export function Overview({ theme }: { theme: ThemeDemos }) {
         </section>
       )}
     </>
-  );
-}
-
-/** Copies a write-up an agent can paste into another project, for the theme on show, with "Copied" for a moment after. */
-function CopyPrompt({ theme }: { theme: ThemeDemos }) {
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const copy = async () => {
-    const prompt = kilnPrompt(theme);
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(prompt);
-      ok = true;
-    } catch {
-      // No clipboard API or no permission: fall back to a hidden text area.
-      const area = document.createElement("textarea");
-      area.value = prompt;
-      area.setAttribute("readonly", "");
-      area.style.position = "fixed";
-      area.style.opacity = "0";
-      document.body.append(area);
-      area.select();
-      try {
-        ok = document.execCommand("copy");
-      } catch {
-        ok = false;
-      }
-      area.remove();
-    }
-    setState(ok ? "copied" : "failed");
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setState("idle"), 2000);
-  };
-
-  return (
-    <div className="flex items-center gap-3">
-      <span role="status" className="text-label leading-5 text-ink-muted">
-        {state === "copied" ? <span className="sr-only">Prompt copied to the clipboard</span> : state === "failed" ? "Couldn’t copy. Check clipboard permissions." : null}
-      </span>
-      <Button variant="primary" leadingIcon={state === "copied" ? <Check strokeWidth={2} /> : <Copy strokeWidth={1.75} />} onClick={copy}>
-        {state === "copied" ? "Copied" : "Copy prompt"}
-      </Button>
-    </div>
   );
 }
 

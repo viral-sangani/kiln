@@ -13,6 +13,7 @@ Search words: account balance, stacked bar card, net worth, finance dashboard, m
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { BalanceCard, type BalanceCardCategory } from "@kiln/ui/glass/blocks";

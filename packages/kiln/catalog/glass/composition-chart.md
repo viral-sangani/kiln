@@ -13,6 +13,7 @@ Search words: 100% stacked bar chart, percent stacked area, share over time, mar
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { CompositionChart, type CompositionChartSeries } from "@kiln/ui/glass";

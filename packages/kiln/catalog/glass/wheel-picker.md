@@ -13,6 +13,7 @@ Search words: picker wheel, drum picker, scroll picker, ios picker, date wheel, 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useMemo, useState } from "react";

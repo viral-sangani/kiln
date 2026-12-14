@@ -13,6 +13,7 @@ Search words: slide to unlock, swipe button, swipe to confirm, drag to pay, slid
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { SlideToConfirm } from "@kiln/ui/glass";

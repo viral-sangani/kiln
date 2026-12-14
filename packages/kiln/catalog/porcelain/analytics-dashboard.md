@@ -2,7 +2,7 @@
 
 Porcelain theme · Blocks · block · original Kiln work
 
-A full analytics page with a collapsible sidebar, headline metric cards, a traffic chart with a time range control and a filterable, sortable campaigns table.
+A full analytics page with a collapsible sidebar, headline metric cards, a traffic chart with a time range control and a sortable campaigns table that searches by name, channel, owner and status.
 
 ```tsx
 import { AnalyticsDashboard } from "@kiln/ui/porcelain/blocks";

@@ -13,6 +13,7 @@ Search words: social media dashboard, creator analytics, content calendar, post 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Avatar, BellButton } from "@kiln/ui/glass";

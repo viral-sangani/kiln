@@ -13,6 +13,7 @@ Search words: OTP, verification code, 2FA, PIN, one-time password, code input.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { OtpInput } from "@kiln/ui/glass";

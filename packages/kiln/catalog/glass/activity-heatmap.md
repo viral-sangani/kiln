@@ -13,6 +13,7 @@ Search words: contribution graph, calendar heatmap, github contributions, streak
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { ActivityHeatmap } from "@kiln/ui/glass";
 
 // Activity heatmap: a year of commits up to today, Thu Dec 10 2026, quieter at weekends, with a break in early August.

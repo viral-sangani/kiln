@@ -13,6 +13,7 @@ Search words: copy to clipboard, clipboard, copy link, copied state, share.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { CopyButton } from "@kiln/ui/glass";

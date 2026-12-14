@@ -2,7 +2,7 @@
 
 Liquid Glass theme · Blocks · block · original Kiln work
 
-A full analytics page with a collapsible sidebar, headline metric cards, a traffic chart with a time range control and a filterable, sortable campaigns table.
+A full analytics page with a collapsible sidebar, headline metric cards, a traffic chart with a time range control and a sortable campaigns table that searches by name, channel, owner and status.
 
 ```tsx
 import { AnalyticsDashboard } from "@kiln/ui/glass/blocks";
@@ -13,6 +13,7 @@ Search words: admin dashboard, dashboard-01, SaaS dashboard, KPI cards, area cha
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, toast } from "@kiln/ui/glass";

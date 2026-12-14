@@ -13,6 +13,7 @@ Search words: shimmer text, loading text, shiny text, thinking, AI status, gradi
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useEffect, useState } from "react";

@@ -1,4 +1,3 @@
-import { LayoutTemplate } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { type MouseEvent, useEffect, useRef } from "react";
 import { CATEGORIES, themeFromUrl, type ThemeDemos, type ThemeMeta } from "./demos";
@@ -7,25 +6,29 @@ import { CategoryPage } from "./gallery/CategoryPage";
 import { ComponentPage } from "./gallery/ComponentPage";
 import { categoryOf, demosIn } from "./gallery/meta";
 import { ModeControl } from "./gallery/ModeControl";
-import { Overview } from "./gallery/Overview";
 import { KilnLogo } from "./gallery/KilnLogo";
+import { Landing } from "./gallery/Landing";
+import { ComponentsOverview } from "./gallery/Overview";
 import { hrefOf, useRoute, type Route } from "./gallery/route";
 import { SearchPalette } from "./gallery/Search";
-import { ThemeControl } from "./gallery/ThemeControl";
 import { TokenCards } from "./gallery/Tokens";
 
 /*
- * The playground: a visual browser for one Kiln theme. The overview copies the agent prompt and lists the categories; a
- * category page shows its components live; a component page shows one live preview, one look at a time, with the code
- * on request. #/tokens and #/all stay as tooling pages (search finds Tokens; #/all is for pnpm shoot and axe). Pages
- * live in the address after "#/" (see gallery/route.ts).
+ * The playground. The start page (#/) is for agents' owners: one Copy prompt button, and quiet links to Components and
+ * Blocks. Everything else is the browser: the Components index lists the categories; a category page shows its
+ * components live; a component page shows one live preview, one look at a time (Kiln's themes and the original
+ * libraries), with the code on request. There is no site-wide theme switch: `?theme=<id>` still names the theme the
+ * previews load, and a component page's Look control moves between themes. #/tokens and #/all stay as tooling pages
+ * (search finds Tokens; #/all is for pnpm shoot and axe). Pages live in the address after "#/" (see gallery/route.ts).
  */
 
 /** The title a page gives the browser tab. */
 function titleOf(route: Route, theme: ThemeDemos) {
   switch (route.page) {
-    case "overview":
-      return `Kiln · ${theme.meta.name}`;
+    case "home":
+      return "Kiln";
+    case "components":
+      return "Components · Kiln";
     case "tokens":
       return "Tokens · Kiln";
     case "all":
@@ -64,12 +67,26 @@ export function App() {
   usePageChange(route, kilnTheme);
   // The blocks page is a gallery of whole sections: it takes the full width, without the category column.
   const blocksPage = route.page === "category" && route.category === "blocks";
+  // Where the header marks the reader: on a section's own page ("page"), or inside it ("true"): a category or a
+  // component counts as Components, a block's own page as Blocks.
+  const inBlocks = (route.page === "category" || route.page === "component") && route.category === "blocks";
+  const inComponents = route.page === "components" || ((route.page === "category" || route.page === "component") && !inBlocks);
+  const componentsCurrent = route.page === "components" ? "page" : inComponents ? "true" : undefined;
+  const blocksCurrent = blocksPage ? "page" : inBlocks ? "true" : undefined;
 
   // The skip link moves focus without touching the address, which holds the page.
   const skip = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     document.getElementById("page-title")?.focus();
   };
+
+  // The start page stands alone: no header, side navigation or footer.
+  if (route.page === "home")
+    return (
+      <MotionConfig reducedMotion="user">
+        <Landing theme={kilnTheme} />
+      </MotionConfig>
+    );
 
   return (
     <MotionConfig reducedMotion="user">
@@ -84,28 +101,18 @@ export function App() {
       <header className="sticky top-0 z-40 border-b border-line-faint bg-page/85 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-3 px-4 sm:px-6">
           <a
-            href={hrefOf({ page: "overview" })}
+            href={hrefOf({ page: "home" })}
             aria-label="Kiln home"
             className="flex shrink-0 items-center gap-2 rounded-control-sm outline-none focus-visible:ring-2 focus-visible:ring-signal"
           >
             <KilnLogo className="size-8 shrink-0" />
             <span className="text-body-lg font-semibold tracking-[-0.01em] text-ink max-sm:sr-only">Kiln</span>
           </a>
-          <a
-            href={hrefOf({ page: "category", category: "blocks" })}
-            aria-current={blocksPage ? "page" : undefined}
-            className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2 text-label sm:ml-2 sm:px-3 font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal ${
-              blocksPage ? "bg-contrast text-on-contrast" : "bg-tint text-ink hover:bg-tint/70"
-            }`}
-          >
-            <LayoutTemplate aria-hidden strokeWidth={1.75} className="size-4" />
-            {/* On a phone the header needs the room for the theme switch: the icon shows, the name is still read out. */}
-            <span className="max-sm:sr-only">Blocks</span>
-          </a>
-          <div className="ml-auto flex min-w-0 items-center gap-2">
-            <div className="-my-1 min-w-0 overflow-x-auto py-1">
-              <ThemeControl theme={kilnTheme} />
-            </div>
+          <nav aria-label="Site" className="flex min-w-0 items-center gap-1 sm:ml-2">
+            <HeaderLink href={hrefOf({ page: "components" })} current={componentsCurrent} label="Components" />
+            <HeaderLink href={hrefOf({ page: "category", category: "blocks" })} current={blocksCurrent} label="Blocks" />
+          </nav>
+          <div className="ml-auto flex shrink-0 items-center">
             <SearchPalette theme={kilnTheme} />
           </div>
         </div>
@@ -122,10 +129,27 @@ export function App() {
   );
 }
 
+/** A section link in the header, filled while the reader is in that section. */
+function HeaderLink({ href, label, current }: { href: string; label: string; current: "page" | "true" | undefined }) {
+  return (
+    <a
+      href={href}
+      aria-current={current}
+      className={`flex h-8 shrink-0 items-center rounded-full px-3 text-label font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal ${
+        current ? "bg-tint text-ink" : "text-ink-muted hover:bg-tint/70 hover:text-ink"
+      }`}
+    >
+      {label}
+    </a>
+  );
+}
+
 function Page({ route, theme }: { route: Route; theme: ThemeDemos }) {
   switch (route.page) {
-    case "overview":
-      return <Overview theme={theme} />;
+    case "home":
+      return <Landing theme={theme} />;
+    case "components":
+      return <ComponentsOverview theme={theme} />;
     case "all":
       return <AllPage theme={theme} />;
     case "tokens":

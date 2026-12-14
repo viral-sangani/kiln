@@ -13,6 +13,7 @@ Search words: CRM, contact page, person record, lead profile, customer profile, 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Badge } from "@kiln/ui/glass";

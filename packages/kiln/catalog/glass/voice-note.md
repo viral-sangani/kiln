@@ -13,6 +13,7 @@ Search words: voice recorder, audio message, record button, voice input, dictati
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { VoiceNote } from "@kiln/ui/glass";

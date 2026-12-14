@@ -13,6 +13,7 @@ Search words: save button, bookmark toggle, read later, save for later, ribbon, 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { BookmarkButton } from "@kiln/ui/glass";

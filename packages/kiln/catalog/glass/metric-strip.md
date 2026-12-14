@@ -13,6 +13,7 @@ Search words: stats, numbers, social proof, metrics row, count up, landing page.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { MetricStrip } from "@kiln/ui/glass";
 
 export default function MetricStripExample() {

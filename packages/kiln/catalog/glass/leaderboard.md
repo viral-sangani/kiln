@@ -13,6 +13,7 @@ Search words: ranking, top performers, scoreboard, standings, sales leaderboard,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Leaderboard, type LeaderboardPeriod } from "@kiln/ui/glass";

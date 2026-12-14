@@ -13,6 +13,7 @@ Search words: rank chart, ranking over time, league table chart, position chart,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { BumpChart, type BumpChartSeries } from "@kiln/ui/glass";

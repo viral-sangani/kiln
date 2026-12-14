@@ -13,6 +13,7 @@ Search words: settings page, preferences, theme picker, dark mode setting, brand
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import {

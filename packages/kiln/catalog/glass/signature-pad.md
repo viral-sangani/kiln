@@ -13,6 +13,7 @@ Search words: e-signature, draw signature, sign here, canvas drawing, autograph,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button } from "@kiln/ui/glass";

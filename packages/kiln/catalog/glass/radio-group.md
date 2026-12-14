@@ -13,6 +13,7 @@ Search words: radio buttons, single choice, option cards, plan picker, shipping 
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { RadioGroup, type RadioOption } from "@kiln/ui/glass";

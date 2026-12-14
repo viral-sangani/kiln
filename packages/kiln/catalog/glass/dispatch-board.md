@@ -13,6 +13,7 @@ Search words: dispatch board, field service schedule, caregiver schedule, gantt,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useState } from "react";

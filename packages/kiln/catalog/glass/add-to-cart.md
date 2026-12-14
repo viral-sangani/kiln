@@ -13,6 +13,7 @@ Search words: buy button, shopping cart, add to bag, quantity stepper, basket, e
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { AddToCart } from "@kiln/ui/glass";

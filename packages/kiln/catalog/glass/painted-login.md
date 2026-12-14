@@ -13,6 +13,7 @@ Search words: login page, sign in, editorial, artistic, split login, hero login,
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { PaintedLogin } from "@kiln/ui/glass/blocks";

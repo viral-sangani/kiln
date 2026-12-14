@@ -13,6 +13,7 @@ Search words: dial picker, radial picker, curved list, rotary selector, party si
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useState } from "react";

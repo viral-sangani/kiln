@@ -13,6 +13,7 @@ Search words: tree, file tree, folders, hierarchy, nested list, file explorer.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { TreeView, type TreeNode } from "@kiln/ui/glass";

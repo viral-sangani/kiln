@@ -13,6 +13,7 @@ Search words: seat picker, seat selection, flight seats, cabin map, seating char
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import {

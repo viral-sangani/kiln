@@ -13,6 +13,7 @@ Search words: progress button, file download, export button, loading button, per
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { DownloadButton } from "@kiln/ui/glass";

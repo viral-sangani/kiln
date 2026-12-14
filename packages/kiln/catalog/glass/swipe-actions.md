@@ -13,6 +13,7 @@ Search words: swipeable list, swipe to delete, swipe row, inbox actions, leading
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { useState } from "react";

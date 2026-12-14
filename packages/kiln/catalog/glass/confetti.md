@@ -13,6 +13,7 @@ Search words: celebration, confetti, success animation, party, delight, firework
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, Confetti } from "@kiln/ui/glass";

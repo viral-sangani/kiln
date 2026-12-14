@@ -13,6 +13,7 @@ Search words: 404, page not found, error page, missing page, broken link, glitch
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { NotFound, type NotFoundVariant } from "@kiln/ui/glass/blocks";

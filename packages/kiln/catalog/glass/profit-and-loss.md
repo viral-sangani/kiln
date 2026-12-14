@@ -13,6 +13,7 @@ Search words: P&L, finance dashboard, revenue and costs, margin, profit, monthly
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { ProfitAndLoss } from "@kiln/ui/glass/blocks";
 
 export default function ProfitAndLossExample() {

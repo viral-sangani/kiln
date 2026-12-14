@@ -458,7 +458,7 @@ Moments of motion: confetti, reveal effects.
 
 Whole page sections built from components: an app shell and sidebar, dashboard panels, sign in and sign up, settings, a planner, a records table, a chat panel, plus the parts to build more.
 
-- [Analytics dashboard](analytics-dashboard.md) (AnalyticsDashboard): A full analytics page with a collapsible sidebar, headline metric cards, a traffic chart with a time range control and a filterable, sortable campaigns table.
+- [Analytics dashboard](analytics-dashboard.md) (AnalyticsDashboard): A full analytics page with a collapsible sidebar, headline metric cards, a traffic chart with a time range control and a sortable campaigns table that searches by name, channel, owner and status.
 - [Sign in steps](sign-in-steps.md) (SignInSteps): A passwordless sign-in card that asks for an email, then a one-time code, then welcomes the person back, with passkey and SSO shortcuts.
 - [Passkey login](passkey-login.md) (PasskeyLogin): A centred login page that leads with a passkey, falls back to an emailed code or SSO, and switches between sign in and sign up.
 - [Sign up card](sign-up-card.md) (SignUpCard): A one-card registration form with name, email and password checks, a terms box and a welcome state once the account exists.

@@ -13,6 +13,7 @@ Search words: stream graph, stacked area chart, theme river, flow chart over tim
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Streamgraph } from "@kiln/ui/glass";

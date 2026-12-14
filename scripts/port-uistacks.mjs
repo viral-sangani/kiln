@@ -851,6 +851,45 @@ const NOTES = {
 };
 
 /** Other sources a file takes code from, named in its header under the UI Stacks line. */
+/** Per-file edits that let a theme draw its own material on Porcelain's components (src/core/skin.tsx): Liquid Glass
+ * wears these modules, and its GlassSurfaces skin puts WebGL glass in Button, Icon button and Popover. Applied after
+ * OVERRIDES, the same way. Card, Dialog and Dropdown menu take the same hook, but they come from beUI and Arc, not
+ * from this port, so their edits live in the files themselves. */
+const SKIN_OVERRIDES = {
+  "actions/button.tsx": [
+    ['import { useRipples } from "../../../../core/buttons.js";', 'import { useRipples } from "../../../../core/buttons.js";\nimport { useSkin } from "../../../../core/skin.js";'],
+    [
+      "  const reduce = useReduceMotion();\n  const [ripples",
+      '  const reduce = useReduceMotion();\n  // A theme that draws its material (Liquid Glass) puts it here; it then answers the press itself.\n  const skin = useSkin("button", variant, disabled);\n  const [ripples',
+    ],
+    ["      {...rest}\n      type={type}", "      {...rest}\n      {...skin?.host}\n      type={type}"],
+    ["whileTap={reduce ? undefined :", "whileTap={reduce || skin ? undefined :"],
+    ["    >\n      {ripples.length > 0 && (", "    >\n      {skin?.layer}\n      {ripples.length > 0 && ("],
+  ],
+  "actions/icon-button.tsx": [
+    ['import { springs } from "../../../../core/motion.js";', 'import { springs } from "../../../../core/motion.js";\nimport { useSkin } from "../../../../core/skin.js";'],
+    [
+      "  const reduce = useReduceMotion();\n  const s = SIZES[size];",
+      '  const reduce = useReduceMotion();\n  // A theme that draws its material (Liquid Glass) puts it here; it then answers the press itself.\n  const skin = useSkin("icon-button", variant, disabled);\n  const s = SIZES[size];',
+    ],
+    ["      {...rest}\n      type={type}", "      {...rest}\n      {...skin?.host}\n      type={type}"],
+    ["whileTap={reduce ? undefined :", "whileTap={reduce || skin ? undefined :"],
+    ["    >\n      {children}\n      <AnimatePresence initial={false}>", "    >\n      {skin?.layer}\n      {children}\n      <AnimatePresence initial={false}>"],
+  ],
+  "overlays/popover.tsx": [
+    ["  useId,\n  useRef,", "  useId,\n  useLayoutEffect,\n  useRef,"],
+    ['import { springs } from "../../../../core/motion.js";', 'import { springs } from "../../../../core/motion.js";\nimport { useSkin } from "../../../../core/skin.js";'],
+    ["    <svg\n      aria-hidden\n      width=\"16\"", "    <svg\n      aria-hidden\n      data-popover-arrow=\"\"\n      width=\"16\""],
+    [
+      "  const api: PopoverApi = { close: () => close(true) };\n",
+      '  const api: PopoverApi = { close: () => close(true) };\n  // A theme that draws its material (Liquid Glass) puts it in the panel, and hears when the panel moves.\n  const skin = useSkin("popover", "panel");\n  const moved = skin?.moved;\n  useLayoutEffect(() => {\n    if (moved && panel.current) moved(panel.current);\n  }, [moved, pos.left, pos.y, pos.side]);\n',
+    ],
+    ["          <motion.div\n            ref={panelRef}", "          <motion.div\n            {...skin?.host}\n            ref={panelRef}"],
+    ["            transition={spring}\n            style={{ width,", "            transition={spring}\n            onAnimationStart={moved && (() => panel.current && moved(panel.current))}\n            style={{ width,"],
+    ["          >\n            {arrow && <Arrow", "          >\n            {skin?.layer}\n            {arrow && <Arrow"],
+  ],
+};
+
 const ALSO_FROM = {
   "marketing/newsletter-signup.tsx": "Arc (https://github.com/kuratlielia/uiarc), registry/blocks/newsletter-signup/newsletter-signup.tsx @ 8302b52 (the stack of past issues). Copyright (c) 2026 Elia Kuratli.",
   "marketing/stats-band.tsx": "Arc (https://github.com/kuratlielia/uiarc), registry/blocks/stats-band/stats-band.tsx and stats-band-world.ts @ 8302b52 (the visuals under each figure). Copyright (c) 2026 Elia Kuratli.",
@@ -1022,7 +1061,7 @@ function transform(code, rel) {
   });
 
   // 8. Per-file overrides.
-  for (const [from, to] of OVERRIDES[rel] ?? []) {
+  for (const [from, to] of [...(OVERRIDES[rel] ?? []), ...(SKIN_OVERRIDES[rel] ?? [])]) {
     if (!code.includes(from)) throw new Error(`${rel}: override not found: ${from}`);
     code = code.split(from).join(to);
     stats.overrides++;

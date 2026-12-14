@@ -13,6 +13,7 @@ Search words: popover, dropdown panel, floating panel, menu, quick form, flyout.
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { Button, Popover } from "@kiln/ui/glass";

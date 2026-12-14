@@ -13,6 +13,7 @@ Search words: file upload, attachments, dropzone, drag and drop upload, image up
 ## Example
 
 ```tsx
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
 import { AttachmentUpload, type AttachmentUploadItem } from "@kiln/ui/glass";
