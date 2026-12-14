@@ -47,7 +47,7 @@ export function TokenCards({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
   const GroupHeading = `h${headingLevel + 1}` as "h3" | "h4";
   const theme = themeFromUrl();
   return (
-    <div {...stageProps(theme)} className={`grid grid-cols-1 gap-4 xl:grid-cols-2 ${theme.id === "porcelain" ? "" : "rounded-panel p-2 sm:p-4"}`}>
+    <div {...stageProps(theme, "follow")} className={`grid grid-cols-1 gap-4 xl:grid-cols-2 ${theme.id === "porcelain" ? "" : "rounded-panel p-2 sm:p-4"}`}>
       <TokenCard level={headingLevel} title="Colour" note="Raw values are --kiln-*; Tailwind utilities drop the prefix: bg-panel, text-ink-muted, ring-signal." className="xl:col-span-2">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 2xl:grid-cols-3">
           {COLOR_GROUPS.map((group) => (

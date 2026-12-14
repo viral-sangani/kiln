@@ -114,8 +114,8 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
         </div>
 
         {/* Kiln's preview is a stage in the page's theme (gallery/stage.ts): the theme's look applies only inside it, and
-            Liquid Glass paints the scene glass is seen over. An original's preview is not a stage: the shell's flat
-            backdrop, without images. */}
+            Liquid Glass's stands on black. An original's preview is not a stage: the shell's flat backdrop, without
+            images. */}
         <div
           data-testid="preview-stage"
           {...(original ? {} : stageProps(theme))}

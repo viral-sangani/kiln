@@ -226,7 +226,7 @@ export function FilterChips({
               {o.icon && <span className={`flex shrink-0 ${active ? "" : "text-ink-muted"}`}>{o.icon}</span>}
               <span>{o.label}</span>{" "}
               {o.count !== undefined && (
-                <span className={`tabular-nums ${s.count} ${active ? "text-signal-ink/70" : "text-ink-faint"}`}>{o.count.toLocaleString(locale)}</span>
+                <span className={`tabular-nums ${s.count} ${active ? "text-signal-ink" : "text-ink-faint"}`}>{o.count.toLocaleString(locale)}</span>
               )}
             </motion.button>
           );

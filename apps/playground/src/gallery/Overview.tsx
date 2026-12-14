@@ -1,7 +1,8 @@
-import { EmptyState, SearchInput } from "@kiln/ui/porcelain";
+import { Button, EmptyState, SearchInput } from "@kiln/ui/porcelain";
+import { Check, Copy } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { CATEGORIES, type Demo, type ThemeDemos } from "../demos";
-import { CopyPrompt } from "./CopyPrompt";
+import { FAILED_MESSAGE, useCopyPrompt } from "./CopyPrompt";
 import { categoryOf, countLabel, coverOf, demosIn } from "./meta";
 import { hrefOf } from "./route";
 
@@ -9,9 +10,12 @@ import { hrefOf } from "./route";
 const matches = (demo: Demo, query: string) =>
   demo.name.toLowerCase().includes(query) || demo.summary.toLowerCase().includes(query) || demo.keywords.some((keyword) => keyword.toLowerCase().includes(query));
 
-/** The Components page (#/components), the catalog's index: search every component, or open a category. The start
- * page (Landing.tsx) only copies the prompt; this one keeps a smaller Copy prompt for whoever browses first. */
-export function ComponentsOverview({ theme }: { theme: ThemeDemos }) {
+/**
+ * The home page (#/), which is also the catalog's index. The top is the Copy prompt hero: about 70% of the first screen
+ * with the header, so the categories begin above the fold. Below it, search every component or open a category.
+ * #/components is the same page, scrolled to the catalog (see App.tsx).
+ */
+export function Overview({ theme }: { theme: ThemeDemos }) {
   const [query, setQuery] = useState("");
   const needle = useDeferredValue(query.trim().toLowerCase());
   const categories = CATEGORIES.filter((c) => demosIn(theme, c.id).length > 0);
@@ -19,19 +23,17 @@ export function ComponentsOverview({ theme }: { theme: ThemeDemos }) {
 
   return (
     <>
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pt-8 lg:pt-10">
+      <Hero theme={theme} />
+
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
-          <h1 id="page-title" tabIndex={-1} className="text-display font-semibold leading-10 tracking-[-0.02em] text-ink outline-none">
+          <h2 id="catalog-title" tabIndex={-1} className="scroll-mt-20 text-heading font-semibold leading-8 tracking-[-0.01em] text-ink outline-none">
             Components
-          </h1>
-          <p className="mt-1 text-label leading-5 text-ink-muted">
+          </h2>
+          <p className="mt-0.5 text-label leading-5 text-ink-muted">
             {theme.demos.length} in {categories.length} categories
           </p>
         </div>
-        <CopyPrompt theme={theme} />
-      </header>
-
-      <div className="mt-6">
         <SearchInput
           aria-label="Search components"
           placeholder="Search by name or use, e.g. date"
@@ -39,12 +41,12 @@ export function ComponentsOverview({ theme }: { theme: ThemeDemos }) {
           maxRecent={0}
           value={query}
           onValueChange={setQuery}
-          className="w-full sm:max-w-md"
+          className="w-full sm:max-w-xs"
         />
       </div>
 
       {needle ? (
-        <section aria-labelledby="results-title" className="mt-6">
+        <section aria-labelledby="results-title" className="mt-5">
           <h2 id="results-title" className="sr-only">
             Results
           </h2>
@@ -78,7 +80,7 @@ export function ComponentsOverview({ theme }: { theme: ThemeDemos }) {
           )}
         </section>
       ) : (
-        <section aria-labelledby="categories-title" className="mt-8">
+        <section aria-labelledby="categories-title" className="mt-5">
           <h2 id="categories-title" className="sr-only">
             Categories
           </h2>
@@ -106,6 +108,40 @@ export function ComponentsOverview({ theme }: { theme: ThemeDemos }) {
         </section>
       )}
     </>
+  );
+}
+
+/**
+ * The main call to action: copy the prompt, give it to a coding agent. It fills about 70% of the first screen with the
+ * 56 px header, and its status line always takes its space, so nothing below jumps when it speaks.
+ */
+function Hero({ theme }: { theme: ThemeDemos }) {
+  const { state, copy } = useCopyPrompt(theme);
+  return (
+    <section
+      aria-labelledby="page-title"
+      className="mb-8 flex min-h-[calc(70dvh-3.5rem)] flex-col items-center justify-center pt-12 pb-8 text-center sm:mb-10"
+    >
+      <h1 id="page-title" tabIndex={-1} className="max-w-2xl text-display-lg font-semibold leading-11 tracking-[-0.025em] text-balance text-ink outline-none">
+        UI your coding agent can find
+      </h1>
+      <p className="mt-4 max-w-md text-lead leading-6 text-pretty text-ink-muted">
+        Copy the prompt, give it to your agent, and ask for what you’re building. It picks from the components below.
+      </p>
+      <Button
+        variant="primary"
+        size="lg"
+        shape="pill"
+        className="mt-8 min-w-48"
+        leadingIcon={state === "copied" ? <Check strokeWidth={2} /> : <Copy strokeWidth={1.75} />}
+        onClick={copy}
+      >
+        {state === "copied" ? "Copied" : "Copy prompt"}
+      </Button>
+      <p role="status" className="mt-3 min-h-5 text-label leading-5 text-ink-muted">
+        {state === "copied" ? "Prompt copied to the clipboard" : state === "failed" ? FAILED_MESSAGE : null}
+      </p>
+    </section>
   );
 }
 

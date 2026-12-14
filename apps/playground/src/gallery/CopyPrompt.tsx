@@ -1,5 +1,3 @@
-import { Button } from "@kiln/ui/porcelain";
-import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ThemeDemos } from "../demos";
 import { kilnPrompt } from "../prompt";
@@ -36,7 +34,7 @@ async function writeClipboard(text: string) {
 
 /**
  * Copies the agent prompt for a theme, and reports "copied" or "failed" for two seconds before going back to "idle".
- * The landing page and the Components page share it.
+ * The home page's hero uses it.
  */
 export function useCopyPrompt(theme: ThemeDemos) {
   const [state, setState] = useState<CopyState>("idle");
@@ -50,19 +48,4 @@ export function useCopyPrompt(theme: ThemeDemos) {
     timer.current = window.setTimeout(() => setState("idle"), 2000);
   };
   return { state, copy };
-}
-
-/** The compact Copy prompt button, for the Components page's header, with "Copied" for a moment after. */
-export function CopyPrompt({ theme }: { theme: ThemeDemos }) {
-  const { state, copy } = useCopyPrompt(theme);
-  return (
-    <div className="flex items-center gap-3">
-      <span role="status" className="text-label leading-5 text-ink-muted">
-        {state === "copied" ? <span className="sr-only">Prompt copied to the clipboard</span> : state === "failed" ? FAILED_MESSAGE : null}
-      </span>
-      <Button variant="secondary" leadingIcon={state === "copied" ? <Check strokeWidth={2} /> : <Copy strokeWidth={1.75} />} onClick={copy}>
-        {state === "copied" ? "Copied" : "Copy prompt"}
-      </Button>
-    </div>
-  );
 }

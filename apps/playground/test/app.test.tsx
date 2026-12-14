@@ -1,4 +1,4 @@
-// The playground as a whole: the start page and its "Copy prompt" button, the Components index, the pages a reader
+// The playground as a whole: the home page, its "Copy prompt" hero and the catalog below it, the pages a reader
 // moves between (a category, a component, the tokens), the search that leads to them, a component's one live preview with its looks and its
 // Light and Dark switch, and axe on each kind of page. The registry of original libraries is a fixture here, so these
 // don't depend on which originals exist; originals.test.tsx covers the real one. #/all is a tooling page (pnpm shoot
@@ -94,44 +94,60 @@ const radio = (group: string, name: string) => within(screen.getByRole("radiogro
 const checked = (group: string, name: string) => radio(group, name).getAttribute("aria-checked") === "true";
 const isDark = () => document.documentElement.classList.contains("dark");
 
-describe("the start page", () => {
-  it("offers the prompt and two quiet ways to browse, and nothing else", () => {
-    const { container } = render(<App />);
-    expect(heading().textContent).toBe("Kiln");
+const HERO = "UI your coding agent can find";
+const catalogHeading = () => screen.getByRole("heading", { level: 2, name: "Components" });
+
+describe("the home page", () => {
+  it("opens on the Copy prompt hero, with the site header, search and the catalog below it, and no footer", () => {
+    render(<App />);
+    expect(heading().textContent).toBe(HERO);
     expect(document.title).toBe("Kiln");
-    expect(screen.getByRole("main")).toBeTruthy();
-    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Copy prompt"]);
-    const browse = screen.getByRole("navigation", { name: "Browse" });
-    expect(within(browse).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
-      ["Components", "#/components"],
-      ["Blocks", "#/blocks"],
-    ]);
-    expect(container.querySelectorAll("a")).toHaveLength(2);
-    // No site header, category list, theme switch, search or live previews.
-    expect(screen.queryByRole("banner")).toBeNull();
+    // One Copy prompt: the hero's. The header's search is the only other button outside the catalog.
+    expect(screen.getAllByRole("button", { name: /Copy prompt|Copied/ })).toHaveLength(1);
+    const hero = screen.getByRole("region", { name: HERO });
+    expect(within(hero).getByRole("button", { name: "Copy prompt" })).toBeTruthy();
+    expect(within(hero).queryAllByRole("link")).toEqual([]);
+    // The normal header, with its links and search.
+    const banner = screen.getAllByRole("banner")[0]!;
+    expect(within(banner).getByRole("link", { name: "Kiln home" }).getAttribute("href")).toBe("#/");
+    expect(within(banner).getByRole("link", { name: "Components" }).getAttribute("href")).toBe("#/components");
+    expect(within(banner).getByRole("link", { name: "Blocks" }).getAttribute("href")).toBe("#/blocks");
+    expect(within(banner).getByRole("button", { name: "Search components" })).toBeTruthy();
+    // The catalog follows the hero; the categories are listed there once, so no category column beside it.
+    expect(catalogHeading()).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Categories" })).toBeTruthy();
     expect(screen.queryByRole("navigation", { name: "Categories" })).toBeNull();
-    expect(screen.queryByRole("region", { name: "Categories" })).toBeNull();
+    expect(hero.compareDocumentPosition(catalogHeading()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // No theme switch, and no footer: the license notices live in the repository.
     expect(screen.queryByRole("radiogroup")).toBeNull();
-    expect(screen.queryByRole("combobox")).toBeNull();
     expect(screen.queryByRole("contentinfo")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Ported components adapted from|MIT licensed/);
     expect(errors).toEqual([]);
   });
 
-  it("is the start page in every theme, with no theme switch", () => {
+  it("is the home page in every theme, with no theme switch", () => {
     open("/?theme=glass#/");
-    expect(heading().textContent).toBe("Kiln");
+    expect(heading().textContent).toBe(HERO);
+    expect(screen.getByRole("region", { name: "Categories" })).toBeTruthy();
     expect(screen.queryByRole("radiogroup", { name: "Theme" })).toBeNull();
   });
 
-  it("opens the Components page from its link, and comes back from the header's logo", async () => {
+  it("jumps to the catalog from the header's Components link, keeping the page and its search, and back to the top from the logo", async () => {
+    const scrolled: Element[] = [];
+    vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) {
+      scrolled.push(this);
+    });
     render(<App />);
+    await type(screen.getByRole("combobox", { name: "Search components" }), "upload");
     await go("#/components");
-    expect(heading().textContent).toBe("Components");
-    expect(document.activeElement).toBe(heading());
-    const home = within(screen.getAllByRole("banner")[0]!).getByRole("link", { name: "Kiln home" });
-    expect(home.getAttribute("href")).toBe("#/");
+    expect(document.title).toBe("Components · Kiln");
+    expect(heading().textContent).toBe(HERO);
+    expect(document.activeElement).toBe(catalogHeading());
+    expect(scrolled).toContain(catalogHeading());
+    expect((screen.getByRole("combobox", { name: "Search components" }) as HTMLInputElement).value).toBe("upload");
+
     await go("#/");
-    expect(heading().textContent).toBe("Kiln");
+    expect(document.title).toBe("Kiln");
     expect(document.activeElement).toBe(heading());
   });
 
@@ -143,11 +159,11 @@ describe("the start page", () => {
   }, 60_000);
 });
 
-describe("the Components page", () => {
-  it("lists each category once, with its count and a link, and leaves the components to the category pages", () => {
+describe("the catalog (#/components)", () => {
+  it("lands a shared link on the catalog, and lists each category once, with its count and a link", () => {
     open("#/components");
-    expect(heading().textContent).toBe("Components");
     expect(document.title).toBe("Components · Kiln");
+    expect(document.activeElement).toBe(catalogHeading());
     expect(screen.getByText(`${demos.length} in ${withDemos.length} categories`)).toBeTruthy();
 
     const section = screen.getByRole("region", { name: "Categories" });
@@ -181,14 +197,6 @@ describe("the Components page", () => {
     await waitFor(() => expect(screen.getByRole("heading", { name: "Nothing matches that" })).toBeTruthy());
     await press(screen.getByRole("button", { name: "Clear the search" }));
     await waitFor(() => expect(screen.getByRole("region", { name: "Categories" })).toBeTruthy());
-  });
-
-  it("keeps a smaller Copy prompt for whoever browses first", async () => {
-    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
-    open("#/components");
-    await press(screen.getByRole("button", { name: "Copy prompt" }));
-    expect(writeText).toHaveBeenCalledExactlyOnceWith(kilnPrompt(theme));
-    expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
   });
 
   it("passes axe, live covers included (WCAG 2.2 A and AA)", async () => {
@@ -286,7 +294,7 @@ describe("moving between pages", () => {
     expect(heading().textContent).toBe("Line chart");
     // Back to the start.
     await go("#/");
-    expect(heading().textContent).toBe("Kiln");
+    expect(heading().textContent).toBe(HERO);
     expect(errors).toEqual([]);
   });
 

@@ -1,21 +1,20 @@
 import { MotionConfig } from "motion/react";
 import { type MouseEvent, useEffect, useRef } from "react";
-import { CATEGORIES, themeFromUrl, type ThemeDemos, type ThemeMeta } from "./demos";
+import { CATEGORIES, themeFromUrl, type ThemeDemos } from "./demos";
 import { AllPage } from "./gallery/AllPage";
 import { CategoryPage } from "./gallery/CategoryPage";
 import { ComponentPage } from "./gallery/ComponentPage";
 import { categoryOf, demosIn } from "./gallery/meta";
 import { ModeControl } from "./gallery/ModeControl";
 import { KilnLogo } from "./gallery/KilnLogo";
-import { Landing } from "./gallery/Landing";
-import { ComponentsOverview } from "./gallery/Overview";
+import { Overview } from "./gallery/Overview";
 import { hrefOf, useRoute, type Route } from "./gallery/route";
 import { SearchPalette } from "./gallery/Search";
 import { TokenCards } from "./gallery/Tokens";
 
 /*
- * The playground. The start page (#/) is for agents' owners: one Copy prompt button, and quiet links to Components and
- * Blocks. Everything else is the browser: the Components index lists the categories; a category page shows its
+ * The playground. The home page (#/) opens on the Copy prompt hero, for agents' owners, with the catalog right below it:
+ * search, and the categories (#/components is the same page, scrolled to the catalog). A category page shows its
  * components live; a component page shows one live preview, one look at a time (Kiln's themes and the original
  * libraries), with the code on request. There is no site-wide theme switch: `?theme=<id>` still names the theme the
  * previews load, and a component page's Look control moves between themes. #/tokens and #/all stay as tooling pages
@@ -51,6 +50,15 @@ function usePageChange(route: Route, theme: ThemeDemos) {
   const first = useRef(true);
   useEffect(() => {
     document.title = titleOf(route, theme);
+    // #/components is the home page's catalog: bring it under the header and move focus to its heading, on a first
+    // load too, so a shared link lands there.
+    if (route.page === "components") {
+      first.current = false;
+      const catalog = document.getElementById("catalog-title");
+      catalog?.scrollIntoView({ block: "start" });
+      catalog?.focus({ preventScroll: true });
+      return;
+    }
     if (first.current) {
       first.current = false;
       return;
@@ -65,8 +73,10 @@ export function App() {
   const kilnTheme = themeFromUrl();
   const route = useRoute(kilnTheme.demos);
   usePageChange(route, kilnTheme);
-  // The blocks page is a gallery of whole sections: it takes the full width, without the category column.
+  // The blocks page is a gallery of whole sections: it takes the full width, without the category column. So does the
+  // home page, whose catalog already lists the categories.
   const blocksPage = route.page === "category" && route.category === "blocks";
+  const homePage = route.page === "home" || route.page === "components";
   // Where the header marks the reader: on a section's own page ("page"), or inside it ("true"): a category or a
   // component counts as Components, a block's own page as Blocks.
   const inBlocks = (route.page === "category" || route.page === "component") && route.category === "blocks";
@@ -79,14 +89,6 @@ export function App() {
     event.preventDefault();
     document.getElementById("page-title")?.focus();
   };
-
-  // The start page stands alone: no header, side navigation or footer.
-  if (route.page === "home")
-    return (
-      <MotionConfig reducedMotion="user">
-        <Landing theme={kilnTheme} />
-      </MotionConfig>
-    );
 
   return (
     <MotionConfig reducedMotion="user">
@@ -119,10 +121,10 @@ export function App() {
       </header>
 
       <div className="mx-auto flex max-w-[1440px] flex-col px-4 sm:px-6 lg:flex-row lg:gap-10">
-        {!blocksPage && <SideNav route={route} theme={kilnTheme} />}
+        {!blocksPage && !homePage && <SideNav route={route} theme={kilnTheme} />}
         <main id="content" className="min-w-0 flex-1 pb-20">
-          <Page key={hrefOf(route)} route={route} theme={kilnTheme} />
-          <Footer meta={kilnTheme.meta} />
+          {/* Home and #/components are one page: moving between them keeps it, and the search in it. */}
+          <Page key={homePage ? hrefOf({ page: "home" }) : hrefOf(route)} route={route} theme={kilnTheme} />
         </main>
       </div>
     </MotionConfig>
@@ -147,9 +149,8 @@ function HeaderLink({ href, label, current }: { href: string; label: string; cur
 function Page({ route, theme }: { route: Route; theme: ThemeDemos }) {
   switch (route.page) {
     case "home":
-      return <Landing theme={theme} />;
     case "components":
-      return <ComponentsOverview theme={theme} />;
+      return <Overview theme={theme} />;
     case "all":
       return <AllPage theme={theme} />;
     case "tokens":
@@ -248,16 +249,5 @@ function SideNav({ route, theme }: { route: Route; theme: ThemeDemos }) {
         })}
       </ul>
     </nav>
-  );
-}
-
-/* Footer ------------------------------------------------------------------------------------------------------- */
-
-function Footer({ meta }: { meta: ThemeMeta }) {
-  const sources = meta.sources.map((source) => `${source.name} (${source.license})`).join(", ");
-  return (
-    <footer className="mt-16 border-t border-line-faint pt-5 text-caption leading-5 text-ink-muted">
-      {sources ? `Ported components adapted from ${sources}; notices in packages/kiln/THIRD_PARTY_NOTICES.md. ` : ""}Kiln is MIT licensed.
-    </footer>
   );
 }

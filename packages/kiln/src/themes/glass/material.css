@@ -3,7 +3,7 @@
  *
  * tokens.css makes the surfaces translucent and lights their edges (the shadow tokens carry the glint rims). This
  * file adds what a token cannot: the backdrop blur and saturation behind glass surfaces, a sheen on their face, and
- * the coloured ambient light on the page that the glass refracts. Every value comes from a token, and every rule
+ * a hook for light on the page (--kiln-glass-ambient, none by default). Every value comes from a token, and every rule
  * hangs off one of Kiln's own utility classes, so nothing outside Kiln-styled markup is touched: no element, html or
  * body selectors, no globals.
  *
@@ -15,7 +15,7 @@
  *   shadow-floating and bg-float (menus, popovers, dialogs)                        --kiln-glass-blur-float
  *   shadow-button and shadow-control (secondary buttons, fields)                  --kiln-glass-blur-control
  *   bg-scrim (behind dialogs and drawers)                                          --kiln-glass-blur-scrim
- *   bg-page and bg-backdrop paint --kiln-glass-ambient                             (set it to none for a flat page)
+ *   bg-page and bg-backdrop paint --kiln-glass-ambient                             (none: a flat page)
  *
  * Button, IconButton, Card and the panels of menus, popovers and dialogs also draw Liquid Glass UI's WebGL2 glass
  * (liquid/surfaces.tsx). Until its first frame, and for good without WebGL2, under reduced transparency or in forced
@@ -55,7 +55,8 @@
     background-image: var(--kiln-glass-sheen);
   }
 
-  /* The ambient light the glass picks up. After the sheen, so a page-coloured card (App shell's content area) keeps it. */
+  /* Light a project gives the page for the glass to pick up. After the sheen, so a page-coloured card (App shell's
+     content area) keeps it. */
   .bg-page,
   .bg-backdrop {
     background-image: var(--kiln-glass-ambient);

@@ -12,6 +12,10 @@
  *   .dark { ... }                   ->  .dark :is(<scope>), :is(<scope>).dark { ... }
  *   .bg-float { ... }               ->  :where(<scope>) .bg-float, .bg-float:where(<scope>) { ... }
  *
+ * A theme whose previews stand on black (BLACK_STAGES) gets one more pair of rules in Light (`onBlack`): its Dark
+ * values for what sits straight on the black (ink, lines, tints, washes) on the preview itself, and its Light values
+ * back on the light surfaces inside it. Dark needs nothing: its values are made for black.
+ *
  * :where() adds no specificity and at-rules (@layer, @media) are kept, so every rule keeps its place in the cascade:
  * material.css's layered rules still lose to a utility, its unlayered ones still win.
  */
@@ -113,3 +117,50 @@ export function ownImports(stylesCss: string): string[] {
 
 /** The selector that a theme's stage CSS is scoped to: its preview stages and the layers they open. */
 export const stageScope = (theme: string) => `[data-kiln-stage="${theme}"], [data-kiln-stage-layer="${theme}"]`;
+
+/** The themes whose previews stand on solid black in both modes (src/styles/glass.css). */
+const BLACK_STAGES = new Set(["glass"]);
+
+/** A black preview of `theme` in Light: a stage that is not a reference (data-kiln-stage-mode) and not under .dark. */
+export const lightBlackStage = (theme: string) => `[data-kiln-stage="${theme}"]:not([data-kiln-stage-mode]):not(.dark *)`;
+
+/**
+ * The light surfaces inside a black preview, which take Light's values back: panels, menus, pages and backdrops (with
+ * or without an alpha, e.g. bg-panel/85), and glass the WebGL layer tinted light.
+ */
+export const LIGHT_SURFACES = '[class*="bg-panel"], [class*="bg-float"], [class*="bg-page"], [class*="bg-backdrop"], [data-glass-tone="light"]';
+
+/** The tokens that colour what sits on a surface rather than the surface: text, lines, fills and washes. */
+const ON_SURFACE = /^--kiln-(ink(-muted|-faint)?|line(-soft|-faint)?|tint|inset|rail(-strong)?|(signal|positive|caution|critical|ai)-(ink|wash))$/;
+
+/** The custom properties declared in the first top-level rule for `selector` in `css`, in order. */
+function declarationsOf(css: string, selector: string): [string, string][] {
+  const src = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  let depth = 0;
+  for (let i = 0; i < src.length; i++) {
+    if (src[i] === "{") {
+      if (depth === 0 && src.slice(src.lastIndexOf("}", i) + 1, i).trim() === selector) {
+        const end = src.indexOf("}", i);
+        return [...src.slice(i + 1, end).matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]);
+      }
+      depth++;
+    } else if (src[i] === "}") depth--;
+  }
+  return [];
+}
+
+/**
+ * For a theme whose previews stand on black, the rules that keep Light readable there (see the top of this file), from
+ * its tokens.css; "" for any other theme. Dark's on-surface values go on the black preview, Light's come back on the
+ * light surfaces inside it.
+ */
+export function onBlack(theme: string, tokensCss: string): string {
+  if (!BLACK_STAGES.has(theme)) return "";
+  const pick = (selector: string) =>
+    declarationsOf(tokensCss, selector)
+      .filter(([name]) => ON_SURFACE.test(name))
+      .map(([name, value]) => `  ${name}: ${value};`)
+      .join("\n");
+  const stage = lightBlackStage(theme);
+  return `:is(${stage}) {\n${pick(".dark")}\n}\n:where(${stage}) :is(${LIGHT_SURFACES}) {\n${pick(":root")}\n}\n`;
+}

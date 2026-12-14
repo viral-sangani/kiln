@@ -12,36 +12,34 @@
 @source not "../originals";
 
 /*
- * The stage glass sits on. Glass is only visible over something: a flat colour shows neither the blur nor the
- * refraction. So the stage paints a quiet scene in the theme's own colours (Light and Dark come with the tokens):
- * three soft washes of light, a fine dot grid and a few hairline rings, whose sharp edges are what the glass bends and
- * frosts. Behind text it stays inside the range Glass's tokens are checked over (tokens.css: L >= 0.70 in Light,
- * <= 0.45 in Dark). Only the stage itself gets it; panels and blocks inside keep the theme's own ambient light.
+ * A Glass preview stands on solid black in Light and in Dark: no washes, gradients or patterns behind the demo. Its
+ * tokens still follow the Light and Dark switch, so the two modes compare honestly: Light keeps light glass, panels,
+ * menus and dialogs with dark ink, Dark keeps smoked glass with light ink.
+ *
+ * Black is darker than the backdrops Light is checked over (tokens.css: L >= 0.70), so in Light a preview adjusts what
+ * sits straight on the black (scope-css.ts writes it from tokens.css, see `onBlack`): text, lines, tints and washes take
+ * Dark's values there, and take Light's back on any light surface inside (a panel, a menu, a page, light glass). Light's
+ * panels are denser here, so their faint ink stays AA over black, and the WebGL glass is tinted white (--glass-tint)
+ * instead of reading the black as a dark page. The Tokens page's stage is a reference, not a preview
+ * (data-kiln-stage-mode="follow"): it keeps the theme's own backdrop.
  */
-[data-kiln-stage="glass"] {
-  --stage-dot: color-mix(in oklch, var(--kiln-ink) 13%, transparent);
-  --stage-ring: color-mix(in oklch, var(--kiln-ink) 9%, transparent);
+
+/* Text that only inherits its colour takes the stage's ink, not the shell's. */
+[data-kiln-stage="glass"],
+[data-kiln-stage-layer="glass"] {
   color: var(--kiln-ink);
-  background-color: var(--kiln-backdrop);
-  background-image:
-    radial-gradient(circle at 82% 26%, transparent 0 56px, var(--stage-ring) 56px 57px, transparent 57px 96px, var(--stage-ring) 96px 97px, transparent 97px 140px, var(--stage-ring) 140px 141px, transparent 141px),
-    radial-gradient(circle, var(--stage-dot) 0.8px, transparent 1.3px),
-    radial-gradient(36% 52% at 12% 16%, color-mix(in oklch, var(--kiln-signal) 34%, transparent), transparent 72%),
-    radial-gradient(30% 46% at 90% 20%, color-mix(in oklch, var(--kiln-ai) 26%, transparent), transparent 72%),
-    radial-gradient(42% 58% at 58% 104%, color-mix(in oklch, var(--kiln-viz-3) 30%, transparent), transparent 74%),
-    radial-gradient(24% 34% at 32% 64%, color-mix(in oklch, var(--kiln-viz-2) 16%, transparent), transparent 70%);
-  background-size:
-    auto,
-    14px 14px,
-    auto,
-    auto,
-    auto,
-    auto;
 }
 
-/* The system draws the colours: the scene goes, as the theme's own ambient light does. */
-@media (forced-colors: active) {
-  [data-kiln-stage="glass"] {
-    background-image: none;
-  }
+[data-kiln-stage="glass"] {
+  background-color: var(--kiln-backdrop);
+}
+
+[data-kiln-stage="glass"]:not([data-kiln-stage-mode]) {
+  background-color: #000;
+  background-image: none;
+}
+
+[data-kiln-stage="glass"]:not([data-kiln-stage-mode]):not(.dark *) {
+  --kiln-panel: oklch(0.995 0.004 255 / 0.9);
+  --glass-tint: #ffffff;
 }

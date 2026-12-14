@@ -89,8 +89,8 @@ function CardDemo() {
     <div className="grid w-full gap-4 sm:grid-cols-3">
       <Card details={<MilestoneList items={MILESTONES.checkout} />}>
         <CardMedia className="h-28">
-          <div className="flex items-center justify-center bg-linear-to-br from-signal-wash to-ai-wash">
-            <CreditCard aria-hidden className="size-8 text-signal-ink" />
+          <div className="flex items-center justify-center bg-inset">
+            <CreditCard aria-hidden className="size-8 text-ink-muted" />
           </div>
         </CardMedia>
         <CardHeader>
@@ -104,8 +104,8 @@ function CardDemo() {
       </Card>
       <Card details={<MilestoneList items={MILESTONES.billing} />}>
         <CardMedia className="h-28">
-          <div className="flex items-center justify-center bg-linear-to-br from-tint to-signal-wash">
-            <Layers aria-hidden className="size-8 text-signal-ink" />
+          <div className="flex items-center justify-center bg-inset">
+            <Layers aria-hidden className="size-8 text-ink-muted" />
           </div>
         </CardMedia>
         <CardHeader>

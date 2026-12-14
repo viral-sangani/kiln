@@ -2,7 +2,8 @@
  * Kiln · Liquid Glass tokens: the values of Kiln's token vocabulary for this theme.
  *
  * Glass is a translucent material. Surfaces (panel, float, inset, tint, rails, lines, washes) carry alpha, so what
- * sits behind them glows through, and material.css adds the blur, saturation, lit edges and sheen. Text stays AA
+ * sits behind them glows through, and material.css adds the blur, saturation, lit edges and sheen. The page itself is
+ * plain: a neutral light grey, or black in Dark, with no coloured light or gradient behind the glass. Text stays AA
  * because every surface is opaque enough over the backdrops this theme supports:
  *
  *   Light: any backdrop with OKLCH lightness >= 0.70 (any hue, chroma up to 0.2), white included.
@@ -18,8 +19,8 @@
 
 :root {
   /* Surfaces, back to front. The page is opaque; everything above it is glass. */
-  --kiln-page: oklch(0.958 0.012 255); /* app background, under the ambient light */
-  --kiln-backdrop: oklch(0.94 0.016 258); /* area behind a group of panels */
+  --kiln-page: oklch(0.96 0 0); /* app background: plain */
+  --kiln-backdrop: oklch(0.94 0 0); /* area behind a group of panels */
   --kiln-panel: oklch(0.995 0.004 255 / 0.76); /* cards, fields, sheets: frosted glass */
   --kiln-float: oklch(0.99 0.005 255 / 0.85); /* menus and popovers: denser glass */
   --kiln-inset: oklch(0.42 0.03 258 / 0.06); /* sunken area inside a panel: a shadowed well */
@@ -130,7 +131,7 @@
   --kiln-glass-blur-scrim: 6px; /* what a dialog's scrim does to the page behind it */
   --kiln-glass-saturate: 180%; /* how much colour the glass pulls from behind it */
   --kiln-glass-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.42) 0%, oklch(1 0 0 / 0) 42%), radial-gradient(120% 70% at 100% 100%, oklch(1 0 0 / 0.16) 0%, oklch(1 0 0 / 0) 60%); /* light falling on the top edge, and its refraction at the far corner */
-  --kiln-glass-ambient: radial-gradient(62% 58% at 6% 0%, oklch(0.86 0.09 250 / 0.7) 0%, oklch(0.86 0.09 250 / 0) 100%), radial-gradient(52% 50% at 100% 12%, oklch(0.88 0.08 318 / 0.55) 0%, oklch(0.88 0.08 318 / 0) 100%), radial-gradient(60% 55% at 62% 108%, oklch(0.9 0.08 186 / 0.55) 0%, oklch(0.9 0.08 186 / 0) 100%); /* the coloured light glass refracts, painted on bg-page and bg-backdrop; set to none for a flat page */
+  --kiln-glass-ambient: none; /* light painted on bg-page and bg-backdrop: none, so the page is flat. A project may set its own background-image layers */
   --kiln-glass-panel-solid: oklch(0.995 0.004 255); /* panel without its alpha: glyphs cut out of a fill (text-panel) */
 
   /* The WebGL glass (liquid/surfaces.tsx): the least cover its tint gives, mirrored here so scripts/check-contrast.mjs
@@ -144,11 +145,11 @@
 }
 
 .dark {
-  --kiln-page: oklch(0.17 0.02 268);
-  --kiln-backdrop: oklch(0.155 0.022 268);
-  --kiln-panel: oklch(0.26 0.02 266 / 0.66);
-  --kiln-float: oklch(0.25 0.02 266 / 0.8);
-  --kiln-inset: oklch(0.08 0.02 266 / 0.22);
+  --kiln-page: oklch(0 0 0);
+  --kiln-backdrop: oklch(0 0 0);
+  --kiln-panel: oklch(0.26 0 0 / 0.66);
+  --kiln-float: oklch(0.25 0 0 / 0.8);
+  --kiln-inset: oklch(1 0 0 / 0.05);
   --kiln-tint: oklch(1 0 0 / 0.075);
   --kiln-rail: oklch(1 0 0 / 0.12);
   --kiln-rail-strong: oklch(1 0 0 / 0.2);
@@ -177,11 +178,11 @@
   --kiln-critical-solid: oklch(0.6 0.2 25);
 
   --kiln-contrast: oklch(0.96 0.006 255 / 0.93);
-  --kiln-on-contrast: oklch(0.17 0.02 268);
+  --kiln-on-contrast: oklch(0.17 0 0);
   --kiln-button-primary-fill: linear-gradient(180deg, oklch(0.99 0.004 255 / 0.95) 0%, oklch(0.9 0.01 255 / 0.93) 100%);
 
-  --kiln-spotlight: oklch(0.21 0.026 268);
-  --kiln-scrim: oklch(0.05 0.01 265 / 0.5);
+  --kiln-spotlight: oklch(0.21 0 0);
+  --kiln-scrim: oklch(0 0 0 / 0.5);
   --kiln-shade: oklch(0 0 0);
 
   --kiln-ai: oklch(0.76 0.12 300);
@@ -207,8 +208,7 @@
   --kiln-shadow-button-primary: inset 0 1px 0 oklch(1 0 0), inset 0 -1px 1px oklch(0 0 0 / 0.14), 0 0 0 0.5px oklch(0 0 0 / 0.4), 0 8px 20px -8px oklch(0 0 0 / 0.6);
 
   --kiln-glass-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.06) 0%, oklch(1 0 0 / 0) 40%), radial-gradient(120% 70% at 100% 100%, oklch(1 0 0 / 0.03) 0%, oklch(1 0 0 / 0) 60%);
-  --kiln-glass-ambient: radial-gradient(62% 58% at 6% 0%, oklch(0.42 0.12 258 / 0.6) 0%, oklch(0.42 0.12 258 / 0) 100%), radial-gradient(52% 50% at 100% 12%, oklch(0.38 0.13 312 / 0.5) 0%, oklch(0.38 0.13 312 / 0) 100%), radial-gradient(60% 55% at 62% 108%, oklch(0.4 0.09 190 / 0.45) 0%, oklch(0.4 0.09 190 / 0) 100%);
-  --kiln-glass-panel-solid: oklch(0.27 0.02 266);
+  --kiln-glass-panel-solid: oklch(0.27 0 0);
   --kiln-glass-clear-fill: oklch(0 0 0 / 0.6); /* dark glass: black over 60% */
   --kiln-glass-clear-fill-card: oklch(0.2768 0 0 / 0.7); /* #282828 over 70% */
   --kiln-glass-card-drop: 0 16px 36px -10px oklch(0 0 0 / 0.5), 0 26px 56px -20px oklch(0 0 0 / 0.45);
@@ -231,9 +231,9 @@
   }
 
   .dark {
-    --kiln-panel: oklch(0.255 0.02 266);
-    --kiln-float: oklch(0.285 0.02 266);
-    --kiln-inset: oklch(0.2 0.02 266);
+    --kiln-panel: oklch(0.255 0 0);
+    --kiln-float: oklch(0.285 0 0);
+    --kiln-inset: oklch(0.2 0 0);
     --kiln-contrast: oklch(0.96 0.006 255);
     --kiln-button-primary-fill: linear-gradient(180deg, oklch(0.99 0.004 255) 0%, oklch(0.9 0.01 255) 100%);
     --kiln-scrim: oklch(0 0 0 / 0.7);

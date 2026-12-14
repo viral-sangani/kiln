@@ -3,8 +3,8 @@ import { CATEGORIES, type CategoryId, type Demo } from "../demos";
 
 /**
  * A page of the playground. The address keeps it after "#/" (#/components, #/charts, #/charts/line-chart), so the built
- * site works from any static host and every page can be linked to. "home" is the start page (#/), which only copies the
- * prompt; "components" is the catalog's index.
+ * site works from any static host and every page can be linked to. "home" is the start page (#/): the Copy prompt hero with
+ * the catalog's index below it; "components" is the same page, scrolled to the catalog.
  */
 export type Route =
   | { page: "home" }

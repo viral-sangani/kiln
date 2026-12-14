@@ -3,8 +3,8 @@ import type { ThemeDemos } from "../demos";
 /*
  * Preview stages. The playground's shell is Porcelain in every theme; a theme's own look applies only where a preview
  * is. A stage is the box a preview renders in, marked data-kiln-stage="<theme>": the theme's tokens and material are
- * scoped to it (src/styles/scope-css.ts), and the Liquid Glass stage paints the scene glass needs to be seen
- * (src/styles/glass.css). An original library's preview is not a stage.
+ * scoped to it (src/styles/scope-css.ts). A Liquid Glass preview stands on solid black in both modes and its tokens
+ * follow Light and Dark (src/styles/glass.css). An original library's preview is not a stage.
  *
  * Layers a preview opens (menus, popovers, tooltips, dialogs) mount in <body>, or in the open <dialog> that holds
  * them (core/layer.ts), outside the stage. `markStageLayers` follows them there: a layer that mounts in <body> or a
@@ -13,8 +13,14 @@ import type { ThemeDemos } from "../demos";
  * shell opens (the search palette) carries SHELL_LAYER and is left alone.
  */
 
-/** The attribute that makes an element a stage for `theme`. Spread it on the preview's box. */
-export const stageProps = (theme: ThemeDemos | string) => ({ "data-kiln-stage": typeof theme === "string" ? theme : theme.id });
+/**
+ * The attributes that make an element a stage for `theme`. Spread them on the preview's box. `follow` is for a stage
+ * that shows the theme's values rather than a demo (the Tokens page): it follows Light and Dark on every theme.
+ */
+export const stageProps = (theme: ThemeDemos | string, follow?: "follow") => ({
+  "data-kiln-stage": typeof theme === "string" ? theme : theme.id,
+  ...(follow && { "data-kiln-stage-mode": follow }),
+});
 
 const STAGE = "[data-kiln-stage]";
 const LAYER = "data-kiln-stage-layer";
