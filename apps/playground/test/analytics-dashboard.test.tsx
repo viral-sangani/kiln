@@ -134,6 +134,20 @@ const trigger = () => screen.getAllByRole("button", { name: "Toggle sidebar" }).
 const header = (name: string) => screen.getByRole("columnheader", { name: new RegExp(`^${name}`) });
 
 describe("Analytics dashboard", () => {
+  it("accepts alternate content below the same header and metrics", async () => {
+    const { container } = mount(
+      <AnalyticsDashboard nav={NAV} metrics={METRICS} title="Operations">
+        <h3>Service checks</h3>
+      </AnalyticsDashboard>,
+    );
+    expect(screen.getByRole("heading", { name: "Operations" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "Key metrics" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Service checks" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Visitors" })).toBeNull();
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("renders as the page's main landmark with metrics, chart and table, and passes axe", async () => {
     const { container } = mount(<Dashboard />);
     expect(screen.getByRole("main")).toBeTruthy();

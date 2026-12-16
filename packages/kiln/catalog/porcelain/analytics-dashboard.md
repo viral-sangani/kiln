@@ -151,7 +151,7 @@ export default function AnalyticsDashboardDemo() {
 
 A full analytics page: a collapsible sidebar, headline metrics, traffic over a chosen range and a filterable, sortable table.
 
-`AnalyticsDashboard(props: AnalyticsDashboardProps)`. Defaults: `footerNav = []`, `defaultSidebarOpen = true`, `sidebarShortcut = false`, `mobileBelow = 768`, `chartTitle = "Visitors"`, `ranges = DEFAULT_RANGES`, `tableTitle = "Campaigns"`, `defaultHiddenColumns = []`, `title = "Dashboard"`, `headingLevel = 2`, `embedded = false`, `locale = "en-US"`, `className = ""`.
+`AnalyticsDashboard(props: AnalyticsDashboardProps)`. Defaults: `footerNav = []`, `defaultSidebarOpen = true`, `sidebarShortcut = false`, `mobileBelow = 768`, `series = []`, `points = []`, `chartTitle = "Visitors"`, `ranges = DEFAULT_RANGES`, `rows = []`, `tableTitle = "Campaigns"`, `defaultHiddenColumns = []`, `title = "Dashboard"`, `headingLevel = 2`, `embedded = false`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface AnalyticsDashboardProps {
@@ -186,11 +186,13 @@ export interface AnalyticsDashboardProps {
 
   /** The headline numbers, in order. Two or four read best. */
   metrics: AnalyticsDashboardMetric[];
+  /** Replaces the traffic chart and campaigns table below the metrics, e.g. a StatusBar and a DataTable. */
+  children?: ReactNode;
 
   /** The traffic series' names, e.g. ["Desktop", "Mobile"]. */
-  series: string[];
+  series?: string[];
   /** Daily traffic, oldest first. The ranges count back from the last point. */
-  points: AnalyticsDashboardPoint[];
+  points?: AnalyticsDashboardPoint[];
   /** The chart's heading (default "Visitors"). */
   chartTitle?: string;
   /** The range control's choices (default the last 90, 30 and 7 days). */
@@ -204,7 +206,7 @@ export interface AnalyticsDashboardProps {
   formatTraffic?: (value: number) => string;
 
   /** The table's rows, in their natural order. */
-  rows: AnalyticsDashboardRow[];
+  rows?: AnalyticsDashboardRow[];
   /** The table's heading (default "Campaigns"). */
   tableTitle?: string;
   /** One control beside the table's Columns menu, e.g. an Add campaign button. */

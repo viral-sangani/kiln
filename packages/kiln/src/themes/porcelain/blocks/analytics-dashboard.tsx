@@ -162,11 +162,13 @@ export interface AnalyticsDashboardProps {
 
   /** The headline numbers, in order. Two or four read best. */
   metrics: AnalyticsDashboardMetric[];
+  /** Replaces the traffic chart and campaigns table below the metrics, e.g. a StatusBar and a DataTable. */
+  children?: ReactNode;
 
   /** The traffic series' names, e.g. ["Desktop", "Mobile"]. */
-  series: string[];
+  series?: string[];
   /** Daily traffic, oldest first. The ranges count back from the last point. */
-  points: AnalyticsDashboardPoint[];
+  points?: AnalyticsDashboardPoint[];
   /** The chart's heading (default "Visitors"). */
   chartTitle?: string;
   /** The range control's choices (default the last 90, 30 and 7 days). */
@@ -180,7 +182,7 @@ export interface AnalyticsDashboardProps {
   formatTraffic?: (value: number) => string;
 
   /** The table's rows, in their natural order. */
-  rows: AnalyticsDashboardRow[];
+  rows?: AnalyticsDashboardRow[];
   /** The table's heading (default "Campaigns"). */
   tableTitle?: string;
   /** One control beside the table's Columns menu, e.g. an Add campaign button. */
@@ -291,15 +293,16 @@ export function AnalyticsDashboard({
   sidebarShortcut = false,
   mobileBelow = 768,
   metrics,
-  series,
-  points,
+  children,
+  series = [],
+  points = [],
   chartTitle = "Visitors",
   ranges = DEFAULT_RANGES,
   range: rangeProp,
   defaultRange,
   onRangeChange,
   formatTraffic,
-  rows,
+  rows = [],
   tableTitle = "Campaigns",
   tableAction,
   defaultHiddenColumns = [],
@@ -530,6 +533,7 @@ export function AnalyticsDashboard({
               </ul>
             )}
 
+            {children ?? <>
             <section aria-labelledby={chartId} className="min-w-0 rounded-nested bg-inset p-4 @lg/dash:p-5">
               <div className="flex flex-col gap-3 @2xl/dash:flex-row @2xl/dash:items-start @2xl/dash:justify-between">
                 <div className="min-w-0">
@@ -658,6 +662,7 @@ export function AnalyticsDashboard({
                 }
               />
             </section>
+            </>}
           </div>
         </div>
       </SidebarInset>
