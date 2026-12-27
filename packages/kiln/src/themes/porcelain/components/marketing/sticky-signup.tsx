@@ -1,8 +1,9 @@
 /*!
  * Kiln · Porcelain · Sticky signup
- * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/sticky-signup.tsx @ 71248f2.
+ * Based on UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/sticky-signup.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Rewritten for Kiln: rebuilt on core/signup.ts like Newsletter signup; no fake success without a handler.
  * Also: it posts as a real form, to a URL or a React action, through the shared signup hook; every word in `labels`;
  * no pretend success without a handler.
  */

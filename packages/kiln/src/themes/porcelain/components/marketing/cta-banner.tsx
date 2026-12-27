@@ -1,8 +1,9 @@
 /*!
  * Kiln · Porcelain · Cta banner
- * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/cta-banner.tsx @ 71248f2.
+ * Based on UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/cta-banner.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Rewritten for Kiln: native props on the root; a mirrored arrow and text-end in right-to-left pages; neutral sample text.
  * Also: a centered layout (`align="center"`) and fine print under the buttons (`note`), from Arc
  * (https://github.com/kuratlielia/uiarc), registry/blocks/cta-section/cta-section.tsx @ 8302b52. Copyright (c) 2026
  * Elia Kuratli.

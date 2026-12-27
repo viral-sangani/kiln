@@ -1,8 +1,9 @@
 /*!
  * Kiln · Porcelain · Skeleton
- * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/feedback/skeleton.tsx @ 71248f2.
+ * Based on UI Stacks (https://github.com/nazmijavier/uistacks), components/feedback/skeleton.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Rewritten for Kiln: logical margins for right-to-left pages.
  */
 "use client";
 

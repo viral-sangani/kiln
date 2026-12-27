@@ -138,6 +138,36 @@ const REWRITTEN = {
     "rebuilt on Floating UI in a layer that mounts where useLayerHost says, so a parent's overflow or stacking context can't clip it and it works inside a modal dialog; the tip follows the side it lands on.",
   "data-display/rolling-number.tsx":
     "beUI's and Arc's number effects folded in: a digit roll on the reels Slot text uses (core/text-effects), a count-up the first time it scrolls into view, and masked digits that roll in when revealed.",
+  "feedback/alert-banner.tsx":
+    "native props and a ref on the root; logical padding for right-to-left pages.",
+  "feedback/date-chip.tsx":
+    "every word in `labels` with the locale's plural rules; logical padding.",
+  "feedback/empty-state.tsx":
+    "native props on the root; text-start for right-to-left pages.",
+  "feedback/progress.tsx":
+    "the percent formats in `locale`, and fills grow from the start edge in right-to-left pages.",
+  "feedback/skeleton.tsx":
+    "logical margins for right-to-left pages.",
+  "marketing/announcement-pill.tsx":
+    "native props and a ref on the root, words in `labels`, a mirrored arrow in right-to-left pages.",
+  "marketing/changelog-entry.tsx":
+    "native props on the root; the tags and Read more in one `labels` object.",
+  "marketing/copy-prompt-box.tsx":
+    "native props on the root; every word in `labels`.",
+  "marketing/cta-banner.tsx":
+    "native props on the root; a mirrored arrow and text-end in right-to-left pages; neutral sample text.",
+  "marketing/feature-tabs.tsx":
+    "native props and composed handlers on the root; arrow keys and the progress bar follow the writing direction.",
+  "marketing/newsletter-signup.tsx":
+    "rebuilt on core/signup.ts: posts as a real form to a URL or a React action, shows the server's error, resets, and says when it is done; every word in `labels`; no default sample text.",
+  "marketing/stats-band.tsx":
+    "Metric strip folded in as variant=\"strip\", with change lines; `locale`; native props and a ref.",
+  "marketing/sticky-signup.tsx":
+    "rebuilt on core/signup.ts like Newsletter signup; no fake success without a handler.",
+  "marketing/testimonial-wall.tsx":
+    "native props, a ref and composed handlers on the root; words in `labels`.",
+  "marketing/waitlist-form.tsx":
+    "rebuilt on core/signup.ts like Newsletter signup; no made-up count, names or share link by default.",
 };
 
 /** Components Kiln folded into another one: the port leaves them out, and packages/kiln/renamed.json points to the new one. */

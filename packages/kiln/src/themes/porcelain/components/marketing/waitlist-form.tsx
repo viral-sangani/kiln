@@ -1,8 +1,9 @@
 /*!
  * Kiln · Porcelain · Waitlist form
- * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/waitlist-form.tsx @ 71248f2.
+ * Based on UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/waitlist-form.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Rewritten for Kiln: rebuilt on core/signup.ts like Newsletter signup; no made-up count, names or share link by default.
  * Also: it posts as a real form, to a URL or a React action, through the shared signup hook; no made-up count, names
  * or share link by default; every word in `labels`.
  */

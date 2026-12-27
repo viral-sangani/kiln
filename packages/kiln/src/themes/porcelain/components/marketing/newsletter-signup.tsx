@@ -1,9 +1,10 @@
 /*!
  * Kiln · Porcelain · Newsletter signup
- * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/newsletter-signup.tsx @ 71248f2.
+ * Based on UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/newsletter-signup.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Also from Arc (https://github.com/kuratlielia/uiarc), registry/blocks/newsletter-signup/newsletter-signup.tsx @ 8302b52 (the stack of past issues). Copyright (c) 2026 Elia Kuratli.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Rewritten for Kiln: rebuilt on core/signup.ts: posts as a real form to a URL or a React action, shows the server's error, resets, and says when it is done; every word in `labels`; no default sample text.
  * Also: `issues` puts a stack of past issues in a tray at the top of the card; on success the upcoming issue, addressed
  * to the reader, lands on the front (with reduced motion it only fades in).
  */

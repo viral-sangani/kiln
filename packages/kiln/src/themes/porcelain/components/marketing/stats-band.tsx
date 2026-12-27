@@ -1,11 +1,12 @@
 /*!
  * Kiln · Porcelain · Stats band
- * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/stats-band.tsx @ 71248f2.
+ * Based on UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/stats-band.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Also from Arc (https://github.com/kuratlielia/uiarc), registry/blocks/stats-band/stats-band.tsx and stats-band-world.ts @ 8302b52 (the visuals under each figure). Copyright (c) 2026 Elia Kuratli.
  * Also from UI Stacks, components/marketing/metric-strip.tsx @ 71248f2 (the strip variant: a compact row divided by
  * hairlines, with a change line under each number).
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Rewritten for Kiln: Metric strip folded in as variant="strip", with change lines; `locale`; native props and a ref.
  * Also: a stat's `visual` draws a small chart under its number (a trend, an uptime strip, a histogram or a dotted
  * world) once it starts counting, tinted with the data colour on hover; Metric strip folded in as `variant="strip"`;
  * deltas as percent numbers with a good direction, as in Stat card; numbers in a `locale`; native section props.
