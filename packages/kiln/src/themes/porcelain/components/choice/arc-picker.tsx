@@ -10,11 +10,11 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { animate, motion, useMotionValue, useSpring, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { clamp } from "../../../../core/controls.js";
 import { arcPlacement, type ArcSide } from "../../../../core/sliders.js";
-import { assignRef } from "../../../../core/buttons.js";
 
 export interface ArcPickerOption {
   /** What the picker reports and submits, e.g. "4". */
@@ -192,6 +192,7 @@ export function ArcPicker({
   const horizontal = side === "top" || side === "bottom";
   const instructionsId = useId();
   const root = useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRefs(root, ref);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const first = options.find((option) => !option.disabled)?.value;
   const [internalValue, setInternalValue] = useState(defaultValue ?? first);
@@ -500,10 +501,7 @@ export function ArcPicker({
   return (
     <div
       {...rest}
-      ref={(node) => {
-        root.current = node;
-        assignRef(ref, node);
-      }}
+      ref={mergedRef}
       role="radiogroup"
       aria-label={ariaLabel}
       aria-describedby={[describedBy, instructionsId].filter(Boolean).join(" ")}

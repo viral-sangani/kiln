@@ -13,9 +13,10 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls, type MotionValue, type Variants } from "motion/react";
 import { Check, CircleAlert, Trash2, X } from "lucide-react";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
-import { assignRef, ButtonSpinner, isThenable, useHold } from "../../../../core/buttons.js";
+import { ButtonSpinner, isThenable, useHold } from "../../../../core/buttons.js";
 
 /** Where it is: resting, asking, working, finished or failed. */
 export type ConfirmButtonState = "idle" | "confirming" | "pending" | "done" | "error";
@@ -244,6 +245,7 @@ export function ConfirmButton({
   const promptId = `${uid}-prompt`;
   const holdHintId = `${uid}-hold`;
   const root = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(root, ref);
   const t = TONES[tone];
 
   const [inner, setInner] = useState<ConfirmButtonState>(defaultState);
@@ -613,10 +615,7 @@ export function ConfirmButton({
   return (
     <div
       {...rest}
-      ref={(node: HTMLDivElement | null) => {
-        root.current = node;
-        assignRef(ref, node);
-      }}
+      ref={mergedRef}
       data-state={state}
       data-face={faceKey}
       data-tone={tone}

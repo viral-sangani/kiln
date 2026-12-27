@@ -15,7 +15,7 @@
 // three button groups use), Button group, Floating button group, Hold to confirm, Confirm button and Button's ripple.
 // The pure parts are tested in packages/kiln/test/buttons.test.ts.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type Ref, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import { durations, easings, springs } from "./motion.js";
 
@@ -25,12 +25,6 @@ export const pressScaleFor = (width: number) => (width > 220 ? 0.985 : 0.97);
 /** True for a promise or anything else with a `then`, so a handler can be awaited only when it returned one. */
 export function isThenable(value: unknown): value is PromiseLike<unknown> {
   return typeof value === "object" && value !== null && typeof (value as { then?: unknown }).then === "function";
-}
-
-/** Hands a node to a caller's ref as well as the component's own, e.g. ref={(node) => { own.current = node; assignRef(ref, node); }}. */
-export function assignRef<T>(ref: Ref<T> | undefined, node: T | null) {
-  if (typeof ref === "function") ref(node);
-  else if (ref) (ref as RefObject<T | null>).current = node;
 }
 
 /** Spoken length of a hold, e.g. 1200 -> "1.2 seconds". */

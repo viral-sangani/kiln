@@ -13,10 +13,11 @@
 import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type TargetAndTransition } from "motion/react";
 import { Trash2 } from "lucide-react";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { assignRef, DrawnCheck, holdSeconds, pressScaleFor, useHold } from "../../../../core/buttons.js";
+import { DrawnCheck, holdSeconds, pressScaleFor, useHold } from "../../../../core/buttons.js";
 import { ActionSwapText } from "./action-swap.js";
 
 export type HoldToConfirmTone = "accent" | "danger" | "neutral";
@@ -133,6 +134,7 @@ export function HoldToConfirm({
   const reduce = useReduceMotion();
   const hintId = useId();
   const own = useRef<HTMLButtonElement | null>(null);
+  const mergedRef = useMergedRefs(own, ref);
   const [done, setDone] = useControllableState(confirmed, defaultConfirmed, onConfirmedChange);
   const scale = useMotionValue(1);
   const hold = useHold({
@@ -175,10 +177,7 @@ export function HoldToConfirm({
     <>
       <motion.button
         {...rest}
-        ref={(node: HTMLButtonElement | null) => {
-          own.current = node;
-          assignRef(ref, node);
-        }}
+        ref={mergedRef}
         type="button"
         disabled={disabled}
         aria-disabled={done || undefined}

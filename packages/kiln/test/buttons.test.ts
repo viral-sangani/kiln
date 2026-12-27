@@ -1,8 +1,7 @@
 // The pure helpers behind Porcelain's buttons: Action swap's letter morph, the press depth, the hold hint and the
 // promise test (src/core/buttons.tsx).
-import { createRef } from "react";
-import { describe, expect, it, vi } from "vitest";
-import { assignRef, glyphRuns, holdSeconds, isThenable, pressScaleFor } from "../src/core/buttons.js";
+import { describe, expect, it } from "vitest";
+import { glyphRuns, holdSeconds, isThenable, pressScaleFor } from "../src/core/buttons.js";
 
 describe("glyphRuns", () => {
   it("keeps the letters two labels share at the start and the end", () => {
@@ -53,18 +52,5 @@ describe("isThenable", () => {
     expect(isThenable(undefined)).toBe(false);
     expect(isThenable(false)).toBe(false);
     expect(isThenable({ then: 1 })).toBe(false);
-  });
-});
-
-describe("assignRef", () => {
-  it("hands the node to a callback ref or an object ref, and ignores no ref", () => {
-    const node = { id: "button" };
-    const callback = vi.fn();
-    assignRef(callback, node);
-    expect(callback).toHaveBeenCalledWith(node);
-    const object = createRef<typeof node>();
-    assignRef(object, node);
-    expect(object.current).toBe(node);
-    expect(() => assignRef(undefined, node)).not.toThrow();
   });
 });

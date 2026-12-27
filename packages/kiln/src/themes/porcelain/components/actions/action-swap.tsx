@@ -15,9 +15,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type TargetAndTransition, type Transition, type Variants } from "motion/react";
 import { CircleAlert } from "lucide-react";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
-import { assignRef, ButtonSpinner, isThenable, pressScaleFor, useGlyphs, useMorphWidth } from "../../../../core/buttons.js";
+import { ButtonSpinner, isThenable, pressScaleFor, useGlyphs, useMorphWidth } from "../../../../core/buttons.js";
 
 /** How one label turns into the next: "morph" keeps the letters two labels share and lifts the rest in; "blur" swaps
  *  the whole label through a soft blur; "roll" rolls it up through its own slot; "cascade" rolls it letter by letter. */
@@ -254,6 +255,7 @@ export function ActionSwap({
 }: ActionSwapProps) {
   const reduce = useReduceMotion();
   const own = useRef<HTMLButtonElement | null>(null);
+  const mergedRef = useMergedRefs(own, ref);
   const [internal, setInternal] = useState(defaultValue ?? states[0]?.id ?? "");
   const [phase, setPhase] = useState<Phase>(IDLE);
   const [spoken, setSpoken] = useState("");
@@ -350,10 +352,7 @@ export function ActionSwap({
     <>
       <motion.button
         {...rest}
-        ref={(node) => {
-          own.current = node;
-          assignRef(ref, node);
-        }}
+        ref={mergedRef}
         type={type}
         // Pinned, so the server and a reduced-motion client (which drops whileTap, and Motion's implicit tabindex) agree.
         tabIndex={rest.tabIndex ?? 0}

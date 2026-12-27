@@ -37,6 +37,7 @@ import {
   type RefObject,
 } from "react";
 import { ESCAPE_LAYER, layerHost, type LayerHost } from "./layer.js";
+import { useMergedRefs } from "./refs.js";
 
 /* Opening and closing ---------------------------------------------------------------------------------- */
 
@@ -297,11 +298,6 @@ export interface ModalState {
   opener: () => HTMLElement | null;
 }
 
-function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
-  if (typeof ref === "function") ref(value);
-  else if (ref) (ref as { current: T | null }).current = value;
-}
-
 /**
  * The open / defaultOpen / onOpenChange pair of a modal layer, its trigger, and its host: the open dialog that holds
  * whatever opened it (so a layer opened from inside a modal stacks on it), else `document.body`.
@@ -344,13 +340,7 @@ export function useModalState({ open: openProp, defaultOpen = false, onOpenChang
   }, [open, id]);
 
   const theirRef = trigger?.props.ref;
-  const triggerRef = useCallback(
-    (node: HTMLElement | null) => {
-      triggerEl.current = node;
-      assignRef(theirRef, node);
-    },
-    [theirRef],
-  );
+  const triggerRef = useMergedRefs(triggerEl, theirRef);
   const theirClick = trigger?.props.onClick;
   const wired = trigger
     ? cloneElement(trigger, {
