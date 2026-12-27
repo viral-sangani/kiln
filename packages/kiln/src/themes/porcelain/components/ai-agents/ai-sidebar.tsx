@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ComponentProps, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowDown, ArrowUp, Bookmark, FileText, Folder, FolderInput, FolderOpen, MoreHorizontal, Pencil, Undo2 } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -68,10 +69,6 @@ const MOVED = { before: "movedBefore", inside: "movedInside", after: "movedAfter
 
 function canContain(item: AiSidebarItem) {
   return item.kind === "folder" || item.kind === "project";
-}
-
-function fill(template: string, values: Record<string, string> = {}) {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 }
 
 function kindIcon(item: AiSidebarItem, open: boolean) {
@@ -197,12 +194,12 @@ export function AiSidebar({
       setDraggingId(null);
       const item = findTreeNode(before, next.itemId)?.label ?? text.unnamedItem;
       const target = next.targetId ? findTreeNode(before, next.targetId) : undefined;
-      setAnnouncement(target ? fill(text[MOVED[next.position]], { item, target: target.label }) : fill(text.movedToTop, { item }));
+      setAnnouncement(target ? fillLabel(text[MOVED[next.position]], { item, target: target.label }) : fillLabel(text.movedToTop, { item }));
       try {
         await onMove?.(next);
       } catch (error) {
         update(before);
-        setAnnouncement(fill(text.moveFailed, { item }));
+        setAnnouncement(fillLabel(text.moveFailed, { item }));
         onMoveError?.(error, next);
       } finally {
         pending.current = false;
@@ -298,7 +295,7 @@ export function AiSidebar({
     update(updateTreeNode(before, row.node.id, { label: name }));
     void Promise.resolve(onRename?.(row.node, name)).catch(() => {
       update(before);
-      setAnnouncement(fill(text.renameFailed, { item: row.node.label }));
+      setAnnouncement(fillLabel(text.renameFailed, { item: row.node.label }));
     });
   };
 
@@ -346,7 +343,7 @@ export function AiSidebar({
               ...(commands.up || commands.down || commands.into || commands.out ? [{ type: "separator" as const, id: "moves" }] : []),
               ...(commands.up ? [{ id: "up", label: text.moveUp, icon: <ArrowUp />, onSelect: commands.up }] : []),
               ...(commands.down ? [{ id: "down", label: text.moveDown, icon: <ArrowDown />, onSelect: commands.down }] : []),
-              ...(commands.into ? [{ id: "into", label: fill(text.moveInto, { target: commands.into.target }), icon: <FolderInput />, onSelect: commands.into.run }] : []),
+              ...(commands.into ? [{ id: "into", label: fillLabel(text.moveInto, { target: commands.into.target }), icon: <FolderInput />, onSelect: commands.into.run }] : []),
               ...(commands.out ? [{ id: "out", label: text.moveOut, icon: <Undo2 />, onSelect: commands.out }] : []),
             ];
             return (
@@ -465,7 +462,7 @@ function AiSidebarRow({ row, reduce, text, active, open, focused, dragging, drop
 
   // Clicks and drags from the row menu, a portal, still bubble here through React: only the row's own count.
   const own = (event: { target: EventTarget; currentTarget: Element }) => event.target instanceof Node && event.currentTarget.contains(event.target);
-  const actions = fill(text.actions, { item: item.label });
+  const actions = fillLabel(text.actions, { item: item.label });
 
   return (
     <motion.div
@@ -537,7 +534,7 @@ function AiSidebarRow({ row, reduce, text, active, open, focused, dragging, drop
         <input
           ref={input}
           value={draft}
-          aria-label={fill(text.renameItem, { item: item.label })}
+          aria-label={fillLabel(text.renameItem, { item: item.label })}
           draggable={false}
           onChange={(event) => setDraft(event.target.value)}
           onClick={(event) => event.stopPropagation()}

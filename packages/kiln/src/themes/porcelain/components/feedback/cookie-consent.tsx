@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useTransform, type Variants } from "motion/react";
 import { Cookie, X } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { guidanceStorageGet, guidanceStorageSet, useGuidanceHydrated } from "../../../../core/guidance.js";
@@ -603,7 +604,7 @@ export function CookieConsent({
                     <Button size="sm" variant="primary" aria-disabled={pending || undefined} aria-describedby={countId} className="col-span-2 @[340px]:col-span-1" onClick={() => choose("save")}>
                       {labels.save}
                     </Button>
-                    <span id={countId} className="sr-only">{labels.allowed.replace("{allowed}", String(allowed)).replace("{total}", String(optional.length))}</span>
+                    <span id={countId} className="sr-only">{fillLabel(labels.allowed, { allowed, total: optional.length })}</span>
                   </div>
                 </Face>
               )}

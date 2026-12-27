@@ -10,6 +10,7 @@
 import { useEffect, useId, useImperativeHandle, useRef, useState, type ClipboardEvent, type ComponentProps, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Copy, Eye, EyeOff, KeyRound, Link } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { useMergedRefs } from "../../../../core/refs.js";
@@ -43,8 +44,6 @@ export const copyFieldLabels = {
 };
 
 export type CopyFieldLabels = typeof copyFieldLabels;
-
-const fill = (text: string, label: string) => text.replace("{label}", label);
 
 export interface CopyFieldProps extends Omit<ComponentProps<"div">, "children" | "onCopy" | "ref"> {
   /** What gets copied. */
@@ -157,7 +156,7 @@ export function CopyField({
   const confirm = (announce: boolean) => {
     setCopied(true);
     setRound((r) => r + 1);
-    if (announce) say(fill(words.done, label));
+    if (announce) say(fillLabel(words.done, { label }));
   };
 
   const copy = async () => {
@@ -170,9 +169,9 @@ export function CopyField({
     } catch {
       // Clipboard blocked: no Copied. The text is selected so ⌘C / Ctrl+C still works, and the status line says so.
       setCopied(false);
-      if (hidden) say(fill(words.failedHidden, label));
+      if (hidden) say(fillLabel(words.failedHidden, { label }));
       else {
-        say(fill(words.failed, label));
+        say(fillLabel(words.failed, { label }));
         input.current?.focus();
         input.current?.select();
       }
@@ -232,7 +231,7 @@ export function CopyField({
           readOnly
           disabled={disabled}
           value={shown}
-          aria-label={hidden ? fill(words.hidden, label) : label}
+          aria-label={hidden ? fillLabel(words.hidden, { label }) : label}
           spellCheck={false}
           autoComplete="off"
           onFocus={(e) => {
@@ -275,7 +274,7 @@ export function CopyField({
         {secret && (
           <button
             type="button"
-            aria-label={fill(revealed ? words.hide : words.show, label)}
+            aria-label={fillLabel(revealed ? words.hide : words.show, { label })}
             aria-pressed={revealed}
             aria-controls={inputId}
             disabled={disabled}

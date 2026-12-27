@@ -75,8 +75,6 @@
   --kiln-ai: oklch(0.52 0.19 300);
   --kiln-ai-wash: oklch(0.6 0.16 300 / 0.12);
   --kiln-ai-ink: oklch(0.45 0.18 300);
-  --kiln-ai-from: oklch(0.66 0.15 285);
-  --kiln-ai-to: oklch(0.55 0.19 315);
 
   /* Data visualisation: the accent first, then coral, teal, ochre and orchid, checked like Porcelain's. Series 1 is
      the accent at full colour while its hue sits in 177 to 335 (cyan, blue, violet, magenta). Outside that arc (red,
@@ -188,8 +186,6 @@
   --kiln-ai: oklch(0.76 0.12 300);
   --kiln-ai-wash: oklch(0.72 0.14 300 / 0.2);
   --kiln-ai-ink: oklch(0.85 0.09 300);
-  --kiln-ai-from: oklch(0.62 0.15 285);
-  --kiln-ai-to: oklch(0.8 0.11 315);
 
   --kiln-viz-1: oklch(calc(0.84 - 0.14 * clamp(0, min(var(--kiln-signal-hue) - 176, 336 - var(--kiln-signal-hue)) * 100, 1)) calc(0.12 + 0.01 * clamp(0, min(var(--kiln-signal-hue) - 176, 336 - var(--kiln-signal-hue)) * 100, 1)) var(--kiln-signal-hue));
   --kiln-viz-2: oklch(0.66 0.115 50);

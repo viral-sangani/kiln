@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, type Transition } from "motion/react";
 import { Clock, LoaderCircle, Search, X } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -59,8 +60,6 @@ export const morphingSearchLabels = {
 };
 
 export type MorphingSearchLabels = typeof morphingSearchLabels;
-
-const fillIn = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
 export interface MorphingSearchProps extends NativeDiv {
   /** Results to pick from, like a quick switcher: picking one calls `onSelect`. Leave out to build filter chips from `suggestions`. */
@@ -320,22 +319,22 @@ export function MorphingSearch({
     const value = term.trim();
     if (!value) return;
     const exists = chips.some((chip) => same(chip, value));
-    if (!exists && full) return announce(fillIn(words.full, { max: maxChips ?? 0 }));
+    if (!exists && full) return announce(fillLabel(words.full, { max: maxChips ?? 0 }));
     if (!exists) {
       setChips([...chips, value]);
-      announce(fillIn(words.added, { value }));
+      announce(fillLabel(words.added, { value }));
     }
     setRecents([value, ...recents.filter((r) => !same(r, value))].slice(0, maxRecents));
     setQuery("");
   };
   const removeChip = (term: string) => {
     setChips(chips.filter((chip) => chip !== term));
-    announce(fillIn(words.removed, { value: term }));
+    announce(fillLabel(words.removed, { value: term }));
     input.current?.focus();
   };
   const removeRecent = (term: string) => {
     setRecents(recents.filter((r) => r !== term));
-    announce(fillIn(words.removedRecent, { value: term }));
+    announce(fillLabel(words.removedRecent, { value: term }));
   };
   const pick = (row: Row) => {
     if (row.kind === "result") {
@@ -568,7 +567,7 @@ export function MorphingSearch({
                   <button
                     type="button"
                     disabled={disabled}
-                    aria-label={fillIn(words.removeChip, { value: chip })}
+                    aria-label={fillLabel(words.removeChip, { value: chip })}
                     onClick={() => removeChip(chip)}
                     className={`grid size-7 shrink-0 place-items-center rounded-full text-ink-muted transition-colors hover:bg-ink/10 hover:text-ink disabled:pointer-events-none ${ring}`}
                   >

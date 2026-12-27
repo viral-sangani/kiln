@@ -13,6 +13,7 @@
 import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type TargetAndTransition } from "motion/react";
 import { Trash2 } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
@@ -247,7 +248,7 @@ export function HoldToConfirm({
         </motion.span>
       </motion.button>
       <span id={hintId} className="sr-only">
-        {words.hint.replace("{seconds}", holdSeconds(duration, locale, words.second, words.seconds))}
+        {fillLabel(words.hint, { seconds: holdSeconds(duration, locale, words.second, words.seconds) })}
       </span>
       <span className="sr-only" role="status">
         {done ? confirmedLabel : ""}

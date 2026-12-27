@@ -13,6 +13,7 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowDownUp, ChevronLeft, ChevronRight, ListFilter, Search, X } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -130,14 +131,12 @@ export const filterToolbarLabels = {
   view: "View",
 };
 
-const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
-
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
 
 /** "Active", "Active, Paused" or "3 selected". */
 export function filterToolbarSummary(field: FilterToolbarField, values: readonly string[], labels: Pick<typeof filterToolbarLabels, "any" | "selected"> = filterToolbarLabels): string {
   if (values.length === 0) return labels.any;
-  if (values.length > 2) return fill(labels.selected, { count: values.length });
+  if (values.length > 2) return fillLabel(labels.selected, { count: values.length });
   return values.map((v) => field.options.find((o) => o.value === v)?.label ?? v).join(", ");
 }
 
@@ -283,7 +282,7 @@ export function FilterToolbar({
     const field = fieldOf(id);
     setField(id, []);
     if (fromKeyboard) pendingFocus.current = applied[index + 1] ?? applied[index - 1] ?? "";
-    say(fill(text.removed, { field: field?.label ?? id }));
+    say(fillLabel(text.removed, { field: field?.label ?? id }));
   };
   const clearAll = () => {
     setFilters({});
@@ -308,7 +307,7 @@ export function FilterToolbar({
 
   const nf = (n: number) => n.toLocaleString(locale);
   const noun = (n: number) => (n === 1 ? itemLabel.one : itemLabel.other);
-  const countText = resultCount === undefined ? null : totalCount !== undefined && totalCount !== resultCount ? fill(text.countOfTotal, { count: nf(resultCount), total: nf(totalCount), noun: noun(totalCount) }) : fill(text.count, { count: nf(resultCount), noun: noun(resultCount) });
+  const countText = resultCount === undefined ? null : totalCount !== undefined && totalCount !== resultCount ? fillLabel(text.countOfTotal, { count: nf(resultCount), total: nf(totalCount), noun: noun(totalCount) }) : fillLabel(text.count, { count: nf(resultCount), noun: noun(resultCount) });
 
   const chipMotion = reduce
     ? { initial: false as const, exit: { opacity: 0, transition: { duration: 0 } } }
@@ -384,7 +383,7 @@ export function FilterToolbar({
                   portal
                   width={248}
                   padding="sm"
-                  aria-label={fill(text.fieldFilter, { field: field.label })}
+                  aria-label={fillLabel(text.fieldFilter, { field: field.label })}
                   onOpenChange={(open) => {
                     setEditing(open ? id : null);
                     if (!open && !(filters[id]?.length ?? 0)) pendingFocus.current = "";
@@ -401,7 +400,7 @@ export function FilterToolbar({
                 </Popover>
                 <button
                   type="button"
-                  aria-label={fill(text.removeFilter, { field: field.label })}
+                  aria-label={fillLabel(text.removeFilter, { field: field.label })}
                   onClick={(e) => remove(id, index, e.detail === 0)}
                   className={`grid w-7 place-items-center rounded-e-chip text-ink-muted transition-colors hover:bg-tint hover:text-ink ${focusRing}`}
                 >
@@ -417,7 +416,7 @@ export function FilterToolbar({
             portal
             width={248}
             padding="sm"
-            aria-label={stepField ? fill(text.fieldFilter, { field: stepField.label }) : text.addFilter}
+            aria-label={stepField ? fillLabel(text.fieldFilter, { field: stepField.label }) : text.addFilter}
             onOpenChange={(open) => {
               if (!open) {
                 backTo.current = null;

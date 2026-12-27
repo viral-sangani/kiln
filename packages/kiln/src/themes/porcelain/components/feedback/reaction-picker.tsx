@@ -16,6 +16,7 @@ import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type Key
 import { AnimatePresence, motion, useSpring, useTransform, useVelocity } from "motion/react";
 import { FloatingFocusManager, FloatingPortal, type Placement } from "@floating-ui/react";
 import { Check, Flame, Heart, Laugh, PartyPopper, SmilePlus, ThumbsUp } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { usePickerLayer } from "../../../../core/date-time.js";
@@ -372,7 +373,7 @@ export function ReactionPicker({
 }: ReactionPickerProps) {
   const text = { ...reactionPickerLabels, ...labels };
   const formatCount = formatCountProp ?? ((n: number) => new Intl.NumberFormat(locale).format(n));
-  const describeCount = describeCountProp ?? ((n: number) => (n === 1 ? text.countOne : text.countOther).replace("{count}", formatCount(n)));
+  const describeCount = describeCountProp ?? ((n: number) => fillLabel(n === 1 ? text.countOne : text.countOther, { count: formatCount(n) }));
   const reduce = useReduceMotion();
   const trayId = useId();
   const countId = useId();
@@ -391,7 +392,7 @@ export function ReactionPicker({
   // While a reaction is in the air the button keeps what it had, so nothing changes on it until the catch.
   const shown = flight ? flight.previous : chosen;
   const total = count + (current ? 1 : 0);
-  const name = chosen ? text.reacted.replace("{reaction}", chosen.label) : (ariaLabel ?? text.add);
+  const name = chosen ? fillLabel(text.reacted, { reaction: chosen.label }) : (ariaLabel ?? text.add);
 
   const pick = (option: ReactionPickerOption, glyph: HTMLElement | null) => {
     const next = option.id === current ? null : option.id;

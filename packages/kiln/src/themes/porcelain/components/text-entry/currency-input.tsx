@@ -11,6 +11,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { useMergedRefs } from "../../../../core/refs.js";
@@ -412,7 +413,7 @@ export function CurrencyInput({
         aria-activedescendant={open ? `${uid}-opt-${active}` : undefined}
           aria-expanded={open}
           aria-controls={`${uid}-list`}
-          aria-label={words.currency.replace("{code}", current.code).replace("{name}", current.name)}
+          aria-label={fillLabel(words.currency, { code: current.code, name: current.name })}
           onClick={(e) => {
             // Safari never focuses a clicked button, so the keys below (Escape, arrows) would not reach it: focus it here.
             e.currentTarget.focus();

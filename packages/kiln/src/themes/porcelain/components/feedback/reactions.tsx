@@ -13,6 +13,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type RefObject } from "react";
 import { AnimatePresence, LayoutGroup, animate, motion, useMotionValue, type AnimationPlaybackControls, type Transition } from "motion/react";
 import { SmilePlus, X } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -82,7 +83,6 @@ export const reactionsLabels = {
 export type ReactionsLabels = typeof reactionsLabels;
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
-const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all));
 
 /** Follows the natural size of `content` on one axis: after `key` changes the size springs to it; any other resize
  *  (a late font, a reflow) jumps, so nothing wobbles on load. */
@@ -213,7 +213,7 @@ export function Reactions({
     if (reacted) setPops((was) => ({ ...was, [id]: (was[id] ?? 0) + 1 }));
     setList(next);
     const values = { reaction: option.label, count: formatCount(count) };
-    const line = fill(reacted ? (count === 1 ? text.addedOne : text.addedOther) : !count ? text.removedAll : count === 1 ? text.removedOne : text.removedOther, values);
+    const line = fillLabel(reacted ? (count === 1 ? text.addedOne : text.addedOther) : !count ? text.removedAll : count === 1 ? text.removedOne : text.removedOther, values);
     // A trailing space tells the same line apart, so it is read again.
     setSaid((was) => line + (was.endsWith(" ") ? "" : " "));
     onValueChange?.(next, { id, reacted });
@@ -233,7 +233,7 @@ export function Reactions({
                   type="button"
                   data-reaction={reaction.id}
                   aria-pressed={reaction.reacted}
-                  aria-label={fill(reaction.count === 1 ? text.pillOne : text.pillOther, { reaction: option.label, count: formatCount(reaction.count) }) + (reaction.reacted ? text.yours : "")}
+                  aria-label={fillLabel(reaction.count === 1 ? text.pillOne : text.pillOther, { reaction: option.label, count: formatCount(reaction.count) }) + (reaction.reacted ? text.yours : "")}
                   onClick={() => toggle(reaction.id)}
                   initial={reduce ? { opacity: 0 } : PILL_IN}
                   animate={REST}

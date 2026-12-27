@@ -11,6 +11,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { MicroActionsRoll } from "../../../../core/micro-actions.js";
@@ -137,7 +138,7 @@ export function countdownSpoken(parts: readonly CountdownPart[], seconds: number
   const plural = new Intl.PluralRules(locale);
   const number = new Intl.NumberFormat(locale);
   return (said.length ? said : parts.slice(-1))
-    .map((part) => words[SPOKEN[part.unit][plural.select(part.value) === "one" ? 0 : 1]].replace("{count}", number.format(part.value)))
+    .map((part) => fillLabel(words[SPOKEN[part.unit][plural.select(part.value) === "one" ? 0 : 1]], { count: number.format(part.value) }))
     .join(words.separator);
 }
 

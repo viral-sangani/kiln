@@ -30,7 +30,7 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { useMergedRefs } from "../../../../core/refs.js";
-import { clamp, rubberBand } from "../../../../core/controls.js";
+import { clamp, fillLabel, rubberBand } from "../../../../core/controls.js";
 import { releaseVelocity, type GestureSample } from "../../../../core/gestures.js";
 import { DropdownMenu, type DropdownMenuEntry } from "../overlays/dropdown-menu.js";
 import { IconButton } from "../actions/icon-button.js";
@@ -530,10 +530,10 @@ export function SwipeActionsRow({
             items={menu}
             align="end"
             disabled={disabled}
-            aria-label={text.menu.replace("{label}", label)}
+            aria-label={fillLabel(text.menu, { label })}
             trigger={
               <IconButton
-                aria-label={text.more.replace("{label}", label)}
+                aria-label={fillLabel(text.more, { label })}
                 data-swipe-more=""
                 size="sm"
                 disabled={disabled}

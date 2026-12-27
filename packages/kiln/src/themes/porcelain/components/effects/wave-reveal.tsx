@@ -45,7 +45,7 @@ export interface WaveRevealProps extends NativeDiv {
 const PALETTES: Record<WaveRevealPalette, readonly string[]> = {
   viz: ["var(--kiln-viz-4)", "var(--kiln-viz-1)", "var(--kiln-viz-5)", "var(--kiln-viz-2)", "var(--kiln-viz-3)"],
   signal: ["var(--kiln-viz-3)", "var(--kiln-signal)", "var(--kiln-ai)", "var(--kiln-signal-wash)", "var(--kiln-viz-1)"],
-  ai: ["var(--kiln-ai-from)", "var(--kiln-ai)", "var(--kiln-signal)", "var(--kiln-ai-to)", "var(--kiln-viz-5)"],
+  ai: ["var(--kiln-ai-wash)", "var(--kiln-ai)", "var(--kiln-signal)", "var(--kiln-ai-ink)", "var(--kiln-viz-5)"],
 };
 
 /** Anticipation: the screen pulls toward the source and light gathers there. */

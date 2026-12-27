@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useEffectEvent, useId, useImperativeHandle, useRef, useState, type ComponentProps, type FocusEvent, type MouseEvent, type ReactNode, type Ref } from "react";
 import { animate, AnimatePresence, motion } from "motion/react";
 import { Bell } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { useMergedRefs } from "../../../../core/refs.js";
@@ -198,7 +199,7 @@ export function BellButton({
   const visible = count > 0 && !cleared;
   const text = count > max ? `${max}+` : String(count);
   const words = { ...bellButtonLabels, ...labels };
-  const name = ariaLabel ?? (visible ? `${label}, ${badge === "dot" ? words.dot : words.unread.replace("{count}", text)}` : label);
+  const name = ariaLabel ?? (visible ? `${label}, ${badge === "dot" ? words.dot : fillLabel(words.unread, { count: text })}` : label);
 
   // Tip −14°, ring back +10°, then a small bounce to rest. The badge pops if it was already showing.
   const play = useCallback(

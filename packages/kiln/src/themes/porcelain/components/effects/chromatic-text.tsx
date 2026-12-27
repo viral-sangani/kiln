@@ -43,7 +43,7 @@ export interface ChromaticTextProps extends Omit<ComponentProps<"span">, "childr
 const PALETTES: Record<ChromaticTextPalette, readonly string[]> = {
   viz: ["var(--kiln-viz-1)", "var(--kiln-viz-3)", "var(--kiln-viz-4)", "var(--kiln-viz-2)", "var(--kiln-viz-5)"],
   signal: ["var(--kiln-signal-ink)", "var(--kiln-signal)", "var(--kiln-viz-3)", "var(--kiln-viz-1)", "var(--kiln-signal-wash)"],
-  ai: ["var(--kiln-ai-to)", "var(--kiln-ai)", "var(--kiln-ai-from)", "var(--kiln-signal)", "var(--kiln-viz-5)"],
+  ai: ["var(--kiln-ai-ink)", "var(--kiln-ai)", "var(--kiln-viz-5)", "var(--kiln-signal)", "var(--kiln-signal-wash)"],
 };
 /** Half the coloured edge's width, as a share of the word. */
 const EDGE = 14;

@@ -17,6 +17,7 @@
 import { isValidElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { ArrowDownToLine, ArrowLeft, ArrowLeftToLine, ArrowRight, ArrowRightToLine, ArrowUp, ArrowUpToLine, GripVertical, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -162,7 +163,6 @@ const INPUT_WIDTH = 120;
 const ALIGN: Record<DataGridAlign, string> = { start: "text-start", center: "text-center", end: "text-end" };
 const JUSTIFY: Record<DataGridAlign, string> = { start: "justify-start", center: "justify-center", end: "justify-end" };
 const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
-const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 const RING = "outline-none focus-visible:ring-2 focus-visible:ring-signal";
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
@@ -316,7 +316,7 @@ export function DataGrid<T>({
   const toggleSort = (column: DataGridColumn<T>) => {
     const next = nextSort(sort, column.key);
     setSort(next);
-    setAnnouncement(next ? fill(text.sorted, { column: column.header, direction: next.direction === "asc" ? text.ascending : text.descending }) : text.unsorted);
+    setAnnouncement(next ? fillLabel(text.sorted, { column: column.header, direction: next.direction === "asc" ? text.ascending : text.descending }) : text.unsorted);
   };
 
   const moveColumn = (key: string, to: number) => {
@@ -327,7 +327,7 @@ export function DataGrid<T>({
     setOrder(next);
     onColumnOrderChange?.(next);
     const column = columns.find((c) => c.key === key);
-    setAnnouncement(fill(text.moved, { column: column?.header ?? key, position: target + 1, count: next.length }));
+    setAnnouncement(fillLabel(text.moved, { column: column?.header ?? key, position: target + 1, count: next.length }));
   };
 
   /* Reordering by pointer: the grip follows the pointer across the header, and a line shows where it will land. */
@@ -584,7 +584,7 @@ export function DataGrid<T>({
                       {reorderable && (
                         <button
                           type="button"
-                          aria-label={fill(text.reorder, { column: column.header })}
+                          aria-label={fillLabel(text.reorder, { column: column.header })}
                           aria-keyshortcuts="ArrowLeft ArrowRight"
                           onPointerDown={(event) => gripDown(event, column.key)}
                           onPointerMove={gripMove}
@@ -606,7 +606,7 @@ export function DataGrid<T>({
                       {renaming === column.key ? (
                         <DataGridRename
                           header={column.header}
-                          label={fill(text.renameField, { column: column.header })}
+                          label={fillLabel(text.renameField, { column: column.header })}
                           onDone={(value) => {
                             setRenaming(null);
                             if (value !== null && value.trim() && value.trim() !== column.header) onColumnRename?.(column.key, value.trim());
@@ -639,11 +639,11 @@ export function DataGrid<T>({
                       {hasColumnMenu && renaming !== column.key && (
                         <DropdownMenu
                           align="end"
-                          aria-label={fill(text.columnActions, { column: column.header })}
+                          aria-label={fillLabel(text.columnActions, { column: column.header })}
                           items={columnEntries(column, index)}
                           trigger={
                             <IconButton
-                              aria-label={fill(text.columnActions, { column: column.header })}
+                              aria-label={fillLabel(text.columnActions, { column: column.header })}
                               size="xs"
                               variant="ghost"
                               className={`ms-auto opacity-0 transition-opacity focus-visible:opacity-100 group-hover/head:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100`}
@@ -660,7 +660,7 @@ export function DataGrid<T>({
                       <div
                         role="separator"
                         aria-orientation="vertical"
-                        aria-label={fill(text.resize, { column: column.header })}
+                        aria-label={fillLabel(text.resize, { column: column.header })}
                         aria-valuenow={Math.round(widths[column.key] ?? column.width ?? minColumnWidth)}
                         aria-valuemin={minColumnWidth}
                         tabIndex={0}
@@ -741,7 +741,7 @@ export function DataGrid<T>({
                                   tabIndex={tabIndexOf(index, col)}
                                   checked={isSelected}
                                   onCheckedChange={(on) => setSelected(on ? [...selected, entry.key] : selected.filter((key) => key !== entry.key))}
-                                  aria-label={fill(text.selectRow, { row: index + 1 })}
+                                  aria-label={fillLabel(text.selectRow, { row: index + 1 })}
                                 />
                               </div>
                             </td>
@@ -751,10 +751,10 @@ export function DataGrid<T>({
                             <td key="actions" role="gridcell" className="border-b border-line-soft text-center">
                               <DropdownMenu
                                 align="end"
-                                aria-label={fill(text.rowActions, { row: index + 1 })}
+                                aria-label={fillLabel(text.rowActions, { row: index + 1 })}
                                 items={rowEntries(entry.key, entry.index)}
                                 trigger={
-                                  <IconButton aria-label={fill(text.rowActions, { row: index + 1 })} size="xs" variant="ghost" data-cell={cellId} tabIndex={tabIndexOf(index, col)}>
+                                  <IconButton aria-label={fillLabel(text.rowActions, { row: index + 1 })} size="xs" variant="ghost" data-cell={cellId} tabIndex={tabIndexOf(index, col)}>
                                     <MoreHorizontal />
                                   </IconButton>
                                 }
@@ -778,7 +778,7 @@ export function DataGrid<T>({
                             {isEditing ? (
                               <DataGridEditor
                                 initial={editing.draft ?? asText(value)}
-                                label={fill(text.cell, { column: column.header, row: index + 1 })}
+                                label={fillLabel(text.cell, { column: column.header, row: index + 1 })}
                                 placeholder={text.placeholder}
                                 align={align}
                                 onDone={(draft, step, refocus) => {

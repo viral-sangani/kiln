@@ -48,7 +48,7 @@ import { claimEscape, useLayerHost } from "../../../../core/layer.js";
 import { useLayerDismiss } from "../../../../core/layer-dismiss.js";
 import { useLayerFocus } from "../../../../core/layer-container.js";
 import { acceptsFile, formatBytes, isImageType } from "../../../../core/files.js";
-import { fillLabel } from "../../../../core/ai-agents.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { IconButton } from "../actions/icon-button.js";
 
 /** The chat's state, as the AI SDK's `useChat` names it. */

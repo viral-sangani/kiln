@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls, type MotionValue, type Variants } from "motion/react";
 import { Check, CircleAlert, Trash2, X } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
@@ -83,10 +84,6 @@ export interface ConfirmButtonProps extends Omit<ComponentProps<"div">, "childre
   /** Ignores presses at rest. */
   disabled?: boolean;
 }
-
-
-/** The words a ConfirmButton announces itself, beyond its own button labels. */
-const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
 export const confirmButtonLabels = {
   /** After Undo ran. */
@@ -352,7 +349,7 @@ export function ConfirmButton({
         return;
       }
       go("done");
-      setAnnouncement(onUndo ? fill(words.undoAvailable, { done: doneLabel, undo: undoLabel }) : doneLabel);
+      setAnnouncement(onUndo ? fillLabel(words.undoAvailable, { done: doneLabel, undo: undoLabel }) : doneLabel);
     },
     [doneLabel, errorLabel, go, onConfirm, onUndo, pendingLabel, undoLabel, undoingLabel],
   );
@@ -455,7 +452,7 @@ export function ConfirmButton({
     reduced: reduce,
     onComplete: () => void perform("confirm"),
     onHoldChange: (holding) => {
-      if (!holding && hold.progress.get() < 1) setAnnouncement(fill(words.keepHolding, { action: confirmLabel.toLowerCase() }));
+      if (!holding && hold.progress.get() < 1) setAnnouncement(fillLabel(words.keepHolding, { action: confirmLabel.toLowerCase() }));
     },
   });
   const fillClip = useTransform(hold.progress, (value) => `inset(0 ${(1 - value) * 100}% 0 0 round 999px)`);
@@ -468,7 +465,7 @@ export function ConfirmButton({
     if (confirmMode === "countdown") {
       keepFocus();
       setCounting(true);
-      setAnnouncement(fill(words.countdown, { action: countdownLabel ?? fill(words.pendingIn, { pending: pendingLabel }), seconds: countdown }));
+      setAnnouncement(fillLabel(words.countdown, { action: countdownLabel ?? fillLabel(words.pendingIn, { pending: pendingLabel }), seconds: countdown }));
       return;
     }
     void perform("confirm");
@@ -497,7 +494,7 @@ export function ConfirmButton({
   }, [faceKey]);
 
   const shownPrompt = prompt ?? `${label}?`;
-  const shownCountdown = countdownLabel ?? fill(words.pendingIn, { pending: pendingLabel });
+  const shownCountdown = countdownLabel ?? fillLabel(words.pendingIn, { pending: pendingLabel });
   const cancelFirst = tone === "danger";
   const answerBase = `${pill} ${compact ? "w-7" : "px-3"} overflow-clip ${t.answer}`;
 

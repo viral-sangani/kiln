@@ -64,7 +64,7 @@ Kiln has one token vocabulary, shared by every theme. `packages/kiln/src/core/th
 | Status | `positive` / `caution` / `critical`, each with `-wash` and `-ink` | `success` / `warning` / `danger`, with `-soft` and `-text` |
 | Inverse | `contrast`, `on-contrast` | `inverse`, `inverse-fg` |
 | Hero band | `spotlight`, `on-spotlight` | `feature`, `on-feature` |
-| AI | `ai`, `ai-wash`, `ai-ink`, `ai-from`, `ai-to` | (hard-coded violet hexes) |
+| AI | `ai`, `ai-wash`, `ai-ink` | (hard-coded violet hexes) |
 | Charts | `viz-1` … `viz-5` | `series-1`, `series-3`, `series-4`, … |
 | Code | `code-keyword`, `code-string` | (hard-coded) |
 | Elevation | `shadow-resting`, `shadow-floating`, `shadow-control`, `shadow-hairline`, `shadow-button`, `shadow-button-primary` | `shadow-card`, `shadow-overlay`, … |

@@ -15,7 +15,8 @@ import { useMergeRefs } from "@floating-ui/react";
 import { BookOpenText, ChevronDown, ExternalLink } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
-import { AgentDisclosure, AgentPreview, fillLabel, useAgentPreview } from "../../../../core/ai-agents.js";
+import { AgentDisclosure, AgentPreview, useAgentPreview } from "../../../../core/ai-agents.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useControllableState } from "../../../../core/state.js";
 
 export interface CitationsSource {

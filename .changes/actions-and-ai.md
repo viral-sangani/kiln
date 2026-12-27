@@ -6,6 +6,7 @@
 - ToolCall, FileDiff, Message, PromptInput and Citations take their words in one `labels` object, with `{placeholders}`: ToolCall's `statusLabels`, `argumentsLabel`, `resultLabel`, `copyLabel`, `retryLabel` and `waitingLabel` are `labels={{ done, arguments, result, copy, retry, waiting }}`; FileDiff's `copyLabel`, `acceptLabel`, `rejectLabel`, `acceptedLabel`, `rejectedLabel`, `foldLabel` and `gapLabel` are `labels={{ copy, accept, reject, accepted, rejected, show, hide, gap }}`; Message's `copyLabel`, `regenerateLabel`, `editLabel`, `helpfulLabel`, `notHelpfulLabel` and `retryLabel` are `labels={{ copy, regenerate, edit, helpful, notHelpful, retry }}`; PromptInput's `sendLabel`, `stopLabel`, `attachLabel`, `removeLabel` and `dropLabel` are `labels={{ send, stop, attach, remove: "Remove {name}", drop }}`; Citations' and CitationsMarker's `newTabLabel` is `labels={{ newTab }}`.
 - BellButton's and SplitButton's `ref` now reaches their element; what it used to give (`ring`, `open`, `close`, `highlight`) is `actionsRef`, typed `BellButtonActions` and `SplitButtonActions` (were `BellButtonHandle` and `SplitButtonHandle`). Both take native props, and BellButton's `onClick` gets the event and can `preventDefault()` the open.
 - CitationsMarker, ContextMeter and PromptInputModelPicker take `side` instead of `placement`.
+- The tokens `--kiln-ai-from` and `--kiln-ai-to` are gone; use `--kiln-ai`. VoiceOrb is a drop of the theme's ink instead of a glossy violet sphere, and GenerationProgress's bar is one flat colour.
 
 ## Added
 

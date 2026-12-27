@@ -13,6 +13,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type FocusEvent, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Clock, LoaderCircle, Search, X } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { useMergedRefs } from "../../../../core/refs.js";
@@ -113,8 +114,6 @@ const LOOKS: Record<SearchInputVariant, { rest: string; open: string }> = {
   filled: { rest: "bg-inset shadow-control", open: `bg-inset ${OPEN_EDGE}` },
   ghost: { rest: "bg-transparent", open: `bg-inset ${OPEN_EDGE}` },
 };
-
-const fill = (template: string, name: string) => template.replace("{name}", name);
 
 /** Bolds the typed text inside a recent search. */
 function Highlight({ text, query }: { text: string; query: string }) {
@@ -234,7 +233,7 @@ export function SearchInput({
   const remove = (r: string) => {
     const i = rows.indexOf(r);
     setRecent(list.filter((x) => x !== r));
-    setSaid(fill(text.removed, r));
+    setSaid(fillLabel(text.removed, { name: r }));
     // the highlight stays on the row that slides into its place
     if (hot >= 0) setActive(Math.min(i, rows.length - 2));
     input.current?.focus();
@@ -557,7 +556,7 @@ export function SearchInput({
                       {/* Kiln: pointer-only, since a button inside role="option" is nested-interactive. Keyboard users press Delete. */}
                       <span
                         aria-hidden
-                        title={fill(text.removeTitle, r)}
+                        title={fillLabel(text.removeTitle, { name: r })}
                         onClick={(e) => {
                           e.stopPropagation();
                           remove(r);

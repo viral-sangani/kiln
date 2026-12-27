@@ -30,7 +30,7 @@ import { AnimatePresence, animate, motion, useIsPresent, useMotionTemplate, useM
 import { ArrowUp, CircleAlert, File as FileIcon, FileArchive, FileImage, FilePlay, FileSpreadsheet, FileText, RotateCw, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
-import { clamp } from "../../../../core/controls.js";
+import { clamp, fillLabel } from "../../../../core/controls.js";
 import { acceptsFile, formatBytes } from "../../../../core/files.js";
 import { Progress } from "../feedback/progress.js";
 import { Dialog } from "../overlays/dialog.js";
@@ -107,8 +107,6 @@ export const fileDropzoneLabels = {
 };
 
 export type FileDropzoneLabels = typeof fileDropzoneLabels;
-
-const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
 export interface FileDropzoneProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children" | "onDrop"> {
   /** The listed files, when you control them; pass status, progress and error here while you upload. */
@@ -257,7 +255,7 @@ function FileRow({ file, text, onPreview, reduce, delay, canRetry, onRemove, onR
     status === "queued"
       ? text.waiting
       : status === "uploading"
-        ? fill(text.uploading, { progress: Math.round(progress) })
+        ? fillLabel(text.uploading, { progress: Math.round(progress) })
         : status === "uploaded"
           ? text.uploaded
           : status === "failed"
@@ -287,7 +285,7 @@ function FileRow({ file, text, onPreview, reduce, delay, canRetry, onRemove, onR
         }`}
       >
         <span className="@max-[300px]/files:hidden">
-          <Thumb file={file} label={fill(text.preview, { name: file.name })} onPreview={onPreview} />
+          <Thumb file={file} label={fillLabel(text.preview, { name: file.name })} onPreview={onPreview} />
         </span>
         <span className="grid min-w-0">
           <span className="truncate text-body font-medium leading-5 text-ink" title={file.name}>
@@ -338,7 +336,7 @@ function FileRow({ file, text, onPreview, reduce, delay, canRetry, onRemove, onR
                   size="sm"
                   tone="accent"
                   showValue={false}
-                  aria-label={fill(text.uploadingName, { name: file.name })}
+                  aria-label={fillLabel(text.uploadingName, { name: file.name })}
                   className="pb-0.5 pt-1.5"
                 />
               </motion.span>
@@ -361,7 +359,7 @@ function FileRow({ file, text, onPreview, reduce, delay, canRetry, onRemove, onR
                   <button
                     type="button"
                     onClick={onRetry}
-                    aria-label={fill(text.retryName, { name: file.name })}
+                    aria-label={fillLabel(text.retryName, { name: file.name })}
                     title={text.retry}
                     className={`inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full bg-panel px-2.5 text-caption font-medium text-ink shadow-button transition-[scale] active:scale-[0.97] dark:bg-float @max-[440px]/files:w-7 @max-[440px]/files:justify-center @max-[440px]/files:px-0 ${ring}`}
                   >
@@ -377,7 +375,7 @@ function FileRow({ file, text, onPreview, reduce, delay, canRetry, onRemove, onR
             type="button"
             data-remove=""
             onClick={onRemove}
-            aria-label={fill(text.removeName, { name: file.name })}
+            aria-label={fillLabel(text.removeName, { name: file.name })}
             title={text.remove}
             className={`grid size-8 shrink-0 place-items-center rounded-full text-ink-muted transition-[background-color,color,scale] hover:bg-tint hover:text-ink active:scale-[0.94] ${ring}`}
           >
@@ -469,8 +467,8 @@ export function FileDropzone({
     for (const f of files) {
       const was = seen.get(f.id);
       if (seen.has(f.id) && was !== f.status) {
-        if (f.status === "uploaded") lines.push(fill(words.current.completed, { name: f.name }));
-        if (f.status === "failed") lines.push(`${fill(words.current.failed, { name: f.name })} ${f.error ?? ""}`.trim());
+        if (f.status === "uploaded") lines.push(fillLabel(words.current.completed, { name: f.name }));
+        if (f.status === "failed") lines.push(`${fillLabel(words.current.failed, { name: f.name })} ${f.error ?? ""}`.trim());
       }
     }
     statuses.current = new Map(files.map((f) => [f.id, f.status]));
@@ -559,8 +557,8 @@ export function FileDropzone({
     const rejections: FileDropzoneRejection[] = [];
     const fresh: File[] = [];
     for (const file of list) {
-      if (!acceptsFile(file, accept)) rejections.push({ file, reason: "type", message: fill(text.rejectType, { name: file.name }) });
-      else if (maxSize !== undefined && file.size > maxSize) rejections.push({ file, reason: "size", message: fill(text.rejectSize, { name: file.name, size: formatBytes(maxSize) }) });
+      if (!acceptsFile(file, accept)) rejections.push({ file, reason: "type", message: fillLabel(text.rejectType, { name: file.name }) });
+      else if (maxSize !== undefined && file.size > maxSize) rejections.push({ file, reason: "size", message: fillLabel(text.rejectSize, { name: file.name, size: formatBytes(maxSize) }) });
       // A file already in the list (or twice in one drop) is skipped quietly.
       else if (!fresh.some((f) => same(f, file)) && !kept.some((item) => item.file && same(item.file, file))) fresh.push(file);
     }
@@ -617,13 +615,13 @@ export function FileDropzone({
     release(target);
     commit(current.filter((f) => f.id !== target.id));
     setError(null);
-    setAnnouncement(fill(text.removed, { name: target.name }));
+    setAnnouncement(fillLabel(text.removed, { name: target.name }));
     requestAnimationFrame(() => (neighbour ? removeRefs.current.get(neighbour.id) : triggerRef.current)?.focus());
   }
 
   // Retry leaves with the failure, so focus moves to the row's Remove.
   function retry(target: FileDropzoneFile) {
-    setAnnouncement(fill(text.retrying, { name: target.name }));
+    setAnnouncement(fillLabel(text.retrying, { name: target.name }));
     onFileRetry?.(target);
     requestAnimationFrame(() => removeRefs.current.get(target.id)?.focus());
   }
@@ -669,16 +667,16 @@ export function FileDropzone({
   const carriesFiles = (event: DragEvent) => Array.from(event.dataTransfer?.types ?? []).includes("Files");
   const dropCopy = dropLabel ?? (multiple ? text.dropMany : text.dropOne);
   const title = full ? text.full : (label ?? text.title);
-  const subtitle = full ? fill(text.fullDescription, { count: files.length, max: maxFiles ?? 0 }) : (description ?? text.description);
+  const subtitle = full ? fillLabel(text.fullDescription, { count: files.length, max: maxFiles ?? 0 }) : (description ?? text.description);
   const types = accept
     ?.split(",")
     .map((t) => t.trim())
     .filter(Boolean)
-    .map((t) => (t.startsWith(".") ? t.slice(1).toUpperCase() : t.endsWith("/*") ? fill(text.noteKind, { kind: t.slice(0, -2) }) : t))
+    .map((t) => (t.startsWith(".") ? t.slice(1).toUpperCase() : t.endsWith("/*") ? fillLabel(text.noteKind, { kind: t.slice(0, -2) }) : t))
     .join(", ");
   const noteCopy =
     note ??
-    ([types, maxSize !== undefined ? fill(text.noteSize, { size: formatBytes(maxSize) }) : "", maxFiles !== undefined && multiple ? text.noteCount(maxFiles) : ""]
+    ([types, maxSize !== undefined ? fillLabel(text.noteSize, { size: formatBytes(maxSize) }) : "", maxFiles !== undefined && multiple ? text.noteCount(maxFiles) : ""]
       .filter(Boolean)
       .join(" · ")
       .replace(/^./, (c) => c.toUpperCase()) ||
@@ -864,7 +862,7 @@ export function FileDropzone({
       {name && <input ref={postRef} type="file" name={name} form={form} multiple={multiple} disabled={disabled} tabIndex={-1} aria-hidden hidden />}
       <FormValue form={form} value={files.length ? "listed" : null} disabled={disabled} required={required} onMissing={() => triggerRef.current?.focus()} />
       <Dialog open={Boolean(previewing)} onOpenChange={(open) => !open && setPreviewId(null)} title={previewing?.name ?? ""} size="lg">
-        {previewing?.preview && <img src={previewing.preview} alt={fill(text.preview, { name: previewing.name })} className="max-h-[70vh] w-full rounded-nested bg-inset object-contain" />}
+        {previewing?.preview && <img src={previewing.preview} alt={fillLabel(text.preview, { name: previewing.name })} className="max-h-[70vh] w-full rounded-nested bg-inset object-contain" />}
       </Dialog>
     </div>
   );

@@ -13,6 +13,7 @@
 import { useEffect, type ComponentProps, type ReactNode, type Ref } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type Variants } from "motion/react";
 import { Eye, EyeOff } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -218,7 +219,7 @@ export function CardFolder({
             <span className="truncate text-title-sm font-medium leading-tight text-ink">{title}</span>
             <CardFolderGlyphs
               value={shown ? grouped : `•••• •••• •••• ${lastFour}`}
-              spoken={shown ? text.number.replace("{number}", grouped) : text.numberEnding.replace("{last}", lastFour)}
+              spoken={shown ? fillLabel(text.number, { number: grouped }) : fillLabel(text.numberEnding, { last: lastFour })}
               turn={shown ? "revealed" : "masked"}
               up={shown}
               reduce={reduce}

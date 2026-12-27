@@ -12,7 +12,7 @@ import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, motion, useSpring, useTransform } from "motion/react";
 import { ChevronDown, CircleAlert, Copy, Check, RotateCw } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
-import { fillLabel } from "../../../../core/ai-agents.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { springs } from "../../../../core/motion.js";
 
 export type GenerationStatus = "queued" | "generating" | "done" | "failed" | "canceled";
@@ -500,7 +500,7 @@ export function GenerationProgress({
                   ) : (
                     <motion.span
                       className={`absolute inset-y-0 left-0 overflow-hidden rounded-full transition-colors duration-300 ${
-                        status === "failed" ? "bg-critical" : status === "canceled" ? "bg-ink-faint" : "bg-[linear-gradient(90deg,var(--kiln-ai-from),var(--kiln-ai-to))]"
+                        status === "failed" ? "bg-critical" : status === "canceled" ? "bg-ink-faint" : "bg-ai"
                       }`}
                       initial={false}
                       animate={{ width: `${Math.max(pct * 100, 3)}%` }}

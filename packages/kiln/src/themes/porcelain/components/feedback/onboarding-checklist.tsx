@@ -13,6 +13,7 @@
 import { useEffect, useId, useReducer, useRef, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent, type Transition } from "motion/react";
 import { ArrowRight, ChevronUp } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -84,12 +85,10 @@ export const onboardingChecklistLabels = {
 
 export type OnboardingChecklistLabels = typeof onboardingChecklistLabels;
 
-const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all));
-
 /** A template with one live number in it, e.g. "{done} of {total} done": the text around it, split at the number. */
 function around(text: string, key: string, values: Record<string, string | number>): [string, string] {
   const [before = "", after = ""] = text.split(`{${key}}`);
-  return [fill(before, values), fill(after, values)];
+  return [fillLabel(before, values), fillLabel(after, values)];
 }
 
 /** How long a checked step stays in place, struck through, before it folds into the completed group. */
@@ -472,7 +471,7 @@ export function OnboardingChecklist({
   });
 
   const titleOf = (id: string) => steps.find((step) => step.id === id)?.title ?? id;
-  const doneMessage = (id: string, count: number) => (count === total ? fill(text.allDone, { total }) : fill(text.stepDone, { step: titleOf(id), done: count, total }));
+  const doneMessage = (id: string, count: number) => (count === total ? fillLabel(text.allDone, { total }) : fillLabel(text.stepDone, { step: titleOf(id), done: count, total }));
   const total = steps.length;
 
   function check(id: string) {
@@ -487,7 +486,7 @@ export function OnboardingChecklist({
     const next = done.filter((item) => item !== id);
     if (fromGroup) focusRequest.current = { id };
     setCompleted(next);
-    dispatch({ type: "unsettle", id, message: fill(text.stepUndone, { step: titleOf(id), done: next.length, total }) });
+    dispatch({ type: "unsettle", id, message: fillLabel(text.stepUndone, { step: titleOf(id), done: next.length, total }) });
   }
 
   async function run(step: OnboardingChecklistStep) {
@@ -545,14 +544,14 @@ export function OnboardingChecklist({
     >
       {/* The card has no padding of its own: the header pads itself, so a hidden body leaves an evenly padded bar. */}
       <div className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3 p-5">
-        <ProgressRing done={doneCount} total={total} reduce={reduce} label={text.progress} valueText={fill(text.progressValue, { done: doneCount, total })} />
+        <ProgressRing done={doneCount} total={total} reduce={reduce} label={text.progress} valueText={fillLabel(text.progressValue, { done: doneCount, total })} />
         <div className="grid min-w-0 gap-px">
           <Heading id={titleId} className="m-0 text-body-lg font-medium leading-6 text-ink">
             <span className="sr-only">{allDone ? doneTitle : title}</span>
             <GuidanceSwap text={allDone ? doneTitle : title} sizers={[title, doneTitle]} reduce={reduce} />
           </Heading>
           <p className="m-0 text-label leading-5 text-ink-muted">
-            <span className="sr-only">{fill(text.count, { done: doneCount, total })}</span>
+            <span className="sr-only">{fillLabel(text.count, { done: doneCount, total })}</span>
             <span aria-hidden className="inline-flex items-baseline whitespace-pre tabular-nums">
               {countParts[0]}
               <MicroActionsRoll text={String(doneCount)} align="end" reduce={reduce} />
@@ -609,7 +608,7 @@ export function OnboardingChecklist({
                   onClick={() => dispatch({ type: "group" })}
                   className="mt-0.5 grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-panel ps-16 pe-3 text-start text-label font-medium text-ink-muted outline-none transition-colors duration-150 [-webkit-tap-highlight-color:transparent] hover:bg-tint/60 hover:text-ink focus-visible:ring-2 focus-visible:ring-signal"
                 >
-                  <span className="sr-only">{fill(text.completed, { count: finished.length })}</span>
+                  <span className="sr-only">{fillLabel(text.completed, { count: finished.length })}</span>
                   <span aria-hidden className="inline-flex items-baseline whitespace-pre tabular-nums">
                     {completedParts[0]}
                     <MicroActionsRoll text={String(finished.length)} align="end" reduce={reduce} />

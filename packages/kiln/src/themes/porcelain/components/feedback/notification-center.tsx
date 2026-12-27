@@ -12,6 +12,7 @@
 import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion, type Transition } from "motion/react";
 import { Check, CheckCheck, CircleCheck, CircleDot, MessageCircle, TriangleAlert, X } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -78,8 +79,6 @@ export const notificationCenterLabels = {
 };
 
 export type NotificationCenterLabels = typeof notificationCenterLabels;
-
-const put = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all));
 
 export interface NotificationCenterPanelProps extends Omit<ComponentProps<"div">, "children" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd"> {
   /** The notifications, newest first, for controlled use. */
@@ -165,7 +164,7 @@ export function NotificationCenterPanel({
   const readCount = items.length - unread;
   const visible = view === "unread" ? items.filter((item) => !item.read) : items;
   const plural = new Intl.PluralRules(locale);
-  const summary = unread ? put(plural.select(unread) === "one" ? t.summaryOne : t.summaryOther, { count: number.format(unread) }) : t.summaryNone;
+  const summary = unread ? fillLabel(plural.select(unread) === "one" ? t.summaryOne : t.summaryOther, { count: number.format(unread) }) : t.summaryNone;
   const VIEWS = [
     { value: "all", label: t.all },
     { value: "unread", label: t.unread },
@@ -248,7 +247,7 @@ export function NotificationCenterPanel({
           </p>
         </div>
         {onClose && (
-          <IconButton variant="ghost" size="xs" aria-label={put(t.close, { title: label.toLowerCase() })} onClick={onClose} className="-me-1.5">
+          <IconButton variant="ghost" size="xs" aria-label={fillLabel(t.close, { title: label.toLowerCase() })} onClick={onClose} className="-me-1.5">
             <X />
           </IconButton>
         )}
@@ -280,7 +279,7 @@ export function NotificationCenterPanel({
       </div>
 
       {/* Rows fold their own height on the way out, so the list and the panel close the gap together. */}
-      <div role="list" aria-label={put(view === "all" ? t.listAll : t.listUnread, { title: label.toLowerCase() })} className="max-h-[min(26rem,60vh)] overflow-y-auto overscroll-contain px-2">
+      <div role="list" aria-label={fillLabel(view === "all" ? t.listAll : t.listUnread, { title: label.toLowerCase() })} className="max-h-[min(26rem,60vh)] overflow-y-auto overscroll-contain px-2">
         <AnimatePresence initial={false}>
           {visible.map((item, index) => {
             const open = expandedId === item.id;
@@ -324,7 +323,7 @@ export function NotificationCenterPanel({
                         </AnimatePresence>
                         {!item.read && <span className="sr-only">{t.unreadRow}</span>}
                       </span>
-                      <span className="block truncate text-caption leading-4 text-ink-muted">{item.description ?? (item.actor ? put(t.from, { name: item.actor.name }) : t.openRow)}</span>
+                      <span className="block truncate text-caption leading-4 text-ink-muted">{item.description ?? (item.actor ? fillLabel(t.from, { name: item.actor.name }) : t.openRow)}</span>
                     </button>
                     <time className="shrink-0 pt-0.5 text-caption leading-4 tabular-nums text-ink-muted">{item.time}</time>
                   </div>
@@ -338,7 +337,7 @@ export function NotificationCenterPanel({
                         className="relative overflow-hidden"
                       >
                         <div className="pb-2.5 ps-[3.375rem] pe-3">
-                          <p className="m-0 text-label leading-5 text-ink">{item.description ?? (item.actor ? put(t.sharedBy, { name: item.actor.name }) : t.ready)}</p>
+                          <p className="m-0 text-label leading-5 text-ink">{item.description ?? (item.actor ? fillLabel(t.sharedBy, { name: item.actor.name }) : t.ready)}</p>
                           <div className="mt-2 flex flex-wrap gap-1">
                             <Button variant="secondary" size="xs" leadingIcon={item.read ? <CircleDot /> : <Check />} onClick={() => toggleRead(item)}>
                               {item.read ? t.markUnread : t.markRead}

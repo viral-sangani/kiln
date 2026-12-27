@@ -9,3 +9,4 @@
 
 - The package is 2.2 MB instead of 4.7 MB: it no longer ships its TypeScript sources or source maps. Imports stay the same.
 - `LICENSE` is the plain MIT text, so GitHub and package tools read it as MIT; the other projects' notices stay in `THIRD_PARTY_NOTICES.md`.
+- Names and values with `$$` or `$&` in them, such as a file called "Cash $$.pdf", are read out and shown as written in every label.

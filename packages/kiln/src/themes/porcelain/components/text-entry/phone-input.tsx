@@ -11,6 +11,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown, CircleCheck, Search } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { useMergedRefs } from "../../../../core/refs.js";
@@ -401,7 +402,7 @@ export function PhoneInput({
   };
 
   const showLength = touched && !valid && digits.length > 0;
-  const lengthNote = words.length.replace("{country}", country.name).replace("{digits}", lengths.length > 1 ? `${Math.min(...lengths)}–${Math.max(...lengths)}` : String(lengths[0]));
+  const lengthNote = fillLabel(words.length, { country: country.name, digits: lengths.length > 1 ? `${Math.min(...lengths)}–${Math.max(...lengths)}` : lengths[0]! });
   const message = error || (showLength ? lengthNote : hint);
   const invalid = Boolean(error) || showLength;
   const edge = invalid ? "shadow-[0_0_0_1px_var(--kiln-critical)]" : "shadow-control";
@@ -436,7 +437,7 @@ export function PhoneInput({
             aria-haspopup="listbox"
             aria-expanded={open}
             aria-controls={open ? listId : undefined}
-            aria-label={words.country.replace("{country}", country.name).replace("{dial}", country.dial)}
+            aria-label={fillLabel(words.country, { country: country.name, dial: country.dial })}
             onClick={() => (open ? close(false) : setOpen(true))}
             onKeyDown={onTriggerKey}
             className={`flex shrink-0 items-center gap-1.5 transition-colors hover:bg-tint disabled:cursor-not-allowed ${s.trigger} ${s.text} ${ring} ${open ? "bg-tint" : ""}`}
@@ -561,7 +562,7 @@ export function PhoneInput({
                     </div>
                   );
                 })}
-                {shown.length === 0 && <div className="px-2.5 py-6 text-center text-label leading-5 text-ink-muted">{words.noMatch.replace("{query}", query.trim())}</div>}
+                {shown.length === 0 && <div className="px-2.5 py-6 text-center text-label leading-5 text-ink-muted">{fillLabel(words.noMatch, { query: query.trim() })}</div>}
               </div>
               <span className="sr-only" aria-live="polite">
                 {q ? words.matches(shown.length) : ""}

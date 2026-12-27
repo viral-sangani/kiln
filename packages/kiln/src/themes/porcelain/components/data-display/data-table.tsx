@@ -12,6 +12,7 @@
 import { isValidElement, useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { ArrowUp, ChevronsUpDown } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { nextSort, sortRowsBy, sortWord, tableRowKey, useScrollOverflow, type TableRowWithId } from "../../../../core/tables.js";
@@ -82,8 +83,6 @@ export const dataTableLabels = {
 };
 
 export type DataTableLabels = typeof dataTableLabels;
-
-const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
 export interface DataTableProps<T> extends Omit<ComponentProps<"div">, "children"> {
   /** The rows, in their natural order. */
@@ -279,7 +278,7 @@ export function DataTable<T>({
   const sortBy = (column: DataTableColumn<T>) => {
     const next = nextSort(sort, column.key);
     setSort(next);
-    say(next ? fill(text.sorted, { column: column.header, direction: next.direction === "asc" ? text.ascending : text.descending }) : text.unsorted);
+    say(next ? fillLabel(text.sorted, { column: column.header, direction: next.direction === "asc" ? text.ascending : text.descending }) : text.unsorted);
   };
 
   // Rows on other pages keep their selection; this page's rows follow `on`.
@@ -287,7 +286,7 @@ export function DataTable<T>({
     const next = [...selectedList.filter((k) => !keySet.has(k)), ...keys.filter((k) => on.has(k))];
     setSelectedList(next);
     const count = keys.filter((k) => on.has(k)).length;
-    say(count ? fill(text.selected, { count: nf.format(count), total: nf.format(keys.length) }) : text.cleared);
+    say(count ? fillLabel(text.selected, { count: nf.format(count), total: nf.format(keys.length) }) : text.cleared);
   };
   const toggleRow = (key: string, extend: boolean) => {
     const on = new Set(selection);
@@ -501,7 +500,7 @@ export function DataTable<T>({
                         <td className={`${line} ps-4 ${d.row}`}>
                           <Checkbox
                             size="sm"
-                            aria-label={fill(text.selectRow, { row: dataTableCellText(columns[0], row) || key })}
+                            aria-label={fillLabel(text.selectRow, { row: dataTableCellText(columns[0], row) || key })}
                             data-nav="select"
                             checked={isSelected}
                             onClick={(e) => {
@@ -557,7 +556,7 @@ export function DataTable<T>({
       </div>
       {footer && <div className="border-t border-line px-4 py-3">{footer}</div>}
       <span role="status" aria-live="polite" className="sr-only">
-        {loading ? fill(text.loading, { label }) : said}
+        {loading ? fillLabel(text.loading, { label }) : said}
       </span>
     </div>
   );

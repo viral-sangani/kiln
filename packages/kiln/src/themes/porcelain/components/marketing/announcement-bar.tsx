@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useTransform, type AnimationPlaybackControls } from "motion/react";
 import { ArrowRight, ChevronDown, ChevronUp, Pause, Play, X } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { guidanceStorageGet, guidanceStorageSet, guidanceWrap, useGuidanceObserveSize, useGuidancePageVisible, useGuidanceSize } from "../../../../core/guidance.js";
@@ -178,7 +179,7 @@ function Face({
       transition={reduce ? { duration: durations.base } : { y: springs.glide, opacity: { duration: durations.base, ease: easings.out }, filter: { duration: durations.base } }}
       role={total > 1 ? "group" : undefined}
       aria-roledescription={total > 1 ? "slide" : undefined}
-      aria-label={total > 1 ? words.slide.replace("{position}", String(position)).replace("{total}", String(total)) : undefined}
+      aria-label={total > 1 ? fillLabel(words.slide, { position, total }) : undefined}
       inert={!present}
       className="absolute inset-x-0 top-0 flex min-h-8 items-center justify-center @max-[35rem]:justify-start"
     >

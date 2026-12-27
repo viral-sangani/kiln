@@ -9,6 +9,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, animate, motion } from "motion/react";
 import { ArrowDown, ArrowUp, Minus } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 
@@ -46,8 +47,6 @@ export const leaderboardLabels = {
 };
 
 export type LeaderboardLabels = typeof leaderboardLabels;
-
-const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
 export interface LeaderboardProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** One or more periods; with more than one a segmented control switches them and the rows re-order. */
@@ -123,7 +122,7 @@ function Delta({ value, text }: { value?: number; text: LeaderboardLabels }) {
     <span className={`inline-flex w-8 shrink-0 items-center justify-end @[360px]:w-9 @max-[340px]:w-3.5 gap-0.5 text-caption font-medium leading-4 tabular-nums ${tone}`}>
       <Icon size={14} strokeWidth={1.75} aria-hidden />
       {value !== 0 && <span className="@max-[340px]:hidden">{Math.abs(value)}</span>}
-      <span className="sr-only">, {value > 0 ? fill(text.up, { count: value }) : value < 0 ? fill(text.down, { count: -value }) : text.same}</span>
+      <span className="sr-only">, {value > 0 ? fillLabel(text.up, { count: value }) : value < 0 ? fillLabel(text.down, { count: -value }) : text.same}</span>
     </span>
   );
 }
@@ -143,11 +142,11 @@ function RowBody({ row, rank, you, format, scoreLabel, reduce, text, rankColumn 
     <>
       {rankColumn ? (
         <span className="size-6 shrink-0">
-          <span className="sr-only">{fill(text.rank, { rank })}</span>
+          <span className="sr-only">{fillLabel(text.rank, { rank })}</span>
         </span>
       ) : (
         <RankBadge rank={rank}>
-          <span className="sr-only">{fill(text.rank, { rank })}</span>
+          <span className="sr-only">{fillLabel(text.rank, { rank })}</span>
           <span aria-hidden>{rank}</span>
         </RankBadge>
       )}
@@ -205,7 +204,7 @@ export function Leaderboard({
   if (seenPeriod !== current.id) {
     setSeenPeriod(current.id);
     const lead = ranked[0];
-    setSaid(lead ? `${fill(text.leads, { period: current.label, name: lead.name, score: format(lead.score) })}${yourIndex >= 0 ? ` ${fill(text.yourRank, { rank: yourIndex + 1 })}` : ""}` : current.label);
+    setSaid(lead ? `${fillLabel(text.leads, { period: current.label, name: lead.name, score: format(lead.score) })}${yourIndex >= 0 ? ` ${fillLabel(text.yourRank, { rank: yourIndex + 1 })}` : ""}` : current.label);
   }
 
   // Your row pins to the top or bottom edge while it is out of the list's view.
@@ -317,7 +316,7 @@ export function Leaderboard({
               key="pin"
               type="button"
               onClick={jump}
-              aria-label={fill(text.jumpToYou, { rank: yourIndex + 1 })}
+              aria-label={fillLabel(text.jumpToYou, { rank: yourIndex + 1 })}
               initial={reduce ? { opacity: 0 } : { opacity: 0, y: pin === "top" ? -8 : 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: pin === "top" ? -8 : 8 }}

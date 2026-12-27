@@ -10,6 +10,7 @@
 
 import { useEffect, useId, useRef, useState, type ClipboardEvent, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useAnimate } from "motion/react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { useMergedRefs } from "../../../../core/refs.js";
@@ -253,7 +254,7 @@ export function OtpInput({
                   spellCheck={false}
                   autoFocus={autoFocus && i === 0}
                   disabled={disabled}
-                  aria-label={words.cell.replace("{index}", String(i + 1)).replace("{length}", String(length))}
+                  aria-label={fillLabel(words.cell, { index: i + 1, length })}
                   aria-invalid={invalid || undefined}
                   maxLength={length}
                   value={ch}

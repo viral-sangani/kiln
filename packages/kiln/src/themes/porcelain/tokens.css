@@ -66,8 +66,6 @@
   --kiln-ai: oklch(0.52 0.19 300);
   --kiln-ai-wash: oklch(0.955 0.03 300);
   --kiln-ai-ink: oklch(0.47 0.18 300);
-  --kiln-ai-from: oklch(0.66 0.14 300);
-  --kiln-ai-to: oklch(0.52 0.19 300);
 
   /* Data visualisation: five muted series hues in a fixed order, signal blue first, then terracotta, teal, ochre
      and plum. They pass the categorical checks (lightness band, chroma, colour-blind and normal-vision separation of
@@ -158,8 +156,6 @@
   --kiln-ai: oklch(0.76 0.12 300);
   --kiln-ai-wash: oklch(0.33 0.07 300);
   --kiln-ai-ink: oklch(0.8 0.11 300);
-  --kiln-ai-from: oklch(0.6 0.15 300);
-  --kiln-ai-to: oklch(0.8 0.1 300);
 
   --kiln-viz-1: oklch(0.68 0.12 var(--kiln-signal-hue));
   --kiln-viz-2: oklch(0.68 0.115 48);

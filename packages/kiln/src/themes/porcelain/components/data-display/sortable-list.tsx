@@ -9,6 +9,7 @@
 import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, Reorder, useDragControls } from "motion/react";
 import { GripVertical, X } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 
@@ -52,8 +53,6 @@ export const sortableListLabels = {
 };
 
 export type SortableListLabels = typeof sortableListLabels;
-
-const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
 export interface SortableListProps extends Omit<ComponentProps<"div">, "children" | "defaultValue"> {
   items?: SortableListItem[];
@@ -154,7 +153,7 @@ function Row({
         ref={handleRef}
         type="button"
         disabled={disabled}
-        aria-label={fill(text.reorder, { item: label, position: index + 1, count })}
+        aria-label={fillLabel(text.reorder, { item: label, position: index + 1, count })}
         aria-describedby={hintId}
         aria-pressed={lifted}
         onKeyDown={onHandleKeyDown}
@@ -185,7 +184,7 @@ function Row({
         <button
           type="button"
           disabled={disabled}
-          aria-label={fill(text.remove, { item: label })}
+          aria-label={fillLabel(text.remove, { item: label })}
           onClick={onRemove}
           className={`-mr-1 grid size-8 shrink-0 place-items-center rounded-full text-ink-faint transition-colors hover:bg-tint hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 ${ring}`}
         >
@@ -241,14 +240,14 @@ export function SortableList({
 
   const where = (id: string, order = list) => {
     const i = order.findIndex((x) => x.id === id);
-    return fill(t.position, { position: i + 1, count: order.length });
+    return fillLabel(t.position, { position: i + 1, count: order.length });
   };
 
   const lift = (id: string) => {
     const item = list.find((x) => x.id === id);
     if (!item || disabled) return;
     setLifted({ id, from: list });
-    setAnnouncement(fill(t.lifted, { item: textOf(item), position: where(id) }));
+    setAnnouncement(fillLabel(t.lifted, { item: textOf(item), position: where(id) }));
   };
 
   const moveTo = (to: number, keepFocus: boolean) => {
@@ -268,7 +267,7 @@ export function SortableList({
     if (!lifted) return;
     const item = list.find((x) => x.id === lifted.id);
     setLifted(null);
-    if (item) setAnnouncement(fill(t.dropped, { item: textOf(item), position: where(item.id) }));
+    if (item) setAnnouncement(fillLabel(t.dropped, { item: textOf(item), position: where(item.id) }));
   };
 
   const cancel = () => {
@@ -277,7 +276,7 @@ export function SortableList({
     const back = lifted.from.filter((x) => list.some((y) => y.id === x.id));
     setLifted(null);
     commit(back);
-    if (item) setAnnouncement(fill(t.cancelled, { item: textOf(item), position: where(item.id, back) }));
+    if (item) setAnnouncement(fillLabel(t.cancelled, { item: textOf(item), position: where(item.id, back) }));
   };
 
   useImperativeHandle(imperative, () => ({
@@ -296,7 +295,7 @@ export function SortableList({
     if (lifted?.id === item.id) setLifted(null);
     commit(next);
     onRemove?.(item);
-    setAnnouncement(fill(t.removed, { item: textOf(item), count: next.length }));
+    setAnnouncement(fillLabel(t.removed, { item: textOf(item), count: next.length }));
     // Focus moves to the row that took its place, else the one before.
     const neighbour = next[Math.min(i, next.length - 1)];
     if (neighbour) requestAnimationFrame(() => handles.current.get(neighbour.id)?.focus());
@@ -368,11 +367,11 @@ export function SortableList({
               onDragStart={() => {
                 if (lifted) setLifted(null);
                 setDragging(item.id);
-                setAnnouncement(fill(t.dragging, { item: textOf(item) }));
+                setAnnouncement(fillLabel(t.dragging, { item: textOf(item) }));
               }}
               onDragEnd={() => {
                 setDragging(null);
-                setAnnouncement(fill(t.dropped, { item: textOf(item), position: where(item.id) }));
+                setAnnouncement(fillLabel(t.dropped, { item: textOf(item), position: where(item.id) }));
               }}
               onRemove={() => remove(item)}
             />

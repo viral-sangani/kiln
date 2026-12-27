@@ -10,6 +10,7 @@
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls } from "motion/react";
 import { ChevronRight, CircleAlert, FileText, LoaderCircle, Pause, Play } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 
@@ -89,8 +90,6 @@ export const audioPlayerLabels = {
   loading: "Loading audio",
   failed: "Couldn’t load audio",
 };
-
-const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
 const MINUS = "−";
 const spring = springs.snap;
@@ -337,7 +336,7 @@ export function AudioPlayer({
     const next = speeds[(i + 1) % speeds.length] ?? 1;
     if (speedProp === undefined) setOwnSpeed(next);
     onSpeedChange?.(next);
-    setSaid(fill(text.speedChanged, { speed: next }));
+    setSaid(fillLabel(text.speedChanged, { speed: next }));
   };
 
   // Bars: as many 2 px bars on a 4 px pitch as the width holds.
@@ -410,7 +409,7 @@ export function AudioPlayer({
       aria-valuemin={0}
       aria-valuemax={Math.round(total)}
       aria-valuenow={Math.min(sec, Math.round(total))}
-      aria-valuetext={fill(text.position, { time: clock(sec), total: clock(total) })}
+      aria-valuetext={fillLabel(text.position, { time: clock(sec), total: clock(total) })}
       aria-disabled={off || undefined}
       onPointerDown={onWaveDown}
       onPointerMove={onWaveMove}
@@ -484,7 +483,7 @@ export function AudioPlayer({
       // aria-disabled, not disabled: buffering after a seek must not drop focus off the chip.
       onClick={() => !off && cycleSpeed()}
       aria-disabled={off || undefined}
-      aria-label={fill(text.speed, { speed })}
+      aria-label={fillLabel(text.speed, { speed })}
       className={`relative inline-flex h-6 min-w-8 shrink-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-full px-2 text-caption font-medium leading-4 text-ink tabular-nums transition-[background-color,opacity,box-shadow] duration-200 aria-disabled:cursor-default ${
         card
           ? "bg-tint hover:bg-rail aria-disabled:opacity-40 aria-disabled:hover:bg-tint"
@@ -626,7 +625,7 @@ export function AudioPlayer({
             type="button"
             onClick={() => !off && !atStart && seek(time.get() - skip)}
             aria-disabled={off || atStart || undefined}
-            aria-label={fill(text.back, { seconds: skip })}
+            aria-label={fillLabel(text.back, { seconds: skip })}
             className={`grid size-10 shrink-0 place-items-center rounded-full text-ink-muted transition-[background-color,color,opacity] duration-150 hover:bg-tint hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:hover:text-ink-muted ${ring}`}
           >
             <SkipGlyph forward={false} seconds={skip} />
@@ -636,7 +635,7 @@ export function AudioPlayer({
             type="button"
             onClick={() => !off && !atEnd && seek(time.get() + skip)}
             aria-disabled={off || atEnd || undefined}
-            aria-label={fill(text.forward, { seconds: skip })}
+            aria-label={fillLabel(text.forward, { seconds: skip })}
             className={`grid size-10 shrink-0 place-items-center rounded-full text-ink-muted transition-[background-color,color,opacity] duration-150 hover:bg-tint hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:hover:text-ink-muted ${ring}`}
           >
             <SkipGlyph forward seconds={skip} />

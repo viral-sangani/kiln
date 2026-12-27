@@ -10,6 +10,7 @@
 import { useEffect, useId, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Copy } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 
@@ -104,7 +105,7 @@ export function CopyPromptBox({
           {label ?? words.label}
         </p>
         {assistants && assistants.length > 0 && (
-          <ul aria-label={words.worksWith.replace("{names}", assistants.map((a) => a.name).join(", "))} className="flex shrink-0 items-center">
+          <ul aria-label={fillLabel(words.worksWith, { names: assistants.map((a) => a.name).join(", ") })} className="flex shrink-0 items-center">
             {assistants.map((a, i) => (
               <li
                 key={keyAt(assistants.map((x) => x.name), i)}

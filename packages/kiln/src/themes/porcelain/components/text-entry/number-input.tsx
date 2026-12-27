@@ -14,6 +14,7 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { Minus, Plus, Trash2 } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { useMergedRefs } from "../../../../core/refs.js";
@@ -276,7 +277,7 @@ export function NumberInput({
   }`;
   const swap = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6, rotate: -30 };
   const named = typeof ariaLabel === "string" ? ariaLabel : typeof label === "string" ? label : "";
-  const removeName = text.remove.replace("{name}", named.replace(/^quantity\b,?\s*/i, "") || text.item);
+  const removeName = fillLabel(text.remove, { name: named.replace(/^quantity\b,?\s*/i, "") || text.item });
 
   const stepper = (d: 1 | -1) => {
     const asRemove = d < 0 && removable;

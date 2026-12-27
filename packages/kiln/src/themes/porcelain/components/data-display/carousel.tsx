@@ -30,6 +30,7 @@ import {
 } from "react";
 import { AnimatePresence, animate, motion, motionValue, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -194,7 +195,7 @@ export function Carousel({
   const slides = Children.toArray(children);
   const count = slides.length;
   const text = { ...carouselLabels, ...labels };
-  const slideLabel = slideLabelProp ?? ((i: number, n: number) => text.slide.replace("{index}", String(i + 1)).replace("{count}", String(n)));
+  const slideLabel = slideLabelProp ?? ((i: number, n: number) => fillLabel(text.slide, { index: i + 1, count: n }));
   const last = Math.max(0, count - 1);
   const cylinder = layout === "cylinder";
   const id = useId();

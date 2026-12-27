@@ -12,6 +12,7 @@
 import { useId, useRef, useState, type ClipboardEvent, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CircleAlert, X } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { useMergedRefs } from "../../../../core/refs.js";
@@ -117,7 +118,6 @@ export function ChipInput({
   ...rest
 }: ChipInputProps) {
   const words = { ...chipInputLabels, ...labels };
-  const say = (template: string, name: string) => template.replace("{name}", name);
   const sz = SIZES[size];
   const uid = useId();
   const inputId = id ?? `${uid}-input`;
@@ -173,7 +173,7 @@ export function ChipInput({
         // A second duplicate restarts the flash instead of being cut short by the first timer.
         clearTimeout(flashTimer.current);
         flashTimer.current = setTimeout(() => setFlash(null), 700);
-        setSaid(say(words.duplicate, nameOf(v)));
+        setSaid(fillLabel(words.duplicate, { name: nameOf(v) }));
         continue;
       }
       next.push(v);
@@ -181,7 +181,7 @@ export function ChipInput({
     }
     if (added.length) {
       commit(next);
-      setSaid(say(words.added, added.map(nameOf).join(", ")));
+      setSaid(fillLabel(words.added, { name: added.map(nameOf).join(", ") }));
     }
     setText("");
     setSelected(null);
@@ -199,7 +199,7 @@ export function ChipInput({
     const v = chips[i];
     if (v === undefined) return;
     commit(chips.filter((_, j) => j !== i));
-    setSaid(say(words.removed, nameOf(v)));
+    setSaid(fillLabel(words.removed, { name: nameOf(v) }));
     setSelected(null);
     inputRef.current?.focus();
   };
@@ -236,17 +236,17 @@ export function ChipInput({
       // First Backspace picks the last chip, the second one removes it.
       e.preventDefault();
       setSelected(chips.length - 1);
-      setSaid(say(words.selected, nameOf(chips[chips.length - 1])));
+      setSaid(fillLabel(words.selected, { name: nameOf(chips[chips.length - 1]) }));
     } else if (e.key === "ArrowLeft" && atStart && chips.length) {
       e.preventDefault();
       const i = selected === null ? chips.length - 1 : Math.max(0, selected - 1);
       setSelected(i);
-      setSaid(say(words.selected, nameOf(chips[i])));
+      setSaid(fillLabel(words.selected, { name: nameOf(chips[i]) }));
     } else if (e.key === "ArrowRight" && selected !== null) {
       e.preventDefault();
       const i = selected + 1 < chips.length ? selected + 1 : null;
       setSelected(i);
-      if (i !== null) setSaid(say(words.selected, nameOf(chips[i])));
+      if (i !== null) setSaid(fillLabel(words.selected, { name: nameOf(chips[i]) }));
     } else if (selected !== null && e.key.length === 1) setSelected(null);
   };
 
@@ -311,7 +311,7 @@ export function ChipInput({
                   {!disabled && (
                     <button
                       type="button"
-                      aria-label={say(words.remove, name)}
+                      aria-label={fillLabel(words.remove, { name })}
                       onClick={() => remove(i)}
                       // 20 px drawn, 24 px to the pointer.
                       className={`relative grid size-5 shrink-0 place-items-center rounded-full outline-none transition-colors before:absolute before:-inset-0.5 before:rounded-full focus-visible:ring-2 focus-visible:ring-signal ${bad ? "hover:bg-critical/15" : "text-ink-muted hover:bg-ink/10 hover:text-ink"}`}

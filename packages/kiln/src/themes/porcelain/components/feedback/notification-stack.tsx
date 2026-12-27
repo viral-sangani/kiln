@@ -12,6 +12,7 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion, type Transition } from "motion/react";
 import { ArrowUpRight, BellOff } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -240,7 +241,7 @@ export function NotificationStack({
             <span aria-hidden className="grid h-7 min-w-7 shrink-0 place-items-center rounded-full bg-signal-ink px-1.5 text-caption font-semibold tabular-nums text-on-contrast">
               {count}
             </span>
-            <span className="sr-only">{`${count === 1 ? text.countOne : text.countOther.replace("{count}", String(count))} `}</span>
+            <span className="sr-only">{`${count === 1 ? text.countOne : fillLabel(text.countOther, { count })} `}</span>
             <span className="relative inline-flex overflow-hidden">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span

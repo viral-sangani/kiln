@@ -12,6 +12,7 @@
 import { isValidElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUp, ChevronRight, ChevronsDownUp, ChevronsUpDown } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { nextSort, sortRowsBy, sortWord, useScrollOverflow } from "../../../../core/tables.js";
@@ -66,8 +67,6 @@ export const treeTableLabels = {
 };
 
 export type TreeTableLabels = typeof treeTableLabels;
-
-const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
 export interface TreeTableProps<T> extends Omit<ComponentProps<"div">, "children"> {
   /** The top-level rows; each may nest more under `children`. */
@@ -265,7 +264,7 @@ export function TreeTable<T>({
     }
     const list = [...normalize(next)];
     setSelectedList(list);
-    say(list.length ? fill(text.selected, { count: nf.format(list.length) }) : text.cleared);
+    say(list.length ? fillLabel(text.selected, { count: nf.format(list.length) }) : text.cleared);
   };
   const allOn = rows.length > 0 && rows.every((row) => selected.has(row.id));
   const someOn = !allOn && index.all.some((id) => selected.has(id));
@@ -287,7 +286,7 @@ export function TreeTable<T>({
   const sortBy = (column: TreeTableColumn<T>) => {
     const next = nextSort(sort, column.key);
     setSort(next);
-    say(next ? fill(text.sorted, { column: column.header, direction: next.direction === "asc" ? text.ascending : text.descending }) : text.unsorted);
+    say(next ? fillLabel(text.sorted, { column: column.header, direction: next.direction === "asc" ? text.ascending : text.descending }) : text.unsorted);
   };
 
   // One row is in the Tab order: the last focused, else the nearest open ancestor of it, else the first.
@@ -546,7 +545,7 @@ export function TreeTable<T>({
                 >
                   {selectable && (
                     <div role="gridcell" className="flex h-full items-center ps-4" onClick={(e) => e.stopPropagation()}>
-                      <Checkbox size="sm" tabIndex={-1} aria-label={fill(text.selectRow, { row: name })} checked={checked} onCheckedChange={() => toggleSelect(id)} />
+                      <Checkbox size="sm" tabIndex={-1} aria-label={fillLabel(text.selectRow, { row: name })} checked={checked} onCheckedChange={() => toggleSelect(id)} />
                     </div>
                   )}
                   {treeColumn && (

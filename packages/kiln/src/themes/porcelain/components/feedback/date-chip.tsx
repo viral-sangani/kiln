@@ -9,6 +9,7 @@
 
 import { useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 
@@ -75,8 +76,6 @@ export const dateChipLabels = {
 };
 
 export type DateChipLabels = typeof dateChipLabels;
-
-const put = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all));
 
 const DAY = 86_400_000;
 
@@ -200,7 +199,7 @@ export function DateChip({
   const text = { ...dateChipLabels, ...labels };
   const label = labelProp ?? text.due;
   const plural = new Intl.PluralRules(locale);
-  const many = (count: number, one: string, other: string) => put(plural.select(count) === "one" ? one : other, { count, label });
+  const many = (count: number, one: string, other: string) => fillLabel(plural.select(count) === "one" ? one : other, { count, label });
   const reduce = useReduceMotion();
   const clock = useSyncExternalStore(now ? noSubscribe : subscribeDay, () => (now ? 0 : todayKey()), () => 0);
   const today = now ? toDay(now) : clock ? new Date(clock) : null;
@@ -225,19 +224,19 @@ export function DateChip({
   let spoken: string;
   if (state === "done") {
     const d = closed ?? due;
-    words = put(text.done, { date: short(d, today, locale) });
-    spoken = put(text.spokenDone, { date: long(d, locale) });
+    words = fillLabel(text.done, { date: short(d, today, locale) });
+    spoken = fillLabel(text.spokenDone, { date: long(d, locale) });
   } else if (state === "overdue") {
     const late = left !== null && left < 0 ? -left : 0;
-    words = late ? put(text.late, { date: short(due, today, locale), count: late }) : short(due, today, locale);
-    spoken = put(late ? many(late, text.spokenLateOne, text.spokenLateOther) : text.spokenOverdue, { label, date: long(due, locale) });
+    words = late ? fillLabel(text.late, { date: short(due, today, locale), count: late }) : short(due, today, locale);
+    spoken = fillLabel(late ? many(late, text.spokenLateOne, text.spokenLateOther) : text.spokenOverdue, { label, date: long(due, locale) });
   } else if (state === "due-soon" && left !== null && left >= 0) {
     words = left === 0 ? text.today : left === 1 ? text.tomorrow : many(left, text.inDaysOne, text.inDaysOther);
-    const said = left === 0 ? put(text.spokenToday, { label }) : left === 1 ? put(text.spokenTomorrow, { label }) : many(left, text.spokenInDaysOne, text.spokenInDaysOther);
-    spoken = put(said, { date: long(due, locale) });
+    const said = left === 0 ? fillLabel(text.spokenToday, { label }) : left === 1 ? fillLabel(text.spokenTomorrow, { label }) : many(left, text.spokenInDaysOne, text.spokenInDaysOther);
+    spoken = fillLabel(said, { date: long(due, locale) });
   } else {
     words = short(due, today, locale);
-    spoken = put(text.spokenUpcoming, { label, date: long(due, locale) });
+    spoken = fillLabel(text.spokenUpcoming, { label, date: long(due, locale) });
   }
 
   const pill = variant === "pill";

@@ -12,6 +12,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useAnimationControls } from "motion/react";
 import { Check, Copy, Loader2 } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { springs } from "../../../../core/motion.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { signupEmailProblem, signupMethod, useSignup, type SignupAction, type SignupStatus } from "../../../../core/signup.js";
@@ -102,8 +103,6 @@ const btn =
   "relative isolate inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-body font-medium leading-5 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-full before:opacity-0 before:transition-opacity";
 const primary = `${btn} bg-[image:var(--kiln-button-primary-fill)] text-on-contrast shadow-button-primary before:bg-on-contrast hover:before:opacity-[0.08] active:before:opacity-[0.14] ${focusRing}`;
 const secondary = `${btn} bg-panel text-ink shadow-button after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 before:bg-ink hover:before:opacity-[0.04] active:before:opacity-[0.08] dark:bg-float ${focusRing}`;
-
-const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all));
 
 /** A short, stable referral code from the address (same address, same link). */
 function refCode(email: string) {
@@ -261,7 +260,7 @@ export function WaitlistForm({
   return (
     <section aria-labelledby={`${id}-title`} {...rest} className={`w-full max-w-[480px] rounded-panel bg-panel p-5 shadow-resting sm:p-6 ${className}`}>
       <p role="status" aria-live="polite" className="sr-only">
-        {sending ? text.sending : status === "done" ? (position === undefined ? text.joinedStatusPlain : fill(text.joinedStatus, { position: fmt(position) })) : ""}
+        {sending ? text.sending : status === "done" ? (position === undefined ? text.joinedStatusPlain : fillLabel(text.joinedStatus, { position: fmt(position) })) : ""}
         {copied ? ` ${text.copiedStatus}` : ""}
       </p>
       <AutoHeight reduce={reduce}>

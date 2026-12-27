@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, motion, type Transition } from "motion/react";
 import { ChevronDown, ChevronRight, ChevronUp, ChevronsDownUp, ChevronsUpDown, Search } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { CopyButton } from "../actions/copy-button.js";
@@ -97,8 +98,6 @@ export const jsonViewerLabels = {
   copiedPath: "Copied the path {path}",
   copyFailed: "Couldn't copy. Use the copy buttons under the tree.",
 };
-
-const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
 type Row = {
   id: string;
@@ -272,7 +271,7 @@ export function JsonViewer({
   const text = { ...jsonViewerLabels, ...labels };
   const nf = new Intl.NumberFormat(locale);
   const countLabel = (row: { type: JsonViewerValueType; count: number }) =>
-    fill(row.type === "array" ? (row.count === 1 ? text.item : text.items) : row.count === 1 ? text.key : text.keys, { count: nf.format(row.count) });
+    fillLabel(row.type === "array" ? (row.count === 1 ? text.item : text.items) : row.count === 1 ? text.key : text.keys, { count: nf.format(row.count) });
   const treeRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const rowRefs = useRef(new Map<string, HTMLDivElement>());
@@ -423,7 +422,7 @@ export function JsonViewer({
     const copied = kind === "path" ? row.id : copyText(row.value, row.type);
     try {
       await navigator.clipboard.writeText(copied);
-      say(fill(kind === "path" ? text.copiedPath : text.copiedValue, { path: row.id }));
+      say(fillLabel(kind === "path" ? text.copiedPath : text.copiedValue, { path: row.id }));
       onCopy?.({ kind, path: row.id, text: copied });
     } catch {
       say(text.copyFailed);
@@ -520,7 +519,7 @@ export function JsonViewer({
   const rowTransition: Transition = reduce || bulk ? { duration: 0 } : { height: springs.glide, opacity: { duration: 0.15 } };
 
   const describe = (row: Row) => {
-    if (row.kind === "more") return `${fill(text.showMore, { count: nf.format(Math.min(pageSize, row.hidden ?? 0)) })}, ${fill(text.hidden, { count: nf.format(row.hidden ?? 0) })}`;
+    if (row.kind === "more") return `${fillLabel(text.showMore, { count: nf.format(Math.min(pageSize, row.hidden ?? 0)) })}, ${fillLabel(text.hidden, { count: nf.format(row.hidden ?? 0) })}`;
     const name = row.name === null ? rootName : String(row.name);
     return isBranch(row.type) ? `${name}, ${row.type}, ${countLabel(row)}` : `${name}: ${primitiveText(row.value, row.type)}`;
   };
@@ -544,7 +543,7 @@ export function JsonViewer({
             onValueChange={onQuery}
             onKeyDown={onSearchKeyDown}
             placeholder={text.searchPlaceholder}
-            aria-label={fill(text.search, { label })}
+            aria-label={fillLabel(text.search, { label })}
             aria-controls={`${uid}-tree`}
             spellCheck={false}
             autoComplete="off"
@@ -554,7 +553,7 @@ export function JsonViewer({
                 <span className="flex shrink-0 items-center">
                   <span aria-live="polite" className="min-w-[3.5ch] px-1 text-end text-caption tabular-nums text-ink-muted">
                     <span aria-hidden>{matchCount ? `${Math.min(matchIndex, matchCount - 1) + 1}/${matchCount}` : "0/0"}</span>
-                    <span className="sr-only">{matchCount ? fill(text.match, { index: Math.min(matchIndex, matchCount - 1) + 1, count: matchCount }) : text.noMatches}</span>
+                    <span className="sr-only">{matchCount ? fillLabel(text.match, { index: Math.min(matchIndex, matchCount - 1) + 1, count: matchCount }) : text.noMatches}</span>
                   </span>
                   <IconButton size="xs" shape="square" aria-label={text.previousMatch} disabled={!matchCount} onClick={() => stepMatch(-1)} className={toolButton}>
                     <ChevronUp aria-hidden strokeWidth={1.75} />
@@ -634,8 +633,8 @@ export function JsonViewer({
                   <span aria-hidden className="relative flex h-7 min-w-0 items-center gap-1.5 whitespace-nowrap pe-2" style={{ paddingInlineStart: 4 + (row.level - 1) * 16 }}>
                     {row.kind === "more" ? (
                       <span className="flex items-baseline gap-2.5 ps-5 font-sans">
-                        <span className="font-medium text-ink">{fill(text.showMore, { count: nf.format(Math.min(pageSize, row.hidden ?? 0)) })}</span>
-                        <span className="text-caption tabular-nums text-ink-muted">{fill(text.hidden, { count: nf.format(row.hidden ?? 0) })}</span>
+                        <span className="font-medium text-ink">{fillLabel(text.showMore, { count: nf.format(Math.min(pageSize, row.hidden ?? 0)) })}</span>
+                        <span className="text-caption tabular-nums text-ink-muted">{fillLabel(text.hidden, { count: nf.format(row.hidden ?? 0) })}</span>
                       </span>
                     ) : (
                       <>
@@ -698,11 +697,11 @@ export function JsonViewer({
               <CopyButton
                 size="sm"
                 label={text.copyValueButton}
-                aria-label={fill(text.copyValue, { path: pathRow.id })}
+                aria-label={fillLabel(text.copyValue, { path: pathRow.id })}
                 value={copyText(pathRow.value, pathRow.type)}
                 onCopy={(text) => onCopy?.({ kind: "value", path: pathRow.id, text })}
               />
-              <CopyButton size="sm" label={text.copyPathButton} aria-label={fill(text.copyPath, { path: pathRow.id })} value={pathRow.id} onCopy={(text) => onCopy?.({ kind: "path", path: pathRow.id, text })} />
+              <CopyButton size="sm" label={text.copyPathButton} aria-label={fillLabel(text.copyPath, { path: pathRow.id })} value={pathRow.id} onCopy={(text) => onCopy?.({ kind: "path", path: pathRow.id, text })} />
             </span>
           )}
         </div>

@@ -9,6 +9,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { springs } from "../../../../core/motion.js";
@@ -29,8 +30,6 @@ export const statCardLabels = {
 };
 
 export type StatCardLabels = typeof statCardLabels;
-
-const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
 export interface StatCardProps extends Omit<ComponentProps<"div">, "children"> {
   /** What the number counts, e.g. "Packets lent". */
@@ -184,14 +183,14 @@ export function StatCard({
   const deltaText = deltaLabel ?? (delta === undefined ? "" : `${tenths.format(Math.abs(delta))}%`);
 
   const pointText = (i: number) => {
-    const name = pointLabels?.[i] ?? fill(text.point, { n: i + 1 });
+    const name = pointLabels?.[i] ?? fillLabel(text.point, { n: i + 1 });
     const now = i < data.length ? format(data[i]) : null;
-    const before = previous && i < previous.length ? fill(text.previous, { value: format(previous[i]) }) : null;
+    const before = previous && i < previous.length ? fillLabel(text.previous, { value: format(previous[i]) }) : null;
     return `${name}: ${[now, before].filter(Boolean).join(", ")}`;
   };
   const summary =
     data.length > 0
-      ? `${fill(text.trend, { label, from: format(data[0]), to: format(data[last]) })}${previous?.length ? fill(text.previousTrend, { from: format(previous[0]), to: format(previous[previous.length - 1]) }) : ""}.`
+      ? `${fillLabel(text.trend, { label, from: format(data[0]), to: format(data[last]) })}${previous?.length ? fillLabel(text.previousTrend, { from: format(previous[0]), to: format(previous[previous.length - 1]) }) : ""}.`
       : label;
 
   // Measured on the plot box: the slider overlay reaches 4 px past it on each side for its focus ring.
@@ -248,7 +247,7 @@ export function StatCard({
               transition={spring}
               className="flex items-center gap-2.5 whitespace-nowrap tabular-nums"
             >
-              <span className="font-medium text-ink">{pointLabels?.[active] ?? fill(text.point, { n: active + 1 })}</span>
+              <span className="font-medium text-ink">{pointLabels?.[active] ?? fillLabel(text.point, { n: active + 1 })}</span>
               {previous && active < previous.length && (
                 <span className="inline-flex items-center gap-1.5 text-ink-muted">
                   <svg width="12" height="2" aria-hidden className="overflow-visible">
@@ -340,7 +339,7 @@ export function StatCard({
           <div
             role="slider"
             tabIndex={0}
-            aria-label={fill(text.scrub, { label })}
+            aria-label={fillLabel(text.scrub, { label })}
             aria-valuemin={0}
             aria-valuemax={n - 1}
             aria-valuenow={at}

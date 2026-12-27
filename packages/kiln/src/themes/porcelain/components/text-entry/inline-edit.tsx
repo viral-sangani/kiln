@@ -10,6 +10,7 @@
 import { useEffect, useId, useImperativeHandle, useRef, useState, type ComponentProps, type HTMLAttributes, type KeyboardEvent, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CircleAlert, LoaderCircle, Pencil } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { useMergedRefs } from "../../../../core/refs.js";
@@ -312,7 +313,7 @@ export function InlineEdit({
               type="button"
               disabled={disabled}
               onClick={() => begin()}
-              aria-label={words.edit.replace("{name}", name).replace("{value}", empty ? words.empty : current)}
+              aria-label={fillLabel(words.edit, { name, value: empty ? words.empty : current })}
               className={`group/ie flex min-w-0 flex-1 items-center gap-2 text-start transition-colors ${s.box} ${s.radius} ${s.text} ${
                 disabled ? "cursor-not-allowed opacity-50" : "cursor-text hover:bg-[color-mix(in_srgb,var(--kiln-ink)_5%,transparent)]"
               } ${focusRing}`}

@@ -13,6 +13,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion, type Transition, type Variants } from "motion/react";
 import { ArrowLeft, Check, Loader2 } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
 import { signupEmailProblem, signupMethod, useSignup, type SignupAction, type SignupStatus } from "../../../../core/signup.js";
@@ -115,8 +116,6 @@ export interface NewsletterSignupProps extends Omit<ComponentProps<"section">, "
   labels?: Partial<NewsletterSignupLabels>;
 }
 
-const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all));
-
 const spring = { type: "spring", stiffness: 420, damping: 36 } as const;
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
 
@@ -153,7 +152,7 @@ function IssueCard({ issue, name, to, text }: { issue: NewsletterSignupIssue; na
     <>
       <span className="flex items-baseline justify-between gap-3">
         <span className="truncate text-lead font-medium leading-6 tracking-[-0.011em] text-ink">{name}</span>
-        <span className="shrink-0 text-caption leading-4 tabular-nums text-ink-muted">{fill(text.issue, { number: issue.number })}</span>
+        <span className="shrink-0 text-caption leading-4 tabular-nums text-ink-muted">{fillLabel(text.issue, { number: issue.number })}</span>
       </span>
       <span className="mt-0.5 flex min-w-0 gap-1.5 whitespace-nowrap text-caption leading-4 text-ink-muted">
         {/* Once the issue is addressed, the reader matters more than the date on a narrow card. */}
@@ -181,7 +180,7 @@ function IssueCard({ issue, name, to, text }: { issue: NewsletterSignupIssue; na
               </span>
             ) : null}
             <span className="line-clamp-2 text-body leading-5 text-ink-muted">{story.title}</span>
-            <span className="whitespace-nowrap text-caption leading-4 tabular-nums text-ink-muted @max-[22rem]:hidden">{fill(text.minutes, { minutes: story.minutes })}</span>
+            <span className="whitespace-nowrap text-caption leading-4 tabular-nums text-ink-muted @max-[22rem]:hidden">{fillLabel(text.minutes, { minutes: story.minutes })}</span>
           </li>
         ))}
       </ul>
@@ -218,7 +217,7 @@ function IssueStack({ publication, to, reduce, text }: { publication: Newsletter
             <motion.article
               key={issue.number}
               aria-hidden={depth > 0 || undefined}
-              aria-label={depth === 0 ? fill(text.issueName, { name: publication.name, number: issue.number }) : undefined}
+              aria-label={depth === 0 ? fillLabel(text.issueName, { name: publication.name, number: issue.number }) : undefined}
               custom={{ depth, upcoming } satisfies Placement}
               variants={variants}
               initial="away"
@@ -319,7 +318,7 @@ export function NewsletterSignup({
         </div>
       )}
       <p role="status" aria-live="polite" className="sr-only">
-        {sending ? text.sending : status === "done" ? fill(text.doneStatus, { email: sent }) : ""}
+        {sending ? text.sending : status === "done" ? fillLabel(text.doneStatus, { email: sent }) : ""}
       </p>
       <AutoHeight reduce={reduce}>
         <AnimatePresence mode="popLayout" initial={false}>

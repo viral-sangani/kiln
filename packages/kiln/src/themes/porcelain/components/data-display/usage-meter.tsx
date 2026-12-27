@@ -14,6 +14,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, motionValue, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import { CircleAlert, TriangleAlert } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { MicroActionsRoll } from "../../../../core/micro-actions.js";
@@ -71,8 +72,6 @@ export const usageMeterLabels = {
   announceNear: "Almost full. {amount} free.",
   announceOk: "Under the limit. {amount} free.",
 };
-
-const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
 /** The status of `total` against `limit`. */
 export function usageMeterStatus(total: number, limit: number, warnAt = 0.9): UsageMeterStatus {
@@ -309,17 +308,17 @@ export function UsageMeter({
   const share = activeItem ? Math.round((activeItem.value / limit) * 100) : 0;
   const unitLead = unit ? `${unit} ` : "";
   const caption = !activeItem
-    ? fill(text.used, { unit: unitLead, limit: limitText })
+    ? fillLabel(text.used, { unit: unitLead, limit: limitText })
     : activeItem.id === "free"
-      ? fill(status === "over" ? text.overLimit : text.free, { unit: unitLead })
-      : fill(text.inCategory, { unit: unitLead, name: activeItem.label, share });
-  const badge = status === "over" ? fill(text.badgeOver, { amount: format(over) }) : status === "near" ? text.badgeNear : fill(text.badgeFree, { amount: format(free) });
-  const summary = `${fill(text.summary, { name: label, amount: format(total), limit: limitText })} ${segments.map((segment) => `${segment.label} ${format(segment.value)}`).join(", ")}. ${status === "over" ? fill(text.summaryOver, { amount: format(over) }) : fill(status === "near" ? text.summaryNear : text.summaryFree, { amount: format(free) })}`;
+      ? fillLabel(status === "over" ? text.overLimit : text.free, { unit: unitLead })
+      : fillLabel(text.inCategory, { unit: unitLead, name: activeItem.label, share });
+  const badge = status === "over" ? fillLabel(text.badgeOver, { amount: format(over) }) : status === "near" ? text.badgeNear : fillLabel(text.badgeFree, { amount: format(free) });
+  const summary = `${fillLabel(text.summary, { name: label, amount: format(total), limit: limitText })} ${segments.map((segment) => `${segment.label} ${format(segment.value)}`).join(", ")}. ${status === "over" ? fillLabel(text.summaryOver, { amount: format(over) }) : fillLabel(status === "near" ? text.summaryNear : text.summaryFree, { amount: format(free) })}`;
   // Status changes are announced, and so is a growing overage; routine changes inside a status stay quiet.
   const notice = status === "over" ? `over:${over}` : status;
   const [announced, setAnnounced] = useState({ notice, message: "" });
   if (announced.notice !== notice) {
-    setAnnounced({ notice, message: fill(status === "over" ? text.announceOver : status === "near" ? text.announceNear : text.announceOk, { amount: format(status === "over" ? over : free) }) });
+    setAnnounced({ notice, message: fillLabel(status === "over" ? text.announceOver : status === "near" ? text.announceNear : text.announceOk, { amount: format(status === "over" ? over : free) }) });
   }
   const highlight = (id: string) => (active ? (active === id ? "on" : "off") : undefined);
 

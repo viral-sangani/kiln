@@ -11,6 +11,7 @@
 import { useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { User } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 
@@ -180,8 +181,6 @@ export const avatarGroupLabels = {
   andMore: "{names} and {count} more",
 };
 
-const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
-
 /** The dark name tag above a face. The face's own name already carries the text, so the tag is visual only. */
 function NameTag({ title, meta, reduce }: { title: string; meta?: string; reduce: boolean }) {
   return (
@@ -226,7 +225,7 @@ export function AvatarGroup({ people, size = "sm", max = 4, spread = true, onPer
   const ring = px <= 24 ? 1.5 : 2;
   const listNames = (list: AvatarGroupPerson[]) => {
     const names = list.map((p) => p.name);
-    return names.length <= 3 ? names.join(", ") : fill(text.andMore, { names: names.slice(0, 2).join(", "), count: names.length - 2 });
+    return names.length <= 3 ? names.join(", ") : fillLabel(text.andMore, { names: names.slice(0, 2).join(", "), count: names.length - 2 });
   };
 
   const keys = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -291,7 +290,7 @@ export function AvatarGroup({ people, size = "sm", max = 4, spread = true, onPer
   return (
     <div
       role="group"
-      aria-label={people.length === 1 ? text.person : fill(text.people, { count: people.length })}
+      aria-label={people.length === 1 ? text.person : fillLabel(text.people, { count: people.length })}
       {...rest}
       onKeyDown={keys}
       onPointerEnter={(e) => {
@@ -320,8 +319,8 @@ export function AvatarGroup({ people, size = "sm", max = 4, spread = true, onPer
         {hidden.length > 0 &&
           slot(
             shown.length,
-            fill(text.moreNames, { count: hidden.length, names: hidden.map((p) => p.name).join(", ") }),
-            fill(text.more, { count: hidden.length }),
+            fillLabel(text.moreNames, { count: hidden.length, names: hidden.map((p) => p.name).join(", ") }),
+            fillLabel(text.more, { count: hidden.length }),
             listNames(hidden),
             <span className={`grid size-full place-items-center rounded-full bg-tint font-medium leading-none tabular-nums text-ink-muted dark:shadow-[inset_0_0_0_1px_var(--kiln-line)] ${SIZES[size].count}`}>
               {px <= 24 && hidden.length > 9 ? "9+" : `+${hidden.length}`}
