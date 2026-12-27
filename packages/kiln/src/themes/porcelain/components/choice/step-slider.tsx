@@ -11,7 +11,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "
 import { CircleHelp } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useMergedRefs } from "../../../../core/refs.js";
-import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 import { springs } from "../../../../core/motion.js";
 import { fillLabel } from "../../../../core/controls.js";
 
@@ -86,7 +86,7 @@ export function StepSlider({
   endLabel,
   recommended,
   recommendedLabel = "Recommended",
-  disabled = false,
+  disabled: disabledProp = false,
   name,
   form,
   className = "",
@@ -103,8 +103,9 @@ export function StepSlider({
   const last = Math.max(1, n - 1);
   const [own, setOwn] = useState(defaultValue ?? items[0]?.value);
   const root = useRef<HTMLDivElement>(null);
+  const disabled = useFieldsetDisabled(root) || disabledProp;
   const setRoot = useMergedRefs(root, ref);
-  useFormReset(root, () => setOwn(defaultValue ?? items[0]?.value));
+  useFormReset(root, () => setOwn(defaultValue ?? items[0]?.value), form);
   const index = Math.max(0, items.findIndex((l) => l.value === (value ?? own)));
   const level = items[index];
   const rec = recommended === undefined ? -1 : items.findIndex((l) => l.value === recommended);

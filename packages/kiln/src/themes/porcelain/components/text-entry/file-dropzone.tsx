@@ -34,7 +34,7 @@ import { clamp, fillLabel } from "../../../../core/controls.js";
 import { acceptsFile, formatBytes } from "../../../../core/files.js";
 import { Progress } from "../feedback/progress.js";
 import { Dialog } from "../overlays/dialog.js";
-import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 
 export type FileDropzoneStatus = "queued" | "uploading" | "uploaded" | "failed";
 
@@ -407,7 +407,7 @@ export function FileDropzone({
   maxSize,
   maxFiles,
   multiple = true,
-  disabled = false,
+  disabled: disabledProp = false,
   label,
   description,
   note,
@@ -423,6 +423,8 @@ export function FileDropzone({
   onBlur,
   ...rest
 }: FileDropzoneProps) {
+  const zoneRef = useRef<HTMLDivElement>(null);
+  const disabled = useFieldsetDisabled(zoneRef) || disabledProp;
   const text = { ...fileDropzoneLabels, ...labels };
   const reduce = useReduceMotion();
   const id = useId();
@@ -442,7 +444,6 @@ export function FileDropzone({
   const [batchStart, setBatchStart] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const zoneRef = useRef<HTMLDivElement>(null);
   const edgeRef = useRef<SVGRectElement>(null);
   const dragDepth = useRef(0);
   const nextId = useRef(0);

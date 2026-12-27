@@ -5,3 +5,4 @@
 - Carousel can be dragged and flicked on right-to-left pages, and its arrows, arrow keys and cylinder turn around. The thumbs of Switch and Theme toggle, Usage meter's bar, Reasoning's side line and Arc picker's brackets sit on the right side.
 - Code block, File diff, Audio player, Step slider, card numbers, countdowns and key hints read left to right on every page.
 - Blocks write the change beside a figure in their `locale`.
+- The `rtl:` and `ltr:` styles follow the nearest `dir`, so a left-to-right part of a right-to-left page is not mirrored.

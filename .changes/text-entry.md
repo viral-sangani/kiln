@@ -31,3 +31,7 @@
 - NumberInput, OtpInput, CurrencyInput, ChipInput, PhoneInput, MorphingSearch and CopyField post nothing while disabled, and go back to their default on a form reset, including after a React form action.
 - ChipInput adds what was typed on Enter, not the first suggestion, unless one was picked with the arrow keys; its remove buttons catch the pointer over 24 px.
 - Text fields lay out right to left: padding, margins and the phone country menu follow the writing direction, and the password meter fills from the start.
+- Fields placed outside a form with `form="id"` now go back to their first value when that form resets.
+- Sliders, ratings, pickers, the signature pad and the file drop zone turn off inside a disabled `<fieldset>`, as native controls do.
+- ⌘K moves to one place only when a search field and a command palette share a page.
+- A Checkbox kept at `checked="mixed"` stays mixed after a click its parent ignores.

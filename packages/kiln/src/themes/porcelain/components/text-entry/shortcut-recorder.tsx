@@ -16,7 +16,7 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
 import { Kbd } from "../data-display/kbd.js";
 import { IconButton } from "../actions/icon-button.js";
-import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { fillLabel, fillNodes } from "../../../../core/controls.js";
 
@@ -450,7 +450,7 @@ export function ShortcutRecorder({
   platform: platformProp,
   placeholder = "Record shortcut",
   hint,
-  disabled = false,
+  disabled: disabledProp = false,
   id,
   name,
   form,
@@ -482,6 +482,7 @@ export function ShortcutRecorder({
   const [settled, setSettled] = useState(0);
   const [announcement, setAnnouncement] = useState("");
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const disabled = useFieldsetDisabled(buttonRef) || disabledProp;
   const buttonRefs = useMergedRefs(buttonRef, ref);
 
   const spoken = (shortcut: string) => shortcutRecorderFormat(shortcut, platform, text).spoken;

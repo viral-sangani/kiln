@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { MotionConfig } from "motion/react";
 import { Controller, useForm } from "react-hook-form";
 import type { ReactNode } from "react";
-import { ChipInput, CopyField, CurrencyInput, InlineEdit, Input, NumberInput, OtpInput, PasswordInput, SearchInput, ShortcutRecorder, SignaturePad, Textarea } from "@kiln/ui/porcelain";
+import { Checkbox, ChipInput, CopyField, CurrencyInput, InlineEdit, Input, NumberInput, OtpInput, PasswordInput, Rating, SearchInput, ShortcutRecorder, SignaturePad, Slider, Textarea } from "@kiln/ui/porcelain";
 import type { CopyFieldHandle } from "@kiln/ui/porcelain";
 import { FormValue, useFormReset } from "../../../packages/kiln/src/core/form-fields";
 import { violations } from "./axe";
@@ -473,6 +473,81 @@ describe("Fields that keep their own value, in a form", () => {
     expect(form.checkValidity()).toBe(true);
     act(() => form.reset());
     expect(posted(form)).toEqual(["signature="]);
+  });
+});
+
+describe("Fields around a form's edges", () => {
+  it("reset with a form they only name, from outside it", () => {
+    render(
+      still(
+        <>
+          <form aria-label="Review" id="review" />
+          <Rating aria-label="Score" name="score" form="review" defaultValue={2} />
+          <Slider aria-label="Volume" name="volume" form="review" defaultValue={40} />
+        </>,
+      ),
+    );
+    const form = screen.getByRole<HTMLFormElement>("form");
+    const before = posted(form);
+    expect(before).toEqual(["score=2", "volume=40"]);
+    for (const name of ["Score", "Volume"]) fireEvent.keyDown(screen.getByRole("slider", { name }), { key: "End" });
+    expect(posted(form)).toEqual(["score=5", "volume=100"]);
+    act(() => form.reset());
+    expect(posted(form)).toEqual(before);
+  });
+
+  it("turn off with a disabled fieldset, and back on with it", async () => {
+    const Page = ({ off }: { off: boolean }) =>
+      still(
+        <fieldset disabled={off}>
+          <Slider aria-label="Volume" defaultValue={40} />
+        </fieldset>,
+      );
+    const { rerender } = render(<Page off />);
+    const value = () => screen.getByRole("slider").getAttribute("aria-valuenow");
+    expect(screen.getByRole("slider").getAttribute("aria-disabled")).toBe("true");
+    fireEvent.keyDown(screen.getByRole("slider"), { key: "ArrowRight" });
+    expect(value()).toBe("40");
+    rerender(<Page off={false} />);
+    await waitFor(() => expect(screen.getByRole("slider").getAttribute("aria-disabled")).not.toBe("true"));
+    fireEvent.keyDown(screen.getByRole("slider"), { key: "ArrowRight" });
+    expect(value()).not.toBe("40");
+  });
+
+  it("stay on in the first legend of a disabled fieldset", () => {
+    render(
+      still(
+        <fieldset disabled>
+          <legend>
+            <Slider aria-label="Volume" defaultValue={40} />
+          </legend>
+        </fieldset>,
+      ),
+    );
+    expect(screen.getByRole("slider").getAttribute("aria-disabled")).not.toBe("true");
+  });
+
+  it("keep a checkbox mixed when its caller does not take the click", () => {
+    const onCheckedChange = vi.fn();
+    render(still(<Checkbox label="All rows" checked="mixed" onCheckedChange={onCheckedChange} />));
+    const box = screen.getByRole<HTMLInputElement>("checkbox");
+    fireEvent.click(box);
+    expect(onCheckedChange).toHaveBeenCalledWith(true);
+    expect(box.indeterminate).toBe(true);
+  });
+
+  it("leave a shortcut that something else has taken", () => {
+    render(still(<SearchInput aria-label="Search" shortcut="k" />));
+    const box = screen.getByLabelText("Search");
+    vi.spyOn(Element.prototype, "getClientRects").mockReturnValue([{}] as unknown as DOMRectList);
+    const taken = (event: KeyboardEvent) => event.preventDefault();
+    window.addEventListener("keydown", taken, true);
+    fireEvent.keyDown(document.body, { key: "k", metaKey: true });
+    expect(document.activeElement).not.toBe(box);
+    window.removeEventListener("keydown", taken, true);
+    fireEvent.keyDown(document.body, { key: "k", metaKey: true });
+    expect(document.activeElement).toBe(box);
+    vi.restoreAllMocks();
   });
 });
 

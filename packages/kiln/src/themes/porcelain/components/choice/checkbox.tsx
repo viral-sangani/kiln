@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { useId, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { useId, useLayoutEffect, useReducer, useRef, type ComponentProps, type ReactNode } from "react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { useFormReset } from "../../../../core/form-fields.js";
@@ -67,6 +67,7 @@ export function Checkbox({
   const labelId = `${inputId}-label`;
   const descId = `${inputId}-description`;
   const inner = useRef<HTMLInputElement>(null);
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
   const setRef = useMergedRefs(inner, ref);
   const reduce = useReduceMotion();
   const controlled = checked !== undefined;
@@ -76,11 +77,11 @@ export function Checkbox({
   const md = size === "md";
 
   // Only the DOM property carries "mixed", to assistive tech and to the :indeterminate the box draws from. A click
-  // clears it, as it should: a mixed box turns on.
+  // clears it, as it should: a mixed box turns on. If the caller keeps it mixed, the redraw puts that back.
   useLayoutEffect(() => {
     if (!inner.current) return;
     if (controlled) inner.current.indeterminate = checked === "mixed";
-  }, [controlled, checked]);
+  });
   useLayoutEffect(() => {
     if (inner.current && !controlled && defaultChecked === "mixed") inner.current.indeterminate = true;
     // Once, on mount: after that the box is the browser's.
@@ -122,6 +123,7 @@ export function Checkbox({
           aria-invalid={error || undefined}
           onChange={(e) => {
             onChange?.(e);
+            if (controlled) redraw();
             onCheckedChange?.(e.target.checked);
           }}
           // 4 px past the box on every side, so the box alone is a 24 px target.

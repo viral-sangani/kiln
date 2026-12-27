@@ -34,7 +34,7 @@ import { durations, easings, springs } from "../../../../core/motion.js";
 import { clamp, decimalsOf, fillLabel, isFocusVisible, rubberBand } from "../../../../core/controls.js";
 import { RollingDigits, physicalSpring, releaseVelocity } from "../../../../core/sliders.js";
 import { useMergedRefs } from "../../../../core/refs.js";
-import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 
 export type SliderValue = number | [number, number];
 
@@ -320,7 +320,7 @@ export function Slider<T extends SliderValue = number>({
   name,
   form,
   locale = "en-US",
-  disabled = false,
+  disabled: disabledProp = false,
   "aria-label": ariaLabel,
   labels,
   className = "",
@@ -358,13 +358,14 @@ export function Slider<T extends SliderValue = number>({
 
   const trackRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const disabled = useFieldsetDisabled(rootRef) || disabledProp;
   const setRoot = useMergedRefs(rootRef, ref);
   useFormReset(rootRef, () => {
     if (value !== undefined) return;
     const start = toArray(defaultValue);
     latest.current = start;
     setInternal(start);
-  });
+  }, form);
   const controlRef = useRef<HTMLDivElement>(null);
   const latest = useRef(values);
   const goal = useRef(values.map(pct));

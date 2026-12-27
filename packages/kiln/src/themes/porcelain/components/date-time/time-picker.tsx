@@ -735,7 +735,7 @@ export function TimePicker({
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = !disabled && (openProp ?? ownOpen);
   const trigger = useRef<HTMLButtonElement>(null);
-  useFormReset(trigger, () => setOwn(defaultValue));
+  useFormReset(trigger, () => setOwn(defaultValue), form);
 
   const setOpen = (next: boolean) => {
     if (next === open) return;

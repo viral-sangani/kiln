@@ -35,7 +35,7 @@ import { Button } from "@kiln/ui/porcelain";
 - **Server rendering.** Every component module is a `"use client"` boundary, so Next.js Server Components can render them.
 - **Small CSS.** A production build gets only the styles of the components it imports: about 6 KB compressed for a Button.
 - **Accessible:** keyboard support, visible focus, WCAG 2.2 AA contrast in both modes, and reduced motion respected.
-- **Browsers:** Chrome and Edge 111+, Safari 16.4+, Firefox 128+, as Tailwind CSS 4.
+- **Browsers:** Chrome and Edge 111+, Safari 16.4+, Firefox 128+, as Tailwind CSS 4. Right-to-left mirroring needs Chrome or Edge 120.
 
 ## For agents
 

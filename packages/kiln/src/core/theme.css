@@ -104,6 +104,11 @@
 /* Dark mode follows a `dark` class on any ancestor, in every theme. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* The direction an element really has. Tailwind's own also counts any right-to-left ancestor, so it would mirror parts
+   inside a left-to-right island (code, a plot) on a right-to-left page. */
+@custom-variant rtl (&:where(:dir(rtl)));
+@custom-variant ltr (&:where(:dir(ltr)));
+
 /*
  * System settings, in every theme. These rules sit outside any layer, so they beat Tailwind's utilities: a user's
  * setting wins over a component's outline-none or backdrop-blur-xs. Each one hangs off one of Kiln's own utility

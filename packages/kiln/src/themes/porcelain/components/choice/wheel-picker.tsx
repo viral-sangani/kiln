@@ -15,7 +15,7 @@ import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackCo
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { clamp } from "../../../../core/controls.js";
 import { useMergedRefs } from "../../../../core/refs.js";
-import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 import { drumGeometry, drumRowAt, releaseVelocity, type SliderSample } from "../../../../core/sliders.js";
 
 export type WheelPickerOption = string | { value: string; label: string; disabled?: boolean };
@@ -90,7 +90,7 @@ export function WheelPicker({
   itemHeight = 36,
   name,
   form,
-  disabled = false,
+  disabled: disabledProp = false,
   "aria-label": ariaLabel,
   labels,
   className = "",
@@ -115,8 +115,9 @@ export function WheelPicker({
 
   const rootRef = useRef<HTMLDivElement>(null);
   const outer = useRef<HTMLDivElement>(null);
+  const disabled = useFieldsetDisabled(outer) || disabledProp;
   const setOuter = useMergedRefs(outer, ref);
-  useFormReset(outer, () => setInternal(defaultValue ?? rows[Math.max(0, firstEnabled)]?.value));
+  useFormReset(outer, () => setInternal(defaultValue ?? rows[Math.max(0, firstEnabled)]?.value), form);
   const drumRef = useRef<HTMLUListElement>(null);
   const bandRef = useRef<HTMLUListElement>(null);
   const flight = useRef<AnimationPlaybackControls | null>(null);

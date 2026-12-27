@@ -14,7 +14,7 @@ import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { clamp } from "../../../../core/controls.js";
-import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 import { arcPlacement, type ArcSide } from "../../../../core/sliders.js";
 
 export interface ArcPickerOption {
@@ -182,7 +182,7 @@ export function ArcPicker({
   radius = 280,
   itemHeight = 48,
   visibleCount = 7,
-  disabled = false,
+  disabled: disabledProp = false,
   name,
   form,
   instructions,
@@ -209,10 +209,11 @@ export function ArcPicker({
   const horizontal = side === "top" || side === "bottom";
   const instructionsId = useId();
   const root = useRef<HTMLDivElement>(null);
+  const disabled = useFieldsetDisabled(root) || disabledProp;
   const mergedRef = useMergedRefs(root, ref);
   useFormReset(root, () => {
     if (!controlled) setInternalValue(defaultValue ?? first);
-  });
+  }, form);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const first = options.find((option) => !option.disabled)?.value;
   const [internalValue, setInternalValue] = useState(defaultValue ?? first);

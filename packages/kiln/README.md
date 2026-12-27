@@ -102,7 +102,7 @@ Each item's page is also in `catalog/<theme>/<slug>.md`.
 
 ## Browsers
 
-The last two years of evergreen browsers: Chrome and Edge 111+, Safari 16.4+, Firefox 128+, the same as Tailwind CSS 4. Yarn's Plug'n'Play needs `nodeLinker: node-modules`, since Tailwind can't read classes inside zip files.
+The last two years of evergreen browsers: Chrome and Edge 111+, Safari 16.4+, Firefox 128+, the same as Tailwind CSS 4. Right-to-left mirroring needs Chrome or Edge 120. Yarn's Plug'n'Play needs `nodeLinker: node-modules`, since Tailwind can't read classes inside zip files.
 
 ## License
 

@@ -13,7 +13,7 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { fillLabel, isRtl, logicalKey } from "../../../../core/controls.js";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { useControllableState } from "../../../../core/state.js";
-import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 import { springs } from "../../../../core/motion.js";
 
 export type RatingSize = "sm" | "md" | "lg";
@@ -113,7 +113,7 @@ export function Rating({
   max = 5,
   step = 0.5,
   readOnly = false,
-  disabled = false,
+  disabled: disabledProp = false,
   allowClear = true,
   variant = "stars",
   size = "md",
@@ -142,8 +142,9 @@ export function Rating({
   const [pop, setPop] = useState<{ at: number; n: number }>({ at: -1, n: 0 });
   const row = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLElement>(null);
+  const disabled = useFieldsetDisabled(rootRef) || disabledProp;
   const setRoot = useMergedRefs<HTMLElement>(rootRef, ref as never);
-  useFormReset(rootRef, () => setOwn(defaultValue));
+  useFormReset(rootRef, () => setOwn(defaultValue), form);
   const s = SIZE[size];
   const interactive = !readOnly && !disabled;
   const shown = interactive && hover !== null ? hover : value;

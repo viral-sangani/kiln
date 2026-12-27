@@ -20,7 +20,7 @@ import { springs } from "../../../../core/motion.js";
 import { useGlideRing } from "../../../../core/forms.js";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { useControllableState } from "../../../../core/state.js";
-import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 
 export interface RadioOption {
   value: string;
@@ -96,7 +96,7 @@ export function RadioGroup({
   name,
   form,
   required,
-  disabled = false,
+  disabled: disabledProp = false,
   className = "",
   ref,
   "aria-label": ariaLabel,
@@ -107,8 +107,9 @@ export function RadioGroup({
   const id = useId();
   const [current, setCurrent, setOwn] = useControllableState<string | undefined>(value, defaultValue, onValueChange as ((v: string | undefined) => void) | undefined);
   const root = useRef<HTMLDivElement>(null);
+  const disabled = useFieldsetDisabled(root) || disabledProp;
   const setRoot = useMergedRefs(root, ref);
-  useFormReset(root, () => setOwn(defaultValue));
+  useFormReset(root, () => setOwn(defaultValue), form);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
   const reduce = useReduceMotion();
 

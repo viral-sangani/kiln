@@ -34,6 +34,32 @@ export function useFormReset(field: RefObject<Element | null>, reset: () => void
   }, [field, formId]);
 }
 
+/** Whether a disabled `<fieldset>` around the element turns it off. As in HTML, what sits in its first legend stays on. */
+function inDisabledFieldset(element: Element): boolean {
+  for (let set = element.closest("fieldset"); set; set = set.parentElement?.closest("fieldset") ?? null) {
+    if (set.disabled && !Array.from(set.children).find((child) => child.tagName === "LEGEND")?.contains(element)) return true;
+  }
+  return false;
+}
+
+/**
+ * True inside a disabled `<fieldset>`. The browser turns off native controls there by itself; a field built from other
+ * elements (a slider's thumb, a radio drawn by hand) adds this to its own `disabled`.
+ */
+export function useFieldsetDisabled(field: RefObject<Element | null>): boolean {
+  const [off, setOff] = useState(false);
+  useLayoutEffect(() => {
+    const element = field.current;
+    if (!element?.closest("fieldset")) return;
+    const sync = () => setOff(inDisabledFieldset(element));
+    sync();
+    const observer = new MutationObserver(sync);
+    for (let set = element.closest("fieldset"); set; set = set.parentElement?.closest("fieldset") ?? null) observer.observe(set, { attributeFilter: ["disabled"] });
+    return () => observer.disconnect();
+  }, [field]);
+  return off;
+}
+
 export interface FormValueProps {
   /** The name to post under. Nothing posts without one. */
   name?: string;

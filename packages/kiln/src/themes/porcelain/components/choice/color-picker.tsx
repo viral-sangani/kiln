@@ -30,7 +30,7 @@ import { springs } from "../../../../core/motion.js";
 import { IconButton } from "../actions/icon-button.js";
 import { Popover } from "../overlays/popover.js";
 import { useMergedRefs } from "../../../../core/refs.js";
-import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 import { fillLabel } from "../../../../core/controls.js";
 
 export type ColorPickerFormat = "hex" | "rgb" | "hsl" | "oklch";
@@ -515,7 +515,7 @@ export function ColorPicker({
   defaultOpen = false,
   onOpenChange,
   defaultFormat = "hex",
-  disabled = false,
+  disabled: disabledProp = false,
   name,
   form,
   labels,
@@ -523,6 +523,8 @@ export function ColorPicker({
   ref,
   ...rest
 }: ColorPickerProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const disabled = useFieldsetDisabled(rootRef) || disabledProp;
   const t = { ...DEFAULT_LABELS, ...labels };
   const named = (template: string) => fillLabel(template, { label });
   const reduce = useReduceMotion();
@@ -555,7 +557,6 @@ export function ColorPicker({
   };
 
   const areaThumbRef = useRef<HTMLDivElement | null>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
   const setRoot = useMergedRefs(rootRef, ref);
   useFormReset(rootRef, () => {
     if (value !== undefined) return;
@@ -563,7 +564,7 @@ export function ColorPicker({
     if (start) setHsva(start);
     setDraft(null);
     setInvalid(false);
-  });
+  }, form);
   const shakeX = useMotionValue(0);
 
   const hex = colorPickerToHex(hsva);

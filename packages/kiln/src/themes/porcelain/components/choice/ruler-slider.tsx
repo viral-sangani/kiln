@@ -15,7 +15,7 @@ import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackCo
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { clamp, decimalsOf, fillLabel, rubberBand } from "../../../../core/controls.js";
 import { useMergedRefs } from "../../../../core/refs.js";
-import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 import { RollingDigits, physicalSpring, releaseVelocity, snapToStep, stepFrom, type SliderSample } from "../../../../core/sliders.js";
 
 export interface RulerSliderProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
@@ -113,7 +113,7 @@ export function RulerSlider({
   unit,
   name,
   form,
-  disabled = false,
+  disabled: disabledProp = false,
   "aria-label": ariaLabel,
   labels,
   className = "",
@@ -131,8 +131,9 @@ export function RulerSlider({
   const snap = (input: number) => snapToStep(input, min, top, step);
   const [internal, setInternal] = useState(() => snap(defaultValue ?? min));
   const rootRef = useRef<HTMLDivElement>(null);
+  const disabled = useFieldsetDisabled(rootRef) || disabledProp;
   const setRoot = useMergedRefs(rootRef, ref);
-  useFormReset(rootRef, () => setInternal(snap(defaultValue ?? min)));
+  useFormReset(rootRef, () => setInternal(snap(defaultValue ?? min)), form);
   const current = value === undefined ? internal : snap(value);
   const formatValue = format ?? ((input: number) => input.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
   const large = largeStep ?? step * majorEvery;

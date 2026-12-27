@@ -386,7 +386,7 @@ export function DatePicker({
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = !disabled && (openProp ?? ownOpen);
   const trigger = useRef<HTMLButtonElement>(null);
-  useFormReset(trigger, () => setOwn(defaultValue));
+  useFormReset(trigger, () => setOwn(defaultValue), form);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 

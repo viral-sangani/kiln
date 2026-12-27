@@ -16,7 +16,7 @@ import { springs } from "../../../../core/motion.js";
 import { isRtl, logicalKey, rovingIndex } from "../../../../core/controls.js";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { useControllableState } from "../../../../core/state.js";
-import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 
 export interface SegmentedControlOption {
   /** The value reported when this segment is chosen, e.g. "week". */
@@ -89,7 +89,7 @@ export function SegmentedControl({
   size = "md",
   shape = "rounded",
   fullWidth = false,
-  disabled = false,
+  disabled: disabledProp = false,
   name,
   form,
   className = "",
@@ -104,8 +104,9 @@ export function SegmentedControl({
   const start = () => defaultValue ?? options.find((o) => !o.disabled)?.value ?? options[0]?.value;
   const [current, setCurrent, setOwn] = useControllableState<string | undefined>(value, start, onValueChange as ((v: string | undefined) => void) | undefined);
   const root = useRef<HTMLDivElement>(null);
+  const disabled = useFieldsetDisabled(root) || disabledProp;
   const setRoot = useMergedRefs(root, ref);
-  useFormReset(root, () => setOwn(start()));
+  useFormReset(root, () => setOwn(start()), form);
   const selected = options.findIndex((o) => o.value === current);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   // The chosen segment is the tab stop; with none chosen (or a disabled one), the first enabled segment is.

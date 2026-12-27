@@ -18,7 +18,7 @@ import { durations, easings } from "../../../../core/motion.js";
 import { Tabs } from "../navigation/tabs.js";
 import { Input } from "./input.js";
 import { IconButton } from "../actions/icon-button.js";
-import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { fillLabel } from "../../../../core/controls.js";
 
@@ -389,7 +389,7 @@ export function SignaturePad({
   inkWeight = "medium",
   allowTyped = true,
   typeLabel = "Type your full name",
-  disabled = false,
+  disabled: disabledProp = false,
   name,
   form,
   required,
@@ -401,6 +401,7 @@ export function SignaturePad({
 }: SignaturePadProps) {
   const text = { ...DEFAULT_LABELS, ...labels };
   const root = useRef<HTMLDivElement>(null);
+  const disabled = useFieldsetDisabled(root) || disabledProp;
   const rootRefs = useMergedRefs(root, ref);
   const reduce = useReduceMotion();
   const uid = useId();

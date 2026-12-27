@@ -295,6 +295,7 @@ export function SearchInput({
   useEffect(() => {
     if (!shortcut || disabled) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.defaultPrevented) return; // something else, such as a command palette, took the keys
       if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === shortcut.toLowerCase()) {
         if (!root.current?.getClientRects().length) return; // not on screen
         e.preventDefault();
