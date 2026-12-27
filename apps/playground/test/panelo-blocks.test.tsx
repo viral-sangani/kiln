@@ -4,7 +4,19 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AppearanceSettings, PlannerCalendar, SignIn, WorkspaceSignUp, WorkspaceSidebar, type AppearanceSettingsValue, type PlannerEvent } from "@kiln/ui/porcelain/blocks";
+import {
+  AppearanceSettings,
+  PlannerCalendar,
+  SignIn,
+  WorkspaceSignUp,
+  WorkspaceSidebar,
+  type AppearanceSettingsLabels,
+  type AppearanceSettingsValue,
+  type PlannerEvent,
+  type SignInLabels,
+  type WorkspaceSidebarLabels,
+  type WorkspaceSignUpLabels,
+} from "@kiln/ui/porcelain/blocks";
 import { violations } from "./axe";
 
 function mount(ui: ReactNode) {
@@ -578,5 +590,318 @@ describe("Planner calendar", () => {
     await settle();
     expect(screen.queryByRole("complementary", { name: /To-dos/ })).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "To-dos" }));
+  });
+});
+
+/* Every word through labels ------------------------------------------------------------------------ */
+
+describe("every word through labels", () => {
+  it("Sign in: fields, messages, providers and what it announces", async () => {
+    const labels: SignInLabels = {
+      email: "E-Mail",
+      emailPlaceholder: "name@firma.de",
+      password: "Passwort",
+      passwordPlaceholder: "Ihr Passwort",
+      rememberMe: "Angemeldet bleiben",
+      forgotPassword: "Passwort vergessen?",
+      emailRequired: "Geben Sie Ihre E-Mail ein.",
+      emailInvalid: "Geben Sie eine ganze Adresse ein.",
+      passwordRequired: "Geben Sie Ihr Passwort ein.",
+      unknownError: "Etwas ist schiefgelaufen.",
+      signingIn: "Anmeldung läuft…",
+      orSignInWith: "Oder anmelden mit",
+      continueWith: "Weiter mit {provider}",
+      passwordInput: { show: "Passwort zeigen" },
+    };
+    const request = deferred();
+    const { container } = mount(
+      <SignIn submitLabel="Anmelden" providers={[{ id: "sso", name: "SSO" }]} onForgotPassword={() => {}} onSubmit={() => request.promise} labels={labels} />,
+    );
+    const email = screen.getByLabelText("E-Mail");
+    expect(email.getAttribute("placeholder")).toBe("name@firma.de");
+    expect(screen.getByLabelText("Passwort").getAttribute("placeholder")).toBe("Ihr Passwort");
+    expect(screen.getByRole("button", { name: "Passwort zeigen" })).toBeTruthy();
+    expect(screen.getByRole("checkbox", { name: "Angemeldet bleiben" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Passwort vergessen?" })).toBeTruthy();
+    expect(shows("Oder anmelden mit")).toBe(true);
+    expect(screen.getByRole("button", { name: "Weiter mit SSO" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Anmelden" }));
+    expect(shows("Geben Sie Ihre E-Mail ein.")).toBe(true);
+    expect(shows("Geben Sie Ihr Passwort ein.")).toBe(true);
+    fireEvent.change(email, { target: { value: "mira@example" } });
+    expect(shows("Geben Sie eine ganze Adresse ein.")).toBe(true);
+    fireEvent.change(email, { target: { value: "mira@example.com" } });
+    fireEvent.change(screen.getByLabelText("Passwort"), { target: { value: "orchard-42" } });
+    fireEvent.click(screen.getByRole("button", { name: "Anmelden" }));
+    expect(shows("Anmeldung läuft…")).toBe(true);
+    await act(async () => {
+      request.reject(new Error(""));
+      await request.promise.catch(() => {});
+    });
+    await settle();
+    expect(screen.getByRole("alert").textContent).toContain("Etwas ist schiefgelaufen.");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("Workspace sign up: the steps, their fields and messages, and the finished summary", async () => {
+    const labels: WorkspaceSignUpLabels = {
+      accountStep: "Konto anlegen",
+      accountTitle: "Ihr Konto",
+      accountBody: "Name, Arbeits-E-Mail und Passwort.",
+      workspaceStep: "Arbeitsbereich einrichten",
+      workspaceTitle: "Ihr Arbeitsbereich",
+      workspaceBody: "Benennen Sie ihn nach Ihrem Team.",
+      teamStep: "Team einladen",
+      teamTitle: "Ihr Team",
+      teamBody: "Holen Sie Leute dazu, oder später.",
+      progress: "Fortschritt",
+      stepOf: "Schritt {step} von {total}: {label}",
+      allDone: "Alle Schritte erledigt",
+      stepDone: ", erledigt",
+      stepCurrent: ", aktueller Schritt",
+      stepUpcoming: ", noch nicht begonnen",
+      inviteCount: (count) => `${count} Einladung${count === 1 ? "" : "en"}`,
+      name: "Vollständiger Name",
+      namePlaceholder: "Ada Muster",
+      email: "Arbeits-E-Mail",
+      emailPlaceholder: "name@firma.de",
+      password: "Passwort",
+      workspaceName: "Name des Arbeitsbereichs",
+      workspaceNamePlaceholder: "Nordwind",
+      workspaceUrl: "Adresse des Arbeitsbereichs",
+      workspaceUrlPlaceholder: "nordwind",
+      workspaceUrlHint: "Kleinbuchstaben, Ziffern und Striche.",
+      teamSize: "Teamgröße",
+      plan: "Tarif",
+      inviteTeammates: "Kollegen einladen",
+      invitePlaceholder: "kollege@firma.de",
+      inviteHint: "Optional. Mehrere Adressen auf einmal einfügen.",
+      nameRequired: "Geben Sie Ihren Namen ein.",
+      emailRequired: "Geben Sie Ihre Arbeits-E-Mail ein.",
+      emailInvalid: "Geben Sie eine gültige Adresse ein.",
+      passwordRequired: "Legen Sie ein Passwort an.",
+      passwordRulesUnmet: "Erfüllen Sie jede Regel.",
+      workspaceRequired: "Benennen Sie den Arbeitsbereich.",
+      slugTooShort: "Mindestens 3 Zeichen.",
+      invitesInvalid: "Korrigieren Sie die roten Adressen.",
+      unknownError: "Etwas ist schiefgelaufen.",
+      signUpWith: "Registrieren mit {provider}",
+      orUseEmail: "Oder per E-Mail",
+      back: "Zurück",
+      next: "Weiter",
+      finish: "Fertigstellen",
+      sendAndFinish: "Einladen und fertigstellen",
+      saving: "Speichern…",
+      allSet: (firstName) => (firstName ? `Alles bereit, ${firstName}` : "Alles bereit"),
+      ready: "Konto und Arbeitsbereich sind bereit.",
+      account: "Konto",
+      workspace: "Arbeitsbereich",
+      invites: "Einladungen",
+      noPlan: "Keiner",
+      noInvites: "Noch keine",
+      passwordInput: { show: "Passwort zeigen" },
+      chipInput: { placeholder: "E-Mail hinzufügen…" },
+    };
+    const account = deferred();
+    const onStepSubmit = vi.fn((step: string) => (step === "account" ? account.promise : undefined));
+    const onComplete = vi.fn().mockRejectedValueOnce(new Error("")).mockResolvedValue(undefined);
+    const { container } = mount(
+      <WorkspaceSignUp
+        domain="fieldnote.app"
+        providers={[{ id: "sso", name: "SSO" }]}
+        plans={[{ value: "team", label: "Team" }]}
+        onStepSubmit={onStepSubmit}
+        onComplete={onComplete}
+        labels={labels}
+      />,
+    );
+    expect(screen.getByText("Schritt 1 von 3: Konto anlegen")).toBeTruthy();
+    const progress = screen.getByRole("list", { name: "Fortschritt" });
+    expect(progress.textContent).toContain("Konto anlegen, aktueller Schritt");
+    expect(progress.textContent).toContain("Team einladen, noch nicht begonnen");
+    expect(screen.getByRole("heading", { name: "Ihr Konto" })).toBeTruthy();
+    expect(shows("Name, Arbeits-E-Mail und Passwort.")).toBe(true);
+    expect(screen.getByRole("button", { name: "Registrieren mit SSO" })).toBeTruthy();
+    expect(shows("Oder per E-Mail")).toBe(true);
+    expect(screen.getByLabelText("Vollständiger Name").getAttribute("placeholder")).toBe("Ada Muster");
+    expect(screen.getByLabelText("Arbeits-E-Mail").getAttribute("placeholder")).toBe("name@firma.de");
+    expect(screen.getByRole("button", { name: "Passwort zeigen" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Weiter" }));
+    expect(shows("Geben Sie Ihren Namen ein.")).toBe(true);
+    expect(shows("Geben Sie Ihre Arbeits-E-Mail ein.")).toBe(true);
+    expect(shows("Legen Sie ein Passwort an.")).toBe(true);
+    fireEvent.change(screen.getByLabelText("Arbeits-E-Mail"), { target: { value: "mira@" } });
+    fireEvent.change(screen.getByLabelText("Passwort"), { target: { value: "short" } });
+    expect(shows("Geben Sie eine gültige Adresse ein.")).toBe(true);
+    expect(shows("Erfüllen Sie jede Regel.")).toBe(true);
+    fireEvent.change(screen.getByLabelText("Vollständiger Name"), { target: { value: "Mira Chen" } });
+    fireEvent.change(screen.getByLabelText("Arbeits-E-Mail"), { target: { value: "mira@northwind.com" } });
+    fireEvent.change(screen.getByLabelText("Passwort"), { target: { value: "orchard-42" } });
+    fireEvent.click(screen.getByRole("button", { name: "Weiter" }));
+    expect(shows("Speichern…")).toBe(true);
+    await act(async () => {
+      account.resolve();
+      await account.promise;
+    });
+    await settle();
+
+    expect(screen.getByRole("heading", { name: "Ihr Arbeitsbereich" })).toBeTruthy();
+    expect(shows("Benennen Sie ihn nach Ihrem Team.")).toBe(true);
+    expect(screen.getByLabelText("Name des Arbeitsbereichs").getAttribute("placeholder")).toBe("Nordwind");
+    expect(screen.getByLabelText("Adresse des Arbeitsbereichs").getAttribute("placeholder")).toBe("nordwind");
+    expect(shows("Kleinbuchstaben, Ziffern und Striche.")).toBe(true);
+    expect(screen.getByRole("radiogroup", { name: "Teamgröße" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Zurück" })).toBeTruthy();
+    expect(progress.textContent).toMatch(/Konto anlegen.*, erledigt/);
+    fireEvent.click(screen.getByRole("button", { name: "Weiter" }));
+    expect(shows("Benennen Sie den Arbeitsbereich.")).toBe(true);
+    expect(shows("Mindestens 3 Zeichen.")).toBe(true);
+    fireEvent.change(screen.getByLabelText("Name des Arbeitsbereichs"), { target: { value: "Northwind" } });
+    fireEvent.click(screen.getByRole("button", { name: "Weiter" }));
+    await settle();
+
+    expect(screen.getByRole("heading", { name: "Ihr Team" })).toBeTruthy();
+    expect(shows("Holen Sie Leute dazu, oder später.")).toBe(true);
+    expect(screen.getByRole("radiogroup", { name: "Tarif" })).toBeTruthy();
+    const invite = screen.getByLabelText("Kollegen einladen");
+    expect(invite.getAttribute("placeholder")).toBe("kollege@firma.de");
+    expect(shows("Optional. Mehrere Adressen auf einmal einfügen.")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Fertigstellen" }));
+    await settle();
+    expect(screen.getByRole("alert").textContent).toContain("Etwas ist schiefgelaufen.");
+    fireEvent.click(screen.getByRole("button", { name: "Fertigstellen" }));
+    await settle();
+
+    expect(screen.getByRole("heading", { name: "Alles bereit, Mira" })).toBeTruthy();
+    expect(shows("Konto und Arbeitsbereich sind bereit.")).toBe(true);
+    expect(shows("Alle Schritte erledigt")).toBe(true);
+    const summary = container.querySelector("dl")!;
+    for (const word of ["Konto", "Arbeitsbereich", "Teamgröße", "Tarif", "Einladungen", "Noch keine"]) expect(summary.textContent).toContain(word);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("Appearance settings: rows, logo, colour, footer and the file size in its locale", async () => {
+    const labels: AppearanceSettingsLabels = {
+      unsavedBadge: "Ungespeichert",
+      unsaved: "Sie haben ungespeicherte Änderungen",
+      changesSaved: "Änderungen gespeichert",
+      reset: "Zurücksetzen",
+      save: "Änderungen speichern",
+      saved: "Gespeichert",
+      saveFailed: "Nicht gespeichert.",
+      logoTitle: "Firmenlogo",
+      logoDescription: "In der Seitenleiste und in E-Mails.",
+      currentLogo: "Aktuelles Logo",
+      dropToUpload: "Zum Hochladen ablegen",
+      replaceLogo: "Logo ersetzen",
+      dropLogo: "Logo hier ablegen",
+      logoHint: "Quadratisch, bis {size} MB.",
+      remove: "Entfernen",
+      replace: "Ersetzen",
+      uploadLogo: "Logo hochladen",
+      notImage: "Wählen Sie ein Bild.",
+      tooLarge: "Wählen Sie ein Bild unter {size} MB.",
+      uploadFailed: "Hochladen fehlgeschlagen.",
+      brandTitle: "Markenfarbe",
+      brandDescription: "Färbt Links und Schaltflächen.",
+      customColour: "Eigene Farbe",
+      hexInvalid: "Sechs Hex-Ziffern.",
+      themeTitle: "Erscheinungsbild",
+      themeDescription: "Hell, Dunkel oder wie das System.",
+      light: "Hell",
+      dark: "Dunkel",
+      system: "System (Gerät)",
+      densityTitle: "Tabellendichte",
+      densityDescription: "Platz je Zeile.",
+      comfortable: "Bequem",
+      compact: "Kompakt",
+      layoutTitle: "Anordnung",
+      layoutDescription: "Kleine Änderungen am Layout.",
+    };
+    const { container } = mount(
+      <AppearanceSettings
+        defaultValue={SETTINGS}
+        swatches={SWATCHES}
+        toggles={[{ id: "avatars", label: "Avatare zeigen" }]}
+        maxLogoBytes={1.5 * 1024 * 1024}
+        locale="de-DE"
+        onSave={() => Promise.reject(new Error(""))}
+        labels={labels}
+      />,
+    );
+    for (const heading of ["Firmenlogo", "Markenfarbe", "Erscheinungsbild", "Tabellendichte", "Anordnung"]) expect(screen.getByRole("heading", { name: heading })).toBeTruthy();
+    for (const line of ["In der Seitenleiste und in E-Mails.", "Färbt Links und Schaltflächen.", "Hell, Dunkel oder wie das System.", "Platz je Zeile.", "Kleine Änderungen am Layout."])
+      expect(shows(line)).toBe(true);
+    expect(shows("Logo hier ablegen")).toBe(true);
+    expect(shows("Quadratisch, bis 1,5 MB.")).toBe(true);
+    expect(screen.getByRole("button", { name: "Logo hochladen" })).toBeTruthy();
+    expect(screen.getByRole("radiogroup", { name: "Erscheinungsbild" })).toBeTruthy();
+    for (const option of ["Hell", "Dunkel", "System (Gerät)", "Bequem", "Kompakt"]) expect(screen.getByRole("radio", { name: option })).toBeTruthy();
+
+    const file = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(file, { target: { files: [new File(["x"], "notes.txt", { type: "text/plain" })] } });
+    expect(shows("Wählen Sie ein Bild.")).toBe(true);
+    fireEvent.change(file, { target: { files: [new File([new Uint8Array(2 * 1024 * 1024)], "big.png", { type: "image/png" })] } });
+    expect(shows("Wählen Sie ein Bild unter 1,5 MB.")).toBe(true);
+
+    const hex = screen.getByLabelText("Eigene Farbe");
+    fireEvent.change(hex, { target: { value: "zz" } });
+    fireEvent.blur(hex);
+    expect(shows("Sechs Hex-Ziffern.")).toBe(true);
+    fireEvent.click(screen.getByRole("radio", { name: "Kompakt" }));
+    expect(shows("Ungespeichert")).toBe(true);
+    expect(shows("Sie haben ungespeicherte Änderungen")).toBe(true);
+    expect(screen.getByRole("button", { name: "Zurücksetzen" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Änderungen speichern" }));
+    await settle();
+    expect(shows("Nicht gespeichert.")).toBe(true);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("Workspace sidebar: search, the rail, the add row and the switcher", async () => {
+    const labels: WorkspaceSidebarLabels = {
+      collapse: "Seitenleiste einklappen",
+      expand: "Seitenleiste ausklappen",
+      search: "Suchen",
+      searchField: "Seitenleiste durchsuchen",
+      noMatches: "Nichts passt zu „{query}“",
+      openGroup: "{label}, Gruppe öffnen",
+      withBadge: "{label} ({badge})",
+      newItemPlaceholder: "Bezeichnung",
+      workspace: "Arbeitsbereich {name}",
+      workspaces: "Arbeitsbereiche",
+      createWorkspace: "Arbeitsbereich erstellen",
+    };
+    const sections = [SECTIONS[0], { ...SECTIONS[1], addLabel: "Neues Projekt" }];
+    const { container } = mount(<WorkspaceSidebar workspaces={WORKSPACES} sections={sections} onItemCreate={() => {}} onWorkspaceCreate={() => {}} labels={labels} />);
+    const search = screen.getByRole("searchbox", { name: "Seitenleiste durchsuchen" });
+    expect(search.getAttribute("placeholder")).toBe("Suchen");
+    fireEvent.change(search, { target: { value: "zzz" } });
+    expect(screen.getByText("Nichts passt zu „zzz“")).toBeTruthy();
+    fireEvent.change(search, { target: { value: "" } });
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Neues Projekt" })[0]!);
+    expect(screen.getByRole("textbox", { name: "Neues Projekt" }).getAttribute("placeholder")).toBe("Bezeichnung");
+
+    // The letter tile's "N" comes first in the name.
+    const trigger = screen.getByRole("button", { name: /Arbeitsbereich\s*Northwind Studio$/ });
+    fireEvent.click(trigger);
+    await settle();
+    const menu = screen.getByRole("menu");
+    expect(within(menu).getByRole("group", { name: "Arbeitsbereiche" })).toBeTruthy();
+    expect(within(menu).getByRole("menuitem", { name: "Arbeitsbereich erstellen" })).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+    fireEvent.keyDown(menu, { key: "Escape" });
+    await settle();
+
+    fireEvent.click(screen.getByRole("button", { name: "Seitenleiste einklappen" }));
+    expect(screen.getByRole("button", { name: "Seitenleiste ausklappen" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Suchen" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Inbox (4)" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Website refresh, Gruppe öffnen" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Arbeitsbereich Northwind Studio" })).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
   });
 });
