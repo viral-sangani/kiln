@@ -45,7 +45,7 @@ export interface ContextMeterProps extends Omit<ComponentProps<"button">, "child
   /** The locale token counts are written in, e.g. "de-DE". Default "en-US", so a page built on a server matches. */
   locale?: string;
   /** Which side the breakdown prefers; it flips when there is no room. */
-  placement?: "top" | "bottom";
+  side?: "top" | "bottom";
   /** The breakdown's heading and the start of the meter's name, e.g. "Context". */
   title?: string;
   /** Shows a Compact button beside the meter once it reaches the warning; shrink the segments yourself. */
@@ -86,7 +86,7 @@ export function ContextMeter({
   dangerAt = 0.95,
   locale = "en-US",
   formatTokens = compactIn(locale),
-  placement = "top",
+  side = "top",
   title = "Context window",
   onCompact,
   compacting = false,
@@ -99,7 +99,7 @@ export function ContextMeter({
   ...rest
 }: ContextMeterProps) {
   const reduce = useReduceMotion();
-  const preview = useAgentPreview({ placement, delay: 120 });
+  const preview = useAgentPreview({ placement: side, delay: 120 });
   const merged = useMergeRefs([preview.refs.setReference, ref]);
 
   const used = segments.reduce((sum, s) => sum + Math.max(0, s.tokens), 0);

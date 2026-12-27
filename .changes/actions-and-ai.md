@@ -3,6 +3,8 @@
 - ActionBar, ExpandingButtonGroup and FloatingButtonGroup are one `Toolbar`. Write `<Toolbar reveal="hover" variant="floating">` for ActionBar, `<Toolbar reveal="one" variant="outline">` for ExpandingButtonGroup and `<Toolbar shape="rounded">` for FloatingButtonGroup. Items run `onSelect` (was ActionBar's `onClick`), a toggle is an item's `pressed` (was `activeId`), `onAction` gets the id, `restingId` replaces ExpandingButtonGroup's `defaultExpanded`, and `tooltipSide` replaces `tooltipPlacement`.
 - BookmarkButton, PinButton, LockToggle and MuteToggle are one `IconToggle`: `<IconToggle icon="bookmark" | "pin" | "lock" | "mute">`, or `icon={{ off, on }}` for your own pair. The state is `pressed` / `defaultPressed` / `onPressedChange` and the words are `label` and `pressedLabel`; `showLabel` is now off by default, and the lock starts unlocked.
 - MetallicButton is `<Button variant="metallic">`.
+- ToolCall, FileDiff, Message, PromptInput and Citations take their words in one `labels` object, with `{placeholders}`: ToolCall's `statusLabels`, `argumentsLabel`, `resultLabel`, `copyLabel`, `retryLabel` and `waitingLabel` are `labels={{ done, arguments, result, copy, retry, waiting }}`; FileDiff's `copyLabel`, `acceptLabel`, `rejectLabel`, `acceptedLabel`, `rejectedLabel`, `foldLabel` and `gapLabel` are `labels={{ copy, accept, reject, accepted, rejected, show, hide, gap }}`; Message's `copyLabel`, `regenerateLabel`, `editLabel`, `helpfulLabel`, `notHelpfulLabel` and `retryLabel` are `labels={{ copy, regenerate, edit, helpful, notHelpful, retry }}`; PromptInput's `sendLabel`, `stopLabel`, `attachLabel`, `removeLabel` and `dropLabel` are `labels={{ send, stop, attach, remove: "Remove {name}", drop }}`; Citations' and CitationsMarker's `newTabLabel` is `labels={{ newTab }}`.
+- CitationsMarker, ContextMeter and PromptInputModelPicker take `side` instead of `placement`.
 
 ## Added
 
@@ -14,3 +16,4 @@
 - CopyButton, ApprovalRequest, GenerationProgress and AiSparkle take native props and a caller's `ref`; CopyButton runs a caller's `onClick` first and copies nothing if it calls `preventDefault()`.
 - SendButton, RefreshButton, DownloadButton, ActionButton and IconToggle keep the width of their longest label, so nothing beside them moves when the label changes.
 - Actions and AI pieces mirror in right-to-left pages.
+- ApprovalRequest and GenerationProgress take `labels` for every word they write and announce, and ApprovalRequest takes `onStatusChange`.

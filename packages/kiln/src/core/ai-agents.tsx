@@ -147,6 +147,10 @@ export function AgentCodeTokens({ tokens }: { tokens: AgentCodeToken[] }) {
 }
 
 /** A duration in milliseconds, short: "0.4s", "2.6s", "14s", "1m 5s", "2m". */
+/** Fills `{name}` placeholders in a label, e.g. fillLabel("Changes to {file}", { file: "app.ts" }). Unknown ones stay. */
+export const fillLabel = (template: string, values: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
 export function formatAgentDuration(ms: number): string {
   const safe = Number.isFinite(ms) ? Math.max(0, ms) : 0;
   if (safe < 10_000) return `${(Math.floor(safe / 100) / 10).toFixed(1)}s`;

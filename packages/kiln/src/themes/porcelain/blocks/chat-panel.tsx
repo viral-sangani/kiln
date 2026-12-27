@@ -194,7 +194,7 @@ export function ChatPanel({
           {title}
         </Heading>
         {models && models.length > 0 && (
-          <PromptInputModelPicker models={models} value={model} defaultValue={defaultModel} onValueChange={onModelChange} placement="bottom" disabled={busy} />
+          <PromptInputModelPicker models={models} value={model} defaultValue={defaultModel} onValueChange={onModelChange} side="bottom" disabled={busy} />
         )}
         <div className="ml-auto flex shrink-0 items-center gap-1">
           <IconButton

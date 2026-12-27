@@ -402,6 +402,54 @@ describe("Voice orb", () => {
   });
 });
 
+describe("Words in another language", () => {
+  it("Tool call: every word comes from labels, and a finished call is announced once", async () => {
+    const { container, rerender } = render(
+      still(<ToolCall name="catalogue.search" status="running" args={{ q: "isbn:9780141439518" }} labels={{ running: "Läuft", done: "Fertig", arguments: "Eingabe" }} />),
+    );
+    expect(container.textContent).toContain("Läuft");
+    expect(container.textContent).toContain("Eingabe");
+    rerender(still(<ToolCall name="catalogue.search" status="done" args={{ q: "isbn:9780141439518" }} result="1 record" labels={{ running: "Läuft", done: "Fertig", arguments: "Eingabe" }} />));
+    await settle();
+    rerender(still(<ToolCall name="catalogue.search" status="done" args={{ q: "isbn:9780141439518" }} result="1 record" labels={{ running: "Läuft", done: "Fertig", arguments: "Eingabe" }} />));
+    await settle();
+    expect(announced(container)).toContain("catalogue.search: Fertig");
+    expect(announced(container).match(/Fertig/g)).toHaveLength(1);
+  });
+
+  it("File diff: table headings, line marks and fold buttons come from labels", () => {
+    render(still(<FileDiff file="src/lib/pricing.ts" diff={DIFF} labels={{ oldLine: "Alte Zeile", added: "Hinzugefügt", show: "{count} unveränderte Zeilen zeigen" }} />));
+    const table = screen.getByRole("table");
+    expect(within(table).getByRole("columnheader", { name: "Alte Zeile" })).toBeTruthy();
+    expect(within(table).getAllByText("Hinzugefügt")).toHaveLength(3);
+    expect(within(table).getByRole("button", { name: "4 unveränderte Zeilen zeigen" })).toBeTruthy();
+  });
+
+  it("Approval request: buttons, pill and outcome come from labels, and the decision is reported", () => {
+    const onStatusChange = vi.fn();
+    render(still(<ApprovalRequest title="Merge 'fix-hold-queue' into main" labels={{ deny: "Ablehnen", allowOnce: "Einmal erlauben", lowRisk: "Geringes Risiko", approved: "Einmal erlaubt" }} onStatusChange={onStatusChange} />));
+    expect(screen.getAllByText("Geringes Risiko").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Ablehnen" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Einmal erlauben" }));
+    expect(onStatusChange).toHaveBeenCalledWith("approved");
+    expect(screen.getAllByText("Einmal erlaubt").length).toBeGreaterThan(0);
+  });
+
+  it("Citations: rows and markers are named from labels", () => {
+    const source: CitationsSource = { id: "s1", title: "Honey bee colony losses", url: "https://example.org/losses" };
+    render(
+      still(
+        <>
+          <CitationsMarker index={1} source={source} labels={{ source: "Quelle {index}", newTab: "neuer Tab" }} />
+          <Citations sources={[source]} defaultOpen labels={{ source: "Quelle {index}" }} />
+        </>,
+      ),
+    );
+    expect(screen.getByRole("link", { name: "Quelle 1, neuer Tab" })).toBeTruthy();
+    expect(screen.getAllByText("Quelle 1").length).toBeGreaterThan(0);
+  });
+});
+
 describe("Server rendering", () => {
   // Node and browsers disagree in the last digits of computed numbers, so every number in the HTML is rounded.
   it.each(["idle", "listening", "thinking", "speaking"] as const)("Voice orb (%s) writes no number with more than three decimals", (state) => {
