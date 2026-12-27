@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { takeTurn } from "./index";
 
-/** The longest a play may run before it rests, in milliseconds. */
+/** The longest a play may run, in milliseconds: then what is left of it happens at once, so a slow device rests too. */
 export const PLAY_LIMIT = 5000;
 /** How long the visitor's pointer has to stay still over a resting preview before it plays again. */
 const HOVER_REPLAY = 800;
@@ -87,7 +87,7 @@ export function SelfPlay({ category, slug, place, children }: SelfPlayProps) {
       controller = own;
       dirty = true;
       const hand = createHand({ root: el, stage, place, instant, signal: own.signal, draw });
-      const limit = window.setTimeout(() => own.abort(), PLAY_LIMIT);
+      const limits = [window.setTimeout(() => hand.finish(), PLAY_LIMIT), window.setTimeout(() => own.abort(), PLAY_LIMIT + 1000)];
       el.setAttribute("data-playing", "");
       try {
         await script(hand);
@@ -95,7 +95,7 @@ export function SelfPlay({ category, slug, place, children }: SelfPlayProps) {
       } catch (error) {
         if (!(error instanceof Stopped)) console.error(error);
       } finally {
-        window.clearTimeout(limit);
+        limits.forEach((id) => window.clearTimeout(id));
         hand.release();
         el.removeAttribute("data-playing");
         controller = null;

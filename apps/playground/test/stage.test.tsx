@@ -176,12 +176,15 @@ describe("the drawn hand", () => {
   });
 
   // In a test the hand runs instant, as under reduced motion: every step at once, with nothing drawn.
-  const setup = (onClick = vi.fn(), onEnter = vi.fn()) => {
+  const setup = ({ instant = true } = {}) => {
+    const onClick = vi.fn();
+    const onEnter = vi.fn();
+    const onLeave = vi.fn();
     render(
       <div data-kiln-stage="">
         <div data-testid="root">
           <input aria-label="Name" />
-          <button type="button" onClick={onClick} onPointerEnter={onEnter}>
+          <button type="button" onClick={onClick} onPointerEnter={onEnter} onPointerLeave={onLeave}>
             Book a seat
           </button>
         </div>
@@ -190,8 +193,8 @@ describe("the drawn hand", () => {
     const root = screen.getByTestId("root");
     const stage = root.parentElement!;
     const controller = new AbortController();
-    const hand = createHand({ root, stage, place: "page", instant: true, signal: controller.signal, draw: () => {} });
-    return { hand, controller, onClick, onEnter };
+    const hand = createHand({ root, stage, place: "page", instant, signal: controller.signal, draw: () => {} });
+    return { hand, controller, onClick, onEnter, onLeave };
   };
 
   it("presses with the events the demo's own code listens for, and leaves focus and the page alone", async () => {
@@ -204,6 +207,35 @@ describe("the drawn hand", () => {
     expect(document.activeElement).toBe(field);
     expect(window.scrollY).toBe(0);
     hand.release();
+  });
+
+  it("drags in a few moves even when nothing is animated, so a control can tell a drag from a press", async () => {
+    const { hand } = setup();
+    const button = screen.getByRole("button");
+    button.getBoundingClientRect = () => new DOMRect(0, 0, 200, 40);
+    const moves: number[] = [];
+    button.addEventListener("pointermove", (event) => event.buttons && moves.push(event.clientX));
+    await act(() => hand.drag({ target: button, x: 0.75 }, { target: button, x: 0.25 }));
+    expect(moves).toEqual([135, 100, 50]);
+    hand.release();
+  });
+
+  it("does the rest at once when time runs out, and still rests where its script ends", async () => {
+    const { hand, onClick, onEnter, onLeave } = setup({ instant: false });
+    const play = (async () => {
+      await hand.hover(text("Book a seat"), 60_000);
+      await hand.press(text("Book a seat"));
+      await hand.wait(60_000);
+      hand.stay();
+    })();
+    await act(async () => {
+      await vi.waitFor(() => expect(onEnter).toHaveBeenCalled());
+      hand.finish();
+      await play;
+    });
+    expect(onClick).toHaveBeenCalledTimes(1);
+    hand.release();
+    expect(onLeave).not.toHaveBeenCalled();
   });
 
   it("stops, with nothing left pressed, as soon as its play is called off", async () => {

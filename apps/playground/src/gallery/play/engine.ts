@@ -11,7 +11,7 @@
 /** The pointer id the hand uses, so its events never pass for the visitor's mouse (id 1). */
 export const PLAY_POINTER = 7357;
 
-/** Raised inside a script when the play has to stop: the visitor arrived, the preview left the screen, or time ran out. */
+/** Raised inside a script when the play has to stop: the visitor arrived, or the preview left the screen. */
 export class Stopped extends Error {
   constructor() {
     super("The play stopped.");
@@ -137,13 +137,23 @@ function installCapture() {
 /** A spot, not a target. (An <a> has a `target` property of its own, so test for elements first.) */
 const isSpot = (to: Target | Spot): to is Spot => typeof to === "object" && to !== null && !(to instanceof Element) && "target" in to;
 
+/** Where a drag goes when it happens at once: a control tells a drag from a press by its first moves, so it needs a few. */
+const AT_ONCE = [0.15, 0.5, 1];
+
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+export interface PlayingHand extends Hand {
+  /** Does the rest of the script at once: time is up, and the preview still ends on the state worth seeing. */
+  finish(): void;
+  /** Lets go of anything still pressed or hovered. */
+  release(): void;
+}
 
 /**
  * Makes the hand for one play. Call `release()` when the play ends, however it ends: it lets go of anything still
  * pressed or hovered, so the visitor's own pointer takes over cleanly.
  */
-export function createHand(options: HandOptions): Hand & { release(): void } {
+export function createHand(options: HandOptions): PlayingHand {
   const { root, stage, place, instant, signal, draw } = options;
   // Where a script looks: the preview's box, which holds the layers its demo opens too (LayerContainer in Live.tsx).
   const scope = root.closest<HTMLElement>("[data-kiln-layer-container]") ?? root;
@@ -155,30 +165,37 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
   let down = false;
   let captured: Element | null = null;
   let staying = false;
+  // Every step happens at once: with reduced motion from the start, else once the play runs out of time.
+  let quick = instant;
+  let wake: (() => void) | null = null;
 
   const check = () => {
     if (signal.aborted) throw new Stopped();
   };
-
-  const sleep = (ms: number) =>
-    new Promise<void>((done, fail) => {
-      if (signal.aborted) return fail(new Stopped());
-      const id = view.setTimeout(() => {
-        signal.removeEventListener("abort", stop);
-        done();
-      }, ms);
-      const stop = () => {
-        view.clearTimeout(id);
-        fail(new Stopped());
-      };
-      signal.addEventListener("abort", stop, { once: true });
-    });
 
   const frame = () =>
     new Promise<void>((done, fail) => {
       if (signal.aborted) return fail(new Stopped());
       view.requestAnimationFrame(() => (signal.aborted ? fail(new Stopped()) : done()));
     });
+
+  /** Waits, or only until the next frame once every step happens at once. `real` time passes all the same. */
+  const sleep = (ms: number, real = false) =>
+    quick && !real
+      ? frame()
+      : new Promise<void>((done, fail) => {
+          if (signal.aborted) return fail(new Stopped());
+          const end = (then: () => void) => {
+            view.clearTimeout(id);
+            signal.removeEventListener("abort", stop);
+            wake = null;
+            then();
+          };
+          const stop = () => end(() => fail(new Stopped()));
+          wake = () => end(done);
+          const id = view.setTimeout(wake, ms);
+          signal.addEventListener("abort", stop, { once: true });
+        });
 
   /** Inside the stage, or in a layer the preview opened (one marked for a stage, or inside a container). */
   const inPreview = (el: Element | null): el is Element => !!el && (stage.contains(el) || !!el.closest("[data-kiln-stage-layer], [data-kiln-layer-container]"));
@@ -295,42 +312,35 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
   const move = async (to: Target | Spot, opts: MoveOptions = {}, held = false) => {
     const el = await find(targetOf(to));
     const end = spotOf(to, el);
-    if (instant || !at) {
+    if (!at) {
+      if (quick) return steady(() => place_(end.x, end.y, el));
       // The first move starts from the stage's lower end corner, off the content, so the hand is seen arriving.
-      if (!instant && !at) {
-        const box = stage.getBoundingClientRect();
-        at = { x: box.right - 24, y: box.bottom - 16 };
-        draw({ ...at, down });
-      } else {
-        steady(() => place_(end.x, end.y, el));
-        return;
-      }
+      const box = stage.getBoundingClientRect();
+      at = { x: box.right - 24, y: box.bottom - 16 };
+      draw({ ...at, down });
     }
-    const start = at!;
+    const start = at;
     const distance = Math.hypot(end.x - start.x, end.y - start.y);
     const duration = (opts.duration ?? Math.min(900, 260 + distance * 1.4)) * pace;
+    const steps = held ? [...AT_ONCE] : [1];
     const t0 = performance.now();
-    for (;;) {
+    for (let k = 0; k < 1; ) {
       await frame();
       const t = Math.min(1, (performance.now() - t0) / duration);
+      k = quick ? Math.max(k, steps.shift() ?? 1) : ease(t);
       // A slight arc, as a hand moves, rather than a ruler-straight line.
-      const k = ease(t);
-      const lift = held ? 0 : Math.sin(Math.PI * t) * Math.min(24, distance * 0.08);
+      const lift = held || quick ? 0 : Math.sin(Math.PI * t) * Math.min(24, distance * 0.08);
       // Re-read the target each frame: it may move (a magnetic button, a card that lifts).
       const live = spotOf(to, el.isConnected ? el : await find(targetOf(to)));
       steady(() => place_(start.x + (live.x - start.x) * k, start.y + (live.y - start.y) * k - lift, el));
-      if (t >= 1) break;
     }
   };
 
-  const wait = async (ms: number) => {
-    if (instant) return frame();
-    await sleep(ms * pace);
-  };
+  const wait = (ms: number) => sleep(ms * pace);
 
   const press = async (to: Target | Spot, opts?: MoveOptions) => {
     await move(to, opts);
-    if (!instant) await sleep(90 * pace);
+    await wait(90);
     const el = await find(targetOf(to));
     const { x, y } = at!;
     const target = under(x, y, el);
@@ -340,7 +350,7 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
       send(target, "pointerdown", x, y);
       send(target, "mousedown", x, y, { detail: 1 });
     });
-    if (!instant) await sleep(110);
+    await sleep(110);
     steady(() => {
       const up = captured ?? under(x, y, el);
       down = false;
@@ -356,7 +366,7 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
 
   const context = async (to: Target | Spot) => {
     await move(to);
-    if (!instant) await sleep(90 * pace);
+    await wait(90);
     const el = await find(targetOf(to));
     const { x, y } = at!;
     const target = under(x, y, el);
@@ -385,7 +395,8 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
     try {
       await wait(120);
       await move(to, { duration: opts?.duration ?? 700 }, true);
-      await wait(80);
+      // Held still before it lets go, even when all the rest happens at once: else the drag would read as a flick.
+      await sleep(120, true);
     } finally {
       if (down) letGo();
     }
@@ -408,15 +419,11 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
     const el = await find(box);
     const goal = top === "end" ? el.scrollHeight - el.clientHeight : top;
     const from = el.scrollTop;
-    if (instant) {
-      el.scrollTo({ top: goal, behavior: "instant" });
-      return frame();
-    }
     const duration = (opts.duration ?? 1400) * pace;
     const t0 = performance.now();
     for (;;) {
       await frame();
-      const t = Math.min(1, (performance.now() - t0) / duration);
+      const t = quick ? 1 : Math.min(1, (performance.now() - t0) / duration);
       el.scrollTo({ top: from + (goal - from) * ease(t), behavior: "instant" });
       if (t >= 1) break;
     }
@@ -430,17 +437,18 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
       setter?.call(el, next);
       el.dispatchEvent(new Event("input", { bubbles: true }));
     };
-    if (instant) return steady(() => write(el.value + value));
-    for (const ch of value) {
-      steady(() => write(el.value + ch));
-      await sleep((opts.perKey ?? 70) * pace);
+    for (let i = 0; i < value.length; ) {
+      const next = quick ? value.slice(i) : value[i]!;
+      steady(() => write(el.value + next));
+      i += next.length;
+      await wait(opts.perKey ?? 70);
     }
   };
 
   const leave = async () => {
     if (!at) return;
     const box = stage.getBoundingClientRect();
-    if (!instant) {
+    if (!quick) {
       // Out through the nearest side of the stage.
       const start = at;
       const end = { x: box.right + 12, y: start.y };
@@ -448,7 +456,7 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
       const duration = 420 * pace;
       for (;;) {
         await frame();
-        const t = Math.min(1, (performance.now() - t0) / duration);
+        const t = quick ? 1 : Math.min(1, (performance.now() - t0) / duration);
         const x = start.x + (end.x - start.x) * ease(t);
         if (x < box.right - 2) steady(() => place_(x, start.y, over ?? root));
         else draw({ x, y: start.y, down });
@@ -499,6 +507,10 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
     leave,
     stay: () => {
       staying = true;
+    },
+    finish: () => {
+      quick = true;
+      wake?.();
     },
     release: () => {
       release();
