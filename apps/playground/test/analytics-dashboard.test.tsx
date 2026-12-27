@@ -265,7 +265,8 @@ describe("Analytics dashboard", () => {
   });
 
   it("says so when there are no rows yet, and takes its words from labels", () => {
-    mount(<Dashboard rows={[]} labels={{ metrics: "Kennzahlen", noRows: () => "Noch keine Ausgaben", all: "Alle" }} />);
+    mount(<Dashboard rows={[]} labels={{ sidebar: "Hauptmenü", metrics: "Kennzahlen", noRows: () => "Noch keine Ausgaben", all: "Alle" }} />);
+    expect(screen.getByRole("complementary", { name: "Hauptmenü" })).toBeTruthy();
     expect(screen.getByRole("list", { name: "Kennzahlen" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Noch keine Ausgaben" })).toBeTruthy();
     expect(screen.getByRole("tab", { name: /^Alle/ })).toBeTruthy();

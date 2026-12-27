@@ -13,6 +13,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type Componen
 import { Check, Command, CornerDownLeft, LoaderCircle, Search, TriangleAlert } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { filterCommandGroups } from "../../../core/stats-pages.js";
+import { fillLabel } from "../../../core/controls.js";
 import { Button } from "../components/actions/button.js";
 import { Kbd } from "../components/data-display/kbd.js";
 import type { HeadingLevel } from "./parts.js";
@@ -38,6 +39,46 @@ export interface CommandHeroGroup {
   items: CommandHeroItem[];
 }
 
+/** Every word the hero writes itself, for translation. */
+export interface CommandHeroLabels {
+  /** The shortcut's modifier on keyboards other than Apple's: "Ctrl". */
+  ctrl: string;
+  /** Names the button that empties the search: "Clear search". */
+  clearSearch: string;
+  /** The key on that button: "Esc". */
+  escape: string;
+  /** Names the list: "Agents and actions". */
+  list: string;
+  /** Beside the active row: "Run". */
+  run: string;
+  /** When nothing matches the search: "No agents or actions match “{query}”". */
+  noMatch: string;
+  /** The status bar at rest: "Workforce ready". */
+  ready: string;
+  /** While a run is on its way: "Sending to {agent}: {task}". */
+  sending: string;
+  /** Once it is handed over: "Handed to {agent}: {task}". */
+  handed: string;
+  /** When it fails: "Couldn't reach {agent}: {task}". */
+  failed: string;
+  /** The online count: "3 agents online". */
+  online: (count: number) => string;
+}
+
+const DEFAULT_LABELS: CommandHeroLabels = {
+  ctrl: "Ctrl",
+  clearSearch: "Clear search",
+  escape: "Esc",
+  list: "Agents and actions",
+  run: "Run",
+  noMatch: "No agents or actions match “{query}”",
+  ready: "Workforce ready",
+  sending: "Sending to {agent}: {task}",
+  handed: "Handed to {agent}: {task}",
+  failed: "Couldn't reach {agent}: {task}",
+  online: (count) => `${count} ${count === 1 ? "agent" : "agents"} online`,
+};
+
 export interface CommandHeroProps extends Omit<ComponentProps<"section">, "title" | "children"> {
   /** The rows, under their headings. */
   groups: CommandHeroGroup[];
@@ -59,6 +100,8 @@ export interface CommandHeroProps extends Omit<ComponentProps<"section">, "title
   action?: ReactNode;
   /** Level of the heading (default 2). */
   headingLevel?: HeadingLevel;
+  /** Replaces the words the hero writes itself, e.g. `{ ready: "Bereit" }`. */
+  labels?: Partial<CommandHeroLabels>;
   className?: string;
 }
 
@@ -83,9 +126,11 @@ export function CommandHero({
   description,
   action,
   headingLevel = 2,
+  labels,
   className = "",
   ...rest
 }: CommandHeroProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const Heading = `h${headingLevel}` as const;
   const id = useId();
   const reduce = useReduceMotion();
@@ -102,7 +147,7 @@ export function CommandHero({
   const optionId = (item: CommandHeroItem) => `${id}-option-${item.id}`;
   // Apple keyboards show ⌘, others Ctrl. The server renders ⌘ and the client corrects it after hydration.
   const isMac = useSyncExternalStore(noSubscribe, appleKeyboard, () => true);
-  const keys = shortcut ? [isMac ? "⌘" : "Ctrl", shortcut.toUpperCase()] : undefined;
+  const keys = shortcut ? [isMac ? "⌘" : t.ctrl, shortcut.toUpperCase()] : undefined;
 
   // ⌘K / Ctrl+K jumps into the search from anywhere on the page.
   useEffect(() => {
@@ -163,12 +208,8 @@ export function CommandHero({
   };
 
   const statusText = run
-    ? run.status === "sending"
-      ? `Sending to ${run.item.agent}: ${run.item.label}`
-      : run.status === "done"
-        ? `Handed to ${run.item.agent}: ${run.item.label}`
-        : `Couldn't reach ${run.item.agent}: ${run.item.label}`
-    : "Workforce ready";
+    ? fillLabel(run.status === "sending" ? t.sending : run.status === "done" ? t.handed : t.failed, { agent: run.item.agent, task: run.item.label })
+    : t.ready;
 
   return (
     <section aria-labelledby={`${id}-title`} className={`@container flex w-full min-w-0 flex-col items-center gap-10 px-2 py-10 text-ink @xl:py-14 ${className}`} {...rest}>
@@ -195,8 +236,8 @@ export function CommandHero({
             className="min-w-0 flex-1 bg-transparent text-body leading-5 text-ink outline-none placeholder:text-ink-faint"
           />
           {query ? (
-            <button type="button" aria-label="Clear search" onClick={() => (setQuery(""), input.current?.focus())} className="-my-1 grid min-h-7 min-w-7 shrink-0 cursor-pointer place-items-center rounded-control-xs outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel">
-              <Kbd>Esc</Kbd>
+            <button type="button" aria-label={t.clearSearch} onClick={() => (setQuery(""), input.current?.focus())} className="-my-1 grid min-h-7 min-w-7 shrink-0 cursor-pointer place-items-center rounded-control-xs outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel">
+              <Kbd>{t.escape}</Kbd>
             </button>
           ) : (
             keys && (
@@ -211,7 +252,7 @@ export function CommandHero({
 
         <div className="h-80 overflow-y-auto overscroll-contain p-2" ref={list}>
           {visible.length > 0 ? (
-            <div id={`${id}-list`} role="listbox" aria-label="Agents and actions" className="flex flex-col gap-0.5">
+            <div id={`${id}-list`} role="listbox" aria-label={t.list} className="flex flex-col gap-0.5">
               {shown.map((group) => (
                 <div key={group.id} role="group" aria-labelledby={`${id}-group-${group.id}`} className="flex flex-col gap-0.5">
                   <div role="presentation" id={`${id}-group-${group.id}`} className="px-2 pt-2 pb-1 text-caption font-medium leading-4 text-ink-muted">
@@ -248,7 +289,7 @@ export function CommandHero({
                         </span>
                         {selected && (
                           <span aria-hidden className="hidden shrink-0 items-center gap-1.5 text-caption leading-4 text-ink-muted @sm:flex">
-                            Run
+                            {t.run}
                             <Kbd>
                               <CornerDownLeft className="size-3" />
                             </Kbd>
@@ -262,7 +303,7 @@ export function CommandHero({
             </div>
           ) : (
             <p role="status" className="grid h-full place-items-center px-4 text-center text-body leading-5 text-ink-muted">
-              No agents or actions match “{query.trim()}”
+              {fillLabel(t.noMatch, { query: query.trim() })}
             </p>
           )}
         </div>
@@ -277,7 +318,7 @@ export function CommandHero({
           {onlineCount !== undefined && (
             <span className="flex shrink-0 items-center gap-1.5">
               <span aria-hidden className={`size-1.5 rounded-full ${onlineCount > 0 ? "bg-positive" : "bg-ink-faint"}`} />
-              {onlineCount} {onlineCount === 1 ? "agent" : "agents"} online
+              {t.online(onlineCount)}
             </span>
           )}
         </div>

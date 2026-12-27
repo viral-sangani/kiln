@@ -679,3 +679,131 @@ describe("StatsBand with visuals", () => {
     expect(container.querySelectorAll("dd[aria-hidden]")).toHaveLength(0);
   });
 });
+
+/** Each label as ⟨key⟩, with the slots of the ones that hold a value, so a test sees which of its words show. */
+const mark = (keys: string[], slots: Record<string, string> = {}) => Object.fromEntries(keys.map((k) => [k, slots[k] ? `⟨${k} ${slots[k]}⟩` : `⟨${k}⟩`]));
+/** What a person reads or hears on the page: its text, and the names, tooltips and placeholders. */
+const heard = () =>
+  [document.body.textContent, ...Array.from(document.body.querySelectorAll("*"), (el) => ["aria-label", "title", "placeholder", "aria-valuetext"].map((a) => el.getAttribute(a) ?? "").join(" "))].join(" ");
+/** The keys whose word is nowhere on the page. */
+const unheard = (keys: string[]) => keys.filter((k) => !heard().includes(`⟨${k}`));
+
+describe("Content blocks in another language", () => {
+  it("FaqSection, its topics, its search and its empty search", async () => {
+    const keys = ["general", "topics", "search", "noAnswers", "noAnswersHint", "clearSearch"];
+    const labels = { ...mark(keys, { noAnswers: "{query}" }), answers: (n: number) => `⟨answers ${n}⟩`, questions: (n: number) => `⟨questions ${n}⟩` };
+    const items = [...FAQ, { id: "misc", question: "Who are you?", answer: "A small team." }];
+    const { unmount } = mount(<FaqSection items={items} variant="columns" labels={labels} />);
+    expect(screen.getByRole("tablist", { name: "⟨topics⟩" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: /⟨general⟩/ })).toBeTruthy();
+    unmount();
+    mount(<FaqSection items={FAQ} variant="search" labels={labels} />);
+    const field = screen.getByRole("searchbox", { name: "⟨search⟩" });
+    expect(screen.getByText("⟨questions 4⟩")).toBeTruthy();
+    await type(field, "trial");
+    expect(screen.getByText("⟨answers 1⟩")).toBeTruthy();
+    await type(field, "zzz");
+    expect(screen.getByRole("heading", { name: "⟨noAnswers zzz⟩" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "⟨clearSearch⟩" })).toBeTruthy();
+    expect(unheard(["noAnswersHint"])).toEqual([]);
+  });
+
+  it("ComparisonTable, wide and on a phone, and what it announces", async () => {
+    const keys = ["included", "partial", "notIncluded", "onlyDifferences", "compareWith", "scrollable", "comparison", "feature", "showingDifferences", "showingAll"];
+    const labels = mark(keys, { compareWith: "{name}", scrollable: "{title}" });
+    const { unmount } = mount(<ComparisonTable columns={CT_COLUMNS} sections={CT_SECTIONS} title={<b>Compare</b>} maxHeight={400} labels={labels} />);
+    expect(screen.getByRole("region", { name: "⟨scrollable ⟨comparison⟩⟩" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "⟨feature⟩" })).toBeTruthy();
+    expect(unheard(["included", "partial", "notIncluded"])).toEqual([]);
+    const toggle = screen.getByRole("switch", { name: "⟨onlyDifferences⟩" });
+    await click(toggle);
+    expect(unheard(["showingDifferences"])).toEqual([]);
+    await click(toggle);
+    expect(unheard(["showingAll"])).toEqual([]);
+    unmount();
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ width: 390, height: 800, top: 0, left: 0, right: 390, bottom: 800, x: 0, y: 0, toJSON: () => ({}) });
+    mount(<ComparisonTable columns={CT_COLUMNS} sections={CT_SECTIONS} labels={labels} />);
+    expect(screen.getByRole("radiogroup", { name: "⟨compareWith Folio⟩" })).toBeTruthy();
+  });
+
+  it("PlanComparison, its prices in the locale, and what it announces", async () => {
+    const keys = ["included", "notIncluded", "billingPeriod", "featureCount", "differencesOnly", "selected", "select", "planSelected", "planDeselected"];
+    const labels = {
+      ...mark(keys, { featureCount: "{shown} {total}", select: "{plan}", planSelected: "{plan}", planDeselected: "{plan}" }),
+      table: (plans: string[]) => `⟨table ${plans.join("+")}⟩`,
+      billingChanged: (period: string, prices: { plan: string; price: string }[], unit: string) => `⟨billingChanged ${period} ${prices.map((p) => `${p.plan}=${p.price}`).join(" ")} ${unit}⟩`,
+    };
+    mount(<PlanComparison plans={PC_PLANS} features={PC_FEATURES} locale="de-DE" labels={labels} />);
+    expect(screen.getByRole("table", { name: "⟨table Solo+Team⟩" })).toBeTruthy();
+    expect(screen.getByRole("switch", { name: "⟨differencesOnly⟩" })).toBeTruthy();
+    expect(unheard(["included", "notIncluded", "featureCount"])).toEqual([]);
+    await click(within(screen.getByRole("radiogroup", { name: "⟨billingPeriod⟩" })).getByRole("radio", { name: "Yearly" }));
+    expect(planStatus().textContent).toBe("⟨billingChanged Yearly Solo=7\u00a0$ Team=13\u00a0$ per seat / month⟩");
+    await click(screen.getByRole("button", { name: "⟨select Team⟩" }));
+    expect(planStatus().textContent).toBe("⟨planSelected Team⟩");
+    await click(screen.getByRole("button", { name: "⟨selected⟩" }));
+    expect(planStatus().textContent).toBe("⟨planDeselected Team⟩");
+  });
+
+  it("BlogGrid, its pager's words, the reader and an empty category", async () => {
+    const keys = ["readTime", "allPosts", "filterByCategory", "all", "posts", "pages"];
+    const labels = { ...mark(keys, { readTime: "{minutes}" }), noPosts: (category: string | null) => `⟨noPosts ${category}⟩` };
+    const { unmount } = mount(<BlogGrid posts={POSTS} pageSize={2} labels={labels} paginationLabels={{ next: "⟨next⟩" }} />);
+    const chips = screen.getByRole("radiogroup", { name: "⟨filterByCategory⟩" });
+    expect(within(chips).getByRole("radio", { name: /⟨all⟩/ })).toBeTruthy();
+    const pages = screen.getByRole("navigation", { name: "⟨pages⟩" });
+    expect(within(pages).getByRole("button", { name: "⟨next⟩" })).toBeTruthy();
+    expect(unheard(["readTime", "posts"])).toEqual([]);
+    await click(screen.getByRole("button", { name: "Grids that bend" }));
+    expect(screen.getByRole("button", { name: "⟨allPosts⟩" })).toBeTruthy();
+    unmount();
+    mount(<BlogGrid posts={POSTS} categories={["Design", "Travel"]} defaultCategory="Travel" labels={labels} />);
+    expect(screen.getByText("⟨noPosts Travel⟩")).toBeTruthy();
+  });
+
+  it("ChangelogFeed, its filter, months and subscription", async () => {
+    const keys = [
+      "subscribe", "email", "emailPlaceholder", "send", "invalidEmail", "failed", "subscribed", "subscribedTo", "undo", "undoFor",
+      "filterByKind", "showAll", "updates", "ofUpdates", "showingAll", "showing", "noUpdates", "jumpToMonth", "jumpTo", "undated",
+      "releaseNotes", "noUpdatesOfKind", "version",
+    ];
+    const labels = {
+      ...mark(keys, { subscribedTo: "{email}", undoFor: "{email}", ofUpdates: "{total}", showingAll: "{total}", showing: "{shown} {total}", jumpTo: "{month}", version: "{version}" }),
+      monthCount: (n: number) => `⟨monthCount ${n}⟩`,
+    };
+    const entries = [...CF, { id: "old", date: "", version: "1.0.0", kind: "fixed" as const, title: "Old fix", summary: "From long ago." }];
+    const pending = deferred();
+    mount(<ChangelogFeed entries={entries} onSubscribe={() => pending.promise} labels={labels} />);
+    const kinds = screen.getByRole("group", { name: "⟨filterByKind⟩" });
+    expect(screen.getByRole("navigation", { name: "⟨jumpToMonth⟩" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "⟨jumpTo December 2026⟩" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "⟨releaseNotes⟩" })).toBeTruthy();
+    expect(unheard(["updates", "showingAll", "monthCount", "undated", "version"])).toEqual([]);
+    await click(within(kinds).getByRole("button", { name: /New/ }));
+    expect(unheard(["ofUpdates", "showing", "showAll"])).toEqual([]);
+
+    await click(screen.getByRole("button", { name: "⟨subscribe⟩" }));
+    const field = screen.getByRole("textbox", { name: "⟨email⟩" });
+    expect(field.getAttribute("placeholder")).toBe("⟨emailPlaceholder⟩");
+    await type(field, "ana@studio");
+    await click(screen.getByRole("button", { name: "⟨send⟩" }));
+    expect(unheard(["invalidEmail"])).toEqual([]);
+    await type(field, "ana@studio.dev");
+    await click(screen.getByRole("button", { name: "⟨send⟩" }));
+    await act(async () => pending.resolve());
+    await settle();
+    expect(screen.getByRole("button", { name: "⟨undoFor ana@studio.dev⟩" }).textContent).toBe("⟨undo⟩");
+    expect(unheard(["subscribed", "subscribedTo"])).toEqual([]);
+  });
+
+  it("ChangelogFeed says a rejected subscription failed, and when a filter leaves nothing", async () => {
+    const labels = { failed: "⟨failed⟩", noUpdates: "⟨noUpdates⟩", noUpdatesOfKind: "⟨noUpdatesOfKind⟩" };
+    mount(<ChangelogFeed entries={CF.filter((e) => e.kind !== "fixed")} defaultFilter={["fixed"]} onSubscribe={() => Promise.reject(new Error(""))} labels={labels} />);
+    expect(unheard(["noUpdates", "noUpdatesOfKind"])).toEqual([]);
+    await click(screen.getByRole("button", { name: "Subscribe" }));
+    await type(screen.getByRole("textbox"), "ana@studio.dev");
+    await click(screen.getByRole("button", { name: "Subscribe to release notes" }));
+    await settle();
+    expect(unheard(["failed"])).toEqual([]);
+  });
+});

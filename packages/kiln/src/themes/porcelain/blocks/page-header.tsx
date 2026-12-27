@@ -18,7 +18,8 @@ import { useControllableState } from "../../../core/state.js";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { Button } from "../components/actions/button.js";
 import { IconButton } from "../components/actions/icon-button.js";
-import { Breadcrumbs, type BreadcrumbItem, type BreadcrumbsProps } from "../components/navigation/breadcrumbs.js";
+import { Breadcrumbs, type BreadcrumbItem, type BreadcrumbsLabels, type BreadcrumbsProps } from "../components/navigation/breadcrumbs.js";
+import { fillLabel } from "../../../core/controls.js";
 import { Tabs } from "../components/navigation/tabs.js";
 import { DropdownMenu, type DropdownMenuEntry } from "../components/overlays/dropdown-menu.js";
 
@@ -84,7 +85,27 @@ export interface PageHeaderProps extends Omit<ComponentProps<"section">, "title"
   condense?: boolean;
   /** Level of the title (default 1). */
   headingLevel?: 1 | 2 | 3 | 4;
+  /** Replaces the words the header writes itself, e.g. `{ moreActions: "Weitere Aktionen" }`. */
+  labels?: Partial<PageHeaderLabels>;
+  /** Replaces the breadcrumbs' own words, e.g. `{ more: (n) => `${n} weitere` }`. */
+  breadcrumbsLabels?: Partial<BreadcrumbsLabels>;
 }
+
+/** Every word the header writes itself, for translation. */
+export interface PageHeaderLabels {
+  /** Names the condensed bar's title, which scrolls back up: "{title}, back to top". */
+  backToTop: string;
+  /** Names the overflow menu's button: "More actions". */
+  moreActions: string;
+  /** Names the body when there are no tabs: "{title} content". */
+  content: string;
+}
+
+const DEFAULT_LABELS: PageHeaderLabels = {
+  backToTop: "{title}, back to top",
+  moreActions: "More actions",
+  content: "{title} content",
+};
 
 /** The header condenses past 16 px of scroll and opens again only near the top, so it never flickers at the edge. */
 const CONDENSE_AT = 16;
@@ -125,10 +146,13 @@ export function PageHeader({
   children,
   condense = true,
   headingLevel = 1,
+  labels,
+  breadcrumbsLabels,
   className = "",
   ...rest
 }: PageHeaderProps) {
   const id = useId();
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const Heading = `h${headingLevel}` as ElementType;
   const [tab, setTab] = useControllableState<string | null>(value, defaultValue ?? tabs?.[0]?.value ?? null, (next) => {
@@ -210,7 +234,7 @@ export function PageHeader({
           <div className="grid min-w-0 items-center [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:min-w-0">
             {breadcrumbs && breadcrumbs.length > 0 ? (
               <motion.div inert={condensed} initial={false} animate={condensed ? { opacity: 0, y: -8, filter: "blur(4px)" } : shown} transition={swap(!condensed)}>
-                <Breadcrumbs items={breadcrumbs} onNavigate={onBreadcrumbNavigate} size="sm" maxItems={4} />
+                <Breadcrumbs items={breadcrumbs} onNavigate={onBreadcrumbNavigate} size="sm" maxItems={4} labels={breadcrumbsLabels} />
               </motion.div>
             ) : (
               <span aria-hidden />
@@ -218,7 +242,7 @@ export function PageHeader({
             <motion.button
               type="button"
               inert={!condensed}
-              aria-label={`${title}, back to top`}
+              aria-label={fillLabel(t.backToTop, { title })}
               onClick={backToTop}
               initial={false}
               animate={condensed ? shown : { opacity: 0, y: 14, filter: "blur(6px)" }}
@@ -259,7 +283,7 @@ export function PageHeader({
                   align="end"
                   items={menuItems}
                   trigger={
-                    <IconButton aria-label="More actions" variant="outline" size="sm">
+                    <IconButton aria-label={t.moreActions} variant="outline" size="sm">
                       <Ellipsis strokeWidth={1.75} />
                     </IconButton>
                   }
@@ -283,7 +307,7 @@ export function PageHeader({
 
         <motion.div initial={false} animate={{ height: condensed ? 0 : "auto" }} transition={reduce ? still : springs.glide} inert={condensed} className="overflow-clip">
           <div className="grid justify-items-start gap-2.5 pb-5 pt-[18px] @max-[559px]:pt-4">
-            <motion.div initial={false} animate={condensed ? { opacity: 0, y: -10, scale: 0.62, filter: "blur(4px)" } : shown} transition={swap(!condensed)} className="flex origin-top-left flex-wrap items-center gap-x-3.5 gap-y-2">
+            <motion.div initial={false} animate={condensed ? { opacity: 0, y: -10, scale: 0.62, filter: "blur(4px)" } : shown} transition={swap(!condensed)} className="flex origin-top-left flex-wrap rtl:origin-top-right items-center gap-x-3.5 gap-y-2">
               <Heading ref={titleRef} id={`${id}-title`} tabIndex={-1} className="m-0 text-display-sm font-semibold leading-9 tracking-[-0.02em] text-ink outline-none @max-[559px]:text-heading @max-[559px]:leading-8">
                 {title}
               </Heading>
@@ -309,7 +333,7 @@ export function PageHeader({
       <div
         ref={body}
         role={activeTab ? "tabpanel" : "region"}
-        aria-label={activeTab ? activeTab.label : `${title} content`}
+        aria-label={activeTab ? activeTab.label : fillLabel(t.content, { title })}
         tabIndex={0}
         className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-7 pb-20 pt-7 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal @max-[559px]:px-[18px]"
       >

@@ -23,6 +23,7 @@ import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { Button } from "../components/actions/button.js";
 import { IconButton } from "../components/actions/icon-button.js";
 import { useMergedRefs } from "../../../core/refs.js";
+import { isRtl, logicalKey } from "../../../core/controls.js";
 
 export type SiteHeaderVariant = "simple" | "centered" | "mega";
 
@@ -113,6 +114,8 @@ export interface SiteHeaderProps extends Omit<ComponentProps<"header">, "childre
   scrollThreshold?: number;
   /** Names the navigation landmark (default "Main"). */
   navLabel?: string;
+  /** Replaces the words the header writes itself, e.g. `{ openMenu: "Menü öffnen" }`. */
+  labels?: Partial<SiteHeaderLabels>;
 }
 
 /** Narrower than this (the header's own width), the links fold into a menu sheet. */
@@ -188,6 +191,16 @@ function Action({ action, kind, onNavigate, className = "" }: { action: SiteHead
  * section with an indicator that glides between links, opens mega menu panels whose content slides in from the side
  * you moved toward, and folds into a menu sheet when its own width is narrow.
  */
+/** Every word the header writes itself, for translation. */
+export interface SiteHeaderLabels {
+  /** Names the menu button while the sheet is closed: "Open menu". */
+  openMenu: string;
+  /** Names it while the sheet is open: "Close menu". */
+  closeMenu: string;
+}
+
+const DEFAULT_LABELS: SiteHeaderLabels = { openMenu: "Open menu", closeMenu: "Close menu" };
+
 export function SiteHeader({
   variant = "mega",
   brand,
@@ -202,11 +215,13 @@ export function SiteHeader({
   scrollContainer,
   scrollThreshold = 8,
   navLabel = "Main",
+  labels,
   className = "",
   ref,
   ...rest
 }: SiteHeaderProps) {
   const id = useId();
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const [current, setCurrent] = useControllableState<string | null>(value, defaultValue ?? null, (next) => {
     if (next !== null) onValueChange?.(next);
@@ -361,7 +376,7 @@ export function SiteHeader({
     const index = all.indexOf(document.activeElement as HTMLElement);
     if (index < 0) return;
     event.preventDefault();
-    const next = (index + (event.key === "ArrowRight" ? 1 : -1) + all.length) % all.length;
+    const next = (index + (logicalKey(event.key, isRtl(event.currentTarget)) === "ArrowRight" ? 1 : -1) + all.length) % all.length;
     all[next]?.focus();
     if (open) {
       const item = items[next];
@@ -475,7 +490,7 @@ export function SiteHeader({
                           layoutId={`${id}-current`}
                           transition={glide}
                           aria-hidden
-                          className={centered ? "absolute inset-0 -z-10 rounded-full bg-panel shadow-button dark:bg-float" : `absolute bottom-1 left-3 h-0.5 rounded-full bg-signal ${withPanel ? "right-[30px]" : "right-3"}`}
+                          className={centered ? "absolute inset-0 -z-10 rounded-full bg-panel shadow-button dark:bg-float" : `absolute bottom-1 start-3 h-0.5 rounded-full bg-signal ${withPanel ? "end-[30px]" : "end-3"}`}
                         />
                       )}
                     </>
@@ -537,7 +552,7 @@ export function SiteHeader({
             {primaryAction && <Action action={primaryAction} kind="primary" onNavigate={(event) => actionNav(event, primaryAction)} />}
             <IconButton
               ref={menuButtonRef}
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-label={menuOpen ? t.closeMenu : t.openMenu}
               aria-expanded={menuOpen}
               aria-controls={menuOpen ? sheetId : undefined}
               onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}
@@ -611,7 +626,7 @@ export function SiteHeader({
                           )}
                           <span className="inline-flex items-center gap-1.5 px-1 text-body font-medium leading-5 text-ink">
                             {openItem.feature.title}
-                            <ArrowRight aria-hidden size={14} strokeWidth={2} className="text-ink-faint transition-transform duration-150 motion-safe:group-hover:translate-x-0.5" />
+                            <ArrowRight aria-hidden size={14} strokeWidth={2} className="text-ink-faint transition-transform duration-150 motion-safe:group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:motion-safe:group-hover:-translate-x-0.5" />
                           </span>
                           {openItem.feature.description && <span className="px-1 text-label leading-5 text-ink-muted">{openItem.feature.description}</span>}
                         </SiteLink>
