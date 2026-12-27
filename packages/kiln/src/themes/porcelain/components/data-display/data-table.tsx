@@ -14,7 +14,7 @@ import { motion } from "motion/react";
 import { ArrowUp, ChevronsUpDown } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
-import { nextSort, sortRowsBy, sortWord, useScrollOverflow } from "../../../../core/tables.js";
+import { nextSort, sortRowsBy, sortWord, tableRowKey, useScrollOverflow, type TableRowWithId } from "../../../../core/tables.js";
 import { useControllableState } from "../../../../core/state.js";
 import { Checkbox } from "../choice/checkbox.js";
 import { EmptyState } from "../feedback/empty-state.js";
@@ -71,7 +71,10 @@ export interface DataTableProps<T> extends Omit<ComponentProps<"div">, "children
   rows: T[];
   /** The columns, left to right. The first one names each row. */
   columns: DataTableColumn<T>[];
-  /** Each row's stable id: a field name, or a function such as `(row) => row.invoiceNumber`. Default "id". */
+  /**
+   * Each row's stable id: a field name, or a function such as `(row) => row.sku`. Rows with an `id` are keyed by it; for
+   * any other rows it is required, or ticking one row would tick them all.
+   */
   rowKey?: keyof T | ((row: T) => string);
   /** Names the table and its scroll region for screen readers, e.g. "Invoices". */
   label: string;
@@ -156,10 +159,13 @@ function SortGlyph({ direction, reduce }: { direction: DataTableSortDirection | 
   );
 }
 
+export function DataTable<T extends TableRowWithId>(props: DataTableProps<T>): ReactNode;
+export function DataTable<T>(props: DataTableProps<T> & { rowKey: keyof T | ((row: T) => string) }): ReactNode;
+/** A table of records to read, sort and select: one page at a time, with a sticky header and a footer for paging. */
 export function DataTable<T>({
   rows,
   columns,
-  rowKey = "id" as keyof T,
+  rowKey,
   label,
   sort: sortProp,
   defaultSort = null,
@@ -234,8 +240,9 @@ export function DataTable<T>({
   const shown = columns.filter((c) => !c.hideBelow || !width || width >= c.hideBelow);
 
   const sorted = useMemo(() => (manualSort ? rows : sortDataTableRows(rows, columns, sort)), [rows, columns, sort, manualSort]);
-  const keyOf = (row: T) => String(typeof rowKey === "function" ? rowKey(row) : dataTableValue(row, rowKey as string));
-  const keys = sorted.map(keyOf);
+  // Keyed by each row's place in `rows`, so a row without a key of its own keeps it when the sort changes.
+  const keyMap = useMemo(() => new Map(rows.map((row, index) => [row, tableRowKey(row, index, rowKey)])), [rows, rowKey]);
+  const keys = sorted.map((row, index) => keyMap.get(row) ?? `#${index}`);
   const keySet = new Set(keys);
   const order = keys.join("\u0000");
   const onPage = keys.filter((k) => selection.has(k)).length;

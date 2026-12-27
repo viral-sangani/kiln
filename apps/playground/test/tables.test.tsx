@@ -115,6 +115,25 @@ describe("Data table", () => {
     expect(onSelectedChange).toHaveBeenLastCalledWith(expect.arrayContaining(["a", "b", "c"]));
   });
 
+  it("keys rows without an id by rowKey, and even without one never ticks every row at once", () => {
+    const seeds = [
+      { sku: "TOM-01", name: "Brandywine" },
+      { sku: "BEA-04", name: "Scarlet runner" },
+    ];
+    const columns: DataTableColumn<(typeof seeds)[number]>[] = [{ key: "name", header: "Variety" }];
+    const onSelectedChange = vi.fn();
+    const { unmount } = still(<DataTable label="Seeds" rows={seeds} rowKey="sku" columns={columns} selectable onSelectedChange={onSelectedChange} />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Brandywine" }));
+    expect(onSelectedChange).toHaveBeenLastCalledWith(["TOM-01"]);
+    unmount();
+
+    // The types ask for rowKey here; plain JavaScript that leaves it out still gets one row per tick.
+    still(<DataTable label="Seeds" rows={seeds} columns={columns} selectable {...({} as { rowKey: "sku" })} />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Brandywine" }));
+    expect((screen.getByRole("checkbox", { name: "Select Brandywine" }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole("checkbox", { name: "Select Scarlet runner" }) as HTMLInputElement).checked).toBe(false);
+  });
+
   it("activates a row from its first cell, and shows an empty state", () => {
     const onRowActivate = vi.fn();
     const { rerender } = still(<DataTable label="Items" rows={ITEMS} columns={COLUMNS} onRowActivate={onRowActivate} />);
