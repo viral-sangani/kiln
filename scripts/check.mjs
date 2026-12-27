@@ -6,6 +6,8 @@
  *
  *   node scripts/check.mjs                 all of it
  *   node scripts/check.mjs types catalog   only the parts whose name has one of these words
+ *   node scripts/check.mjs --groups        the parts as JSON, in groups that can run on separate machines (a part and
+ *                                          the parts it waits for stay together): what CI's job matrix runs
  */
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -41,6 +43,21 @@ const PARTS = [
   // The site again, on the compiled package, the way an app installs it.
   { name: "build-site-dist", run: site("build:dist"), after: "build-site" },
 ];
+
+if (process.argv.includes("--groups")) {
+  const group = new Map(PARTS.map((part) => [part.name, [part.name]]));
+  for (const part of PARTS.filter((p) => p.after)) {
+    const mine = group.get(part.name);
+    const theirs = group.get(part.after);
+    if (mine === theirs) continue;
+    theirs.push(...mine);
+    for (const name of mine) group.set(name, theirs);
+  }
+  // Slowest first, as in PARTS; each group's parts in the order they run.
+  const groups = [...new Set(group.values())].map((names) => PARTS.filter((p) => names.includes(p.name)).map((p) => p.name).join(" "));
+  console.log(JSON.stringify(groups));
+  process.exit(0);
+}
 
 const words = process.argv.slice(2);
 const waiting = PARTS.filter((part) => words.length === 0 || words.some((word) => part.name.includes(word)));

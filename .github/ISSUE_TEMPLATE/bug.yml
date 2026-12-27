@@ -1,0 +1,32 @@
+name: Something is broken
+description: A component, the kiln CLI or the install command does the wrong thing.
+labels: [bug]
+body:
+  - type: input
+    id: what
+    attributes:
+      label: Component or command
+      placeholder: Combobox, or kiln install
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did, and what happened
+      description: The smallest code or steps that show it. A link to a repository or sandbox helps most.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Kiln, theme, React, Tailwind CSS, your framework or bundler, browser.
+      placeholder: Kiln 0.1.0 (porcelain), React 19.3, Tailwind 4.3, Next.js 16, Safari 26
+    validations:
+      required: true

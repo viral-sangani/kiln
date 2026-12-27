@@ -4,6 +4,6 @@
 - Install with one command, no clone: `npx -y https://github.com/viral-sangani/kiln/releases/latest/download/kiln-ui.tgz install porcelain`. It adds Kiln by its versioned release address (the lockfile pins it, nothing large is committed), works with npm, pnpm, Yarn and Bun, sets up Tailwind CSS 4 in a Vite or Next.js app that has none, stops with an explanation when React 19 or Tailwind 4 is missing, and is safe to run again.
 - `kiln show <old name>` and `kiln search` say what replaced a component that was removed or merged (from `renamed.json`, which ships in the package).
 
-## Breaking
+## Fixed
 
-- The package no longer ships `src/` or source maps (4.7 MB down to 2.2 MB). Import from the `@kiln/ui/...` entry points as before; nothing else changes.
+- The package is 2.2 MB instead of 4.7 MB: it no longer ships its TypeScript sources or source maps. Imports stay the same.
