@@ -27,6 +27,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useTransform, type Tr
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
 import { useLayerHost } from "../../../../core/layer.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export type ScrubInputSource = "scrub" | "type" | "key" | "reset";
 export type ScrubInputSize = "sm" | "md";
@@ -46,6 +47,25 @@ export interface ScrubInputChangeDetails {
  * Page Up and Page Down take coarse steps, Home and End jump to the limits, Enter commits, Escape restores the last value,
  * and a double click on the label restores `resetValue`.
  */
+/** Every word ScrubInput writes itself. `{unit}` and `{value}` are filled in. */
+export interface ScrubInputLabels {
+  /** "Unit: {unit}. Change unit": the unit button, when there are several units. */
+  changeUnit: string;
+  /** "{value} {unit}": the value as screen readers hear it, with a unit. */
+  valueWithUnit: string;
+  /** "percent": how screen readers hear %. */
+  percent: string;
+  /** "degrees": how screen readers hear deg and °. */
+  degrees: string;
+}
+
+const DEFAULT_LABELS: ScrubInputLabels = {
+  changeUnit: "Unit: {unit}. Change unit",
+  valueWithUnit: "{value} {unit}",
+  percent: "percent",
+  degrees: "degrees",
+};
+
 export interface ScrubInputProps
   extends Omit<ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "type" | "size" | "min" | "max" | "step" | "prefix"> {
   /** The drag handle before the number: a short word such as "W", or a 16 px icon. With an icon, give the field an `aria-label`. */
@@ -90,6 +110,8 @@ export interface ScrubInputProps
   size?: ScrubInputSize;
   /** Lock the pointer during a drag where the browser allows it. On by default. */
   pointerLock?: boolean;
+  /** Every word the field writes itself, e.g. `{ changeUnit: "Unité : {unit}. Changer d’unité", percent: "pour cent" }`. */
+  labels?: Partial<ScrubInputLabels>;
   /** Classes for the wrapper. */
   className?: string;
 }
@@ -118,7 +140,7 @@ const roundTo = (value: number, places: number) => {
 /** Resistance past a limit: each extra pixel gives less, and the strain never passes `limit`. */
 const rubber = (distance: number, limit = STRAIN) => Math.sign(distance) * (1 - 1 / ((Math.abs(distance) * 0.55) / limit + 1)) * limit;
 const format = (value: number, places: number) => String(roundTo(value, places)).replace(/^-0$/, "0");
-const spokenUnit = (unit: string) => (unit === "%" ? "percent" : unit === "deg" || unit === "°" ? "degrees" : unit);
+const spokenUnit = (unit: string, words: ScrubInputLabels) => (unit === "%" ? words.percent : unit === "deg" || unit === "°" ? words.degrees : unit);
 
 /**
  * Evaluates + - * / and parentheses over numbers that may carry one of `units`, e.g. "12*2", "(100-24)/2" or "50%".
@@ -212,6 +234,7 @@ export function ScrubInput({
   track,
   size = "md",
   pointerLock = true,
+  labels,
   className = "",
   disabled,
   id: idProp,
@@ -221,6 +244,7 @@ export function ScrubInput({
   ref,
   ...rest
 }: ScrubInputProps) {
+  const words = { ...DEFAULT_LABELS, ...labels };
   const uid = useId();
   const id = idProp ?? `${uid}-input`;
   const reduce = useReduceMotion();
@@ -542,7 +566,7 @@ export function ScrubInput({
 
   const s = SIZES[size];
   const text = draft ?? format(current, places);
-  const valueText = `${format(current, places)}${unit ? ` ${spokenUnit(unit)}` : ""}`;
+  const valueText = unit ? fillLabel(words.valueWithUnit, { value: format(current, places), unit: spokenUnit(unit, words) }) : format(current, places);
   const multiplier = modifier === "coarse" ? `×${format(coarse / step, 2)}` : modifier === "fine" ? `×${format(fine / step, 3)}` : null;
   const pop = reduce ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.96 };
   const quick = { duration: durations.instant };
@@ -576,14 +600,14 @@ export function ScrubInput({
         onPointerCancel={onHandleUp}
         onClick={onHandleClick}
         onDoubleClick={onHandleDoubleClick}
-        className={`flex min-w-7 touch-pan-y select-none items-center justify-center pl-2.5 pr-1 font-medium text-ink-muted transition-colors duration-150 group-data-[scrubbing]:text-ink [&_svg]:size-4 [&_svg]:shrink-0 ${
+        className={`flex min-w-7 touch-pan-y select-none items-center justify-center ps-2.5 pe-1 font-medium text-ink-muted transition-colors duration-150 group-data-[scrubbing]:text-ink [&_svg]:size-4 [&_svg]:shrink-0 ${
           disabled ? "cursor-not-allowed" : "cursor-ew-resize hover:text-ink"
         }`}
       >
         {label}
       </label>
 
-      <motion.div style={{ x: lean }} className="flex min-w-0 items-center gap-0.5 pr-1">
+      <motion.div style={{ x: lean }} className="flex min-w-0 items-center gap-0.5 pe-1">
         <input
           {...rest}
           ref={inputRef}
@@ -604,7 +628,7 @@ export function ScrubInput({
           onFocus={onInputFocus}
           onBlur={onInputBlur}
           onKeyDown={onInputKeyDown}
-          className="h-full w-full min-w-0 flex-1 truncate bg-transparent pl-1 tabular-nums text-ink outline-none selection:bg-signal-wash disabled:cursor-not-allowed"
+          className="h-full w-full min-w-0 flex-1 truncate bg-transparent ps-1 tabular-nums text-ink outline-none selection:bg-signal-wash disabled:cursor-not-allowed"
         />
         {unit &&
           (unitList.length > 1 ? (
@@ -612,7 +636,7 @@ export function ScrubInput({
               type="button"
               disabled={disabled}
               onClick={cycleUnit}
-              aria-label={`Unit: ${unit}. Change unit`}
+              aria-label={fillLabel(words.changeUnit, { unit })}
               className={`relative grid h-7 min-w-7 shrink-0 place-items-center overflow-hidden rounded-control-xs px-1 text-caption text-ink-muted transition-colors duration-150 hover:bg-tint hover:text-ink disabled:cursor-not-allowed ${ring}`}
             >
               <AnimatePresence mode="popLayout" initial={false}>
@@ -645,7 +669,7 @@ export function ScrubInput({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, transition: quick }}
             transition={reduce ? quick : springs.snap}
-            className="pointer-events-none absolute bottom-[calc(100%+6px)] left-1.5 z-10 rounded-full bg-contrast px-2 text-caption leading-5 tabular-nums text-on-contrast"
+            className="pointer-events-none absolute bottom-[calc(100%+6px)] start-1.5 z-10 rounded-full bg-contrast px-2 text-caption leading-5 tabular-nums text-on-contrast"
           >
             {multiplier}
           </motion.span>

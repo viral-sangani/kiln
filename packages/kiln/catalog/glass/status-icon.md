@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from UI Stacks (MIT)
 A distinct shape for each step of an issue workflow, plus sync states that morph from a spinning arc into done, warning or failed, so status reads without relying on colour.
 
 ```tsx
-import { StatusIcon, WORKFLOW_STATUSES, STATUS_LABELS, STATUS_ICON_SYNC_STATUSES, STATUS_ICON_SYNC_LABELS } from "@kiln/ui/glass";
+import { StatusIcon } from "@kilnui/react/glass";
 ```
 
 Search words: issue status, workflow state, todo in progress done, status glyph, kanban status, sync status, saving indicator, autosave.
@@ -13,7 +13,7 @@ Search words: issue status, workflow state, todo in progress done, status glyph,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import {
@@ -23,7 +23,7 @@ import {
   WORKFLOW_STATUSES,
   type StatusIconSyncStatus,
   type WorkflowStatus,
-} from "@kiln/ui/glass";
+} from "@kilnui/react/glass";
 import { useEffect, useId, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */
@@ -139,6 +139,8 @@ export interface StatusIconProps extends Omit<ComponentProps<"svg">, "children">
    * says it; the glyph is then hidden from assistive tech.
    */
   label?: string | null;
+  /** The words it writes itself, to translate them, e.g. `{ "in-review": "In Prüfung", name: "Status: {status}" }`. */
+  labels?: Partial<StatusIconLabels>;
 }
 ```
 
@@ -180,6 +182,38 @@ export type StatusIconSize = 14 | 16;
 
 /** States for work that runs on its own, such as saving, syncing or a build. One icon morphs between them. */
 export type StatusIconSyncStatus = "idle" | "syncing" | "success" | "warning" | "error";
+
+/** Every word Status icon writes itself: each state's word, and the name made from it. */
+export interface StatusIconLabels {
+  /** "Backlog". */
+  backlog: string;
+  /** "Todo". */
+  todo: string;
+  /** "In progress". */
+  "in-progress": string;
+  /** "In review". */
+  "in-review": string;
+  /** "Ready". */
+  ready: string;
+  /** "Done". */
+  done: string;
+  /** "Canceled". */
+  canceled: string;
+  /** "Blocked". */
+  blocked: string;
+  /** The idle sync state: "Idle". */
+  idle: string;
+  /** The syncing state: "Syncing". */
+  syncing: string;
+  /** The success sync state: "Done". */
+  success: string;
+  /** The warning sync state: "Needs attention". */
+  warning: string;
+  /** The error sync state: "Failed". */
+  error: string;
+  /** The name; `{status}` is the state's word: "Status: {status}". */
+  name: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/status-icon.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/feedback/status-icon` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/feedback/status-icon. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/status-icon.tsx`.

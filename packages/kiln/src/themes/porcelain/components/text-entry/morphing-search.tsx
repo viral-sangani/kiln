@@ -7,18 +7,22 @@
  * with Morphing search's result rows (`results` and `onSelect`, icons and descriptions, matched on keywords) and its
  * single-key shortcut. Porcelain surfaces instead of glass; the shared state and press-outside helpers; Escape is
  * claimed one step at a time (a marked chip, then the text, then the panel); Kiln's motion tokens and reduced-motion
- * hook, with instant exits.
+ * hook, with instant exits. Also: a caller's ref and onBlur are kept, chips post through the shared form value (nothing
+ * while disabled), and every word is in `labels`.
  */
 "use client";
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, type Transition } from "motion/react";
 import { Clock, LoaderCircle, Search, X } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { isEditableTarget, usePressOutside } from "../../../../core/gestures.js";
 import { Kbd } from "../data-display/kbd.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { FormValue } from "../../../../core/form-fields.js";
 
 export interface MorphingSearchResult {
   /** Unique key, e.g. "settings-billing". */
@@ -36,6 +40,61 @@ export interface MorphingSearchResult {
 }
 
 type NativeDiv = Omit<ComponentProps<"div">, "children" | "onSelect" | "defaultValue" | "results">;
+
+/** Every word the search shows or says. `{value}` and `{max}` are filled in. */
+export interface MorphingSearchLabels {
+  /** "Search": the field's placeholder. */
+  placeholder: string;
+  /** "No results": shown when picking finds nothing. */
+  empty: string;
+  /** "Results": the results list and its heading. */
+  results: string;
+  /** "Suggestions": the suggestions list and its heading. */
+  suggestions: string;
+  /** "Recent": the recent searches' heading. */
+  recent: string;
+  /** "Clear": clears the recent searches. */
+  clear: string;
+  /** "Cleared recent searches": announced. */
+  cleared: string;
+  /** "Arrow keys move through the results; Enter opens one.": the field's description when picking results. */
+  hintResults: string;
+  /** "Enter adds a filter. Backspace at the start of the field selects the last filter, and again removes it. Delete removes the highlighted recent search." */
+  hintFilters: string;
+  /** "Up to {max} filters": shown when no more filters fit. */
+  full: string;
+  /** "Added filter {value}": announced. */
+  added: string;
+  /** "Removed filter {value}": announced. */
+  removed: string;
+  /** "Remove filter {value}": a chip's remove button. */
+  removeChip: string;
+  /** "Removed {value} from recent searches": announced. */
+  removedRecent: string;
+  /** "Recent searches": the list of recent searches. */
+  recentSearches: string;
+  /** "Searching…": shown while results load. */
+  searching: string;
+}
+
+export const morphingSearchLabels: MorphingSearchLabels = {
+  placeholder: "Search",
+  empty: "No results",
+  results: "Results",
+  suggestions: "Suggestions",
+  recent: "Recent",
+  clear: "Clear",
+  cleared: "Cleared recent searches",
+  hintResults: "Arrow keys move through the results; Enter opens one.",
+  hintFilters: "Enter adds a filter. Backspace at the start of the field selects the last filter, and again removes it. Delete removes the highlighted recent search.",
+  full: "Up to {max} filters",
+  added: "Added filter {value}",
+  removed: "Removed filter {value}",
+  removeChip: "Remove filter {value}",
+  removedRecent: "Removed {value} from recent searches",
+  recentSearches: "Recent searches",
+  searching: "Searching…",
+};
 
 export interface MorphingSearchProps extends NativeDiv {
   /** Results to pick from, like a quick switcher: picking one calls `onSelect`. Leave out to build filter chips from `suggestions`. */
@@ -92,6 +151,10 @@ export interface MorphingSearchProps extends NativeDiv {
   name?: string;
   /** Controls at the end of the bar, e.g. a filter button. */
   actions?: ReactNode;
+  /** The id of the form the chips post with, when the search sits outside it. */
+  form?: string;
+  /** Replace any word, e.g. for another language. */
+  labels?: Partial<MorphingSearchLabels>;
 }
 
 type Row =
@@ -147,17 +210,23 @@ export function MorphingSearch({
   defaultOpen = false,
   onOpenChange,
   loading = false,
-  emptyMessage = "No results",
+  emptyMessage,
   side = "bottom",
   shortcut,
-  placeholder = "Search",
+  placeholder,
   label,
   disabled = false,
   name,
   actions,
+  form,
+  labels,
+  ref,
+  onBlur,
   className = "",
   ...rest
 }: MorphingSearchProps) {
+  const words = { ...morphingSearchLabels, ...labels };
+  const hintText = placeholder ?? words.placeholder;
   const reduce = useReduceMotion();
   const id = useId();
   const listId = `${id}-list`;
@@ -174,6 +243,7 @@ export function MorphingSearch({
   const [placed, setPlaced] = useState<"top" | "bottom">(side === "top" ? "top" : "bottom");
   const [panelSize, setPanelSize] = useState({ width: 0, height: 0 });
   const root = useRef<HTMLDivElement>(null);
+  const rootRefs = useMergedRefs(root, ref);
   const input = useRef<HTMLInputElement>(null);
   const chipRow = useRef<HTMLDivElement>(null);
   const mark = marked !== null && chips.includes(marked) ? marked : null;
@@ -284,22 +354,22 @@ export function MorphingSearch({
     const value = term.trim();
     if (!value) return;
     const exists = chips.some((chip) => same(chip, value));
-    if (!exists && full) return announce(`Up to ${maxChips} filters`);
+    if (!exists && full) return announce(fillLabel(words.full, { max: maxChips ?? 0 }));
     if (!exists) {
       setChips([...chips, value]);
-      announce(`Added filter ${value}`);
+      announce(fillLabel(words.added, { value }));
     }
     setRecents([value, ...recents.filter((r) => !same(r, value))].slice(0, maxRecents));
     setQuery("");
   };
   const removeChip = (term: string) => {
     setChips(chips.filter((chip) => chip !== term));
-    announce(`Removed filter ${term}`);
+    announce(fillLabel(words.removed, { value: term }));
     input.current?.focus();
   };
   const removeRecent = (term: string) => {
     setRecents(recents.filter((r) => r !== term));
-    announce(`Removed ${term} from recent searches`);
+    announce(fillLabel(words.removedRecent, { value: term }));
   };
   const pick = (row: Row) => {
     if (row.kind === "result") {
@@ -392,14 +462,15 @@ export function MorphingSearch({
   const layout = reduce ? { duration: 0 } : springs.glide;
   const below = placed === "bottom";
   const seed = { ...SEED, y: below ? -TUCK : TUCK };
-  const hint = picking ? "Arrow keys move through the results; Enter opens one." : "Enter adds a filter. Backspace at the start of the field selects the last filter, and again removes it. Delete removes the highlighted recent search.";
-  const heading = picking ? "Results" : trimmed ? "Suggestions" : "Recent";
+  const hint = picking ? words.hintResults : words.hintFilters;
+  const heading = picking ? words.results : trimmed ? words.suggestions : words.recent;
 
   return (
     <div
       {...rest}
-      ref={root}
+      ref={rootRefs}
       onBlur={(event) => {
+        onBlur?.(event);
         if (root.current?.contains(event.relatedTarget as Node | null)) return;
         setMarked(null);
         setOpen(false);
@@ -435,17 +506,17 @@ export function MorphingSearch({
                     type="button"
                     onClick={() => {
                       setRecents([]);
-                      announce("Cleared recent searches");
+                      announce(words.cleared);
                       input.current?.focus();
                     }}
                     className={`rounded-full px-2 py-1 text-caption text-ink-muted transition-colors hover:text-ink ${ring}`}
                   >
-                    Clear
+                    {words.clear}
                   </button>
                 )}
               </div>
               {hasList && (
-                <div id={listId} role="listbox" aria-label={picking ? "Results" : trimmed ? "Suggestions" : "Recent searches"} aria-busy={loading || undefined} className="max-h-[min(20rem,45vh)] overflow-y-auto overscroll-contain">
+                <div id={listId} role="listbox" aria-label={picking ? words.results : trimmed ? words.suggestions : words.recentSearches} aria-busy={loading || undefined} className="max-h-[min(20rem,45vh)] overflow-y-auto overscroll-contain">
                   {rows.map((row, index) => {
                     const selected = index === activeIndex;
                     const result = row.kind === "result" ? row.result : null;
@@ -487,11 +558,11 @@ export function MorphingSearch({
                   })}
                 </div>
               )}
-              {picking && !hasList && !loading && <p className="px-3 pb-3 pt-1 text-body text-ink-muted">{emptyMessage}</p>}
+              {picking && !hasList && !loading && <p className="px-3 pb-3 pt-1 text-body text-ink-muted">{emptyMessage ?? words.empty}</p>}
               {loading && (
                 <div className="flex h-10 items-center gap-3 px-3 text-body text-ink-muted">
                   <LoaderCircle aria-hidden className="size-4 motion-safe:animate-spin" />
-                  Searching…
+                  {words.searching}
                 </div>
               )}
             </motion.div>
@@ -531,7 +602,7 @@ export function MorphingSearch({
                   <button
                     type="button"
                     disabled={disabled}
-                    aria-label={`Remove filter ${chip}`}
+                    aria-label={fillLabel(words.removeChip, { value: chip })}
                     onClick={() => removeChip(chip)}
                     className={`grid size-7 shrink-0 place-items-center rounded-full text-ink-muted transition-colors hover:bg-ink/10 hover:text-ink disabled:pointer-events-none ${ring}`}
                   >
@@ -548,7 +619,7 @@ export function MorphingSearch({
           transition={layout}
           type="text"
           role="combobox"
-          aria-label={label ?? placeholder}
+          aria-label={label ?? hintText}
           aria-expanded={panelOpen}
           aria-controls={panelOpen && hasList ? listId : undefined}
           aria-autocomplete="list"
@@ -560,7 +631,7 @@ export function MorphingSearch({
           enterKeyHint={picking ? "go" : "search"}
           disabled={disabled}
           value={query}
-          placeholder={placeholder}
+          placeholder={hintText}
           onChange={(event) => {
             setQuery(event.target.value);
             if (!open) setOpen(true);
@@ -569,7 +640,7 @@ export function MorphingSearch({
           onClick={() => setOpen(true)}
           onKeyDown={onKeyDown}
           // At rest the field is as wide as its placeholder, so the bar hugs it.
-          style={open ? undefined : { width: `${Math.max(placeholder.length, 6) + 2}ch` }}
+          style={open ? undefined : { width: `${Math.max(hintText.length, 6) + 2}ch` }}
           className={`h-9 min-w-24 bg-transparent text-body-lg text-ink outline-none placeholder:text-ink-faint disabled:cursor-not-allowed ${open ? "flex-1" : ""}`}
         />
         {shortcut && !open && !query && (
@@ -580,7 +651,7 @@ export function MorphingSearch({
         {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
       </motion.div>
 
-      {name && chips.map((chip) => <input key={chip} type="hidden" name={name} value={chip} />)}
+      <FormValue name={name} form={form} value={chips} disabled={disabled} />
       <span id={hintId} className="sr-only">
         {hint}
       </span>

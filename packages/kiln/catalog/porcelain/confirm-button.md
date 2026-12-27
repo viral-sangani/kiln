@@ -2,10 +2,10 @@
 
 Porcelain theme · Actions · component · ported from Arc (MIT)
 
-A destructive action that asks in place: the pill morphs into a question, then a spinner, then a result with Undo.
+Asks a yes-or-no question in place before a destructive action, then shows the result with Undo; no dialog needed.
 
 ```tsx
-import { ConfirmButton } from "@kiln/ui/porcelain";
+import { ConfirmButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: delete button, inline confirmation, are you sure, confirm morph, undo, destructive action, two-step delete.
@@ -15,26 +15,31 @@ Search words: delete button, inline confirmation, are you sure, confirm morph, u
 ```tsx
 "use client";
 
-import { ConfirmButton } from "@kiln/ui/porcelain";
+import { ConfirmButton } from "@kilnui/react/porcelain";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+const PLAN = ["Mon · Shakshuka", "Tue · Miso aubergine", "Thu · Brown butter gnocchi"];
+
 export default function ConfirmButtonDemo() {
-  const [files, setFiles] = useState(["Brand guide.fig", "Launch notes.md"]);
+  const [plan, setPlan] = useState(PLAN);
   return (
-    <div className="flex flex-col items-center gap-4">
-      <ConfirmButton label="Delete project" icon={<Trash2 />} prompt="Delete Northwind?" onConfirm={() => wait(1200)} onUndo={() => wait(600)} />
-      <ConfirmButton label="Revoke access" prompt="Revoke Ada’s access?" confirmLabel="Revoke" pendingLabel="Revoking" doneLabel="Revoked" confirmMode="hold" tone="neutral" />
-      <ul className="flex w-64 flex-col gap-1">
-        {files.map((file) => (
-          <li key={file} className="flex h-11 items-center justify-between rounded-control bg-panel ps-3 pe-1 text-body text-ink shadow-control">
-            {file}
-            <ConfirmButton compact label={`Delete ${file}`} prompt={`Delete ${file}?`} onConfirm={() => wait(700).then(() => setFiles((all) => all.filter((f) => f !== file)))} />
+    <div className="flex w-full max-w-xs flex-col gap-4">
+      <ul aria-label="This week" className="flex flex-col gap-1">
+        {plan.map((meal) => (
+          <li key={meal} className="flex h-11 items-center justify-between rounded-control bg-panel ps-3 pe-1 text-body text-ink shadow-control">
+            {meal}
+            <ConfirmButton compact label={`Remove ${meal}`} prompt="Remove?" confirmLabel="Remove" pendingLabel="Removing" doneLabel="Removed" onConfirm={() => wait(600).then(() => setPlan((all) => all.filter((m) => m !== meal)))} />
           </li>
         ))}
+        {plan.length === 0 && <li className="text-label text-ink-muted">Nothing planned this week.</li>}
       </ul>
+      <div className="flex flex-col items-start gap-2 border-t border-line pt-4">
+        <ConfirmButton label="Delete collection" icon={<Trash2 />} prompt="Delete Sunday lunches?" onConfirm={() => wait(1200)} onUndo={() => wait(600)} />
+        <ConfirmButton label="Leave shared kitchen" prompt="Leave the Duarte family kitchen?" confirmLabel="Leave" pendingLabel="Leaving" doneLabel="Left" confirmMode="countdown" tone="neutral" />
+      </div>
     </div>
   );
 }
@@ -86,6 +91,8 @@ export interface ConfirmButtonProps extends Omit<ComponentProps<"div">, "childre
   countdown?: number;
   /** Text before the seconds in countdown mode, e.g. "Deleting in". The pending label and "in" by default. */
   countdownLabel?: string;
+  /** Replaces the words it announces itself, e.g. `{ cancelled: "Abgebrochen" }`. `{action}`, `{seconds}`, `{done}` and `{undo}` are filled in. */
+  labels?: Partial<ConfirmButtonLabels>;
   /** Runs on confirm, e.g. () => deleteProject(id). Return a promise to show the pending face; a rejection shows the error. */
   onConfirm?: () => unknown;
   /** Adds Undo to the result, e.g. () => restore(id). A promise shows a pending face while it runs. */
@@ -111,6 +118,27 @@ export interface ConfirmButtonProps extends Omit<ComponentProps<"div">, "childre
 }
 ```
 
+### Also exported
+
+```ts
+const confirmButtonLabels = {
+  /** After Undo ran. */
+  undone: "Undone",
+  /** After the question was backed out of. */
+  cancelled: "Cancelled",
+  /** After it finished, when Undo is offered. */
+  undoAvailable: "{done}. {undo} is available.",
+  /** When a hold was let go early; `{action}` is the confirm label in lower case. */
+  keepHolding: "Keep holding to {action}",
+  /** When the countdown starts; `{action}` is `countdownLabel`, or the pending label and "in". */
+  countdown: "{action} {seconds} seconds",
+  /** Joins the pending label and the seconds when there is no `countdownLabel`. */
+  pendingIn: "{pending} in",
+  /** How to confirm, read with the confirm button when `confirmMode` is "hold": "Press and hold". */
+  pressAndHold: "Press and hold",
+}
+```
+
 ### Types
 
 ```ts
@@ -121,6 +149,8 @@ export type ConfirmButtonState = "idle" | "confirming" | "pending" | "done" | "e
 export type ConfirmButtonMode = "press" | "hold" | "countdown";
 
 export type ConfirmButtonTone = "danger" | "neutral";
+
+export type ConfirmButtonLabels = typeof confirmButtonLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/confirm-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/confirm-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/confirm-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/confirm-button.tsx`.

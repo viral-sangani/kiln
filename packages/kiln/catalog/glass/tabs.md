@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from UI Stacks (MIT)
 Switches between sibling views in one spot, with a sliding indicator and optional counts.
 
 ```tsx
-import { Tabs } from "@kiln/ui/glass";
+import { Tabs } from "@kilnui/react/glass";
 ```
 
 Search words: tabs, tab bar, segmented navigation, views, tab list.
@@ -13,8 +13,8 @@ Search words: tabs, tab bar, segmented navigation, views, tab list.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { Tabs, type TabItem } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { Tabs, type TabItem } from "@kilnui/react/glass";
 import { Circle, CircleCheck, FileText } from "lucide-react";
 
 /* Tabs: the sections of a project page, each with its own panel. */
@@ -110,19 +110,24 @@ export default function TabsDemo() {
 `Tabs(props: TabsProps)`. Defaults: `variant = "underline"`, `size = "md"`, `layout = "hug"`, `className = ""`.
 
 ```ts
-export interface TabsProps {
+/** Other props, such as `style`, `id`, `data-*` and handlers, go on the root. */
+export interface TabsProps extends NativeDiv {
+  /** The tabs, in order. */
   items: TabItem[];
+  /** The selected tab's value, when you control it. */
   value?: string;
+  /** The tab selected at first when uncontrolled. Defaults to the first enabled tab. */
   defaultValue?: string;
+  /** Called with a tab's value when it is selected. */
   onValueChange?: (value: string) => void;
   /** Underline for page sections, pill for compact view switches, vertical for settings. */
   variant?: TabsVariant;
+  /** Tab height: sm 32 px, md 36 px. */
   size?: "sm" | "md";
   /** Hug keeps every tab at its natural width; stretch shares the width equally. */
   layout?: "hug" | "stretch";
-  /** Accessible name for the tab list, e.g. "Invoice sections". */
+  /** Accessible name for the tab list, e.g. "Record sections". */
   label?: string;
-  className?: string;
 }
 ```
 
@@ -132,16 +137,19 @@ export interface TabsProps {
 export type TabsVariant = "underline" | "pill" | "vertical";
 
 export interface TabItem {
+  /** Unique key, used in `value`, e.g. "scans". Any text: ids are built from the position. */
   value: string;
+  /** The tab's text, e.g. "Scans". */
   label: string;
   /** A glyph before the label (16 px reads best). */
   icon?: ReactNode;
   /** A small count after the label, e.g. 12. */
   count?: number | string;
+  /** Greys the tab out and skips it with the arrow keys. */
   disabled?: boolean;
   /** The panel for this tab. Leave it out when the view lives somewhere else. */
   content?: ReactNode;
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/tabs.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/navigation/tabs` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/navigation/tabs. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/tabs.tsx`.

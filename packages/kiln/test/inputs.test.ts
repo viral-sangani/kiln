@@ -2,6 +2,7 @@
 // The pure helpers behind the inputs track: arithmetic in a scrub field, shortcut strings, mention serialising,
 // signature export, colour parsing and the rich text editor's cleaning and Markdown converters.
 import { describe, expect, it } from "vitest";
+import { decimalsOf, parseLocaleNumber } from "../src/core/numbers.js";
 import { scrubInputEvaluate } from "../src/themes/porcelain/components/text-entry/scrub-input.js";
 import {
   shortcutRecorderFormat,
@@ -171,5 +172,33 @@ describe("rich text editor converters", () => {
     expect(richTextEditorNormalizeUrl("team@example.com")).toBe("mailto:team@example.com");
     expect(richTextEditorNormalizeUrl("/pricing")).toBe("/pricing");
     expect(richTextEditorNormalizeUrl("  ")).toBe("");
+  });
+});
+
+describe("parseLocaleNumber", () => {
+  it("reads each locale's own marks", () => {
+    expect(parseLocaleNumber("1,234.5", "en-US")).toBe(1234.5);
+    expect(parseLocaleNumber("1.234,5", "de-DE")).toBe(1234.5);
+    expect(parseLocaleNumber("1\u202f234,5", "fr-FR")).toBe(1234.5);
+    expect(parseLocaleNumber("2,75", "de-DE")).toBe(2.75);
+  });
+
+  it("keeps a minus, typographic or not, and ignores symbols and units around the number", () => {
+    expect(parseLocaleNumber("-50", "en-US")).toBe(-50);
+    expect(parseLocaleNumber("\u221212,5 %", "sv-SE")).toBe(-12.5);
+    expect(parseLocaleNumber("$1,250", "en-US")).toBe(1250);
+    expect(parseLocaleNumber("60%", "en-US")).toBe(60);
+  });
+
+  it("returns null for empty text, a lone sign or no number", () => {
+    expect(parseLocaleNumber("", "en-US")).toBeNull();
+    expect(parseLocaleNumber("-", "en-US")).toBeNull();
+    expect(parseLocaleNumber("abc", "en-US")).toBeNull();
+  });
+});
+
+describe("decimalsOf", () => {
+  it("counts a step's places, also in exponent form", () => {
+    expect([decimalsOf(1), decimalsOf(0.25), decimalsOf(0.01), decimalsOf(1e-7)]).toEqual([0, 2, 2, 7]);
   });
 });

@@ -22,6 +22,8 @@ import { useControllableState } from "../../../core/state.js";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { Button } from "../components/actions/button.js";
 import { IconButton } from "../components/actions/icon-button.js";
+import { useMergedRefs } from "../../../core/refs.js";
+import { isRtl, logicalKey } from "../../../core/controls.js";
 
 export type SiteHeaderVariant = "simple" | "centered" | "mega";
 
@@ -112,6 +114,8 @@ export interface SiteHeaderProps extends Omit<ComponentProps<"header">, "childre
   scrollThreshold?: number;
   /** Names the navigation landmark (default "Main"). */
   navLabel?: string;
+  /** Replaces the words the header writes itself, e.g. `{ openMenu: "Menü öffnen" }`. */
+  labels?: Partial<SiteHeaderLabels>;
 }
 
 /** Narrower than this (the header's own width), the links fold into a menu sheet. */
@@ -187,6 +191,16 @@ function Action({ action, kind, onNavigate, className = "" }: { action: SiteHead
  * section with an indicator that glides between links, opens mega menu panels whose content slides in from the side
  * you moved toward, and folds into a menu sheet when its own width is narrow.
  */
+/** Every word the header writes itself, for translation. */
+export interface SiteHeaderLabels {
+  /** Names the menu button while the sheet is closed: "Open menu". */
+  openMenu: string;
+  /** Names it while the sheet is open: "Close menu". */
+  closeMenu: string;
+}
+
+const DEFAULT_LABELS: SiteHeaderLabels = { openMenu: "Open menu", closeMenu: "Close menu" };
+
 export function SiteHeader({
   variant = "mega",
   brand,
@@ -201,16 +215,20 @@ export function SiteHeader({
   scrollContainer,
   scrollThreshold = 8,
   navLabel = "Main",
+  labels,
   className = "",
+  ref,
   ...rest
 }: SiteHeaderProps) {
   const id = useId();
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const [current, setCurrent] = useControllableState<string | null>(value, defaultValue ?? null, (next) => {
     if (next !== null) onValueChange?.(next);
   });
   const scrolled = useScrolledPast(scrollThreshold, scrollContainer);
   const rootRef = useRef<HTMLElement>(null);
+  const rootRefs = useMergedRefs(rootRef, ref);
   const narrow = useNarrowerThan(rootRef, COLLAPSE_BELOW);
   const [hovered, setHovered] = useState<string | null>(null);
   const [open, setOpen] = useState<{ value: string; direction: number } | null>(null);
@@ -358,7 +376,7 @@ export function SiteHeader({
     const index = all.indexOf(document.activeElement as HTMLElement);
     if (index < 0) return;
     event.preventDefault();
-    const next = (index + (event.key === "ArrowRight" ? 1 : -1) + all.length) % all.length;
+    const next = (index + (logicalKey(event.key, isRtl(event.currentTarget)) === "ArrowRight" ? 1 : -1) + all.length) % all.length;
     all[next]?.focus();
     if (open) {
       const item = items[next];
@@ -428,7 +446,7 @@ export function SiteHeader({
         closePanel();
         closeMenu();
       }}
-      className={`inline-flex min-w-0 items-center gap-2 rounded-control-sm py-1.5 pr-2 text-body-lg font-semibold leading-6 tracking-[-0.01em] text-ink [&_svg]:shrink-0 ${focusRing}`}
+      className={`inline-flex min-w-0 items-center gap-2 rounded-control-sm py-1.5 pe-2 text-body-lg font-semibold leading-6 tracking-[-0.01em] text-ink [&_svg]:shrink-0 ${focusRing}`}
     >
       {brand.mark}
       <span className="truncate">{brand.name}</span>
@@ -442,7 +460,7 @@ export function SiteHeader({
 
   return (
     <header
-      ref={rootRef}
+      ref={rootRefs}
       {...rest}
       data-variant={variant}
       data-solid={solid || undefined}
@@ -453,7 +471,7 @@ export function SiteHeader({
           <div className="flex min-w-0">{brandNode}</div>
 
           <LayoutGroup id={id}>
-            <nav ref={navRef} aria-label={navLabel} onKeyDown={onNavKeyDown} onPointerLeave={() => setHovered(null)} className={`min-w-0 @max-[759px]:hidden ${centered ? "" : "ml-4"}`}>
+            <nav ref={navRef} aria-label={navLabel} onKeyDown={onNavKeyDown} onPointerLeave={() => setHovered(null)} className={`min-w-0 @max-[759px]:hidden ${centered ? "" : "ms-4"}`}>
               <ul className={`m-0 flex list-none items-center gap-0.5 p-0 ${centered ? "rounded-full bg-inset p-[3px] shadow-[inset_0_0_0_1px_var(--kiln-line-soft)]" : ""}`}>
                 {items.map((item) => {
                   const isCurrent = current === item.value;
@@ -472,7 +490,7 @@ export function SiteHeader({
                           layoutId={`${id}-current`}
                           transition={glide}
                           aria-hidden
-                          className={centered ? "absolute inset-0 -z-10 rounded-full bg-panel shadow-button dark:bg-float" : `absolute bottom-1 left-3 h-0.5 rounded-full bg-signal ${withPanel ? "right-[30px]" : "right-3"}`}
+                          className={centered ? "absolute inset-0 -z-10 rounded-full bg-panel shadow-button dark:bg-float" : `absolute bottom-1 start-3 h-0.5 rounded-full bg-signal ${withPanel ? "end-[30px]" : "end-3"}`}
                         />
                       )}
                     </>
@@ -529,12 +547,12 @@ export function SiteHeader({
             </nav>
           </LayoutGroup>
 
-          <div className={`ml-auto flex items-center gap-2 ${centered ? "@min-[760px]:justify-self-end" : ""}`}>
+          <div className={`ms-auto flex items-center gap-2 ${centered ? "@min-[760px]:justify-self-end" : ""}`}>
             {secondaryAction && <Action action={secondaryAction} kind="secondary" onNavigate={(event) => actionNav(event, secondaryAction)} className="@max-[759px]:hidden" />}
             {primaryAction && <Action action={primaryAction} kind="primary" onNavigate={(event) => actionNav(event, primaryAction)} />}
             <IconButton
               ref={menuButtonRef}
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-label={menuOpen ? t.closeMenu : t.openMenu}
               aria-expanded={menuOpen}
               aria-controls={menuOpen ? sheetId : undefined}
               onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}
@@ -583,7 +601,7 @@ export function SiteHeader({
                               href={link.href}
                               data-panel-link=""
                               onClick={(event) => choose({ label: link.label, href: link.href, section: openItem.value }, event)}
-                              className={`flex size-full items-start gap-3 rounded-nested p-3 text-left transition-colors hover:bg-ink/[0.05] focus-visible:bg-ink/[0.05] ${insetRing}`}
+                              className={`flex size-full items-start gap-3 rounded-nested p-3 text-start transition-colors hover:bg-ink/[0.05] focus-visible:bg-ink/[0.05] ${insetRing}`}
                             >
                               {link.icon && <span className="mt-0.5 flex shrink-0 text-ink-muted [&_svg]:size-4">{link.icon}</span>}
                               <span className="grid min-w-0 gap-0.5">
@@ -599,7 +617,7 @@ export function SiteHeader({
                           href={openItem.feature.href}
                           data-panel-link=""
                           onClick={(event) => choose({ label: openItem.feature!.title, href: openItem.feature!.href, section: openItem.value }, event)}
-                          className={`group grid content-start gap-1.5 rounded-nested bg-inset p-2 pb-3 text-left ${insetRing}`}
+                          className={`group grid content-start gap-1.5 rounded-nested bg-inset p-2 pb-3 text-start ${insetRing}`}
                         >
                           {openItem.feature.image && (
                             <span className="relative mb-1 block aspect-[16/10] overflow-hidden rounded-control bg-rail">
@@ -608,7 +626,7 @@ export function SiteHeader({
                           )}
                           <span className="inline-flex items-center gap-1.5 px-1 text-body font-medium leading-5 text-ink">
                             {openItem.feature.title}
-                            <ArrowRight aria-hidden size={14} strokeWidth={2} className="text-ink-faint transition-transform duration-150 motion-safe:group-hover:translate-x-0.5" />
+                            <ArrowRight aria-hidden size={14} strokeWidth={2} className="text-ink-faint transition-transform duration-150 motion-safe:group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:motion-safe:group-hover:-translate-x-0.5" />
                           </span>
                           {openItem.feature.description && <span className="px-1 text-label leading-5 text-ink-muted">{openItem.feature.description}</span>}
                         </SiteLink>
@@ -652,7 +670,7 @@ export function SiteHeader({
                     const group = hasPanel(item);
                     const isExpanded = expanded === item.value;
                     const groupId = `${id}-group-${index}`;
-                    const row = `flex min-h-13 w-full items-center justify-between gap-3 px-1 text-left text-lead font-medium leading-6 text-ink ${insetRing}`;
+                    const row = `flex min-h-13 w-full items-center justify-between gap-3 px-1 text-start text-lead font-medium leading-6 text-ink ${insetRing}`;
                     return (
                       <motion.li
                         key={item.value}
@@ -684,7 +702,7 @@ export function SiteHeader({
                                         <SiteLink
                                           href={link.href}
                                           onClick={(event) => choose({ label: link.label, href: link.href, section: item.value }, event)}
-                                          className={`flex min-h-11 w-full items-center gap-3 rounded-control px-2 text-left text-body leading-5 text-ink-muted active:bg-ink/[0.05] active:text-ink [&_svg]:size-4 [&_svg]:shrink-0 ${insetRing}`}
+                                          className={`flex min-h-11 w-full items-center gap-3 rounded-control px-2 text-start text-body leading-5 text-ink-muted active:bg-ink/[0.05] active:text-ink [&_svg]:size-4 [&_svg]:shrink-0 ${insetRing}`}
                                         >
                                           {link.icon}
                                           <span>{link.label}</span>

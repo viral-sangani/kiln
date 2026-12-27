@@ -2,10 +2,10 @@
 
 Porcelain theme · Actions · component · ported from beUI (MIT)
 
-A vote toggle with a count, stacked for launch lists or as a pill, that floats a +1 when pressed.
+One vote up for ranking a list, with its count, stacked or as a pill.
 
 ```tsx
-import { UpvoteButton } from "@kiln/ui/porcelain";
+import { UpvoteButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: vote button, upvote, like count, launch list, product hunt style, voting, score.
@@ -15,30 +15,30 @@ Search words: vote button, upvote, like count, launch list, product hunt style, 
 ```tsx
 "use client";
 
-import { UpvoteButton } from "@kiln/ui/porcelain";
+import { UpvoteButton } from "@kilnui/react/porcelain";
 
-// ─── Upvote button ──────────────────────────────────────────────────────────────────────────────
-const LAUNCHES = [
-  { id: "l1", name: "Tidewater", tagline: "Shared inboxes for small support teams", votes: 412 },
-  { id: "l2", name: "Quillpad", tagline: "A notes app that drafts your standup", votes: 287 },
+const REQUESTS = [
+  { id: "r1", name: "A dairy-free gratin", detail: "Asked by 3 readers this week", votes: 412 },
+  { id: "r2", name: "Pressure-cooker dal", detail: "Most asked in Weeknights", votes: 287 },
+  { id: "r3", name: "Sourdough without a scale", detail: "New", votes: 64 },
 ];
 
 export default function UpvoteButtonDemo() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
+    <section className="flex w-full max-w-sm flex-col gap-3">
+      <h3 className="text-body font-medium text-ink">What should we test next?</h3>
       <ul className="flex flex-col gap-2">
-        {LAUNCHES.map((launch) => (
-          <li key={launch.id} className="flex items-center gap-3 rounded-panel bg-panel p-3 shadow-resting">
+        {REQUESTS.map((r) => (
+          <li key={r.id} className="flex items-center gap-3 rounded-panel bg-panel p-3 shadow-resting">
             <div className="min-w-0 flex-1">
-              <p className="text-body font-medium leading-5 text-ink">{launch.name}</p>
-              <p className="truncate text-caption text-ink-muted">{launch.tagline}</p>
+              <p className="text-body font-medium leading-5 text-ink">{r.name}</p>
+              <p className="truncate text-caption text-ink-muted">{r.detail}</p>
             </div>
-            <UpvoteButton count={launch.votes} aria-label={`Upvote ${launch.name}`} describeCount={(n) => `${n} votes`} />
+            <UpvoteButton count={r.votes} aria-label={`Vote for ${r.name}`} describeCount={(n) => `${n} votes`} />
           </li>
         ))}
       </ul>
-      <UpvoteButton orientation="horizontal" count={18} defaultVoted aria-label="Upvote comment" className="self-start" />
-    </div>
+    </section>
   );
 }
 ```
@@ -51,7 +51,7 @@ A vote toggle where the vote rises through the button: it fills with colour from
 the top as a filled one rises in, a +1 floats away and the count rolls up. Taking the vote back drains the fill and
 runs it all downward. With reduced motion the fill and arrow change in place.
 
-`UpvoteButton(props: UpvoteButtonProps)`. Defaults: `defaultVoted = false`, `orientation = "vertical"`, `formatCount = microActionsFormatCount`, `` describeCount = (n) => `${microActionsFormatCount(n)} ${n === 1 ? "vote" : "votes"}` ``, `"aria-label" = "Upvote"`, `type = "button"`, `className = ""`.
+`UpvoteButton(props: UpvoteButtonProps)`. Defaults: `defaultVoted = false`, `orientation = "vertical"`, `locale = "en-US"`, `formatCount = (n: number) => microActionsFormatCount(n, locale)`, `` describeCount = (n) => `${microActionsFormatCount(n, locale)} ${n === 1 ? "vote" : "votes"}` ``, `"aria-label" = "Upvote"`, `type = "button"`, `className = ""`.
 
 ```ts
 export interface UpvoteButtonProps extends NativeButton {
@@ -65,6 +65,8 @@ export interface UpvoteButtonProps extends NativeButton {
   count: number;
   /** Vertical stacks the arrow over the count, as on a launch list; horizontal is a 36 px pill for a row. */
   orientation?: UpvoteButtonOrientation;
+  /** The locale numbers are written in, e.g. "de-DE". Default "en-US", so a page built on a server matches. */
+  locale?: string;
   /** Turns the count into text, e.g. `(n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))`. Default: 1,284. */
   formatCount?: (count: number) => string;
   /** Reads the count to screen readers as the button's description, e.g. `(n) => `${n} votes``. */
@@ -80,4 +82,4 @@ export interface UpvoteButtonProps extends NativeButton {
 export type UpvoteButtonOrientation = "vertical" | "horizontal";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/upvote-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/upvote-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/upvote-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/upvote-button.tsx`.

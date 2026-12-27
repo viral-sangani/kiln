@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from Arc (MIT)
 A small WYSIWYG editor with a formatting toolbar, Markdown shortcuts and clean HTML or Markdown output.
 
 ```tsx
-import { RichTextEditor, richTextEditorNormalizeUrl, richTextEditorFromMarkdown, richTextEditorToMarkdown, richTextEditorSanitize } from "@kiln/ui/glass";
+import { RichTextEditor } from "@kilnui/react/glass";
 ```
 
 Search words: WYSIWYG, text editor, contenteditable, formatting toolbar, markdown editor, rich text.
@@ -13,29 +13,29 @@ Search words: WYSIWYG, text editor, contenteditable, formatting toolbar, markdow
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { RichTextEditor } from "@kiln/ui/glass";
+import { RichTextEditor } from "@kilnui/react/glass";
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-const RELEASE_NOTES = `## What's new
+const SERVICE_NOTES = `## Repair R-4821, Surly Long Haul Trucker
 
-Shared views now **sync in real time**, and comments can _mention_ teammates.
+Drivetrain was **badly worn**: chain at 0.75 % stretch, cassette _skipping_ on the 15.
 
-- Search is twice as fast
-- Every tool has a keyboard shortcut`;
+- Replaced chain and cassette
+- Bled the rear brake, new pads front and rear`;
 
 export default function RichTextEditorDemo() {
   const [saved, setSaved] = useState<{ words: number; markdown: number } | null>(null);
   return (
     <div className="flex w-full flex-col gap-2">
       <RichTextEditor
-        label="Release notes"
-        defaultMarkdown={RELEASE_NOTES}
-        placeholder="Write the update"
+        label="Service notes"
+        defaultMarkdown={SERVICE_NOTES}
+        placeholder="What was done to the bike"
         minRows={7}
         hint="Markdown works as you type: **bold**, - list, # heading."
         onValueChange={(_, details) => setSaved({ words: details.text.split(/\s+/).filter(Boolean).length, markdown: details.markdown.length })}
@@ -86,6 +86,14 @@ export interface RichTextEditorProps extends NativeDiv {
   minRows?: number;
   /** Imperative actions: focus, undo, redo, setMarkdown and clear. */
   actionsRef?: Ref<RichTextEditorActions>;
+  /** The name the clean HTML posts under, e.g. "notes". */
+  name?: string;
+  /** The id of the form it posts with, when it sits outside it. */
+  form?: string;
+  /** Every word the editor writes itself, e.g. `{ bold: "Gras", formatting: "Mise en forme" }`. */
+  labels?: Partial<RichTextEditorLabels>;
+  /** Stops the form from sending while the editor is empty. */
+  required?: boolean;
   /** Classes for the wrapper. */
   className?: string;
 }
@@ -135,6 +143,76 @@ export interface RichTextEditorActions {
   setMarkdown: (markdown: string) => void;
   clear: () => void;
 }
+
+/** Every word RichTextEditor writes itself. `{tool}` is filled in. */
+export interface RichTextEditorLabels {
+  // Toolbar buttons, by tool
+  /** "Bold" */
+  bold: string;
+  /** "Italic" */
+  italic: string;
+  /** "Strikethrough" */
+  strike: string;
+  /** "Inline code" */
+  code: string;
+  /** "Link" */
+  link: string;
+  /** "Heading 1" */
+  h1: string;
+  /** "Heading 2" */
+  h2: string;
+  /** "Bulleted list" */
+  ul: string;
+  /** "Numbered list" */
+  ol: string;
+  /** "Quote" */
+  blockquote: string;
+  /** "Edit link": the link button while the selection is in a link. */
+  editLink: string;
+  /** "Formatting": the toolbar's name. */
+  formatting: string;
+  /** "Ctrl": the key cap for Control in shortcuts, away from Apple devices. */
+  keyControl: string;
+  /** "Shift": the key cap for Shift, away from Apple devices. */
+  keyShift: string;
+  /** "Alt": the key cap for Alt, away from Apple devices. */
+  keyAlt: string;
+
+  // The link form
+  /** "Back to formatting" */
+  backToFormatting: string;
+  /** "Paste or type a link": the address field's placeholder. */
+  linkPlaceholder: string;
+  /** "Link address": the address field's name. */
+  linkAddress: string;
+  /** "Remove link" */
+  removeLink: string;
+  /** "Apply link" */
+  applyLink: string;
+
+  /** "Editor": the editing area's name without a `label` or `aria-label`. */
+  editor: string;
+
+  // Announcements
+  /** "Undone" */
+  undone: string;
+  /** "Redone" */
+  redone: string;
+  /** "{tool} on": after a block tool is turned on, e.g. "Quote on". */
+  toolOn: string;
+  /** "{tool} off" */
+  toolOff: string;
+  /** "Select text to link": the link button with nothing selected. */
+  selectToLink: string;
+  /** "Link added" */
+  linkAdded: string;
+  /** "Link removed" */
+  linkRemoved: string;
+  /** "That address can't be linked" */
+  linkRefused: string;
+  /** "Formatted": after a Markdown shortcut turns into formatting. */
+  formatted: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/rich-text-editor.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/text-entry/rich-text-editor` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/text-entry/rich-text-editor. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/rich-text-editor.tsx`.

@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
 One cell per character for a one-time code, with paste support, a split layout and a shake when it is wrong.
 
 ```tsx
-import { OtpInput } from "@kiln/ui/porcelain";
+import { OtpInput } from "@kilnui/react/porcelain";
 ```
 
 Search words: OTP, verification code, 2FA, PIN, one-time password, code input.
@@ -15,7 +15,7 @@ Search words: OTP, verification code, 2FA, PIN, one-time password, code input.
 ```tsx
 "use client";
 
-import { OtpInput } from "@kiln/ui/porcelain";
+import { OtpInput } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const DEMO_CODE = "428193";
@@ -35,10 +35,10 @@ export default function OtpInputDemo() {
         }}
         onComplete={(c) => setResult(c === DEMO_CODE ? "verified" : "wrong")}
         error={result === "wrong" ? "That code didn’t match. Try again." : undefined}
-        hint="Sent by text to the number ending 0132."
+        hint="We texted it to the number ending 4567, to confirm the pickup."
       />
       <p role="status" className={`text-label ${result === "verified" ? "text-positive-ink" : "text-ink-muted"}`}>
-        {result === "verified" ? "Verified. Signing you in…" : `Demo code: ${DEMO_CODE}`}
+        {result === "verified" ? "Verified. Your bike is at the counter." : `Demo code: ${DEMO_CODE}`}
       </p>
     </div>
   );
@@ -49,10 +49,10 @@ export default function OtpInputDemo() {
 
 ### OtpInput
 
-`OtpInput(props: OtpInputProps)`. Defaults: `length = 6`, `defaultValue = ""`, `mode = "numeric"`, `split = false`, `mask = false`, `disabled = false`, `autoFocus = false`, `"aria-label" = "Verification code"`, `className = ""`.
+`OtpInput(props: OtpInputProps)`. Defaults: `length = 6`, `defaultValue = ""`, `mode = "numeric"`, `split = false`, `mask = false`, `disabled = false`, `autoFocus = false`, `size = "xl"`, `className = ""`.
 
 ```ts
-export interface OtpInputProps {
+export interface OtpInputProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
   /** Number of cells. */
   length?: number;
   value?: string;
@@ -73,10 +73,29 @@ export interface OtpInputProps {
   error?: ReactNode;
   disabled?: boolean;
   autoFocus?: boolean;
-  /** Form field name; a hidden input carries the joined code. */
+  /** The name the joined code posts under, e.g. "code". Nothing posts while disabled. */
   name?: string;
+  /** The id of the form it posts with, when it sits outside it. */
+  form?: string;
+  /** Stops the form from sending until every cell is filled. */
+  required?: boolean;
+  /** The cells' height, as Input's sizes. Default xl (48 px). */
+  size?: OtpInputSize;
+  /** Replace any word, e.g. for another language. */
+  labels?: Partial<OtpInputLabels>;
   "aria-label"?: string;
   className?: string;
+}
+```
+
+### Also exported
+
+```ts
+/** Every word the field says. `{index}` and `{length}` are filled in. */
+const otpInputLabels = {
+  /** Names the group when there is no label or `aria-label`. */
+  group: "Verification code",
+  cell: "Character {index} of {length}",
 }
 ```
 
@@ -84,6 +103,11 @@ export interface OtpInputProps {
 
 ```ts
 export type OtpInputMode = "numeric" | "alphanumeric";
+
+/** The cells' height: 32, 36, 40 or 48 px, as Input's sizes. */
+export type OtpInputSize = "sm" | "md" | "lg" | "xl";
+
+export type OtpInputLabels = typeof otpInputLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/otp-input.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/text-entry/otp-input` in the playground.
+Live demo: https://kiln.sidemaxx.ing/text-entry/otp-input. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/otp-input.tsx`.

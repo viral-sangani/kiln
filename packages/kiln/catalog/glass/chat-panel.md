@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · original Kiln work
 A complete AI chat: a header with the model and New chat, suggested prompts when empty, the streaming conversation and the message box, as a sidebar or a full pane.
 
 ```tsx
-import { ChatPanel } from "@kiln/ui/glass/blocks";
+import { ChatPanel } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: AI chat, chatbot, assistant panel, copilot sidebar, chat UI, conversation, ChatGPT style, AI sidebar, chat app.
@@ -13,14 +13,13 @@ Search words: AI chat, chatbot, assistant panel, copilot sidebar, chat UI, conve
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { useState } from "react";
-import type { MessageFeedback, PromptInputModel, PromptInputStatus } from "@kiln/ui/glass";
-import { ChatPanel, type ChatPanelMessage, type ChatPanelSuggestion } from "@kiln/ui/glass/blocks";
+import { useEffect, useRef, useState } from "react";
+import type { MessageFeedback, PromptInputModel, PromptInputStatus } from "@kilnui/react/glass";
+import { ChatPanel, type ChatPanelMessage, type ChatPanelSuggestion } from "@kilnui/react/glass/blocks";
 import { CalendarClock, ChartLine, Mail } from "lucide-react";
-import { useEffect, useRef } from "react";
 
 // A scripted assistant stands in for a model: it thinks for a moment, then streams a canned reply. In an app, the
 // messages and status come from your chat hook (useChat or similar) and ChatPanel only draws them.
@@ -31,7 +30,7 @@ const CHAT_MODELS: PromptInputModel[] = [
 
 const CHAT_SUGGESTIONS: ChatPanelSuggestion[] = [
   { prompt: "Summarize this week's signups", description: "Trends and the biggest changes", icon: <ChartLine /> },
-  { prompt: "Draft a renewal email for Northwind", description: "Friendly, under 120 words", icon: <Mail /> },
+  { prompt: "Draft a renewal email for Brightwater", description: "Friendly, under 120 words", icon: <Mail /> },
   { prompt: "When is the next billing run?", description: "Dates and what it includes", icon: <CalendarClock /> },
 ];
 
@@ -40,8 +39,8 @@ const CHAT_REPLIES: Record<string, { thought: string; text: string }> = {
     thought: "Signups: 612 this week against 540 last week.\nThe jump is on Tuesday and Wednesday, right after the pricing page update.",
     text: "Signups rose **13%** this week: 612 against 540.\n\n- Tuesday and Wednesday did most of it, after the pricing page update\n- Team plan trials doubled, from 38 to 77\n- Mobile signups dipped slightly, to 21%\n\nWant a chart of the daily numbers?",
   },
-  "Draft a renewal email for Northwind": {
-    thought: "Northwind renews on January 4 on the Business plan.\nKeep it short and mention the new audit log they asked about.",
+  "Draft a renewal email for Brightwater": {
+    thought: "Brightwater renews on January 4 on the Business plan.\nKeep it short and mention the new audit log they asked about.",
     text: "Here's a draft:\n\nHi Priya,\n\nYour Business plan renews on **January 4**. Nothing changes on your side, and the audit log your team asked for is now live under Settings → Security.\n\nIf you'd like to adjust seats before the renewal, just reply here.\n\nThanks,\nSam",
   },
 };
@@ -144,7 +143,7 @@ export default function ChatPanelDemo() {
 `ChatPanel(props: ChatPanelProps)`. Defaults: `status = "ready"`, `emptyTitle = "How can I help?"`, `allowAttachments = true`, `assistantName = "Assistant"`, `variant = "pane"`, `title = "Assistant"`, `headingLevel = 2`, `className = ""`.
 
 ```ts
-export interface ChatPanelProps {
+export interface ChatPanelProps extends Omit<ComponentProps<"section">, "action" | "placeholder" | "title"> {
   /** The conversation, oldest first. */
   messages: ChatPanelMessage[];
   /** The chat's state, e.g. from the AI SDK's `useChat`. "submitted" and "streaming" show Stop and mark the list busy. */
@@ -201,7 +200,12 @@ export interface ChatPanelProps {
   action?: ReactNode;
   /** Heading level for the title (default 2). */
   headingLevel?: HeadingLevel;
-  className?: string;
+  /** Replaces the words the panel writes itself, e.g. `{ newChat: "Neuer Chat" }`. */
+  labels?: Partial<ChatPanelLabels>;
+  /** Replaces each message's own words, e.g. `{ copy: "Kopieren" }`. */
+  messageLabels?: Partial<MessageLabels>;
+  /** Replaces the prompt's own words, e.g. `{ send: "Senden" }`. */
+  promptLabels?: Partial<PromptInputLabels>;
 }
 ```
 
@@ -245,6 +249,18 @@ export interface ChatPanelSuggestion {
   /** A 16 px glyph on the card. */
   icon?: ReactNode;
 }
+
+/** Every word the panel writes itself, for translation. */
+export interface ChatPanelLabels {
+  /** Names the button that starts over: "New chat". */
+  newChat: string;
+  /** Names the suggestions: "Suggestions". */
+  suggestions: string;
+  /** Names the conversation when `title` is a string: "Conversation with {title}". */
+  conversationWith: string;
+  /** Names it otherwise: "Conversation". */
+  conversation: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/chat-panel.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/chat-panel` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/chat-panel. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/chat-panel.tsx`.

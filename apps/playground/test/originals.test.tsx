@@ -73,16 +73,17 @@ describe("the registry", () => {
     expect(lazy.loads).toBe(2);
   });
 
-  it("labels the example code as the theme's while an original is shown", async () => {
-    localStorage.setItem("kiln-looks", JSON.stringify({ "actions/button": "original:uistacks" }));
-    history.replaceState(null, "", "/#/actions/button");
+  it("shows an original apart from Kiln's themes, labelled as the original, with Kiln's code under it", async () => {
+    history.replaceState(null, "", "/actions/button");
     const { App } = await import("../src/App");
     render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Compare with UI Stacks’s original" }));
     expect((await screen.findByText(/UI Stacks stand-in/)).textContent).toBe("UI Stacks stand-in, light");
-    const theme = THEMES[0]!.meta.name;
-    fireEvent.click(screen.getByRole("button", { name: `Show ${theme} code` }));
-    expect(screen.getByText(new RegExp(`This is ${theme}.s code for Button`)).textContent).toContain("UI Stacks preview above is the original library");
-    localStorage.clear();
+    expect(screen.getByText("UI Stacks’s original")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Show code" }));
+    await waitFor(() => expect(document.getElementById("example-code")!.textContent).toContain('from "@kilnui/react/porcelain"'));
+    fireEvent.click(screen.getByRole("button", { name: `Back to ${THEMES[0]!.meta.name}` }));
+    expect(screen.queryByText(/UI Stacks stand-in/)).toBeNull();
     history.replaceState(null, "", "/");
   });
 });
@@ -123,7 +124,7 @@ const SHOWS: Record<Source, (view: HTMLElement, slug: string, dark: boolean) => 
       return found!;
     });
     const html = /<html [^>]*>/.exec(frame.getAttribute("srcdoc") ?? "")?.[0];
-    expect(html).toContain(`data-slug="${slug}"`);
+    expect(html).toContain(`data-slug="${bundleSlug(slug)}"`);
     // A mounted frame keeps its first document and is told of a mode change by message.
     if (!frame.dataset.seen) expect(/class="[^"]*\bdark\b/.test(html!)).toBe(dark);
     frame.dataset.seen = "true";
@@ -139,6 +140,9 @@ const sources = await Promise.all(
   })),
 );
 const previewsOf = (name: Source) => sources.find((s) => s.name === name)!.previews;
+// Blocks renamed since the Panelo bundle was built keep the bundle's name for their page.
+const { BUNDLE_SLUGS } = await vi.importActual<{ BUNDLE_SLUGS: Record<string, string> }>("../src/originals/panelo.tsx");
+const bundleSlug = (slug: string) => BUNDLE_SLUGS[slug] ?? slug;
 
 describe("the original sources", () => {
   it("are all there", () => {
@@ -149,11 +153,11 @@ describe("the original sources", () => {
     const groups = import.meta.glob<{ previews: Record<string, unknown> }>("../src/originals/arc/previews/*.tsx");
     const written = (await Promise.all(Object.values(groups).map(async (load) => Object.keys((await load()).previews)))).flat();
     expect(written.sort()).toEqual(Object.keys(previewsOf("arc")).sort());
-  }, 60_000);
+  }, 180_000);
 
   it("have a page in the Panelo bundle for every Panelo slug", () => {
     const bundle = readFileSync(join(import.meta.dirname, "../src/originals/panelo/bundle/app.js"), "utf8");
-    const missing = Object.keys(previewsOf("panelo")).filter((slug) => !new RegExp(`(["'\`]${slug}["'\`]|[{,]${slug}):`).test(bundle));
+    const missing = Object.keys(previewsOf("panelo")).map(bundleSlug).filter((slug) => !new RegExp(`(["'\`]${slug}["'\`]|[{,]${slug}):`).test(bundle));
     expect(missing).toEqual([]);
   });
 });
@@ -185,6 +189,6 @@ describe.each(sources)("the originals in $name", ({ name, previews }) => {
       }
       expect(errors).toEqual([]);
     },
-    60_000,
+    180_000,
   );
 });

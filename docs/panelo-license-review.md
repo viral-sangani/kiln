@@ -33,7 +33,7 @@ The free tier has no further restrictions, so it is fine in a public repository.
 
 ## The playground's Panelo previews
 
-The playground's component pages can show Panelo's own free items next to Kiln's ports, under the Panelo look. The items come from the Base UI edition at commit e619cf0 under MIT. `apps/playground/src/originals/panelo/build.mjs` compiles them into `panelo/bundle`. The licences of everything in that bundle are in `bundle/LICENSES.txt`, and `panelo.tsx` carries the attribution header. The logos, photos and Transitions.dev snippet are left out, and stand-ins replace them. Each preview runs in a sandboxed frame with no network access. The bundle (about 1.8 MB) loads only when a Panelo preview is shown, and it ships only in the playground, never in `@kiln/ui`. The code panel beside a preview always shows Kiln's code, labelled with Kiln's theme, never Panelo's.
+The playground's component pages can show Panelo's own free items next to Kiln's ports, under the Panelo look. The items come from the Base UI edition at commit e619cf0 under MIT. `apps/playground/src/originals/panelo/build.mjs` compiles them into `panelo/bundle`. The licences of everything in that bundle are in `bundle/LICENSES.txt`, and `panelo.tsx` carries the attribution header. The logos, photos and Transitions.dev snippet are left out, and stand-ins replace them. Each preview runs in a sandboxed frame with no network access. The bundle (about 1.8 MB) loads only when a Panelo preview is shown, and it ships only in the playground, never in `@kilnui/react`. The code panel beside a preview always shows Kiln's code, labelled with Kiln's theme, never Panelo's.
 
 ## Sources
 

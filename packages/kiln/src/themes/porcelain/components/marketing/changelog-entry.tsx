@@ -1,12 +1,13 @@
 /*!
  * Kiln · Porcelain · Changelog entry
- * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/changelog-entry.tsx @ 71248f2.
+ * Based on UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/changelog-entry.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Rewritten for Kiln: native props on the root; the tags and Read more in one `labels` object.
  */
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -14,24 +15,40 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 export type ChangeKind = "new" | "improved" | "fixed";
 
 export interface ChangeItem {
+  /** Which tag it gets: New, Improved or Fixed. */
   kind: ChangeKind;
+  /** One line about the change. */
   text: ReactNode;
 }
 
 export interface ChangelogAuthor {
+  /** Who wrote the notes. */
   name: string;
-  /** e.g. "Design engineer". */
+  /** What they do, e.g. "Head baker". */
   role?: string;
   /** A photo; without it the circle shows the first letter of the name. */
   avatar?: string;
 }
 
-export interface ChangelogEntryProps {
-  /** e.g. "v1.16". */
+/** Every word the entry writes itself. */
+export const changelogEntryLabels = {
+  new: "New",
+  improved: "Improved",
+  fixed: "Fixed",
+  readMore: "Read more",
+  readLess: "Show less",
+};
+
+export type ChangelogEntryLabels = typeof changelogEntryLabels;
+
+export interface ChangelogEntryProps extends Omit<ComponentProps<"article">, "title"> {
+  /** The release, e.g. "v1.16" or "Spring menu". */
   version: string;
   /** Shown as written, e.g. "Nov 12". Pass `dateTime` for the machine-readable date. */
   date: string;
+  /** The machine-readable date, e.g. "2026-11-12". */
   dateTime?: string;
+  /** What the release is about, in a few words. */
   title: ReactNode;
   /** The short paragraph under the title. */
   description?: ReactNode;
@@ -41,22 +58,21 @@ export interface ChangelogEntryProps {
   details?: ReactNode;
   /** Controlled open state of the details. */
   open?: boolean;
+  /** Details open at first, when the entry controls itself. */
   defaultOpen?: boolean;
+  /** Called when Read more or Show less is pressed. */
   onOpenChange?: (open: boolean) => void;
-  readMoreLabel?: string;
-  readLessLabel?: string;
+  /** Who wrote the notes, shown at the foot. */
   author?: ChangelogAuthor;
   /** Heading level of the title, to fit the page outline. Default 3. */
   headingLevel?: 2 | 3 | 4;
-  /** Tag text per kind. */
-  kindLabels?: Partial<Record<ChangeKind, string>>;
-  className?: string;
+  /** Replace any built-in word: the tags and Read more / Show less. */
+  labels?: Partial<ChangelogEntryLabels>;
 }
 
 const spring = { type: "spring", stiffness: 380, damping: 38 } as const;
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
 const outline = "shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_14%,transparent)]";
-const LABELS: Record<ChangeKind, string> = { new: "New", improved: "Improved", fixed: "Fixed" };
 
 /**
  * One release in a product changelog: version and date, title, a short paragraph, the list of changes with a small
@@ -73,12 +89,11 @@ export function ChangelogEntry({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
-  readMoreLabel = "Read more",
-  readLessLabel = "Show less",
   author,
   headingLevel = 3,
-  kindLabels,
+  labels: labelsProp,
   className = "",
+  ...rest
 }: ChangelogEntryProps) {
   const reduce = useReduceMotion();
   const id = useId();
@@ -89,10 +104,10 @@ export function ChangelogEntry({
     onOpenChange?.(v);
   };
   const H = `h${headingLevel}` as "h2" | "h3" | "h4";
-  const labels = { ...LABELS, ...kindLabels };
+  const labels = { ...changelogEntryLabels, ...labelsProp };
 
   return (
-    <article aria-labelledby={`${id}-title`} className={`w-full max-w-[640px] ${className}`}>
+    <article aria-labelledby={`${id}-title`} {...rest} className={`w-full max-w-[640px] ${className}`}>
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-label leading-5 text-ink-muted">
         <span className={`rounded-full px-2 py-0.5 font-mono text-caption leading-4 text-ink ${outline}`}>{version}</span>
         <time dateTime={dateTime}>{date}</time>
@@ -141,9 +156,9 @@ export function ChangelogEntry({
             aria-expanded={open}
             aria-controls={open ? `${id}-details` : undefined}
             onClick={() => setOpen(!open)}
-            className={`mt-3 -ml-1 inline-flex h-8 items-center gap-1 rounded-full px-1 text-body font-medium text-ink ${focusRing}`}
+            className={`mt-3 -ms-1 inline-flex h-8 items-center gap-1 rounded-full px-1 text-body font-medium text-ink ${focusRing}`}
           >
-            {open ? readLessLabel : readMoreLabel}
+            {open ? labels.readLess : labels.readMore}
             <motion.span initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring} className="grid size-4 place-items-center text-ink-muted">
               <ChevronDown size={16} strokeWidth={1.5} aria-hidden />
             </motion.span>

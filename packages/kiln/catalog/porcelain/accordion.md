@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from UI Stacks (MIT)
 Stacked headers that open to show their content, one at a time or several together.
 
 ```tsx
-import { Accordion } from "@kiln/ui/porcelain";
+import { Accordion } from "@kilnui/react/porcelain";
 ```
 
 Search words: accordion, collapsible, FAQ, disclosure, expand collapse, details, bouncy accordion, split accordion.
@@ -22,7 +22,7 @@ import {
   type AccordionItem,
   type AccordionVariant,
   type SegmentedControlOption,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Accordion: a billing FAQ where several answers can stay open, with expand and collapse all, as one contained card
@@ -117,4 +117,4 @@ export interface AccordionItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/accordion.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/navigation/accordion` in the playground.
+Live demo: https://kiln.sidemaxx.ing/navigation/accordion. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/accordion.tsx`.

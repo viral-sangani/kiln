@@ -1,19 +1,22 @@
 /*!
  * Kiln · Porcelain · Empty state
- * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/feedback/empty-state.tsx @ 71248f2.
+ * Based on UI Stacks (https://github.com/nazmijavier/uistacks), components/feedback/empty-state.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Rewritten for Kiln: native props on the root; text-start for right-to-left pages.
  */
 "use client";
 
-import { useId, type ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 
 export type EmptyStateVariant = "first-use" | "no-results" | "error";
 
 export interface EmptyStateAction {
+  /** The button's words. */
   label: string;
+  /** Runs on click. */
   onClick?: () => void;
   /** Renders the action as a link. */
   href?: string;
@@ -23,11 +26,12 @@ export interface EmptyStateAction {
   loading?: boolean;
 }
 
-export interface EmptyStateProps {
+export interface EmptyStateProps extends Omit<ComponentProps<"div">, "title" | "children"> {
   /** First use invites the first action, no results offers a way out of the filter, error offers Retry. */
   variant?: EmptyStateVariant;
   /** A small pill above the title, e.g. "0 of 312 match" or "Error 503". Error turns it red. */
   meta?: ReactNode;
+  /** What is empty, in a few words: "No orders yet". */
   title: ReactNode;
   /** One line that says why it is empty and what happens next. */
   description?: ReactNode;
@@ -39,10 +43,10 @@ export interface EmptyStateProps {
   align?: "center" | "start";
   /** Heading element for the title, to fit the page outline. */
   headingAs?: "h2" | "h3" | "h4";
+  /** sm for a card or sidebar, md for a panel or page. */
   size?: "sm" | "md";
   /** Extra content under the actions, such as a help link. */
   children?: ReactNode;
-  className?: string;
 }
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
@@ -61,27 +65,20 @@ const AI_GROUPS: [number, number][][] = [
 const AI_KEYFRAMES =
   "@keyframes ai-loader-0{0%,17.5%{opacity:1}25%,92.5%{opacity:0}100%{opacity:1}}@keyframes ai-loader-1{0%,17.5%{opacity:0}25%,42.5%{opacity:1}50%,100%{opacity:0}}@keyframes ai-loader-2{0%,42.5%{opacity:0}50%,67.5%{opacity:1}75%,100%{opacity:0}}@keyframes ai-loader-3{0%,67.5%{opacity:0}75%,92.5%{opacity:1}100%{opacity:0}}";
 function AiLoader({ reduce, size = 16 }: { reduce: boolean; size?: number }) {
-  const gid = `${useId().replace(/[^\w-]/g, "")}-ai`;
   return (
     <svg aria-hidden width={size} height={size} viewBox="0 0 20 20" className="shrink-0">
-      <defs>
-        <linearGradient id={gid} x1="0" y1="0" x2="20" y2="20" gradientUnits="userSpaceOnUse">
-          <stop style={{ stopColor: "var(--kiln-ai)" }} />
-          <stop offset="1" style={{ stopColor: "var(--kiln-signal)" }} />
-        </linearGradient>
-      </defs>
       {!reduce && <style>{AI_KEYFRAMES}</style>}
       <g fill="currentColor" className="opacity-[0.12] dark:opacity-10">
         {AI_DOTS.flatMap((y) => AI_DOTS.map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r={1.5} />))}
       </g>
       {AI_GROUPS.map((g, i) => (
-        <g key={i} fill={`url(#${gid})`} opacity={i ? 0 : 1} style={reduce ? undefined : { animation: `ai-loader-${i} 0.8s linear infinite` }}>
+        <g key={i} fill="currentColor" opacity={i ? 0 : 1} style={reduce ? undefined : { animation: `ai-loader-${i} 0.8s linear infinite` }}>
           {g.map(([r, c]) => (
             <circle key={`${r}-${c}`} cx={AI_DOTS[c]} cy={AI_DOTS[r]} r={1.5} />
           ))}
         </g>
       ))}
-      <circle cx={10} cy={10} r={1.5} fill={`url(#${gid})`} />
+      <circle cx={10} cy={10} r={1.5} fill="currentColor" />
     </svg>
   );
 }
@@ -127,6 +124,7 @@ export function EmptyState({
   size = "md",
   children,
   className = "",
+  ...rest
 }: EmptyStateProps) {
   const reduce = useReduceMotion();
   const center = align === "center";
@@ -140,7 +138,8 @@ export function EmptyState({
   return (
     <div
       role={error ? "alert" : "status"}
-      className={`flex w-full flex-col ${center ? "items-center text-center" : "items-start text-left"} ${size === "sm" ? "max-w-[320px] gap-1.5" : "max-w-[400px] gap-2"} ${className}`}
+      {...rest}
+      className={`flex w-full flex-col ${center ? "items-center text-center" : "items-start text-start"} ${size === "sm" ? "max-w-[320px] gap-1.5" : "max-w-[400px] gap-2"} ${className}`}
     >
       <AnimatePresence initial={false} mode="popLayout">
         {meta && (

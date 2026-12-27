@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 Several metrics' percentage changes on one band around zero, with each value read out above at the crosshair.
 
 ```tsx
-import { TrendsCard } from "@kiln/ui/porcelain/blocks";
+import { TrendsCard } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: percent change chart, metrics trends, year over year, growth lines, kpi trends, comparison lines.
@@ -15,7 +15,7 @@ Search words: percent change chart, metrics trends, year over year, growth lines
 ```tsx
 "use client";
 
-import { TrendsCard, type TrendsCardSeries } from "@kiln/ui/porcelain/blocks";
+import { TrendsCard, type TrendsCardSeries } from "@kilnui/react/porcelain/blocks";
 
 /* Trends card: three store metrics, each as a change against the same day a year earlier. */
 const TREND_DAYS = Array.from({ length: 96 }, (_, i) => new Date(Date.UTC(2026, 8, 8 + i)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }));
@@ -37,10 +37,10 @@ export default function TrendsCardExample() {
 
 ### TrendsCard
 
-`TrendsCard(props: TrendsCardProps)`. Defaults: `dateLabel = (c) => c`, `format = signed`, `title = "Trends"`, `description = "Change vs prior period"`, `headingLevel = 2`, `locale = "en-US"`, `className = ""`.
+`TrendsCard(props: TrendsCardProps)`. Defaults: `dateLabel = (c) => c`, `title = "Trends"`, `description = "Change vs prior period"`, `headingLevel = 2`, `locale = "en-US"`, `className = ""`.
 
 ```ts
-export interface TrendsCardProps {
+export interface TrendsCardProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** The days along the axis, oldest first, e.g. `["May 2", …, "Aug 5"]`. */
   categories: string[];
   /** Two to five series of percentage changes. */
@@ -67,9 +67,12 @@ export interface TrendsCardProps {
   action?: ReactNode;
   /** Heading level for the title (default 2). */
   headingLevel?: HeadingLevel;
-  /** Locale for the axis numbers (default "en-US"). */
+  /** Locale for the numbers (default "en-US"). */
   locale?: string;
-  className?: string;
+  /** Replaces the words the card writes itself, e.g. `{ range: "Zeitraum" }`. */
+  labels?: Partial<TrendsCardLabels>;
+  /** Replaces the line chart's own words, e.g. `{ hint: "Pfeiltasten lesen jeden Punkt." }`. */
+  chartLabels?: Partial<LineChartLabels>;
 }
 ```
 
@@ -93,6 +96,26 @@ export interface TrendsCardRange {
   /** How many of the latest days it shows, e.g. 31. */
   days: number;
 }
+
+/** Every word the card writes itself, for translation. */
+export interface TrendsCardLabels {
+  /** The default ranges: "Last month", "Last 2 months" and "All days". */
+  lastMonth: string;
+  lastTwoMonths: string;
+  allDays: string;
+  /** Names the range picker: "Range". */
+  range: string;
+  /** Names the readings: "Readings for {date}". */
+  readingsFor: string;
+  /** Names the readings when there is no day: "Readings". */
+  readings: string;
+  /** Names the card in the chart when `title` is not a string: "Trends". */
+  name: string;
+  /** Names the chart: "Trends, change vs prior period, May 2 to Aug 5". */
+  chartSummary: (name: string, description: string, from: string, to: string) => string;
+  /** Heads the days in the chart's hidden table: "Day". */
+  day: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/trends-card.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/trends-card` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/trends-card. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/trends-card.tsx`.

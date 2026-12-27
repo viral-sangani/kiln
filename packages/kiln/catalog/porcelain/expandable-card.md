@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 A compact summary card that springs open in width and height to show its details, and closes on Escape.
 
 ```tsx
-import { ExpandableCard } from "@kiln/ui/porcelain";
+import { ExpandableCard } from "@kilnui/react/porcelain";
 ```
 
 Search words: expanding card, disclosure card, summary card, details card, morphing card, widget.
@@ -13,7 +13,7 @@ Search words: expanding card, disclosure card, summary card, details card, morph
 ## Example
 
 ```tsx
-import { ExpandableCard } from "@kiln/ui/porcelain";
+import { ExpandableCard } from "@kilnui/react/porcelain";
 import { HardDrive } from "lucide-react";
 
 /* Expandable card: a storage summary that opens into its breakdown. */
@@ -71,4 +71,4 @@ export interface ExpandableCardProps extends NativeArticle {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/expandable-card.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/expandable-card` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/expandable-card. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/expandable-card.tsx`.

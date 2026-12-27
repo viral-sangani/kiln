@@ -108,10 +108,10 @@ function Block({ block, young, tail }: { block: ChatTextBlock; young: number[]; 
       return (
         <List
           start={block.ordered && block.start !== 1 ? block.start : undefined}
-          className={`${gap} flex flex-col gap-1 pl-5 ${block.ordered ? "list-decimal marker:text-ink-muted" : "list-disc marker:text-ink-faint"}`}
+          className={`${gap} flex flex-col gap-1 ps-5 ${block.ordered ? "list-decimal marker:text-ink-muted" : "list-disc marker:text-ink-faint"}`}
         >
           {block.items.map((item, i) => (
-            <li key={item[0]?.[0]?.start ?? `item-${i}`} className="pl-1">
+            <li key={item[0]?.[0]?.start ?? `item-${i}`} className="ps-1">
               <Lines lines={item} young={young} tail={i === block.items.length - 1 ? tail : undefined} />
             </li>
           ))}
@@ -130,6 +130,37 @@ function Block({ block, young, tail }: { block: ChatTextBlock; young: number[]; 
           {tail}
         </pre>
       );
+    case "table": {
+      const side = (i: number) => (block.align[i] === "center" ? "text-center" : block.align[i] === "end" ? "text-end" : "text-start");
+      return (
+        // Focusable, so a wide table can be scrolled from the keyboard.
+        <div tabIndex={0} className={`${gap} overflow-x-auto rounded-nested bg-inset outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel`}>
+          <table className="w-full border-collapse text-label leading-5">
+            <thead>
+              <tr>
+                {block.head.map((cell, i) => (
+                  <th key={cell[0]?.start ?? `h-${i}`} scope="col" className={`whitespace-nowrap border-b border-line px-3 py-2 font-medium text-ink ${side(i)}`}>
+                    <Line line={cell} young={young} />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, r) => (
+                <tr key={row[0]?.[0]?.start ?? `r-${r}`} className="border-b border-line last:border-b-0">
+                  {block.head.map((_, i) => (
+                    <td key={i} className={`px-3 py-2 tabular-nums text-ink ${side(i)}`}>
+                      {row[i] && <Line line={row[i]} young={young} />}
+                      {r === block.rows.length - 1 && i === block.head.length - 1 && tail}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
   }
 }
 
@@ -182,7 +213,7 @@ export function StreamingResponse({
   const caret = streaming ? (
     <span
       aria-hidden
-      className="ml-0.5 inline-block h-[1.15em] w-0.5 translate-y-[0.2em] rounded-full bg-ai"
+      className="ms-0.5 inline-block h-[1.15em] w-0.5 translate-y-[0.2em] rounded-full bg-ai"
       style={reduce ? undefined : { animation: "kiln-stream-caret 1s steps(1, end) infinite" }}
     />
   ) : null;
@@ -195,7 +226,7 @@ export function StreamingResponse({
       ) : (
         blocks.map((block, i) => (
           <Block
-            key={block.kind === "code" ? `code-${block.start}` : `${block.kind}-${firstStart(block) ?? i}`}
+            key={block.kind === "code" || block.kind === "table" ? `${block.kind}-${block.start}` : `${block.kind}-${firstStart(block) ?? i}`}
             block={block}
             young={young}
             tail={i === blocks.length - 1 ? caret : undefined}
@@ -219,7 +250,7 @@ export function StreamingResponse({
 
 /** A block's first source offset: a stable key while it grows. */
 function firstStart(block: ChatTextBlock): number | undefined {
-  if (block.kind === "code") return block.start;
+  if (block.kind === "code" || block.kind === "table") return block.start;
   if (block.kind === "list") return block.items[0]?.[0]?.[0]?.start;
   return block.lines[0]?.[0]?.start;
 }

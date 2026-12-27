@@ -2,10 +2,10 @@
 
 Liquid Glass theme · Actions · component · ported from Arc (MIT)
 
-Related actions joined into one surface with a gliding highlight, labels that swap to confirm, and a chevron for more actions.
+Two to four labelled actions joined into one pill, like Copy and Share, with a chevron for more.
 
 ```tsx
-import { ButtonGroup } from "@kiln/ui/glass";
+import { ButtonGroup } from "@kilnui/react/glass";
 ```
 
 Search words: segmented buttons, joined buttons, toolbar, attached buttons, button bar, split actions, zoom controls.
@@ -13,50 +13,55 @@ Search words: segmented buttons, joined buttons, toolbar, attached buttons, butt
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ButtonGroup, type ButtonGroupItem } from "@kiln/ui/glass";
-import { Archive, Check, Copy, Download, Link, Minus, Plus, Trash2 } from "lucide-react";
+import { ButtonGroup, type ButtonGroupItem } from "@kilnui/react/glass";
+import { Archive, Check, Copy, Link, Minus, Plus, Printer, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+
+const SCALES = [0.5, 1, 1.5, 2, 3];
 
 export default function ButtonGroupDemo() {
   const [copied, setCopied] = useState(false);
-  const [zoom, setZoom] = useState(100);
-  const [note, setNote] = useState("Quarterly plan.pdf");
+  const [scale, setScale] = useState(1);
+  const [note, setNote] = useState("Miso aubergine · serves 2");
   useEffect(() => {
     if (!copied) return;
     const timer = setTimeout(() => setCopied(false), 1600);
     return () => clearTimeout(timer);
   }, [copied]);
 
+  const at = SCALES.indexOf(scale);
   const items: ButtonGroupItem[] = [
     { id: "share", label: copied ? "Copied" : "Share", reserve: ["Copied"], icon: copied ? <Check /> : <Link />, onSelect: () => setCopied(true) },
-    { id: "duplicate", label: "Duplicate", icon: <Copy />, onSelect: () => setNote("Quarterly plan (copy).pdf") },
-    { id: "download", label: "Download", icon: <Download />, onSelect: () => setNote("Downloading Quarterly plan.pdf") },
+    { id: "duplicate", label: "Duplicate", icon: <Copy />, onSelect: () => setNote("Miso aubergine (copy) added to your recipes") },
+    { id: "print", label: "Print", icon: <Printer />, onSelect: () => setNote("Printing 1 page") },
   ];
-  const zoomItems: ButtonGroupItem[] = [
-    { id: "out", label: "Zoom out", icon: <Minus />, iconOnly: true, disabled: zoom <= 50, onSelect: () => setZoom((z) => Math.max(50, z - 25)) },
-    { id: "level", label: `Zoom ${zoom}%`, content: `${zoom}%`, onSelect: () => setZoom(100) },
-    { id: "in", label: "Zoom in", icon: <Plus />, iconOnly: true, disabled: zoom >= 200, onSelect: () => setZoom((z) => Math.min(200, z + 25)) },
+  const scaleItems: ButtonGroupItem[] = [
+    { id: "less", label: "Halve the recipe", icon: <Minus />, iconOnly: true, disabled: at <= 0, onSelect: () => setScale(SCALES[at - 1]) },
+    { id: "level", label: `Scaled ${scale} times, press to reset`, content: `${scale}×`, onSelect: () => setScale(1) },
+    { id: "more", label: "Scale up", icon: <Plus />, iconOnly: true, disabled: at >= SCALES.length - 1, onSelect: () => setScale(SCALES[at + 1]) },
   ];
 
   return (
     <div className="flex w-full min-w-0 flex-col items-center gap-4">
       <ButtonGroup
-        aria-label="Document actions"
+        aria-label="Recipe actions"
         items={items}
         menu={{
           label: "More actions",
           items: [
-            { id: "rename", label: "Rename", onSelect: () => setNote("Renaming Quarterly plan.pdf") },
-            { id: "archive", label: "Archive", icon: <Archive />, onSelect: () => setNote("Archived Quarterly plan.pdf") },
-            { id: "delete", label: "Delete", icon: <Trash2 />, tone: "danger", onSelect: () => setNote("Deleted Quarterly plan.pdf") },
+            { id: "rename", label: "Rename", onSelect: () => setNote("Renaming Miso aubergine") },
+            { id: "archive", label: "Archive", icon: <Archive />, onSelect: () => setNote("Miso aubergine archived") },
+            { id: "delete", label: "Delete", icon: <Trash2 />, tone: "danger", onSelect: () => setNote("Miso aubergine deleted") },
           ],
         }}
       />
-      <ButtonGroup aria-label="Zoom" variant="solid" size="sm" items={zoomItems} />
-      <p className="text-caption text-ink-muted">{note}</p>
+      <ButtonGroup aria-label="Scale the recipe" variant="solid" size="sm" items={scaleItems} />
+      <p role="status" className="text-caption text-ink-muted">
+        {note} {scale !== 1 ? `· ingredients × ${scale}` : ""}
+      </p>
     </div>
   );
 }
@@ -132,4 +137,4 @@ export interface ButtonGroupMenu {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/button-group.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/button-group` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/button-group. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/button-group.tsx`.

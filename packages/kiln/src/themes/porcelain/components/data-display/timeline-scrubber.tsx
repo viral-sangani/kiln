@@ -16,6 +16,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../../core/state.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { guidanceClamp as clamp } from "../../../../core/guidance.js";
 
 export interface TimelineScrubberEvent {
@@ -57,8 +58,10 @@ export interface TimelineScrubberProps extends Omit<ComponentProps<"section">, "
   ruler?: boolean;
   /** Lines fanning from the top and bottom centre to the cards near the playhead. */
   cables?: boolean;
-  /** Formats the date on each card. Defaults to a short date like "Mar 4 ’24". */
+  /** Formats the date on each card. Defaults to a short date like "Mar 4 ’24" in `locale`. */
   formatDate?: (date: Date) => string;
+  /** BCP 47 locale for the default date, e.g. "fr-FR" (default "en-US"). */
+  locale?: string;
   /** Formats the year numerals. Defaults to a two-digit year like "’24". */
   formatYear?: (date: Date) => string;
   /** Replace the spoken words, e.g. { label: "Release history" }. */
@@ -104,10 +107,9 @@ const CABLE_HOLD = 1;
 const CABLE_FADE = 1.6;
 const SELECT_NONE = "select-none [-webkit-touch-callout:none]";
 
-const MONTH = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
 const toDate = (date: string | Date) => (typeof date === "string" ? new Date(date) : date);
 const yearOf = (date: Date) => `’${String(date.getUTCFullYear()).slice(-2)}`;
-const dateOf = (date: Date) => `${MONTH.format(date)} ${date.getUTCDate()} ${yearOf(date)}`;
+const dateIn = (month: Intl.DateTimeFormat) => (date: Date) => `${month.format(date)} ${date.getUTCDate()} ${yearOf(date)}`;
 
 /** The layout for a stage: about a third of it per card on desktop, more on phones, so neighbours show beside it. */
 export function timelineScrubberGeometry(stageWidth: number, itemWidth = 340): TimelineScrubberGeometry {
@@ -220,7 +222,7 @@ function YearMark({ scroll, position, step, label, fontSize }: { scroll: MotionV
   const x = useTransform(scroll, (s) => (position - s) * step * YEAR_PARALLAX);
   return (
     <motion.div aria-hidden className="absolute left-1/2" style={{ x, top: fontSize * YEAR_INSET }}>
-      <span className="block -translate-x-1/2 font-medium leading-none tracking-tighter text-ink/[0.06] tabular-nums" style={{ fontSize }}>
+      <span dir="ltr" className="block -translate-x-1/2 font-medium leading-none tracking-tighter text-ink/[0.06] tabular-nums" style={{ fontSize }}>
         {label}
       </span>
     </motion.div>
@@ -262,14 +264,18 @@ export function TimelineScrubber({
   years = true,
   ruler = true,
   cables = true,
-  formatDate = dateOf,
+  formatDate: formatDateProp,
+  locale = "en-US",
   formatYear = yearOf,
   labels: overrides,
   "aria-label": ariaLabel,
   className = "",
   style,
+  ref,
   ...rest
 }: TimelineScrubberProps) {
+  const month = useMemo(() => new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }), [locale]);
+  const formatDate = formatDateProp ?? dateIn(month);
   const labels = { label: "Timeline", hint: "Use the arrow keys to move between events.", ...overrides };
   const reduce = useReduceMotion();
   const hintId = useId();
@@ -450,9 +456,9 @@ export function TimelineScrubber({
   return (
     <section
       {...rest}
-      ref={stageRef}
+      ref={useMergedRefs(stageRef, ref)}
       aria-label={ariaLabel ?? labels.label}
-      aria-describedby={hintId}
+      aria-describedby={[hintId, rest["aria-describedby"]].filter(Boolean).join(" ")}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}

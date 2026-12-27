@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from beUI (MIT)
 A payment card in a sleeve that lifts out when pressed, with an eye button to show the full number and code.
 
 ```tsx
-import { CardFolder } from "@kiln/ui/glass";
+import { CardFolder } from "@kilnui/react/glass";
 ```
 
 Search words: credit card, wallet, payment card, card details, reveal, debit card.
@@ -13,8 +13,8 @@ Search words: credit card, wallet, payment card, card details, reveal, debit car
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { CardFolder, IconButton } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { CardFolder, IconButton } from "@kilnui/react/glass";
 import { EllipsisVertical } from "lucide-react";
 
 /* Card folder: a payment card in its sleeve. Press it to lift the card out; the eye shows the number. */
@@ -83,6 +83,8 @@ export interface CardFolderProps extends NativeDiv {
   onDetailsVisibleChange?: (visible: boolean) => void;
   /** A control over the card's top-right corner that rises with it, e.g. a menu button. Style it for your card face. */
   action?: ReactNode;
+  /** Every word the folder writes itself, e.g. `{ expiry: "Expire", show: "Afficher les détails" }`. */
+  labels?: Partial<CardFolderLabels>;
   /** Names the card button, e.g. "Travel card, ending in 4242". Defaults to the title, last four and expiry. */
   label?: string;
   /** Blocks lifting the card and revealing its details, and dims it. */
@@ -94,4 +96,47 @@ export interface CardFolderProps extends NativeDiv {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/card-folder.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/card-folder` in the playground.
+### Also exported
+
+```ts
+/** The folder's own words, in English. */
+const cardFolderLabels: CardFolderLabels = {
+  show: "Show card details",
+  hide: "Hide card details",
+  number: "Card number {number}",
+  numberEnding: "Card number ending in {last}",
+  card: "{title}, ending in {last}, expires {expiry}",
+  expiry: "Expiry",
+  cvv: "CVV",
+  cvvValue: "CVV {cvv}",
+  cvvHidden: "CVV hidden",
+}
+```
+
+### Types
+
+```ts
+/** Every word CardFolder writes itself. `{name}` slots are filled in. */
+export interface CardFolderLabels {
+  /** "Show card details": the eye button. */
+  show: string;
+  /** "Hide card details": the eye button while the details show. */
+  hide: string;
+  /** "Card number {number}": the spoken number once revealed. */
+  number: string;
+  /** "Card number ending in {last}": the spoken number while masked. */
+  numberEnding: string;
+  /** "{title}, ending in {last}, expires {expiry}": the card button's name when it has no `label`. */
+  card: string;
+  /** "Expiry": over the expiry date. */
+  expiry: string;
+  /** "CVV": over the security code. */
+  cvv: string;
+  /** "CVV {cvv}": the spoken security code once revealed. */
+  cvvValue: string;
+  /** "CVV hidden": the spoken security code while masked. */
+  cvvHidden: string;
+}
+```
+
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/card-folder. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/card-folder.tsx`.

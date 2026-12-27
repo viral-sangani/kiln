@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 A password field with an animated show toggle, a four-step strength meter and rules that tick off as you type.
 
 ```tsx
-import { PasswordInput, DEFAULT_PASSWORD_RULES } from "@kiln/ui/glass";
+import { PasswordInput } from "@kilnui/react/glass";
 ```
 
 Search words: password, show password, strength meter, sign up, password rules, password strength, password reveal, eye toggle.
@@ -13,7 +13,7 @@ Search words: password, show password, strength meter, sign up, password rules, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import {
@@ -22,7 +22,7 @@ import {
   DEFAULT_PASSWORD_RULES,
   type PasswordRule,
   type PasswordStrength,
-} from "@kiln/ui/glass";
+} from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* The default rules, with a count of the characters still missing beside the length rule. */
@@ -57,7 +57,7 @@ export default function PasswordInputDemo() {
         Create account
       </Button>
       <p role="status" className="text-label text-positive-ink">
-        {created ? "Account created. Check your inbox to confirm your email." : ""}
+        {created ? "Account created. You can now track your repairs online." : ""}
       </p>
     </form>
   );
@@ -68,7 +68,7 @@ export default function PasswordInputDemo() {
 
 ### PasswordInput
 
-`PasswordInput(props: PasswordInputProps)`. Defaults: `rules = DEFAULT_PASSWORD_RULES`, `meter = true`, `defaultVisible = false`, `eye = "slash"`, `className = ""`, `placeholder = "Create a password"`.
+`PasswordInput(props: PasswordInputProps)`. Defaults: `rules = DEFAULT_PASSWORD_RULES`, `meter = true`, `defaultVisible = false`, `eye = "slash"`, `className = ""`, `size = "md"`.
 
 ```ts
 export interface PasswordInputProps extends Omit<ComponentProps<"input">, "type" | "size" | "value" | "defaultValue"> {
@@ -91,6 +91,10 @@ export interface PasswordInputProps extends Omit<ComponentProps<"input">, "type"
   /** The show toggle's eye. "slash": a slash draws across it while the password shows. "lids": the lids shut with
    *  lashes while it is hidden, and open, the pupil follows the caret. */
   eye?: "slash" | "lids";
+  /** 32, 36 or 40 px tall, as Input. */
+  size?: PasswordInputSize;
+  /** The words it shows and says; see `passwordInputLabels`. */
+  labels?: Partial<PasswordInputLabels>;
   /** Class for the wrapper that holds the label, the field, the meter and the rules. */
   className?: string;
 }
@@ -99,6 +103,24 @@ export interface PasswordInputProps extends Omit<ComponentProps<"input">, "type"
 ### Also exported
 
 ```ts
+/** Every word PasswordInput shows or says, in English by default. Rules bring their own words (`rules`). */
+const passwordInputLabels = {
+  placeholder: "Create a password",
+  /** The eye's name; `aria-pressed` says whether the password shows. */
+  show: "Show password",
+  strength: "Password strength",
+  /** Read in place of a level while the field is empty. */
+  none: "None yet",
+  weak: "Weak",
+  fair: "Fair",
+  good: "Good",
+  strong: "Strong",
+  met: ", met",
+  unmet: ", not met yet",
+  /** Beside a rule that counts what it still needs. */
+  more: (count: number) => `${count} more`,
+}
+
 const DEFAULT_PASSWORD_RULES: PasswordRule[] = [
   { label: "At least 12 characters", test: (v) => v.length >= 12 },
   { label: "One number or symbol", test: (v) => /[\d\W_]/.test(v) },
@@ -123,6 +145,10 @@ export interface PasswordRule {
   /** Characters still missing, shown beside the rule while it is unmet, e.g. (v) => Math.max(0, 12 - v.length). */
   remaining?: (value: string) => number;
 }
+
+export type PasswordInputLabels = typeof passwordInputLabels;
+
+export type PasswordInputSize = "sm" | "md" | "lg";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/password-input.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/text-entry/password-input` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/text-entry/password-input. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/password-input.tsx`.

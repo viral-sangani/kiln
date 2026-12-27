@@ -9,8 +9,10 @@
 // React pieces shared by the date and time pickers: the viewer's today, and the anchored panel a picker opens.
 
 import { useCallback, useMemo, useRef, useSyncExternalStore, type CSSProperties, type RefObject } from "react";
-import { autoUpdate, flip, offset, shift, size, useDismiss, useFloating, useInteractions, type Placement } from "@floating-ui/react";
+import { autoUpdate, flip, offset, shift, size, useFloating, useInteractions, useFloatingNodeId, type Placement } from "@floating-ui/react";
 import { useLayerHost, type LayerHost } from "./layer.js";
+import { useLayerDismiss } from "./layer-dismiss.js";
+import { useLayerFocus } from "./layer-container.js";
 import { parseISODate, toISODate } from "./dates.js";
 
 /** Today turns over at local midnight; coming back to the tab, focusing the window or waking the device reads it again. */
@@ -78,6 +80,8 @@ export interface PickerLayer {
   getReferenceProps: ReturnType<typeof useInteractions>["getReferenceProps"];
   /** Props for the positioned wrapper. */
   getFloatingProps: ReturnType<typeof useInteractions>["getFloatingProps"];
+  /** The panel may move focus into itself: false in a layer container that focus was outside of as it opened. */
+  mayFocus: boolean;
 }
 
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -91,7 +95,10 @@ export function usePickerLayer({ open, onOpenChange, placement = "bottom-start",
   const anchor = useRef<HTMLElement | null>(null);
   const change = useRef(onOpenChange);
   change.current = onOpenChange;
+  // A node in the tree of the layer around it (core/layer-tree.tsx), so a popover holding this one counts it as inside.
+  const layerNode = useFloatingNodeId();
   const { refs, floatingStyles, context, placement: side } = useFloating({
+    nodeId: layerNode,
     open,
     onOpenChange: (next, event, reason) => {
       // A press on empty page while focus is in the panel would leave focus on <body>: send it back to the field.
@@ -119,9 +126,10 @@ export function usePickerLayer({ open, onOpenChange, placement = "bottom-start",
     ],
   });
   // Escape stays with the component: it must cancel the key so an open modal dialog around it does not close too.
-  const dismiss = useDismiss(context, { escapeKey: false });
+  const dismiss = useLayerDismiss(context, { escapeKey: false });
   const { getReferenceProps, getFloatingProps } = useInteractions([dismiss]);
   const host = useLayerHost(anchor, open);
+  const mayFocus = useLayerFocus(open);
   const setAnchor = useCallback(
     (node: HTMLElement | null) => {
       anchor.current = node;
@@ -129,5 +137,5 @@ export function usePickerLayer({ open, onOpenChange, placement = "bottom-start",
     },
     [refs],
   );
-  return { setAnchor, setFloating: refs.setFloating, floatingStyles, context, placement: side, host, getReferenceProps, getFloatingProps };
+  return { setAnchor, setFloating: refs.setFloating, floatingStyles, context, placement: side, host, getReferenceProps, getFloatingProps, mayFocus };
 }

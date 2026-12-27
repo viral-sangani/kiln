@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from Arc (MIT)
 Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
 
 ```tsx
-import { ColorPicker, colorPickerToHex, colorPickerFormat, colorPickerParse } from "@kiln/ui/glass";
+import { ColorPicker } from "@kilnui/react/glass";
 ```
 
 Search words: colour picker, color input, hex picker, swatches, eyedropper, HSL, RGB.
@@ -13,11 +13,11 @@ Search words: colour picker, color input, hex picker, swatches, eyedropper, HSL,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { ColorPicker, type ColorPickerSwatch } from "@kiln/ui/glass";
+import { ColorPicker, type ColorPickerSwatch } from "@kilnui/react/glass";
 
 const LABEL_COLORS: ColorPickerSwatch[] = [
   { value: "#2F6BFF", label: "Blue" },
@@ -73,7 +73,14 @@ export interface ColorPickerProps extends NativeDiv {
   onOpenChange?: (open: boolean) => void;
   /** The fields shown first: hex, RGB channels or HSL channels. Hex by default. */
   defaultFormat?: FieldFormat;
+  /** Turns the picker off; a disabled picker posts nothing. */
   disabled?: boolean;
+  /** Posts the colour under this name, as hex: "#2F6BFF", or "#2F6BFF80" when it is not opaque. */
+  name?: string;
+  /** The id of the form to post with, when the picker sits outside it. */
+  form?: string;
+  /** The words it writes itself, to translate them, e.g. `{ done: "Fertig", hue: "{label}: Farbton" }`. */
+  labels?: Partial<ColorPickerLabels>;
   /** Classes for the wrapper. */
   className?: string;
 }
@@ -111,6 +118,75 @@ export interface ColorPickerSwatch {
   /** What a screen reader says, e.g. "Ocean". Defaults to the hex value. */
   label?: string;
 }
+
+/** Every word Color picker writes itself, besides `label`. `{label}` is the picker's label. */
+export interface ColorPickerLabels {
+  // The header
+  /** Names the eyedropper button: "Pick a color from the screen". */
+  pickFromScreen: string;
+  /** Names the button that closes the panel: "Done". */
+  done: string;
+  /** Names the panel behind the trigger: "{label} picker". */
+  picker: string;
+  // The square and the sliders
+  /** Names the saturation and brightness square: "{label} saturation and brightness". */
+  area: string;
+  /** What screen readers call the square: "2D slider". */
+  areaRole: string;
+  /** The square's value; `{saturation}` and `{brightness}` are percents: "Saturation {saturation}%, brightness {brightness}%". */
+  areaValue: string;
+  /** Names the hue slider: "{label} hue". */
+  hue: string;
+  /** The hue slider's value: "{degrees} degrees". */
+  hueValue: string;
+  /** Names the opacity slider: "{label} opacity". */
+  opacity: string;
+  /** The opacity slider's value: "{percent}%". */
+  opacityValue: string;
+  // The fields
+  /** Names the button that switches the fields; `{format}` is the current one: "Format: {format}. Switch format". */
+  format: string;
+  /** The hex format: "Hex". */
+  formatHex: string;
+  /** The RGB format: "RGB". */
+  formatRgb: string;
+  /** The HSL format: "HSL". */
+  formatHsl: string;
+  /** Names the hex field: "{label} value". */
+  value: string;
+  /** Names the red field: "{label} red". */
+  red: string;
+  /** Names the green field: "{label} green". */
+  green: string;
+  /** Names the blue field: "{label} blue". */
+  blue: string;
+  /** Names the hue field: "{label} hue". */
+  hueField: string;
+  /** Names the saturation field: "{label} saturation". */
+  saturation: string;
+  /** Names the lightness field: "{label} lightness". */
+  lightness: string;
+  /** Names the opacity field: "{label} opacity percent". */
+  opacityField: string;
+  /** The letter under the red field: "R". */
+  redShort: string;
+  /** The letter under the green field: "G". */
+  greenShort: string;
+  /** The letter under the blue field: "B". */
+  blueShort: string;
+  /** The letter under the hue field: "H". */
+  hueShort: string;
+  /** The letter under the saturation field: "S". */
+  saturationShort: string;
+  /** The letter under the lightness field: "L". */
+  lightnessShort: string;
+  /** The letter under the opacity field: "A". */
+  opacityShort: string;
+  /** Shown when the typed colour can't be read: "Enter a hex, RGB, HSL or OKLCH color". */
+  invalid: string;
+  /** Names the preset colours: "Swatches". */
+  swatches: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/color-picker.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/color-picker` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/color-picker. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/color-picker.tsx`.

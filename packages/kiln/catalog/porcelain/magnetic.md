@@ -2,10 +2,10 @@
 
 Porcelain theme · Effects · component · ported from beUI (MIT)
 
-A wrapper that draws a button a little toward the pointer and springs it back when the pointer leaves.
+Pulls a button a little toward the pointer and springs it back; use it on the one call to action of a landing page.
 
 ```tsx
-import { Magnetic } from "@kiln/ui/porcelain";
+import { Magnetic } from "@kilnui/react/porcelain";
 ```
 
 Search words: magnetic button, cursor follow, hover attraction, playful CTA, pointer pull.
@@ -15,20 +15,22 @@ Search words: magnetic button, cursor follow, hover attraction, playful CTA, poi
 ```tsx
 "use client";
 
-import { Button, Magnetic } from "@kiln/ui/porcelain";
+import { Button, Magnetic } from "@kilnui/react/porcelain";
 import { ArrowRight } from "lucide-react";
-import { useState } from "react";
 
+/* Magnetic: the one call to action of an observatory's home page leans toward the pointer. */
 export default function MagneticDemo() {
-  const [clicks, setClicks] = useState(0);
   return (
-    <div className="flex flex-col items-center gap-3 py-4">
-      <Magnetic strength={0.25}>
-        <Button size="lg" trailingIcon={<ArrowRight />} onClick={() => setClicks((n) => n + 1)}>
-          Get started
+    <div className="flex flex-col items-center gap-4 px-4 py-6 text-center">
+      <div>
+        <p className="text-title font-semibold leading-7 tracking-[-0.01em] text-ink">Look through a real telescope</p>
+        <p className="mt-1 text-body leading-5 text-ink-muted">Open nights every Friday and Saturday, from £8.</p>
+      </div>
+      <Magnetic strength={0.3}>
+        <Button size="lg" trailingIcon={<ArrowRight />}>
+          Book a night
         </Button>
       </Magnetic>
-      <p className="text-caption text-ink-muted">{clicks === 0 ? "Move the pointer near the button" : `Started ${clicks} time${clicks === 1 ? "" : "s"}`}</p>
     </div>
   );
 }
@@ -55,4 +57,4 @@ export interface MagneticProps extends Omit<ComponentProps<"span">, "children" |
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/magnetic.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/effects/magnetic` in the playground.
+Live demo: https://kiln.sidemaxx.ing/effects/magnetic. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/magnetic.tsx`.

@@ -9,7 +9,9 @@ export default mergeConfig(
       environment: "jsdom",
       setupFiles: ["./test/setup.ts"],
       css: false,
-      testTimeout: 20_000,
+      // Only to end a test that hangs. Slow is not wrong: on a busy computer a page of demos can take a minute.
+      testTimeout: 60_000,
+      hookTimeout: 60_000,
     },
   }),
 );

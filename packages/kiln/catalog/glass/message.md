@@ -5,7 +5,7 @@ Liquid Glass theme · AI chat · component · ported from beUI (MIT)
 One chat message: a bubble for the person, flowing text for the assistant, with avatar, name, time, attachments, actions and an error state.
 
 ```tsx
-import { Message } from "@kiln/ui/glass";
+import { Message } from "@kilnui/react/glass";
 ```
 
 Search words: chat bubble, chat message, assistant reply, message actions, copy regenerate, thumbs up, feedback, conversation turn.
@@ -13,25 +13,24 @@ Search words: chat bubble, chat message, assistant reply, message actions, copy 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
+import { Message, StreamingResponse } from "@kilnui/react/glass";
 import { useState } from "react";
-import { Message } from "@kiln/ui/glass";
-import { StreamingResponse } from "@kiln/ui/glass";
 
-/* Message: a short exchange with a teammate's file, a reply with its actions, and a reply that failed. Retry brings it
-   back; Regenerate swaps in another wording. */
-const QUESTION = "Which plans had the most cancellations last quarter?";
+/* A research assistant answering a beekeeper: a question with a file, a reply with a table and its actions, and a
+   reply that failed. Retry brings it back; Regenerate swaps in another wording. */
+const QUESTION = "How long does a worker honey bee live? My hive log says the colony shrank fast in August.";
 
 const ANSWERS = [
-  "**Starter** had the most: 41 of the 63 cancellations, mostly in the first month.\n\n- Team: 17\n- Business: 5\n\nMost Starter cancellations name *price* as the reason.",
-  "Starter leads with **41** cancellations (65%). Team follows with 17 and Business with 5. Two thirds of the Starter ones came in the first 30 days.",
+  "It depends on the season, because workers wear out from foraging rather than from age.\n\n| Workers born in | Typical life | Why |\n|:--|:-:|:--|\n| Spring and summer | 3 to 6 weeks | Heavy foraging |\n| Autumn | 4 to 6 months | They overwinter in the cluster |\n\nA fast drop in **August** is common: the queen lays less after midsummer while summer bees die off. Check for *Varroa* too, since a high mite load shortens lives further.",
+  "Summer workers live about **3 to 6 weeks**; the \"winter bees\" raised in autumn live **4 to 6 months**. Your August drop fits the normal late-summer decline, but a mite count would rule out *Varroa*.",
 ];
 
-const FOLLOW_UP = "Can you split Starter by signup month?";
+const FOLLOW_UP = "Can you estimate my mite load from the log?";
 
-const SPLIT = "Sure. Starter cancellations by signup month:\n\n1. July: 9\n2. August: 14\n3. September: 18\n\nSeptember's spike lines up with the trial change on `2026-09-02`.";
+const ESTIMATE = "From your sugar roll on 14 August: 9 mites in about 300 bees is **3 mites per 100 bees**.\n\nThat is at the usual treatment threshold for late summer, so treating now protects the winter bees being raised in September.";
 
 export default function MessageDemo() {
   const [version, setVersion] = useState(0);
@@ -39,42 +38,25 @@ export default function MessageDemo() {
   const answer = ANSWERS[version % ANSWERS.length];
   return (
     <div className="flex w-full max-w-xl flex-col gap-6 rounded-panel bg-panel p-5 shadow-resting">
-      <Message
-        from="user"
-        name="Ada"
-        time="10:42 AM"
-        attachments={[{ name: "q3-cancellations.csv", size: 184_000, type: "text/csv" }]}
-        copyText={QUESTION}
-        onEdit={() => {
-          /* Put the text back in your prompt input. */
-        }}
-      >
+      <Message from="user" name="Mara" time="10:42 AM" attachments={[{ name: "hive-2-log-2026.csv", size: 48_200, type: "text/csv" }]} copyText={QUESTION} onEdit={() => {}}>
         {QUESTION}
       </Message>
-      <Message
-        from="assistant"
-        name="Kiln assistant"
-        time="10:42 AM"
-        copyText={answer}
-        onRegenerate={() => setVersion((v) => v + 1)}
-        defaultFeedback="up"
-        actionsVisibility="always"
-      >
+      <Message from="assistant" name="Research assistant" time="10:42 AM" copyText={answer} onRegenerate={() => setVersion((v) => v + 1)} defaultFeedback="up" actionsVisibility="always">
         <StreamingResponse text={answer} />
       </Message>
-      <Message from="user" name="Ada" time="10:44 AM" copyText={FOLLOW_UP}>
+      <Message from="user" name="Mara" time="10:44 AM" copyText={FOLLOW_UP}>
         {FOLLOW_UP}
       </Message>
       <Message
         from="assistant"
-        name="Kiln assistant"
+        name="Research assistant"
         time="10:44 AM"
         error={failed ? "The reply was cut off. Your question is saved." : undefined}
         onRetry={() => setFailed(false)}
-        copyText={failed ? undefined : SPLIT}
+        copyText={failed ? undefined : ESTIMATE}
         onFeedbackChange={() => {}}
       >
-        {failed ? null : <StreamingResponse text={SPLIT} />}
+        {failed ? null : <StreamingResponse text={ESTIMATE} />}
       </Message>
     </div>
   );
@@ -85,7 +67,7 @@ export default function MessageDemo() {
 
 ### Message
 
-`Message(props: MessageProps)`. Defaults: `actionsVisibility = "hover"`, `animateIn = false`, `copyLabel = "Copy message"`, `regenerateLabel = "Regenerate response"`, `editLabel = "Edit message"`, `helpfulLabel = "Good response"`, `notHelpfulLabel = "Bad response"`, `retryLabel = "Retry"`, `className = ""`.
+`Message(props: MessageProps)`. Defaults: `actionsVisibility = "hover"`, `animateIn = false`, `className = ""`.
 
 ```ts
 export interface MessageProps extends NativeArticle {
@@ -119,24 +101,37 @@ export interface MessageProps extends NativeArticle {
   error?: ReactNode;
   /** Shows Retry with the error. */
   onRetry?: () => void;
-  /** When the actions show. Default "hover". */
+  /**
+   * When the actions show. Default "hover": on a mouse they appear in the space below the message, so leave 24 px
+   * (`gap-6`) between messages. On a touch screen they always show.
+   */
   actionsVisibility?: MessageActionsVisibility;
   /** More controls at the end of the actions row, e.g. a Share button. */
   toolbar?: ReactNode;
   /** Plays a short rise and pop as it mounts: pass true for messages that arrive while the chat is open, not for history. */
   animateIn?: boolean;
-  /** Names the Copy action. Default "Copy message". */
-  copyLabel?: string;
-  /** Names the Regenerate action. Default "Regenerate response". */
-  regenerateLabel?: string;
-  /** Names the Edit action. Default "Edit message". */
-  editLabel?: string;
-  /** Names the thumbs up. Default "Good response". */
-  helpfulLabel?: string;
-  /** Names the thumbs down. Default "Bad response". */
-  notHelpfulLabel?: string;
-  /** The Retry button's label. Default "Retry". */
-  retryLabel?: string;
+  /** Replaces the words it writes itself, e.g. `{ copy: "Nachricht kopieren", you: "Du" }`. */
+  labels?: Partial<MessageLabels>;
+}
+```
+
+### Also exported
+
+```ts
+/** Every word a Message writes itself. */
+const messageLabels = {
+  /** Names a message from the person when it has no `name`. */
+  you: "You",
+  /** Names a reply when it has no `name`. */
+  assistant: "Assistant",
+  attachments: "Attachments",
+  actions: "Message actions",
+  copy: "Copy message",
+  regenerate: "Regenerate response",
+  edit: "Edit message",
+  helpful: "Good response",
+  notHelpful: "Bad response",
+  retry: "Retry",
 }
 ```
 
@@ -164,6 +159,8 @@ export interface MessageAttachment {
   /** Where the file is. Files with a URL open in a new tab. */
   url?: string;
 }
+
+export type MessageLabels = typeof messageLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/message.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/ai-chat/message` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/ai-chat/message. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/message.tsx`.

@@ -13,6 +13,7 @@
 import { Fragment, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode, type Ref, type RefObject } from "react";
 import { motion, type Transition } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { splitLetters } from "../../../../core/letters.js";
 import { durations, easings } from "../../../../core/motion.js";
 import { useTextEffectsInView } from "../../../../core/text-effects.js";
 
@@ -178,30 +179,32 @@ export function ScrollRevealTitle({ text, variant = "blur", as = "h2", lines, ti
   } else {
     body = (
       <Tag aria-label={text} className={heading}>
-        {words.map((word, index) => (
-          <Fragment key={`${word}-${index}`}>
-            {variant === "word" ? (
-              <span aria-hidden="true" className="-mx-[0.14em] -mt-[0.08em] -mb-[0.2em] inline-block overflow-hidden px-[0.14em] pt-[0.08em] pb-[0.2em] align-top">
-                <motion.span className={part} initial={false} animate={visible ? { y: "0em", opacity: 1 } : { y: "0.9em", opacity: 0 }} transition={reveal(instant, visible, index * step)}>
+        <span dir="auto">
+          {words.map((word, index) => (
+            <Fragment key={`${word}-${index}`}>
+              {variant === "word" ? (
+                <span aria-hidden="true" className="-mx-[0.14em] -mt-[0.08em] -mb-[0.2em] inline-block overflow-hidden px-[0.14em] pt-[0.08em] pb-[0.2em] align-top">
+                  <motion.span className={part} initial={false} animate={visible ? { y: "0em", opacity: 1 } : { y: "0.9em", opacity: 0 }} transition={reveal(instant, visible, index * step)}>
+                    {word}
+                  </motion.span>
+                </span>
+              ) : variant === "blur" ? (
+                <motion.span
+                  aria-hidden="true"
+                  className={part}
+                  initial={false}
+                  animate={visible ? { opacity: 1, y: "0em", filter: "blur(0px)" } : { opacity: 0, y: "0.2em", filter: "blur(8px)" }}
+                  transition={reveal(instant, visible, index * step)}
+                >
                   {word}
                 </motion.span>
-              </span>
-            ) : variant === "blur" ? (
-              <motion.span
-                aria-hidden="true"
-                className={part}
-                initial={false}
-                animate={visible ? { opacity: 1, y: "0em", filter: "blur(0px)" } : { opacity: 0, y: "0.2em", filter: "blur(8px)" }}
-                transition={reveal(instant, visible, index * step)}
-              >
-                {word}
-              </motion.span>
-            ) : (
-              <TrackingWord word={word} delay={index * 0.032} visible={visible} instant={instant} />
-            )}
-            {index < words.length - 1 ? " " : null}
-          </Fragment>
-        ))}
+              ) : (
+                <TrackingWord word={word} delay={index * 0.032} visible={visible} instant={instant} />
+              )}
+              {index < words.length - 1 ? " " : null}
+            </Fragment>
+          ))}
+        </span>
       </Tag>
     );
   }
@@ -220,7 +223,7 @@ export function ScrollRevealTitle({ text, variant = "blur", as = "h2", lines, ti
 
 /** Letters start bunched toward the word's centre and open out to their places as the word sharpens. */
 function TrackingWord({ word, delay, visible, instant }: { word: string; delay: number; visible: boolean; instant: boolean }) {
-  const letters = Array.from(word);
+  const letters = splitLetters(word);
   const center = (letters.length - 1) / 2;
   return (
     <motion.span

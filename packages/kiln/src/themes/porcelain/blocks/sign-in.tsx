@@ -15,12 +15,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { CircleAlert, LogIn, Mail } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { springs } from "../../../core/motion.js";
+import { fillLabel } from "../../../core/controls.js";
+import { authErrorMessage } from "../../../core/auth-states.js";
 import { looksLikeEmail, paintPointillism } from "../../../core/panelo-blocks.js";
 import { Button } from "../components/actions/button.js";
 import { Checkbox } from "../components/choice/checkbox.js";
 import { BrandMark } from "../components/data-display/brand-mark.js";
 import { Input } from "../components/text-entry/input.js";
-import { PasswordInput } from "../components/text-entry/password-input.js";
+import { PasswordInput, type PasswordInputLabels } from "../components/text-entry/password-input.js";
 import type { HeadingLevel } from "./parts.js";
 
 export interface SignInProvider {
@@ -40,6 +42,58 @@ export interface SignInValues {
 }
 
 export type SignInLayout = "card" | "split";
+
+/** Every word Sign in writes itself, for translation. The sign-in blocks share these keys. */
+export interface SignInLabels {
+  // Fields
+  /** The email field's label: "Email". */
+  email: string;
+  /** The email field's placeholder: "name@company.com". */
+  emailPlaceholder: string;
+  /** The password field's label: "Password". */
+  password: string;
+  /** The password field's placeholder: "Your password". */
+  passwordPlaceholder: string;
+  /** The box under the password: "Remember me". */
+  rememberMe: string;
+  /** The reset link: "Forgot password?". */
+  forgotPassword: string;
+  // Messages
+  /** The email field is empty: "Enter your email address.". */
+  emailRequired: string;
+  /** The email field doesn't hold an address: "Enter a valid email address, like name@example.com.". */
+  emailInvalid: string;
+  /** The password field is empty: "Enter your password.". */
+  passwordRequired: string;
+  /** The form error when `onSubmit` rejects without a message: "Something went wrong. Try again.". */
+  unknownError: string;
+  /** Announced while the form is sent: "Signing in…". */
+  signingIn: string;
+  // Providers
+  /** The line above the providers: "Or sign in with". */
+  orSignInWith: string;
+  /** A provider button's name; `{provider}` is its name: "Continue with {provider}". */
+  continueWith: string;
+  /** The password field's own words: its eye button, "Show password". */
+  passwordInput: Partial<PasswordInputLabels>;
+}
+
+const DEFAULT_LABELS: SignInLabels = {
+  email: "Email",
+  emailPlaceholder: "name@company.com",
+  password: "Password",
+  passwordPlaceholder: "Your password",
+  rememberMe: "Remember me",
+  forgotPassword: "Forgot password?",
+  emailRequired: "Enter your email address.",
+  emailInvalid: "Enter a valid email address, like name@example.com.",
+  passwordRequired: "Enter your password.",
+  unknownError: "Something went wrong. Try again.",
+  signingIn: "Signing in…",
+  orSignInWith: "Or sign in with",
+  continueWith: "Continue with {provider}",
+  passwordInput: {},
+};
 
 export interface SignInProps extends Omit<ComponentProps<"section">, "title" | "onSubmit" | "children"> {
   /** The heading, e.g. "Sign in to Fieldnote". */
@@ -85,6 +139,8 @@ export interface SignInProps extends Omit<ComponentProps<"section">, "title" | "
   footer?: ReactNode;
   /** The submit button's label (default "Sign in"). */
   submitLabel?: string;
+  /** The words it writes itself, e.g. `{ email: "E-Mail", forgotPassword: "Passwort vergessen?" }`. See `SignInLabels`. */
+  labels?: Partial<SignInLabels>;
   /** Classes for the outer section. */
   className?: string;
 }
@@ -113,10 +169,12 @@ export function SignIn({
   onForgotPassword,
   footer,
   submitLabel = "Sign in",
+  labels,
   className = "",
   ...rest
 }: SignInProps) {
   const Heading = `h${headingLevel}` as const;
+  const t = { ...DEFAULT_LABELS, ...labels };
   const id = useId();
   const reduce = useReduceMotion();
   const [email, setEmail] = useState(defaultEmail);
@@ -138,8 +196,8 @@ export function SignIn({
 
   const pending = pendingProp ?? ownPending;
   const formError = errorProp ?? ownError;
-  const emailError = !email.trim() ? "Enter your email address." : !looksLikeEmail(email) ? "Enter a valid email address, like name@example.com." : "";
-  const passwordError = password ? "" : "Enter your password.";
+  const emailError = !email.trim() ? t.emailRequired : !looksLikeEmail(email) ? t.emailInvalid : "";
+  const passwordError = password ? "" : t.passwordRequired;
   const split = layout === "split";
 
   const submit = async (event: SubmitEvent<HTMLFormElement>) => {
@@ -157,7 +215,7 @@ export function SignIn({
     try {
       await result;
     } catch (reason) {
-      if (mounted.current) setOwnError(reason instanceof Error && reason.message ? reason.message : "Something went wrong. Try again.");
+      if (mounted.current) setOwnError(authErrorMessage(reason instanceof Error ? reason : null, t.unknownError));
     } finally {
       if (mounted.current) setOwnPending(false);
     }
@@ -190,12 +248,12 @@ export function SignIn({
       <form noValidate onSubmit={submit} aria-describedby={formError ? `${id}-error` : undefined} className="mt-7 flex flex-col gap-4">
         <Input
           ref={emailRef}
-          label="Email"
+          label={t.email}
           type="email"
           name="email"
           autoComplete="email"
           inputMode="email"
-          placeholder="name@company.com"
+          placeholder={t.emailPlaceholder}
           leadingIcon={<Mail strokeWidth={1.5} />}
           value={email}
           onValueChange={setEmail}
@@ -203,10 +261,11 @@ export function SignIn({
         />
         <PasswordInput
           ref={passwordRef}
-          label="Password"
+          label={t.password}
           name="password"
           meter={false}
-          placeholder="Your password"
+          placeholder={t.passwordPlaceholder}
+          labels={t.passwordInput}
           value={password}
           onValueChange={setPassword}
           error={tried && passwordError ? passwordError : undefined}
@@ -214,14 +273,14 @@ export function SignIn({
 
         {(rememberMe || forgotPasswordHref || onForgotPassword) && (
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            {rememberMe ? <Checkbox size="sm" label="Remember me" name="remember" checked={remember} onCheckedChange={setRemember} /> : <span />}
+            {rememberMe ? <Checkbox size="sm" label={t.rememberMe} name="remember" checked={remember} onCheckedChange={setRemember} /> : <span />}
             {forgotPasswordHref ? (
-              <a href={forgotPasswordHref} className={`text-label leading-5 ${linkLook}`}>
-                Forgot password?
+              <a href={forgotPasswordHref} className={`inline-flex min-h-6 items-center text-label leading-5 ${linkLook}`}>
+                {t.forgotPassword}
               </a>
             ) : onForgotPassword ? (
-              <button type="button" onClick={onForgotPassword} className={`text-label leading-5 ${linkLook}`}>
-                Forgot password?
+              <button type="button" onClick={onForgotPassword} className={`inline-flex min-h-6 items-center text-label leading-5 ${linkLook}`}>
+                {t.forgotPassword}
               </button>
             ) : null}
           </div>
@@ -249,7 +308,7 @@ export function SignIn({
           {submitLabel}
         </Button>
         <span role="status" className="sr-only">
-          {pending ? "Signing in…" : ""}
+          {pending ? t.signingIn : ""}
         </span>
       </form>
 
@@ -257,7 +316,7 @@ export function SignIn({
         <>
           <div className="my-6 flex items-center gap-3 text-caption leading-4 text-ink-muted">
             <span aria-hidden className="h-px flex-1 bg-line" />
-            Or sign in with
+            {t.orSignInWith}
             <span aria-hidden className="h-px flex-1 bg-line" />
           </div>
           <ul className="grid grid-cols-1 gap-2.5 @sm:auto-cols-fr @sm:grid-flow-col">
@@ -266,7 +325,7 @@ export function SignIn({
                 <Button
                   variant="secondary"
                   shape="rounded"
-                  aria-label={`Continue with ${provider.name}`}
+                  aria-label={fillLabel(t.continueWith, { provider: provider.name })}
                   leadingIcon={provider.icon ?? <BrandMark name={provider.name} size={18} />}
                   onClick={() => onProviderSelect?.(provider)}
                   disabled={pending}

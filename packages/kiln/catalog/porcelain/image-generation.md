@@ -5,7 +5,7 @@ Porcelain theme · AI chat · component · ported from beUI (MIT)
 A placeholder for an image a model is making, with a moving dot field, a status line and the prompt.
 
 ```tsx
-import { ImageGeneration } from "@kiln/ui/porcelain";
+import { ImageGeneration } from "@kilnui/react/porcelain";
 ```
 
 Search words: ai image, generating, text to image, loading image, diffusion, placeholder.
@@ -15,19 +15,21 @@ Search words: ai image, generating, text to image, loading image, diffusion, pla
 ```tsx
 "use client";
 
-import { Button, ImageGeneration, type ImageGenerationStatus } from "@kiln/ui/porcelain";
+import { Button, ImageGeneration, type ImageGenerationStatus } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */
 function landscape(sky: number, land: number, width = 1200, height = 800, grey = false) {
   const tone = (l: number, c: number, h: number) => `oklch(${l} ${grey ? 0 : c} ${h})`;
+  // Rounded, so the page built ahead of time and the browser write the same numbers.
+  const n = (v: number) => +v.toFixed(2);
   const ridge = (y: number, rise: number, shift: number) =>
-    `M0 ${y} C ${width * (0.2 + shift)} ${y - rise} ${width * (0.4 + shift)} ${y + rise * 0.6} ${width * 0.6} ${y - rise * 0.3} S ${width * 0.9} ${y - rise} ${width} ${y} V ${height} H 0 Z`;
+    `M0 ${n(y)} C ${n(width * (0.2 + shift))} ${n(y - rise)} ${n(width * (0.4 + shift))} ${n(y + rise * 0.6)} ${n(width * 0.6)} ${n(y - rise * 0.3)} S ${n(width * 0.9)} ${n(y - rise)} ${width} ${n(y)} V ${height} H 0 Z`;
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">` +
     `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tone(0.78, 0.09, sky)}"/><stop offset="1" stop-color="${tone(0.94, 0.05, sky + 40)}"/></linearGradient></defs>` +
     `<rect width="${width}" height="${height}" fill="url(#sky)"/>` +
-    `<circle cx="${width * 0.7}" cy="${height * 0.32}" r="${Math.min(width, height) * 0.08}" fill="${tone(0.97, 0.06, 85)}"/>` +
+    `<circle cx="${n(width * 0.7)}" cy="${n(height * 0.32)}" r="${n(Math.min(width, height) * 0.08)}" fill="${tone(0.97, 0.06, 85)}"/>` +
     `<path d="${ridge(height * 0.58, height * 0.12, 0)}" fill="${tone(0.66, 0.08, land)}"/>` +
     `<path d="${ridge(height * 0.7, height * 0.1, 0.08)}" fill="${tone(0.5, 0.08, land + 15)}"/>` +
     `<path d="${ridge(height * 0.82, height * 0.08, -0.06)}" fill="${tone(0.36, 0.06, land + 30)}"/>` +
@@ -57,8 +59,8 @@ export default function ImageGenerationDemo() {
   }, [run]);
   return (
     <div className="flex w-full flex-col items-center gap-3">
-      <ImageGeneration status={status} prompt="A harbour at dusk, soft watercolour" resolution="1024 × 1024">
-        <img src={landscape(20, 220, 1024, 1024)} alt="A harbour at dusk in soft watercolour tones" />
+      <ImageGeneration status={status} prompt="Layered sea at sunset, flat colours" resolution="1024 × 1024">
+        <img src={landscape(20, 220, 1024, 1024)} alt="Layers of teal and navy waves under a pale sun in a pink sky" />
       </ImageGeneration>
       <Button size="sm" variant="secondary" disabled={status !== "complete"} onClick={() => setRun((n) => n + 1)}>
         Generate again
@@ -105,6 +107,8 @@ export interface ImageGenerationProps extends NativeDiv {
   mediaClassName?: string;
   /** Classes for the status line. */
   statusClassName?: string;
+  /** The words it writes itself, to translate them, e.g. `{ complete: "Bild fertig", retry: "Erneut versuchen" }`. */
+  labels?: Partial<ImageGenerationLabels>;
 }
 ```
 
@@ -112,6 +116,26 @@ export interface ImageGenerationProps extends NativeDiv {
 
 ```ts
 export type ImageGenerationStatus = "queued" | "generating" | "refining" | "complete" | "error";
+
+/** Every word Image generation writes itself. */
+export interface ImageGenerationLabels {
+  /** The status line while queued: "Waiting to generate". */
+  queued: string;
+  /** The status line while generating: "Generating image". */
+  generating: string;
+  /** The status line while refining: "Refining details". */
+  refining: string;
+  /** The status line once complete: "Image ready". */
+  complete: string;
+  /** The status line when it failed: "Generation failed". */
+  error: string;
+  /** The button that calls `onRetry`: "Try again". */
+  retry: string;
+  /** The prompt under the status line, in quotes: "“{prompt}”". */
+  prompt: string;
+  /** The picture's name with a prompt and no `label`: "{status}: {prompt}". */
+  name: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/image-generation.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/ai-chat/image-generation` in the playground.
+Live demo: https://kiln.sidemaxx.ing/ai-chat/image-generation. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/image-generation.tsx`.

@@ -6,8 +6,9 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { render } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { THEMES, type Demo } from "../src/demos";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { Example, loadExample, THEMES, type Demo } from "../src/demos";
+import { wordsOf } from "../src/demos/words";
 import { violations } from "./axe";
 
 const errors: string[] = [];
@@ -19,27 +20,38 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-function mount(demo: Demo, theme: "light" | "dark", reduced: boolean) {
+function mount(id: string, demo: Demo, theme: "light" | "dark", reduced: boolean) {
   return render(
     <MotionConfig reducedMotion={reduced ? "always" : "never"}>
       <div className={theme === "dark" ? "dark" : undefined}>
-        <main>{demo.render()}</main>
+        <main>
+          <Example theme={id} demo={demo} />
+        </main>
       </div>
     </MotionConfig>,
   );
 }
 
-const ALL = THEMES.flatMap((theme) => theme.demos.map((demo) => [`${theme.id}/${demo.category}/${demo.slug}`, demo] as const));
+const ALL = THEMES.flatMap((theme) => theme.demos.map((demo) => [`${theme.id}/${demo.category}/${demo.slug}`, theme.id, demo] as const));
 
-describe.each(ALL)("%s", (_, demo) => {
+// `pnpm check` runs the demos in parts at the same time: KILN_DEMOS="2/3" is every third demo, from the second. For one
+// category or demo, use the name: vitest run test/demos.test.tsx -t "porcelain/charts/".
+const [part = 1, parts = 1] = (process.env.KILN_DEMOS ?? "1/1").split("/").map(Number);
+const PART = ALL.filter((_, i) => i % parts === part - 1);
+
+describe.each(PART)("%s", (_, id, demo) => {
+  beforeAll(async () => {
+    await loadExample(id, demo);
+  });
+
   it("mounts in Light and Dark, with and without motion, cleanly", () => {
-    mount(demo, "light", false).unmount();
-    mount(demo, "dark", true).unmount();
+    mount(id, demo, "light", false).unmount();
+    mount(id, demo, "dark", true).unmount();
     expect(errors).toEqual([]);
   });
 
   it("passes axe (WCAG 2.2 A and AA)", async () => {
-    const { container } = mount(demo, "light", true);
+    const { container } = mount(id, demo, "light", true);
     expect(await violations(container)).toEqual([]);
   });
 });
@@ -66,13 +78,14 @@ describe.each(THEMES.map((theme) => [theme.id, theme] as const))("coverage: %s",
   });
 
   it("has a demo for every block", () => {
-    const slugs = files(join(root, "blocks"));
+    // parts is the blocks' shared panel and helpers, not a block.
+    const slugs = files(join(root, "blocks"), ["parts.tsx", "parts.ts"]);
     const demoed = theme.demos.filter((d) => d.category === "blocks").map((d) => d.slug);
     expect(demoed.sort()).toEqual(slugs.sort());
   });
 
   it("gives every demo a summary and at least three search keywords", () => {
-    const thin = theme.demos.filter((d) => d.summary.length < 20 || d.keywords.length < 3).map((d) => d.slug);
+    const thin = theme.demos.filter((d) => d.summary.length < 20 || wordsOf(d, theme.id).length < 3).map((d) => d.slug);
     expect(thin).toEqual([]);
   });
 });

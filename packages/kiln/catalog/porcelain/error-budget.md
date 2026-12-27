@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · original Kiln work
 A 30-day SLO's budget: what's left, what went before today and today, and the burn rate over a few windows.
 
 ```tsx
-import { ErrorBudget } from "@kiln/ui/porcelain/blocks";
+import { ErrorBudget } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: SLO, SRE, reliability, uptime, burn rate, error budget, observability.
@@ -13,7 +13,7 @@ Search words: SLO, SRE, reliability, uptime, burn rate, error budget, observabil
 ## Example
 
 ```tsx
-import { ErrorBudget } from "@kiln/ui/porcelain/blocks";
+import { ErrorBudget } from "@kilnui/react/porcelain/blocks";
 
 export default function ErrorBudgetExample() {
   return (
@@ -37,10 +37,10 @@ export default function ErrorBudgetExample() {
 
 ### ErrorBudget
 
-`ErrorBudget(props: ErrorBudgetProps)`. Defaults: `windowDays = 30`, `burnRates = []`, `title = "Error budget"`, `headingLevel = 2`, `className = ""`.
+`ErrorBudget(props: ErrorBudgetProps)`. Defaults: `windowDays = 30`, `burnRates = []`, `title = "Error budget"`, `headingLevel = 2`, `locale = "en-US"`, `className = ""`.
 
 ```ts
-export interface ErrorBudgetProps {
+export interface ErrorBudgetProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** The objective as a fraction, e.g. 0.999 for 99.9%. */
   objective: number;
   /** Days in the SLO window (30). */
@@ -55,7 +55,10 @@ export interface ErrorBudgetProps {
   title?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
-  className?: string;
+  /** BCP 47 locale for the numbers it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** Replaces the words the card writes itself, e.g. `{ left: "übrig" }`. */
+  labels?: Partial<ErrorBudgetLabels>;
 }
 ```
 
@@ -70,6 +73,47 @@ export interface BurnRate {
   /** The rate that pages someone for this window, e.g. 14.4 for an hour. */
   threshold: number;
 }
+
+/** Every word the card writes itself, for translation. */
+export interface ErrorBudgetLabels {
+  /** The badge on the objective: "{objective} · {days} days". */
+  objective: string;
+  /** After the share left: "left". */
+  left: string;
+  /** The time left: "{left} of {budget}". */
+  timeLeft: string;
+  /** The time over when the budget is spent: "Over by {time}". */
+  over: string;
+  /** The state when nothing is left: "Spent". */
+  spent: string;
+  /** The state under a quarter left: "Running low". */
+  runningLow: string;
+  /** The state otherwise: "Healthy". */
+  healthy: string;
+  /** Names the bar: "{before} used before today, {today} used today, {left} left". */
+  bar: string;
+  /** The bar's first key: "Before today {share} · {time}". */
+  beforeToday: string;
+  /** The bar's second key: "Today {share} · {time}". */
+  today: string;
+  /** The table's caption: "Burn rate". */
+  burnRate: string;
+  /** The table's hidden column names: "Window", "Rate", "Pages at" and "State". */
+  window: string;
+  rate: string;
+  pagesAt: string;
+  state: string;
+  /** The threshold cell; the words around `{rate}` hide in a narrow card: "pages at {rate}". */
+  pagesAtRate: string;
+  /** A window that pages someone: "Paging". */
+  paging: string;
+  /** A window burning faster than the budget allows: "Fast". */
+  fast: string;
+  /** A window within budget: "Normal". */
+  normal: string;
+  /** Writes a length of time: 402 → "6m 42s". */
+  duration: (seconds: number) => string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/error-budget.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/error-budget` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/error-budget. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/error-budget.tsx`.

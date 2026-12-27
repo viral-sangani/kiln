@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from Arc (MIT)
 A comment box where @ suggests people and # suggests channels, turning picks into tokens with a structured value.
 
 ```tsx
-import { MentionInput, mentionInputSerialize, mentionInputParse } from "@kiln/ui/porcelain";
+import { MentionInput, mentionInputSerialize } from "@kilnui/react/porcelain";
 ```
 
 Search words: @mention, tag people, autocomplete textarea, comment composer, hashtag, user picker.
@@ -15,30 +15,22 @@ Search words: @mention, tag people, autocomplete textarea, comment composer, has
 ```tsx
 "use client";
 
-import { IconButton } from "@kiln/ui/porcelain";
+import { IconButton, MentionInput, mentionInputSerialize, type MentionInputActions, type MentionInputChannel, type MentionInputPerson, type MentionInputValue } from "@kilnui/react/porcelain";
 import { useRef, useState } from "react";
-import {
-  MentionInput,
-  mentionInputSerialize,
-  type MentionInputActions,
-  type MentionInputChannel,
-  type MentionInputPerson,
-  type MentionInputValue,
-} from "@kiln/ui/porcelain";
 import { AtSign } from "lucide-react";
 
 const PEOPLE: MentionInputPerson[] = [
-  { id: "u-maya", name: "Maya Ortiz", role: "Design lead" },
-  { id: "u-dana", name: "Dana Whitfield", role: "Product manager" },
-  { id: "u-marco", name: "Marco Ruiz", role: "Frontend engineer" },
-  { id: "u-priya", name: "Priya Raman", role: "User research" },
-  { id: "u-lena", name: "Lena Okafor", role: "Support lead" },
+  { id: "u-theo", name: "Theo Marchetti", role: "Head mechanic" },
+  { id: "u-amara", name: "Amara Obi", role: "Wheel builder" },
+  { id: "u-yuki", name: "Yuki Sato", role: "E-bike technician" },
+  { id: "u-noor", name: "Noor Haddad", role: "Front counter" },
+  { id: "u-oskar", name: "Oskar Lind", role: "Parts and orders" },
 ];
 
 const CHANNELS: MentionInputChannel[] = [
-  { id: "c-launch", name: "launch", description: "Release planning", members: 24 },
-  { id: "c-design", name: "design-crit", description: "Weekly critique", members: 12 },
-  { id: "c-support", name: "support", description: "Customer questions", members: 41 },
+  { id: "c-workshop", name: "workshop", description: "Bikes on the stands", members: 6 },
+  { id: "c-parts", name: "parts-orders", description: "Supplier orders and stock", members: 4 },
+  { id: "c-counter", name: "front-counter", description: "Drop-offs and pickups", members: 5 },
 ];
 
 const NO_TEXT: MentionInputValue = { text: "", mentions: [] };
@@ -82,7 +74,7 @@ export default function MentionInputDemo() {
 
 ### MentionInput
 
-`MentionInput(props: MentionInputProps)`. Defaults: `submitOnEnter = false`, `minRows = 2`, `maxRows = 8`, `placement = "auto"`, `maxSuggestions = 6`, `className = ""`.
+`MentionInput(props: MentionInputProps)`. Defaults: `submitOnEnter = false`, `minRows = 2`, `maxRows = 8`, `side = "bottom"`, `maxSuggestions = 6`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface MentionInputProps extends NativeTextarea {
@@ -110,12 +102,16 @@ export interface MentionInputProps extends NativeTextarea {
   minRows?: number;
   /** The field grows to this many rows, then scrolls. 8 by default. */
   maxRows?: number;
-  /** Where suggestions open. `auto` flips above the caret when there is no room below. */
-  placement?: "auto" | "top" | "bottom";
+  /** Preferred side of the caret for the suggestions; they flip to the other side when there is no room there. */
+  side?: "top" | "bottom";
   /** The longest suggestion list, e.g. 6. */
   maxSuggestions?: number;
   /** Imperative actions: focus, insert, openSuggestions and clear, e.g. for an "@" button in a toolbar. */
   actionsRef?: Ref<MentionInputActions>;
+  /** Every word the field writes itself, e.g. `{ people: "Personnes", noMatches: "Aucun résultat" }`. */
+  labels?: Partial<MentionInputLabels>;
+  /** The language channel member counts are written in, e.g. "ar-EG" (default "en-US"). */
+  locale?: string;
   /** Classes for the wrapper. */
   className?: string;
 }
@@ -176,6 +172,24 @@ export interface MentionInputActions {
   openSuggestions: (kind: MentionInputKind) => void;
   clear: () => void;
 }
+
+/** Every word MentionInput writes itself. `{query}` is filled in. */
+export interface MentionInputLabels {
+  /** "People": the list of people. */
+  people: string;
+  /** "Channels": the list of channels. */
+  channels: string;
+  /** "3 people. Up and down to choose, Enter to insert.": announced while people are suggested. */
+  peopleFound: (count: number) => string;
+  /** "3 channels. Up and down to choose, Enter to insert.": announced while channels are suggested. */
+  channelsFound: (count: number) => string;
+  /** "No matches": announced when nothing matches. */
+  noMatches: string;
+  /** "No people match “{query}”": shown when no person matches. */
+  noPeople: string;
+  /** "No channels match “{query}”": shown when no channel matches. */
+  noChannels: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/mention-input.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/text-entry/mention-input` in the playground.
+Live demo: https://kiln.sidemaxx.ing/text-entry/mention-input. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/mention-input.tsx`.

@@ -20,6 +20,7 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { themeTransition, type ThemeTransitionEffect } from "../../../../core/forms.js";
 import { IconButton } from "../actions/icon-button.js";
+import { fillLabel, isRtl, logicalKey } from "../../../../core/controls.js";
 
 export type ThemeMode = "light" | "dark";
 /** How the page changes theme: at once, a cross-fade, or a shaped wipe (see ThemeToggleProps.transition). */
@@ -53,7 +54,22 @@ export interface ThemeToggleProps {
   "aria-labelledby"?: string;
   /** Ties the group to a note, such as a settings row's hint. */
   "aria-describedby"?: string;
+  /** The other words it writes itself, to translate them, e.g. `{ theme: "Design", darkMode: "{dark}-Modus" }`. */
+  labels?: Partial<ThemeToggleLabels>;
 }
+
+/** The words Theme toggle writes itself, besides `lightLabel` and `darkLabel`. */
+export interface ThemeToggleLabels {
+  /** Names the group with no `aria-label`: "Theme". */
+  theme: string;
+  /** Names the button with variant="button" and no `aria-label`; `{dark}` is `darkLabel`: "{dark} mode". */
+  darkMode: string;
+}
+
+const DEFAULT_LABELS: ThemeToggleLabels = {
+  theme: "Theme",
+  darkMode: "{dark} mode",
+};
 
 // "Spring Gentle" on the kit's 180 ms base: the thumb slides and the picked glyph turns upright.
 const gentle = { type: "spring", visualDuration: 0.18, bounce: 0.18 } as const;
@@ -82,7 +98,9 @@ export function ThemeToggle({
   "aria-label": ariaLabel,
   "aria-labelledby": labelledBy,
   "aria-describedby": describedBy,
+  labels: labelsProp,
 }: ThemeToggleProps) {
+  const words = { ...DEFAULT_LABELS, ...labelsProp };
   const reduce = useReduceMotion();
   const [own, setOwn] = useState<ThemeMode>(defaultValue);
   const mode = value ?? own;
@@ -115,10 +133,11 @@ export function ThemeToggle({
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const key = logicalKey(e.key, isRtl(e.currentTarget));
     const next: ThemeMode | undefined =
-      e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "End"
+      key === "ArrowRight" || key === "ArrowDown" || key === "End"
         ? "dark"
-        : e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "Home"
+        : key === "ArrowLeft" || key === "ArrowUp" || key === "Home"
           ? "light"
           : undefined;
     if (!next) return;
@@ -138,7 +157,7 @@ export function ThemeToggle({
     return (
       <IconButton
         variant="soft"
-        aria-label={ariaLabel ?? `${darkLabel} mode`}
+        aria-label={ariaLabel ?? fillLabel(words.darkMode, { dark: darkLabel })}
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
         aria-pressed={dark}
@@ -167,7 +186,7 @@ export function ThemeToggle({
   return (
     <div
       role="radiogroup"
-      aria-label={labelledBy ? undefined : (ariaLabel ?? "Theme")}
+      aria-label={labelledBy ? undefined : (ariaLabel ?? words.theme)}
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
       aria-disabled={disabled || undefined}
@@ -175,7 +194,7 @@ export function ThemeToggle({
     >
       <motion.span
         aria-hidden
-        style={{ left, width: "calc(50% - 5px)" }}
+        style={{ insetInlineStart: left, width: "calc(50% - 5px)" }}
         className="absolute inset-y-1 rounded-full bg-panel shadow-[inset_0_0_0_1px_var(--kiln-line)] transition-colors duration-200 dark:shadow-none"
       />
       {segments.map((s, i) => {

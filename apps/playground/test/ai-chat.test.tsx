@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
+  GenerationProgress,
   Message,
   MessageList,
   PromptInput,
@@ -14,8 +15,8 @@ import {
   StreamingResponse,
   type PromptInputAttachment,
   type PromptInputModel,
-} from "@kiln/ui/porcelain";
-import { ChatPanel, type ChatPanelMessage } from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain";
+import { ChatPanel, type ChatPanelMessage } from "@kilnui/react/porcelain/blocks";
 import { violations } from "./axe";
 
 const still = (node: ReactNode) => <MotionConfig reducedMotion="always">{node}</MotionConfig>;
@@ -397,6 +398,19 @@ describe("Streaming response", () => {
   });
 });
 
+describe("Streaming response tables", () => {
+  it("draws a model's pipe table as a table with column headers, and waits for its rule while streaming", () => {
+    const table = "| Bee | Flies from |\n|:--|--:|\n| *Bombus terrestris* | 6 °C |";
+    const { rerender } = render(still(<StreamingResponse text={"Here:\n\n| Bee | Flies from |"} status="streaming" />));
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByText(/\| Bee/)).toBeNull();
+    rerender(still(<StreamingResponse text={table} status="done" />));
+    const grid = screen.getByRole("table");
+    expect(within(grid).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Bee", "Flies from"]);
+    expect(within(grid).getByRole("cell", { name: "6 °C" }).className).toContain("text-end");
+  });
+});
+
 describe("Reasoning", () => {
   it("opens and closes, and says how long it thought", async () => {
     const onOpenChange = vi.fn();
@@ -457,6 +471,32 @@ describe("Reasoning", () => {
   });
 });
 
+describe("Words in another language", () => {
+  it("Message: the sender's fallback name and every action come from labels", () => {
+    render(still(<Message from="user" copyText="Wie lange lebt eine Arbeiterin?" onEdit={() => {}} labels={{ you: "Du", copy: "Kopieren", edit: "Bearbeiten", actions: "Aktionen" }}>Wie lange lebt eine Arbeiterin?</Message>));
+    expect(screen.getByRole("article", { name: "Du" })).toBeTruthy();
+    const group = screen.getByRole("group", { name: "Aktionen" });
+    expect(within(group).getByRole("button", { name: "Kopieren" })).toBeTruthy();
+    expect(within(group).getByRole("button", { name: "Bearbeiten" })).toBeTruthy();
+  });
+
+  it("Prompt input: the field, Send and remove buttons come from labels", () => {
+    render(still(<PromptInput defaultValue="Hallo" defaultAttachments={FILES} labels={{ field: "Nachricht", send: "Senden", remove: "{name} entfernen" }} />));
+    expect(screen.getByRole("textbox", { name: "Nachricht" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Senden" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "launch-brief.pdf entfernen" })).toBeTruthy();
+  });
+
+  it("Generation progress: the status line and buttons come from labels", () => {
+    const { container } = render(
+      still(<GenerationProgress title="Schreibe Notizen" status="generating" stages={["Lesen", "Schreiben"]} stage={1} eta={12} labels={{ working: "{stage} · noch etwa {seconds} s", cancel: "Abbrechen", stages: "Schritte" }} />),
+    );
+    expect(container.textContent).toContain("Schreiben · noch etwa 12 s");
+    expect(screen.getByRole("button", { name: "Abbrechen" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "Schritte" })).toBeTruthy();
+  });
+});
+
 describe("Chat panel", () => {
   it("shows its empty state with suggested prompts that send", async () => {
     const onSend = vi.fn();
@@ -508,5 +548,71 @@ describe("Chat panel", () => {
     const box = screen.getByRole("textbox", { name: "Message" }) as HTMLTextAreaElement;
     expect(box.value).toBe("Draft a renewal email");
     expect(document.activeElement).toBe(box);
+  });
+});
+
+describe("Chat panel in another language", () => {
+  const labels = { newChat: "Neuer Chat", suggestions: "Vorschläge", conversationWith: "Gespräch mit {title}", conversation: "Gespräch" };
+
+  it("names its buttons, suggestions and conversation from labels, and passes words to its messages and prompt", () => {
+    const { unmount } = render(still(<ChatPanel messages={[]} suggestions={[{ prompt: "Hallo" }]} labels={labels} promptLabels={{ field: "Nachricht" }} />));
+    expect(screen.getByRole("button", { name: "Neuer Chat" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "Vorschläge" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Nachricht" })).toBeTruthy();
+    unmount();
+    const messages: ChatPanelMessage[] = [{ id: "u1", from: "user", text: "Wann?" }];
+    const { unmount: unmount2 } = render(still(<ChatPanel messages={messages} title="Hilfe" labels={labels} messageLabels={{ you: "Du" }} />));
+    expect(screen.getByRole("log", { name: "Gespräch mit Hilfe" })).toBeTruthy();
+    expect(screen.getByRole("article", { name: "Du" })).toBeTruthy();
+    unmount2();
+    render(still(<ChatPanel messages={messages} title={<b>Hilfe</b>} labels={labels} />));
+    expect(screen.getByRole("log", { name: "Gespräch" })).toBeTruthy();
+  });
+});
+
+describe("Chat parts' own words come from labels", () => {
+  it("Generation progress: the done line, the token count in its locale, and each stage's state", () => {
+    const { container, rerender } = render(
+      still(<GenerationProgress title="Notizen" status="generating" stages={["Lesen", "Schreiben"]} stage={1} labels={{ stageDone: "erledigt", stageRunning: "läuft" }} />),
+    );
+    const stages = within(screen.getByRole("list")).getAllByRole("listitem");
+    expect(stages[0]!.textContent).toContain("erledigt");
+    expect(stages[1]!.textContent).toContain("läuft");
+    rerender(still(<GenerationProgress title="Notizen" status="done" stages={["Lesen", "Schreiben"]} elapsed={75} tokens={1204} locale="de-DE" labels={{ doneIn: "Fertig nach {time}", tokens: "{count} Token" }} />));
+    expect(container.textContent).toContain("Fertig nach 1:15");
+    expect(container.textContent).toContain("1.204 Token");
+  });
+
+  it("Message list: the placeholder rows' name while older messages load", () => {
+    render(
+      still(
+        <MessageList loadingOlder labels={{ loadingOlder: "Ältere Nachrichten werden geladen" }}>
+          <p>Hallo</p>
+        </MessageList>,
+      ),
+    );
+    expect(screen.getByText("Ältere Nachrichten werden geladen").closest("[role=status]")).toBeTruthy();
+  });
+
+  it("Prompt input: the counter and the removal announcement", async () => {
+    const { container } = render(
+      still(<PromptInput defaultValue="Hallo" maxLength={100} defaultAttachments={FILES} labels={{ remove: "{name} entfernen", removed: "{name} entfernt.", counterSpoken: "{count} von {max} Zeichen" }} />),
+    );
+    expect(container.textContent).toContain("5 von 100 Zeichen");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "launch-brief.pdf entfernen" }));
+    });
+    expect(screen.getAllByRole("status").some((s) => s.textContent?.trim() === "launch-brief.pdf entfernt.")).toBe(true);
+  });
+
+  it("Reasoning: the label while thinking, once done, and what it announces", async () => {
+    const labels = { thinking: "Denkt nach…", done: (s?: number) => `${s} s nachgedacht`, doneSaid: (s?: number) => `${s} Sekunden nachgedacht` };
+    const { rerender } = render(still(<Reasoning status="thinking" labels={labels}>Prüft die Tarife.</Reasoning>));
+    expect(screen.getByRole("button", { name: /Denkt nach…/ })).toBeTruthy();
+    await act(async () => {
+      rerender(still(<Reasoning status="done" duration={4} labels={labels}>Prüft die Tarife.</Reasoning>));
+    });
+    expect(screen.getByRole("button", { name: /4 s nachgedacht/ })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("4 Sekunden nachgedacht");
   });
 });

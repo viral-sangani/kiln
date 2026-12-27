@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A balance split into accounts, month by month as stacked bars or a table, with the latest month's figures on top.
 
 ```tsx
-import { BalanceCard } from "@kiln/ui/porcelain/blocks";
+import { BalanceCard } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: account balance, stacked bar card, net worth, finance dashboard, monthly breakdown, wallet balance.
@@ -15,7 +15,7 @@ Search words: account balance, stacked bar card, net worth, finance dashboard, m
 ```tsx
 "use client";
 
-import { BalanceCard, type BalanceCardCategory } from "@kiln/ui/porcelain/blocks";
+import { BalanceCard, type BalanceCardCategory } from "@kilnui/react/porcelain/blocks";
 
 /* Balance card: a household's money across three kinds of account, month by month through 2026. */
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -38,7 +38,7 @@ export default function BalanceCardExample() {
 `BalanceCard(props: BalanceCardProps)`. Defaults: `monthLabel = (m) => m`, `defaultView = "chart"`, `currency = "USD"`, `locale = "en-US"`, `title = "Current balance"`, `headingLevel = 2`, `className = ""`.
 
 ```ts
-export interface BalanceCardProps {
+export interface BalanceCardProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** Short month names along the axis, oldest first, e.g. `["Jan", …, "Dec"]`. */
   months: string[];
   /** The parts that stack into each month's balance, e.g. cash, savings and investments. */
@@ -65,7 +65,10 @@ export interface BalanceCardProps {
   action?: ReactNode;
   /** Heading level for the title (default 2). */
   headingLevel?: HeadingLevel;
-  className?: string;
+  /** Replaces the words the card writes itself, e.g. `{ total: "Gesamt" }`. */
+  labels?: Partial<BalanceCardLabels>;
+  /** Replaces the bar chart's own words, e.g. `{ empty: "Noch keine Daten" }`. */
+  chartLabels?: Partial<BarChartLabels>;
 }
 ```
 
@@ -82,6 +85,32 @@ export interface BalanceCardCategory {
 }
 
 export type BalanceCardView = "chart" | "table";
+
+/** Every word the card writes itself, for translation. */
+export interface BalanceCardLabels {
+  /** The first stat and the table's last column: "Total". */
+  total: string;
+  /** Names the card in the table and chart when `title` is not a string: "Balance". */
+  name: string;
+  /** Names the view switch: "View". */
+  view: string;
+  /** The view switch's chart option: "Chart". */
+  chart: string;
+  /** The view switch's table option: "Table". */
+  table: string;
+  /** Names the stats: "{month} balance". */
+  stats: string;
+  /** Read after a stat's change by screen readers: "from {month}". */
+  from: string;
+  /** Names the scrolling table: "{name}, table". */
+  tableRegion: string;
+  /** The table's caption: "{name} by month and category". */
+  caption: string;
+  /** The table's first column: "Month". */
+  month: string;
+  /** Names the chart: "Balance by month, Jan to Dec, stacked by cash, savings". */
+  chartSummary: (name: string, from: string, to: string, categories: string[]) => string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/balance-card.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/balance-card` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/balance-card. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/balance-card.tsx`.

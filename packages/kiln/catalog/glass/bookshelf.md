@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from beUI (MIT)
 A row of book spines where picking one slides it off the shelf and turns it to show its cover.
 
 ```tsx
-import { Bookshelf } from "@kiln/ui/glass";
+import { Bookshelf } from "@kilnui/react/glass";
 ```
 
 Search words: books, reading list, library, spines, 3d, covers.
@@ -13,10 +13,10 @@ Search words: books, reading list, library, spines, 3d, covers.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Bookshelf, type BookshelfBook } from "@kiln/ui/glass";
+import { Bookshelf, type BookshelfBook } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Bookshelf: a reading list. Pick a spine to pull the book out and see its cover. */
@@ -24,7 +24,7 @@ const BOOKS: BookshelfBook[] = [
   { id: "harbour", title: "The Quiet Harbour", author: "Mara Ellison", tone: "night" },
   { id: "cedar", title: "Salt and Cedar", author: "Tomas Rydell", tone: "signal", thickness: 36 },
   { id: "fog", title: "A Field Guide to Fog", author: "Ines Okafor", tone: "paper", thickness: 44 },
-  { id: "machines", title: "Small Machines", author: "June Halvorsen", tone: "ai", thickness: 32 },
+  { id: "machines", title: "Small Machines", author: "June Halvorsen", tone: "clay", thickness: 32 },
   { id: "lighthouse", title: "Notes from the Lighthouse", author: "Arlo Benn", tone: "ink", thickness: 46 },
   { id: "round", title: "The Long Way Round", author: "Priya Castell", tone: "stone" },
   { id: "orchard", title: "Winter Orchard", author: "Hana Moreau", tone: "night", thickness: 34 },
@@ -80,7 +80,7 @@ export interface BookshelfProps extends NativeDiv {
 ### Types
 
 ```ts
-export type BookshelfTone = "paper" | "stone" | "ink" | "night" | "signal" | "ai";
+export type BookshelfTone = "paper" | "stone" | "ink" | "night" | "signal" | "clay";
 
 export interface BookshelfBook {
   /** Unique key, also the open `value`. */
@@ -102,4 +102,4 @@ export interface BookshelfBook {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/bookshelf.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/bookshelf` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/bookshelf. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/bookshelf.tsx`.

@@ -15,6 +15,7 @@ import { ArrowUpRight, Check } from "lucide-react";
 import { durations, easings } from "../../../core/motion.js";
 import { looksLikeEmail } from "../../../core/panelo-blocks.js";
 import { SiteLink } from "../../../core/site-blocks.js";
+import { fillLabel } from "../../../core/controls.js";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { Button } from "../components/actions/button.js";
 import { Input } from "../components/text-entry/input.js";
@@ -70,6 +71,46 @@ export interface SiteFooterBrand {
   mark?: ReactNode;
 }
 
+/** Every word the footer writes itself, for translation. */
+export interface SiteFooterLabels {
+  /** Read after an external link's text: "(opens in a new tab)". */
+  opensInNewTab: string;
+  /** Names an icon-only external link: "{label} (opens in a new tab)". */
+  externalIconLink: string;
+  /** Names the newsletter's field: "Email address". */
+  email: string;
+  /** When the field is empty: "Enter your email address". */
+  emailRequired: string;
+  /** When the address doesn't look like one: "That email doesn't look right". */
+  emailInvalid: string;
+  /** When `onSubscribe` rejects: "We couldn't subscribe you. Try again in a moment". */
+  subscribeFailed: string;
+  /** The button once it worked: "Subscribed". */
+  subscribed: string;
+  /** Shown and announced once it worked: "Check {email} to confirm". */
+  confirm: string;
+  /** Names the social links: "Social". */
+  social: string;
+  /** Names the link columns: "Footer". */
+  footer: string;
+  /** Names the legal links: "Legal". */
+  legal: string;
+}
+
+const DEFAULT_LABELS: SiteFooterLabels = {
+  opensInNewTab: "(opens in a new tab)",
+  externalIconLink: "{label} (opens in a new tab)",
+  email: "Email address",
+  emailRequired: "Enter your email address",
+  emailInvalid: "That email doesn't look right",
+  subscribeFailed: "We couldn't subscribe you. Try again in a moment",
+  subscribed: "Subscribed",
+  confirm: "Check {email} to confirm",
+  social: "Social",
+  footer: "Footer",
+  legal: "Legal",
+};
+
 export interface SiteFooterProps extends Omit<ComponentProps<"footer">, "children"> {
   /** "columns": brand, newsletter and link columns. "minimal": two quiet rows. "wordmark": columns that close on your name set large. */
   variant?: SiteFooterVariant;
@@ -89,7 +130,7 @@ export interface SiteFooterProps extends Omit<ComponentProps<"footer">, "childre
   newsletter?: SiteFooterNewsletter | null;
   /** A system status link with a coloured dot. Leave out or pass null to hide it. */
   status?: SiteFooterStatus | null;
-  /** The year in the copyright line (default the current year). */
+  /** The year in the copyright line. Pass it from your build or server; without it the line has no year, as the block never reads the clock. */
   year?: number;
   /** Replaces the whole copyright line, e.g. "© 2026 Fieldnote Labs, Inc.". */
   copyright?: ReactNode;
@@ -99,10 +140,12 @@ export interface SiteFooterProps extends Omit<ComponentProps<"footer">, "childre
   onNavigate?: (link: SiteFooterLink, event: MouseEvent<HTMLElement>) => void;
   /** Level of the column and newsletter headings (default 2). */
   headingLevel?: 2 | 3 | 4;
+  /** Replaces the words the footer writes itself, e.g. `{ legal: "Rechtliches" }`. */
+  labels?: Partial<SiteFooterLabels>;
 }
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
-const linkBase = `group/link inline-flex items-center rounded-mini py-0.5 text-left text-body leading-5 text-ink-muted transition-colors duration-150 hover:text-ink motion-reduce:transition-none ${focusRing}`;
+const linkBase = `group/link inline-flex items-center rounded-mini py-0.5 text-start text-body leading-5 text-ink-muted transition-colors duration-150 hover:text-ink motion-reduce:transition-none ${focusRing}`;
 const linkLook = `${linkBase} gap-[3px]`;
 const TONES: Record<NonNullable<SiteFooterStatus["tone"]>, string> = {
   success: "bg-positive shadow-[0_0_0_3px_color-mix(in_srgb,var(--kiln-positive)_18%,transparent)]",
@@ -111,13 +154,25 @@ const TONES: Record<NonNullable<SiteFooterStatus["tone"]>, string> = {
 };
 const COLUMN_GRID = ["", "@min-[521px]:grid-cols-1", "@min-[521px]:grid-cols-2", "@min-[521px]:grid-cols-3", "@min-[521px]:grid-cols-4"];
 
-function FooterLink({ link, onNavigate, className = linkLook, icon = false }: { link: SiteFooterLink; onNavigate?: SiteFooterProps["onNavigate"]; className?: string; icon?: boolean }) {
+function FooterLink({
+  link,
+  onNavigate,
+  className = linkLook,
+  icon = false,
+  t,
+}: {
+  link: SiteFooterLink;
+  onNavigate?: SiteFooterProps["onNavigate"];
+  className?: string;
+  icon?: boolean;
+  t: SiteFooterLabels;
+}) {
   const onlyIcon = icon && !!link.icon;
   return (
     <SiteLink
       href={link.href}
       external={link.external}
-      aria-label={onlyIcon ? (link.external ? `${link.label} (opens in a new tab)` : link.label) : undefined}
+      aria-label={onlyIcon ? (link.external ? fillLabel(t.externalIconLink, { label: link.label }) : link.label) : undefined}
       onClick={(event) => onNavigate?.(link, event)}
       className={onlyIcon ? `inline-grid size-7 place-items-center rounded-full text-ink-muted transition-colors hover:bg-ink/[0.06] hover:text-ink [&_svg]:size-4 ${focusRing}` : className}
     >
@@ -128,8 +183,8 @@ function FooterLink({ link, onNavigate, className = linkLook, icon = false }: { 
           {link.label}
           {link.external && (
             <>
-              <ArrowUpRight aria-hidden size={13} strokeWidth={2} className="text-ink-faint transition-transform duration-150 motion-safe:group-hover/link:-translate-y-px motion-safe:group-hover/link:translate-x-px" />
-              <span className="sr-only"> (opens in a new tab)</span>
+              <ArrowUpRight aria-hidden size={13} strokeWidth={2} className="text-ink-faint transition-transform duration-150 motion-safe:group-hover/link:-translate-y-px motion-safe:group-hover/link:translate-x-px rtl:-scale-x-100 rtl:motion-safe:group-hover/link:-translate-x-px" />
+              <span className="sr-only"> {t.opensInNewTab}</span>
             </>
           )}
         </>
@@ -139,14 +194,22 @@ function FooterLink({ link, onNavigate, className = linkLook, icon = false }: { 
 }
 
 /** An email signup that validates in place, keeps its width while the button turns into a check, and confirms without a toast. */
-function Newsletter({ title, description, placeholder = "you@example.com", buttonLabel = "Subscribe", onSubscribe, heading: Heading }: SiteFooterNewsletter & { heading: ElementType }) {
+function Newsletter({
+  title,
+  description,
+  placeholder = "you@example.com",
+  buttonLabel = "Subscribe",
+  onSubscribe,
+  heading: Heading,
+  t,
+}: SiteFooterNewsletter & { heading: ElementType; t: SiteFooterLabels }) {
   const id = useId();
   const reduce = useReduceMotion();
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
-  const validate = (value: string) => (!value.trim() ? "Enter your email address" : looksLikeEmail(value) ? null : "That email doesn't look right");
+  const validate = (value: string) => (!value.trim() ? t.emailRequired : looksLikeEmail(value) ? null : t.emailInvalid);
 
   const submit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -161,12 +224,12 @@ function Newsletter({ title, description, placeholder = "you@example.com", butto
       setState("done");
     } catch {
       setState("idle");
-      setError("We couldn't subscribe you. Try again in a moment");
+      setError(t.subscribeFailed);
     }
   };
 
   const done = state === "done";
-  const confirm = `Check ${email.trim()} to confirm`;
+  const confirm = fillLabel(t.confirm, { email: email.trim() });
   return (
     <form onSubmit={submit} noValidate aria-labelledby={title ? `${id}-title` : undefined} className="mt-5 grid max-w-[400px] gap-2 @max-[520px]:max-w-none">
       {title && (
@@ -178,7 +241,7 @@ function Newsletter({ title, description, placeholder = "you@example.com", butto
         type="email"
         inputMode="email"
         autoComplete="email"
-        aria-label="Email address"
+        aria-label={t.email}
         size="lg"
         placeholder={placeholder}
         value={email}
@@ -195,7 +258,7 @@ function Newsletter({ title, description, placeholder = "you@example.com", butto
           setError(validate(email));
         }}
         trailing={
-          <Button type="submit" size="sm" variant="primary" loading={state === "loading"} aria-disabled={done || undefined} className="-mr-2 overflow-hidden">
+          <Button type="submit" size="sm" variant="primary" loading={state === "loading"} aria-disabled={done || undefined} className="-me-2 overflow-hidden">
             <AnimatePresence initial={false} mode="popLayout">
               <motion.span
                 key={done ? "done" : "idle"}
@@ -208,7 +271,7 @@ function Newsletter({ title, description, placeholder = "you@example.com", butto
                 {done ? (
                   <>
                     <Check aria-hidden size={15} strokeWidth={2.25} />
-                    Subscribed
+                    {t.subscribed}
                   </>
                 ) : (
                   buttonLabel
@@ -240,24 +303,27 @@ export function SiteFooter({
   socials = [],
   newsletter,
   status,
-  year = new Date().getFullYear(),
+  year,
   copyright,
   wordmark,
   onNavigate,
   headingLevel = 2,
+  labels,
   className = "",
   ...rest
 }: SiteFooterProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const Heading = `h${headingLevel}` as ElementType;
 
   const brandRow = (
     <span className="inline-flex min-w-0 items-center gap-2 [&_svg]:shrink-0">
       {brand.mark}
-      <FooterLink link={{ label: brand.name, href: brand.href }} onNavigate={onNavigate} className={`rounded-mini text-body-lg font-medium leading-6 text-ink ${focusRing}`} />
+      <FooterLink link={{ label: brand.name, href: brand.href }} onNavigate={onNavigate} t={t} className={`rounded-mini text-body-lg font-medium leading-6 text-ink ${focusRing}`} />
     </span>
   );
-  const copyrightNode = <span className="text-body leading-5 text-ink-faint">{copyright ?? `© ${year} ${brand.name}`}</span>;
+  const yearText = year === undefined ? "" : `${year} `;
+  const copyrightNode = <span className="text-body leading-5 text-ink-faint">{copyright ?? `© ${yearText}${brand.name}`}</span>;
   const statusRow = status && (
     <SiteLink href={status.href} onClick={(event) => onNavigate?.({ label: status.label, href: status.href }, event)} className={`${linkBase} gap-2`}>
       <span aria-hidden className={`size-[7px] shrink-0 rounded-full ${TONES[status.tone ?? "success"]}`} />
@@ -265,10 +331,10 @@ export function SiteFooter({
     </SiteLink>
   );
   const socialNode = socials.length > 0 && (
-    <ul aria-label="Social" className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-1 p-0">
+    <ul aria-label={t.social} className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-1 p-0">
       {socials.map((link) => (
         <li key={link.label} className="flex">
-          <FooterLink link={link} onNavigate={onNavigate} icon />
+          <FooterLink link={link} onNavigate={onNavigate} icon t={t} />
         </li>
       ))}
     </ul>
@@ -287,11 +353,11 @@ export function SiteFooter({
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           {brandRow}
           {rowLinks.length > 0 && (
-            <nav aria-label="Footer">
+            <nav aria-label={t.footer}>
               <ul className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-1 p-0">
                 {rowLinks.map((link) => (
                   <li key={link.label} className="flex">
-                    <FooterLink link={link} onNavigate={onNavigate} />
+                    <FooterLink link={link} onNavigate={onNavigate} t={t} />
                   </li>
                 ))}
               </ul>
@@ -300,7 +366,7 @@ export function SiteFooter({
         </div>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line-soft pt-5">
           <span className="text-body leading-5 text-ink-faint">
-            {copyright ?? `© ${year} ${brand.name}.`}
+            {copyright ?? `© ${yearText}${brand.name}.`}
             {!copyright && tagline ? ` ${tagline}` : ""}
           </span>
           {endGroup}
@@ -315,17 +381,17 @@ export function SiteFooter({
         <div className="grid min-w-0 content-start gap-3">
           {brandRow}
           {tagline && <p className="m-0 max-w-[320px] text-body leading-[22px] text-ink-muted">{tagline}</p>}
-          {newsletter && variant === "columns" && <Newsletter {...newsletter} heading={Heading} />}
+          {newsletter && variant === "columns" && <Newsletter {...newsletter} heading={Heading} t={t} />}
         </div>
         {columns.length > 0 && (
-          <nav aria-label="Footer" className={`grid grid-cols-2 gap-x-4 gap-y-8 @min-[521px]:gap-6 ${COLUMN_GRID[Math.min(columns.length, 4)]}`}>
+          <nav aria-label={t.footer} className={`grid grid-cols-2 gap-x-4 gap-y-8 @min-[521px]:gap-6 ${COLUMN_GRID[Math.min(columns.length, 4)]}`}>
             {columns.map((column) => (
               <div key={column.title} className="min-w-0">
                 <Heading className="m-0 mb-3 text-body font-medium leading-5 text-ink">{column.title}</Heading>
                 <ul className="m-0 grid list-none gap-2 p-0">
                   {column.links.map((link) => (
                     <li key={link.label}>
-                      <FooterLink link={link} onNavigate={onNavigate} />
+                      <FooterLink link={link} onNavigate={onNavigate} t={t} />
                     </li>
                   ))}
                 </ul>
@@ -339,10 +405,10 @@ export function SiteFooter({
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {copyrightNode}
           {legal.length > 0 && (
-            <ul aria-label="Legal" className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-1 p-0">
+            <ul aria-label={t.legal} className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-1 p-0">
               {legal.map((link) => (
                 <li key={link.label} className="flex">
-                  <FooterLink link={link} onNavigate={onNavigate} />
+                  <FooterLink link={link} onNavigate={onNavigate} t={t} />
                 </li>
               ))}
             </ul>

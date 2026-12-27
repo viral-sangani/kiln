@@ -1,0 +1,21 @@
+name: A component or a change
+description: Something Kiln should have, or do differently.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you are building
+      description: The screen or the job, not the component. "A settings page where people pick a time zone" says more than "a select".
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What Kiln gives you today
+      description: The closest component (kiln search finds it), and where it falls short.
+  - type: input
+    id: elsewhere
+    attributes:
+      label: What other libraries call it
+      placeholder: Radix Toggle Group, MUI ToggleButtonGroup

@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from UI Stacks (MIT)
 A compact glyph for an issue's priority whose bars rise and fall as the level changes.
 
 ```tsx
-import { PriorityIcon, PRIORITIES, PRIORITY_LABELS } from "@kiln/ui/glass";
+import { PriorityIcon } from "@kilnui/react/glass";
 ```
 
 Search words: priority, urgency, issue priority, signal bars, triage.
@@ -13,10 +13,10 @@ Search words: priority, urgency, issue priority, signal bars, triage.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, PRIORITIES, PRIORITY_LABELS, PriorityIcon, type Priority } from "@kiln/ui/glass";
+import { Button, PRIORITIES, PRIORITY_LABELS, PriorityIcon, type Priority } from "@kilnui/react/glass";
 import { useId, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */
@@ -90,6 +90,8 @@ export interface PriorityIconProps extends Omit<ComponentProps<"svg">, "children
    * visible label already says it; the glyph is then hidden from assistive tech.
    */
   label?: string | null;
+  /** The words it writes itself, to translate them, e.g. `{ high: "Hoch", name: "Priorität: {priority}" }`. */
+  labels?: Partial<PriorityIconLabels>;
 }
 ```
 
@@ -114,6 +116,22 @@ const PRIORITY_LABELS: Record<Priority, string> = {
 export type Priority = "none" | "low" | "medium" | "high" | "urgent";
 
 export type PriorityIconSize = 14 | 16;
+
+/** Every word Priority icon writes itself. */
+export interface PriorityIconLabels {
+  /** The urgent level: "Urgent". */
+  urgent: string;
+  /** The high level: "High". */
+  high: string;
+  /** The medium level: "Medium". */
+  medium: string;
+  /** The low level: "Low". */
+  low: string;
+  /** The name with no priority: "No priority". */
+  none: string;
+  /** The name for a level; `{priority}` is the level's word: "Priority: {priority}". */
+  name: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/priority-icon.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/feedback/priority-icon` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/feedback/priority-icon. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/priority-icon.tsx`.

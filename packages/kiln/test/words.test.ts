@@ -1,0 +1,119 @@
+// Every word a component writes itself can be replaced: it is a `labels` entry or a prop's default, never a string in the
+// markup. This reads the source of each component and block and lists the English it finds anywhere else: text in JSX,
+// spoken attributes (aria-label, title, placeholder ...) and sentences built in code, such as announcements.
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseAst } from "rolldown/parseAst";
+import { describe, expect, it } from "vitest";
+
+const THEME = join(dirname(fileURLToPath(import.meta.url)), "../src/themes/porcelain");
+const modules = ["components", "blocks"].flatMap((top) =>
+  (readdirSync(join(THEME, top), { recursive: true }) as string[]).filter((f) => f.endsWith(".tsx")).map((f) => `${top}/${f.replaceAll("\\", "/")}`),
+);
+
+/** Attributes whose text a person sees or hears. */
+const SPOKEN = new Set(["aria-label", "aria-roledescription", "aria-valuetext", "aria-description", "title", "placeholder", "alt", "label", "hint", "description", "summary", "emptyMessage", "message"]);
+/** Capitalised strings that are code: keys, and DOM names compared against. */
+const CODE = /^(Enter|Escape|Tab|Home|End|Page(Up|Down)?|Arrow\w*|Backspace|Delete|Shift|Control|Alt|Meta|Process|Dead|AbortError|Files|CapsLock|Space|Key[A-Z]|Digit\d|[A-Z]+|[A-Z][a-z]*[A-Z]\w*)$/;
+/** A sentence, or one capitalised word: "Kept the previous shortcut", "Taken". Class names and ids are neither. */
+const reads = (text: string) => {
+  const s = text.trim();
+  return !CODE.test(s) && !/[[\]{}=;_]|--|https?:/.test(s) && (/^[A-Z][a-z]+(['’]\w+)?([ .,:…!?]|$)/.test(s) || /^[a-z]+( [a-z]+)+[.…?!]$/.test(s));
+};
+const hasWord = (text: string) => /[A-Za-z]{2,}/.test(text.replace(/&\w+;/g, ""));
+
+type Node = { type: string; start: number; [key: string]: unknown };
+const isNode = (value: unknown): value is Node => Boolean(value) && typeof (value as Node).type === "string";
+
+/** The English in one module that no prop can change, as "line: text". */
+function fixedWords(file: string): string[] {
+  const src = readFileSync(join(THEME, file), "utf8");
+  const found: string[] = [];
+  const report = (node: Node, text: string) => found.push(`${src.slice(0, node.start).split("\n").length}: ${text.trim().replace(/\s+/g, " ")}`);
+  const textOf = (node: Node) =>
+    node.type === "TemplateLiteral" ? (node.quasis as { value: { cooked: string } }[]).map((q) => q.value.cooked).join("…") : typeof node.value === "string" ? node.value : null;
+
+  const replaceable = new Set<string>();
+  const collect = (value: unknown): void => {
+    if (Array.isArray(value)) return value.forEach(collect);
+    if (!isNode(value)) return;
+    if (value.type === "AssignmentPattern" && isNode(value.right) && value.right.type === "Identifier") replaceable.add(String(value.right.name));
+    for (const key in value) if (typeof value[key] === "object") collect(value[key]);
+  };
+
+  /** `shown`: the string goes to a person as it is, so any word counts, not only one that reads like a sentence. */
+  const walk = (value: unknown, shown: boolean): void => {
+    if (Array.isArray(value)) return value.forEach((v) => walk(v, shown));
+    if (!isNode(value)) return;
+    const node = value;
+    if (/^(TS|Import)/.test(node.type) && !["TSAsExpression", "TSSatisfiesExpression", "TSNonNullExpression"].includes(node.type)) return;
+    switch (node.type) {
+      case "ExportNamedDeclaration":
+      case "ExportAllDeclaration":
+        return walk(node.declaration, false);
+      case "JSXText":
+        if (hasWord(String(node.value))) report(node, String(node.value));
+        return;
+      case "Literal":
+      case "TemplateLiteral": {
+        const text = textOf(node);
+        if (text !== null && (shown ? hasWord(text.replaceAll("…", " ")) : reads(text))) report(node, text);
+        return walk(node.expressions, false);
+      }
+      case "JSXAttribute": {
+        const name = (node.name as { name?: unknown }).name;
+        if (typeof name === "string" && SPOKEN.has(name)) return walk(node.value, true);
+        // Any other attribute: only code inside it, not its own string (className, d, role ...).
+        return isNode(node.value) && node.value.type === "Literal" ? undefined : walk(node.value, false);
+      }
+      // Text put straight into the page. Element attributes above decide for themselves.
+      case "JSXElement":
+      case "JSXFragment":
+        walk((node.openingElement as Node | undefined)?.attributes, false);
+        return (node.children as Node[]).forEach((child) => walk(child, true));
+      case "JSXExpressionContainer":
+        return walk(node.expression, shown);
+      case "ConditionalExpression":
+        walk(node.test, false);
+        return walk([node.consequent, node.alternate], shown);
+      case "LogicalExpression":
+        walk(node.left, node.operator !== "&&" && shown);
+        return walk(node.right, shown);
+      case "BinaryExpression":
+        return walk([node.left, node.right], shown && node.operator === "+");
+      // What a caller can replace: a parameter's default, a constant that is one (`options = REACTION_PICKER_OPTIONS`),
+      // or an object of labels.
+      case "AssignmentPattern":
+        return isNode(node.right) && /^(Literal|TemplateLiteral|Array|Object|Conditional)/.test(node.right.type) ? undefined : walk(node.right, false);
+      case "VariableDeclarator": {
+        const id = node.id as Node & { name?: string; typeAnnotation?: Node };
+        const type = id.typeAnnotation ? src.slice(id.typeAnnotation.start, (id.typeAnnotation as unknown as { end: number }).end) : "";
+        if (/labels$/i.test(id.name ?? "") || /Labels\b/.test(type) || replaceable.has(id.name ?? "")) return;
+        return walk(node.init, false);
+      }
+      case "Property":
+        return walk(node.value, false);
+      case "NewExpression":
+      case "CallExpression": {
+        const callee = src.slice((node.callee as Node).start, (node.callee as unknown as { end: number }).end);
+        if (/Error$|^console\.|^use\w+Context$/.test(callee)) return; // what a developer reads
+        break;
+      }
+      case "SwitchCase":
+        return walk(node.consequent, false);
+    }
+    for (const key in node) if (key !== "type" && typeof node[key] === "object") walk(node[key], false);
+  };
+
+  const { body } = parseAst(src, { lang: "tsx" }, file) as unknown as { body: Node[] };
+  collect(body);
+  walk(body, false);
+  return found;
+}
+
+describe("the words a component writes itself", () => {
+  it.each(modules)("%s: all in labels or props", (file) => {
+    expect(fixedWords(file)).toEqual([]);
+  });
+});

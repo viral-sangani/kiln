@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from Arc (MIT)
 A number field you change by dragging its label, as in design tools, that still takes typing, sums and arrow keys.
 
 ```tsx
-import { ScrubInput, scrubInputEvaluate } from "@kiln/ui/glass";
+import { ScrubInput } from "@kilnui/react/glass";
 ```
 
 Search words: drag to change number, scrubber, design tool input, number slider, inspector field, dial input.
@@ -13,11 +13,11 @@ Search words: drag to change number, scrubber, design tool input, number slider,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { ScrubInput } from "@kiln/ui/glass";
+import { ScrubInput } from "@kilnui/react/glass";
 import { Blend, RotateCw } from "lucide-react";
 
 const SIZE_UNITS = ["px", "%"] as const;
@@ -49,14 +49,6 @@ export default function ScrubInputDemo() {
 `ScrubInput(props: ScrubInputProps)`. Defaults: `defaultValue = 0`, `min = -Infinity`, `max = Infinity`, `step = 1`, `pixelsPerStep = 2`, `wrap = false`, `size = "md"`, `pointerLock = true`, `className = ""`.
 
 ```ts
-/**
- * A compact number field for inspectors and property panels. Drag the label sideways to scrub the value (the pointer locks
- * where the browser allows it, so a long drag never runs out of screen), or click in and type. Typed text may be arithmetic
- * such as `12*2` or `(100-24)/2`, and may carry a unit from `units`, such as `50%`. Shift moves ten times coarser and Alt ten
- * times finer. At `min` and `max` the field strains past the limit and springs back. It stays a spinbutton: the arrows step,
- * Page Up and Page Down take coarse steps, Home and End jump to the limits, Enter commits, Escape restores the last value,
- * and a double click on the label restores `resetValue`.
- */
 export interface ScrubInputProps
   extends Omit<ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "type" | "size" | "min" | "max" | "step" | "prefix"> {
   /** The drag handle before the number: a short word such as "W", or a 16 px icon. With an icon, give the field an `aria-label`. */
@@ -101,6 +93,8 @@ export interface ScrubInputProps
   size?: ScrubInputSize;
   /** Lock the pointer during a drag where the browser allows it. On by default. */
   pointerLock?: boolean;
+  /** Every word the field writes itself, e.g. `{ changeUnit: "Unité : {unit}. Changer d’unité", percent: "pour cent" }`. */
+  labels?: Partial<ScrubInputLabels>;
   /** Classes for the wrapper. */
   className?: string;
 }
@@ -129,6 +123,18 @@ export interface ScrubInputChangeDetails {
   /** The unit in effect after the change, e.g. "px". */
   unit: string;
 }
+
+/** Every word ScrubInput writes itself. `{unit}` and `{value}` are filled in. */
+export interface ScrubInputLabels {
+  /** "Unit: {unit}. Change unit": the unit button, when there are several units. */
+  changeUnit: string;
+  /** "{value} {unit}": the value as screen readers hear it, with a unit. */
+  valueWithUnit: string;
+  /** "percent": how screen readers hear %. */
+  percent: string;
+  /** "degrees": how screen readers hear deg and °. */
+  degrees: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/scrub-input.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/text-entry/scrub-input` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/text-entry/scrub-input. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/scrub-input.tsx`.

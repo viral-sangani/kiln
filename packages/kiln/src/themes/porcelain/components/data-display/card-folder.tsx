@@ -13,12 +13,48 @@
 import { useEffect, type ComponentProps, type ReactNode, type Ref } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type Variants } from "motion/react";
 import { Eye, EyeOff } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { IconButton } from "../actions/icon-button.js";
 
 type NativeDiv = Omit<ComponentProps<"div">, "children" | "title">;
+
+/** Every word CardFolder writes itself. `{name}` slots are filled in. */
+export interface CardFolderLabels {
+  /** "Show card details": the eye button. */
+  show: string;
+  /** "Hide card details": the eye button while the details show. */
+  hide: string;
+  /** "Card number {number}": the spoken number once revealed. */
+  number: string;
+  /** "Card number ending in {last}": the spoken number while masked. */
+  numberEnding: string;
+  /** "{title}, ending in {last}, expires {expiry}": the card button's name when it has no `label`. */
+  card: string;
+  /** "Expiry": over the expiry date. */
+  expiry: string;
+  /** "CVV": over the security code. */
+  cvv: string;
+  /** "CVV {cvv}": the spoken security code once revealed. */
+  cvvValue: string;
+  /** "CVV hidden": the spoken security code while masked. */
+  cvvHidden: string;
+}
+
+/** The folder's own words, in English. */
+export const cardFolderLabels: CardFolderLabels = {
+  show: "Show card details",
+  hide: "Hide card details",
+  number: "Card number {number}",
+  numberEnding: "Card number ending in {last}",
+  card: "{title}, ending in {last}, expires {expiry}",
+  expiry: "Expiry",
+  cvv: "CVV",
+  cvvValue: "CVV {cvv}",
+  cvvHidden: "CVV hidden",
+};
 
 export interface CardFolderProps extends NativeDiv {
   /** The card's name, on the sleeve and in its label, e.g. "Travel card". */
@@ -45,6 +81,8 @@ export interface CardFolderProps extends NativeDiv {
   onDetailsVisibleChange?: (visible: boolean) => void;
   /** A control over the card's top-right corner that rises with it, e.g. a menu button. Style it for your card face. */
   action?: ReactNode;
+  /** Every word the folder writes itself, e.g. `{ expiry: "Expire", show: "Afficher les détails" }`. */
+  labels?: Partial<CardFolderLabels>;
   /** Names the card button, e.g. "Travel card, ending in 4242". Defaults to the title, last four and expiry. */
   label?: string;
   /** Blocks lifting the card and revealing its details, and dims it. */
@@ -77,11 +115,13 @@ export function CardFolder({
   onDetailsVisibleChange,
   action,
   label,
+  labels,
   disabled = false,
   cardClassName = "",
   className = "",
   ...rest
 }: CardFolderProps) {
+  const text = { ...cardFolderLabels, ...labels };
   const reduce = useReduceMotion();
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
   const [shown, setShown] = useControllableState(detailsVisible, defaultDetailsVisible, onDetailsVisibleChange);
@@ -115,12 +155,12 @@ export function CardFolder({
       <motion.button
         type="button"
         disabled={disabled}
-        aria-label={label ?? `${title}, ending in ${lastFour}, expires ${expiry}`}
+        aria-label={label ?? fillLabel(text.card, { title, last: lastFour, expiry })}
         aria-expanded={isOpen}
         onClick={() => setOpen(!isOpen)}
         whileTap={reduce || disabled ? undefined : { scale: 0.96 }}
         transition={springs.snap}
-        className="absolute inset-0 block rounded-panel-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-4 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-45"
+        className="absolute inset-0 block rounded-panel-lg text-start outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-4 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-45"
       >
         <motion.span
           aria-hidden
@@ -165,9 +205,9 @@ export function CardFolder({
           />
         </svg>
         <div className="absolute inset-x-[5%] inset-y-0 z-10 flex min-w-0 flex-col justify-between py-3">
-          <div className="flex items-start justify-between pr-2">
+          <div className="flex items-start justify-between pe-2">
             <IconButton
-              aria-label={shown ? "Hide card details" : "Show card details"}
+              aria-label={shown ? text.hide : text.show}
               aria-pressed={shown}
               variant="ghost"
               shape="circle"
@@ -191,14 +231,14 @@ export function CardFolder({
             </IconButton>
             <div className="flex shrink-0 items-end gap-3.5 pt-1">
               <div className="flex flex-col gap-1">
-                <span className="text-caption font-medium uppercase leading-none tracking-[0.12em] text-ink-muted">Expiry</span>
+                <span className="text-caption font-medium uppercase leading-none tracking-[0.12em] text-ink-muted">{text.expiry}</span>
                 <span className="text-caption font-medium tabular-nums text-ink">{expiry}</span>
               </div>
               <div className="flex flex-col gap-1">
                 <span aria-hidden className="text-caption font-medium uppercase leading-none tracking-[0.12em] text-ink-muted">
-                  CVV
+                  {text.cvv}
                 </span>
-                <CardFolderGlyphs value={shown ? cvv : maskedCvv} spoken={shown ? `CVV ${cvv}` : "CVV hidden"} turn={shown ? "revealed" : "masked"} up={shown} reduce={reduce} className="text-caption font-medium tabular-nums text-ink" />
+                <CardFolderGlyphs value={shown ? cvv : maskedCvv} spoken={shown ? fillLabel(text.cvvValue, { cvv }) : text.cvvHidden} turn={shown ? "revealed" : "masked"} up={shown} reduce={reduce} className="text-caption font-medium tabular-nums text-ink" />
               </div>
             </div>
           </div>
@@ -206,7 +246,7 @@ export function CardFolder({
             <span className="truncate text-title-sm font-medium leading-tight text-ink">{title}</span>
             <CardFolderGlyphs
               value={shown ? grouped : `•••• •••• •••• ${lastFour}`}
-              spoken={shown ? `Card number ${grouped}` : `Card number ending in ${lastFour}`}
+              spoken={shown ? fillLabel(text.number, { number: grouped }) : fillLabel(text.numberEnding, { last: lastFour })}
               turn={shown ? "revealed" : "masked"}
               up={shown}
               reduce={reduce}
@@ -272,7 +312,7 @@ function CardFolderGlyphs({
   return (
     <span className={`inline-flex items-baseline whitespace-nowrap ${className}`}>
       <span className="sr-only">{spoken}</span>
-      <span aria-hidden className="inline-flex items-baseline">
+      <span aria-hidden dir="ltr" className="inline-flex items-baseline">
         {Array.from(value, (character, position) =>
           character === " " ? (
             <span key={position} className="inline-block w-[0.7ch]" />

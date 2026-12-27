@@ -2,87 +2,62 @@
 
 Liquid Glass theme · Overlays · component · ported from UI Stacks (MIT)
 
-A small panel anchored to a button, for a quick choice or a short form, that hands focus back when it closes.
+A small panel anchored to a button, for a quick choice or a short form, that pops in from its arrow or is revealed from the corner nearest the button, and hands focus back when it closes.
 
 ```tsx
-import { Popover } from "@kiln/ui/glass";
+import { Popover } from "@kilnui/react/glass";
 ```
 
-Search words: popover, dropdown panel, floating panel, menu, quick form, flyout.
+Search words: popover, dropdown panel, floating panel, quick form, flyout, share menu, popup, morph popover.
 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, Popover } from "@kiln/ui/glass";
-import { AlarmClock } from "lucide-react";
+import { Button, Input, Popover, Switch } from "@kilnui/react/glass";
+import { Check, ChevronDown, Link2 } from "lucide-react";
 import { useState } from "react";
 
-/* Popover: snooze an inbox thread. Picking a time closes the panel through its `close` API. */
-const SNOOZE_TIMES = [
-  { id: "later", label: "Later today", when: "6:00 PM" },
-  { id: "tomorrow", label: "Tomorrow", when: "9:00 AM" },
-  { id: "weekend", label: "This weekend", when: "Sat 9:00 AM" },
-  { id: "next-week", label: "Next week", when: "Mon 9:00 AM" },
-];
+/* Popover: sharing one photograph from the archive's record page. The panel is revealed from the corner nearest the button. */
+const PHOTO = {
+  title: "Harbour at dawn",
+  plate: "Plate 1912-041",
+  link: "https://archive.example/plates/1912-041",
+};
 
 export default function PopoverDemo() {
-  const [snoozed, setSnoozed] = useState<(typeof SNOOZE_TIMES)[number] | null>(null);
+  const [fullSize, setFullSize] = useState(false);
+  const [copied, setCopied] = useState(false);
   return (
-    <div className="flex w-full max-w-sm flex-col gap-2">
-      <div className="flex items-center gap-3 rounded-control bg-inset p-3">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-body font-medium text-ink">Contract renewal for Q1</p>
-          <p className="truncate text-label text-ink-muted">Priya Raman · 3 messages</p>
-        </div>
-        {/* In the body, so a tile that clips its overflow can't cut the panel off. */}
-        <Popover
-          trigger={
-            <Button size="sm" variant="secondary" leadingIcon={<AlarmClock />}>
-              Snooze
-            </Button>
-          }
-          title="Snooze this thread"
-          description="It leaves your inbox and comes back at the time you pick."
-          showClose
-          align="end"
-          width={300}
-          padding="sm"
-          portal
-        >
-          {({ close }) => (
-            <ul className="flex flex-col gap-0.5">
-              {SNOOZE_TIMES.map((t) => (
-                <li key={t.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSnoozed(t);
-                      close();
-                    }}
-                    className="flex h-9 w-full items-center justify-between gap-3 rounded-control-sm px-2.5 text-left text-body text-ink outline-none transition-colors hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal"
-                  >
-                    <span>{t.label}</span>
-                    <span className="text-label tabular-nums text-ink-muted">{t.when}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Popover>
+    <div className="flex w-full max-w-sm items-center gap-3 rounded-control bg-inset p-3">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-body font-medium text-ink">{PHOTO.title}</p>
+        <p className="truncate text-label text-ink-muted">{PHOTO.plate} · Glass negative</p>
       </div>
-      <div className="flex min-h-7 items-center justify-between gap-3 px-1">
-        <p aria-live="polite" className="text-label text-ink-muted">
-          {snoozed ? `Snoozed until ${snoozed.label.toLowerCase()}, ${snoozed.when}.` : "In your inbox"}
-        </p>
-        {snoozed && (
-          <Button size="xs" variant="ghost" onClick={() => setSnoozed(null)}>
-            Undo
+      <Popover
+        trigger={
+          <Button size="sm" variant="secondary" trailingIcon={<ChevronDown />}>
+            Share
           </Button>
-        )}
-      </div>
+        }
+        title="Share this photograph"
+        description="People with the link see the record and a preview."
+        entrance="reveal"
+        align="end"
+        width={320}
+        portal
+        onOpenChange={(open) => open && setCopied(false)}
+      >
+        <div className="grid gap-3">
+          <Input aria-label="Link to the record" readOnly value={PHOTO.link} leadingIcon={<Link2 />} size="sm" />
+          <Switch label="Include the full-size scan" checked={fullSize} onCheckedChange={setFullSize} />
+          <Button size="sm" variant={copied ? "secondary" : "primary"} leadingIcon={copied ? <Check /> : undefined} onClick={() => setCopied(true)}>
+            {copied ? "Link copied" : "Copy link"}
+          </Button>
+        </div>
+      </Popover>
     </div>
   );
 }
@@ -92,10 +67,11 @@ export default function PopoverDemo() {
 
 ### Popover
 
-`Popover(props: PopoverProps)`. Defaults: `showClose = false`, `placement = "bottom"`, `align = "center"`, `avoidCollisions = true`, `portal = false`, `width = 320`, `padding = "md"`, `arrow = true`, `defaultOpen = false`, `autoFocus = true`, `disabled = false`, `className = ""`.
+`Popover(props: PopoverProps)`.
 
 ```ts
-export interface PopoverProps {
+/** Other props, such as `style`, `id`, `data-*` and handlers, go on the panel. */
+export interface PopoverProps extends NativeDiv {
   /** One button that opens and closes it. It gets aria-expanded, aria-haspopup and aria-controls. */
   trigger: ReactElement<HTMLAttributes<HTMLElement>>;
   /** The panel body. Pass a function to get `close`, e.g. for a button that finishes the task. */
@@ -105,10 +81,16 @@ export interface PopoverProps {
   description?: ReactNode;
   /** A round close button in the top corner. */
   showClose?: boolean;
-  /** Preferred side; it flips when the viewport has no room there. */
-  placement?: PopoverPlacement;
-  /** How the panel lines up with the trigger; it also shifts to stay 8 px inside the viewport. */
+  /** The words it writes itself, e.g. { close: "Fermer" }. */
+  labels?: Partial<PopoverLabels>;
+  /** Preferred side of the trigger; it flips to the other side when there is no room there. */
+  side?: PopoverSide;
+  /** How the panel lines up with the trigger along that side (start follows the writing direction); it also shifts
+   *  to stay 8 px inside the viewport. */
   align?: PopoverAlign;
+  /** How it opens. "pop" scales in from the arrow; "reveal" uncovers the full-size panel from its corner nearest the
+   *  trigger and retraces it on close, so text and edges never scale, and has no arrow. Reduced motion fades either way. */
+  entrance?: PopoverEntrance;
   /** Flip and shift to stay inside the viewport. Turn it off for a panel that is always open in a fixed frame. */
   avoidCollisions?: boolean;
   /** Render the panel in `document.body` with fixed positioning, so a parent with `overflow: hidden` or its own
@@ -135,6 +117,8 @@ export interface PopoverProps {
   /** Names the dialog when there is no title. */
   "aria-label"?: string;
   disabled?: boolean;
+  /** The panel. */
+  ref?: Ref<HTMLDivElement>;
   /** Classes for the panel. */
   className?: string;
 }
@@ -143,12 +127,21 @@ export interface PopoverProps {
 ### Types
 
 ```ts
-export type PopoverPlacement = "top" | "bottom";
+export type PopoverSide = "top" | "right" | "bottom" | "left";
 
 export type PopoverAlign = "start" | "center" | "end";
 
+/** How it opens: "pop" scales in from the arrow; "reveal" uncovers the full-size panel from its corner nearest the trigger. */
+export type PopoverEntrance = "pop" | "reveal";
+
 /** Space around the body: "md" is 16 px; "sm" is 6 px, the inset of Liquid Glass's menus; "none" leaves it to the content. */
 export type PopoverPadding = "md" | "sm" | "none";
+
+/** The words Popover writes itself. */
+export interface PopoverLabels {
+  /** Names the close button. */
+  close: string;
+}
 
 export interface PopoverApi {
   /** Closes the popover and hands focus back to the trigger. */
@@ -156,4 +149,4 @@ export interface PopoverApi {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/popover.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/overlays/popover` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/overlays/popover. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/popover.tsx`.

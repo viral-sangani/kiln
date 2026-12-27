@@ -3,11 +3,29 @@
 // opened state.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import { useState, type ReactNode } from "react";
+import { createRef, useState, type ReactNode, type RefObject } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Archive, Bell, Copy, Link, Trash2, X } from "lucide-react";
 import {
   ActionButton,
+  BellButton,
+  SplitButton,
+  type BellButtonActions,
+  type SplitButtonActions,
+  AddToCart,
+  ClapButton,
+  CopyButton,
+  DownloadButton,
+  FollowButton,
+  IconButton,
+  IconToggle,
+  LikeButton,
+  OverflowActions,
+  RefreshButton,
+  ResendButton,
+  SendButton,
+  ShareButton,
+  UpvoteButton,
   ActionSwap,
   ArrowButton,
   Button,
@@ -15,15 +33,13 @@ import {
   ConfirmButton,
   ExpandableControl,
   ExpandableControlChip,
-  ExpandingButtonGroup,
-  FloatingButtonGroup,
   HoldToConfirm,
   IconMorph,
   Magnetic,
-  MetallicButton,
   SlideToConfirm,
+  Toolbar,
   type ActionSwapState,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -215,48 +231,67 @@ describe("Button group", () => {
   });
 });
 
-describe("Floating button group", () => {
-  it("is a toolbar with one tab stop; arrows skip a disabled button; toggles report aria-pressed", () => {
+describe("Toolbar", () => {
+  it("is a toolbar with one tab stop; arrows skip a disabled action; toggles report aria-pressed", () => {
     const onAction = vi.fn();
     still(
-      <FloatingButtonGroup
-        aria-label="Board actions"
+      <Toolbar
+        aria-label="Recipe actions"
         onAction={onAction}
         items={[
           { id: "undo", label: "Undo", icon: <X />, iconOnly: true },
           { id: "redo", label: "Redo", icon: <X />, iconOnly: true, disabled: true },
           { type: "separator" },
-          { id: "present", label: "Present", pressed: true },
+          { id: "cook", label: "Cook mode", pressed: true },
         ]}
       />,
     );
-    const toolbar = screen.getByRole("toolbar", { name: "Board actions" });
+    const toolbar = screen.getByRole("toolbar", { name: "Recipe actions" });
     expect(toolbar.getAttribute("aria-orientation")).toBe("horizontal");
     const buttons = within(toolbar).getAllByRole("button");
     expect(buttons.filter((b) => b.tabIndex === 0)).toHaveLength(1);
     const undo = screen.getByRole("button", { name: "Undo" });
     undo.focus();
     fireEvent.keyDown(undo, { key: "ArrowRight" });
-    const present = screen.getByRole("button", { name: "Present" });
-    expect(document.activeElement).toBe(present);
-    expect(present.getAttribute("aria-pressed")).toBe("true");
-    expect(present.tabIndex).toBe(0);
-    fireEvent.keyDown(present, { key: "Home" });
+    const cook = screen.getByRole("button", { name: "Cook mode" });
+    expect(document.activeElement).toBe(cook);
+    expect(cook.getAttribute("aria-pressed")).toBe("true");
+    expect(undo.getAttribute("aria-pressed")).toBeNull();
+    expect(cook.tabIndex).toBe(0);
+    fireEvent.keyDown(cook, { key: "Home" });
     expect(document.activeElement).toBe(undo);
     fireEvent.click(screen.getByRole("button", { name: "Redo" }));
     expect(onAction).not.toHaveBeenCalled();
-    fireEvent.click(present);
-    expect(onAction).toHaveBeenCalledWith("present");
+    fireEvent.click(cook);
+    expect(onAction).toHaveBeenCalledWith("cook");
     expect(screen.getByRole("separator").getAttribute("aria-orientation")).toBe("vertical");
   });
-});
 
-describe("Expanding button group", () => {
-  it("moves with arrow keys, confirms in place with a spoken past tense, and skips the confirmation when onSelect returns false", async () => {
+  it("vertical: Up and Down move, Left and Right do nothing", () => {
+    still(
+      <Toolbar
+        aria-label="Tools"
+        orientation="vertical"
+        items={[
+          { id: "a", label: "Bold", icon: <X />, iconOnly: true },
+          { id: "b", label: "Italic", icon: <X />, iconOnly: true },
+        ]}
+      />,
+    );
+    const bold = screen.getByRole("button", { name: "Bold" });
+    bold.focus();
+    fireEvent.keyDown(bold, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(bold);
+    fireEvent.keyDown(bold, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Italic" }));
+  });
+
+  it("confirms in place with a spoken past tense, and skips the confirmation when onSelect returns false", async () => {
     const onAction = vi.fn();
     const { container } = still(
-      <ExpandingButtonGroup
+      <Toolbar
         aria-label="Message actions"
+        reveal="one"
         onAction={onAction}
         confirmDuration={200}
         items={[
@@ -276,6 +311,8 @@ describe("Expanding button group", () => {
     expect(onAction).toHaveBeenCalledWith("archive");
     expect(screen.getByRole("status").textContent).toBe("Archived");
     expect(archive.getAttribute("data-state")).toBe("done");
+    // The name stays the action's, not the word it swapped to.
+    expect(screen.getByRole("button", { name: "Archive" })).toBe(archive);
     expect(await violations(container)).toEqual([]);
     await act(async () => fireEvent.click(remove));
     expect(remove.getAttribute("data-state")).toBe("idle");
@@ -285,13 +322,141 @@ describe("Expanding button group", () => {
 
   it("stays busy while a promise runs", async () => {
     const work = deferred();
-    still(<ExpandingButtonGroup aria-label="Actions" items={[{ id: "send", label: "Send", icon: <X />, doneLabel: "Sent", onSelect: () => work.promise }]} />);
+    still(<Toolbar aria-label="Actions" items={[{ id: "send", label: "Send", icon: <X />, doneLabel: "Sent", onSelect: () => work.promise }]} />);
     const send = screen.getByRole("button", { name: "Send" });
     await act(async () => fireEvent.click(send));
     expect(send.getAttribute("aria-busy")).toBe("true");
     await act(async () => work.resolve());
     expect(send.getAttribute("aria-busy")).toBeNull();
     expect(screen.getByRole("status").textContent).toBe("Sent");
+  });
+
+  it("hover: names never hide, shortcuts and counts are announced, and Escape folds, controlled or not", async () => {
+    const onExpandedChange = vi.fn();
+    const { container } = still(
+      <Toolbar
+        aria-label="Email actions"
+        reveal="hover"
+        variant="floating"
+        defaultExpanded
+        onExpandedChange={onExpandedChange}
+        items={[
+          { id: "reply", label: "Reply", icon: <X />, shortcut: ["R"] },
+          { id: "snooze", label: "Snooze", icon: <X />, badge: 2 },
+        ]}
+      />,
+    );
+    const reply = screen.getByRole("button", { name: "Reply" });
+    expect(reply.getAttribute("aria-keyshortcuts")).toBe("R");
+    expect(screen.getByRole("button", { name: "Snooze, 2" })).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+    await act(async () => fireEvent.keyDown(reply, { key: "Escape" }));
+    expect(onExpandedChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("hands the caller's ref the toolbar and keeps working", () => {
+    const ref = { current: null as HTMLDivElement | null };
+    still(<Toolbar ref={ref} aria-label="Actions" items={[{ id: "a", label: "One" }, { id: "b", label: "Two" }]} />);
+    expect(ref.current).toBe(screen.getByRole("toolbar"));
+    const one = screen.getByRole("button", { name: "One" });
+    one.focus();
+    fireEvent.keyDown(one, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Two" }));
+  });
+});
+
+describe("Every action hands a caller's ref its element", () => {
+  // A ref the component replaced or dropped leaves `current` empty, or pointing at something else.
+  const cases: [string, (ref: RefObject<never>) => ReactNode][] = [
+    ["Button", (ref) => <Button ref={ref}>Save recipe</Button>],
+    ["IconButton", (ref) => <IconButton ref={ref} aria-label="Edit"><X /></IconButton>],
+    ["IconToggle", (ref) => <IconToggle ref={ref} icon="bookmark" />],
+    ["Toolbar", (ref) => <Toolbar ref={ref} aria-label="Recipe" items={[{ id: "a", label: "Print" }]} />],
+    ["ButtonGroup", (ref) => <ButtonGroup ref={ref} aria-label="Recipe" items={[{ id: "a", label: "Print" }]} />],
+    ["ActionButton", (ref) => <ActionButton ref={ref} label="Save" />],
+    ["ActionSwap", (ref) => <ActionSwap ref={ref} states={[{ id: "a", label: "Follow" }, { id: "b", label: "Following" }]} />],
+    ["ArrowButton", (ref) => <ArrowButton ref={ref}>Start cooking</ArrowButton>],
+    ["ConfirmButton", (ref) => <ConfirmButton ref={ref} label="Delete recipe" />],
+    ["HoldToConfirm", (ref) => <HoldToConfirm ref={ref} label="Hold to delete" />],
+    ["SlideToConfirm", (ref) => <SlideToConfirm ref={ref} label="Slide to order" />],
+    ["CopyButton", (ref) => <CopyButton ref={ref} value="https://example.com/r/lemon-tart" />],
+    ["ExpandableControl", (ref) => <ExpandableControl ref={ref} icon={<X />} label="Vegetarian" />],
+    ["LikeButton", (ref) => <LikeButton ref={ref} />],
+    ["UpvoteButton", (ref) => <UpvoteButton ref={ref} count={12} />],
+    ["ClapButton", (ref) => <ClapButton ref={ref} />],
+    ["FollowButton", (ref) => <FollowButton ref={ref} />],
+    ["SendButton", (ref) => <SendButton ref={ref} />],
+    ["DownloadButton", (ref) => <DownloadButton ref={ref} />],
+    ["RefreshButton", (ref) => <RefreshButton ref={ref} />],
+    ["ResendButton", (ref) => <ResendButton ref={ref} />],
+    ["AddToCart", (ref) => <AddToCart ref={ref} />],
+    ["ShareButton", (ref) => <ShareButton ref={ref} />],
+    ["BellButton", (ref) => <BellButton ref={ref} count={3} />],
+    ["SplitButton", (ref) => <SplitButton ref={ref} actions={[{ id: "pdf", label: "Save as PDF" }]}>Print recipe</SplitButton>],
+    ["OverflowActions", (ref) => <OverflowActions ref={ref} primaryActions={[{ id: "a", label: "Edit" }]} overflowActions={[{ id: "b", label: "Print" }]} />],
+  ];
+  it.each(cases)("%s", (_, ui) => {
+    const ref = createRef<HTMLElement>();
+    const { container } = still(ui(ref as RefObject<never>));
+    expect(ref.current).toBeInstanceOf(HTMLElement);
+    expect(container.contains(ref.current)).toBe(true);
+  });
+});
+
+describe("Bell and split buttons", () => {
+  it("Bell button: actionsRef drives it, labels name the badge, and a caller can cancel the press", async () => {
+    const actions = createRef<BellButtonActions>();
+    const onClear = vi.fn();
+    still(<BellButton actionsRef={actions} count={4} labels={{ unread: "{count} neue" }} onClick={(e) => e.preventDefault()} onClear={onClear} data-testid="bell" />);
+    const bell = screen.getByRole("button", { name: "Notifications, 4 neue" });
+    expect(bell.getAttribute("data-testid")).toBe("bell");
+    expect(typeof actions.current?.ring).toBe("function");
+    fireEvent.click(bell);
+    expect(onClear).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Notifications, 4 neue" })).toBeTruthy();
+  });
+
+  it("Split button: actionsRef opens the menu, and native props reach the wrapper", async () => {
+    const actions = createRef<SplitButtonActions>();
+    still(
+      <SplitButton actionsRef={actions} id="print" actions={[{ id: "pdf", label: "Save as PDF" }]}>
+        Print recipe
+      </SplitButton>,
+    );
+    expect(document.getElementById("print")?.contains(screen.getByRole("button", { name: "Print recipe" }))).toBe(true);
+    act(() => actions.current?.open());
+    expect(await screen.findByRole("menuitem", { name: "Save as PDF" })).toBeTruthy();
+  });
+});
+
+describe("Button", () => {
+  it("danger is the new name of destructive, and both draw the same", () => {
+    still(
+      <>
+        <Button variant="danger">Delete recipe</Button>
+        <Button variant="destructive">Remove step</Button>
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Delete recipe" }).className).toBe(screen.getByRole("button", { name: "Remove step" }).className);
+  });
+
+  it("is a link with href, and loses the address while disabled", () => {
+    const { rerender } = still(
+      <Button href="/recipes/lemon-tart" variant="outline">
+        Open recipe
+      </Button>,
+    );
+    const link = screen.getByRole("link", { name: "Open recipe" });
+    expect(link.getAttribute("href")).toBe("/recipes/lemon-tart");
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <Button href="/recipes/lemon-tart" disabled>
+          Open recipe
+        </Button>
+      </MotionConfig>,
+    );
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.getByText("Open recipe").closest("a")?.getAttribute("aria-disabled")).toBe("true");
   });
 });
 
@@ -324,6 +489,19 @@ describe("Hold to confirm", () => {
     expect(onHoldChange).toHaveBeenLastCalledWith(false);
   });
 
+  it("says how to hold in the caller's words and locale", () => {
+    still(
+      <HoldToConfirm
+        label="Rezept löschen"
+        duration={1500}
+        locale="de-DE"
+        labels={{ hint: "{seconds} lang gedrückt halten.", second: "Sekunde", seconds: "Sekunden" }}
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Rezept löschen" });
+    expect(document.getElementById(button.getAttribute("aria-describedby")!)!.textContent).toBe("1,5 Sekunden lang gedrückt halten.");
+  });
+
   it("resets when a controlled confirmed turns false", () => {
     const { rerender } = still(<HoldToConfirm label="Hold to delete" confirmedLabel="Deleted" confirmed />);
     expect(screen.getByRole("button", { name: "Deleted" })).toBeTruthy();
@@ -333,6 +511,19 @@ describe("Hold to confirm", () => {
       </MotionConfig>,
     );
     expect(screen.getByRole("button", { name: "Hold to delete" })).toBeTruthy();
+  });
+});
+
+describe("Copy button", () => {
+  it("takes its words from labels, runs the caller's click first, and copies nothing when the caller prevents it", async () => {
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    const onCopy = vi.fn();
+    still(<CopyButton value="2 lemons, 120 g sugar" labels={{ copy: "Kopieren" }} onClick={(e) => e.preventDefault()} onCopy={onCopy} />);
+    fireEvent.click(screen.getByRole("button", { name: "Kopieren" }));
+    await pause(20);
+    expect(writeText).not.toHaveBeenCalled();
+    expect(onCopy).not.toHaveBeenCalled();
+    writeText.mockRestore();
   });
 });
 
@@ -513,14 +704,14 @@ describe("Smaller pieces", () => {
     expect(svg.getAttribute("focusable")).toBe("false");
   });
 
-  it("Magnetic leaves its child's role and name alone; Metallic and Arrow buttons are named buttons", async () => {
+  it("Magnetic leaves its child's role and name alone; a metallic Button and Arrow button are named buttons", async () => {
     const onClick = vi.fn();
     const { container } = still(
       <>
         <Magnetic>
           <Button onClick={onClick}>Get started</Button>
         </Magnetic>
-        <MetallicButton>Upgrade to Pro</MetallicButton>
+        <Button variant="metallic">Upgrade to Pro</Button>
         <ArrowButton>Start building</ArrowButton>
       </>,
     );
@@ -529,5 +720,20 @@ describe("Smaller pieces", () => {
     expect(screen.getByRole("button", { name: "Upgrade to Pro" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Start building" })).toBeTruthy();
     expect(await violations(container)).toEqual([]);
+  });
+});
+
+describe("Confirming buttons' words come from labels", () => {
+  it("Confirm button: the hold hint", async () => {
+    still(<ConfirmButton label="Zugang entziehen" confirmLabel="Entziehen" confirmMode="hold" tone="neutral" labels={{ pressAndHold: "Gedrückt halten" }} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Zugang entziehen" })));
+    const confirm = screen.getByRole("button", { name: "Entziehen" });
+    expect(document.getElementById(confirm.getAttribute("aria-describedby")!)!.textContent).toBe("Gedrückt halten");
+  });
+
+  it("Slide to confirm: the gesture hint read with the handle", () => {
+    still(<SlideToConfirm label="Zum Bezahlen schieben" labels={{ hint: "Bis zum Ende ziehen oder Enter drücken." }} />);
+    const handle = screen.getByRole("button", { name: "Zum Bezahlen schieben" });
+    expect(document.getElementById(handle.getAttribute("aria-describedby")!)!.textContent).toBe("Bis zum Ende ziehen oder Enter drücken.");
   });
 });

@@ -42,7 +42,8 @@ const exists = (path) => isLink(path) || existsSync(path);
 for (const { path, target, make } of links) {
   const shown = path.replace(HOME, "~");
   if (remove) {
-    if (isLink(path)) {
+    // Only the links this script makes; another tool may own one of the same name.
+    if (isLink(path) && readlinkSync(path) === target) {
       unlinkSync(path);
       console.log(`removed ${shown}`);
     }

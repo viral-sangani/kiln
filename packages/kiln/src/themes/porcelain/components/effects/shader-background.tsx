@@ -9,12 +9,12 @@ import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 
 export type ShaderBackgroundVariant = "mesh" | "waves" | "dots";
-export type ShaderBackgroundPalette = "signal" | "ai" | "viz";
+export type ShaderBackgroundPalette = "signal" | "viz";
 
 export interface ShaderBackgroundProps extends Omit<ComponentProps<"div">, "ref"> {
   /** What it draws: soft drifting blobs of colour ("mesh"), ribbons that sway across ("waves"), or a grid of dots swelling in a travelling wave ("dots"). */
   variant?: ShaderBackgroundVariant;
-  /** Which tokens colour it: the accent family ("signal"), the AI accent ("ai"), or the first chart hues ("viz"). It follows Light and Dark and the accent dial. */
+  /** Which tokens colour it: the accent family ("signal") or the first chart hues ("viz"). It follows Light and Dark and the accent dial. */
   palette?: ShaderBackgroundPalette;
   /** How strongly the colour shows over the panel, 0 to 1, e.g. 0.35. The default, 0.22, keeps secondary text at 4.5:1 over the strongest colour in both modes; go higher only behind large or bold type. */
   intensity?: number;
@@ -29,7 +29,6 @@ export interface ShaderBackgroundProps extends Omit<ComponentProps<"div">, "ref"
  * `intensity` blends into the panel. Washes would vanish into a Light panel, so none are used. */
 const PALETTES: Record<ShaderBackgroundPalette, [string, string, string]> = {
   signal: ["text-signal", "text-viz-3", "text-viz-1"],
-  ai: ["text-ai", "text-signal", "text-viz-5"],
   viz: ["text-viz-1", "text-viz-2", "text-viz-3"],
 };
 const BASE = "text-panel";
@@ -37,8 +36,7 @@ const BASE = "text-panel";
 /** Without WebGL (or before the first frame), a still gradient from the same family stands in. */
 const FALLBACK: Record<ShaderBackgroundPalette, string> = {
   signal: "from-signal-wash via-panel to-signal-wash",
-  ai: "from-ai-wash via-panel to-signal-wash",
-  viz: "from-signal-wash via-panel to-ai-wash",
+  viz: "from-signal-wash via-panel to-caution-wash",
 };
 
 const VARIANT_INDEX: Record<ShaderBackgroundVariant, number> = { mesh: 0, waves: 1, dots: 2 };
@@ -240,8 +238,9 @@ export function ShaderBackground({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    let gl: WebGLRenderingContext | null = null;
     const start = () => {
-      const gl = canvas.getContext("webgl", { antialias: false, alpha: false, preserveDrawingBuffer: false, powerPreference: "low-power" });
+      gl = canvas.getContext("webgl", { antialias: false, alpha: false, preserveDrawingBuffer: false, powerPreference: "low-power" });
       const program = gl ? compile(gl) : null;
       programRef.current = program;
       if (!program) return;
@@ -260,6 +259,11 @@ export function ShaderBackground({
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", start);
       programRef.current = null;
+      // A browser keeps about sixteen contexts and drops the oldest, whoever's it is: give this one back when the canvas
+      // has left the page. It has not when StrictMode runs the effect twice.
+      setTimeout(() => {
+        if (!canvas.isConnected) gl?.getExtension("WEBGL_lose_context")?.loseContext();
+      });
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

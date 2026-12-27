@@ -5,46 +5,43 @@ Liquid Glass theme · Date and time · component · ported from Arc (MIT)
 A month grid for picking one day, several days or a range, with unavailable days, locales and full keyboard support.
 
 ```tsx
-import { Calendar } from "@kiln/ui/glass";
+import { Calendar } from "@kilnui/react/glass";
 ```
 
-Search words: calendar, month view, date grid, day picker, react-day-picker, booking calendar, range calendar.
+Search words: calendar, month view, date grid, day picker, react-day-picker, booking calendar, range calendar, availability.
 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Calendar } from "@kiln/ui/glass";
+import { Calendar } from "@kilnui/react/glass";
 import { useState } from "react";
 
-/** Local midnight today, `days` from now. */
-function dayFromToday(days = 0) {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + days);
-}
-
-/* Calendar: a booking calendar for a two-week window, closed on Sundays. */
-const longDate = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric" });
+/* Calendar: a night at a mountain hut, open from mid-June to mid-September; struck-out nights are already full. */
+const OPENS = new Date(2027, 5, 14);
+const CLOSES = new Date(2027, 8, 19);
+const FULL_NIGHTS = ["2027-07-02", "2027-07-03", "2027-07-09", "2027-07-10", "2027-07-16", "2027-07-17", "2027-07-24"];
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const longDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
 export default function CalendarDemo() {
-  const [today] = useState(() => dayFromToday());
-  const [day, setDay] = useState<Date | null>(() => dayFromToday(2));
+  const [night, setNight] = useState<Date | null>(new Date(2027, 6, 13));
   return (
     <div className="flex flex-col items-center gap-3">
       <Calendar
-        value={day}
-        onValueChange={setDay}
-        min={today}
-        max={dayFromToday(13)}
-        isDateDisabled={(d) => d.getDay() === 0}
-        showToday
-        aria-label="Pickup day"
+        value={night}
+        onValueChange={setNight}
+        min={OPENS}
+        max={CLOSES}
+        isDateDisabled={(d) => FULL_NIGHTS.includes(iso(d))}
+        locale="en-GB"
+        aria-label="Night at Refuge du Lac Blanc"
         className="rounded-panel bg-panel p-3 shadow-control"
       />
       <p className="text-label text-ink-muted" aria-live="polite">
-        {day ? `Pickup on ${longDate.format(day)}` : "Pick a day for pickup"}
+        {night ? `Bed booked for ${longDate.format(night)}` : "Pick a night at the hut"}
       </p>
     </div>
   );
@@ -61,6 +58,13 @@ export default function CalendarDemo() {
 export type CalendarProps = CalendarNative & CalendarOwnProps & (CalendarSingleProps | CalendarMultipleProps | CalendarRangeProps);
 ```
 
+### Also exported
+
+```ts
+/** Every word Calendar writes or reads out. `{date}`, `{month}`, `{year}`, `{from}`, `{to}`, `{range}`, `{count}` and `{days}` are filled in. */
+const calendarLabels // 20 keys
+```
+
 ### Types
 
 ```ts
@@ -73,6 +77,8 @@ export interface CalendarRange {
   from: Date;
   to?: Date;
 }
+
+export type CalendarLabels = typeof calendarLabels;
 
 export interface CalendarOwnProps {
   /** The month on screen (any day in it), for controlled use; with several months, the first. */
@@ -105,8 +111,10 @@ export interface CalendarOwnProps {
   disabled?: boolean;
   /** Focus the selected day (or today) when the calendar mounts, e.g. as a picker's panel opens. */
   autoFocus?: boolean;
-  /** Names the calendar. Default "Calendar". */
+  /** Names the calendar. Default `labels.calendar`. */
   "aria-label"?: string;
+  /** Words to replace, e.g. `{ previousMonth: "Vorheriger Monat", today: "Heute" }`. Names come from `locale`. */
+  labels?: Partial<CalendarLabels>;
 }
 
 export interface CalendarSingleProps {
@@ -140,4 +148,4 @@ export interface CalendarRangeProps {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/date-time/calendar.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/date-time/calendar` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/date-time/calendar. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/date-time/calendar.tsx`.

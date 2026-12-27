@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from Arc (MIT)
 A reading on a half or three-quarter arc, with status bands, a target tick and a label.
 
 ```tsx
-import { Gauge } from "@kiln/ui/glass";
+import { Gauge } from "@kilnui/react/glass";
 ```
 
 Search words: meter, dial, speedometer, radial gauge, progress arc, KPI gauge, threshold.
@@ -13,36 +13,32 @@ Search words: meter, dial, speedometer, radial gauge, progress arc, KPI gauge, t
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Gauge } from "@kiln/ui/glass";
+import { Gauge } from "@kilnui/react/glass";
 
-export default function GaugeExample() {
+// Gauge: is the Wye about to flood? The river reading beside the bands the flood service uses, and the reservoir upstream.
+export default function FloodWatch() {
   return (
     <div className="flex w-full flex-wrap items-start justify-center gap-x-10 gap-y-6 rounded-panel bg-panel p-5 shadow-resting">
       <Gauge
-        label="CPU usage"
-        description="api-eu-1 · last 5 minutes"
-        value={72}
-        target={80}
-        targetLabel="Alert at"
+        label="Wye at Hereford"
+        description="River level · 07:45"
+        value={4.62}
+        min={0}
+        max={6}
+        target={5.1}
+        labels={{ target: "Flood warning at" }}
         thresholds={[
-          { from: 0, tone: "success", label: "Healthy" },
-          { from: 60, tone: "warning", label: "Busy" },
-          { from: 85, tone: "danger", label: "Overloaded" },
+          { from: 0, tone: "success", label: "Normal" },
+          { from: 3.8, tone: "warning", label: "Flood alert" },
+          { from: 5.1, tone: "danger", label: "Flood warning" },
         ]}
+        format={(v) => `${v.toFixed(2)} m`}
         size={184}
       />
-      <Gauge
-        label="Storage"
-        description="Team plan · 2 TB"
-        variant="three-quarter"
-        value={1.42}
-        max={2}
-        format={(v) => `${v.toFixed(2)} TB`}
-        size={164}
-      />
+      <Gauge label="Elan Valley reservoirs" description="Storage, share of capacity" variant="three-quarter" value={93} size={164} />
     </div>
   );
 }
@@ -52,7 +48,7 @@ export default function GaugeExample() {
 
 ### Gauge
 
-`Gauge(props: GaugeProps)`. Defaults: `min = 0`, `max = 100`, `targetLabel = "Target"`, `tone = "accent"`, `variant = "half"`, `size = 200`, `className = ""`.
+`Gauge(props: GaugeProps)`. Defaults: `min = 0`, `max = 100`, `tone = "accent"`, `variant = "half"`, `size = 200`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface GaugeProps extends Omit<ComponentProps<"div">, "children"> {
@@ -68,8 +64,7 @@ export interface GaugeProps extends Omit<ComponentProps<"div">, "children"> {
   description?: string;
   /** A tick across the arc, e.g. 80 for a goal or limit. */
   target?: number;
-  /** Names the tick in the readout and for screen readers (default "Target"). */
-  targetLabel?: string;
+
   /** Status bands, e.g. `[{ from: 0, tone: "success", label: "Healthy" }, { from: 80, tone: "danger", label: "High load" }]`. */
   thresholds?: GaugeThreshold[];
   /** The arc's colour when no band applies (default "accent"). */
@@ -80,6 +75,20 @@ export interface GaugeProps extends Omit<ComponentProps<"div">, "children"> {
   size?: number;
   /** Formats the readout, the scale ends and the spoken value. Default: the share of the range, e.g. "72%". */
   format?: (value: number) => string;
+  /** Replaces any of the words the gauge writes, e.g. `{ target: "Flood warning" }`. */
+  labels?: Partial<GaugeLabels>;
+  /** Locale for the default percentage, e.g. "de-DE" (default "en-US"). The arc fills left to right on a right-to-left page too. */
+  locale?: string;
+}
+```
+
+### Also exported
+
+```ts
+/** Every word Gauge writes. */
+const gaugeLabels = {
+  /** Names the `target` tick in the detail line and for screen readers. */
+  target: "Target",
 }
 ```
 
@@ -96,6 +105,8 @@ export interface GaugeThreshold {
   /** Names the state, so it never rests on colour alone, e.g. "High load". */
   label: string;
 }
+
+export type GaugeLabels = typeof gaugeLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/gauge.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/charts/gauge` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/charts/gauge. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/gauge.tsx`.

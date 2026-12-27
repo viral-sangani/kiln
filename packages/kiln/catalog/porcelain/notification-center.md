@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from Arc (MIT)
 A bell with an unread count that opens an inbox of updates with All and Unread views, mark read and dismiss.
 
 ```tsx
-import { NotificationCenterPanel, NotificationCenter } from "@kiln/ui/porcelain";
+import { NotificationCenterPanel, NotificationCenter } from "@kilnui/react/porcelain";
 ```
 
 Search words: inbox, notifications panel, bell menu, activity feed, unread, mark all read, alerts.
@@ -15,22 +15,22 @@ Search words: inbox, notifications panel, bell menu, activity feed, unread, mark
 ```tsx
 "use client";
 
-import { NotificationCenter, type NotificationCenterItem } from "@kiln/ui/porcelain";
+import { NotificationCenter, type NotificationCenterItem } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
-// ─── Notification center ────────────────────────────────────────────────────────────────────────
+// The bakery's own inbox for the online shop.
 const INBOX: NotificationCenterItem[] = [
-  { id: "i1", title: "Maya Chen mentioned you", description: "Can you check the empty state copy before Friday?", time: "4m", actor: { name: "Maya Chen" } },
-  { id: "i2", title: "Export finished", description: "contacts-december.csv is ready to download.", time: "22m", tone: "success" },
-  { id: "i3", title: "Card expires soon", description: "Update the card ending 4242 to keep your plan.", time: "1h", tone: "warning" },
-  { id: "i4", title: "Jon Park shared a doc", description: "Q1 hiring plan, design team", time: "Yesterday", actor: { name: "Jon Park" }, read: true },
+  { id: "m-91", title: "Miriam asked about allergens", description: "Is the dark rye baked anywhere near sesame?", time: "4m", actor: { name: "Miriam Tate" } },
+  { id: "o-220", title: "Saturday orders closed", description: "41 orders, 63 loaves. The baking list is ready to print.", time: "22m", tone: "success" },
+  { id: "p-7", title: "A card payment failed", description: "Joe's weekly order didn't go through. We emailed him a link.", time: "1h", tone: "warning" },
+  { id: "m-90", title: "Hannah shared the café's order", description: "Twelve white sourdough for Monday, as usual", time: "Yesterday", actor: { name: "Hannah Price" }, read: true },
 ];
 
 export default function NotificationCenterDemo() {
   const [items, setItems] = useState(INBOX);
   return (
     <div className="flex w-full items-center justify-between rounded-panel bg-panel px-4 py-3 shadow-resting">
-      <span className="text-body font-medium leading-5 text-ink">Acme workspace</span>
+      <span className="text-body font-medium leading-5 text-ink">Mill Lane Bakery</span>
       <NotificationCenter notifications={items} onNotificationsChange={setItems} />
     </div>
   );
@@ -45,7 +45,7 @@ The inside of the notification center: a header with the unread count, All and U
 open to show the update with Mark read and Dismiss, and Clear read in the footer. Rows fold away as they leave, and
 bulk actions sweep down the list. Use it in a drawer or a page; Notification center puts it under a bell.
 
-`NotificationCenterPanel(props: NotificationCenterPanelProps)`. Defaults: `defaultNotifications = []`, `label = "Notifications"`, `headingLevel = 2`, `className = ""`.
+`NotificationCenterPanel(props: NotificationCenterPanelProps)`. Defaults: `defaultNotifications = []`, `locale = "en-US"`, `headingLevel = 2`, `className = ""`.
 
 ```ts
 export interface NotificationCenterPanelProps extends Omit<ComponentProps<"div">, "children" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd"> {
@@ -55,8 +55,12 @@ export interface NotificationCenterPanelProps extends Omit<ComponentProps<"div">
   defaultNotifications?: NotificationCenterItem[];
   /** Called with the next list and what changed, e.g. `(next, change) => sync(change)`. */
   onNotificationsChange?: (next: NotificationCenterItem[], change: NotificationCenterChange) => void;
-  /** The heading, which also names the panel, e.g. "Notifications". */
+  /** The heading, which also names the panel. Default `labels.title`. */
   label?: string;
+  /** Replace any built-in word, e.g. for another language. */
+  labels?: Partial<NotificationCenterLabels>;
+  /** BCP 47 locale for the counts. Default "en-US". */
+  locale?: string;
   /** Shows a close button in the header that calls this, e.g. to close a drawer. */
   onClose?: () => void;
   /** The heading's level, to fit the page outline. */
@@ -69,7 +73,7 @@ export interface NotificationCenterPanelProps extends Omit<ComponentProps<"div">
 An inbox under a bell: the bell shows the unread count and rings when it rises, and opens a panel of recent updates
 with All and Unread views, rows that open for detail, Mark read, Dismiss, Mark all read and Clear read.
 
-`NotificationCenter(props: NotificationCenterProps)`. Defaults: `defaultNotifications = []`, `defaultOpen = false`, `size = "md"`, `panelWidth = 380`, `align = "end"`, `label = "Notifications"`.
+`NotificationCenter(props: NotificationCenterProps)`. Defaults: `defaultNotifications = []`, `defaultOpen = false`, `size = "md"`, `panelWidth = 380`, `align = "end"`.
 
 ```ts
 export interface NotificationCenterProps extends NotificationCenterPanelProps {
@@ -88,6 +92,13 @@ export interface NotificationCenterProps extends NotificationCenterPanelProps {
 }
 ```
 
+### Also exported
+
+```ts
+/** Every word the panel writes itself. `{count}`, `{name}` and `{title}` are filled in. */
+const notificationCenterLabels // 26 keys
+```
+
 ### Types
 
 ```ts
@@ -96,9 +107,9 @@ export type NotificationCenterTone = "info" | "success" | "warning";
 export interface NotificationCenterItem {
   /** Unique key, e.g. "n-204". */
   id: string;
-  /** What happened, e.g. "Maya commented on Q3 roadmap". */
+  /** What happened, e.g. "Order 118 is ready to collect". */
   title: string;
-  /** The detail shown when the row opens, and its preview line, e.g. "Can we move the launch to the 14th?". */
+  /** The detail shown when the row opens, and its preview line, e.g. "Two seeded loaves and a dozen buns, paid online.". */
   description?: string;
   /** When, as people read it, e.g. "2m" or "Yesterday". */
   time: string;
@@ -106,12 +117,14 @@ export interface NotificationCenterItem {
   read?: boolean;
   /** For system updates without a person: "info", "success" or "warning" picks the icon and its colour. */
   tone?: NotificationCenterTone;
-  /** The person behind the update; their photo or initial replaces the tone icon, e.g. { name: "Maya Chen" }. */
+  /** The person behind the update; their photo or initial replaces the tone icon, e.g. { name: "Ines Duarte" }. */
   actor?: { name: string; avatar?: string };
 }
 
 /** What changed, for syncing to a server. */
 export type NotificationCenterChange = { type: "read"; ids: string[]; read: boolean } | { type: "dismiss"; ids: string[] };
+
+export type NotificationCenterLabels = typeof notificationCenterLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/notification-center.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/feedback/notification-center` in the playground.
+Live demo: https://kiln.sidemaxx.ing/feedback/notification-center. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/notification-center.tsx`.

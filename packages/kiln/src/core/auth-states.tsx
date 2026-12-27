@@ -8,29 +8,43 @@
  * Also from Panelo UI (https://github.com/raycanvas-ai/paneloui), components/panelo/blocks/login-pages/three/index.tsx
  * @ e619cf0. Copyright (c) 2026 Raycanvas.
  * Changed for Kiln: one copy of the step height glide, the resend countdown and its rolling clock, the drawn check,
- * the email checks and the painted canvas for every block that had its own; a task runner for handlers that may
+ * the email checks for every block that had its own; a task runner for handlers that may
  * return a promise; Kiln's springs, durations and easings; no Tailwind classes, since core is not a Tailwind source
  * (the clock and the check use inline styles and SVG attributes only).
  */
 "use client";
 
-// Shared by Porcelain's Sign in steps, Passkey login, Sign up card, Painted login and Empty scenes blocks. The pure
+// Shared by Porcelain's Passwordless sign in, Sign up and Empty scenes blocks. The pure
 // parts are tested in packages/kiln/test/auth-states.test.ts.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, type Transition, type Variants } from "motion/react";
 import { durations, easings, springs } from "./motion.js";
 import { isThenable } from "./buttons.js";
-import { looksLikeEmail, paintPointillism } from "./panelo-blocks.js";
+import { looksLikeEmail } from "./panelo-blocks.js";
 
 /* ---------------------------------------------------------------------------------------------- */
 /* Email and names                                                                                */
 /* ---------------------------------------------------------------------------------------------- */
 
+/** The messages `authEmailError` gives, which a block takes from its `labels`. */
+export interface AuthEmailWords {
+  /** The field is empty. */
+  emailRequired: string;
+  /** The field doesn't hold a whole address. */
+  emailInvalid: string;
+}
+
+/** English for `authEmailError`. */
+export const AUTH_EMAIL_WORDS: AuthEmailWords = {
+  emailRequired: "Enter your email address.",
+  emailInvalid: "Enter a full address, like name@example.com.",
+};
+
 /** Why an email address can't be used yet, or "" when it looks right. The server still has the last word. */
-export function authEmailError(value: string): string {
-  if (!value.trim()) return "Enter your email address.";
-  return looksLikeEmail(value) ? "" : "Enter a full address, like name@example.com.";
+export function authEmailError(value: string, words: AuthEmailWords = AUTH_EMAIL_WORDS): string {
+  if (!value.trim()) return words.emailRequired;
+  return looksLikeEmail(value) ? "" : words.emailInvalid;
 }
 
 /** Common domain typos and what was meant. */
@@ -217,7 +231,7 @@ export function AuthRollingTime({ seconds, reduce }: { seconds: number; reduce: 
   if (shown.seconds !== seconds) setShown({ seconds, direction: seconds < shown.seconds ? 1 : -1 });
   const transition: Transition = reduce ? { duration: 0 } : { y: springs.snap, opacity: { duration: durations.fast }, filter: { duration: durations.fast } };
   return (
-    <span aria-hidden style={{ display: "inline-flex", fontVariantNumeric: "tabular-nums" }}>
+    <span aria-hidden dir="ltr" style={{ display: "inline-flex", fontVariantNumeric: "tabular-nums" }}>
       {authClock(seconds)
         .split("")
         .map((character, index) => (
@@ -272,45 +286,6 @@ export function AuthSuccessMark({ reduce, size = 48 }: { reduce: boolean; size?:
       />
     </svg>
   );
-}
-
-/**
- * Paints the generated pointillist landscape (core/panelo-blocks.ts) on a canvas. Without `size` it fits the canvas's
- * box, crisp at any pixel ratio and repainted on resize, and `animate` paints the first frame in dot by dot. With
- * `size` it paints once at that size for CSS to stretch, which is all a blurred backdrop needs.
- */
-export function usePaintedCanvas(ref: RefObject<HTMLCanvasElement | null>, { dot, animate: moving = false, size }: { dot: number; animate?: boolean; size?: readonly [number, number] }) {
-  const [fixedW, fixedH] = size ?? [0, 0];
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    if (fixedW && fixedH) {
-      canvas.width = fixedW;
-      canvas.height = fixedH;
-      return paintPointillism(canvas, { dot });
-    }
-    if (typeof ResizeObserver === "undefined") return;
-    let cancel = () => {};
-    let first = true;
-    const observer = new ResizeObserver(([entry]) => {
-      if (!entry) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.round(entry.contentRect.width * dpr);
-      const h = Math.round(entry.contentRect.height * dpr);
-      if (!w || !h || (w === canvas.width && h === canvas.height && !first)) return;
-      cancel();
-      canvas.width = w;
-      canvas.height = h;
-      // Only the first paint goes in dot by dot; a resize just repaints.
-      cancel = paintPointillism(canvas, { dot: dot * dpr, animate: moving && first });
-      first = false;
-    });
-    observer.observe(canvas);
-    return () => {
-      observer.disconnect();
-      cancel();
-    };
-  }, [ref, dot, moving, fixedW, fixedH]);
 }
 
 /* ---------------------------------------------------------------------------------------------- */

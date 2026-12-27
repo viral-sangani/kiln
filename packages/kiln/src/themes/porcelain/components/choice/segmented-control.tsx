@@ -9,11 +9,14 @@
  */
 "use client";
 
-import { useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { LayoutGroup, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
-import { rovingIndex } from "../../../../core/controls.js";
+import { isRtl, logicalKey, rovingIndex } from "../../../../core/controls.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { useControllableState } from "../../../../core/state.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 
 export interface SegmentedControlOption {
   /** The value reported when this segment is chosen, e.g. "week". */
@@ -50,8 +53,10 @@ export interface SegmentedControlProps extends Omit<ComponentProps<"div">, "defa
   fullWidth?: boolean;
   /** Greys out the whole control and ignores input. */
   disabled?: boolean;
-  /** Posts the value with a form through a hidden input, e.g. "calendarView". */
+  /** Posts the value under this name, e.g. "calendarView". A disabled control posts nothing. */
   name?: string;
+  /** The id of the form to post with, when the control sits outside it. */
+  form?: string;
   /** Names the group when there is no visible label, e.g. "Calendar view". */
   "aria-label"?: string;
   /** Points at a visible label's id instead of `aria-label`. */
@@ -84,9 +89,11 @@ export function SegmentedControl({
   size = "md",
   shape = "rounded",
   fullWidth = false,
-  disabled = false,
+  disabled: disabledProp = false,
   name,
+  form,
   className = "",
+  ref,
   ...rest
 }: SegmentedControlProps) {
   const id = useId();
@@ -94,8 +101,12 @@ export function SegmentedControl({
   const s = SIZES[size];
   const radius = shape === "pill" ? { track: "rounded-full", item: "rounded-full" } : RADII[size];
   const isOff = (i: number) => disabled || Boolean(options[i]?.disabled);
-  const [own, setOwn] = useState(() => defaultValue ?? options.find((o) => !o.disabled)?.value ?? options[0]?.value);
-  const current = value ?? own;
+  const start = () => defaultValue ?? options.find((o) => !o.disabled)?.value ?? options[0]?.value;
+  const [current, setCurrent, setOwn] = useControllableState<string | undefined>(value, start, onValueChange as ((v: string | undefined) => void) | undefined);
+  const root = useRef<HTMLDivElement>(null);
+  const disabled = useFieldsetDisabled(root) || disabledProp;
+  const setRoot = useMergedRefs(root, ref);
+  useFormReset(root, () => setOwn(start()), form);
   const selected = options.findIndex((o) => o.value === current);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   // The chosen segment is the tab stop; with none chosen (or a disabled one), the first enabled segment is.
@@ -103,13 +114,12 @@ export function SegmentedControl({
 
   const choose = (i: number) => {
     const next = options[i];
-    if (!next || isOff(i) || next.value === current) return;
-    if (value === undefined) setOwn(next.value);
-    onValueChange?.(next.value);
+    if (!next || isOff(i)) return;
+    setCurrent(next.value);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
-    const to = rovingIndex(e.key, i, options.length, (j) => !isOff(j));
+    const to = rovingIndex(logicalKey(e.key, isRtl(e.currentTarget)), i, options.length, (j) => !isOff(j));
     if (to < 0) return;
     e.preventDefault();
     buttons.current[to]?.focus();
@@ -119,6 +129,7 @@ export function SegmentedControl({
   return (
     <div
       {...rest}
+      ref={setRoot}
       role="radiogroup"
       aria-disabled={disabled || undefined}
       className={`relative isolate max-w-full shrink-0 items-center gap-0.5 bg-tint transition-opacity duration-200 dark:bg-inset dark:shadow-[inset_0_0_0_1px_var(--kiln-line)] ${fullWidth ? "flex w-full" : "inline-flex"} ${s.track} ${radius.track} ${disabled ? "opacity-50" : ""} ${className}`}
@@ -165,7 +176,7 @@ export function SegmentedControl({
           );
         })}
       </LayoutGroup>
-      {name && <input type="hidden" name={name} value={current ?? ""} disabled={disabled} />}
+      <FormValue name={name} value={current ?? null} form={form} disabled={disabled} />
     </div>
   );
 }

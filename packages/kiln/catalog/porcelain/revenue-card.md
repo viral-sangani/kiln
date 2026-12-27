@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A period's revenue total and change over a daily line drawn against the period before, with a 7, 14 or 28 day switch.
 
 ```tsx
-import { RevenueCard } from "@kiln/ui/porcelain/blocks";
+import { RevenueCard } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: revenue chart, sales over time, compare periods, this month vs last month, income card, dashboard revenue.
@@ -15,7 +15,7 @@ Search words: revenue chart, sales over time, compare periods, this month vs las
 ```tsx
 "use client";
 
-import { RevenueCard } from "@kiln/ui/porcelain/blocks";
+import { RevenueCard } from "@kilnui/react/porcelain/blocks";
 
 /* Revenue card: an online shop's last 28 days against the 28 before. */
 const SALES_START = Date.UTC(2026, 10, 15);
@@ -52,7 +52,7 @@ export default function RevenueCardExample() {
 `RevenueCard(props: RevenueCardProps)`. Defaults: `currentLabel = "This period"`, `previousLabel = "Last period"`, `dayLabel = (c) => c`, `currency = "USD"`, `locale = "en-US"`, `title = "Revenue"`, `headingLevel = 2`, `className = ""`.
 
 ```ts
-export interface RevenueCardProps {
+export interface RevenueCardProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** The days along the axis, oldest first, e.g. `["Nov 19", …, "Dec 16"]`. */
   categories: string[];
   /** Revenue for each day of this period, in the same order. */
@@ -85,8 +85,33 @@ export interface RevenueCardProps {
   action?: ReactNode;
   /** Heading level for the title (default 2). */
   headingLevel?: HeadingLevel;
-  className?: string;
+  /** Replaces the words the card writes itself, e.g. `{ daysShown: "Angezeigte Tage" }`. */
+  labels?: Partial<RevenueCardLabels>;
+  /** Replaces the line chart's own words, e.g. `{ hint: "Pfeiltasten lesen jeden Punkt." }`. */
+  chartLabels?: Partial<LineChartLabels>;
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/revenue-card.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/revenue-card` in the playground.
+### Types
+
+```ts
+/** Every word the card writes itself, for translation. */
+export interface RevenueCardLabels {
+  /** Names the range switch: "Days shown". */
+  daysShown: string;
+  /** A range in the switch: "{days}D". */
+  rangeOption: string;
+  /** After the total's change: "vs last period", from `previousLabel`. */
+  versus: (previousLabel: string) => string;
+  /** The readout's day at rest: "{day} (latest)". */
+  latest: string;
+  /** Names the card in the chart when `title` is not a string: "Revenue". */
+  name: string;
+  /** Names the chart: "{name} per day, {from} to {to}". */
+  chartSummary: string;
+  /** Heads the days in the chart's hidden table: "Day". */
+  day: string;
+}
+```
+
+Live demo: https://kiln.sidemaxx.ing/blocks/revenue-card. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/revenue-card.tsx`.

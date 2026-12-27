@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from Arc (MIT)
 Picks a number or a range by dragging along a track, with marks, a value bubble, a histogram for range filters, an elastic feel, and inset, fluid and wave looks.
 
 ```tsx
-import { Slider } from "@kiln/ui/porcelain";
+import { Slider } from "@kilnui/react/porcelain";
 ```
 
 Search words: slider, range slider, range input, price filter, histogram slider, volume, dual thumb, elastic slider, rubber band, detents, inline slider, fluid slider, wave slider, equalizer, brightness.
@@ -16,7 +16,7 @@ Search words: slider, range slider, range input, price filter, histogram slider,
 "use client";
 
 import { useState } from "react";
-import { Slider } from "@kiln/ui/porcelain";
+import { Slider } from "@kilnui/react/porcelain";
 
 /* Slider: a stay search's filters, a price range over a histogram of the listings and an elastic distance limit whose
    labelled marks are detents, beside a player's sound settings in the other looks: a fluid pill, an inset well and a
@@ -76,13 +76,7 @@ export default function SliderDemo() {
 
 ### Slider
 
-A value or a range on a track. The thumb follows the pointer one to one, stretches a little past its limits and
-settles on the step grid with the release's speed; pressing the track springs the nearest thumb there. A bubble with
-rolling digits rides the thumb while it is dragged or keyboard focused. Arrows, Shift with an arrow, Page Up, Page
-Down, Home and End work as on a native range input. `elastic` makes it rubbery, and `variant` swaps the track for a
-well with the label inside, a filling pill or a wave of bars. For a short scale of named levels, use Step slider.
-
-`Slider<T extends SliderValue = number>(props: SliderProps<T>)`. Defaults: `min = 0`, `max = 100`, `step = 1`, `minStepsBetweenThumbs = 0`, `showValue = true`, `bubble = "auto"`, `histogramBins = 32`, `variant = "track"`, `elastic = false`, `bars = 32`, `disabled = false`, `className = ""`.
+`Slider<T extends SliderValue = number>(props: SliderProps<T>)`. Defaults: `min = 0`, `max = 100`, `step = 1`, `minStepsBetweenThumbs = 0`, `showValue = true`, `bubble = "auto"`, `histogramBins = 32`, `variant = "track"`, `elastic = false`, `bars = 32`, `locale = "en-US"`, `disabled = false`, `className = ""`.
 
 ```ts
 export interface SliderProps<T extends SliderValue = number> extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
@@ -139,12 +133,18 @@ export interface SliderProps<T extends SliderValue = number> extends Omit<Compon
   start?: ReactNode;
   /** Content after the track, such as a loud volume icon. */
   end?: ReactNode;
-  /** Posts the value with a form: one hidden input per thumb, both with this name. */
+  /** Posts the value under this name: one value per thumb, low first. A disabled slider posts nothing. */
   name?: string;
+  /** The id of the form to post with, when the slider sits outside it. */
+  form?: string;
+  /** BCP 47 locale for the numbers it writes, e.g. "de-DE" for 2,5. Default "en-US". Ignored with `format`. */
+  locale?: string;
   /** Greys the slider out and ignores input. */
   disabled?: boolean;
   /** Names the slider when there is no visible label, e.g. "Volume". */
   "aria-label"?: string;
+  /** The words it writes itself, to translate them, e.g. `{ minimum: "{name}, Minimum" }`. `thumbLabels` wins. */
+  labels?: Partial<SliderLabels>;
 }
 ```
 
@@ -164,6 +164,18 @@ export type SliderBubble = "auto" | "always" | "never";
 
 /** track: a thin track with round thumbs. inset: a well with the label and value inside. fluid: a pill that fills. wave: bars that crest at the value. */
 export type SliderVariant = "track" | "inset" | "fluid" | "wave";
+
+/** Every word Slider writes itself. */
+export interface SliderLabels {
+  /** Names a one-thumb slider with no label or `aria-label`: "Value". */
+  value: string;
+  /** Names a range with no label or `aria-label`, before the thumbs' names are made from it: "Range". */
+  range: string;
+  /** Names a range's low thumb; `{name}` is the slider's: "{name}, minimum". */
+  minimum: string;
+  /** Names a range's high thumb: "{name}, maximum". */
+  maximum: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/slider.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/slider` in the playground.
+Live demo: https://kiln.sidemaxx.ing/choice/slider. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/slider.tsx`.

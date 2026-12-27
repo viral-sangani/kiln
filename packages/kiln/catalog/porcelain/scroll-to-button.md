@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from beUI (MIT)
 A button that glides the page or a panel to a section, such as Jump to pricing, and moves keyboard focus there.
 
 ```tsx
-import { ScrollToButton } from "@kiln/ui/porcelain";
+import { ScrollToButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: smooth scroll, anchor link, jump to section, scroll into view, skip link, in-page navigation.
@@ -16,7 +16,7 @@ Search words: smooth scroll, anchor link, jump to section, scroll into view, ski
 "use client";
 
 import { useId, useRef } from "react";
-import { ScrollToButton } from "@kiln/ui/porcelain";
+import { ScrollToButton } from "@kilnui/react/porcelain";
 import { ArrowDown, ArrowUp } from "lucide-react";
 
 const scrollBox = "relative h-72 overflow-y-auto rounded-panel bg-panel shadow-resting outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
@@ -92,4 +92,4 @@ export interface ScrollToButtonProps extends ButtonProps {
 export type ScrollToButtonTarget = string | number | RefObject<HTMLElement | null>;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/scroll-to-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/navigation/scroll-to-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/navigation/scroll-to-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/scroll-to-button.tsx`.

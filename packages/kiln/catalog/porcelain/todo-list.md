@@ -5,7 +5,7 @@ Porcelain theme · AI agents · component · ported from beUI (MIT)
 An agent's plan as a checklist whose tasks move from to do to in progress to done, with a running count.
 
 ```tsx
-import { TodoList } from "@kiln/ui/porcelain";
+import { TodoList } from "@kilnui/react/porcelain";
 ```
 
 Search words: task list, agent plan, checklist, progress steps, plan of action, to-do, task tracker.
@@ -15,21 +15,20 @@ Search words: task list, agent plan, checklist, progress steps, plan of action, 
 ```tsx
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
-import { RotateCcw } from "lucide-react";
+import { Button, TodoList, type TodoListItem } from "@kilnui/react/porcelain";
+import { ArrowRight, RotateCcw } from "lucide-react";
 import { useState } from "react";
-import { TodoList, type TodoListItem } from "@kiln/ui/porcelain";
-import { ArrowRight } from "lucide-react";
 
-/* Todo list: an agent's plan for a dark mode feature. Step through it to see tasks start, finish and get skipped;
-   once everything is done the list folds away. */
-const PLAN: { id: string; title: string; skip?: boolean }[] = [
-  { id: "tokens", title: "Add dark colour tokens" },
-  { id: "toggle", title: "Build the theme toggle" },
-  { id: "persist", title: "Remember the choice across visits" },
-  { id: "system", title: "Follow the system setting by default" },
-  { id: "screens", title: "Update the screenshots in the docs", skip: true },
-  { id: "tests", title: "Test both modes" },
+/* A coding agent's plan for a library catalogue's holds bug. Step through it to see tasks start, finish and get
+   skipped; once everything is done the list folds away. */
+const PLAN: { id: string; title: string; skip?: string }[] = [
+  { id: "repro", title: "Reproduce #1184 with a failing test" },
+  { id: "queue", title: "Let any branch fill a hold" },
+  { id: "route", title: "Route the copy to the pickup branch" },
+  { id: "notice", title: "Send an \u201con its way\u201d notice instead of \u201cready\u201d" },
+  { id: "staff", title: "Show in-transit holds on the staff screen", skip: "Already listed under Transfers; no change needed." },
+  { id: "backfill", title: "Write a migration for the holds skipped since October" },
+  { id: "tests", title: "Run the full test suite" },
 ];
 
 /** The plan after `step` tasks: those are finished (or skipped), the next one is in progress, the rest wait. */
@@ -38,7 +37,7 @@ const planAt = (step: number): TodoListItem[] =>
     id,
     title,
     status: i < step ? (skip ? "skipped" : "done") : i === step ? "in-progress" : "pending",
-    detail: skip && i < step ? "The docs build makes new screenshots on its own." : undefined,
+    detail: skip && i < step ? skip : undefined,
   }));
 
 export default function TodoListDemo() {
@@ -46,14 +45,8 @@ export default function TodoListDemo() {
   const finished = step >= PLAN.length;
   return (
     <div className="flex w-full flex-col items-center gap-4">
-      <TodoList title="Dark mode" items={planAt(step)} />
-      <Button
-        size="sm"
-        variant="secondary"
-        leadingIcon={finished ? <RotateCcw /> : undefined}
-        trailingIcon={finished ? undefined : <ArrowRight />}
-        onClick={() => setStep(finished ? 0 : step + 1)}
-      >
+      <TodoList title="Fix skipped holds" items={planAt(step)} />
+      <Button size="sm" variant="secondary" leadingIcon={finished ? <RotateCcw /> : undefined} trailingIcon={finished ? undefined : <ArrowRight />} onClick={() => setStep(finished ? 0 : step + 1)}>
         {finished ? "Start over" : "Next task"}
       </Button>
     </div>
@@ -89,6 +82,8 @@ export interface TodoListProps extends Omit<ComponentProps<"div">, "children" | 
   progressLabel?: (done: number, total: number) => string;
   /** Shown when there are no items yet. */
   emptyLabel?: string;
+  /** The other words it writes itself, to translate them, e.g. `{ itemFinished: "{item}: {status}" }`. */
+  labels?: Partial<TodoListLabels>;
 }
 ```
 
@@ -109,6 +104,12 @@ export interface TodoListItem {
   /** Small text at the end of the row, e.g. "2 files" or "12s". */
   detail?: ReactNode;
 }
+
+/** The words Todo list writes itself, besides `statusLabels`, `progressLabel` and `emptyLabel`. */
+export interface TodoListLabels {
+  /** Announced when an item finishes; `{status}` is its status word, `{item}` its title: "{status}: {item}". */
+  itemFinished: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-agents/todo-list.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/ai-agents/todo-list` in the playground.
+Live demo: https://kiln.sidemaxx.ing/ai-agents/todo-list. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-agents/todo-list.tsx`.

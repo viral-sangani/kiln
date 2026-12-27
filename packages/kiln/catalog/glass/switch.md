@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from UI Stacks (MIT)
 A setting that turns on or off the moment it is flipped, with a label and a hint.
 
 ```tsx
-import { Switch } from "@kiln/ui/glass";
+import { Switch } from "@kilnui/react/glass";
 ```
 
 Search words: toggle, switch, on off, settings toggle, preference.
@@ -13,10 +13,10 @@ Search words: toggle, switch, on off, settings toggle, preference.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Switch } from "@kiln/ui/glass";
+import { Switch } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Switch: notification settings rows, one locked on by an admin. */
@@ -42,21 +42,45 @@ export default function SwitchDemo() {
 
 ### Switch
 
-`Switch(props: SwitchProps)`. Defaults: `defaultChecked = false`, `size = "md"`, `side = "right"`, `className = ""`.
+`Switch(props: SwitchProps)`. Defaults: `defaultChecked = false`, `size = "md"`, `side = "right"`, `value = "on"`, `className = ""`.
 
 ```ts
 export interface SwitchProps extends Omit<ComponentProps<"button">, "type" | "role" | "value" | "defaultValue"> {
+  /** Controlled state. */
   checked?: boolean;
+  /** Starting state when uncontrolled; a form reset goes back to it. */
   defaultChecked?: boolean;
+  /** Called with the new state. */
   onCheckedChange?: (checked: boolean) => void;
+  /** Track 36 × 20 px (md) or 28 × 16 px (sm); either way the target is 24 px high. */
   size?: "md" | "sm";
   /** Which side the label sits on. "left" stretches the row: label left, switch right. */
   side?: "right" | "left";
+  /** Text beside the switch that names it. Without one, pass aria-label. */
   label?: ReactNode;
+  /** A muted line under the label. */
   description?: ReactNode;
+  /** Posts `value` under this name while on, and nothing while off, like a native check box. */
+  name?: string;
+  /** What posts while on. Default "on", as a native check box. */
+  value?: string;
+  /** Stops the form from being sent while off, e.g. for "I accept the terms". */
+  required?: boolean;
   /** Class for the row that holds the switch and its text. */
   className?: string;
+  /** The words it writes itself, to translate them, e.g. `{ toggle: "Umschalten" }`. */
+  labels?: Partial<SwitchLabels>;
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/switch.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/switch` in the playground.
+### Types
+
+```ts
+/** Every word Switch writes itself. */
+export interface SwitchLabels {
+  /** Names a switch with no `label`: "Toggle". */
+  toggle: string;
+}
+```
+
+Live demo: https://kiln.sidemaxx.ing/glass/choice/switch. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/switch.tsx`.

@@ -6,9 +6,10 @@
  */
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, animate, motion } from "motion/react";
 import { ArrowDown, ArrowUp, Minus } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 
@@ -32,7 +33,44 @@ export interface LeaderboardPeriod {
   rows: LeaderboardRow[];
 }
 
-export interface LeaderboardProps {
+/** Every string the leaderboard writes itself. `{rank}`, `{name}` and the rest are filled in. */
+export interface LeaderboardLabels {
+  /** "Leaderboard": the card's name when it has no title. */
+  title: string;
+  /** "You": the pill on your row. */
+  you: string;
+  /** "Rank {rank}" */
+  rank: string;
+  /** "up {count}": a row that climbed. */
+  up: string;
+  /** "down {count}": a row that fell. */
+  down: string;
+  /** "no change" */
+  same: string;
+  /** "{period}: {name} leads with {score}.": announced when the period changes. */
+  leads: string;
+  /** "Your rank: {rank}.": announced after `leads`. */
+  yourRank: string;
+  /** "Your rank: {rank}. Scroll to your row.": the pinned row's button. */
+  jumpToYou: string;
+  /** "Period": the period switch. */
+  period: string;
+}
+
+export const leaderboardLabels: LeaderboardLabels = {
+  title: "Leaderboard",
+  you: "You",
+  rank: "Rank {rank}",
+  up: "up {count}",
+  down: "down {count}",
+  same: "no change",
+  leads: "{period}: {name} leads with {score}.",
+  yourRank: "Your rank: {rank}.",
+  jumpToYou: "Your rank: {rank}. Scroll to your row.",
+  period: "Period",
+};
+
+export interface LeaderboardProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** One or more periods; with more than one a segmented control switches them and the rows re-order. */
   periods: LeaderboardPeriod[];
   period?: string;
@@ -44,13 +82,16 @@ export interface LeaderboardProps {
   title?: string;
   /** Under the title, e.g. "Deals closed · this quarter". */
   description?: string;
-  /** Formats the scores (default 1,284). */
+  /** Formats the scores (default `locale`'s grouping, e.g. 1,284). */
   format?: (value: number) => string;
+  /** BCP 47 locale for the scores and ranks, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** Replace any built-in string, e.g. for another language. */
+  labels?: Partial<LeaderboardLabels>;
   /** Read after each score by screen readers, e.g. "deals". */
   scoreLabel?: string;
   /** The list scrolls past this height in px (default 336, about seven rows). */
   maxHeight?: number;
-  className?: string;
 }
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -94,7 +135,7 @@ function Avatar({ row }: { row: LeaderboardRow }) {
   );
 }
 
-function Delta({ value }: { value?: number }) {
+function Delta({ value, text }: { value?: number; text: LeaderboardLabels }) {
   if (value === undefined) return null;
   const Icon = value > 0 ? ArrowUp : value < 0 ? ArrowDown : Minus;
   const tone = value > 0 ? "text-positive-ink" : value < 0 ? "text-critical-ink" : "text-ink-faint";
@@ -103,7 +144,7 @@ function Delta({ value }: { value?: number }) {
     <span className={`inline-flex w-8 shrink-0 items-center justify-end @[360px]:w-9 @max-[340px]:w-3.5 gap-0.5 text-caption font-medium leading-4 tabular-nums ${tone}`}>
       <Icon size={14} strokeWidth={1.75} aria-hidden />
       {value !== 0 && <span className="@max-[340px]:hidden">{Math.abs(value)}</span>}
-      <span className="sr-only">{value > 0 ? `, up ${value}` : value < 0 ? `, down ${-value}` : ", no change"}</span>
+      <span className="sr-only">, {value > 0 ? fillLabel(text.up, { count: value }) : value < 0 ? fillLabel(text.down, { count: -value }) : text.same}</span>
     </span>
   );
 }
@@ -118,32 +159,32 @@ function RankBadge({ rank, children }: { rank: number; children?: ReactNode }) {
 
 /** One row's content; the list row and the pinned copy share it. In the list the visible rank is a static column
  * (see `Leaderboard`), so ranks don't ride along while the rows re-order; the row keeps a spacer and the sr-only rank. */
-function RowBody({ row, rank, you, format, scoreLabel, reduce, rankColumn = false }: { row: LeaderboardRow; rank: number; you: boolean; format: (v: number) => string; scoreLabel?: string; reduce: boolean; rankColumn?: boolean }) {
+function RowBody({ row, rank, you, format, scoreLabel, reduce, text, rankColumn = false }: { row: LeaderboardRow; rank: number; you: boolean; format: (v: number) => string; scoreLabel?: string; reduce: boolean; text: LeaderboardLabels; rankColumn?: boolean }) {
   return (
     <>
       {rankColumn ? (
         <span className="size-6 shrink-0">
-          <span className="sr-only">Rank {rank}</span>
+          <span className="sr-only">{fillLabel(text.rank, { rank })}</span>
         </span>
       ) : (
         <RankBadge rank={rank}>
-          <span className="sr-only">Rank </span>
-          {rank}
+          <span className="sr-only">{fillLabel(text.rank, { rank })}</span>
+          <span aria-hidden>{rank}</span>
         </RankBadge>
       )}
       <Avatar row={row} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex min-w-0 items-center gap-1.5">
           <span className="truncate text-body font-medium leading-5 text-ink">{row.name}</span>
-          {you && <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-tint px-2 text-caption font-medium leading-4 text-ink">You</span>}
+          {you && <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-tint px-2 text-caption font-medium leading-4 text-ink">{text.you}</span>}
         </span>
         {row.meta && <span className="truncate text-caption leading-4 text-ink-muted">{row.meta}</span>}
       </span>
-      <span className={`shrink-0 text-right text-body leading-5 tabular-nums ${rank <= 3 ? "font-medium text-ink" : "text-ink"}`}>
+      <span className={`shrink-0 text-end text-body leading-5 tabular-nums ${rank <= 3 ? "font-medium text-ink" : "text-ink"}`}>
         <Rolling value={row.score} format={format} reduce={reduce} />
         {scoreLabel && <span className="sr-only"> {scoreLabel}</span>}
       </span>
-      <Delta value={row.delta} />
+      <Delta value={row.delta} text={text} />
     </>
   );
 }
@@ -156,11 +197,17 @@ export function Leaderboard({
   you,
   title,
   description,
-  format = (v) => Math.round(v).toLocaleString("en-US"),
+  format: formatProp,
+  locale = "en-US",
+  labels,
   scoreLabel,
   maxHeight = 336,
   className = "",
+  ...rest
 }: LeaderboardProps) {
+  const text = { ...leaderboardLabels, ...labels };
+  const numbers = useMemo(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }), [locale]);
+  const format = formatProp ?? ((v: number) => numbers.format(Math.round(v)));
   const uid = useId().replace(/[^\w-]/g, "");
   const reduce = useReduceMotion();
   const [ownPeriod, setOwnPeriod] = useState(defaultPeriod ?? periods[0]?.id);
@@ -179,7 +226,7 @@ export function Leaderboard({
   if (seenPeriod !== current.id) {
     setSeenPeriod(current.id);
     const lead = ranked[0];
-    setSaid(lead ? `${current.label}: ${lead.name} leads with ${format(lead.score)}${yourIndex >= 0 ? `. Your rank: ${yourIndex + 1}` : ""}.` : current.label);
+    setSaid(lead ? `${fillLabel(text.leads, { period: current.label, name: lead.name, score: format(lead.score) })}${yourIndex >= 0 ? ` ${fillLabel(text.yourRank, { rank: yourIndex + 1 })}` : ""}` : current.label);
   }
 
   // Your row pins to the top or bottom edge while it is out of the list's view.
@@ -208,14 +255,14 @@ export function Leaderboard({
   const jump = () => yourRef.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
 
   return (
-    <div className={`@container w-full min-w-0 rounded-panel bg-panel p-5 shadow-resting ${className}`}>
+    <div {...rest} className={`@container w-full min-w-0 rounded-panel bg-panel p-5 shadow-resting ${className}`}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
           {title && <p className="truncate text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>}
           {description && <p className="mt-0.5 truncate text-label leading-5 text-ink-muted">{description}</p>}
         </div>
         {periods.length > 1 && (
-          <div role="radiogroup" aria-label="Period" className="flex shrink-0 items-center gap-1">
+          <div role="radiogroup" aria-label={text.period} className="flex shrink-0 items-center gap-1">
             {periods.map((p, i) => {
               const on = p.id === current.id;
               return (
@@ -230,7 +277,8 @@ export function Leaderboard({
                   onKeyDown={(e) => {
                     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
                     e.preventDefault();
-                    const next = periods[(i + (e.key === "ArrowRight" ? 1 : periods.length - 1)) % periods.length];
+                    const forward = getComputedStyle(e.currentTarget).direction === "rtl" ? "ArrowLeft" : "ArrowRight";
+                    const next = periods[(i + (e.key === forward ? 1 : periods.length - 1)) % periods.length];
                     pick(next.id);
                     (e.currentTarget.parentElement?.querySelector(`[data-id="${CSS.escape(next.id)}"]`) as HTMLElement | null)?.focus();
                   }}
@@ -253,7 +301,7 @@ export function Leaderboard({
           layoutScroll
           tabIndex={0}
           role="region"
-          aria-label={`${title ?? "Leaderboard"}, ${current.label}`}
+          aria-label={`${title ?? text.title}, ${current.label}`}
           className={`overflow-y-auto overscroll-contain rounded-control-sm px-2 py-1 [scrollbar-width:thin] ${ring}`}
           style={{ maxHeight }}
         >
@@ -269,12 +317,12 @@ export function Leaderboard({
                   aria-current={mine ? "true" : undefined}
                   className={`relative flex h-12 items-center gap-2 rounded-control-sm px-2 @[360px]:gap-3 ${mine ? "bg-inset" : ""}`}
                 >
-                  <RowBody row={row} rank={i + 1} you={mine} format={format} scoreLabel={scoreLabel} reduce={reduce} rankColumn />
+                  <RowBody row={row} rank={i + 1} you={mine} format={format} scoreLabel={scoreLabel} reduce={reduce} text={text} rankColumn />
                 </motion.li>
               );
             })}
             {/* The ranks stay put while the rows glide to their new places. */}
-            <li aria-hidden className="pointer-events-none absolute left-2 top-0 flex flex-col">
+            <li aria-hidden className="pointer-events-none absolute start-2 top-0 flex flex-col">
               {ranked.map((_, i) => (
                 <span key={i} className="flex h-12 items-center">
                   <RankBadge rank={i + 1} />
@@ -290,15 +338,15 @@ export function Leaderboard({
               key="pin"
               type="button"
               onClick={jump}
-              aria-label={`Your rank: ${yourIndex + 1}. Scroll to your row.`}
+              aria-label={fillLabel(text.jumpToYou, { rank: yourIndex + 1 })}
               initial={reduce ? { opacity: 0 } : { opacity: 0, y: pin === "top" ? -8 : 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: pin === "top" ? -8 : 8 }}
               transition={spring}
               whileTap={reduce ? undefined : { scale: 0.98 }}
-              className={`absolute inset-x-2 z-10 flex h-12 items-center gap-2 rounded-control-sm @[360px]:gap-3 bg-panel px-2 text-left shadow-floating ${pin === "top" ? "top-1" : "bottom-1"} ${ring}`}
+              className={`absolute inset-x-2 z-10 flex h-12 items-center gap-2 rounded-control-sm @[360px]:gap-3 bg-panel px-2 text-start shadow-floating ${pin === "top" ? "top-1" : "bottom-1"} ${ring}`}
             >
-              <RowBody row={ranked[yourIndex]} rank={yourIndex + 1} you format={format} scoreLabel={scoreLabel} reduce={reduce} />
+              <RowBody row={ranked[yourIndex]} rank={yourIndex + 1} you format={format} scoreLabel={scoreLabel} reduce={reduce} text={text} />
             </motion.button>
           )}
         </AnimatePresence>

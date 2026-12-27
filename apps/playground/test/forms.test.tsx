@@ -1,4 +1,4 @@
-// The forms track: Morph select and Billing toggle, and what folded into Radio group (tiles, the gliding ring),
+// The forms track: Select's morph opening and Billing toggle, and what folded into Radio group (tiles, the gliding ring),
 // Filter chips ("+N more"), Password input (the eyes, counts) and Theme toggle (one button, page transitions).
 // Keys, roles and names, controlled and uncontrolled use, and axe on the states the mount test never reaches.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
@@ -9,14 +9,14 @@ import {
   BillingToggle,
   BillingTogglePrice,
   FilterChips,
-  MorphSelect,
+  Select,
   PasswordInput,
   RadioGroup,
   ThemeToggle,
-  type MorphSelectGroup,
-  type MorphSelectOption,
+  type SelectGroup,
+  type SelectOption,
   type RadioOption,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactElement) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -42,7 +42,7 @@ const escape = async () => {
 
 /* Morph select ---------------------------------------------------------------------------------------------------- */
 
-const STATUSES: MorphSelectOption[] = [
+const STATUSES: SelectOption[] = [
   { value: "draft", label: "Draft" },
   { value: "sent", label: "Sent" },
   { value: "overdue", label: "Overdue", disabled: true },
@@ -50,7 +50,7 @@ const STATUSES: MorphSelectOption[] = [
   { value: "void", label: "Void" },
 ];
 
-const CURRENCIES: MorphSelectGroup[] = [
+const CURRENCIES: SelectGroup[] = [
   {
     label: "Common",
     options: [
@@ -74,10 +74,10 @@ const CURRENCIES: MorphSelectGroup[] = [
 
 const trigger = (name: string) => screen.getAllByRole("combobox", { name }).find((el) => el.tagName === "BUTTON")!;
 
-describe("Morph select", () => {
+describe("Select opening in place (morph)", () => {
   it("opens from the keyboard, walks past disabled options and commits with Enter", async () => {
     const onValueChange = vi.fn();
-    still(<MorphSelect label="Status" options={STATUSES} defaultValue="sent" onValueChange={onValueChange} name="status" />);
+    still(<Select opening="morph" label="Status" options={STATUSES} defaultValue="sent" onValueChange={onValueChange} name="status" />);
     const field = trigger("Status");
     expect(field.getAttribute("aria-expanded")).toBe("false");
     expect(field.textContent).toContain("Sent");
@@ -109,9 +109,9 @@ describe("Morph select", () => {
   });
 
   it("jumps to an option by its first letters, and a click picks one", async () => {
-    still(<MorphSelect label="Status" options={STATUSES} />);
+    still(<Select opening="morph" label="Status" options={STATUSES} />);
     const field = trigger("Status");
-    expect(field.textContent).toContain("Select");
+    expect(field.textContent).toContain("Choose…");
     await act(async () => field.focus());
     await press(field, "v");
     expect(field.getAttribute("aria-expanded")).toBe("true");
@@ -121,9 +121,34 @@ describe("Morph select", () => {
     expect(field.textContent).toContain("Draft");
   });
 
+  it("works in a form: posts while enabled, goes back on reset, can be required, and hands its ref to the field", async () => {
+    const ref = { current: null as HTMLButtonElement | null };
+    const onValueChange = vi.fn();
+    still(
+      <form aria-label="Invoice">
+        <Select opening="morph" label="Status" name="status" options={STATUSES} defaultValue="sent" onValueChange={onValueChange} ref={ref} />
+        <Select opening="morph" label="Owner" name="owner" options={STATUSES} defaultValue="draft" disabled />
+        <Select opening="morph" label="Next step" name="next" options={STATUSES} required />
+      </form>,
+    );
+    const form = screen.getByRole<HTMLFormElement>("form", { name: "Invoice" });
+    const posted = () => [...new FormData(form).entries()].map(([k, v]) => `${k}=${String(v)}`);
+    expect(ref.current).toBe(trigger("Status"));
+    // An empty required field posts "", as a native select does; a disabled one posts nothing.
+    expect(posted()).toEqual(["status=sent", "next="]);
+    expect(form.checkValidity()).toBe(false);
+    await click(trigger("Status"));
+    await click(screen.getByRole("option", { name: /^Paid/ }));
+    expect(onValueChange).toHaveBeenCalledWith("paid", expect.objectContaining({ value: "paid", label: "Paid" }));
+    expect(posted()).toEqual(["status=paid", "next="]);
+    await act(async () => form.reset());
+    expect(posted()).toEqual(["status=sent", "next="]);
+    expect(trigger("Status").textContent).toContain("Sent");
+  });
+
   it("leaves the value to its owner when controlled", async () => {
     const onValueChange = vi.fn();
-    still(<MorphSelect label="Status" options={STATUSES} value="draft" onValueChange={onValueChange} />);
+    still(<Select opening="morph" label="Status" options={STATUSES} value="draft" onValueChange={onValueChange} />);
     const field = trigger("Status");
     await click(field);
     await click(screen.getByRole("option", { name: "Void" }));
@@ -132,7 +157,7 @@ describe("Morph select", () => {
   });
 
   it("claims Escape only while it is open, so a dialog around it stays open", async () => {
-    still(<MorphSelect label="Status" options={STATUSES} defaultValue="draft" />);
+    still(<Select opening="morph" label="Status" options={STATUSES} defaultValue="draft" />);
     const field = trigger("Status");
     await act(async () => field.focus());
     await press(field, "ArrowDown");
@@ -145,7 +170,7 @@ describe("Morph select", () => {
 
   it("searches a long list: typing opens it with the query, filters by label and keywords, and says what it found", async () => {
     const onValueChange = vi.fn();
-    const { container } = still(<MorphSelect label="Currency" options={CURRENCIES} defaultValue="EUR" onValueChange={onValueChange} />);
+    const { container } = still(<Select opening="morph" label="Currency" options={CURRENCIES} defaultValue="EUR" onValueChange={onValueChange} />);
     const field = trigger("Currency");
     await act(async () => field.focus());
     await press(field, "d");
@@ -181,7 +206,7 @@ describe("Morph select", () => {
   });
 
   it("passes axe with its grouped list open", async () => {
-    const { container } = still(<MorphSelect label="Status" options={[{ label: "Open", options: STATUSES.slice(0, 3) }, { label: "Closed", options: STATUSES.slice(3) }]} defaultOpen />);
+    const { container } = still(<Select opening="morph" label="Status" options={[{ label: "Open", options: STATUSES.slice(0, 3) }, { label: "Closed", options: STATUSES.slice(3) }]} defaultOpen />);
     expect(screen.getAllByRole("group")).toHaveLength(2);
     expect(await violations(container)).toEqual([]);
   });
@@ -427,5 +452,35 @@ describe("Theme toggle folds", () => {
       delete (document as { startViewTransition?: unknown }).startViewTransition;
       root.animate = original;
     }
+  });
+});
+
+describe("Billing, theme and filter words come from labels", () => {
+  it("Billing toggle price: the price's name and the earlier price, word order and all", async () => {
+    const price = (amount: number) => (
+      <MotionConfig reducedMotion="always">
+        <BillingTogglePrice amount={amount} was={30} period="pro Monat" labels={{ pricePer: "Preis {period}", was: "{price} vorher" }} />
+      </MotionConfig>
+    );
+    const { container, rerender } = render(price(24));
+    expect(container.querySelector("del")?.textContent).toBe("$30 vorher");
+    rerender(price(20));
+    expect(await screen.findByText(/^Preis pro Monat/)).toBeTruthy();
+    expect(container.textContent).not.toContain("Price");
+  });
+
+  it("Theme toggle: the group's name, and the button's name made from the dark label", () => {
+    const { unmount } = still(<ThemeToggle lightLabel="Hell" darkLabel="Dunkel" labels={{ theme: "Design" }} />);
+    expect(screen.getByRole("radiogroup", { name: "Design" })).toBeTruthy();
+    unmount();
+    still(<ThemeToggle variant="button" darkLabel="Dunkel" labels={{ darkMode: "{dark}-Modus" }} />);
+    expect(screen.getByRole("button", { name: "Dunkel-Modus" })).toBeTruthy();
+  });
+
+  it("Filter chips: the All chip and the clear link's full name", async () => {
+    still(<FilterChips options={[{ value: "open", label: "Offen" }]} defaultValue={["open"]} clearLabel="Löschen" labels={{ all: "Alle", clearName: "Filter {clear}" }} />);
+    expect(screen.getByRole("button", { name: /^Alle/ })).toBeTruthy();
+    const clear = screen.getByRole("button", { name: "Filter Löschen" });
+    expect(clear.textContent).toBe("Löschen");
   });
 });

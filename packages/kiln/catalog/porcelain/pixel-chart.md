@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from Panelo UI (MIT)
 Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
 
 ```tsx
-import { PixelChart } from "@kiln/ui/porcelain";
+import { PixelChart } from "@kilnui/react/porcelain";
 ```
 
 Search words: dot matrix chart, pixel bar chart, led bar chart, stacked column chart, sales trend, waffle columns.
@@ -15,20 +15,27 @@ Search words: dot matrix chart, pixel bar chart, led bar chart, stacked column c
 ```tsx
 "use client";
 
-import { PixelChart, type PixelChartSeries } from "@kiln/ui/porcelain";
+import { PixelChart, type PixelChartSeries } from "@kilnui/react/porcelain";
 
-/* Pixel chart: a bakery's orders through one week, online and in the shop. */
+/* Pixel chart: trains along the sea wall at Dawlish each day of one week. On Saturday waves came over the wall and the
+   line closed after the morning, so only a handful ran. */
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-const ORDERS: PixelChartSeries[] = [
-  { name: "Online", values: [142, 168, 155, 190, 231, 264, 198] },
-  { name: "In the shop", values: [88, 94, 90, 104, 152, 210, 176] },
+const TRAINS: PixelChartSeries[] = [
+  { name: "Passenger", values: [96, 98, 97, 99, 104, 18, 64] },
+  { name: "Freight", values: [12, 14, 11, 13, 10, 0, 4] },
 ];
 
-export default function PixelChartExample() {
+export default function SeaWallTrains() {
   return (
     <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
-      <PixelChart title="Orders this week" description="Online and in the shop, December 7 to 13" categories={WEEKDAYS} series={ORDERS} format={(v) => `${v} orders`} categoryName="Day" />
+      <PixelChart
+        title="Trains past Dawlish"
+        description="Each day, December 7 to 13 · the line shut on Saturday"
+        categories={WEEKDAYS}
+        series={TRAINS}
+        format={(v) => `${v} trains`}
+        labels={{ category: "Day" }}
+      />
     </div>
   );
 }
@@ -38,7 +45,7 @@ export default function PixelChartExample() {
 
 ### PixelChart
 
-`PixelChart(props: PixelChartProps)`. Defaults: `ticks = 3`, `rows = 24`, `groupLabel = (c) => c`, `height = 240`, `categoryName = "Category"`, `emptyLabel = "No data yet"`, `defaultActive = null`, `locale = "en-US"`, `className = ""`.
+`PixelChart(props: PixelChartProps)`. Defaults: `ticks = 3`, `rows = 24`, `categoryLabel = (c) => c`, `height = 240`, `defaultActive = null`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface PixelChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
@@ -59,7 +66,7 @@ export interface PixelChartProps extends Omit<ComponentProps<"div">, "children" 
   /** Value-axis labels, e.g. "$20k". */
   formatAxis?: (value: number) => string;
   /** The tooltip heading for a category, e.g. "June 2026". Defaults to the category. */
-  groupLabel?: (category: string, index: number) => string;
+  categoryLabel?: (category: string, index: number) => string;
   /** Plot height in px (default 240). The width follows the container. */
   height?: number;
   /** Names the chart for screen readers, e.g. "Revenue by month, 2026". Defaults to the title. */
@@ -70,19 +77,24 @@ export interface PixelChartProps extends Omit<ComponentProps<"div">, "children" 
   description?: string;
   /** The series key above the plot. Default: shown when there is more than one series. */
   legend?: boolean;
-  /** Names the categories in the data table read by screen readers, e.g. "Month" (default "Category"). */
-  categoryName?: string;
-  /** Shown in the plot when there is nothing to draw (default "No data yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ empty: "No trains logged", category: "Month" }`. */
+  labels?: Partial<PixelChartLabels>;
   /** The highlighted category (index), or null. Hover and the arrow keys move it; it stays where the pointer left it. */
   active?: number | null;
   /** The category highlighted at first when uncontrolled, e.g. 5. */
   defaultActive?: number | null;
   /** Called as the guide moves, and with null after Escape; use it to drive a headline readout. */
   onActiveChange?: (index: number | null) => void;
-  /** Locale for the default number formats, e.g. "de-DE" (default "en-US"). */
+  /** Locale for numbers, e.g. "de-DE" (default "en-US"). On a right-to-left page the heading, legend and tooltip follow the page; the plot keeps time running left to right. */
   locale?: string;
 }
+```
+
+### Also exported
+
+```ts
+/** Every word Pixel chart shows or reads out. `{name}`, `{from}` and the rest are filled in. */
+const pixelChartLabels // 11 keys
 ```
 
 ### Types
@@ -96,6 +108,8 @@ export interface PixelChartSeries {
   /** Any CSS color. Defaults to Kiln's data colours, viz-1 to viz-5, in order. */
   color?: string;
 }
+
+export type PixelChartLabels = typeof pixelChartLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/pixel-chart.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/charts/pixel-chart` in the playground.
+Live demo: https://kiln.sidemaxx.ing/charts/pixel-chart. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/pixel-chart.tsx`.

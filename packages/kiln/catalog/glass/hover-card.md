@@ -5,7 +5,7 @@ Liquid Glass theme · Overlays · component · ported from Arc (MIT)
 A rich preview of a person, a link or a repository that opens after a short hover or on keyboard focus.
 
 ```tsx
-import { HoverCard, HoverCardProfile } from "@kiln/ui/glass";
+import { HoverCard, HoverCardProfile } from "@kilnui/react/glass";
 ```
 
 Search words: hover card, profile preview, link preview, user card, mention preview, peek, rich tooltip.
@@ -13,59 +13,63 @@ Search words: hover card, profile preview, link preview, user card, mention prev
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { HoverCard, HoverCardProfile } from "@kiln/ui/glass";
-import { MapPin, Star } from "lucide-react";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { HoverCard, HoverCardProfile } from "@kilnui/react/glass";
+import { Clock, Images } from "lucide-react";
 
-/* Hover card: previews of a person and of a repository, from links that still go to the full pages. */
+/* Hover card: previews of a cataloguer and of a collection in a photograph's caption, from links that still go to
+   their full pages. */
+const LINK =
+  "font-medium text-signal-ink underline-offset-2 outline-none hover:underline focus-visible:rounded-mini focus-visible:ring-2 focus-visible:ring-signal";
+
 export default function HoverCardDemo() {
   return (
     <p className="max-w-md text-body leading-6 text-ink">
-      Approved by{" "}
+      Catalogued by{" "}
       <HoverCard
         content={
           <HoverCardProfile
-            name="Ines Okafor"
-            role="Product designer, Payments"
-            bio="Leads the checkout redesign. Ask her about the refund flows."
+            name="Rachel Okoro"
+            role="Assistant curator, Photographs"
+            bio="Numbers and captions the glass negatives. Ask her about the Marsh plates."
             stats={[
-              { label: "Reviews", value: 128 },
-              { label: "Projects", value: 9 },
+              { label: "Records", value: "4,210" },
+              { label: "This month", value: 86 },
             ]}
             meta={
               <>
-                <MapPin aria-hidden /> Lisbon · 14:20 local time
+                <Clock aria-hidden /> In the reading room until 16:00
               </>
             }
           />
         }
       >
-        <a href="#people/ines-okafor" className="font-medium text-signal-ink underline-offset-2 outline-none hover:underline focus-visible:rounded-mini focus-visible:ring-2 focus-visible:ring-signal">
-          @ines.okafor
+        <a href="#people/rachel-okoro" className={LINK}>
+          Rachel Okoro
         </a>
       </HoverCard>{" "}
-      after the tests in{" "}
+      from the{" "}
       <HoverCard
         side="top"
         content={
           <div className="grid gap-2">
-            <p className="text-body font-medium text-ink">northwind/ledger</p>
-            <p className="text-label leading-5 text-ink-muted">Double-entry accounting for small teams, with bank sync and monthly closes.</p>
+            <p className="text-body font-medium text-ink">The Marsh gift</p>
+            <p className="text-label leading-5 text-ink-muted">Glass negatives by Edith Marsh and her assistant, given by the family in 1974.</p>
             <p className="flex items-center gap-3 text-caption text-ink-muted">
-              <span>TypeScript</span>
               <span className="flex items-center gap-1">
-                <Star aria-hidden size={12} /> 2.4k
+                <Images aria-hidden size={12} /> 1,140 plates
               </span>
-              <span>Updated 3 days ago</span>
+              <span>1904–1951</span>
+              <span>92% scanned</span>
             </p>
           </div>
         }
       >
-        <a href="#repos/northwind-ledger" className="font-medium text-signal-ink underline-offset-2 outline-none hover:underline focus-visible:rounded-mini focus-visible:ring-2 focus-visible:ring-signal">
-          northwind/ledger
+        <a href="#collections/marsh-gift" className={LINK}>
+          Marsh gift
         </a>
-      </HoverCard>{" "}
-      passed.
+      </HoverCard>
+      .
     </p>
   );
 }
@@ -149,4 +153,4 @@ export interface HoverCardStat {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/hover-card.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/overlays/hover-card` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/overlays/hover-card. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/hover-card.tsx`.

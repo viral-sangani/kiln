@@ -67,7 +67,7 @@
    so it sits with text-panel and a state variant such as hover:text-ink still overrides it. */
 @layer utilities {
   .text-panel {
-    color: var(--kiln-glass-panel-solid);
+    color: var(--kiln-sheet);
   }
 
 }

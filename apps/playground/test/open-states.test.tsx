@@ -3,8 +3,8 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { describe, expect, it } from "vitest";
-import { Combobox, GenerationProgress, SearchInput } from "@kiln/ui/porcelain";
-import { AppShell } from "@kiln/ui/porcelain/blocks";
+import { Combobox, GenerationProgress, SearchInput } from "@kilnui/react/porcelain";
+import { AppShell, type AppShellLabels } from "@kilnui/react/porcelain/blocks";
 import { violations } from "./axe";
 
 describe("opened states pass axe", () => {
@@ -94,5 +94,32 @@ describe("opened states pass axe", () => {
     });
     expect(menu.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(menu);
+  });
+
+  it("App shell with every word replaced, its drawer open", async () => {
+    const labels: AppShellLabels = {
+      openMenu: "Menü öffnen",
+      closeMenu: "Menü schließen",
+      search: "Suchen…",
+      searchInput: { search: "Suche" },
+      breadcrumbs: { more: (count) => `${count} weitere zeigen` },
+    };
+    const crumbs = ["Start", "Projekte", "Website", "Seiten", "Preise"].map((label) => ({ label, href: `#${label}` }));
+    const { container } = render(
+      <MotionConfig reducedMotion="always">
+        <AppShell embedded search={{}} nav={[{ id: "main", items: [{ id: "home", label: "Start", href: "#home" }] }]} activeId="home" breadcrumbs={crumbs} labels={labels}>
+          <p>Inhalt</p>
+        </AppShell>
+      </MotionConfig>,
+    );
+    expect(screen.getByRole("button", { name: "2 weitere zeigen" })).toBeTruthy();
+    const menu = screen.getByRole("button", { name: "Menü öffnen" });
+    await act(async () => {
+      fireEvent.click(menu);
+    });
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Menü schließen" }));
+    const search = screen.getByRole("combobox", { name: "Suche" });
+    expect(search.getAttribute("placeholder")).toBe("Suchen…");
+    expect(await violations(container)).toEqual([]);
   });
 });

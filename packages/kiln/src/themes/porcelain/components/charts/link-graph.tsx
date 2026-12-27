@@ -14,6 +14,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode, type WheelEvent } from "react";
 import { Box, ExternalLink, Minus, Plus, RotateCcw, Search, Share2, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useControllableState } from "../../../../core/state.js";
 import { LINK_GRAPH_HOME, chartClamp, linkGraphLayout, linkGraphProject, linkGraphZoom, useChartMorph, type LinkGraphCamera } from "../../../../core/charts-cards.js";
 import { IconButton } from "../actions/icon-button.js";
@@ -65,6 +66,71 @@ export interface LinkGraphSeries {
 /** Flat map you pan, or a 3D cloud you orbit. */
 export type LinkGraphView = "map" | "3d";
 
+/** Every word Link graph writes or reads out. `{unit}` is `unit.one`, `{units}` is `unit.other`; `{count}` and the rest are filled in. */
+export const linkGraphLabels = {
+  /** The map's name when it has no `title` or `label`. */
+  chart: "Link graph",
+  /** Shown instead of the map when there are no nodes. */
+  empty: "Nothing to map yet",
+  /** Opens the summary read by screen readers; `{nodes}` is the count and its unit. */
+  overview: "{nodes} and {links} links",
+  /** After the overview when the map has a centre. */
+  around: "around {centre}",
+  /** The hubs in the summary, and one hub. */
+  hubs: "Hubs: {list}.",
+  hubLinks: "{hub} ({count} links)",
+  /** Ends the summary. */
+  searchHint: "Search to select a {unit}.",
+  /** A hub's kind in the panel. */
+  hub: "Hub",
+  /** The view switch and its options. */
+  view: "View",
+  map: "Map",
+  threeD: "3D",
+  /** Names the map for screen readers; `{view}` is `mapView` or `threeD`. */
+  graph: "{name}, {view} view",
+  mapView: "map",
+  /** What screen readers call the map. */
+  role: "network graph",
+  /** The zoom buttons. */
+  zoomIn: "Zoom in",
+  zoomOut: "Zoom out",
+  reset: "Reset view",
+  /** The key under the map. */
+  oneNode: "One {unit}",
+  oneLink: "One link",
+  strongLink: "Strong link",
+  /** The search field. */
+  search: "Search {units}",
+  placeholder: "Name of a page or site",
+  match: "{count} match",
+  matches: "{count} matches",
+  pickFirst: "{matches} · Enter selects {node}",
+  noMatch: "No {units} match",
+  /** The selected node's panel. */
+  clear: "Clear selection",
+  connection: "{count} connection",
+  connections: "{count} connections",
+  noConnections: "No connections",
+  connectedHubs: "Connected hubs",
+  open: "Open {unit}",
+  selected: "{node} selected, {connections}",
+  /** The filters. */
+  filter: "Filter by type",
+  showAll: "Show all",
+  show: "Show",
+  /** The help line under the panel; `{drag}` is `dragPan` or `dragOrbit`. */
+  help: "Click a {unit} for details. {drag}, scroll or pinch to zoom.",
+  dragPan: "Drag to pan",
+  dragOrbit: "Drag to orbit",
+  /** The keys, read once the map has focus; `{how}` is `keysPan` or `keysOrbit`. */
+  keys: "{how}; plus and minus zoom, 0 resets, Escape clears the selection.",
+  keysPan: "Drag or use the arrow keys to pan",
+  keysOrbit: "Drag or use the arrow keys to orbit",
+};
+
+export type LinkGraphLabels = typeof linkGraphLabels;
+
 export interface LinkGraphProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** The sites, people or things on the map. */
   nodes: LinkGraphNode[];
@@ -93,12 +159,12 @@ export interface LinkGraphProps extends Omit<ComponentProps<"div">, "children" |
   defaultView?: LinkGraphView;
   /** Called with the new view when someone switches. */
   onViewChange?: (view: LinkGraphView) => void;
-  /** Nouns for a node (default site, sites). */
-  noun?: { one: string; other: string };
-  /** The panel's filter heading (default "Filter by type"). */
-  groupLabel?: string;
-  /** Shown instead of the map when there are no nodes (default "Nothing to map yet"). */
-  emptyLabel?: string;
+  /** What a node is, for one and for several (default site, sites). */
+  unit?: { one: string; other: string };
+  /** Replaces any of the words the map writes, e.g. `{ filter: "Filter by line" }`. */
+  labels?: Partial<LinkGraphLabels>;
+  /** Locale for the counts, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
 }
 
 // Kiln's data colours in a fixed order: the signal colour, then four muted hues (--kiln-viz-1 to --kiln-viz-5).
@@ -123,9 +189,9 @@ export function LinkGraph({
   view: viewProp,
   defaultView = "map",
   onViewChange,
-  noun = { one: "site", other: "sites" },
-  groupLabel = "Filter by type",
-  emptyLabel = "Nothing to map yet",
+  unit: noun = { one: "site", other: "sites" },
+  labels,
+  locale = "en-US",
   className = "",
   ...rest
 }: LinkGraphProps) {
@@ -300,24 +366,30 @@ export function LinkGraph({
   const pct = (p: { x: number; y: number }) => ({ left: `${((p.x - vb.x) / vb.w) * 100}%`, top: `${((p.y - vb.y) / vb.h) * 100}%` });
   const sel = selected === null ? null : nodes[selected];
   const tipNode = hover !== null && hover !== selected ? hover : null;
-  const name = label ?? title ?? "Link graph";
-  const nounFor = (n: number) => (n === 1 ? noun.one : noun.other);
+  const text = { ...linkGraphLabels, ...labels };
+  const plural = new Intl.PluralRules(locale);
+  const one = (n: number) => plural.select(n) === "one";
+  const num = (n: number) => n.toLocaleString(locale);
+  const say = (template: string, values: Record<string, string | number> = {}) => fillLabel(template, { unit: noun.one, units: noun.other, ...values });
+  const connectionsText = (n: number) => (n ? say(one(n) ? text.connection : text.connections, { count: num(n) }) : text.noConnections);
+  const matchesText = (n: number) => say(one(n) ? text.match : text.matches, { count: num(n) });
+  const name = label ?? title ?? text.chart;
   const hubs = nodes.flatMap((n, i) => (n.hub ? [i] : []));
   const centreLabel = nodes[centre]?.label ?? "";
   const summary = nodes.length
-    ? `${nodes.length} ${nounFor(nodes.length)} and ${edges.length} links${centreLabel ? ` around ${centreLabel}` : ""}. ${
-        hubs.length ? `Hubs: ${hubs.map((i) => `${nodes[i].label} (${neighbours[i].size} links)`).join(", ")}.` : ""
-      } Search to select a ${noun.one}.`
-    : emptyLabel;
-  const seriesName = (n: LinkGraphNode) => (n.hub ? "Hub" : series.length > 1 ? series[seriesOf(n)].label : "");
-  const how = view === "3d" ? "Drag or use the arrow keys to orbit" : "Drag or use the arrow keys to pan";
+    ? `${say(text.overview, { nodes: `${num(nodes.length)} ${one(nodes.length) ? noun.one : noun.other}`, links: num(edges.length) })}${centreLabel ? ` ${say(text.around, { centre: centreLabel })}` : ""}. ${
+        hubs.length ? say(text.hubs, { list: hubs.map((i) => say(text.hubLinks, { hub: nodes[i].label, count: num(neighbours[i].size) })).join(", ") }) : ""
+      } ${say(text.searchHint)}`
+    : text.empty;
+  const seriesName = (n: LinkGraphNode) => (n.hub ? text.hub : series.length > 1 ? series[seriesOf(n)].label : "");
+  const how = view === "3d" ? text.keysOrbit : text.keysPan;
 
   if (!nodes.length) {
     return (
       <div className={`flex w-full min-w-0 flex-col gap-4 ${className}`} {...rest}>
         {title && <p className="truncate text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>}
         <p role="status" className="grid min-h-40 place-items-center rounded-nested bg-inset px-4 text-label leading-5 text-ink-muted">
-          {emptyLabel}
+          {text.empty}
         </p>
       </div>
     );
@@ -331,11 +403,11 @@ export function LinkGraph({
           {description && <p className="mt-0.5 text-label leading-5 text-ink-muted">{description}</p>}
         </div>
         <SegmentedControl
-          aria-label="View"
+          aria-label={text.view}
           size="sm"
           options={[
-            { value: "map", label: "Map", icon: <Share2 /> },
-            { value: "3d", label: "3D", icon: <Box /> },
+            { value: "map", label: text.map, icon: <Share2 /> },
+            { value: "3d", label: text.threeD, icon: <Box /> },
           ]}
           value={view}
           onValueChange={(v) => setView(v as LinkGraphView)}
@@ -349,8 +421,8 @@ export function LinkGraph({
               ref={stage}
               tabIndex={0}
               role="group"
-              aria-roledescription="network graph"
-              aria-label={`${name}, ${view === "3d" ? "3D" : "map"} view`}
+              aria-roledescription={text.role}
+              aria-label={say(text.graph, { name, view: view === "3d" ? text.threeD : text.mapView })}
               aria-describedby={`${uid}-summary ${uid}-keys`}
               onKeyDown={onKey}
               onPointerDown={onPointerDown}
@@ -445,13 +517,13 @@ export function LinkGraph({
             </div>
 
             <div className="absolute bottom-3 end-3 flex flex-col gap-1">
-              <IconButton aria-label="Zoom in" size="sm" variant="outline" shape="square" onClick={() => zoomAt(1.25)}>
+              <IconButton aria-label={text.zoomIn} size="sm" variant="outline" shape="square" onClick={() => zoomAt(1.25)}>
                 <Plus />
               </IconButton>
-              <IconButton aria-label="Zoom out" size="sm" variant="outline" shape="square" onClick={() => zoomAt(0.8)}>
+              <IconButton aria-label={text.zoomOut} size="sm" variant="outline" shape="square" onClick={() => zoomAt(0.8)}>
                 <Minus />
               </IconButton>
-              <IconButton aria-label="Reset view" size="sm" variant="outline" shape="square" onClick={() => setCam(LINK_GRAPH_HOME)}>
+              <IconButton aria-label={text.reset} size="sm" variant="outline" shape="square" onClick={() => setCam(LINK_GRAPH_HOME)}>
                 <RotateCcw />
               </IconButton>
             </div>
@@ -460,15 +532,15 @@ export function LinkGraph({
           <div aria-hidden className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption leading-4 text-ink-muted">
             <span className="flex items-center gap-1.5">
               <span className="size-1.5 rounded-full bg-ink-muted" />
-              {`One ${noun.one}`}
+              {say(text.oneNode)}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="h-px w-4" style={{ background: EDGE }} />
-              One link
+              {text.oneLink}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="h-[2.5px] w-4 rounded-full" style={{ background: EDGE }} />
-              Strong link
+              {text.strongLink}
             </span>
           </div>
         </div>
@@ -476,11 +548,11 @@ export function LinkGraph({
         <div className="flex min-w-0 flex-col gap-5">
           <div className="flex flex-col gap-1.5">
             <Input
-              label={`Search ${noun.other}`}
+              label={say(text.search)}
               type="search"
               size="sm"
               leadingIcon={<Search />}
-              placeholder="Name of a page or site"
+              placeholder={text.placeholder}
               value={query}
               onValueChange={setQuery}
               onKeyDown={(e) => {
@@ -492,10 +564,10 @@ export function LinkGraph({
                   setQuery("");
                 }
               }}
-              hint={q ? (matches.length ? `${matches.length} ${matches.length === 1 ? "match" : "matches"} · Enter selects ${nodes[matches[0]].label}` : `No ${noun.other} match`) : undefined}
+              hint={q ? (matches.length ? say(text.pickFirst, { matches: matchesText(matches.length), node: nodes[matches[0]].label }) : say(text.noMatch)) : undefined}
             />
             <span aria-live="polite" className="sr-only">
-              {q ? (matches.length ? `${matches.length} ${matches.length === 1 ? "match" : "matches"}` : `No ${noun.other} match`) : ""}
+              {q ? (matches.length ? matchesText(matches.length) : say(text.noMatch)) : ""}
             </span>
           </div>
 
@@ -506,13 +578,13 @@ export function LinkGraph({
                   <p className="truncate text-label font-medium leading-5 text-ink">{sel.label}</p>
                   <p className="text-caption leading-4 text-ink-muted">{[sel.group, seriesName(sel)].filter(Boolean).join(" · ")}</p>
                 </div>
-                <IconButton aria-label="Clear selection" size="xs" variant="ghost" className="-me-1 -mt-0.5" onClick={() => setSelected(null)}>
+                <IconButton aria-label={text.clear} size="xs" variant="ghost" className="-me-1 -mt-0.5" onClick={() => setSelected(null)}>
                   <X />
                 </IconButton>
               </div>
-              <p className="mt-2 text-caption leading-4 text-ink-muted">{neighbours[selected].size ? `${neighbours[selected].size} ${neighbours[selected].size === 1 ? "connection" : "connections"}` : "No connections"}</p>
+              <p className="mt-2 text-caption leading-4 text-ink-muted">{connectionsText(neighbours[selected].size)}</p>
               {[...neighbours[selected]].some((i) => nodes[i].hub) && (
-                <ul aria-label="Connected hubs" className="mt-1.5 flex flex-wrap gap-1">
+                <ul aria-label={text.connectedHubs} className="mt-1.5 flex flex-wrap gap-1">
                   {[...neighbours[selected]]
                     .filter((i) => nodes[i].hub)
                     .map((i) => (
@@ -526,7 +598,7 @@ export function LinkGraph({
               )}
               {sel.href && (
                 <a href={sel.href} target="_blank" rel="noreferrer" className={`mt-2.5 inline-flex items-center gap-1 rounded-mini text-caption font-medium leading-4 text-ink hover:underline ${ring}`}>
-                  Open {noun.one}
+                  {say(text.open)}
                   <ExternalLink aria-hidden size={12} />
                 </a>
               )}
@@ -536,11 +608,11 @@ export function LinkGraph({
           {groups.length > 0 && (
             <fieldset className="flex min-w-0 flex-col">
               <legend className="mb-2 flex w-full items-center justify-between text-caption leading-4 text-ink-muted">
-                {groupLabel}
+                {text.filter}
               </legend>
               {hidden.size > 0 && (
                 <button type="button" onClick={() => setHidden(new Set())} className={`-mt-1 mb-1.5 self-start rounded-mini text-caption font-medium leading-4 text-ink hover:underline ${ring}`}>
-                  Show all
+                  {text.showAll}
                 </button>
               )}
               <div className="grid grid-cols-2 gap-x-3 gap-y-2 @3xl:grid-cols-1">
@@ -559,7 +631,7 @@ export function LinkGraph({
                     }
                     label={
                       <>
-                        {group} <span className="text-ink-muted tabular-nums">{count}</span>
+                        {group} <span className="text-ink-muted tabular-nums">{num(count)}</span>
                       </>
                     }
                   />
@@ -570,7 +642,7 @@ export function LinkGraph({
 
           {series.length > 1 && (
             <fieldset className="flex min-w-0 flex-col gap-0.5">
-              <legend className="mb-1.5 text-caption leading-4 text-ink-muted">Show</legend>
+              <legend className="mb-1.5 text-caption leading-4 text-ink-muted">{text.show}</legend>
               {series.map((s, k) => {
                 const on = !off.has(s.id);
                 return (
@@ -598,7 +670,7 @@ export function LinkGraph({
           )}
 
           <p className="text-caption leading-5 text-ink-muted">
-            Click a {noun.one} for details. {view === "3d" ? "Drag to orbit" : "Drag to pan"}, scroll or pinch to zoom.
+            {say(text.help, { drag: view === "3d" ? text.dragOrbit : text.dragPan })}
           </p>
         </div>
       </div>
@@ -606,10 +678,10 @@ export function LinkGraph({
         {summary}
       </p>
       <p id={`${uid}-keys`} className="sr-only">
-        {how}; plus and minus zoom, 0 resets, Escape clears the selection.
+        {say(text.keys, { how })}
       </p>
       <p aria-live="polite" className="sr-only">
-        {sel && selected !== null ? `${sel.label} selected, ${neighbours[selected].size} ${neighbours[selected].size === 1 ? "connection" : "connections"}` : ""}
+        {sel && selected !== null ? say(text.selected, { node: sel.label, connections: connectionsText(neighbours[selected].size) }) : ""}
       </p>
     </div>
   );

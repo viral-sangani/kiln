@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 A stack of cards you swipe left or right, or decide with buttons and arrow keys, with undo.
 
 ```tsx
-import { SwipeDeck } from "@kiln/ui/porcelain";
+import { SwipeDeck } from "@kilnui/react/porcelain";
 ```
 
 Search words: tinder cards, card stack, swipe cards, triage, like or pass, flashcards.
@@ -15,7 +15,7 @@ Search words: tinder cards, card stack, swipe cards, triage, like or pass, flash
 ```tsx
 "use client";
 
-import { SwipeDeck, type SwipeDeckDecision } from "@kiln/ui/porcelain";
+import { SwipeDeck, type SwipeDeckDecision } from "@kilnui/react/porcelain";
 import { Heart, X } from "lucide-react";
 import { useState } from "react";
 
@@ -81,7 +81,7 @@ export default function SwipeDeckDemo() {
 
 ### SwipeDeck
 
-`SwipeDeck<T extends SwipeDeckItem>(props: SwipeDeckProps<T>)`. Defaults: `defaultValue = NONE`, `labels = { left: "Pass", right: "Keep" }`, `label = "Cards"`, `threshold = 120`, `visible = 3`, `controls = true`, `cardClassName = ""`, `className = ""`.
+`SwipeDeck<T extends SwipeDeckItem>(props: SwipeDeckProps<T>)`. Defaults: `defaultValue = NONE`, `label = "Cards"`, `threshold = 120`, `visible = 3`, `controls = true`, `cardClassName = ""`, `className = ""`.
 
 ```ts
 export interface SwipeDeckProps<T extends SwipeDeckItem> extends NativeDiv {
@@ -101,8 +101,8 @@ export interface SwipeDeckProps<T extends SwipeDeckItem> extends NativeDiv {
   onUndo?: (item: T, direction: SwipeDeckDirection) => void;
   /** Called when Start over deals every card back. */
   onReset?: () => void;
-  /** The action on each side, on the buttons and the stamps that show while dragging, e.g. `{ left: "Skip", right: "Shortlist" }`. */
-  labels?: { left: string; right: string };
+  /** The action on each side, on the buttons and the stamps that show while dragging, e.g. `{ left: "Skip", right: "Shortlist" }`, and every other word the deck writes itself. */
+  labels?: Partial<SwipeDeckLabels>;
   /** Past tense of each action for announcements, e.g. `{ left: "skipped", right: "shortlisted" }`. */
   outcomes?: { left: string; right: string };
   /** Names the deck for screen readers, e.g. "Destinations to review". */
@@ -142,6 +142,38 @@ export interface SwipeDeckDecision {
   /** Which way it went. */
   direction: SwipeDeckDirection;
 }
+
+/** Every word SwipeDeck writes itself. `{name}` slots are filled in. */
+export interface SwipeDeckLabels {
+  /** "Pass": the left action, on its button and the stamp that shows while dragging. */
+  left: string;
+  /** "Keep": the right action. */
+  right: string;
+  /** "Undo": the button that brings the last card back. */
+  undo: string;
+  /** "All cards reviewed": the empty deck's heading. */
+  allReviewed: string;
+  /** "Start over": the empty deck's button. */
+  startOver: string;
+  /** "card deck": what screen readers call the deck. */
+  deck: string;
+  /** "{card}, {index} of {count}": a card's name. */
+  card: string;
+  /** "Drag the top card, or use the left and right arrow keys, to pass or keep it. Backspace undoes the last decision." */
+  hint: (actions: { left: string; right: string }) => string;
+  /** "{card}: {action}.": announced after a decision, when there are no `outcomes`. */
+  decided: string;
+  /** "{card} {outcome}.": announced after a decision, with `outcomes`. */
+  decidedOutcome: string;
+  /** "3 left.": announced after `decided`. */
+  remaining: (count: number) => string;
+  /** "All cards reviewed.": announced after `decided` for the last card. */
+  noneLeft: string;
+  /** "{card} restored.": announced after an undo. */
+  restored: string;
+  /** "All cards are back in the deck.": announced after Start over. */
+  dealtBack: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/swipe-deck.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/swipe-deck` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/swipe-deck. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/swipe-deck.tsx`.

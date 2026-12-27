@@ -16,13 +16,15 @@ import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type Key
 import { AnimatePresence, motion, useSpring, useTransform, useVelocity } from "motion/react";
 import { FloatingFocusManager, FloatingPortal, type Placement } from "@floating-ui/react";
 import { Check, Flame, Heart, Laugh, PartyPopper, SmilePlus, ThumbsUp } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { usePickerLayer } from "../../../../core/date-time.js";
 import { layerHost } from "../../../../core/layer.js";
 import { originOf } from "../../../../core/menus.js";
 import { useControllableState } from "../../../../core/state.js";
-import { MicroActionsRoll, microActionsFormatCount, microActionsTap } from "../../../../core/micro-actions.js";
+import { MicroActionsRoll, microActionsTap } from "../../../../core/micro-actions.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 
 /** One reaction people can pick. */
 export interface ReactionPickerOption {
@@ -80,7 +82,7 @@ export interface ReactionPickerTrayProps {
   /** Called with the picked option and its glyph element (for a flight from it), e.g. to toggle it and close. */
   onPick: (option: ReactionPickerOption, glyph: HTMLElement | null) => void;
   /** Where the tray prefers to open; it flips when there is no room. */
-  placement?: Placement;
+  side?: "top" | "bottom";
   /** Names the tray, e.g. "Reactions". */
   label?: string;
   /** The tray's id, for the anchor's aria-controls. */
@@ -92,9 +94,13 @@ export interface ReactionPickerTrayProps {
  * (and stretches) to the hovered or focused one, which lifts while its neighbours lean in, and the caption under the row
  * names it. ←/→ (or ↑/↓), Home and End move; Enter or Space picks; Escape closes and returns focus to the anchor.
  */
-export function ReactionPickerTray({ open, onOpenChange, anchor, options, isChosen, onPick, placement = "top", label = "Reactions", id }: ReactionPickerTrayProps) {
+export function ReactionPickerTray({ open, onOpenChange, anchor, options, isChosen, onPick, side = "top", label = "Reactions", id }: ReactionPickerTrayProps) {
   const reduce = useReduceMotion();
+  const placement: Placement = side;
   const layer = usePickerLayer({ open, onOpenChange, trigger: anchor, placement });
+  const toolbar = useRef<HTMLDivElement>(null);
+  // Right to left, the row runs the other way: the highlight moves toward the start and the arrows swap.
+  const isRtl = () => (toolbar.current ? getComputedStyle(toolbar.current).direction === "rtl" : false);
   const { setAnchor } = layer;
   // The anchor is registered on every commit, not when the tray opens: the layer host is worked out as `open` turns
   // true, earlier in that same commit, and must find the anchor already there.
@@ -130,13 +136,15 @@ export function ReactionPickerTray({ open, onOpenChange, anchor, options, isChos
       shown.current = false;
       return;
     }
-    if (!shown.current || reduce) x.jump(active * SLOT);
-    else x.set(active * SLOT);
+    const at = active * SLOT * (isRtl() ? -1 : 1);
+    if (!shown.current || reduce) x.jump(at);
+    else x.set(at);
     shown.current = true;
   }, [active, reduce, x]);
 
   const move = (event: KeyboardEvent<HTMLDivElement>) => {
-    const steps: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+    const ahead = isRtl() ? -1 : 1;
+    const steps: Record<string, number> = { ArrowRight: ahead, ArrowDown: 1, ArrowLeft: -ahead, ArrowUp: -1 };
     const count = options.length;
     if (event.key === "Escape") {
       if (event.defaultPrevented) return;
@@ -173,6 +181,7 @@ export function ReactionPickerTray({ open, onOpenChange, anchor, options, isChos
                 className="flex flex-col items-stretch gap-0.5 rounded-menu bg-float p-1.5 text-ink shadow-floating"
               >
                 <div
+                  ref={toolbar}
                   role="toolbar"
                   aria-label={label}
                   aria-orientation="horizontal"
@@ -186,7 +195,7 @@ export function ReactionPickerTray({ open, onOpenChange, anchor, options, isChos
                 >
                   <motion.span
                     aria-hidden
-                    className="pointer-events-none absolute left-0 top-0 -z-10 size-10 rounded-full bg-tint"
+                    className="pointer-events-none absolute start-0 top-0 -z-10 size-10 rounded-full bg-tint"
                     style={{ x, scaleX, scaleY }}
                     initial={false}
                     animate={{ opacity: active === null ? 0 : 1 }}
@@ -279,23 +288,40 @@ export interface ReactionPickerProps extends NativeButton {
   onValueChange?: (value: string | null) => void;
   /** Reactions from everyone else, e.g. 24. The viewer's own is added on top. */
   count?: number;
-  /** Turns the count into text, e.g. `(n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))`. Default: 1,284. */
+  /** Turns the count into text, e.g. `(n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))`. Default: 1,284 in `locale`. */
   formatCount?: (count: number) => string;
-  /** Reads the count to screen readers as the button's description, e.g. `(n) => `${n} reactions``. */
+  /** Reads the count to screen readers as the button's description. Default: `labels.count`, e.g. "24 reactions". */
   describeCount?: (count: number) => string;
+  /** Formats the count, e.g. "de-DE" for 1.284 (default "en-US"). */
+  locale?: string;
   /** 32 or 36 px tall. */
   size?: ReactionPickerSize;
   /** Where the tray prefers to open; it flips when there is no room. */
-  placement?: "top" | "bottom";
+  side?: "top" | "bottom";
   /** Controlled tray state. */
   open?: boolean;
   /** The tray starts open, uncontrolled. */
   defaultOpen?: boolean;
   /** Called when the tray opens or closes, e.g. setOpen. */
   onOpenChange?: (open: boolean) => void;
-  /** The button's name with nothing picked. Once picked it reads "Reacted with Love". */
-  "aria-label"?: string;
+  /** Replace any built-in word, e.g. for another language. */
+  labels?: Partial<ReactionPickerLabels>;
 }
+
+/** Every word the picker reads out. `{reaction}` and `{count}` are filled in. */
+export const reactionPickerLabels = {
+  /** The button's name with nothing picked. */
+  add: "Add reaction",
+  /** The button's name once picked. */
+  reacted: "Reacted with {reaction}",
+  /** Names the tray. */
+  tray: "Reactions",
+  /** The count, read as the button's description. */
+  countOne: "{count} reaction",
+  countOther: "{count} reactions",
+};
+
+export type ReactionPickerLabels = typeof reactionPickerLabels;
 
 // The flight: across evenly, up slowing into the peak and down speeding out of it, so it traces one arc.
 const FLIGHT = 0.46;
@@ -327,21 +353,27 @@ export function ReactionPicker({
   defaultValue = null,
   onValueChange,
   count = 0,
-  formatCount = microActionsFormatCount,
-  describeCount = (n) => `${microActionsFormatCount(n)} ${n === 1 ? "reaction" : "reactions"}`,
+  formatCount: formatCountProp,
+  describeCount: describeCountProp,
+  locale = "en-US",
   size = "md",
-  placement = "top",
+  side = "top",
   open: openProp,
   defaultOpen = false,
   onOpenChange,
-  "aria-label": ariaLabel = "Add reaction",
+  "aria-label": ariaLabel,
+  labels,
   "aria-describedby": describedBy,
   disabled,
   onClick,
   onKeyDown,
   className = "",
+  ref,
   ...rest
 }: ReactionPickerProps) {
+  const text = { ...reactionPickerLabels, ...labels };
+  const formatCount = formatCountProp ?? ((n: number) => new Intl.NumberFormat(locale).format(n));
+  const describeCount = describeCountProp ?? ((n: number) => fillLabel(n === 1 ? text.countOne : text.countOther, { count: formatCount(n) }));
   const reduce = useReduceMotion();
   const trayId = useId();
   const countId = useId();
@@ -349,6 +381,7 @@ export function ReactionPicker({
   const [isOpen, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const open = isOpen && !disabled;
   const trigger = useRef<HTMLButtonElement>(null);
+  const setTrigger = useMergedRefs(trigger, ref);
   const iconRef = useRef<HTMLSpanElement>(null);
   const [flight, setFlight] = useState<Flight | null>(null);
   // Counts catches, so each landing replays the squash and the sparks.
@@ -359,7 +392,7 @@ export function ReactionPicker({
   // While a reaction is in the air the button keeps what it had, so nothing changes on it until the catch.
   const shown = flight ? flight.previous : chosen;
   const total = count + (current ? 1 : 0);
-  const name = chosen ? `Reacted with ${chosen.label}` : ariaLabel;
+  const name = chosen ? fillLabel(text.reacted, { reaction: chosen.label }) : (ariaLabel ?? text.add);
 
   const pick = (option: ReactionPickerOption, glyph: HTMLElement | null) => {
     const next = option.id === current ? null : option.id;
@@ -380,7 +413,7 @@ export function ReactionPicker({
     <span className="relative inline-flex shrink-0">
       <motion.button
         {...rest}
-        ref={trigger}
+        ref={setTrigger}
         type="button"
         disabled={disabled}
         aria-label={name}
@@ -396,17 +429,17 @@ export function ReactionPicker({
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
-          if (event.defaultPrevented || event.key !== (placement === "top" ? "ArrowUp" : "ArrowDown") || open) return;
+          if (event.defaultPrevented || event.key !== (side === "top" ? "ArrowUp" : "ArrowDown") || open) return;
           event.preventDefault();
           setOpen(true);
         }}
         className={`relative inline-flex shrink-0 select-none items-center gap-1.5 rounded-full font-medium tabular-nums transition-[background-color,color,box-shadow,opacity] duration-200 disabled:pointer-events-none disabled:opacity-[0.45] ${focusRing} ${
-          size === "sm" ? "h-8 pl-2 pr-3 text-label" : "h-9 pl-2.5 pr-3.5 text-body"
+          size === "sm" ? "h-8 ps-2 pe-3 text-label" : "h-9 ps-2.5 pe-3.5 text-body"
         } ${
           shown
             ? "bg-signal-wash text-signal-ink ring-1 ring-inset ring-signal/40 [&_svg]:fill-signal/20"
             : "bg-panel text-ink-muted shadow-[0_0_0_1px_var(--kiln-line-soft)] hover:bg-tint hover:text-ink data-[state=open]:bg-tint data-[state=open]:text-ink dark:bg-transparent dark:shadow-[0_0_0_1px_var(--kiln-line)]"
-        } ${total > 0 ? "" : size === "sm" ? "pr-2" : "pr-2.5"} ${className}`}
+        } ${total > 0 ? "" : size === "sm" ? "pe-2" : "pe-2.5"} ${className}`}
       >
         <span ref={iconRef} aria-hidden className="relative inline-grid size-5 place-items-center">
           {/* The catch: sparks from where it lands. */}
@@ -451,7 +484,8 @@ export function ReactionPicker({
         options={options}
         isChosen={(id) => id === current}
         onPick={pick}
-        placement={placement}
+        side={side}
+        label={text.tray}
       />
 
       {/* The picked reaction in the air: across on one curve, up then down on another. */}

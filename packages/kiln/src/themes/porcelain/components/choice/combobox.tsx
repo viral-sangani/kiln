@@ -3,15 +3,23 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/choice/combobox.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
- * Also: the "no matches" message follows the listbox instead of sitting inside it (accessibility fix).
+ * Also: the "no matches" message follows the listbox instead of sitting inside it (accessibility fix). The list is
+ * portalled and placed with Floating UI, as Select's is, so a Dialog or a scrolling box no longer clips it. Sizes match
+ * Input; it posts, resets and can be required through the shared form helpers; every word is in `labels`.
  */
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, CircleAlert } from "lucide-react";
+import { FloatingPortal, autoUpdate, flip, offset, shift, size as fitSize, useFloating } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { useLayerHost } from "../../../../core/layer.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { useControllableState } from "../../../../core/state.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export interface ComboboxOption {
   value: string;
@@ -31,35 +39,69 @@ export interface ComboboxGroup {
   options: ComboboxOption[];
 }
 
-export interface ComboboxProps {
+/** Every word Combobox writes itself. `{count}` and `{query}` are filled in. */
+export const comboboxLabels = {
+  placeholder: "Search",
+  showOptions: "Show options",
+  hideOptions: "Hide options",
+  noMatches: "No matches for “{query}”",
+  oneResult: "{count} result",
+  results: "{count} results",
+};
+
+export type ComboboxLabels = typeof comboboxLabels;
+
+export type ComboboxSize = "sm" | "md" | "lg" | "xl";
+
+type NativeInput = Omit<ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "size" | "type" | "children">;
+
+export interface ComboboxProps extends NativeInput {
   /** Options, or groups of options with a heading. */
   options: (ComboboxOption | ComboboxGroup)[];
+  /** Controlled value. */
   value?: string;
+  /** Starting value when uncontrolled; a form reset goes back to it. */
   defaultValue?: string;
+  /** Called with the picked option's value. */
   onValueChange?: (value: string) => void;
+  /** Controlled open state of the list. */
   open?: boolean;
+  /** Starting open state when uncontrolled. */
   defaultOpen?: boolean;
+  /** Called when the list opens or closes. */
   onOpenChange?: (open: boolean) => void;
+  /** Text above the field that names it. Without one, pass aria-label. */
   label?: ReactNode;
   /** Helper text under the field. An error message takes its place. */
   hint?: ReactNode;
   /** Error message under the field. Setting it turns the field red. */
   error?: ReactNode;
+  /** Shown while nothing is picked. Default `labels.placeholder`. */
   placeholder?: string;
   /** Glyph at the start of the field, 16 px. */
   icon?: ReactNode;
-  /** Shown when nothing matches; gets the typed text. */
+  /** Shown when nothing matches; gets the typed text. Default `labels.noMatches`. */
   emptyText?: (query: string) => ReactNode;
-  disabled?: boolean;
-  /** Adds a hidden input so the value posts with a form. */
+  /** Height and text size, matching Input and Select. */
+  size?: ComboboxSize;
+  /** Posts the picked value under this name. A disabled field posts nothing. */
   name?: string;
-  id?: string;
-  "aria-label"?: string;
+  /** Stops the form from being sent until something is picked. */
+  required?: boolean;
   /** The list's max height in px before it scrolls. Default 300. */
   listMaxHeight?: number;
+  /** Words to replace, e.g. `{ placeholder: "Suchen", results: "{count} Treffer" }`. */
+  labels?: Partial<ComboboxLabels>;
   /** Wrapper class (label, field and message). */
   className?: string;
 }
+
+const SIZES: Record<ComboboxSize, { field: string; text: string; status: number }> = {
+  sm: { field: "h-8 gap-2 rounded-control-sm ps-2.5 pe-2", text: "text-label leading-5", status: 16 },
+  md: { field: "h-9 gap-2 rounded-control ps-3 pe-2.5", text: "text-body leading-5", status: 16 },
+  lg: { field: "h-10 gap-2 rounded-control ps-3 pe-2.5", text: "text-body-lg leading-[22px]", status: 20 },
+  xl: { field: "h-12 gap-2.5 rounded-control ps-3.5 pe-3", text: "text-lead leading-6", status: 20 },
+};
 
 const isGroup = (o: ComboboxOption | ComboboxGroup): o is ComboboxGroup => "options" in o;
 const spring = springs.snap;
@@ -73,15 +115,6 @@ function Check({ reduce }: { reduce: boolean }) {
       <motion.path d="M20 6 9 17l-5-5" initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.22, ease: "easeOut" }} />
     </svg>
   );
-}
-
-/** Opens the list upward when it would run past the bottom of the viewport and fits above. */
-function flipMenu(menu: HTMLDivElement | null) {
-  const field = menu?.parentElement;
-  if (!menu || !field) return;
-  const anchor = field.getBoundingClientRect();
-  const h = menu.offsetHeight + 6;
-  menu.toggleAttribute("data-up", anchor.bottom + h > window.innerHeight - 8 && anchor.top - h >= 8);
 }
 
 /** Bolds the typed text inside a label. */
@@ -100,6 +133,11 @@ function Highlight({ text, query }: { text: string; query: string }) {
 /** A key that stays unique when two entries share a name. */
 const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
 
+/**
+ * A text field that filters a list of options as you type, for lists too long to scan: time zones, countries,
+ * airports. ↑ ↓ PageUp PageDown move, Enter picks, Escape closes and then clears the search. Other input props go to
+ * the text field; className goes to the wrapper.
+ */
 export function Combobox({
   options,
   value,
@@ -111,31 +149,69 @@ export function Combobox({
   label,
   hint,
   error,
-  placeholder = "Search",
+  placeholder,
   icon,
-  emptyText = (q) => `No matches for “${q}”`,
+  emptyText,
+  size = "md",
   disabled = false,
   name,
+  form,
+  required,
   id,
-  "aria-label": ariaLabel,
+  ref,
   listMaxHeight = 300,
+  labels,
   className = "",
+  "aria-label": ariaLabel,
+  "aria-describedby": describedBy,
+  onKeyDown: onKeyDownProp,
+  onFocus,
+  onClick,
+  onBlur,
+  ...rest
 }: ComboboxProps) {
   const uid = useId();
   const inputId = id ?? `${uid}-input`;
   const listId = `${uid}-list`;
   const labelId = `${uid}-label`;
   const msgId = `${uid}-message`;
+  const text = { ...comboboxLabels, ...labels };
+  const s = SIZES[size];
   const reduce = !!useReduceMotion();
-  const [own, setOwn] = useState(defaultValue);
-  const current = value ?? own;
-  const [ownOpen, setOwnOpen] = useState(defaultOpen);
-  const open = !disabled && (openProp ?? ownOpen);
+  const [current, setCurrent, setOwn] = useControllableState<string | undefined>(value, defaultValue, onValueChange as ((v: string | undefined) => void) | undefined);
+  const [isOpen, setOpenState] = useControllableState(openProp, defaultOpen, onOpenChange);
+  const open = !disabled && isOpen;
   // null until the person types: the field then shows the chosen label and the list shows everything.
   const [query, setQuery] = useState<string | null>(null);
   const [active, setActive] = useState(-1);
   const input = useRef<HTMLInputElement>(null);
+  const setInputRef = useMergedRefs(input, ref);
   const list = useRef<HTMLDivElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const host = useLayerHost(fieldRef, open);
+  useFormReset(input, () => {
+    setOwn(defaultValue);
+    setQuery(null);
+  });
+
+  const { refs, floatingStyles } = useFloating({
+    open,
+    placement: "bottom-start",
+    strategy: "fixed",
+    middleware: [
+      offset(6),
+      flip({ padding: 8 }),
+      shift({ padding: 8 }),
+      fitSize({
+        padding: 8,
+        apply({ rects, elements }) {
+          elements.floating.style.width = `${Math.max(rects.reference.width, 240)}px`;
+        },
+      }),
+    ],
+    whileElementsMounted: autoUpdate,
+  });
+  const setField = useMergedRefs(fieldRef, refs.setReference);
 
   const all = options.flatMap((o) => (isGroup(o) ? o.options : [o]));
   const selected = all.find((o) => o.value === current);
@@ -155,8 +231,7 @@ export function Combobox({
 
   const setOpen = (next: boolean) => {
     if (next === open) return;
-    setOwnOpen(next);
-    onOpenChange?.(next);
+    setOpenState(next);
     if (!next) {
       setActive(-1);
       setQuery(null);
@@ -165,8 +240,7 @@ export function Combobox({
   const choose = (i: number) => {
     const o = flat[i];
     if (!o || o.disabled) return;
-    setOwn(o.value);
-    if (o.value !== current) onValueChange?.(o.value);
+    setCurrent(o.value);
     setOpen(false);
     setQuery(null);
   };
@@ -176,6 +250,8 @@ export function Combobox({
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    onKeyDownProp?.(e);
+    if (e.defaultPrevented) return;
     // An IME is still composing (Enter picks a candidate, Escape drops it): the keys belong to it.
     if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     const k = e.key;
@@ -264,7 +340,8 @@ export function Combobox({
 
       <div className="relative">
         <div
-          className={`flex h-9 items-center gap-2 rounded-control bg-panel px-3 transition-[background-color,box-shadow] duration-150 ${edge} ${ring} ${
+          ref={setField}
+          className={`flex items-center bg-panel ${s.field} transition-[background-color,box-shadow] duration-150 ${edge} ${ring} ${
             disabled ? "cursor-not-allowed opacity-50" : "cursor-text hover:not-focus-within:bg-inset"
           }`}
           onMouseDown={(e) => {
@@ -277,7 +354,8 @@ export function Combobox({
         >
           {(icon ?? selected?.icon) && <span className="pointer-events-none flex shrink-0 text-ink-muted [&_svg]:size-4">{icon ?? selected?.icon}</span>}
           <input
-            ref={input}
+            {...rest}
+            ref={setInputRef}
             id={inputId}
             type="text"
             role="combobox"
@@ -289,62 +367,72 @@ export function Combobox({
             aria-activedescendant={open && highlighted >= 0 ? optionId(highlighted) : undefined}
             aria-label={label ? undefined : ariaLabel}
             aria-invalid={invalid || undefined}
-            aria-describedby={message ? msgId : undefined}
+            aria-describedby={[describedBy, message ? msgId : undefined].filter(Boolean).join(" ") || undefined}
             disabled={disabled}
-            placeholder={selected ? selected.label : placeholder}
+            form={form}
+            placeholder={selected ? selected.label : (placeholder ?? text.placeholder)}
             value={query ?? selected?.label ?? ""}
             onChange={(e) => {
               setQuery(e.target.value);
               setActive(-1);
               setOpen(true);
             }}
-            onFocus={(e) => e.target.select()}
-            onClick={() => setOpen(true)}
-            onBlur={() => {
+            onFocus={(e) => {
+              onFocus?.(e);
+              e.target.select();
+            }}
+            onClick={(e) => {
+              onClick?.(e);
+              if (!e.defaultPrevented) setOpen(true);
+            }}
+            onBlur={(e) => {
+              onBlur?.(e);
               setOpen(false);
               setQuery(null);
               setActive(-1);
             }}
             onKeyDown={onKeyDown}
-            className="h-full min-w-0 flex-1 bg-transparent text-body leading-5 text-ink outline-none placeholder:text-ink-faint disabled:cursor-not-allowed"
+            className={`h-full min-w-0 flex-1 bg-transparent ${s.text} text-ink outline-none placeholder:text-ink-faint disabled:cursor-not-allowed`}
           />
           {selected?.meta && query === null && <span className="pointer-events-none shrink-0 text-label leading-5 text-ink-faint tabular-nums">{selected.meta}</span>}
           <AnimatePresence initial={false}>
             {invalid && (
               <motion.span key="error" aria-hidden initial={pop} animate={{ opacity: 1, scale: 1 }} exit={pop} transition={spring} className="flex shrink-0 text-critical">
-                <CircleAlert size={20} strokeWidth={1.5} />
+                <CircleAlert size={s.status} strokeWidth={1.5} />
               </motion.span>
             )}
           </AnimatePresence>
           <button
             type="button"
             tabIndex={-1}
-            aria-label={open ? "Hide options" : "Show options"}
+            aria-label={open ? text.hideOptions : text.showOptions}
             disabled={disabled}
             onMouseDown={(e) => {
               e.preventDefault();
               input.current?.focus();
               setOpen(!open);
             }}
-            className="-mr-1 flex shrink-0 rounded-full text-ink-faint"
+            // A 24 px target around the 20 px chevron.
+            className="-me-1.5 flex size-6 shrink-0 items-center justify-center rounded-full text-ink-faint"
           >
             <motion.span aria-hidden initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring} className="flex">
-              <ChevronDown size={20} strokeWidth={1.5} />
+              <ChevronDown size={size === "sm" ? 16 : 18} strokeWidth={1.5} />
             </motion.span>
           </button>
         </div>
 
         <AnimatePresence>
           {open && (
+            <FloatingPortal key="list" root={host.root} preserveTabOrder={false}>
+            <div ref={refs.setFloating} style={floatingStyles} className={`z-50 ${host.dark ? "dark" : ""}`}>
             <motion.div
-              ref={flipMenu}
               initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4, transition: { duration: 0.12 } }}
               transition={spring}
               // keeps focus in the field while the pointer picks an option
               onMouseDown={(e) => e.preventDefault()}
-              className="absolute left-0 top-[calc(100%+6px)] z-30 w-full min-w-[240px] max-w-[calc(100vw-32px)] origin-top rounded-menu bg-panel p-1.5 shadow-floating data-[up]:top-auto data-[up]:bottom-[calc(100%+6px)] data-[up]:origin-bottom dark:bg-float"
+              className="w-full max-w-[calc(100vw-32px)] origin-top rounded-menu bg-panel p-1.5 shadow-floating dark:bg-float"
             >
               <div
                 ref={list}
@@ -409,17 +497,21 @@ export function Combobox({
                 })}
               </div>
               {/* Kiln: outside the listbox, which may only hold options and groups. */}
-              {flat.length === 0 && <div className="px-2.5 py-6 text-center text-label leading-5 text-ink-muted">{emptyText(query ?? "")}</div>}
+              {flat.length === 0 && <div className="px-2.5 py-6 text-center text-label leading-5 text-ink-muted">{emptyText ? emptyText(query ?? "") : fillLabel(text.noMatches, { query: query ?? "" })}</div>}
             </motion.div>
+            </div>
+            </FloatingPortal>
           )}
         </AnimatePresence>
         {/* Always mounted, so the first count after a keystroke is read out. */}
         <span className="sr-only" aria-live="polite">
-          {open && query !== null ? `${flat.length} ${flat.length === 1 ? "result" : "results"}` : ""}
+          {open && query !== null ? fillLabel(flat.length === 1 ? text.oneResult : text.results, { count: flat.length }) : ""}
         </span>
       </div>
 
-      {name && <input type="hidden" name={name} value={current ?? ""} />}
+      <div className="relative">
+        <FormValue name={name} value={current ?? null} form={form} disabled={disabled} required={required} onMissing={() => input.current?.focus()} />
+      </div>
 
       <AnimatePresence initial={false}>
         {message && (

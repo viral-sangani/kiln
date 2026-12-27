@@ -2,18 +2,22 @@
  * Kiln · Porcelain · Copy field
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/text-entry/copy-field.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
- * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens; `ref` is the input
+ * and the handle moved to `actionsRef`, a large size, `labels`, form props, right-to-left padding.
  */
 "use client";
 
-import { useEffect, useId, useImperativeHandle, useRef, useState, type ClipboardEvent, type ReactNode, type Ref } from "react";
+import { useEffect, useId, useImperativeHandle, useRef, useState, type ClipboardEvent, type ComponentProps, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Copy, Eye, EyeOff, KeyRound, Link } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { FormValue } from "../../../../core/form-fields.js";
 
 export type CopyFieldContent = "link" | "secret";
-export type CopyFieldSize = "sm" | "md";
+export type CopyFieldSize = "sm" | "md" | "lg";
 
 /** Drive the field from code. */
 export interface CopyFieldHandle {
@@ -24,7 +28,24 @@ export interface CopyFieldHandle {
   focus: () => void;
 }
 
-export interface CopyFieldProps {
+/** Every word the field shows or says, in English by default. `{label}` is the field's label. */
+export const copyFieldLabels = {
+  copy: "Copy",
+  copied: "Copied",
+  show: "Show {label}",
+  hide: "Hide {label}",
+  hidden: "{label}, hidden",
+  /** Announced after a copy. */
+  done: "{label} copied",
+  /** Announced when the clipboard is blocked and the text is selected instead. */
+  failed: "Couldn’t copy. The text is selected, press Command C or Control C.",
+  /** The same for a hidden secret, which can't be selected. */
+  failedHidden: "Couldn’t copy the {label}. Show it and copy it by hand.",
+};
+
+export type CopyFieldLabels = typeof copyFieldLabels;
+
+export interface CopyFieldProps extends Omit<ComponentProps<"div">, "children" | "onCopy" | "ref"> {
   /** What gets copied. */
   value: string;
   /** "link" shows the value as it is; "secret" masks it and adds an eye to show it. */
@@ -35,23 +56,32 @@ export interface CopyFieldProps {
   icon?: ReactNode;
   /** Names the field and its buttons for screen readers: “Copy invite link”, “Show API key”. */
   label?: string;
-  /** 32 or 36 px tall. */
+  /** 32, 36 or 40 px tall. */
   size?: CopyFieldSize;
+  /** Whether a secret shows, when you control it. */
   revealed?: boolean;
+  /** Whether a secret starts shown. */
   defaultRevealed?: boolean;
+  /** Called when the eye shows or hides the secret. */
   onRevealedChange?: (revealed: boolean) => void;
   /** Called after the clipboard write resolves. */
   onCopy?: (value: string) => void;
   /** How long Copied stays, in ms. */
   copiedFor?: number;
-  copyLabel?: string;
-  copiedLabel?: string;
+  /** The words it shows and announces; see `copyFieldLabels`. */
+  labels?: Partial<CopyFieldLabels>;
+  /** Greys it out; it copies nothing and posts nothing. */
   disabled?: boolean;
+  /** The input's id. */
   id?: string;
-  /** Adds a hidden input with the value, for forms. */
+  /** Posts the value under this name with its form. */
   name?: string;
-  ref?: Ref<CopyFieldHandle>;
-  className?: string;
+  /** The id of its form, when it sits outside it. */
+  form?: string;
+  /** The read-only input that shows the value. */
+  ref?: Ref<HTMLInputElement>;
+  /** Copy, flash and focus from code. */
+  actionsRef?: Ref<CopyFieldHandle>;
 }
 
 const spring = springs.snap;
@@ -59,8 +89,9 @@ const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal f
 
 // A secret's value sits one step smaller than a link's, as in the kit.
 const SIZES: Record<CopyFieldSize, { field: string; text: string; secretText: string }> = {
-  sm: { field: "h-8 pl-3 pr-0.5", text: "text-label leading-5", secretText: "text-caption leading-5" },
-  md: { field: "h-9 pl-3 pr-1", text: "text-body leading-5", secretText: "text-label leading-5" },
+  sm: { field: "h-8 ps-3 pe-0.5", text: "text-label leading-5", secretText: "text-caption leading-5" },
+  md: { field: "h-9 ps-3 pe-1", text: "text-body leading-5", secretText: "text-label leading-5" },
+  lg: { field: "h-10 ps-3.5 pe-1.5", text: "text-body leading-5", secretText: "text-label leading-5" },
 };
 
 /** “uis_live_••••••••a9Xq”: the prefix up to the last underscore, eight dots, then the last four characters. Eight characters or fewer show dots only. */
@@ -84,14 +115,18 @@ export function CopyField({
   onRevealedChange,
   onCopy,
   copiedFor = 2000,
-  copyLabel = "Copy",
-  copiedLabel = "Copied",
+  labels,
   disabled = false,
   id,
   name,
+  form,
   ref,
+  actionsRef,
   className = "",
+  onMouseDown,
+  ...rest
 }: CopyFieldProps) {
+  const words = { ...copyFieldLabels, ...labels };
   const reduce = useReduceMotion();
   const autoId = useId();
   const inputId = id ?? autoId;
@@ -106,6 +141,7 @@ export function CopyField({
   const [copied, setCopied] = useState(false);
   const [said, setSaid] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const inputRefs = useMergedRefs(input, ref);
   const nativeCopied = useRef(false);
 
   useEffect(() => {
@@ -120,7 +156,7 @@ export function CopyField({
   const confirm = (announce: boolean) => {
     setCopied(true);
     setRound((r) => r + 1);
-    if (announce) say(`${label} copied`);
+    if (announce) say(fillLabel(words.done, { label }));
   };
 
   const copy = async () => {
@@ -133,9 +169,9 @@ export function CopyField({
     } catch {
       // Clipboard blocked: no Copied. The text is selected so ⌘C / Ctrl+C still works, and the status line says so.
       setCopied(false);
-      if (hidden) say(`Couldn’t copy the ${label}. Show it and copy it by hand.`);
+      if (hidden) say(fillLabel(words.failedHidden, { label }));
       else {
-        say("Couldn’t copy. The text is selected, press Command C or Control C.");
+        say(fillLabel(words.failed, { label }));
         input.current?.focus();
         input.current?.select();
       }
@@ -143,7 +179,7 @@ export function CopyField({
     }
   };
 
-  useImperativeHandle(ref, () => ({ copy, flash: () => confirm(false), focus: () => input.current?.focus() }));
+  useImperativeHandle(actionsRef, () => ({ copy, flash: () => confirm(false), focus: () => input.current?.focus() }));
 
   // Copying from the field itself: a hidden secret copies the real value, not the dots.
   const onNativeCopy = (e: ClipboardEvent<HTMLInputElement>) => {
@@ -173,9 +209,11 @@ export function CopyField({
       className={`@container relative flex w-full min-w-0 items-center gap-2 rounded-control-sm bg-inset shadow-control dark:bg-page dark:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-glint)_4%,transparent)] transition-[box-shadow,opacity] duration-150 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-signal has-[input:focus-visible]:ring-offset-2 has-[input:focus-visible]:ring-offset-page ${s.field} ${
         disabled ? "cursor-not-allowed opacity-50" : ""
       } ${className}`}
+      {...rest}
       onMouseDown={(e) => {
+        onMouseDown?.(e);
         // A press on the padding or the icon focuses the value.
-        if (e.target === e.currentTarget && !disabled) {
+        if (e.target === e.currentTarget && !disabled && !e.defaultPrevented) {
           e.preventDefault();
           input.current?.focus();
         }
@@ -188,12 +226,14 @@ export function CopyField({
       )}
       <span className="relative flex h-full min-w-0 flex-1 items-center">
         <input
-          ref={input}
+          ref={inputRefs}
           id={inputId}
           readOnly
           disabled={disabled}
           value={shown}
-          aria-label={hidden ? `${label}, hidden` : label}
+          aria-label={hidden ? fillLabel(words.hidden, { label }) : label}
+          // A link or a key reads left to right on every page, and stays beside the field's icon.
+          dir="auto"
           spellCheck={false}
           autoComplete="off"
           onFocus={(e) => {
@@ -213,14 +253,14 @@ export function CopyField({
               if (!nativeCopied.current) void copy();
             }
           }}
-          className={`h-full w-full min-w-0 truncate bg-transparent outline-none disabled:cursor-not-allowed ${text} ${split ? "text-transparent" : "text-ink"}`}
+          className={`h-full w-full min-w-0 truncate bg-transparent outline-none rtl:text-right disabled:cursor-not-allowed ${text} ${split ? "text-transparent" : "text-ink"}`}
         />
         {/* A hidden secret drops dots first when the field is narrow, so the prefix and the last four stay readable.
             Only whole dots show: one that doesn't fit wraps onto a hidden second line instead of being cut in half,
             and the dots that stay share out the room it left, so no gap opens before the last four. Only a field too
             narrow for the prefix and the last four (about 5ch) cuts the prefix, with an ellipsis. */}
         {split && (
-          <span aria-hidden className={`pointer-events-none absolute inset-0 flex min-w-0 items-center whitespace-nowrap text-ink ${text}`}>
+          <span aria-hidden dir="auto" className={`pointer-events-none absolute inset-0 flex min-w-0 items-center whitespace-nowrap text-ink rtl:justify-end ${text}`}>
             <span className="max-w-[calc(100%-5ch)] shrink-0 truncate">{split[1]}</span>
             <span className="flex h-5 min-w-0 flex-wrap justify-evenly overflow-hidden">
               {Array.from(split[2], (dot, i) => (
@@ -231,12 +271,12 @@ export function CopyField({
           </span>
         )}
       </span>
-      {name && <input type="hidden" name={name} value={value} />}
+      <FormValue name={name} form={form} value={value} disabled={disabled} />
       <span className="flex shrink-0 items-center gap-0.5">
         {secret && (
           <button
             type="button"
-            aria-label={`${revealed ? "Hide" : "Show"} ${label}`}
+            aria-label={fillLabel(revealed ? words.hide : words.show, { label })}
             aria-pressed={revealed}
             aria-controls={inputId}
             disabled={disabled}
@@ -252,7 +292,7 @@ export function CopyField({
         )}
         <button
           type="button"
-          aria-label={`${copyLabel} ${label}`}
+          aria-label={`${words.copy} ${label}`}
           disabled={disabled}
           onClick={copy}
           className={`relative isolate inline-flex h-7 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-panel px-2.5 text-caption @max-[260px]:w-7 @max-[260px]:px-0 font-medium leading-4 shadow-button dark:bg-float after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 transition-[scale] duration-150 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-full before:bg-ink before:opacity-0 before:transition-opacity hover:before:opacity-[0.04] motion-safe:active:scale-[0.96] disabled:pointer-events-none ${focusRing} ${
@@ -295,7 +335,7 @@ export function CopyField({
               animate={{ opacity: copied ? 0 : 1, y: copied && !reduce ? -4 : 0 }}
               transition={spring}
             >
-              {copyLabel}
+              {words.copy}
             </motion.span>
             <motion.span
               className="col-start-1 row-start-1 text-center"
@@ -303,7 +343,7 @@ export function CopyField({
               animate={{ opacity: copied ? 1 : 0, y: copied || reduce ? 0 : 4 }}
               transition={spring}
             >
-              {copiedLabel}
+              {words.copied}
             </motion.span>
           </span>
         </button>

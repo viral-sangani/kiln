@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Where layers mount: inside the open dialog that holds their trigger, else in the body, keeping a nested dark scope.
 import { describe, expect, it } from "vitest";
-import { layerHost } from "../src/core/layer.js";
+import { focusIsIn, inLayerScope, layerContainer, layerHost, trackPresses } from "../src/core/layer.js";
 
 function mount(html: string) {
   document.body.innerHTML = html;
@@ -28,5 +28,41 @@ describe("layerHost", () => {
     document.documentElement.classList.add("dark");
     expect(layerHost(byId("a")).dark).toBe(false);
     document.documentElement.classList.remove("dark");
+  });
+});
+
+describe("layer containers", () => {
+  it("mount a layer in the nearest of an open dialog and a container", () => {
+    const byId = mount(
+      `<button id="page">Open</button><div id="box" data-kiln-layer-container><button id="a">Open</button><dialog id="d" open><button id="b">Open</button></dialog></div>`,
+    );
+    expect(layerHost(byId("page")).root).toBe(document.body);
+    expect(layerHost(byId("a")).root).toBe(byId("box"));
+    expect(layerHost(byId("b")).root).toBe(byId("d"));
+    expect(layerContainer(byId("b"))).toBe(byId("box"));
+    expect(layerContainer(byId("page"))).toBeNull();
+  });
+
+  it("let a layer in a container hear only what happens inside it", () => {
+    const byId = mount(`<input id="search"><div data-kiln-layer-container><button id="a">Open</button><p id="p">Text</p></div>`);
+    expect(inLayerScope(byId("a"), byId("p"))).toBe(true);
+    expect(inLayerScope(byId("a"), byId("search"))).toBe(false);
+    // A layer in the page hears everything.
+    expect(inLayerScope(byId("search"), byId("p"))).toBe(true);
+  });
+
+  it("know whether focus is inside, so a preview never takes it from the page", () => {
+    trackPresses();
+    const byId = mount(`<input id="search"><div id="box" data-kiln-layer-container><button id="a">Open</button></div>`);
+    byId("search")!.focus();
+    expect(focusIsIn(byId("box"))).toBe(false);
+    byId("a")!.focus();
+    expect(focusIsIn(byId("box"))).toBe(true);
+    // Nothing focused (Safari does not focus a clicked button): the last press decides.
+    (document.activeElement as HTMLElement).blur();
+    byId("a")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(focusIsIn(byId("box"))).toBe(true);
+    byId("search")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(focusIsIn(byId("box"))).toBe(false);
   });
 });

@@ -13,6 +13,7 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowDownUp, ChevronLeft, ChevronRight, ListFilter, Search, X } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -100,15 +101,88 @@ export interface FilterToolbarProps extends Omit<ComponentProps<"div">, "childre
   children?: ReactNode;
   /** Formats the counts. */
   locale?: string;
+  /** Every word the toolbar writes; `{field}`, `{count}` and the like are filled in. */
+  labels?: Partial<FilterToolbarLabels>;
   className?: string;
 }
+
+/** Every word FilterToolbar writes itself. `{name}` slots are filled in. */
+export interface FilterToolbarLabels {
+  /** "Any": a field with nothing picked. */
+  any: string;
+  /** "{count} selected": a field with more than two values picked. */
+  selected: string;
+  /** "All": the option that clears a field. */
+  all: string;
+  /** "Filter": the button that opens the fields. */
+  filter: string;
+  /** "Add filter" */
+  addFilter: string;
+  /** "{field} filter": a field's chip. */
+  fieldFilter: string;
+  /** "Remove the {field} filter" */
+  removeFilter: string;
+  /** "Removed the {field} filter": announced. */
+  removed: string;
+  /** "Fields": the list of fields. */
+  fields: string;
+  /** "Back to fields" */
+  backToFields: string;
+  /** "Clear all" */
+  clearAll: string;
+  /** "Filters cleared": announced. */
+  cleared: string;
+  /** "{count} {noun}": the result count. */
+  count: string;
+  /** "{count} of {total} {noun}": the result count out of a total. */
+  countOfTotal: string;
+  /** "Sort": the sort button and its panel. */
+  sort: string;
+  /** "Sort by" */
+  sortBy: string;
+  /** "Order" */
+  order: string;
+  /** "Ascending" */
+  ascending: string;
+  /** "Descending" */
+  descending: string;
+  /** "Clear sort" */
+  clearSort: string;
+  /** "View" */
+  view: string;
+}
+
+/** The toolbar's own words, in English. */
+export const filterToolbarLabels: FilterToolbarLabels = {
+  any: "Any",
+  selected: "{count} selected",
+  all: "All",
+  filter: "Filter",
+  addFilter: "Add filter",
+  fieldFilter: "{field} filter",
+  removeFilter: "Remove the {field} filter",
+  removed: "Removed the {field} filter",
+  fields: "Fields",
+  backToFields: "Back to fields",
+  clearAll: "Clear all",
+  cleared: "Filters cleared",
+  count: "{count} {noun}",
+  countOfTotal: "{count} of {total} {noun}",
+  sort: "Sort",
+  sortBy: "Sort by",
+  order: "Order",
+  ascending: "Ascending",
+  descending: "Descending",
+  clearSort: "Clear sort",
+  view: "View",
+};
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
 
 /** "Active", "Active, Paused" or "3 selected". */
-export function filterToolbarSummary(field: FilterToolbarField, values: readonly string[]): string {
-  if (values.length === 0) return "Any";
-  if (values.length > 2) return `${values.length} selected`;
+export function filterToolbarSummary(field: FilterToolbarField, values: readonly string[], labels: Pick<FilterToolbarLabels, "any" | "selected"> = filterToolbarLabels): string {
+  if (values.length === 0) return labels.any;
+  if (values.length > 2) return fillLabel(labels.selected, { count: values.length });
   return values.map((v) => field.options.find((o) => o.value === v)?.label ?? v).join(", ");
 }
 
@@ -126,7 +200,7 @@ function onListKeys(e: KeyboardEvent<HTMLElement>, back?: () => void) {
   else if (e.key === "ArrowUp") go(at - 1);
   else if (e.key === "Home") go(0);
   else if (e.key === "End") go(items.length - 1);
-  else if (e.key === "ArrowLeft" && back) {
+  else if (e.key === (getComputedStyle(e.currentTarget).direction === "rtl" ? "ArrowRight" : "ArrowLeft") && back) {
     e.preventDefault();
     back();
   }
@@ -138,7 +212,7 @@ function Count({ value, locale }: { value?: number; locale: string }) {
   return (
     <>
       {" "}
-      <span className="ml-1 text-caption leading-4 tabular-nums text-ink-muted">{value.toLocaleString(locale)}</span>
+      <span className="ms-1 text-caption leading-4 tabular-nums text-ink-muted">{value.toLocaleString(locale)}</span>
     </>
   );
 }
@@ -203,6 +277,7 @@ export function FilterToolbar({
   resultCount,
   totalCount,
   itemLabel = { one: "result", other: "results" },
+  labels,
   children,
   locale = "en-US",
   className = "",
@@ -210,6 +285,7 @@ export function FilterToolbar({
 }: FilterToolbarProps) {
   const reduce = useReduceMotion();
   const uid = useId();
+  const text = { ...filterToolbarLabels, ...labels };
   const [search, setSearch] = useControllableState(searchProp, defaultSearch, onSearchChange);
   const [filters, setFilters] = useControllableState(filtersProp, defaultFilters, onFiltersChange);
   const [sort, setSort] = useControllableState<FilterToolbarSort | null>(sortProp, defaultSort, onSortChange);
@@ -252,12 +328,12 @@ export function FilterToolbar({
     const field = fieldOf(id);
     setField(id, []);
     if (fromKeyboard) pendingFocus.current = applied[index + 1] ?? applied[index - 1] ?? "";
-    say(`Removed the ${field?.label ?? id} filter`);
+    say(fillLabel(text.removed, { field: field?.label ?? id }));
   };
   const clearAll = () => {
     setFilters({});
     if (search) setSearch("");
-    say("Filters cleared");
+    say(text.cleared);
     (searchRef.current ?? addRef.current)?.focus();
   };
 
@@ -277,7 +353,7 @@ export function FilterToolbar({
 
   const nf = (n: number) => n.toLocaleString(locale);
   const noun = (n: number) => (n === 1 ? itemLabel.one : itemLabel.other);
-  const countText = resultCount === undefined ? null : totalCount !== undefined && totalCount !== resultCount ? `${nf(resultCount)} of ${nf(totalCount)} ${noun(totalCount)}` : `${nf(resultCount)} ${noun(resultCount)}`;
+  const countText = resultCount === undefined ? null : totalCount !== undefined && totalCount !== resultCount ? fillLabel(text.countOfTotal, { count: nf(resultCount), total: nf(totalCount), noun: noun(totalCount) }) : fillLabel(text.count, { count: nf(resultCount), noun: noun(resultCount) });
 
   const chipMotion = reduce
     ? { initial: false as const, exit: { opacity: 0, transition: { duration: 0 } } }
@@ -288,7 +364,10 @@ export function FilterToolbar({
   const onViewKeys = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!views?.length) return;
     const at = views.findIndex((v) => v.value === view);
-    const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+    const forward = rtl ? "ArrowLeft" : "ArrowRight";
+    const backward = rtl ? "ArrowRight" : "ArrowLeft";
+    const step = e.key === forward || e.key === "ArrowDown" ? 1 : e.key === backward || e.key === "ArrowUp" ? -1 : 0;
     const edge = e.key === "Home" ? 0 : e.key === "End" ? views.length - 1 : null;
     if (!step && edge === null) return;
     e.preventDefault();
@@ -330,7 +409,7 @@ export function FilterToolbar({
             size="sm"
             aria-label={quick.label}
             multiple={!quick.single}
-            all={quick.single ? "All" : false}
+            all={quick.single ? text.all : false}
             clearLabel={false}
             locale={locale}
             options={quick.options.map((o) => ({ value: o.value, label: o.label, count: o.count, icon: o.icon }))}
@@ -350,16 +429,16 @@ export function FilterToolbar({
                   portal
                   width={248}
                   padding="sm"
-                  aria-label={`${field.label} filter`}
+                  aria-label={fillLabel(text.fieldFilter, { field: field.label })}
                   onOpenChange={(open) => {
                     setEditing(open ? id : null);
                     if (!open && !(filters[id]?.length ?? 0)) pendingFocus.current = "";
                   }}
                   trigger={
-                    <button type="button" data-ft-chip={id} className={`flex items-center gap-1 rounded-l-chip pl-3 pr-1.5 transition-colors hover:bg-tint ${focusRing}`}>
+                    <button type="button" data-ft-chip={id} className={`flex items-center gap-1 rounded-s-chip ps-3 pe-1.5 transition-colors hover:bg-tint ${focusRing}`}>
                       {field.icon && <span className="grid shrink-0 text-ink-muted [&_svg]:size-4">{field.icon}</span>}
                       <span className="text-ink-muted">{field.label}:</span>{" "}
-                      <span className="max-w-48 truncate font-medium">{filterToolbarSummary(field, values)}</span>
+                      <span className="max-w-48 truncate font-medium">{filterToolbarSummary(field, values, text)}</span>
                     </button>
                   }
                 >
@@ -367,9 +446,9 @@ export function FilterToolbar({
                 </Popover>
                 <button
                   type="button"
-                  aria-label={`Remove the ${field.label} filter`}
+                  aria-label={fillLabel(text.removeFilter, { field: field.label })}
                   onClick={(e) => remove(id, index, e.detail === 0)}
-                  className={`grid w-7 place-items-center rounded-r-chip text-ink-muted transition-colors hover:bg-tint hover:text-ink ${focusRing}`}
+                  className={`grid w-7 place-items-center rounded-e-chip text-ink-muted transition-colors hover:bg-tint hover:text-ink ${focusRing}`}
                 >
                   <X size={14} strokeWidth={1.75} aria-hidden />
                 </button>
@@ -383,7 +462,7 @@ export function FilterToolbar({
             portal
             width={248}
             padding="sm"
-            aria-label={stepField ? `${stepField.label} filter` : "Add filter"}
+            aria-label={stepField ? fillLabel(text.fieldFilter, { field: stepField.label }) : text.addFilter}
             onOpenChange={(open) => {
               if (!open) {
                 backTo.current = null;
@@ -392,7 +471,7 @@ export function FilterToolbar({
             }}
             trigger={
               <Button ref={addRef} size="sm" variant="ghost" leadingIcon={<ListFilter aria-hidden strokeWidth={1.75} />}>
-                Filter
+                {text.filter}
               </Button>
             }
           >
@@ -404,7 +483,7 @@ export function FilterToolbar({
                       size="xs"
                       shape="square"
                       variant="ghost"
-                      aria-label="Back to fields"
+                      aria-label={text.backToFields}
                       onClick={() => {
                         backTo.current = stepField.id;
                         setStep(null);
@@ -426,7 +505,7 @@ export function FilterToolbar({
                   />
                 </>
               ) : (
-                <div role="group" aria-label="Fields" onKeyDown={(e) => onListKeys(e)} className="flex flex-col">
+                <div role="group" aria-label={text.fields} onKeyDown={(e) => onListKeys(e)} className="flex flex-col">
                   {others.map((f) => {
                     const n = filters[f.id]?.length ?? 0;
                     return (
@@ -442,7 +521,7 @@ export function FilterToolbar({
                             setStep(f.id);
                           }
                         }}
-                        className={`flex h-8 items-center gap-2 rounded-control-xs px-2 text-left text-label leading-5 text-ink transition-colors hover:bg-inset ${focusRing} focus-visible:ring-offset-0`}
+                        className={`flex h-8 items-center gap-2 rounded-control-xs px-2 text-start text-label leading-5 text-ink transition-colors hover:bg-inset ${focusRing} focus-visible:ring-offset-0`}
                       >
                         {f.icon && <span className="grid shrink-0 text-ink-muted [&_svg]:size-4">{f.icon}</span>}
                         <span className="min-w-0 flex-1 truncate">{f.label}</span>
@@ -459,7 +538,7 @@ export function FilterToolbar({
 
         {active && (
           <Button size="sm" variant="ghost" onClick={clearAll} className="text-ink-muted">
-            Clear all
+            {text.clearAll}
           </Button>
         )}
 
@@ -474,10 +553,10 @@ export function FilterToolbar({
               portal
               width={232}
               align="end"
-              aria-label="Sort"
+              aria-label={text.sort}
               trigger={
                 <Button size="sm" variant="ghost" leadingIcon={<ArrowDownUp aria-hidden strokeWidth={1.75} />}>
-                  Sort
+                  {text.sort}
                   {sortLabel && <span className="font-normal text-ink-muted @max-md:sr-only">· {sortLabel}</span>}
                 </Button>
               }
@@ -485,7 +564,7 @@ export function FilterToolbar({
               <div className="flex flex-col gap-4">
                 <RadioGroup
                   size="sm"
-                  label="Sort by"
+                  label={text.sortBy}
                   value={sort?.key ?? ""}
                   onValueChange={(key) => setSort({ key, direction: sort?.direction ?? "asc" })}
                   options={sortOptions.map((o) => ({ value: o.key, label: o.label }))}
@@ -493,26 +572,26 @@ export function FilterToolbar({
                 {sort && (
                   <RadioGroup
                     size="sm"
-                    label="Order"
+                    label={text.order}
                     orientation="horizontal"
                     value={sort.direction}
                     onValueChange={(direction) => setSort({ key: sort.key, direction: direction as FilterToolbarSortDirection })}
                     options={[
-                      { value: "asc", label: "Ascending" },
-                      { value: "desc", label: "Descending" },
+                      { value: "asc", label: text.ascending },
+                      { value: "desc", label: text.descending },
                     ]}
                   />
                 )}
                 {sort && (
                   <Button size="xs" variant="outline" onClick={() => setSort(null)} className="self-start">
-                    Clear sort
+                    {text.clearSort}
                   </Button>
                 )}
               </div>
             </Popover>
           )}
           {views && views.length > 1 && (
-            <div ref={viewsRef} role="radiogroup" aria-label="View" onKeyDown={onViewKeys} className="flex items-center gap-0.5 rounded-control-sm bg-inset p-0.5">
+            <div ref={viewsRef} role="radiogroup" aria-label={text.view} onKeyDown={onViewKeys} className="flex items-center gap-0.5 rounded-control-sm bg-inset p-0.5">
               {views.map((v) => {
                 const on = v.value === view;
                 return (

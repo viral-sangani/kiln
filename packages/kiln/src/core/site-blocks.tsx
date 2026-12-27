@@ -10,7 +10,7 @@
  */
 "use client";
 
-// The shared, theme-free parts of Porcelain's Site header, Site footer, Hero section, Page header, CTA section and
+// The shared, theme-free parts of Porcelain's Site header, Site footer, Hero section, Page header and
 // Contact section. Tested in packages/kiln/test/site-blocks.test.ts. No utility classes here: callers pass their own.
 
 import { useEffect, useState, type ComponentProps, type MouseEvent, type ReactNode, type RefObject } from "react";

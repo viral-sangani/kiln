@@ -2,10 +2,10 @@
 
 Liquid Glass theme · Feedback · component · ported from beUI (MIT)
 
-A corner button that grows into a short feedback form, shows sending on its button, and thanks the person with a burst before closing.
+A corner button that grows into a short feedback form that posts like a real form, shows the server's error, and thanks the person before closing.
 
 ```tsx
-import { FeedbackWidget } from "@kiln/ui/glass";
+import { FeedbackWidget } from "@kilnui/react/glass";
 ```
 
 Search words: feedback form, send feedback, bug report, suggestion box, floating button, intercom, canny.
@@ -13,26 +13,26 @@ Search words: feedback form, send feedback, bug report, suggestion box, floating
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { FeedbackWidget, Switch } from "@kiln/ui/glass";
+import { FeedbackWidget, Switch } from "@kilnui/react/glass";
 import { useState } from "react";
 
-/* Feedback widget: in the corner of a page, sending after a short wait (or failing, to show the error). */
+/* Feedback widget: in the corner of the shop page. It sends after a short wait, or fails, to show the error. */
 export default function FeedbackWidgetDemo() {
   const [fail, setFail] = useState(false);
-  const send = () => new Promise<void>((resolve, reject) => setTimeout(() => (fail ? reject(new Error("Offline")) : resolve()), 900));
+  // Stands in for your server. With a server action, pass it as `action` instead and the message posts as a form.
+  const send = () => new Promise<void>((resolve, reject) => setTimeout(() => (fail ? reject(new Error("We couldn't send that. Check your connection and try again.")) : resolve()), 900));
   return (
     <div className="grid w-full gap-3">
       <Switch label="Fail the next send" checked={fail} onCheckedChange={setFail} />
       <div className="relative h-80 w-full overflow-hidden rounded-panel bg-inset">
-        <div className="grid gap-2 p-5" aria-hidden>
-          <div className="h-3 w-2/5 rounded-mini bg-rail-strong" />
-          <div className="h-2.5 w-4/5 rounded-mini bg-rail" />
-          <div className="h-2.5 w-3/5 rounded-mini bg-rail" />
+        <div className="grid gap-2 p-5">
+          <p className="text-body font-medium leading-5 text-ink">This week's bread</p>
+          <p className="max-w-[28rem] text-label leading-5 text-ink-muted">White sourdough, dark rye, spelt and seeds. Orders close on Friday at 6 pm.</p>
         </div>
-        <FeedbackWidget strategy="absolute" onSubmit={send} />
+        <FeedbackWidget strategy="absolute" title="How was ordering?" placeholder="Tell us what was hard, or what you'd like us to bake" onSubmit={send} />
       </div>
     </div>
   );
@@ -46,12 +46,25 @@ export default function FeedbackWidgetDemo() {
 A feedback button that sits in a corner and grows into a short form: a message field, Cancel and Submit. Sending
 shows on the button; a thank-you bursts in and closes itself, and an error keeps the message for another try.
 
-`FeedbackWidget(props: FeedbackWidgetProps)`. Defaults: `position = "bottom-right"`, `strategy = "fixed"`, `title = "Help us improve"`, `placeholder = "Share an idea or report a bug"`, `defaultOpen = false`, `className = ""`.
+`FeedbackWidget(props: FeedbackWidgetProps)`. Defaults: `method = "post"`, `name = "message"`, `position = "bottom-right"`, `strategy = "fixed"`, `title = "Help us improve"`, `placeholder = "Share an idea or report a bug"`, `defaultOpen = false`, `className = ""`.
 
 ```ts
 export interface FeedbackWidgetProps extends Omit<ComponentProps<"div">, "children" | "title" | "onSubmit"> {
-  /** Sends the message. May return a promise: the form shows a sending state until it settles, and an error if it rejects. */
+  /** Sends the message on the client. May return a promise: the form shows a sending state until it settles, and an error if it rejects. */
   onSubmit?: (data: FeedbackWidgetData) => void | Promise<void>;
+  /** Where the form posts without `onSubmit`: a URL the browser posts to, or a React form action that gets the FormData.
+   *  A thrown error shows the error state. */
+  action?: SignupAction;
+  /** How a URL `action` is sent (default "post"). */
+  method?: "post" | "get";
+  /** The field's name in the posted form (default "message"). */
+  name?: string;
+  /** A message from the server, e.g. from your action's state: the error state shows it. */
+  error?: ReactNode;
+  /** Idle (the form), sending or done (the thank-you), when you track it yourself. */
+  status?: SignupStatus;
+  /** Called when the status changes. */
+  onStatusChange?: (status: SignupStatus) => void;
   /** The corner it sits in and grows from. */
   position?: "bottom-right" | "bottom-left";
   /** Fixed pins it to the viewport; Absolute sits in the nearest positioned ancestor, for previews. */
@@ -95,4 +108,4 @@ export interface FeedbackWidgetLabels {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/feedback-widget.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/feedback/feedback-widget` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/feedback/feedback-widget. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/feedback-widget.tsx`.

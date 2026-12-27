@@ -11,6 +11,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { MicroActionsRoll } from "../../../../core/micro-actions.js";
@@ -47,19 +48,54 @@ export interface CountdownProps extends Omit<ComponentProps<"span">, "children" 
   label?: string;
   /** Clock in epoch milliseconds, e.g. a server-synced one when the visitor's device time can't be trusted. */
   clock?: () => number;
+  /** Writes the digits, e.g. "ar-EG" for Arabic-Indic digits (default "en-US"). */
+  locale?: string;
+  /** Replace any built-in word, e.g. for another language: `{ days: "Tage", dayOther: "{count} Tage" }`. */
+  labels?: Partial<CountdownLabels>;
 }
+
+/** Every word the countdown shows or reads out. `{count}` is filled in. */
+export const countdownLabels = {
+  /** The timer's accessible name, unless `label` gives one. */
+  label: "Time remaining",
+  /** Shown once the target passes, unless `completeLabel` gives something else. */
+  complete: "Live now",
+  /** Under the large digits. */
+  days: "Days",
+  hours: "Hours",
+  minutes: "Minutes",
+  seconds: "Seconds",
+  /** After the compact and inline digits. */
+  daysShort: "d",
+  hoursShort: "h",
+  minutesShort: "m",
+  secondsShort: "s",
+  /** Read out. */
+  dayOne: "{count} day",
+  dayOther: "{count} days",
+  hourOne: "{count} hour",
+  hourOther: "{count} hours",
+  minuteOne: "{count} minute",
+  minuteOther: "{count} minutes",
+  secondOne: "{count} second",
+  secondOther: "{count} seconds",
+  /** Between the spoken units. */
+  separator: ", ",
+};
+
+export type CountdownLabels = typeof countdownLabels;
 
 const DEFAULT_UNITS: CountdownUnit[] = ["days", "hours", "minutes", "seconds"];
 const SECONDS: Record<CountdownUnit, number> = { days: 86_400, hours: 3_600, minutes: 60, seconds: 1 };
 /** How far each unit counts before it carries into the next, when a larger unit is shown. */
 const LIMIT: Record<CountdownUnit, number> = { days: Infinity, hours: 24, minutes: 60, seconds: 60 };
-/** Long name, short mark, spoken singular. */
-const NAMES: Record<CountdownUnit, readonly [string, string, string]> = {
-  days: ["Days", "d", "day"],
-  hours: ["Hours", "h", "hour"],
-  minutes: ["Minutes", "m", "minute"],
-  seconds: ["Seconds", "s", "second"],
-};
+/** Each unit's spoken label, one and many. */
+const SPOKEN = {
+  days: ["dayOne", "dayOther"],
+  hours: ["hourOne", "hourOther"],
+  minutes: ["minuteOne", "minuteOther"],
+  seconds: ["secondOne", "secondOther"],
+} as const satisfies Record<CountdownUnit, readonly [keyof CountdownLabels, keyof CountdownLabels]>;
 const MAX_TIMEOUT = 2_147_483_647;
 const systemClock = () => Date.now();
 
@@ -93,10 +129,17 @@ export function countdownParts(seconds: number, units: readonly CountdownUnit[] 
   return sorted.map((unit, index) => ({ unit, value: index === 0 ? Math.floor(total / SECONDS[unit]) : Math.floor(total / SECONDS[unit]) % LIMIT[unit] }));
 }
 
-/** The time left as words, e.g. "2 days, 4 hours, 12 minutes"; seconds are spoken only in the last minute. */
-export function countdownSpoken(parts: readonly CountdownPart[], seconds: number): string {
+/**
+ * The time left as words, e.g. "2 days, 4 hours, 12 minutes"; seconds are spoken only in the last minute. Pass `words`
+ * and `locale` for another language.
+ */
+export function countdownSpoken(parts: readonly CountdownPart[], seconds: number, words: CountdownLabels = countdownLabels, locale = "en-US"): string {
   const said = parts.filter((part, index) => part.value > 0 || index === parts.length - 1).filter((part) => seconds < 60 || part.unit !== "seconds");
-  return (said.length ? said : parts.slice(-1)).map((part) => `${part.value} ${NAMES[part.unit][2]}${part.value === 1 ? "" : "s"}`).join(", ");
+  const plural = new Intl.PluralRules(locale);
+  const number = new Intl.NumberFormat(locale);
+  return (said.length ? said : parts.slice(-1))
+    .map((part) => fillLabel(words[SPOKEN[part.unit][plural.select(part.value) === "one" ? 0 : 1]], { count: number.format(part.value) }))
+    .join(words.separator);
 }
 
 const SHELL = {
@@ -110,13 +153,19 @@ export function Countdown({
   timeZone,
   units = DEFAULT_UNITS,
   variant = "large",
-  completeLabel = "Live now",
+  completeLabel,
   onComplete,
-  label = "Time remaining",
+  label,
   clock = systemClock,
+  locale = "en-US",
+  labels,
   className = "",
   ...rest
 }: CountdownProps) {
+  const words = { ...countdownLabels, ...labels };
+  const finished = completeLabel ?? words.complete;
+  const pad = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false });
+  const plain = new Intl.NumberFormat(locale, { useGrouping: false });
   const reduce = useReduceMotion();
   const hydrated = useGuidanceHydrated();
   const visible = useGuidancePageVisible();
@@ -180,7 +229,7 @@ export function Countdown({
   const size = useGuidanceSize(reduce);
   useGuidanceObserveSize(content, size.report, variant !== "inline");
 
-  const spoken = complete ? (typeof completeLabel === "string" ? completeLabel : "Complete") : pending ? "" : countdownSpoken(parts, seconds);
+  const spoken = complete ? (typeof finished === "string" ? finished : words.complete) : pending ? "" : countdownSpoken(parts, seconds, words, locale);
   const swap = reduce
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0 } }, transition: { duration: durations.fast } }
     : {
@@ -201,7 +250,7 @@ export function Countdown({
     <motion.span key="running" className={`inline-flex whitespace-nowrap ${large ? "items-start" : "items-baseline gap-1.5"}`} {...swap}>
       {parts.map((part, group) => {
         // A clock pads every unit; a line of text pads all but the first, so it reads "4m 07s".
-        const text = large || group > 0 ? String(part.value).padStart(2, "0") : String(part.value);
+        const text = large || group > 0 ? pad.format(part.value) : plain.format(part.value);
         return (
           <span key={part.unit} className={`inline-flex ${large ? "items-start" : "items-baseline"}`}>
             {large && group > 0 && <span className={`${digits} px-[0.12em] text-ink-faint`}>:</span>}
@@ -209,7 +258,7 @@ export function Countdown({
               <span className={`inline-flex tabular-nums transition-opacity duration-300 ${digits} ${pending ? "opacity-30" : ""}`}>
                 <MicroActionsRoll text={text} direction="down" align="end" reduce={reduce} />
               </span>
-              <span className={large ? "text-caption leading-4 text-ink-muted" : variant === "compact" ? "text-label leading-5 font-normal text-ink-muted" : "font-normal"}>{NAMES[part.unit][large ? 0 : 1]}</span>
+              <span className={large ? "text-caption leading-4 text-ink-muted" : variant === "compact" ? "text-label leading-5 font-normal text-ink-muted" : "font-normal"}>{words[large ? part.unit : (`${part.unit}Short` as const)]}</span>
             </span>
           </span>
         );
@@ -223,7 +272,7 @@ export function Countdown({
       {...swap}
     >
       {dot}
-      {completeLabel}
+      {finished}
     </motion.span>
   );
 
@@ -231,7 +280,7 @@ export function Countdown({
     <span
       {...rest}
       role="timer"
-      aria-label={label}
+      aria-label={label ?? rest["aria-label"] ?? words.label}
       data-variant={variant}
       data-complete={complete || undefined}
       data-pending={pending || undefined}

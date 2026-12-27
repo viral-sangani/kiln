@@ -19,10 +19,14 @@
 // - The open layers are kept in the order they opened, so the one on top is known (`openModals`), whatever their
 //   order in the DOM. The Toaster follows it.
 // - jsdom has no showModal: the layer then falls back to the `open` attribute, so tests can mount it.
+// - Inside a layer container (layer-container.tsx) a modal layer opens with show(), not showModal(): its scrim covers
+//   the container, only what is behind it in the container becomes inert, the page keeps scrolling, and it takes focus
+//   only when focus was inside the container as it opened. Escape counts only when it is pressed in the container.
 
 import {
   cloneElement,
   useCallback,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -36,24 +40,66 @@ import {
   type Ref,
   type RefObject,
 } from "react";
-import { ESCAPE_LAYER, layerHost, type LayerHost } from "./layer.js";
+import { ESCAPE_LAYER, LayerParent, focusIsIn, layerContainer, layerHost, type LayerHost } from "./layer.js";
+import { useLayerScope } from "./layer-container.js";
+import { useMergedRefs } from "./refs.js";
 
 /* Opening and closing ---------------------------------------------------------------------------------- */
 
-function show(dialog: HTMLDialogElement) {
+/** Opens the <dialog>: as a modal in the page, or with show() inside a layer container (`modal` false). */
+function show(dialog: HTMLDialogElement, modal = true) {
   if (typeof dialog.showModal !== "function") {
     dialog.setAttribute("open", "");
     return;
   }
   if (dialog.open) {
     try {
-      if (dialog.matches(":modal")) return;
+      if (dialog.matches(":modal") === modal) return;
     } catch {
-      // No :modal selector (Safari before 15.6): reopen it as a modal to be sure.
+      // No :modal selector (Safari before 15.6): reopen it to be sure.
     }
     dialog.close();
   }
-  dialog.showModal();
+  if (modal) dialog.showModal();
+  else {
+    // show() moves focus into the dialog and scrolls the page to it. Inert for that moment, it does neither: the
+    // caller moves focus itself, and only when focus was in the container.
+    const inert = dialog.inert;
+    dialog.inert = true;
+    dialog.show();
+    dialog.inert = inert;
+  }
+}
+
+/** How many open container layers made each element inert, so the last one to close gives it back. */
+const inertBy = new WeakMap<Element, number>();
+
+/**
+ * Makes everything in `container` inert except `dialog` and the elements around it, as showModal does for the page.
+ * Returns the undo. Elements that were inert already are left as they were.
+ */
+function inertAround(dialog: HTMLElement, container: HTMLElement): () => void {
+  const mine: Element[] = [];
+  for (let node: HTMLElement = dialog; node !== container && node.parentElement; node = node.parentElement) {
+    for (const sibling of Array.from(node.parentElement.children)) {
+      if (sibling === node) continue;
+      const count = inertBy.get(sibling);
+      if (count === undefined && sibling.hasAttribute("inert")) continue;
+      inertBy.set(sibling, (count ?? 0) + 1);
+      sibling.setAttribute("inert", "");
+      mine.push(sibling);
+    }
+  }
+  return () => {
+    for (const el of mine) {
+      const count = (inertBy.get(el) ?? 1) - 1;
+      if (count > 0) inertBy.set(el, count);
+      else {
+        inertBy.delete(el);
+        el.removeAttribute("inert");
+      }
+    }
+  };
 }
 
 function hide(dialog: HTMLDialogElement) {
@@ -81,12 +127,26 @@ export function tabbables(root: Element): HTMLElement[] {
 
 interface Entry {
   dialog: HTMLDialogElement;
+  /** The layer container it opened in, or null for a modal over the whole page. */
+  container: HTMLElement | null;
   /** Escape or another close request reached this layer. */
   escape: () => void;
 }
 
 const stack: Entry[] = [];
-const top = () => stack[stack.length - 1];
+/** The topmost layer an event at `target` reaches: a layer in a container only hears events inside that container. */
+const topFor = (target: EventTarget | null) => {
+  for (let i = stack.length - 1; i >= 0; i--) {
+    const entry = stack[i]!;
+    if (!entry.container || (target instanceof Node && entry.container.contains(target))) return entry;
+  }
+  return undefined;
+};
+/** The topmost layer in the same place as `entry`: the page, or its container. */
+const topBeside = (entry: Entry | undefined) => {
+  for (let i = stack.length - 1; i >= 0; i--) if (stack[i]!.container === entry?.container) return stack[i];
+  return undefined;
+};
 
 /**
  * The <dialog> of every open modal layer, from the bottom one to the one on top, which is the one opened last. A
@@ -118,7 +178,7 @@ function onKeyUpCapture(e: KeyboardEvent) {
 function onKey(e: KeyboardEvent) {
   // An IME is composing: Escape drops the composition, not the layer.
   if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
-  const entry = top();
+  const entry = topFor(e.target);
   if (!entry) return;
   // Its own listener runs after this one, which is older: leave the key to it, and it cancels the key itself.
   if (entry.dialog.querySelector(`[${ESCAPE_LAYER}]`)) return;
@@ -198,9 +258,13 @@ export function useModal(dialog: RefObject<HTMLDialogElement | null>, options: M
     const el = dialog.current;
     if (!el) return;
     const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const container = layerContainer(el.parentElement);
+    // In a container it takes focus only if focus was in there; otherwise whoever has it keeps it.
+    const takeFocus = !container || focusIsIn(container);
     let closing = false;
     const entry: Entry = {
       dialog: el,
+      container,
       escape: () => {
         if (latest.current.active) latest.current.onEscape();
       },
@@ -209,15 +273,28 @@ export function useModal(dialog: RefObject<HTMLDialogElement | null>, options: M
     openers.set(el, () => latest.current.returnFocus?.() ?? before);
     focusedBefore.set(el, before === document.body ? null : before);
     if (stack.length === 1) listen(true);
-    const release = lockScroll();
-    show(el);
-    const target = latest.current.initialFocus?.() ?? tabbables(el)[0] ?? el;
-    target.focus({ preventScroll: true });
+    const release = container ? inertAround(el, container) : lockScroll();
+    // Inside a container the <dialog> is not in the top layer: lift it above the container's own positioned content.
+    // The page around it stays usable, so it is not modal to assistive tech either.
+    // It also clips what reaches past its edges (a sheet's overscroll strip), which would let a container that scrolls
+    // scroll it into view.
+    const { zIndex, overflow } = el.style;
+    const ariaModal = el.getAttribute("aria-modal");
+    if (container) {
+      el.style.zIndex = "50";
+      el.style.overflow = "clip";
+      el.removeAttribute("aria-modal");
+    }
+    show(el, !container);
+    if (takeFocus) {
+      const target = latest.current.initialFocus?.() ?? tabbables(el)[0] ?? el;
+      target.focus({ preventScroll: true });
+    }
 
     // A close request that is not the Escape key (the keydown path owns that one).
     const onCancel = (e: Event) => {
       e.preventDefault();
-      if (!escapeHeld && top() === entry) entry.escape();
+      if (!escapeHeld && topBeside(entry) === entry) entry.escape();
     };
     // The browser closed it anyway (a close request it would not let us cancel): open it again, and let the layer
     // decide, so it still plays its exit or stays open.
@@ -225,7 +302,7 @@ export function useModal(dialog: RefObject<HTMLDialogElement | null>, options: M
     // its cleanup, and the effect again): a close that left it open is stale.
     const onClose = () => {
       if (closing || !el.isConnected || el.open) return;
-      show(el);
+      show(el, !container);
       entry.escape();
     };
     el.addEventListener("cancel", onCancel);
@@ -241,16 +318,30 @@ export function useModal(dialog: RefObject<HTMLDialogElement | null>, options: M
       const ours = !holder || holder === document.body || el.contains(holder);
       hide(el);
       release();
+      if (container) {
+        el.style.zIndex = zIndex;
+        el.style.overflow = overflow;
+        if (ariaModal !== null) el.setAttribute("aria-modal", ariaModal);
+      }
       const back = latest.current.returnFocus?.() ?? before;
-      if (ours && back?.isConnected) back.focus({ preventScroll: true });
+      if (takeFocus && ours && back?.isConnected) back.focus({ preventScroll: true });
     };
   }, [dialog]);
+
+  // The layer it was opened from (a Popover, a menu) knows it is open until it starts to leave.
+  const parent = useContext(LayerParent);
+  const { active } = options;
+  useLayoutEffect(() => {
+    const el = dialog.current;
+    return el && parent && active ? parent(el) : undefined;
+  }, [dialog, parent, active]);
 
   // A React handler, so a layer inside (a popover that moves Tab into its panel) handles the key first.
   const onKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLElement>) => {
       const el = dialog.current;
-      if (e.key !== "Tab" || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !el || top()?.dialog !== el) return;
+      if (e.key !== "Tab" || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !el) return;
+      if (topBeside(stack.find((entry) => entry.dialog === el))?.dialog !== el) return;
       const items = tabbables(el);
       if (items.length === 0) {
         e.preventDefault();
@@ -297,11 +388,6 @@ export interface ModalState {
   opener: () => HTMLElement | null;
 }
 
-function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
-  if (typeof ref === "function") ref(value);
-  else if (ref) (ref as { current: T | null }).current = value;
-}
-
 /**
  * The open / defaultOpen / onOpenChange pair of a modal layer, its trigger, and its host: the open dialog that holds
  * whatever opened it (so a layer opened from inside a modal stacks on it), else `document.body`.
@@ -325,10 +411,13 @@ export function useModalState({ open: openProp, defaultOpen = false, onOpenChang
   const triggerEl = useRef<HTMLElement | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const [host, setHost] = useState<LayerHost>({ root: null, dark: false });
+  // Rendered in a layer container, it opens there even when something outside it has focus.
+  const scope = useLayerScope();
 
   // Each time it opens: remember the opener and mount next to it.
   useLayoutEffect(() => {
-    if (!open) return;
+    // In a container that is still mounting: wait for its element.
+    if (!open || scope === null) return;
     let focused = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
     // Once it has a host, the layer mounts and takes focus in this same commit, before this effect runs: look at what
     // had focus before it. (Also when it reopens while still leaving.)
@@ -339,18 +428,17 @@ export function useModalState({ open: openProp, defaultOpen = false, onOpenChang
     const leaving = focused?.closest<HTMLDialogElement>("dialog[data-closing]");
     if (leaving) focused = openers.get(leaving)?.() ?? null;
     opener.current = triggerEl.current ?? focused;
-    const next = layerHost(opener.current ?? document.body);
+    if (scope && !(opener.current && scope.contains(opener.current))) opener.current = null;
+    let anchor: Element = opener.current ?? scope ?? document.body;
+    // Rendered in the page, it opens over the page even when focus is inside a container: a search palette whose
+    // shortcut is pressed in a preview.
+    if (scope === undefined) for (let box = layerContainer(anchor); box; box = layerContainer(anchor)) anchor = box.parentElement ?? document.body;
+    const next = layerHost(anchor);
     setHost((was) => (was.root === next.root && was.dark === next.dark ? was : next));
-  }, [open, id]);
+  }, [open, id, scope]);
 
   const theirRef = trigger?.props.ref;
-  const triggerRef = useCallback(
-    (node: HTMLElement | null) => {
-      triggerEl.current = node;
-      assignRef(theirRef, node);
-    },
-    [theirRef],
-  );
+  const triggerRef = useMergedRefs(triggerEl, theirRef);
   const theirClick = trigger?.props.onClick;
   const wired = trigger
     ? cloneElement(trigger, {
@@ -373,6 +461,31 @@ export function useModalState({ open: openProp, defaultOpen = false, onOpenChang
     host: hydrated ? host : { root: null, dark: false },
     opener: () => opener.current,
   };
+}
+
+/* useCloseRequest: a gesture that asks to close, and takes no for an answer ------------------------------------- */
+
+/**
+ * For a gesture that closes a layer itself (a drag that flings a drawer or a sheet away): call the returned function
+ * right after asking the parent to close. If the layer is still present once React has rendered the answer (a parent
+ * that keeps `open` true), `onDeclined` runs, so the panel can spring back instead of staying gone over an inert page.
+ */
+export function useCloseRequest(present: boolean, onDeclined: () => void): () => void {
+  const [asked, setAsked] = useState(0);
+  const pending = useRef(false);
+  const latest = useRef(onDeclined);
+  useLayoutEffect(() => {
+    latest.current = onDeclined;
+  });
+  useEffect(() => {
+    if (!pending.current) return;
+    pending.current = false;
+    if (present) latest.current();
+  }, [asked, present]);
+  return useCallback(() => {
+    pending.current = true;
+    setAsked((n) => n + 1);
+  }, []);
 }
 
 /* useScrollEdges: hairlines that appear only while content scrolls under them -------------------------------- */

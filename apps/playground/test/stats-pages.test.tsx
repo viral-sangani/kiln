@@ -1,28 +1,30 @@
-// The stats and workforce blocks ported from Panelo UI: Social overview, Social dashboard, Workforce showcase and
-// Workforce command. Each one's behaviour (ranges, channel focus, the week strip, post menus, search, the gauge, the
-// heat grid, the command list), controlled and uncontrolled, with axe on the opened states the demos never reach.
+// The stats and landing blocks ported from Panelo UI: Social dashboard and Command hero. Each one's behaviour (the
+// gauge, the heat grid, the command list), controlled and uncontrolled, with axe on the opened states the demos never
+// reach.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SocialDashboard,
-  SocialOverview,
-  WorkforceCommand,
-  WorkforceShowcase,
+  CommandHero,
   type SocialDashboardActivity,
   type SocialDashboardAgeGroup,
   type SocialDashboardChannel,
   type SocialDashboardCountry,
   type SocialDashboardGoal,
+  type SocialDashboardLabels,
   type SocialDashboardPeriod,
   type SocialDashboardTrend,
-  type SocialOverviewChannel,
-  type SocialOverviewPost,
-  type SocialOverviewProps,
-  type WorkforceCommandGroup,
-  type WorkforceShowcaseAgent,
-} from "@kiln/ui/porcelain/blocks";
+  type CommandHeroGroup,
+  TopCustomers,
+  RecordsTable,
+  BuildHealth,
+  DataTests,
+  ErrorBudget,
+  ProfitAndLoss,
+  PromptCache,
+} from "@kilnui/react/porcelain/blocks";
 import { violations } from "./axe";
 
 function mount(ui: ReactNode) {
@@ -69,270 +71,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/* Social overview -------------------------------------------------------------------------------- */
-
 // Wednesday 9 December 2026, 1 PM.
 const NOW = new Date(2026, 11, 9, 13);
-const at = (day: number, h: number, m = 0) => new Date(2026, 11, day, h, m);
-const series = (values: number[], change = 4.2) => ({ categories: values.map((_, i) => `Day ${i + 1}`), values, change });
-
-const CHANNELS: SocialOverviewChannel[] = [
-  {
-    id: "yt",
-    name: "YouTube",
-    audienceLabel: "Subscribers",
-    audience: 120_000,
-    growth: { "7": 2_000, "30": 8_000, "90": 20_000 },
-    revenue: { "7": series([100, 200, 300]), "30": series([1_000, 2_000]) },
-    breakdowns: {
-      location: [
-        { label: "Peru", value: 30_000 },
-        { label: "Chile", value: 60_000 },
-      ],
-      age: [{ label: "18–24", value: 70_000 }],
-    },
-  },
-  {
-    id: "ig",
-    name: "Instagram",
-    audience: 50_000,
-    growth: { "7": -500, "30": 1_000, "90": 4_000 },
-    revenue: { "7": series([50, 50]) },
-    breakdowns: { location: [{ label: "Brazil", value: 25_000 }] },
-  },
-];
-
-const INSIGHTS: SocialOverviewPost["insights"] = {
-  metrics: [
-    { label: "Accounts reached", value: 12_400, average: 30, change: 12 },
-    { label: "Followers", value: 210, signed: true, average: 40, change: -3 },
-  ],
-  devices: [
-    { label: "Desktop", share: 30, change: 1 },
-    { label: "Mobile", share: 70, change: -1 },
-  ],
-};
-
-const POSTS: SocialOverviewPost[] = [
-  { id: "p1", channel: "ig", at: at(9, 10), text: "Harbour at dawn", insights: INSIGHTS },
-  { id: "p2", channel: "yt", at: at(9, 10), text: "Road trip film" },
-  { id: "p3", channel: "yt", at: at(9, 18), text: "Live questions tonight" },
-  { id: "p4", channel: "ig", at: at(14, 9), text: "Mountain hut weekend" },
-];
-
-/** Owns the posts, as an app would: publishing moves a post to now, deleting drops it. */
-function Overview({ onPublish, onDelete, ...props }: Partial<SocialOverviewProps> & { onPublish?: (post: SocialOverviewPost) => void; onDelete?: (post: SocialOverviewPost) => void }) {
-  const [posts, setPosts] = useState(POSTS);
-  return (
-    <SocialOverview
-      headingLevel={2}
-      channels={CHANNELS}
-      now={NOW}
-      posts={posts}
-      onPostPublish={(post) => {
-        onPublish?.(post);
-        setPosts((list) => list.map((p) => (p.id === post.id ? { ...p, at: NOW } : p)));
-      }}
-      onPostDelete={(post) => {
-        onDelete?.(post);
-        setPosts((list) => list.filter((p) => p.id !== post.id));
-      }}
-      {...props}
-    />
-  );
-}
-
-const checkedDay = () => within(screen.getByRole("radiogroup", { name: "Day" })).getByRole("radio", { checked: true });
-const insights = () => screen.getByRole("heading", { name: "Post insights" }).closest("section") ?? document.body;
-
-describe("Social overview", () => {
-  it("follows the range in every card and points the charts at a channel", async () => {
-    const onRangeChange = vi.fn();
-    const { container } = mount(<Overview onRangeChange={onRangeChange} />);
-    const youtube = screen.getByRole("article", { name: "YouTube" });
-    expect(youtube.textContent).toContain("+2,000 vs previous 7 days");
-    expect(screen.getByRole("article", { name: "Instagram" }).textContent).toContain("−500 vs previous 7 days");
-    expect(screen.getByText(/^\$600(\.00)?$/)).toBeTruthy();
-
-    await choose("Date range", "Last 30 days");
-    expect(onRangeChange).toHaveBeenCalledWith("30");
-    expect(youtube.textContent).toContain("+8,000 vs previous 30 days");
-    expect(screen.getByText(/^\$3,000(\.00)?$/)).toBeTruthy();
-
-    // The card's arrow points both charts at its channel.
-    expect(screen.getByRole("heading", { name: "Subscribers" })).toBeTruthy();
-    expect(screen.getByText("Chile")).toBeTruthy();
-    await click(screen.getByRole("button", { name: "Show Instagram in the charts" }));
-    expect(screen.getByRole("combobox", { name: "Revenue channel" }).textContent).toContain("Instagram");
-    expect(screen.getByRole("combobox", { name: "Audience channel" }).textContent).toContain("Instagram");
-    expect(screen.getByRole("heading", { name: "Followers" })).toBeTruthy();
-    expect(screen.getByText("Brazil")).toBeTruthy();
-    expect(screen.queryByText("Chile")).toBeNull();
-
-    // A breakdown the channel has no rows for says so.
-    await click(screen.getByRole("tab", { name: "Age ranges" }));
-    expect(screen.getByText("No breakdown for this channel yet.")).toBeTruthy();
-    // Bars are ordered by size, largest first, and give their share to screen readers.
-    await choose("Audience channel", /YouTube/);
-    expect(screen.getByText(/58% of the audience/)).toBeTruthy();
-    await click(screen.getByRole("tab", { name: "Top locations" }));
-    const rows = screen.getAllByText(/^(Chile|Peru)$/).map((n) => n.textContent);
-    expect(rows).toEqual(["Chile", "Peru"]);
-    expect(await violations(container)).toEqual([]);
-  });
-
-  it("only asks for a new range when it is controlled, and exports the range as CSV", async () => {
-    const onRangeChange = vi.fn();
-    const onExport = vi.fn();
-    mount(<Overview range="30" onRangeChange={onRangeChange} exportable onExport={onExport} />);
-    await choose("Date range", "Last 7 days");
-    expect(onRangeChange).toHaveBeenCalledWith("7");
-    // The parent did not change it, so it stays on 30 days.
-    expect(screen.getByRole("combobox", { name: "Date range" }).textContent).toContain("Last 30 days");
-    await click(screen.getByRole("button", { name: "Download" }));
-    const [csv, range] = onExport.mock.calls[0]!;
-    expect(range).toBe("30");
-    expect(csv.split(/\r?\n/).slice(0, 3)).toEqual(["Channel,Audience,Audience change (Last 30 days),Revenue (Last 30 days)", "YouTube,120000,8000,3000", "Instagram,50000,1000,0"]);
-  });
-
-  it("walks the week with the arrow keys, and the week buttons move by seven days", async () => {
-    const { container } = mount(<Overview />);
-    expect(checkedDay().getAttribute("aria-label")).toBe("Wednesday, December 9, today, 3 posts");
-    expect(screen.getByRole("radio", { name: "Thursday, December 10, 0 posts" }).getAttribute("tabindex")).toBe("-1");
-    checkedDay().focus();
-
-    await press(checkedDay(), "ArrowRight");
-    await settle();
-    expect(checkedDay().getAttribute("aria-label")).toBe("Thursday, December 10, 0 posts");
-    expect(document.activeElement).toBe(checkedDay());
-    expect(screen.getByRole("heading", { name: "Nothing planned for Thursday" })).toBeTruthy();
-
-    await press(checkedDay(), "ArrowDown");
-    await settle();
-    expect(checkedDay().getAttribute("aria-label")).toBe("Thursday, December 17, 0 posts");
-    await press(checkedDay(), "Home");
-    await settle();
-    expect(checkedDay().getAttribute("aria-label")).toBe("Monday, December 14, 1 post");
-    expect(screen.getByRole("button", { name: "Instagram post, 9:00 AM, scheduled: Mountain hut weekend" })).toBeTruthy();
-    await press(checkedDay(), "End");
-    await settle();
-    expect(checkedDay().getAttribute("aria-label")).toBe("Sunday, December 20, 0 posts");
-    await press(checkedDay(), "ArrowUp");
-    await settle();
-    expect(checkedDay().getAttribute("aria-label")).toBe("Sunday, December 13, 0 posts");
-
-    await click(screen.getByRole("button", { name: "Previous week" }));
-    expect(checkedDay().getAttribute("aria-label")).toBe("Sunday, December 6, 0 posts");
-    await click(screen.getByRole("button", { name: "Next week" }));
-    await click(screen.getByRole("radio", { name: "Wednesday, December 9, today, 3 posts" }));
-    expect(screen.getAllByRole("button", { pressed: false }).length).toBeGreaterThan(0);
-    expect(await violations(container)).toEqual([]);
-  });
-
-  it("starts the week on Sunday when asked", () => {
-    mount(<Overview weekStartsOn={0} />);
-    const days = within(screen.getByRole("radiogroup", { name: "Day" })).getAllByRole("radio");
-    expect(days[0]!.getAttribute("aria-label")).toBe("Sunday, December 6, 0 posts");
-  });
-
-  it("shows the chosen post's insights, and publishes or deletes from its menu", async () => {
-    const onPublish = vi.fn();
-    const onDelete = vi.fn();
-    const { baseElement } = mount(<Overview onPublish={onPublish} onDelete={onDelete} />);
-    // The first post that is live is chosen at first.
-    const harbour = screen.getByRole("button", { name: "Instagram post, 10:00 AM, published: Harbour at dawn" });
-    expect(harbour.getAttribute("aria-pressed")).toBe("true");
-    expect(insights().textContent).toContain("Published Dec 9, 2026, 10:00 AM");
-    expect(within(insights()).getByText("12,400")).toBeTruthy();
-    expect(within(insights()).getByText("+210")).toBeTruthy();
-    expect(within(within(insights()).getByRole("list", { name: "Devices" })).getAllByRole("listitem")).toHaveLength(2);
-
-    await click(screen.getByRole("button", { name: "YouTube post, 10:00 AM, published: Road trip film" }));
-    expect(harbour.getAttribute("aria-pressed")).toBe("false");
-    expect(within(insights()).getByRole("heading", { name: "No insights yet" })).toBeTruthy();
-
-    await click(screen.getByRole("button", { name: "YouTube post, 6:00 PM, scheduled: Live questions tonight" }));
-    expect(insights().textContent).toContain("Scheduled for Dec 9, 2026, 6:00 PM");
-    expect(within(insights()).getByRole("heading", { name: "Not live yet" })).toBeTruthy();
-
-    // The scheduled post's menu can publish it.
-    await click(screen.getByRole("button", { name: "More for the YouTube post at 6:00 PM" }));
-    const menu = screen.getByRole("menu");
-    expect(within(menu).getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["View insights", "Publish now", "Delete post"]);
-    expect(await violations(baseElement as HTMLElement)).toEqual([]);
-    await click(within(menu).getByRole("menuitem", { name: "Publish now" }));
-    await settle();
-    expect(onPublish).toHaveBeenCalledWith(expect.objectContaining({ id: "p3" }));
-    // It went out now and stays chosen.
-    expect(screen.getByRole("button", { name: "YouTube post, 1:00 PM, published: Live questions tonight" }).getAttribute("aria-pressed")).toBe("true");
-    expect(insights().textContent).toContain("Published Dec 9, 2026, 1:00 PM");
-
-    // A published post's menu has no Publish now; Delete removes it.
-    await click(screen.getByRole("button", { name: "More for the YouTube post at 10:00 AM" }));
-    expect(screen.queryByRole("menuitem", { name: "Publish now" })).toBeNull();
-    await click(screen.getByRole("menuitem", { name: "Delete post" }));
-    await settle();
-    expect(onDelete).toHaveBeenCalledWith(expect.objectContaining({ id: "p2" }));
-    expect(screen.queryByText("Road trip film")).toBeNull();
-    expect(checkedDay().getAttribute("aria-label")).toBe("Wednesday, December 9, today, 2 posts");
-
-    // View insights picks the post.
-    await click(screen.getByRole("button", { name: "More for the Instagram post at 10:00 AM" }));
-    await click(screen.getByRole("menuitem", { name: "View insights" }));
-    await settle();
-    expect(harbour.getAttribute("aria-pressed")).toBe("true");
-  });
-
-  it("publishes a scheduled post from its insights, and hides the menu actions it was not given", async () => {
-    mount(<SocialOverview headingLevel={3} channels={CHANNELS} now={NOW} posts={POSTS} />);
-    // No onPostPublish or onPostDelete: the menu only views insights, and insights offer no Publish now.
-    await click(screen.getByRole("button", { name: "YouTube post, 6:00 PM, scheduled: Live questions tonight" }));
-    expect(within(insights()).queryByRole("button", { name: "Publish now" })).toBeNull();
-    await click(screen.getByRole("button", { name: "More for the YouTube post at 6:00 PM" }));
-    expect(screen.getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["View insights"]);
-  });
-
-  it("publishes from the insights card's empty state", async () => {
-    const onPublish = vi.fn();
-    mount(<Overview onPublish={onPublish} />);
-    await click(screen.getByRole("button", { name: "YouTube post, 6:00 PM, scheduled: Live questions tonight" }));
-    await click(within(insights()).getByRole("button", { name: "Publish now" }));
-    expect(onPublish).toHaveBeenCalledWith(expect.objectContaining({ id: "p3" }));
-  });
-
-  it("finds a post in another week with search, and Enter opens the first match", async () => {
-    const { baseElement } = mount(<Overview />);
-    await click(screen.getByRole("button", { name: "Search posts" }));
-    const dialog = screen.getByRole("dialog", { name: "Search posts" });
-    const field = within(dialog).getByRole("searchbox", { name: "Search posts" });
-    expect(dialog.textContent).toContain("Enter opens the first match");
-
-    fireEvent.change(field, { target: { value: "zzz" } });
-    expect(within(dialog).getAllByRole("status").map((s) => s.textContent)).toContain("No posts match “zzz”.");
-
-    // The channel's name matches too.
-    fireEvent.change(field, { target: { value: "youtube" } });
-    expect(within(within(dialog).getByRole("list", { name: "Matching posts" })).getAllByRole("button")).toHaveLength(2);
-    fireEvent.change(field, { target: { value: "hut" } });
-    expect(within(dialog).getByRole("button", { name: /Mountain hut weekend/ })).toBeTruthy();
-    expect(await violations(baseElement as HTMLElement)).toEqual([]);
-
-    await press(field, "Enter");
-    await settle();
-    expect(screen.queryByRole("dialog", { name: "Search posts" })).toBeNull();
-    expect(checkedDay().getAttribute("aria-label")).toBe("Monday, December 14, 1 post");
-    expect(screen.getByRole("button", { name: "Instagram post, 9:00 AM, scheduled: Mountain hut weekend" }).getAttribute("aria-pressed")).toBe("true");
-
-    // Opening again starts with an empty search; a click on a result opens it too.
-    await click(screen.getByRole("button", { name: "Search posts" }));
-    const again = within(screen.getByRole("dialog", { name: "Search posts" })).getByRole("searchbox", { name: "Search posts" }) as HTMLInputElement;
-    expect(again.value).toBe("");
-    fireEvent.change(again, { target: { value: "harbour" } });
-    await click(screen.getByRole("button", { name: /Harbour at dawn/ }));
-    await settle();
-    expect(checkedDay().getAttribute("aria-label")).toBe("Wednesday, December 9, today, 3 posts");
-  });
-});
 
 /* Social dashboard ------------------------------------------------------------------------------- */
 
@@ -385,11 +125,83 @@ const PERIODS: SocialDashboardPeriod[] = [
   { id: "30", label: "Last 30 days", days: 30 },
 ];
 
+const SOCIAL_X: SocialDashboardLabels = {
+  period: "Ⓧ Period",
+  periodIs: "Ⓧ Period: {period}",
+  periodWithDates: "Ⓧ Period: {period}, {dates}",
+  postSchedule: "Ⓧ Post schedule",
+  upNext: "Ⓧ Up next",
+  nothingScheduled: "Ⓧ Nothing scheduled.",
+  close: "Ⓧ Close",
+  overview: "Ⓧ Overview",
+  overviewMeasure: "Ⓧ Overview measure",
+  gaugeSummary: "Ⓧ {total} of {goal} {noun} today: {channels}.",
+  channelValue: "Ⓧ {name} {value}",
+  noGoal: "Ⓧ No goal",
+  fromChannel: "Ⓧ from {name}",
+  ofGoal: "Ⓧ of {goal} {noun}",
+  yourPlatforms: "Ⓧ Your social platforms",
+  channelSummary: "Ⓧ {name}: {followers} followers, {value} {noun} today",
+  followers: "Ⓧ Followers",
+  comments: "Ⓧ Comments",
+  likes: "Ⓧ Likes",
+  shares: "Ⓧ Shares",
+  mostActive: "Ⓧ Most active time",
+  peak: "Ⓧ Peak: {day}, {slot}",
+  activityMeasure: "Ⓧ Activity measure",
+  channels: "Ⓧ Channels",
+  byDayAndTime: "Ⓧ {measure} by day and time",
+  activity: "Ⓧ Activity",
+  gridHint: "Ⓧ {label}. Use the arrow keys to read each slot.",
+  slotValue: "Ⓧ {day}, {slot}: {value} {noun}",
+  noActivity: "Ⓧ No activity yet",
+  growth: "Ⓧ Audience growth and engagement",
+  granularity: "Ⓧ Granularity",
+  totalFollowers: "Ⓧ Total followers",
+  ofFollowers: "Ⓧ {share} of followers",
+  engagementChart: (granularity) => `Ⓧ Engagement per channel, ${granularity.toLowerCase()}`,
+  chartCategory: (trend) => `Ⓧ ${trend.label}`,
+  chartPeriod: "Ⓧ Period",
+  audienceByAge: "Ⓧ Audience by age",
+  ageBreakdown: "Ⓧ Age breakdown",
+  noAgeData: "Ⓧ No age data yet",
+  growthByCountry: "Ⓧ Growth by country",
+  countryMeasure: "Ⓧ Country measure",
+  topCountries: "Ⓧ Top countries",
+  countrySummary: "Ⓧ {measure} by country: {countries}.",
+  countryValue: "Ⓧ {name} {share}",
+  share: "Ⓧ Share",
+  countryShare: "Ⓧ {name}: {share}",
+};
+
 function dashboard(props: Partial<Parameters<typeof SocialDashboard>[0]> = {}) {
   return mount(<SocialDashboard headingLevel={2} channels={D_CHANNELS} goals={GOALS} trends={TRENDS} activity={ACTIVITY} ages={AGES} countries={COUNTRIES} now={NOW} {...props} />);
 }
 
 describe("Social dashboard", () => {
+  it("writes every word from its labels, in its popover and readouts too", async () => {
+    const { container } = dashboard({ labels: SOCIAL_X, periods: PERIODS, upcoming: [] });
+    expect(screen.getByRole("img", { name: /Ⓧ .*new followers today/ }).getAttribute("aria-label")).toBe("Ⓧ 300 of 500 new followers today: Ⓧ Instagram 200, Ⓧ TikTok 100.");
+    expect(screen.getByRole("button", { name: "Ⓧ Instagram: 9,000 followers, 200 new followers today" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Ⓧ Overview" })).toBeTruthy();
+    expect(container.textContent).toContain("Ⓧ Your social platforms");
+    expect(screen.getByRole("heading", { name: "Ⓧ Most active time" }).closest("section")!.textContent).toContain("Ⓧ Peak: Wed, 6 PM to 9 PM");
+    const grid = screen.getByRole("group", { name: "Ⓧ Ⓧ Engagement by day and time. Use the arrow keys to read each slot." });
+    await act(async () => grid.focus());
+    expect(document.getElementById(grid.getAttribute("aria-describedby")!)!.textContent).toMatch(/^Ⓧ /);
+    expect(screen.getByRole("group", { name: "Ⓧ Channels" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Ⓧ Audience growth and engagement" })).toBeTruthy();
+    expect(container.textContent).toContain("Ⓧ Total followers");
+    expect(screen.getAllByText(/^Ⓧ \d+% of followers$/).length).toBe(D_CHANNELS.length);
+    expect(screen.getByRole("list", { name: "Ⓧ Top countries" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: /^Ⓧ Followers by country/ }).getAttribute("aria-label")).toBe("Ⓧ Followers by country: Ⓧ United States 40%, Ⓧ United Kingdom 25%, Ⓧ Japan 10%.");
+    expect(screen.getByRole("button", { name: /^Ⓧ United States: 40%/ })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Ⓧ Granularity" })).toBeTruthy();
+
+    expect(screen.getByRole("button", { name: /^Ⓧ Period: Last 7 days, / })).toBeTruthy();
+    await click(screen.getByRole("button", { name: "Ⓧ Post schedule" }));
+    expect(within(screen.getByRole("dialog", { name: "Ⓧ Up next" })).getByText("Ⓧ Nothing scheduled.")).toBeTruthy();
+  });
   it("tallies today on the gauge, and a channel button pins its share", async () => {
     const { container } = dashboard();
     const gauge = screen.getByRole("img", { name: /new followers today/ });
@@ -516,9 +328,9 @@ describe("Social dashboard", () => {
   });
 });
 
-/* Workforce command ------------------------------------------------------------------------------ */
+/* Command hero ----------------------------------------------------------------------------------- */
 
-const GROUPS: WorkforceCommandGroup[] = [
+const GROUPS: CommandHeroGroup[] = [
   {
     id: "agents",
     label: "Agents",
@@ -540,11 +352,11 @@ const GROUPS: WorkforceCommandGroup[] = [
 const combobox = () => screen.getByRole("combobox", { name: "Ask an agent or run a task" }) as HTMLInputElement;
 const status = () => screen.getAllByRole("status").find((s) => /Workforce ready|Sending|Handed|Couldn't/.test(s.textContent ?? ""))!;
 
-describe("Workforce command", () => {
+describe("Command hero", () => {
   it("moves through the rows with the arrows, wrapping, and runs one with Enter", async () => {
     const run = deferred();
     const onRun = vi.fn(() => run.promise);
-    const { container } = mount(<WorkforceCommand headingLevel={2} groups={GROUPS} onRun={onRun} onlineCount={2} />);
+    const { container } = mount(<CommandHero headingLevel={2} groups={GROUPS} onRun={onRun} onlineCount={2} />);
     const input = combobox();
     const list = screen.getByRole("listbox", { name: "Agents and actions" });
     expect(input.getAttribute("aria-expanded")).toBe("true");
@@ -576,7 +388,7 @@ describe("Workforce command", () => {
   });
 
   it("filters by every word, says when nothing matches, and Escape clears the search", async () => {
-    const { container } = mount(<WorkforceCommand headingLevel={2} groups={GROUPS} />);
+    const { container } = mount(<CommandHero headingLevel={2} groups={GROUPS} />);
     const input = combobox();
     fireEvent.change(input, { target: { value: "report otto" } });
     expect(within(screen.getByRole("listbox")).getAllByRole("option").map((o) => o.textContent)).toEqual([expect.stringContaining("Otto · Finance")]);
@@ -606,7 +418,7 @@ describe("Workforce command", () => {
     const first = deferred();
     const second = deferred();
     const onRun = vi.fn().mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise).mockImplementationOnce(() => Promise.reject(new Error("offline")));
-    mount(<WorkforceCommand headingLevel={2} groups={GROUPS} onRun={onRun} />);
+    mount(<CommandHero headingLevel={2} groups={GROUPS} onRun={onRun} />);
     const options = screen.getAllByRole("option");
     await click(options[0]!);
     await click(options[2]!);
@@ -629,7 +441,7 @@ describe("Workforce command", () => {
 
   it("runs without a promise, and a click on a row runs it", async () => {
     const onRun = vi.fn();
-    mount(<WorkforceCommand headingLevel={2} groups={GROUPS} onRun={onRun} />);
+    mount(<CommandHero headingLevel={2} groups={GROUPS} onRun={onRun} />);
     await click(screen.getByRole("option", { name: /Triage new tickets/ }));
     expect(onRun).toHaveBeenCalledWith(GROUPS[1]!.items[0]);
     expect(status().textContent).toBe("Handed to Iris: Triage new tickets");
@@ -637,7 +449,7 @@ describe("Workforce command", () => {
   });
 
   it("jumps into the search with ⌘K or Ctrl+K and with its button, unless the shortcut is off", async () => {
-    const { unmount } = mount(<WorkforceCommand headingLevel={2} groups={GROUPS} action={<button type="button">Docs</button>} />);
+    const { unmount } = mount(<CommandHero headingLevel={2} groups={GROUPS} action={<button type="button">Docs</button>} />);
     const docs = screen.getByRole("button", { name: "Docs" });
     docs.focus();
     await press(window as unknown as Element, "k", { metaKey: true });
@@ -650,7 +462,7 @@ describe("Workforce command", () => {
     expect(document.activeElement).toBe(combobox());
     unmount();
 
-    mount(<WorkforceCommand headingLevel={2} groups={GROUPS} shortcut={false} openLabel="Search agents" />);
+    mount(<CommandHero headingLevel={2} groups={GROUPS} shortcut={false} openLabel="Search agents" />);
     const button = screen.getByRole("button", { name: "Search agents" });
     button.focus();
     await press(window as unknown as Element, "k", { metaKey: true });
@@ -658,37 +470,193 @@ describe("Workforce command", () => {
   });
 });
 
-/* Workforce showcase ----------------------------------------------------------------------------- */
+describe("Data cards", () => {
+  const props = { customers: 1284, repeatRate: 0.38, averageOrder: 64, top: [{ id: "a", name: "Sorrel & Rye Café", orders: 42, spend: 2310 }] };
 
-const AGENTS: WorkforceShowcaseAgent[] = [
-  { id: "iris", name: "Iris", role: "Support agent", description: "Answers questions.", lastActive: "5 minutes ago" },
-  { id: "otto", name: "Otto", role: "Finance analyst", description: "Reconciles invoices every night and flags what does not add up.", lastActive: "1 hour ago" },
-];
+  it("shows placeholders while loading, then the figures", async () => {
+    const { container, rerender } = mount(<TopCustomers {...props} loading />);
+    expect(screen.getAllByRole("status").some((s) => s.textContent?.includes("Loading"))).toBe(true);
+    expect(screen.queryByText("Sorrel & Rye Café")).toBeNull();
+    expect(await violations(container)).toEqual([]);
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <main>
+          <TopCustomers {...props} />
+        </main>
+      </MotionConfig>,
+    );
+    expect(screen.getByText("Sorrel & Rye Café")).toBeTruthy();
+  });
 
-describe("Workforce showcase", () => {
-  it("features the last agent with its actions, and hides the faded neighbour from everyone", async () => {
-    const onAgentCall = vi.fn();
-    const onAgentConfigure = vi.fn();
-    const { container } = mount(<WorkforceShowcase headingLevel={2} agents={AGENTS} onAgentCall={onAgentCall} onAgentConfigure={onAgentConfigure} action={<button type="button">Add agent</button>} />);
-    expect(screen.getByRole("heading", { level: 2, name: "Build your AI workforce" })).toBeTruthy();
-    const featured = screen.getByRole("article", { name: "Otto, Finance analyst" });
-    expect(featured.textContent).toContain("Last active 1 hour ago");
-    // The neighbour and the empty slot are decoration.
-    expect(screen.queryByRole("article", { name: "Iris, Support agent" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Call Iris" })).toBeNull();
-    await click(within(featured).getByRole("button", { name: "Call Otto" }));
-    await click(within(featured).getByRole("button", { name: "Configure Otto" }));
-    expect(onAgentCall).toHaveBeenCalledWith(AGENTS[1]);
-    expect(onAgentConfigure).toHaveBeenCalledWith(AGENTS[1]);
-    expect(screen.getByRole("button", { name: "Add agent" })).toBeTruthy();
+  it("says when the data could not load, and retries in the reader's words", async () => {
+    const onRetry = vi.fn();
+    const { container } = mount(<TopCustomers {...props} error="Couldn't load customers" onRetry={onRetry} stateLabels={{ retry: "Erneut versuchen" }} />);
+    expect(screen.getByRole("heading", { name: "Couldn't load customers" })).toBeTruthy();
+    expect(screen.queryByText("Sorrel & Rye Café")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Erneut versuchen" }));
+    expect(onRetry).toHaveBeenCalledOnce();
     expect(await violations(container)).toEqual([]);
   });
 
-  it("features the agent it is told to, and shows only the actions it is given", () => {
-    mount(<WorkforceShowcase headingLevel={3} agents={AGENTS} featured="iris" onAgentCall={() => {}} title="Meet the team" />);
-    expect(screen.getByRole("heading", { level: 3, name: "Meet the team" })).toBeTruthy();
-    const featured = screen.getByRole("article", { name: "Iris, Support agent" });
-    expect(within(featured).getByRole("button", { name: "Call Iris" })).toBeTruthy();
-    expect(within(featured).queryByRole("button", { name: "Configure Iris" })).toBeNull();
+  it("gives the records table the same states, keeping its toolbar while rows load", () => {
+    const rows = [{ id: "r1", name: "Harbour lease renewal" }];
+    const columns = [{ key: "name", header: "Deal" }];
+    const { unmount } = mount(<RecordsTable title="Deals" rows={rows} columns={columns} rowKey="id" loading />);
+    expect(screen.queryByText("Harbour lease renewal")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Deals" })).toBeTruthy();
+    unmount();
+    const onRetry = vi.fn();
+    mount(<RecordsTable title="Deals" rows={rows} columns={columns} rowKey="id" error="Couldn't load deals" onRetry={onRetry} />);
+    expect(screen.queryByRole("table")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it("states how far under target from the rounded figure it shows", () => {
+    const days = [0.871, 0.891, 0.881].map((rate, i) => ({ label: `Day ${i + 1}`, rate }));
+    mount(<BuildHealth days={days} target={0.9} reruns={12} medianSeconds={402} />);
+    expect(screen.getByText("88%")).toBeTruthy();
+    expect(screen.getByText("2 pts under 90%")).toBeTruthy();
+  });
+});
+
+/** Each label as ⟨key⟩, with the slots of the ones that hold a value, so a test sees which of its words show. */
+const mark = (keys: string[], slots: Record<string, string> = {}) => Object.fromEntries(keys.map((k) => [k, slots[k] ? `⟨${k} ${slots[k]}⟩` : `⟨${k}⟩`]));
+/** What a person reads or hears on the page: its text, and the names, tooltips and placeholders. */
+const heard = () =>
+  [document.body.textContent, ...Array.from(document.body.querySelectorAll("*"), (el) => ["aria-label", "title", "placeholder", "aria-valuetext"].map((a) => el.getAttribute(a) ?? "").join(" "))].join(" ");
+/** The keys whose word is nowhere on the page. */
+const unheard = (keys: string[]) => keys.filter((k) => !heard().includes(`⟨${k}`));
+
+describe("Words in another language", () => {
+  it("Build health", () => {
+    const keys = ["rateCaption", "onTarget", "underTarget", "byDay", "dayTitle", "reruns", "medianRunTime", "versusLastWeek"];
+    const labels = {
+      ...mark(keys, { onTarget: "{target}", underTarget: "{points} {target}", dayTitle: "{day} {rate}" }),
+      day: (day: string, rate: string, under: boolean, runs?: number) => `⟨day ${day} ${rate} ${under} ${runs}⟩`,
+      duration: (seconds: number) => `⟨duration ${seconds}⟩`,
+    };
+    const days = [{ label: "Mo", rate: 0.8, runs: 30 }];
+    const { unmount } = mount(<BuildHealth days={days} target={0.9} reruns={12} rerunsDelta={-8} medianSeconds={402} medianDelta={3} labels={labels} />);
+    expect(screen.getByRole("list", { name: "⟨byDay⟩" })).toBeTruthy();
+    expect(screen.getByText("⟨day Mo 80% true 30⟩")).toBeTruthy();
+    expect(screen.getByText("⟨underTarget 10 90%⟩")).toBeTruthy();
+    expect(unheard([...keys.filter((k) => k !== "onTarget"), "duration"])).toEqual([]);
+    unmount();
+    mount(<BuildHealth days={[{ label: "Mo", rate: 0.95 }]} target={0.9} reruns={1} medianSeconds={60} labels={labels} />);
+    expect(screen.getByText("⟨onTarget 90%⟩")).toBeTruthy();
+  });
+
+  it("Top customers", () => {
+    const keys = ["customers", "repeatRate", "averageOrder", "points", "topBySpend", "spend", "rank"];
+    const labels = { ...mark(keys, { rank: "{rank}" }), orders: (count: number, formatted: string) => `⟨orders ${count} ${formatted}⟩` };
+    mount(
+      <TopCustomers customers={1284} repeatRate={0.38} repeatRateDelta={2.4} averageOrder={64} top={[{ id: "a", name: "Sorrel", orders: 1200, spend: 2310 }]} locale="de-DE" labels={labels} />,
+    );
+    expect(screen.getByRole("heading", { name: "⟨topBySpend⟩" })).toBeTruthy();
+    expect(screen.getByText(/⟨orders 1200 1\.200⟩/)).toBeTruthy();
+    expect(unheard([...keys, "orders"])).toEqual([]);
+  });
+
+  it("Records table, with the selection bar, a search that finds nothing and no rows at all", async () => {
+    const rows = [{ id: "r1", name: "Harbour lease renewal" }];
+    const columns = [{ key: "name", header: "Deal" }];
+    const keys = ["records", "views", "filters", "export", "selectedRows", "selected", "exportSelected", "clearSelection", "noMatch", "noMatchHint", "emptyView", "clearFilters"];
+    const labels = mark(keys, { filters: "{table}", selected: "{count}", noMatch: "{items}", emptyView: "{items}" });
+    const views = [{ id: "all", label: "All" }, { id: "none", label: "None", search: "zzz" }];
+    const { unmount } = mount(<RecordsTable rows={rows} columns={columns} views={views} defaultSelected={["r1"]} labels={labels} />);
+    expect(screen.getByRole("table", { name: "⟨records⟩" })).toBeTruthy();
+    expect(screen.getByRole("tablist", { name: "⟨views⟩" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "⟨selectedRows⟩" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "⟨clearSelection⟩" })).toBeTruthy();
+    expect(unheard(["filters", "export", "selected", "exportSelected"])).toEqual([]);
+    await click(screen.getByRole("tab", { name: /None/ }));
+    expect(screen.getByRole("heading", { name: "⟨noMatch records⟩" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "⟨clearFilters⟩" })).toBeTruthy();
+    expect(unheard(["noMatchHint"])).toEqual([]);
+    unmount();
+    mount(<RecordsTable rows={[]} columns={columns} labels={labels} />);
+    expect(unheard(["emptyView"])).toEqual([]);
+  });
+
+  it("Command hero, at rest, searching, running and failing", async () => {
+    const keys = ["ctrl", "clearSearch", "escape", "list", "run", "noMatch", "ready", "sending", "handed", "failed"];
+    const labels = { ...mark(keys, { noMatch: "{query}", sending: "{agent} {task}", handed: "{agent} {task}", failed: "{agent} {task}" }), online: (n: number) => `⟨online ${n}⟩` };
+    const run = deferred();
+    const onRun = vi.fn(() => run.promise);
+    mount(<CommandHero groups={GROUPS} onRun={onRun} onlineCount={2} labels={labels} />);
+    expect(screen.getByRole("listbox", { name: "⟨list⟩" })).toBeTruthy();
+    expect(unheard(["ctrl", "run", "ready", "online"])).toEqual([]);
+    const input = combobox();
+    await press(input, "Enter");
+    expect(unheard(["sending"])).toEqual([]);
+    await act(async () => {
+      run.reject(new Error("offline"));
+      await run.promise.catch(() => {});
+    });
+    expect(screen.getByText("⟨failed Iris Iris · Support⟩")).toBeTruthy();
+    fireEvent.change(input, { target: { value: "zzz" } });
+    expect(screen.getByText("⟨noMatch zzz⟩")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "⟨clearSearch⟩" }).textContent).toBe("⟨escape⟩");
+  });
+
+  it("Data tests, failing, passing and only warning", async () => {
+    const keys = ["tookAfter", "took", "failedOf", "warned", "bar", "allPassed", "warning", "failed", "on", "showFewer", "showAll", "passedWithWarnings"];
+    const labels = {
+      ...mark(keys, { tookAfter: "{duration}", took: "{duration}", failedOf: "{total}", warned: "{count}", bar: "{passed} {warned} {failed}", allPassed: "{total}", on: "{model}", showAll: "{count}" }),
+      rows: (n: number) => `⟨rows ${n}⟩`,
+      duration: (seconds: number) => `${seconds} s`,
+    };
+    const failing = [
+      { id: "a", name: "not_null_a", model: "orders", rows: 3 },
+      { id: "b", name: "fresh_b", model: "events", rows: 1, severity: "warn" as const },
+    ];
+    const { unmount } = mount(<DataTests total={10} failing={failing} ranAt="Last night" durationSeconds={90} visible={1} labels={labels} />);
+    expect(screen.getByRole("img", { name: "⟨bar 8 1 1⟩" })).toBeTruthy();
+    expect(unheard(["tookAfter", "failedOf", "warned", "failed", "on", "rows"])).toEqual([]);
+    await click(screen.getByRole("button", { name: "⟨showAll 2⟩" }));
+    expect(screen.getByRole("button", { name: "⟨showFewer⟩" })).toBeTruthy();
+    expect(unheard(["warning"])).toEqual([]);
+    unmount();
+    const { unmount: unmount2 } = mount(<DataTests total={10} failing={[]} durationSeconds={90} labels={labels} />);
+    expect(unheard(["took", "allPassed"])).toEqual([]);
+    unmount2();
+    mount(<DataTests total={10} failing={[failing[1]!]} labels={labels} />);
+    expect(screen.getByText("⟨passedWithWarnings⟩")).toBeTruthy();
+  });
+
+  it("Error budget, healthy and spent", () => {
+    const keys = ["objective", "left", "timeLeft", "over", "spent", "runningLow", "healthy", "bar", "beforeToday", "today", "burnRate", "window", "rate", "pagesAt", "state", "pagesAtRate", "paging", "fast", "normal"];
+    const slots = { objective: "{objective} {days}", timeLeft: "{left} {budget}", over: "{time}", bar: "{before} {today} {left}", beforeToday: "{share} {time}", today: "{share} {time}", pagesAtRate: "{rate}" };
+    const labels = { ...mark(keys, slots), duration: (seconds: number) => `${Math.round(seconds)} s` };
+    const burnRates = [
+      { window: "1 hour", rate: 0.8, threshold: 14.4 },
+      { window: "6 hours", rate: 2.1, threshold: 6 },
+      { window: "3 days", rate: 1.2, threshold: 1 },
+    ];
+    const { unmount } = mount(<ErrorBudget objective={0.999} usedBeforeToday={0.36} usedToday={0.06} burnRates={burnRates} labels={labels} />);
+    expect(screen.getByRole("img", { name: "⟨bar 36% 6% 58%⟩" })).toBeTruthy();
+    expect(screen.getByRole("table", { name: "⟨burnRate⟩" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "⟨pagesAt⟩" })).toBeTruthy();
+    expect(unheard(["objective", "left", "timeLeft", "healthy", "beforeToday", "today", "window", "rate", "state", "pagesAtRate", "paging", "fast", "normal"])).toEqual([]);
+    unmount();
+    mount(<ErrorBudget objective={0.999} usedBeforeToday={0.9} usedToday={0.2} labels={labels} />);
+    expect(unheard(["over", "spent"])).toEqual([]);
+  });
+
+  it("Profit and loss", () => {
+    const keys = ["netSales", "costs", "profit", "margin", "points", "versus", "chartSummary"];
+    mount(<ProfitAndLoss months={["Nov", "Dec"]} revenue={[100, 120]} costs={[60, 70]} labels={mark(keys, { versus: "{month} {previous}", chartSummary: "{from} {to}" })} />);
+    expect(screen.getByText("⟨versus Dec Nov⟩")).toBeTruthy();
+    expect(screen.getByRole("list", { name: "⟨chartSummary Nov Dec⟩" })).toBeTruthy();
+    expect(unheard(keys)).toEqual([]);
+  });
+
+  it("Prompt cache", () => {
+    const keys = ["netSavings", "requestsHit", "tokensRead", "share", "cacheReads", "cacheWrites", "tokens", "saved", "extra"];
+    const labels = mark(keys, { share: "{share} {cached} {total}", tokens: "{count}", saved: "{amount}", extra: "{amount}" });
+    mount(<PromptCache savedOnReads={1500} writeCost={200} requests={{ total: 100, cached: 50 }} inputTokens={{ total: 1000, cached: 600, written: 100 }} labels={labels} />);
+    expect(screen.getByRole("progressbar", { name: "⟨requestsHit⟩" })).toBeTruthy();
+    expect(unheard(keys)).toEqual([]);
   });
 });

@@ -14,6 +14,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, motionValue, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import { CircleAlert, TriangleAlert } from "lucide-react";
+import { fillLabel, isRtl } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { MicroActionsRoll } from "../../../../core/micro-actions.js";
@@ -48,7 +49,67 @@ export interface UsageMeterProps extends Omit<ComponentProps<"div">, "children" 
   overLabel?: string;
   /** The share of the limit at which it warns that it is almost full, e.g. 0.9. */
   warnAt?: number;
+  /** Formats the numbers, e.g. "de-DE" for 42,6 GB. */
+  locale?: string;
+  /** The meter's other words; `{amount}`, `{limit}`, `{unit}`, `{name}` and `{share}` are filled in. */
+  labels?: Partial<UsageMeterLabels>;
 }
+
+/** Every word UsageMeter writes itself. `{unit}` comes with a trailing space when there is one. */
+export interface UsageMeterLabels {
+  /** "{unit}of {limit} used": the caption beside the headline. */
+  used: string;
+  /** "{unit}free": the caption while a category or the free share is pointed at. */
+  free: string;
+  /** "{unit}over the limit" */
+  overLimit: string;
+  /** "{unit}in {name} · {share}% of plan": the caption for a category. */
+  inCategory: string;
+  /** "{amount} over": the badge past the limit. */
+  badgeOver: string;
+  /** "Almost full": the badge near the limit. */
+  badgeNear: string;
+  /** "{amount} free": the badge under the limit. */
+  badgeFree: string;
+  /** "{name}: {amount} of {limit} used.": the bar's name, before one of the next three. */
+  summary: string;
+  /** "Over the limit by {amount}." */
+  summaryOver: string;
+  /** "{amount} free." */
+  summaryFree: string;
+  /** "{amount} free, almost full." */
+  summaryNear: string;
+  /** "Over the plan limit by {amount}.": announced when the status changes. */
+  announceOver: string;
+  /** "Almost full. {amount} free.": announced. */
+  announceNear: string;
+  /** "Under the limit. {amount} free.": announced. */
+  announceOk: string;
+  /** "{amount} of {limit} used": the headline as screen readers hear it. */
+  usedOf: string;
+  /** "{name} by category": the legend's name. */
+  byCategory: string;
+}
+
+/** The meter's own words, in English. */
+export const usageMeterLabels: UsageMeterLabels = {
+  used: "{unit}of {limit} used",
+  free: "{unit}free",
+  overLimit: "{unit}over the limit",
+  inCategory: "{unit}in {name} · {share}% of plan",
+  badgeOver: "{amount} over",
+  badgeNear: "Almost full",
+  badgeFree: "{amount} free",
+  summary: "{name}: {amount} of {limit} used.",
+  summaryOver: "Over the limit by {amount}.",
+  summaryFree: "{amount} free.",
+  summaryNear: "{amount} free, almost full.",
+  announceOver: "Over the plan limit by {amount}.",
+  announceNear: "Almost full. {amount} free.",
+  announceOk: "Under the limit. {amount} free.",
+  usedOf: "{amount} of {limit} used",
+  byCategory: "{name} by category",
+};
 
 /** The status of `total` against `limit`. */
 export function usageMeterStatus(total: number, limit: number, warnAt = 0.9): UsageMeterStatus {
@@ -129,6 +190,8 @@ export function UsageMeter({
   freeLabel = "Free",
   overLabel = "Over limit",
   warnAt = 0.9,
+  locale = "en-US",
+  labels,
   className = "",
   ...rest
 }: UsageMeterProps) {
@@ -142,8 +205,11 @@ export function UsageMeter({
   const free = round(Math.max(0, limit - total));
   const over = round(Math.max(0, total - limit));
   const status = usageMeterStatus(total, limit, warnAt);
-  const format = (value: number) => `${value.toFixed(decimals)}${unit ? ` ${unit}` : ""}`;
-  const limitText = format(limit).replace(/\.0+(?= |$)/, "");
+  const text = { ...usageMeterLabels, ...labels };
+  const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const nfWhole = new Intl.NumberFormat(locale, { maximumFractionDigits: decimals });
+  const format = (value: number) => `${nf.format(value)}${unit ? ` ${unit}` : ""}`;
+  const limitText = `${nfWhole.format(limit)}${unit ? ` ${unit}` : ""}`;
 
   // One motion value per segment id, kept across renders, so a changed value springs from where it is.
   const [store] = useState(() => new Map<string, MotionValue<number>>());
@@ -239,7 +305,8 @@ export function UsageMeter({
   const idAt = (clientX: number) => {
     const rect = trackRef.current?.getBoundingClientRect();
     if (!rect?.width) return null;
-    const at = ((clientX - rect.left) / rect.width) * Math.max(limit, total);
+    const from = isRtl(trackRef.current) ? rect.right - clientX : clientX - rect.left;
+    const at = (from / rect.width) * Math.max(limit, total);
     // Past the limit the hatch stands for the overage, so pointing there highlights it.
     if (at > limit) return "free";
     let end = 0;
@@ -278,18 +345,19 @@ export function UsageMeter({
   const [trend, setTrend] = useState({ value: headline, direction: 1 as 1 | -1 });
   if (trend.value !== headline) setTrend({ value: headline, direction: headline > trend.value ? 1 : -1 });
   const share = activeItem ? Math.round((activeItem.value / limit) * 100) : 0;
+  const unitLead = unit ? `${unit} ` : "";
   const caption = !activeItem
-    ? `${unit ? `${unit} ` : ""}of ${limitText} used`
+    ? fillLabel(text.used, { unit: unitLead, limit: limitText })
     : activeItem.id === "free"
-      ? `${unit ? `${unit} ` : ""}${status === "over" ? "over the limit" : "free"}`
-      : `${unit ? `${unit} ` : ""}in ${activeItem.label} · ${share}% of plan`;
-  const badge = status === "over" ? `${format(over)} over` : status === "near" ? "Almost full" : `${format(free)} free`;
-  const summary = `${label}: ${format(total)} of ${limitText} used. ${segments.map((segment) => `${segment.label} ${format(segment.value)}`).join(", ")}. ${status === "over" ? `Over the limit by ${format(over)}.` : `${format(free)} free${status === "near" ? ", almost full" : ""}.`}`;
+      ? fillLabel(status === "over" ? text.overLimit : text.free, { unit: unitLead })
+      : fillLabel(text.inCategory, { unit: unitLead, name: activeItem.label, share });
+  const badge = status === "over" ? fillLabel(text.badgeOver, { amount: format(over) }) : status === "near" ? text.badgeNear : fillLabel(text.badgeFree, { amount: format(free) });
+  const summary = `${fillLabel(text.summary, { name: label, amount: format(total), limit: limitText })} ${segments.map((segment) => `${segment.label} ${format(segment.value)}`).join(", ")}. ${status === "over" ? fillLabel(text.summaryOver, { amount: format(over) }) : fillLabel(status === "near" ? text.summaryNear : text.summaryFree, { amount: format(free) })}`;
   // Status changes are announced, and so is a growing overage; routine changes inside a status stay quiet.
   const notice = status === "over" ? `over:${over}` : status;
   const [announced, setAnnounced] = useState({ notice, message: "" });
   if (announced.notice !== notice) {
-    setAnnounced({ notice, message: status === "over" ? `Over the plan limit by ${format(over)}.` : status === "near" ? `Almost full. ${format(free)} free.` : `Under the limit. ${format(free)} free.` });
+    setAnnounced({ notice, message: fillLabel(status === "over" ? text.announceOver : status === "near" ? text.announceNear : text.announceOk, { amount: format(status === "over" ? over : free) }) });
   }
   const highlight = (id: string) => (active ? (active === id ? "on" : "off") : undefined);
 
@@ -303,16 +371,17 @@ export function UsageMeter({
       </div>
       <p className="m-0 flex min-w-0 items-baseline gap-2">
         <span className="sr-only">
-          {format(total)} of {limitText} used
+          {fillLabel(text.usedOf, { amount: format(total), limit: limitText })}
         </span>
         <span aria-hidden className="shrink-0 text-display-sm font-medium leading-9 tracking-[-0.02em] tabular-nums">
-          <MicroActionsRoll text={headline.toFixed(decimals)} direction={trend.direction > 0 ? "up" : "down"} align="end" reduce={reduce} />
+          <MicroActionsRoll text={nf.format(headline)} direction={trend.direction > 0 ? "up" : "down"} align="end" reduce={reduce} />
         </span>
         <span aria-hidden className="min-w-0 flex-1 text-body leading-5 text-ink-muted">
           <GuidanceSwap text={caption} reduce={reduce} truncate />
         </span>
       </p>
-      <div className="relative py-[5px]">
+      {/* Mirrored right to left, so the bar runs the way its legend reads. */}
+      <div className="relative py-[5px] rtl:-scale-x-100">
         <div
           ref={trackRef}
           role="img"
@@ -338,7 +407,7 @@ export function UsageMeter({
         </div>
         <motion.span aria-hidden className="pointer-events-none absolute -left-px bottom-0 top-0 w-0.5 rounded-[1px] bg-ink" style={{ x: limitX, opacity: markerOpacity }} />
       </div>
-      <div ref={legend} role="group" aria-label={`${label} by category`} onKeyDown={onLegendKey} className="-mx-2 grid grid-cols-[repeat(auto-fit,minmax(108px,1fr))] gap-0.5">
+      <div ref={legend} role="group" aria-label={fillLabel(text.byCategory, { name: label })} onKeyDown={onLegendKey} className="-mx-2 grid grid-cols-[repeat(auto-fit,minmax(108px,1fr))] gap-0.5">
         {items.map((item, index) => {
           const warning = item.id === "free" && status === "over";
           const lit = highlight(item.id);
@@ -364,7 +433,7 @@ export function UsageMeter({
               onPointerLeave={(e) => {
                 if (e.pointerType === "mouse") setHovered(null);
               }}
-              className={`grid min-w-0 justify-items-start gap-0.5 rounded-control-sm p-2 text-left outline-none transition-[background-color,opacity] duration-150 hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal aria-pressed:bg-tint ${lit === "off" ? "opacity-55" : ""}`}
+              className={`grid min-w-0 justify-items-start gap-0.5 rounded-control-sm p-2 text-start outline-none transition-[background-color,opacity] duration-150 hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal aria-pressed:bg-tint ${lit === "off" ? "opacity-55" : ""}`}
             >
               <span className="flex min-w-0 max-w-full items-center gap-2 text-label leading-5 text-ink-muted">
                 <span aria-hidden className="grid size-3 shrink-0 place-items-center">
@@ -386,8 +455,8 @@ export function UsageMeter({
                   <GuidanceSwap text={item.label} reduce={reduce} truncate />
                 </span>
               </span>
-              <span className="flex items-baseline gap-1 pl-5 text-body-lg font-medium leading-6 text-ink tabular-nums">
-                <MicroActionsRoll text={item.value.toFixed(decimals)} align="end" reduce={reduce} />
+              <span className="flex items-baseline gap-1 ps-5 text-body-lg font-medium leading-6 text-ink tabular-nums">
+                <MicroActionsRoll text={nf.format(item.value)} align="end" reduce={reduce} />
                 {unit && <span className="text-label font-normal text-ink-muted">{unit}</span>}
               </span>
             </button>

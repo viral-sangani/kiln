@@ -1,0 +1,147 @@
+# A version tag (v0.2.0) builds the package, takes the release notes from CHANGELOG.md and attaches kiln-ui.tgz to a
+# GitHub Release, which is what `npx -y .../releases/latest/download/kiln-ui.tgz install` downloads. Prepare it with
+# `node scripts/changelog.mjs <version>` (CONTRIBUTING.md, Releasing).
+#
+# Publishing to npm as well waits for the owner: remove "private" from packages/kiln/package.json and set the
+# repository variable NPM_PUBLISH to true. It publishes with provenance, through npm's trusted publishing or an
+# NPM_TOKEN secret.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # Everything that runs code, the project's and the tools', runs here, without the right to write anything.
+  build:
+    name: Build kiln-ui.tgz
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      sums: ${{ steps.sums.outputs.sums }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: The tag is the package's version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(node -p 'require("./packages/kiln/package.json").version')
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The tag $TAG is not the version in packages/kiln/package.json ($version)."
+            exit 1
+          fi
+      - run: node scripts/check.mjs tests-package types-package
+      - name: Release notes from CHANGELOG.md
+        env:
+          TAG: ${{ github.ref_name }}
+        run: mkdir out && node scripts/changelog.mjs --notes "$TAG" > out/notes.md
+      - name: Pack kiln-ui.tgz
+        run: node packages/kiln/bin/kiln.mjs pack --out out --name kiln-ui.tgz
+      # Uploaded before any outside tool runs, and checked against these sums before it is released.
+      - id: sums
+        working-directory: out
+        run: echo "sums=$(sha256sum kiln-ui.tgz notes.md | base64 -w0)" >> "$GITHUB_OUTPUT"
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kiln-ui
+          path: out/
+          retention-days: 7
+
+  validate:
+    name: Check the package's shape
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: kiln-ui
+          path: out
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: |
+          tar -xzf out/kiln-ui.tgz -C out
+          npx -y publint@0.3.25 out/package
+          npx -y @arethetypeswrong/cli@0.18.6 out/kiln-ui.tgz --profile esm-only --exclude-entrypoints ./porcelain/styles.css ./glass/styles.css
+
+  release:
+    name: GitHub Release
+    needs: [build, validate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          # One artifact, straight into out/ rather than out/<name>/.
+          merge-multiple: true
+          path: out
+      - name: The files are the ones the build made
+        working-directory: out
+        env:
+          SUMS: ${{ needs.build.outputs.sums }}
+        run: echo "$SUMS" | base64 -d | sha256sum -c -
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        # A tag like v0.3.0-rc.1 must not become "latest": that is what new installs download.
+        run: |
+          pre=(); case "$TAG" in *-*) pre=(--prerelease);; esac
+          gh release create "$TAG" out/kiln-ui.tgz "${pre[@]}" --verify-tag --title "Kiln ${TAG#v}" --notes-file out/notes.md
+
+  npm:
+    name: npm
+    needs: [build, release]
+    if: vars.NPM_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          # One artifact, straight into out/ rather than out/<name>/.
+          merge-multiple: true
+          path: out
+      - name: The files are the ones the build made
+        working-directory: out
+        env:
+          SUMS: ${{ needs.build.outputs.sums }}
+        run: echo "$SUMS" | base64 -d | sha256sum -c -
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: The package has a name and may be published
+        run: |
+          if [ "$(tar -xzOf out/kiln-ui.tgz package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).private === true')" = "true" ]; then
+            echo "::error::packages/kiln/package.json is still private. Remove \"private\", and tag a new version."
+            exit 1
+          fi
+      - run: npm publish out/kiln-ui.tgz --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

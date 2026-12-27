@@ -14,15 +14,30 @@ import { AnimatePresence, motion } from "motion/react";
 import { Download, X } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { springs } from "../../../core/motion.js";
-import { toCsv } from "../../../core/tables.js";
+import { toCsv, type TableRowWithId } from "../../../core/tables.js";
 import { useControllableState } from "../../../core/state.js";
 import { Button } from "../components/actions/button.js";
-import { DataTable, dataTableCellText, sortDataTableRows, type DataTableColumn, type DataTableDensity, type DataTableSort } from "../components/data-display/data-table.js";
-import { FilterToolbar, type FilterToolbarField, type FilterToolbarFilters, type FilterToolbarOption } from "../components/data-display/filter-toolbar.js";
+import {
+  DataTable,
+  dataTableCellText,
+  sortDataTableRows,
+  type DataTableColumn,
+  type DataTableDensity,
+  type DataTableLabels,
+  type DataTableSort,
+} from "../components/data-display/data-table.js";
+import {
+  FilterToolbar,
+  type FilterToolbarField,
+  type FilterToolbarFilters,
+  type FilterToolbarOption,
+  type filterToolbarLabels,
+} from "../components/data-display/filter-toolbar.js";
 import { EmptyState } from "../components/feedback/empty-state.js";
-import { Pagination } from "../components/navigation/pagination.js";
+import { Pagination, type PaginationLabels } from "../components/navigation/pagination.js";
+import { fillLabel } from "../../../core/controls.js";
 import { Tabs } from "../components/navigation/tabs.js";
-import { Panel, type HeadingLevel } from "./parts.js";
+import { Panel, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
 /** A Data table column that can also be filtered from the toolbar. */
 export interface RecordsTableColumn<T> extends DataTableColumn<T> {
@@ -56,11 +71,54 @@ export interface RecordsTableBulkAction {
   onSelect: (ids: string[]) => void;
 }
 
+/** Every word the table writes itself, for translation. */
+export interface RecordsTableLabels {
+  /** Names the table when there is no `label` and the title is not plain text: "Records". */
+  records: string;
+  /** Names the view tabs: "Views". */
+  views: string;
+  /** Names the toolbar: "{table} filters". */
+  filters: string;
+  /** Saves the matching rows as CSV: "Export". */
+  export: string;
+  /** Names the bar for the selected rows: "Selected rows". */
+  selectedRows: string;
+  /** The count in that bar: "{count} selected". */
+  selected: string;
+  /** Saves the selected rows: "Export selected". */
+  exportSelected: string;
+  /** Clears the selection: "Clear selection". */
+  clearSelection: string;
+  /** The empty heading: "No {items} match", where `items` is `itemLabel.other`. */
+  noMatch: string;
+  /** Under it while filtered: "Try other filters or a different search.". */
+  noMatchHint: string;
+  /** Under it otherwise: "This view has no {items} yet.". */
+  emptyView: string;
+  /** Clears the filters and search: "Clear filters". */
+  clearFilters: string;
+}
+
+const DEFAULT_LABELS: RecordsTableLabels = {
+  records: "Records",
+  views: "Views",
+  filters: "{table} filters",
+  export: "Export",
+  selectedRows: "Selected rows",
+  selected: "{count} selected",
+  exportSelected: "Export selected",
+  clearSelection: "Clear selection",
+  noMatch: "No {items} match",
+  noMatchHint: "Try other filters or a different search.",
+  emptyView: "This view has no {items} yet.",
+  clearFilters: "Clear filters",
+};
+
 export interface RecordsTableProps<T> extends Omit<ComponentProps<"section">, "title" | "children"> {
   /** Every record; the block filters, sorts and pages them. */
   rows: T[];
   columns: RecordsTableColumn<T>[];
-  /** Each row's stable id: a field name, or a function such as `(row) => row.ref`. Default "id". */
+  /** Each row's stable id: a field name, or a function such as `(row) => row.ref`. Default "id"; rows without an `id` need it. */
   rowKey?: keyof T | ((row: T) => string);
   /** Saved views as tabs, each with a count, e.g. `[{ id: "all", label: "All" }, { id: "won", label: "Won", filters: { stage: ["won"] } }]`. */
   views?: RecordsTableView[];
@@ -104,6 +162,22 @@ export interface RecordsTableProps<T> extends Omit<ComponentProps<"section">, "t
   label?: string;
   /** Formats counts and numbers. */
   locale?: string;
+  /** Shows placeholder rows while the records load. */
+  loading?: boolean;
+  /** Shown instead of the table when the records could not load, e.g. "Couldn't load deals". */
+  error?: ReactNode;
+  /** Called by the error's retry button; without it there is no button. */
+  onRetry?: () => void;
+  /** Words for the error state. */
+  stateLabels?: PanelStateProps["stateLabels"];
+  /** Replaces the words the table writes itself, e.g. `{ export: "Exportieren" }`. */
+  labels?: Partial<RecordsTableLabels>;
+  /** Replaces the data table's own words, e.g. `{ selectAll: "Alle auswählen" }`. */
+  tableLabels?: Partial<DataTableLabels>;
+  /** Replaces the filter toolbar's own words, e.g. `{ sort: "Sortieren" }`. */
+  toolbarLabels?: Partial<typeof filterToolbarLabels>;
+  /** Replaces the pager's own words, e.g. `{ next: "Nächste Seite" }`. */
+  paginationLabels?: Partial<PaginationLabels>;
   className?: string;
 }
 
@@ -142,6 +216,8 @@ function download(csv: string, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+export function RecordsTable<T extends TableRowWithId>(props: RecordsTableProps<T>): ReactNode;
+export function RecordsTable<T>(props: RecordsTableProps<T> & { rowKey: keyof T | ((row: T) => string) }): ReactNode;
 export function RecordsTable<T>({
   rows,
   columns,
@@ -170,12 +246,21 @@ export function RecordsTable<T>({
   headingLevel = 2,
   label,
   locale = "en-US",
+  loading = false,
+  error,
+  onRetry,
+  stateLabels,
+  labels,
+  tableLabels,
+  toolbarLabels,
+  paginationLabels,
   className = "",
   ...rest
 }: RecordsTableProps<T>) {
   const reduce = useReduceMotion();
+  const t = { ...DEFAULT_LABELS, ...labels };
   const keyOf = (row: T) => (typeof rowKey === "function" ? rowKey(row) : String(row[rowKey]));
-  const tableLabel = label ?? (typeof title === "string" ? title : "Records");
+  const tableLabel = label ?? (typeof title === "string" ? title : t.records);
 
   /* The view sets filters, sort and search; changing any of them afterwards stays until another view is picked. */
   const [view, setViewState] = useControllableState(viewProp, defaultView ?? views[0]?.id ?? "", onViewChange);
@@ -244,13 +329,13 @@ export function RecordsTable<T>({
   const filtered = search.trim() !== "" || Object.values(filters).some((v) => v.length > 0);
 
   return (
-    <Panel {...rest} title={title} description={description} action={action} level={headingLevel} padding="none" className={`overflow-hidden ${className}`}>
+    <Panel {...rest} error={error} onRetry={onRetry} stateLabels={stateLabels} title={title} description={description} action={action} level={headingLevel} padding="none" className={`overflow-hidden ${className}`}>
       {views.length > 0 && (
         <div className="mt-3 border-b border-line px-5">
           <Tabs
             size="sm"
             variant="underline"
-            label="Views"
+            label={t.views}
             value={view}
             onValueChange={pickView}
             items={views.map((v) => ({ value: v.id, label: v.label, count: nf(counts.get(v.id) ?? 0) }))}
@@ -260,7 +345,7 @@ export function RecordsTable<T>({
       )}
 
       <FilterToolbar
-        label={`${tableLabel} filters`}
+        label={fillLabel(t.filters, { table: tableLabel })}
         searchPlaceholder={searchPlaceholder}
         search={search}
         onSearchChange={(next) => update({ search: next })}
@@ -275,11 +360,12 @@ export function RecordsTable<T>({
         totalCount={filtered ? rows.length : undefined}
         itemLabel={itemLabel}
         locale={locale}
+        labels={toolbarLabels}
         className="px-5 py-3"
       >
         {exportable && (
           <Button size="sm" variant="outline" leadingIcon={<Download aria-hidden strokeWidth={1.75} />} onClick={() => exportRows(sorted)} disabled={!sorted.length}>
-            Export
+            {t.export}
           </Button>
         )}
       </FilterToolbar>
@@ -294,9 +380,9 @@ export function RecordsTable<T>({
             transition={reduce ? { duration: 0 } : springs.glide}
             className="overflow-hidden"
           >
-            <div role="group" aria-label="Selected rows" className="mx-3 mb-2 flex flex-wrap items-center gap-1.5 rounded-control bg-signal-wash py-1 pl-3 pr-1">
-              <p className="mr-auto text-label font-medium leading-5 tabular-nums text-signal-ink">
-                {nf(chosen.length)} selected
+            <div role="group" aria-label={t.selectedRows} className="mx-3 mb-2 flex flex-wrap items-center gap-1.5 rounded-control bg-signal-wash py-1 ps-3 pe-1">
+              <p className="me-auto text-label font-medium leading-5 tabular-nums text-signal-ink">
+                {fillLabel(t.selected, { count: nf(chosen.length) })}
               </p>
               {bulkActions?.map((a) => (
                 <Button
@@ -315,11 +401,11 @@ export function RecordsTable<T>({
               ))}
               {exportable && (
                 <Button size="sm" variant="ghost" leadingIcon={<Download aria-hidden strokeWidth={1.75} />} onClick={() => exportRows(chosenRows())} className="text-signal-ink">
-                  Export selected
+                  {t.exportSelected}
                 </Button>
               )}
               <Button size="sm" variant="ghost" leadingIcon={<X aria-hidden strokeWidth={1.75} />} onClick={() => setSelected([])} className="text-signal-ink">
-                Clear selection
+                {t.clearSelection}
               </Button>
             </div>
           </motion.div>
@@ -342,14 +428,16 @@ export function RecordsTable<T>({
         density={density}
         minWidth={minWidth}
         locale={locale}
+        loading={loading}
+        labels={tableLabels}
         empty={
           <EmptyState
             variant="no-results"
             size="sm"
             headingAs={headingLevel < 4 ? (`h${headingLevel + 1}` as "h3" | "h4") : "h4"}
-            title={`No ${itemLabel.other} match`}
-            description={filtered ? "Try other filters or a different search." : `This view has no ${itemLabel.other} yet.`}
-            primaryAction={filtered ? { label: "Clear filters", onClick: () => update({ filters: {}, search: "" }) } : undefined}
+            title={fillLabel(t.noMatch, { items: itemLabel.other })}
+            description={filtered ? t.noMatchHint : fillLabel(t.emptyView, { items: itemLabel.other })}
+            primaryAction={filtered ? { label: t.clearFilters, onClick: () => update({ filters: {}, search: "" }) } : undefined}
           />
         }
         footer={
@@ -362,6 +450,7 @@ export function RecordsTable<T>({
               variant="compact"
               itemLabel={itemLabel.other}
               locale={locale}
+              labels={paginationLabels}
             />
           ) : undefined
         }

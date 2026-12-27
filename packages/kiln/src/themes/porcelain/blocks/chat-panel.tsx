@@ -9,16 +9,17 @@
  * own width, so it works as a narrow sidebar or a full pane.
  */
 
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode, type ComponentProps } from "react";
 import { SquarePen } from "lucide-react";
 import { IconButton } from "../components/actions/icon-button.js";
 import { EmptyState } from "../components/feedback/empty-state.js";
-import { Message, type MessageAttachment, type MessageFeedback, type MessageFrom } from "../components/ai-chat/message.js";
+import { Message, type MessageAttachment, type MessageFeedback, type MessageFrom, type MessageLabels } from "../components/ai-chat/message.js";
 import { MessageList } from "../components/ai-chat/message-list.js";
 import {
   PromptInput,
   PromptInputModelPicker,
   type PromptInputAttachment,
+  type PromptInputLabels,
   type PromptInputModel,
   type PromptInputStatus,
 } from "../components/ai-chat/prompt-input.js";
@@ -26,6 +27,7 @@ import { Reasoning, type ReasoningStatus } from "../components/ai-chat/reasoning
 import { StreamingResponse, type StreamingResponseStatus } from "../components/ai-chat/streaming-response.js";
 import { AiSparkle } from "../components/ai-chat/generation-progress.js";
 import type { HeadingLevel } from "./parts.js";
+import { fillLabel } from "../../../core/controls.js";
 
 export interface ChatPanelMessage {
   id: string;
@@ -65,7 +67,26 @@ export interface ChatPanelSuggestion {
   icon?: ReactNode;
 }
 
-export interface ChatPanelProps {
+/** Every word the panel writes itself, for translation. */
+export interface ChatPanelLabels {
+  /** Names the button that starts over: "New chat". */
+  newChat: string;
+  /** Names the suggestions: "Suggestions". */
+  suggestions: string;
+  /** Names the conversation when `title` is a string: "Conversation with {title}". */
+  conversationWith: string;
+  /** Names it otherwise: "Conversation". */
+  conversation: string;
+}
+
+const DEFAULT_LABELS: ChatPanelLabels = {
+  newChat: "New chat",
+  suggestions: "Suggestions",
+  conversationWith: "Conversation with {title}",
+  conversation: "Conversation",
+};
+
+export interface ChatPanelProps extends Omit<ComponentProps<"section">, "action" | "placeholder" | "title"> {
   /** The conversation, oldest first. */
   messages: ChatPanelMessage[];
   /** The chat's state, e.g. from the AI SDK's `useChat`. "submitted" and "streaming" show Stop and mark the list busy. */
@@ -122,7 +143,12 @@ export interface ChatPanelProps {
   action?: ReactNode;
   /** Heading level for the title (default 2). */
   headingLevel?: HeadingLevel;
-  className?: string;
+  /** Replaces the words the panel writes itself, e.g. `{ newChat: "Neuer Chat" }`. */
+  labels?: Partial<ChatPanelLabels>;
+  /** Replaces each message's own words, e.g. `{ copy: "Kopieren" }`. */
+  messageLabels?: Partial<MessageLabels>;
+  /** Replaces the prompt's own words, e.g. `{ send: "Senden" }`. */
+  promptLabels?: Partial<PromptInputLabels>;
 }
 
 const EMPTY_HEADING = { 2: "h3", 3: "h4", 4: "h4" } as const;
@@ -156,8 +182,13 @@ export function ChatPanel({
   title = "Assistant",
   action,
   headingLevel = 2,
+  labels,
+  messageLabels,
+  promptLabels,
   className = "",
+  ...rest
 }: ChatPanelProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const Heading = `h${headingLevel}` as const;
   const headingId = useId();
   const input = useRef<HTMLTextAreaElement>(null);
@@ -180,10 +211,10 @@ export function ChatPanel({
   };
 
   return (
-    <section
+    <section {...rest}
       aria-labelledby={headingId}
       className={`@container/chat flex h-full min-h-[480px] w-full min-w-0 flex-col overflow-hidden bg-panel text-ink ${
-        pane ? "rounded-panel shadow-resting" : "border-l border-line"
+        pane ? "rounded-panel shadow-resting" : "border-s border-line"
       } ${className}`}
     >
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line-faint px-3 @lg/chat:px-4">
@@ -194,11 +225,11 @@ export function ChatPanel({
           {title}
         </Heading>
         {models && models.length > 0 && (
-          <PromptInputModelPicker models={models} value={model} defaultValue={defaultModel} onValueChange={onModelChange} placement="bottom" disabled={busy} />
+          <PromptInputModelPicker models={models} value={model} defaultValue={defaultModel} onValueChange={onModelChange} side="bottom" disabled={busy} />
         )}
-        <div className="ml-auto flex shrink-0 items-center gap-1">
+        <div className="ms-auto flex shrink-0 items-center gap-1">
           <IconButton
-            aria-label="New chat"
+            aria-label={t.newChat}
             variant="ghost"
             size="sm"
             disabled={empty && !draft}
@@ -220,14 +251,14 @@ export function ChatPanel({
           </span>
           <EmptyState title={emptyTitle} description={emptyDescription} headingAs={EMPTY_HEADING[headingLevel]} className="-mt-3" />
           {suggestions && suggestions.length > 0 && (
-            <ul aria-label="Suggestions" className="grid w-full max-w-xl grid-cols-1 gap-2 @md/chat:grid-cols-2">
+            <ul aria-label={t.suggestions} className="grid w-full max-w-xl grid-cols-1 gap-2 @md/chat:grid-cols-2">
               {suggestions.map((s) => (
                 <li key={s.prompt}>
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => send(s.prompt, [])}
-                    className="flex h-full w-full items-start gap-3 rounded-nested bg-panel p-3 text-left shadow-control outline-none transition-colors hover:bg-inset focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel disabled:pointer-events-none disabled:opacity-50"
+                    className="flex h-full w-full items-start gap-3 rounded-nested bg-panel p-3 text-start shadow-control outline-none transition-colors hover:bg-inset focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel disabled:pointer-events-none disabled:opacity-50"
                   >
                     {s.icon && (
                       <span aria-hidden className="mt-0.5 grid size-4 shrink-0 place-items-center text-ink-muted [&>svg]:size-4">
@@ -247,7 +278,7 @@ export function ChatPanel({
       ) : (
         <MessageList
           busy={busy}
-          label={typeof title === "string" ? `Conversation with ${title}` : "Conversation"}
+          label={typeof title === "string" ? fillLabel(t.conversationWith, { title }) : t.conversation}
           onReachTop={onReachTop}
           loadingOlder={loadingOlder}
           className="min-h-0 flex-1"
@@ -275,6 +306,7 @@ export function ChatPanel({
                 onRetry={m.error && onRetry ? () => onRetry(m.id) : undefined}
                 // The newest reply keeps its actions in view; older ones show them on hover or focus.
                 actionsVisibility={streaming ? "hidden" : m === lastReply ? "always" : "hover"}
+                labels={messageLabels}
               >
                 {assistant ? (
                   <>
@@ -293,7 +325,7 @@ export function ChatPanel({
             );
           })}
           {waiting && (
-            <Message key="pending" from="assistant" name={assistantName} actionsVisibility="hidden" animateIn>
+            <Message key="pending" from="assistant" name={assistantName} actionsVisibility="hidden" animateIn labels={messageLabels}>
               <StreamingResponse text="" status="streaming" announce={false} />
             </Message>
           )}
@@ -314,6 +346,7 @@ export function ChatPanel({
             accept={accept}
             error={error}
             maxRows={6}
+            labels={promptLabels}
           />
           {footnote && <p className="mt-2 text-center text-caption leading-4 text-ink-muted">{footnote}</p>}
         </div>

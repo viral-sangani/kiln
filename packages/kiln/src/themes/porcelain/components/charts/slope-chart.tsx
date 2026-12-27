@@ -11,6 +11,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
+import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 
@@ -22,6 +24,32 @@ export interface SlopeChartSeries {
   /** Any CSS color, e.g. "var(--kiln-viz-2)". Defaults to a neutral line; `highlight` takes the accent. */
   color?: string;
 }
+
+/** Every word Slope chart writes or reads out. `{name}`, `{count}` and the rest are filled in. */
+export const slopeChartLabels = {
+  /** The chart's name when it has no `title` or `label`. */
+  chart: "Slope chart",
+  /** Shown in place of the chart when there are no items. */
+  empty: "No data yet",
+  /** Opens the summary read by screen readers. */
+  range: "{name}, {from} to {to}.",
+  /** Names the list of items. */
+  order: "{name}, in {end} order",
+  /** Rank movement, with `ranks`. */
+  same: "same rank",
+  up: "up {count} to rank {rank}",
+  down: "down {count} to rank {rank}",
+  /** Heads the data table's columns. */
+  itemColumn: "Item",
+  changeColumn: "Change",
+  rankColumn: "Rank",
+  /** One item in the summary, from its first value to its second. */
+  itemRange: "{item} {from} to {to}",
+  /** The rank cell in the data table, with `ranks`. */
+  rankRange: "{from} to {to}",
+};
+
+export type SlopeChartLabels = typeof slopeChartLabels;
 
 export interface SlopeChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** The two moments compared, e.g. ["Q1", "Q2"] or ["2025", "2026"]. */
@@ -50,10 +78,10 @@ export interface SlopeChartProps extends Omit<ComponentProps<"div">, "children" 
   title?: string;
   /** Line under the title, e.g. "Q1 to Q2 2026". */
   description?: string;
-  /** Locale for the default number format, e.g. "de-DE" (default "en-US"). */
+  /** Locale for the default number format, e.g. "de-DE" (default "en-US"). The start stays on the left on a right-to-left page. */
   locale?: string;
-  /** Shown in place of the chart when there are no items (default "No data yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ empty: "No stations reported" }`. */
+  labels?: Partial<SlopeChartLabels>;
 }
 
 type Row = { s: SlopeChartSeries; i: number; key: string; y0: number; y1: number; l0: number; l1: number; rank0: number; rank1: number };
@@ -67,8 +95,7 @@ const NEUTRAL = "color-mix(in srgb, var(--kiln-ink) 36%, var(--kiln-panel))";
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 /** Moves labels apart just enough to stop overlaps: touching labels form a group centred on where its members want to be. */
 function spread(wanted: number[], gap: number, low: number, high: number): number[] {
@@ -133,6 +160,9 @@ function Rank({ move, reduce }: { move: number; reduce: boolean }) {
 }
 
 /** Before-and-after values for several items, joined by lines, to show how each changed and how their order changed. */
+/** Rounded to 0.01 px, so a page built on a server writes the same numbers as the browser. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 export function SlopeChart({
   categories,
   series,
@@ -148,7 +178,7 @@ export function SlopeChart({
   title,
   description,
   locale = "en-US",
-  emptyLabel = "No data yet",
+  labels,
   className = "",
   ...rest
 }: SlopeChartProps) {
@@ -156,7 +186,8 @@ export function SlopeChart({
   const [stageRef, width] = useWidth(560);
   const inView = useInView(stageRef, { once: true, amount: 0.3 });
   const fmt = useMemo(() => format ?? ((v: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(v)), [format, locale]);
-  const name = label ?? title ?? "Slope chart";
+  const words = { ...slopeChartLabels, ...labels };
+  const name = label ?? title ?? words.chart;
   const [startLabel, endLabel] = categories;
   const empty = series.length === 0;
   const plotH = height ?? Math.max(200, series.length * 44);
@@ -182,7 +213,7 @@ export function SlopeChart({
     lo -= 1;
     hi += 1;
   }
-  const yOf = (v: number) => PAD + (1 - (v - lo) / (hi - lo)) * (plotH - PAD * 2);
+  const yOf = (v: number) => r2(PAD + (1 - (v - lo) / (hi - lo)) * (plotH - PAD * 2));
   const rankBy = (k: 0 | 1) => {
     const sorted = series.map((s, i) => ({ v: at(s, k), i })).sort((a, b) => b.v - a.v || a.i - b.i);
     return (i: number) => sorted.findIndex((e) => e.i === i) + 1;
@@ -213,6 +244,7 @@ export function SlopeChart({
     if (active === undefined) setOwn(next);
     onActiveChange?.(next);
   };
+  useClearOnTapAway(stageRef, activeRow !== null, () => setActive(null));
   const [focusAt, setFocusAt] = useState(0);
   const [keyboard, setKeyboard] = useState(false);
   const items = useRef<(HTMLSpanElement | null)[]>([]);
@@ -259,9 +291,9 @@ export function SlopeChart({
     return formatChange ? formatChange(d, s) : `${d >= 0 ? "+" : "−"}${fmt(Math.abs(d))}`;
   };
   const rankText = (row: Row) =>
-    row.rank0 === row.rank1 ? "same rank" : row.rank1 < row.rank0 ? `up ${row.rank0 - row.rank1} to rank ${row.rank1}` : `down ${row.rank1 - row.rank0} to rank ${row.rank1}`;
+    row.rank0 === row.rank1 ? words.same : fillLabel(row.rank1 < row.rank0 ? words.up : words.down, { count: Math.abs(row.rank0 - row.rank1), rank: row.rank1 });
   const readout = (row: Row) => `${row.s.name}: ${startLabel} ${fmt(at(row.s, 0))}, ${endLabel} ${fmt(at(row.s, 1))}, ${change(row.s)}${ranks ? `, ${rankText(row)}` : ""}`;
-  const summary = empty ? `${name}. ${emptyLabel}.` : `${name}, ${startLabel} to ${endLabel}. ${byEnd.map((r) => `${r.s.name} ${fmt(at(r.s, 0))} to ${fmt(at(r.s, 1))}`).join(", ")}.`;
+  const summary = empty ? `${name}. ${words.empty}.` : `${fillLabel(words.range, { name, from: startLabel, to: endLabel })} ${byEnd.map((r) => fillLabel(words.itemRange, { item: r.s.name, from: fmt(at(r.s, 0)), to: fmt(at(r.s, 1)) })).join(", ")}.`;
 
   // The tooltip sits over the middle of the line in focus, above it when there is room, and stays inside the chart.
   const tipRef = useRef<HTMLDivElement>(null);
@@ -312,14 +344,14 @@ export function SlopeChart({
         }}
       >
         {empty ? (
-          <p className="grid min-h-40 place-items-center text-label text-ink-muted">{emptyLabel}</p>
+          <p className="grid min-h-40 place-items-center text-label text-ink-muted">{words.empty}</p>
         ) : (
           <>
             <div aria-hidden className="relative h-7">
-              <span className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-label leading-5 text-ink-muted" style={{ left: x0 }}>
+              <span className="absolute top-0 -translate-x-1/2 truncate text-label leading-5 text-ink-muted" style={{ left: x0, maxWidth: x1 - x0 - 8 }}>
                 {startLabel}
               </span>
-              <span className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-label leading-5 text-ink-muted" style={{ left: x1 }}>
+              <span className="absolute top-0 -translate-x-1/2 truncate text-label leading-5 text-ink-muted" style={{ left: x1, maxWidth: x1 - x0 - 8 }}>
                 {endLabel}
               </span>
             </div>
@@ -374,7 +406,7 @@ export function SlopeChart({
                 })}
               </svg>
 
-              <div role="list" aria-label={`${name}, in ${endLabel} order`} className="absolute inset-0">
+              <div role="list" aria-label={fillLabel(words.order, { name, end: endLabel })} className="absolute inset-0">
                 {byEnd.map((row, k) => {
                   const on = activeRow?.key === row.key;
                   const dim = activeRow !== null && !on;
@@ -472,11 +504,11 @@ export function SlopeChart({
             <caption>{name}</caption>
             <thead>
               <tr>
-                <th scope="col">Item</th>
+                <th scope="col">{words.itemColumn}</th>
                 <th scope="col">{startLabel}</th>
                 <th scope="col">{endLabel}</th>
-                <th scope="col">Change</th>
-                {ranks && <th scope="col">Rank</th>}
+                <th scope="col">{words.changeColumn}</th>
+                {ranks && <th scope="col">{words.rankColumn}</th>}
               </tr>
             </thead>
             <tbody>
@@ -487,9 +519,7 @@ export function SlopeChart({
                   <td>{fmt(at(row.s, 1))}</td>
                   <td>{change(row.s)}</td>
                   {ranks && (
-                    <td>
-                      {row.rank0} to {row.rank1}
-                    </td>
+                    <td>{fillLabel(words.rankRange, { from: row.rank0, to: row.rank1 })}</td>
                   )}
                 </tr>
               ))}

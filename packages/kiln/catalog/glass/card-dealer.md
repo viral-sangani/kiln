@@ -2,10 +2,10 @@
 
 Liquid Glass theme · Effects · component · ported from beUI (MIT)
 
-A card table with a face-down deck, a fanned hand and a pile, where cards arc between zones as you deal and play them.
+Deals cards between a deck, a fanned hand and a pile with arcing moves; use it for flashcards, card games or picking from a set.
 
 ```tsx
-import { CardDealer } from "@kiln/ui/glass";
+import { CardDealer } from "@kilnui/react/glass";
 ```
 
 Search words: cards, deal, fan, hand of cards, flashcards, deck.
@@ -13,61 +13,61 @@ Search words: cards, deal, fan, hand of cards, flashcards, deck.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, CardDealer, type CardDealerCard } from "@kiln/ui/glass";
+import { Button, CardDealer, type CardDealerCard } from "@kilnui/react/glass";
 import { useState } from "react";
 
-/* Card dealer: vocabulary cards. Deal a hand, then pick a card you know to put it on the learned pile. */
-interface WordCard extends CardDealerCard {
-  word: string;
-  meaning: string;
+/* Card dealer: constellation flashcards for a visitors' quiz. Deal a hand, then play the ones you can find in the sky. */
+interface StarCard extends CardDealerCard {
+  name: string;
+  hint: string;
 }
 
-const WORDS: { word: string; meaning: string }[] = [
-  { word: "Lucid", meaning: "clear and easy to follow" },
-  { word: "Terse", meaning: "brief, using few words" },
-  { word: "Candid", meaning: "open and honest" },
-  { word: "Wary", meaning: "careful about danger" },
-  { word: "Ardent", meaning: "full of strong feeling" },
-  { word: "Placid", meaning: "calm, not easily upset" },
-  { word: "Frugal", meaning: "careful with money" },
-  { word: "Astute", meaning: "quick to notice and judge" },
+const CONSTELLATIONS = [
+  { name: "Orion", hint: "three stars in a row for a belt" },
+  { name: "Cassiopeia", hint: "a W across from the Plough" },
+  { name: "Cygnus", hint: "a cross along the Milky Way" },
+  { name: "Lyra", hint: "small, with bright Vega" },
+  { name: "Leo", hint: "a backwards question mark" },
+  { name: "Taurus", hint: "a V of stars and red Aldebaran" },
+  { name: "Pegasus", hint: "a great square of four stars" },
+  { name: "Scorpius", hint: "a hook low in the south" },
 ];
 
-// The table starts mid-session: a hand of four dealt and one word already learned.
-const DECK: WordCard[] = WORDS.map((w, i) => ({ id: w.word.toLowerCase(), zone: i < 4 ? "hand" : i === 4 ? "pile" : "deck", label: `${w.word}: ${w.meaning}`, ...w }));
+// The quiz starts part way: four cards in hand and one already found.
+const DECK: StarCard[] = CONSTELLATIONS.map((c, i) => ({ id: c.name.toLowerCase(), zone: i < 4 ? "hand" : i === 4 ? "pile" : "deck", label: `${c.name}: ${c.hint}`, ...c }));
 
 export default function CardDealerDemo() {
   const [cards, setCards] = useState(DECK);
   const inDeck = cards.filter((c) => c.zone === "deck").length;
   const deal = () => {
-    let left = 4;
+    let left = 3;
     setCards((all) => all.map((c) => (c.zone === "deck" && left-- > 0 ? { ...c, zone: "hand" } : c)));
   };
   return (
     <div className="flex w-full flex-col gap-3">
       <CardDealer
-        label="Vocabulary cards"
+        label="Constellation cards"
         cards={cards}
         cardWidth={96}
         cardHeight={132}
-        zoneLabels={{ deck: "to study", hand: "in hand", pile: "learned" }}
+        labels={{ deck: "to deal", hand: "in hand", pile: "found" }}
         onCardSelect={(id) => setCards((all) => [...all.filter((c) => c.id !== id), { ...all.find((c) => c.id === id)!, zone: "pile" }])}
         renderFace={(card) => (
           <div className="flex size-full flex-col justify-between p-2.5">
-            <span className="text-label font-semibold text-ink">{card.word}</span>
-            <span className="text-caption leading-tight text-ink-muted">{card.meaning}</span>
+            <span className="text-label font-semibold text-ink">{card.name}</span>
+            <span className="text-caption leading-tight text-ink-muted">{card.hint}</span>
           </div>
         )}
       />
       <div className="flex gap-2">
         <Button size="sm" onClick={deal} disabled={inDeck === 0}>
-          Deal 4
+          Deal 3
         </Button>
-        <Button size="sm" variant="secondary" onClick={() => setCards((all) => all.map((c) => ({ ...c, zone: "deck" })))}>
-          Collect all
+        <Button size="sm" variant="secondary" onClick={() => setCards(DECK)}>
+          Start over
         </Button>
       </div>
     </div>
@@ -83,7 +83,7 @@ A card table: a face-down deck, a fanned hand and a pile. Every card stays mount
 just a change of its `zone`: it arcs across the table to its new place, flipping in flight. Reordering the hand
 makes cards hop over each other into their new slots.
 
-`CardDealer<T extends CardDealerCard>(props: CardDealerProps<T>)`. Defaults: `cardWidth = 84`, `cardHeight = 120`, `spread = 46`, `angle = 5`, `label = "Card table"`, `zoneLabels = { deck: "in the deck", hand: "in the hand", pile: "on the pile" }`, `className = ""`.
+`CardDealer<T extends CardDealerCard>(props: CardDealerProps<T>)`. Defaults: `cardWidth = 84`, `cardHeight = 120`, `spread = 46`, `angle = 5`, `label = "Card table"`, `className = ""`.
 
 ```ts
 export interface CardDealerProps<T extends CardDealerCard> extends NativeSection {
@@ -106,8 +106,15 @@ export interface CardDealerProps<T extends CardDealerCard> extends NativeSection
   /** Names the table for screen readers, e.g. "Study cards". */
   label?: string;
   /** The zones' names in the announcement after a move, e.g. `{ deck: "to learn", hand: "in hand", pile: "learned" }`. */
-  zoneLabels?: { deck: string; hand: string; pile: string };
+  labels?: Partial<CardDealerLabels>;
 }
+```
+
+### Also exported
+
+```ts
+/** The words CardDealer writes itself: each zone's name in the announcement after a move. */
+const cardDealerLabels = { deck: "in the deck", hand: "in the hand", pile: "on the pile" }
 ```
 
 ### Types
@@ -123,6 +130,8 @@ export interface CardDealerCard {
   /** The card's accessible name in the hand, e.g. "Ephemeral: lasting a very short time". */
   label: string;
 }
+
+export type CardDealerLabels = typeof cardDealerLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/card-dealer.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/card-dealer` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/card-dealer. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/card-dealer.tsx`.

@@ -1,11 +1,11 @@
-// Line chart, Bar chart, Sparkline chart, Gauge, Activity heatmap and Treemap: the hidden text that stands in for the
-// picture, the keyboard paths through points, bars, days and tiles (with the tooltip each one shows), legends and empty
+// Line chart, Bar chart, Sparkline chart, Gauge and Treemap: the hidden text that stands in for the
+// picture, the keyboard paths through points, bars and tiles (with the tooltip each one shows), legends and empty
 // data, with axe on every state reached. Motion is reduced so states settle at once.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
-import { ActivityHeatmap, BarChart, Gauge, LineChart, SparklineChart, Treemap, type TreemapItem } from "@kiln/ui/porcelain";
+import { BarChart, Gauge, LineChart, RingStats, SparklineChart, Treemap, type TreemapItem } from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -49,7 +49,7 @@ describe("Line chart", () => {
     expect(slider.getAttribute("aria-valuenow")).toBe("1");
     expect(slider.getAttribute("aria-valuetext")).toBe("Mon: Signups 10, Previous 8");
     await press(slider, "ArrowRight");
-    expect(slider.getAttribute("aria-valuetext")).toBe("Tue: Signups no data, Previous 12");
+    expect(slider.getAttribute("aria-valuetext")).toBe("Tue: Signups No data, Previous 12");
     expect(screen.getAllByText("No data")).toHaveLength(2); // the table cell and the tooltip row for the gap
     expect(await violations(container)).toEqual([]);
     await press(slider, "End");
@@ -85,12 +85,60 @@ describe("Line chart", () => {
     expect(screen.getAllByText("Previous")).toHaveLength(1);
   });
 
+  it("keeps a touched point after the finger lifts, until the next tap elsewhere", async () => {
+    still(<LineChart {...props} />);
+    const slider = screen.getByRole("slider");
+    await act(async () => {
+      fireEvent.pointerDown(slider, { pointerType: "touch", clientX: 0 });
+    });
+    expect(screen.getAllByText("No data")).toHaveLength(1); // only the table: Mon has a value
+    expect(screen.getAllByText("Mon").length).toBeGreaterThan(1);
+    const tip = () => document.querySelector(".pointer-events-none.absolute.z-10");
+    expect(tip()).not.toBeNull();
+    await act(async () => {
+      fireEvent.pointerUp(slider, { pointerType: "touch" });
+      fireEvent.pointerLeave(slider, { pointerType: "touch" });
+    });
+    expect(tip()).not.toBeNull();
+    await act(async () => {
+      fireEvent.pointerDown(document.body, { pointerType: "touch" });
+    });
+    expect(tip()).toBeNull();
+  });
+
+  it("hides the tooltip when a mouse leaves", async () => {
+    still(<LineChart {...props} />);
+    const slider = screen.getByRole("slider");
+    await act(async () => {
+      fireEvent.pointerMove(slider, { pointerType: "mouse", clientX: 0 });
+    });
+    expect(document.querySelector(".pointer-events-none.absolute.z-10")).not.toBeNull();
+    await act(async () => {
+      fireEvent.pointerLeave(slider, { pointerType: "mouse" });
+    });
+    expect(document.querySelector(".pointer-events-none.absolute.z-10")).toBeNull();
+  });
+
   it("says when there is nothing to draw", async () => {
     const { container } = still(<LineChart title="Signups" categories={["Mon", "Tue"]} series={[{ name: "Signups", values: [null, null] }]} />);
     expect(screen.getByText("No data yet")).toBeTruthy();
     expect(screen.queryByRole("slider")).toBeNull();
     expect(screen.queryByRole("table")).toBeNull();
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("draws a value with no neighbour on either side as a dot", () => {
+    const { container } = still(<LineChart categories={["Mon", "Tue", "Wed", "Thu"]} series={[{ name: "Level", values: [2, null, 4, 5] }]} />);
+    // Monday sits alone between the start and a gap, so without a dot it would draw nothing at all.
+    expect(container.querySelectorAll('circle[r="3.5"]')).toHaveLength(1);
+  });
+
+  it("shortens category names too long for their place under the plot", () => {
+    const long = ["Llanfairpwllgwyngyll and the Menai Strait, January", "Llanfairpwllgwyngyll and the Menai Strait, February"];
+    const { container } = still(<LineChart categories={long} series={[{ name: "Level", values: [2, 4] }]} />);
+    const labels = [...container.querySelectorAll("svg text")].map((t) => t.textContent ?? "").filter((t) => t.startsWith("Llanfair"));
+    expect(labels.length).toBeGreaterThan(0);
+    for (const label of labels) expect(label.endsWith("…")).toBe(true);
   });
 });
 
@@ -111,12 +159,12 @@ describe("Bar chart", () => {
     const list = screen.getByRole("list", { name: "Net revenue" });
     const items = within(list).getAllByRole("listitem");
     expect(items.map((el) => el.getAttribute("aria-label"))).toEqual([
-      "Jul: Subscriptions 40, Refunds -5, total 35",
-      "Aug: Subscriptions 45, Refunds -2, total 43",
-      "Sep: Subscriptions 50, Refunds -8, total 42",
+      "Jul: Subscriptions 40, Refunds -5, Total 35",
+      "Aug: Subscriptions 45, Refunds -2, Total 43",
+      "Sep: Subscriptions 50, Refunds -8, Total 42",
     ]);
     const summary = document.getElementById(list.getAttribute("aria-describedby") ?? "")?.textContent;
-    expect(summary).toBe("3 groups, 2 series stacked. Highest total Aug, 43. Lowest total Jul, 35. Target 50.");
+    expect(summary).toBe("Subscriptions and Refunds stacked. Highest total Aug, 43. Lowest total Jul, 35. Target 50.");
     expect(await violations(container)).toEqual([]);
   });
 
@@ -170,7 +218,7 @@ describe("Sparkline chart", () => {
   const labels = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 
   it("describes the trend in its name", async () => {
-    const { container } = still(<SparklineChart label="Orders" values={values} labels={labels} />);
+    const { container } = still(<SparklineChart label="Orders" values={values} categories={labels} />);
     const name = screen.getByRole("img").getAttribute("aria-label") ?? "";
     expect(name).toContain("Orders");
     expect(name).toContain("high 8 (Thu)");
@@ -180,7 +228,7 @@ describe("Sparkline chart", () => {
   });
 
   it("reads each point from the keyboard when interactive", async () => {
-    const { container } = still(<SparklineChart label="Orders" values={values} labels={labels} interactive variant="bars" />);
+    const { container } = still(<SparklineChart label="Orders" values={values} categories={labels} interactive variant="bars" />);
     const slider = screen.getByRole("slider");
     await focus(slider);
     await press(slider, "Home");
@@ -192,7 +240,7 @@ describe("Sparkline chart", () => {
 
   it("says when there is nothing to draw", async () => {
     const { container } = still(<SparklineChart label="Orders" values={[]} />);
-    expect(screen.getByRole("img").getAttribute("aria-label")).toBe("Orders: no data");
+    expect(screen.getByRole("img").getAttribute("aria-label")).toBe("Orders: No data");
     expect(await violations(container)).toEqual([]);
   });
 });
@@ -204,7 +252,7 @@ describe("Gauge", () => {
         label="CPU usage"
         value={72}
         target={80}
-        targetLabel="Alert at"
+        labels={{ target: "Alert at" }}
         thresholds={[
           { from: 0, tone: "success", label: "Healthy" },
           { from: 60, tone: "warning", label: "Busy" },
@@ -224,51 +272,6 @@ describe("Gauge", () => {
   it("formats its own range on the three-quarter arc", async () => {
     const { container } = still(<Gauge label="Storage" value={1.42} max={2} variant="three-quarter" format={(v) => `${v} TB`} />);
     expect(screen.getByRole("meter", { name: "Storage" }).getAttribute("aria-valuetext")).toBe("1.42 TB");
-    expect(await violations(container)).toEqual([]);
-  });
-});
-
-describe("Activity heatmap", () => {
-  // Ten days ending on Thursday, December 10, 2026; nothing on the 5th.
-  const days = Array.from({ length: 10 }, (_, i) => ({ date: `2026-12-${String(i + 1).padStart(2, "0")}`, count: i === 4 ? 0 : i + 1 }));
-  const props = { title: "Commits", days, weeks: 3, end: "2026-12-10", unit: { one: "commit", other: "commits" } };
-
-  it("sums up the period for screen readers and keeps the legend", async () => {
-    const { container } = still(<ActivityHeatmap {...props} />);
-    const grid = screen.getByRole("grid", { name: "Commits" });
-    const described = (grid.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id)?.textContent ?? "");
-    expect(described[0]).toContain("50 commits");
-    expect(described[0]).toContain("on 9 of");
-    expect(described[0]).toContain("December 10, 2026");
-    expect(screen.getByText("Less")).toBeTruthy();
-    expect(screen.getByText("More")).toBeTruthy();
-    expect(await violations(container)).toEqual([]);
-  });
-
-  it("moves by day and week from the keyboard and shows the day in the tooltip", async () => {
-    const { container } = still(<ActivityHeatmap {...props} />);
-    const stop = screen.getAllByRole("gridcell").filter((c) => c.getAttribute("tabindex") === "0");
-    expect(stop).toHaveLength(1);
-    expect(stop[0].getAttribute("aria-label")).toBe("10 commits, Thursday, December 10, 2026");
-    await focus(stop[0]);
-    await press(stop[0], "ArrowUp");
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("9 commits, Wednesday, December 9, 2026");
-    await press(document.activeElement!, "ArrowLeft");
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("2 commits, Wednesday, December 2, 2026");
-    expect(screen.getByText("2 commits")).toBeTruthy(); // the tooltip
-    expect(await violations(container)).toEqual([]);
-    await press(document.activeElement!, "End", { ctrlKey: true });
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("10 commits, Thursday, December 10, 2026");
-    await press(document.activeElement!, "ArrowRight"); // past the last day: stays put
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("10 commits, Thursday, December 10, 2026");
-    await press(document.activeElement!, "Escape");
-    expect(screen.queryByText("10 commits")).toBeNull();
-  });
-
-  it("says when there is no activity", async () => {
-    const { container } = still(<ActivityHeatmap title="Commits" days={[]} weeks={3} end="2026-12-10" />);
-    expect(screen.getByRole("status").textContent).toBe("No activity yet");
-    expect(screen.queryByRole("grid")).toBeNull();
     expect(await violations(container)).toEqual([]);
   });
 });
@@ -346,6 +349,14 @@ describe("Treemap", () => {
     const { container } = still(<Treemap title="Revenue" items={[]} />);
     expect(screen.getByText("No data yet")).toBeTruthy();
     expect(screen.queryByRole("list", { name: /^Revenue, / })).toBeNull();
+    expect(await violations(container)).toEqual([]);
+  });
+});
+
+describe("Ring stats", () => {
+  it("says there is nothing to show when it has no rings, instead of failing", async () => {
+    const { container } = still(<RingStats title="Goals" rings={[]} />);
+    expect(screen.getByRole("img", { name: "No data yet" })).toBeTruthy();
     expect(await violations(container)).toEqual([]);
   });
 });

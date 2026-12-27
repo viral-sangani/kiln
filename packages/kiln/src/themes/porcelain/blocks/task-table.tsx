@@ -11,25 +11,27 @@
  */
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type ComponentProps } from "react";
 import { ArrowDownWideNarrow, ArrowUpDown, CircleCheck, CirclePlus, CircleUser, ClipboardCheck, EyeOff, Globe, Hash, List, Lock, MoreHorizontal, PanelsTopLeft, Search, SlidersHorizontal, Table, User } from "lucide-react";
 import { useControllableState } from "../../../core/state.js";
 import { modifierKeyLabel } from "../../../core/sidebars-data.js";
+import { fillLabel } from "../../../core/controls.js";
+import { formatDate, formatNumber } from "../../../core/dates.js";
 import { Button } from "../components/actions/button.js";
 import { IconButton } from "../components/actions/icon-button.js";
 import { SegmentedControl } from "../components/choice/segmented-control.js";
 import { Avatar, AvatarGroup } from "../components/data-display/avatar.js";
-import { DataTable, type DataTableColumn } from "../components/data-display/data-table.js";
+import { DataTable, type DataTableColumn, type DataTableLabels } from "../components/data-display/data-table.js";
 import { Kbd } from "../components/data-display/kbd.js";
 import { Badge, type BadgeTone } from "../components/feedback/badge.js";
 import { EmptyState } from "../components/feedback/empty-state.js";
 import { PRIORITIES, PRIORITY_LABELS, PriorityIcon, type Priority } from "../components/feedback/priority-icon.js";
 import { STATUS_LABELS, StatusIcon, WORKFLOW_STATUSES, type WorkflowStatus } from "../components/feedback/status-icon.js";
-import { Pagination } from "../components/navigation/pagination.js";
+import { Pagination, type PaginationLabels } from "../components/navigation/pagination.js";
 import { Tabs } from "../components/navigation/tabs.js";
 import { DropdownMenu, type DropdownMenuEntry } from "../components/overlays/dropdown-menu.js";
 import { Tooltip } from "../components/overlays/tooltip.js";
-import { Input } from "../components/text-entry/input.js";
+import { Input, type InputLabels } from "../components/text-entry/input.js";
 import type { HeadingLevel } from "./parts.js";
 
 export interface TaskTablePerson {
@@ -95,7 +97,7 @@ export interface TaskTableFilters {
   assignee: string[];
 }
 
-export interface TaskTableProps {
+export interface TaskTableProps extends Omit<ComponentProps<"section">, "action" | "title"> {
   /** The page's name, e.g. "Tasks"; the breadcrumb ends in the current view (default "Tasks"). */
   title?: string;
   /** Controls at the end of the header, e.g. a Share button. */
@@ -142,23 +144,247 @@ export interface TaskTableProps {
   onTaskAdd?: () => void;
   /** ⌘K / Ctrl+K focuses the search. Give it to one table per page. */
   searchShortcut?: boolean;
-  className?: string;
+  /** BCP 47 locale for the dates and numbers it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /**
+   * The words it writes itself, e.g. `{ addTask: "Aufgabe hinzufügen" }`. Pass `statuses`, `priorities`, `views`,
+   * `sortKeys` and `groupKeys` whole. (`labels` is taken: it is the tags tasks carry.)
+   */
+  wordLabels?: Partial<TaskTableWordLabels>;
+}
+
+/** Every word Task table writes itself, for translation. Numbers and dates come in already formatted. */
+export interface TaskTableWordLabels {
+  /** The workflow status names, e.g. `{ backlog: "Backlog", todo: "Todo", "in-progress": "In progress", ... }`. */
+  statuses: Record<WorkflowStatus, string>;
+  /** The priority names, e.g. `{ urgent: "Urgent", high: "High", medium: "Medium", low: "Low", none: "No priority" }`. */
+  priorities: Record<Priority, string>;
+  /** The view tabs, e.g. `{ overview: "Overview", list: "List", table: "Table" }`. */
+  views: Record<TaskTableView, string>;
+  /** The sort menu's keys, e.g. `{ due: "Due date", priority: "Priority", title: "Name", status: "Status" }`. */
+  sortKeys: Record<TaskTableSortKey, string>;
+  /** The group by options, e.g. `{ label: "Label", assignee: "Assignee", status: "Status", parent: "Parent", priority: "Priority", none: "None" }`. */
+  groupKeys: Record<TaskTableGroupBy, string>;
+  /** Names a status icon, "Status: {status}". */
+  statusIcon: string;
+  /** Names a priority icon, "Priority: {priority}"; no priority reads its name alone. */
+  priorityIcon: string;
+
+  // The header and toolbar
+  /** Names the breadcrumb, "Breadcrumb". */
+  breadcrumb: string;
+  /** Names the page menu, "Page options". */
+  pageOptions: string;
+  /** Shows one panel per row, "One column". */
+  oneColumn: string;
+  /** Shows two panels per row, "Two columns". */
+  twoColumns: string;
+  /** Clears the search, filters and toggles, and the no-match state's action, "Reset filters". */
+  resetFilters: string;
+  /** Names the search box, "Search tasks". */
+  search: string;
+  /** The search box's placeholder, "Search tasks…". */
+  searchPlaceholder: string;
+  /** Names the view tabs, "Views". */
+  viewTabs: string;
+  /** Names the toggle for your own tasks, and its tip, "Only my tasks". */
+  onlyMine: string;
+  /** Names the toggle that hides done tasks, and its tip while they show, "Hide completed". */
+  hideCompleted: string;
+  /** The tip while done tasks are hidden, and the panel menu's checkbox, "Show completed". */
+  showCompleted: string;
+  /** The filter button, and its name without filters, "Filter". */
+  filter: string;
+  /** Names the filter button while filters are on, "Filter, {count} active". */
+  filterActive: string;
+  /** The filter button while filters are on, "Filter ({count})". */
+  filterCount: string;
+  /** The filter menu's status entry and the table's column, "Status". */
+  status: string;
+  /** The filter menu's priority entry and the table's column, "Priority". */
+  priority: string;
+  /** The filter menu's label entry and the table's column, "Label". */
+  label: string;
+  /** The filter menu's assignee entry and the table's column, "Assignee". */
+  assignee: string;
+  /** Clears the filters, "Clear filters". */
+  clearFilters: string;
+  /** The button that calls `onTaskAdd`, "Add task". */
+  addTask: string;
+  /** Announced when the rows change, e.g. (count) => count === 1 ? "1 task" : `${count} tasks`. */
+  taskCount: (count: number) => string;
+  /** The no-match state's heading, "No tasks match". */
+  noMatch: string;
+  /** The no-match state's description, "Clear the search or a filter to see tasks here." */
+  noMatchHint: string;
+
+  // Sorting
+  /** Names the sort menu, and the sort button, "Sort". */
+  sort: string;
+  /** The sort menu's keys heading, "Sort by". */
+  sortBy: string;
+  /** Names the sort button, e.g. (key) => `Sort by ${key.toLowerCase()}`, with a `sortKeys` name. */
+  sortByKey: (key: string) => string;
+  /** The sort menu's direction heading, "Order". */
+  order: string;
+  /** "Ascending". */
+  ascending: string;
+  /** "Descending". */
+  descending: string;
+
+  // Panels and groups
+  /** The list view's panel, and the group when nothing groups, "All tasks". */
+  allTasks: string;
+  /** The group of tasks without a label, "No label". */
+  noLabel: string;
+  /** The group of tasks without an assignee, "Unassigned". */
+  unassigned: string;
+  /** The group of tasks without a parent, "No parent". */
+  noParent: string;
+  /** Names the globe beside a public project, "Public". */
+  public: string;
+  /** Names the lock beside a private project, "Private". */
+  private: string;
+  /** Names a panel's assignee filter, "Filter {panel} by assignee". */
+  filterByAssignee: string;
+  /** Names it while someone is picked, "Assignee: {name}". */
+  assigneeIs: string;
+  /** The assignee filter's first option, "Everyone". */
+  everyone: string;
+  /** Names a panel's menu, "{panel} options". */
+  panelOptions: string;
+  /** "Expand all groups". */
+  expandAll: string;
+  /** "Collapse all groups". */
+  collapseAll: string;
+  /** Names a panel's grouping, "Group by". */
+  groupBy: string;
+  /** Names a group's show and hide button, "{group} tasks". */
+  groupTasks: string;
+  /** The tip while a group is hidden, "Show tasks". */
+  showTasks: string;
+  /** The tip while a group shows, "Hide tasks". */
+  hideTasks: string;
+  /** Names a group's order button, "Reverse {group} order". */
+  reverseGroup: string;
+  /** The tip while the order is reversed, "Restore order". */
+  restoreOrder: string;
+  /** The tip while it is not, "Reverse order". */
+  reverseOrder: string;
+  /** Names a group's pager, "{group} pages". */
+  groupPages: string;
+
+  // Rows and the table
+  /** Read after a subtask count, "subtasks". */
+  subtasks: string;
+  /** Read before a due date, "Due ". */
+  dueBefore: string;
+  /** Names the table, "Tasks". */
+  table: string;
+  /** The table's first column, "Task". */
+  task: string;
+  /** The table's project column, "Project". */
+  project: string;
+  /** The table's due date column, "Due". */
+  due: string;
+  /** What the table's pager counts, "tasks". */
+  items: string;
+  /** Names the table's pager, "Task pages". */
+  tablePages: string;
+
+  // The Kiln components inside
+  /** The search box's Input, e.g. `{ clear: "Löschen" }`. */
+  input: Partial<InputLabels>;
+  /** The Data table, e.g. `{ empty: "Keine Zeilen" }`. */
+  dataTable: Partial<DataTableLabels>;
+  /** The pagers, e.g. `{ rowsPerPage: "Zeilen pro Seite" }`. */
+  pagination: Partial<PaginationLabels>;
 }
 
 const EMPTY_FILTERS: TaskTableFilters = { status: [], priority: [], label: [], assignee: [] };
 const PRIORITY_RANK: Record<Priority, number> = { urgent: 0, high: 1, medium: 2, low: 3, none: 4 };
 const STATUS_RANK = Object.fromEntries(WORKFLOW_STATUSES.map((s, i) => [s, i])) as Record<WorkflowStatus, number>;
-const SORT_LABELS: Record<TaskTableSortKey, string> = { due: "Due date", priority: "Priority", title: "Name", status: "Status" };
-const GROUP_LABELS: Record<TaskTableGroupBy, string> = { label: "Label", assignee: "Assignee", status: "Status", parent: "Parent", priority: "Priority", none: "None" };
-const VIEWS: { value: TaskTableView; label: string; icon: ReactNode }[] = [
-  { value: "overview", label: "Overview", icon: <PanelsTopLeft /> },
-  { value: "list", label: "List", icon: <List /> },
-  { value: "table", label: "Table", icon: <Table /> },
+const SORT_KEYS: TaskTableSortKey[] = ["due", "priority", "title", "status"];
+const GROUP_KEYS: TaskTableGroupBy[] = ["label", "assignee", "status", "parent", "priority", "none"];
+const VIEWS: { value: TaskTableView; icon: ReactNode }[] = [
+  { value: "overview", icon: <PanelsTopLeft /> },
+  { value: "list", icon: <List /> },
+  { value: "table", icon: <Table /> },
 ];
 const MARKS = ["bg-viz-1", "bg-viz-2", "bg-viz-3", "bg-viz-4", "bg-viz-5"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-/** "2026-03-15" → "Mar 15", without time zones moving the day. */
-const shortDate = (iso: string | undefined) => (iso ? `${MONTHS[Number(iso.slice(5, 7)) - 1] ?? ""} ${Number(iso.slice(8, 10))}` : "–");
+/** "2026-03-15" → "Mar 15" in the locale, read as a calendar day so no time zone moves it. */
+const shortDate = (iso: string | undefined, locale: string) =>
+  iso ? formatDate(new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))), locale, { month: "short", day: "numeric" }) : "–";
+
+const DEFAULT_WORD_LABELS: TaskTableWordLabels = {
+  statuses: STATUS_LABELS,
+  priorities: PRIORITY_LABELS,
+  views: { overview: "Overview", list: "List", table: "Table" },
+  sortKeys: { due: "Due date", priority: "Priority", title: "Name", status: "Status" },
+  groupKeys: { label: "Label", assignee: "Assignee", status: "Status", parent: "Parent", priority: "Priority", none: "None" },
+  statusIcon: "Status: {status}",
+  priorityIcon: "Priority: {priority}",
+  breadcrumb: "Breadcrumb",
+  pageOptions: "Page options",
+  oneColumn: "One column",
+  twoColumns: "Two columns",
+  resetFilters: "Reset filters",
+  search: "Search tasks",
+  searchPlaceholder: "Search tasks…",
+  viewTabs: "Views",
+  onlyMine: "Only my tasks",
+  hideCompleted: "Hide completed",
+  showCompleted: "Show completed",
+  filter: "Filter",
+  filterActive: "Filter, {count} active",
+  filterCount: "Filter ({count})",
+  status: "Status",
+  priority: "Priority",
+  label: "Label",
+  assignee: "Assignee",
+  clearFilters: "Clear filters",
+  addTask: "Add task",
+  taskCount: (count) => `${count} ${count === 1 ? "task" : "tasks"}`,
+  noMatch: "No tasks match",
+  noMatchHint: "Clear the search or a filter to see tasks here.",
+  sort: "Sort",
+  sortBy: "Sort by",
+  sortByKey: (key) => `Sort by ${key.toLowerCase()}`,
+  order: "Order",
+  ascending: "Ascending",
+  descending: "Descending",
+  allTasks: "All tasks",
+  noLabel: "No label",
+  unassigned: "Unassigned",
+  noParent: "No parent",
+  public: "Public",
+  private: "Private",
+  filterByAssignee: "Filter {panel} by assignee",
+  assigneeIs: "Assignee: {name}",
+  everyone: "Everyone",
+  panelOptions: "{panel} options",
+  expandAll: "Expand all groups",
+  collapseAll: "Collapse all groups",
+  groupBy: "Group by",
+  groupTasks: "{group} tasks",
+  showTasks: "Show tasks",
+  hideTasks: "Hide tasks",
+  reverseGroup: "Reverse {group} order",
+  restoreOrder: "Restore order",
+  reverseOrder: "Reverse order",
+  groupPages: "{group} pages",
+  subtasks: "subtasks",
+  dueBefore: "Due ",
+  table: "Tasks",
+  task: "Task",
+  project: "Project",
+  due: "Due",
+  items: "tasks",
+  tablePages: "Task pages",
+  input: {},
+  dataTable: {},
+  pagination: {},
+};
 const toggleIn = <T,>(list: readonly T[], value: T) => (list.includes(value) ? list.filter((each) => each !== value) : [...list, value]);
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-1 focus-visible:ring-offset-panel";
 
@@ -186,6 +412,8 @@ interface Context {
   level: HeadingLevel;
   sort: TaskTableSort;
   setSort: (sort: TaskTableSort) => void;
+  t: TaskTableWordLabels;
+  locale: string;
 }
 
 /**
@@ -217,8 +445,21 @@ export function TaskTable({
   onTaskOpen,
   onTaskAdd,
   searchShortcut = false,
+  locale = "en-US",
+  wordLabels,
   className = "",
+  ...rest
 }: TaskTableProps) {
+  const t: TaskTableWordLabels = {
+    ...DEFAULT_WORD_LABELS,
+    ...wordLabels,
+    statuses: { ...DEFAULT_WORD_LABELS.statuses, ...wordLabels?.statuses },
+    priorities: { ...DEFAULT_WORD_LABELS.priorities, ...wordLabels?.priorities },
+    views: { ...DEFAULT_WORD_LABELS.views, ...wordLabels?.views },
+    sortKeys: { ...DEFAULT_WORD_LABELS.sortKeys, ...wordLabels?.sortKeys },
+    groupKeys: { ...DEFAULT_WORD_LABELS.groupKeys, ...wordLabels?.groupKeys },
+  };
+  const num = (n: number) => formatNumber(n, locale, true);
   const id = useId();
   const [view, setView] = useControllableState(viewProp, defaultView, onViewChange);
   const [sort, setSort] = useControllableState(sortProp, defaultSort, onSortChange);
@@ -259,7 +500,7 @@ export function TaskTable({
   useEffect(() => {
     if (!searchShortcut) return;
     const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "k") {
+      if (!event.defaultPrevented && (event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "k") {
         event.preventDefault();
         search.current?.focus();
       }
@@ -278,32 +519,32 @@ export function TaskTable({
     setHideDone(false);
     setQuery("");
   };
-  const context: Context = { people: peopleById, labels: labelsById, pageSize, active, open, level: headingLevel, sort, setSort };
-  const viewLabel = VIEWS.find((v) => v.value === view)?.label ?? "";
+  const context: Context = { people: peopleById, labels: labelsById, pageSize, active, open, level: headingLevel, sort, setSort, t, locale };
+  const viewLabel = t.views[view] ?? "";
   const Heading = `h${headingLevel}` as const;
-  const noMatch = <EmptyState variant="no-results" size="sm" title="No tasks match" description="Clear the search or a filter to see tasks here." secondaryAction={{ label: "Reset filters", onClick: reset }} headingAs={(["h3", "h4", "h5"] as const)[headingLevel - 2] as "h3"} />;
+  const noMatch = <EmptyState variant="no-results" size="sm" title={t.noMatch} description={t.noMatchHint} secondaryAction={{ label: t.resetFilters, onClick: reset }} headingAs={(["h3", "h4", "h5"] as const)[headingLevel - 2] as "h3"} />;
 
   const filterEntries: DropdownMenuEntry[] = [
     {
       type: "sub",
       id: "status",
-      label: "Status",
+      label: t.status,
       icon: <CircleCheck />,
-      items: WORKFLOW_STATUSES.map((s) => ({ type: "checkbox" as const, id: `status-${s}`, label: STATUS_LABELS[s], icon: <StatusIcon status={s} label={null} />, checked: filters.status.includes(s), onCheckedChange: () => setFilters({ ...filters, status: toggleIn(filters.status, s) }) })),
+      items: WORKFLOW_STATUSES.map((s) => ({ type: "checkbox" as const, id: `status-${s}`, label: t.statuses[s], icon: <StatusIcon status={s} label={null} />, checked: filters.status.includes(s), onCheckedChange: () => setFilters({ ...filters, status: toggleIn(filters.status, s) }) })),
     },
     {
       type: "sub",
       id: "priority",
-      label: "Priority",
+      label: t.priority,
       icon: <ArrowDownWideNarrow />,
-      items: PRIORITIES.map((p) => ({ type: "checkbox" as const, id: `priority-${p}`, label: PRIORITY_LABELS[p], icon: <PriorityIcon priority={p} label={null} />, checked: filters.priority.includes(p), onCheckedChange: () => setFilters({ ...filters, priority: toggleIn(filters.priority, p) }) })),
+      items: PRIORITIES.map((p) => ({ type: "checkbox" as const, id: `priority-${p}`, label: t.priorities[p], icon: <PriorityIcon priority={p} label={null} />, checked: filters.priority.includes(p), onCheckedChange: () => setFilters({ ...filters, priority: toggleIn(filters.priority, p) }) })),
     },
     ...(labels.length
       ? [
           {
             type: "sub" as const,
             id: "label",
-            label: "Label",
+            label: t.label,
             icon: <Hash />,
             items: labels.map((l) => ({ type: "checkbox" as const, id: `label-${l.id}`, label: l.name, checked: filters.label.includes(l.id), onCheckedChange: () => setFilters({ ...filters, label: toggleIn(filters.label, l.id) }) })),
           },
@@ -314,18 +555,18 @@ export function TaskTable({
           {
             type: "sub" as const,
             id: "assignee",
-            label: "Assignee",
+            label: t.assignee,
             icon: <User />,
             items: people.map((p) => ({ type: "checkbox" as const, id: `assignee-${p.id}`, label: p.name, icon: <Avatar name={p.name} src={p.avatar} size="xs" />, checked: filters.assignee.includes(p.id), onCheckedChange: () => setFilters({ ...filters, assignee: toggleIn(filters.assignee, p.id) }) })),
           },
         ]
       : []),
-    ...(filterCount ? [{ type: "separator" as const, id: "clear-sep" }, { id: "clear", label: "Clear filters", onSelect: () => setFilters(EMPTY_FILTERS) }] : []),
+    ...(filterCount ? [{ type: "separator" as const, id: "clear-sep" }, { id: "clear", label: t.clearFilters, onSelect: () => setFilters(EMPTY_FILTERS) }] : []),
   ];
 
   let body: ReactNode;
   if (view === "table") body = <TaskTableGrid rows={rows} projects={projects} context={context} pageSize={tablePageSize} empty={noMatch} />;
-  else if (view === "list") body = <TaskTablePanel title="All tasks" mark={<List aria-hidden className="size-3.5 text-ink-muted" />} tasks={rows} defaultGroupBy="status" context={context} empty={noMatch} />;
+  else if (view === "list") body = <TaskTablePanel title={t.allTasks} mark={<List aria-hidden className="size-3.5 text-ink-muted" />} tasks={rows} defaultGroupBy="status" context={context} empty={noMatch} />;
   // With nothing left anywhere, one empty state rather than one per project.
   else if (!rows.length) body = noMatch;
   else
@@ -347,9 +588,9 @@ export function TaskTable({
     );
 
   return (
-    <section aria-labelledby={`${id}-title`} className={`@container flex min-h-0 min-w-0 flex-col rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <section {...rest} aria-labelledby={`${id}-title`} className={`@container flex min-h-0 min-w-0 flex-col rounded-panel bg-panel text-ink shadow-resting ${className}`}>
       <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-3">
-        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-body font-medium leading-5">
+        <nav aria-label={t.breadcrumb} className="flex min-w-0 items-center gap-2 text-body font-medium leading-5">
           <ClipboardCheck aria-hidden className="size-4 shrink-0 text-ink-muted" />
           <span className="hidden text-ink-muted @xl:inline">{title}</span>
           <span aria-hidden className="hidden text-ink-faint @xl:inline">
@@ -361,13 +602,13 @@ export function TaskTable({
           </Heading>
           <DropdownMenu
             align="start"
-            aria-label="Page options"
+            aria-label={t.pageOptions}
             items={[
-              { id: "columns", label: columns === 2 ? "One column" : "Two columns", onSelect: () => setColumns(columns === 2 ? 1 : 2) },
-              { id: "reset", label: "Reset filters", onSelect: reset },
+              { id: "columns", label: columns === 2 ? t.oneColumn : t.twoColumns, onSelect: () => setColumns(columns === 2 ? 1 : 2) },
+              { id: "reset", label: t.resetFilters, onSelect: reset },
             ]}
             trigger={
-              <IconButton aria-label="Page options" size="xs" variant="ghost">
+              <IconButton aria-label={t.pageOptions} size="xs" variant="ghost">
                 <MoreHorizontal />
               </IconButton>
             }
@@ -384,8 +625,9 @@ export function TaskTable({
             ref={search}
             type="search"
             size="sm"
-            aria-label="Search tasks"
-            placeholder="Search tasks…"
+            aria-label={t.search}
+            placeholder={t.searchPlaceholder}
+            labels={t.input}
             value={query}
             onValueChange={setQuery}
             clearable
@@ -399,32 +641,32 @@ export function TaskTable({
       </header>
 
       <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-line-soft px-4 pt-1 @5xl:flex-nowrap">
-        <Tabs label="Views" size="sm" value={view} onValueChange={(v) => setView(v as TaskTableView)} items={VIEWS.map((v) => ({ value: v.value, label: v.label, icon: v.icon }))} className="-mb-px min-w-0 flex-1" />
+        <Tabs label={t.viewTabs} size="sm" value={view} onValueChange={(v) => setView(v as TaskTableView)} items={VIEWS.map((v) => ({ value: v.value, label: t.views[v.value], icon: v.icon }))} className="-mb-px min-w-0 flex-1" />
         <div className="flex w-full flex-wrap items-center gap-1.5 pb-2 @5xl:w-auto">
-          <Tooltip content="Only my tasks">
-            <IconButton aria-label="Only my tasks" aria-pressed={mine} size="sm" variant={mine ? "soft" : "outline"} disabled={!currentUserId} onClick={() => setMine(!mine)}>
+          <Tooltip content={t.onlyMine}>
+            <IconButton aria-label={t.onlyMine} aria-pressed={mine} size="sm" variant={mine ? "soft" : "outline"} disabled={!currentUserId} onClick={() => setMine(!mine)}>
               <CircleUser />
             </IconButton>
           </Tooltip>
-          <Tooltip content={hideDone ? "Show completed" : "Hide completed"}>
-            <IconButton aria-label="Hide completed" aria-pressed={hideDone} size="sm" variant={hideDone ? "soft" : "outline"} onClick={() => setHideDone(!hideDone)}>
+          <Tooltip content={hideDone ? t.showCompleted : t.hideCompleted}>
+            <IconButton aria-label={t.hideCompleted} aria-pressed={hideDone} size="sm" variant={hideDone ? "soft" : "outline"} onClick={() => setHideDone(!hideDone)}>
               <EyeOff />
             </IconButton>
           </Tooltip>
           <DropdownMenu
             align="end"
-            aria-label="Filter"
+            aria-label={t.filter}
             items={filterEntries}
             trigger={
-              <Button variant="outline" size="sm" leadingIcon={<SlidersHorizontal />} aria-label={filterCount ? `Filter, ${filterCount} active` : "Filter"}>
-                <span className="hidden @xl:inline">{filterCount ? `Filter (${filterCount})` : "Filter"}</span>
+              <Button variant="outline" size="sm" leadingIcon={<SlidersHorizontal />} aria-label={filterCount ? fillLabel(t.filterActive, { count: num(filterCount) }) : t.filter}>
+                <span className="hidden @xl:inline">{filterCount ? fillLabel(t.filterCount, { count: num(filterCount) }) : t.filter}</span>
               </Button>
             }
           />
-          <TaskTableSortMenu sort={sort} setSort={setSort} trigger="button" />
+          <TaskTableSortMenu sort={sort} setSort={setSort} trigger="button" t={t} />
           {onTaskAdd && (
             <Button variant="primary" size="sm" leadingIcon={<CirclePlus />} onClick={onTaskAdd} className="ms-auto @5xl:ms-0">
-              Add task
+              {t.addTask}
             </Button>
           )}
         </div>
@@ -432,29 +674,29 @@ export function TaskTable({
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-5 pt-4">{body}</div>
       <span role="status" aria-live="polite" className="sr-only">
-        {`${rows.length} ${rows.length === 1 ? "task" : "tasks"}`}
+        {t.taskCount(rows.length)}
       </span>
     </section>
   );
 }
 
-function TaskTableSortMenu({ sort, setSort, trigger }: { sort: TaskTableSort; setSort: (sort: TaskTableSort) => void; trigger: "button" | "icon" }) {
+function TaskTableSortMenu({ sort, setSort, trigger, t }: { sort: TaskTableSort; setSort: (sort: TaskTableSort) => void; trigger: "button" | "icon"; t: TaskTableWordLabels }) {
   return (
     <DropdownMenu
       align="end"
-      aria-label="Sort"
+      aria-label={t.sort}
       items={[
-        { type: "radio", id: "key", label: "Sort by", value: sort.key, onValueChange: (key) => setSort({ ...sort, key: key as TaskTableSortKey }), options: (Object.keys(SORT_LABELS) as TaskTableSortKey[]).map((key) => ({ value: key, label: SORT_LABELS[key] })) },
+        { type: "radio", id: "key", label: t.sortBy, value: sort.key, onValueChange: (key) => setSort({ ...sort, key: key as TaskTableSortKey }), options: SORT_KEYS.map((key) => ({ value: key, label: t.sortKeys[key] })) },
         { type: "separator", id: "sep" },
-        { type: "radio", id: "direction", label: "Order", value: sort.direction, onValueChange: (direction) => setSort({ ...sort, direction: direction as TaskTableSort["direction"] }), options: [{ value: "asc", label: "Ascending" }, { value: "desc", label: "Descending" }] },
+        { type: "radio", id: "direction", label: t.order, value: sort.direction, onValueChange: (direction) => setSort({ ...sort, direction: direction as TaskTableSort["direction"] }), options: [{ value: "asc", label: t.ascending }, { value: "desc", label: t.descending }] },
       ]}
       trigger={
         trigger === "button" ? (
-          <Button variant="outline" size="sm" leadingIcon={<ArrowUpDown />} aria-label={`Sort by ${SORT_LABELS[sort.key].toLowerCase()}`}>
-            <span className="hidden @xl:inline">Sort</span>
+          <Button variant="outline" size="sm" leadingIcon={<ArrowUpDown />} aria-label={t.sortByKey(t.sortKeys[sort.key])}>
+            <span className="hidden @xl:inline">{t.sort}</span>
           </Button>
         ) : (
-          <IconButton aria-label={`Sort by ${SORT_LABELS[sort.key].toLowerCase()}`} size="xs" variant="ghost">
+          <IconButton aria-label={t.sortByKey(t.sortKeys[sort.key])} size="xs" variant="ghost">
             <ArrowDownWideNarrow />
           </IconButton>
         )
@@ -471,7 +713,8 @@ interface Group {
 }
 
 function groupRows(rows: TaskTableRow[], by: TaskTableGroupBy, context: Context): Group[] {
-  if (by === "none") return [{ key: "all", name: "All tasks", icon: <Hash aria-hidden className="size-4 text-ink-muted" />, rows }];
+  const { t } = context;
+  if (by === "none") return [{ key: "all", name: t.allTasks, icon: <Hash aria-hidden className="size-4 text-ink-muted" />, rows }];
   const map = new Map<string, TaskTableRow[]>();
   for (const row of rows) {
     const key = (by === "label" ? row.label : by === "assignee" ? row.assignee : by === "status" ? row.status : by === "priority" ? row.priority : row.parent) ?? "";
@@ -482,14 +725,14 @@ function groupRows(rows: TaskTableRow[], by: TaskTableGroupBy, context: Context)
   const order = [...known.filter((key) => map.has(key)), ...[...map.keys()].filter((key) => key && !known.includes(key)).sort((a, b) => a.localeCompare(b)), ...(map.has("") ? [""] : [])];
   return order.map((key) => {
     const rows = map.get(key)!;
-    if (by === "label") return { key: key || "none", name: context.labels.get(key)?.name ?? (key || "No label"), icon: <Hash aria-hidden className="size-4 text-ink-muted" />, rows };
+    if (by === "label") return { key: key || "none", name: context.labels.get(key)?.name ?? (key || t.noLabel), icon: <Hash aria-hidden className="size-4 text-ink-muted" />, rows };
     if (by === "assignee") {
       const person = context.people.get(key);
-      return { key: key || "none", name: person?.name ?? (key || "Unassigned"), icon: person ? <Avatar name={person.name} src={person.avatar} size="xs" /> : <User aria-hidden className="size-4 text-ink-muted" />, rows };
+      return { key: key || "none", name: person?.name ?? (key || t.unassigned), icon: person ? <Avatar name={person.name} src={person.avatar} size="xs" /> : <User aria-hidden className="size-4 text-ink-muted" />, rows };
     }
-    if (by === "status") return { key, name: STATUS_LABELS[key as WorkflowStatus], icon: <StatusIcon status={key as WorkflowStatus} label={null} />, rows };
-    if (by === "priority") return { key, name: PRIORITY_LABELS[key as Priority], icon: <PriorityIcon priority={key as Priority} label={null} />, rows };
-    return { key: key || "none", name: key || "No parent", icon: <List aria-hidden className="size-4 text-ink-muted" />, rows };
+    if (by === "status") return { key, name: t.statuses[key as WorkflowStatus], icon: <StatusIcon status={key as WorkflowStatus} label={null} />, rows };
+    if (by === "priority") return { key, name: t.priorities[key as Priority], icon: <PriorityIcon priority={key as Priority} label={null} />, rows };
+    return { key: key || "none", name: key || t.noParent, icon: <List aria-hidden className="size-4 text-ink-muted" />, rows };
   });
 }
 
@@ -503,6 +746,9 @@ function TaskTablePanel({ title, mark, visibility, tasks, defaultGroupBy, contex
   const groups = groupRows(visible, groupBy, context);
   const Heading = `h${context.level + 1}` as "h3";
   const person = assignee ? context.people.get(assignee) : undefined;
+  const { t } = context;
+  const filterLabel = fillLabel(t.filterByAssignee, { panel: title });
+  const optionsLabel = fillLabel(t.panelOptions, { panel: title });
   const toggle = (key: string) =>
     setCollapsed((set) => {
       const next = new Set(set);
@@ -518,19 +764,19 @@ function TaskTablePanel({ title, mark, visibility, tasks, defaultGroupBy, contex
         <Heading id={`${id}-title`} className="truncate text-body font-semibold leading-5 text-ink">
           {title}
         </Heading>
-        {visibility === "public" ? <Globe role="img" aria-label="Public" className="size-4 shrink-0 text-ink-muted" /> : visibility === "private" ? <Lock role="img" aria-label="Private" className="size-4 shrink-0 text-ink-muted" /> : null}
+        {visibility === "public" ? <Globe role="img" aria-label={t.public} className="size-4 shrink-0 text-ink-muted" /> : visibility === "private" ? <Lock role="img" aria-label={t.private} className="size-4 shrink-0 text-ink-muted" /> : null}
         <Badge size="sm" className="tabular-nums">
-          {visible.length}
+          {formatNumber(visible.length, context.locale, true)}
         </Badge>
         <div className="ms-auto flex items-center gap-0.5">
-          <TaskTableSortMenu sort={context.sort} setSort={context.setSort} trigger="icon" />
+          <TaskTableSortMenu sort={context.sort} setSort={context.setSort} trigger="icon" t={t} />
           {context.people.size > 0 && (
             <DropdownMenu
               align="end"
-              aria-label={`Filter ${title} by assignee`}
-              items={[{ type: "radio", id: "assignee", value: assignee, onValueChange: setAssignee, options: [{ value: "", label: "Everyone" }, ...[...context.people.values()].map((p) => ({ value: p.id, label: p.name, icon: <Avatar name={p.name} src={p.avatar} size="xs" /> }))] }]}
+              aria-label={filterLabel}
+              items={[{ type: "radio", id: "assignee", value: assignee, onValueChange: setAssignee, options: [{ value: "", label: t.everyone }, ...[...context.people.values()].map((p) => ({ value: p.id, label: p.name, icon: <Avatar name={p.name} src={p.avatar} size="xs" /> }))] }]}
               trigger={
-                <IconButton aria-label={person ? `Assignee: ${person.name}` : `Filter ${title} by assignee`} size="xs" variant={person ? "soft" : "ghost"}>
+                <IconButton aria-label={person ? fillLabel(t.assigneeIs, { name: person.name }) : filterLabel} size="xs" variant={person ? "soft" : "ghost"}>
                   {person ? <Avatar name={person.name} src={person.avatar} size="xs" /> : <User />}
                 </IconButton>
               }
@@ -538,15 +784,15 @@ function TaskTablePanel({ title, mark, visibility, tasks, defaultGroupBy, contex
           )}
           <DropdownMenu
             align="end"
-            aria-label={`${title} options`}
+            aria-label={optionsLabel}
             items={[
-              { id: "expand", label: "Expand all groups", onSelect: () => setCollapsed(new Set()) },
-              { id: "collapse", label: "Collapse all groups", onSelect: () => setCollapsed(new Set(groups.map((g) => g.key))) },
+              { id: "expand", label: t.expandAll, onSelect: () => setCollapsed(new Set()) },
+              { id: "collapse", label: t.collapseAll, onSelect: () => setCollapsed(new Set(groups.map((g) => g.key))) },
               { type: "separator", id: "sep" },
-              { type: "checkbox", id: "done", label: "Show completed", checked: showDone, onCheckedChange: setShowDone },
+              { type: "checkbox", id: "done", label: t.showCompleted, checked: showDone, onCheckedChange: setShowDone },
             ]}
             trigger={
-              <IconButton aria-label={`${title} options`} size="xs" variant="ghost">
+              <IconButton aria-label={optionsLabel} size="xs" variant="ghost">
                 <MoreHorizontal />
               </IconButton>
             }
@@ -555,14 +801,14 @@ function TaskTablePanel({ title, mark, visibility, tasks, defaultGroupBy, contex
       </div>
       <div className="flex min-h-11 items-center gap-2 overflow-x-auto border-b border-line-soft bg-inset px-4 py-1.5 [scrollbar-width:none]">
         <span id={`${id}-group`} className="shrink-0 text-caption font-medium text-ink-muted">
-          Group by
+          {t.groupBy}
         </span>
         <SegmentedControl
           size="sm"
           aria-labelledby={`${id}-group`}
           value={groupBy}
           onValueChange={(v) => setGroupBy(v as TaskTableGroupBy)}
-          options={(Object.keys(GROUP_LABELS) as TaskTableGroupBy[]).map((key) => ({ value: key, label: GROUP_LABELS[key] }))}
+          options={GROUP_KEYS.map((key) => ({ value: key, label: t.groupKeys[key] }))}
         />
       </div>
       {groups.length && visible.length ? groups.map((group) => <TaskTableGroup key={group.key} group={group} collapsed={collapsed.has(group.key)} onToggle={() => toggle(group.key)} context={context} />) : <div className="p-4">{empty}</div>}
@@ -579,22 +825,23 @@ function TaskTableGroup({ group, collapsed, onToggle, context }: { group: Group;
   const ordered = reversed ? [...group.rows].reverse() : group.rows;
   const shown = ordered.slice((current - 1) * context.pageSize, current * context.pageSize);
   const Heading = `h${context.level + 2}` as "h4";
+  const { t } = context;
   return (
     <div className="border-b border-line-soft last:border-b-0">
       <div className="flex h-11 items-center gap-2.5 ps-5 pe-3">
         <span className="grid size-5 shrink-0 place-items-center">{group.icon}</span>
         <Heading className="truncate text-caption font-medium uppercase leading-4 tracking-[0.02em] text-ink-muted">{group.name}</Heading>
         <Badge size="sm" className="tabular-nums">
-          {group.rows.length}
+          {formatNumber(group.rows.length, context.locale, true)}
         </Badge>
         <div className="ms-auto flex items-center gap-0.5">
-          <Tooltip content={collapsed ? "Show tasks" : "Hide tasks"}>
-            <IconButton aria-label={`${group.name} tasks`} aria-expanded={!collapsed} aria-controls={collapsed ? undefined : `${id}-list`} size="xs" variant={collapsed ? "soft" : "ghost"} onClick={onToggle}>
+          <Tooltip content={collapsed ? t.showTasks : t.hideTasks}>
+            <IconButton aria-label={fillLabel(t.groupTasks, { group: group.name })} aria-expanded={!collapsed} aria-controls={collapsed ? undefined : `${id}-list`} size="xs" variant={collapsed ? "soft" : "ghost"} onClick={onToggle}>
               <EyeOff />
             </IconButton>
           </Tooltip>
-          <Tooltip content={reversed ? "Restore order" : "Reverse order"}>
-            <IconButton aria-label={`Reverse ${group.name} order`} aria-pressed={reversed} size="xs" variant={reversed ? "soft" : "ghost"} onClick={() => setReversed(!reversed)}>
+          <Tooltip content={reversed ? t.restoreOrder : t.reverseOrder}>
+            <IconButton aria-label={fillLabel(t.reverseGroup, { group: group.name })} aria-pressed={reversed} size="xs" variant={reversed ? "soft" : "ghost"} onClick={() => setReversed(!reversed)}>
               <ArrowDownWideNarrow className={reversed ? "rotate-180" : ""} />
             </IconButton>
           </Tooltip>
@@ -609,7 +856,7 @@ function TaskTableGroup({ group, collapsed, onToggle, context }: { group: Group;
               </li>
             ))}
           </ul>
-          {pages > 1 && <Pagination variant="compact" total={group.rows.length} page={current} onPageChange={setPage} pageSize={context.pageSize} pageSizes={[]} showRange aria-label={`${group.name} pages`} className="mt-2 ps-2" />}
+          {pages > 1 && <Pagination variant="compact" total={group.rows.length} page={current} onPageChange={setPage} pageSize={context.pageSize} pageSizes={[]} showRange aria-label={fillLabel(t.groupPages, { group: group.name })} locale={context.locale} labels={t.pagination} className="mt-2 ps-2" />}
         </div>
       )}
     </div>
@@ -620,6 +867,7 @@ function TaskTableTaskRow({ row, context }: { row: TaskTableRow; context: Contex
   const person = row.assignee ? context.people.get(row.assignee) : undefined;
   const label = row.label ? context.labels.get(row.label) : undefined;
   const current = context.active === row.id;
+  const { t } = context;
   return (
     <button
       type="button"
@@ -627,14 +875,14 @@ function TaskTableTaskRow({ row, context }: { row: TaskTableRow; context: Contex
       onClick={() => context.open(row)}
       className={`flex h-10 w-full min-w-0 items-center gap-2.5 rounded-control bg-panel ps-3 pe-2.5 text-start ring-1 transition-colors ${current ? "bg-tint ring-line" : "ring-line-soft hover:bg-inset"} ${focusRing}`}
     >
-      <StatusIcon status={row.status} size={14} />
-      <PriorityIcon priority={row.priority} size={14} />
+      <StatusIcon status={row.status} size={14} label={fillLabel(t.statusIcon, { status: t.statuses[row.status] })} />
+      <PriorityIcon priority={row.priority} size={14} label={row.priority === "none" ? t.priorities.none : fillLabel(t.priorityIcon, { priority: t.priorities[row.priority] })} />
       <span className="ms-1 min-w-0 truncate text-body font-medium leading-5 text-ink">{row.title}</span>
       {row.subtasks ? (
         <span className="hidden shrink-0 items-center gap-1 text-caption tabular-nums text-ink-muted @xl:flex">
           <List aria-hidden className="size-3" />
-          {row.subtasks}
-          <span className="sr-only">subtasks</span>
+          {formatNumber(row.subtasks, context.locale, true)}
+          <span className="sr-only">{t.subtasks}</span>
         </span>
       ) : null}
       <span className="ms-auto flex shrink-0 items-center gap-3 ps-3">
@@ -647,8 +895,8 @@ function TaskTableTaskRow({ row, context }: { row: TaskTableRow; context: Contex
           </span>
         )}
         <span className="w-12 text-end text-label tabular-nums text-ink-muted">
-          <span className="sr-only">Due </span>
-          {shortDate(row.due)}
+          <span className="sr-only">{t.dueBefore}</span>
+          {shortDate(row.due, context.locale)}
         </span>
         {person && <Avatar name={person.name} src={person.avatar} size="xs" />}
       </span>
@@ -664,12 +912,13 @@ function TaskTableGrid({ rows, projects, context, pageSize, empty }: { rows: Tas
   const shown = rows.slice((current - 1) * size, current * size);
   const projectIndex = new Map(projects.map((p, i) => [p.id, i]));
   const projectName = new Map(projects.map((p) => [p.id, p.name]));
+  const { t, locale } = context;
 
   if (!rows.length) return <>{empty}</>;
   const columns: DataTableColumn<TaskTableRow>[] = [
     {
       key: "title",
-      header: "Task",
+      header: t.task,
       sortable: true,
       width: "34%",
       cell: (row) => (
@@ -678,8 +927,8 @@ function TaskTableGrid({ rows, projects, context, pageSize, empty }: { rows: Tas
           {row.subtasks ? (
             <span className="flex shrink-0 items-center gap-1 text-caption font-normal tabular-nums text-ink-muted">
               <List aria-hidden className="size-3" />
-              {row.subtasks}
-              <span className="sr-only">subtasks</span>
+              {formatNumber(row.subtasks, locale, true)}
+              <span className="sr-only">{t.subtasks}</span>
             </span>
           ) : null}
         </span>
@@ -687,7 +936,7 @@ function TaskTableGrid({ rows, projects, context, pageSize, empty }: { rows: Tas
     },
     {
       key: "project",
-      header: "Project",
+      header: t.project,
       hideBelow: 900,
       cell: (row) => (
         <span className="flex min-w-0 items-center gap-2 text-ink-muted">
@@ -698,30 +947,30 @@ function TaskTableGrid({ rows, projects, context, pageSize, empty }: { rows: Tas
     },
     {
       key: "status",
-      header: "Status",
+      header: t.status,
       sortable: true,
       cell: (row) => (
         <span className="flex items-center gap-2 text-ink-muted">
           <StatusIcon status={row.status} size={14} label={null} />
-          {STATUS_LABELS[row.status]}
+          {t.statuses[row.status]}
         </span>
       ),
     },
     {
       key: "priority",
-      header: "Priority",
+      header: t.priority,
       sortable: true,
       hideBelow: 700,
       cell: (row) => (
         <span className="flex items-center gap-2 text-ink-muted">
           <PriorityIcon priority={row.priority} size={14} label={null} />
-          {PRIORITY_LABELS[row.priority]}
+          {t.priorities[row.priority]}
         </span>
       ),
     },
     {
       key: "label",
-      header: "Label",
+      header: t.label,
       hideBelow: 1000,
       cell: (row) => {
         const label = row.label ? context.labels.get(row.label) : undefined;
@@ -734,10 +983,10 @@ function TaskTableGrid({ rows, projects, context, pageSize, empty }: { rows: Tas
         );
       },
     },
-    { key: "due", header: "Due", sortable: true, cell: (row) => <span className="tabular-nums text-ink-muted">{shortDate(row.due)}</span> },
+    { key: "due", header: t.due, sortable: true, cell: (row) => <span className="tabular-nums text-ink-muted">{shortDate(row.due, locale)}</span> },
     {
       key: "assignee",
-      header: "Assignee",
+      header: t.assignee,
       hideBelow: 800,
       cell: (row) => {
         const person = row.assignee ? context.people.get(row.assignee) : undefined;
@@ -754,7 +1003,7 @@ function TaskTableGrid({ rows, projects, context, pageSize, empty }: { rows: Tas
   ];
   return (
     <DataTable
-      label="Tasks"
+      label={t.table}
       rows={shown}
       columns={columns}
       rowKey={(row) => row.id}
@@ -763,8 +1012,25 @@ function TaskTableGrid({ rows, projects, context, pageSize, empty }: { rows: Tas
       onSortChange={(next) => context.setSort(next ? (next as TaskTableSort) : { key: context.sort.key, direction: "asc" })}
       onRowActivate={context.open}
       density="compact"
+      locale={locale}
+      labels={t.dataTable}
       className="ring-1 ring-line-soft"
-      footer={<Pagination total={rows.length} page={current} onPageChange={setPage} pageSize={size} onPageSizeChange={(n) => (setSize(n), setPage(1))} pageSizes={[10, 20, 50]} showRange itemLabel="tasks" siblings={1} aria-label="Task pages" />}
+      footer={
+        <Pagination
+          total={rows.length}
+          page={current}
+          onPageChange={setPage}
+          pageSize={size}
+          onPageSizeChange={(n) => (setSize(n), setPage(1))}
+          pageSizes={[10, 20, 50]}
+          showRange
+          itemLabel={t.items}
+          siblings={1}
+          aria-label={t.tablePages}
+          locale={locale}
+          labels={t.pagination}
+        />
+      }
     />
   );
 }

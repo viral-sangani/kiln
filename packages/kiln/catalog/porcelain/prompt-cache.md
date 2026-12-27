@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · original Kiln work
 This month's net savings from prompt caching, the requests and input tokens it served, and the reads and writes behind it.
 
 ```tsx
-import { PromptCache } from "@kiln/ui/porcelain/blocks";
+import { PromptCache } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: LLM costs, token usage, prompt caching, AI spend, savings, cache hit rate.
@@ -13,7 +13,7 @@ Search words: LLM costs, token usage, prompt caching, AI spend, savings, cache h
 ## Example
 
 ```tsx
-import { PromptCache } from "@kiln/ui/porcelain/blocks";
+import { PromptCache } from "@kilnui/react/porcelain/blocks";
 
 export default function PromptCacheExample() {
   return (
@@ -39,7 +39,7 @@ export default function PromptCacheExample() {
 `PromptCache(props: PromptCacheProps)`. Defaults: `comparison = "vs last month"`, `currency = "USD"`, `locale = "en-US"`, `title = "Prompt cache"`, `headingLevel = 2`, `className = ""`.
 
 ```ts
-export interface PromptCacheProps {
+export interface PromptCacheProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** Saved by reading prompts from the cache instead of sending them in full, in `currency`. */
   savedOnReads: number;
   /** The extra spent writing prompts into the cache, in `currency`. */
@@ -61,8 +61,35 @@ export interface PromptCacheProps {
   title?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
-  className?: string;
+  /** Replaces the words the card writes itself, e.g. `{ netSavings: "Netto gespart" }`. */
+  labels?: Partial<PromptCacheLabels>;
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/prompt-cache.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/prompt-cache` in the playground.
+### Types
+
+```ts
+/** Every word the card writes itself, for translation. */
+export interface PromptCacheLabels {
+  /** Over the main figure: "Net savings". */
+  netSavings: string;
+  /** The first bar: "Requests that hit the cache". */
+  requestsHit: string;
+  /** The second bar: "Input tokens read from cache". */
+  tokensRead: string;
+  /** Each bar's value: "{share} · {cached} of {total}". */
+  share: string;
+  /** The first row underneath: "Cache reads". */
+  cacheReads: string;
+  /** The second row underneath: "Cache writes". */
+  cacheWrites: string;
+  /** A row's tokens: "{count} tokens". */
+  tokens: string;
+  /** What reads saved: "{amount} saved". */
+  saved: string;
+  /** What writes cost: "{amount} extra". */
+  extra: string;
+}
+```
+
+Live demo: https://kiln.sidemaxx.ing/blocks/prompt-cache. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/prompt-cache.tsx`.

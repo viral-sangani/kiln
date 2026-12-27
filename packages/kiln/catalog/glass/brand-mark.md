@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
 Shows a company or tool's logo from your own set, and a neutral letter tile when you haven't added one.
 
 ```tsx
-import { BrandLogoProvider, BrandMark, useBrandLogo, brandKey } from "@kiln/ui/glass";
+import { BrandLogoProvider, BrandMark, useBrandLogo } from "@kilnui/react/glass";
 ```
 
 Search words: logo, company logo, integration icon, app icon, brand, letter tile.
@@ -13,10 +13,10 @@ Search words: logo, company logo, integration icon, app icon, brand, letter tile
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Badge, BrandLogoProvider, BrandMark, Button } from "@kiln/ui/glass";
+import { Badge, BrandLogoProvider, BrandMark, Button } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */
@@ -113,7 +113,7 @@ export default function BrandMarkDemo() {
 `BrandMark(props: BrandMarkProps)`. Defaults: `size = 16`, `variant = "glyph"`, `round = false`, `decorative = true`, `className = ""`.
 
 ```ts
-export interface BrandMarkProps {
+export interface BrandMarkProps extends Omit<ComponentProps<"span">, "children"> {
   /** The brand, e.g. "Stripe". Also the accessible name when `decorative` is false. */
   name: string;
   /** Your logo for this brand. Overrides the provider. */
@@ -149,4 +149,4 @@ export type BrandLogoEntry = ReactNode | ((size: number) => ReactNode);
 export type BrandLogoMap = Record<string, BrandLogoEntry>;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/brand-mark.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/brand-mark` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/brand-mark. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/brand-mark.tsx`.

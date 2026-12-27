@@ -18,7 +18,8 @@ import { AnimatePresence, motion, useInView } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { compositionArea, compositionColumns, flowKeys, useFlowWidth } from "../../../../core/charts-flow.js";
+import { axisLabels, compositionArea, compositionColumns, flowKeys, useFlowWidth, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export interface CompositionChartSeries {
   /** The part's name, in the legend, the tooltip and the table, e.g. "Mobile". */
@@ -28,6 +29,36 @@ export interface CompositionChartSeries {
   /** Any CSS color, e.g. "var(--kiln-viz-3)". Defaults to the chart colours in order, then a neutral grey. */
   color?: string;
 }
+
+/** Every word Composition chart writes or reads out. `{name}`, `{from}` and the rest are filled in. */
+export const compositionChartLabels = {
+  /** The chart's name when it has no `title` or `label`. */
+  chart: "Composition chart",
+  /** Shown in place of the chart when there is nothing to stack. */
+  empty: "No data yet",
+  /** A period whose parts are not all known. */
+  missing: "No data",
+  /** A period whose parts are not all known, in what screen readers hear. */
+  incomplete: "no complete data",
+  /** Opens the summary read by screen readers. */
+  range: "{name}, {from} to {to}.",
+  /** The part whose share moved most, in the summary. */
+  change: "Largest change: {series}, from {from} to {to}.",
+  /** Names the crosshair, which screen readers announce as a slider. */
+  points: "{name}, period by period",
+  /** Read once the crosshair has focus. */
+  hint: "Use the arrow keys to read each period.",
+  /** Heads the periods in the data table. */
+  category: "Period",
+  /** In the tooltip, for a period whose parts are not all known. */
+  noComplete: "No complete data for this period",
+  /** Heads the legend while nothing is highlighted; `{category}` is the last period. */
+  latest: "Latest · {category}",
+  /** Names the legend's group of parts. */
+  parts: "{name}: parts",
+};
+
+export type CompositionChartLabels = typeof compositionChartLabels;
 
 export interface CompositionChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** The periods in order, e.g. ["Jul", "Aug", "Sep"]. */
@@ -62,10 +93,10 @@ export interface CompositionChartProps extends Omit<ComponentProps<"div">, "chil
   title?: string;
   /** Line under the title, e.g. "Share of visits · Last 12 months". */
   description?: string;
-  /** Locale for the default number and percent formats, e.g. "de-DE" (default "en-US"). */
+  /** Locale for the default number and percent formats, e.g. "de-DE" (default "en-US"). On a right-to-left page the heading, legend and tooltip follow the page; the plot keeps time running left to right. */
   locale?: string;
-  /** Shown in place of the chart when there is nothing to stack (default "No data yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ empty: "No journeys logged" }`. */
+  labels?: Partial<CompositionChartLabels>;
 }
 
 const NEUTRAL = "color-mix(in srgb, var(--kiln-ink) 36%, var(--kiln-panel))";
@@ -98,7 +129,7 @@ export function CompositionChart({
   title,
   description,
   locale = "en-US",
-  emptyLabel = "No data yet",
+  labels,
   className = "",
   ...rest
 }: CompositionChartProps) {
@@ -109,10 +140,12 @@ export function CompositionChart({
   const grown = reduce || inView;
   const fmt = useMemo(() => format ?? ((v: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(v)), [format, locale]);
   const pct = useMemo(() => {
-    const f = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-    return (v: number) => `${f.format(v)}%`;
+    const f = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1, minimumFractionDigits: 1 });
+    return (v: number) => f.format(v / 100);
   }, [locale]);
-  const name = label ?? title ?? "Composition chart";
+  const tick = useMemo(() => new Intl.NumberFormat(locale, { style: "percent" }), [locale]);
+  const text = { ...compositionChartLabels, ...labels };
+  const name = label ?? title ?? text.chart;
   const n = categories.length;
   const last = n - 1;
   const keys = flowKeys(series.map((s) => s.name));
@@ -123,6 +156,7 @@ export function CompositionChart({
   const [rawActive, setActiveRaw] = useControllableState<number | null>(activeProp, defaultActive, onActiveChange);
   const active = !empty && rawActive !== null && rawActive >= 0 && rawActive < n ? rawActive : null;
   const setActive = (i: number | null) => setActiveRaw(i);
+  useClearOnTapAway(boxRef, rawActive !== null, () => setActive(null));
   const [rawHighlight, setHighlight] = useControllableState<string | null>(highlightProp, defaultHighlight, onHighlightChange);
   const pinned = series.some((s) => s.name === rawHighlight) ? rawHighlight : null;
   const [hovered, setHovered] = useState<string | null>(null);
@@ -140,25 +174,24 @@ export function CompositionChart({
   const barW = Math.min(band * 0.72, 56);
   const cx = (i: number) => AXIS + (i + 0.5) * band;
   const y = (p: number) => TOP + (1 - p / 100) * height;
-  const room = Math.max(2, Math.floor(plotW / 56));
-  const stride = Math.max(1, Math.ceil(n / room));
+  const { stride, fit: fitLabel } = axisLabels(categories, plotW, 56);
   const labelled = new Set(categories.map((_, i) => i).filter((i) => (last - i) % stride === 0));
 
   const periodText = (i: number) => {
     const c = columns[i];
-    if (!c?.valid) return `${categoryLabel(categories[i], i)}: no complete data`;
+    if (!c?.valid) return `${categoryLabel(categories[i], i)}: ${text.incomplete}`;
     return `${categoryLabel(categories[i], i)}: ${series.map((s, k) => `${s.name} ${pct(c.shares[k])} (${fmt(s.values[i] as number)})`).join(", ")}`;
   };
   const summary = (() => {
-    if (empty) return `${name}. ${emptyLabel}.`;
+    if (empty) return `${name}. ${text.empty}.`;
     const valid = columns.map((c, i) => (c.valid ? i : -1)).filter((i) => i >= 0);
     const a = valid[0];
     const b = valid[valid.length - 1];
     const latest = series.map((s, k) => `${s.name} ${pct(columns[b].shares[k])}`).join(", ");
     const swings = series.map((s, k) => ({ s, d: columns[b].shares[k] - columns[a].shares[k], k })).sort((p, q) => Math.abs(q.d) - Math.abs(p.d));
     const big = swings[0];
-    const change = a !== b && big && Math.abs(big.d) >= 0.05 ? ` Largest change: ${big.s.name}, from ${pct(columns[a].shares[big.k])} to ${pct(columns[b].shares[big.k])}.` : "";
-    return `${name}, ${categoryLabel(categories[0], 0)} to ${categoryLabel(categories[last], last)}. ${categoryLabel(categories[b], b)}: ${latest}.${change}`;
+    const change = a !== b && big && Math.abs(big.d) >= 0.05 ? ` ${fillLabel(text.change, { series: big.s.name, from: pct(columns[a].shares[big.k]), to: pct(columns[b].shares[big.k]) })}` : "";
+    return `${fillLabel(text.range, { name, from: categoryLabel(categories[0], 0), to: categoryLabel(categories[last], last) })} ${categoryLabel(categories[b], b)}: ${latest}.${change}`;
   })();
 
   const indexAt = (e: PointerEvent<HTMLDivElement>) => {
@@ -218,7 +251,7 @@ export function CompositionChart({
             <g key={t}>
               <line x1={AXIS} x2={AXIS + plotW} y1={r1(y(t)) + 0.5} y2={r1(y(t)) + 0.5} stroke={t === 0 ? "var(--kiln-rail-strong)" : "var(--kiln-line)"} />
               <text x={AXIS - 8} y={y(t)} textAnchor="end" dominantBaseline="central" className="fill-ink-muted text-caption tabular-nums">
-                {t}%
+                {tick.format(t / 100)}
               </text>
             </g>
           ))}
@@ -270,7 +303,7 @@ export function CompositionChart({
           {categories.map((c, i) =>
             labelled.has(i) ? (
               <text key={`${c}-${i}`} x={cx(i)} y={TOP + height + 18} textAnchor="middle" className={`text-caption ${active === i ? "fill-ink font-medium" : "fill-ink-muted"}`}>
-                {c}
+                {fitLabel(c)}
               </text>
             ) : null,
           )}
@@ -292,7 +325,7 @@ export function CompositionChart({
             <div
               role="slider"
               tabIndex={0}
-              aria-label={`${name}, period by period`}
+              aria-label={fillLabel(text.points, { name })}
               aria-orientation="horizontal"
               aria-valuemin={1}
               aria-valuemax={n}
@@ -304,6 +337,7 @@ export function CompositionChart({
                 if (e.pointerType === "mouse" || e.buttons) setActive(indexAt(e));
               }}
               onPointerLeave={(e) => {
+                if (e.pointerType !== "mouse") return;
                 if (e.currentTarget !== document.activeElement || !e.currentTarget.matches(":focus-visible")) setActive(null);
               }}
               onKeyDown={onKeyDown}
@@ -315,13 +349,13 @@ export function CompositionChart({
               style={{ left: AXIS - 4, top: TOP - 4, width: plotW + 8, height: height + 8 }}
             />
             <span id={`${uid}-hint`} className="sr-only">
-              Use the arrow keys to read each period.
+              {text.hint}
             </span>
           </>
         )}
         {empty && (
           <p aria-hidden className="absolute grid place-items-center text-label leading-5 text-ink-muted" style={{ left: AXIS, top: TOP, width: plotW, height }}>
-            {emptyLabel}
+            {text.empty}
           </p>
         )}
 
@@ -346,12 +380,12 @@ export function CompositionChart({
                       <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: colors[k] }} />
                       <span className="min-w-0 flex-1 truncate text-on-contrast">{series[k].name}</span>
                       <span className={`shrink-0 tabular-nums ${muted}`}>{fmt(series[k].values[active] as number)}</span>
-                      <span className="w-12 shrink-0 text-right font-medium tabular-nums text-on-contrast">{pct(columns[active].shares[k])}</span>
+                      <span className="w-12 shrink-0 text-end font-medium tabular-nums text-on-contrast">{pct(columns[active].shares[k])}</span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="mt-1 text-caption leading-4 text-on-contrast">No complete data for this period</p>
+                <p className="mt-1 text-caption leading-4 text-on-contrast">{text.noComplete}</p>
               )}
             </motion.div>
           )}
@@ -361,9 +395,9 @@ export function CompositionChart({
       {legend && !empty && (
         <div className="flex min-w-0 flex-col gap-1.5">
           <p className="text-caption leading-4 text-ink-muted">
-            {active === null ? `Latest · ${categoryLabel(categories[shownAt], shownAt)}` : categoryLabel(categories[shownAt], shownAt)}
+            {active === null ? fillLabel(text.latest, { category: categoryLabel(categories[shownAt], shownAt) }) : categoryLabel(categories[shownAt], shownAt)}
           </p>
-          <div role="group" aria-label={`${name}: parts`} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,120px),1fr))] gap-x-2 gap-y-1">
+          <div role="group" aria-label={fillLabel(text.parts, { name })} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,120px),1fr))] gap-x-2 gap-y-1">
             {series.map((s, k) => {
               const c = columns[shownAt];
               return (
@@ -371,7 +405,7 @@ export function CompositionChart({
                   key={keys[k]}
                   type="button"
                   aria-pressed={pinned === s.name}
-                  aria-label={`${s.name}: ${c?.valid ? pct(c.shares[k]) : "no data"}`}
+                  aria-label={`${s.name}: ${c?.valid ? pct(c.shares[k]) : text.missing}`}
                   onClick={() => setHighlight(pinned === s.name ? null : s.name)}
                   onPointerEnter={() => setHovered(s.name)}
                   onPointerLeave={() => setHovered(null)}
@@ -381,7 +415,7 @@ export function CompositionChart({
                       setHighlight(null);
                     }
                   }}
-                  className={`flex min-h-11 min-w-0 items-center gap-2.5 rounded-control-sm px-2 py-1 text-left transition-[opacity,background-color] duration-150 ${pinned === s.name ? "bg-tint" : "hover:bg-tint"} ${lit !== null && lit !== s.name ? "opacity-50" : ""} ${ring}`}
+                  className={`flex min-h-11 min-w-0 items-center gap-2.5 rounded-control-sm px-2 py-1 text-start transition-[opacity,background-color] duration-150 ${pinned === s.name ? "bg-tint" : "hover:bg-tint"} ${lit !== null && lit !== s.name ? "opacity-50" : ""} ${ring}`}
                 >
                   <span aria-hidden className="h-6 w-1 shrink-0 rounded-full" style={{ background: colors[k] }} />
                   <span className="grid min-w-0">
@@ -401,7 +435,7 @@ export function CompositionChart({
             <caption>{name}</caption>
             <thead>
               <tr>
-                <th scope="col">Period</th>
+                <th scope="col">{text.category}</th>
                 {series.map((s, k) => (
                   <th key={keys[k]} scope="col">
                     {s.name}
@@ -414,7 +448,7 @@ export function CompositionChart({
                 <tr key={`${c}-${i}`}>
                   <th scope="row">{categoryLabel(c, i)}</th>
                   {series.map((s, k) => (
-                    <td key={keys[k]}>{columns[i].valid ? `${fmt(s.values[i] as number)} (${pct(columns[i].shares[k])})` : "No data"}</td>
+                    <td key={keys[k]}>{columns[i].valid ? `${fmt(s.values[i] as number)} (${pct(columns[i].shares[k])})` : text.missing}</td>
                   ))}
                 </tr>
               ))}

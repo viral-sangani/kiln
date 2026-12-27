@@ -484,7 +484,7 @@ export function ImageCompare({
             onBlur={() => setQuiet(false)}
             className="pointer-events-auto absolute left-0 top-0 box-border grid size-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-line bg-float text-ink shadow-floating outline-none transition-[border-color,box-shadow] duration-150 after:absolute after:-inset-2 after:rounded-[inherit] group-hover/compare:border-rail-strong focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel data-[quiet]:ring-0 data-[quiet]:ring-offset-0"
           >
-            <motion.span aria-hidden style={{ rotate: theta }} className="flex items-center">
+            <motion.span aria-hidden dir="ltr" style={{ rotate: theta }} className="flex items-center">
               <motion.span initial={false} animate={{ x: dragging && !reduce ? -4 : 0 }} transition={morph} className="-mx-[2.5px] grid place-items-center">
                 <ChevronLeft className="size-4" strokeWidth={1.75} />
               </motion.span>

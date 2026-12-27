@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from UI Stacks (MIT)
 A slider that snaps to a few named levels, with a recommended stop and labelled ends.
 
 ```tsx
-import { StepSlider } from "@kiln/ui/glass";
+import { StepSlider } from "@kilnui/react/glass";
 ```
 
 Search words: slider, range, discrete slider, levels, snap points, setting strength.
@@ -13,10 +13,10 @@ Search words: slider, range, discrete slider, levels, snap points, setting stren
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { StepSlider, type StepSliderLevel } from "@kiln/ui/glass";
+import { StepSlider, type StepSliderLevel } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Step slider: how long AI meeting summaries run, with a preview of the chosen level. */
@@ -65,11 +65,14 @@ One level on a short ordered scale: stops on a rail, the fill and the level name
 `StepSlider(props: StepSliderProps)`. Defaults: `recommendedLabel = "Recommended"`, `disabled = false`, `className = ""`.
 
 ```ts
-export interface StepSliderProps {
+export interface StepSliderProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
   /** The levels from low to high. The kit draws 3 or 5; 2 to 7 fit. A plain string is both value and label. */
   levels: (string | StepSliderLevel)[];
+  /** Controlled level. */
   value?: string;
+  /** Starting level when uncontrolled; a form reset goes back to it. Defaults to the first. */
   defaultValue?: string;
+  /** Called with the new level's value and its position from 0. */
   onValueChange?: (value: string, index: number) => void;
   /** The setting's name, top left. */
   label?: ReactNode;
@@ -82,12 +85,16 @@ export interface StepSliderProps {
   recommended?: string;
   /** The tag next to the level name on the recommended stop. */
   recommendedLabel?: string;
+  /** Greys the slider out and ignores input; a disabled slider posts nothing. */
   disabled?: boolean;
-  /** Posts the value with a form through a hidden input. */
+  /** Posts the level's value under this name. */
   name?: string;
+  /** The id of the form to post with, when the slider sits outside it. */
+  form?: string;
+  /** Class for the root. */
   className?: string;
-  /** Names the slider when there is no label. */
-  "aria-label"?: string;
+  /** The words it writes itself, to translate them, e.g. `{ level: "Stufe", moreInfo: "Mehr dazu" }`. */
+  labels?: Partial<StepSliderLabels>;
 }
 ```
 
@@ -99,6 +106,16 @@ export interface StepSliderLevel {
   /** The level name in the readout, e.g. "Standard". */
   label: string;
 }
+
+/** Every word Step slider writes itself, besides `recommendedLabel`. */
+export interface StepSliderLabels {
+  /** Names the slider with no label or `aria-label`: "Level". */
+  level: string;
+  /** The value read out at the recommended level; `{recommended}` is `recommendedLabel` in lower case: "{level}, {recommended}". */
+  recommendedValue: string;
+  /** Names the help icon after the label: "More info". */
+  moreInfo: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/step-slider.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/step-slider` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/step-slider. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/step-slider.tsx`.

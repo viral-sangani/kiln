@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
 A list people can put in their own order by dragging or with the keyboard, and remove rows from.
 
 ```tsx
-import { SortableList } from "@kiln/ui/glass";
+import { SortableList } from "@kilnui/react/glass";
 ```
 
 Search words: drag and drop, reorder, sortable, draggable list, priority list, dnd.
@@ -13,30 +13,30 @@ Search words: drag and drop, reorder, sortable, draggable list, priority list, d
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, SortableList, type SortableListItem } from "@kiln/ui/glass";
-import { BadgeCheck, FileText, Handshake, Inbox, Trophy } from "lucide-react";
+import { Button, SortableList, type SortableListItem } from "@kilnui/react/glass";
+import { Flame, Flower2, Leaf, Scissors, Sprout } from "lucide-react";
 import { useState } from "react";
 
-// ─── Sortable list ──────────────────────────────────────────────────────────────────────────────
-const DEALS: Record<string, number> = { lead: 24, qualified: 16, proposal: 9, negotiation: 5, won: 3 };
+// ─── Sortable list: what the propagation house sows first this week ────────────────────────────
+const TRAYS: Record<string, number> = { peppers: 6, tomatoes: 14, foxgloves: 4, salvia: 9, sweetpeas: 8 };
 
-const stageIcon = { size: 18, strokeWidth: 1.5 } as const;
+const cropIcon = { size: 18, strokeWidth: 1.5 } as const;
 
-const STAGES: SortableListItem[] = [
-  { id: "lead", label: "Lead", description: "New sign-ups and inbound forms", leading: <Inbox {...stageIcon} />, trailing: "24 deals" },
-  { id: "qualified", label: "Qualified", description: "Budget and timeline confirmed", leading: <BadgeCheck {...stageIcon} />, trailing: "16 deals" },
-  { id: "proposal", label: "Proposal sent", description: "The quote is with the buyer", leading: <FileText {...stageIcon} />, trailing: "9 deals" },
-  { id: "negotiation", label: "Negotiation", description: "Terms and redlines", leading: <Handshake {...stageIcon} />, trailing: "5 deals" },
-  { id: "won", label: "Closed won", description: "Signed and handed to onboarding", leading: <Trophy {...stageIcon} />, trailing: "3 deals" },
+const CROPS: SortableListItem[] = [
+  { id: "peppers", label: "Jimmy Nardello peppers", description: "Slow to sprout; heat mat at 26 °C", leading: <Flame {...cropIcon} />, trailing: "6 trays" },
+  { id: "tomatoes", label: "Tomatoes, five varieties", description: "For the May plant sale", leading: <Sprout {...cropIcon} />, trailing: "14 trays" },
+  { id: "foxgloves", label: "Foxgloves", description: "Fine seed, sown on top", leading: <Flower2 {...cropIcon} />, trailing: "4 trays" },
+  { id: "salvia", label: "Salvia ‘Caradonna’", description: "Cuttings, not seed: bench 6", leading: <Scissors {...cropIcon} />, trailing: "9 trays" },
+  { id: "sweetpeas", label: "Sweet peas", description: "Root trainers, cold frame", leading: <Leaf {...cropIcon} />, trailing: "8 trays" },
 ];
 
 export default function SortableListDemo() {
-  const [stages, setStages] = useState(STAGES);
+  const [stages, setStages] = useState(CROPS);
   const [removed, setRemoved] = useState<{ item: SortableListItem; index: number } | null>(null);
-  const deals = stages.reduce((sum, s) => sum + DEALS[s.id], 0);
+  const trays = stages.reduce((sum, s) => sum + TRAYS[s.id], 0);
 
   const undo = () => {
     if (!removed) return;
@@ -47,13 +47,13 @@ export default function SortableListDemo() {
   return (
     <div className="flex w-full flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3 px-1">
-        <p className="text-body font-medium leading-5 text-ink">Pipeline stages</p>
+        <p className="text-body font-medium leading-5 text-ink">Sowing order, week 9</p>
         <p className="text-label leading-5 tabular-nums text-ink-muted">
-          {deals} deals in {stages.length} {stages.length === 1 ? "stage" : "stages"}
+          {trays} trays, {stages.length} {stages.length === 1 ? "crop" : "crops"}
         </p>
       </div>
       <SortableList
-        aria-label="Pipeline stages"
+        aria-label="Sowing order"
         items={stages}
         onItemsChange={setStages}
         removable
@@ -63,15 +63,15 @@ export default function SortableListDemo() {
       />
       <div className="flex min-h-7 items-center justify-between gap-3 px-1">
         <p role="status" className="text-label leading-5 text-ink-muted">
-          {removed ? `Removed ${removed.item.textValue ?? String(removed.item.label)}.` : "Drag a handle, or focus it and press Space to move a stage."}
+          {removed ? `Removed ${removed.item.textValue ?? String(removed.item.label)}.` : "Drag a handle, or focus it and press Space to move a crop."}
         </p>
         {removed ? (
           <Button size="xs" variant="secondary" onClick={undo}>
             Undo
           </Button>
         ) : (
-          stages.length < STAGES.length && (
-            <Button size="xs" variant="ghost" onClick={() => setStages(STAGES)}>
+          stages.length < CROPS.length && (
+            <Button size="xs" variant="ghost" onClick={() => setStages(CROPS)}>
               Reset
             </Button>
           )
@@ -86,10 +86,10 @@ export default function SortableListDemo() {
 
 ### SortableList
 
-`SortableList(props: SortableListProps)`. Defaults: `defaultItems = []`, `removable = false`, `numbered = false`, `size = "md"`, `disabled = false`, `"aria-label" = "Sortable list"`, `className = ""`.
+`SortableList(props: SortableListProps)`. Defaults: `defaultItems = []`, `removable = false`, `numbered = false`, `size = "md"`, `disabled = false`, `className = ""`.
 
 ```ts
-export interface SortableListProps {
+export interface SortableListProps extends Omit<ComponentProps<"div">, "children" | "defaultValue"> {
   items?: SortableListItem[];
   defaultItems?: SortableListItem[];
   /** Called with the new order after each move, and after a remove. */
@@ -102,10 +102,30 @@ export interface SortableListProps {
   numbered?: boolean;
   size?: SortableListSize;
   disabled?: boolean;
-  /** Names the list for screen readers, e.g. "Pipeline stages". */
+  /** Names the list for screen readers, e.g. "Sowing order". */
   "aria-label"?: string;
-  ref?: Ref<SortableListHandle>;
-  className?: string;
+  /** Lift, move, drop and cancel from your own code, e.g. `const list = useRef<SortableListActions>(null)`. */
+  actionsRef?: Ref<SortableListActions>;
+  /** Replace any built-in string, e.g. for another language. */
+  labels?: Partial<SortableListLabels>;
+}
+```
+
+### Also exported
+
+```ts
+/** Every string the list writes or announces. `{item}`, `{position}` and the rest are filled in. */
+const sortableListLabels = {
+  list: "Sortable list",
+  reorder: "Reorder {item}, position {position} of {count}",
+  remove: "Remove {item}",
+  hint: "Press Space to lift. Arrow keys move the row, Space drops it, Escape cancels.",
+  position: "position {position} of {count}",
+  lifted: "Lifted {item}, {position}. Arrow keys move it, Space drops it, Escape cancels.",
+  dropped: "Dropped {item} at {position}.",
+  cancelled: "Cancelled. {item} is back at {position}.",
+  removed: "Removed {item}. {count} left.",
+  dragging: "Dragging {item}.",
 }
 ```
 
@@ -126,7 +146,7 @@ export interface SortableListItem {
 }
 
 /** Drive the list from code, the same way the keyboard does (lift, move, drop). Focus is left where it is. */
-export interface SortableListHandle {
+export interface SortableListActions {
   lift: (id: string) => void;
   /** Moves the lifted row by this many places (−1 is up). */
   move: (by: number) => void;
@@ -136,6 +156,8 @@ export interface SortableListHandle {
 }
 
 export type SortableListSize = "sm" | "md";
+
+export type SortableListLabels = typeof sortableListLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/sortable-list.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/sortable-list` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/sortable-list. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/sortable-list.tsx`.

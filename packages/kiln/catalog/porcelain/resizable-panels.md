@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from Arc (MIT)
 Side-by-side panes with draggable, keyboard-operable dividers, minimum widths and panes that snap closed.
 
 ```tsx
-import { ResizablePanel, ResizablePanels } from "@kiln/ui/porcelain";
+import { ResizablePanel, ResizablePanels } from "@kilnui/react/porcelain";
 ```
 
 Search words: split pane, resizable, splitter, panel group, divider, react-resizable-panels, sidebar resize.
@@ -13,7 +13,7 @@ Search words: split pane, resizable, splitter, panel group, divider, react-resiz
 ## Example
 
 ```tsx
-import { ResizablePanel, ResizablePanels } from "@kiln/ui/porcelain";
+import { ResizablePanel, ResizablePanels } from "@kilnui/react/porcelain";
 import { Archive, Inbox, Send } from "lucide-react";
 
 /* Resizable panels: a mail layout with folders, a list and a reading pane that can collapse. */
@@ -110,7 +110,7 @@ code editor works. Dividers follow the pointer 1:1, resist past a pane's limits,
 Each divider is a focusable separator: arrows resize (Shift for bigger steps), Home and End jump to the limits, Enter
 hides or restores a collapsible pane, Escape during a drag puts it back, and a double-click resets the layout.
 
-`ResizablePanels(props: ResizablePanelsProps)`. Defaults: `className = ""`.
+`ResizablePanels(props: ResizablePanelsProps)`. Defaults: `className = ""`, `locale = "en-US"`.
 
 ```ts
 export interface ResizablePanelsProps {
@@ -122,7 +122,21 @@ export interface ResizablePanelsProps {
   onLayoutChange?: (sizes: number[]) => void;
   /** Classes for the group, e.g. a height: the group needs a definite height. */
   className?: string;
+  /** The locale the dividers' percents are read in, e.g. "de-DE". Default "en-US", so a page built on a server matches. */
+  locale?: string;
+  /** The words it writes itself, to translate them, e.g. `{ hidden: "{panel} ausgeblendet, Enter zeigt es" }`. */
+  labels?: Partial<ResizablePanelsLabels>;
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/resizable-panels.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/navigation/resizable-panels` in the playground.
+### Types
+
+```ts
+/** Every word Resizable panels writes itself. */
+export interface ResizablePanelsLabels {
+  /** A divider's value while a pane beside it is hidden; `{panel}` is that pane's label: "{panel} hidden, press Enter to show". */
+  hidden: string;
+}
+```
+
+Live demo: https://kiln.sidemaxx.ing/navigation/resizable-panels. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/resizable-panels.tsx`.

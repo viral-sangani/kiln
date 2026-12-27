@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 Long text clamped to a few lines with a soft fade, and a Read more toggle that opens it smoothly to its full height.
 
 ```tsx
-import { ExpandableText } from "@kiln/ui/porcelain";
+import { ExpandableText } from "@kilnui/react/porcelain";
 ```
 
 Search words: read more, show more, line clamp, truncate text, collapsible text, see more, clamp.
@@ -13,7 +13,7 @@ Search words: read more, show more, line clamp, truncate text, collapsible text,
 ## Example
 
 ```tsx
-import { ExpandableText } from "@kiln/ui/porcelain";
+import { ExpandableText } from "@kilnui/react/porcelain";
 
 const tile = "w-full rounded-panel bg-panel p-5 shadow-resting";
 
@@ -49,7 +49,7 @@ text really overflows, and stays right as the width or font changes.
 `ExpandableText(props: ExpandableTextProps)`. Defaults: `lines = 3`, `defaultExpanded = false`, `moreLabel = "Read more"`, `lessLabel = "Show less"`, `className = ""`.
 
 ```ts
-export interface ExpandableTextProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+export interface ExpandableTextProps extends Omit<ComponentProps<"div">, "children"> {
   /** The text: a string, paragraphs or inline links, e.g. a product description. Screen readers get all of it while it is clamped. */
   children: ReactNode;
   /** How many lines show while it is closed, e.g. 2. */
@@ -67,4 +67,4 @@ export interface ExpandableTextProps extends Omit<HTMLAttributes<HTMLDivElement>
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/expandable-text.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/expandable-text` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/expandable-text. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/expandable-text.tsx`.

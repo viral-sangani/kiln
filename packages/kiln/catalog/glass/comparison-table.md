@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 A table that compares your product with alternatives feature by feature, with a sticky header, grouped rows and a switch to show only the differences.
 
 ```tsx
-import { ComparisonTable } from "@kiln/ui/glass/blocks";
+import { ComparisonTable } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: feature comparison, us vs them, competitor table, versus page, feature matrix, checkmark table, alternatives.
@@ -13,13 +13,13 @@ Search words: feature comparison, us vs them, competitor table, versus page, fea
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { Button } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { Button } from "@kilnui/react/glass";
 import {
   ComparisonTable,
   type ComparisonTableColumn,
   type ComparisonTableSection,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 
 const CT_COLUMNS: ComparisonTableColumn[] = [
   { id: "folio", name: "Folio", caption: "Free for five people", highlight: true },
@@ -119,6 +119,8 @@ export interface ComparisonTableProps extends Omit<ComponentProps<"section">, "t
   maxHeight?: number | string;
   /** Below this width (px) the table shows your column and one competitor, with a picker (default 640). */
   stackBelow?: number;
+  /** Replaces the words the table writes itself, e.g. `{ included: "Enthalten" }`. */
+  labels?: Partial<ComparisonTableLabels>;
   className?: string;
 }
 ```
@@ -160,6 +162,30 @@ export interface ComparisonTableSection {
   title: string;
   rows: ComparisonTableRow[];
 }
+
+/** Every word the table writes itself, for translation. */
+export interface ComparisonTableLabels {
+  /** A check, read and in the key: "Included". */
+  included: string;
+  /** A half mark, read and in the key: "Partial". */
+  partial: string;
+  /** A dash, read and in the key: "Not included". */
+  notIncluded: string;
+  /** The switch: "Only differences". */
+  onlyDifferences: string;
+  /** Names the phone layout's picker: "Compare {name} with". */
+  compareWith: string;
+  /** Names the scrolling table: "{title}, scrollable". */
+  scrollable: string;
+  /** Names it there when `title` is not a string: "Comparison". */
+  comparison: string;
+  /** The hidden first column's name: "Feature". */
+  feature: string;
+  /** Announced when the switch turns on: "Showing only the rows that differ". */
+  showingDifferences: string;
+  /** Announced when it turns off: "Showing every row". */
+  showingAll: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/comparison-table.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/comparison-table` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/comparison-table. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/comparison-table.tsx`.

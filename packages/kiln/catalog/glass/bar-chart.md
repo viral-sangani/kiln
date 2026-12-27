@@ -2,46 +2,41 @@
 
 Liquid Glass theme · Charts · component · ported from Arc (MIT)
 
-Bars for one or more series, side by side or stacked, vertical or horizontal, with negative values below zero.
+Bars for one or more series, side by side or stacked, vertical or horizontal, for comparing amounts across categories.
 
 ```tsx
-import { BarChart } from "@kiln/ui/glass";
+import { BarChart } from "@kilnui/react/glass";
 ```
 
-Search words: column chart, stacked bar chart, horizontal bar chart, histogram, negative values, recharts BarChart.
+Search words: column chart, grouped bar chart, clustered columns, stacked bar chart, horizontal bar chart, negative values, recharts BarChart.
 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { BarChart } from "@kiln/ui/glass";
+import { BarChart } from "@kilnui/react/glass";
 
-const usdShort = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
+// Bar chart: which months were wetter than usual at Kew Gardens? This year's rain beside the 1991–2020 average, in mm.
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-// Bar chart: revenue by month, stacked, with refunds below zero.
-const usdWhole = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-
-export default function BarChartExample() {
+export default function WetterThanUsual() {
   return (
     <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
       <BarChart
-        title="Net revenue"
-        description="By month, July to December 2026 · refunds below zero"
-        label="Net revenue by month, July to December 2026, stacked by source, refunds below zero"
-        categories={["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]}
+        title="Rain at Kew Gardens"
+        description="2026 beside the 1991–2020 average · millimetres"
+        label="Monthly rainfall at Kew Gardens in 2026 beside the 1991 to 2020 average"
+        categories={MONTHS}
         series={[
-          { name: "Subscriptions", values: [42100, 44800, 47200, 49900, 53400, 58100] },
-          { name: "Services", values: [8200, 6900, 9400, 7100, 10200, 12600] },
-          { name: "Refunds", values: [-3100, -2400, -5800, -2900, -3600, -4400], color: "var(--kiln-critical)" },
+          { name: "2026", values: [88.4, 61.2, 31.5, 22.8, 49.6, 12.1, 18.7, 71.3, 64.0, 102.6, 94.2, 58.9] },
+          { name: "Average", values: [53.1, 40.9, 37.8, 43.2, 46.4, 45.0, 44.2, 51.3, 50.6, 68.5, 64.7, 56.0], color: "var(--kiln-viz-3)" },
         ]}
-        stacked
         ticks={4}
-        references={[{ value: 60000, label: "Target" }]}
-        format={(v) => usdWhole.format(v)}
-        formatAxis={(v) => usdShort.format(v)}
-        groupLabel={(month) => `${month} 2026`}
+        format={(v) => `${v.toFixed(1)} mm`}
+        formatAxis={(v) => `${v}`}
+        categoryLabel={(month) => `${month} 2026`}
       />
     </div>
   );
@@ -52,7 +47,7 @@ export default function BarChartExample() {
 
 ### BarChart
 
-`BarChart(props: BarChartProps)`. Defaults: `stacked = false`, `orientation = "vertical"`, `ticks = 3`, `groupLabel = (c) => c`, `references = []`, `emptyLabel = "No data yet"`, `locale = "en-US"`, `className = ""`.
+`BarChart(props: BarChartProps)`. Defaults: `stacked = false`, `orientation = "vertical"`, `ticks = 3`, `categoryLabel = (c) => c`, `references = []`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface BarChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
@@ -75,7 +70,7 @@ export interface BarChartProps extends Omit<ComponentProps<"div">, "children" | 
   /** Value-axis labels, e.g. "$20k". */
   formatAxis?: (value: number) => string;
   /** The tooltip heading for a group, e.g. "Aug 2026". Defaults to the category. */
-  groupLabel?: (category: string, index: number) => string;
+  categoryLabel?: (category: string, index: number) => string;
   /** Plot height in px (default 200 vertical; horizontal grows with the categories). */
   height?: number;
   /** Dashed lines for targets, limits or averages, named in the legend, e.g. `[{ value: 25000, label: "Average" }]`. */
@@ -86,12 +81,34 @@ export interface BarChartProps extends Omit<ComponentProps<"div">, "children" | 
   title?: string;
   /** Under the title, e.g. "By channel · last 6 months". */
   description?: string;
-  /** The series key above the plot. Default: shown when there is more than one series. */
+  /** The key above the plot, naming the series and the reference lines. Default: shown when there is more than one series or any reference. */
   legend?: boolean;
-  /** Shown in the plot when there is nothing to draw (default "No data yet"). */
-  emptyLabel?: string;
-  /** Locale for the default number formats, e.g. "de-DE" (default "en-US"). */
+  /** Replaces any of the words the chart writes, e.g. `{ empty: "No trains ran" }`. */
+  labels?: Partial<BarChartLabels>;
+  /** Locale for numbers, e.g. "de-DE" (default "en-US"). On a right-to-left page the heading, legend and tooltip follow the page; the plot keeps its axes as drawn. */
   locale?: string;
+}
+```
+
+### Also exported
+
+```ts
+/** Every word Bar chart shows or reads out. `{high}`, `{highAt}` and the rest are filled in. */
+const barChartLabels = {
+  /** The chart's name when it has no `title` or `label`. */
+  chart: "Bar chart",
+  /** Shown in the plot when there is nothing to draw. */
+  empty: "No data yet",
+  /** In place of a value that is missing. */
+  missing: "No data",
+  /** The stack's sum in the tooltip and in what screen readers hear. */
+  total: "Total",
+  /** Opens the summary of a stacked chart; `{series}` lists them, e.g. "Rain and Snow". */
+  stacked: "{series} stacked.",
+  /** The summary read by screen readers. */
+  extremes: "Highest {highAt}, {high}. Lowest {lowAt}, {low}.",
+  /** The summary of a stacked chart. */
+  stackExtremes: "Highest total {highAt}, {high}. Lowest total {lowAt}, {low}.",
 }
 ```
 
@@ -113,6 +130,8 @@ export interface BarChartReference {
   /** Shown at the line's end and read out in the summary, e.g. "Average". */
   label: string;
 }
+
+export type BarChartLabels = typeof barChartLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/bar-chart.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/charts/bar-chart` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/charts/bar-chart. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/bar-chart.tsx`.

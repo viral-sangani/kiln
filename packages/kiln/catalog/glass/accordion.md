@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from UI Stacks (MIT)
 Stacked headers that open to show their content, one at a time or several together.
 
 ```tsx
-import { Accordion } from "@kiln/ui/glass";
+import { Accordion } from "@kilnui/react/glass";
 ```
 
 Search words: accordion, collapsible, FAQ, disclosure, expand collapse, details, bouncy accordion, split accordion.
@@ -13,7 +13,7 @@ Search words: accordion, collapsible, FAQ, disclosure, expand collapse, details,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import {
@@ -23,7 +23,7 @@ import {
   type AccordionItem,
   type AccordionVariant,
   type SegmentedControlOption,
-} from "@kiln/ui/glass";
+} from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Accordion: a billing FAQ where several answers can stay open, with expand and collapse all, as one contained card
@@ -118,4 +118,4 @@ export interface AccordionItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/accordion.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/navigation/accordion` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/navigation/accordion. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/accordion.tsx`.

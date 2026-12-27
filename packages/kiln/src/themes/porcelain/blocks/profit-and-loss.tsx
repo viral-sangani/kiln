@@ -6,11 +6,40 @@
  * month before, over a month-by-month chart of net sales against costs.
  */
 
-import type { ReactNode } from "react";
-import { GroupedBar } from "../components/charts/grouped-bar.js";
-import { Delta, Panel, Sparkline, money, moneyCompact, percent, type HeadingLevel } from "./parts.js";
+import type { ReactNode, ComponentProps } from "react";
+import { fillLabel } from "../../../core/controls.js";
+import { BarChart, type BarChartLabels } from "../components/charts/bar-chart.js";
+import { Delta, Panel, Sparkline, money, moneyCompact, percent, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
-export interface ProfitAndLossProps {
+/** Every word the card writes itself, for translation. */
+export interface ProfitAndLossLabels {
+  /** The first figure and the chart's first series: "Net sales". */
+  netSales: string;
+  /** The second figure and the chart's second series: "Costs". */
+  costs: string;
+  /** The third figure: "Profit". */
+  profit: string;
+  /** The fourth figure: "Margin". */
+  margin: string;
+  /** The unit after the margin's change: " pts". */
+  points: string;
+  /** The description by default: "{month} vs {previous}". */
+  versus: string;
+  /** Names the chart: "Net sales and costs by month, {from} to {to}". */
+  chartSummary: string;
+}
+
+const DEFAULT_LABELS: ProfitAndLossLabels = {
+  netSales: "Net sales",
+  costs: "Costs",
+  profit: "Profit",
+  margin: "Margin",
+  points: " pts",
+  versus: "{month} vs {previous}",
+  chartSummary: "Net sales and costs by month, {from} to {to}",
+};
+
+export interface ProfitAndLossProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** Month labels, oldest first, e.g. "Jul". The last one is the month the figures describe. */
   months: string[];
   /** Net sales per month, in `currency`. */
@@ -24,7 +53,10 @@ export interface ProfitAndLossProps {
   description?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
-  className?: string;
+  /** Replaces the words the card writes itself, e.g. `{ costs: "Kosten" }`. */
+  labels?: Partial<ProfitAndLossLabels>;
+  /** Replaces the bar chart's own words, e.g. `{ empty: "Noch keine Daten" }`. */
+  chartLabels?: Partial<BarChartLabels>;
 }
 
 export function ProfitAndLoss({
@@ -37,8 +69,12 @@ export function ProfitAndLoss({
   description,
   action,
   headingLevel = 2,
+  labels,
+  chartLabels,
   className = "",
+  ...rest
 }: ProfitAndLossProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const n = Math.min(months.length, revenue.length, costs.length);
   const profit = Array.from({ length: n }, (_, i) => revenue[i] - costs[i]);
   const margin = Array.from({ length: n }, (_, i) => (revenue[i] ? profit[i] / revenue[i] : 0));
@@ -48,25 +84,25 @@ export function ProfitAndLoss({
   const change = (series: number[]) => (prev >= 0 && series[prev] ? ((series[last] - series[prev]) / Math.abs(series[prev])) * 100 : undefined);
 
   const figures = [
-    { label: "Net sales", value: money(revenue[last] ?? 0, currency, locale), trend: revenue.slice(0, n), delta: change(revenue), good: "up" as const },
-    { label: "Costs", value: money(costs[last] ?? 0, currency, locale), trend: costs.slice(0, n), delta: change(costs), good: "down" as const },
-    { label: "Profit", value: money(profit[last] ?? 0, currency, locale), trend: profit, delta: change(profit), good: "up" as const },
+    { label: t.netSales, value: money(revenue[last] ?? 0, currency, locale), trend: revenue.slice(0, n), delta: change(revenue), good: "up" as const },
+    { label: t.costs, value: money(costs[last] ?? 0, currency, locale), trend: costs.slice(0, n), delta: change(costs), good: "down" as const },
+    { label: t.profit, value: money(profit[last] ?? 0, currency, locale), trend: profit, delta: change(profit), good: "up" as const },
     {
-      label: "Margin",
+      label: t.margin,
       value: percent(margin[last] ?? 0, 1, locale),
       trend: margin,
       delta: prev >= 0 ? (margin[last] - margin[prev]) * 100 : undefined,
       good: "up" as const,
-      unit: " pts",
+      unit: t.points,
     },
   ];
 
   const fmt = (v: number) => money(v, currency, locale);
 
   return (
-    <Panel
+    <Panel {...rest}
       title={title}
-      description={description ?? (prev >= 0 ? `${months[last]} vs ${months[prev]}` : months[last])}
+      description={description ?? (prev >= 0 ? fillLabel(t.versus, { month: months[last], previous: months[prev] }) : months[last])}
       action={action}
       level={headingLevel}
       className={className}
@@ -77,24 +113,26 @@ export function ProfitAndLoss({
             <dt className="truncate text-label leading-5 text-ink-muted">{figure.label}</dt>
             <dd className="truncate text-title-sm font-medium leading-7 tracking-[-0.01em] tabular-nums text-ink @2xl:text-title">{figure.value}</dd>
             <dd className="flex items-center justify-between gap-2">
-              {figure.delta !== undefined ? <Delta value={figure.delta} goodDirection={figure.good} unit={figure.unit} /> : <span />}
+              {figure.delta !== undefined ? <Delta locale={locale} value={figure.delta} goodDirection={figure.good} unit={figure.unit} /> : <span />}
               <Sparkline values={figure.trend} width={56} height={20} className="hidden shrink-0 @md:block" />
             </dd>
           </div>
         ))}
       </dl>
 
-      <GroupedBar
+      <BarChart
         className="mt-5"
         categories={months.slice(0, n)}
         series={[
-          { name: "Net sales", values: revenue.slice(0, n) },
-          { name: "Costs", values: costs.slice(0, n) },
+          { name: t.netSales, values: revenue.slice(0, n) },
+          { name: t.costs, values: costs.slice(0, n) },
         ]}
         format={fmt}
         formatAxis={(v) => moneyCompact(v, currency, locale)}
         height={168}
-        label={`Net sales and costs by month, ${months[0]} to ${months[last]}`}
+        label={fillLabel(t.chartSummary, { from: months[0], to: months[last] })}
+        labels={chartLabels}
+        locale={locale}
       />
     </Panel>
   );

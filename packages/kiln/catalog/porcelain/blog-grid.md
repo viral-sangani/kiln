@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Arc (MIT)
 A blog index with a featured post, category filters with counts and a paged grid of cards, where a card opens into a reader in place.
 
 ```tsx
-import { BlogGrid } from "@kiln/ui/porcelain/blocks";
+import { BlogGrid } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: blog index, articles, posts grid, news page, journal, magazine layout, category filter.
@@ -13,8 +13,8 @@ Search words: blog index, articles, posts grid, news page, journal, magazine lay
 ## Example
 
 ```tsx
-import { Button } from "@kiln/ui/porcelain";
-import { BlogGrid, type BlogGridPost } from "@kiln/ui/porcelain/blocks";
+import { Button } from "@kilnui/react/porcelain";
+import { BlogGrid, type BlogGridPost } from "@kilnui/react/porcelain/blocks";
 import { Compass, Layers, PenLine, Rss, Ruler, Sparkles, Timer, Users, type LucideIcon } from "lucide-react";
 
 /** Cover art made from theme surfaces, standing in for a photo. */
@@ -95,7 +95,7 @@ const BG_POSTS: BlogGridPost[] = [
   {
     id: "frankfurt-region",
     title: "Opening the Frankfurt region",
-    excerpt: "Workspaces can now keep every hour, invoice and backup inside the EU.",
+    excerpt: "Workspaces can now keep every hour, report and backup inside the EU.",
     category: "Company",
     date: "2026-09-21",
     readTime: 3,
@@ -186,8 +186,12 @@ export interface BlogGridProps extends Omit<ComponentProps<"section">, "title" |
   getHref?: (post: BlogGridPost) => string;
   /** Called when a post opens, from a link or the in-place reader. */
   onPostOpen?: (post: BlogGridPost) => void;
-  /** BCP 47 locale for the dates (default "en-US"). */
+  /** BCP 47 locale for the dates and numbers (default "en-US"). */
   locale?: string;
+  /** Replaces the words the grid writes itself, e.g. `{ allPosts: "Alle Beiträge" }`. */
+  labels?: Partial<BlogGridLabels>;
+  /** Replaces the pager's own words, e.g. `{ next: "Nächste Seite" }`. */
+  paginationLabels?: Partial<PaginationLabels>;
   /** The heading (default "From the blog"). */
   title?: ReactNode;
   /** A line under the heading, e.g. "Product news, design notes and engineering deep dives." */
@@ -235,6 +239,24 @@ export interface BlogGridPost {
   /** Shows it as the large card on page one (default the newest post). */
   featured?: boolean;
 }
+
+/** Every word the grid writes itself, for translation. */
+export interface BlogGridLabels {
+  /** After the author: "{minutes} min read". */
+  readTime: string;
+  /** The reader's way back: "All posts". */
+  allPosts: string;
+  /** Names the category filter: "Filter by category". */
+  filterByCategory: string;
+  /** The filter's chip for every post: "All". */
+  all: string;
+  /** When a category has no posts: "No posts in Design yet."; `category` is null for all posts. */
+  noPosts: (category: string | null) => string;
+  /** What the pager counts: "posts". */
+  posts: string;
+  /** Names the pager: "Blog pages". */
+  pages: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/blog-grid.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/blog-grid` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/blog-grid. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/blog-grid.tsx`.

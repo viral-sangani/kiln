@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from beUI (MIT)
 Picks one option from a short list laid along a curve that you drag or scroll like a dial, with brackets around the choice.
 
 ```tsx
-import { ArcPicker } from "@kiln/ui/porcelain";
+import { ArcPicker } from "@kilnui/react/porcelain";
 ```
 
 Search words: dial picker, radial picker, curved list, rotary selector, party size, carousel select, radio group.
@@ -16,7 +16,7 @@ Search words: dial picker, radial picker, curved list, rotary selector, party si
 "use client";
 
 import { useState } from "react";
-import { ArcPicker, Button, type ArcPickerOption } from "@kiln/ui/porcelain";
+import { ArcPicker, Button, type ArcPickerOption } from "@kilnui/react/porcelain";
 
 /* Arc picker: a table booking's party size on a dial; groups over eight call the restaurant instead. */
 const PARTY_SIZES: ArcPickerOption[] = Array.from({ length: 10 }, (_, i) => ({
@@ -73,12 +73,16 @@ export interface ArcPickerProps extends Omit<ComponentProps<"div">, "children" |
   visibleCount?: number;
   /** Greys the picker out and ignores input. */
   disabled?: boolean;
-  /** Posts the value with a form through a hidden input. */
+  /** Posts the value under this name. A disabled picker posts nothing. */
   name?: string;
+  /** The id of the form to post with, when the picker sits outside it. */
+  form?: string;
   /** Read to screen readers after the name, to explain the gestures. Defaults to an English hint that fits `side`. */
   instructions?: string;
   /** Shown when there are no options (default "No options"). */
   emptyLabel?: string;
+  /** The words it writes itself, to translate them, e.g. `{ hintVertical: "Ziehen oder scrollen, um zu wählen." }`. `instructions` wins. */
+  labels?: Partial<ArcPickerLabels>;
 }
 ```
 
@@ -95,6 +99,14 @@ export interface ArcPickerOption {
 }
 
 export type ArcPickerSide = ArcSide;
+
+/** Every word Arc picker writes itself, besides `emptyLabel` and the name. */
+export interface ArcPickerLabels {
+  /** The gesture hint when the arc runs across: "Drag sideways or scroll to choose. Arrow keys move, Home and End jump to the ends." */
+  hintHorizontal: string;
+  /** The gesture hint when the arc runs up and down: "Drag up or down or scroll to choose. Arrow keys move, Home and End jump to the ends." */
+  hintVertical: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/arc-picker.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/arc-picker` in the playground.
+Live demo: https://kiln.sidemaxx.ing/choice/arc-picker. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/arc-picker.tsx`.

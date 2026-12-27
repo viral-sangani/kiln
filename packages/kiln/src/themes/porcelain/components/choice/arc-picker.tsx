@@ -10,11 +10,12 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { animate, motion, useMotionValue, useSpring, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { clamp } from "../../../../core/controls.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 import { arcPlacement, type ArcSide } from "../../../../core/sliders.js";
-import { assignRef } from "../../../../core/buttons.js";
 
 export interface ArcPickerOption {
   /** What the picker reports and submits, e.g. "4". */
@@ -46,12 +47,24 @@ export interface ArcPickerProps extends Omit<ComponentProps<"div">, "children" |
   visibleCount?: number;
   /** Greys the picker out and ignores input. */
   disabled?: boolean;
-  /** Posts the value with a form through a hidden input. */
+  /** Posts the value under this name. A disabled picker posts nothing. */
   name?: string;
+  /** The id of the form to post with, when the picker sits outside it. */
+  form?: string;
   /** Read to screen readers after the name, to explain the gestures. Defaults to an English hint that fits `side`. */
   instructions?: string;
   /** Shown when there are no options (default "No options"). */
   emptyLabel?: string;
+  /** The words it writes itself, to translate them, e.g. `{ hintVertical: "Ziehen oder scrollen, um zu wählen." }`. `instructions` wins. */
+  labels?: Partial<ArcPickerLabels>;
+}
+
+/** Every word Arc picker writes itself, besides `emptyLabel` and the name. */
+export interface ArcPickerLabels {
+  /** The gesture hint when the arc runs across: "Drag sideways or scroll to choose. Arrow keys move, Home and End jump to the ends." */
+  hintHorizontal: string;
+  /** The gesture hint when the arc runs up and down: "Drag up or down or scroll to choose. Arrow keys move, Home and End jump to the ends." */
+  hintVertical: string;
 }
 
 /** A short projection of the release speed, so a flick coasts through a few detents before the spring settles it. */
@@ -64,9 +77,9 @@ const BRACKET_EXPANSION = 6;
 const settleSpring = springs.glide;
 const frameSpring = { stiffness: springs.glide.stiffness, damping: springs.glide.damping };
 const activitySpring = { stiffness: springs.snap.stiffness, damping: springs.snap.damping };
-const HINTS = {
-  horizontal: "Drag sideways or scroll to choose. Arrow keys move, Home and End jump to the ends.",
-  vertical: "Drag up or down or scroll to choose. Arrow keys move, Home and End jump to the ends.",
+const DEFAULT_LABELS: ArcPickerLabels = {
+  hintHorizontal: "Drag sideways or scroll to choose. Arrow keys move, Home and End jump to the ends.",
+  hintVertical: "Drag up or down or scroll to choose. Arrow keys move, Home and End jump to the ends.",
 };
 
 interface ArcOptionProps {
@@ -141,6 +154,7 @@ function SelectionFrame({ width, expansion, side, anchor, visible }: { width: Mo
   return (
     <div
       aria-hidden
+      dir="ltr"
       className="pointer-events-none absolute size-0 text-heading font-light leading-8 text-signal"
       style={{ top: horizontal ? (side === "top" ? 36 : "calc(100% - 36px)") : "50%", left: horizontal ? "50%" : anchor, visibility: visible ? undefined : "hidden" }}
     >
@@ -168,10 +182,12 @@ export function ArcPicker({
   radius = 280,
   itemHeight = 48,
   visibleCount = 7,
-  disabled = false,
+  disabled: disabledProp = false,
   name,
+  form,
   instructions,
   emptyLabel = "No options",
+  labels,
   className = "",
   style,
   onKeyDown,
@@ -188,10 +204,16 @@ export function ArcPicker({
   ref,
   ...rest
 }: ArcPickerProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const horizontal = side === "top" || side === "bottom";
   const instructionsId = useId();
   const root = useRef<HTMLDivElement>(null);
+  const disabled = useFieldsetDisabled(root) || disabledProp;
+  const mergedRef = useMergedRefs(root, ref);
+  useFormReset(root, () => {
+    if (!controlled) setInternalValue(defaultValue ?? first);
+  }, form);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const first = options.find((option) => !option.disabled)?.value;
   const [internalValue, setInternalValue] = useState(defaultValue ?? first);
@@ -500,10 +522,7 @@ export function ArcPicker({
   return (
     <div
       {...rest}
-      ref={(node) => {
-        root.current = node;
-        assignRef(ref, node);
-      }}
+      ref={mergedRef}
       role="radiogroup"
       aria-label={ariaLabel}
       aria-describedby={[describedBy, instructionsId].filter(Boolean).join(" ")}
@@ -577,9 +596,9 @@ export function ArcPicker({
       }}
     >
       <span id={instructionsId} className="sr-only">
-        {instructions ?? (horizontal ? HINTS.horizontal : HINTS.vertical)}
+        {instructions ?? (horizontal ? t.hintHorizontal : t.hintVertical)}
       </span>
-      {name && <input type="hidden" name={name} value={selectedValue ?? ""} disabled={disabled} />}
+      <FormValue name={name} value={selectedValue ?? null} form={form} disabled={disabled} />
       {options.map((option, index) => (
         <ArcOption
           key={option.value}

@@ -19,6 +19,7 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { sankeyClean, sankeyLayout, sankeyStep, useFlowWidth, type FlowPlacedLink, type FlowPlacedNode } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export interface SankeyChartNode {
   /** Unique key that links point to, e.g. "paid-search". Repeated ids keep the first node. */
@@ -41,6 +42,35 @@ export interface SankeyChartLink {
   /** How much flows, e.g. 1840. Zero, negative and non-finite values are left out. */
   value: number;
 }
+
+/** Every word Sankey chart writes or reads out. `{name}`, `{count}` and the rest are filled in. */
+export const sankeyChartLabels = {
+  /** The chart's name when it has no `title` or `label`. */
+  chart: "Sankey chart",
+  /** Shown in place of the chart when there are no flows. */
+  empty: "No flows to show",
+  /** Opens the summary read by screen readers; the largest flows follow. */
+  overview: "{name}: {flows} flows between {nodes} nodes in {columns} columns. Largest:",
+  /** One flow, e.g. "Rain to Severn". */
+  flow: "{from} to {to}",
+  /** A node that both takes and gives, as screen readers hear it. */
+  through: "in {in}, out {out}",
+  /** Heads a node's incoming and outgoing flows. */
+  from: "From",
+  to: "To",
+  /** Flows a node's tooltip leaves out. */
+  more: "{count} more",
+  /** A flow's share of its source. */
+  share: "{percent} of {source}",
+  /** Names the list of nodes. */
+  nodes: "{name}: nodes",
+  /** Heads the data table's columns. */
+  flowColumn: "Flow",
+  valueColumn: "Value",
+  shareColumn: "Share of source",
+};
+
+export type SankeyChartLabels = typeof sankeyChartLabels;
 
 export interface SankeyChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** The nodes. Their columns come from the links: sources on the left, outcomes on the right. */
@@ -69,10 +99,10 @@ export interface SankeyChartProps extends Omit<ComponentProps<"div">, "children"
   title?: string;
   /** Line under the title, e.g. "November 2026 · All regions". */
   description?: string;
-  /** Locale for the default number format, e.g. "de-DE" (default "en-US"). */
+  /** Locale for the default number and percent formats, e.g. "de-DE" (default "en-US"). Flows keep running left to right on a right-to-left page. */
   locale?: string;
-  /** Shown in place of the chart when there are no flows (default "No flows to show"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ empty: "No water moved" }`. */
+  labels?: Partial<SankeyChartLabels>;
 }
 
 type Active = { type: "node"; node: FlowPlacedNode } | { type: "link"; link: FlowPlacedLink } | null;
@@ -121,13 +151,14 @@ export function SankeyChart({
   title,
   description,
   locale = "en-US",
-  emptyLabel = "No flows to show",
+  labels,
   className = "",
   ...rest
 }: SankeyChartProps) {
   const uid = useId().replace(/[^\w-]/g, "");
   const reduce = useReduceMotion();
   const [boxRef, width] = useFlowWidth(640);
+  const [scrolledToEnd, setScrolledToEnd] = useState(false);
   const plotRef = useRef<HTMLDivElement>(null);
   const inView = useInView(boxRef, { once: true, amount: 0.3 });
   const shown = reduce || inView;
@@ -137,7 +168,8 @@ export function SankeyChart({
     const f = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
     return (v: number) => f.format(v);
   }, [locale]);
-  const name = label ?? title ?? "Sankey chart";
+  const text = { ...sankeyChartLabels, ...labels };
+  const name = label ?? title ?? text.chart;
 
   const data = useMemo(() => sankeyClean(nodes, links), [nodes, links]);
   // Columns don't depend on the width, so the first layout says whether the plot needs to be wider than its box.
@@ -222,10 +254,10 @@ export function SankeyChart({
   const nodeName = (n: FlowPlacedNode) =>
     [
       `${n.label}: ${fmt(n.value)}`,
-      n.inValue && n.outValue ? `in ${fmt(n.inValue)}, out ${fmt(n.outValue)}` : null,
+      n.inValue && n.outValue ? fillLabel(text.through, { in: fmt(n.inValue), out: fmt(n.outValue) }) : null,
       ...(["in", "out"] as const).map((dir) => {
         const own = flowsOf(n, dir);
-        return own.length ? `${dir === "in" ? "from" : "to"} ${own.map((l) => `${(dir === "in" ? l.source : l.target).label} ${fmt(l.value)}`).join(", ")}` : null;
+        return own.length ? `${dir === "in" ? text.from : text.to} ${own.map((l) => `${(dir === "in" ? l.source : l.target).label} ${fmt(l.value)}`).join(", ")}` : null;
       }),
       n.description ?? null,
     ]
@@ -234,9 +266,9 @@ export function SankeyChart({
   const largest = [...data.links].sort((a, b) => b.value - a.value).slice(0, 3);
   const labelOf = new Map(data.nodes.map((n) => [n.id, n.label]));
   const summary = empty
-    ? `${name}. ${emptyLabel}.`
-    : `${name}: ${data.links.length} flows between ${layout.nodes.length} nodes in ${columns} columns. Largest: ${largest
-        .map((l) => `${labelOf.get(l.source)} to ${labelOf.get(l.target)} ${fmt(l.value)}`)
+    ? `${name}. ${text.empty}.`
+    : `${fillLabel(text.overview, { name, flows: data.links.length.toLocaleString(locale), nodes: layout.nodes.length.toLocaleString(locale), columns: columns.toLocaleString(locale) })} ${largest
+        .map((l) => `${fillLabel(text.flow, { from: labelOf.get(l.source) ?? "", to: labelOf.get(l.target) ?? "" })} ${fmt(l.value)}`)
         .join("; ")}.`;
 
   // The tooltip above the node or the flow's middle, flipped below when it would leave the top, kept inside the plot.
@@ -275,12 +307,19 @@ export function SankeyChart({
       <div ref={boxRef} className="min-w-0 [contain:inline-size]">
         {empty ? (
           <p role="img" aria-label={summary} className="grid place-items-center text-label text-ink-muted" style={{ height }}>
-            <span aria-hidden>{emptyLabel}</span>
+            <span aria-hidden>{text.empty}</span>
           </p>
         ) : (
           // Scrolls sideways when the columns would be too narrow. The padding, cancelled by the margin, keeps the
-          // focus rings and node targets that reach past the plot from being clipped.
-          <div className="-m-2 overflow-x-auto overflow-y-hidden p-2">
+          // focus rings and node targets that reach past the plot from being clipped. While more is hidden at the end,
+          // that edge fades, so a reader can tell there is more to scroll to.
+          <div
+            className={`-m-2 overflow-x-auto overflow-y-hidden p-2 ${plotW > width && !scrolledToEnd ? "[mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)]" : ""}`}
+            onScroll={(e) => {
+              const box = e.currentTarget;
+              setScrolledToEnd(box.scrollLeft + box.clientWidth >= box.scrollWidth - 2);
+            }}
+          >
             <div
               ref={plotRef}
               className="relative"
@@ -289,7 +328,7 @@ export function SankeyChart({
                 if (e.pointerType !== "touch" && !keyboard) setActive(null);
               }}
             >
-              <svg role="img" aria-label={summary} width={plotW} height={height} className="absolute inset-0 block overflow-visible">
+              <svg role="img" aria-label={summary} width={plotW} height={height} className="absolute inset-0 block overflow-visible [direction:ltr]">
                 <defs>
                   {layout.links.map((l, i) => (
                     <linearGradient key={l.id} id={`${uid}-g${i}`} gradientUnits="userSpaceOnUse" x1={l.x0} x2={l.x1} y1={0} y2={0}>
@@ -392,7 +431,7 @@ export function SankeyChart({
                 </g>
               </svg>
 
-              <ul aria-label={`${name}: nodes`} className="pointer-events-none absolute inset-0">
+              <ul aria-label={fillLabel(text.nodes, { name })} className="pointer-events-none absolute inset-0">
                 {layout.nodes.map((n) => {
                   const h = Math.max(1, n.y1 - n.y0);
                   const hit = Math.max(MIN_HIT, h + HIT_SLOP * 2);
@@ -440,7 +479,7 @@ export function SankeyChart({
                     className="pointer-events-none absolute z-10 w-max min-w-[168px] max-w-[256px] rounded-control-sm bg-contrast p-3 shadow-floating"
                   >
                     {active.type === "node" ? (
-                      <SankeyChartTipNode node={active.node} color={colorOf(active.node)} fmt={fmt} flowsOf={flowsOf} />
+                      <SankeyChartTipNode node={active.node} color={colorOf(active.node)} fmt={fmt} flowsOf={flowsOf} text={text} />
                     ) : (
                       <>
                         <p className={`text-caption font-medium leading-4 ${tipMuted}`}>
@@ -448,7 +487,7 @@ export function SankeyChart({
                         </p>
                         <p className="mt-1 text-body font-medium leading-5 tabular-nums text-on-contrast">{fmt(active.link.value)}</p>
                         <p className={`mt-0.5 text-caption leading-4 tabular-nums ${tipMuted}`}>
-                          {percent(active.link.share)} of {active.link.source.label}
+                          {fillLabel(text.share, { percent: percent(active.link.share), source: active.link.source.label })}
                         </p>
                       </>
                     )}
@@ -466,16 +505,16 @@ export function SankeyChart({
             <caption>{name}</caption>
             <thead>
               <tr>
-                <th scope="col">Flow</th>
-                <th scope="col">Value</th>
-                <th scope="col">Share of source</th>
+                <th scope="col">{text.flowColumn}</th>
+                <th scope="col">{text.valueColumn}</th>
+                <th scope="col">{text.shareColumn}</th>
               </tr>
             </thead>
             <tbody>
               {layout.links.map((l) => (
                 <tr key={l.id}>
                   <th scope="row">
-                    {l.source.label} to {l.target.label}
+                    {fillLabel(text.flow, { from: l.source.label, to: l.target.label })}
                   </th>
                   <td>{fmt(l.value)}</td>
                   <td>{percent(l.share)}</td>
@@ -494,11 +533,13 @@ function SankeyChartTipNode({
   color,
   fmt,
   flowsOf,
+  text,
 }: {
   node: FlowPlacedNode;
   color: string;
   fmt: (v: number) => string;
   flowsOf: (node: FlowPlacedNode, dir: "in" | "out") => FlowPlacedLink[];
+  text: SankeyChartLabels;
 }) {
   return (
     <>
@@ -512,14 +553,14 @@ function SankeyChartTipNode({
         if (!own.length) return null;
         return (
           <div key={dir} className="mt-2 flex flex-col gap-0.5 text-caption leading-4">
-            <span className={tipMuted}>{dir === "in" ? "From" : "To"}</span>
+            <span className={tipMuted}>{dir === "in" ? text.from : text.to}</span>
             {own.slice(0, MAX_FLOWS).map((l) => (
               <span key={l.id} className="flex items-center justify-between gap-3 text-on-contrast">
                 <span className="truncate">{dir === "in" ? l.source.label : l.target.label}</span>
                 <span className={`shrink-0 tabular-nums ${tipMuted}`}>{fmt(l.value)}</span>
               </span>
             ))}
-            {own.length > MAX_FLOWS && <span className={tipMuted}>{own.length - MAX_FLOWS} more</span>}
+            {own.length > MAX_FLOWS && <span className={tipMuted}>{fillLabel(text.more, { count: own.length - MAX_FLOWS })}</span>}
           </div>
         );
       })}

@@ -8,19 +8,21 @@
  */
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, motion, useSpring, useTransform } from "motion/react";
 import { ChevronDown, CircleAlert, Copy, Check, RotateCw } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { springs } from "../../../../core/motion.js";
 
 export type GenerationStatus = "queued" | "generating" | "done" | "failed" | "canceled";
 
-export interface GenerationProgressProps {
+export interface GenerationProgressProps extends Omit<ComponentProps<"section">, "children" | "title" | "onCopy" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd"> {
   /** What is being made, e.g. "Writing release notes". */
   title: string;
   /** The title once it is done, e.g. "Release notes ready". Defaults to `title`. */
   doneTitle?: string;
+  /** Where the job is: queued, generating, done, failed or canceled. */
   status: GenerationStatus;
   /** The stages on the rail. Default: Understanding, Drafting, Refining, Finishing. */
   stages?: string[];
@@ -42,15 +44,65 @@ export interface GenerationProgressProps {
   error?: string;
   /** Whether the done summary shows the full output. */
   outputOpen?: boolean;
+  /** Whether the done summary starts with the full output open (uncontrolled). */
   defaultOutputOpen?: boolean;
+  /** Called when the full output opens or closes. */
   onOutputOpenChange?: (open: boolean) => void;
+  /** Called by Cancel while it is queued or generating. */
   onCancel?: () => void;
   /** Retry after a failure, or Start again after a cancel. */
   onRetry?: () => void;
   /** Replace the built-in clipboard copy of the output. */
   onCopy?: (output: string) => void;
+  /** The locale counts are written in, e.g. "de-DE". Default "en-US", so a page built on a server matches. */
+  locale?: string;
+  /** Replaces the words it writes and announces, e.g. `{ cancel: "Abbrechen" }`. `{stage}`, `{seconds}` and the rest are filled in. */
+  labels?: Partial<GenerationProgressLabels>;
   className?: string;
 }
+
+/** Every word a GenerationProgress writes or announces. `{stage}`, `{count}`, `{seconds}`, `{time}`, `{title}` and `{error}` are filled in. */
+export const generationProgressLabels = {
+  stages: "Stages",
+  queuedAhead: "Queued · {count} ahead of you",
+  queuedSoon: "Queued · starting soon",
+  working: "{stage} · about {seconds}s left",
+  almostDone: "{stage} · almost done",
+  /** `{stage}` comes in lower case here, as it sits mid-sentence. */
+  stoppedAt: "Stopped while {stage}",
+  /** `{stage}` comes in lower case here too. */
+  canceledAt: "Canceled at {stage}",
+  doneSaid: "{title}. Done in {time}.",
+  failedSaid: "Failed: {error}",
+  unknownError: "something went wrong",
+  canceledSaid: "Canceled.",
+  queuedSaid: "Queued.",
+  elapsed: "Elapsed {time}",
+  cancel: "Cancel",
+  retry: "Retry",
+  startAgain: "Start again",
+  copy: "Copy output",
+  copied: "Copied",
+  show: "Show",
+  hide: "Hide",
+  output: "Output",
+  /** The status line once done; `{time}` is the elapsed time. */
+  doneIn: "Done in {time}",
+  /** The tokens it wrote; `{count}` is the number. */
+  tokens: "{count} tokens",
+  /** How fast it wrote them; `{count}` is the number. */
+  tokensPerSecond: "{count} tokens/s",
+  /** Read after a stage that is finished. */
+  stageDone: "done",
+  /** Read after the stage that is running. */
+  stageRunning: "running",
+  /** Read after the stage it stopped at. */
+  stageStopped: "stopped",
+  /** Read after a stage still to come. */
+  stageToDo: "to do",
+};
+
+export type GenerationProgressLabels = typeof generationProgressLabels;
 
 const DEFAULT_STAGES = ["Understanding", "Drafting", "Refining", "Finishing"];
 const spring = springs.glide;
@@ -61,11 +113,14 @@ const btn = `relative isolate inline-flex h-9 shrink-0 items-center justify-cent
 const secondary = `${btn} px-3.5 bg-panel text-ink shadow-button dark:bg-float after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 before:bg-ink hover:before:opacity-[0.04] active:before:opacity-[0.08]`;
 const primary = `${btn} px-3.5 bg-[image:var(--kiln-button-primary-fill)] text-on-contrast shadow-button-primary before:bg-on-contrast hover:before:opacity-[0.08] active:before:opacity-[0.14]`;
 const iconBtn = `${btn} w-9 bg-panel text-ink shadow-button dark:bg-float after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 before:bg-ink hover:before:opacity-[0.04] active:before:opacity-[0.08]`;
-const violetText = "text-ai-ink";
+const aiText = "text-ai-ink";
+
+const KEYFRAMES =
+  "@keyframes gpshimmer{from{transform:translateX(-100%)}to{transform:translateX(250%)}}@keyframes gpqueue{from{transform:translateX(-110%)}to{transform:translateX(320%)}}@keyframes gpwiggle{0%,100%{transform:none}33%{transform:rotate(8deg) scale(1.05)}50%{transform:rotate(1deg) scale(1.08)}66%{transform:rotate(-6deg) scale(1.05)}}";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-export interface AiSparkleProps {
+export interface AiSparkleProps extends Omit<ComponentProps<"svg">, "children"> {
   /** Width and height in px, e.g. 16 inside a 28 px avatar. Default 20. */
   size?: number;
   /** A text colour class for the mark, e.g. "text-ai-ink" on an `ai-wash` tile. Default "text-ai". */
@@ -73,31 +128,31 @@ export interface AiSparkleProps {
   className?: string;
 }
 
-/** The AI mark: an outlined 4-point star, a small filled star and a dot, in violet. It is decorative (aria-hidden), so
+/** The AI mark: an outlined 4-point star, a small filled star and a dot. It is decorative (aria-hidden), so
  *  say in text what it marks. */
-export function AiSparkle({ size = 20, className = "", tone = "text-ai" }: AiSparkleProps) {
+export function AiSparkle({ size = 20, className = "", tone = "text-ai", ...rest }: AiSparkleProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden className={`shrink-0 ${tone} ${className}`}>
+    <svg {...rest} width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden className={`shrink-0 ${tone} ${className}`}>
       <path
-        d="M8.88033 4.82409C9.43217 8.42571 11.509 10.5025 15.1106 11.0544C11.509 11.6062 9.43217 13.683 8.88033 17.2846C8.32849 13.683 6.25168 11.6062 2.65007 11.0544C6.25168 10.5025 8.32849 8.42571 8.88033 4.82409Z"
+        d="M8.88 4.824C9.432 8.426 11.509 10.502 15.111 11.054C11.509 11.606 9.432 13.683 8.88 17.285C8.328 13.683 6.252 11.606 2.65 11.054C6.252 10.502 8.328 8.426 8.88 4.824Z"
         stroke="currentColor"
         strokeWidth="1.3"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
-        d="M15.6334 2.03572C15.8658 3.40089 16.6645 4.19958 18.0297 4.43198C16.6645 4.66437 15.8658 5.46306 15.6334 6.82823C15.401 5.46306 14.6023 4.66437 13.2372 4.43198C14.6023 4.19958 15.401 3.40089 15.6334 2.03572Z"
+        d="M15.633 2.036C15.866 3.401 16.665 4.2 18.03 4.432C16.665 4.664 15.866 5.463 15.633 6.828C15.401 5.463 14.602 4.664 13.237 4.432C14.602 4.2 15.401 3.401 15.633 2.036Z"
         fill="currentColor"
       />
-      <circle cx="16.2434" cy="14.3655" r="0.915" fill="currentColor" />
+      <circle cx="16.243" cy="14.366" r="0.915" fill="currentColor" />
     </svg>
   );
 }
 
 /** A number that rolls to its new value. */
-function Roll({ value, reduce, suffix = "" }: { value: number; reduce: boolean; suffix?: string }) {
+function Roll({ value, reduce, format }: { value: number; reduce: boolean; format: (rounded: number) => string }) {
   const s = useSpring(value, { stiffness: 180, damping: 26 });
-  const text = useTransform(s, (v) => `${Math.round(v).toLocaleString("en-US")}${suffix}`);
+  const text = useTransform(s, (v) => format(Math.round(v)));
   useEffect(() => {
     if (reduce) s.jump(value);
     else s.set(value);
@@ -172,8 +227,8 @@ function LiveTail({ output, reduce, muted }: { output: string; reduce: boolean; 
   );
 }
 
-/** Stages on a rail: done dots fill, the running one breathes in violet, and a violet line fills up to it. */
-function StageRail({ stages, stage, status, reduce }: { stages: string[]; stage: number; status: GenerationStatus; reduce: boolean }) {
+/** Stages on a rail: done dots fill, the running one breathes, and a line fills up to it. */
+function StageRail({ stages, stage, status, reduce, words }: { stages: string[]; stage: number; status: GenerationStatus; reduce: boolean; words: GenerationProgressLabels }) {
   const last = stages.length - 1;
   const at = status === "queued" ? -1 : Math.min(stage, last);
   // How far the filled line runs from the first dot's centre to dot i's centre: the first and last dots hug the ends,
@@ -181,11 +236,11 @@ function StageRail({ stages, stage, status, reduce }: { stages: string[]; stage:
   const reach = (i: number) => (i <= 0 ? "calc(0% - 0px)" : i >= last ? "calc(100% - 14px)" : `calc(${((i + 0.5) / stages.length) * 100}% - 7px)`);
   return (
     <div className="@container">
-      <ol className="relative flex items-start justify-between" aria-label="Stages">
+      <ol className="relative flex items-start justify-between" aria-label={words.stages}>
         {/* The rail runs between the first and last dot centres. */}
-        <span className="absolute left-[7px] right-[7px] top-[6px] h-0.5 rounded-full bg-rail" aria-hidden />
+        <span className="absolute start-[7px] end-[7px] top-[6px] h-0.5 rounded-full bg-rail" aria-hidden />
         <motion.span
-          className="absolute left-[7px] top-[6px] h-0.5 rounded-full bg-ai"
+          className="absolute start-[7px] top-[6px] h-0.5 rounded-full bg-ai"
           initial={false}
           animate={{ width: reach(at) }}
           transition={reduce ? { duration: 0 } : { duration: 0.7, ease }}
@@ -232,12 +287,12 @@ function StageRail({ stages, stage, status, reduce }: { stages: string[]; stage:
               {/* Narrow cards keep only the dots; the running stage is named in the status line. */}
               <span
                 className={`hidden max-w-full truncate text-caption leading-4 transition-colors duration-300 @[380px]:block ${
-                  running ? `font-medium ${violetText}` : done ? "text-ink" : "text-ink-faint"
+                  running ? `font-medium ${aiText}` : done ? "text-ink" : "text-ink-faint"
                 }`}
               >
                 {s}
               </span>
-              <span className="sr-only">{done ? "done" : running ? "running" : stopped ? "stopped" : "to do"}</span>
+              <span className="sr-only">{done ? words.stageDone : running ? words.stageRunning : stopped ? words.stageStopped : words.stageToDo}</span>
             </li>
           );
         })}
@@ -265,9 +320,14 @@ export function GenerationProgress({
   onCancel,
   onRetry,
   onCopy,
+  locale = "en-US",
+  labels,
   className = "",
+  ...rest
 }: GenerationProgressProps) {
   const reduce = useReduceMotion();
+  const words = { ...generationProgressLabels, ...labels };
+  const percent = (n: number) => (n / 100).toLocaleString(locale, { style: "percent", maximumFractionDigits: 0 });
   const id = useId();
   const [innerOpen, setInnerOpen] = useState(defaultOutputOpen);
   const open = openProp ?? innerOpen;
@@ -306,39 +366,43 @@ export function GenerationProgress({
   const pct = status === "done" ? 1 : Math.min(1, Math.max(0, progress));
   const running = status === "generating" || status === "queued";
   const stageName = stages[at] ?? "";
+  const lower = stageName.toLocaleLowerCase(locale);
   const line =
     status === "queued"
       ? queuePosition
-        ? `Queued · ${queuePosition} ahead of you`
-        : "Queued · starting soon"
+        ? fillLabel(words.queuedAhead, { count: queuePosition })
+        : words.queuedSoon
       : status === "generating"
-        ? `${stageName} · ${eta !== undefined && eta > 0 ? `about ${Math.ceil(eta)}s left` : "almost done"}`
+        ? eta !== undefined && eta > 0
+          ? fillLabel(words.working, { stage: stageName, seconds: Math.ceil(eta) })
+          : fillLabel(words.almostDone, { stage: stageName })
         : status === "failed"
-          ? `Stopped while ${stageName.toLowerCase()}`
+          ? fillLabel(words.stoppedAt, { stage: lower })
           : status === "canceled"
-            ? `Canceled at ${stageName.toLowerCase()}`
+            ? fillLabel(words.canceledAt, { stage: lower })
             : "";
   const announce =
     status === "done"
-      ? `${doneTitle ?? title}. Done in ${clock(elapsed)}.`
+      ? fillLabel(words.doneSaid, { title: doneTitle ?? title, time: clock(elapsed) })
       : status === "failed"
-        ? `Failed: ${error ?? "something went wrong"}`
+        ? fillLabel(words.failedSaid, { error: error ?? words.unknownError })
         : status === "canceled"
-          ? "Canceled."
+          ? words.canceledSaid
           : status === "queued"
-            ? "Queued."
+            ? words.queuedSaid
             : `${stageName}.`;
 
   return (
     <motion.section
+      {...rest}
       layout={!reduce}
       transition={spring}
       aria-labelledby={`${id}-t`}
       className={`@container w-full max-w-[480px] overflow-hidden rounded-panel bg-panel shadow-resting ${className}`}
     >
-      <style>{"@keyframes gpshimmer{from{transform:translateX(-100%)}to{transform:translateX(250%)}}@keyframes gpqueue{from{transform:translateX(-110%)}to{transform:translateX(320%)}}@keyframes gpwiggle{0%,100%{transform:none}33%{transform:rotate(8deg) scale(1.05)}50%{transform:rotate(1deg) scale(1.08)}66%{transform:rotate(-6deg) scale(1.05)}}"}</style>
+      <style>{KEYFRAMES}</style>
       <motion.div layout={!reduce ? "position" : false} className={`flex items-center gap-3 px-4 pt-4 @[400px]:px-5 @[400px]:pt-5 ${status === "done" && !(open && output) ? "pb-4 @[400px]:pb-5" : "pb-2"}`}>
-        {/* The mark: violet sparkle while working, a drawn check when done, the alert when it failed. */}
+        {/* The mark: a sparkle while working, a drawn check when done, the alert when it failed. */}
         <span
           className={`relative grid size-10 shrink-0 place-items-center rounded-control-sm transition-colors duration-300 ${
             status === "done" ? "bg-positive-wash text-positive-ink" : status === "failed" ? "bg-critical-wash text-critical" : "bg-ai-wash"
@@ -359,7 +423,7 @@ export function GenerationProgress({
                 <CircleAlert size={20} strokeWidth={1.5} />
               ) : (
                 <span className="grid" style={running && !reduce ? { animation: "gpwiggle 2.4s ease-in-out infinite" } : undefined}>
-                  <AiSparkle size={20} tone={violetText} />
+                  <AiSparkle size={20} tone={aiText} />
                 </span>
               )}
             </motion.span>
@@ -372,11 +436,11 @@ export function GenerationProgress({
           <p className="flex min-w-0 items-center gap-1.5 text-label leading-5 text-ink-muted">
             {status === "done" ? (
               <span className="min-w-0 truncate">
-                Done in <span className="tabular-nums">{clock(elapsed)}</span>
+                <span className="tabular-nums">{fillLabel(words.doneIn, { time: clock(elapsed) })}</span>
                 {tokens !== undefined && (
                   <>
                     {" · "}
-                    <Roll value={tokens} reduce={reduce} suffix=" tokens" />
+                    <Roll value={tokens} reduce={reduce} format={(n) => fillLabel(words.tokens, { count: n.toLocaleString(locale) })} />
                   </>
                 )}
               </span>
@@ -386,24 +450,24 @@ export function GenerationProgress({
           </p>
         </div>
         {status !== "done" && status !== "queued" && (
-          <span className="hidden shrink-0 text-label tabular-nums text-ink-muted @[400px]:inline" aria-label={`Elapsed ${clock(elapsed)}`}>
+          <span className="hidden shrink-0 text-label tabular-nums text-ink-muted @[400px]:inline" aria-label={fillLabel(words.elapsed, { time: clock(elapsed) })}>
             {clock(elapsed)}
           </span>
         )}
         <AnimatePresence mode="popLayout" initial={false}>
           {running ? (
             <motion.button key="cancel" type="button" onClick={onCancel} className={secondary} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9, transition: reduce ? { duration: 0 } : spring }} transition={spring}>
-              Cancel
+              {words.cancel}
             </motion.button>
           ) : status === "failed" || status === "canceled" ? (
             <motion.button key="retry" type="button" onClick={onRetry} className={status === "failed" ? primary : secondary} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9, transition: reduce ? { duration: 0 } : spring }} transition={spring}>
               <RotateCw size={16} strokeWidth={1.5} />
-              {status === "failed" ? "Retry" : "Start again"}
+              {status === "failed" ? words.retry : words.startAgain}
             </motion.button>
           ) : (
             <motion.div key="done" className="flex shrink-0 items-center gap-1.5" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9, transition: reduce ? { duration: 0 } : spring }} transition={spring}>
               {output && (
-                <button type="button" aria-label={copied ? "Copied" : "Copy output"} title="Copy" onClick={copy} className={iconBtn}>
+                <button type="button" aria-label={copied ? words.copied : words.copy} title={words.copy} onClick={copy} className={iconBtn}>
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.span key={copied ? "y" : "n"} className="grid" initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: reduce ? 1 : 0.6 }} transition={bouncy}>
                       {copied ? <Check size={16} strokeWidth={2} className="text-positive" /> : <Copy size={16} strokeWidth={1.5} />}
@@ -413,8 +477,8 @@ export function GenerationProgress({
               )}
               {output && (
                 <button type="button" aria-expanded={open} aria-controls={`${id}-out`} onClick={() => setOpen(!open)} className={secondary}>
-                  <span className="hidden @[360px]:inline">{open ? "Hide" : "Show"}</span>
-                  <span className="@[360px]:hidden">Output</span>
+                  <span className="hidden @[360px]:inline">{open ? words.hide : words.show}</span>
+                  <span className="@[360px]:hidden">{words.output}</span>
                   <motion.span className="grid" animate={{ rotate: open ? 180 : 0 }} transition={spring}>
                     <ChevronDown size={16} strokeWidth={1.5} />
                   </motion.span>
@@ -438,7 +502,7 @@ export function GenerationProgress({
           >
             {/* pt-2 leaves room for the running dot's pulse inside the fold's clip. */}
             <div className="flex flex-col gap-4 px-4 pb-4 pt-2 @[400px]:px-5 @[400px]:pb-5">
-              <StageRail stages={stages} stage={at} status={status} reduce={reduce} />
+              <StageRail stages={stages} stage={at} status={status} reduce={reduce} words={words} />
               <div className="flex items-center gap-3">
                 <div
                   role="progressbar"
@@ -449,12 +513,12 @@ export function GenerationProgress({
                   className="relative h-2 flex-1 overflow-hidden rounded-full bg-rail"
                 >
                   {status === "queued" ? (
-                    // Waiting: a faint violet glint drifts along the empty track.
+                    // Waiting: a faint glint drifts along the empty track.
                     <span className={`absolute inset-y-0 left-0 w-1/3 rounded-full bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-ai-ink)_35%,transparent),transparent)] dark:bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-ai-ink)_40%,transparent),transparent)] ${reduce ? "hidden" : "motion-safe:animate-[gpqueue_1.6s_ease-in-out_infinite]"}`} />
                   ) : (
                     <motion.span
-                      className={`absolute inset-y-0 left-0 overflow-hidden rounded-full transition-colors duration-300 ${
-                        status === "failed" ? "bg-critical" : status === "canceled" ? "bg-ink-faint" : "bg-[linear-gradient(90deg,var(--kiln-ai-from),var(--kiln-ai-to))]"
+                      className={`absolute inset-y-0 start-0 overflow-hidden rounded-full transition-colors duration-300 ${
+                        status === "failed" ? "bg-critical" : status === "canceled" ? "bg-ink-faint" : "bg-ai"
                       }`}
                       initial={false}
                       animate={{ width: `${Math.max(pct * 100, 3)}%` }}
@@ -466,8 +530,8 @@ export function GenerationProgress({
                     </motion.span>
                   )}
                 </div>
-                <span className="w-10 shrink-0 text-right text-label font-medium text-ink">
-                  {status === "queued" ? <span className="text-ink-faint">0%</span> : <Roll value={Math.round(pct * 100)} reduce={reduce} suffix="%" />}
+                <span className="w-10 shrink-0 text-end text-label font-medium text-ink">
+                  {status === "queued" ? <span className="text-ink-faint">{percent(0)}</span> : <Roll value={Math.round(pct * 100)} reduce={reduce} format={percent} />}
                 </span>
               </div>
               {status === "failed" && error && (
@@ -496,11 +560,11 @@ export function GenerationProgress({
                   {/* Narrow cards move the clock down here. */}
                   <span className="tabular-nums @[400px]:hidden">{clock(elapsed)}</span>
                   <span aria-hidden className="@[400px]:hidden">·</span>
-                  <Roll value={tokens} reduce={reduce} suffix=" tokens" />
+                  <Roll value={tokens} reduce={reduce} format={(n) => fillLabel(words.tokens, { count: n.toLocaleString(locale) })} />
                   {elapsed > 0 && status === "generating" && (
                     <>
                       <span aria-hidden>·</span>
-                      <Roll value={Math.round(tokens / Math.max(1, elapsed))} reduce={reduce} suffix=" tokens/s" />
+                      <Roll value={Math.round(tokens / Math.max(1, elapsed))} reduce={reduce} format={(n) => fillLabel(words.tokensPerSecond, { count: n.toLocaleString(locale) })} />
                     </>
                   )}
                 </p>
@@ -523,7 +587,7 @@ export function GenerationProgress({
             className="overflow-hidden"
           >
             <div className="px-4 pb-4 pt-2 @[400px]:px-5 @[400px]:pb-5">
-              <div tabIndex={0} aria-label="Output" className={`max-h-[200px] overflow-y-auto rounded-control bg-inset px-4 py-3 text-body leading-[22px] text-ink whitespace-pre-line ${ring}`}>
+              <div tabIndex={0} aria-label={words.output} className={`max-h-[200px] overflow-y-auto rounded-control bg-inset px-4 py-3 text-body leading-[22px] text-ink whitespace-pre-line ${ring}`}>
                 {output}
               </div>
             </div>

@@ -1,11 +1,11 @@
 # Empty state
 
-Porcelain theme · Feedback · component · ported from UI Stacks (MIT)
+Porcelain theme · Feedback · component · based on UI Stacks (MIT)
 
 Explains why a view is empty and offers the next step, for a first visit, a search with no hits or a failed load.
 
 ```tsx
-import { EmptyState } from "@kiln/ui/porcelain";
+import { EmptyState } from "@kilnui/react/porcelain";
 ```
 
 Search words: empty state, no results, zero state, error state, blank slate, first run.
@@ -15,8 +15,8 @@ Search words: empty state, no results, zero state, error state, blank slate, fir
 ```tsx
 "use client";
 
-import { Button, EmptyState, type EmptyStateProps, type EmptyStateVariant } from "@kiln/ui/porcelain";
-import { Plus, RotateCw, Upload } from "lucide-react";
+import { Button, EmptyState, type EmptyStateProps, type EmptyStateVariant } from "@kilnui/react/porcelain";
+import { Link, Plus, RotateCw } from "lucide-react";
 import { useEffect, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */
@@ -40,28 +40,28 @@ export default function EmptyStateDemo() {
     const id = setTimeout(() => {
       setRetrying(false);
       setVariant("first-use");
-      setNote("Invoices loaded. This workspace has none yet.");
+      setNote("Orders loaded. Nobody has ordered for Saturday yet.");
     }, 1400);
     return () => clearTimeout(id);
   }, [retrying]);
 
   const views: Record<EmptyStateVariant, Omit<EmptyStateProps, "variant">> = {
     "first-use": {
-      title: "No invoices yet",
-      description: "Create your first invoice, or bring last year’s in from a spreadsheet.",
-      primaryAction: { label: "New invoice", icon: <Plus />, onClick: () => setNote("Draft INV-0001 created.") },
-      secondaryAction: { label: "Import CSV", icon: <Upload />, onClick: () => setNote("Choose a CSV file with one invoice per row.") },
+      title: "No orders for Saturday yet",
+      description: "Orders show here as they come in. Share the shop link, or add a phone order yourself.",
+      primaryAction: { label: "Add phone order", icon: <Plus />, onClick: () => setNote("A new order opened for Saturday.") },
+      secondaryAction: { label: "Copy shop link", icon: <Link />, onClick: () => setNote("Shop link copied.") },
     },
     "no-results": {
-      meta: "0 of 312 match",
-      title: "No invoices match “fernhil”",
-      description: "Check the spelling, or search by client, invoice number or amount.",
-      primaryAction: { label: "Clear search", onClick: () => setNote("Search cleared. Showing all 312 invoices.") },
+      meta: "0 of 41 match",
+      title: "No orders match “cinamon”",
+      description: "Check the spelling, or search by name, loaf or order number.",
+      primaryAction: { label: "Clear search", onClick: () => setNote("Search cleared. Showing all 41 orders.") },
     },
     error: {
       meta: "Error 503",
-      title: "Couldn’t load invoices",
-      description: "The billing service didn’t respond. Nothing was lost.",
+      title: "Couldn’t load orders",
+      description: "The shop didn’t answer in time. No order was lost.",
       primaryAction: {
         label: "Retry",
         icon: <RotateCw />,
@@ -114,11 +114,12 @@ A text-only empty state: no illustration, just a clear title, one line and the n
 `EmptyState(props: EmptyStateProps)`. Defaults: `variant = "first-use"`, `align = "center"`, `headingAs = "h3"`, `size = "md"`, `className = ""`.
 
 ```ts
-export interface EmptyStateProps {
+export interface EmptyStateProps extends Omit<ComponentProps<"div">, "title" | "children"> {
   /** First use invites the first action, no results offers a way out of the filter, error offers Retry. */
   variant?: EmptyStateVariant;
   /** A small pill above the title, e.g. "0 of 312 match" or "Error 503". Error turns it red. */
   meta?: ReactNode;
+  /** What is empty, in a few words: "No orders yet". */
   title: ReactNode;
   /** One line that says why it is empty and what happens next. */
   description?: ReactNode;
@@ -130,10 +131,10 @@ export interface EmptyStateProps {
   align?: "center" | "start";
   /** Heading element for the title, to fit the page outline. */
   headingAs?: "h2" | "h3" | "h4";
+  /** sm for a card or sidebar, md for a panel or page. */
   size?: "sm" | "md";
   /** Extra content under the actions, such as a help link. */
   children?: ReactNode;
-  className?: string;
 }
 ```
 
@@ -143,7 +144,9 @@ export interface EmptyStateProps {
 export type EmptyStateVariant = "first-use" | "no-results" | "error";
 
 export interface EmptyStateAction {
+  /** The button's words. */
   label: string;
+  /** Runs on click. */
   onClick?: () => void;
   /** Renders the action as a link. */
   href?: string;
@@ -154,4 +157,4 @@ export interface EmptyStateAction {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/empty-state.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/feedback/empty-state` in the playground.
+Live demo: https://kiln.sidemaxx.ing/feedback/empty-state. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/empty-state.tsx`.

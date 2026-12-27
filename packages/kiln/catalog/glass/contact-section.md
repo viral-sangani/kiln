@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 A contact form that turns into a confirmation, ways to reach support, or office cards with live local time.
 
 ```tsx
-import { ContactSection } from "@kiln/ui/glass/blocks";
+import { ContactSection } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: contact form, contact us, support channels, get in touch, office locations, help center, sales enquiry.
@@ -13,15 +13,15 @@ Search words: contact form, contact us, support channels, get in touch, office l
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, CopyField, SegmentedControl } from "@kiln/ui/glass";
+import { Button, CopyField, SegmentedControl } from "@kilnui/react/glass";
 import {
   ContactSection,
   type ContactSectionChannel,
   type ContactSectionOffice,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 import { Clock, Mail, MessageCircle, Phone, Users } from "lucide-react";
 import { useState } from "react";
 
@@ -175,6 +175,8 @@ export interface ContactSectionProps extends Omit<ComponentProps<"section">, "ti
   locale?: string;
   /** Level of the title (default 2). Office names and the confirmation are one level below. */
   headingLevel?: 2 | 3;
+  /** The words it writes itself, e.g. `{ send: "Nachricht senden", closedNow: "Jetzt geschlossen" }`. See `ContactSectionLabels`. */
+  labels?: Partial<ContactSectionLabels>;
 }
 ```
 
@@ -230,6 +232,61 @@ export interface ContactSectionOffice {
   /** Opening hours in local 24 h time (default [9, 18]). Open Monday to Friday. */
   hours?: [number, number];
 }
+
+/** Every word Contact section writes itself, for translation. */
+export interface ContactSectionLabels {
+  // Form
+  /** Names the form: "Contact form". */
+  form: string;
+  /** "Name". */
+  name: string;
+  /** "Email". */
+  email: string;
+  /** The topic picker's label: "Topic". */
+  topic: string;
+  /** "Message". */
+  message: string;
+  /** "Send message". */
+  send: string;
+  /** "Enter your name". */
+  nameRequired: string;
+  /** "Enter your email address". */
+  emailRequired: string;
+  /** "Enter an email like name@example.com". */
+  emailInvalid: string;
+  /** The message field is empty: "Tell us how we can help". */
+  messageRequired: string;
+  /** The message is short: "Add a little more detail, at least {count} characters". */
+  messageTooShort: string;
+  /** When `onSubmit` rejects: "We couldn't send your message. Check your connection and try again.". */
+  sendFailed: string;
+  // Confirmation
+  /** Its heading, with the first name: "Thanks, {name}". */
+  thanks: string;
+  /** Its line when `successMessage` is not set; `{email}` is the address: "Your message is on its way. We’ll reply to {email}.". */
+  onItsWay: string;
+  /** "Send another message". */
+  sendAnother: string;
+  // Details and offices
+  /** A detail's copy button name without `copyLabel`: "Copy {label}". */
+  copyDetail: string;
+  /** Read after an office's time: "local time". */
+  localTime: string;
+  /** Before the time is known: "Checking hours". */
+  checkingHours: string;
+  /** An open office; `time` is the closing hour in `locale` ("18 Uhr"), `hour` the 24 h number. English writes "Open until 6pm". */
+  openUntil: (time: string, hour: number) => string;
+  /** "Closed now". */
+  closedNow: string;
+  /** An office's copy button: "Copy address". */
+  copyAddress: string;
+  /** Its name: "Copy the {city} address". */
+  copyOfficeAddress: string;
+  /** The copy buttons' own words, such as "Press ⌘C" when the clipboard refuses. */
+  copyButton: CopyButtonLabels;
+  /** The message field's own words: "characters used". */
+  textarea: Partial<TextareaLabels>;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/contact-section.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/contact-section` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/contact-section. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/contact-section.tsx`.

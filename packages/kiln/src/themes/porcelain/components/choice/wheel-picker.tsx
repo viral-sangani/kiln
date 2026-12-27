@@ -14,6 +14,8 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Comp
 import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { clamp } from "../../../../core/controls.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 import { drumGeometry, drumRowAt, releaseVelocity, type SliderSample } from "../../../../core/sliders.js";
 
 export type WheelPickerOption = string | { value: string; label: string; disabled?: boolean };
@@ -33,13 +35,27 @@ export interface WheelPickerProps extends Omit<ComponentProps<"div">, "defaultVa
   visibleCount?: number;
   /** Row height in px (default 36). */
   itemHeight?: number;
-  /** Posts the value with a form through a hidden input. */
+  /** Posts the value under this name. A disabled wheel posts nothing. */
   name?: string;
+  /** The id of the form to post with, when the wheel sits outside it. */
+  form?: string;
   /** Greys the wheel out and ignores input. */
   disabled?: boolean;
   /** Names the wheel when there is no visible label, e.g. "Minutes". */
   "aria-label"?: string;
+  /** The words it writes itself, to translate them, e.g. `{ options: "Optionen" }`. */
+  labels?: Partial<WheelPickerLabels>;
 }
+
+/** Every word Wheel picker writes itself. */
+export interface WheelPickerLabels {
+  /** Names the wheel with no label or `aria-label`: "Options". */
+  options: string;
+}
+
+const DEFAULT_LABELS: WheelPickerLabels = {
+  options: "Options",
+};
 
 type Row = { value: string; label: string; disabled: boolean };
 type Drag = { pointer: number; y: number; from: number; moved: boolean; samples: SliderSample[] };
@@ -73,11 +89,15 @@ export function WheelPicker({
   visibleCount = 5,
   itemHeight = 36,
   name,
-  disabled = false,
+  form,
+  disabled: disabledProp = false,
   "aria-label": ariaLabel,
+  labels,
   className = "",
+  ref,
   ...rest
 }: WheelPickerProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const uid = useId();
   const labelId = `${uid}-label`;
@@ -94,6 +114,10 @@ export function WheelPicker({
   const { itemAngle, radius, height, hideBeyond } = drumGeometry(visibleCount, itemHeight);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const outer = useRef<HTMLDivElement>(null);
+  const disabled = useFieldsetDisabled(outer) || disabledProp;
+  const setOuter = useMergedRefs(outer, ref);
+  useFormReset(outer, () => setInternal(defaultValue ?? rows[Math.max(0, firstEnabled)]?.value), form);
   const drumRef = useRef<HTMLUListElement>(null);
   const bandRef = useRef<HTMLUListElement>(null);
   const flight = useRef<AnimationPlaybackControls | null>(null);
@@ -325,7 +349,7 @@ export function WheelPicker({
   const drum = "absolute inset-x-0 top-1/2 m-0 h-0 list-none p-0 [transform-style:preserve-3d] will-change-transform";
 
   return (
-    <div {...rest} data-disabled={disabled || undefined} className={`flex w-full min-w-0 flex-col gap-2 ${disabled ? "opacity-50" : ""} ${className}`}>
+    <div {...rest} ref={setOuter} data-disabled={disabled || undefined} className={`relative flex w-full min-w-0 flex-col gap-2 ${disabled ? "opacity-50" : ""} ${className}`}>
       {label && (
         <span id={labelId} className="text-label font-medium leading-5 text-ink">
           {label}
@@ -335,7 +359,7 @@ export function WheelPicker({
         ref={rootRef}
         role="listbox"
         tabIndex={disabled ? -1 : 0}
-        aria-label={label ? undefined : (ariaLabel ?? "Options")}
+        aria-label={label ? undefined : (ariaLabel ?? t.options)}
         aria-labelledby={label ? labelId : undefined}
         aria-activedescendant={rows.length ? optionId(selected) : undefined}
         aria-disabled={disabled || undefined}
@@ -384,7 +408,7 @@ export function WheelPicker({
           </motion.ul>
         </div>
       </div>
-      {name && <input type="hidden" name={name} value={rows[selected]?.value ?? ""} disabled={disabled} />}
+      <FormValue name={name} value={rows[selected]?.value ?? null} form={form} disabled={disabled} />
     </div>
   );
 }

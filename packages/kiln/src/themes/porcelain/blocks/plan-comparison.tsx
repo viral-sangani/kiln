@@ -22,6 +22,7 @@ import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../core/motion.js";
 import { contentRowDiffers } from "../../../core/content-blocks.js";
 import type { HeadingLevel } from "./parts.js";
+import { fillLabel } from "../../../core/controls.js";
 
 /** true reads "Included" with a check, false "Not included", and text prints as written, e.g. "3 workspaces". */
 export type PlanComparisonValue = boolean | string;
@@ -58,6 +59,46 @@ export interface PlanComparisonBilling {
   note?: string;
 }
 
+/** Every word the comparison writes itself, for translation. */
+export interface PlanComparisonLabels {
+  /** A true value, beside a check: "Included". */
+  included: string;
+  /** A false or missing value: "Not included". */
+  notIncluded: string;
+  /** Names the billing switch: "Billing period". */
+  billingPeriod: string;
+  /** The count in the filter bar: "{shown} of {total} features". */
+  featureCount: string;
+  /** The switch that folds shared rows: "Show differences only". */
+  differencesOnly: string;
+  /** Names the matrix: "Team, Studio: plan comparison". */
+  table: (plans: string[]) => string;
+  /** A chosen plan's button: "Selected". */
+  selected: string;
+  /** Another plan's button: "Select {plan}". */
+  select: string;
+  /** Announced when a plan is chosen: "{plan} selected". */
+  planSelected: string;
+  /** Announced when it is chosen again: "{plan} no longer selected". */
+  planDeselected: string;
+  /** Announced when billing changes: "Yearly billing: Team $10, Studio $20 per seat / month". */
+  billingChanged: (period: string, prices: { plan: string; price: string }[], unit: string) => string;
+}
+
+const DEFAULT_LABELS: PlanComparisonLabels = {
+  included: "Included",
+  notIncluded: "Not included",
+  billingPeriod: "Billing period",
+  featureCount: "{shown} of {total} features",
+  differencesOnly: "Show differences only",
+  table: (plans) => `${plans.join(", ")}: plan comparison`,
+  selected: "Selected",
+  select: "Select {plan}",
+  planSelected: "{plan} selected",
+  planDeselected: "{plan} no longer selected",
+  billingChanged: (period, prices, unit) => `${period} billing: ${prices.map((p) => `${p.plan} ${p.price}`).join(", ")} ${unit}`,
+};
+
 export interface PlanComparisonProps extends Omit<ComponentProps<"section">, "title" | "children"> {
   /** The plans, in order: two or three read best. */
   plans: PlanComparisonPlan[];
@@ -83,8 +124,10 @@ export interface PlanComparisonProps extends Omit<ComponentProps<"section">, "ti
   defaultDifferencesOnly?: boolean;
   /** Called when the switch is flipped. */
   onDifferencesOnlyChange?: (differencesOnly: boolean) => void;
-  /** Formats a price, e.g. `(n) => "€" + n`. Default US dollars without cents. */
+  /** Formats a price, e.g. `(n) => "€" + n`. Default US dollars without cents, in `locale`. */
   formatPrice?: (amount: number) => string;
+  /** BCP 47 locale for the default prices, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
   /** The line beside each price (default "per seat / month"). */
   priceUnit?: string;
   /** The heading of the matrix's first column (default "What changes"). */
@@ -99,6 +142,8 @@ export interface PlanComparisonProps extends Omit<ComponentProps<"section">, "ti
   action?: ReactNode;
   /** Level of the heading (default 2); the plan names are one level below. */
   headingLevel?: HeadingLevel;
+  /** Replaces the words the comparison writes itself, e.g. `{ included: "Enthalten" }`. */
+  labels?: Partial<PlanComparisonLabels>;
   className?: string;
 }
 
@@ -106,19 +151,20 @@ const DEFAULT_BILLING: PlanComparisonBilling[] = [
   { value: "monthly", label: "Monthly", note: "Billed month to month" },
   { value: "yearly", label: "Yearly", note: "Billed yearly" },
 ];
-const usd = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+const usd = (n: number, locale: string) =>
+  new Intl.NumberFormat(locale, { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(n);
 const featureKey = (f: PlanComparisonFeature) => f.id ?? f.label;
 
-function Value({ value }: { value: PlanComparisonValue | undefined }) {
+function Value({ value, t }: { value: PlanComparisonValue | undefined; t: PlanComparisonLabels }) {
   if (value === true) {
     return (
       <span className="inline-flex items-center gap-1.5 text-ink">
         <Check aria-hidden size={16} strokeWidth={1.75} className="shrink-0 text-positive" />
-        Included
+        {t.included}
       </span>
     );
   }
-  if (value === false || value === undefined) return <span className="text-ink-muted">Not included</span>;
+  if (value === false || value === undefined) return <span className="text-ink-muted">{t.notIncluded}</span>;
   return <span>{value}</span>;
 }
 
@@ -142,7 +188,8 @@ export function PlanComparison({
   differencesOnly: differencesProp,
   defaultDifferencesOnly = false,
   onDifferencesOnlyChange,
-  formatPrice = usd,
+  formatPrice: formatPriceProp,
+  locale = "en-US",
   priceUnit = "per seat / month",
   featureHeading = "What changes",
   footnote,
@@ -150,10 +197,13 @@ export function PlanComparison({
   description,
   action,
   headingLevel = 2,
+  labels,
   className = "",
   ...rest
 }: PlanComparisonProps) {
   const id = useId();
+  const t = { ...DEFAULT_LABELS, ...labels };
+  const formatPrice = formatPriceProp ?? ((n: number) => usd(n, locale));
   const reduce = useReduceMotion();
   const Heading = `h${headingLevel}` as "h2";
   const PlanHeading = `h${Math.min(6, headingLevel + 1)}` as "h3";
@@ -171,17 +221,17 @@ export function PlanComparison({
   const grid = { "--plans": plans.length } as CSSProperties;
   // Wide: the feature column and one per plan. Narrow: the feature's name spans the row, its values sit under the plans.
   const cols = "grid grid-cols-[minmax(0,1.1fr)_repeat(var(--plans),minmax(0,1fr))] @max-[34rem]:grid-cols-[repeat(var(--plans),minmax(0,1fr))]";
-  const edge = "border-l border-line @max-[34rem]:[&:nth-child(2)]:border-l-0";
+  const edge = "border-s border-line @max-[34rem]:[&:nth-child(2)]:border-s-0";
 
   const chooseBilling = (next: string) => {
     setBilling(next);
     const label = billingOptions.find((b) => b.value === next)?.label ?? next;
-    setStatus(`${label} billing: ${plans.map((p) => `${p.name} ${formatPrice(p.prices[next] ?? 0)}`).join(", ")} ${priceUnit}`);
+    setStatus(t.billingChanged(label, plans.map((p) => ({ plan: p.name, price: formatPrice(p.prices[next] ?? 0) })), priceUnit));
   };
   const choosePlan = (plan: PlanComparisonPlan) => {
     const next = selected === plan.id ? null : plan.id;
     setSelected(next);
-    setStatus(next ? `${plan.name} selected` : `${plan.name} no longer selected`);
+    setStatus(fillLabel(next ? t.planSelected : t.planDeselected, { plan: plan.name }));
   };
 
   return (
@@ -200,7 +250,7 @@ export function PlanComparison({
         </div>
         {billingOptions.length > 1 && (
           <div className="grid shrink-0 justify-items-start gap-1.5 @[45rem]:justify-items-end">
-            <SegmentedControl aria-label="Billing period" options={billingOptions.map(({ value, label }) => ({ value, label }))} value={billing} onValueChange={chooseBilling} />
+            <SegmentedControl aria-label={t.billingPeriod} options={billingOptions.map(({ value, label }) => ({ value, label }))} value={billing} onValueChange={chooseBilling} />
             <p className="min-h-4 text-caption leading-4 tabular-nums text-ink-muted">{period?.note}</p>
           </div>
         )}
@@ -208,19 +258,19 @@ export function PlanComparison({
 
       <div className="flex min-h-[52px] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line px-5 py-2 @[45rem]:px-8">
         <p className="text-caption leading-4 tabular-nums text-ink-muted">
-          {shown.length} of {features.length} features
+          {fillLabel(t.featureCount, { shown: shown.length, total: features.length })}
         </p>
         <div className="flex flex-wrap items-center gap-3">
           {action}
-          <Switch checked={differencesOnly} onCheckedChange={setDifferencesOnly} label="Show differences only" />
+          <Switch checked={differencesOnly} onCheckedChange={setDifferencesOnly} label={t.differencesOnly} />
         </div>
       </div>
 
-      <div role="table" aria-label={`${plans.map((p) => p.name).join(", ")}: plan comparison`} className="border-t border-line">
+      <div role="table" aria-label={t.table(plans.map((p) => p.name))} className="border-t border-line">
         <div role="rowgroup">
           <LayoutGroup id={`${id}-plans`}>
             <div role="row" className={`${cols} grid-rows-[auto_auto_auto]`}>
-              <div role="columnheader" className="row-span-3 flex items-end pb-5 pl-5 pr-4 text-caption leading-4 text-ink-muted @[45rem]:pl-8 @max-[34rem]:hidden">
+              <div role="columnheader" className="row-span-3 flex items-end pb-5 ps-5 pe-4 text-caption leading-4 text-ink-muted @[45rem]:ps-8 @max-[34rem]:hidden">
                 {featureHeading}
               </div>
               {plans.map((plan) => {
@@ -229,7 +279,7 @@ export function PlanComparison({
                   <div
                     key={plan.id}
                     role="columnheader"
-                    className={`relative row-span-3 grid min-w-0 grid-rows-subgrid content-start p-4 transition-colors @[45rem]:p-5 @max-[34rem]:px-3 @max-[34rem]:[&:nth-child(2)]:pl-5 ${edge} ${on ? "bg-inset" : ""}`}
+                    className={`relative row-span-3 grid min-w-0 grid-rows-subgrid content-start p-4 transition-colors @[45rem]:p-5 @max-[34rem]:px-3 @max-[34rem]:[&:nth-child(2)]:ps-5 ${edge} ${on ? "bg-inset" : ""}`}
                   >
                     <div>
                       <PlanHeading className="text-body-lg font-medium leading-6 tracking-[-0.01em] text-ink">{plan.name}</PlanHeading>
@@ -240,7 +290,7 @@ export function PlanComparison({
                       <span className="whitespace-nowrap text-caption leading-4 text-ink-muted">{priceUnit}</span>
                     </div>
                     <Button variant={on ? "primary" : "secondary"} size="sm" aria-pressed={on} onClick={() => choosePlan(plan)} className="w-full">
-                      {on ? "Selected" : `Select ${plan.name}`}
+                      {on ? t.selected : fillLabel(t.select, { plan: plan.name })}
                     </Button>
                     {on && (
                       <motion.span
@@ -269,18 +319,18 @@ export function PlanComparison({
                 transition={reduce ? { duration: 0 } : { height: springs.glide, opacity: { duration: durations.base, ease: easings.out, delay: 0.04 } }}
                 className={`group ${cols} overflow-hidden border-b border-line last:border-b-0`}
               >
-                <div role="rowheader" className="flex min-h-11 min-w-0 items-center py-2.5 pl-5 pr-4 text-ink @[45rem]:pl-8 @max-[34rem]:col-span-full @max-[34rem]:min-h-0 @max-[34rem]:pb-0 @max-[34rem]:pt-2.5 @max-[34rem]:text-caption @max-[34rem]:leading-4 @max-[34rem]:text-ink-muted">
+                <div role="rowheader" className="flex min-h-11 min-w-0 items-center py-2.5 ps-5 pe-4 text-ink @[45rem]:ps-8 @max-[34rem]:col-span-full @max-[34rem]:min-h-0 @max-[34rem]:pb-0 @max-[34rem]:pt-2.5 @max-[34rem]:text-caption @max-[34rem]:leading-4 @max-[34rem]:text-ink-muted">
                   {feature.label}
                 </div>
                 {plans.map((plan) => (
                   <div
                     key={plan.id}
                     role="cell"
-                    className={`flex min-h-11 min-w-0 items-center px-4 py-2.5 transition-colors @[45rem]:px-5 @max-[34rem]:min-h-0 @max-[34rem]:px-3 @max-[34rem]:pb-2.5 @max-[34rem]:pt-1 @max-[34rem]:[&:nth-child(2)]:pl-5 ${edge} ${
+                    className={`flex min-h-11 min-w-0 items-center px-4 py-2.5 transition-colors @[45rem]:px-5 @max-[34rem]:min-h-0 @max-[34rem]:px-3 @max-[34rem]:pb-2.5 @max-[34rem]:pt-1 @max-[34rem]:[&:nth-child(2)]:ps-5 ${edge} ${
                       selected === plan.id ? "bg-inset text-ink" : "text-ink-muted"
                     }`}
                   >
-                    <Value value={feature.values[plan.id]} />
+                    <Value value={feature.values[plan.id]} t={t} />
                   </div>
                 ))}
               </motion.div>

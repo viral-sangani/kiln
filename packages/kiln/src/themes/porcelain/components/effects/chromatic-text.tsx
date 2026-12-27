@@ -15,14 +15,14 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
 import { useTextEffectsInView } from "../../../../core/text-effects.js";
 
-export type ChromaticTextPalette = "viz" | "signal" | "ai";
+export type ChromaticTextPalette = "viz" | "signal";
 
 export interface ChromaticTextProps extends Omit<ComponentProps<"span">, "children"> {
   /** The words that stay put before the changing one, e.g. "Built for". Leave it out to reveal the words alone. */
   prefix?: string;
   /** The words revealed one after another, e.g. ["designers", "engineers", "everyone"]. One word reveals once. */
   words: string[];
-  /** Which tokens colour the moving edge: the chart hues ("viz"), the accent family ("signal") or the AI accent ("ai"). */
+  /** Which tokens colour the moving edge: the chart hues ("viz") or the accent family ("signal"). */
   palette?: ChromaticTextPalette;
   /** Seconds the colour takes to sweep across a word, e.g. 1.6. */
   duration?: number;
@@ -43,7 +43,6 @@ export interface ChromaticTextProps extends Omit<ComponentProps<"span">, "childr
 const PALETTES: Record<ChromaticTextPalette, readonly string[]> = {
   viz: ["var(--kiln-viz-1)", "var(--kiln-viz-3)", "var(--kiln-viz-4)", "var(--kiln-viz-2)", "var(--kiln-viz-5)"],
   signal: ["var(--kiln-signal-ink)", "var(--kiln-signal)", "var(--kiln-viz-3)", "var(--kiln-viz-1)", "var(--kiln-signal-wash)"],
-  ai: ["var(--kiln-ai-to)", "var(--kiln-ai)", "var(--kiln-ai-from)", "var(--kiln-signal)", "var(--kiln-viz-5)"],
 };
 /** Half the coloured edge's width, as a share of the word. */
 const EDGE = 14;
@@ -108,6 +107,7 @@ export function ChromaticText({
   const spoken = [prefix, word].filter(Boolean).join(" ");
   return (
     <span
+      dir="auto"
       {...rest}
       ref={(node) => {
         own.current = node;

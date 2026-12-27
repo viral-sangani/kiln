@@ -2,10 +2,10 @@
 
 Liquid Glass theme · Feedback · component · ported from Arc (MIT)
 
-A cookie banner that opens into a preferences panel and folds into a small button that reopens it, with refusing as easy as accepting.
+A cookie banner that opens into a preferences panel and folds into a small button that reopens it, with refusing as easy as accepting and an optional server action for each choice.
 
 ```tsx
-import { CookieConsent, cookieConsentRead, cookieConsentClear, COOKIE_CONSENT_CATEGORIES } from "@kiln/ui/glass";
+import { CookieConsent } from "@kilnui/react/glass";
 ```
 
 Search words: cookie banner, gdpr, consent manager, privacy preferences, cmp, onetrust, tracking consent.
@@ -13,10 +13,10 @@ Search words: cookie banner, gdpr, consent manager, privacy preferences, cmp, on
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, CookieConsent, type CookieConsentValue } from "@kiln/ui/glass";
+import { Button, CookieConsent, type CookieConsentValue } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Cookie consent: a bar at the foot of a preview page; the choice shows above it. */
@@ -58,7 +58,7 @@ A cookie consent bar that morphs into a preferences panel and, once a choice is 
 button that reopens it. One surface springs between the three shapes. Optional categories start off, refusing is as
 easy as accepting, and the choice is reported through `onValueChange` and can be kept in localStorage.
 
-`CookieConsent(props: CookieConsentProps)`. Defaults: `categories = COOKIE_CONSENT_CATEGORIES`, `defaultValue = null`, `version = "1"`, `defaultPreferencesOpen = false`, `position = "bottom"`, `strategy = "fixed"`, `showReopenButton = true`, `className = ""`.
+`CookieConsent(props: CookieConsentProps)`. Defaults: `categories = COOKIE_CONSENT_CATEGORIES`, `defaultValue = null`, `version = "1"`, `defaultPreferencesOpen = false`, `position = "bottom"`, `strategy = "fixed"`, `showReopenButton = true`, `name = "consent"`, `className = ""`.
 
 ```ts
 export interface CookieConsentProps extends Omit<ComponentProps<"div">, "children" | "defaultValue" | "onChange"> {
@@ -70,7 +70,7 @@ export interface CookieConsentProps extends Omit<ComponentProps<"div">, "childre
   defaultValue?: CookieConsentValue | null;
   /** Called with each new choice and how it was made, e.g. (value, { action: "reject-all", updatedAt }). */
   onValueChange?: (value: CookieConsentValue | null, detail: { action: CookieConsentAction; updatedAt: Date }) => void;
-  /** Remembers the choice in localStorage under this key, e.g. "acme-consent". Read it elsewhere with `cookieConsentRead`. */
+  /** Remembers the choice in localStorage under this key, e.g. "shop-consent". Read it elsewhere with `cookieConsentRead`. */
   storageKey?: string;
   /** Change it when the categories or the policy change, to ask again, e.g. "2". */
   version?: string;
@@ -92,6 +92,16 @@ export interface CookieConsentProps extends Omit<ComponentProps<"div">, "childre
   reopenSide?: "left" | "right";
   /** Replace any of the words, e.g. { acceptAll: "Allow all" }. */
   labels?: Partial<CookieConsentLabels>;
+  /**
+   * Sends each choice to your server before it is kept, e.g. a server action that sets a cookie. It gets a FormData
+   * with `choice` ("accept-all", "reject-all" or "save") and one `name` entry per allowed category. While it runs
+   * the buttons wait; if it throws, the bar stays open with the error's message and nothing is saved.
+   */
+  action?: (formData: FormData) => unknown;
+  /** The field name for the allowed categories in `action`'s FormData. Default "consent". */
+  name?: string;
+  /** A message from the server, shown in the bar and the panel, e.g. from your action's state. */
+  error?: ReactNode;
 }
 ```
 
@@ -163,7 +173,13 @@ export interface CookieConsentLabels {
   alwaysOn: string;
   /** The spoken name of the panel's close button. */
   close: string;
+  /** Read with Save, e.g. "2 of 3 optional categories allowed". `{allowed}` and `{total}` are filled in. */
+  allowed: string;
+  /** Announced once a choice is saved. */
+  saved: string;
+  /** Shown when `action` fails without a message of its own. */
+  failed: string;
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/cookie-consent.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/feedback/cookie-consent` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/feedback/cookie-consent. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/cookie-consent.tsx`.

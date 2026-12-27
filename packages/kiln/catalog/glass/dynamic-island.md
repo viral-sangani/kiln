@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from beUI (MIT)
 A dark pill that springs open into the live activity that is running, such as a call, a timer or a download.
 
 ```tsx
-import { DynamicIsland, DynamicIslandView } from "@kiln/ui/glass";
+import { DynamicIsland, DynamicIslandView } from "@kilnui/react/glass";
 ```
 
 Search words: live activity, morphing pill, status pill, notch, now playing, activity indicator.
@@ -13,12 +13,11 @@ Search words: live activity, morphing pill, status pill, notch, now playing, act
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { Avatar, Button } from "@kiln/ui/glass";
-import { DynamicIsland, DynamicIslandView } from "@kiln/ui/glass";
+import { Avatar, Button, DynamicIsland, DynamicIslandView } from "@kilnui/react/glass";
 import { Download, Mic, Phone, Timer } from "lucide-react";
 
 /* Dynamic island: a pill at the top of a screen that grows into whichever live activity is running. */
@@ -128,4 +127,4 @@ export interface DynamicIslandViewProps {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/dynamic-island.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/feedback/dynamic-island` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/feedback/dynamic-island. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/dynamic-island.tsx`.

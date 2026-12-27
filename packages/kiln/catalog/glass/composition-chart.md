@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from beUI (MIT)
 Each part's share of a whole over time, as 100% stacked bars or areas, with a crosshair and a share legend.
 
 ```tsx
-import { CompositionChart } from "@kiln/ui/glass";
+import { CompositionChart } from "@kilnui/react/glass";
 ```
 
 Search words: 100% stacked bar chart, percent stacked area, share over time, market share chart, mix chart, proportion chart.
@@ -13,31 +13,30 @@ Search words: 100% stacked bar chart, percent stacked area, share over time, mar
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { CompositionChart, type CompositionChartSeries } from "@kiln/ui/glass";
-import { SegmentedControl } from "@kiln/ui/glass";
+import { CompositionChart, SegmentedControl, type CompositionChartSeries } from "@kilnui/react/glass";
 import { useState } from "react";
 
-/* Composition chart: each sales channel's share of monthly orders. */
-const ORDER_MONTHS = ["May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-const ORDER_CHANNELS: CompositionChartSeries[] = [
-  { name: "Online store", values: [4120, 4380, 4510, 4760, 5020, 5390, 7210, 6480] },
-  { name: "Marketplaces", values: [2210, 2340, 2490, 2620, 2580, 2710, 3940, 3610] },
-  { name: "Retail partners", values: [1680, 1610, 1590, 1720, 1810, 1930, 2460, 2150] },
-  { name: "Wholesale", values: [940, 1020, 880, 910, 1060, 990, 1120, 860] },
+/* Composition chart: how the Southern's trains arrived each month of 2026. November's leaf fall and storms push the
+   late share up; the summer heat in July shows as cancellations when rails buckle. */
+const MONTHS = ["May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const ARRIVALS: CompositionChartSeries[] = [
+  { name: "On time", values: [21840, 21420, 19310, 21960, 21580, 19840, 16920, 18870] },
+  { name: "Up to 15 min late", values: [3120, 3380, 3940, 3010, 3260, 4410, 5960, 4880] },
+  { name: "Over 15 min late", values: [610, 680, 1240, 590, 640, 1080, 1870, 1310] },
+  { name: "Cancelled", values: [290, 330, 1060, 300, 310, 520, 930, 640] },
 ];
 
-export default function ChannelMix() {
+export default function HowTrainsArrived() {
   const [variant, setVariant] = useState("bars");
   return (
     <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">Orders by channel</p>
-          <p className="mt-0.5 text-label leading-5 text-ink-muted">Share of monthly orders, May to December 2026</p>
+          <p className="text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">How the trains arrived</p>
+          <p className="mt-0.5 text-label leading-5 text-ink-muted">Southern · share of each month&apos;s trains, 2026</p>
         </div>
         <SegmentedControl
           aria-label="Chart style"
@@ -51,11 +50,11 @@ export default function ChannelMix() {
         />
       </div>
       <CompositionChart
-        label="Share of monthly orders by channel, May to December 2026"
-        categories={ORDER_MONTHS}
-        series={ORDER_CHANNELS}
+        label="Share of Southern trains on time, late and cancelled, May to December 2026"
+        categories={MONTHS}
+        series={ARRIVALS}
         variant={variant as "bars" | "area"}
-        format={(v) => `${v.toLocaleString("en-US")} orders`}
+        format={(v) => `${v.toLocaleString("en-US")} trains`}
         categoryLabel={(month) => `${month} 2026`}
       />
     </div>
@@ -69,7 +68,7 @@ export default function ChannelMix() {
 
 Shares of a whole over time: each period's parts stacked to 100%, as columns or as bands.
 
-`CompositionChart(props: CompositionChartProps)`. Defaults: `variant = "bars"`, `defaultActive = null`, `defaultHighlight = null`, `categoryLabel = (c) => c`, `legend = true`, `height = 240`, `locale = "en-US"`, `emptyLabel = "No data yet"`, `className = ""`.
+`CompositionChart(props: CompositionChartProps)`. Defaults: `variant = "bars"`, `defaultActive = null`, `defaultHighlight = null`, `categoryLabel = (c) => c`, `legend = true`, `height = 240`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface CompositionChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
@@ -105,11 +104,18 @@ export interface CompositionChartProps extends Omit<ComponentProps<"div">, "chil
   title?: string;
   /** Line under the title, e.g. "Share of visits · Last 12 months". */
   description?: string;
-  /** Locale for the default number and percent formats, e.g. "de-DE" (default "en-US"). */
+  /** Locale for the default number and percent formats, e.g. "de-DE" (default "en-US"). On a right-to-left page the heading, legend and tooltip follow the page; the plot keeps time running left to right. */
   locale?: string;
-  /** Shown in place of the chart when there is nothing to stack (default "No data yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ empty: "No journeys logged" }`. */
+  labels?: Partial<CompositionChartLabels>;
 }
+```
+
+### Also exported
+
+```ts
+/** Every word Composition chart writes or reads out. `{name}`, `{from}` and the rest are filled in. */
+const compositionChartLabels // 12 keys
 ```
 
 ### Types
@@ -123,6 +129,8 @@ export interface CompositionChartSeries {
   /** Any CSS color, e.g. "var(--kiln-viz-3)". Defaults to the chart colours in order, then a neutral grey. */
   color?: string;
 }
+
+export type CompositionChartLabels = typeof compositionChartLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/composition-chart.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/charts/composition-chart` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/charts/composition-chart. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/composition-chart.tsx`.

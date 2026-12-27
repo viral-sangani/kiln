@@ -1,8 +1,8 @@
-// Build @kiln/ui: one ES module (plus .d.ts) per source file, so consumers' bundlers tree-shake
+// Build @kilnui/react: one ES module (plus .d.ts) per source file, so consumers' bundlers tree-shake
 // per component, then ship the stylesheets as source, at the same paths, for the consumer's Tailwind to compile.
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { cpSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const pkg = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -18,8 +18,48 @@ execFileSync(join(pkg, "node_modules/.bin/tsc"), ["-p", join(pkg, "tsconfig.buil
 // Every module whose source says "use client" must keep it as its first statement, so React Server Components
 // treat it as a client boundary. Leading comments (the attribution headers) may sit above it.
 const walk = (dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]));
-// Stylesheets and theme descriptors ship as they are, next to the compiled modules.
-for (const file of walk(join(pkg, "src")).filter((f) => f.endsWith(".css") || f.endsWith("/theme.json"))) cpSync(file, file.replace(join(pkg, "src"), dist));
+// Stylesheets, theme descriptors and the Tailwind source configs ship as they are, next to the compiled modules.
+for (const file of walk(join(pkg, "src")).filter((f) => /\.(css|mjs)$/.test(f) || f.endsWith("/theme.json"))) cpSync(file, file.replace(join(pkg, "src"), dist));
+
+// The module graph that core/tailwind-sources.mjs follows to give Tailwind only the files a project uses: for each
+// compiled module, what it imports (relative modules only), the names it declares and what it re-exports.
+const rel = (file) => relative(dist, file).split(sep).join("/");
+const graph = {};
+for (const file of walk(dist).filter((f) => f.endsWith(".js"))) {
+  const js = readFileSync(file, "utf8");
+  const dts = existsSync(file.replace(/\.js$/, ".d.ts")) ? readFileSync(file.replace(/\.js$/, ".d.ts"), "utf8") : "";
+  const local = (spec) => rel(join(dirname(file), spec));
+  // Every quoted relative module path counts as an import, whatever the statement: more files is safe, fewer is not.
+  const imports = [...js.matchAll(/["'](\.{1,2}\/[^"'\n]+\.js)["']/g)].map((m) => local(m[1]));
+  const names = new Set();
+  const reexports = [];
+  const clause = (text) =>
+    text
+      .split(",")
+      .map((part) => part.trim().replace(/^type\s+/, ""))
+      .filter(Boolean)
+      .map((part) => {
+        const [inner, outer = inner] = part.split(/\s+as\s+/).map((s) => s.trim());
+        return [outer, inner];
+      });
+  for (const source of [js, dts]) {
+    for (const m of source.matchAll(/^export\s+(?:declare\s+)?(?:async\s+)?(?:abstract\s+)?(?:function\*?|const|let|var|class|enum|interface|type|namespace)\s+([\w$]+)/gm)) names.add(m[1]);
+    if (/^export\s+default\b/m.test(source)) names.add("default");
+    for (const m of source.matchAll(/^export\s+(?:type\s+)?\{([^}]*)\}\s*(?:from\s*["']([^"']+)["'])?/gm)) {
+      if (!m[2]) clause(m[1]).forEach(([outer]) => names.add(outer));
+      else if (m[2].startsWith(".")) reexports.push({ from: local(m[2]), names: clause(m[1]) });
+    }
+    for (const m of source.matchAll(/^export\s+\*\s+from\s*["'](\.{1,2}\/[^"']+)["']/gm)) reexports.push({ from: local(m[1]), names: null });
+  }
+  const unique = [...new Map(reexports.map((r) => [JSON.stringify(r), r])).values()];
+  graph[rel(file)] = { imports: [...new Set(imports)].sort(), names: [...names].sort(), reexports: unique };
+}
+const unknown = Object.entries(graph).flatMap(([m, node]) => node.imports.filter((i) => !graph[i]).map((i) => `${m} -> ${i}`));
+if (unknown.length) {
+  console.error(`sources.json: imports of modules that were not built:\n${unknown.join("\n")}`);
+  process.exit(1);
+}
+writeFileSync(join(dist, "sources.json"), `${JSON.stringify({ version: 1, modules: graph })}\n`);
 const directiveFirst = (src) => src.replace(/^(\s*(\/\*[\s\S]*?\*\/|\/\/[^\n]*))*\s*/, "").startsWith('"use client";');
 const clientSources = walk(join(pkg, "src")).filter((f) => /\.tsx?$/.test(f) && directiveFirst(readFileSync(f, "utf8")));
 const missing = clientSources

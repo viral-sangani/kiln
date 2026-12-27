@@ -2,10 +2,10 @@
 
 Porcelain theme · Effects · component · ported from beUI (MIT)
 
-A soft pill that glides between the items of a list or nav to follow the pointer and keyboard focus.
+Glides one soft pill between the items of a list or nav under the pointer and keyboard focus; use it for menus and side navs.
 
 ```tsx
-import { HoverHighlight } from "@kiln/ui/porcelain";
+import { HoverHighlight } from "@kilnui/react/porcelain";
 ```
 
 Search words: hover background, shared layout, sliding highlight, magic hover, nav hover, animated menu.
@@ -15,31 +15,31 @@ Search words: hover background, shared layout, sliding highlight, magic hover, n
 ```tsx
 "use client";
 
-import { HoverHighlight } from "@kiln/ui/porcelain";
-import { Bell, CreditCard, Plug, User, Users } from "lucide-react";
+import { HoverHighlight } from "@kilnui/react/porcelain";
+import { Accessibility, CalendarDays, MapPin, Telescope, Ticket } from "lucide-react";
 import { useState } from "react";
 
-/* Hover highlight: a settings menu whose pill glides to the pointed or focused item. */
-const SETTINGS = [
-  { id: "profile", label: "Profile", icon: <User /> },
-  { id: "notifications", label: "Notifications", icon: <Bell /> },
-  { id: "billing", label: "Billing", icon: <CreditCard /> },
-  { id: "team", label: "Team members", icon: <Users /> },
-  { id: "integrations", label: "Integrations", icon: <Plug /> },
+/* Hover highlight: a visitor guide's menu, whose pill glides to the item under the pointer or keyboard focus. */
+const SECTIONS = [
+  { id: "tonight", label: "Tonight's sky", icon: <Telescope /> },
+  { id: "tickets", label: "Tickets", icon: <Ticket /> },
+  { id: "events", label: "Events", icon: <CalendarDays /> },
+  { id: "getting-here", label: "Getting here", icon: <MapPin /> },
+  { id: "access", label: "Accessibility", icon: <Accessibility /> },
 ];
 
 export default function HoverHighlightDemo() {
-  const [current, setCurrent] = useState("profile");
+  const [current, setCurrent] = useState("tonight");
   return (
-    <nav aria-label="Settings" className="w-full max-w-60 rounded-panel bg-panel p-1.5 shadow-resting">
+    <nav aria-label="Visitor guide" className="w-full max-w-60 rounded-panel bg-panel p-1.5 shadow-resting">
       <HoverHighlight as="ul" insetX={0} className="flex flex-col gap-0.5">
-        {SETTINGS.map((item) => (
+        {SECTIONS.map((item) => (
           <li key={item.id}>
             <button
               type="button"
               aria-current={current === item.id ? "page" : undefined}
               onClick={() => setCurrent(item.id)}
-              className="flex min-h-9 w-full items-center gap-2.5 rounded-control px-3 text-left text-body text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-signal aria-[current=page]:font-medium aria-[current=page]:text-ink [&_svg]:size-4"
+              className="flex min-h-9 w-full items-center gap-2.5 rounded-control px-3 text-start text-body text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-signal aria-[current=page]:font-medium aria-[current=page]:text-ink [&_svg]:size-4"
             >
               {item.icon}
               {item.label}
@@ -88,4 +88,4 @@ export type HoverHighlightElement = "div" | "ul" | "nav";
 export type HoverHighlightOrientation = "vertical" | "horizontal";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/hover-highlight.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/effects/hover-highlight` in the playground.
+Live demo: https://kiln.sidemaxx.ing/effects/hover-highlight. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/hover-highlight.tsx`.

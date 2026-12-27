@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
 
 ```tsx
-import { Textarea } from "@kiln/ui/glass";
+import { Textarea } from "@kilnui/react/glass";
 ```
 
 Search words: textarea, multiline, comment box, message, auto-resize, character count.
@@ -13,15 +13,15 @@ Search words: textarea, multiline, comment box, message, auto-resize, character 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, IconButton, Textarea } from "@kiln/ui/glass";
+import { Button, IconButton, Textarea } from "@kilnui/react/glass";
 import { Bold, Italic, List } from "lucide-react";
 import { useRef, useState } from "react";
 
 const REPLY =
-  "Hi Dana, thanks for flagging the duplicate charge. I’ve refunded $48.00 to the card ending 4417, so it should land in 3–5 business days.";
+  "Hi Oskar, the rear wheel was out of true and two spokes had snapped. We replaced both and trued it, so it’s ready to collect after 2 pm.";
 
 const LIMIT = 280;
 
@@ -58,7 +58,7 @@ export default function TextareaDemo() {
     <div className="flex w-full max-w-[380px] flex-col gap-3">
       <Textarea
         ref={field}
-        label="Reply to Dana Whitfield"
+        label="Reply to Oskar Lind"
         value={text}
         onValueChange={(v) => {
           setText(v);
@@ -85,7 +85,7 @@ export default function TextareaDemo() {
       />
       <div className="flex items-center justify-between gap-3">
         <p role="status" className="text-label text-ink-muted">
-          {sent ? "Reply sent to Dana Whitfield." : "Dana gets this by email."}
+          {sent ? "Reply sent to Oskar Lind." : "Oskar gets this by email."}
         </p>
         <Button
           size="sm"
@@ -120,10 +120,11 @@ export interface TextareaProps extends Omit<ComponentProps<"textarea">, "size"> 
   validation?: TextareaValidation;
   /** Outline: surface with a 1 px border. Filled: a grey well that turns white on focus. */
   variant?: TextareaVariant;
+  /** Text and padding: sm with label text, md with body text, lg with larger text and four rows. */
   size?: TextareaSize;
   /** Grow with the text from `minRows` up to `maxRows`, then scroll. Default true. */
   autoGrow?: boolean;
-  /** Visible lines when empty. Default 3 (md) or 4 (lg). */
+  /** Visible lines when empty. Default 3 (sm, md) or 4 (lg). */
   minRows?: number;
   maxRows?: number;
   /** Show "used/limit" in the corner when `maxLength` is set. Default true. */
@@ -132,19 +133,35 @@ export interface TextareaProps extends Omit<ComponentProps<"textarea">, "size"> 
   toolbar?: ReactNode;
   /** Called with the text on every change. */
   onValueChange?: (value: string) => void;
+  /** The words it says; see `textareaLabels`. */
+  labels?: Partial<TextareaLabels>;
   /** Class for the wrapper that holds the label, the field and the message. */
   className?: string;
+}
+```
+
+### Also exported
+
+```ts
+/** The words Textarea says, in English by default. */
+const textareaLabels = {
+  /** Read after the counter, e.g. "120/280 characters used". */
+  used: "characters used",
+  /** Announced once the text reaches `maxLength`. */
+  limit: "Character limit reached",
 }
 ```
 
 ### Types
 
 ```ts
-export type TextareaSize = "md" | "lg";
+export type TextareaSize = "sm" | "md" | "lg";
 
 export type TextareaVariant = "outline" | "filled";
 
 export type TextareaValidation = "none" | "error" | "success";
+
+export type TextareaLabels = typeof textareaLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/textarea.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/text-entry/textarea` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/text-entry/textarea. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/textarea.tsx`.

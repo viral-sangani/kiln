@@ -11,6 +11,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
+import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 
@@ -22,6 +24,27 @@ export interface WaffleChartSlice {
   /** Any CSS color, e.g. "var(--kiln-viz-2)". Defaults to Kiln's data colours, viz-1 to viz-5, in order. */
   color?: string;
 }
+
+/** Every word Waffle chart writes or reads out. `{name}`, `{count}` and the rest are filled in. */
+export const waffleChartLabels = {
+  /** The chart's name when it has no `title` or `label`. */
+  chart: "Waffle chart",
+  /** Shown in place of the grid when the total is zero. */
+  empty: "No data yet",
+  /** Opens the summary read by screen readers. */
+  grid: "{name}, {count} cells.",
+  /** A slice's cells, read after its share. */
+  cells: "{cells} of {count} cells",
+  /** Names the legend. */
+  slices: "{name}: slices",
+  /** Heads the data table's columns. */
+  sliceColumn: "Slice",
+  valueColumn: "Value",
+  shareColumn: "Share",
+  cellsColumn: "Cells",
+};
+
+export type WaffleChartLabels = typeof waffleChartLabels;
 
 export interface WaffleChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** The parts of the whole, in fill order: the first fills from the bottom-left corner, column by column. */
@@ -48,10 +71,10 @@ export interface WaffleChartProps extends Omit<ComponentProps<"div">, "children"
   description?: string;
   /** The list of slices with their shares, beside or under the grid (default true). */
   legend?: boolean;
-  /** Locale for the default number format, e.g. "de-DE" (default "en-US"). */
+  /** Locale for the default number and percent formats, e.g. "de-DE" (default "en-US"). */
   locale?: string;
-  /** Shown in place of the grid when the total is zero (default "No data yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ empty: "No rain this month" }`. */
+  labels?: Partial<WaffleChartLabels>;
 }
 
 // Kiln's data colours in a fixed order: the signal colour, then four muted hues (--kiln-viz-1 to --kiln-viz-5).
@@ -66,8 +89,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 
 type Cell = { id: number; slice: number | null; slot: number };
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 /** Whole cells per slice by largest remainder, so the counts always add up to the grid. */
 function allocate(values: number[], cells: number): number[] {
@@ -108,7 +130,7 @@ function reassign(previous: Cell[], counts: number[]): Cell[] {
 }
 
 /** A share that counts to each new value. */
-function Rolling({ value, decimals, reduce }: { value: number; decimals: number; reduce: boolean }) {
+function Rolling({ value, format, reduce }: { value: number; format: (v: number) => string; reduce: boolean }) {
   const [shown, setShown] = useState(value);
   const from = useRef(value);
   useEffect(() => {
@@ -126,7 +148,7 @@ function Rolling({ value, decimals, reduce }: { value: number; decimals: number;
     });
     return () => controls.stop();
   }, [value, reduce]);
-  return <>{`${(reduce ? value : shown).toFixed(decimals)}%`}</>;
+  return <>{format(reduce ? value : shown)}</>;
 }
 
 function useWidth(fallback: number) {
@@ -163,7 +185,7 @@ export function WaffleChart({
   description,
   legend = true,
   locale = "en-US",
-  emptyLabel = "No data yet",
+  labels,
   className = "",
   ...rest
 }: WaffleChartProps) {
@@ -171,15 +193,16 @@ export function WaffleChart({
   const [gridRef, side] = useWidth(220);
   const inView = useInView(gridRef, { once: true, amount: 0.35 });
   const fmt = useMemo(() => format ?? ((v: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(v)), [format, locale]);
-  const name = label ?? title ?? "Waffle chart";
+  const text = { ...waffleChartLabels, ...labels };
+  const name = label ?? title ?? text.chart;
   const rowCount = Math.max(1, Math.round(rows));
   const colCount = Math.max(1, Math.round(columns));
   const count = rowCount * colCount;
   const values = slices.map((s) => (Number.isFinite(s.value) ? Math.max(0, s.value) : 0));
   const total = values.reduce((a, v) => a + v, 0);
   const empty = slices.length === 0 || total <= 0;
-  const labels = slices.map((s) => s.label);
-  const keys = labels.map((_, i) => keyAt(labels, i));
+  const names = slices.map((s) => s.label);
+  const keys = names.map((_, i) => keyAt(names, i));
   const share = (i: number) => (total > 0 ? (values[i] / total) * 100 : 0);
   const colorOf = (i: number) => slices[i]?.color ?? PALETTE[i % PALETTE.length];
   const shapeOf = (i: number): CellShape => (i <= 0 ? "square" : SHAPES[(i - 1) % SHAPES.length]);
@@ -217,6 +240,7 @@ export function WaffleChart({
     onActiveChange?.(i);
   };
   const [pointer, setPointer] = useState<{ slice: number; slot: number } | null>(null);
+  useClearOnTapAway(gridRef, pointer !== null, () => setPointer(null));
   const [preview, setPreview] = useState<{ slice: number; keyboard: boolean } | null>(null);
   const focusSlice = pointer?.slice ?? preview?.slice ?? pinned;
   const active = focusSlice !== null && focusSlice < slices.length && counts[focusSlice] > 0 ? focusSlice : null;
@@ -228,7 +252,7 @@ export function WaffleChart({
   const gridW = size * colCount + GAP * (colCount - 1);
   const gridH = size * rowCount + GAP * (rowCount - 1);
   // Column by column from the bottom-left corner, like a glass filling up.
-  const place = (slot: number) => ({ x: Math.floor(slot / rowCount) * (size + GAP), y: (rowCount - 1 - (slot % rowCount)) * (size + GAP) });
+  const place = (slot: number) => ({ x: Math.round(Math.floor(slot / rowCount) * (size + GAP) * 100) / 100, y: Math.round((rowCount - 1 - (slot % rowCount)) * (size + GAP) * 100) / 100 });
 
   const slotAt = (e: PointerEvent<HTMLDivElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
@@ -273,8 +297,13 @@ export function WaffleChart({
     }
   };
 
-  const pct = (i: number) => `${share(i).toFixed(decimals)}%`;
-  const summary = empty ? `${name}. ${emptyLabel}.` : `${name}, ${count} cells. ${slices.map((s, i) => `${s.label} ${pct(i)}`).join(", ")}.`;
+  const percent = useMemo(() => {
+    const f = new Intl.NumberFormat(locale, { style: "percent", minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    return (v: number) => f.format(v / 100);
+  }, [locale, decimals]);
+  const num = (v: number) => v.toLocaleString(locale);
+  const pct = (i: number) => percent(share(i));
+  const summary = empty ? `${name}. ${text.empty}.` : `${fillLabel(text.grid, { name, count: num(count) })} ${slices.map((s, i) => `${s.label} ${pct(i)}`).join(", ")}.`;
   const shown = inView || reduce;
 
   return (
@@ -285,10 +314,13 @@ export function WaffleChart({
           {description && <p className="mt-0.5 truncate text-label leading-5 text-ink-muted">{description}</p>}
         </div>
       )}
-      <div className={`grid min-w-0 items-center gap-6 ${legend && !empty ? "@[26rem]:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] @[40rem]:grid-cols-[minmax(0,14.5rem)_minmax(0,1fr)]" : ""}`}>
+      {/* Stacked, the legend keeps to the grid's width (300 px at most) instead of pushing the shares to the far edge. */}
+      <div
+        className={`grid min-w-0 items-center gap-6 ${legend && !empty ? "mx-auto max-w-[300px] @[22rem]:max-w-none @[22rem]:grid-cols-[minmax(0,11rem)_minmax(0,1fr)] @[40rem]:grid-cols-[minmax(0,14.5rem)_minmax(0,1fr)]" : ""}`}
+      >
         <div ref={gridRef} className="relative w-full min-w-0">
           {empty ? (
-            <p className="grid min-h-40 place-items-center text-label text-ink-muted">{emptyLabel}</p>
+            <p className="grid min-h-40 place-items-center text-label text-ink-muted">{text.empty}</p>
           ) : (
             <div
               role="img"
@@ -301,17 +333,14 @@ export function WaffleChart({
               onPointerDown={(e) => {
                 if (e.pointerType !== "mouse") setPointer(slotAt(e));
               }}
-              onPointerUp={(e) => {
-                if (e.pointerType !== "mouse") setPointer(null);
-              }}
-              onPointerLeave={() => setPointer(null)}
+              onPointerLeave={(e) => e.pointerType === "mouse" && setPointer(null)}
               onPointerCancel={() => setPointer(null)}
             >
               {size > 0 &&
                 cells.map((cell) => {
                   const { x, y } = place(cell.slot);
                   const travel = moved.has(cell.id) && !reduce;
-                  const delay = reduce ? 0 : (cell.slot / count) * 0.32;
+                  const delay = reduce ? 0 : Math.round((cell.slot / count) * 320) / 1000;
                   const slice = cell.slice;
                   const on = slice !== null && slice === active;
                   const dim = active !== null && !on;
@@ -374,9 +403,9 @@ export function WaffleChart({
                     <p className="flex items-center gap-2 text-label leading-5">
                       <span aria-hidden className={`size-2.5 shrink-0 ${shapeOf(tipSlice) === "round" ? "rounded-full" : "rounded-micro"}`} style={cellStyle(shapeOf(tipSlice), colorOf(tipSlice))} />
                       <span className={`min-w-0 flex-1 truncate ${tipMuted}`}>{slices[tipSlice].label}</span>
-                      <span className="ml-2 font-medium tabular-nums text-on-contrast">{pct(tipSlice)}</span>
+                      <span className="ms-2 font-medium tabular-nums text-on-contrast">{pct(tipSlice)}</span>
                     </p>
-                    <p className={`ml-[18px] text-caption leading-4 tabular-nums ${tipMuted}`}>{fmt(values[tipSlice])}</p>
+                    <p className={`ms-[18px] text-caption leading-4 tabular-nums ${tipMuted}`}>{fmt(values[tipSlice])}</p>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -385,7 +414,7 @@ export function WaffleChart({
         </div>
 
         {legend && !empty && (
-          <ul aria-label={`${name}: slices`} className="flex min-w-0 flex-col gap-0.5" onPointerLeave={() => setPreview(null)}>
+          <ul aria-label={fillLabel(text.slices, { name })} className="flex min-w-0 flex-col gap-0.5" onPointerLeave={() => setPreview(null)}>
             {slices.map((s, i) => {
               const on = active === i;
               const shape = shapeOf(i);
@@ -397,20 +426,20 @@ export function WaffleChart({
                     }}
                     type="button"
                     aria-pressed={pinned === i}
-                    aria-label={`${s.label}: ${pct(i)}, ${fmt(values[i])}, ${counts[i]} of ${count} cells`}
+                    aria-label={`${s.label}: ${pct(i)}, ${fmt(values[i])}, ${fillLabel(text.cells, { cells: num(counts[i]), count: num(count) })}`}
                     onClick={() => pin(pinned === i ? null : i)}
                     onPointerEnter={(e) => e.pointerType === "mouse" && setPreview({ slice: i, keyboard: false })}
                     onFocus={(e) => setPreview({ slice: i, keyboard: e.currentTarget.matches(":focus-visible") })}
                     onBlur={() => setPreview(null)}
                     onKeyDown={(e) => onLegendKey(e, i)}
-                    className={`flex h-9 w-full min-w-0 items-center gap-2.5 rounded-control-xs px-2.5 text-left text-label leading-5 transition-[color,background-color,opacity] duration-150 ${ring} ${
+                    className={`flex min-h-9 w-full min-w-0 items-center gap-2.5 rounded-control-xs px-2.5 py-1.5 text-start text-label leading-5 transition-[color,background-color,opacity] duration-150 ${ring} ${
                       on ? "bg-[color-mix(in_srgb,var(--kiln-ink)_5%,transparent)] text-ink" : "text-ink-muted hover:text-ink"
                     } ${active !== null && !on ? "opacity-60" : ""}`}
                   >
                     <span aria-hidden className={`size-2.5 shrink-0 ${shape === "round" ? "rounded-full" : "rounded-micro"}`} style={cellStyle(shape, colorOf(i))} />
-                    <span className="min-w-0 flex-1 truncate">{s.label}</span>
+                    <span className="min-w-0 flex-1 break-words">{s.label}</span>
                     <span aria-hidden className="shrink-0 text-body font-medium tabular-nums text-ink">
-                      <Rolling value={share(i)} decimals={decimals} reduce={reduce} />
+                      <Rolling value={share(i)} format={percent} reduce={reduce} />
                     </span>
                   </button>
                 </li>
@@ -426,10 +455,10 @@ export function WaffleChart({
             <caption>{name}</caption>
             <thead>
               <tr>
-                <th scope="col">Slice</th>
-                <th scope="col">Value</th>
-                <th scope="col">Share</th>
-                <th scope="col">Cells</th>
+                <th scope="col">{text.sliceColumn}</th>
+                <th scope="col">{text.valueColumn}</th>
+                <th scope="col">{text.shareColumn}</th>
+                <th scope="col">{text.cellsColumn}</th>
               </tr>
             </thead>
             <tbody>
@@ -438,7 +467,7 @@ export function WaffleChart({
                   <th scope="row">{s.label}</th>
                   <td>{fmt(values[i])}</td>
                   <td>{pct(i)}</td>
-                  <td>{counts[i]}</td>
+                  <td>{num(counts[i])}</td>
                 </tr>
               ))}
             </tbody>

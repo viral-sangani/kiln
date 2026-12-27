@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from beUI (MIT)
 A knockout tournament as columns of match cards you page through, or as a wheel around the final.
 
 ```tsx
-import { Bracket } from "@kiln/ui/porcelain";
+import { Bracket } from "@kilnui/react/porcelain";
 ```
 
 Search words: tournament bracket, knockout bracket, playoff bracket, elimination tree, cup draw, radial bracket.
@@ -15,8 +15,7 @@ Search words: tournament bracket, knockout bracket, playoff bracket, elimination
 ```tsx
 "use client";
 
-import { Bracket, type BracketMatch, type BracketRound } from "@kiln/ui/porcelain";
-import { SegmentedControl } from "@kiln/ui/porcelain";
+import { Bracket, SegmentedControl, type BracketMatch, type BracketRound } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Bracket: a 16-team club cup, every result in. */
@@ -110,7 +109,7 @@ export default function WinterCup() {
 
 A knockout tournament: columns of match cards joined round by round, or the same draw as a wheel around the final.
 
-`Bracket(props: BracketProps)`. Defaults: `layout = "rounds"`, `defaultRound = 0`, `thirdPlaceLabel = "Third place play-off"`, `className = ""`.
+`Bracket(props: BracketProps)`. Defaults: `layout = "rounds"`, `defaultRound = 0`, `thirdPlaceLabel = "Third place play-off"`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface BracketProps extends Omit<ComponentProps<"div">, "children" | "title"> {
@@ -137,6 +136,10 @@ export interface BracketProps extends Omit<ComponentProps<"div">, "children" | "
   title?: string;
   /** Line under the title, e.g. "Knockout stage · 16 teams". */
   description?: string;
+  /** Every word the bracket writes itself, e.g. `{ tbd: "À définir", previousRound: "Tour précédent" }`. */
+  labels?: Partial<BracketLabels>;
+  /** The language lists of round names are joined in, e.g. "fr-FR" (default "en-US"). */
+  locale?: string;
 }
 ```
 
@@ -184,6 +187,62 @@ export interface BracketRound {
   /** Its matches, top to bottom: half as many as the round before. */
   matches: BracketMatch[];
 }
+
+/** What a match is as screen readers hear it, for `BracketLabels.match`. */
+export interface BracketMatchWords {
+  /** The round's name, e.g. "Quarter-finals". */
+  round: string;
+  /** The home side with its score, from `labels.score` or `labels.scoreWithPenalties`. */
+  home: string;
+  /** The away side with its score. */
+  away: string;
+  /** True once the match is played. */
+  finished: boolean;
+  /** The day and time of a match not played yet, e.g. "Sat, 11 Jul, 19:45". */
+  when?: string;
+  /** The name of the side that went through. */
+  winner?: string;
+}
+
+/** Every word Bracket writes itself. `{name}` slots are filled in. */
+export interface BracketLabels {
+  /** "Tournament bracket": the bracket's name when it has no `label` or `title`. */
+  bracket: string;
+  /** "No matches yet": shown when there are no rounds. */
+  noMatches: string;
+  /** "TBD": a slot still to be decided, on a card or in the wheel's caption. */
+  tbd: string;
+  /** "To be decided": the same slot, as screen readers hear it. */
+  toBeDecided: string;
+  /** "FT": the chip on a finished match. */
+  fullTime: string;
+  /** "FT (P)": the chip on a match decided on penalties. */
+  fullTimePenalties: string;
+  /** "{team} {score}": a side with its score, spoken. */
+  score: string;
+  /** "{team} {score} ({penalties} on penalties)": a side with its score and shootout score, spoken. */
+  scoreWithPenalties: string;
+  /** A whole match, spoken: "Final: Roma 2 and San Marzano 1, Roma won" or "Final: Roma versus San Marzano, Sat, 11 Jul". */
+  match: (match: BracketMatchWords) => string;
+  /** "Previous round" */
+  previousRound: string;
+  /** "Next round" */
+  nextRound: string;
+  /** "Showing {rounds}": announced after paging; `{rounds}` is the list of round names shown. */
+  showing: string;
+  /** "{name}, won by {team}": the wheel's name once there is a champion. */
+  wonBy: string;
+  /** "{name}: matches": the wheel's group of marks. */
+  matches: string;
+  /** "{team}, {round}": a mark on the wheel's rim. */
+  entrant: string;
+  /** "{round} · {home} v {away}": the wheel's caption for a match not played yet. */
+  shortMatch: string;
+  /** "{round} · {home} v {away} · {homeScore}–{awayScore}": the wheel's caption for a played match. */
+  shortMatchScore: string;
+  /** "{round} · {home} v {away} · {homeScore}–{awayScore} ({homePenalties}–{awayPenalties} pens)": decided on penalties. */
+  shortMatchPenalties: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/bracket.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/bracket` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/bracket. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/bracket.tsx`.

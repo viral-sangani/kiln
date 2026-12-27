@@ -1,26 +1,29 @@
 "use client";
 
 /*
- * Kiln blocks · Analytics dashboard. Original Kiln work (not ported), designed from a one-line description: a full
- * page with a collapsible sidebar, a row of headline metrics, traffic over a chosen range and a table of campaigns.
- * Built from Kiln's Sidebar, Line chart, Segmented control, Tabs, Search input, Dropdown menu, Data table, Badge,
- * Avatar and Empty state. It takes every figure as props and keeps only view state: the range, the status tab, the
- * search, the hidden columns and the selection. The sidebar folds to an icon rail on a wide screen and becomes a
- * sheet on a phone, or wherever the dashboard itself is narrower than a phone breakpoint (a column, a phone-width
- * preview); the content lays itself out with container queries, so it fits any column.
+ * Kiln blocks · Analytics dashboard. Original Kiln work (not ported).
+ * A whole reporting page: a sidebar that folds to an icon rail (a sheet on a phone, or wherever the dashboard itself is
+ * phone-narrow), a range control, a row of metrics that each pick what the chart draws, the chart with the period
+ * before it dashed underneath, and a table of your own rows with filter tabs, search, sort, column picker and
+ * selection. The metrics are worked out from the daily values you pass, so a figure, its change and the chart under it
+ * always agree. Built from Kiln's Sidebar, Line chart, Segmented control, Tabs, Search input, Dropdown menu, Data table,
+ * Badge, Avatar, Skeleton and Empty state; the content lays itself out with container queries.
  */
 
-import { useId, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode, type Ref } from "react";
 import { ArrowDownRight, ArrowUpRight, Columns3, Minus } from "lucide-react";
 import { useNarrowerThan } from "../../../core/panelo-blocks.js";
+import { useMergedRefs } from "../../../core/refs.js";
 import { useControllableState } from "../../../core/state.js";
+import type { TableRowWithId } from "../../../core/tables.js";
 import { Button } from "../components/actions/button.js";
 import { LineChart } from "../components/charts/line-chart.js";
 import { SegmentedControl } from "../components/choice/segmented-control.js";
 import { Avatar } from "../components/data-display/avatar.js";
-import { DataTable, type DataTableColumn } from "../components/data-display/data-table.js";
-import { Badge, type BadgeTone } from "../components/feedback/badge.js";
+import { DataTable, dataTableCellText, type DataTableColumn, type DataTableSort } from "../components/data-display/data-table.js";
+import { Badge } from "../components/feedback/badge.js";
 import { EmptyState } from "../components/feedback/empty-state.js";
+import { Skeleton, SkeletonGroup } from "../components/feedback/skeleton.js";
 import {
   Sidebar,
   SidebarContent,
@@ -42,11 +45,11 @@ import type { HeadingLevel } from "./parts.js";
 
 export interface AnalyticsDashboardNavItem {
   id: string;
-  /** e.g. "Analytics". */
+  /** e.g. "Subscribers". */
   label: string;
-  /** A 16 px glyph before the label, e.g. `<ChartColumn />`. It is all that shows in the folded rail. */
+  /** A 16 px glyph before the label, e.g. `<Users />`. It is all that shows in the folded rail. */
   icon?: ReactNode;
-  /** Makes the item a link, e.g. "/analytics". Without one it is a button that only calls `onNavigate`. */
+  /** Makes the item a link, e.g. "/subscribers". Without one it is a button that only calls `onNavigate`. */
   href?: string;
   /** A count or short tag after the label, e.g. 3. */
   badge?: ReactNode;
@@ -54,88 +57,142 @@ export interface AnalyticsDashboardNavItem {
 
 export interface AnalyticsDashboardNavSection {
   id: string;
-  /** A small heading over the section, e.g. "Documents". Leave it out for the first section. */
+  /** A small heading over the section, e.g. "Publication". Leave it out for the first section. */
   label?: string;
   items: AnalyticsDashboardNavItem[];
 }
 
 export interface AnalyticsDashboardUser {
-  /** e.g. "Mira Chen". */
+  /** e.g. "Ines Duarte". */
   name: string;
   /** A photo URL. Without one the avatar shows an initial. */
   src?: string;
 }
 
-/** The first row of the sidebar, drawn as a strong button, e.g. Quick create. */
+/** The first row of the sidebar, drawn as a strong button, e.g. New issue. */
 export interface AnalyticsDashboardQuickAction {
-  /** e.g. "Quick create". */
+  /** e.g. "New issue". */
   label: string;
-  /** A 16 px glyph, e.g. `<CirclePlus />`. */
+  /** A 16 px glyph, e.g. `<PenLine />`. */
   icon?: ReactNode;
   onSelect?: () => void;
 }
 
 export interface AnalyticsDashboardMetric {
   id: string;
-  /** e.g. "Total revenue". */
+  /** e.g. "New subscribers". */
   label: string;
-  /** The headline, already formatted, e.g. "$48,210". */
-  value: ReactNode;
-  /** Change against the previous period in percent, e.g. 12.5 or -20. */
-  delta?: number;
-  /** Which way is good news: "up" for revenue, "down" for churn (default "up"). Sets green or red. */
+  /**
+   * One value per entry in `dates`, oldest first, e.g. sign-ups per day. With it the dashboard works out the figure for
+   * the chosen range, its change against the range before, and draws it when the metric is picked.
+   */
+  values?: number[];
+  /** How a range's values become one figure: "sum" for counts, "mean" for rates, "last" for a running total (default "sum"). */
+  aggregate?: "sum" | "mean" | "last";
+  /** "percent" compares figures as a percent change; "points" subtracts them, for rates already in percent (default "percent"). */
+  change?: "percent" | "points";
+  /** Formats the figure, the chart's axis and its tooltip, e.g. `(v) => `${v.toFixed(1)}%``. Default: a number in `locale`. */
+  format?: (value: number) => string;
+  /** Which way is good news: "up" for sign-ups, "down" for cancellations (default "up"). Sets green or red. */
   goodDirection?: "up" | "down";
-  /** Replaces the percent sign after the delta, e.g. " pts". */
-  deltaUnit?: string;
-  /** A short read of the trend, shown strong under the value, e.g. "Trending up this month". */
-  trend?: string;
-  /** A muted line under the trend, e.g. "Visitors for the last 6 months". */
-  detail?: string;
-}
-
-/** One day of traffic. */
-export interface AnalyticsDashboardPoint {
-  date: Date;
-  /** One value per series, in the order of `series`, e.g. [412, 268]. */
-  values: number[];
+  /** A fixed figure for a metric without `values`, already formatted, e.g. "$18,420". */
+  value?: ReactNode;
+  /** A fixed change in percent for a metric without `values`, e.g. 4.2, or points with `change: "points"`. */
+  delta?: number;
+  /** A muted line under the figure, e.g. "Across 3 plans". Replaces the comparison with the range before. */
+  detail?: ReactNode;
 }
 
 /** A choice in the range control. */
 export interface AnalyticsDashboardRange {
-  /** e.g. "30d". */
+  /** e.g. "28d". */
   value: string;
-  /** The segment's text, e.g. "30 days". */
+  /** The segment's text, e.g. "4 weeks". */
   label: string;
-  /** How many days back from the latest point it shows, e.g. 30. */
+  /** How many of the latest days it covers, e.g. 28. The comparison is the same number of days before them. */
   days: number;
-  /** The chart's description for this range, e.g. "Total for the last 30 days". */
-  description?: string;
 }
 
-export type AnalyticsDashboardStatus = "live" | "scheduled" | "paused" | "ended";
-
-export interface AnalyticsDashboardRow {
-  id: string;
-  /** e.g. "Spring launch". */
-  name: string;
-  /** e.g. "Email", "Search", "Social". */
-  channel: string;
-  status: AnalyticsDashboardStatus;
-  /** Visitors it brought in this period, e.g. 18240. */
-  visitors: number;
-  /** Visitors who converted, in percent, e.g. 3.4. */
-  conversion: number;
-  owner: AnalyticsDashboardUser;
+/** A filter tab over the table, e.g. `{ value: "sent", label: "Sent", match: (row) => row.status === "sent" }`. */
+export interface AnalyticsDashboardFilter<T> {
+  value: string;
+  label: string;
+  match: (row: T) => boolean;
 }
 
-export type AnalyticsDashboardColumn = "channel" | "status" | "visitors" | "conversion" | "owner";
+/** Every word the dashboard writes itself, for translation. */
+export interface AnalyticsDashboardLabels {
+  /** Names the sidebar for assistive tech: "Main". */
+  sidebar: string;
+  /** Names the list of metrics. */
+  metrics: string;
+  /** Names the range control. */
+  range: string;
+  /** The dashed series' name. */
+  previous: string;
+  /** The line under a figure, after its change, e.g. "vs 1,204 before" (the range before, of the same length). */
+  versus: (previous: string, days: number) => string;
+  /** Read before a change by screen readers. */
+  change: string;
+  /** The unit after a change in points. */
+  points: string;
+  /** The table's first filter tab. */
+  all: string;
+  /** The column picker's button. */
+  columns: string;
+  /** Names the filter tabs. */
+  filter: (table: string) => string;
+  /** The search box's name and placeholder. */
+  search: (table: string) => string;
+  /** The count under the table. */
+  count: (shown: number, total: number, table: string) => string;
+  /** The count under the table while rows are selected. */
+  selected: (selected: number, total: number) => string;
+  clearSelection: string;
+  /** The empty table's heading when filters hide every row. */
+  noMatch: (table: string) => string;
+  noMatchHint: string;
+  clearFilters: string;
+  /** The empty table's heading when there are no rows at all. */
+  noRows: (table: string) => string;
+  /** Announced while the data loads. */
+  loading: string;
+  /** The error state's action. */
+  retry: string;
+  /** The chart's category name in its hidden table. */
+  day: string;
+}
 
-export interface AnalyticsDashboardProps {
-  /** The product mark and name at the top of the sidebar, e.g. `<><Logo /> Northwind</>`. */
+const DEFAULT_LABELS: AnalyticsDashboardLabels = {
+  sidebar: "Main",
+  metrics: "Key metrics",
+  range: "Time range",
+  previous: "Previous period",
+  versus: (previous) => `vs ${previous} before`,
+  change: "Change: ",
+  points: " pts",
+  all: "All",
+  columns: "Columns",
+  filter: (table) => `Filter ${table.toLowerCase()}`,
+  search: (table) => `Search ${table.toLowerCase()}`,
+  count: (shown, total, table) => `${shown} of ${total} ${table.toLowerCase()}`,
+  selected: (selected, total) => `${selected} of ${total} selected`,
+  clearSelection: "Clear selection",
+  noMatch: (table) => `No ${table.toLowerCase()} match`,
+  noMatchHint: "Try another search or filter.",
+  clearFilters: "Clear filters",
+  noRows: (table) => `No ${table.toLowerCase()} yet`,
+  loading: "Loading the dashboard",
+  retry: "Try again",
+  day: "Day",
+};
+
+export interface AnalyticsDashboardProps<T = Record<string, unknown>> extends Omit<ComponentProps<"div">, "title" | "children"> {
+  /** The product mark and name at the top of the sidebar, e.g. `<><Logo /> Northbound</>`. */
   brand?: ReactNode;
-  /** The brand's name, for the folded rail's tooltip and the brand button's label, e.g. "Northwind". */
+  /** The brand's name, for the folded rail's tooltip, e.g. "Northbound". */
   brandName?: string;
-  /** A strong first row in the sidebar, e.g. `{ label: "Quick create", icon: <CirclePlus /> }`. */
+  /** A strong first row in the sidebar, e.g. `{ label: "New issue", icon: <PenLine /> }`. */
   quickAction?: AnalyticsDashboardQuickAction;
   /** The sidebar's sections of links. */
   nav: AnalyticsDashboardNavSection[];
@@ -145,7 +202,7 @@ export interface AnalyticsDashboardProps {
   user?: AnalyticsDashboardUser;
   /** The current page's nav id, when you control it. It is highlighted and gets aria-current="page". */
   activeNav?: string;
-  /** The nav id highlighted at first, uncontrolled, e.g. "dashboard". */
+  /** The nav id highlighted at first, uncontrolled, e.g. "overview". */
   defaultActiveNav?: string;
   /** Called on every nav click with the item. Call `event.preventDefault()` to route in your app instead of following the href. */
   onNavigate?: (item: AnalyticsDashboardNavItem, event: MouseEvent<HTMLElement>) => void;
@@ -160,41 +217,58 @@ export interface AnalyticsDashboardProps {
   /** Below this width in px, of the viewport or of the dashboard itself, the sidebar becomes a sheet behind the menu button (default 768). */
   mobileBelow?: number;
 
-  /** The headline numbers, in order. Two or four read best. */
+  /** The days the metrics' `values` belong to, oldest first and one per day. The ranges count back from the last. */
+  dates?: Date[];
+  /** The headline metrics, in order. Two or four read best; those with `values` can be picked for the chart. */
   metrics: AnalyticsDashboardMetric[];
-
-  /** The traffic series' names, e.g. ["Desktop", "Mobile"]. */
-  series: string[];
-  /** Daily traffic, oldest first. The ranges count back from the last point. */
-  points: AnalyticsDashboardPoint[];
-  /** The chart's heading (default "Visitors"). */
-  chartTitle?: string;
-  /** The range control's choices (default the last 90, 30 and 7 days). */
+  /** The metric the chart draws, when you control it. */
+  metric?: string;
+  /** The metric the chart draws at first, uncontrolled (default the first with values). */
+  defaultMetric?: string;
+  onMetricChange?: (metric: string) => void;
+  /** The range control's choices (default 7 days, 4 weeks and 12 weeks). */
   ranges?: AnalyticsDashboardRange[];
   /** The chosen range's value, when you control it. */
   range?: string;
-  /** The range shown at first, uncontrolled (default the first range). */
+  /** The range shown at first, uncontrolled (default the second range, or the only one). */
   defaultRange?: string;
   onRangeChange?: (range: string) => void;
-  /** Formats traffic in the readout and the tooltip, e.g. `(v) => v.toLocaleString()`. */
-  formatTraffic?: (value: number) => string;
+  /** Replaces the chart and the table below the metrics, e.g. a StatusBar and a DataTable of your own. */
+  children?: ReactNode;
 
-  /** The table's rows, in their natural order. */
-  rows: AnalyticsDashboardRow[];
-  /** The table's heading (default "Campaigns"). */
+  /** The table's rows, in their natural order. Leave it out for a page without a table. */
+  rows?: T[];
+  /** The table's columns, left to right. The first names each row; the rest can be hidden from the Columns menu. */
+  columns?: DataTableColumn<T>[];
+  /** Each row's stable id: a field name or a function. Default "id"; rows without an `id` need it. */
+  rowKey?: keyof T | ((row: T) => string);
+  /** The table's heading (default "Rows"), e.g. "Issues". */
   tableTitle?: string;
-  /** One control beside the table's Columns menu, e.g. an Add campaign button. */
+  /** Tabs over the table that narrow it, each with its count, after an All tab. */
+  filters?: AnalyticsDashboardFilter<T>[];
+  /** What the search box looks through for a row. Default: the text of every column. `false` hides the search box. */
+  searchText?: ((row: T) => string) | false;
+  /** The table's sort at first, e.g. `{ key: "sent", direction: "desc" }`. */
+  defaultSort?: DataTableSort | null;
+  /** One control beside the table's Columns menu, e.g. a New issue button. */
   tableAction?: ReactNode;
-  /** Columns hidden at first; people can show them again from the Columns menu. */
-  defaultHiddenColumns?: AnalyticsDashboardColumn[];
-  /** Called when a row is clicked, or its name gets Enter or Space. */
-  onRowOpen?: (row: AnalyticsDashboardRow) => void;
+  /** Column keys hidden at first; people can show them again from the Columns menu. */
+  defaultHiddenColumns?: string[];
+  /** Called when a row is clicked, or its first cell gets Enter or Space. */
+  onRowOpen?: (row: T) => void;
   /** Called with the selected row ids whenever the selection changes. */
   onSelectedChange?: (ids: string[]) => void;
 
-  /** The page heading (default "Dashboard"). */
+  /** Shows placeholders while the data loads. */
+  loading?: boolean;
+  /** Replaces everything under the header when the data could not load, e.g. "We couldn't load the last 28 days". */
+  error?: ReactNode;
+  /** Shows a retry button with `error`. */
+  onRetry?: () => void;
+
+  /** The page heading (default "Overview"). */
   title?: ReactNode;
-  /** A muted line after the heading, e.g. "Updated 5 minutes ago". */
+  /** A muted line after the heading, e.g. "Updated at 09:40". */
   description?: ReactNode;
   /** One control at the end of the header, e.g. a Share button. */
   action?: ReactNode;
@@ -204,78 +278,57 @@ export interface AnalyticsDashboardProps {
   embedded?: boolean;
   /** BCP 47 locale for the numbers and dates it formats, e.g. "de-DE" (default "en-US"). */
   locale?: string;
-  className?: string;
+  /** Replaces any of the words the dashboard writes itself. */
+  labels?: Partial<AnalyticsDashboardLabels>;
+  ref?: Ref<HTMLDivElement>;
 }
 
 const DEFAULT_RANGES: AnalyticsDashboardRange[] = [
-  { value: "90d", label: "90 days", days: 90, description: "Total for the last 3 months" },
-  { value: "30d", label: "30 days", days: 30, description: "Total for the last 30 days" },
-  { value: "7d", label: "7 days", days: 7, description: "Total for the last 7 days" },
+  { value: "7d", label: "7 days", days: 7 },
+  { value: "28d", label: "4 weeks", days: 28 },
+  { value: "84d", label: "12 weeks", days: 84 },
 ];
 
-const STATUSES: { value: AnalyticsDashboardStatus; label: string; tone: BadgeTone }[] = [
-  { value: "live", label: "Live", tone: "success" },
-  { value: "scheduled", label: "Scheduled", tone: "accent" },
-  { value: "paused", label: "Paused", tone: "warning" },
-  { value: "ended", label: "Ended", tone: "neutral" },
-];
-const statusOf = (status: AnalyticsDashboardStatus) => STATUSES.find((s) => s.value === status) ?? STATUSES[0];
+const total = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
-const COLUMN_LABELS: Record<AnalyticsDashboardColumn, string> = {
-  channel: "Channel",
-  status: "Status",
-  visitors: "Visitors",
-  conversion: "Conversion",
-  owner: "Owner",
-};
-const OPTIONAL: AnalyticsDashboardColumn[] = ["channel", "status", "visitors", "conversion", "owner"];
-const DAY = 86_400_000;
+/** A range's values as one figure. */
+function aggregateOf(values: number[], how: AnalyticsDashboardMetric["aggregate"] = "sum") {
+  if (!values.length) return null;
+  if (how === "last") return values[values.length - 1];
+  const sum = total(values);
+  return how === "mean" ? sum / values.length : sum;
+}
 
-/** The metric's change as a small outlined pill, green when it is good news and red when it is not. */
-function DeltaPill({ value, goodDirection = "up", unit = "%" }: { value: number; goodDirection?: "up" | "down"; unit?: string }) {
+/** A metric's figure for the range, the figure for the range before it, and the change between them. */
+export function analyticsDashboardFigures(metric: AnalyticsDashboardMetric, days: number) {
+  const values = metric.values ?? [];
+  const current = aggregateOf(values.slice(-days), metric.aggregate);
+  const before = values.length >= days * 2 ? aggregateOf(values.slice(-days * 2, -days), metric.aggregate) : null;
+  let delta: number | undefined;
+  if (current !== null && before !== null) {
+    if (metric.change === "points") delta = current - before;
+    else if (before !== 0) delta = ((current - before) / Math.abs(before)) * 100;
+  }
+  return { current, before, delta };
+}
+
+/** The change as a small outlined pill, green when it is good news and red when it is not. */
+function DeltaPill({ value, goodDirection = "up", unit, locale }: { value: number; goodDirection?: "up" | "down"; unit: string; locale: string }) {
   const shown = Math.round(value * 10) / 10;
   const better = shown === 0 ? null : (shown > 0) === (goodDirection === "up");
-  const text = `${shown > 0 ? "+" : shown < 0 ? "−" : ""}${Math.abs(shown).toLocaleString("en-US", { maximumFractionDigits: 1 })}${unit}`;
+  const text = `${shown > 0 ? "+" : shown < 0 ? "−" : ""}${Math.abs(shown).toLocaleString(locale, { maximumFractionDigits: 1 })}${unit}`;
   const icon = shown > 0 ? <ArrowUpRight aria-hidden /> : shown < 0 ? <ArrowDownRight aria-hidden /> : <Minus aria-hidden />;
   return (
     <Badge variant="outline" tone={better === null ? "neutral" : better ? "success" : "danger"} icon={icon} className="tabular-nums">
-      {text}
+      <span dir="ltr">{text}</span>
     </Badge>
   );
 }
 
-function MetricCard({ metric }: { metric: AnalyticsDashboardMetric }) {
-  const { label, value, delta, goodDirection = "up", deltaUnit, trend, detail } = metric;
-  const up = delta !== undefined && delta !== 0 ? delta > 0 : null;
-  return (
-    <div className="flex w-full min-w-0 flex-col rounded-nested bg-inset p-5">
-      <div className="flex items-start justify-between gap-3">
-        <p className="min-w-0 text-label leading-5 text-ink-muted">{label}</p>
-        {delta !== undefined && (
-          <p className="shrink-0">
-            <span className="sr-only">Change: </span>
-            <DeltaPill value={delta} goodDirection={goodDirection} unit={deltaUnit} />
-          </p>
-        )}
-      </div>
-      <p className="mt-2 truncate text-display-sm font-semibold leading-9 tracking-tight tabular-nums text-ink">{value}</p>
-      {(trend || detail) && (
-        <div className="mt-auto pt-4">
-          {trend && (
-            <p className="flex items-center gap-1.5 text-label font-medium leading-5 text-ink">
-              {trend}
-              {up !== null && (up ? <ArrowUpRight aria-hidden size={14} strokeWidth={2} /> : <ArrowDownRight aria-hidden size={14} strokeWidth={2} />)}
-            </p>
-          )}
-          {detail && <p className="text-label leading-5 text-ink-muted">{detail}</p>}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** A full analytics page: a collapsible sidebar, headline metrics, traffic over a chosen range and a filterable, sortable table. */
-export function AnalyticsDashboard({
+export function AnalyticsDashboard<T extends TableRowWithId>(props: AnalyticsDashboardProps<T>): ReactNode;
+export function AnalyticsDashboard<T>(props: AnalyticsDashboardProps<T> & { rowKey: keyof T | ((row: T) => string) }): ReactNode;
+/** A full analytics page: a collapsible sidebar, metrics that pick what the chart draws, the chart against the period before, and a table of your rows. */
+export function AnalyticsDashboard<T>({
   brand,
   brandName,
   quickAction,
@@ -290,148 +343,108 @@ export function AnalyticsDashboard({
   onSidebarOpenChange,
   sidebarShortcut = false,
   mobileBelow = 768,
+  dates = [],
   metrics,
-  series,
-  points,
-  chartTitle = "Visitors",
+  metric: metricProp,
+  defaultMetric,
+  onMetricChange,
   ranges = DEFAULT_RANGES,
   range: rangeProp,
   defaultRange,
   onRangeChange,
-  formatTraffic,
+  children,
   rows,
-  tableTitle = "Campaigns",
+  columns: columnsProp = [],
+  rowKey = "id" as keyof T,
+  tableTitle = "Rows",
+  filters = [],
+  searchText,
+  defaultSort,
   tableAction,
   defaultHiddenColumns = [],
   onRowOpen,
   onSelectedChange,
-  title = "Dashboard",
+  loading = false,
+  error,
+  onRetry,
+  title = "Overview",
   description,
   action,
   headingLevel = 2,
   embedded = false,
   locale = "en-US",
+  labels: labelsProp,
   className = "",
-}: AnalyticsDashboardProps) {
+  ref,
+  ...rest
+}: AnalyticsDashboardProps<T>) {
+  const t = { ...DEFAULT_LABELS, ...labelsProp };
   const Heading = `h${headingLevel}` as const;
-  const chartId = useId();
-  const tableId = useId();
   const SubHeading = `h${Math.min(headingLevel + 1, 6)}` as "h3";
+  const chartId = useId();
+  const chartHeadingId = useId();
+  const tableId = useId();
   const [activeNav, setActiveNav] = useControllableState(activeNavProp, defaultActiveNav, undefined);
-  const [range, setRange] = useControllableState(rangeProp, defaultRange ?? ranges[0]?.value, onRangeChange);
+  const [range, setRange] = useControllableState(rangeProp, defaultRange ?? (ranges[1] ?? ranges[0])?.value, onRangeChange);
+  const charted = metrics.filter((m) => m.values?.length);
+  const [metricId, setMetricId] = useControllableState(metricProp, defaultMetric ?? charted[0]?.id, onMetricChange);
   const [active, setActive] = useState<number | null>(null);
-  const [status, setStatus] = useState<"all" | AnalyticsDashboardStatus>("all");
+  const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
-  const [hidden, setHidden] = useState<AnalyticsDashboardColumn[]>(defaultHiddenColumns);
+  const [hidden, setHidden] = useState<string[]>(defaultHiddenColumns);
   const [selected, setSelected] = useState<string[]>([]);
   // The Sidebar goes by the viewport; a dashboard narrower than that in a wider window (a column, a phone-width
   // preview) takes the sheet too, so it measures itself and tells the Sidebar which layout to use.
   const root = useRef<HTMLDivElement>(null);
+  const rootRef = useMergedRefs(root, ref);
   const narrow = useNarrowerThan(root, mobileBelow);
 
-  const fmt = formatTraffic ?? ((v: number) => v.toLocaleString(locale));
+  const number = (v: number) => v.toLocaleString(locale, { maximumFractionDigits: 1 });
+  const formatOf = (m: AnalyticsDashboardMetric) => m.format ?? number;
   const shortDate = (d: Date) => d.toLocaleDateString(locale, { month: "short", day: "numeric" });
   const longDate = (d: Date) => d.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
 
-  /* Chart ---------------------------------------------------------------------------------------- */
+  /* Range and chart ------------------------------------------------------------------------------ */
   const current = ranges.find((r) => r.value === range) ?? ranges[0];
-  const shown = useMemo(() => {
-    if (!points.length || !current) return points;
-    const end = points[points.length - 1].date.getTime();
-    const from = end - (current.days - 1) * DAY - DAY / 2;
-    return points.filter((p) => p.date.getTime() >= from);
-  }, [points, current]);
-  const totalOf = (p: AnalyticsDashboardPoint) => p.values.reduce((a, b) => a + b, 0);
-  const total = shown.reduce((a, p) => a + totalOf(p), 0);
-  const focus = active !== null ? shown[active] : undefined;
+  const days = Math.min(current?.days ?? dates.length, dates.length || Infinity);
+  const shownDates = dates.slice(-days);
+  const chartMetric = charted.find((m) => m.id === metricId) ?? charted[0];
+  const chart = useMemo(() => {
+    if (!chartMetric?.values) return null;
+    const values = chartMetric.values.slice(-days);
+    const before = chartMetric.values.length >= days * 2 ? chartMetric.values.slice(-days * 2, -days) : null;
+    // A running total sits far from zero, so its axis starts near its lowest value instead, where the change shows.
+    let min: number | undefined;
+    if (chartMetric.aggregate === "last") {
+      const lowest = Math.min(...values, ...(before ?? []));
+      const step = 10 ** Math.max(0, Math.floor(Math.log10(Math.abs(lowest) || 1)) - 1);
+      min = lowest > 0 ? Math.floor((lowest * 0.98) / step) * step : undefined;
+    }
+    return { values, before, min };
+  }, [chartMetric, days]);
+  const windowLabel = shownDates.length
+    ? `${shortDate(shownDates[0])} – ${shownDates[shownDates.length - 1].toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" })}`
+    : null;
+  const focusDate = active !== null ? shownDates[active] : undefined;
+  const focusValue = active !== null ? chart?.values[active] : undefined;
 
   /* Table ---------------------------------------------------------------------------------------- */
+  const tableRows = rows ?? [];
   const needle = query.trim().toLowerCase();
-  const matching = needle
-    ? rows.filter((r) => [r.name, r.channel, r.owner.name, statusOf(r.status).label].some((t) => t.toLowerCase().includes(needle)))
-    : rows;
-  const visible = status === "all" ? matching : matching.filter((r) => r.status === status);
-  const countOf = (s: AnalyticsDashboardStatus) => matching.filter((r) => r.status === s).length;
+  const textOf = (row: T) => (typeof searchText === "function" ? searchText(row) : columnsProp.map((c) => dataTableCellText(c, row)).join(" "));
+  const matching = needle ? tableRows.filter((r) => textOf(r).toLowerCase().includes(needle)) : tableRows;
+  const activeFilter = filters.find((f) => f.value === filter);
+  const visible = activeFilter ? matching.filter(activeFilter.match) : matching;
+  const columns = columnsProp.filter((c, i) => i === 0 || !hidden.includes(c.key));
   const select = (ids: string[]) => {
     setSelected(ids);
     onSelectedChange?.(ids);
   };
-
-  const allColumns: (DataTableColumn<AnalyticsDashboardRow> & { id?: AnalyticsDashboardColumn })[] = [
-    {
-      key: "name",
-      header: "Name",
-      sortable: true,
-      cell: (r) => <span className="font-medium text-ink">{r.name}</span>,
-    },
-    {
-      key: "channel",
-      id: "channel",
-      header: "Channel",
-      sortable: true,
-      hideBelow: 560,
-      cell: (r) => (
-        <Badge variant="outline" tone="neutral">
-          {r.channel}
-        </Badge>
-      ),
-    },
-    {
-      key: "status",
-      id: "status",
-      header: "Status",
-      sortable: true,
-      // Narrow tables drop it before the numbers; the status tabs above still filter by it.
-      hideBelow: 400,
-      sortValue: (r) => STATUSES.findIndex((s) => s.value === r.status),
-      text: (r) => statusOf(r.status).label,
-      cell: (r) => (
-        <Badge tone={statusOf(r.status).tone} dot>
-          {statusOf(r.status).label}
-        </Badge>
-      ),
-    },
-    {
-      key: "visitors",
-      id: "visitors",
-      header: "Visitors",
-      numeric: true,
-      sortable: true,
-      cell: (r) => r.visitors.toLocaleString(locale),
-      text: (r) => r.visitors.toLocaleString(locale),
-    },
-    {
-      key: "conversion",
-      id: "conversion",
-      header: "Conversion",
-      numeric: true,
-      sortable: true,
-      hideBelow: 440,
-      cell: (r) => `${r.conversion.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`,
-      text: (r) => `${r.conversion.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`,
-    },
-    {
-      key: "owner",
-      id: "owner",
-      header: "Owner",
-      sortable: true,
-      hideBelow: 680,
-      sortValue: (r) => r.owner.name,
-      text: (r) => r.owner.name,
-      cell: (r) => (
-        <span className="flex min-w-0 items-center gap-2">
-          <Avatar name={r.owner.name} src={r.owner.src} size="xs" aria-hidden />
-          <span className="truncate">{r.owner.name}</span>
-        </span>
-      ),
-    },
-  ];
-  const columns = allColumns.filter((c) => !c.id || !hidden.includes(c.id));
-
   const clearFilters = () => {
     setQuery("");
-    setStatus("all");
+    setFilter("all");
   };
+  const filtered = needle !== "" || activeFilter !== undefined;
 
   /* Sidebar -------------------------------------------------------------------------------------- */
   const navButton = (item: AnalyticsDashboardNavItem) => (
@@ -451,18 +464,96 @@ export function AnalyticsDashboard({
     </SidebarMenuItem>
   );
 
+  /* Metrics -------------------------------------------------------------------------------------- */
+  const metricTile = (m: AnalyticsDashboardMetric, pickable: boolean) => {
+    const figures = m.values?.length ? analyticsDashboardFigures(m, days) : null;
+    const value = figures ? (figures.current === null ? "–" : formatOf(m)(figures.current)) : m.value;
+    const delta = figures ? figures.delta : m.delta;
+    const unit = m.change === "points" ? t.points : "%";
+    const detail = m.detail ?? (figures && figures.before !== null ? t.versus(formatOf(m)(figures.before), days) : null);
+    const picked = pickable && chartMetric?.id === m.id;
+    const body = (
+      <>
+        <span className="block truncate text-label leading-5 text-ink-muted">{m.label}</span>
+        <span className="mt-1 block truncate text-title font-semibold leading-7 tracking-tight tabular-nums text-ink @lg/dash:text-display-sm @lg/dash:leading-9">{value}</span>
+        {(delta !== undefined || detail) && (
+          <span className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            {delta !== undefined && (
+              <span className="shrink-0">
+                <span className="sr-only">{t.change}</span>
+                <DeltaPill value={delta} goodDirection={m.goodDirection} unit={unit} locale={locale} />
+              </span>
+            )}
+            {detail && <span className="min-w-0 truncate text-caption leading-4 text-ink-muted tabular-nums">{detail}</span>}
+          </span>
+        )}
+      </>
+    );
+    const box = "relative flex w-full min-w-0 flex-col rounded-nested p-3 text-start @lg/dash:p-4";
+    if (!pickable) return <div className={`${box} bg-inset`}>{body}</div>;
+    return (
+      <button
+        type="button"
+        aria-pressed={picked}
+        aria-controls={chartId}
+        onClick={() => {
+          setActive(null);
+          setMetricId(m.id);
+        }}
+        className={`${box} outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal ${
+          picked ? "bg-panel shadow-resting" : "hover:bg-tint"
+        }`}
+      >
+        {picked && <span aria-hidden className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-signal" />}
+        {body}
+      </button>
+    );
+  };
+
+  const metricList = (pickable: boolean) =>
+    metrics.length > 0 && (
+      <ul
+        aria-label={t.metrics}
+        className={`grid gap-1 ${metrics.length === 1 ? "grid-cols-1" : "grid-cols-2"} ${metrics.length >= 4 ? "@3xl/dash:grid-cols-4" : metrics.length === 3 ? "@3xl/dash:grid-cols-3" : ""}`}
+      >
+        {metrics.map((m) => (
+          <li key={m.id} className="flex min-w-0">
+            {metricTile(m, pickable && Boolean(m.values?.length))}
+          </li>
+        ))}
+      </ul>
+    );
+
+  const loadingView = (
+    <SkeletonGroup label={t.loading} className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-3 rounded-nested bg-inset p-4 @3xl/dash:grid-cols-4">
+        {Array.from({ length: Math.max(metrics.length, 2) }, (_, i) => (
+          <div key={i} className="flex flex-col gap-3 p-2">
+            <Skeleton width="50%" />
+            <Skeleton shape="block" height={28} width="70%" />
+          </div>
+        ))}
+      </div>
+      <Skeleton shape="block" height={240} />
+      <Skeleton shape="block" height={180} />
+    </SkeletonGroup>
+  );
+
+  const pickable = charted.length > 0 && children === undefined;
+
   return (
     <SidebarProvider
+      {...rest}
       open={sidebarOpen}
       defaultOpen={defaultSidebarOpen}
       onOpenChange={onSidebarOpenChange}
       shortcut={sidebarShortcut}
       mobileBelow={mobileBelow}
       mobile={narrow || undefined}
-      ref={root}
+      ref={rootRef}
       className={`h-full min-h-[560px] overflow-hidden ${className}`}
     >
-      <Sidebar variant="inset" collapsible="icon" label="Main">
+      <Sidebar variant="inset" collapsible="icon" label={t.sidebar}>
         {brand && (
           <SidebarHeader>
             <div className="flex h-8 min-w-0 items-center gap-2 overflow-hidden whitespace-nowrap px-2 text-body font-semibold text-ink [&_svg]:size-4 [&_svg]:shrink-0" title={brandName}>
@@ -520,30 +611,12 @@ export function AnalyticsDashboard({
 
         <div className="@container/dash min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="flex flex-col gap-4 p-3 @lg/dash:gap-6 @lg/dash:p-6">
-            {metrics.length > 0 && (
-              <ul aria-label="Key metrics" className="grid grid-cols-1 gap-3 @lg/dash:grid-cols-2 @lg/dash:gap-4 @4xl/dash:grid-cols-4">
-                {metrics.map((m) => (
-                  <li key={m.id} className="flex min-w-0">
-                    <MetricCard metric={m} />
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            <section aria-labelledby={chartId} className="min-w-0 rounded-nested bg-inset p-4 @lg/dash:p-5">
-              <div className="flex flex-col gap-3 @2xl/dash:flex-row @2xl/dash:items-start @2xl/dash:justify-between">
-                <div className="min-w-0">
-                  <SubHeading id={chartId} className="text-body font-semibold leading-5 text-ink">
-                    {chartTitle}
-                  </SubHeading>
-                  <p className="mt-0.5 text-label leading-5 text-ink-muted">
-                    {focus ? longDate(focus.date) : (current?.description ?? `Total for the last ${current?.days ?? 0} days`)}
-                  </p>
-                  <p className="mt-1 text-title font-semibold leading-7 tabular-nums text-ink">{fmt(focus ? totalOf(focus) : total)}</p>
-                </div>
+            {(windowLabel || ranges.length > 1) && !error && (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-label font-medium leading-5 text-ink-muted tabular-nums">{windowLabel}</p>
                 {ranges.length > 1 && (
                   <SegmentedControl
-                    aria-label="Time range"
+                    aria-label={t.range}
                     size="sm"
                     options={ranges.map((r) => ({ value: r.value, label: r.label }))}
                     value={current?.value}
@@ -551,113 +624,161 @@ export function AnalyticsDashboard({
                       setActive(null);
                       setRange(v);
                     }}
-                    className="self-start"
                   />
                 )}
               </div>
-              <LineChart
-                className="mt-4"
-                label={`${chartTitle}, ${current?.description?.toLowerCase() ?? ""}`.replace(/, $/, "")}
-                categoryName="Day"
-                categories={shown.map((p) => shortDate(p.date))}
-                groupLabel={(_, i) => (shown[i] ? longDate(shown[i].date) : "")}
-                series={series.map((name, i) => ({ name, values: shown.map((p) => p.values[i] ?? null) }))}
-                area
-                curve="smooth"
-                height={240}
-                format={fmt}
-                active={active}
-                onActiveChange={setActive}
-                locale={locale}
+            )}
+
+            {error ? (
+              <EmptyState
+                variant="error"
+                headingAs={SubHeading}
+                title={error}
+                primaryAction={onRetry ? { label: t.retry, onClick: onRetry } : undefined}
               />
-            </section>
-
-            <section aria-labelledby={tableId} className="flex min-w-0 flex-col gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <SubHeading id={tableId} className="text-body font-semibold leading-5 text-ink">
-                  {tableTitle}
-                </SubHeading>
-                <div className="flex flex-wrap items-center gap-2">
-                  <DropdownMenu
-                    align="end"
-                    trigger={
-                      <Button variant="secondary" size="sm" leadingIcon={<Columns3 aria-hidden />}>
-                        Columns
-                      </Button>
-                    }
-                    items={OPTIONAL.map((c) => ({
-                      type: "checkbox" as const,
-                      id: c,
-                      label: COLUMN_LABELS[c],
-                      checked: !hidden.includes(c),
-                      onCheckedChange: (on: boolean) => setHidden((h) => (on ? h.filter((x) => x !== c) : [...h, c])),
-                    }))}
-                  />
-                  {tableAction}
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-3 @2xl/dash:flex-row @2xl/dash:items-center @2xl/dash:justify-between">
-                <div className="-mx-1 min-w-0 overflow-x-auto px-1 pb-0.5">
-                  <Tabs
-                    label={`Filter ${tableTitle.toLowerCase()} by status`}
-                    variant="pill"
-                    size="sm"
-                    value={status}
-                    onValueChange={(v) => setStatus(v as typeof status)}
-                    items={[
-                      { value: "all", label: "All", count: matching.length },
-                      ...STATUSES.map((s) => ({ value: s.value, label: s.label, count: countOf(s.value) })),
-                    ]}
-                  />
-                </div>
-                <SearchInput
-                  size="sm"
-                  aria-label={`Search ${tableTitle.toLowerCase()}`}
-                  placeholder={`Search ${tableTitle.toLowerCase()}`}
-                  shortcut={false}
-                  value={query}
-                  onValueChange={setQuery}
-                  className="w-full @2xl/dash:w-64"
-                />
-              </div>
-
-              <DataTable
-                label={tableTitle}
-                rows={visible}
-                columns={columns}
-                defaultSort={{ key: "visitors", direction: "desc" }}
-                selectable
-                selected={selected}
-                onSelectedChange={select}
-                onRowActivate={onRowOpen}
-                minWidth={280}
-                empty={
-                  <EmptyState
-                    variant="no-results"
-                    size="sm"
-                    headingAs={`h${Math.min(headingLevel + 2, 4)}` as "h4"}
-                    title={`No ${tableTitle.toLowerCase()} match`}
-                    description="Try another search or status."
-                    primaryAction={{ label: "Clear filters", onClick: clearFilters }}
-                  />
-                }
-                footer={
-                  <div className="flex min-h-11 items-center justify-between gap-3 px-4 text-label leading-5 text-ink-muted">
-                    <p role="status" aria-live="polite" className="tabular-nums">
-                      {selected.length > 0
-                        ? `${selected.length} of ${rows.length} selected`
-                        : `${visible.length} of ${rows.length} ${tableTitle.toLowerCase()}`}
-                    </p>
-                    {selected.length > 0 && (
-                      <Button variant="ghost" size="xs" onClick={() => select([])}>
-                        Clear selection
-                      </Button>
+            ) : loading ? (
+              loadingView
+            ) : (
+              <>
+                {pickable ? (
+                  <section aria-labelledby={chartHeadingId} className="min-w-0 rounded-nested bg-inset p-1">
+                    {metricList(true)}
+                    {chartMetric && chart && (
+                      <div id={chartId} className="px-3 pb-3 pt-4 @lg/dash:px-4">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                          <SubHeading id={chartHeadingId} className="text-body font-semibold leading-5 text-ink">
+                            {chartMetric.label}
+                          </SubHeading>
+                          <p aria-live="polite" className="text-label leading-5 text-ink-muted tabular-nums">
+                            {focusDate && focusValue !== undefined ? `${longDate(focusDate)} · ${formatOf(chartMetric)(focusValue)}` : null}
+                          </p>
+                        </div>
+                        <LineChart
+                          className="mt-3"
+                          label={`${chartMetric.label}${windowLabel ? `, ${windowLabel}` : ""}`}
+                          labels={{ category: t.day }}
+                          categories={shownDates.map(shortDate)}
+                          categoryLabel={(_, i) => (shownDates[i] ? longDate(shownDates[i]) : "")}
+                          series={[
+                            { name: chartMetric.label, values: chart.values, area: true },
+                            ...(chart.before ? [{ name: t.previous, values: chart.before, dashed: true, color: "var(--kiln-ink-faint)" }] : []),
+                          ]}
+                          curve="smooth"
+                          height={240}
+                          min={chart.min}
+                          format={formatOf(chartMetric)}
+                          active={active}
+                          onActiveChange={setActive}
+                          locale={locale}
+                        />
+                      </div>
                     )}
-                  </div>
-                }
-              />
-            </section>
+                  </section>
+                ) : (
+                  metricList(false)
+                )}
+
+                {children ??
+                  (rows !== undefined && columnsProp.length > 0 && (
+                    <section aria-labelledby={tableId} className="flex min-w-0 flex-col gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <SubHeading id={tableId} className="text-body font-semibold leading-5 text-ink">
+                          {tableTitle}
+                        </SubHeading>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {columnsProp.length > 1 && (
+                            <DropdownMenu
+                              align="end"
+                              trigger={
+                                <Button variant="secondary" size="sm" leadingIcon={<Columns3 aria-hidden />}>
+                                  {t.columns}
+                                </Button>
+                              }
+                              items={columnsProp.slice(1).map((c) => ({
+                                type: "checkbox" as const,
+                                id: c.key,
+                                label: c.header,
+                                checked: !hidden.includes(c.key),
+                                onCheckedChange: (on: boolean) => setHidden((h) => (on ? h.filter((x) => x !== c.key) : [...h, c.key])),
+                              }))}
+                            />
+                          )}
+                          {tableAction}
+                        </div>
+                      </div>
+
+                      {(filters.length > 0 || searchText !== false) && (
+                        <div className="flex flex-col gap-3 @2xl/dash:flex-row @2xl/dash:items-center @2xl/dash:justify-between">
+                          {filters.length > 0 ? (
+                            <div className="-mx-1 min-w-0 overflow-x-auto px-1 pb-0.5">
+                              <Tabs
+                                label={t.filter(tableTitle)}
+                                variant="pill"
+                                size="sm"
+                                value={activeFilter ? filter : "all"}
+                                onValueChange={setFilter}
+                                items={[
+                                  { value: "all", label: t.all, count: matching.length },
+                                  ...filters.map((f) => ({ value: f.value, label: f.label, count: matching.filter(f.match).length })),
+                                ]}
+                              />
+                            </div>
+                          ) : (
+                            <span />
+                          )}
+                          {searchText !== false && (
+                            <SearchInput
+                              size="sm"
+                              aria-label={t.search(tableTitle)}
+                              placeholder={t.search(tableTitle)}
+                              shortcut={false}
+                              value={query}
+                              onValueChange={setQuery}
+                              className="w-full @2xl/dash:w-64"
+                            />
+                          )}
+                        </div>
+                      )}
+
+                      <DataTable
+                        label={tableTitle}
+                        rows={visible}
+                        columns={columns}
+                        rowKey={rowKey}
+                        defaultSort={defaultSort}
+                        selectable
+                        selected={selected}
+                        onSelectedChange={select}
+                        onRowActivate={onRowOpen}
+                        minWidth={280}
+                        locale={locale}
+                        empty={
+                          <EmptyState
+                            variant={filtered ? "no-results" : "first-use"}
+                            size="sm"
+                            headingAs={`h${Math.min(headingLevel + 2, 4)}` as "h4"}
+                            title={filtered ? t.noMatch(tableTitle) : t.noRows(tableTitle)}
+                            description={filtered ? t.noMatchHint : undefined}
+                            primaryAction={filtered ? { label: t.clearFilters, onClick: clearFilters } : undefined}
+                          />
+                        }
+                        footer={
+                          <div className="flex min-h-11 items-center justify-between gap-3 px-4 text-label leading-5 text-ink-muted">
+                            <p role="status" aria-live="polite" className="tabular-nums">
+                              {selected.length > 0 ? t.selected(selected.length, tableRows.length) : t.count(visible.length, tableRows.length, tableTitle)}
+                            </p>
+                            {selected.length > 0 && (
+                              <Button variant="ghost" size="xs" onClick={() => select([])}>
+                                {t.clearSelection}
+                              </Button>
+                            )}
+                          </div>
+                        }
+                      />
+                    </section>
+                  ))}
+              </>
+            )}
           </div>
         </div>
       </SidebarInset>

@@ -5,7 +5,7 @@ Liquid Glass theme · AI chat · component · ported from beUI (MIT)
 A fold for a model's reasoning: “Thinking…” with a shimmer while it works, then “Thought for 12 s” with the steps inside.
 
 ```tsx
-import { Reasoning } from "@kiln/ui/glass";
+import { Reasoning } from "@kilnui/react/glass";
 ```
 
 Search words: thinking, chain of thought, reasoning trace, thought process, collapsible, disclosure, shimmer, AI thinking indicator.
@@ -13,22 +13,20 @@ Search words: thinking, chain of thought, reasoning trace, thought process, coll
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button } from "@kiln/ui/glass";
-import { useState } from "react";
-import { Reasoning, type ReasoningStatus } from "@kiln/ui/glass";
+import { Button, Reasoning, type ReasoningStatus } from "@kilnui/react/glass";
 import { Brain } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-/* Reasoning: the model's working, folded under "Thought for 12 s". Think again runs it for a few seconds: the label
+/* A research assistant's working, folded under "Thought for 12 s". Think again runs it for a few seconds: the label
    shimmers, then it times itself. */
-const PLAN_REASONING = [
-  "They need 12 seats and want the cheapest plan that covers them.",
-  "Team is $8 a seat, so 12 seats come to $96 a month.",
-  "Business starts at $180 with 25 seats, more than they need.",
-  "Team fits, unless they need single sign-on, which only Business has.",
+const REASONING = [
+  "The question is how much honey one hive makes in a year.",
+  "Yields vary a lot with climate and forage: 10 to 30 kg is a common range for a managed hive in a temperate garden.",
+  "The colony itself eats far more than that, so the harvest is only the surplus.",
+  "The beekeeper is in their first year, and first-year colonies are building comb, so I should say to expect little or none.",
 ].join("\n");
 
 export default function ReasoningDemo() {
@@ -45,9 +43,9 @@ export default function ReasoningDemo() {
     <div className="flex w-full max-w-md flex-col items-center gap-4">
       <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
         <Reasoning status={status} duration={duration} defaultOpen>
-          {PLAN_REASONING}
+          {REASONING}
         </Reasoning>
-        <p className="mt-3 text-body leading-6 text-ink">The Team plan fits best: 12 seats come to $96 a month.</p>
+        <p className="mt-3 text-body leading-6 text-ink">In a good year a hive gives 10 to 30 kg of surplus honey, but a first-year colony needs most of what it makes for itself.</p>
       </div>
       <Button size="sm" variant="secondary" leadingIcon={<Brain />} disabled={status === "thinking"} onClick={think}>
         Think again
@@ -61,7 +59,7 @@ export default function ReasoningDemo() {
 
 ### Reasoning
 
-`Reasoning(props: ReasoningProps)`. Defaults: `status = "done"`, `defaultOpen = false`, `thinkingLabel = "Thinking…"`, `doneLabel = defaultDone`, `className = ""`.
+`Reasoning(props: ReasoningProps)`. Defaults: `status = "done"`, `defaultOpen = false`, `className = ""`.
 
 ```ts
 export interface ReasoningProps extends Omit<ComponentProps<"div">, "children"> {
@@ -81,6 +79,8 @@ export interface ReasoningProps extends Omit<ComponentProps<"div">, "children"> 
   thinkingLabel?: string;
   /** The label once done, from the seconds (undefined when unknown), e.g. (s) => `Thought for ${s} s`. */
   doneLabel?: (seconds: number | undefined) => string;
+  /** The words it writes itself, to translate them, e.g. `{ thinking: "Denkt nach…" }`. `thinkingLabel` and `doneLabel` win. */
+  labels?: Partial<ReasoningLabels>;
 }
 ```
 
@@ -89,6 +89,16 @@ export interface ReasoningProps extends Omit<ComponentProps<"div">, "children"> 
 ```ts
 /** "thinking": the model is still reasoning. "done": it has finished. */
 export type ReasoningStatus = "thinking" | "done";
+
+/** Every word Reasoning writes itself. */
+export interface ReasoningLabels {
+  /** The label while it works: "Thinking…". */
+  thinking: string;
+  /** The label once done, from the seconds (undefined when unknown): "Thought for 12 s", "Thought for a few seconds". */
+  done: (seconds: number | undefined) => string;
+  /** Announced once done, from the seconds: "Thought for 12 seconds", "Thought for a few seconds". */
+  doneSaid: (seconds: number | undefined) => string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/reasoning.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/ai-chat/reasoning` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/ai-chat/reasoning. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/reasoning.tsx`.

@@ -1,12 +1,12 @@
 // Interaction and opened-state tests for the charts-cards track: Pixel chart, Contribution chart, Link graph, Pie chart,
-// Hour heatmap, and the Revenue, Trends and Balance cards. Each one is driven by keyboard, checked for names and state,
+// Hour heatmap, Compare bars, and the Revenue, Trends and Balance cards. Each one is driven by keyboard, checked for names and state,
 // controlled and uncontrolled, and run through axe.
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { ContributionChart, HourHeatmap, LinkGraph, PieChart, PixelChart, type HourHeatmapPoint } from "@kiln/ui/porcelain";
-import { BalanceCard, RevenueCard, TrendsCard } from "@kiln/ui/porcelain/blocks";
+import { CompareBars, ContributionChart, HourHeatmap, LinkGraph, PieChart, PixelChart, type HourHeatmapPoint } from "@kilnui/react/porcelain";
+import { BalanceCard, RevenueCard, TrendsCard } from "@kilnui/react/porcelain/blocks";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -36,22 +36,22 @@ describe("Pixel chart", () => {
   ];
 
   it("summarises the stacks and lists every group in a hidden table", () => {
-    const { container } = still(<PixelChart label="Orders" categories={categories} series={series} categoryName="Day" />);
-    expect(screen.getByRole("img").getAttribute("aria-label")).toBe("Orders, Mon to Wed, Online and Store stacked. Highest total Wed, 45. Lowest total Mon, 15.");
+    const { container } = still(<PixelChart label="Orders" categories={categories} series={series} labels={{ category: "Day" }} />);
+    expect(screen.getByRole("img").getAttribute("aria-label")).toBe("Orders, Mon to Wed. Online and Store stacked. Highest total Wed, 45. Lowest total Mon, 15.");
     expect(within(container.querySelector("table")!).getAllByRole("row")).toHaveLength(categories.length + 1);
   });
 
   it("reads each group from a slider, by keyboard", async () => {
     const onActiveChange = vi.fn();
-    const { container } = still(<PixelChart label="Orders" categories={categories} series={series} categoryName="Day" onActiveChange={onActiveChange} />);
-    const slider = screen.getByRole("slider", { name: "Orders, day by day" });
-    expect(slider.getAttribute("aria-valuetext")).toBe("Wed: Online 30, Store 15, total 45");
+    const { container } = still(<PixelChart label="Orders" categories={categories} series={series} labels={{ category: "Day" }} onActiveChange={onActiveChange} />);
+    const slider = screen.getByRole("slider", { name: "Orders, column by column" });
+    expect(slider.getAttribute("aria-valuetext")).toBe("Wed: Online 30, Store 15, Total 45");
     await focus(slider);
     await press("ArrowLeft");
     expect(onActiveChange).toHaveBeenLastCalledWith(1);
-    expect(slider.getAttribute("aria-valuetext")).toBe("Tue: Online 20, Store no data, total 20");
+    expect(slider.getAttribute("aria-valuetext")).toBe("Tue: Online 20, Store No data, Total 20");
     await press("Home");
-    expect(slider.getAttribute("aria-valuetext")).toBe("Mon: Online 10, Store 5, total 15");
+    expect(slider.getAttribute("aria-valuetext")).toBe("Mon: Online 10, Store 5, Total 15");
     await press("End");
     expect(onActiveChange).toHaveBeenLastCalledWith(2);
     await press("Escape");
@@ -60,7 +60,7 @@ describe("Pixel chart", () => {
   });
 
   it("follows a controlled group and says when there is nothing to draw", () => {
-    const { rerender } = still(<PixelChart label="Orders" categories={categories} series={series} categoryName="Day" active={0} />);
+    const { rerender } = still(<PixelChart label="Orders" categories={categories} series={series} labels={{ category: "Day" }} active={0} />);
     expect(screen.getByRole("slider").getAttribute("aria-valuetext")).toMatch(/^Mon:/);
     again(rerender, <PixelChart label="Orders" categories={categories} series={[{ name: "Online", values: [null, null, null] }]} />);
     expect(screen.getByRole("img").getAttribute("aria-label")).toBe("Orders: No data yet.");
@@ -115,8 +115,26 @@ describe("Contribution chart", () => {
     expect(screen.getByRole("radio", { name: "Calendar" }).getAttribute("aria-checked")).toBe("true");
   });
 
+  it("counts active days, and summarises the period for screen readers", () => {
+    still(<ContributionChart days={days} unit={unit} />);
+    expect(screen.getByText("Active days").closest("div")!.textContent).toContain("4days");
+    const board = screen.getByRole("group", { name: /calendar view$/ });
+    const summary = document.getElementById((board.getAttribute("aria-describedby") ?? "").split(" ")[0])?.textContent ?? "";
+    expect(summary).toContain("11 commits in the last year, on 4 of 12 days");
+    expect(summary).toContain("Fri, Dec 11, 2026");
+  });
+
+  it("can be a calendar on its own, with a description and no switch or stats", async () => {
+    const { container } = still(<ContributionChart days={days} unit={unit} views={["calendar"]} defaultView="3d" stats={false} title="Train delays" description="Severn Tunnel, minutes per day" />);
+    expect(screen.queryByRole("radiogroup")).toBeNull();
+    expect(screen.queryByText("Busiest day")).toBeNull();
+    expect(screen.getByText("Severn Tunnel, minutes per day")).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Train delays, calendar view" })).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("says when there are no days", () => {
-    still(<ContributionChart days={[]} emptyLabel="No commits yet" />);
+    still(<ContributionChart days={[]} labels={{ empty: "No commits yet" }} />);
     expect(screen.getByRole("status").textContent).toBe("No commits yet");
   });
 });
@@ -139,7 +157,7 @@ describe("Link graph", () => {
 
   it("summarises the hubs and selects a page from search", async () => {
     const onSelectedChange = vi.fn();
-    const { container } = still(<LinkGraph label="Help links" nodes={nodes} links={links} noun={noun} onSelectedChange={onSelectedChange} />);
+    const { container } = still(<LinkGraph label="Help links" nodes={nodes} links={links} unit={noun} onSelectedChange={onSelectedChange} />);
     expect(container.textContent).toContain("5 pages and 4 links around Docs. Hubs: Docs (3 links), API (2 links).");
     const search = screen.getByRole("searchbox", { name: "Search pages" });
     await act(async () => {
@@ -160,7 +178,7 @@ describe("Link graph", () => {
 
   it("clears with Escape on the map and filters by type", async () => {
     const onSelectedChange = vi.fn();
-    still(<LinkGraph label="Help links" nodes={nodes} links={links} noun={noun} defaultSelected="install" onSelectedChange={onSelectedChange} />);
+    still(<LinkGraph label="Help links" nodes={nodes} links={links} unit={noun} defaultSelected="install" onSelectedChange={onSelectedChange} />);
     expect(live(document.body)).toContain("Install selected, 1 connection");
     const map = screen.getByRole("group", { name: "Help links, map view" });
     await focus(map);
@@ -178,11 +196,11 @@ describe("Link graph", () => {
 
   it("follows a controlled selection and view", async () => {
     const onViewChange = vi.fn();
-    const { container, rerender } = still(<LinkGraph label="Help links" nodes={nodes} links={links} noun={noun} selected="glossary" view="map" onViewChange={onViewChange} />);
-    expect(live(container)).toContain("Glossary selected, 0 connections");
+    const { container, rerender } = still(<LinkGraph label="Help links" nodes={nodes} links={links} unit={noun} selected="glossary" view="map" onViewChange={onViewChange} />);
+    expect(live(container)).toContain("Glossary selected, No connections");
     await click(screen.getByRole("radio", { name: "3D" }));
     expect(onViewChange).toHaveBeenLastCalledWith("3d");
-    again(rerender, <LinkGraph label="Help links" nodes={nodes} links={links} noun={noun} selected={null} view="3d" />);
+    again(rerender, <LinkGraph label="Help links" nodes={nodes} links={links} unit={noun} selected={null} view="3d" />);
     expect(screen.getByRole("group", { name: "Help links, 3D view" })).toBeTruthy();
     expect(live(container).trim()).toBe("");
     expect(await violations(container)).toEqual([]);
@@ -201,6 +219,18 @@ describe("Pie chart", () => {
     expect(screen.getAllByRole("img")[0].getAttribute("aria-label")).toBe("Traffic: Search 50, 50%; Direct 30, 30%; Email 20, 20%.");
     const list = screen.getByRole("list", { name: "Traffic: slices" });
     expect(within(list).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Search: 50, 50%", "Direct: 30, 30%", "Email: 20, 20%"]);
+  });
+
+  it("as a donut, shows the total in the middle, or the slice in focus", async () => {
+    const { container } = still(<PieChart variant="donut" label="Rain" slices={slices} format={(v) => `${v} mm`} labels={{ total: "All rain" }} />);
+    expect(screen.getByRole("img").getAttribute("aria-label")).toBe("Rain: all rain 100 mm. Search 50 mm, 50%; Direct 30 mm, 30%; Email 20 mm, 20%.");
+    expect(screen.getByText("All rain")).toBeTruthy();
+    expect(screen.getByText("100 mm")).toBeTruthy();
+    const buttons = within(screen.getByRole("list", { name: "Rain: slices" })).getAllByRole("button");
+    await focus(buttons[2]);
+    expect(screen.getAllByText("Email").length).toBe(2); // the legend row and the middle
+    await waitFor(() => expect(screen.getAllByText("20 mm").length).toBe(2)); // the number counts to the slice
+    expect(await violations(container)).toEqual([]);
   });
 
   it("moves through the legend by keyboard, pins with a click and clears with Escape", async () => {
@@ -255,11 +285,11 @@ describe("Hour heatmap", () => {
     expect(document.activeElement?.getAttribute("aria-label")).toBe("Tue, Dec 8, 9 AM: 9 visits");
     expect((document.activeElement as HTMLElement).tabIndex).toBe(0);
     await press("End");
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("Sun, Dec 13, 9 AM: no data, forecast");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Sun, Dec 13, 9 AM: No data, forecast");
     await press("Home", document.activeElement!, { ctrlKey: true });
     expect(document.activeElement).toBe(cells[0]);
     await press("End", document.activeElement!, { ctrlKey: true });
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("Sun, Dec 13, 6 PM: no data, forecast");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Sun, Dec 13, 6 PM: No data, forecast");
     expect(await violations(container)).toEqual([]);
   });
 
@@ -293,7 +323,7 @@ describe("Hour heatmap", () => {
   });
 
   it("says when there are no points", () => {
-    still(<HourHeatmap points={[]} emptyLabel="No visits yet" />);
+    still(<HourHeatmap points={[]} labels={{ empty: "No visits yet" }} />);
     expect(screen.getByRole("status").textContent).toBe("No visits yet");
   });
 });
@@ -393,5 +423,95 @@ describe("Balance card", () => {
     again(rerender, <BalanceCard months={months} categories={categories} view="chart" />);
     expect(screen.queryByRole("region", { name: "Current balance, table" })).toBeNull();
     expect(screen.getByRole("radio", { name: "Chart" }).getAttribute("aria-checked")).toBe("true");
+  });
+});
+
+describe("Compare bars", () => {
+  const rain = {
+    title: "Rain at Kew",
+    categories: ["Mon", "Tue", "Wed"],
+    periods: [
+      { id: "now", label: "This week", values: [4.2, 12.5, null] },
+      { id: "before", label: "Last week", values: [0.4, 1.5, 22.8] },
+    ],
+  };
+
+  it("writes numbers in its locale, not in fixed US dollars", () => {
+    still(<CompareBars {...rain} locale="de-DE" />);
+    expect(screen.getAllByRole("listitem")[1].getAttribute("aria-label")).toBe("Tue: 12,5, biggest day");
+  });
+
+  it("moves its period switch with the writing direction", async () => {
+    still(
+      <div dir="rtl">
+        <CompareBars {...rain} />
+      </div>,
+    );
+    const now = screen.getByRole("radio", { name: "This week" });
+    now.focus();
+    await press("ArrowLeft", now);
+    expect(screen.getByRole("radio", { name: "Last week" }).getAttribute("aria-checked")).toBe("true");
+    await press("ArrowRight");
+    expect(screen.getByRole("radio", { name: "This week" }).getAttribute("aria-checked")).toBe("true");
+  });
+});
+
+/** Each label as ⟨key⟩, with the slots of the ones that hold a value, so a test sees which of its words show. */
+const mark = (keys: string[], slots: Record<string, string> = {}) => Object.fromEntries(keys.map((k) => [k, slots[k] ? `⟨${k} ${slots[k]}⟩` : `⟨${k}⟩`]));
+/** What a person reads or hears on the page: its text, and the names, tooltips and placeholders. */
+const heard = () =>
+  [document.body.textContent, ...Array.from(document.body.querySelectorAll("*"), (el) => ["aria-label", "title", "placeholder", "aria-valuetext"].map((a) => el.getAttribute(a) ?? "").join(" "))].join(" ");
+/** The keys whose word is nowhere on the page. */
+const unheard = (keys: string[]) => keys.filter((k) => !heard().includes(`⟨${k}`));
+
+describe("Chart cards in another language", () => {
+  it("Balance card, chart and table, and its chart's own words", async () => {
+    const keys = ["total", "name", "view", "chart", "table", "stats", "from", "tableRegion", "caption", "month"];
+    const labels = {
+      ...mark(keys, { stats: "{month}", from: "{month}", tableRegion: "{name}", caption: "{name}" }),
+      chartSummary: (name: string, from: string, to: string, categories: string[]) => `⟨chartSummary ${name} ${from} ${to} ${categories.join("+")}⟩`,
+    };
+    const categories = [
+      { label: "Cash", values: [100, 150] },
+      { label: "Savings", values: [200, 250] },
+    ];
+    still(<BalanceCard months={["Jan", "Feb"]} categories={categories} title={<b>Balance</b>} labels={labels} chartLabels={{ total: "⟨chartTotal⟩" }} />);
+    expect(screen.getByRole("radiogroup", { name: "⟨view⟩" })).toBeTruthy();
+    expect(screen.getByLabelText("⟨chartSummary ⟨name⟩ Jan Feb Cash+Savings⟩")).toBeTruthy();
+    expect(unheard(["total", "chart", "table", "stats", "from", "chartTotal"])).toEqual([]);
+    await click(screen.getByRole("radio", { name: "⟨table⟩" }));
+    expect(screen.getByRole("region", { name: "⟨tableRegion ⟨name⟩⟩" })).toBeTruthy();
+    expect(screen.getByRole("table", { name: "⟨caption ⟨name⟩⟩" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "⟨month⟩" })).toBeTruthy();
+  });
+
+  it("Revenue card", () => {
+    const keys = ["daysShown", "rangeOption", "latest", "name", "chartSummary", "day"];
+    const labels = { ...mark(keys, { rangeOption: "{days}", latest: "{day}", chartSummary: "{name} {from} {to}" }), versus: (period: string) => `⟨versus ${period}⟩` };
+    still(
+      <RevenueCard categories={["Dec 9", "Dec 10"]} current={[100, 200]} previous={[100, 100]} ranges={[1, 2]} title={<b>Revenue</b>} labels={labels} chartLabels={{ points: "⟨points {name}⟩" }} />,
+    );
+    expect(screen.getByRole("radiogroup", { name: "⟨daysShown⟩" })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "⟨rangeOption 2⟩" })).toBeTruthy();
+    expect(screen.getByRole("slider", { name: "⟨points ⟨chartSummary ⟨name⟩ Dec 9 Dec 10⟩⟩" })).toBeTruthy();
+    expect(unheard(["latest", "versus", "day"])).toEqual([]);
+  });
+
+  it("Trends card, with its numbers in the locale", async () => {
+    const keys = ["lastMonth", "lastTwoMonths", "allDays", "range", "readingsFor", "readings", "name", "day"];
+    const labels = {
+      ...mark(keys, { readingsFor: "{date}" }),
+      chartSummary: (name: string, description: string, from: string, to: string) => `⟨chartSummary ${name} ${description} ${from} ${to}⟩`,
+    };
+    const categories = ["Day 1", "Day 2"];
+    still(<TrendsCard categories={categories} series={[{ name: "Conversion", values: [1.5, 2.5] }]} title={<b>Trends</b>} locale="de-DE" labels={labels} chartLabels={{ hint: "⟨hint⟩" }} />);
+    const readings = screen.getByRole("list", { name: "⟨readingsFor Day 2⟩" });
+    expect(readings.textContent).toBe("Conversion+2,5%");
+    expect(screen.getAllByLabelText(/⟨chartSummary ⟨name⟩ Change vs prior period Day 1 Day 2⟩/).length).toBeGreaterThan(0);
+    expect(unheard(["day"])).toEqual([]);
+    await click(screen.getByRole("combobox", { name: "⟨range⟩" }));
+    expect(screen.getByRole("option", { name: "⟨lastMonth⟩" })).toBeTruthy();
+    expect(screen.getByRole("option", { name: "⟨lastTwoMonths⟩" })).toBeTruthy();
+    expect(screen.getByRole("option", { name: "⟨allDays⟩" })).toBeTruthy();
   });
 });

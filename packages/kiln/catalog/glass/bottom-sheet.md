@@ -5,21 +5,19 @@ Liquid Glass theme · Overlays · component · ported from Arc (MIT)
 A mobile sheet that rises from the bottom, rests at snap points and closes with a flick down.
 
 ```tsx
-import { BottomSheet } from "@kiln/ui/glass";
+import { BottomSheet } from "@kilnui/react/glass";
 ```
 
-Search words: action sheet, mobile drawer, vaul, swipe up panel, snap points, detents.
+Search words: action sheet, mobile drawer, bottom drawer, vaul, swipe up panel, snap points, detents.
 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button } from "@kiln/ui/glass";
+import { BottomSheet, Button, Checkbox, FilterChips } from "@kilnui/react/glass";
 import { useState } from "react";
-import { BottomSheet } from "@kiln/ui/glass";
-import { Checkbox, FilterChips } from "@kiln/ui/glass";
 import { SlidersHorizontal } from "lucide-react";
 
 /* Bottom sheet: filters for a list of stays. It opens at half height; drag it, or press the handle, to see all of
@@ -79,7 +77,7 @@ export default function BottomSheetDemo() {
 
 ### BottomSheet
 
-`BottomSheet(props: BottomSheetProps)`. Defaults: `defaultOpen = false`, `snapPoints = [0.5, 0.92]`, `defaultSnap = 0`, `dismissOnEscape = true`, `dismissOnBackdrop = true`, `closeLabel = "Close"`, `handleLabel = "Resize sheet"`, `handleHint = "Up and down arrow keys resize it."`, `className = ""`.
+`BottomSheet(props: BottomSheetProps)`. Defaults: `defaultOpen = false`, `snapPoints = [0.5, 0.92]`, `defaultSnap = 0`, `dismissOnEscape = true`, `dismissOnBackdrop = true`, `className = ""`.
 
 ```ts
 export interface BottomSheetProps extends NativeDialog {
@@ -111,12 +109,8 @@ export interface BottomSheetProps extends NativeDialog {
   dismissOnEscape?: boolean;
   /** A press on the dimmed page above it closes it. */
   dismissOnBackdrop?: boolean;
-  /** Names the close button, e.g. "Close" or a translation. */
-  closeLabel?: string;
-  /** Names the drag handle, which also resizes it with the arrow keys, e.g. "Resize sheet". */
-  handleLabel?: string;
-  /** How the handle is described to screen readers, e.g. "Up and down arrow keys resize it." */
-  handleHint?: string;
+  /** The words it writes itself, e.g. { close: "Fermer" }. */
+  labels?: Partial<BottomSheetLabels>;
   /** The <dialog> element (a full-viewport box). Other props, such as `aria-*` and `data-*`, go on it too. */
   ref?: Ref<HTMLDialogElement>;
   /** Classes for the sheet. */
@@ -133,6 +127,22 @@ export interface BottomSheetApi {
   /** Moves the sheet to a snap point by index, e.g. `snapTo(1)` to open it all the way. */
   snapTo: (index: number) => void;
 }
+
+/** The words Bottom sheet writes itself. */
+export interface BottomSheetLabels {
+  /** Names the close button. */
+  close: string;
+  /** Names the drag handle, which also resizes it with the arrow keys. */
+  handle: string;
+  /** How the handle is described to screen readers. */
+  handleHint: string;
+  /** Read out when it rests at its tallest. */
+  expanded: string;
+  /** Read out when it rests at its lowest. */
+  collapsed: string;
+  /** Read out when it rests in between, e.g. (percent) => `Sheet at ${percent} percent height`. */
+  at: (percent: number) => string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/bottom-sheet.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/overlays/bottom-sheet` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/overlays/bottom-sheet. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/bottom-sheet.tsx`.

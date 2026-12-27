@@ -75,25 +75,36 @@ export interface MessageProps extends NativeArticle {
   error?: ReactNode;
   /** Shows Retry with the error. */
   onRetry?: () => void;
-  /** When the actions show. Default "hover". */
+  /**
+   * When the actions show. Default "hover": on a mouse they appear in the space below the message, so leave 24 px
+   * (`gap-6`) between messages. On a touch screen they always show.
+   */
   actionsVisibility?: MessageActionsVisibility;
   /** More controls at the end of the actions row, e.g. a Share button. */
   toolbar?: ReactNode;
   /** Plays a short rise and pop as it mounts: pass true for messages that arrive while the chat is open, not for history. */
   animateIn?: boolean;
-  /** Names the Copy action. Default "Copy message". */
-  copyLabel?: string;
-  /** Names the Regenerate action. Default "Regenerate response". */
-  regenerateLabel?: string;
-  /** Names the Edit action. Default "Edit message". */
-  editLabel?: string;
-  /** Names the thumbs up. Default "Good response". */
-  helpfulLabel?: string;
-  /** Names the thumbs down. Default "Bad response". */
-  notHelpfulLabel?: string;
-  /** The Retry button's label. Default "Retry". */
-  retryLabel?: string;
+  /** Replaces the words it writes itself, e.g. `{ copy: "Nachricht kopieren", you: "Du" }`. */
+  labels?: Partial<MessageLabels>;
 }
+
+/** Every word a Message writes itself. */
+export const messageLabels = {
+  /** Names a message from the person when it has no `name`. */
+  you: "You",
+  /** Names a reply when it has no `name`. */
+  assistant: "Assistant",
+  attachments: "Attachments",
+  actions: "Message actions",
+  copy: "Copy message",
+  regenerate: "Regenerate response",
+  edit: "Edit message",
+  helpful: "Good response",
+  notHelpful: "Bad response",
+  retry: "Retry",
+};
+
+export type MessageLabels = typeof messageLabels;
 
 const enter = { type: "spring", stiffness: 480, damping: 32, mass: 0.62 } as const;
 
@@ -116,12 +127,7 @@ export function Message({
   actionsVisibility = "hover",
   toolbar,
   animateIn = false,
-  copyLabel = "Copy message",
-  regenerateLabel = "Regenerate response",
-  editLabel = "Edit message",
-  helpfulLabel = "Good response",
-  notHelpfulLabel = "Bad response",
-  retryLabel = "Retry",
+  labels,
   className = "",
   style,
   ...rest
@@ -145,13 +151,15 @@ export function Message({
         <AiSparkle size={16} tone="text-ai-ink" />
       </span>
     );
-  const label = rest["aria-label"] ?? `${name ?? (user ? "You" : "Assistant")}${time ? `, ${time}` : ""}`;
+  const words = { ...messageLabels, ...labels };
+  const label = rest["aria-label"] ?? `${name ?? (user ? words.you : words.assistant)}${time ? `, ${time}` : ""}`;
 
   const hasActions = actionsVisibility !== "hidden" && (copyText !== undefined || (!user && onRegenerate) || (user && onEdit) || rated || toolbar);
-  // Hidden until the row is hovered or something in it has keyboard focus; always there on touch screens.
+  // Hidden until the row is hovered or something in it has keyboard focus; always there on touch screens. The hidden row
+  // hangs in the space below the message instead of adding to it, so a conversation keeps one even gap.
   const reveal =
     actionsVisibility === "hover"
-      ? "opacity-0 transition-opacity duration-150 group-hover/message:opacity-100 group-focus-within/message:opacity-100 [@media(hover:none)]:opacity-100"
+      ? "-mb-6 opacity-0 transition-opacity duration-150 group-hover/message:opacity-100 group-focus-within/message:opacity-100 [@media(hover:none)]:mb-0 [@media(hover:none)]:opacity-100"
       : "";
 
   return (
@@ -179,7 +187,7 @@ export function Message({
         )}
 
         {attachments && attachments.length > 0 && (
-          <ul aria-label="Attachments" className={`flex max-w-full flex-wrap gap-2 ${user ? "justify-end" : ""}`}>
+          <ul aria-label={words.attachments} className={`flex max-w-full flex-wrap gap-2 ${user ? "justify-end" : ""}`}>
             {attachments.map((a) => (
               <li key={a.id ?? a.name} className="min-w-0 max-w-full">
                 <AttachmentTile attachment={a} />
@@ -216,32 +224,32 @@ export function Message({
             </span>
             {onRetry && (
               <Button size="xs" variant="secondary" leadingIcon={<RotateCw strokeWidth={1.75} />} onClick={onRetry}>
-                {retryLabel}
+                {words.retry}
               </Button>
             )}
           </div>
         )}
 
         {hasActions && (
-          <div role="group" aria-label="Message actions" className={`-mx-1 flex items-center gap-0.5 ${reveal}`}>
-            {copyText !== undefined && <CopyButton value={copyText} size="sm" aria-label={copyLabel} />}
+          <div role="group" aria-label={words.actions} className={`-mx-1 flex items-center gap-0.5 ${reveal}`}>
+            {copyText !== undefined && <CopyButton value={copyText} size="sm" aria-label={words.copy} />}
             {user && onEdit && (
-              <IconButton aria-label={editLabel} size="xs" onClick={onEdit}>
+              <IconButton aria-label={words.edit} size="xs" onClick={onEdit}>
                 <Pencil strokeWidth={1.5} />
               </IconButton>
             )}
             {!user && onRegenerate && (
-              <IconButton aria-label={regenerateLabel} size="xs" onClick={onRegenerate}>
+              <IconButton aria-label={words.regenerate} size="xs" onClick={onRegenerate}>
                 <RotateCcw strokeWidth={1.5} />
               </IconButton>
             )}
             {rated && (
               <>
                 {/* A chosen rating fills in, so the choice reads at a glance. */}
-                <IconButton aria-label={helpfulLabel} aria-pressed={feedback === "up"} size="xs" variant={feedback === "up" ? "soft" : "ghost"} onClick={() => rate("up")}>
+                <IconButton aria-label={words.helpful} aria-pressed={feedback === "up"} size="xs" variant={feedback === "up" ? "soft" : "ghost"} onClick={() => rate("up")}>
                   <ThumbsUp strokeWidth={1.5} className={feedback === "up" ? "fill-current" : ""} />
                 </IconButton>
-                <IconButton aria-label={notHelpfulLabel} aria-pressed={feedback === "down"} size="xs" variant={feedback === "down" ? "soft" : "ghost"} onClick={() => rate("down")}>
+                <IconButton aria-label={words.notHelpful} aria-pressed={feedback === "down"} size="xs" variant={feedback === "down" ? "soft" : "ghost"} onClick={() => rate("down")}>
                   <ThumbsDown strokeWidth={1.5} className={feedback === "down" ? "fill-current" : ""} />
                 </IconButton>
               </>
@@ -279,7 +287,7 @@ function AttachmentTile({ attachment: a }: { attachment: MessageAttachment }) {
       </span>
     </>
   );
-  const tile = "flex h-12 max-w-64 min-w-0 items-center gap-2.5 rounded-nested bg-panel py-2 pl-2 pr-3.5 shadow-control";
+  const tile = "flex h-12 max-w-64 min-w-0 items-center gap-2.5 rounded-nested bg-panel py-2 ps-2 pe-3.5 shadow-control";
   return a.url ? (
     <a
       href={a.url}

@@ -6,10 +6,11 @@
  */
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, Paperclip } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export type TimelineTone = "neutral" | "select" | "success" | "warning" | "danger";
 
@@ -40,7 +41,29 @@ export interface TimelineEvent {
   attachments?: TimelineAttachment[];
 }
 
-export interface TimelineProps {
+/** Every word Timeline writes itself. `{name}` slots are filled in. */
+export interface TimelineLabels {
+  /** "Show 3 more": the fold button while closed. */
+  more: (hidden: number) => string;
+  /** "Show less": the fold button while open. */
+  less: string;
+  /** "New: {title}": announced for an event added with a text title. */
+  newEvent: string;
+  /** "New: {title}, {time}": the same, with a time. */
+  newEventAt: string;
+  /** "2 new events": announced for events added without text titles. */
+  newEvents: (count: number) => string;
+}
+
+const DEFAULT_LABELS: TimelineLabels = {
+  more: (n) => `Show ${n} more`,
+  less: "Show less",
+  newEvent: "New: {title}",
+  newEventAt: "New: {title}, {time}",
+  newEvents: (count) => `${count} new ${count === 1 ? "event" : "events"}`,
+};
+
+export interface TimelineProps extends Omit<ComponentProps<"div">, "children"> {
   /** In display order, newest first or oldest first. */
   events: TimelineEvent[];
   /** Events shown before the "Show N more" fold. Leave it out to show them all. */
@@ -49,11 +72,13 @@ export interface TimelineProps {
   expanded?: boolean;
   defaultExpanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
-  /** Fold button text for the hidden count. */
+  /** Fold button text for the hidden count. Defaults to `labels.more`. */
   moreLabel?: (hidden: number) => string;
+  /** Fold button text while open. Defaults to `labels.less`. */
   lessLabel?: string;
+  /** Every word the timeline writes itself, e.g. `{ less: "Afficher moins", newEvent: "Nouveau : {title}" }`. */
+  labels?: Partial<TimelineLabels>;
   "aria-label"?: string;
-  className?: string;
 }
 
 const spring = { type: "spring", stiffness: 420, damping: 38 } as const;
@@ -109,11 +134,16 @@ export function Timeline({
   expanded: expandedProp,
   defaultExpanded = false,
   onExpandedChange,
-  moreLabel = (n) => `Show ${n} more`,
-  lessLabel = "Show less",
+  moreLabel: moreLabelProp,
+  lessLabel: lessLabelProp,
+  labels,
   "aria-label": ariaLabel = "Activity",
   className = "",
+  ...rest
 }: TimelineProps) {
+  const text = { ...DEFAULT_LABELS, ...labels };
+  const moreLabel = moreLabelProp ?? text.more;
+  const lessLabel = lessLabelProp ?? text.less;
   const uid = useId();
   const reduce = useReduceMotion();
   const [inner, setInner] = useState(defaultExpanded);
@@ -142,7 +172,7 @@ export function Timeline({
     const news = events.filter((e) => !before.includes(e.id));
     if (news.length) {
       const named = news.every((e) => typeof e.title === "string");
-      setSaid(named ? news.map((e) => `New: ${e.title}${e.time ? `, ${e.time}` : ""}`).join(". ") : `${news.length} new ${news.length === 1 ? "event" : "events"}`);
+      setSaid(named ? news.map((e) => fillLabel(e.time ? text.newEventAt : text.newEvent, { title: String(e.title), time: e.time ?? "" })).join(". ") : text.newEvents(news.length));
     }
   }
 
@@ -161,7 +191,7 @@ export function Timeline({
       };
 
   return (
-    <div role="region" aria-label={ariaLabel} className={`flex min-w-0 flex-col ${className}`}>
+    <div role="region" aria-label={ariaLabel} {...rest} className={`flex min-w-0 flex-col ${className}`}>
       <AnimatePresence initial={false}>
         {groups.map((g, gi) => (
           <motion.section key={keys[gi]} {...fold} transition={spring} aria-labelledby={g.day ? `${uid}-d${gi}` : undefined}>
@@ -175,7 +205,7 @@ export function Timeline({
               <AnimatePresence initial={false}>
                 {g.events.map((e) => (
                   <motion.li key={e.id} {...fold} transition={spring} className="relative">
-                    {e.id !== lastId && <span aria-hidden className="absolute bottom-1.5 left-[13.5px] top-[34px] w-px bg-line" />}
+                    {e.id !== lastId && <span aria-hidden className="absolute bottom-1.5 start-[13.5px] top-[34px] w-px bg-line" />}
                     <div className={`grid grid-cols-[28px_minmax(0,1fr)] gap-3 ${e.id === lastId ? "" : "pb-5"}`}>
                       <span aria-hidden className={`grid size-7 place-items-center rounded-full [&_svg]:size-4 ${TONES[e.tone ?? "neutral"]}`}>
                         {e.icon ?? <span className="size-1.5 rounded-full bg-current" />}
@@ -207,13 +237,13 @@ export function Timeline({
         ))}
       </AnimatePresence>
       {folds && (
-        <div className="mt-4 pl-10">
+        <div className="mt-4 ps-10">
           <motion.button
             type="button"
             whileTap={reduce ? undefined : { scale: 0.97 }}
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}
-            className={`inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full bg-panel pl-3 pr-2.5 text-label font-medium leading-5 text-ink shadow-button dark:bg-float relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 ${focusRing}`}
+            className={`inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full bg-panel ps-3 pe-2.5 text-label font-medium leading-5 text-ink shadow-button dark:bg-float relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 ${focusRing}`}
           >
             {expanded ? lessLabel : moreLabel(hidden)}
             <motion.span aria-hidden animate={{ rotate: expanded ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring} className="flex text-ink-muted">

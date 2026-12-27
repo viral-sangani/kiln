@@ -2,23 +2,22 @@
 
 Porcelain theme · Data display · component · ported from UI Stacks (MIT)
 
-A person's photo or initial, or a workspace logo, with an optional presence dot and a grouped form.
+A person's photo or initial, or a workspace logo, with a presence dot, and AvatarGroup for overlapping faces with name tags and a count for the rest.
 
 ```tsx
-import { Avatar, AvatarGroup } from "@kiln/ui/porcelain";
+import { Avatar, AvatarGroup } from "@kilnui/react/porcelain";
 ```
 
-Search words: avatar, profile picture, user image, initials, presence, online status.
+Search words: avatar, profile picture, user image, initials, presence, online status, avatar group, avatar stack, facepile, collaborators, members.
 
 ## Example
 
 ```tsx
 "use client";
 
-import { Avatar, AvatarGroup, Button, type AvatarStatus } from "@kiln/ui/porcelain";
+import { Avatar, AvatarGroup, Button, type AvatarGroupPerson, type AvatarStatus } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
-// ─── Avatar ─────────────────────────────────────────────────────────────────────────────────────
 const PRESENCE: { status: AvatarStatus; label: string }[] = [
   { status: "online", label: "Online" },
   { status: "away", label: "Away" },
@@ -26,36 +25,40 @@ const PRESENCE: { status: AvatarStatus; label: string }[] = [
   { status: "offline", label: "Offline" },
 ];
 
-const SHARED_WITH = ["Mara Okafor", "Tomas Lindqvist", "Priya Raman", "Jonah Weiss", "Aiko Tanaka", "Luis Ferreira", "Nadia Haddad"];
+// Who is on shift at the seed swap, and what each of them is doing.
+const ON_SHIFT: AvatarGroupPerson[] = [
+  { id: "odile", name: "Odile Marchetti", meta: "Running the swap table" },
+  { id: "kwame", name: "Kwame Asante", meta: "Sorting donated envelopes" },
+  { id: "rosa", name: "Rosa Villanueva", meta: "Germination tests" },
+  { id: "teodor", name: "Teodor Nilsson", meta: "Labelling squash" },
+  { id: "hina", name: "Hina Qureshi", meta: "On break" },
+  { id: "bea", name: "Beatriz Okonkwo-Lindgren", meta: "Greenhouse 2" },
+];
 
-/** An invented workspace logo: two overlapping discs. */
-function HaldenLogo() {
+/** An invented nursery logo: a seedling in a pot. */
+function FernwayLogo() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden>
-      <circle cx="9" cy="12" r="6.5" className="fill-signal" />
-      <circle cx="15" cy="12" r="6.5" className="fill-positive" fillOpacity={0.8} />
+      <path d="M12 13c0-4 2.5-6.5 6-7-0.3 3.6-2.6 6.4-6 7Z" className="fill-positive" />
+      <path d="M12 13c0-3-2-5-5-5.5 0.2 3 2 5.2 5 5.5Z" className="fill-positive" fillOpacity={0.7} />
+      <path d="M7 14h10l-1.4 6H8.4L7 14Z" className="fill-caution" />
     </svg>
   );
 }
 
 export default function AvatarDemo() {
   const [status, setStatus] = useState<AvatarStatus>("online");
+  const [others, setOthers] = useState<AvatarGroupPerson[] | null>(null);
   return (
     <div className="flex w-full flex-col gap-5">
       <div className="flex items-center gap-4">
-        <Avatar name="Mara Okafor" size="xl" status={status} />
+        <Avatar name="Odile Marchetti" size="xl" status={status} />
         <div className="min-w-0">
-          <p className="truncate text-body-lg font-medium leading-6 text-ink">Mara Okafor</p>
-          <p className="truncate text-label leading-5 text-ink-muted">Product designer · Lisbon</p>
+          <p className="truncate text-body-lg font-medium leading-6 text-ink">Odile Marchetti</p>
+          <p className="truncate text-label leading-5 text-ink-muted">Propagation lead · Greenhouse 2</p>
           <div role="group" aria-label="Set status" className="mt-2 flex flex-wrap gap-1">
             {PRESENCE.map((p) => (
-              <Button
-                key={p.status}
-                size="xs"
-                variant={p.status === status ? "secondary" : "ghost"}
-                aria-pressed={p.status === status}
-                onClick={() => setStatus(p.status)}
-              >
+              <Button key={p.status} size="xs" variant={p.status === status ? "secondary" : "ghost"} aria-pressed={p.status === status} onClick={() => setStatus(p.status)}>
                 {p.label}
               </Button>
             ))}
@@ -63,17 +66,29 @@ export default function AvatarDemo() {
         </div>
       </div>
       <div className="flex flex-wrap items-end gap-3 border-t border-line pt-4">
-        <Avatar name="Jonah Weiss" size="xs" />
-        <Avatar name="Aiko Tanaka" size="sm" status="away" />
-        <Avatar name="Luis Ferreira" size="md" />
-        <Avatar name="Nadia Haddad" size="lg" status="busy" />
-        <Avatar size="lg" aria-label="Guest" />
-        <Avatar name="Halden Studio" shape="square" size="lg" logo={<HaldenLogo />} />
-        <Avatar name="Design team" shape="square" size="lg" />
+        <Avatar name="Kwame Asante" size="xs" />
+        <Avatar name="Rosa Villanueva" size="sm" status="away" />
+        <Avatar name="Teodor Nilsson" size="md" />
+        <Avatar name="Hina Qureshi" size="lg" status="busy" />
+        <Avatar size="lg" aria-label="Walk-in visitor" />
+        <Avatar name="Fernway Nursery" shape="square" size="lg" logo={<FernwayLogo />} />
+        <Avatar name="Seed library" shape="square" size="lg" />
       </div>
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-label leading-5 text-ink-muted">Shared with</span>
-        <AvatarGroup people={SHARED_WITH.map((name) => ({ name }))} max={4} />
+      <div className="flex flex-col gap-2 border-t border-line pt-4">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-label leading-5 text-ink-muted">On shift at the seed swap</span>
+          <AvatarGroup people={ON_SHIFT} max={4} labels={{ people: "{count} volunteers on shift" }} onMoreClick={(hidden) => setOthers((open) => (open ? null : hidden))} />
+        </div>
+        {others && (
+          <ul aria-label="Also on shift" className="flex flex-col gap-1.5 rounded-control bg-inset px-3 py-2.5">
+            {others.map((p) => (
+              <li key={p.id} className="flex items-center justify-between gap-3 text-label leading-5">
+                <span className="min-w-0 truncate text-ink">{p.name}</span>
+                <span className="shrink-0 text-ink-muted">{p.meta}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );
@@ -107,14 +122,40 @@ export interface AvatarProps extends Omit<ComponentProps<"span">, "children"> {
 
 ### AvatarGroup
 
-`AvatarGroup(props: AvatarGroupProps)`. Defaults: `size = "sm"`, `max = 4`, `className = ""`.
+Overlapping faces for the people on a page or a record, with a name tag on hover or focus and a count for the rest.
+The faces are one Tab stop that the arrow keys walk; with `onPersonClick` and `onMoreClick` they are buttons.
+
+`AvatarGroup(props: AvatarGroupProps)`. Defaults: `size = "sm"`, `max = 4`, `spread = true`, `className = ""`.
 
 ```ts
 export interface AvatarGroupProps extends NativeDiv {
+  /** The people, in the order their faces show. */
   people: AvatarGroupPerson[];
+  /** Each face's size: 24, 32, 40, 48 or 64 px (default "sm", 32). */
   size?: AvatarSize;
-  /** Faces shown before the +N counter (default 4). */
+  /** Faces before the +N chip (default 4). One extra person shows as a face, not as "+1". */
   max?: number;
+  /** Hovering or focusing the group fans the faces apart a little (default true). */
+  spread?: boolean;
+  /** Turns each face into a button, called with that person. */
+  onPersonClick?: (person: AvatarGroupPerson) => void;
+  /** Turns the +N chip into a button, called with the people it hides. */
+  onMoreClick?: (hidden: AvatarGroupPerson[]) => void;
+  /** Replace any built-in string, e.g. for another language. The group's name defaults to "5 people". */
+  labels?: Partial<typeof avatarGroupLabels>;
+}
+```
+
+### Also exported
+
+```ts
+/** Every string the group writes itself. `{count}` and `{names}` are filled in. */
+const avatarGroupLabels = {
+  people: "{count} people",
+  person: "1 person",
+  more: "{count} more",
+  moreNames: "{count} more: {names}",
+  andMore: "{names} and {count} more",
 }
 ```
 
@@ -128,9 +169,15 @@ export type AvatarShape = "circle" | "square";
 export type AvatarStatus = "online" | "away" | "busy" | "offline";
 
 export interface AvatarGroupPerson {
+  /** Stable key; the name is used when it is missing. */
+  id?: string;
+  /** Full name, e.g. "Odile Marchetti". */
   name: string;
+  /** Photo URL. The initial shows until it loads, and stays if it fails. */
   src?: string;
+  /** A second line in the name tag, such as "Propagation" or "Editing". */
+  meta?: string;
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/avatar.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/avatar` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/avatar. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/avatar.tsx`.

@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from beUI (MIT)
 A 3D aircraft cabin for choosing a seat for each passenger on a booking, with prices, taken seats and a total.
 
 ```tsx
-import { SeatMap } from "@kiln/ui/porcelain";
+import { SeatMap } from "@kilnui/react/porcelain";
 ```
 
 Search words: seat picker, seat selection, flight seats, cabin map, seating chart, venue seats, booking seats.
@@ -20,7 +20,7 @@ import {
   type SeatMapLayout,
   type SeatMapPassenger,
   type SeatMapSelection,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Seat map: two travellers choosing seats on a short flight; one already has a seat. */
@@ -86,6 +86,8 @@ export interface SeatMapProps extends Omit<ComponentProps<"div">, "children" | "
   tilt?: number;
   /** Names the seat grid for screen readers, e.g. "Flight KL 482 seats" (default "Seat map"). */
   label?: string;
+  /** Every word the map writes itself, e.g. `{ taken: "Occupé", total: "Total" }`. */
+  labels?: Partial<SeatMapLabels>;
 }
 ```
 
@@ -128,6 +130,93 @@ export interface SeatMapPassenger {
 
 /** Passenger id to seat id (such as "12A"), or null for a passenger without a seat. */
 export type SeatMapSelection = Record<string, string | null>;
+
+/** What a seat is as screen readers hear it, for `SeatMapLabels.seat`. */
+export interface SeatMapSeatWords {
+  /** The seat's id, e.g. "12A". */
+  seat: string;
+  /** Its position, from `labels.window`, `labels.middle` or `labels.aisle`. */
+  position: string;
+  /** Its type, from `labels.standard`, `labels.extraLegroom` or `labels.premium`. */
+  type: string;
+  /** Its price, or `labels.included`. */
+  price: string;
+  /** Who has it, from `labels.statusTaken`, `labels.statusSelected` or `labels.statusAvailable`. */
+  status: string;
+}
+
+/** Every word SeatMap writes itself. `{name}` slots are filled in. */
+export interface SeatMapLabels {
+  // Seat types and positions
+  /** "Standard" */
+  standard: string;
+  /** "Extra legroom" */
+  extraLegroom: string;
+  /** "Premium" */
+  premium: string;
+  /** "Window" */
+  window: string;
+  /** "Middle" */
+  middle: string;
+  /** "Aisle": a seat by the aisle. */
+  aisle: string;
+  /** "Included": the price of a seat included in the fare. */
+  included: string;
+
+  // The grid
+  /** "Seat {seat}, {position}, {type}, {price}, {status}", with the words in lower case: a seat's name. */
+  seat: (seat: SeatMapSeatWords) => string;
+  /** "taken": a seat sold to someone else, in its name. */
+  statusTaken: string;
+  /** "selected for {name}": a seat held on this booking, in its name. */
+  statusSelected: string;
+  /** "available": a free seat, in its name. */
+  statusAvailable: string;
+  /** "Row": the header over the column of row numbers. */
+  rowColumn: string;
+  /** "Aisle": the header over the other aisles. */
+  aisleColumn: string;
+
+  // Under the cabin
+  /** "Seat {seat}": the detail line for the seat pointed at or focused. */
+  seatDetail: string;
+  /** "{position} · {type}": the same line's kind of seat. */
+  seatKind: string;
+  /** "Pick a seat for {name}": the detail line with nothing pointed at; `{name}` is the first name. */
+  pickFor: string;
+  /** "Seat types": the legend. */
+  seatTypes: string;
+  /** "Selected": in the legend. */
+  selected: string;
+  /** "Taken": in the legend and the detail line. */
+  taken: string;
+  /** "Exit row": in the legend. */
+  exitRow: string;
+
+  // Passengers
+  /** "Passengers": the passenger list. */
+  passengers: string;
+  /** "Window, standard": a passenger's seat, with the type in lower case. */
+  passengerSeat: (seat: { position: string; type: string }) => string;
+  /** "Choosing a seat": the passenger being seated. */
+  choosing: string;
+  /** "No seat yet" */
+  noSeat: string;
+  /** "Remove seat for {name}" */
+  removeSeat: string;
+  /** "Total": under the passengers. */
+  total: string;
+
+  // Announcements
+  /** "Seat {seat} is taken" */
+  seatTaken: string;
+  /** "Seating {name}": announced when picking someone else's seat switches to them. */
+  seating: string;
+  /** "Seat removed for {name}" */
+  seatRemoved: string;
+  /** "Seat {seat} selected for {name}" */
+  seatSelected: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/seat-map.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/seat-map` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/seat-map. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/seat-map.tsx`.

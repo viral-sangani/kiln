@@ -6,7 +6,7 @@
  * tokens and reduced-motion hook, a value / defaultValue / onValueChange pair, a "Type" tab that signs with a typed name
  * (the keyboard and screen reader alternative), ink in the theme's ink colour, exports that return a PNG data URL, an SVG
  * document or the path data instead of downloading, and the helpers renamed after the component. The ink colour and
- * width pickers, replay and the wipe animation are not ported.
+ * width pickers, replay and the wipe animation are not ported. Takes part in forms: it posts the SVG under `name`.
  */
 "use client";
 
@@ -18,6 +18,9 @@ import { durations, easings } from "../../../../core/motion.js";
 import { Tabs } from "../navigation/tabs.js";
 import { Input } from "./input.js";
 import { IconButton } from "../actions/icon-button.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 /** A sampled point in pad units, with pen pressure from 0 to 1 (or -1 when the device reports none) and ms since the stroke began. */
 export interface SignaturePadPoint {
@@ -287,6 +290,57 @@ export function signaturePadToDataUrl(value: SignaturePadValue, options: Signatu
 
 type NativeDiv = Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children">;
 
+/** Every word SignaturePad writes itself. `{label}` is filled in. */
+export interface SignaturePadLabels {
+  /** "Signature: 2 strokes. Draw with a mouse, pen or finger, or use the Type tab.": the drawing surface's name. */
+  pad: (pad: { label: string; strokes: number; canType: boolean }) => string;
+  /** "Draw with a mouse, pen or finger.": under the drawing surface. */
+  drawHint: string;
+  /** "Undo" */
+  undo: string;
+  /** "Redo" */
+  redo: string;
+  /** "Clear signature" */
+  clear: string;
+  /** "How to sign: {label}": the Draw and Type tabs' name. */
+  howToSign: string;
+  /** "Draw": the tab. */
+  draw: string;
+  /** "Type": the tab. */
+  type: string;
+
+  // Announcements
+  /** "Stroke added. 2 in the signature." */
+  strokeAdded: (count: number) => string;
+  /** "Undone" */
+  undone: string;
+  /** "Redone" */
+  redone: string;
+  /** "Signature cleared. Undo brings it back." */
+  cleared: string;
+  /** "Draw your signature": after a switch to Draw. */
+  drawPrompt: string;
+  /** "Type your name to sign": after a switch to Type. */
+  typePrompt: string;
+}
+
+const DEFAULT_LABELS: SignaturePadLabels = {
+  pad: ({ label, strokes, canType }) => `${label}: ${strokes ? `${strokes} ${strokes === 1 ? "stroke" : "strokes"}` : "empty"}. Draw with a mouse, pen or finger${canType ? ", or use the Type tab" : ""}.`,
+  drawHint: "Draw with a mouse, pen or finger.",
+  undo: "Undo",
+  redo: "Redo",
+  clear: "Clear signature",
+  howToSign: "How to sign: {label}",
+  draw: "Draw",
+  type: "Type",
+  strokeAdded: (count) => `Stroke added. ${count} in the signature.`,
+  undone: "Undone",
+  redone: "Redone",
+  cleared: "Signature cleared. Undo brings it back.",
+  drawPrompt: "Draw your signature",
+  typePrompt: "Type your name to sign",
+};
+
 export interface SignaturePadProps extends NativeDiv {
   /** Names the field and the drawing surface, e.g. "Signature" or "Tenant's signature". */
   label?: string;
@@ -306,7 +360,16 @@ export interface SignaturePadProps extends NativeDiv {
   allowTyped?: boolean;
   /** The label of the typed name field, e.g. "Type your full name". */
   typeLabel?: string;
+  /** Greys it out; it can't be signed and posts nothing. */
   disabled?: boolean;
+  /** Posts the signature under this name with its form, as an SVG document (`signaturePadToSvg`); empty when unsigned. */
+  name?: string;
+  /** The id of its form, when it sits outside it. */
+  form?: string;
+  /** Stops the form from being sent until it is signed. */
+  required?: boolean;
+  /** Every word the pad writes itself, e.g. `{ draw: "Dessiner", type: "Saisir", clear: "Effacer la signature" }`. */
+  labels?: Partial<SignaturePadLabels>;
   /** Classes for the wrapper. */
   className?: string;
 }
@@ -326,11 +389,20 @@ export function SignaturePad({
   inkWeight = "medium",
   allowTyped = true,
   typeLabel = "Type your full name",
-  disabled = false,
+  disabled: disabledProp = false,
+  name,
+  form,
+  required,
+  labels,
   className = "",
   onKeyDown,
+  ref,
   ...rest
 }: SignaturePadProps) {
+  const text = { ...DEFAULT_LABELS, ...labels };
+  const root = useRef<HTMLDivElement>(null);
+  const disabled = useFieldsetDisabled(root) || disabledProp;
+  const rootRefs = useMergedRefs(root, ref);
   const reduce = useReduceMotion();
   const uid = useId();
   const [inner, setInner] = useState<SignaturePadValue>(defaultValue);
@@ -408,7 +480,7 @@ export function SignaturePad({
     commitStrokes([...strokes, now.stroke]);
     liveRef.current?.setAttribute("d", "");
     setDrawing(false);
-    setStatus(`Stroke added. ${strokes.length + 1} in the signature.`);
+    setStatus(text.strokeAdded(strokes.length + 1));
   };
 
   const undo = () => {
@@ -417,7 +489,7 @@ export function SignaturePad({
     setHistory((h) => ({ past: h.past.slice(0, -1), future: [strokes, ...h.future] }));
     setFresh(null);
     emit({ kind: "drawn", strokes: previous });
-    setStatus("Undone");
+    setStatus(text.undone);
   };
   const redo = () => {
     const next = history.future[0];
@@ -425,13 +497,13 @@ export function SignaturePad({
     setHistory((h) => ({ past: [...h.past, strokes], future: h.future.slice(1) }));
     setFresh(null);
     emit({ kind: "drawn", strokes: next });
-    setStatus("Redone");
+    setStatus(text.redone);
   };
   const clear = () => {
     if (!strokes.length || live.current) return;
     setFresh(null);
     commitStrokes([]);
-    setStatus("Signature cleared. Undo brings it back.");
+    setStatus(text.cleared);
   };
 
   // A stroke in progress ends if the pad unmounts mid-draw, e.g. on a switch to Type.
@@ -440,6 +512,19 @@ export function SignaturePad({
       live.current = null;
     },
     [],
+  );
+
+  // A form reset puts the starting signature back, when it keeps its own.
+  useFormReset(
+    root,
+    () => {
+      live.current = null;
+      setDrawing(false);
+      drafts.current = { strokes: defaultValue.kind === "drawn" ? defaultValue.strokes : [], name: defaultValue.kind === "typed" ? defaultValue.name : "" };
+      setHistory({ past: [], future: [] });
+      if (value === undefined) setInner(defaultValue);
+    },
+    form
   );
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -464,10 +549,10 @@ export function SignaturePad({
   const switchTo = (mode: string) => {
     if (mode === "type") {
       emit({ kind: "typed", name: drafts.current.name });
-      setStatus("Type your name to sign");
+      setStatus(text.typePrompt);
     } else {
       emit({ kind: "drawn", strokes: drafts.current.strokes });
-      setStatus("Draw your signature");
+      setStatus(text.drawPrompt);
     }
   };
 
@@ -478,9 +563,9 @@ export function SignaturePad({
 
   const guide = (
     <div aria-hidden className="pointer-events-none absolute inset-0">
-      <X className="absolute left-[7%] top-[72%] size-3.5 -translate-y-[calc(100%+6px)] text-ink-faint" strokeWidth={1.75} />
+      <X className="absolute start-[7%] top-[72%] size-3.5 -translate-y-[calc(100%+6px)] text-ink-faint" strokeWidth={1.75} />
       <span className="absolute inset-x-[7%] top-[72%] border-t-[1.5px] border-dashed border-line" />
-      {signer && <span className="absolute left-[7%] top-[calc(72%+8px)] text-caption leading-4 text-ink-muted">{signer}</span>}
+      {signer && <span className="absolute start-[7%] top-[calc(72%+8px)] text-caption leading-4 text-ink-muted">{signer}</span>}
     </div>
   );
 
@@ -490,7 +575,7 @@ export function SignaturePad({
         ref={padRef}
         role="img"
         tabIndex={-1}
-        aria-label={`${label}: ${strokes.length ? `${strokes.length} ${strokes.length === 1 ? "stroke" : "strokes"}` : "empty"}. Draw with a mouse, pen or finger${allowTyped ? ", or use the Type tab" : ""}.`}
+        aria-label={text.pad({ label, strokes: strokes.length, canType: allowTyped })}
         aria-disabled={disabled || undefined}
         data-drawing={drawing ? "" : undefined}
         onPointerDown={onPointerDown}
@@ -532,15 +617,15 @@ export function SignaturePad({
         </svg>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-caption leading-4 text-ink-muted">Draw with a mouse, pen or finger.</span>
+        <span className="text-caption leading-4 text-ink-muted">{text.drawHint}</span>
         <span className="flex items-center gap-0.5">
-          <IconButton size="sm" aria-label="Undo" aria-keyshortcuts="Control+Z Meta+Z" disabled={disabled || !history.past.length} onClick={undo}>
+          <IconButton size="sm" aria-label={text.undo} aria-keyshortcuts="Control+Z Meta+Z" disabled={disabled || !history.past.length} onClick={undo}>
             <Undo2 strokeWidth={1.75} />
           </IconButton>
-          <IconButton size="sm" aria-label="Redo" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" disabled={disabled || !history.future.length} onClick={redo}>
+          <IconButton size="sm" aria-label={text.redo} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" disabled={disabled || !history.future.length} onClick={redo}>
             <Redo2 strokeWidth={1.75} />
           </IconButton>
-          <IconButton size="sm" aria-label="Clear signature" disabled={disabled || !strokes.length} onClick={clear}>
+          <IconButton size="sm" aria-label={text.clear} disabled={disabled || !strokes.length} onClick={clear}>
             <Eraser strokeWidth={1.75} />
           </IconButton>
         </span>
@@ -563,7 +648,7 @@ export function SignaturePad({
       <div aria-hidden className={surface}>
         {guide}
         <span
-          className={`absolute left-[calc(7%+1.5rem)] right-[7%] top-[72%] -translate-y-[calc(100%+2px)] truncate pb-1 font-serif text-display leading-tight italic ${
+          className={`absolute start-[calc(7%+1.5rem)] end-[7%] top-[72%] -translate-y-[calc(100%+2px)] truncate pb-1 font-serif text-display leading-tight italic ${
             typedName.trim() ? "text-ink" : "text-ink-faint"
           }`}
         >
@@ -574,7 +659,7 @@ export function SignaturePad({
   );
 
   return (
-    <div {...rest} role="group" aria-labelledby={`${uid}-label`} onKeyDown={handleKeyDown} className={`grid w-full min-w-0 gap-2 ${className}`}>
+    <div {...rest} ref={rootRefs} role="group" aria-labelledby={`${uid}-label`} onKeyDown={handleKeyDown} className={`relative grid w-full min-w-0 gap-2 ${className}`}>
       <span id={`${uid}-label`} className="text-body font-medium leading-5 text-ink">
         {label}
       </span>
@@ -582,17 +667,25 @@ export function SignaturePad({
         <Tabs
           variant="pill"
           size="md"
-          label={`How to sign: ${label}`}
+          label={fillLabel(text.howToSign, { label })}
           value={current.kind === "drawn" ? "draw" : "type"}
           onValueChange={switchTo}
           items={[
-            { value: "draw", label: "Draw", content: drawPanel, disabled },
-            { value: "type", label: "Type", content: typePanel, disabled },
+            { value: "draw", label: text.draw, content: drawPanel, disabled },
+            { value: "type", label: text.type, content: typePanel, disabled },
           ]}
         />
       ) : (
         drawPanel
       )}
+      <FormValue
+        name={name}
+        form={form}
+        value={signaturePadToSvg(current)}
+        disabled={disabled}
+        required={required}
+        onMissing={() => padRef.current?.focus({ preventScroll: true })}
+      />
       <span className="sr-only" role="status" aria-live="polite">
         {status}
       </span>

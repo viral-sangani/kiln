@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from beUI (MIT)
 Picks one colour from a small palette of swatches, such as a product's finishes, with a ring that hops to the choice.
 
 ```tsx
-import { ColorSwatches } from "@kiln/ui/glass";
+import { ColorSwatches } from "@kilnui/react/glass";
 ```
 
 Search words: colour swatches, color selector, swatch picker, product color, variant picker, palette, label colour.
@@ -13,11 +13,11 @@ Search words: colour swatches, color selector, swatch picker, product color, var
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { ColorSwatches, type ColorSwatchesSwatch } from "@kiln/ui/glass";
+import { ColorSwatches, type ColorSwatchesSwatch } from "@kilnui/react/glass";
 
 /* Color swatches: a lamp's finishes, one sold out, and a smaller square palette for a calendar's colour. */
 const FINISHES: ColorSwatchesSwatch[] = [
@@ -56,7 +56,7 @@ export default function ColorSwatchesDemo() {
 One colour from a short palette, such as a product's finishes or a label's colour. Each swatch is a radio, so arrows
 move the choice and forms submit it; the ring around the chosen one hops to the next over a low arc.
 
-`ColorSwatches(props: ColorSwatchesProps)`. Defaults: `defaultValue = ""`, `showValue = true`, `size = "md"`, `shape = "circle"`, `required = false`, `disabled = false`, `className = ""`.
+`ColorSwatches(props: ColorSwatchesProps)`. Defaults: `defaultValue = ""`, `showValue = true`, `size = "md"`, `shape = "circle"`, `required = false`, `disabled = false`, `unavailableLabel = "{label}, unavailable"`, `className = ""`.
 
 ```ts
 export interface ColorSwatchesProps extends Omit<ComponentProps<"fieldset">, "onChange" | "defaultValue" | "children"> {
@@ -72,7 +72,7 @@ export interface ColorSwatchesProps extends Omit<ComponentProps<"fieldset">, "on
   label?: ReactNode;
   /** Shows the chosen colour's name after the label, e.g. "Colour · Sage". Default true. */
   showValue?: boolean;
-  /** sm: 28 px swatches, md: 36 px (default), lg: 44 px. */
+  /** sm: 32 px swatches, md: 36 px (default), lg: 40 px, matching Button. */
   size?: ColorSwatchesSize;
   /** Round swatches (default) or rounded squares. */
   shape?: ColorSwatchesShape;
@@ -84,6 +84,8 @@ export interface ColorSwatchesProps extends Omit<ComponentProps<"fieldset">, "on
   disabled?: boolean;
   /** Names the group when there is no visible label, e.g. "Label colour". */
   "aria-label"?: string;
+  /** What a screen reader hears for a swatch that can't be picked; `{label}` is its name. Default "{label}, unavailable". */
+  unavailableLabel?: string;
 }
 ```
 
@@ -106,4 +108,4 @@ export type ColorSwatchesSize = "sm" | "md" | "lg";
 export type ColorSwatchesShape = "circle" | "square";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/color-swatches.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/color-swatches` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/color-swatches. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/color-swatches.tsx`.

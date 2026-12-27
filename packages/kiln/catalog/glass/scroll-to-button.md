@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from beUI (MIT)
 A button that glides the page or a panel to a section, such as Jump to pricing, and moves keyboard focus there.
 
 ```tsx
-import { ScrollToButton } from "@kiln/ui/glass";
+import { ScrollToButton } from "@kilnui/react/glass";
 ```
 
 Search words: smooth scroll, anchor link, jump to section, scroll into view, skip link, in-page navigation.
@@ -13,11 +13,11 @@ Search words: smooth scroll, anchor link, jump to section, scroll into view, ski
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useId, useRef } from "react";
-import { ScrollToButton } from "@kiln/ui/glass";
+import { ScrollToButton } from "@kilnui/react/glass";
 import { ArrowDown, ArrowUp } from "lucide-react";
 
 const scrollBox = "relative h-72 overflow-y-auto rounded-panel bg-panel shadow-resting outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
@@ -93,4 +93,4 @@ export interface ScrollToButtonProps extends ButtonProps {
 export type ScrollToButtonTarget = string | number | RefObject<HTMLElement | null>;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/scroll-to-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/navigation/scroll-to-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/navigation/scroll-to-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/scroll-to-button.tsx`.

@@ -1,26 +1,26 @@
-import { Button, CodeBlock, IconButton, SegmentedControl, Skeleton } from "@kiln/ui/porcelain";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Code, Eye, Maximize2, Minimize2, Monitor, Moon, RotateCcw, Smartphone, Sun, Tablet } from "lucide-react";
-import { Component, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { Button, CodeBlock, IconButton, SegmentedControl, Skeleton } from "@kilnui/react/porcelain";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Code, Eye, Maximize2, Minimize2, Monitor, RotateCcw, Smartphone, Tablet } from "lucide-react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Demo, ThemeDemos } from "../demos";
 import { blocksInGroup, blocksOf, groupsWithBlocks, initialSelection, selectionHref } from "./block-groups";
-import { loadDoc, type ComponentDoc } from "./docs";
-import { FullScreen, trapTab, useMovable } from "./full-screen";
+import { useDoc } from "./docs";
+import { FullScreen, trapTab } from "./full-screen";
+import { useHydrated } from "./hydrated";
+import { Live } from "./Live";
 import { countLabel, neighbours } from "./meta";
-import { setMode, useMode, type Mode } from "./mode";
+import { ModeControl } from "./ModeControl";
 import { hrefOf } from "./route";
 import { stageProps } from "./stage";
-import { StageSkin } from "./StageSkin";
 import { ThemeControl } from "./ThemeControl";
 
 /*
- * The Blocks page (#/blocks): one block at a time, wide and live, picked from a group (Featured, Dashboards, Sidebar,
+ * The Blocks page (/blocks): one block at a time, wide and live, picked from a group (Featured, Dashboards, Sidebar,
  * Login, Signup, ...). The preview shows the block at a desktop, tablet or phone width: each frame is a size container,
  * and Kiln's blocks lay themselves out with container queries (or measure their own box), so a frame of 390 px gets
  * the block's phone layout. A modal a block opens (a dialog, a drawer, a sidebar's sheet) covers the whole window, as
  * it would in an app, so it keeps the window's width. Full screen is a modal <dialog> (full-screen.tsx). Code swaps the preview for the block's usage example from the catalog, ready to copy. The choice lives in the query
- * (?group=, ?block=), so a link, a reload or a switch of theme opens the same block; the hash stays #/blocks and each
- * block's own page (#/blocks/<slug>) is one link away.
+ * (?group=, ?block=), so a link, a reload or a switch of theme opens the same block; each block's own page
+ * (/blocks/<slug>) is one link away.
  */
 
 type View = "preview" | "code";
@@ -37,7 +37,9 @@ const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal";
 export function BlocksPage({ theme }: { theme: ThemeDemos }) {
   const blocks = blocksOf(theme);
   const groups = groupsWithBlocks(blocks);
-  const [selection, setSelection] = useState(() => initialSelection(blocks, location.search));
+  const hydrated = useHydrated();
+  const [picked, setPicked] = useState<{ group: string; slug: string | undefined }>();
+  const selection = picked ?? initialSelection(blocks, hydrated ? location.search : "");
   const inGroup = blocksInGroup(blocks, selection.group);
   const block = inGroup.find((b) => b.slug === selection.slug) ?? inGroup[0];
   const groupLabel = groups.find((g) => g.id === selection.group)?.label ?? "All";
@@ -48,15 +50,16 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
   const [run, setRun] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [status, setStatus] = useState("");
-  const { holder, attach } = useMovable();
+  const holder = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
 
-  // Keeps the choice in the address without adding history entries; the hash (the page) is untouched.
+  // Keeps the choice in the address without adding history entries; the page is untouched.
   useEffect(() => {
-    const href = selectionHref(selection.group, block?.slug, location.search, location.hash);
-    if (href !== `${location.search || location.pathname}${location.hash}`) history.replaceState(history.state, "", href);
-  }, [selection.group, block?.slug]);
+    if (!hydrated) return; // Not before the address has been read.
+    const href = selectionHref(selection.group, block?.slug, location.search);
+    if (href !== `${location.search || location.pathname}`) history.replaceState(history.state, "", href);
+  }, [hydrated, selection.group, block?.slug]);
 
   // Back from full screen, focus returns to its button, once the preview has moved back into the page.
   const wasExpanded = useRef(false);
@@ -66,13 +69,13 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
   }, [expanded]);
 
   const choose = (demo: Demo) => {
-    setSelection((s) => ({ ...s, slug: demo.slug }));
+    setPicked({ group: selection.group, slug: demo.slug });
     setStatus(`Showing ${demo.name}`);
   };
   const chooseGroup = (id: string) => {
     const list = blocksInGroup(blocks, id);
     const keep = list.find((b) => b.slug === block?.slug) ?? list[0];
-    setSelection({ group: id, slug: keep?.slug });
+    setPicked({ group: id, slug: keep?.slug });
     const label = groups.find((g) => g.id === id)?.label ?? id;
     setStatus(`${label}: ${list.length} ${list.length === 1 ? "block" : "blocks"}${keep ? `, showing ${keep.name}` : ""}`);
   };
@@ -141,21 +144,10 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
 
       {block ? (
         <>
-          {/* One preview, two places: in the page, or in the full-screen dialog. The place renders first. */}
-          {expanded ? (
-            <FullScreen
-              dialogRef={dialog}
-              place={attach}
-              labelledBy="block-title"
-              onExit={() => setExpanded(false)}
-              initialFocus={() => toggle.current}
-              className="flex flex-col gap-1.5 bg-page p-1.5 sm:p-3"
-            />
-          ) : (
-            <section ref={attach} aria-labelledby="block-title" className="mt-6 flex flex-col gap-1.5 rounded-panel bg-panel p-1.5 shadow-resting" />
-          )}
-          {createPortal(
-            <div className="contents" onKeyDown={(event) => trapTab(event, expanded ? dialog.current : null)}>
+          {/* One preview, two places: rendered in the page, and moved into the full-screen dialog while that is on. The
+              holder is the section's only child, so React never needs it to be there. */}
+          <section aria-labelledby="block-title" className={`mt-6 flex flex-col gap-1.5 rounded-panel bg-panel p-1.5 shadow-resting ${expanded ? "min-h-[36rem]" : ""}`}>
+            <div ref={holder} className="contents" onKeyDown={(event) => trapTab(event, expanded ? dialog.current : null)}>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-1 pt-0.5">
                 <SegmentedControl
                   size="sm"
@@ -171,7 +163,7 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
                   <h2 id="block-title" className="truncate text-body font-medium leading-5 text-ink">
                     {block.name}
                   </h2>
-                  <p className="truncate text-caption leading-4 text-ink-muted" title={block.summary}>
+                  <p className="line-clamp-2 text-caption leading-4 text-ink-muted">
                     {block.summary}
                   </p>
                 </div>
@@ -190,8 +182,8 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
                       { value: "mobile", label: "Mobile, 390 px", icon: <Smartphone />, hideLabel: true },
                     ]}
                   />
-                  <ThemeControl theme={theme} />
-                  <ModeToggle />
+                  <ThemeControl theme={theme} route={{ page: "category", category: "blocks" }} />
+                  <ModeControl compact />
                   <IconButton size="sm" variant="ghost" aria-label="Reload the preview" onClick={() => setRun((n) => n + 1)}>
                     <RotateCcw strokeWidth={1.75} />
                   </IconButton>
@@ -206,7 +198,7 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
                     <ChevronRight strokeWidth={1.75} />
                   </IconButton>
                   <a
-                    href={hrefOf({ page: "component", category: "blocks", slug: block.slug })}
+                    href={hrefOf({ page: "component", category: "blocks", slug: block.slug }, theme)}
                     aria-label={`Details for ${block.name}`}
                     className={`inline-flex h-8 items-center gap-1 rounded-control-sm px-2 text-label font-medium text-ink-muted transition-colors hover:bg-tint hover:text-ink ${focusRing}`}
                   >
@@ -225,20 +217,29 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
               >
                 <div data-testid="block-frame" data-viewport={viewport} className={`mx-auto min-w-0 ${FRAME[viewport]}`}>
                   <div key={`${block.slug}-${run}`} className="@container w-full min-w-0">
-                    <PreviewBoundary name={block.name}>
-                      <StageSkin theme={theme.id}>{block.render()}</StageSkin>
-                    </PreviewBoundary>
+                    <Live theme={theme} demo={block} place="page" />
                   </div>
                 </div>
               </div>
 
               {view === "code" && (
                 <div className={expanded ? "min-h-0 flex-1 overflow-auto" : ""}>
-                  <BlockCode theme={theme} demo={block} />
+                  <Suspense fallback={<CodeLoading />}>
+                    <BlockCode theme={theme} demo={block} />
+                  </Suspense>
                 </div>
               )}
-            </div>,
-            holder,
+            </div>
+          </section>
+          {expanded && (
+            <FullScreen
+              dialogRef={dialog}
+              content={holder}
+              labelledBy="block-title"
+              onExit={() => setExpanded(false)}
+              initialFocus={() => toggle.current}
+              className="flex flex-col gap-1.5 bg-page p-1.5 sm:p-3"
+            />
           )}
         </>
       ) : (
@@ -248,61 +249,21 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
   );
 }
 
-/** Light or Dark, as two icons. The mode lives on <html>, so it is the same switch as the one on component pages. */
-function ModeToggle() {
-  const mode = useMode();
+function CodeLoading() {
   return (
-    <SegmentedControl
-      size="sm"
-      aria-label="Mode"
-      value={mode}
-      onValueChange={(value) => setMode(value as Mode)}
-      options={[
-        { value: "light", label: "Light", icon: <Sun />, hideLabel: true },
-        { value: "dark", label: "Dark", icon: <Moon />, hideLabel: true },
-      ]}
-    />
+    <div role="status" className="flex min-h-[32rem] flex-col gap-2.5 rounded-nested bg-inset p-4">
+      <span className="sr-only">Loading the code</span>
+      <Skeleton shape="line" width="40%" />
+      <Skeleton shape="line" width="85%" />
+      <Skeleton shape="line" width="70%" />
+    </div>
   );
-}
-
-/**
- * A block's catalog page for this theme. A theme that wears another's blocks may not have pages of its own yet: then
- * it reads the base theme's page with the import paths rewritten to this theme, as the catalog itself does.
- */
-function useBlockDoc(theme: string, slug: string): ComponentDoc | null | undefined {
-  const key = `${theme}/${slug}`;
-  const [state, setState] = useState<{ key: string; doc: ComponentDoc | null }>();
-  useEffect(() => {
-    let live = true;
-    void loadDoc(theme, slug)
-      .then(async (doc) => {
-        if (doc || theme === "porcelain") return doc;
-        const base = await loadDoc("porcelain", slug);
-        return base && { ...base, example: base.example.replaceAll("@kiln/ui/porcelain", `@kiln/ui/${theme}`) };
-      })
-      .then((doc) => {
-        if (live) setState({ key, doc });
-      });
-    return () => {
-      live = false;
-    };
-  }, [key, slug, theme]);
-  return state?.key === key ? state.doc : undefined;
 }
 
 /** The block's usage example: one self-contained file, with a Copy button. */
 function BlockCode({ theme, demo }: { theme: ThemeDemos; demo: Demo }) {
-  const doc = useBlockDoc(theme.id, demo.slug);
-  if (doc === undefined)
-    return (
-      <div role="status" className="flex min-h-[32rem] flex-col gap-2.5 rounded-nested bg-inset p-4">
-        <span className="sr-only">Loading the code</span>
-        <Skeleton shape="line" width="40%" />
-        <Skeleton shape="line" width="85%" />
-        <Skeleton shape="line" width="70%" />
-      </div>
-    );
-  if (doc === null) return <p className="rounded-nested bg-inset p-4 text-label leading-5 text-ink-muted">No example yet: run pnpm catalog.</p>;
+  const doc = useDoc(theme.id, demo.slug);
+  if (!doc?.example) return <p className="rounded-nested bg-inset p-4 text-label leading-5 text-ink-muted">This block has no example yet.</p>;
   return (
     <CodeBlock
       code={doc.example}
@@ -312,15 +273,4 @@ function BlockCode({ theme, demo }: { theme: ThemeDemos; demo: Demo }) {
       className="max-w-none! p-0! shadow-none!"
     />
   );
-}
-
-/** Keeps a block that throws from taking the page down with it. */
-class PreviewBoundary extends Component<{ name: string; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? <p className="p-4 text-label leading-5 text-ink-muted">{this.props.name} failed to render.</p> : this.props.children;
-  }
 }

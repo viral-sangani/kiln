@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, motion, type Transition } from "motion/react";
 import { ChevronDown, ChevronRight, ChevronUp, ChevronsDownUp, ChevronsUpDown, Search } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { CopyButton } from "../actions/copy-button.js";
@@ -66,8 +67,37 @@ export interface JsonViewerProps extends Omit<ComponentProps<"div">, "children" 
   maxHeight?: number | string;
   /** Names the tree for screen readers, e.g. "Order response". */
   label?: string;
+  /** Formats counts, e.g. "de-DE". */
+  locale?: string;
+  /** Every word the viewer writes; `{count}`, `{path}`, `{name}` and the like are filled in. */
+  labels?: Partial<typeof jsonViewerLabels>;
   className?: string;
 }
+
+/** The viewer's own words, in English. */
+export const jsonViewerLabels = {
+  search: "Search {label}",
+  searchPlaceholder: "Search keys and values",
+  match: "Match {index} of {count}",
+  noMatches: "No matches",
+  previousMatch: "Previous match",
+  nextMatch: "Next match",
+  expandAll: "Expand all",
+  collapseAll: "Collapse all",
+  item: "{count} item",
+  items: "{count} items",
+  key: "{count} key",
+  keys: "{count} keys",
+  showMore: "Show {count} more",
+  hidden: "{count} hidden",
+  copyValueButton: "Value",
+  copyPathButton: "Path",
+  copyValue: "Copy value of {path}",
+  copyPath: "Copy path {path}",
+  copiedValue: "Copied the value of {path}",
+  copiedPath: "Copied the path {path}",
+  copyFailed: "Couldn't copy. Use the copy buttons under the tree.",
+};
 
 type Row = {
   id: string;
@@ -128,8 +158,6 @@ function copyText(value: unknown, type: JsonViewerValueType) {
   if (isBranch(type)) return JSON.stringify(value, (_, v) => (typeof v === "bigint" ? v.toString() : v), 2);
   return primitiveText(value, type);
 }
-const plural = (count: number, one: string, many: string) => `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
-const countLabel = (row: { type: JsonViewerValueType; count: number }) => (row.type === "array" ? plural(row.count, "item", "items") : plural(row.count, "key", "keys"));
 
 /** Every object and array path, for Expand all. */
 function allBranches(data: unknown, rootName: string) {
@@ -233,11 +261,17 @@ export function JsonViewer({
   showPath = true,
   maxHeight = 420,
   label = "JSON",
+  locale = "en-US",
+  labels,
   className = "",
   ...rest
 }: JsonViewerProps) {
   const reduce = useReduceMotion();
   const uid = useId();
+  const text = { ...jsonViewerLabels, ...labels };
+  const nf = new Intl.NumberFormat(locale);
+  const countLabel = (row: { type: JsonViewerValueType; count: number }) =>
+    fillLabel(row.type === "array" ? (row.count === 1 ? text.item : text.items) : row.count === 1 ? text.key : text.keys, { count: nf.format(row.count) });
   const treeRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const rowRefs = useRef(new Map<string, HTMLDivElement>());
@@ -385,13 +419,13 @@ export function JsonViewer({
   const [said, setSaid] = useState("");
   const say = (line: string) => setSaid((prev) => line + (prev.endsWith(" ") ? "" : " "));
   const copyKeyboard = async (row: Row, kind: "value" | "path") => {
-    const text = kind === "path" ? row.id : copyText(row.value, row.type);
+    const copied = kind === "path" ? row.id : copyText(row.value, row.type);
     try {
-      await navigator.clipboard.writeText(text);
-      say(kind === "path" ? `Copied the path ${row.id}` : `Copied the value of ${row.id}`);
-      onCopy?.({ kind, path: row.id, text });
+      await navigator.clipboard.writeText(copied);
+      say(fillLabel(kind === "path" ? text.copiedPath : text.copiedValue, { path: row.id }));
+      onCopy?.({ kind, path: row.id, text: copied });
     } catch {
-      say("Couldn't copy. Use the copy buttons under the tree.");
+      say(text.copyFailed);
     }
   };
 
@@ -443,7 +477,9 @@ export function JsonViewer({
       const target = rows[Math.max(0, Math.min(rows.length - 1, at))];
       if (target) moveTo(target.id);
     };
-    switch (e.key) {
+    const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+    const key = rtl && e.key === "ArrowLeft" ? "ArrowRight" : rtl && e.key === "ArrowRight" ? "ArrowLeft" : e.key;
+    switch (key) {
       case "ArrowDown":
         return go(activeIndex + 1);
       case "ArrowUp":
@@ -483,7 +519,7 @@ export function JsonViewer({
   const rowTransition: Transition = reduce || bulk ? { duration: 0 } : { height: springs.glide, opacity: { duration: 0.15 } };
 
   const describe = (row: Row) => {
-    if (row.kind === "more") return `Show ${Math.min(pageSize, row.hidden ?? 0)} more, ${row.hidden} hidden`;
+    if (row.kind === "more") return `${fillLabel(text.showMore, { count: nf.format(Math.min(pageSize, row.hidden ?? 0)) })}, ${fillLabel(text.hidden, { count: nf.format(row.hidden ?? 0) })}`;
     const name = row.name === null ? rootName : String(row.name);
     return isBranch(row.type) ? `${name}, ${row.type}, ${countLabel(row)}` : `${name}: ${primitiveText(row.value, row.type)}`;
   };
@@ -506,8 +542,8 @@ export function JsonViewer({
             value={query}
             onValueChange={onQuery}
             onKeyDown={onSearchKeyDown}
-            placeholder="Search keys and values"
-            aria-label={`Search ${label}`}
+            placeholder={text.searchPlaceholder}
+            aria-label={fillLabel(text.search, { label })}
             aria-controls={`${uid}-tree`}
             spellCheck={false}
             autoComplete="off"
@@ -515,14 +551,14 @@ export function JsonViewer({
             trailing={
               needle ? (
                 <span className="flex shrink-0 items-center">
-                  <span aria-live="polite" className="min-w-[3.5ch] px-1 text-right text-caption tabular-nums text-ink-muted">
+                  <span aria-live="polite" className="min-w-[3.5ch] px-1 text-end text-caption tabular-nums text-ink-muted">
                     <span aria-hidden>{matchCount ? `${Math.min(matchIndex, matchCount - 1) + 1}/${matchCount}` : "0/0"}</span>
-                    <span className="sr-only">{matchCount ? `Match ${Math.min(matchIndex, matchCount - 1) + 1} of ${matchCount}` : "No matches"}</span>
+                    <span className="sr-only">{matchCount ? fillLabel(text.match, { index: Math.min(matchIndex, matchCount - 1) + 1, count: matchCount }) : text.noMatches}</span>
                   </span>
-                  <IconButton size="xs" shape="square" aria-label="Previous match" disabled={!matchCount} onClick={() => stepMatch(-1)} className={toolButton}>
+                  <IconButton size="xs" shape="square" aria-label={text.previousMatch} disabled={!matchCount} onClick={() => stepMatch(-1)} className={toolButton}>
                     <ChevronUp aria-hidden strokeWidth={1.75} />
                   </IconButton>
-                  <IconButton size="xs" shape="square" aria-label="Next match" disabled={!matchCount} onClick={() => stepMatch(1)} className={toolButton}>
+                  <IconButton size="xs" shape="square" aria-label={text.nextMatch} disabled={!matchCount} onClick={() => stepMatch(1)} className={toolButton}>
                     <ChevronDown aria-hidden strokeWidth={1.75} />
                   </IconButton>
                 </span>
@@ -534,10 +570,10 @@ export function JsonViewer({
           <span className="flex-1" />
         )}
         <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-line" />
-        <IconButton size="xs" shape="square" aria-label="Expand all" title="Expand all" onClick={expandAll} className={toolButton}>
+        <IconButton size="xs" shape="square" aria-label={text.expandAll} title={text.expandAll} onClick={expandAll} className={toolButton}>
           <ChevronsUpDown aria-hidden strokeWidth={1.75} />
         </IconButton>
-        <IconButton size="xs" shape="square" aria-label="Collapse all" title="Collapse all" onClick={collapseAll} className={toolButton}>
+        <IconButton size="xs" shape="square" aria-label={text.collapseAll} title={text.collapseAll} onClick={collapseAll} className={toolButton}>
           <ChevronsDownUp aria-hidden strokeWidth={1.75} />
         </IconButton>
       </div>
@@ -548,6 +584,8 @@ export function JsonViewer({
           layoutScroll
           id={`${uid}-tree`}
           role="tree"
+          // JSON is code: it reads left to right on every page.
+          dir="ltr"
           aria-label={label}
           onKeyDown={onTreeKeyDown}
           style={{ maxHeight }}
@@ -594,11 +632,11 @@ export function JsonViewer({
                   ) : (
                     <span aria-hidden className="absolute inset-0 rounded-control-xs opacity-0 transition-opacity group-hover/row:bg-inset group-hover/row:opacity-100" />
                   )}
-                  <span aria-hidden className="relative flex h-7 min-w-0 items-center gap-1.5 whitespace-nowrap pr-2" style={{ paddingLeft: 4 + (row.level - 1) * 16 }}>
+                  <span aria-hidden className="relative flex h-7 min-w-0 items-center gap-1.5 whitespace-nowrap pe-2" style={{ paddingInlineStart: 4 + (row.level - 1) * 16 }}>
                     {row.kind === "more" ? (
-                      <span className="flex items-baseline gap-2.5 pl-5 font-sans">
-                        <span className="font-medium text-ink">{`Show ${Math.min(pageSize, row.hidden ?? 0).toLocaleString("en-US")} more`}</span>
-                        <span className="text-caption tabular-nums text-ink-muted">{`${(row.hidden ?? 0).toLocaleString("en-US")} hidden`}</span>
+                      <span className="flex items-baseline gap-2.5 ps-5 font-sans">
+                        <span className="font-medium text-ink">{fillLabel(text.showMore, { count: nf.format(Math.min(pageSize, row.hidden ?? 0)) })}</span>
+                        <span className="text-caption tabular-nums text-ink-muted">{fillLabel(text.hidden, { count: nf.format(row.hidden ?? 0) })}</span>
                       </span>
                     ) : (
                       <>
@@ -612,7 +650,7 @@ export function JsonViewer({
                         <span className={`shrink-0 truncate ${typeof row.name === "number" ? "max-w-[45%] tabular-nums text-ink-faint" : "max-w-[45%] text-ink-muted"}`}>
                           {row.name === null ? rootName : typeof row.name === "number" ? row.name : <Highlight text={row.name} needle={mark} current={isCurrentMatch} />}
                         </span>
-                        {!(row.name === null && branch) && <span className="-ml-1.5 shrink-0 text-ink-faint">:</span>}
+                        {!(row.name === null && branch) && <span className="-ms-1.5 shrink-0 text-ink-faint">:</span>}
                         {branch ? (
                           <span className="flex min-w-0 items-baseline gap-2 overflow-hidden">
                             {!row.open && (
@@ -651,7 +689,7 @@ export function JsonViewer({
       </LayoutGroup>
 
       {showPath && pathRow && (
-        <div className="flex min-w-0 items-center gap-2 border-t border-line py-1.5 pl-4 pr-1.5">
+        <div className="flex min-w-0 items-center gap-2 border-t border-line py-1.5 ps-4 pe-1.5">
           <code className="min-w-0 flex-1 truncate font-mono text-caption leading-4 text-ink-muted" title={pathRow.id}>
             {pathRow.id}
           </code>
@@ -660,12 +698,12 @@ export function JsonViewer({
             <span className="flex shrink-0 items-center gap-0.5">
               <CopyButton
                 size="sm"
-                label="Value"
-                aria-label={`Copy value of ${pathRow.id}`}
+                label={text.copyValueButton}
+                aria-label={fillLabel(text.copyValue, { path: pathRow.id })}
                 value={copyText(pathRow.value, pathRow.type)}
                 onCopy={(text) => onCopy?.({ kind: "value", path: pathRow.id, text })}
               />
-              <CopyButton size="sm" label="Path" aria-label={`Copy path ${pathRow.id}`} value={pathRow.id} onCopy={(text) => onCopy?.({ kind: "path", path: pathRow.id, text })} />
+              <CopyButton size="sm" label={text.copyPathButton} aria-label={fillLabel(text.copyPath, { path: pathRow.id })} value={pathRow.id} onCopy={(text) => onCopy?.({ kind: "path", path: pathRow.id, text })} />
             </span>
           )}
         </div>

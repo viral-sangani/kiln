@@ -2,10 +2,10 @@
 
 Liquid Glass theme · Effects · component · ported from Arc (MIT)
 
-A short word or label that morphs into the next one in place, keeping the letters they share and gliding to its new width.
+Changes a short label into the next in place, keeping the letters they share; use it for buttons and statuses that change as work goes on.
 
 ```tsx
-import { TextMorph } from "@kiln/ui/glass";
+import { TextMorph } from "@kilnui/react/glass";
 ```
 
 Search words: morphing text, animated label, text transition, status text, magic move, letter animation.
@@ -13,39 +13,38 @@ Search words: morphing text, animated label, text transition, status text, magic
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
+import { Button, TextMorph } from "@kilnui/react/glass";
 import { useEffect, useState } from "react";
-import { Button } from "@kiln/ui/glass";
-import { TextMorph } from "@kiln/ui/glass";
-import { Check, Send } from "lucide-react";
 
-const tile = "w-full rounded-panel bg-panel p-5 shadow-resting";
-
-// ─── Text morph ─────────────────────────────────────────────────────────────────────────────────
-const PUBLISH_LABELS = { draft: "Publish", busy: "Publishing", done: "Published" } as const;
+/* Text morph: the dome control's label and status morph from one word to the next as the roof opens. */
+const STEPS = {
+  closed: { status: "Closed", action: "Open the dome" },
+  opening: { status: "Opening", action: "Opening the dome" },
+  open: { status: "Open to the south", action: "Close the dome" },
+} as const;
+type Step = keyof typeof STEPS;
 
 export default function TextMorphDemo() {
-  const [step, setStep] = useState<keyof typeof PUBLISH_LABELS>("draft");
+  const [step, setStep] = useState<Step>("closed");
   useEffect(() => {
-    if (step !== "busy") return;
-    const id = window.setTimeout(() => setStep("done"), 1400);
-    return () => window.clearTimeout(id);
+    if (step !== "opening") return;
+    const id = setTimeout(() => setStep("open"), 1400);
+    return () => clearTimeout(id);
   }, [step]);
   return (
-    <div className={`${tile} flex flex-col gap-4`}>
+    <div className="flex w-full max-w-xs flex-col gap-4 rounded-panel bg-panel p-5 shadow-resting">
       <div>
-        <p className="text-body font-medium leading-5 text-ink">Pricing page refresh</p>
+        <p className="text-body font-medium leading-5 text-ink">Main dome</p>
         <p className="text-label leading-5 text-ink-muted">
-          Status: <TextMorph text={step === "draft" ? "Draft" : step === "busy" ? "Going live" : "Live"} className="font-medium text-ink" />
+          Roof: <TextMorph text={STEPS[step].status} className="font-medium text-ink" />
         </p>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" leadingIcon={step === "done" ? <Check /> : <Send />} disabled={step === "busy"} onClick={() => setStep(step === "done" ? "draft" : "busy")}>
-          <TextMorph text={step === "done" ? "Unpublish" : PUBLISH_LABELS[step]} />
-        </Button>
-      </div>
+      <Button size="sm" className="self-start" disabled={step === "opening"} onClick={() => setStep(step === "open" ? "closed" : "opening")}>
+        <TextMorph text={STEPS[step].action} />
+      </Button>
     </div>
   );
 }
@@ -78,4 +77,4 @@ export interface TextMorphProps extends Omit<HTMLAttributes<HTMLElement>, "child
 export type TextMorphElement = "span" | "div" | "p" | "strong" | "h1" | "h2" | "h3" | "h4";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/text-morph.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/text-morph` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/text-morph. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/text-morph.tsx`.

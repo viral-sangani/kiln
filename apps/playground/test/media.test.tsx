@@ -18,7 +18,7 @@ import {
   SwipeDeck,
   type CardDealerCard,
   type SwipeDeckDecision,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
@@ -84,6 +84,23 @@ describe("Carousel", () => {
     expect(panels).toHaveLength(4);
     expect([...panels].map((panel) => panel.hasAttribute("inert"))).toEqual([false, true, true, true]);
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("right to left, the left arrow key moves on and the right one goes back", async () => {
+    render(
+      still(
+        <div dir="rtl">
+          <Carousel label="Times of day">{slides}</Carousel>
+        </div>,
+      ),
+    );
+    await flush();
+    const region = screen.getByRole("region", { name: "Times of day" });
+    const current = () => screen.getAllByRole("tab").findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+    await act(async () => void fireEvent.keyDown(region, { key: "ArrowLeft" }));
+    expect(current()).toBe(1);
+    await act(async () => void fireEvent.keyDown(region, { key: "ArrowRight" }));
+    expect(current()).toBe(0);
   });
 
   it("starts where defaultIndex says, and a cylinder wraps round", async () => {
@@ -616,5 +633,28 @@ describe("Image generation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(onRetry).toHaveBeenCalledTimes(1);
     expect(await violations(container)).toEqual([]);
+  });
+});
+
+describe("Media's own words come from labels", () => {
+  it("Image generation: the status line, the prompt's quotes, the picture's name and Try again", () => {
+    const labels = { generating: "Bild entsteht", error: "Fehlgeschlagen", retry: "Erneut versuchen", prompt: "„{prompt}“", name: "{status} – {prompt}" };
+    const { rerender } = render(still(<ImageGeneration status="generating" prompt="Ein Leuchtturm" labels={labels} />));
+    expect(screen.getByRole("img", { name: "Bild entsteht – Ein Leuchtturm" })).toBeTruthy();
+    expect(screen.getByText("„Ein Leuchtturm“")).toBeTruthy();
+    rerender(still(<ImageGeneration status="error" prompt="Ein Leuchtturm" onRetry={() => {}} labels={labels} />));
+    expect(screen.getAllByText("Fehlgeschlagen").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Erneut versuchen" })).toBeTruthy();
+  });
+
+  it("Lightbox: what shows when an image fails to load", async () => {
+    const images = [{ id: "p1", src: PIXEL, alt: "Hafen", width: 1200, height: 800 }];
+    render(still(<Lightbox label="Fotos" images={images} defaultValue="p1" labels={{ failed: "Dieses Bild ließ sich nicht laden." }} />));
+    await flush();
+    const dialog = screen.getByRole("dialog", { name: "Fotos" });
+    await act(async () => {
+      for (const img of dialog.querySelectorAll("img")) fireEvent.error(img);
+    });
+    expect(within(dialog).getByRole("status").textContent?.trim()).toBe("Dieses Bild ließ sich nicht laden.");
   });
 });

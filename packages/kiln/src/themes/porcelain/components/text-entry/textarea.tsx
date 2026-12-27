@@ -8,15 +8,27 @@
  */
 "use client";
 
-import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { useNativeValue } from "../../../../core/form-fields.js";
 
-export type TextareaSize = "md" | "lg";
+export type TextareaSize = "sm" | "md" | "lg";
 export type TextareaVariant = "outline" | "filled";
 export type TextareaValidation = "none" | "error" | "success";
+
+/** The words Textarea says, in English by default. */
+export const textareaLabels = {
+  /** Read after the counter, e.g. "120/280 characters used". */
+  used: "characters used",
+  /** Announced once the text reaches `maxLength`. */
+  limit: "Character limit reached",
+};
+
+export type TextareaLabels = typeof textareaLabels;
 
 export interface TextareaProps extends Omit<ComponentProps<"textarea">, "size"> {
   label?: ReactNode;
@@ -28,10 +40,11 @@ export interface TextareaProps extends Omit<ComponentProps<"textarea">, "size"> 
   validation?: TextareaValidation;
   /** Outline: surface with a 1 px border. Filled: a grey well that turns white on focus. */
   variant?: TextareaVariant;
+  /** Text and padding: sm with label text, md with body text, lg with larger text and four rows. */
   size?: TextareaSize;
   /** Grow with the text from `minRows` up to `maxRows`, then scroll. Default true. */
   autoGrow?: boolean;
-  /** Visible lines when empty. Default 3 (md) or 4 (lg). */
+  /** Visible lines when empty. Default 3 (sm, md) or 4 (lg). */
   minRows?: number;
   maxRows?: number;
   /** Show "used/limit" in the corner when `maxLength` is set. Default true. */
@@ -40,6 +53,8 @@ export interface TextareaProps extends Omit<ComponentProps<"textarea">, "size"> 
   toolbar?: ReactNode;
   /** Called with the text on every change. */
   onValueChange?: (value: string) => void;
+  /** The words it says; see `textareaLabels`. */
+  labels?: Partial<TextareaLabels>;
   /** Class for the wrapper that holds the label, the field and the message. */
   className?: string;
 }
@@ -47,6 +62,7 @@ export interface TextareaProps extends Omit<ComponentProps<"textarea">, "size"> 
 const spring = springs.snap;
 
 const SIZES: Record<TextareaSize, { box: string; text: string; count: string; rows: number }> = {
+  sm: { box: "p-0.5", text: "text-label leading-5", count: "text-caption leading-4", rows: 3 },
   md: { box: "p-1", text: "text-body leading-5", count: "text-caption leading-4", rows: 3 },
   lg: { box: "p-1.5", text: "text-body-lg leading-[22px]", count: "text-label leading-5", rows: 4 },
 };
@@ -74,16 +90,20 @@ export function Textarea({
   readOnly,
   maxLength,
   "aria-describedby": describedBy,
+  labels,
   ...rest
 }: TextareaProps) {
+  const words = { ...textareaLabels, ...labels };
   const autoId = useId();
   const fieldId = id ?? autoId;
   const msgId = `${fieldId}-message`;
   const countId = `${fieldId}-count`;
   const inner = useRef<HTMLTextAreaElement>(null);
-  useImperativeHandle(ref, () => inner.current as HTMLTextAreaElement, []);
-  const [own, setOwn] = useState(String(defaultValue ?? ""));
-  const current = value !== undefined ? String(value) : own;
+  const refs = useMergedRefs(inner, ref);
+  // Without `value` the field is the browser's own; the counter and the height follow what is really in it, including
+  // text a form library writes through the ref, autofill and a form reset.
+  const live = useNativeValue(inner, String(defaultValue ?? ""));
+  const current = value !== undefined ? String(value) : live;
   const reduce = useReduceMotion();
 
   const s = SIZES[size];
@@ -153,17 +173,17 @@ export function Textarea({
         }}
       >
         <textarea
-          ref={inner}
+          ref={refs}
           id={fieldId}
           rows={rows}
-          value={current}
+          value={value}
+          defaultValue={defaultValue}
           disabled={disabled}
           readOnly={readOnly}
           maxLength={maxLength}
           aria-invalid={state === "error" || undefined}
           aria-describedby={[describedBy, message ? msgId : undefined, showCount ? countId : undefined].filter(Boolean).join(" ") || undefined}
           onChange={(e) => {
-            if (value === undefined) setOwn(e.target.value);
             onChange?.(e);
             onValueChange?.(e.target.value);
           }}
@@ -176,7 +196,7 @@ export function Textarea({
         {footer && (
           <div className="pointer-events-none flex h-8 shrink-0 items-center gap-2">
             {toolbar && <div className="pointer-events-auto flex items-center gap-0.5">{toolbar}</div>}
-            <div className={`ml-auto flex items-center gap-1 pr-2 tabular-nums ${s.count} ${state === "error" ? "text-critical" : "text-ink-faint"}`}>
+            <div className={`ms-auto flex items-center gap-1 pe-2 tabular-nums ${s.count} ${state === "error" ? "text-critical" : "text-ink-faint"}`}>
               <AnimatePresence initial={false} mode="popLayout">
                 {state !== "none" && (
                   <motion.span
@@ -196,7 +216,7 @@ export function Textarea({
                 // Amber in the last 10% before the limit, red at it.
                 <span id={countId} className={current.length >= maxLength ? "text-critical-ink" : current.length >= maxLength * 0.9 ? "text-caution-ink" : undefined}>
                   {current.length}/{maxLength}
-                  <span className="sr-only"> characters used</span>
+                  <span className="sr-only"> {words.used}</span>
                 </span>
               )}
             </div>
@@ -223,7 +243,7 @@ export function Textarea({
       {/* The counter is read with the field; only reaching the limit is announced, never each keystroke. */}
       {showCount && (
         <span className="sr-only" role="status" aria-live="polite">
-          {current.length >= maxLength ? "Character limit reached" : ""}
+          {current.length >= maxLength ? words.limit : ""}
         </span>
       )}
     </div>

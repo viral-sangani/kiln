@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from beUI (MIT)
 A feed of cards in columns that loads more as you near the end, with loading, error and empty states.
 
 ```tsx
-import { Masonry } from "@kiln/ui/porcelain";
+import { Masonry } from "@kilnui/react/porcelain";
 ```
 
 Search words: pinterest grid, infinite scroll, waterfall, feed, masonry grid, load more.
@@ -15,7 +15,7 @@ Search words: pinterest grid, infinite scroll, waterfall, feed, masonry grid, lo
 ```tsx
 "use client";
 
-import { Masonry } from "@kiln/ui/porcelain";
+import { Masonry } from "@kilnui/react/porcelain";
 import { useEffect, useRef, useState } from "react";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */
@@ -163,6 +163,8 @@ export interface MasonryProps<T> extends NativeDiv {
   animateItems?: boolean;
   /** Names the feed, e.g. "Inspiration board". */
   label?: string;
+  /** Every word the feed writes itself, e.g. `{ retry: "Réessayer", loadingMore: "Chargement" }`. */
+  labels?: Partial<MasonryLabels>;
   /** The scrolling <div>. Give it a height, e.g. `className="h-[32rem]"`, to scroll inside it; without one the page scrolls. */
   ref?: Ref<HTMLDivElement>;
 }
@@ -172,6 +174,20 @@ export interface MasonryProps<T> extends NativeDiv {
 
 ```ts
 export type MasonryKey = string | number;
+
+/** Every word Masonry writes itself. */
+export interface MasonryLabels {
+  /** "Nothing here yet": the empty state's title. */
+  emptyTitle: string;
+  /** "New cards will show up here as they're added.": the empty state's description. */
+  emptyDescription: string;
+  /** "Couldn't load more": the error note, also announced. */
+  loadFailed: string;
+  /** "Try again": the error note's button. */
+  retry: string;
+  /** "Loading more": announced while a page loads. */
+  loadingMore: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/masonry.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/masonry` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/masonry. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/masonry.tsx`.

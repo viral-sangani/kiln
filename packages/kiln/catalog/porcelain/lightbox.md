@@ -5,7 +5,7 @@ Porcelain theme · Overlays · component · ported from beUI (MIT)
 A grid of thumbnails that grow into a full-screen viewer with captions, paging, swipes and zoom.
 
 ```tsx
-import { Lightbox } from "@kiln/ui/porcelain";
+import { Lightbox } from "@kilnui/react/porcelain";
 ```
 
 Search words: image viewer, gallery, photo viewer, fullscreen image, zoom, fancybox.
@@ -13,7 +13,7 @@ Search words: image viewer, gallery, photo viewer, fullscreen image, zoom, fancy
 ## Example
 
 ```tsx
-import { Lightbox, type LightboxImage } from "@kiln/ui/porcelain";
+import { Lightbox, type LightboxImage } from "@kilnui/react/porcelain";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */
 function landscape(sky: number, land: number, width = 1200, height = 800, grey = false) {
@@ -71,6 +71,8 @@ export interface LightboxProps extends NativeSection {
   renderCaption?: (image: LightboxImage) => ReactNode;
   /** Classes for each thumbnail button. */
   thumbnailClassName?: string;
+  /** The words it writes itself, e.g. { close: "Fermer" }. */
+  labels?: Partial<LightboxLabels>;
   /** The gallery's <section>. */
   ref?: Ref<HTMLElement>;
 }
@@ -95,6 +97,28 @@ export interface LightboxImage {
 }
 
 export type LightboxColumns = 2 | 3 | 4;
+
+/** The words Lightbox writes itself. */
+export interface LightboxLabels {
+  /** Names a thumbnail, from its image's alt text, e.g. (alt) => `Open ${alt}`. */
+  open: (alt: string) => string;
+  /** Names the viewer's close button. */
+  close: string;
+  /** Names the arrow to the previous image. */
+  previous: string;
+  /** Names the arrow to the next image. */
+  next: string;
+  /** Read before the caption, e.g. (n, count) => `Image ${n} of ${count}: `. */
+  position: (n: number, count: number) => string;
+  /** Names the zoom button while the image fits. */
+  zoomIn: string;
+  /** Names the zoom button while the image is zoomed. */
+  zoomOut: string;
+  /** How to pan a zoomed image, read with the zoom button. */
+  panHelp: string;
+  /** Shown in place of an image that failed to load: "This image couldn't be loaded." */
+  failed: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/lightbox.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/overlays/lightbox` in the playground.
+Live demo: https://kiln.sidemaxx.ing/overlays/lightbox. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/lightbox.tsx`.

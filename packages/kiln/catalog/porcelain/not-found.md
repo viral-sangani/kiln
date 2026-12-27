@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from beUI (MIT)
 A 404 page with the code drawn five ways, scrambling, magnetic, spotlight, a fanned deck or a terminal, plus a title and ways back.
 
 ```tsx
-import { NotFound } from "@kiln/ui/porcelain/blocks";
+import { NotFound } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: 404, page not found, error page, missing page, broken link, glitch, terminal.
@@ -15,8 +15,8 @@ Search words: 404, page not found, error page, missing page, broken link, glitch
 ```tsx
 "use client";
 
-import { NotFound, type NotFoundVariant } from "@kiln/ui/porcelain/blocks";
-import { SegmentedControl } from "@kiln/ui/porcelain";
+import { NotFound, type NotFoundVariant } from "@kilnui/react/porcelain/blocks";
+import { SegmentedControl } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // ─── Not found ──────────────────────────────────────────────────────────────────────────────────
@@ -92,6 +92,8 @@ export interface NotFoundProps extends Omit<ComponentProps<"section">, "title" |
   fullScreen?: boolean;
   /** Content under the actions, e.g. a search field or a support link. */
   footer?: ReactNode;
+  /** Replaces the words the page writes itself, e.g. `{ error: "Fehler {code}:" }`. */
+  labels?: Partial<NotFoundLabels>;
   className?: string;
 }
 ```
@@ -109,6 +111,14 @@ export interface NotFoundAction {
   /** Called on click, for a button or alongside the link. */
   onClick?: () => void;
 }
+
+/** Every word the page writes itself, for translation. */
+export interface NotFoundLabels {
+  /** Read before the title: "Error {code}:". */
+  error: string;
+  /** The terminal's reply to the failed `cd`: "cd: no such file or directory: {path}". */
+  noSuchPath: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/not-found.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/not-found` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/not-found. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/not-found.tsx`.

@@ -4,7 +4,7 @@
  * Copyright (c) 2026 Saurabh Chauhan. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: token utilities and a token back pattern; Kiln's focus ring and reduced-motion hook; a polite
  * announcement of how many cards each zone holds after a move; names for the zones; a hand card lifts on keyboard
- * focus as well as hover.
+ * focus as well as hover; the table mirrors in a right-to-left page, deck at the start.
  */
 "use client";
 
@@ -12,6 +12,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type
 import { arc, motion, useAnimate, type AnimationPlaybackControls, type Transition } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useHoverCapable } from "../../../../core/media.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 
 export type CardDealerZone = "deck" | "hand" | "pile";
 
@@ -46,8 +47,12 @@ export interface CardDealerProps<T extends CardDealerCard> extends NativeSection
   /** Names the table for screen readers, e.g. "Study cards". */
   label?: string;
   /** The zones' names in the announcement after a move, e.g. `{ deck: "to learn", hand: "in hand", pile: "learned" }`. */
-  zoneLabels?: { deck: string; hand: string; pile: string };
+  labels?: Partial<CardDealerLabels>;
 }
+
+/** The words CardDealer writes itself: each zone's name in the announcement after a move. */
+export const cardDealerLabels = { deck: "in the deck", hand: "in the hand", pile: "on the pile" };
+export type CardDealerLabels = typeof cardDealerLabels;
 
 // A card crossing the table arcs high and lands with a small settle; a card changing slots in the hand only hops.
 // The arc's length is the whole effect, so these are tuned here rather than taken from the shared springs.
@@ -91,14 +96,17 @@ export function CardDealer<T extends CardDealerCard>({
   spread = 46,
   angle = 5,
   label = "Card table",
-  zoneLabels = { deck: "in the deck", hand: "in the hand", pile: "on the pile" },
+  labels,
   className = "",
+  ref,
   ...rest
 }: CardDealerProps<T>) {
+  const zoneLabels = { ...cardDealerLabels, ...labels };
   const reduce = useReduceMotion();
   const canHover = useHoverCapable();
   const stageRef = useRef<HTMLElement>(null);
-  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  const stage = useMergedRefs<HTMLElement>(stageRef, ref);
+  const [size, setSize] = useState<{ width: number; height: number; rtl: boolean } | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   // Where each card was last drawn, read while rendering to tell a flight from a hop from a card that stayed put.
@@ -110,7 +118,8 @@ export function CardDealer<T extends CardDealerCard>({
     if (!stage) return;
     const measure = () => {
       resized.current = true;
-      setSize((was) => (was && was.width === stage.clientWidth && was.height === stage.clientHeight ? was : { width: stage.clientWidth, height: stage.clientHeight }));
+      const rtl = getComputedStyle(stage).direction === "rtl";
+      setSize((was) => (was && was.width === stage.clientWidth && was.height === stage.clientHeight && was.rtl === rtl ? was : { width: stage.clientWidth, height: stage.clientHeight, rtl }));
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
@@ -139,7 +148,13 @@ export function CardDealer<T extends CardDealerCard>({
     setAnnouncement(summary);
   }, [summary]);
 
+  // Laid out left to right; a right-to-left page gets the mirror image, deck at the start and the fan reversed.
   const poseFor = (card: T, slot: number): Pose => {
+    const pose = layout(card, slot);
+    return size?.rtl ? { ...pose, x: size.width - cardWidth - pose.x, rotate: -pose.rotate } : pose;
+  };
+
+  const layout = (card: T, slot: number): Pose => {
     const width = size?.width ?? 0;
     const height = size?.height ?? 0;
     if (card.zone === "deck") {
@@ -202,7 +217,7 @@ export function CardDealer<T extends CardDealerCard>({
             animate={{ rotateY: pose.faceDown ? 180 : 0 }}
             transition={reduce ? { duration: 0 } : FLIGHT}
           >
-            <span className="absolute inset-0 overflow-hidden rounded-nested bg-panel text-ink shadow-[0_0_0_1px_var(--kiln-line-soft),0_6px_16px_-8px_color-mix(in_oklab,var(--kiln-shade)_35%,transparent)] [backface-visibility:hidden] dark:bg-float">
+            <span className="absolute inset-0 overflow-hidden rounded-nested bg-sheet text-ink shadow-[0_0_0_1px_var(--kiln-line-soft),0_6px_16px_-8px_color-mix(in_oklab,var(--kiln-shade)_35%,transparent)] [backface-visibility:hidden]">
               {renderFace(card)}
             </span>
             <span className="absolute inset-0 overflow-hidden rounded-nested [backface-visibility:hidden] [transform:rotateY(180deg)]">
@@ -231,7 +246,7 @@ export function CardDealer<T extends CardDealerCard>({
   return (
     <section
       {...rest}
-      ref={stageRef}
+      ref={stage}
       aria-label={label}
       // isolate: the cards' z-index orders them against each other only, never over the page's sticky chrome.
       className={`relative isolate h-80 w-full touch-manipulation select-none ${className}`}

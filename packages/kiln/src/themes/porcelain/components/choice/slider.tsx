@@ -31,8 +31,10 @@ import {
 import { AnimatePresence, animate, motion, useMotionValue, useSpring, useTransform, useVelocity, type MotionStyle, type MotionValue } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
-import { clamp, decimalsOf, isFocusVisible, rubberBand } from "../../../../core/controls.js";
+import { clamp, decimalsOf, fillLabel, isFocusVisible, rubberBand } from "../../../../core/controls.js";
 import { RollingDigits, physicalSpring, releaseVelocity } from "../../../../core/sliders.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 
 export type SliderValue = number | [number, number];
 
@@ -102,13 +104,38 @@ export interface SliderProps<T extends SliderValue = number> extends Omit<Compon
   start?: ReactNode;
   /** Content after the track, such as a loud volume icon. */
   end?: ReactNode;
-  /** Posts the value with a form: one hidden input per thumb, both with this name. */
+  /** Posts the value under this name: one value per thumb, low first. A disabled slider posts nothing. */
   name?: string;
+  /** The id of the form to post with, when the slider sits outside it. */
+  form?: string;
+  /** BCP 47 locale for the numbers it writes, e.g. "de-DE" for 2,5. Default "en-US". Ignored with `format`. */
+  locale?: string;
   /** Greys the slider out and ignores input. */
   disabled?: boolean;
   /** Names the slider when there is no visible label, e.g. "Volume". */
   "aria-label"?: string;
+  /** The words it writes itself, to translate them, e.g. `{ minimum: "{name}, Minimum" }`. `thumbLabels` wins. */
+  labels?: Partial<SliderLabels>;
 }
+
+/** Every word Slider writes itself. */
+export interface SliderLabels {
+  /** Names a one-thumb slider with no label or `aria-label`: "Value". */
+  value: string;
+  /** Names a range with no label or `aria-label`, before the thumbs' names are made from it: "Range". */
+  range: string;
+  /** Names a range's low thumb; `{name}` is the slider's: "{name}, minimum". */
+  minimum: string;
+  /** Names a range's high thumb: "{name}, maximum". */
+  maximum: string;
+}
+
+const DEFAULT_LABELS: SliderLabels = {
+  value: "Value",
+  range: "Range",
+  minimum: "{name}, minimum",
+  maximum: "{name}, maximum",
+};
 
 type Drag = { pointer: number; index: number | null; grab: number; x: number; raw: number; samples: { t: number; p: number }[]; detent: number | null; touch: boolean };
 
@@ -263,6 +290,10 @@ function Thumb({ shown, over, value, text, aria, active, lifted, bubble, guide, 
  * Down, Home and End work as on a native range input. `elastic` makes it rubbery, and `variant` swaps the track for a
  * well with the label inside, a filling pill or a wave of bars. For a short scale of named levels, use Step slider.
  */
+/** One thumb: `value`, `defaultValue` and `onValueChange` take a number, so `defaultValue={40}` is not the type `40`. */
+export function Slider(props: SliderProps<number>): ReactNode;
+/** Two thumbs: a pair, `[120, 480]`. */
+export function Slider(props: SliderProps<[number, number]>): ReactNode;
 export function Slider<T extends SliderValue = number>({
   label,
   value,
@@ -287,11 +318,16 @@ export function Slider<T extends SliderValue = number>({
   start,
   end,
   name,
-  disabled = false,
+  form,
+  locale = "en-US",
+  disabled: disabledProp = false,
   "aria-label": ariaLabel,
+  labels,
   className = "",
+  ref,
   ...rest
-}: SliderProps<T>) {
+}: SliderProps<T>): ReactNode {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const labelId = useId();
   const step = stepProp > 0 ? stepProp : 1;
@@ -304,14 +340,15 @@ export function Slider<T extends SliderValue = number>({
   const [internal, setInternal] = useState(() => toArray(defaultValue));
   const values = value === undefined ? internal : toArray(value);
   const decimals = Math.max(decimalsOf(step), decimalsOf(min));
-  const formatValue = format ?? ((input: number) => input.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
+  const formatValue = format ?? ((input: number) => input.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
   const gap = isRange ? minStepsBetweenThumbs * step : 0;
   const bins = histogram && look === "track" ? Math.max(1, Math.round(histogramBins)) : 0;
   const binSpan = bins ? span / bins : 0;
   const counts = useMemo(() => (histogram && bins ? countBins(histogram, min, max, bins) : []), [histogram, min, max, bins]);
   const tallest = Math.max(1, ...counts);
 
-  const pct = (input: number) => ((input - min) / span) * 100;
+  // Rounded, as positions are written into the page and Node and browsers disagree in the last digits.
+  const pct = (input: number) => Number((((input - min) / span) * 100).toFixed(4));
   const valueAt = (percent: number) => min + (percent / 100) * span;
   const snap = (input: number) => Number((min + Math.round((input - min) / step) * step).toFixed(decimals));
   const lowOf = (index: number, current: number[]) => (index === 1 ? current[0]! + gap : min);
@@ -320,6 +357,15 @@ export function Slider<T extends SliderValue = number>({
   const markList = (marks ?? []).map((m) => (typeof m === "number" ? ({ value: m } as SliderMark) : m)).filter((m) => m.value >= min && m.value <= max);
 
   const trackRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const disabled = useFieldsetDisabled(rootRef) || disabledProp;
+  const setRoot = useMergedRefs(rootRef, ref);
+  useFormReset(rootRef, () => {
+    if (value !== undefined) return;
+    const start = toArray(defaultValue);
+    latest.current = start;
+    setInternal(start);
+  }, form);
   const controlRef = useRef<HTMLDivElement>(null);
   const latest = useRef(values);
   const goal = useRef(values.map(pct));
@@ -646,10 +692,10 @@ export function Slider<T extends SliderValue = number>({
   const ticks = markList.filter((m) => m.value > min && m.value < max);
   const labelled = markList.filter((m) => m.label);
   const inRange = (mark: number) => (isRange ? mark >= values[0]! && mark <= values[1]! : mark <= values[0]!);
-  const base = typeof label === "string" ? label : (ariaLabel ?? "Range");
-  const names = thumbLabels ?? [`${base}, minimum`, `${base}, maximum`];
+  const base = typeof label === "string" ? label : (ariaLabel ?? t.range);
+  const names = thumbLabels ?? [fillLabel(t.minimum, { name: base }), fillLabel(t.maximum, { name: base })];
   const bars = counts.map((count, i) => (
-    <span key={i} className="min-w-0 flex-1 rounded-t-micro rounded-b-[1px]" style={{ height: `${count ? Math.max(4, (count / tallest) * 100) : 0}%` }} />
+    <span key={i} className="min-w-0 flex-1 rounded-t-micro rounded-b-[1px]" style={{ height: `${count ? Math.max(4, Math.round((count / tallest) * 1000) / 10) : 0}%` }} />
   ));
   const bubbleOn = (index: number) => bubbleMode === "always" || (bubbleMode === "auto" && (dragging === index || keyFocus === index || linger === index));
   // Elastic: while the tag rides the thumb it carries the value, so the readout steps back instead of competing with it.
@@ -664,7 +710,7 @@ export function Slider<T extends SliderValue = number>({
     };
   };
   const ariaFor = (index: number): SliderAria => {
-    const thumbName = isRange ? names[index] : label ? undefined : (ariaLabel ?? "Value");
+    const thumbName = isRange ? names[index] : label ? undefined : (ariaLabel ?? t.value);
     return {
       role: "slider",
       "data-index": index,
@@ -732,9 +778,10 @@ export function Slider<T extends SliderValue = number>({
   return (
     <div
       {...rest}
+      ref={setRoot}
       data-disabled={disabled || undefined}
       data-variant={look}
-      className={`flex w-full min-w-0 select-none flex-col gap-2 ${disabled ? "opacity-50" : ""} ${dragging !== null ? "cursor-grabbing" : ""} ${className}`}
+      className={`relative flex w-full min-w-0 select-none flex-col gap-2 ${disabled ? "opacity-50" : ""} ${dragging !== null ? "cursor-grabbing" : ""} ${className}`}
     >
       {(look === "track" || look === "wave") && (label || showValue) && (
         <div className="flex min-w-0 items-baseline justify-between gap-4">
@@ -750,7 +797,7 @@ export function Slider<T extends SliderValue = number>({
       )}
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center">
         {start && (
-          <motion.div className="col-start-1 row-start-1 mr-3 flex text-ink-muted [&_svg]:size-4" style={stretchy ? { x: startShift } : undefined}>
+          <motion.div className="col-start-1 row-start-1 me-3 flex text-ink-muted [&_svg]:size-4" style={stretchy ? { x: startShift } : undefined}>
             {start}
           </motion.div>
         )}
@@ -907,7 +954,7 @@ export function Slider<T extends SliderValue = number>({
           )}
         </div>
         {end && (
-          <motion.div className="col-start-3 row-start-1 ml-3 flex text-ink-muted [&_svg]:size-4" style={stretchy ? { x: endShift } : undefined}>
+          <motion.div className="col-start-3 row-start-1 ms-3 flex text-ink-muted [&_svg]:size-4" style={stretchy ? { x: endShift } : undefined}>
             {end}
           </motion.div>
         )}
@@ -929,7 +976,7 @@ export function Slider<T extends SliderValue = number>({
           </div>
         )}
       </div>
-      {name && values.map((item, index) => <input key={index} type="hidden" name={name} value={item} disabled={disabled} />)}
+      <FormValue name={name} value={values.map(String)} form={form} disabled={disabled} />
     </div>
   );
 }

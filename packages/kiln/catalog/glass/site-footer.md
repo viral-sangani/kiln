@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 A website footer with link columns, a newsletter signup, legal and social links and a system status.
 
 ```tsx
-import { SiteFooter } from "@kiln/ui/glass/blocks";
+import { SiteFooter } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: footer, page footer, sitemap links, newsletter footer, marketing footer, copyright, status link.
@@ -13,16 +13,16 @@ Search words: footer, page footer, sitemap links, newsletter footer, marketing f
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { SegmentedControl } from "@kiln/ui/glass";
+import { SegmentedControl } from "@kilnui/react/glass";
 import {
   SiteFooter,
   type SiteFooterColumn,
   type SiteFooterLink,
   type SiteFooterVariant,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 import { NotebookPen, Rss } from "lucide-react";
 import { useState } from "react";
 
@@ -99,7 +99,7 @@ A website footer in three layouts: brand, newsletter signup and link columns; on
 that close on your name set large, cropped by the bottom edge and fading into the page. It ends in the copyright,
 legal links, a system status and social links.
 
-`SiteFooter(props: SiteFooterProps)`. Defaults: `variant = "columns"`, `columns = []`, `legal = []`, `socials = []`, `year = new Date().getFullYear()`, `headingLevel = 2`, `className = ""`.
+`SiteFooter(props: SiteFooterProps)`. Defaults: `variant = "columns"`, `columns = []`, `legal = []`, `socials = []`, `headingLevel = 2`, `className = ""`.
 
 ```ts
 export interface SiteFooterProps extends Omit<ComponentProps<"footer">, "children"> {
@@ -121,7 +121,7 @@ export interface SiteFooterProps extends Omit<ComponentProps<"footer">, "childre
   newsletter?: SiteFooterNewsletter | null;
   /** A system status link with a coloured dot. Leave out or pass null to hide it. */
   status?: SiteFooterStatus | null;
-  /** The year in the copyright line (default the current year). */
+  /** The year in the copyright line. Pass it from your build or server; without it the line has no year, as the block never reads the clock. */
   year?: number;
   /** Replaces the whole copyright line, e.g. "© 2026 Fieldnote Labs, Inc.". */
   copyright?: ReactNode;
@@ -131,6 +131,8 @@ export interface SiteFooterProps extends Omit<ComponentProps<"footer">, "childre
   onNavigate?: (link: SiteFooterLink, event: MouseEvent<HTMLElement>) => void;
   /** Level of the column and newsletter headings (default 2). */
   headingLevel?: 2 | 3 | 4;
+  /** Replaces the words the footer writes itself, e.g. `{ legal: "Rechtliches" }`. */
+  labels?: Partial<SiteFooterLabels>;
 }
 ```
 
@@ -187,6 +189,32 @@ export interface SiteFooterBrand {
   /** Your logo before the name, e.g. `<Logo className="size-5" />`. */
   mark?: ReactNode;
 }
+
+/** Every word the footer writes itself, for translation. */
+export interface SiteFooterLabels {
+  /** Read after an external link's text: "(opens in a new tab)". */
+  opensInNewTab: string;
+  /** Names an icon-only external link: "{label} (opens in a new tab)". */
+  externalIconLink: string;
+  /** Names the newsletter's field: "Email address". */
+  email: string;
+  /** When the field is empty: "Enter your email address". */
+  emailRequired: string;
+  /** When the address doesn't look like one: "That email doesn't look right". */
+  emailInvalid: string;
+  /** When `onSubscribe` rejects: "We couldn't subscribe you. Try again in a moment". */
+  subscribeFailed: string;
+  /** The button once it worked: "Subscribed". */
+  subscribed: string;
+  /** Shown and announced once it worked: "Check {email} to confirm". */
+  confirm: string;
+  /** Names the social links: "Social". */
+  social: string;
+  /** Names the link columns: "Footer". */
+  footer: string;
+  /** Names the legal links: "Legal". */
+  legal: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/site-footer.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/site-footer` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/site-footer. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/site-footer.tsx`.

@@ -13,7 +13,7 @@
  * one. A photo or brand colour outside it belongs behind bg-page, or turn on reduced transparency.
  *
  * Light is the default; a `dark` class on any ancestor (usually <html>) switches the subtree. Override any token
- * after importing @kiln/ui/glass/styles.css. Tokens named --kiln-glass-* are this theme's material dials: they are
+ * after importing @kilnui/react/glass/styles.css. Tokens named --kiln-glass-* are this theme's material dials: they are
  * read only by material.css, not mapped to utilities.
  */
 
@@ -22,6 +22,7 @@
   --kiln-page: oklch(0.96 0 0); /* app background: plain */
   --kiln-backdrop: oklch(0.94 0 0); /* area behind a group of panels */
   --kiln-panel: oklch(0.995 0.004 255 / 0.76); /* cards, fields, sheets: frosted glass */
+  --kiln-sheet: oklch(0.995 0.004 255); /* a card lying on other cards, and glyphs cut out of a fill (text-panel): the panel, not see-through */
   --kiln-float: oklch(0.99 0.005 255 / 0.85); /* menus and popovers: denser glass */
   --kiln-inset: oklch(0.42 0.03 258 / 0.06); /* sunken area inside a panel: a shadowed well */
   --kiln-tint: oklch(0.42 0.03 258 / 0.085); /* neutral control fill, hover wells */
@@ -71,12 +72,10 @@
   --kiln-shade: oklch(0.3 0.04 262); /* the cool colour glass casts shadows in */
   --kiln-glint: oklch(1 0 0); /* the light on a glass edge */
 
-  /* AI: generated content and model activity */
-  --kiln-ai: oklch(0.52 0.19 300);
-  --kiln-ai-wash: oklch(0.6 0.16 300 / 0.12);
-  --kiln-ai-ink: oklch(0.45 0.18 300);
-  --kiln-ai-from: oklch(0.66 0.15 285);
-  --kiln-ai-to: oklch(0.55 0.19 315);
+  /* AI: generated content and model activity. Plain ink on purpose; give these three a hue of your own to set it apart. */
+  --kiln-ai: var(--kiln-ink);
+  --kiln-ai-wash: oklch(0.42 0.03 258 / 0.1);
+  --kiln-ai-ink: var(--kiln-ink);
 
   /* Data visualisation: the accent first, then coral, teal, ochre and orchid, checked like Porcelain's. Series 1 is
      the accent at full colour while its hue sits in 177 to 335 (cyan, blue, violet, magenta). Outside that arc (red,
@@ -116,7 +115,7 @@
   --kiln-radius-panel: calc(24px * var(--kiln-roundness));
   --kiln-radius-panel-lg: calc(30px * var(--kiln-roundness));
 
-  /* Motion (CSS side; the Motion springs live in @kiln/ui). A long, liquid settle. */
+  /* Motion (CSS side; the Motion springs live in @kilnui/react). A long, liquid settle. */
   --kiln-duration-instant: 100ms;
   --kiln-duration-fast: 150ms;
   --kiln-duration-base: 220ms;
@@ -132,11 +131,10 @@
   --kiln-glass-saturate: 180%; /* how much colour the glass pulls from behind it */
   --kiln-glass-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.42) 0%, oklch(1 0 0 / 0) 42%), radial-gradient(120% 70% at 100% 100%, oklch(1 0 0 / 0.16) 0%, oklch(1 0 0 / 0) 60%); /* light falling on the top edge, and its refraction at the far corner */
   --kiln-glass-ambient: none; /* light painted on bg-page and bg-backdrop: none, so the page is flat. A project may set its own background-image layers */
-  --kiln-glass-panel-solid: oklch(0.995 0.004 255); /* panel without its alpha: glyphs cut out of a fill (text-panel) */
 
   /* The WebGL glass (liquid/surfaces.tsx): the least cover its tint gives, mirrored here so scripts/check-contrast.mjs
      checks Kiln's inks on it, and the drop shadows a glass card and a glass menu, popover or dialog keep. */
-  --kiln-glass-clear-fill: oklch(1 0 0 / 0.6); /* a glass control: white over 60% of the backdrop */
+  --kiln-glass-clear-fill: oklch(1 0 0 / 0.8); /* a glass control: white over 80% of the backdrop */
   --kiln-glass-clear-fill-card: oklch(1 0 0 / 0.85); /* a glass card: white over 85% */
   --kiln-glass-card-drop: 0 16px 36px -10px oklch(0.3 0.04 262 / 0.14), 0 26px 56px -20px oklch(0.3 0.04 262 / 0.12); /* a glass card's drop shadow */
   --kiln-glass-clear-fill-float: oklch(1 0 0 / 0.9); /* a glass menu, popover or dialog: white over 90% */
@@ -148,6 +146,7 @@
   --kiln-page: oklch(0 0 0);
   --kiln-backdrop: oklch(0 0 0);
   --kiln-panel: oklch(0.26 0 0 / 0.66);
+  --kiln-sheet: oklch(0.27 0 0);
   --kiln-float: oklch(0.25 0 0 / 0.8);
   --kiln-inset: oklch(1 0 0 / 0.05);
   --kiln-tint: oklch(1 0 0 / 0.075);
@@ -185,11 +184,9 @@
   --kiln-scrim: oklch(0 0 0 / 0.5);
   --kiln-shade: oklch(0 0 0);
 
-  --kiln-ai: oklch(0.76 0.12 300);
-  --kiln-ai-wash: oklch(0.72 0.14 300 / 0.2);
-  --kiln-ai-ink: oklch(0.85 0.09 300);
-  --kiln-ai-from: oklch(0.62 0.15 285);
-  --kiln-ai-to: oklch(0.8 0.11 315);
+  --kiln-ai: var(--kiln-ink);
+  --kiln-ai-wash: oklch(1 0 0 / 0.1);
+  --kiln-ai-ink: var(--kiln-ink);
 
   --kiln-viz-1: oklch(calc(0.84 - 0.14 * clamp(0, min(var(--kiln-signal-hue) - 176, 336 - var(--kiln-signal-hue)) * 100, 1)) calc(0.12 + 0.01 * clamp(0, min(var(--kiln-signal-hue) - 176, 336 - var(--kiln-signal-hue)) * 100, 1)) var(--kiln-signal-hue));
   --kiln-viz-2: oklch(0.66 0.115 50);
@@ -208,7 +205,6 @@
   --kiln-shadow-button-primary: inset 0 1px 0 oklch(1 0 0), inset 0 -1px 1px oklch(0 0 0 / 0.14), 0 0 0 0.5px oklch(0 0 0 / 0.4), 0 8px 20px -8px oklch(0 0 0 / 0.6);
 
   --kiln-glass-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.06) 0%, oklch(1 0 0 / 0) 40%), radial-gradient(120% 70% at 100% 100%, oklch(1 0 0 / 0.03) 0%, oklch(1 0 0 / 0) 60%);
-  --kiln-glass-panel-solid: oklch(0.27 0 0);
   --kiln-glass-clear-fill: oklch(0 0 0 / 0.6); /* dark glass: black over 60% */
   --kiln-glass-clear-fill-card: oklch(0.2768 0 0 / 0.7); /* #282828 over 70% */
   --kiln-glass-card-drop: 0 16px 36px -10px oklch(0 0 0 / 0.5), 0 26px 56px -20px oklch(0 0 0 / 0.45);

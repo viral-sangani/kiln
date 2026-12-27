@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 The top of an app page with breadcrumbs, title, status, actions and tabs that condenses as the body scrolls.
 
 ```tsx
-import { PageHeader } from "@kiln/ui/glass/blocks";
+import { PageHeader } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: page title, app header, project header, toolbar, sticky page header, section tabs, breadcrumb header, overflow menu.
@@ -13,11 +13,11 @@ Search words: page title, app header, project header, toolbar, sticky page heade
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { AvatarStack, Badge } from "@kiln/ui/glass";
-import { PageHeader, type PageHeaderTab } from "@kiln/ui/glass/blocks";
+import { AvatarGroup, Badge } from "@kilnui/react/glass";
+import { PageHeader, type PageHeaderTab } from "@kilnui/react/glass/blocks";
 import { Archive, Bell, BellRing, CalendarDays, FileText, Link2, Megaphone, Plus } from "lucide-react";
 import { useState } from "react";
 
@@ -59,7 +59,7 @@ export default function PageHeaderDemo() {
       <PageHeader
         className="h-[560px] rounded-panel shadow-[inset_0_0_0_1px_var(--kiln-line)]"
         breadcrumbs={[
-          { label: "Fieldnote", href: "/" },
+          { label: "Quarry", href: "/" },
           { label: "Projects", href: "/projects" },
           { label: "Mobile onboarding" },
         ]}
@@ -76,7 +76,7 @@ export default function PageHeaderDemo() {
         description="Shortening the first-run flow to three steps and rolling it out to new workspaces from April 2."
         meta={
           <>
-            <AvatarStack people={PROJECT_MEMBERS} size={24} max={4} aria-label="Project members" />
+            <AvatarGroup people={PROJECT_MEMBERS} size="xs" max={4} aria-label="Project members" />
             <span>
               Led by <span className="font-medium text-ink">Maya Ortiz</span>
             </span>
@@ -201,6 +201,10 @@ export interface PageHeaderProps extends Omit<ComponentProps<"section">, "title"
   condense?: boolean;
   /** Level of the title (default 1). */
   headingLevel?: 1 | 2 | 3 | 4;
+  /** Replaces the words the header writes itself, e.g. `{ moreActions: "Weitere Aktionen" }`. */
+  labels?: Partial<PageHeaderLabels>;
+  /** Replaces the breadcrumbs' own words, e.g. `{ more: (n) => `${n} weitere` }`. */
+  breadcrumbsLabels?: Partial<BreadcrumbsLabels>;
 }
 ```
 
@@ -233,6 +237,16 @@ export interface PageHeaderTab {
   /** A 16 px glyph before the label. */
   icon?: ReactNode;
 }
+
+/** Every word the header writes itself, for translation. */
+export interface PageHeaderLabels {
+  /** Names the condensed bar's title, which scrolls back up: "{title}, back to top". */
+  backToTop: string;
+  /** Names the overflow menu's button: "More actions". */
+  moreActions: string;
+  /** Names the body when there are no tabs: "{title} content". */
+  content: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/page-header.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/page-header` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/page-header. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/page-header.tsx`.

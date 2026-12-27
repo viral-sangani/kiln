@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from Arc (MIT)
 A toolbar of toggle buttons, either several on at once (bold, italic) or one at a time (alignment), with arrow-key navigation.
 
 ```tsx
-import { ToggleGroup, ToggleGroupItem } from "@kiln/ui/glass";
+import { ToggleGroup, ToggleGroupItem } from "@kilnui/react/glass";
 ```
 
 Search words: toggle group, toolbar, toggle buttons, formatting toolbar, button group, text alignment, pressed buttons.
@@ -13,11 +13,11 @@ Search words: toggle group, toolbar, toggle buttons, formatting toolbar, button 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { ToggleGroup, ToggleGroupItem } from "@kiln/ui/glass";
+import { ToggleGroup, ToggleGroupItem } from "@kilnui/react/glass";
 import {
   AlignCenter,
   AlignLeft,
@@ -125,7 +125,7 @@ export interface ToggleGroupItemProps extends NativeButton {
 ### Types
 
 ```ts
-export type ToggleGroupSize = "sm" | "md";
+export type ToggleGroupSize = "sm" | "md" | "lg";
 
 export interface ToggleGroupSingleProps extends ToggleGroupBase {
   /** At most one item is on: pressing another moves the press across, e.g. text alignment. */
@@ -153,4 +153,4 @@ export interface ToggleGroupMultipleProps extends ToggleGroupBase {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/toggle-group.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/toggle-group` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/toggle-group. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/toggle-group.tsx`.

@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 A frequently asked questions section as an accordion, a list split into topics, or a searchable list that highlights matches.
 
 ```tsx
-import { FaqSection } from "@kiln/ui/glass/blocks";
+import { FaqSection } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: FAQ, frequently asked questions, help center, questions and answers, accordion, support page, knowledge base.
@@ -13,11 +13,11 @@ Search words: FAQ, frequently asked questions, help center, questions and answer
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { SegmentedControl } from "@kiln/ui/glass";
-import { FaqSection, type FaqSectionItem, type FaqSectionVariant } from "@kiln/ui/glass/blocks";
+import { SegmentedControl } from "@kilnui/react/glass";
+import { FaqSection, type FaqSectionItem, type FaqSectionVariant } from "@kilnui/react/glass/blocks";
 import { useState } from "react";
 
 const FAQ_ITEMS: FaqSectionItem[] = [
@@ -105,6 +105,8 @@ export interface FaqSectionProps extends Omit<ComponentProps<"section">, "title"
   searchPlaceholder?: string;
   /** A card at the end for questions the list doesn't answer. Leave it out to hide it. */
   contact?: FaqSectionContact;
+  /** Replaces the words the section writes itself, e.g. `{ general: "Allgemein" }`. */
+  labels?: Partial<FaqSectionLabels>;
   className?: string;
 }
 ```
@@ -140,6 +142,26 @@ export interface FaqSectionContact {
   /** Called when the card is pressed, e.g. to open a chat. */
   onClick?: () => void;
 }
+
+/** Every word the section writes itself, for translation. */
+export interface FaqSectionLabels {
+  /** The topic of a question without a `category`: "General". */
+  general: string;
+  /** Names the topic rail in the columns variant: "Question topics". */
+  topics: string;
+  /** Names the search field: "Search questions". */
+  search: string;
+  /** The count while searching: "3 answers". */
+  answers: (count: number) => string;
+  /** The count otherwise: "12 questions". */
+  questions: (count: number) => string;
+  /** When nothing matches: "No answers mention “{query}”". */
+  noAnswers: string;
+  /** Under it: "Try another word, or ask us directly.". */
+  noAnswersHint: string;
+  /** Empties the search: "Clear search". */
+  clearSearch: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/faq-section.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/faq-section` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/faq-section. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/faq-section.tsx`.

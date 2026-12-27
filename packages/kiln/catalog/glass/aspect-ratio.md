@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from beUI (MIT)
 A frame that holds its content to a width-to-height ratio and glides when the ratio changes.
 
 ```tsx
-import { AspectRatio, AspectRatioImage } from "@kiln/ui/glass";
+import { AspectRatio, AspectRatioImage } from "@kilnui/react/glass";
 ```
 
 Search words: aspect ratio, ratio box, media frame, 16:9, image container, responsive embed.
@@ -13,10 +13,10 @@ Search words: aspect ratio, ratio box, media frame, 16:9, image container, respo
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { AspectRatio, SegmentedControl, type SegmentedControlOption } from "@kiln/ui/glass";
+import { AspectRatio, SegmentedControl, type SegmentedControlOption } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Aspect ratio: one frame that glides between common ratios. */
@@ -94,4 +94,4 @@ export interface AspectRatioImageProps extends NativeImg {
 export type AspectRatioShape = "panel" | "nested" | "square";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/aspect-ratio.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/aspect-ratio` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/aspect-ratio. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/aspect-ratio.tsx`.

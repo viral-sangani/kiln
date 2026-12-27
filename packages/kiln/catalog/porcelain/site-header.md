@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Arc (MIT)
 A website header that sticks and turns solid on scroll, with mega menu panels and a menu sheet on narrow screens.
 
 ```tsx
-import { SiteHeader } from "@kiln/ui/porcelain/blocks";
+import { SiteHeader } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: navbar, top navigation, mega menu, marketing header, website nav, hamburger menu, sticky header, navigation menu.
@@ -15,8 +15,8 @@ Search words: navbar, top navigation, mega menu, marketing header, website nav, 
 ```tsx
 "use client";
 
-import { SegmentedControl } from "@kiln/ui/porcelain";
-import { SiteHeader, type SiteHeaderItem, type SiteHeaderVariant } from "@kiln/ui/porcelain/blocks";
+import { SegmentedControl } from "@kilnui/react/porcelain";
+import { SiteHeader, type SiteHeaderItem, type SiteHeaderVariant } from "@kilnui/react/porcelain/blocks";
 import {
   BookOpen,
   CalendarRange,
@@ -110,10 +110,6 @@ export default function SiteHeaderDemo() {
 
 ### SiteHeader
 
-A website header in three layouts. It sticks to the top and turns solid once the page scrolls, marks the current
-section with an indicator that glides between links, opens mega menu panels whose content slides in from the side
-you moved toward, and folds into a menu sheet when its own width is narrow.
-
 `SiteHeader(props: SiteHeaderProps)`. Defaults: `variant = "mega"`, `sticky = true`, `scrollThreshold = 8`, `navLabel = "Main"`, `className = ""`.
 
 ```ts
@@ -144,6 +140,8 @@ export interface SiteHeaderProps extends Omit<ComponentProps<"header">, "childre
   scrollThreshold?: number;
   /** Names the navigation landmark (default "Main"). */
   navLabel?: string;
+  /** Replaces the words the header writes itself, e.g. `{ openMenu: "Menü öffnen" }`. */
+  labels?: Partial<SiteHeaderLabels>;
 }
 ```
 
@@ -211,6 +209,14 @@ export interface SiteHeaderDestination {
   /** The top-level item it belongs to, e.g. "product". Missing for the brand and the actions. */
   section?: string;
 }
+
+/** Every word the header writes itself, for translation. */
+export interface SiteHeaderLabels {
+  /** Names the menu button while the sheet is closed: "Open menu". */
+  openMenu: string;
+  /** Names it while the sheet is open: "Close menu". */
+  closeMenu: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/site-header.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/site-header` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/site-header. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/site-header.tsx`.

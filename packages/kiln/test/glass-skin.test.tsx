@@ -7,6 +7,7 @@ import { Button as PorcelainButton } from "../src/themes/porcelain/components/ac
 import { Card as PorcelainCard } from "../src/themes/porcelain/components/data-display/card.js";
 import { DropdownMenu as PorcelainMenu } from "../src/themes/porcelain/components/overlays/dropdown-menu.js";
 import * as entry from "../src/themes/glass/index.js";
+import { surfaceUnder, type Rgba } from "../src/themes/glass/liquid/engine.js";
 import theme from "../src/themes/glass/theme.json" with { type: "json" };
 import type { ReactNode } from "react";
 
@@ -227,5 +228,32 @@ describe("the glass skin on floating surfaces", () => {
     const panel = (await findByRole("menu")).querySelector("[data-glass-host]") as HTMLElement;
     expect(panel.hasAttribute("data-glass-ready")).toBe(false);
     expect(panel.getAttribute("data-glass-tone")).toBeNull();
+  });
+});
+
+describe("the surface a glass control stands on, which makes its glass light or dark", () => {
+  const rgba = (css: string): Rgba => {
+    const [r, g, b, a = 1] = css.match(/[\d.]+/g)!.map(Number);
+    return [r / 255, g / 255, b / 255, a];
+  };
+  const under = (...backgrounds: string[]) => {
+    const { container } = render(backgrounds.reduceRight<ReactNode>((inside, background) => <div style={{ background }}>{inside}</div>, <span data-testid="here" />));
+    return surfaceUnder(container.querySelector("[data-testid=here]"), rgba);
+  };
+
+  it("sees through a faint well to the page: a 6% ink well on white is light, a 10% white one on black is dark", () => {
+    expect(Math.min(...under("rgb(255, 255, 255)", "rgba(20, 20, 30, 0.06)"))).toBeGreaterThan(0.9);
+    expect(Math.max(...under("rgb(0, 0, 0)", "rgba(255, 255, 255, 0.1)"))).toBeCloseTo(0.1, 2);
+  });
+
+  it("stops at the first surface that covers, and ignores a background that isn't painted", () => {
+    expect(under("rgb(255, 0, 0)", "rgb(0, 0, 255)", "rgba(0, 0, 0, 0)")).toEqual([0, 0, 1]);
+  });
+
+  it("stands on the page's own colour scheme when nothing is painted", () => {
+    expect(under()).toEqual([1, 1, 1]);
+    document.documentElement.style.colorScheme = "dark";
+    expect(under("rgba(255, 255, 255, 0.5)")).toEqual([0.5, 0.5, 0.5]);
+    document.documentElement.style.colorScheme = "";
   });
 });

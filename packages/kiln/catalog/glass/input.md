@@ -2,10 +2,10 @@
 
 Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 
-A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states.
+A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states; shown in a small booking form that checks, posts and clears.
 
 ```tsx
-import { Input } from "@kiln/ui/glass";
+import { Input } from "@kilnui/react/glass";
 ```
 
 Search words: text field, input, form field, textbox, validation, label.
@@ -13,51 +13,97 @@ Search words: text field, input, form field, textbox, validation, label.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Input } from "@kiln/ui/glass";
-import { Mail } from "lucide-react";
-import { useState } from "react";
+import { Button, Input, Textarea } from "@kilnui/react/glass";
+import { Bike, Mail } from "lucide-react";
+import { useState, type FormEvent } from "react";
+
+type Field = "name" | "email" | "bike";
+type Errors = Partial<Record<Field, string>>;
+type Booking = { name: string; email: string; bike: string; notes: string };
 
 const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i;
 
-const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+function check(data: FormData): Errors {
+  const errors: Errors = {};
+  const name = String(data.get("name") ?? "").trim();
+  const email = String(data.get("email") ?? "").trim();
+  const bike = String(data.get("bike") ?? "").trim();
+  if (!name) errors.name = "Enter the name we should ask for at the counter.";
+  if (!email) errors.email = "Enter an email, so we can confirm a drop-off time.";
+  else if (!EMAIL.test(email)) errors.email = "Enter an email like ines@example.com.";
+  if (!bike) errors.bike = "Tell us which bike is coming in.";
+  return errors;
+}
 
 export default function InputDemo() {
-  const [email, setEmail] = useState("dana.whitfield@example.com");
-  const [left, setLeft] = useState(false);
-  const [rate, setRate] = useState("85");
-  const emailOk = EMAIL.test(email);
-  const hourly = Number.parseFloat(rate);
-  const weekly = Number.isFinite(hourly) ? hourly * 40 : 0;
+  const [errors, setErrors] = useState<Errors>({});
+  const [booked, setBooked] = useState<Booking | null>(null);
+
+  // Checked before the action runs: a form with errors stays put and focus goes to the first one.
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const found = check(new FormData(event.currentTarget));
+    setErrors(found);
+    const first = (["name", "email", "bike"] as const).find((field) => found[field]);
+    if (first) {
+      event.preventDefault();
+      event.currentTarget.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus();
+    }
+  };
+
+  // What a server action would get. React clears the form afterwards, as it does after any form action.
+  const book = (data: FormData) => {
+    const text = (key: string) => String(data.get(key) ?? "").trim();
+    setBooked({ name: text("name"), email: text("email"), bike: text("bike"), notes: text("notes") });
+  };
+
+  const clear = (field: Field) => () => setErrors((e) => ({ ...e, [field]: undefined }));
+
   return (
-    <div className="flex w-full max-w-[340px] flex-col gap-4">
+    <form
+      noValidate
+      aria-label="Book a service"
+      onSubmit={onSubmit}
+      action={book}
+      onReset={() => setErrors({})}
+      className="flex w-full max-w-[380px] flex-col gap-4"
+    >
+      <Input name="name" label="Your name" autoComplete="name" required error={errors.name} onValueChange={clear("name")} />
       <Input
-        label="Work email"
+        name="email"
         type="email"
+        label="Email"
         autoComplete="email"
-        placeholder="name@company.com"
+        placeholder="ines@example.com"
         leadingIcon={<Mail />}
         clearable
-        value={email}
-        onValueChange={setEmail}
-        onBlur={() => setLeft(true)}
-        validation={emailOk ? "success" : "none"}
-        error={left && email.length > 0 && !emailOk ? "Enter an email like name@company.com." : undefined}
-        hint="Receipts go to this address."
+        required
+        error={errors.email}
+        onValueChange={clear("email")}
       />
       <Input
-        label="Hourly rate"
-        variant="filled"
-        inputMode="decimal"
-        prefix="$"
-        suffix="USD"
-        value={rate}
-        onValueChange={(v) => setRate(v.replace(/[^\d.]/g, ""))}
-        hint={`${usd(weekly)} for a 40-hour week`}
+        name="bike"
+        label="Bike"
+        placeholder="Make and model"
+        leadingIcon={<Bike />}
+        required
+        error={errors.bike}
+        hint="e.g. Surly Long Haul Trucker, 2019"
+        onValueChange={clear("bike")}
       />
-    </div>
+      <Textarea name="notes" label="What needs doing?" placeholder="Gears skip on the small cog, front brake squeals." maxLength={280} minRows={2} />
+      <div className="flex justify-end gap-2">
+        <Button type="reset" variant="ghost">
+          Clear
+        </Button>
+        <Button type="submit">Book service</Button>
+      </div>
+      <p role="status" className="text-label text-ink-muted empty:hidden">
+        {booked ? `Booked: ${booked.bike} for ${booked.name}. We’ll email ${booked.email} with a drop-off time.` : ""}
+      </p>
+    </form>
   );
 }
 ```
@@ -79,6 +125,7 @@ export interface InputProps extends Omit<ComponentProps<"input">, "size" | "pref
   validation?: InputValidation;
   /** Outline: surface with a 1 px border. Filled: a grey well that turns white on focus. */
   variant?: InputVariant;
+  /** 32, 36 or 40 px tall. */
   size?: InputSize;
   /** Icon at the start, sized for you (16 px up to md, 20 px from lg). */
   leadingIcon?: ReactNode;
@@ -93,8 +140,22 @@ export interface InputProps extends Omit<ComponentProps<"input">, "size" | "pref
   onClear?: () => void;
   /** Called with the text on every change, and with "" on clear. */
   onValueChange?: (value: string) => void;
+  /** The words it says; see `inputLabels`. */
+  labels?: Partial<InputLabels>;
   /** Class for the wrapper that holds the label, the field and the message. */
   className?: string;
+}
+```
+
+### Also exported
+
+```ts
+/** The words Input says, in English by default. */
+const inputLabels = {
+  /** The clear button's name. */
+  clear: "Clear",
+  /** Read with the field when `validation` is "success". */
+  valid: "Valid",
 }
 ```
 
@@ -106,6 +167,8 @@ export type InputSize = "sm" | "md" | "lg" | "xl";
 export type InputVariant = "outline" | "filled";
 
 export type InputValidation = "none" | "error" | "success";
+
+export type InputLabels = typeof inputLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/input.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/text-entry/input` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/text-entry/input. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/input.tsx`.

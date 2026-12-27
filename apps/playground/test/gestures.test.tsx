@@ -5,7 +5,6 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { describe, expect, it, vi } from "vitest";
 import {
-  ActionBar,
   BloomMenu,
   BounceNav,
   Dock,
@@ -21,7 +20,7 @@ import {
   PullToRefresh,
   SwipeActions,
   SwipeActionsRow,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -164,46 +163,6 @@ describe("Dynamic island", () => {
       </DynamicIsland>,
     );
     expect(screen.queryByRole("status")).toBeNull();
-  });
-});
-
-describe("Action bar", () => {
-  const items = [
-    { id: "reply", label: "Reply", icon: <i />, shortcut: ["R"] },
-    { id: "forward", label: "Forward", icon: <i />, disabled: true },
-    { id: "archive", label: "Archive", icon: <i /> },
-  ];
-
-  it("is a toolbar with one tab stop, arrow keys between buttons, and names that never hide", async () => {
-    const onAction = vi.fn();
-    const { container } = still(<ActionBar aria-label="Email actions" items={items} onAction={onAction} />);
-    const bar = screen.getByRole("toolbar", { name: "Email actions" });
-    const [reply, forward, archive] = within(bar).getAllByRole("button");
-    expect([reply, forward, archive].map((b) => b!.getAttribute("tabindex"))).toEqual(["0", "-1", "-1"]);
-    expect(reply!.getAttribute("aria-keyshortcuts")).toBe("R");
-    expect(screen.getByRole("button", { name: /Archive/ })).toBe(archive);
-    act(() => reply!.focus());
-    await key(reply!, "ArrowRight");
-    expect(document.activeElement).toBe(archive);
-    await key(archive!, "Home");
-    expect(document.activeElement).toBe(reply);
-    await click(archive!);
-    expect(onAction).toHaveBeenCalledWith(expect.objectContaining({ id: "archive" }));
-    expect(await violations(container)).toEqual([]);
-  });
-
-  it("folds on Escape, controlled or not", async () => {
-    const onExpandedChange = vi.fn();
-    still(<ActionBar aria-label="Email actions" items={items} defaultExpanded onExpandedChange={onExpandedChange} />);
-    const reply = screen.getAllByRole("button")[0]!;
-    await key(reply, "Escape");
-    expect(onExpandedChange).toHaveBeenLastCalledWith(false);
-  });
-
-  it("marks the active action with aria-pressed only when there is one", () => {
-    still(<ActionBar aria-label="View" items={items} activeId="archive" />);
-    const buttons = screen.getAllByRole("button");
-    expect(buttons.map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "false", "true"]);
   });
 });
 

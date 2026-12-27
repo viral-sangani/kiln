@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from beUI (MIT)
 A scroll area that reloads its content when pulled down from the top, with a Refresh button for keyboards.
 
 ```tsx
-import { PullToRefresh } from "@kiln/ui/glass";
+import { PullToRefresh } from "@kilnui/react/glass";
 ```
 
 Search words: pull down refresh, reload feed, refresh control, overscroll, mobile refresh, spinner.
@@ -13,26 +13,25 @@ Search words: pull down refresh, reload feed, refresh control, overscroll, mobil
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { Avatar } from "@kiln/ui/glass";
-import { PullToRefresh } from "@kiln/ui/glass";
+import { Avatar, PullToRefresh } from "@kilnui/react/glass";
 
-/* Pull to refresh: a feed in a fixed-height scroller. Pull down from the top, or use the Refresh button. */
+/* Pull to refresh: the bakery's order feed on a phone. Pull down from the top, or use the Refresh button. */
 const FEED = [
-  { id: "f1", who: "Maya Chen", what: "published Release notes 4.2", when: "2 min ago" },
-  { id: "f2", who: "Tom Alvarez", what: "commented on Pricing page copy", when: "18 min ago" },
-  { id: "f3", who: "Sara Kim", what: "closed 6 issues in Mobile", when: "1 h ago" },
-  { id: "f4", who: "Dev Patel", what: "invited 2 people to Design", when: "3 h ago" },
-  { id: "f5", who: "Noor Haddad", what: "uploaded Brand kit v3", when: "Yesterday" },
+  { id: "f1", who: "Ruth Abbott", what: "ordered two dark rye for Saturday", when: "2 min ago" },
+  { id: "f2", who: "Owen Pritchard", what: "paused his weekly loaf", when: "18 min ago" },
+  { id: "f3", who: "The Corner Café", what: "added twelve sourdough for Monday", when: "1 h ago" },
+  { id: "f4", who: "Priya Sharma", what: "asked about the spelt loaf", when: "3 h ago" },
+  { id: "f5", who: "Frank Elliott", what: "left a phone order: one white, well done", when: "Yesterday" },
 ];
 
 const INCOMING = [
-  { who: "Ines Duarte", what: "merged Faster image uploads" },
-  { who: "Leo Brandt", what: "started a poll in General" },
-  { who: "Hana Sato", what: "shared Q1 roadmap" },
+  { who: "Aisha Khan", what: "ordered a birthday cake for Friday" },
+  { who: "Joe Marsh", what: "paid for six cinnamon knots" },
+  { who: "Miriam Tate", what: "added a dark rye to her order" },
 ];
 
 export default function PullToRefreshDemo() {
@@ -47,7 +46,7 @@ export default function PullToRefreshDemo() {
   };
 
   return (
-    <PullToRefresh onRefresh={refresh} aria-label="Team activity" className="h-80 w-full max-w-sm rounded-panel shadow-resting">
+    <PullToRefresh onRefresh={refresh} aria-label="Latest orders" className="h-80 w-full max-w-sm rounded-panel shadow-resting">
       <ul className="divide-y divide-line-soft">
         {items.map((item) => (
           <li key={item.id} className="flex items-center gap-3 px-4 py-3">
@@ -71,7 +70,7 @@ export default function PullToRefreshDemo() {
 A scroll area that refreshes when pulled down from the top, as a mobile feed does. Works with touch, a mouse or a
 pen, and a Refresh button appears on keyboard focus.
 
-`PullToRefresh(props: PullToRefreshProps)`. Defaults: `refreshing = false`, `disabled = false`, `threshold = 72`, `maxPull = 128`, `holdDistance = 56`, `pullingLabel = "Pull to refresh"`, `releaseLabel = "Release to refresh"`, `refreshingLabel = "Refreshing"`, `doneLabel = "Up to date"`, `refreshLabel = "Refresh"`, `"aria-label" = "Refreshable content"`, `className = ""`.
+`PullToRefresh(props: PullToRefreshProps)`. Defaults: `refreshing = false`, `disabled = false`, `threshold = 72`, `maxPull = 128`, `holdDistance = 56`, `className = ""`.
 
 ```ts
 export interface PullToRefreshProps extends NativeSection {
@@ -89,20 +88,30 @@ export interface PullToRefreshProps extends NativeSection {
   maxPull?: number;
   /** How far the content stays down while refreshing, in px. Default 56. */
   holdDistance?: number;
-  /** Text under the ring while pulling short of the threshold. Default "Pull to refresh". */
-  pullingLabel?: string;
-  /** Text once past the threshold. Default "Release to refresh". */
-  releaseLabel?: string;
-  /** Text while refreshing, also announced to screen readers. Default "Refreshing". */
-  refreshingLabel?: string;
-  /** Announced when a refresh ends. Default "Up to date". */
-  doneLabel?: string;
-  /** The keyboard button's text, shown when it has focus. Default "Refresh". */
-  refreshLabel?: string;
-  /** Names the scrolling region. Default "Refreshable content". */
-  "aria-label"?: string;
+  /** Replace any built-in word, e.g. `{ pulling: "Zum Aktualisieren ziehen" }`. */
+  labels?: Partial<PullToRefreshLabels>;
   /** Called as the gesture moves through idle, pulling, ready and refreshing, e.g. to vibrate on "ready". */
   onStatusChange?: (status: PullToRefreshStatus) => void;
+}
+```
+
+### Also exported
+
+```ts
+/** Every word the area shows or reads out. */
+const pullToRefreshLabels = {
+  /** Under the ring while pulling short of the threshold. */
+  pulling: "Pull to refresh",
+  /** Once past the threshold. */
+  release: "Release to refresh",
+  /** While refreshing, also read out. */
+  refreshing: "Refreshing",
+  /** Read out when a refresh ends. */
+  done: "Up to date",
+  /** The keyboard button, shown when it has focus. */
+  refresh: "Refresh",
+  /** Names the scrolling region, unless `aria-label` does. */
+  region: "Refreshable content",
 }
 ```
 
@@ -110,6 +119,8 @@ export interface PullToRefreshProps extends NativeSection {
 
 ```ts
 export type PullToRefreshStatus = "idle" | "pulling" | "ready" | "refreshing";
+
+export type PullToRefreshLabels = typeof pullToRefreshLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/pull-to-refresh.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/feedback/pull-to-refresh` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/feedback/pull-to-refresh. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/pull-to-refresh.tsx`.

@@ -12,9 +12,11 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, type AnimationPlaybackControls } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
-import { MicroActionsRoll, microActionsEaseIn, microActionsSpring, microActionsTap, useMicroActionsAnnounce, useMicroActionsTask } from "../../../../core/micro-actions.js";
+import { MicroActionsRoll, microActionsEaseIn, microActionsSpring, microActionsTap, useMicroActionsAnnounce, useMicroActionsTask, type MicroActionsTaskPhase } from "../../../../core/micro-actions.js";
 
 export type RefreshButtonSize = "sm" | "md" | "lg";
+/** Ready, working, or showing that it worked. */
+export type RefreshButtonStatus = MicroActionsTaskPhase;
 export type RefreshButtonVariant = "outline" | "ghost";
 
 type NativeButton = Omit<ComponentProps<"button">, "children" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd">;
@@ -31,6 +33,11 @@ export interface RefreshButtonProps extends NativeButton {
   /** Outline for a button on its own, ghost for a toolbar. */
   variant?: RefreshButtonVariant;
   /** 32, 36 or 40 px tall. */
+  /** The phase, when the parent controls it: "busy" while its own request runs, "done" when it worked, "idle" again
+   *  when it failed. Without it the button runs its own round from `onRefresh`. */
+  status?: RefreshButtonStatus;
+  /** Called with each phase the button moves to. */
+  onStatusChange?: (status: RefreshButtonStatus) => void;
   size?: RefreshButtonSize;
 }
 
@@ -81,6 +88,8 @@ export function RefreshButton({
   updatedLabel = "Updated",
   variant = "outline",
   size = "md",
+  status,
+  onStatusChange,
   type = "button",
   disabled,
   onClick,
@@ -88,8 +97,9 @@ export function RefreshButton({
   ...rest
 }: RefreshButtonProps) {
   const reduce = useReduceMotion();
-  const { phase, run } = useMicroActionsTask({ minBusy: REFRESHING_MS, doneFor: UPDATED_MS });
   const [said, say] = useMicroActionsAnnounce();
+  const { phase, run } = useMicroActionsTask({ minBusy: REFRESHING_MS, doneFor: UPDATED_MS, status, onStatusChange, onDone: () => say(updatedLabel) });
+
   const [settling, setSettling] = useState(false);
   const settlingNow = useRef(false);
   const rotate = useMotionValue(0);
@@ -145,7 +155,7 @@ export function RefreshButton({
         onClick={(event) => {
           onClick?.(event);
           if (event.defaultPrevented || phase !== "idle") return;
-          void run(onRefresh, settle).then((ok) => ok && say(updatedLabel));
+          void run(onRefresh, settle);
         }}
         className={`relative isolate inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-full font-medium transition-[background-color,box-shadow,color,opacity] duration-200 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-ink before:opacity-0 before:transition-opacity before:duration-150 disabled:pointer-events-none disabled:opacity-[0.45] ${focusRing} ${SIZES[size]} ${
           phase === "idle" ? look.rest : phase === "done" ? look.done : look.busy
@@ -204,7 +214,7 @@ export function RefreshButton({
             )}
           </AnimatePresence>
         </span>
-        <MicroActionsRoll text={word} reduce={reduce} speak />
+        <MicroActionsRoll text={word} reserve={[label, refreshingLabel, updatedLabel]} reduce={reduce} speak />
       </motion.button>
       <span className="sr-only" role="status" aria-live="polite">
         {said}

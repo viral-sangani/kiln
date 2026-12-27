@@ -19,7 +19,6 @@ import {
   offset,
   shift,
   useClick,
-  useDismiss,
   useFloating,
   useFocus,
   useHover,
@@ -29,9 +28,11 @@ import {
   type Placement,
   type ReferenceType,
   type UseInteractionsReturn,
+  useFloatingNodeId,
 } from "@floating-ui/react";
 import { easings, springs } from "./motion.js";
 import { claimEscape, useLayerHost, type LayerHost } from "./layer.js";
+import { useLayerDismiss } from "./layer-dismiss.js";
 import { useControllableState } from "./state.js";
 
 /**
@@ -217,7 +218,10 @@ export interface AgentPreviewState {
  */
 export function useAgentPreview({ placement = "top", delay = 150 }: { placement?: Placement; delay?: number } = {}): AgentPreviewState {
   const [open, setOpen] = useState(false);
+  // A node in the tree of the layer around it (core/layer-tree.tsx), so a popover holding this one counts it as inside.
+  const layerNode = useFloatingNodeId();
   const { refs, floatingStyles, context } = useFloating({
+    nodeId: layerNode,
     open,
     onOpenChange: (next, event, reason) => {
       claimEscape(event, reason);
@@ -231,7 +235,7 @@ export function useAgentPreview({ placement = "top", delay = 150 }: { placement?
   const focus = useFocus(context);
   // A tap opens it on touch screens, where there is no hover; the mouse already has hover.
   const click = useClick(context, { ignoreMouse: true, toggle: false });
-  const dismiss = useDismiss(context);
+  const dismiss = useLayerDismiss(context);
   const role = useRole(context, { role: "tooltip" });
   const { getReferenceProps, getFloatingProps } = useInteractions([hover, focus, click, dismiss, role]);
   const host = useLayerHost(refs.domReference as RefObject<Element | null>, open);

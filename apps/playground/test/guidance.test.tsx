@@ -1,4 +1,4 @@
-// The guidance family opened, driven by the keyboard and checked with axe: Morph dialog, Morph popover, Feedback
+// The guidance family opened, driven by the keyboard and checked with axe: Feedback
 // widget, Cookie consent, Onboarding checklist, Usage meter, Stepper, Timeline scrubber, Announcement bar and
 // Countdown. Reduced motion throughout, so every move lands at once.
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -14,16 +14,13 @@ import {
   cookieConsentRead,
   Countdown,
   FeedbackWidget,
-  Input,
-  MorphDialog,
-  MorphPopover,
   OnboardingChecklist,
   Stepper,
   TimelineScrubber,
   UsageMeter,
   type CookieConsentValue,
   type OnboardingChecklistStep,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (node: ReactNode) => render(<MotionConfig reducedMotion="always">{node}</MotionConfig>);
@@ -49,152 +46,6 @@ afterEach(() => {
   window.localStorage.clear();
   vi.useRealTimers();
   vi.restoreAllMocks();
-});
-
-describe("MorphDialog", () => {
-  function PlanDialog({ onViewChange }: { onViewChange?: (view: string) => void }) {
-    return (
-      <MorphDialog trigger={<Button>Change plan</Button>} defaultView="plans" onViewChange={onViewChange}>
-        {({ view, setView, close }) =>
-          view === "plans" ? (
-            <div className="grid gap-3">
-              <h2 className="pr-10">Choose a plan</h2>
-              <Button onClick={() => setView("confirm")}>Continue with Team</Button>
-            </div>
-          ) : (
-            <div className="grid gap-3">
-              <h2 className="pr-10">Confirm the change</h2>
-              <Button variant="secondary" onClick={() => setView("plans")}>
-                Back
-              </Button>
-              <Button onClick={close}>Confirm</Button>
-            </div>
-          )
-        }
-      </MorphDialog>
-    );
-  }
-
-  it("opens from its trigger, named by the view's heading, with focus on its first control, and passes axe", async () => {
-    still(<PlanDialog />);
-    const trigger = screen.getByRole("button", { name: "Change plan" });
-    expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
-    await click(trigger);
-    const dialog = screen.getByRole("dialog", { name: "Choose a plan" });
-    expect(dialog.getAttribute("aria-modal")).toBe("true");
-    expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Continue with Team" })));
-    expect(await violations()).toEqual([]);
-  });
-
-  it("moves between views, renaming itself and handing focus to the new view, then closes on Escape", async () => {
-    const onViewChange = vi.fn();
-    still(<PlanDialog onViewChange={onViewChange} />);
-    const trigger = screen.getByRole("button", { name: "Change plan" });
-    trigger.focus();
-    await click(trigger);
-    await click(screen.getByRole("button", { name: "Continue with Team" }));
-    expect(onViewChange).toHaveBeenLastCalledWith("confirm");
-    const dialog = await screen.findByRole("dialog", { name: "Confirm the change" });
-    await waitFor(() => expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Back" })));
-    expect(await violations()).toEqual([]);
-    await press("Escape");
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(document.activeElement).toBe(trigger);
-    // Each opening starts from the first view again.
-    await click(trigger);
-    expect(screen.getByRole("dialog", { name: "Choose a plan" })).toBeTruthy();
-  });
-
-  it("follows a controlled open and view, and reports the close button", async () => {
-    const onOpenChange = vi.fn();
-    function Controlled() {
-      const [open, setOpen] = useState(true);
-      return (
-        <MorphDialog
-          open={open}
-          onOpenChange={(next) => {
-            onOpenChange(next);
-            setOpen(next);
-          }}
-          view="done"
-          closeLabel="Close"
-        >
-          {({ view }) => <h2 className="pr-10">{view === "done" ? "Plan changed" : "Choose a plan"}</h2>}
-        </MorphDialog>
-      );
-    }
-    still(<Controlled />);
-    const dialog = screen.getByRole("dialog", { name: "Plan changed" });
-    await click(within(dialog).getByRole("button", { name: "Close" }));
-    expect(onOpenChange).toHaveBeenLastCalledWith(false);
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  });
-});
-
-describe("MorphPopover", () => {
-  function Share(props: { open?: boolean; onOpenChange?: (open: boolean) => void }) {
-    return (
-      <MorphPopover {...props} title="Share board" width={320} trigger={<Button>Share</Button>}>
-        {({ close }) => (
-          <div className="grid gap-3">
-            <Input label="Invite by email" placeholder="name@company.com" />
-            <Button onClick={close}>Send invite</Button>
-          </div>
-        )}
-      </MorphPopover>
-    );
-  }
-
-  it("opens a non-modal dialog named by its title, focuses the first field, and passes axe", async () => {
-    still(<Share />);
-    const trigger = screen.getByRole("button", { name: "Share" });
-    expect(trigger.getAttribute("aria-expanded")).toBe("false");
-    await click(trigger);
-    const dialog = screen.getByRole("dialog", { name: "Share board" });
-    expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    expect(trigger.getAttribute("aria-controls")).toBe(dialog.id);
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Invite by email" })));
-    expect(await violations()).toEqual([]);
-  });
-
-  it("closes on Escape and from its own close, handing focus back to the trigger", async () => {
-    still(<Share />);
-    const trigger = screen.getByRole("button", { name: "Share" });
-    trigger.focus();
-    await click(trigger);
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Invite by email" })));
-    await press("Escape");
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    await waitFor(() => expect(document.activeElement).toBe(trigger));
-    await click(trigger);
-    await click(screen.getByRole("button", { name: "Send invite" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  });
-
-  it("follows a controlled open", async () => {
-    const onOpenChange = vi.fn();
-    function Controlled() {
-      const [open, setOpen] = useState(false);
-      return (
-        <>
-          <Share
-            open={open}
-            onOpenChange={(next) => {
-              onOpenChange(next);
-              setOpen(next);
-            }}
-          />
-          <Button onClick={() => setOpen(true)}>Open from outside</Button>
-        </>
-      );
-    }
-    still(<Controlled />);
-    await click(screen.getByRole("button", { name: "Open from outside" }));
-    expect(screen.getByRole("dialog", { name: "Share board" })).toBeTruthy();
-    await click(screen.getByRole("button", { name: "Share" }));
-    expect(onOpenChange).toHaveBeenLastCalledWith(false);
-  });
 });
 
 describe("FeedbackWidget", () => {

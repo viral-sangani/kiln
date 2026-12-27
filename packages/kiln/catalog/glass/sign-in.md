@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A sign-in page with email and password, Remember me, Forgot password, provider buttons and an art panel beside the form.
 
 ```tsx
-import { SignIn } from "@kiln/ui/glass/blocks";
+import { SignIn } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: login, log in, auth, authentication, login form, sign in page, SSO.
@@ -13,23 +13,23 @@ Search words: login, log in, auth, authentication, login form, sign in page, SSO
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button } from "@kiln/ui/glass";
+import { Button } from "@kilnui/react/glass";
 import { useState } from "react";
-import { SignIn, type SignInProvider } from "@kiln/ui/glass/blocks";
+import { SignIn, type SignInProvider } from "@kilnui/react/glass/blocks";
 import { Building2, Feather, Fingerprint } from "lucide-react";
 
 const authPause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-function FieldnoteBrand() {
+function MarlowBrand() {
   return (
     <>
       <span aria-hidden className="grid size-7 place-items-center rounded-chip bg-contrast text-on-contrast">
         <Feather size={15} strokeWidth={2} />
       </span>
-      Fieldnote
+      Marlow
     </>
   );
 }
@@ -58,11 +58,11 @@ export default function SignInDemo() {
     <SignIn
       layout="split"
       headingLevel={3}
-      title="Sign in to Fieldnote"
+      title="Sign in to Marlow"
       description="Welcome back. Enter your details to continue."
-      brand={<FieldnoteBrand />}
+      brand={<MarlowBrand />}
       action={
-        <a href="#sign-up" className="rounded-chip text-label font-medium text-ink-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">
+        <a href="#sign-up" className="inline-flex min-h-6 items-center rounded-chip text-label font-medium text-ink-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">
           Create account
         </a>
       }
@@ -70,8 +70,8 @@ export default function SignInDemo() {
       forgotPasswordHref="#reset"
       artCaption={
         <>
-          <p className="text-pretty">“We moved our whole research team over in an afternoon. Notes, tags and all.”</p>
-          <p className="mt-2 text-caption text-ink-muted">Jonah Weiss, Head of research at Northwind</p>
+          <p className="text-pretty">“Month-end used to take a whole weekend. Now the books close before Monday’s delivery comes in.”</p>
+          <p className="mt-2 text-caption text-ink-muted">Jonah Weiss, owner of Tern Hardware</p>
         </>
       }
       onSubmit={async ({ email, password }) => {
@@ -135,6 +135,8 @@ export interface SignInProps extends Omit<ComponentProps<"section">, "title" | "
   footer?: ReactNode;
   /** The submit button's label (default "Sign in"). */
   submitLabel?: string;
+  /** The words it writes itself, e.g. `{ email: "E-Mail", forgotPassword: "Passwort vergessen?" }`. See `SignInLabels`. */
+  labels?: Partial<SignInLabels>;
   /** Classes for the outer section. */
   className?: string;
 }
@@ -160,6 +162,41 @@ export interface SignInValues {
 }
 
 export type SignInLayout = "card" | "split";
+
+/** Every word Sign in writes itself, for translation. The sign-in blocks share these keys. */
+export interface SignInLabels {
+  // Fields
+  /** The email field's label: "Email". */
+  email: string;
+  /** The email field's placeholder: "name@company.com". */
+  emailPlaceholder: string;
+  /** The password field's label: "Password". */
+  password: string;
+  /** The password field's placeholder: "Your password". */
+  passwordPlaceholder: string;
+  /** The box under the password: "Remember me". */
+  rememberMe: string;
+  /** The reset link: "Forgot password?". */
+  forgotPassword: string;
+  // Messages
+  /** The email field is empty: "Enter your email address.". */
+  emailRequired: string;
+  /** The email field doesn't hold an address: "Enter a valid email address, like name@example.com.". */
+  emailInvalid: string;
+  /** The password field is empty: "Enter your password.". */
+  passwordRequired: string;
+  /** The form error when `onSubmit` rejects without a message: "Something went wrong. Try again.". */
+  unknownError: string;
+  /** Announced while the form is sent: "Signing in…". */
+  signingIn: string;
+  // Providers
+  /** The line above the providers: "Or sign in with". */
+  orSignInWith: string;
+  /** A provider button's name; `{provider}` is its name: "Continue with {provider}". */
+  continueWith: string;
+  /** The password field's own words: its eye button, "Show password". */
+  passwordInput: Partial<PasswordInputLabels>;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/sign-in.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/sign-in` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/sign-in. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/sign-in.tsx`.

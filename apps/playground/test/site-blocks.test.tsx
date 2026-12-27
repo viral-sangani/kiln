@@ -1,22 +1,22 @@
-// The site blocks ported from Arc: Site header, Site footer, Hero section, Page header, CTA section and Contact section.
-// Each one's behaviour (panels and keys, tabs, condensing, dismissing, forms, channels), with axe on the states the
+// The site blocks ported from Arc: Site header, Site footer, Hero section, Page header and Contact section.
+// Each one's behaviour (panels and keys, tabs, condensing, forms, channels), with axe on the states the
 // demos never reach.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import { useState, type MouseEvent, type ReactNode } from "react";
+import { createRef, type MouseEvent, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ContactSection,
-  CtaSection,
   HeroSection,
   HeroSectionWindow,
   PageHeader,
   SiteFooter,
   SiteHeader,
   type ContactSectionChannel,
+  type ContactSectionLabels,
   type SiteFooterColumn,
   type SiteHeaderItem,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { violations } from "./axe";
 
 function mount(ui: ReactNode) {
@@ -75,6 +75,23 @@ function header(props: Partial<Parameters<typeof SiteHeader>[0]> = {}) {
 }
 
 describe("Site header", () => {
+  it("hands its root to a caller's ref and still knows a press inside it from one outside", async () => {
+    const ref = createRef<HTMLElement>();
+    const { container } = header({ ref, id: "top" });
+    expect(ref.current).toBe(container.querySelector("header#top"));
+    const product = screen.getByRole("button", { name: "Product" });
+    await click(product);
+    const panel = screen.getByRole("region", { name: "Product" });
+    await act(async () => {
+      fireEvent.pointerDown(panel);
+    });
+    expect(product.getAttribute("aria-expanded")).toBe("true");
+    await act(async () => {
+      fireEvent.pointerDown(document.body);
+    });
+    expect(product.getAttribute("aria-expanded")).toBe("false");
+  });
+
   it("opens a panel on click, follows ← and → across items, and Escape closes it back onto the trigger", async () => {
     const { container } = header();
     const product = screen.getByRole("button", { name: "Product" });
@@ -210,6 +227,17 @@ const COLUMNS: SiteFooterColumn[] = [
 ];
 
 describe("Site footer", () => {
+  it("writes the year it is given, and never reads the clock for one", () => {
+    const now = vi.spyOn(Date.prototype, "getFullYear");
+    const { unmount } = mount(<SiteFooter brand={{ name: "Fieldnote" }} columns={COLUMNS} onNavigate={stay} />);
+    expect(now).not.toHaveBeenCalled();
+    expect(shows("© Fieldnote")).toBe(true);
+    unmount();
+    mount(<SiteFooter brand={{ name: "Fieldnote" }} columns={COLUMNS} year={2026} onNavigate={stay} />);
+    expect(shows("© 2026 Fieldnote")).toBe(true);
+    now.mockRestore();
+  });
+
   it("checks the newsletter address, then confirms it", async () => {
     const onSubscribe = vi.fn(() => Promise.resolve());
     const { container } = mount(
@@ -400,62 +428,6 @@ describe("Page header", () => {
   });
 });
 
-/* CTA section ------------------------------------------------------------------------------------ */
-
-describe("CTA section", () => {
-  it("centred, it is the CTA banner with its fine print", async () => {
-    const { container } = mount(<CtaSection title="Start planning in minutes" primaryAction={{ label: "Start free trial" }} note="No credit card required" />);
-    expect(screen.getByRole("heading", { level: 2, name: "Start planning in minutes" })).toBeTruthy();
-    expect(screen.getByText("No credit card required")).toBeTruthy();
-    expect(await violations(container)).toEqual([]);
-  });
-
-  it("the banner dismisses itself when uncontrolled", async () => {
-    const onOpenChange = vi.fn();
-    mount(<CtaSection variant="banner" dismissible title="Automations are here" primaryAction={{ label: "See how it works" }} onOpenChange={onOpenChange} />);
-    await click(screen.getByRole("button", { name: "Dismiss" }));
-    await settle();
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-    expect(screen.queryByRole("heading", { name: "Automations are here" })).toBeNull();
-  });
-
-  it("the banner asks to close when controlled, and comes back when reopened", async () => {
-    function Controlled() {
-      const [open, setOpen] = useState(true);
-      return (
-        <>
-          <CtaSection variant="banner" dismissible dismissLabel="Hide the announcement" open={open} onOpenChange={setOpen} title="Automations are here" primaryAction={{ label: "See how it works" }} />
-          <button type="button" onClick={() => setOpen(true)}>
-            Show it again
-          </button>
-        </>
-      );
-    }
-    const { container } = mount(<Controlled />);
-    expect(await violations(container)).toEqual([]);
-    await click(screen.getByRole("button", { name: "Hide the announcement" }));
-    await settle();
-    expect(screen.queryByRole("heading", { name: "Automations are here" })).toBeNull();
-    await click(screen.getByRole("button", { name: "Show it again" }));
-    await settle();
-    expect(screen.getByRole("heading", { name: "Automations are here" })).toBeTruthy();
-
-    // Held open by its owner, the dismiss button only asks.
-    const onOpenChange = vi.fn();
-    mount(<CtaSection variant="banner" dismissible open onOpenChange={onOpenChange} title="Held open" primaryAction={{ label: "Go" }} />);
-    await click(screen.getAllByRole("button", { name: "Dismiss" })[0]!);
-    await settle();
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-    expect(screen.getByRole("heading", { name: "Held open" })).toBeTruthy();
-  });
-
-  it("split, it lists its points and stays axe clean", async () => {
-    const { container } = mount(<CtaSection variant="split" title="Your team, set up before lunch" points={["Import in one step", "Cancel anytime"]} primaryAction={{ label: "Start free trial" }} secondaryAction={{ label: "Talk to sales" }} />);
-    expect(within(screen.getByRole("list")).getAllByRole("listitem")).toHaveLength(2);
-    expect(await violations(container)).toEqual([]);
-  });
-});
-
 /* Contact section -------------------------------------------------------------------------------- */
 
 const CHANNELS: ContactSectionChannel[] = [
@@ -575,5 +547,173 @@ describe("Contact section", () => {
     expect(tokyo!.textContent).toContain("Closed now");
     expect(screen.getByRole("button", { name: "Copy the Tokyo address" })).toBeTruthy();
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("takes every word through labels: the form, its messages, the thanks and the offices", async () => {
+    const labels: ContactSectionLabels = {
+      form: "Kontaktformular",
+      name: "Ihr Name",
+      email: "Ihre E-Mail",
+      topic: "Thema",
+      message: "Nachricht",
+      send: "Nachricht senden",
+      nameRequired: "Geben Sie Ihren Namen ein",
+      emailRequired: "Geben Sie Ihre E-Mail ein",
+      emailInvalid: "Eine Adresse wie name@beispiel.de",
+      messageRequired: "Wie können wir helfen?",
+      messageTooShort: "Etwas mehr bitte, mindestens {count} Zeichen",
+      sendFailed: "Nicht gesendet. Prüfen Sie die Verbindung.",
+      thanks: "Danke, {name}",
+      onItsWay: "Unterwegs. Wir antworten an {email}.",
+      sendAnother: "Noch eine Nachricht",
+      copyDetail: "{label} kopieren",
+      localTime: "Ortszeit",
+      checkingHours: "Öffnungszeiten werden geprüft",
+      openUntil: (time) => `Geöffnet bis ${time}`,
+      closedNow: "Jetzt geschlossen",
+      copyAddress: "Adresse kopieren",
+      copyOfficeAddress: "Adresse in {city} kopieren",
+      copyButton: { copy: "Kopieren" },
+      textarea: { used: "Zeichen belegt" },
+    };
+    const onSubmit = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue(undefined);
+    const { container, unmount } = mount(
+      <ContactSection title="Schreiben Sie uns" topics={["Vertrieb", "Hilfe"]} details={[{ label: "hallo@fieldnote.example", copyValue: "hallo@fieldnote.example" }]} onSubmit={onSubmit} labels={labels} />,
+    );
+    expect(screen.getByRole("form", { name: "Kontaktformular" })).toBeTruthy();
+    expect(screen.getByRole("radiogroup", { name: "Thema" })).toBeTruthy();
+    expect(shows("Thema")).toBe(true);
+    expect(screen.getByRole("button", { name: "hallo@fieldnote.example kopieren" })).toBeTruthy();
+    expect(container.textContent).toContain("Zeichen belegt");
+    await click(screen.getByRole("button", { name: "Nachricht senden" }));
+    for (const message of ["Geben Sie Ihren Namen ein", "Geben Sie Ihre E-Mail ein", "Wie können wir helfen?"]) expect(shows(message)).toBe(true);
+    await act(async () => {
+      fireEvent.change(screen.getByRole("textbox", { name: "Ihr Name" }), { target: { value: "Ada Park" } });
+      fireEvent.change(screen.getByRole("textbox", { name: "Ihre E-Mail" }), { target: { value: "ada@" } });
+      fireEvent.change(screen.getByRole("textbox", { name: "Nachricht" }), { target: { value: "Zu kurz" } });
+    });
+    expect(shows("Eine Adresse wie name@beispiel.de")).toBe(true);
+    expect(shows("Etwas mehr bitte, mindestens 20 Zeichen")).toBe(true);
+    await act(async () => {
+      fireEvent.change(screen.getByRole("textbox", { name: "Ihre E-Mail" }), { target: { value: "ada@example.com" } });
+      fireEvent.change(screen.getByRole("textbox", { name: "Nachricht" }), { target: { value: "Der Kalender synchronisiert seit Freitag nicht." } });
+    });
+    await click(screen.getByRole("button", { name: "Nachricht senden" }));
+    await settle();
+    expect(screen.getByRole("alert").textContent).toBe("Nicht gesendet. Prüfen Sie die Verbindung.");
+    await click(screen.getByRole("button", { name: "Nachricht senden" }));
+    await settle();
+    expect(screen.getByRole("heading", { name: "Danke, Ada" })).toBeTruthy();
+    expect(screen.getByText("Unterwegs. Wir antworten an ada@example.com.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Noch eine Nachricht" })).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+    unmount();
+
+    const offices = mount(
+      <ContactSection
+        variant="offices"
+        title="Besuchen Sie uns"
+        locale="de-DE"
+        now={new Date("2026-12-14T17:30:00Z")}
+        offices={[
+          { city: "Portland", timeZone: "America/Los_Angeles", address: ["410 Alder Street"] },
+          { city: "Tokio", timeZone: "Asia/Tokyo", address: ["1-2-3 Jingumae"] },
+        ]}
+        labels={labels}
+      />,
+    );
+    await settle();
+    const [portland, tokyo] = screen.getAllByRole("listitem");
+    expect(portland!.textContent).toContain("Ortszeit");
+    expect(portland!.textContent).toContain("Geöffnet bis 18 Uhr");
+    expect(tokyo!.textContent).toContain("Jetzt geschlossen");
+    expect(within(tokyo!).getByRole("button", { name: "Adresse in Tokio kopieren" }).textContent).toContain("Adresse kopieren");
+    expect(await violations(offices.container)).toEqual([]);
+  });
+});
+
+/** Each label as ⟨key⟩, with the slots of the ones that hold a value, so a test sees which of its words show. */
+const mark = (keys: string[], slots: Record<string, string> = {}) => Object.fromEntries(keys.map((k) => [k, slots[k] ? `⟨${k} ${slots[k]}⟩` : `⟨${k}⟩`]));
+/** What a person reads or hears on the page: its text, and the names, tooltips and placeholders. */
+const heard = () =>
+  [document.body.textContent, ...Array.from(document.body.querySelectorAll("*"), (el) => ["aria-label", "title", "placeholder", "aria-valuetext"].map((a) => el.getAttribute(a) ?? "").join(" "))].join(" ");
+/** The keys whose word is nowhere on the page. */
+const unheard = (keys: string[]) => keys.filter((k) => !heard().includes(`⟨${k}`));
+
+describe("Site blocks in another language", () => {
+  it("Site header's menu button", async () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ width: 390, height: 64, top: 0, left: 0, right: 390, bottom: 64, x: 0, y: 0, toJSON: () => ({}) });
+    header({ labels: { openMenu: "⟨openMenu⟩", closeMenu: "⟨closeMenu⟩" } });
+    await click(screen.getByRole("button", { name: "⟨openMenu⟩" }));
+    expect(screen.getByRole("button", { name: "⟨closeMenu⟩" }).getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("Site header's arrow keys follow the writing direction", async () => {
+    const { container } = header();
+    container.setAttribute("dir", "rtl");
+    const product = screen.getByRole("button", { name: "Product" });
+    product.focus();
+    await press("ArrowLeft", product);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Resources" }));
+  });
+
+  it("Site footer, its links and its newsletter", async () => {
+    const keys = ["opensInNewTab", "externalIconLink", "email", "emailRequired", "emailInvalid", "subscribeFailed", "subscribed", "confirm", "social", "footer", "legal"];
+    const labels = mark(keys, { externalIconLink: "{label}", confirm: "{email}" });
+    const columns = [{ title: "Product", links: [{ label: "Docs", href: "#docs", external: true }] }];
+    const socials = [{ label: "GitHub", href: "#gh", external: true, icon: <svg /> }];
+    const onSubscribe = vi.fn(() => Promise.resolve());
+    const { unmount } = mount(<SiteFooter brand={{ name: "Fieldnote" }} columns={columns} socials={socials} legal={[{ label: "Privacy", href: "#p" }]} newsletter={{ onSubscribe }} onNavigate={stay} labels={labels} />);
+    expect(screen.getByRole("navigation", { name: "⟨footer⟩" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "⟨legal⟩" })).toBeTruthy();
+    expect(within(screen.getByRole("list", { name: "⟨social⟩" })).getByRole("link", { name: "⟨externalIconLink GitHub⟩" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /^Docs\s*⟨opensInNewTab⟩$/ })).toBeTruthy();
+    const input = screen.getByRole("textbox", { name: "⟨email⟩" });
+    await click(screen.getByRole("button", { name: "Subscribe" }));
+    expect(shows("⟨emailRequired⟩")).toBe(true);
+    await act(async () => {
+      fireEvent.change(input, { target: { value: "ada@" } });
+    });
+    expect(shows("⟨emailInvalid⟩")).toBe(true);
+    await act(async () => {
+      fireEvent.change(input, { target: { value: "ada@example.com" } });
+    });
+    await click(screen.getByRole("button", { name: "Subscribe" }));
+    await settle();
+    expect(screen.getByText("⟨confirm ada@example.com⟩", { selector: "[role=status]" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "⟨subscribed⟩" })).toBeTruthy();
+    unmount();
+    mount(<SiteFooter brand={{ name: "Fieldnote" }} newsletter={{ onSubscribe: () => Promise.reject(new Error("offline")) }} labels={labels} />);
+    await act(async () => {
+      fireEvent.change(screen.getByRole("textbox"), { target: { value: "ada@example.com" } });
+    });
+    await click(screen.getByRole("button", { name: "Subscribe" }));
+    await settle();
+    expect(shows("⟨subscribeFailed⟩")).toBe(true);
+  });
+
+  it("Hero section", () => {
+    mount(
+      <HeroSection
+        title="Plan the week"
+        primaryAction={{ label: "Docs", href: "#docs", external: true }}
+        install={{ command: "pnpm add @fieldnote/sdk" }}
+        logos={[{ name: "Kestrel" }]}
+        labels={{ opensInNewTab: "⟨opensInNewTab⟩", copyInstall: "⟨copyInstall⟩", customers: "⟨customers⟩" }}
+      />,
+    );
+    expect(screen.getByRole("link", { name: /^Docs\s*⟨opensInNewTab⟩$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "⟨copyInstall⟩" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "⟨customers⟩" })).toBeTruthy();
+  });
+
+  it("Page header, and its breadcrumbs' own words", () => {
+    const labels = mark(["backToTop", "moreActions", "content"], { backToTop: "{title}", content: "{title}" });
+    const crumbs = ["A", "B", "C", "D", "E", "F"].map((label) => ({ label, href: `#${label}` }));
+    pageHeader({ tabs: undefined, breadcrumbs: crumbs, labels, breadcrumbsLabels: { more: (n) => `⟨more ${n}⟩` } });
+    expect(screen.getByRole("button", { name: "⟨backToTop Checkout redesign⟩" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "⟨moreActions⟩" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "⟨content Checkout redesign⟩" })).toBeTruthy();
+    expect(unheard(["more"])).toEqual([]);
   });
 });

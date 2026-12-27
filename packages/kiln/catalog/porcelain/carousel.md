@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 A slideshow you can swipe, flick or step through, as a row of slides or a turning 3D cylinder, with dots and optional autoplay.
 
 ```tsx
-import { Carousel } from "@kiln/ui/porcelain";
+import { Carousel } from "@kilnui/react/porcelain";
 ```
 
 Search words: slider, slideshow, gallery, cover flow, cylinder, embla, swiper, image carousel.
@@ -15,7 +15,7 @@ Search words: slider, slideshow, gallery, cover flow, cylinder, embla, swiper, i
 ```tsx
 "use client";
 
-import { Carousel, SegmentedControl, type CarouselLayout } from "@kiln/ui/porcelain";
+import { Carousel, SegmentedControl, type CarouselLayout } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */
@@ -82,7 +82,7 @@ export default function CarouselDemo() {
 
 ### Carousel
 
-`Carousel(props: CarouselProps)`. Defaults: `layout = "row"`, `defaultIndex = 0`, `slideSize = "min(80cqw, 340px)"`, `itemSize = 180`, `visibleSlides = 5`, `curve = "concave"`, `slideLabel = defaultSlideLabel`, `autoplay = false`, `controls = true`, `className = ""`.
+`Carousel(props: CarouselProps)`. Defaults: `layout = "row"`, `defaultIndex = 0`, `slideSize = "min(80cqw, 340px)"`, `itemSize = 180`, `visibleSlides = 5`, `curve = "concave"`, `autoplay = false`, `controls = true`, `className = ""`.
 
 ```ts
 export interface CarouselProps extends NativeSection {
@@ -114,8 +114,27 @@ export interface CarouselProps extends NativeSection {
   autoplay?: boolean;
   /** The row of tabs and arrows under the slides. Keys, drags and swipes still work without it. */
   controls?: boolean;
+  /** Every word the carousel writes; `slide` fills in `{index}` and `{count}` unless `slideLabel` is given. */
+  labels?: Partial<CarouselLabels>;
   /** The <section>. */
   ref?: Ref<HTMLElement>;
+}
+```
+
+### Also exported
+
+```ts
+/** The carousel's own words, in English. */
+const carouselLabels: CarouselLabels = {
+  slides: "Slides",
+  slide: "{index} of {count}",
+  chooseSlide: "Choose a slide",
+  previous: "Previous slide",
+  next: "Next slide",
+  start: "Start slide rotation",
+  pause: "Pause slide rotation",
+  carousel: "carousel",
+  slideRole: "slide",
 }
 ```
 
@@ -125,6 +144,28 @@ export interface CarouselProps extends NativeSection {
 export type CarouselLayout = "row" | "cylinder";
 
 export type CarouselCurve = "concave" | "convex";
+
+/** Every word Carousel writes itself. `{index}` and `{count}` are filled in. */
+export interface CarouselLabels {
+  /** "Slides": the track's name. */
+  slides: string;
+  /** "{index} of {count}": a slide's name and its dot. */
+  slide: string;
+  /** "Choose a slide": the dots' group. */
+  chooseSlide: string;
+  /** "Previous slide" */
+  previous: string;
+  /** "Next slide" */
+  next: string;
+  /** "Start slide rotation" */
+  start: string;
+  /** "Pause slide rotation" */
+  pause: string;
+  /** "carousel": what screen readers call the whole. */
+  carousel: string;
+  /** "slide": what screen readers call one slide. */
+  slideRole: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/carousel.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/carousel` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/carousel. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/carousel.tsx`.

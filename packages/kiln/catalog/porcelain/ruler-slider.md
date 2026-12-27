@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from Arc (MIT)
 Picks a precise number on a tape measure that slides under a fixed needle, with momentum, a rolling readout and a unit.
 
 ```tsx
-import { RulerSlider } from "@kiln/ui/porcelain";
+import { RulerSlider } from "@kilnui/react/porcelain";
 ```
 
 Search words: ruler, tape measure, scale picker, weight picker, height picker, number dial, measure slider, momentum slider.
@@ -16,7 +16,7 @@ Search words: ruler, tape measure, scale picker, weight picker, height picker, n
 "use client";
 
 import { useState } from "react";
-import { RulerSlider } from "@kiln/ui/porcelain";
+import { RulerSlider } from "@kilnui/react/porcelain";
 
 /* Ruler slider: logging today's weight on a tape measure, against last week's. */
 const LAST_WEEK_KG = 73.4;
@@ -44,7 +44,7 @@ and it coasts onto a tick, pull it past an end and it rubber-bands back, or tap 
 readout's digits roll as the tape passes. Arrows step one tick, Shift with an arrow and Page keys one labelled tick,
 Home and End go to the ends, and sideways trackpad scrolling moves the tape. For weights, heights, doses and tips.
 
-`RulerSlider(props: RulerSliderProps)`. Defaults: `min = 0`, `max = 100`, `step = 1`, `majorEvery = 10`, `spacing = 10`, `disabled = false`, `className = ""`.
+`RulerSlider(props: RulerSliderProps)`. Defaults: `min = 0`, `max = 100`, `step = 1`, `majorEvery = 10`, `spacing = 10`, `locale = "en-US"`, `disabled = false`, `className = ""`.
 
 ```ts
 export interface RulerSliderProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
@@ -74,15 +74,33 @@ export interface RulerSliderProps extends Omit<ComponentProps<"div">, "defaultVa
   format?: (value: number) => string;
   /** Turns a labelled tick's value into its label (default: the number, with only the decimals the labels need). */
   formatTick?: (value: number) => string;
+  /** BCP 47 locale for the readout and the tick labels, e.g. "de-DE" for 2,5. Default "en-US". Ignored with `format`. */
+  locale?: string;
   /** The unit after the readout, also spoken with the value, e.g. "kg" or "cm". */
   unit?: string;
-  /** Posts the value with a form through a hidden input. */
+  /** Posts the value under this name. A disabled ruler posts nothing. */
   name?: string;
+  /** The id of the form to post with, when the ruler sits outside it. */
+  form?: string;
   /** Greys the ruler out and ignores input. */
   disabled?: boolean;
   /** Names the ruler when there is no visible label, e.g. "Height". */
   "aria-label"?: string;
+  /** The words it writes itself, to translate them, e.g. `{ value: "Wert" }`. */
+  labels?: Partial<RulerSliderLabels>;
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/ruler-slider.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/ruler-slider` in the playground.
+### Types
+
+```ts
+/** Every word Ruler slider writes itself. */
+export interface RulerSliderLabels {
+  /** Names the ruler with no label or `aria-label`: "Value". */
+  value: string;
+  /** The value read out with a `unit`: "{value} {unit}". */
+  withUnit: string;
+}
+```
+
+Live demo: https://kiln.sidemaxx.ing/choice/ruler-slider. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/ruler-slider.tsx`.

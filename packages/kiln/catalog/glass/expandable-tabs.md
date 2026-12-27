@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from beUI (MIT)
 A bottom tab bar whose tabs open a panel that grows out of the bar, as on a phone.
 
 ```tsx
-import { ExpandableTabs } from "@kiln/ui/glass";
+import { ExpandableTabs } from "@kilnui/react/glass";
 ```
 
 Search words: tab bar, bottom navigation, morphing tabs panel, expanding tabs, mobile nav, popover tabs.
@@ -13,9 +13,8 @@ Search words: tab bar, bottom navigation, morphing tabs panel, expanding tabs, m
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { Avatar } from "@kiln/ui/glass";
-import { ExpandableTabs, type ExpandableTabsItem } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { Avatar, ExpandableTabs, type ExpandableTabsItem } from "@kilnui/react/glass";
 import { Bell, Home, Search, User } from "lucide-react";
 
 /* Expandable tabs: a bottom bar whose tab opens a panel above it, morphing out of the bar. */
@@ -127,4 +126,4 @@ export interface ExpandableTabsItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/expandable-tabs.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/navigation/expandable-tabs` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/navigation/expandable-tabs. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/expandable-tabs.tsx`.

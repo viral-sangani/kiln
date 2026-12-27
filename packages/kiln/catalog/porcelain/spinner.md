@@ -2,28 +2,28 @@
 
 Porcelain theme · Feedback · component · ported from beUI (MIT)
 
-A loading indicator in twelve styles, from a plain ring to braille glyphs and orbiting dots, announced as a status.
+A loading indicator in five styles: a ring, dots, bars, a dot matrix, or the braille glyphs of a command line, announced as a status.
 
 ```tsx
-import { Spinner } from "@kiln/ui/porcelain";
+import { Spinner } from "@kilnui/react/porcelain";
 ```
 
-Search words: spinner, loader, loading indicator, busy, activity indicator, progress circle.
+Search words: loader, loading indicator, busy, activity indicator, progress circle, loading dots, braille.
 
 ## Example
 
 ```tsx
-import { Spinner, type SpinnerVariant } from "@kiln/ui/porcelain";
+import { Spinner, type SpinnerVariant } from "@kilnui/react/porcelain";
 
 /* Spinner: every style, each with its own label. */
-const SPINNERS: SpinnerVariant[] = ["ring", "dots", "bars", "dot-matrix", "dither", "glyphs", "morph", "comet", "scramble", "metaballs", "newton", "helix"];
+const SPINNERS: SpinnerVariant[] = ["ring", "dots", "bars", "dot-matrix", "glyphs"];
 
 export default function SpinnerDemo() {
   return (
     <div className="flex w-full flex-col gap-5">
-      <ul className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+      <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
         {SPINNERS.map((variant) => (
-          <li key={variant} className="flex flex-col items-center gap-2 rounded-nested bg-inset px-2 py-3">
+          <li key={variant} className="flex flex-col items-center gap-2 rounded-nested bg-panel px-2 py-4">
             <span className="grid h-10 place-items-center">
               <Spinner variant={variant} size="lg" tone="neutral" label={`Loading, ${variant} style`} />
             </span>
@@ -33,7 +33,7 @@ export default function SpinnerDemo() {
       </ul>
       <div className="flex items-center gap-3 text-body text-ink-muted">
         <Spinner size="sm" tone="accent" label="" />
-        Syncing 24 files…
+        Sending your order…
       </div>
     </div>
   );
@@ -44,13 +44,13 @@ export default function SpinnerDemo() {
 
 ### Spinner
 
-A loading indicator for work of unknown length: a ring by default, or one of eleven other loops.
+A loading indicator for work of unknown length: a ring by default, or dots, bars, a dot matrix or terminal glyphs.
 
-`Spinner(props: SpinnerProps)`. Defaults: `variant = "ring"`, `size = "md"`, `tone = "current"`, `speed = 1`, `glyphs = "braille"`, `word = "LOADING"`, `label = "Loading"`, `className = ""`.
+`Spinner(props: SpinnerProps)`. Defaults: `variant = "ring"`, `size = "md"`, `tone = "current"`, `speed = 1`, `glyphs = "braille"`, `label = "Loading"`, `className = ""`.
 
 ```ts
 export interface SpinnerProps extends Omit<ComponentProps<"span">, "children" | "ref"> {
-  /** The animation: "ring" (the default), "dots", "bars", "dot-matrix", "dither", "glyphs" (a terminal-style character loop), "morph", "comet", "scramble", "metaballs", "newton" or "helix". */
+  /** The animation: "ring" (the default), "dots", "bars", "dot-matrix", or "glyphs" (a character loop, as command-line AI agents show). */
   variant?: SpinnerVariant;
   /** 16, 20, 24, 32 or 48 px ("xs" to "xl"), or a number of px, e.g. 64. Everything scales from it. */
   size?: SpinnerSize | number;
@@ -60,10 +60,8 @@ export interface SpinnerProps extends Omit<ComponentProps<"span">, "children" | 
   speed?: number;
   /** Which characters the "glyphs" variant cycles through. */
   glyphs?: SpinnerGlyphs;
-  /** The word "scramble" resolves to, e.g. "SYNCING". */
-  word?: string;
   /**
-   * Read by screen readers, e.g. "Loading invoices". Pass "" when the spinner sits in a control that already says it
+   * Read by screen readers, e.g. "Loading orders". Pass "" when the spinner sits in a control that already says it
    * is busy (a button with aria-busy, say): it is then decorative.
    */
   label?: string;
@@ -74,7 +72,7 @@ export interface SpinnerProps extends Omit<ComponentProps<"span">, "children" | 
 ### Types
 
 ```ts
-export type SpinnerVariant = "ring" | "dots" | "bars" | "dot-matrix" | "dither" | "glyphs" | "morph" | "comet" | "scramble" | "metaballs" | "newton" | "helix";
+export type SpinnerVariant = "ring" | "dots" | "bars" | "dot-matrix" | "glyphs";
 
 export type SpinnerSize = "xs" | "sm" | "md" | "lg" | "xl";
 
@@ -83,4 +81,4 @@ export type SpinnerTone = "current" | "neutral" | "accent" | "ai";
 export type SpinnerGlyphs = "braille" | "dots" | "line" | "blocks" | "bounce";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/spinner.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/feedback/spinner` in the playground.
+Live demo: https://kiln.sidemaxx.ing/feedback/spinner. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/spinner.tsx`.

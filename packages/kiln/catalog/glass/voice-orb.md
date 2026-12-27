@@ -5,7 +5,7 @@ Liquid Glass theme · AI chat · component · ported from beUI (MIT)
 An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
 
 ```tsx
-import { VoiceOrb } from "@kiln/ui/glass";
+import { VoiceOrb } from "@kilnui/react/glass";
 ```
 
 Search words: voice assistant, audio visualizer, voice mode, speaking indicator, siri orb, microphone level, blob.
@@ -13,12 +13,11 @@ Search words: voice assistant, audio visualizer, voice mode, speaking indicator,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button } from "@kiln/ui/glass";
+import { Button, VoiceOrb, type VoiceOrbState } from "@kilnui/react/glass";
 import { useState } from "react";
-import { VoiceOrb, type VoiceOrbState } from "@kiln/ui/glass";
 import { useAnimationFrame, useMotionValue } from "motion/react";
 
 /* Voice orb: the four states of a voice assistant. The level here comes from a pretend voice; in an app it comes from
@@ -87,4 +86,4 @@ export interface VoiceOrbProps extends Omit<ComponentProps<"div">, "children"> {
 export type VoiceOrbState = "idle" | "listening" | "thinking" | "speaking";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/voice-orb.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/ai-chat/voice-orb` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/ai-chat/voice-orb. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/voice-orb.tsx`.

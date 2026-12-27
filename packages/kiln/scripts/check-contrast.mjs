@@ -1,9 +1,9 @@
 // Check Kiln's colour tokens against WCAG 2.2 contrast minimums, in Light and in Dark, for every theme.
 // It reads each theme's tokens (src/themes/<theme>/tokens.css), so run it after any retheme:
-//   pnpm --filter @kiln/ui check:contrast                 every theme
-//   pnpm --filter @kiln/ui check:contrast --theme glass   one theme
+//   pnpm --filter @kilnui/react check:contrast                 every theme
+//   pnpm --filter @kilnui/react check:contrast --theme glass   one theme
 // The Badge and Avatar pairs below mirror the shared component formulas (Glass re-exports Porcelain's components).
-// Trying another signal hue (the --kiln-signal-hue dial)?  pnpm --filter @kiln/ui check:contrast --hue 160
+// Trying another signal hue (the --kiln-signal-hue dial)?  pnpm --filter @kilnui/react check:contrast --hue 160
 //
 // Translucent themes. A theme listed in BACKDROPS has glass surfaces: its page is opaque, but panel, float, contrast
 // and the washes carry alpha and show whatever is behind them. Each pair is then checked over every backdrop in the
@@ -136,8 +136,8 @@ const toLabColour = ({ L, C, h }) => toSrgb({ L, C, h });
 // panel.
 const DIRECT = new Set(["page", "backdrop", "panel", "float", "contrast", "spotlight", "signal", "critical"]);
 const PAIRS = [
-  ...["page", "panel", "float", "inset", "tint"].flatMap((bg) => [["ink", bg, 4.5], ["ink-muted", bg, 4.5]]),
-  ...["page", "panel", "float", "inset"].map((bg) => ["ink-faint", bg, 4.5]),
+  ...["page", "panel", "sheet", "float", "inset", "tint"].flatMap((bg) => [["ink", bg, 4.5], ["ink-muted", bg, 4.5]]),
+  ...["page", "panel", "sheet", "float", "inset"].map((bg) => ["ink-faint", bg, 4.5]),
   ["signal-ink", "signal-wash", 4.5], ["signal-ink", "panel", 4.5],
   ["positive-ink", "positive-wash", 4.5], ["positive-ink", "panel", 4.5],
   ["caution-ink", "caution-wash", 4.5], ["caution-ink", "panel", 4.5],
@@ -167,7 +167,7 @@ function measure(theme, mode, B, glass) {
   const on = (fg, bg) => (fg === "white" ? WHITE : color(fg).a < 1 ? over(color(fg), bg) : toSrgb(color(fg)));
   for (const [fg, bg, min] of PAIRS) check(`${fg} on ${bg}`, on(fg, surface(bg)), surface(bg), min);
 
-  // Avatar initials (Avatar, AvatarStack): the tile is color-mix(in srgb) of the hue into the panel (16% Light, 24%
+  // Avatar initials (Avatar, AvatarGroup): the tile is color-mix(in srgb) of the hue into the panel (16% Light, 24%
   // Dark), and the letter is the hue's -ink token. Mixing into a translucent panel and then showing it over B is the
   // same as mixing into the panel as shown, so `panel` here is already composited.
   for (const hue of ["signal", "positive", "caution"]) {
@@ -201,9 +201,14 @@ function measure(theme, mode, B, glass) {
       check(`alert banner, ${hue}`, toSrgb(color(`${hue}-ink`)), over({ ...color(hue), a: share }, panel), 4.5);
     }
   }
-  // Chart marks are 3:1 on the panel; treemap tiles mix a series into inset, 40% at most, under ink labels.
+  // Chart marks are 3:1 on the panel; treemap tiles mix a series into inset, 32% at most, under ink labels.
   [1, 2, 3, 4, 5].forEach((n) => check(`series ${n} on panel`, toSrgb(color(`viz-${n}`)), panel, 3));
-  [1, 2, 3, 4, 5].forEach((n) => check(`ink on treemap tile, series ${n}`, ink, mixOklab(toSrgb(color(`viz-${n}`)), surface("inset"), 0.4), 4.5));
+  [1, 2, 3, 4, 5].forEach((n) => check(`ink on treemap tile, series ${n}`, ink, mixOklab(toSrgb(color(`viz-${n}`)), surface("inset"), 0.32), 4.5));
+  // Pie chart prints a slice's share on series 1 with 12% ink in it. PlannerCalendar's plum event and Bookshelf's clay cloth mix a chart hue
+  // into their ground for the fill and into ink (40%) for the text.
+  check("a share on series 1", onContrast, mixOklab(toSrgb(color("viz-1")), ink, 0.88), 4.5);
+  check("planner event, plum", mixOklab(toSrgb(color("viz-5")), ink, 0.4), mixOklab(toSrgb(color("viz-5")), panel, 0.16), 4.5);
+  check("book, clay", mixOklab(toSrgb(color("viz-2")), ink, 0.4), mixOklab(toSrgb(color("viz-2")), onContrast, 0.22), 4.5);
 
   if (glass) {
     // The primary button's fill: every stop of the gradient, over the backdrop, under on-contrast.

@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from Arc (MIT)
 A Monthly and Yearly switch for pricing, with a savings note and a price that counts to its new amount.
 
 ```tsx
-import { BillingToggle, BillingTogglePrice } from "@kiln/ui/porcelain";
+import { BillingToggle, BillingTogglePrice } from "@kilnui/react/porcelain";
 ```
 
 Search words: pricing toggle, monthly yearly, annual billing, billing period, plan price, subscription switch.
@@ -15,7 +15,7 @@ Search words: pricing toggle, monthly yearly, annual billing, billing period, pl
 ```tsx
 "use client";
 
-import { BillingToggle, BillingTogglePrice, Button, type BillingToggleOption } from "@kiln/ui/porcelain";
+import { BillingToggle, BillingTogglePrice, Button, type BillingToggleOption } from "@kilnui/react/porcelain";
 import { Check } from "lucide-react";
 import { useState } from "react";
 
@@ -121,6 +121,8 @@ export interface BillingTogglePriceProps extends Omit<ComponentProps<"span">, "c
   was?: number;
   /** Reads the new price out once it lands, in a polite live region. */
   announce?: boolean;
+  /** The words it writes itself, to translate them, e.g. `{ price: "Preis", was: "Früher {price}" }`. */
+  labels?: Partial<BillingTogglePriceLabels>;
 }
 ```
 
@@ -139,6 +141,16 @@ export interface BillingToggleOption {
 }
 
 export type BillingToggleSize = "md" | "lg";
+
+/** Every word Billing toggle price writes itself. */
+export interface BillingTogglePriceLabels {
+  /** Names the price for screen readers without a `period`: "Price". */
+  price: string;
+  /** Names the price with a `period`: "Price {period}". */
+  pricePer: string;
+  /** Reads the struck-through earlier price; `{price}` is the amount: "Was {price}". */
+  was: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/billing-toggle.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/billing-toggle` in the playground.
+Live demo: https://kiln.sidemaxx.ing/choice/billing-toggle. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/billing-toggle.tsx`.

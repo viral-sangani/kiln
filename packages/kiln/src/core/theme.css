@@ -14,6 +14,7 @@
   --color-page: var(--kiln-page); /* app background */
   --color-backdrop: var(--kiln-backdrop); /* area behind a group of panels */
   --color-panel: var(--kiln-panel); /* cards, fields and sheets */
+  --color-sheet: var(--kiln-sheet); /* a card lying on other cards: opaque in every theme, so none of them shows through */
   --color-float: var(--kiln-float); /* menus and popovers over a panel */
   --color-inset: var(--kiln-inset); /* sunken area inside a panel */
   --color-tint: var(--kiln-tint); /* neutral control fill, hover wells */
@@ -45,7 +46,7 @@
   --color-scrim: var(--kiln-scrim); /* dims the page behind a dialog or drawer */
   --color-shade: var(--kiln-shade); /* the colour shadows and dark edges are cast in, mixed with transparent */
   --color-glint: var(--kiln-glint); /* highlights and sheens: a lit top edge, a shimmer, mixed with transparent */
-  --color-ai: var(--kiln-ai); /* AI accent: generated content, model activity */
+  --color-ai: var(--kiln-ai); /* generated content and model activity: plain ink, unless a project gives it a hue */
   --color-ai-wash: var(--kiln-ai-wash); /* AI background tint */
   --color-ai-ink: var(--kiln-ai-ink); /* AI text, readable on ai-wash */
   --color-viz-1: var(--kiln-viz-1); /* chart series 1 (the accent) */
@@ -102,6 +103,11 @@
 
 /* Dark mode follows a `dark` class on any ancestor, in every theme. */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* The direction an element really has. Tailwind's own also counts any right-to-left ancestor, so it would mirror parts
+   inside a left-to-right island (code, a plot) on a right-to-left page. */
+@custom-variant rtl (&:where(:dir(rtl)));
+@custom-variant ltr (&:where(:dir(ltr)));
 
 /*
  * System settings, in every theme. These rules sit outside any layer, so they beat Tailwind's utilities: a user's

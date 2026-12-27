@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { Button, ContextMenu, DropdownMenu, HoverCard, HoverCardProfile, MultiSelect, Select, type DropdownMenuEntry } from "@kiln/ui/porcelain";
+import { Button, ContextMenu, DropdownMenu, HoverCard, HoverCardProfile, MultiSelect, Select, type DropdownMenuEntry } from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => <MotionConfig reducedMotion="always">{ui}</MotionConfig>;
@@ -261,6 +261,31 @@ const ROW_ITEMS: DropdownMenuEntry[] = [
   { id: "remove", label: "Remove", tone: "danger" },
 ];
 
+describe("Dropdown menu, native props", () => {
+  it("passes native props, style and a ref to the menu panel", async () => {
+    let node: HTMLDivElement | null = null;
+    render(
+      still(
+        <DropdownMenu
+          trigger={<Button variant="secondary">Plate</Button>}
+          items={FILE_ITEMS}
+          data-part="plate-menu"
+          style={{ maxHeight: 320 }}
+          ref={(el) => {
+            node = el;
+          }}
+        />,
+      ),
+    );
+    await key(screen.getByRole("button", { name: "Plate" }), "Enter");
+    const panel = document.querySelector<HTMLElement>("[data-part='plate-menu']");
+    expect(panel).not.toBeNull();
+    expect(panel!.style.maxHeight).toBe("320px");
+    expect(node).toBe(panel);
+    expect(panel!.contains(screen.getByRole("menuitem", { name: /Rename/ }))).toBe(true);
+  });
+});
+
 describe("Context menu", () => {
   it("opens on Shift+F10 at the focused element, with focus on the first row", async () => {
     const onAction = vi.fn();
@@ -342,6 +367,54 @@ describe("Context menu", () => {
   });
 });
 
+describe("Context menu, nested", () => {
+  const OUTER: DropdownMenuEntry[] = [{ id: "new-folder", label: "New folder" }];
+  const INNER: DropdownMenuEntry[] = [{ id: "open-scan", label: "Open scan" }];
+  const Nested = () =>
+    still(
+      <ContextMenu items={OUTER} menuLabel="Folder actions">
+        <p>Glass negatives, 1910–1925</p>
+        <ContextMenu items={INNER} menuLabel="Scan actions">
+          <button type="button">Harbour at dawn</button>
+        </ContextMenu>
+      </ContextMenu>,
+    );
+
+  it("opens only the innermost menu on a right-click", async () => {
+    render(<Nested />);
+    await act(async () => {
+      fireEvent.contextMenu(screen.getByRole("button", { name: "Harbour at dawn" }), { clientX: 60, clientY: 60 });
+    });
+    await flush();
+    expect(screen.getAllByRole("menu").map((m) => m.getAttribute("aria-label"))).toEqual(["Scan actions"]);
+  });
+
+  it("opens only the innermost menu on a long press", async () => {
+    vi.useFakeTimers();
+    try {
+      render(<Nested />);
+      act(() => {
+        fireEvent.pointerDown(screen.getByRole("button", { name: "Harbour at dawn" }), { pointerType: "touch", clientX: 40, clientY: 40 });
+      });
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+      expect(screen.getAllByRole("menu").map((m) => m.getAttribute("aria-label"))).toEqual(["Scan actions"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("opens the outer menu on a right-click outside the inner area", async () => {
+    render(<Nested />);
+    await act(async () => {
+      fireEvent.contextMenu(screen.getByText("Glass negatives, 1910–1925"), { clientX: 20, clientY: 20 });
+    });
+    await flush();
+    expect(screen.getAllByRole("menu").map((m) => m.getAttribute("aria-label"))).toEqual(["Folder actions"]);
+  });
+});
+
 describe("Hover card", () => {
   it("opens on keyboard focus, describes its trigger, and closes on Escape", async () => {
     const { container } = render(
@@ -363,6 +436,36 @@ describe("Hover card", () => {
     expect(await violations(document.body)).toEqual([]);
     await key(link, "Escape");
     expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  it("leaves a tap on touch to the trigger: the card opens for a mouse, never for a finger", async () => {
+    const onClick = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(
+      still(
+        <HoverCard openDelay={0} closeDelay={0} content={<HoverCardProfile name="Ines Okafor" role="Registrar" />}>
+          <a href="/people/ines" onClick={onClick}>@ines</a>
+        </HoverCard>,
+      ),
+    );
+    const link = screen.getByRole("link", { name: "@ines" });
+    fireEvent.pointerEnter(link, { pointerType: "touch" });
+    fireEvent.mouseEnter(link);
+    fireEvent.pointerDown(link, { pointerType: "touch" });
+    fireEvent.pointerUp(link, { pointerType: "touch" });
+    fireEvent.click(link);
+    await act(() => new Promise((done) => setTimeout(done, 120)));
+    await flush();
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.pointerLeave(link, { pointerType: "touch" });
+    fireEvent.mouseLeave(link);
+    fireEvent.pointerEnter(link, { pointerType: "mouse" });
+    fireEvent.mouseEnter(link);
+    fireEvent.mouseMove(link);
+    // A card closed moments ago leaves the next one a short intent wait.
+    await act(() => new Promise((done) => setTimeout(done, 120)));
+    await flush();
+    expect(screen.getByRole("tooltip").textContent).toContain("Ines Okafor");
   });
 });
 
@@ -411,7 +514,7 @@ describe("Select", () => {
     expect(await violations(document.body)).toEqual([]);
     await new Promise((r) => setTimeout(r, 800));
     await key(field, "Enter");
-    expect(onValueChange).toHaveBeenCalledWith("eu-central");
+    expect(onValueChange).toHaveBeenCalledWith("eu-central", expect.objectContaining({ value: "eu-central" }));
     expect(screen.queryByRole("listbox")).toBeNull();
     expect(field.textContent).toContain("Europe Central");
     const form = container.querySelector("form") as HTMLFormElement;

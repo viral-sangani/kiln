@@ -19,6 +19,7 @@ import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../core/motion.js";
 import { contentHighlight, contentMatches, contentSnippet } from "../../../core/content-blocks.js";
 import type { HeadingLevel } from "./parts.js";
+import { fillLabel } from "../../../core/controls.js";
 
 export type FaqSectionVariant = "accordion" | "columns" | "search";
 
@@ -48,6 +49,37 @@ export interface FaqSectionContact {
   /** Called when the card is pressed, e.g. to open a chat. */
   onClick?: () => void;
 }
+
+/** Every word the section writes itself, for translation. */
+export interface FaqSectionLabels {
+  /** The topic of a question without a `category`: "General". */
+  general: string;
+  /** Names the topic rail in the columns variant: "Question topics". */
+  topics: string;
+  /** Names the search field: "Search questions". */
+  search: string;
+  /** The count while searching: "3 answers". */
+  answers: (count: number) => string;
+  /** The count otherwise: "12 questions". */
+  questions: (count: number) => string;
+  /** When nothing matches: "No answers mention “{query}”". */
+  noAnswers: string;
+  /** Under it: "Try another word, or ask us directly.". */
+  noAnswersHint: string;
+  /** Empties the search: "Clear search". */
+  clearSearch: string;
+}
+
+const DEFAULT_LABELS: FaqSectionLabels = {
+  general: "General",
+  topics: "Question topics",
+  search: "Search questions",
+  answers: (count) => `${count} ${count === 1 ? "answer" : "answers"}`,
+  questions: (count) => `${count} ${count === 1 ? "question" : "questions"}`,
+  noAnswers: "No answers mention “{query}”",
+  noAnswersHint: "Try another word, or ask us directly.",
+  clearSearch: "Clear search",
+};
 
 export interface FaqSectionProps extends Omit<ComponentProps<"section">, "title" | "children" | "defaultValue" | "onChange"> {
   /** The questions, in order: `[{ question: "Is there a free plan?", answer: "Yes…", category: "Billing" }]`. */
@@ -87,12 +119,14 @@ export interface FaqSectionProps extends Omit<ComponentProps<"section">, "title"
   searchPlaceholder?: string;
   /** A card at the end for questions the list doesn't answer. Leave it out to hide it. */
   contact?: FaqSectionContact;
+  /** Replaces the words the section writes itself, e.g. `{ general: "Allgemein" }`. */
+  labels?: Partial<FaqSectionLabels>;
   className?: string;
 }
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
 const keyOf = (item: FaqSectionItem) => item.id ?? item.question;
-const topicOf = (item: FaqSectionItem) => item.category ?? "General";
+const topicOf = (item: FaqSectionItem, general: string) => item.category ?? general;
 
 /** Text with every match of the query in a soft mark. */
 function Highlight({ text, query }: { text: string; query: string }) {
@@ -159,7 +193,7 @@ function Question({ item, domId, open, onToggle, query, level, reduce, listed }:
           // The answer is only mounted while open.
           aria-controls={open ? `${domId}-a` : undefined}
           onClick={onToggle}
-          className={`group flex min-h-16 w-full items-center justify-between gap-4 rounded-control px-1 py-4 text-left text-body-lg font-medium leading-6 text-ink ${focusRing} focus-visible:ring-inset focus-visible:ring-offset-0`}
+          className={`group flex min-h-16 w-full items-center justify-between gap-4 rounded-control px-1 py-4 text-start text-body-lg font-medium leading-6 text-ink ${focusRing} focus-visible:ring-inset focus-visible:ring-offset-0`}
         >
           <span className="min-w-0 text-pretty">
             <Highlight text={item.question} query={query} />
@@ -183,7 +217,7 @@ function Question({ item, domId, open, onToggle, query, level, reduce, listed }:
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0, transition: reduce ? { duration: 0 } : { height, opacity: { duration: durations.instant } } }}
             transition={reduce ? { duration: 0 } : { height, opacity: { duration: durations.fast } }}
-            className="overflow-hidden px-1 pb-4 pr-10 text-label leading-5 text-ink-muted"
+            className="overflow-hidden px-1 pb-4 pe-10 text-label leading-5 text-ink-muted"
           >
             <Highlight text={hint} query={query} />
           </motion.p>
@@ -205,7 +239,7 @@ function Question({ item, domId, open, onToggle, query, level, reduce, listed }:
               initial={reduce ? false : { y: -6, filter: "blur(2px)" }}
               animate={{ y: 0, filter: "blur(0px)" }}
               transition={reduce ? { duration: 0 } : { y: springs.glide, filter: { duration: durations.fast } }}
-              className="px-1 pb-5 pr-10 text-pretty text-body leading-6 text-ink-muted @max-[30rem]:pr-2 [&_a]:font-medium [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-2"
+              className="px-1 pb-5 pe-10 text-pretty text-body leading-6 text-ink-muted @max-[30rem]:pe-2 [&_a]:font-medium [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-2"
             >
               {item.content ?? <Highlight text={item.answer} query={query} />}
             </motion.div>
@@ -223,10 +257,10 @@ function Contact({ contact }: { contact: FaqSectionContact }) {
         <span className="text-body font-medium leading-5 text-ink">{contact.label}</span>
         {contact.description && <span className="text-body leading-5 text-ink-muted">{contact.description}</span>}
       </span>
-      <ArrowRight aria-hidden size={16} strokeWidth={1.75} className="shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink motion-reduce:transition-none" />
+      <ArrowRight aria-hidden size={16} strokeWidth={1.75} className="shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink motion-reduce:transition-none rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
     </>
   );
-  const box = `group flex w-full items-center justify-between gap-4 rounded-panel bg-panel px-5 py-4 text-left shadow-resting transition-[background-color,scale] hover:bg-inset active:scale-[0.99] motion-reduce:active:scale-100 dark:shadow-hairline ${focusRing}`;
+  const box = `group flex w-full items-center justify-between gap-4 rounded-panel bg-panel px-5 py-4 text-start shadow-resting transition-[background-color,scale] hover:bg-inset active:scale-[0.99] motion-reduce:active:scale-100 dark:shadow-hairline ${focusRing}`;
   return contact.href ? (
     <a href={contact.href} onClick={contact.onClick} className={box}>
       {inner}
@@ -263,16 +297,18 @@ export function FaqSection({
   onQueryChange,
   searchPlaceholder = "Search questions",
   contact,
+  labels,
   className = "",
   ...rest
 }: FaqSectionProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const id = useId();
   const reduce = useReduceMotion();
   const Heading = `h${headingLevel}` as "h2";
   const questionLevel = Math.min(6, headingLevel + 1);
   const [open, setOpen] = useControllableState(value, () => defaultValue ?? (items[0] ? [keyOf(items[0])] : []), onValueChange);
-  const topics = useMemo(() => Array.from(new Set(items.map(topicOf))), [items]);
-  const [chosenTopic, setTopic] = useControllableState(categoryProp, () => defaultCategory ?? topics[0] ?? "General", onCategoryChange);
+  const topics = useMemo(() => Array.from(new Set(items.map((item) => topicOf(item, t.general)))), [items, t.general]);
+  const [chosenTopic, setTopic] = useControllableState(categoryProp, () => defaultCategory ?? topics[0] ?? t.general, onCategoryChange);
   const topic = topics.includes(chosenTopic) ? chosenTopic : (topics[0] ?? chosenTopic);
   const [query, setQuery] = useControllableState(queryProp, defaultQuery, onQueryChange);
   // Which way the topic panel slides: down for a later topic, up for an earlier one.
@@ -349,14 +385,14 @@ export function FaqSection({
               <div
                 ref={tabs}
                 role="tablist"
-                aria-label="Question topics"
+                aria-label={t.topics}
                 onKeyDown={onTabKeyDown}
                 // A row that scrolls sideways when narrow, fading at the right edge; a column beside the questions when wide.
                 className="-mx-4 flex gap-0.5 overflow-x-auto px-4 py-1 [mask-image:linear-gradient(to_right,var(--kiln-ink)_calc(100%-28px),transparent)] [scrollbar-width:none] @3xl:mx-0 @3xl:grid @3xl:overflow-visible @3xl:px-0 @3xl:[mask-image:none]"
               >
                 {topics.map((entry, i) => {
                   const selected = entry === topic;
-                  const count = items.filter((item) => topicOf(item) === entry).length;
+                  const count = items.filter((item) => topicOf(item, t.general) === entry).length;
                   return (
                     <button
                       key={entry}
@@ -367,7 +403,7 @@ export function FaqSection({
                       aria-controls={`${id}-panel`}
                       tabIndex={selected ? 0 : -1}
                       onClick={() => chooseTopic(entry)}
-                      className={`relative isolate flex h-10 shrink-0 items-center justify-between gap-3 whitespace-nowrap rounded-control px-3 text-left text-body font-medium transition-colors ${
+                      className={`relative isolate flex h-10 shrink-0 items-center justify-between gap-3 whitespace-nowrap rounded-control px-3 text-start text-body font-medium transition-colors ${
                         selected ? "text-ink" : "text-ink-muted hover:text-ink"
                       } ${focusRing}`}
                     >
@@ -402,7 +438,7 @@ export function FaqSection({
                 transition={reduce ? { duration: 0 } : { y: springs.glide, opacity: { duration: durations.fast, ease: easings.out }, filter: { duration: durations.fast } }}
               >
                 {list(
-                  items.filter((item) => topicOf(item) === topic),
+                  items.filter((item) => topicOf(item, t.general) === topic),
                   false,
                 )}
               </motion.div>
@@ -422,7 +458,7 @@ export function FaqSection({
               <Input
                 type="search"
                 size="lg"
-                aria-label="Search questions"
+                aria-label={t.search}
                 placeholder={searchPlaceholder}
                 leadingIcon={<Search aria-hidden strokeWidth={1.5} />}
                 clearable
@@ -431,7 +467,7 @@ export function FaqSection({
                 autoComplete="off"
               />
               <p aria-live="polite" className="text-label leading-5 tabular-nums text-ink-muted">
-                {searching ? `${results.length} ${results.length === 1 ? "answer" : "answers"}` : `${items.length} ${items.length === 1 ? "question" : "questions"}`}
+                {searching ? t.answers(results.length) : t.questions(items.length)}
               </p>
             </div>
           )}
@@ -440,9 +476,9 @@ export function FaqSection({
               variant="no-results"
               size="sm"
               headingAs={`h${Math.min(4, questionLevel)}` as "h3"}
-              title={`No answers mention “${query.trim()}”`}
-              description="Try another word, or ask us directly."
-              secondaryAction={{ label: "Clear search", onClick: () => setQuery("") }}
+              title={fillLabel(t.noAnswers, { query: query.trim() })}
+              description={t.noAnswersHint}
+              secondaryAction={{ label: t.clearSearch, onClick: () => setQuery("") }}
             />
           ) : (
             list(results, variant === "search")

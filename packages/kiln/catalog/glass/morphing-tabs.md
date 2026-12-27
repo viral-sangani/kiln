@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from beUI (MIT)
 Tabs that join their panel in one liquid shape, and can be dragged to reorder or closed like browser tabs.
 
 ```tsx
-import { MorphingTabs, morphingTabsPath } from "@kiln/ui/glass";
+import { MorphingTabs } from "@kilnui/react/glass";
 ```
 
 Search words: browser tabs, closable tabs, reorderable tabs, draggable tabs, liquid tabs, document tabs.
@@ -13,39 +13,60 @@ Search words: browser tabs, closable tabs, reorderable tabs, draggable tabs, liq
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { Button } from "@kiln/ui/glass";
-import { MorphingTabs, type MorphingTabsItem } from "@kiln/ui/glass";
-import { BarChart3, CreditCard, LayoutDashboard, Users } from "lucide-react";
+import { Button, MorphingTabs, type MorphingTabsItem } from "@kilnui/react/glass";
+import { BookImage, FileText, Image, Mail } from "lucide-react";
 
-/* Morphing tabs: tabs that join their panel in one liquid shape. Drag or Alt+Arrow to reorder, Delete to close. */
-const WORKSPACE_TABS: MorphingTabsItem[] = [
-  { id: "overview", label: "Overview", icon: <LayoutDashboard />, content: <TabBody title="Overview" text="Revenue is up 12% on last month, led by annual plans." /> },
-  { id: "reports", label: "Reports", icon: <BarChart3 />, content: <TabBody title="Reports" text="Four scheduled reports go out every Monday at 8:00." /> },
-  { id: "team", label: "Team", icon: <Users />, content: <TabBody title="Team" text="Nine members, two invitations waiting for an answer." /> },
-  { id: "billing", label: "Billing", icon: <CreditCard />, content: <TabBody title="Billing" text="The next invoice, for $480, is due on January 3." /> },
+/* Morphing tabs: the records a cataloguer has open, as document tabs joined to their panel. Drag or Alt+arrow to
+   reorder, Delete or the × to close one. */
+const RECORDS: MorphingTabsItem[] = [
+  {
+    id: "1912-041",
+    label: "Plate 1912-041",
+    icon: <Image />,
+    content: <Record kind="Glass negative" title="Harbour at dawn, the herring fleet in" line="Edith Marsh, 1912 · whole plate · on view in Room 3" />,
+  },
+  {
+    id: "album-7",
+    label: "Album 7",
+    icon: <BookImage />,
+    content: <Record kind="Album" title="The Lindqvist family, Stockholm and the coast" line="64 leaves, 212 prints · 1921–1934 · 18 captions missing" />,
+  },
+  {
+    id: "letter",
+    label: "Letter, 1974",
+    icon: <Mail />,
+    content: <Record kind="Correspondence" title="The Marsh family offers the negatives" line="Two pages, handwritten · links to 1,140 plates in the gift" />,
+  },
+  {
+    id: "loan",
+    label: "Loan agreement",
+    icon: <FileText />,
+    content: <Record kind="Loan" title="Harbour Lives, Maritime Museum" line="22 prints out until 14 March · insured value £48,000" />,
+  },
 ];
 
-function TabBody({ title, text }: { title: string; text: string }) {
+function Record({ kind, title, line }: { kind: string; title: string; line: string }) {
   return (
     <div className="p-5">
-      <p className="text-title-sm font-semibold text-ink">{title}</p>
-      <p className="mt-1 text-body text-ink-muted">{text}</p>
+      <p className="text-caption font-medium text-ink-muted">{kind}</p>
+      <p className="mt-0.5 text-title-sm font-semibold text-ink">{title}</p>
+      <p className="mt-1 text-body text-ink-muted">{line}</p>
     </div>
   );
 }
 
 export default function MorphingTabsDemo() {
-  const [tabs, setTabs] = useState(WORKSPACE_TABS);
+  const [tabs, setTabs] = useState(RECORDS);
   return (
     <div className="flex w-full max-w-2xl flex-col gap-3">
-      <MorphingTabs aria-label="Workspace" items={tabs} onClose={(id) => setTabs((list) => list.filter((tab) => tab.id !== id))} />
-      {tabs.length < WORKSPACE_TABS.length && (
-        <Button size="sm" variant="ghost" className="self-start" onClick={() => setTabs(WORKSPACE_TABS)}>
-          Reopen closed tabs
+      <MorphingTabs aria-label="Open records" items={tabs} onClose={(id) => setTabs((list) => list.filter((tab) => tab.id !== id))} />
+      {tabs.length < RECORDS.length && (
+        <Button size="sm" variant="ghost" className="self-start" onClick={() => setTabs(RECORDS)}>
+          Reopen closed records
         </Button>
       )}
     </div>
@@ -84,13 +105,15 @@ export interface MorphingTabsProps extends NativeDiv {
   reorderable?: boolean;
   /** Names the tab list, e.g. "Project views". */
   "aria-label"?: string;
+  /** The words it writes itself, e.g. { close: (label) => `Fermer ${label}` }. */
+  labels?: Partial<MorphingTabsLabels>;
 }
 ```
 
 ### Also exported
 
 ```ts
-/** The surface: the panel's top edge rising into the active tab with soft fillets either side. */
+/** The surface's outline: the panel's top edge rising into the active tab with soft fillets either side. */
 function morphingTabsPath(tabLeft: number, { width, tab, tabRadius, panelRadius }: Geometry): string
 ```
 
@@ -109,6 +132,12 @@ export interface MorphingTabsItem {
   /** Greys the tab out: it cannot be opened or moved. */
   disabled?: boolean;
 }
+
+/** The words Morphing tabs writes itself. */
+export interface MorphingTabsLabels {
+  /** The hint on a tab's close button, e.g. (label) => `Close ${label}`. */
+  close: (label: string) => string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/morphing-tabs.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/navigation/morphing-tabs` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/navigation/morphing-tabs. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/morphing-tabs.tsx`.

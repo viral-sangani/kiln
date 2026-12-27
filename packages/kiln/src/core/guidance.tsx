@@ -8,7 +8,7 @@
  */
 "use client";
 
-// Shared by Porcelain's guidance components: Morph dialog, Morph popover, Feedback widget, Cookie consent, Announcement
+// Shared by Porcelain's guidance components and Dialog's views: Feedback widget, Cookie consent, Announcement
 // bar, Countdown, Onboarding checklist, Usage meter, Stepper and Timeline scrubber. Pure helpers are tested in
 // packages/kiln/test/guidance.test.ts. No Tailwind classes here: core is not a Tailwind source.
 

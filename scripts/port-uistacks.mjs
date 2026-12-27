@@ -4,7 +4,11 @@
  * (packages/kiln/src/themes/porcelain/components).
  *
  *   git clone https://github.com/nazmijavier/uistacks ../uistacks
- *   node scripts/port-uistacks.mjs --from ../uistacks
+ *   node scripts/port-uistacks.mjs --from ../uistacks --out ../uistacks-ported
+ *
+ * Kiln's components have been edited by hand since they were ported, so by default this writes nothing into the kit:
+ * give it an empty folder with --out, and compare what upstream changed with Kiln's copy. --overwrite writes over the
+ * kit's own components, and throws those edits away.
  *
  * Only `components/**` from that repository is read; it holds the free set, which is MIT licensed.
  * UI Stacks Pro components, blocks and templates are not in that repository and must never be fed to
@@ -30,6 +34,8 @@
  *
  * Components Kiln has since rewritten are listed in REWRITTEN. The port skips them: it neither regenerates nor deletes
  * them, keeps their line in the barrel, and lists them in the report with the reason.
+ *
+ * Components Kiln has folded into another are listed in REMOVED. The port skips them too, so they don't come back.
  */
 
 import { execFileSync } from "node:child_process";
@@ -39,15 +45,23 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const THEME = "porcelain";
-const OUT = join(ROOT, `packages/kiln/src/themes/${THEME}/components`);
-const REPORT = join(ROOT, "docs/port-report.md");
+const KIT = join(ROOT, `packages/kiln/src/themes/${THEME}/components`);
 
 const args = process.argv.slice(2);
-const fromArg = args[args.indexOf("--from") + 1];
-if (!args.includes("--from") || !fromArg) {
-  console.error("Usage: node scripts/port-uistacks.mjs --from <path to a uistacks checkout>");
+const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+const fromArg = option("--from");
+const outArg = option("--out");
+if (!fromArg || (!outArg && !args.includes("--overwrite"))) {
+  console.error("Usage: node scripts/port-uistacks.mjs --from <a uistacks checkout> --out <an empty folder>");
+  if (fromArg) console.error("Kiln's components have been edited by hand since they were ported. --overwrite instead of --out writes over them, and loses those edits.");
   process.exit(1);
 }
+const OUT = outArg ? resolve(outArg) : KIT;
+if (outArg && existsSync(OUT) && readdirSync(OUT).length) {
+  console.error(`${OUT} is not empty.`);
+  process.exit(1);
+}
+const REPORT = outArg ? join(OUT, "port-report.md") : join(ROOT, "docs/port-report.md");
 const FROM = resolve(fromArg);
 const SRC = join(FROM, "components");
 const license = readFileSync(join(FROM, "LICENSE"), "utf8");
@@ -138,6 +152,46 @@ const REWRITTEN = {
     "rebuilt on Floating UI in a layer that mounts where useLayerHost says, so a parent's overflow or stacking context can't clip it and it works inside a modal dialog; the tip follows the side it lands on.",
   "data-display/rolling-number.tsx":
     "beUI's and Arc's number effects folded in: a digit roll on the reels Slot text uses (core/text-effects), a count-up the first time it scrolls into view, and masked digits that roll in when revealed.",
+  "charts/compare-bars.tsx":
+    "the charts' shared props (`categories`, `labels` for its own words, `locale`), native props and a ref, and a tooltip a finger keeps.",
+  "charts/ring-stats.tsx": "the charts' shared props (`labels`, `locale`), native props and a ref.",
+  "feedback/alert-banner.tsx":
+    "native props and a ref on the root; logical padding for right-to-left pages.",
+  "feedback/date-chip.tsx":
+    "every word in `labels` with the locale's plural rules; logical padding.",
+  "feedback/empty-state.tsx":
+    "native props on the root; text-start for right-to-left pages.",
+  "feedback/progress.tsx":
+    "the percent formats in `locale`, and fills grow from the start edge in right-to-left pages.",
+  "feedback/skeleton.tsx":
+    "logical margins for right-to-left pages.",
+  "marketing/announcement-pill.tsx":
+    "native props and a ref on the root, words in `labels`, a mirrored arrow in right-to-left pages.",
+  "marketing/changelog-entry.tsx":
+    "native props on the root; the tags and Read more in one `labels` object.",
+  "marketing/copy-prompt-box.tsx":
+    "native props on the root; every word in `labels`.",
+  "marketing/cta-banner.tsx":
+    "native props on the root; a mirrored arrow and text-end in right-to-left pages; neutral sample text.",
+  "marketing/feature-tabs.tsx":
+    "native props and composed handlers on the root; arrow keys and the progress bar follow the writing direction.",
+  "marketing/newsletter-signup.tsx":
+    "rebuilt on core/signup.ts: posts as a real form to a URL or a React action, shows the server's error, resets, and says when it is done; every word in `labels`; no default sample text.",
+  "marketing/stats-band.tsx":
+    "Metric strip folded in as variant=\"strip\", with change lines; `locale`; native props and a ref.",
+  "marketing/sticky-signup.tsx":
+    "rebuilt on core/signup.ts like Newsletter signup; no fake success without a handler.",
+  "marketing/testimonial-wall.tsx":
+    "native props, a ref and composed handlers on the root; words in `labels`.",
+  "marketing/waitlist-form.tsx":
+    "rebuilt on core/signup.ts like Newsletter signup; no made-up count, names or share link by default.",
+};
+
+/** Components Kiln folded into another one: the port leaves them out, and packages/kiln/renamed.json points to the new one. */
+const REMOVED = {
+  "marketing/metric-strip.tsx": 'folded into Stats band as variant="strip".',
+  "charts/grouped-bar.tsx": "folded into Bar chart, which draws side-by-side bars by default.",
+  "charts/donut-chart.tsx": 'folded into Pie chart, as `variant="donut"`.',
 };
 
 /** Per-file edits: colours that are not tokens upstream, upstream names in sample text, and fixes. Each `from` must
@@ -503,15 +557,7 @@ const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([ty
   ],
   "data-display/brand-mark.tsx": [["UI Stacks ships no brand logo files", "Kiln ships no brand logo files"]],
   "data-display/leaderboard.tsx": [['"Deals closed · Stacks CRM"', '"Deals closed · this quarter"']],
-  "charts/donut-chart.tsx": [
-    ['"Stacks Shop · October"', '"Online store · October"'],
-    // Escape fix: Escape clears the highlight only when there is one, and then cancels the key's default. Inside an
-    // open modal dialog, an uncancelled Escape is the browser's close request, so the dialog would close too
-    // (apps/playground/test/layers-in-modals.test.tsx).
-    ['} else if (e.key === "Escape") {\n      setPin(null);', '} else if (e.key === "Escape" && (active !== null || pinned !== null)) {\n      e.preventDefault();\n      setPin(null);'],
-  ],
   "charts/ring-stats.tsx": [['"Nov 9 – 15 · Stacks CRM"', '"Nov 9 – 15 · Sales team"']],
-  "marketing/metric-strip.tsx": [['"UI Stacks in numbers"', '"The product in numbers"']],
   // Accessibility fix: a focusable button inside role="option" is nested-interactive (axe, WCAG 4.1.2). The remove
   // control becomes a pointer-only target; keyboard users already remove a highlighted search with Delete.
   "text-entry/search-input.tsx": [
@@ -598,16 +644,6 @@ const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([ty
   "feedback/empty-state.tsx": [
     ['<stop stopColor="#8C59FF" />', '<stop style={{ stopColor: "var(--kiln-ai)" }} />'],
     ['<stop offset="1" stopColor="#5DB7E1" />', '<stop offset="1" style={{ stopColor: "var(--kiln-signal)" }} />'],
-  ],
-  "charts/grouped-bar.tsx": [
-    [
-      'const PALETTE = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-3)", "var(--kiln-ink-faint)", "var(--kiln-rail-strong)"];',
-      'const PALETTE = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-3)", "var(--kiln-viz-4)", "var(--kiln-viz-5)"];',
-    ],
-    ["Defaults to the kit's series order: series-1, series-3, series-4.", "Defaults to Kiln's data colours, viz-1 to viz-5, in order."],
-    ["// The kit's chart series: color/series-1, series-3, series-4, then neutrals.", "// Kiln's data colours in a fixed order: the signal colour, then four muted hues (--kiln-viz-1 to --kiln-viz-5)."],
-    // Escape fix (as in donut-chart).
-    ['} else if (e.key === "Escape") {\n      setActive(null);', '} else if (e.key === "Escape" && active !== null) {\n      e.preventDefault();\n      setActive(null);'],
   ],
   // The split variant, folded in from beUI's bouncy accordion (named in the header through ALSO_FROM): rows joined in
   // one card; an open item springs out (springs.wobble on the height) and stands apart, and its neighbours round their
@@ -839,8 +875,6 @@ const NOTES = {
   "marketing/stats-band.tsx":
     "a stat's `visual` draws a small chart under its number (a trend, an uptime strip, a histogram or a dotted world) once it starts counting, tinted with the data colour on hover.",
   "ai-chat/generation-progress.tsx": "with reduced motion the header's buttons leave at once, like the output panel (accessibility fix: no stale aria-controls). `AiSparkle`, the AI mark, is exported.",
-  "charts/donut-chart.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
-  "charts/grouped-bar.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
   "navigation/accordion.tsx": "a \"split\" variant: rows joined in one card, where an open item springs out into a card of its own.",
   "text-entry/password-input.tsx": "the show toggle keeps one name and says with aria-pressed whether the password shows (accessibility fix); `eye` picks a slash that draws across it or lids that shut; dots and letters resolve into each other on a toggle; a new error shakes the field once; a rule can count what it still needs (`remaining`); the strength word morphs.",
   "choice/theme-toggle.tsx": "a \"button\" variant, one icon button that turns between Sun and Moon; `transition` repaints the page with a reveal, eclipse, split or rise on the View Transitions API, and applies the change at once without it or with reduced motion.",
@@ -1119,12 +1153,12 @@ function leftovers(code) {
 /* ------------------------------------------------------------------------------------------------ */
 
 for (const rel of Object.keys(REWRITTEN)) {
-  if (!existsSync(join(OUT, rel))) throw new Error(`${rel} is in REWRITTEN, but Kiln's copy is missing from ${relative(ROOT, OUT)}.`);
+  if (!existsSync(join(KIT, rel))) throw new Error(`${rel} is in REWRITTEN, but Kiln's copy is missing from ${relative(ROOT, KIT)}.`);
   if (!existsSync(join(SRC, rel))) console.warn(`${rel} is in REWRITTEN, but upstream no longer has it.`);
 }
 const files = walk(SRC)
   .sort()
-  .filter((file) => !Object.hasOwn(REWRITTEN, relative(SRC, file)));
+  .filter((file) => !Object.hasOwn(REWRITTEN, relative(SRC, file)) && !Object.hasOwn(REMOVED, relative(SRC, file)));
 // Clear out the previous UI Stacks port only. Components from other sources, named in their headers, and the ones
 // Kiln has rewritten stay.
 const fromUiStacks = (file) => /^\/\*![\s\S]*?Ported from UI Stacks \(/.test(readFileSync(file, "utf8").slice(0, 800));
@@ -1151,7 +1185,7 @@ for (const file of files) {
 // RollingNumber); the other file is re-exported by explicit name without it, and stays reachable by deep import.
 const pascal = (rel) => basename(rel, ".tsx").split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("");
 const exportsOf = (rel) =>
-  [...readFileSync(join(OUT, rel), "utf8").matchAll(/^export\s+(?:declare\s+)?(type|interface|function|const|class|enum)\s+([A-Za-z0-9_$]+)/gm)].map((m) => ({
+  [...readFileSync(join(existsSync(join(OUT, rel)) ? OUT : KIT, rel), "utf8").matchAll(/^export\s+(?:declare\s+)?(type|interface|function|const|class|enum)\s+([A-Za-z0-9_$]+)/gm)].map((m) => ({
     name: m[2],
     type: m[1] === "type" || m[1] === "interface",
   }));
@@ -1180,7 +1214,7 @@ const barrel = join(OUT, "index.ts");
 const others = existsSync(barrel) ? readFileSync(barrel, "utf8").split("\n").filter((l) => l.startsWith("export") && !ours.has(specOf(l)) && existsSync(join(OUT, specOf(l).replace(/\.js$/, ".tsx")))) : [];
 // A rewritten component keeps its line; it gets one if the barrel had lost it.
 const kept = new Set(others.map(specOf));
-for (const rel of Object.keys(REWRITTEN)) {
+if (!outArg) for (const rel of Object.keys(REWRITTEN)) {
   const spec = `./${rel.replace(/\.tsx$/, ".js")}`;
   if (!kept.has(spec)) others.push(`export * from "${spec}";`);
 }
@@ -1195,6 +1229,9 @@ const md = `# Port report
 Generated by \`scripts/port-uistacks.mjs\` from [UI Stacks](https://github.com/nazmijavier/uistacks) \`components/\` at commit \`${commit}\` (MIT).
 ${rows.length} components ported into \`packages/kiln/src/themes/${THEME}/components\`: the Porcelain theme.
 ${Object.keys(REWRITTEN).length === 1 ? "One more was ported once and has" : `${Object.keys(REWRITTEN).length} more were ported once and have`} since been rewritten for Kiln (listed at the end).
+
+This is a record of the port. The components have been edited by hand since, so the script writes a new port to a folder
+of its own (\`--out\`), to compare with Kiln's copies, and touches the kit only when told to (\`--overwrite\`).
 
 | | Count |
 | --- | --- |
@@ -1248,6 +1285,14 @@ their line in the barrel. Each keeps its attribution header ("Based on UI Stacks
 
 ${Object.entries(REWRITTEN)
   .map(([rel, why]) => `- \`${rel}\`: ${why}`)
+  .join("\n")}
+
+## Folded into another component
+
+The port skips these upstream components: Kiln folded them into another.
+
+${Object.entries(REMOVED)
+  .map(([rel, into]) => `- \`${rel}\`: ${into}`)
   .join("\n")}
 `;
 writeFileSync(REPORT, md);

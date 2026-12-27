@@ -50,7 +50,9 @@ import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { durations, easings } from "../../../core/motion.js";
 import { useControllableState } from "../../../core/state.js";
 import { looksLikeEmail, useNow } from "../../../core/panelo-blocks.js";
-import { crmAbsoluteUrl, crmCopy, crmMovePanel, crmPlural, crmTruncate, useCrmNotice } from "../../../core/crm-pages.js";
+import { crmAbsoluteUrl, crmCopy, crmMovePanel, crmTruncate, useCrmNotice } from "../../../core/crm-pages.js";
+import { fillLabel } from "../../../core/controls.js";
+import { formatDate } from "../../../core/dates.js";
 import { Button } from "../components/actions/button.js";
 import { IconButton } from "../components/actions/icon-button.js";
 import { RadioGroup } from "../components/choice/radio-group.js";
@@ -64,6 +66,7 @@ import { Tooltip } from "../components/overlays/tooltip.js";
 import { Input } from "../components/text-entry/input.js";
 import { Textarea } from "../components/text-entry/textarea.js";
 import { money, type HeadingLevel } from "./parts.js";
+import { useMergedRefs } from "../../../core/refs.js";
 
 /* ---------------------------------------------------------------------------------------------- */
 /* Types                                                                                          */
@@ -227,6 +230,405 @@ export interface ContactRecordEdit {
   email: string;
 }
 
+/** Every word the record writes itself, for translation. `{name}` slots are filled in. */
+export interface ContactRecordLabels {
+  // Kinds, statuses, priorities and calls
+  /** "Call". */
+  call: string;
+  /** "Meeting". */
+  meeting: string;
+  /** "Note". */
+  note: string;
+  /** "Follow-up". */
+  followUp: string;
+  /** "To do". */
+  todo: string;
+  /** "In progress". */
+  inProgress: string;
+  /** "Done". */
+  done: string;
+  /** "High". */
+  high: string;
+  /** "Medium". */
+  medium: string;
+  /** "Low". */
+  low: string;
+  /** "Outgoing call". */
+  outgoingCall: string;
+  /** "Incoming call". */
+  incomingCall: string;
+  /** "Missed call". */
+  missedCall: string;
+  // Side panels
+  /** "Contact information". */
+  contactInformation: string;
+  /** "About". */
+  about: string;
+  /** "Company information". */
+  companyInformation: string;
+  /** A panel's grip, "Move {panel}". */
+  movePanel: string;
+  /** Read after the grip's name, "Drag to move, or use the arrow keys: up and down reorder, left and right switch column." */
+  moveHint: string;
+  /** An empty column, "Drop a section here". */
+  dropHere: string;
+  /** Announced after a move to the first column, "{panel} moved to the first column, position {position} of {total}." */
+  movedFirst: string;
+  /** Announced after a move to the last column, "{panel} moved to the last column, position {position} of {total}." */
+  movedLast: string;
+  /** The contact's email row, and the Edit contact field, "Email". */
+  emailField: string;
+  /** "Phone". */
+  phone: string;
+  /** "Address". */
+  address: string;
+  /** "Local time". */
+  localTime: string;
+  /** When the zone is not one the browser knows, "Unknown time zone". */
+  unknownTimeZone: string;
+  /** The bio's and the company's description, "Description". */
+  description: string;
+  /** "Industry". */
+  industry: string;
+  /** "Keywords". */
+  keywords: string;
+  /** "Links". */
+  links: string;
+  /** Unfolds long text, "Show more". */
+  showMore: string;
+  /** Folds it again, "Show less". */
+  showLess: string;
+  /** Shows the hidden keywords, "{count} more". */
+  moreKeywords: string;
+  /** Folds them again, "Show fewer". */
+  showFewer: string;
+  /** "Copy link". */
+  copyLink: string;
+  /** "Copied". */
+  copied: string;
+  /** The company panel's corner link, "Open {name}". */
+  openCompany: string;
+  /** Announced after Copy link, "Link to {name} copied". */
+  linkToCopied: string;
+  /** Announced when Copy link fails, "Couldn’t copy the link." */
+  copyLinkFailed: string;
+  // History
+  /** Names the tabs, "{name}’s history" with the first name. */
+  history: string;
+  /** "Activity". */
+  activity: string;
+  /** "Tasks". */
+  tasks: string;
+  /** "Calls". */
+  calls: string;
+  /** "Deals". */
+  deals: string;
+  /** The Email tab and card, "Email". */
+  email: string;
+  /** The Activity card's total; `n` is `count` formatted, e.g. "3 entries". */
+  entries: (count: number, n: string) => string;
+  /** "Nothing logged yet." */
+  nothingLogged: string;
+  /** A count of tasks, e.g. "4 tasks". */
+  taskCount: (count: number, n: string) => string;
+  /** The Tasks card's total, "{tasks} · {open} open"; `{tasks}` is `taskCount`. */
+  tasksTotal: string;
+  /** "No tasks on this contact yet." */
+  noTasks: string;
+  /** Read before a task's status, "Status: {status}". */
+  statusIs: string;
+  /** Names the status menu, "Status of {task}". */
+  statusOf: string;
+  /** The status menu's button, "Status: {status}. Change the status of {task}". */
+  changeStatus: string;
+  /** The status menu's group, "Status". */
+  status: string;
+  /** Read before a task's priority, "Priority: {priority}". */
+  priorityIs: string;
+  /** The Calls card's total, "{count} min talked". */
+  minutesTalked: string;
+  /** A call's length, "{count} min". */
+  minutes: string;
+  /** "No calls yet." */
+  noCalls: string;
+  /** The Deals card's total, "{value} open". */
+  openValue: string;
+  /** A deal's close date, "closes {date}". */
+  closes: string;
+  /** Names a deal's stage meter, "{deal} stage". */
+  dealStage: string;
+  /** The meter's value, "{stage}, stage {position} of {total}". */
+  stageOf: string;
+  /** "No deals yet." */
+  noDeals: string;
+  /** The Email card's total with unread threads, "{count} unread". */
+  unread: string;
+  /** A count of threads, e.g. "6 threads". */
+  threads: (count: number, n: string) => string;
+  /** An unread thread's subject as read aloud, "{subject}, unread". */
+  unreadSubject: string;
+  /** When you sent the latest message, "You · {when}". */
+  fromYou: string;
+  /** "No email yet." */
+  noEmail: string;
+  // Top bar and actions
+  /** Read after the way back up in a narrow block, "Back to {page}". */
+  backTo: string;
+  /** The Create menu's button, "Create". */
+  create: string;
+  /** The Create menu's group, "Add to this contact". */
+  addToContact: string;
+  /** "Task". */
+  composeTask: string;
+  /** "Call log". */
+  composeCall: string;
+  /** The badge beside an archived contact's name, "Archived". */
+  archivedBadge: string;
+  /** The subline's role and company, "{role} at {company}". */
+  roleAt: string;
+  /** "Email {name}" with the first name. */
+  emailPerson: string;
+  /** The call button's name and tooltip, "Call {name}" with the first name or the number. */
+  callPerson: string;
+  /** "Schedule a meeting". */
+  scheduleMeeting: string;
+  /** The meeting task's title, "Meeting with {name}". */
+  meetingWith: string;
+  /** The button, the dialog's title and its submit button, "Create task". */
+  createTask: string;
+  /** "Add to list". */
+  addToList: string;
+  /** Read after Add to list, e.g. "on 2 lists". */
+  onLists: (count: number, n: string) => string;
+  /** The lists menu's group, "Lists". */
+  lists: string;
+  /** "Added to {list}". */
+  addedTo: string;
+  /** "Removed from {list}". */
+  removedFrom: string;
+  /** "Edit". */
+  edit: string;
+  /** "More actions". */
+  moreActions: string;
+  /** "Copy email". */
+  copyEmail: string;
+  /** "Email copied". */
+  emailCopied: string;
+  /** "Copy link to contact". */
+  copyContactLink: string;
+  /** "Link copied". */
+  linkCopied: string;
+  /** "Couldn’t copy. Select the text and copy it instead." */
+  copyFailed: string;
+  /** "Restore contact". */
+  restoreContact: string;
+  /** "Archive contact". */
+  archiveContact: string;
+  /** "{name} restored". */
+  restored: string;
+  /** "{name} archived". */
+  archived: string;
+  /** "Task added for {name}". */
+  taskAdded: string;
+  /** Announced after logging, "{kind} logged". */
+  logged: string;
+  /** "Contact saved". */
+  contactSaved: string;
+  // Dialogs
+  /** A log dialog's title, given the kind's label, e.g. "Log a call". */
+  logTitle: (label: string, kind: ContactRecordKind) => string;
+  /** "It lands on {name}’s tasks as to do." */
+  taskHint: string;
+  /** "It is added to {name}’s activity, dated now." */
+  logHint: string;
+  /** "Log it". */
+  logIt: string;
+  /** "Cancel". */
+  cancel: string;
+  /** "Save". */
+  save: string;
+  /** "Type of work". */
+  typeOfWork: string;
+  /** "What happened". */
+  whatHappened: string;
+  /** "Title". */
+  titleField: string;
+  /** "What needs doing?" */
+  titlePlaceholder: string;
+  /** "Details". */
+  details: string;
+  /** "Summary". */
+  summary: string;
+  /** "Optional." */
+  optional: string;
+  /** "Ctrl or Cmd+Enter logs it." */
+  logShortcut: string;
+  /** "What was said or decided?" */
+  summaryPlaceholder: string;
+  /** "Priority". */
+  priority: string;
+  /** "Due". */
+  due: string;
+  /** "Give the task a title." */
+  titleError: string;
+  /** "Pick when it is due." */
+  dueError: string;
+  /** "Say what happened." */
+  textError: string;
+  /** "Edit contact". */
+  editContact: string;
+  /** "Changes show on the record straight away." */
+  editHint: string;
+  /** "Name". */
+  name: string;
+  /** "Role". */
+  role: string;
+  /** "Company". */
+  company: string;
+  /** "City". */
+  city: string;
+  /** "Enter a name." */
+  nameError: string;
+  /** "Enter an email like name@company.com." */
+  emailError: string;
+  /** The dialogs' close button, "Close". */
+  close: string;
+  /** The breadcrumbs' button for the folded middle, e.g. "Show 2 more". */
+  moreCrumbs: (count: number) => string;
+}
+
+const DEFAULT_LABELS: ContactRecordLabels = {
+  call: "Call",
+  meeting: "Meeting",
+  note: "Note",
+  followUp: "Follow-up",
+  todo: "To do",
+  inProgress: "In progress",
+  done: "Done",
+  high: "High",
+  medium: "Medium",
+  low: "Low",
+  outgoingCall: "Outgoing call",
+  incomingCall: "Incoming call",
+  missedCall: "Missed call",
+  contactInformation: "Contact information",
+  about: "About",
+  companyInformation: "Company information",
+  movePanel: "Move {panel}",
+  moveHint: "Drag to move, or use the arrow keys: up and down reorder, left and right switch column.",
+  dropHere: "Drop a section here",
+  movedFirst: "{panel} moved to the first column, position {position} of {total}.",
+  movedLast: "{panel} moved to the last column, position {position} of {total}.",
+  emailField: "Email",
+  phone: "Phone",
+  address: "Address",
+  localTime: "Local time",
+  unknownTimeZone: "Unknown time zone",
+  description: "Description",
+  industry: "Industry",
+  keywords: "Keywords",
+  links: "Links",
+  showMore: "Show more",
+  showLess: "Show less",
+  moreKeywords: "{count} more",
+  showFewer: "Show fewer",
+  copyLink: "Copy link",
+  copied: "Copied",
+  openCompany: "Open {name}",
+  linkToCopied: "Link to {name} copied",
+  copyLinkFailed: "Couldn’t copy the link.",
+  history: "{name}’s history",
+  activity: "Activity",
+  tasks: "Tasks",
+  calls: "Calls",
+  deals: "Deals",
+  email: "Email",
+  entries: (count, n) => `${n} ${count === 1 ? "entry" : "entries"}`,
+  nothingLogged: "Nothing logged yet.",
+  taskCount: (count, n) => `${n} ${count === 1 ? "task" : "tasks"}`,
+  tasksTotal: "{tasks} · {open} open",
+  noTasks: "No tasks on this contact yet.",
+  statusIs: "Status: {status}",
+  statusOf: "Status of {task}",
+  changeStatus: "Status: {status}. Change the status of {task}",
+  status: "Status",
+  priorityIs: "Priority: {priority}",
+  minutesTalked: "{count} min talked",
+  minutes: "{count} min",
+  noCalls: "No calls yet.",
+  openValue: "{value} open",
+  closes: "closes {date}",
+  dealStage: "{deal} stage",
+  stageOf: "{stage}, stage {position} of {total}",
+  noDeals: "No deals yet.",
+  unread: "{count} unread",
+  threads: (count, n) => `${n} ${count === 1 ? "thread" : "threads"}`,
+  unreadSubject: "{subject}, unread",
+  fromYou: "You · {when}",
+  noEmail: "No email yet.",
+  backTo: "Back to {page}",
+  create: "Create",
+  addToContact: "Add to this contact",
+  composeTask: "Task",
+  composeCall: "Call log",
+  archivedBadge: "Archived",
+  roleAt: "{role} at {company}",
+  emailPerson: "Email {name}",
+  callPerson: "Call {name}",
+  scheduleMeeting: "Schedule a meeting",
+  meetingWith: "Meeting with {name}",
+  createTask: "Create task",
+  addToList: "Add to list",
+  onLists: (count, n) => `on ${n} ${count === 1 ? "list" : "lists"}`,
+  lists: "Lists",
+  addedTo: "Added to {list}",
+  removedFrom: "Removed from {list}",
+  edit: "Edit",
+  moreActions: "More actions",
+  copyEmail: "Copy email",
+  emailCopied: "Email copied",
+  copyContactLink: "Copy link to contact",
+  linkCopied: "Link copied",
+  copyFailed: "Couldn’t copy. Select the text and copy it instead.",
+  restoreContact: "Restore contact",
+  archiveContact: "Archive contact",
+  restored: "{name} restored",
+  archived: "{name} archived",
+  taskAdded: "Task added for {name}",
+  logged: "{kind} logged",
+  contactSaved: "Contact saved",
+  logTitle: (label) => `Log a ${label.toLowerCase()}`,
+  taskHint: "It lands on {name}’s tasks as to do.",
+  logHint: "It is added to {name}’s activity, dated now.",
+  logIt: "Log it",
+  cancel: "Cancel",
+  save: "Save",
+  typeOfWork: "Type of work",
+  whatHappened: "What happened",
+  titleField: "Title",
+  titlePlaceholder: "What needs doing?",
+  details: "Details",
+  summary: "Summary",
+  optional: "Optional.",
+  logShortcut: "Ctrl or Cmd+Enter logs it.",
+  summaryPlaceholder: "What was said or decided?",
+  priority: "Priority",
+  due: "Due",
+  titleError: "Give the task a title.",
+  dueError: "Pick when it is due.",
+  textError: "Say what happened.",
+  editContact: "Edit contact",
+  editHint: "Changes show on the record straight away.",
+  name: "Name",
+  role: "Role",
+  company: "Company",
+  city: "City",
+  nameError: "Enter a name.",
+  emailError: "Enter an email like name@company.com.",
+  close: "Close",
+  moreCrumbs: (count) => `Show ${count} more`,
+};
+
 export interface ContactRecordProps extends Omit<ComponentProps<"section">, "title" | "children" | "about"> {
   /** The person, e.g. `{ name: "Ana Ruiz", role: "Head of finance", company: "Lumen Labs", email: "ana@lumen.example" }`. */
   contact: ContactRecordContact;
@@ -294,6 +696,8 @@ export interface ContactRecordProps extends Omit<ComponentProps<"section">, "tit
   action?: ReactNode;
   /** The heading level of the name, 2 to 4; panel and card titles go one lower. */
   headingLevel?: HeadingLevel;
+  /** Replaces the words the record writes itself, e.g. `{ create: "New" }`. */
+  labels?: Partial<ContactRecordLabels>;
   className?: string;
 }
 
@@ -302,46 +706,49 @@ export interface ContactRecordProps extends Omit<ComponentProps<"section">, "tit
 /* ---------------------------------------------------------------------------------------------- */
 
 const KINDS: ContactRecordKind[] = ["call", "meeting", "note", "follow-up"];
-const KIND: Record<ContactRecordKind, { label: string; icon: LucideIcon }> = {
-  call: { label: "Call", icon: Phone },
-  meeting: { label: "Meeting", icon: Video },
-  note: { label: "Note", icon: StickyNote },
-  "follow-up": { label: "Follow-up", icon: Reply },
+type L = ContactRecordLabels;
+type Words = { [K in keyof L]: L[K] extends string ? K : never }[keyof L];
+
+const KIND: Record<ContactRecordKind, { label: Words; icon: LucideIcon }> = {
+  call: { label: "call", icon: Phone },
+  meeting: { label: "meeting", icon: Video },
+  note: { label: "note", icon: StickyNote },
+  "follow-up": { label: "followUp", icon: Reply },
 };
 
 const STATUSES: ContactRecordTaskStatus[] = ["todo", "in-progress", "done"];
-const STATUS: Record<ContactRecordTaskStatus, { label: string; tone: BadgeTone }> = {
-  todo: { label: "To do", tone: "neutral" },
-  "in-progress": { label: "In progress", tone: "accent" },
-  done: { label: "Done", tone: "success" },
+const STATUS: Record<ContactRecordTaskStatus, { label: Words; tone: BadgeTone }> = {
+  todo: { label: "todo", tone: "neutral" },
+  "in-progress": { label: "inProgress", tone: "accent" },
+  done: { label: "done", tone: "success" },
 };
 
 const PRIORITIES: ContactRecordPriority[] = ["high", "medium", "low"];
-const PRIORITY: Record<ContactRecordPriority, { label: string; tone: BadgeTone }> = {
-  high: { label: "High", tone: "danger" },
-  medium: { label: "Medium", tone: "neutral" },
-  low: { label: "Low", tone: "neutral" },
+const PRIORITY: Record<ContactRecordPriority, { label: Words; tone: BadgeTone }> = {
+  high: { label: "high", tone: "danger" },
+  medium: { label: "medium", tone: "neutral" },
+  low: { label: "low", tone: "neutral" },
 };
 
-const CALL: Record<ContactRecordCall["direction"], { label: string; icon: LucideIcon }> = {
-  outgoing: { label: "Outgoing call", icon: PhoneOutgoing },
-  incoming: { label: "Incoming call", icon: PhoneIncoming },
-  missed: { label: "Missed call", icon: PhoneMissed },
+const CALL: Record<ContactRecordCall["direction"], { label: Words; icon: LucideIcon }> = {
+  outgoing: { label: "outgoingCall", icon: PhoneOutgoing },
+  incoming: { label: "incomingCall", icon: PhoneIncoming },
+  missed: { label: "missedCall", icon: PhoneMissed },
 };
 
 const PANELS: ContactRecordPanel[] = ["contact", "about", "company"];
-const PANEL_TITLE: Record<ContactRecordPanel, string> = { contact: "Contact information", about: "About", company: "Company information" };
+const PANEL_TITLE: Record<ContactRecordPanel, Words> = { contact: "contactInformation", about: "about", company: "companyInformation" };
 
 const DEFAULT_STAGES = ["Qualified", "Discovery", "Proposal", "Negotiation", "Closed"];
 const DEFAULT_LAYOUT: ContactRecordLayout = { start: ["contact", "about"], end: ["company"] };
 const NO_LISTS: string[] = [];
 
 type Compose = { mode: "task" | "log"; kind: ContactRecordKind; title?: string };
-const COMPOSE: { id: string; label: string; compose: Compose }[] = [
-  { id: "task", label: "Task", compose: { mode: "task", kind: "follow-up" } },
-  { id: "call", label: "Call log", compose: { mode: "log", kind: "call" } },
-  { id: "meeting", label: "Meeting", compose: { mode: "log", kind: "meeting" } },
-  { id: "note", label: "Note", compose: { mode: "log", kind: "note" } },
+const COMPOSE: { id: string; label: Words; compose: Compose }[] = [
+  { id: "task", label: "composeTask", compose: { mode: "task", kind: "follow-up" } },
+  { id: "call", label: "composeCall", compose: { mode: "log", kind: "call" } },
+  { id: "meeting", label: "meeting", compose: { mode: "log", kind: "meeting" } },
+  { id: "note", label: "note", compose: { mode: "log", kind: "note" } },
 ];
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
@@ -394,7 +801,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** Text cut at a word near `limit` with a Show more toggle, or the whole text when it is short. */
-function MoreText({ text, limit }: { text: string; limit: number }) {
+function MoreText({ text, limit, t }: { text: string; limit: number; t: L }) {
   const [open, setOpen] = useState(false);
   const short = crmTruncate(text, limit);
   if (!short) return <p>{text}</p>;
@@ -405,27 +812,27 @@ function MoreText({ text, limit }: { text: string; limit: number }) {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={`-ml-1.5 mt-0.5 inline-flex h-7 items-center rounded-control-xs px-1.5 text-label font-medium text-ink-muted transition-colors hover:bg-inset hover:text-ink ${focusRing}`}
+        className={`-ms-1.5 mt-0.5 inline-flex h-7 items-center rounded-control-xs px-1.5 text-label font-medium text-ink-muted transition-colors hover:bg-inset hover:text-ink ${focusRing}`}
       >
-        {open ? "Show less" : "Show more"}
+        {open ? t.showLess : t.showMore}
       </button>
     </>
   );
 }
 
 /** Their clock: the time and zone, the date under it. It ticks every 15 seconds unless `fixed` pins it. */
-function LocalTime({ zone, fixed, locale }: { zone: string; fixed?: Date; locale: string }) {
+function LocalTime({ zone, fixed, locale, t }: { zone: string; fixed?: Date; locale: string; t: L }) {
   const now = useNow(fixed, 15_000);
   if (!now) return <span className="text-ink-muted">…</span>;
   let time: string;
   let date: string;
   let abbr: string | undefined;
   try {
-    time = now.toLocaleTimeString(locale, { timeZone: zone, hour: "numeric", minute: "2-digit" });
-    date = now.toLocaleDateString(locale, { timeZone: zone, month: "long", day: "numeric", year: "numeric" });
+    time = formatDate(now, locale, { timeZone: zone, hour: "numeric", minute: "2-digit" });
+    date = formatDate(now, locale, { timeZone: zone, month: "long", day: "numeric", year: "numeric" });
     abbr = new Intl.DateTimeFormat(locale, { timeZone: zone, timeZoneName: "short" }).formatToParts(now).find((p) => p.type === "timeZoneName")?.value;
   } catch {
-    return <span className="text-ink-muted">Unknown time zone</span>;
+    return <span className="text-ink-muted">{t.unknownTimeZone}</span>;
   }
   return (
     <>
@@ -441,7 +848,7 @@ function LocalTime({ zone, fixed, locale }: { zone: string; fixed?: Date; locale
 }
 
 /** Six keywords, then a toggle for the rest. */
-function Keywords({ list, max = 6 }: { list: string[]; max?: number }) {
+function Keywords({ list, max = 6, t, locale }: { list: string[]; max?: number; t: L; locale: string }) {
   const [all, setAll] = useState(false);
   const hidden = list.length - max;
   const shown = all || hidden <= 0 ? list : list.slice(0, max);
@@ -459,7 +866,7 @@ function Keywords({ list, max = 6 }: { list: string[]; max?: number }) {
           onClick={() => setAll((a) => !a)}
           className={`inline-flex h-7 items-center rounded-full px-2 text-label font-medium text-ink-muted transition-colors hover:bg-inset hover:text-ink ${focusRing}`}
         >
-          {all ? "Show fewer" : `${hidden} more`}
+          {all ? t.showFewer : fillLabel(t.moreKeywords, { count: hidden.toLocaleString(locale) })}
         </button>
       )}
     </span>
@@ -467,7 +874,7 @@ function Keywords({ list, max = 6 }: { list: string[]; max?: number }) {
 }
 
 /** Copies a link and shows a check for a moment. */
-function CopyLink({ href, onDone }: { href: string; onDone: (ok: boolean) => void }) {
+function CopyLink({ href, onDone, t }: { href: string; onDone: (ok: boolean) => void; t: L }) {
   const [done, setDone] = useState(false);
   useEffect(() => {
     if (!done) return;
@@ -485,7 +892,7 @@ function CopyLink({ href, onDone }: { href: string; onDone: (ok: boolean) => voi
       className={token}
     >
       {done ? <Check aria-hidden strokeWidth={2} className="!text-positive" /> : <Link2 aria-hidden strokeWidth={1.75} />}
-      {done ? "Copied" : "Copy link"}
+      {done ? t.copied : t.copyLink}
     </button>
   );
 }
@@ -549,25 +956,25 @@ function Row({ fresh, tile, title, when, dateTime, children }: { fresh?: boolean
   );
 }
 
-function ActivityCard({ items, fresh, as, locale }: { items: ContactRecordActivity[]; fresh: ReadonlySet<string>; as: SubHeading; locale: string }) {
+function ActivityCard({ items, fresh, as, locale, t }: { items: ContactRecordActivity[]; fresh: ReadonlySet<string>; as: SubHeading; locale: string; t: L }) {
   return (
-    <Card title="Activity" total={crmPlural(items.length, "entry", "entries", locale)} as={as}>
+    <Card title={t.activity} total={t.entries(items.length, items.length.toLocaleString(locale))} as={as}>
       {items.map((a) => (
-        <Row key={a.id} fresh={fresh.has(a.id)} tile={<Tile icon={KIND[a.kind].icon} />} title={KIND[a.kind].label} when={a.when} dateTime={a.dateTime}>
+        <Row key={a.id} fresh={fresh.has(a.id)} tile={<Tile icon={KIND[a.kind].icon} />} title={t[KIND[a.kind].label]} when={a.when} dateTime={a.dateTime}>
           <p className="mt-1 text-body leading-6 text-ink-muted">{a.text}</p>
         </Row>
       ))}
-      {items.length === 0 && <Empty>Nothing logged yet.</Empty>}
+      {items.length === 0 && <Empty>{t.nothingLogged}</Empty>}
     </Card>
   );
 }
 
-function StatusMenu({ task, onChange }: { task: ContactRecordTask; onChange?: (id: string, status: ContactRecordTaskStatus) => void }) {
-  const s = STATUS[task.status];
+function StatusMenu({ task, onChange, t }: { task: ContactRecordTask; onChange?: (id: string, status: ContactRecordTaskStatus) => void; t: L }) {
+  const s = { tone: STATUS[task.status].tone, label: t[STATUS[task.status].label] };
   if (!onChange) {
     return (
       <Badge tone={s.tone} size="md" dot>
-        <span className="sr-only">{`Status: ${s.label}`}</span>
+        <span className="sr-only">{fillLabel(t.statusIs, { status: s.label })}</span>
         <span aria-hidden>{s.label}</span>
       </Badge>
     );
@@ -575,12 +982,12 @@ function StatusMenu({ task, onChange }: { task: ContactRecordTask; onChange?: (i
   return (
     <DropdownMenu
       align="start"
-      aria-label={`Status of ${task.title}`}
+      aria-label={fillLabel(t.statusOf, { task: task.title })}
       trigger={
         <button
           type="button"
-          aria-label={`Status: ${s.label}. Change the status of ${task.title}`}
-          className={`-ml-1 inline-flex h-7 items-center gap-0.5 rounded-full pl-1 pr-1.5 text-ink-muted transition-colors hover:bg-inset hover:text-ink ${focusRing}`}
+          aria-label={fillLabel(t.changeStatus, { status: s.label, task: task.title })}
+          className={`-ms-1 inline-flex h-7 items-center gap-0.5 rounded-full ps-1 pe-1.5 text-ink-muted transition-colors hover:bg-inset hover:text-ink ${focusRing}`}
         >
           <Badge tone={s.tone} size="md" dot>
             {s.label}
@@ -592,71 +999,71 @@ function StatusMenu({ task, onChange }: { task: ContactRecordTask; onChange?: (i
         {
           type: "radio",
           id: "status",
-          label: "Status",
+          label: t.status,
           value: task.status,
           onValueChange: (v) => onChange(task.id, v as ContactRecordTaskStatus),
-          options: STATUSES.map((value) => ({ value, label: STATUS[value].label })),
+          options: STATUSES.map((value) => ({ value, label: t[STATUS[value].label] })),
         },
       ]}
     />
   );
 }
 
-function TasksCard({ items, fresh, as, locale, onStatus }: { items: ContactRecordTask[]; fresh: ReadonlySet<string>; as: SubHeading; locale: string; onStatus?: (id: string, status: ContactRecordTaskStatus) => void }) {
+function TasksCard({ items, fresh, as, locale, onStatus, t }: { items: ContactRecordTask[]; fresh: ReadonlySet<string>; as: SubHeading; locale: string; onStatus?: (id: string, status: ContactRecordTaskStatus) => void; t: L }) {
   const reduce = useReduceMotion();
-  const open = items.filter((t) => t.status !== "done").length;
+  const open = items.filter((task) => task.status !== "done").length;
   return (
-    <Card title="Tasks" total={`${crmPlural(items.length, "task", "tasks", locale)} · ${open.toLocaleString(locale)} open`} as={as}>
-      {items.map((t) => {
-        const done = t.status === "done";
+    <Card title={t.tasks} total={fillLabel(t.tasksTotal, { tasks: t.taskCount(items.length, items.length.toLocaleString(locale)), open: open.toLocaleString(locale) })} as={as}>
+      {items.map((task) => {
+        const done = task.status === "done";
         return (
-          <li key={t.id} className={`flex gap-3 rounded-control px-2 py-3.5 @md:gap-4 ${reduce ? "" : "transition-colors duration-700"} ${fresh.has(t.id) ? "bg-signal-wash" : ""}`}>
-            <Tile icon={KIND[t.kind].icon} />
+          <li key={task.id} className={`flex gap-3 rounded-control px-2 py-3.5 @md:gap-4 ${reduce ? "" : "transition-colors duration-700"} ${fresh.has(task.id) ? "bg-signal-wash" : ""}`}>
+            <Tile icon={KIND[task.kind].icon} />
             <div className="min-w-0 flex-1">
-              <p className={`text-body font-medium leading-6 ${done ? "text-ink-muted line-through decoration-line" : "text-ink"}`}>{t.title}</p>
-              <When when={t.when} dateTime={t.dateTime} />
-              {t.text && <p className="mt-1.5 text-body leading-6 text-ink-muted">{t.text}</p>}
+              <p className={`text-body font-medium leading-6 ${done ? "text-ink-muted line-through decoration-line" : "text-ink"}`}>{task.title}</p>
+              <When when={task.when} dateTime={task.dateTime} />
+              {task.text && <p className="mt-1.5 text-body leading-6 text-ink-muted">{task.text}</p>}
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                <StatusMenu task={t} onChange={onStatus} />
-                <Badge tone={PRIORITY[t.priority].tone} variant="outline" size="md" dot>
-                  <span className="sr-only">{`Priority: ${PRIORITY[t.priority].label}`}</span>
-                  <span aria-hidden>{PRIORITY[t.priority].label}</span>
+                <StatusMenu task={task} onChange={onStatus} t={t} />
+                <Badge tone={PRIORITY[task.priority].tone} variant="outline" size="md" dot>
+                  <span className="sr-only">{fillLabel(t.priorityIs, { priority: t[PRIORITY[task.priority].label] })}</span>
+                  <span aria-hidden>{t[PRIORITY[task.priority].label]}</span>
                 </Badge>
               </div>
             </div>
           </li>
         );
       })}
-      {items.length === 0 && <Empty>No tasks on this contact yet.</Empty>}
+      {items.length === 0 && <Empty>{t.noTasks}</Empty>}
     </Card>
   );
 }
 
-function CallsCard({ items, as, locale }: { items: ContactRecordCall[]; as: SubHeading; locale: string }) {
+function CallsCard({ items, as, locale, t }: { items: ContactRecordCall[]; as: SubHeading; locale: string; t: L }) {
   const talked = items.reduce((n, c) => n + c.minutes, 0);
   return (
-    <Card title="Calls" total={`${talked.toLocaleString(locale)} min talked`} as={as}>
+    <Card title={t.calls} total={fillLabel(t.minutesTalked, { count: talked.toLocaleString(locale) })} as={as}>
       {items.map((c) => (
-        <Row key={c.id} tile={<Tile icon={CALL[c.direction].icon} critical={c.direction === "missed"} />} title={CALL[c.direction].label} when={c.when} dateTime={c.dateTime}>
+        <Row key={c.id} tile={<Tile icon={CALL[c.direction].icon} critical={c.direction === "missed"} />} title={t[CALL[c.direction].label]} when={c.when} dateTime={c.dateTime}>
           {(c.minutes > 0 || c.text) && (
             <p className="mt-1 text-body leading-6 text-ink-muted">
-              {c.minutes > 0 && <span className="mr-2 font-medium tabular-nums text-ink">{c.minutes.toLocaleString(locale)} min</span>}
+              {c.minutes > 0 && <span className="me-2 font-medium tabular-nums text-ink">{fillLabel(t.minutes, { count: c.minutes.toLocaleString(locale) })}</span>}
               {c.text}
             </p>
           )}
         </Row>
       ))}
-      {items.length === 0 && <Empty>No calls yet.</Empty>}
+      {items.length === 0 && <Empty>{t.noCalls}</Empty>}
     </Card>
   );
 }
 
-function DealsCard({ items, stages, as, currency, locale }: { items: ContactRecordDeal[]; stages: string[]; as: SubHeading; currency: string; locale: string }) {
+function DealsCard({ items, stages, as, currency, locale, t }: { items: ContactRecordDeal[]; stages: string[]; as: SubHeading; currency: string; locale: string; t: L }) {
   const closed = stages[stages.length - 1];
   const open = items.filter((d) => d.stage !== closed).reduce((n, d) => n + d.value, 0);
   const columns = { gridTemplateColumns: `repeat(${stages.length}, minmax(0, 1fr))` };
   return (
-    <Card title="Deals" total={`${money(open, currency, locale)} open`} as={as}>
+    <Card title={t.deals} total={fillLabel(t.openValue, { value: money(open, currency, locale) })} as={as}>
       {items.map((d) => {
         const reached = stages.indexOf(d.stage);
         return (
@@ -673,16 +1080,16 @@ function DealsCard({ items, stages, as, currency, locale }: { items: ContactReco
               </p>
               <p className="shrink-0 text-body font-medium tabular-nums text-ink">{money(d.value, currency, locale)}</p>
             </div>
-            <p className="mt-0.5 text-label leading-5 text-ink-muted">{[d.stage, d.closes && `closes ${d.closes}`, d.owner].filter(Boolean).join(" · ")}</p>
+            <p className="mt-0.5 text-label leading-5 text-ink-muted">{[d.stage, d.closes && fillLabel(t.closes, { date: d.closes }), d.owner].filter(Boolean).join(" · ")}</p>
             {reached >= 0 && (
               <>
                 <div
                   role="meter"
-                  aria-label={`${d.name} stage`}
+                  aria-label={fillLabel(t.dealStage, { deal: d.name })}
                   aria-valuemin={1}
                   aria-valuemax={stages.length}
                   aria-valuenow={reached + 1}
-                  aria-valuetext={`${d.stage}, stage ${reached + 1} of ${stages.length}`}
+                  aria-valuetext={fillLabel(t.stageOf, { stage: d.stage, position: (reached + 1).toLocaleString(locale), total: stages.length.toLocaleString(locale) })}
                   className="mt-3 grid gap-1"
                   style={columns}
                 >
@@ -702,21 +1109,21 @@ function DealsCard({ items, stages, as, currency, locale }: { items: ContactReco
           </li>
         );
       })}
-      {items.length === 0 && <Empty>No deals yet.</Empty>}
+      {items.length === 0 && <Empty>{t.noDeals}</Empty>}
     </Card>
   );
 }
 
-function EmailCard({ items, as, locale }: { items: ContactRecordEmail[]; as: SubHeading; locale: string }) {
+function EmailCard({ items, as, locale, t }: { items: ContactRecordEmail[]; as: SubHeading; locale: string; t: L }) {
   const unread = items.filter((e) => e.unread).length;
   return (
-    <Card title="Email" total={unread ? `${unread.toLocaleString(locale)} unread` : crmPlural(items.length, "thread", "threads", locale)} as={as}>
+    <Card title={t.email} total={unread ? fillLabel(t.unread, { count: unread.toLocaleString(locale) }) : t.threads(items.length, items.length.toLocaleString(locale))} as={as}>
       {items.map((e) => {
         const subject = (
           <>
-            <span className="sr-only">{e.unread ? `${e.subject}, unread` : e.subject}</span>
+            <span className="sr-only">{e.unread ? fillLabel(t.unreadSubject, { subject: e.subject }) : e.subject}</span>
             <span aria-hidden>
-              {e.unread && <span className="mr-2 inline-block size-2 -translate-y-px rounded-full bg-signal" />}
+              {e.unread && <span className="me-2 inline-block size-2 -translate-y-px rounded-full bg-signal" />}
               <span className={e.unread ? "font-semibold" : undefined}>{e.subject}</span>
             </span>
           </>
@@ -734,14 +1141,14 @@ function EmailCard({ items, as, locale }: { items: ContactRecordEmail[]; as: Sub
                 subject
               )
             }
-            when={e.from === "you" ? `You · ${e.when}` : e.when}
+            when={e.from === "you" ? fillLabel(t.fromYou, { when: e.when }) : e.when}
             dateTime={e.dateTime}
           >
             <p className="mt-1 text-body leading-6 text-ink-muted">{e.snippet}</p>
           </Row>
         );
       })}
-      {items.length === 0 && <Empty>No email yet.</Empty>}
+      {items.length === 0 && <Empty>{t.noEmail}</Empty>}
     </Card>
   );
 }
@@ -770,6 +1177,7 @@ function Panel({
   landed,
   action,
   as: H,
+  t,
   children,
 }: {
   panel: ContactRecordPanel;
@@ -783,6 +1191,7 @@ function Panel({
   landed: boolean;
   action?: ReactNode;
   as: SubHeading;
+  t: L;
   children: ReactNode;
 }) {
   const reduce = useReduceMotion();
@@ -790,7 +1199,7 @@ function Panel({
   const [armed, setArmed] = useState(false);
   const titleId = useId();
   const hint = useId();
-  const title = PANEL_TITLE[panel];
+  const title = t[PANEL_TITLE[panel]];
 
   const keys = (e: KeyboardEvent<HTMLButtonElement>) => {
     const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
@@ -829,17 +1238,17 @@ function Panel({
         <button
           type="button"
           data-grip={panel}
-          aria-label={`Move ${title}`}
+          aria-label={fillLabel(t.movePanel, { panel: title })}
           aria-describedby={hint}
           onPointerDown={() => setArmed(true)}
           onPointerUp={() => setArmed(false)}
           onKeyDown={keys}
-          className={`-ml-2 grid size-7 shrink-0 cursor-grab place-items-center rounded-control-xs text-ink-muted transition-colors hover:bg-inset hover:text-ink active:cursor-grabbing ${focusRing}`}
+          className={`-ms-2 grid size-7 shrink-0 cursor-grab place-items-center rounded-control-xs text-ink-muted transition-colors hover:bg-inset hover:text-ink active:cursor-grabbing ${focusRing}`}
         >
           <GripVertical aria-hidden size={16} strokeWidth={1.75} />
         </button>
         <span id={hint} className="sr-only">
-          Drag to move, or use the arrow keys: up and down reorder, left and right switch column.
+          {t.moveHint}
         </span>
         <H id={titleId} className="min-w-0 flex-1 truncate text-body-lg font-semibold leading-6 tracking-[-0.01em] text-ink">
           {title}
@@ -861,6 +1270,7 @@ function PanelColumn({
   landed,
   render,
   as,
+  t,
   className,
 }: {
   column: keyof ContactRecordLayout;
@@ -871,6 +1281,7 @@ function PanelColumn({
   landed: ContactRecordPanel | null;
   render: Record<ContactRecordPanel, { body: ReactNode; action?: ReactNode }>;
   as: SubHeading;
+  t: L;
   className: string;
 }) {
   const [drop, setDrop] = useState<number | null>(null);
@@ -918,13 +1329,14 @@ function PanelColumn({
           landed={landed === panel}
           action={render[panel].action}
           as={as}
+          t={t}
         >
           {render[panel].body}
         </Panel>
       ))}
       {ids.length === 0 && (
         <div className={`grid min-h-28 flex-1 place-items-center rounded-nested border border-dashed px-4 text-center text-label ${drop !== null ? "border-signal text-ink" : "border-line text-ink-muted"}`}>
-          Drop a section here
+          {t.dropHere}
         </div>
       )}
     </div>
@@ -950,7 +1362,9 @@ function ComposeDialog({
   onOpenChange,
   onTask,
   onLog,
+  t,
 }: {
+  t: L;
   compose: Compose | null;
   first: string;
   onOpenChange: (open: boolean) => void;
@@ -981,9 +1395,9 @@ function ComposeDialog({
   }
 
   const task = last.mode === "task";
-  const titleError = task && !title.trim() ? "Give the task a title." : undefined;
-  const dueError = task && Number.isNaN(new Date(due).getTime()) ? "Pick when it is due." : undefined;
-  const textError = !task && !text.trim() ? "Say what happened." : undefined;
+  const titleError = task && !title.trim() ? t.titleError : undefined;
+  const dueError = task && Number.isNaN(new Date(due).getTime()) ? t.dueError : undefined;
+  const textError = !task && !text.trim() ? t.textError : undefined;
 
   const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -1000,41 +1414,42 @@ function ComposeDialog({
     <Dialog
       open={compose !== null}
       onOpenChange={onOpenChange}
-      title={task ? "Create task" : `Log a ${KIND[kind].label.toLowerCase()}`}
-      description={task ? `It lands on ${first}’s tasks as to do.` : `It is added to ${first}’s activity, dated now.`}
+      title={task ? t.createTask : t.logTitle(t[KIND[kind].label], kind)}
+      description={fillLabel(task ? t.taskHint : t.logHint, { name: first })}
+      labels={{ close: t.close }}
       initialFocus={task ? titleRef : textRef}
       footer={({ close }) => (
         <>
           <Button variant="outline" onClick={close}>
-            Cancel
+            {t.cancel}
           </Button>
           <Button type="submit" form={`${id}-form`}>
-            {task ? "Create task" : "Log it"}
+            {task ? t.createTask : t.logIt}
           </Button>
         </>
       )}
     >
       <form id={`${id}-form`} noValidate onSubmit={submit} className="flex flex-col gap-4 pb-1">
         <RadioGroup
-          label={task ? "Type of work" : "What happened"}
+          label={task ? t.typeOfWork : t.whatHappened}
           name={`${id}-kind`}
           orientation="horizontal"
           size="sm"
           value={kind}
           onValueChange={(v) => setKind(v as ContactRecordKind)}
-          options={KINDS.map((k) => ({ value: k, label: KIND[k].label }))}
+          options={KINDS.map((k) => ({ value: k, label: t[KIND[k].label] }))}
         />
-        {task && <Input ref={titleRef} label="Title" value={title} onValueChange={setTitle} placeholder="What needs doing?" autoComplete="off" required error={tried ? titleError : undefined} />}
+        {task && <Input ref={titleRef} label={t.titleField} value={title} onValueChange={setTitle} placeholder={t.titlePlaceholder} autoComplete="off" required error={tried ? titleError : undefined} />}
         <Textarea
           ref={textRef}
-          label={task ? "Details" : "Summary"}
-          hint={task ? "Optional." : "Ctrl or Cmd+Enter logs it."}
+          label={task ? t.details : t.summary}
+          hint={task ? t.optional : t.logShortcut}
           value={text}
           onValueChange={setText}
           // Auto-grow measures on mount, while the dialog is still hidden, and would collapse the box to one line.
           autoGrow={false}
           minRows={3}
-          placeholder={task ? undefined : "What was said or decided?"}
+          placeholder={task ? undefined : t.summaryPlaceholder}
           required={!task}
           error={tried ? textError : undefined}
           onKeyDown={(e) => {
@@ -1047,15 +1462,15 @@ function ComposeDialog({
         {task && (
           <>
             <RadioGroup
-              label="Priority"
+              label={t.priority}
               name={`${id}-priority`}
               orientation="horizontal"
               size="sm"
               value={priority}
               onValueChange={(v) => setPriority(v as ContactRecordPriority)}
-              options={PRIORITIES.map((p) => ({ value: p, label: PRIORITY[p].label }))}
+              options={PRIORITIES.map((p) => ({ value: p, label: t[PRIORITY[p].label] }))}
             />
-            <Input ref={dueRef} type="datetime-local" label="Due" value={due} onValueChange={setDue} required error={tried ? dueError : undefined} />
+            <Input ref={dueRef} type="datetime-local" label={t.due} value={due} onValueChange={setDue} required error={tried ? dueError : undefined} />
           </>
         )}
       </form>
@@ -1063,18 +1478,18 @@ function ComposeDialog({
   );
 }
 
-const EDIT_FIELDS: { key: keyof ContactRecordEdit; label: string; type?: string; wide?: boolean }[] = [
-  { key: "name", label: "Name", wide: true },
-  { key: "role", label: "Role" },
-  { key: "company", label: "Company" },
-  { key: "city", label: "City" },
-  { key: "email", label: "Email", type: "email", wide: true },
+const EDIT_FIELDS: { key: keyof ContactRecordEdit; label: Words; type?: string; wide?: boolean }[] = [
+  { key: "name", label: "name", wide: true },
+  { key: "role", label: "role" },
+  { key: "company", label: "company" },
+  { key: "city", label: "city" },
+  { key: "email", label: "emailField", type: "email", wide: true },
 ];
 
 const editable = (c: ContactRecordContact): ContactRecordEdit => ({ name: c.name, role: c.role ?? "", company: c.company ?? "", city: c.city ?? "", email: c.email ?? "" });
 
 /** Edits the contact's name, role, company, city and email. Save sends only a changed contact. */
-function EditDialog({ open, contact, onOpenChange, onSave }: { open: boolean; contact: ContactRecordContact; onOpenChange: (open: boolean) => void; onSave: (edit: ContactRecordEdit) => void }) {
+function EditDialog({ open, contact, onOpenChange, onSave, t }: { open: boolean; contact: ContactRecordContact; onOpenChange: (open: boolean) => void; onSave: (edit: ContactRecordEdit) => void; t: L }) {
   const id = useId();
   const [draft, setDraft] = useState<ContactRecordEdit>(() => editable(contact));
   const [tried, setTried] = useState(false);
@@ -1090,8 +1505,8 @@ function EditDialog({ open, contact, onOpenChange, onSave }: { open: boolean; co
     }
   }
 
-  const nameError = !draft.name.trim() ? "Enter a name." : undefined;
-  const emailError = draft.email.trim() && !looksLikeEmail(draft.email) ? "Enter an email like name@company.com." : undefined;
+  const nameError = !draft.name.trim() ? t.nameError : undefined;
+  const emailError = draft.email.trim() && !looksLikeEmail(draft.email) ? t.emailError : undefined;
 
   const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -1108,16 +1523,17 @@ function EditDialog({ open, contact, onOpenChange, onSave }: { open: boolean; co
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Edit contact"
-      description="Changes show on the record straight away."
+      title={t.editContact}
+      description={t.editHint}
+      labels={{ close: t.close }}
       initialFocus={nameRef}
       footer={({ close }) => (
         <>
           <Button variant="outline" onClick={close}>
-            Cancel
+            {t.cancel}
           </Button>
           <Button type="submit" form={`${id}-form`}>
-            Save
+            {t.save}
           </Button>
         </>
       )}
@@ -1127,7 +1543,7 @@ function EditDialog({ open, contact, onOpenChange, onSave }: { open: boolean; co
           <Input
             key={f.key}
             ref={f.key === "name" ? nameRef : f.key === "email" ? emailRef : undefined}
-            label={f.label}
+            label={t[f.label]}
             type={f.type ?? "text"}
             value={draft[f.key]}
             onValueChange={(v) => setDraft((d) => ({ ...d, [f.key]: v }))}
@@ -1186,11 +1602,15 @@ export function ContactRecord({
   title,
   action,
   headingLevel = 2,
+  labels,
   className = "",
+  ref,
   ...rest
 }: ContactRecordProps) {
+  const t: L = { ...DEFAULT_LABELS, ...labels };
   const id = useId();
   const rootRef = useRef<HTMLElement>(null);
+  const rootRefs = useMergedRefs(rootRef, ref);
   const reduce = useReduceMotion();
   const [tab, setTab] = useControllableState(tabProp, defaultTab, onTabChange);
   const [layout, setLayout] = useControllableState(layoutProp, defaultLayout, onLayoutChange);
@@ -1202,7 +1622,7 @@ export function ContactRecord({
   const [landed, setLanded] = useState<{ panel: ContactRecordPanel; n: number } | null>(null);
   const { notice, shown, say, liveText } = useCrmNotice();
   const freshActivity = useFresh(activity.map((a) => a.id));
-  const freshTasks = useFresh(tasks.map((t) => t.id));
+  const freshTasks = useFresh(tasks.map((task) => task.id));
 
   const first = contact.name.trim().split(/\s+/)[0] || contact.name;
   const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
@@ -1224,22 +1644,28 @@ export function ContactRecord({
   // The landing ring fades after a moment.
   useEffect(() => {
     if (!landed) return;
-    const t = setTimeout(() => setLanded(null), 900);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setLanded(null), 900);
+    return () => clearTimeout(timer);
   }, [landed]);
 
   const move: PanelMove = (panel, column, index) => {
     const next = crmMovePanel(visible, panel, column, index);
     setLayout(next);
     setLanded((l) => ({ panel, n: (l?.n ?? 0) + 1 }));
-    say(`${PANEL_TITLE[panel]} moved to the ${column === "start" ? "first" : "last"} column, position ${next[column].indexOf(panel) + 1} of ${next[column].length}.`);
+    say(
+      fillLabel(column === "start" ? t.movedFirst : t.movedLast, {
+        panel: t[PANEL_TITLE[panel]],
+        position: (next[column].indexOf(panel) + 1).toLocaleString(locale),
+        total: next[column].length.toLocaleString(locale),
+      }),
+    );
     // Moving to the other column mounts the panel there: give its grip focus back.
     requestAnimationFrame(() => rootRef.current?.querySelector<HTMLElement>(`[data-grip="${panel}"]`)?.focus());
   };
 
   const copy = async (text: string, done: string) => {
     const ok = await crmCopy(text);
-    say(ok ? done : "Couldn’t copy. Select the text and copy it instead.", ok);
+    say(ok ? done : t.copyFailed, ok);
   };
 
   /* Panels ----------------------------------------------------------------------------------- */
@@ -1250,14 +1676,14 @@ export function ContactRecord({
       body: (
         <dl className="flex flex-col gap-4">
           {contact.email && (
-            <Field label="Email">
+            <Field label={t.emailField}>
               <a href={`mailto:${contact.email}`} className={`${textLink} break-all`}>
                 {contact.email}
               </a>
             </Field>
           )}
           {phones.length > 0 && (
-            <Field label="Phone">
+            <Field label={t.phone}>
               <ul className="flex flex-col">
                 {phones.map((p) => (
                   <li key={p.number} className="flex flex-wrap items-center gap-x-2">
@@ -1270,7 +1696,7 @@ export function ContactRecord({
               </ul>
             </Field>
           )}
-          {contact.address && <Field label="Address">{contact.address}</Field>}
+          {contact.address && <Field label={t.address}>{contact.address}</Field>}
         </dl>
       ),
     },
@@ -1283,13 +1709,13 @@ export function ContactRecord({
             </Field>
           ))}
           {contact.timeZone && (
-            <Field label="Local time">
-              <LocalTime zone={contact.timeZone} fixed={now} locale={locale} />
+            <Field label={t.localTime}>
+              <LocalTime zone={contact.timeZone} fixed={now} locale={locale} t={t} />
             </Field>
           )}
           {contact.bio && (
-            <Field label="Description">
-              <MoreText text={contact.bio} limit={200} />
+            <Field label={t.description}>
+              <MoreText text={contact.bio} limit={200} t={t} />
             </Field>
           )}
         </dl>
@@ -1297,7 +1723,7 @@ export function ContactRecord({
     },
     company: {
       action: company?.href ? (
-        <a href={company.href} aria-label={`Open ${company.name}`} className={`-mr-1.5 grid size-7 shrink-0 place-items-center rounded-control-xs text-ink-muted transition-colors hover:bg-inset hover:text-ink ${focusRing}`}>
+        <a href={company.href} aria-label={fillLabel(t.openCompany, { name: company.name })} className={`-me-1.5 grid size-7 shrink-0 place-items-center rounded-control-xs text-ink-muted transition-colors hover:bg-inset hover:text-ink ${focusRing}`}>
           <ArrowUpRight aria-hidden size={16} strokeWidth={1.75} />
         </a>
       ) : undefined,
@@ -1312,8 +1738,8 @@ export function ContactRecord({
           </div>
           <dl className="mt-5 flex flex-col gap-4">
             {company.about && (
-              <Field label="Description">
-                <MoreText text={company.about} limit={150} />
+              <Field label={t.description}>
+                <MoreText text={company.about} limit={150} t={t} />
               </Field>
             )}
             {(company.facts ?? []).map((f) => (
@@ -1322,7 +1748,7 @@ export function ContactRecord({
               </Field>
             ))}
             {company.industries && company.industries.length > 0 && (
-              <Field label="Industry">
+              <Field label={t.industry}>
                 <span className="flex flex-wrap gap-1.5">
                   {company.industries.map((i) => (
                     <Badge key={i} size="md">
@@ -1333,12 +1759,12 @@ export function ContactRecord({
               </Field>
             )}
             {company.keywords && company.keywords.length > 0 && (
-              <Field label="Keywords">
-                <Keywords list={company.keywords} />
+              <Field label={t.keywords}>
+                <Keywords list={company.keywords} t={t} locale={locale} />
               </Field>
             )}
             {((company.links && company.links.length > 0) || company.href) && (
-              <Field label="Links">
+              <Field label={t.links}>
                 <span className="flex flex-wrap gap-1.5">
                   {(company.links ?? []).map((l) => (
                     <a key={l.href} href={l.href} className={token}>
@@ -1346,7 +1772,7 @@ export function ContactRecord({
                       {l.label}
                     </a>
                   ))}
-                  {company.href && <CopyLink href={company.href} onDone={(ok) => say(ok ? `Link to ${company.name} copied` : "Couldn’t copy the link.", ok)} />}
+                  {company.href && <CopyLink href={company.href} t={t} onDone={(ok) => say(ok ? fillLabel(t.linkToCopied, { name: company.name }) : t.copyLinkFailed, ok)} />}
                 </span>
               </Field>
             )}
@@ -1358,24 +1784,24 @@ export function ContactRecord({
 
   /* History ---------------------------------------------------------------------------------- */
 
-  const openTasks = tasks.filter((t) => t.status !== "done").length;
-  const tasksCard = <TasksCard items={tasks} fresh={freshTasks} as={sub} locale={locale} onStatus={onTaskStatusChange} />;
+  const openTasks = tasks.filter((task) => task.status !== "done").length;
+  const tasksCard = <TasksCard items={tasks} fresh={freshTasks} as={sub} locale={locale} onStatus={onTaskStatusChange} t={t} />;
   const tabs: TabItem[] = [
     {
       value: "activity",
-      label: "Activity",
+      label: t.activity,
       count: activity.length || undefined,
       content: (
         <div className="flex flex-col gap-1.5">
-          <ActivityCard items={activity} fresh={freshActivity} as={sub} locale={locale} />
+          <ActivityCard items={activity} fresh={freshActivity} as={sub} locale={locale} t={t} />
           {tasksCard}
         </div>
       ),
     },
-    { value: "tasks", label: "Tasks", count: openTasks || undefined, content: tasksCard },
-    { value: "calls", label: "Calls", count: calls.length || undefined, content: <CallsCard items={calls} as={sub} locale={locale} /> },
-    { value: "deals", label: "Deals", count: deals.length || undefined, content: <DealsCard items={deals} stages={stages} as={sub} currency={currency} locale={locale} /> },
-    { value: "email", label: "Email", count: emails.length || undefined, content: <EmailCard items={emails} as={sub} locale={locale} /> },
+    { value: "tasks", label: t.tasks, count: openTasks || undefined, content: tasksCard },
+    { value: "calls", label: t.calls, count: calls.length || undefined, content: <CallsCard items={calls} as={sub} locale={locale} t={t} /> },
+    { value: "deals", label: t.deals, count: deals.length || undefined, content: <DealsCard items={deals} stages={stages} as={sub} currency={currency} locale={locale} t={t} /> },
+    { value: "email", label: t.email, count: emails.length || undefined, content: <EmailCard items={emails} as={sub} locale={locale} t={t} /> },
   ];
 
   /* Header actions --------------------------------------------------------------------------- */
@@ -1385,10 +1811,10 @@ export function ContactRecord({
     {
       type: "group",
       id: "create",
-      label: "Add to this contact",
+      label: t.addToContact,
       items: COMPOSE.filter((c) => (c.compose.mode === "task" ? onTaskCreate : onActivityLog)).map((c) => {
         const Glyph = c.compose.mode === "task" ? ListTodo : KIND[c.compose.kind].icon;
-        return { id: c.id, label: c.label, icon: <Glyph strokeWidth={1.75} />, onSelect: () => setCompose(c.compose) };
+        return { id: c.id, label: t[c.label], icon: <Glyph strokeWidth={1.75} />, onSelect: () => setCompose(c.compose) };
       }),
     },
   ];
@@ -1396,7 +1822,7 @@ export function ContactRecord({
     {
       type: "group",
       id: "lists",
-      label: "Lists",
+      label: t.lists,
       items: availableLists.map((name) => ({
         type: "checkbox" as const,
         id: `list-${name}`,
@@ -1404,33 +1830,33 @@ export function ContactRecord({
         checked: lists.includes(name),
         onCheckedChange: (on: boolean) => {
           setLists(on ? [...lists.filter((l) => l !== name), name] : lists.filter((l) => l !== name));
-          say(on ? `Added to ${name}` : `Removed from ${name}`);
+          say(fillLabel(on ? t.addedTo : t.removedFrom, { list: name }));
         },
       })),
     },
   ];
   const moreItems: DropdownMenuEntry[] = [
-    ...(contact.email ? [{ id: "copy-email", label: "Copy email", icon: <Copy strokeWidth={1.75} />, onSelect: () => void copy(contact.email!, "Email copied") }] : []),
-    ...(contact.href ? [{ id: "copy-link", label: "Copy link to contact", icon: <Link2 strokeWidth={1.75} />, onSelect: () => void copy(crmAbsoluteUrl(contact.href!), "Link copied") }] : []),
+    ...(contact.email ? [{ id: "copy-email", label: t.copyEmail, icon: <Copy strokeWidth={1.75} />, onSelect: () => void copy(contact.email!, t.emailCopied) }] : []),
+    ...(contact.href ? [{ id: "copy-link", label: t.copyContactLink, icon: <Link2 strokeWidth={1.75} />, onSelect: () => void copy(crmAbsoluteUrl(contact.href!), t.linkCopied) }] : []),
     ...(contact.email || contact.href ? [{ type: "separator" as const, id: "sep" }] : []),
     archived
       ? {
           id: "restore",
-          label: "Restore contact",
+          label: t.restoreContact,
           icon: <ArchiveRestore strokeWidth={1.75} />,
           onSelect: () => {
             setArchived(false);
-            say(`${first} restored`);
+            say(fillLabel(t.restored, { name: first }));
           },
         }
       : {
           id: "archive",
-          label: "Archive contact",
+          label: t.archiveContact,
           tone: "danger" as const,
           icon: <Archive strokeWidth={1.75} />,
           onSelect: () => {
             setArchived(true);
-            say(`${first} archived`);
+            say(fillLabel(t.archived, { name: first }));
           },
         },
   ];
@@ -1440,10 +1866,10 @@ export function ContactRecord({
   const cell = "@max-md:w-full";
   const label = "@max-md:sr-only";
 
-  const subline = [contact.role && contact.company ? `${contact.role} at ${contact.company}` : contact.role || contact.company, contact.city].filter(Boolean).join(" · ");
+  const subline = [contact.role && contact.company ? fillLabel(t.roleAt, { role: contact.role, company: contact.company }) : contact.role || contact.company, contact.city].filter(Boolean).join(" · ");
 
   return (
-    <section {...rest} ref={rootRef} aria-labelledby={`${id}-name`} className={`@container min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <section {...rest} ref={rootRefs} aria-labelledby={`${id}-name`} className={`@container min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`}>
       <header className="flex min-h-13 items-center gap-2 border-b border-line-faint px-3 py-2 @md:px-4">
         <div className="min-w-0 flex-1">
           {breadcrumbs && breadcrumbs.length > 0 && (
@@ -1453,23 +1879,23 @@ export function ContactRecord({
                 const up = breadcrumbs[breadcrumbs.length - 1]!;
                 const inner = (
                   <>
-                    <ChevronLeft aria-hidden size={16} strokeWidth={1.75} />
+                    <ChevronLeft aria-hidden size={16} strokeWidth={1.75} className="rtl:-scale-x-100" />
                     <span aria-hidden={up.href ? true : undefined} className="truncate">
                       {up.label}
                     </span>
                   </>
                 );
-                const cls = "inline-flex max-w-full items-center gap-1 rounded-control-xs py-1 pl-1 pr-2 text-label leading-5 text-ink-muted";
+                const cls = "inline-flex max-w-full items-center gap-1 rounded-control-xs py-1 ps-1 pe-2 text-label leading-5 text-ink-muted";
                 return up.href ? (
                   <a href={up.href} className={`${cls} transition-colors hover:bg-inset hover:text-ink @md:hidden ${focusRing}`}>
                     {inner}
-                    <span className="sr-only">{`Back to ${up.label}`}</span>
+                    <span className="sr-only">{fillLabel(t.backTo, { page: up.label })}</span>
                   </a>
                 ) : (
                   <span className={`${cls} @md:hidden`}>{inner}</span>
                 );
               })()}
-              <Breadcrumbs size="sm" items={[...breadcrumbs, { label: nameText }]} className="hidden @md:block" />
+              <Breadcrumbs size="sm" items={[...breadcrumbs, { label: nameText }]} labels={{ more: t.moreCrumbs }} className="hidden @md:block" />
             </>
           )}
         </div>
@@ -1497,7 +1923,7 @@ export function ContactRecord({
               items={createItems}
               trigger={
                 <Button size="sm" leadingIcon={<Plus strokeWidth={2} />}>
-                  <span className={label}>Create</span>
+                  <span className={label}>{t.create}</span>
                 </Button>
               }
             />
@@ -1512,7 +1938,7 @@ export function ContactRecord({
             <div className="min-w-0">
               <Heading id={`${id}-name`} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-heading font-semibold leading-8 tracking-[-0.02em] text-ink @md:text-display-sm">
                 <span className="min-w-0 break-words">{title ?? contact.name}</span>
-                {archived && <Badge size="lg">Archived</Badge>}
+                {archived && <Badge size="lg">{t.archivedBadge}</Badge>}
               </Heading>
               {subline && <p className="mt-0.5 text-body-lg leading-6 text-ink-muted">{subline}</p>}
             </div>
@@ -1524,29 +1950,29 @@ export function ContactRecord({
             style={{ ["--actions" as string]: actionCount }}
           >
             {contact.email && (
-              <Tooltip content={`Email ${first}`}>
-                <a href={`mailto:${contact.email}`} aria-label={`Email ${first}`} className={`${iconLink} ${cell}`}>
+              <Tooltip content={fillLabel(t.emailPerson, { name: first })}>
+                <a href={`mailto:${contact.email}`} aria-label={fillLabel(t.emailPerson, { name: first })} className={`${iconLink} ${cell}`}>
                   <Mail aria-hidden strokeWidth={1.75} />
                 </a>
               </Tooltip>
             )}
             {phone && (
-              <Tooltip content={`Call ${phone.number}`}>
-                <a href={`tel:${dialable(phone.number)}`} aria-label={`Call ${first}`} className={`${iconLink} ${cell}`}>
+              <Tooltip content={fillLabel(t.callPerson, { name: phone.number })}>
+                <a href={`tel:${dialable(phone.number)}`} aria-label={fillLabel(t.callPerson, { name: first })} className={`${iconLink} ${cell}`}>
                   <Phone aria-hidden strokeWidth={1.75} />
                 </a>
               </Tooltip>
             )}
             {canTask && (
-              <Tooltip content="Schedule a meeting">
+              <Tooltip content={t.scheduleMeeting}>
                 <IconButton
-                  aria-label="Schedule a meeting"
+                  aria-label={t.scheduleMeeting}
                   aria-haspopup="dialog"
                   variant="outline"
                   shape="square"
                   size="sm"
                   className={cell}
-                  onClick={() => setCompose({ mode: "task", kind: "meeting", title: `Meeting with ${first}` })}
+                  onClick={() => setCompose({ mode: "task", kind: "meeting", title: fillLabel(t.meetingWith, { name: first }) })}
                 >
                   <CalendarPlus strokeWidth={1.75} />
                 </IconButton>
@@ -1554,7 +1980,7 @@ export function ContactRecord({
             )}
             {canTask && (
               <Button variant="outline" size="sm" aria-haspopup="dialog" leadingIcon={<ListTodo strokeWidth={1.75} />} className={`${cell} @max-md:px-0`} onClick={() => setCompose({ mode: "task", kind: "follow-up" })}>
-                <span className={label}>Create task</span>
+                <span className={label}>{t.createTask}</span>
               </Button>
             )}
             {availableLists.length > 0 && (
@@ -1563,10 +1989,10 @@ export function ContactRecord({
                 items={listItems}
                 trigger={
                   <Button variant="outline" size="sm" leadingIcon={<ListPlus strokeWidth={1.75} />} className={`${cell} @max-md:px-0`}>
-                    <span className={label}>Add to list</span>
+                    <span className={label}>{t.addToList}</span>
                     {lists.length > 0 && (
                       <span className="grid h-5 min-w-5 place-items-center rounded-chip bg-signal-wash px-1 text-caption font-medium tabular-nums text-signal-ink @max-md:hidden">
-                        <span className="sr-only">{`, on ${crmPlural(lists.length, "list", "lists", locale)}`}</span>
+                        <span className="sr-only">{`, ${t.onLists(lists.length, lists.length.toLocaleString(locale))}`}</span>
                         <span aria-hidden>{lists.length}</span>
                       </span>
                     )}
@@ -1576,14 +2002,14 @@ export function ContactRecord({
             )}
             {onContactSave && (
               <Button variant="outline" size="sm" aria-haspopup="dialog" leadingIcon={<Pencil strokeWidth={1.75} />} className={`${cell} @max-md:px-0`} onClick={() => setEditing(true)}>
-                <span className={label}>Edit</span>
+                <span className={label}>{t.edit}</span>
               </Button>
             )}
             <DropdownMenu
               align="end"
               items={moreItems}
               trigger={
-                <IconButton aria-label="More actions" variant="outline" shape="square" size="sm" className={cell}>
+                <IconButton aria-label={t.moreActions} variant="outline" shape="square" size="sm" className={cell}>
                   <Ellipsis strokeWidth={1.75} />
                 </IconButton>
               }
@@ -1601,10 +2027,11 @@ export function ContactRecord({
             landed={landed?.panel ?? null}
             render={render}
             as={sub}
+            t={t}
             className="@3xl:col-start-1 @3xl:row-start-1"
           />
           <div className={`${tray} min-w-0 @3xl:col-start-2 @3xl:row-span-2 @3xl:row-start-1 @5xl:row-span-1`}>
-            <Tabs label={`${first}’s history`} variant="pill" layout="stretch" value={tab} onValueChange={(v) => setTab(v as ContactRecordTab)} items={tabs} />
+            <Tabs label={fillLabel(t.history, { name: first })} variant="pill" layout="stretch" value={tab} onValueChange={(v) => setTab(v as ContactRecordTab)} items={tabs} />
           </div>
           <PanelColumn
             column="end"
@@ -1615,6 +2042,7 @@ export function ContactRecord({
             landed={landed?.panel ?? null}
             render={render}
             as={sub}
+            t={t}
             className="@3xl:col-start-1 @3xl:row-start-2 @5xl:col-start-3 @5xl:row-start-1"
           />
         </div>
@@ -1627,28 +2055,30 @@ export function ContactRecord({
       <ComposeDialog
         compose={compose}
         first={first}
+        t={t}
         onOpenChange={(open) => {
           if (!open) setCompose(null);
         }}
         onTask={(draft) => {
           onTaskCreate?.(draft);
           if (tab !== "activity") setTab("tasks");
-          say(`Task added for ${first}`);
+          say(fillLabel(t.taskAdded, { name: first }));
         }}
         onLog={(draft) => {
           onActivityLog?.(draft);
           setTab("activity");
-          say(`${KIND[draft.kind].label} logged`);
+          say(fillLabel(t.logged, { kind: t[KIND[draft.kind].label] }));
         }}
       />
       {onContactSave && (
         <EditDialog
           open={editing}
           contact={contact}
+          t={t}
           onOpenChange={setEditing}
           onSave={(edit) => {
             onContactSave(edit);
-            say("Contact saved");
+            say(t.contactSaved);
           }}
         />
       )}

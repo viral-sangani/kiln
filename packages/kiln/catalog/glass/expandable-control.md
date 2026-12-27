@@ -2,10 +2,10 @@
 
 Liquid Glass theme · Actions · component · ported from beUI (MIT)
 
-An icon toggle that grows to show its label while on, and a chip that reveals an action such as remove.
+A filter chip that grows to show its label while on, like Vegetarian, and a chip that reveals remove.
 
 ```tsx
-import { ExpandableControl, ExpandableControlChip } from "@kiln/ui/glass";
+import { ExpandableControl, ExpandableControlChip } from "@kilnui/react/glass";
 ```
 
 Search words: expanding button, removable chip, tag chip, icon toggle, reveal label, dismissible tag.
@@ -13,29 +13,36 @@ Search words: expanding button, removable chip, tag chip, icon toggle, reveal la
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, ExpandableControl, ExpandableControlChip } from "@kiln/ui/glass";
-import { Bell, X } from "lucide-react";
+import { Button, ExpandableControl, ExpandableControlChip } from "@kilnui/react/glass";
+import { Clock, Leaf, Wheat, X } from "lucide-react";
 import { useState } from "react";
 
-const TAGS = ["Design", "Research", "Q3 launch"];
+const INGREDIENTS = ["Chickpeas", "Spinach", "Feta", "Lemon"];
 
 export default function ExpandableControlDemo() {
-  const [tags, setTags] = useState(TAGS);
+  const [have, setHave] = useState(INGREDIENTS);
   return (
-    <div className="flex flex-col items-center gap-4">
-      <ExpandableControl icon={<Bell />} label="Notifications" defaultPressed />
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {tags.map((tag) => (
-          <ExpandableControlChip key={tag} label={tag} actionIcon={<X />} actionLabel={`Remove ${tag}`} onAction={() => setTags((all) => all.filter((t) => t !== tag))} />
-        ))}
-        {tags.length === 0 && (
-          <Button size="sm" variant="ghost" onClick={() => setTags(TAGS)}>
-            Restore tags
-          </Button>
-        )}
+    <div className="flex w-full max-w-sm flex-col gap-4 rounded-panel bg-panel p-4 shadow-resting">
+      <div role="group" aria-label="Filters" className="flex flex-wrap items-center gap-2">
+        <ExpandableControl icon={<Leaf />} label="Vegetarian" defaultPressed />
+        <ExpandableControl icon={<Wheat />} label="Gluten-free" />
+        <ExpandableControl icon={<Clock />} label="Under 30 min" />
+      </div>
+      <div>
+        <p className="mb-2 text-label text-ink-muted">What you have</p>
+        <div className="flex flex-wrap items-center gap-2">
+          {have.map((item) => (
+            <ExpandableControlChip key={item} label={item} actionIcon={<X />} actionLabel={`Remove ${item}`} onAction={() => setHave((all) => all.filter((t) => t !== item))} />
+          ))}
+          {have.length === 0 && (
+            <Button size="sm" variant="ghost" onClick={() => setHave(INGREDIENTS)}>
+              Put them back
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -96,4 +103,4 @@ export interface ExpandableControlChipProps extends Omit<ComponentProps<"div">, 
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/expandable-control.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/expandable-control` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/expandable-control. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/expandable-control.tsx`.

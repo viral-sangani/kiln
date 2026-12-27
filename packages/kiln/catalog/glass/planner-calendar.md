@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 An event calendar with day, week and month views, a now-line, a next-up card, event cards and a to-do sidebar.
 
 ```tsx
-import { PlannerCalendar } from "@kiln/ui/glass/blocks";
+import { PlannerCalendar } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: calendar, scheduler, week view, agenda, events, planner, google calendar, month view.
@@ -13,7 +13,7 @@ Search words: calendar, scheduler, week view, agenda, events, planner, google ca
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
@@ -22,23 +22,18 @@ import {
   type PlannerEvent,
   type PlannerTodo,
   type PlannerTodoGroup,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 
-// The sample week is the current one, so the now-line and the next-up card have something to show.
-const PLANNER_MONDAY = (() => {
-  const today = new Date();
-  return new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
-})();
+// The sample is one week in March, seen on Tuesday morning. Leave `now` out in an app: the calendar then follows the clock.
+const PLANNER_NOW = new Date(2027, 2, 9, 10, 20);
+const PLANNER_MONDAY = new Date(2027, 2, 8);
 
 const plannerAt = (day: number, hour: number, minute = 0) => new Date(PLANNER_MONDAY.getFullYear(), PLANNER_MONDAY.getMonth(), PLANNER_MONDAY.getDate() + day, hour, minute);
 
-const plannerSoon = (() => {
-  const start = new Date(Math.ceil((Date.now() + 20 * 60_000) / (15 * 60_000)) * 15 * 60_000);
-  return { start, end: new Date(+start + 30 * 60_000) };
-})();
+const plannerSoon = { start: plannerAt(1, 10, 45), end: plannerAt(1, 11, 15) };
 
 const PLANNER_PEOPLE = {
-  mira: { id: "mira", name: "Mira Chen" },
+  mira: { id: "mira", name: "Mira Okonkwo" },
   tomas: { id: "tomas", name: "Tomás Reyes" },
   priya: { id: "priya", name: "Priya Nair" },
   jonah: { id: "jonah", name: "Jonah Weiss" },
@@ -64,13 +59,13 @@ const PLANNER_EVENTS: PlannerEvent[] = [
     title: "Q1 roadmap review",
     start: plannerAt(0, 11),
     end: plannerAt(0, 12, 30),
-    color: "violet",
+    color: "plum",
     location: "Studio, room 2",
     description: "Agree the three bets for Q1 and who leads each. Bring one slide per bet.",
     people: [PLANNER_PEOPLE.lena, PLANNER_PEOPLE.mira, PLANNER_PEOPLE.jonah, PLANNER_PEOPLE.priya],
     replies: { mira: "yes", jonah: "maybe" },
   },
-  { id: "lunch", title: "Lunch with Harbor & Pine", start: plannerAt(1, 12, 30), end: plannerAt(1, 13, 30), color: "amber", location: "Café Lumen, Pier St." },
+  { id: "lunch", title: "Lunch with Sorrel & Rye", start: plannerAt(1, 12, 30), end: plannerAt(1, 13, 30), color: "amber", location: "Pier Street Kitchen" },
   {
     id: "critique",
     title: "Design critique",
@@ -87,7 +82,7 @@ const PLANNER_EVENTS: PlannerEvent[] = [
     title: "Interview: product designer",
     start: plannerAt(2, 10, 30),
     end: plannerAt(2, 11, 30),
-    color: "violet",
+    color: "plum",
     location: "Video call",
     meetingUrl: "https://meet.example.com/interview",
     people: [PLANNER_PEOPLE.jonah, PLANNER_PEOPLE.mira],
@@ -120,7 +115,7 @@ const PLANNER_TODOS: PlannerTodo[] = [
   { id: "t2", label: "Review Priya's onboarding draft", done: true, group: "today" },
   { id: "t3", label: "Book the room for sprint demo", done: false, group: "today" },
   { id: "t4", label: "Write the pricing page copy", done: false, group: "week" },
-  { id: "t5", label: "Reply to Harbor & Pine", done: false, group: "week" },
+  { id: "t5", label: "Reply to Sorrel & Rye", done: false, group: "week" },
   { id: "t6", label: "Plan the offsite agenda", done: false, group: "later" },
 ];
 
@@ -131,6 +126,7 @@ export default function PlannerCalendarDemo() {
     <div className="h-[720px]">
       <PlannerCalendar
         title="Studio planner"
+        now={PLANNER_NOW}
         headingLevel={3}
         events={events}
         todos={todos}
@@ -150,10 +146,10 @@ export default function PlannerCalendarDemo() {
 
 ### PlannerCalendar
 
-`PlannerCalendar(props: PlannerCalendarProps)`. Defaults: `headingLevel = 2`, `defaultView = "week"`, `weekStartsOn = 1`, `hour24 = false`, `showWeekends = true`, `startHour = 8`, `hourHeight = 56`, `todoGroups = []`, `className = ""`.
+`PlannerCalendar(props: PlannerCalendarProps)`. Defaults: `headingLevel = 2`, `defaultView = "week"`, `weekStartsOn = 1`, `locale = "en-US"`, `showWeekends = true`, `startHour = 8`, `hourHeight = 56`, `todoGroups = []`, `className = ""`.
 
 ```ts
-export interface PlannerCalendarProps {
+export interface PlannerCalendarProps extends Omit<ComponentProps<"section">, "action" | "title"> {
   /** A small line over the period, e.g. "Studio planner". The period ("December 2026") is the heading's text. */
   title?: ReactNode;
   /** One control at the end of the header, e.g. a "New event" button. */
@@ -178,8 +174,12 @@ export interface PlannerCalendarProps {
   now?: Date;
   /** The first day of the week: 0 Sunday or 1 Monday (default 1). */
   weekStartsOn?: 0 | 1;
-  /** Show 24-hour times, e.g. "14:30". */
+  /** Show 24-hour times, e.g. "14:30". Default: the clock `locale` uses (12-hour for "en-US"). */
   hour24?: boolean;
+  /** BCP 47 locale for weekdays, months and times, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** The words it writes itself, e.g. `{ today: "Heute" }`. */
+  labels?: Partial<PlannerCalendarLabels>;
   /** Show Saturday and Sunday in the week view (default true). */
   showWeekends?: boolean;
   /** The hour the day and week views scroll to (default 8). */
@@ -206,7 +206,6 @@ export interface PlannerCalendarProps {
   onRsvp?: (event: PlannerEvent, reply: PlannerReply) => void;
   /** Called by Join. Without it, Join opens `meetingUrl` in a new tab. */
   onJoin?: (event: PlannerEvent) => void;
-  className?: string;
 }
 ```
 
@@ -215,8 +214,8 @@ export interface PlannerCalendarProps {
 ```ts
 export type PlannerView = "day" | "week" | "month";
 
-/** An event's colour, from the theme's hues: the accent, green, amber, red or violet. */
-export type PlannerEventColor = "accent" | "green" | "amber" | "red" | "violet";
+/** An event's colour, from the theme's hues: the accent, green, amber, red or plum. */
+export type PlannerEventColor = "accent" | "green" | "amber" | "red" | "plum";
 
 export type PlannerReply = "yes" | "no" | "maybe";
 
@@ -234,7 +233,7 @@ export interface PlannerEvent {
   start: Date;
   /** After `start`, on the same day. */
   end: Date;
-  /** A colour to group events by, e.g. "violet" for client work. Leave out for neutral grey. */
+  /** A colour to group events by, e.g. "plum" for client work. Leave out for neutral grey. */
   color?: PlannerEventColor;
   /** e.g. "Studio, room 2". */
   location?: string;
@@ -266,6 +265,141 @@ export interface PlannerTodoGroup {
   /** Start folded shut. */
   defaultClosed?: boolean;
 }
+
+/** Every word the planner writes itself, for translation. Dates and times follow `locale`. */
+export interface PlannerCalendarLabels {
+  // Header
+  /** Names the view switch: "View". */
+  view: string;
+  /** "Day". */
+  viewDay: string;
+  /** "Week". */
+  viewWeek: string;
+  /** "Month". */
+  viewMonth: string;
+  /** "Today". */
+  today: string;
+  /** "Previous day". */
+  previousDay: string;
+  /** "Previous week". */
+  previousWeek: string;
+  /** "Previous month". */
+  previousMonth: string;
+  /** "Next day". */
+  nextDay: string;
+  /** "Next week". */
+  nextWeek: string;
+  /** "Next month". */
+  nextMonth: string;
+  /** The week number after the period: "Week {week}". */
+  weekNumber: string;
+  /** Announced for the week view, and names its grid: "Week {week}, {from} to {to}". */
+  weekSpoken: string;
+  /** The to-do button in a narrow planner, and the to-do sidebar's heading: "To-dos". */
+  todos: string;
+
+  // Day and week
+  /** How to move through the grid, read by screen readers: "Arrow keys move between days and events. Enter opens one." */
+  gridHint: string;
+  /** A day's heading button: "Thursday, December 10, today, 2 events. Open day". */
+  dayHeading: (day: string, count: number, today: boolean) => string;
+  /** Names a day's list of events: "{day}, events". */
+  dayEvents: string;
+  /** Names an event: "{title}, {time}". */
+  eventName: string;
+  /** Names an event with a place: "{title}, {time}, {location}". */
+  eventNameAt: string;
+  /** A full time range: "{start} – {end}", e.g. "10:00 AM – 11:30 AM". */
+  timeRange: string;
+  /** The noon mark on a 12-hour clock: "Noon". */
+  noon: string;
+
+  // Narrow list and month
+  /** Today's heading in the narrow list: "{day} · Today". */
+  agendaToday: string;
+  /** A day with no events in the narrow list: "Nothing planned". */
+  nothingPlanned: string;
+  /** A day of the month grid, read by screen readers: "Thursday, December 10, today, 2 events". */
+  monthDay: (day: string, count: number, today: boolean) => string;
+  /** Under a full day of the month grid: "+{count} more". */
+  more: string;
+
+  // The event card
+  /** "Edit event". */
+  editEvent: string;
+  /** "Delete event". */
+  deleteEvent: string;
+  /** "Close". */
+  close: string;
+  /** "Join meeting". */
+  joinMeeting: string;
+  /** "Location". */
+  location: string;
+  /** "Guests". */
+  guests: string;
+  /** "Notes". */
+  notes: string;
+  /** Read before each detail: "{label}: ", e.g. "Location: ". */
+  detail: string;
+  /** "1 guest", "4 guests". */
+  guestCount: (count: number) => string;
+  /** The replies under the guest count: "2 going, 1 maybe, 1 awaiting". */
+  guestReplies: (going: number, maybe: number, declined: number, awaiting: number) => string;
+  /** "Organiser". */
+  organiser: string;
+  /** A guest's reply: "Going". */
+  going: string;
+  /** "Declined". */
+  declined: string;
+  /** "Maybe". */
+  maybe: string;
+  /** No reply yet: "Awaiting". */
+  awaiting: string;
+  /** Names your reply: "Going?". */
+  rsvp: string;
+  /** "Yes". */
+  yes: string;
+  /** "No". */
+  no: string;
+  /** Your reply "Maybe". */
+  rsvpMaybe: string;
+  /** A length of time: "45 min", "1 hr", "1 hr 30 min". */
+  duration: (hours: number, minutes: number) => string;
+
+  // Next up
+  /** Names the next-up card: "Next up". */
+  nextUp: string;
+  /** "Starts in 5 minutes". */
+  startsIn: (minutes: number) => string;
+  /** "20 minutes left". */
+  minutesLeft: (minutes: number) => string;
+  /** "Join". */
+  join: string;
+  /** The join button's name: "Join {title}". */
+  joinName: string;
+  /** "Dismiss". */
+  dismiss: string;
+
+  // To-dos
+  /** After the to-do heading: "3 left". */
+  left: (count: number) => string;
+  /** "Hide completed". */
+  hideCompleted: string;
+  /** "Close to-dos". */
+  closeTodos: string;
+  /** The group for to-dos without a known one: "To-dos". */
+  otherTodos: string;
+  /** A group with every to-do hidden: "All done here". */
+  allDone: string;
+  /** An empty group: "Nothing yet". */
+  nothingYet: string;
+  /** Names the new to-do box: "New to-do in {group}". */
+  newTodoIn: string;
+  /** The new to-do box's placeholder: "New to-do". */
+  newTodo: string;
+  /** "Add to-do". */
+  addTodo: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/planner-calendar.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/planner-calendar` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/planner-calendar. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/planner-calendar.tsx`.

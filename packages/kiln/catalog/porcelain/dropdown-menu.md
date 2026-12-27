@@ -5,7 +5,7 @@ Porcelain theme · Overlays · component · ported from Arc (MIT)
 A menu of actions behind a button, with icons, shortcuts, checkbox and radio rows, submenus and a danger row.
 
 ```tsx
-import { DropdownMenu } from "@kiln/ui/porcelain";
+import { DropdownMenu } from "@kilnui/react/porcelain";
 ```
 
 Search words: dropdown, menu button, actions menu, kebab menu, overflow menu, more menu, submenu, radix dropdown menu.
@@ -15,21 +15,9 @@ Search words: dropdown, menu button, actions menu, kebab menu, overflow menu, mo
 ```tsx
 "use client";
 
-import { Button, IconButton } from "@kiln/ui/porcelain";
+import { Button, DropdownMenu, IconButton, type DropdownMenuEntry } from "@kilnui/react/porcelain";
 import { useState } from "react";
-import { Copy } from "lucide-react";
-import { DropdownMenu, type DropdownMenuEntry } from "@kiln/ui/porcelain";
-import {
-  ArrowDownUp,
-  FileText,
-  Folder,
-  Link2,
-  Mail,
-  MoreHorizontal,
-  Pencil,
-  Share2,
-  Trash2,
-} from "lucide-react";
+import { ArrowDownUp, Copy, FileText, Folder, Link2, Mail, MoreHorizontal, Pencil, Share2, Trash2 } from "lucide-react";
 
 /* Dropdown menu: a file's actions behind a "⋯" button, and a View menu with checkbox and radio rows. */
 const FOLDERS = ["Roadmaps", "Board updates", "Archive 2025"];
@@ -139,7 +127,8 @@ groups, separators and submenus come from the same `items` list.
 `DropdownMenu(props: DropdownMenuProps)`. Defaults: `side = "bottom"`, `align = "start"`, `defaultOpen = false`, `loop = true`, `disabled = false`, `className = ""`.
 
 ```ts
-export interface DropdownMenuProps {
+/** Other props, such as `style`, `id`, `data-*` and handlers, go on the menu panel while it is open. */
+export interface DropdownMenuProps extends NativeDiv {
   /** The button that opens the menu, e.g. <Button variant="secondary">Options</Button>. It gets aria-haspopup,
    *  aria-expanded and data-state, opens on press, Enter, Space, ↓ (first row) or ↑ (last row), and gets focus back. */
   trigger?: ReactElement<HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> }>;
@@ -168,8 +157,12 @@ export interface DropdownMenuProps {
   disabled?: boolean;
   /** Names the menu, e.g. "File actions". By default the trigger names it. */
   "aria-label"?: string;
+  /** The menu panel, while it is open. */
+  ref?: Ref<HTMLDivElement>;
   /** Classes for the menu panel. */
   className?: string;
+  /** The words it writes itself, to translate them, e.g. `{ menu: "Menü" }`. */
+  labels?: Partial<DropdownMenuLabels>;
 }
 ```
 
@@ -272,6 +265,12 @@ export interface DropdownMenuAnchor {
   /** A key opened it (Shift+F10, the Menu key): focus goes to the first row. A pointer leaves it on the menu. */
   keyboard?: boolean;
 }
+
+/** Every word Dropdown menu writes itself. */
+export interface DropdownMenuLabels {
+  /** Names a menu opened at an `anchor` with no `aria-label`: "Menu". */
+  menu: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/dropdown-menu.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/overlays/dropdown-menu` in the playground.
+Live demo: https://kiln.sidemaxx.ing/overlays/dropdown-menu. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/dropdown-menu.tsx`.

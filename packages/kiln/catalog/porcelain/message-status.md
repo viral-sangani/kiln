@@ -5,7 +5,7 @@ Porcelain theme · AI chat · component · ported from beUI (MIT)
 The ticks under a chat message that go from sending to sent, delivered and read, with an optional word.
 
 ```tsx
-import { MessageStatus, MESSAGE_STATUS_LABELS } from "@kiln/ui/porcelain";
+import { MessageStatus } from "@kilnui/react/porcelain";
 ```
 
 Search words: read receipt, delivery status, double tick, seen, message ticks, whatsapp ticks, chat.
@@ -15,7 +15,7 @@ Search words: read receipt, delivery status, double tick, seen, message ticks, w
 ```tsx
 "use client";
 
-import { Button, MessageStatus, type MessageStatusValue } from "@kiln/ui/porcelain";
+import { Button, MessageStatus, type MessageStatusValue } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 // ─── Message status ─────────────────────────────────────────────────────────────────────────────
@@ -79,4 +79,4 @@ const MESSAGE_STATUS_LABELS: Record<MessageStatusValue, string> = { sending: "Se
 export type MessageStatusValue = "sending" | "sent" | "delivered" | "read";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/message-status.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/ai-chat/message-status` in the playground.
+Live demo: https://kiln.sidemaxx.ing/ai-chat/message-status. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/message-status.tsx`.

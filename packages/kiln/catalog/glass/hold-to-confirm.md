@@ -2,10 +2,10 @@
 
 Liquid Glass theme · Actions · component · ported from Arc (MIT)
 
-A button that commits only after it is held, with a fill that tracks the hold and rewinds if let go early.
+Commits only after it is pressed and held, with a fill that rewinds if let go early; no question asked.
 
 ```tsx
-import { HoldToConfirm } from "@kiln/ui/glass";
+import { HoldToConfirm } from "@kilnui/react/glass";
 ```
 
 Search words: press and hold, long press, hold button, destructive confirm, hold to delete, safety button.
@@ -13,22 +13,26 @@ Search words: press and hold, long press, hold button, destructive confirm, hold
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, HoldToConfirm } from "@kiln/ui/glass";
-import { Send } from "lucide-react";
+import { Button, HoldToConfirm } from "@kilnui/react/glass";
 import { useState } from "react";
 
 export default function HoldToConfirmDemo() {
-  const [deleted, setDeleted] = useState(false);
+  const [cleared, setCleared] = useState(false);
   return (
-    <div className="flex flex-col items-center gap-3">
-      <HoldToConfirm label="Hold to delete project" holdingLabel="Keep holding" confirmedLabel="Project deleted" tone="danger" confirmed={deleted} onConfirmedChange={setDeleted} />
-      <HoldToConfirm label="Hold to publish" confirmedLabel="Published" icon={<Send />} direction="vertical" duration={900} />
-      <Button size="sm" variant="ghost" disabled={!deleted} onClick={() => setDeleted(false)}>
-        Reset
-      </Button>
+    <div className="flex w-full max-w-xs flex-col gap-3 rounded-panel bg-panel p-4 shadow-resting">
+      <div>
+        <p className="text-body font-medium text-ink">Shopping list</p>
+        <p className="text-caption text-ink-muted">{cleared ? "Empty. Add ingredients from any recipe." : "23 items from 4 recipes"}</p>
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <HoldToConfirm label="Hold to clear list" holdingLabel="Keep holding" confirmedLabel="List cleared" tone="danger" confirmed={cleared} onConfirmedChange={setCleared} />
+        <Button size="sm" variant="ghost" disabled={!cleared} onClick={() => setCleared(false)}>
+          Undo
+        </Button>
+      </div>
     </div>
   );
 }
@@ -43,7 +47,7 @@ count. A fill tracks the hold on a steady timeline; letting go early rewinds it,
 check and the label into the done state. Space and Enter can be held too. When people need to read the consequences
 first, use a confirmation dialog instead.
 
-`HoldToConfirm(props: HoldToConfirmProps)`. Defaults: `confirmedLabel = "Done"`, `duration = 1200`, `icon = <Trash2 strokeWidth={1.75} />`, `tone = "accent"`, `direction = "horizontal"`, `defaultConfirmed = false`, `className = ""`.
+`HoldToConfirm(props: HoldToConfirmProps)`. Defaults: `confirmedLabel = "Done"`, `duration = 1200`, `icon = <Trash2 strokeWidth={1.75} />`, `tone = "accent"`, `direction = "horizontal"`, `defaultConfirmed = false`, `className = ""`, `locale = "en-US"`.
 
 ```ts
 export interface HoldToConfirmProps extends Native {
@@ -71,6 +75,21 @@ export interface HoldToConfirmProps extends Native {
   onConfirmedChange?: (confirmed: boolean) => void;
   /** Called when a hold starts and ends, e.g. to show a hint beside it. */
   onHoldChange?: (holding: boolean) => void;
+  /** Replaces the words it tells screen readers, e.g. `{ hint: "Halten Sie {seconds} lang gedrückt." }`. */
+  labels?: Partial<HoldToConfirmLabels>;
+  /** The locale the hold's length is written in, e.g. "de-DE". Default "en-US". */
+  locale?: string;
+}
+```
+
+### Also exported
+
+```ts
+/** What it tells screen readers about the hold. `{seconds}` is filled in, e.g. "1.2 seconds". */
+const holdToConfirmLabels = {
+  hint: "Press and hold for {seconds} to confirm. With a keyboard, hold Space or Enter.",
+  second: "second",
+  seconds: "seconds",
 }
 ```
 
@@ -80,6 +99,8 @@ export interface HoldToConfirmProps extends Native {
 export type HoldToConfirmTone = "accent" | "danger" | "neutral";
 
 export type HoldToConfirmDirection = "horizontal" | "vertical";
+
+export type HoldToConfirmLabels = typeof holdToConfirmLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/hold-to-confirm.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/hold-to-confirm` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/hold-to-confirm. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/hold-to-confirm.tsx`.

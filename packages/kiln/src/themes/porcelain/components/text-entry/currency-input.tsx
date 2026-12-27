@@ -3,14 +3,19 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/text-entry/currency-input.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: a caller's ref no longer replaces the field's own; a minus sign stays; it posts a plain number (1234.50) through
+ * the shared form value, nothing while disabled, and goes back on a form reset; sizes as Input; every word in `labels`.
  */
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 
 export interface CurrencyOption {
   /** ISO code, e.g. "USD". */
@@ -26,6 +31,18 @@ export interface CurrencyOption {
   /** Decimal places. Default 2 (JPY uses 0). */
   decimals?: number;
 }
+
+export type CurrencyInputSize = "sm" | "md" | "lg";
+
+/** Every word the field says. `{code}` and `{name}` are filled in. */
+export const currencyInputLabels = {
+  /** The currency button's name. */
+  currency: "Currency: {code}, {name}",
+  /** The menu's name. */
+  menu: "Currency",
+};
+
+export type CurrencyInputLabels = typeof currencyInputLabels;
 
 export interface CurrencyInputProps extends Omit<ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "size" | "prefix" | "type"> {
   /** The amount as a number; null when empty. */
@@ -44,9 +61,23 @@ export interface CurrencyInputProps extends Omit<ComponentProps<"input">, "value
   hint?: ReactNode;
   /** Error message under the field. Setting it turns the edge red. */
   error?: ReactNode;
+  /** 32, 36 or 40 px tall, as Input. */
+  size?: CurrencyInputSize;
+  /** The name the amount posts under, as a plain number such as 1234.50 (nothing while empty), e.g. "deposit". */
+  name?: string;
+  /** The name the currency code posts under, e.g. "currency". */
+  currencyName?: string;
+  /** Replace any word, e.g. for another language. */
+  labels?: Partial<CurrencyInputLabels>;
   /** Class for the wrapper that holds the label, the field and the message. */
   className?: string;
 }
+
+const SIZES: Record<CurrencyInputSize, { box: string; text: string; trigger: string }> = {
+  sm: { box: "h-8 rounded-control-sm", text: "text-label leading-5", trigger: "h-6" },
+  md: { box: "h-9 rounded-control", text: "text-body leading-5", trigger: "h-7" },
+  lg: { box: "h-10 rounded-control", text: "text-body-lg leading-[22px]", trigger: "h-8" },
+};
 
 export const CURRENCIES: CurrencyOption[] = [
   { code: "USD", symbol: "$", name: "US dollar", region: "US" },
@@ -69,22 +100,33 @@ function notation(locale: string) {
   const mark = dec.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const other = new RegExp(`[^\\d${mark}]`, "g");
   const marks = new RegExp(mark, "g");
-  const counted = new RegExp(`[\\d${mark}]`);
-  /** Groups the whole part and keeps what is typed after the decimal mark (up to `d` places). */
+  // What the caret counts to find its place again: digits, the decimal mark and a minus.
+  const counted = new RegExp(`[\\d${mark}\\-\u2212]`);
+  /** Groups the whole part and keeps what is typed after the decimal mark (up to `d` places), and a minus sign. */
   const shape = (raw: string, d: number) => {
+    const sign = /[-\u2212]/.test(raw) ? "-" : "";
     const clean = raw.replace(other, "");
     const dot = d > 0 ? clean.indexOf(dec) : -1;
     const int = (dot >= 0 ? clean.slice(0, dot) : clean).replace(marks, "").replace(/^0+(?=\d)/, "");
     const frac = dot >= 0 ? clean.slice(dot + 1).replace(marks, "").slice(0, d) : "";
     const grouped = int ? whole.format(BigInt(int)) : "";
-    return dot >= 0 ? `${grouped || "0"}${dec}${frac}` : grouped;
+    return sign + (dot >= 0 ? `${grouped || "0"}${dec}${frac}` : grouped);
   };
   const parse = (text: string) => {
-    const plain = (/[-\u2212]/.test(text) ? "-" : "") + text.replace(other, "").replace(dec, ".");
-    return plain === "" ? null : Number(plain);
+    const digits = text.replace(other, "").replace(dec, ".");
+    if (!/\d/.test(digits)) return null;
+    const n = Number(digits);
+    return /[-\u2212]/.test(text) && n !== 0 ? -n : n;
   };
   const full = (n: number, d: number) => n.toLocaleString(locale, { ...latn, minimumFractionDigits: d, maximumFractionDigits: d });
   return { dec, other, counted, shape, parse, full };
+}
+
+/** How many of the characters before `at` the caret counts: digits, the decimal mark and a minus. */
+function countedBefore(raw: string, at: number, counted: RegExp) {
+  let n = 0;
+  for (const ch of raw.slice(0, at)) if (counted.test(ch)) n++;
+  return n;
 }
 
 const UNION = (
@@ -190,8 +232,15 @@ export function CurrencyInput({
   label,
   hint,
   error,
+  size = "md",
+  name,
+  currencyName,
+  form,
+  required,
+  labels,
   className = "",
   id,
+  ref,
   disabled,
   readOnly,
   placeholder,
@@ -200,6 +249,8 @@ export function CurrencyInput({
   "aria-describedby": describedBy,
   ...rest
 }: CurrencyInputProps) {
+  const words = { ...currencyInputLabels, ...labels };
+  const sz = SIZES[size];
   const reduce = useReduceMotion();
   const uid = useId();
   const inputId = id ?? `${uid}-input`;
@@ -208,7 +259,7 @@ export function CurrencyInput({
   const current = currencies.find((c) => c.code === (currencyProp ?? ownCurrency)) ?? currencies[0];
   const d = current.decimals ?? 2;
   const fmt = useMemo(() => notation(locale), [locale]);
-  const { dec, other, counted, shape, parse, full } = fmt;
+  const { dec, counted, shape, parse, full } = fmt;
 
   const [text, setText] = useState(defaultValue === null ? "" : full(defaultValue, d));
   // A new locale rewrites the text: read with the old marks, "1,234.56" would otherwise turn into 1.23456.
@@ -222,6 +273,7 @@ export function CurrencyInput({
   const shown = value !== undefined && parse(text) !== value ? (value === null ? "" : full(value, d)) : text;
 
   const input = useRef<HTMLInputElement>(null);
+  const refs = useMergedRefs(input, ref);
   const caret = useRef<number | null>(null);
   useLayoutEffect(() => {
     if (caret.current === null || !input.current) return;
@@ -239,8 +291,8 @@ export function CurrencyInput({
   // Shapes the raw text and keeps the caret after the same digit.
   const write = (raw: string, at: number) => {
     const next = shape(raw, d);
-    // Put the caret back after the same number of digits and decimal marks.
-    const keep = raw.slice(0, at).replace(other, "").length;
+    // Put the caret back after the same number of digits, decimal marks and minus signs.
+    const keep = countedBefore(raw, at, counted);
     let pos = 0;
     for (let seen = 0; pos < next.length && seen < keep; pos++) if (counted.test(next[pos])) seen++;
     if (next === shown && input.current) {
@@ -250,6 +302,14 @@ export function CurrencyInput({
     } else caret.current = pos;
     commit(next);
   };
+
+  // A form reset puts the starting amount and currency back.
+  useFormReset(input, () => {
+    if (currencyProp === undefined) setOwnCurrency(defaultCurrency ?? currencies[0].code);
+    const start = currencies.find((c) => c.code === (currencyProp ?? defaultCurrency ?? currencies[0].code)) ?? currencies[0];
+    setText(defaultValue === null ? "" : full(defaultValue, start.decimals ?? 2));
+  }, form);
+  const amount = parse(shown);
 
   // --- currency menu ---
   const [open, setOpen] = useState(false);
@@ -325,7 +385,7 @@ export function CurrencyInput({
   }`;
 
   return (
-    <div className={`flex w-full max-w-[320px] flex-col ${className}`}>
+    <div className={`relative flex w-full max-w-[320px] flex-col ${className}`}>
       {label && (
         <label htmlFor={inputId} className="mb-1.5 w-fit text-body font-medium leading-5 text-ink">
           {label}
@@ -334,7 +394,7 @@ export function CurrencyInput({
 
       <div ref={root} className="relative">
       <div
-        className={`flex h-9 items-center gap-2 rounded-control bg-panel pl-1 pr-3 transition-[background-color,box-shadow] duration-150 ${edge} ${ring} ${
+        className={`flex items-center gap-2 bg-panel ps-1 pe-3 ${sz.box} transition-[background-color,box-shadow] duration-150 ${edge} ${ring} ${
           disabled ? "cursor-not-allowed opacity-50" : "cursor-text hover:not-focus-within:bg-inset"
         }`}
         onMouseDown={(e) => {
@@ -353,7 +413,7 @@ export function CurrencyInput({
         aria-activedescendant={open ? `${uid}-opt-${active}` : undefined}
           aria-expanded={open}
           aria-controls={`${uid}-list`}
-          aria-label={`Currency: ${current.code}, ${current.name}`}
+          aria-label={fillLabel(words.currency, { code: current.code, name: current.name })}
           onClick={(e) => {
             // Safari never focuses a clicked button, so the keys below (Escape, arrows) would not reach it: focus it here.
             e.currentTarget.focus();
@@ -367,7 +427,7 @@ export function CurrencyInput({
             show();
           }
         }}
-          className={`flex h-7 shrink-0 items-center gap-1.5 rounded-control-xs pl-1.5 pr-1 text-body font-medium leading-5 tracking-[-0.006em] text-ink transition-colors hover:bg-tint disabled:cursor-not-allowed ${focusRing}`}
+          className={`flex shrink-0 items-center gap-1.5 rounded-control-xs ps-1.5 pe-1 font-medium ${sz.trigger} ${sz.text} leading-5 tracking-[-0.006em] text-ink transition-colors hover:bg-tint disabled:cursor-not-allowed ${focusRing}`}
         >
           <Region code={current.region} flag={current.flag} />
           <span className="tabular-nums">{current.code}</span>
@@ -387,13 +447,14 @@ export function CurrencyInput({
               animate={{ opacity: 1, y: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={spring}
-              className="pointer-events-none shrink-0 text-body font-medium leading-5 tracking-[-0.006em] text-ink-muted"
+              className={`pointer-events-none shrink-0 font-medium tracking-[-0.006em] text-ink-muted ${sz.text}`}
             >
               {current.symbol}
             </motion.span>
           </AnimatePresence>
           <input
-            ref={input}
+            {...rest}
+            ref={refs}
             id={inputId}
             inputMode={d > 0 ? "decimal" : "numeric"}
             autoComplete="off"
@@ -422,8 +483,7 @@ export function CurrencyInput({
               if (n !== null) setText(full(n, d));
               onBlur?.(e);
             }}
-            className="h-full min-w-0 flex-1 bg-transparent text-body font-medium leading-5 text-ink tabular-nums outline-none placeholder:font-medium placeholder:text-ink-faint disabled:cursor-not-allowed"
-            {...rest}
+            className={`h-full min-w-0 flex-1 bg-transparent font-medium text-ink tabular-nums outline-none placeholder:font-medium placeholder:text-ink-faint disabled:cursor-not-allowed ${sz.text}`}
           />
         </span>
       </div>
@@ -437,12 +497,12 @@ export function CurrencyInput({
             transition={spring}
             // keeps focus on the trigger while the pointer picks an option
             onMouseDown={(e) => e.preventDefault()}
-            className="absolute left-0 top-[calc(100%+6px)] z-30 w-full min-w-[260px] origin-top-left rounded-menu bg-panel p-1.5 shadow-floating"
+            className="absolute start-0 top-[calc(100%+6px)] z-30 w-full min-w-[260px] origin-top rounded-menu bg-panel p-1.5 shadow-floating"
           >
             <div
               id={`${uid}-list`}
               role="listbox"
-              aria-label="Currency"
+              aria-label={words.menu}
               className="flex max-h-[280px] flex-col gap-0.5 overflow-y-auto outline-none"
             >
               {currencies.map((c, i) => {
@@ -470,6 +530,15 @@ export function CurrencyInput({
         )}
       </AnimatePresence>
       </div>
+      <FormValue
+        name={name}
+        form={form}
+        value={amount === null ? null : amount.toFixed(d)}
+        disabled={disabled}
+        required={required}
+        onMissing={() => input.current?.focus()}
+      />
+      <FormValue name={currencyName} form={form} value={current.code} disabled={disabled} />
 
       <AnimatePresence initial={false}>
         {message && (

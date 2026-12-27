@@ -7,13 +7,14 @@
  * view state; arrow keys move between days and events in the week (one Tab stop), and the month is an APG date grid;
  * a list replaces the time grid in a narrow container, and the to-do sidebar becomes a drawer; the event card is a
  * floating-ui dialog that mounts where useLayerHost says; the next-up card and the now-line follow a clock that starts
- * after mount (or a pinned `now`); Motion with reduced motion; no event editor, a slot click hands the time to the caller.
+ * after mount (or a pinned `now`); Motion with reduced motion; no event editor, a slot click hands the time to the caller;
+ * every word is in `labels`, and dates and times follow `locale`.
  */
 "use client";
 
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type ComponentProps } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { FloatingFocusManager, FloatingPortal, autoUpdate, flip, offset, shift, useDismiss, useFloating, useInteractions, useRole } from "@floating-ui/react";
+import { FloatingFocusManager, FloatingPortal, autoUpdate, flip, offset, shift, useFloating, useInteractions, useRole } from "@floating-ui/react";
 import {
   AlignLeft,
   CalendarClock,
@@ -35,15 +36,12 @@ import {
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { springs } from "../../../core/motion.js";
 import { claimEscape, useLayerHost } from "../../../core/layer.js";
+import { useLayerDismiss } from "../../../core/layer-dismiss.js";
 import {
   addDays,
   addMonths,
   dayKey,
   eventLanes,
-  formatDuration,
-  formatHour,
-  formatTime,
-  formatTimeRange,
   isoWeek,
   minutesOf,
   monthGridDays,
@@ -55,6 +53,9 @@ import {
   useNow,
 } from "../../../core/panelo-blocks.js";
 import { useControllableState } from "../../../core/state.js";
+import { fillLabel, isRtl, logicalKey } from "../../../core/controls.js";
+import { dateFormat, formatDate, formatNumber, formatRangeWith, localeHourCycle } from "../../../core/dates.js";
+import { formatBareClock, formatClock, formatClockRange, formatHourMark, type ClockCycle } from "../../../core/calendar-times.js";
 import { Button } from "../components/actions/button.js";
 import { IconButton } from "../components/actions/icon-button.js";
 import { Checkbox } from "../components/choice/checkbox.js";
@@ -62,10 +63,16 @@ import { RadioGroup } from "../components/choice/radio-group.js";
 import { Avatar } from "../components/data-display/avatar.js";
 import { Tabs } from "../components/navigation/tabs.js";
 import type { HeadingLevel } from "./parts.js";
+import { useMergedRefs } from "../../../core/refs.js";
+
+/** Opens a meeting link in a new tab. Calendar data often comes from other people, so only web addresses open. */
+function openMeeting(url?: string) {
+  if (url && /^https?:\/\//i.test(url.trim())) window.open(url.trim(), "_blank", "noopener");
+}
 
 export type PlannerView = "day" | "week" | "month";
-/** An event's colour, from the theme's hues: the accent, green, amber, red or violet. */
-export type PlannerEventColor = "accent" | "green" | "amber" | "red" | "violet";
+/** An event's colour, from the theme's hues: the accent, green, amber, red or plum. */
+export type PlannerEventColor = "accent" | "green" | "amber" | "red" | "plum";
 export type PlannerReply = "yes" | "no" | "maybe";
 
 export interface PlannerPerson {
@@ -82,7 +89,7 @@ export interface PlannerEvent {
   start: Date;
   /** After `start`, on the same day. */
   end: Date;
-  /** A colour to group events by, e.g. "violet" for client work. Leave out for neutral grey. */
+  /** A colour to group events by, e.g. "plum" for client work. Leave out for neutral grey. */
   color?: PlannerEventColor;
   /** e.g. "Studio, room 2". */
   location?: string;
@@ -115,7 +122,206 @@ export interface PlannerTodoGroup {
   defaultClosed?: boolean;
 }
 
-export interface PlannerCalendarProps {
+/** Every word the planner writes itself, for translation. Dates and times follow `locale`. */
+export interface PlannerCalendarLabels {
+  // Header
+  /** Names the view switch: "View". */
+  view: string;
+  /** "Day". */
+  viewDay: string;
+  /** "Week". */
+  viewWeek: string;
+  /** "Month". */
+  viewMonth: string;
+  /** "Today". */
+  today: string;
+  /** "Previous day". */
+  previousDay: string;
+  /** "Previous week". */
+  previousWeek: string;
+  /** "Previous month". */
+  previousMonth: string;
+  /** "Next day". */
+  nextDay: string;
+  /** "Next week". */
+  nextWeek: string;
+  /** "Next month". */
+  nextMonth: string;
+  /** The week number after the period: "Week {week}". */
+  weekNumber: string;
+  /** Announced for the week view, and names its grid: "Week {week}, {from} to {to}". */
+  weekSpoken: string;
+  /** The to-do button in a narrow planner, and the to-do sidebar's heading: "To-dos". */
+  todos: string;
+
+  // Day and week
+  /** How to move through the grid, read by screen readers: "Arrow keys move between days and events. Enter opens one." */
+  gridHint: string;
+  /** A day's heading button: "Thursday, December 10, today, 2 events. Open day". */
+  dayHeading: (day: string, count: number, today: boolean) => string;
+  /** Names a day's list of events: "{day}, events". */
+  dayEvents: string;
+  /** Names an event: "{title}, {time}". */
+  eventName: string;
+  /** Names an event with a place: "{title}, {time}, {location}". */
+  eventNameAt: string;
+  /** A full time range: "{start} – {end}", e.g. "10:00 AM – 11:30 AM". */
+  timeRange: string;
+  /** The noon mark on a 12-hour clock: "Noon". */
+  noon: string;
+
+  // Narrow list and month
+  /** Today's heading in the narrow list: "{day} · Today". */
+  agendaToday: string;
+  /** A day with no events in the narrow list: "Nothing planned". */
+  nothingPlanned: string;
+  /** A day of the month grid, read by screen readers: "Thursday, December 10, today, 2 events". */
+  monthDay: (day: string, count: number, today: boolean) => string;
+  /** Under a full day of the month grid: "+{count} more". */
+  more: string;
+
+  // The event card
+  /** "Edit event". */
+  editEvent: string;
+  /** "Delete event". */
+  deleteEvent: string;
+  /** "Close". */
+  close: string;
+  /** "Join meeting". */
+  joinMeeting: string;
+  /** "Location". */
+  location: string;
+  /** "Guests". */
+  guests: string;
+  /** "Notes". */
+  notes: string;
+  /** Read before each detail: "{label}: ", e.g. "Location: ". */
+  detail: string;
+  /** "1 guest", "4 guests". */
+  guestCount: (count: number) => string;
+  /** The replies under the guest count: "2 going, 1 maybe, 1 awaiting". */
+  guestReplies: (going: number, maybe: number, declined: number, awaiting: number) => string;
+  /** "Organiser". */
+  organiser: string;
+  /** A guest's reply: "Going". */
+  going: string;
+  /** "Declined". */
+  declined: string;
+  /** "Maybe". */
+  maybe: string;
+  /** No reply yet: "Awaiting". */
+  awaiting: string;
+  /** Names your reply: "Going?". */
+  rsvp: string;
+  /** "Yes". */
+  yes: string;
+  /** "No". */
+  no: string;
+  /** Your reply "Maybe". */
+  rsvpMaybe: string;
+  /** A length of time: "45 min", "1 hr", "1 hr 30 min". */
+  duration: (hours: number, minutes: number) => string;
+
+  // Next up
+  /** Names the next-up card: "Next up". */
+  nextUp: string;
+  /** "Starts in 5 minutes". */
+  startsIn: (minutes: number) => string;
+  /** "20 minutes left". */
+  minutesLeft: (minutes: number) => string;
+  /** "Join". */
+  join: string;
+  /** The join button's name: "Join {title}". */
+  joinName: string;
+  /** "Dismiss". */
+  dismiss: string;
+
+  // To-dos
+  /** After the to-do heading: "3 left". */
+  left: (count: number) => string;
+  /** "Hide completed". */
+  hideCompleted: string;
+  /** "Close to-dos". */
+  closeTodos: string;
+  /** The group for to-dos without a known one: "To-dos". */
+  otherTodos: string;
+  /** A group with every to-do hidden: "All done here". */
+  allDone: string;
+  /** An empty group: "Nothing yet". */
+  nothingYet: string;
+  /** Names the new to-do box: "New to-do in {group}". */
+  newTodoIn: string;
+  /** The new to-do box's placeholder: "New to-do". */
+  newTodo: string;
+  /** "Add to-do". */
+  addTodo: string;
+}
+
+const DEFAULT_LABELS: PlannerCalendarLabels = {
+  view: "View",
+  viewDay: "Day",
+  viewWeek: "Week",
+  viewMonth: "Month",
+  today: "Today",
+  previousDay: "Previous day",
+  previousWeek: "Previous week",
+  previousMonth: "Previous month",
+  nextDay: "Next day",
+  nextWeek: "Next week",
+  nextMonth: "Next month",
+  weekNumber: "Week {week}",
+  weekSpoken: "Week {week}, {from} to {to}",
+  todos: "To-dos",
+  gridHint: "Arrow keys move between days and events. Enter opens one.",
+  dayHeading: (day, count, today) => `${day}${today ? ", today" : ""}, ${count} event${count === 1 ? "" : "s"}. Open day`,
+  dayEvents: "{day}, events",
+  eventName: "{title}, {time}",
+  eventNameAt: "{title}, {time}, {location}",
+  timeRange: "{start} – {end}",
+  noon: "Noon",
+  agendaToday: "{day} · Today",
+  nothingPlanned: "Nothing planned",
+  monthDay: (day, count, today) => `${day}${today ? ", today" : ""}${count ? `, ${count} event${count === 1 ? "" : "s"}` : ", no events"}`,
+  more: "+{count} more",
+  editEvent: "Edit event",
+  deleteEvent: "Delete event",
+  close: "Close",
+  joinMeeting: "Join meeting",
+  location: "Location",
+  guests: "Guests",
+  notes: "Notes",
+  detail: "{label}: ",
+  guestCount: (count) => `${count} guest${count === 1 ? "" : "s"}`,
+  guestReplies: (going, maybe, declined, awaiting) =>
+    [going && `${going} going`, maybe && `${maybe} maybe`, declined && `${declined} declined`, awaiting && `${awaiting} awaiting`].filter(Boolean).join(", "),
+  organiser: "Organiser",
+  going: "Going",
+  declined: "Declined",
+  maybe: "Maybe",
+  awaiting: "Awaiting",
+  rsvp: "Going?",
+  yes: "Yes",
+  no: "No",
+  rsvpMaybe: "Maybe",
+  duration: (hours, minutes) => [hours ? `${hours} hr` : "", minutes ? `${minutes} min` : ""].filter(Boolean).join(" ") || "0 min",
+  nextUp: "Next up",
+  startsIn: (minutes) => `Starts in ${minutes} minute${minutes === 1 ? "" : "s"}`,
+  minutesLeft: (minutes) => `${minutes} minute${minutes === 1 ? "" : "s"} left`,
+  join: "Join",
+  joinName: "Join {title}",
+  dismiss: "Dismiss",
+  left: (count) => `${count} left`,
+  hideCompleted: "Hide completed",
+  closeTodos: "Close to-dos",
+  otherTodos: "To-dos",
+  allDone: "All done here",
+  nothingYet: "Nothing yet",
+  newTodoIn: "New to-do in {group}",
+  newTodo: "New to-do",
+  addTodo: "Add to-do",
+};
+
+export interface PlannerCalendarProps extends Omit<ComponentProps<"section">, "action" | "title"> {
   /** A small line over the period, e.g. "Studio planner". The period ("December 2026") is the heading's text. */
   title?: ReactNode;
   /** One control at the end of the header, e.g. a "New event" button. */
@@ -140,8 +346,12 @@ export interface PlannerCalendarProps {
   now?: Date;
   /** The first day of the week: 0 Sunday or 1 Monday (default 1). */
   weekStartsOn?: 0 | 1;
-  /** Show 24-hour times, e.g. "14:30". */
+  /** Show 24-hour times, e.g. "14:30". Default: the clock `locale` uses (12-hour for "en-US"). */
   hour24?: boolean;
+  /** BCP 47 locale for weekdays, months and times, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** The words it writes itself, e.g. `{ today: "Heute" }`. */
+  labels?: Partial<PlannerCalendarLabels>;
   /** Show Saturday and Sunday in the week view (default true). */
   showWeekends?: boolean;
   /** The hour the day and week views scroll to (default 8). */
@@ -168,19 +378,41 @@ export interface PlannerCalendarProps {
   onRsvp?: (event: PlannerEvent, reply: PlannerReply) => void;
   /** Called by Join. Without it, Join opens `meetingUrl` in a new tab. */
   onJoin?: (event: PlannerEvent) => void;
-  className?: string;
 }
 
-// Each colour is a hue's bar, wash and ink: ink on wash is a contrast-checked pair in both modes.
-const HUE: Record<PlannerEventColor, string> = { accent: "signal", green: "positive", amber: "caution", red: "critical", violet: "ai" };
-const swatch = (e: PlannerEvent) =>
-  (e.color
-    ? { "--event": `var(--kiln-${HUE[e.color]})`, "--event-wash": `var(--kiln-${HUE[e.color]}-wash)`, "--event-ink": `var(--kiln-${HUE[e.color]}-ink)` }
-    : { "--event": "var(--kiln-ink-faint)", "--event-wash": "var(--kiln-inset)", "--event-ink": "var(--kiln-ink-muted)" }) as CSSProperties;
+// Each colour's bar, wash and ink. The first four are the theme's own roles, whose ink on wash is a contrast-checked pair
+// in both modes; plum is a chart hue, mixed into the panel for its wash and into the text colour for its ink.
+const role = (name: string) => ({ "--event": `var(--kiln-${name})`, "--event-wash": `var(--kiln-${name}-wash)`, "--event-ink": `var(--kiln-${name}-ink)` });
+const LOOKS: Record<PlannerEventColor | "plain", Record<string, string>> = {
+  accent: role("signal"),
+  green: role("positive"),
+  amber: role("caution"),
+  red: role("critical"),
+  plum: {
+    "--event": "var(--kiln-viz-5)",
+    "--event-wash": "color-mix(in oklab, var(--kiln-viz-5) 16%, var(--kiln-panel))",
+    "--event-ink": "color-mix(in oklab, var(--kiln-viz-5) 40%, var(--kiln-ink))",
+  },
+  plain: { "--event": "var(--kiln-ink-faint)", "--event-wash": "var(--kiln-inset)", "--event-ink": "var(--kiln-ink-muted)" },
+};
+const swatch = (e: PlannerEvent) => LOOKS[e.color ?? "plain"] as CSSProperties;
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
 const GUTTER = 64;
-const fmt = (d: Date, options: Intl.DateTimeFormatOptions) => d.toLocaleDateString("en-US", options);
-const longDay = (d: Date) => fmt(d, { weekday: "long", month: "long", day: "numeric" });
+/** What the parts below need to write dates and words: the labels, the locale and the clock. */
+interface Words {
+  t: PlannerCalendarLabels;
+  locale: string;
+  cycle: ClockCycle;
+}
+const fmt = (w: Words, d: Date, options: Intl.DateTimeFormatOptions) => formatDate(d, w.locale, options);
+const longDay = (w: Words, d: Date) => fmt(w, d, { weekday: "long", month: "long", day: "numeric" });
+/** "10:00 AM – 11:30 AM", or with `compact` "10 – 11:30 AM" for event blocks. */
+const timeRange = (w: Words, start: Date, end: Date, compact = false) =>
+  compact ? formatClockRange(start, end, w.locale, w.cycle) : fillLabel(w.t.timeRange, { start: formatClock(start, w.locale, w.cycle), end: formatClock(end, w.locale, w.cycle) });
+const duration = (w: Words, start: Date, end: Date) => {
+  const m = Math.max(0, Math.round((+end - +start) / 60_000));
+  return w.t.duration(Math.floor(m / 60), m % 60);
+};
 const byStart = (a: PlannerEvent, b: PlannerEvent) => +a.start - +b.start || +a.end - +b.end;
 
 interface Selected {
@@ -201,7 +433,9 @@ export function PlannerCalendar({
   onDateChange,
   now: nowProp,
   weekStartsOn = 1,
-  hour24 = false,
+  hour24: hour24Prop,
+  locale = "en-US",
+  labels: labelsProp,
   showWeekends = true,
   startHour = 8,
   hourHeight = 56,
@@ -216,11 +450,17 @@ export function PlannerCalendar({
   onRsvp,
   onJoin,
   className = "",
+  ref,
+  ...rest
 }: PlannerCalendarProps) {
   const Heading = `h${headingLevel}` as const;
   const id = useId();
   const reduce = useReduceMotion();
+  const t = { ...DEFAULT_LABELS, ...labelsProp };
+  const hour24 = hour24Prop ?? localeHourCycle(locale) === 24;
+  const w: Words = { t, locale, cycle: hour24 ? 24 : 12 };
   const rootRef = useRef<HTMLElement>(null);
+  const rootRefs = useMergedRefs(rootRef, ref);
   const now = useNow(nowProp);
   const [view, setView] = useControllableState(viewProp, defaultView, onViewChange);
   // Before the clock is read after mount, today is unknown; until then the first render uses defaultDate or a fixed
@@ -259,16 +499,16 @@ export function PlannerCalendar({
   const page = (dir: -1 | 1) => setDate(view === "month" ? addMonths(date, dir) : addDays(date, view === "day" ? dir : dir * 7));
   const first = days[0] ?? date;
   const last = days[days.length - 1] ?? date;
+  // A week across two months reads "Nov – Dec 2026", or "Dec 2026 – Jan 2027", as the locale writes ranges.
   const periodLabel =
     view === "day"
-      ? fmt(date, { weekday: "long", month: "long", day: "numeric", year: "numeric" })
+      ? fmt(w, date, { weekday: "long", month: "long", day: "numeric", year: "numeric" })
       : view === "month" || first.getMonth() === last.getMonth()
-        ? fmt(view === "month" ? date : first, { month: "long", year: "numeric" })
-        : first.getFullYear() === last.getFullYear()
-          ? `${fmt(first, { month: "short" })} – ${fmt(last, { month: "short", year: "numeric" })}`
-          : `${fmt(first, { month: "short", year: "numeric" })} – ${fmt(last, { month: "short", year: "numeric" })}`;
-  const unit = view === "day" ? "day" : view === "week" ? "week" : "month";
-  const spoken = view === "week" ? `Week ${isoWeek(first)}, ${fmt(first, { month: "long", day: "numeric" })} to ${fmt(last, { month: "long", day: "numeric", year: "numeric" })}` : periodLabel;
+        ? fmt(w, view === "month" ? date : first, { month: "long", year: "numeric" })
+        : formatRangeWith(dateFormat(locale, { month: "short", year: "numeric" }), first, last);
+  const week = formatNumber(isoWeek(first), locale);
+  const spoken =
+    view === "week" ? fillLabel(t.weekSpoken, { week, from: fmt(w, first, { month: "long", day: "numeric" }), to: fmt(w, last, { month: "long", day: "numeric", year: "numeric" }) }) : periodLabel;
 
   const upcoming = now ? nextUpEvent(sorted.filter((e) => !dismissed.includes(e.id)), now, 60) : undefined;
   const showDrawerToggle = hasSidebar && drawerMode;
@@ -278,11 +518,11 @@ export function PlannerCalendar({
       variant="pill"
       size="sm"
       layout="stretch"
-      label="View"
+      label={t.view}
       items={[
-        { value: "day", label: "Day" },
-        { value: "week", label: "Week" },
-        { value: "month", label: "Month" },
+        { value: "day", label: t.viewDay },
+        { value: "week", label: t.viewWeek },
+        { value: "month", label: t.viewMonth },
       ]}
       value={view}
       onValueChange={(v) => setView(v as PlannerView)}
@@ -290,25 +530,26 @@ export function PlannerCalendar({
   );
   const paging = (
     <div className="flex shrink-0 items-center gap-1">
-      <IconButton aria-label={`Previous ${unit}`} variant="ghost" size="sm" onClick={() => page(-1)}>
-        <ChevronLeft strokeWidth={1.5} />
+      <IconButton aria-label={view === "day" ? t.previousDay : view === "week" ? t.previousWeek : t.previousMonth} variant="ghost" size="sm" onClick={() => page(-1)}>
+        <ChevronLeft strokeWidth={1.5} className="rtl:-scale-x-100" />
       </IconButton>
-      <IconButton aria-label={`Next ${unit}`} variant="ghost" size="sm" onClick={() => page(1)}>
-        <ChevronRight strokeWidth={1.5} />
+      <IconButton aria-label={view === "day" ? t.nextDay : view === "week" ? t.nextWeek : t.nextMonth} variant="ghost" size="sm" onClick={() => page(1)}>
+        <ChevronRight strokeWidth={1.5} className="rtl:-scale-x-100" />
       </IconButton>
     </div>
   );
   const today = (
     <Button variant="secondary" size="sm" className="shrink-0" onClick={() => setDate(now ?? new Date())}>
-      Today
+      {t.today}
     </Button>
   );
 
   return (
-    <section ref={rootRef} aria-labelledby={`${id}-period`} className={`@container relative flex h-full min-h-[560px] w-full overflow-hidden rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <section {...rest} ref={rootRefs} aria-labelledby={`${id}-period`} className={`@container relative flex h-full min-h-[560px] w-full overflow-hidden rounded-panel bg-panel text-ink shadow-resting ${className}`}>
       {hasSidebar && !drawerMode && (
         <TodoSidebar
-          className="w-72 shrink-0 border-r border-line-faint"
+          w={w}
+          className="w-72 shrink-0 border-e border-line-faint"
           headingLevel={headingLevel}
           todos={todos}
           groups={todoGroups}
@@ -322,7 +563,7 @@ export function PlannerCalendar({
           {/* Narrow: the period with paging, then the view switch with Today. Wide: one row. */}
           <div className="flex min-w-0 items-center gap-3">
             {showDrawerToggle && (
-              <IconButton aria-label="To-dos" aria-expanded={drawer} aria-controls={`${id}-todos`} variant="ghost" size="sm" onClick={() => setDrawer(true)}>
+              <IconButton aria-label={t.todos} aria-expanded={drawer} aria-controls={`${id}-todos`} variant="ghost" size="sm" onClick={() => setDrawer(true)}>
                 <ListTodo strokeWidth={1.5} />
               </IconButton>
             )}
@@ -332,7 +573,7 @@ export function PlannerCalendar({
                 <Heading id={`${id}-period`} className="text-balance text-title-sm font-semibold leading-6 tracking-[-0.01em] text-ink">
                   {periodLabel}
                 </Heading>
-                {view === "week" && <span className="shrink-0 text-body font-medium leading-6 text-ink-muted tabular-nums">Week {isoWeek(first)}</span>}
+                {view === "week" && <span className="shrink-0 text-body font-medium leading-6 text-ink-muted tabular-nums">{fillLabel(t.weekNumber, { week })}</span>}
               </div>
               <p role="status" className="sr-only">
                 {spoken}
@@ -357,11 +598,12 @@ export function PlannerCalendar({
         </header>
 
         {narrow && upcoming && (
-          <NextUp event={upcoming} now={now!} reduce={reduce} className="mx-3 mt-3" onOpen={openEvent} onJoin={onJoin} onDismiss={() => setDismissed([...dismissed, upcoming.id])} />
+          <NextUp w={w} event={upcoming} now={now!} reduce={reduce} className="mx-3 mt-3" onOpen={openEvent} onJoin={onJoin} onDismiss={() => setDismissed([...dismissed, upcoming.id])} />
         )}
 
         {view === "month" ? (
           <MonthGrid
+            w={w}
             labelledBy={`${id}-period`}
             date={date}
             now={now}
@@ -377,16 +619,16 @@ export function PlannerCalendar({
             onOpenEvent={openEvent}
           />
         ) : narrow ? (
-          <Agenda days={days} events={sorted} now={now} hour24={hour24} selectedId={selected?.id} headingLevel={headingLevel} onOpenEvent={openEvent} />
+          <Agenda w={w} days={days} events={sorted} now={now} selectedId={selected?.id} headingLevel={headingLevel} onOpenEvent={openEvent} />
         ) : (
           <TimeGrid
+            w={w}
             label={spoken}
             days={days}
             date={date}
             now={now}
             view={view}
             events={sorted}
-            hour24={hour24}
             startHour={startHour}
             hourHeight={hourHeight}
             selectedId={selected?.id}
@@ -403,11 +645,12 @@ export function PlannerCalendar({
         <AnimatePresence>
           {!narrow && upcoming && (
             <NextUp
+              w={w}
               key={upcoming.id}
               event={upcoming}
               now={now!}
               reduce={reduce}
-              className="absolute bottom-4 right-4 z-10 w-[340px] max-w-[calc(100%-2rem)]"
+              className="absolute bottom-4 end-4 z-10 w-[340px] max-w-[calc(100%-2rem)]"
               onOpen={openEvent}
               onJoin={onJoin}
               onDismiss={() => setDismissed([...dismissed, upcoming.id])}
@@ -416,12 +659,13 @@ export function PlannerCalendar({
         </AnimatePresence>
       </div>
 
-      {/* Narrow: the to-dos slide over the calendar from the left. */}
+      {/* Narrow: the to-dos slide over the calendar from the start edge. */}
       <AnimatePresence>
         {hasSidebar && drawerMode && drawer && (
-          <Drawer id={`${id}-todos`} reduce={reduce} onClose={() => setDrawer(false)}>
+          <Drawer id={`${id}-todos`} reduce={reduce} rtl={isRtl(rootRef.current)} onClose={() => setDrawer(false)}>
             {(close) => (
               <TodoSidebar
+                w={w}
                 className="h-full"
                 headingLevel={headingLevel}
                 todos={todos}
@@ -437,11 +681,11 @@ export function PlannerCalendar({
 
       {selected && selectedEvent && (
         <EventCard
+          w={w}
           key={selected.id}
           event={selectedEvent}
           anchor={selected.anchor}
           headingLevel={headingLevel}
-          hour24={hour24}
           onClose={() => setSelected(null)}
           onEdit={onEventEdit}
           onDelete={
@@ -465,13 +709,13 @@ export function PlannerCalendar({
 /* ---------------------------------------------------------------------------------------------- */
 
 interface TimeGridProps {
+  w: Words;
   label: string;
   days: Date[];
   date: Date;
   now: Date | null;
   view: PlannerView;
   events: PlannerEvent[];
-  hour24: boolean;
   startHour: number;
   hourHeight: number;
   selectedId?: string;
@@ -486,7 +730,7 @@ interface TimeGridProps {
  * Left and Right move between days (to the nearest event in time), Up and Down through a day's events and back to
  * its header, Home and End to the first and last day. Past the edge of the week it pages.
  */
-function TimeGrid({ label, days, date, now, view, events, hour24, startHour, hourHeight, selectedId, onOpenEvent, onOpenDay, onPage, onSlotSelect }: TimeGridProps) {
+function TimeGrid({ w, label, days, date, now, view, events, startHour, hourHeight, selectedId, onOpenEvent, onOpenDay, onPage, onSlotSelect }: TimeGridProps) {
   const hintId = useId();
   const scroller = useRef<HTMLDivElement>(null);
   const composite = useRef<HTMLDivElement>(null);
@@ -520,18 +764,19 @@ function TimeGrid({ label, days, date, now, view, events, hour24, startHour, hou
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const key = (event.target as HTMLElement).dataset.plannerKey;
     if (!key) return;
+    const arrow = logicalKey(event.key, isRtl(event.currentTarget));
     const [kind, ref] = key.split(":") as ["day" | "event", string];
     const dayIndex = kind === "day" ? keys.indexOf(ref) : byDay.findIndex((list) => list.some((e) => e.id === ref));
     const list = byDay[dayIndex] ?? [];
     const at = kind === "event" ? list.findIndex((e) => e.id === ref) : -1;
     const here = kind === "event" ? list[at] : undefined;
     let next: string | null = null;
-    if (event.key === "ArrowDown") next = list[at + 1] ? `event:${list[at + 1].id}` : null;
-    else if (event.key === "ArrowUp") next = at > 0 ? `event:${list[at - 1].id}` : at === 0 ? `day:${keys[dayIndex]}` : null;
-    else if (event.key === "Home") next = `day:${keys[0]}`;
-    else if (event.key === "End") next = `day:${keys[keys.length - 1]}`;
-    else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-      const dir = event.key === "ArrowRight" ? 1 : -1;
+    if (arrow === "ArrowDown") next = list[at + 1] ? `event:${list[at + 1].id}` : null;
+    else if (arrow === "ArrowUp") next = at > 0 ? `event:${list[at - 1].id}` : at === 0 ? `day:${keys[dayIndex]}` : null;
+    else if (arrow === "Home") next = `day:${keys[0]}`;
+    else if (arrow === "End") next = `day:${keys[keys.length - 1]}`;
+    else if (arrow === "ArrowLeft" || arrow === "ArrowRight") {
+      const dir = arrow === "ArrowRight" ? 1 : -1;
       const to = dayIndex + dir;
       if (to < 0 || to >= days.length) {
         // Past the edge: page by a day or a week and land on the matching day's header.
@@ -573,29 +818,29 @@ function TimeGrid({ label, days, date, now, view, events, hour24, startHour, hou
         style={{ minWidth: GUTTER + days.length * colWidth }}
       >
         <p id={hintId} className="sr-only">
-          Arrow keys move between days and events. Enter opens one.
+          {w.t.gridHint}
         </p>
         {/* Day headers: sticky, in the same scroller so the columns stay lined up sideways. */}
         <div className="sticky top-0 z-20 flex h-12 border-b border-line-faint bg-panel">
-          <div className="sticky left-0 z-10 shrink-0 bg-panel" style={{ width: GUTTER }} />
+          <div className="sticky start-0 z-10 shrink-0 bg-panel" style={{ width: GUTTER }} />
           {days.map((d, i) => {
             const isToday = i === todayIndex;
             const key = `day:${keys[i]}`;
             return (
-              <div key={keys[i]} className="flex min-w-0 flex-1 items-center justify-center border-l border-line-faint px-1">
+              <div key={keys[i]} className="flex min-w-0 flex-1 items-center justify-center border-s border-line-faint px-1">
                 <button
                   type="button"
                   data-planner-key={key}
                   tabIndex={tabStop === key ? 0 : -1}
-                  aria-label={`${longDay(d)}${isToday ? ", today" : ""}, ${byDay[i].length} event${byDay[i].length === 1 ? "" : "s"}. Open day`}
+                  aria-label={w.t.dayHeading(longDay(w, d), byDay[i].length, isToday)}
                   onClick={() => onOpenDay(d)}
                   className={`flex h-9 items-center gap-1.5 rounded-control-sm px-2 text-caption font-semibold uppercase leading-4 tracking-[0.04em] transition-colors hover:bg-tint ${focusRing} ${
                     isToday ? "text-signal-ink" : "text-ink-muted"
                   }`}
                 >
-                  {fmt(d, { weekday: "short" })}
+                  {fmt(w, d, { weekday: "short" })}
                   <span className={`grid min-w-6 place-items-center rounded-full px-1 text-label font-semibold tabular-nums leading-6 ${isToday ? "bg-signal-ink text-on-contrast" : "text-ink"}`}>
-                    {d.getDate()}
+                    {fmt(w, d, { day: "numeric" })}
                   </span>
                 </button>
               </div>
@@ -604,28 +849,28 @@ function TimeGrid({ label, days, date, now, view, events, hour24, startHour, hou
         </div>
 
         <div className="relative flex" style={{ height: 24 * hourHeight }}>
-          <div aria-hidden className="sticky left-0 z-10 shrink-0 bg-panel" style={{ width: GUTTER }}>
+          <div aria-hidden className="sticky start-0 z-10 shrink-0 bg-panel" style={{ width: GUTTER }}>
             {hours.map((h) => (
-              <span key={h} className="absolute right-2.5 -translate-y-1/2 whitespace-nowrap text-caption leading-4 text-ink-muted tabular-nums" style={{ top: h * hourHeight }}>
-                {formatHour(h, hour24)}
+              <span key={h} className="absolute end-2.5 -translate-y-1/2 whitespace-nowrap text-caption leading-4 text-ink-muted tabular-nums" style={{ top: h * hourHeight }}>
+                {h === 12 && w.cycle === 12 ? w.t.noon : formatHourMark(h, w.locale, w.cycle)}
               </span>
             ))}
             {now && todayIndex >= 0 && (
               <span
-                className="absolute right-1 z-10 -translate-y-1/2 rounded-chip bg-signal-ink px-1.5 text-caption font-semibold leading-5 text-on-contrast tabular-nums"
+                className="absolute end-1 z-10 -translate-y-1/2 rounded-chip bg-signal-ink px-1.5 text-caption font-semibold leading-5 text-on-contrast tabular-nums"
                 style={{ top: (minutesOf(now) / 60) * hourHeight }}
               >
-                {formatTime(now, hour24).replace(/\s[AP]M$/, "")}
+                {formatBareClock(now, w.locale, w.cycle)}
               </span>
             )}
           </div>
           {days.map((d, i) => (
             <DayColumn
+              w={w}
               key={keys[i]}
               day={d}
               events={byDay[i]}
               now={i === todayIndex ? now : null}
-              hour24={hour24}
               hourHeight={hourHeight}
               selectedId={selectedId}
               tabStop={tabStop}
@@ -640,20 +885,20 @@ function TimeGrid({ label, days, date, now, view, events, hour24, startHour, hou
 }
 
 function DayColumn({
+  w,
   day,
   events,
   now,
-  hour24,
   hourHeight,
   selectedId,
   tabStop,
   onOpenEvent,
   onSlotSelect,
 }: {
+  w: Words;
   day: Date;
   events: PlannerEvent[];
   now: Date | null;
-  hour24: boolean;
   hourHeight: number;
   selectedId?: string;
   tabStop: string;
@@ -672,13 +917,13 @@ function DayColumn({
         const start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minutes);
         onSlotSelect({ start, end: new Date(+start + 60 * 60_000) });
       }}
-      className={`relative min-w-0 flex-1 border-l border-line-faint ${onSlotSelect ? "cursor-cell" : ""}`}
+      className={`relative min-w-0 flex-1 border-s border-line-faint ${onSlotSelect ? "cursor-cell" : ""}`}
       style={{
         backgroundImage: "linear-gradient(to bottom, var(--kiln-line-faint) 1px, transparent 1px)",
         backgroundSize: `100% ${hourHeight}px`,
       }}
     >
-      <ul aria-label={`${longDay(day)}, events`} className="contents">
+      <ul aria-label={fillLabel(w.t.dayEvents, { day: longDay(w, day) })} className="contents">
         {events.map((e) => {
           const lane = lanes.get(e.id) ?? { lane: 0, of: 1 };
           const top = (minutesOf(e.start) / 60) * hourHeight + 1;
@@ -694,15 +939,15 @@ function DayColumn({
                 tabIndex={tabStop === key ? 0 : -1}
                 aria-haspopup="dialog"
                 aria-expanded={open}
-                aria-label={`${e.title}, ${formatTimeRange(e.start, e.end, { hour24 })}${e.location ? `, ${e.location}` : ""}`}
+                aria-label={fillLabel(e.location ? w.t.eventNameAt : w.t.eventName, { title: e.title, time: timeRange(w, e.start, e.end), location: e.location ?? "" })}
                 onClick={(event) => onOpenEvent(e, event.currentTarget)}
-                style={{ ...swatch(e), top, height, left: `calc(${(lane.lane / lane.of) * 100}% + 3px)`, width: `calc(${100 / lane.of}% - 6px)` }}
-                className={`absolute z-[1] flex flex-col overflow-hidden rounded-chip border-l-[3px] border-[var(--event)] bg-[var(--event-wash)] pl-2 pr-1 text-left shadow-[0_0_0_1px_var(--kiln-panel)] transition-[box-shadow] duration-150 ${
+                style={{ ...swatch(e), top, height, insetInlineStart: `calc(${(lane.lane / lane.of) * 100}% + 3px)`, width: `calc(${100 / lane.of}% - 6px)` }}
+                className={`absolute z-[1] flex flex-col overflow-hidden rounded-chip border-s-[3px] border-[var(--event)] bg-[var(--event-wash)] ps-2 pe-1 text-start shadow-[0_0_0_1px_var(--kiln-panel)] transition-[box-shadow] duration-150 ${
                   minutes >= 45 ? "pt-1.5" : "justify-center"
                 } ${open ? "z-[2] shadow-floating ring-1 ring-[var(--event)]" : "hover:shadow-control"} ${focusRing}`}
               >
                 <span className={`min-w-0 text-label font-semibold leading-4 text-ink ${minutes >= 75 ? "line-clamp-2" : "truncate"}`}>{e.title}</span>
-                {minutes >= 45 && <span className="mt-0.5 truncate text-caption leading-4 text-[var(--event-ink)] tabular-nums">{formatTimeRange(e.start, e.end, { hour24, compact: true })}</span>}
+                {minutes >= 45 && <span className="mt-0.5 truncate text-caption leading-4 text-[var(--event-ink)] tabular-nums">{timeRange(w, e.start, e.end, true)}</span>}
               </button>
             </li>
           );
@@ -710,7 +955,7 @@ function DayColumn({
       </ul>
       {now && (
         <div aria-hidden className="pointer-events-none absolute inset-x-0 z-[3] h-0.5 bg-signal" style={{ top: (minutesOf(now) / 60) * hourHeight - 1 }}>
-          <span className="absolute -left-1 -top-[3px] size-2 rounded-full bg-signal" />
+          <span className="absolute -start-1 -top-[3px] size-2 rounded-full bg-signal" />
         </div>
       )}
     </div>
@@ -722,18 +967,18 @@ function DayColumn({
 /* ---------------------------------------------------------------------------------------------- */
 
 function Agenda({
+  w,
   days,
   events,
   now,
-  hour24,
   selectedId,
   headingLevel,
   onOpenEvent,
 }: {
+  w: Words;
   days: Date[];
   events: PlannerEvent[];
   now: Date | null;
-  hour24: boolean;
   selectedId?: string;
   headingLevel: HeadingLevel;
   onOpenEvent: (event: PlannerEvent, anchor: HTMLElement) => void;
@@ -747,8 +992,7 @@ function Agenda({
         return (
           <li key={dayKey(d)} className="border-b border-line-faint py-3 last:border-b-0">
             <DayHeading className={`px-1 text-caption font-semibold uppercase leading-4 tracking-[0.04em] ${isToday ? "text-signal-ink" : "text-ink-muted"}`}>
-              {fmt(d, { weekday: "short", month: "short", day: "numeric" })}
-              {isToday && " · Today"}
+              {isToday ? fillLabel(w.t.agendaToday, { day: fmt(w, d, { weekday: "short", month: "short", day: "numeric" }) }) : fmt(w, d, { weekday: "short", month: "short", day: "numeric" })}
             </DayHeading>
             {list.length ? (
               <ul className="mt-2 flex flex-col gap-1.5">
@@ -760,13 +1004,13 @@ function Agenda({
                       aria-expanded={selectedId === e.id}
                       onClick={(event) => onOpenEvent(e, event.currentTarget)}
                       style={swatch(e)}
-                      className={`flex w-full items-stretch gap-3 rounded-control-sm px-2 py-2 text-left transition-colors hover:bg-tint ${selectedId === e.id ? "bg-tint" : ""} ${focusRing}`}
+                      className={`flex w-full items-stretch gap-3 rounded-control-sm px-2 py-2 text-start transition-colors hover:bg-tint ${selectedId === e.id ? "bg-tint" : ""} ${focusRing}`}
                     >
                       <span aria-hidden className="w-1 shrink-0 rounded-full bg-[var(--event)]" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-body font-medium leading-5 text-ink">{e.title}</span>
                         <span className="block truncate text-label leading-5 text-ink-muted tabular-nums">
-                          {formatTimeRange(e.start, e.end, { hour24 })}
+                          {timeRange(w, e.start, e.end)}
                           {e.location && ` · ${e.location}`}
                         </span>
                       </span>
@@ -775,7 +1019,7 @@ function Agenda({
                 ))}
               </ul>
             ) : (
-              <p className="mt-1.5 px-1 text-label leading-5 text-ink-faint">Nothing planned</p>
+              <p className="mt-1.5 px-1 text-label leading-5 text-ink-faint">{w.t.nothingPlanned}</p>
             )}
           </li>
         );
@@ -789,6 +1033,7 @@ function Agenda({
 /* ---------------------------------------------------------------------------------------------- */
 
 function MonthGrid({
+  w,
   labelledBy,
   date,
   now,
@@ -800,6 +1045,7 @@ function MonthGrid({
   onOpenDay,
   onOpenEvent,
 }: {
+  w: Words;
   labelledBy: string;
   date: Date;
   now: Date | null;
@@ -825,22 +1071,23 @@ function MonthGrid({
 
   const onKeyDown = (event: KeyboardEvent<HTMLTableCellElement>, d: Date) => {
     const weekStart = startOfWeek(d, weekStartsOn);
+    const key = logicalKey(event.key, isRtl(event.currentTarget));
     const to =
-      event.key === "ArrowRight"
+      key === "ArrowRight"
         ? addDays(d, 1)
-        : event.key === "ArrowLeft"
+        : key === "ArrowLeft"
           ? addDays(d, -1)
-          : event.key === "ArrowDown"
+          : key === "ArrowDown"
             ? addDays(d, 7)
-            : event.key === "ArrowUp"
+            : key === "ArrowUp"
               ? addDays(d, -7)
-              : event.key === "Home"
+              : key === "Home"
                 ? weekStart
-                : event.key === "End"
+                : key === "End"
                   ? addDays(weekStart, 6)
-                  : event.key === "PageDown"
+                  : key === "PageDown"
                     ? new Date(d.getFullYear(), d.getMonth() + 1, Math.min(d.getDate(), new Date(d.getFullYear(), d.getMonth() + 2, 0).getDate()))
-                    : event.key === "PageUp"
+                    : key === "PageUp"
                       ? new Date(d.getFullYear(), d.getMonth() - 1, Math.min(d.getDate(), new Date(d.getFullYear(), d.getMonth(), 0).getDate()))
                       : null;
     if (event.key === "Enter" || event.key === " ") {
@@ -861,8 +1108,8 @@ function MonthGrid({
         <thead>
           <tr>
             {weeks[0].map((d) => (
-              <th key={dayKey(d)} scope="col" abbr={fmt(d, { weekday: "long" })} className="pb-2 pt-1 text-center text-caption font-semibold uppercase leading-4 tracking-[0.04em] text-ink-muted">
-                {fmt(d, { weekday: narrow ? "narrow" : "short" })}
+              <th key={dayKey(d)} scope="col" abbr={fmt(w, d, { weekday: "long" })} className="pb-2 pt-1 text-center text-caption font-semibold uppercase leading-4 tracking-[0.04em] text-ink-muted">
+                {fmt(w, d, { weekday: narrow ? "narrow" : "short" })}
               </th>
             ))}
           </tr>
@@ -886,15 +1133,11 @@ function MonthGrid({
                     onKeyDown={(event) => onKeyDown(event, d)}
                     onClick={() => (focused ? onOpenDay(d) : onMove(d))}
                     onDoubleClick={() => onOpenDay(d)}
-                    className={`h-24 cursor-pointer border-b border-r border-line-faint p-1 align-top transition-colors first:border-l [tr:first-child>&]:border-t ${
+                    className={`h-24 cursor-pointer border-b border-e border-line-faint p-1 align-top transition-colors first:border-s [tr:first-child>&]:border-t ${
                       outside ? "bg-inset/60" : "hover:bg-inset/60"
                     } ${focused ? "bg-signal-wash/50" : ""} outline-none focus-visible:relative focus-visible:z-[1] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal`}
                   >
-                    <span className="sr-only">
-                      {fmt(d, { weekday: "long", month: "long", day: "numeric" })}
-                      {isToday ? ", today" : ""}
-                      {list.length ? `, ${list.length} event${list.length === 1 ? "" : "s"}` : ", no events"}
-                    </span>
+                    <span className="sr-only">{w.t.monthDay(longDay(w, d), list.length, isToday)}</span>
                     <span aria-hidden className="flex flex-col gap-0.5">
                       <span className="flex items-center justify-between gap-1 px-0.5">
                         <span
@@ -902,7 +1145,7 @@ function MonthGrid({
                             isToday ? "bg-signal-ink text-on-contrast" : outside ? "text-ink-faint" : "text-ink"
                           }`}
                         >
-                          {d.getDate()}
+                          {fmt(w, d, { day: "numeric" })}
                         </span>
                         {narrow && list.length > 0 && (
                           <span className="flex gap-0.5">
@@ -927,7 +1170,7 @@ function MonthGrid({
                           <span className="truncate">{e.title}</span>
                         </span>
                       ))}
-                      {!narrow && list.length > 3 && <span className="px-1.5 text-caption leading-4 text-ink-muted">+{list.length - 3} more</span>}
+                      {!narrow && list.length > 3 && <span className="px-1.5 text-caption leading-4 text-ink-muted">{fillLabel(w.t.more, { count: formatNumber(list.length - 3, w.locale) })}</span>}
                     </span>
                   </td>
                 );
@@ -944,28 +1187,28 @@ function MonthGrid({
 /* The event card                                                                                 */
 /* ---------------------------------------------------------------------------------------------- */
 
-const REPLY_TEXT: Record<PlannerReply | "awaiting", { text: string; look: string }> = {
-  yes: { text: "Going", look: "text-positive-ink" },
-  no: { text: "Declined", look: "text-critical-ink" },
-  maybe: { text: "Maybe", look: "text-caution-ink" },
-  awaiting: { text: "Awaiting", look: "text-ink-muted" },
+const REPLY_TEXT: Record<PlannerReply | "awaiting", { text: "going" | "declined" | "maybe" | "awaiting"; look: string }> = {
+  yes: { text: "going", look: "text-positive-ink" },
+  no: { text: "declined", look: "text-critical-ink" },
+  maybe: { text: "maybe", look: "text-caution-ink" },
+  awaiting: { text: "awaiting", look: "text-ink-muted" },
 };
 
 function EventCard({
+  w,
   event: e,
   anchor,
   headingLevel,
-  hour24,
   onClose,
   onEdit,
   onDelete,
   onRsvp,
   onJoin,
 }: {
+  w: Words;
   event: PlannerEvent;
   anchor: HTMLElement;
   headingLevel: HeadingLevel;
-  hour24: boolean;
   onClose: () => void;
   onEdit?: (event: PlannerEvent) => void;
   onDelete?: (event: PlannerEvent) => void;
@@ -988,7 +1231,7 @@ function EventCard({
   });
   const { getFloatingProps } = useInteractions([
     // A press on the event that opened it toggles it shut through that event's own click.
-    useDismiss(context, { outsidePress: (event) => !anchor.contains(event.target as Node) }),
+    useLayerDismiss(context, { outsidePress: (event) => !anchor.contains(event.target as Node) }),
     useRole(context, { role: "dialog" }),
   ]);
   const host = useLayerHost(anchor, true);
@@ -1001,10 +1244,8 @@ function EventCard({
     n[r] = (n[r] ?? 0) + 1;
     return n;
   }, {});
-  const summary = (["yes", "maybe", "no", "awaiting"] as const)
-    .filter((k) => tally[k])
-    .map((k) => `${tally[k]} ${k === "yes" ? "going" : k === "no" ? "declined" : k}`)
-    .join(", ");
+  const { t } = w;
+  const summary = t.guestReplies(tally.yes ?? 0, tally.maybe ?? 0, tally.no ?? 0, tally.awaiting ?? 0);
 
   return (
     <FloatingPortal root={host.root}>
@@ -1019,16 +1260,16 @@ function EventCard({
           >
             <div className="flex items-center justify-end gap-0.5 px-2 pt-2">
               {onEdit && (
-                <IconButton aria-label="Edit event" variant="ghost" size="xs" onClick={() => onEdit(e)}>
+                <IconButton aria-label={t.editEvent} variant="ghost" size="xs" onClick={() => onEdit(e)}>
                   <Pencil strokeWidth={1.5} />
                 </IconButton>
               )}
               {onDelete && (
-                <IconButton aria-label="Delete event" variant="ghost" size="xs" onClick={() => onDelete(e)}>
+                <IconButton aria-label={t.deleteEvent} variant="ghost" size="xs" onClick={() => onDelete(e)}>
                   <Trash2 strokeWidth={1.5} />
                 </IconButton>
               )}
-              <IconButton aria-label="Close" variant="ghost" size="xs" onClick={onClose}>
+              <IconButton aria-label={t.close} variant="ghost" size="xs" onClick={onClose}>
                 <X strokeWidth={1.5} />
               </IconButton>
             </div>
@@ -1040,34 +1281,32 @@ function EventCard({
                   <CardHeading id={`${id}-title`} className="text-body-lg font-semibold leading-6 tracking-[-0.005em] text-ink">
                     {e.title}
                   </CardHeading>
-                  <p className="mt-0.5 text-label leading-5 text-ink-muted">{longDay(e.start)}</p>
+                  <p className="mt-0.5 text-label leading-5 text-ink-muted">{longDay(w, e.start)}</p>
                   <p className="text-label leading-5 text-ink-muted tabular-nums">
-                    {formatTimeRange(e.start, e.end, { hour24 })}
+                    {timeRange(w, e.start, e.end)}
                     <span aria-hidden> · </span>
                     <span className="sr-only">, </span>
-                    {formatDuration(e.start, e.end)}
+                    {duration(w, e.start, e.end)}
                   </p>
                 </div>
               </div>
 
               {e.meetingUrl && (
-                <Button size="sm" shape="rounded" leadingIcon={<Video strokeWidth={1.75} />} className="ml-6" onClick={() => (onJoin ? onJoin(e) : window.open(e.meetingUrl, "_blank", "noopener"))}>
-                  Join meeting
+                <Button size="sm" shape="rounded" leadingIcon={<Video strokeWidth={1.75} />} className="ms-6" onClick={() => (onJoin ? onJoin(e) : openMeeting(e.meetingUrl))}>
+                  {t.joinMeeting}
                 </Button>
               )}
 
               {(e.location || people.length > 0 || e.description) && (
                 <ul className="flex flex-col gap-3.5">
                   {e.location && (
-                    <Detail icon={<MapPin />} label="Location">
+                    <Detail icon={<MapPin />} label={t.location} prefix={t.detail}>
                       {e.location}
                     </Detail>
                   )}
                   {people.length > 0 && (
-                    <Detail icon={<Users />} label="Guests">
-                      <p className="font-medium text-ink">
-                        {people.length} guest{people.length === 1 ? "" : "s"}
-                      </p>
+                    <Detail icon={<Users />} label={t.guests} prefix={t.detail}>
+                      <p className="font-medium text-ink">{t.guestCount(people.length)}</p>
                       <p className="text-caption leading-4 text-ink-muted">{summary}</p>
                       <ul className="mt-2 flex flex-col gap-2">
                         {people.map((p, i) => {
@@ -1077,11 +1316,11 @@ function EventCard({
                               <Avatar name={p.name} src={p.src} size="xs" />
                               <span className="min-w-0 flex-1 truncate text-ink">
                                 {p.name}
-                                {i === 0 && <span className="ml-1.5 text-caption text-ink-muted">Organiser</span>}
+                                {i === 0 && <span className="ms-1.5 text-caption text-ink-muted">{t.organiser}</span>}
                               </span>
                               <span className={`flex shrink-0 items-center gap-1 text-caption ${r.look}`}>
-                                {r.text === "Going" && <Check aria-hidden size={12} strokeWidth={2.5} />}
-                                {r.text}
+                                {r.text === "going" && <Check aria-hidden size={12} strokeWidth={2.5} />}
+                                {t[r.text]}
                               </span>
                             </li>
                           );
@@ -1090,7 +1329,7 @@ function EventCard({
                     </Detail>
                   )}
                   {e.description && (
-                    <Detail icon={<AlignLeft />} label="Notes">
+                    <Detail icon={<AlignLeft />} label={t.notes} prefix={t.detail}>
                       <p className="text-pretty text-ink-muted">{e.description}</p>
                     </Detail>
                   )}
@@ -1101,13 +1340,13 @@ function EventCard({
             {onRsvp && (
               <div className="border-t border-line-faint bg-inset/60 px-4 py-3">
                 <RadioGroup
-                  label="Going?"
+                  label={t.rsvp}
                   size="sm"
                   orientation="horizontal"
                   options={[
-                    { value: "yes", label: "Yes" },
-                    { value: "no", label: "No" },
-                    { value: "maybe", label: "Maybe" },
+                    { value: "yes", label: t.yes },
+                    { value: "no", label: t.no },
+                    { value: "maybe", label: t.rsvpMaybe },
                   ]}
                   value={e.rsvp}
                   onValueChange={(reply) => onRsvp(e, reply as PlannerReply)}
@@ -1122,13 +1361,13 @@ function EventCard({
   );
 }
 
-function Detail({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+function Detail({ icon, label, prefix, children }: { icon: ReactNode; label: string; prefix: string; children: ReactNode }) {
   return (
     <li className="flex items-start gap-3 text-label leading-5 text-ink">
       <span aria-hidden className="mt-0.5 flex text-ink-muted [&_svg]:size-4" title={label}>
         {icon}
       </span>
-      <span className="sr-only">{label}: </span>
+      <span className="sr-only">{fillLabel(prefix, { label })}</span>
       <div className="min-w-0 flex-1">{children}</div>
     </li>
   );
@@ -1139,6 +1378,7 @@ function Detail({ icon, label, children }: { icon: ReactNode; label: string; chi
 /* ---------------------------------------------------------------------------------------------- */
 
 function NextUp({
+  w,
   event: e,
   now,
   reduce,
@@ -1147,6 +1387,7 @@ function NextUp({
   onJoin,
   onDismiss,
 }: {
+  w: Words;
   event: PlannerEvent;
   now: Date;
   reduce: boolean;
@@ -1157,10 +1398,10 @@ function NextUp({
 }) {
   const started = +e.start <= +now;
   const minutes = Math.max(1, Math.round(((started ? +e.end : +e.start) - +now) / 60_000));
-  const when = started ? `${minutes} minute${minutes === 1 ? "" : "s"} left` : `Starts in ${minutes} minute${minutes === 1 ? "" : "s"}`;
+  const when = started ? w.t.minutesLeft(minutes) : w.t.startsIn(minutes);
   return (
     <motion.section
-      aria-label="Next up"
+      aria-label={w.t.nextUp}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: 8 }}
@@ -1171,16 +1412,16 @@ function NextUp({
       <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--event-wash)] text-[var(--event-ink)]">
         {e.meetingUrl ? <Video size={16} strokeWidth={1.75} /> : <CalendarClock size={16} strokeWidth={1.75} />}
       </span>
-      <button type="button" aria-haspopup="dialog" onClick={(event) => onOpen(e, event.currentTarget)} className={`min-w-0 flex-1 rounded-chip text-left ${focusRing} focus-visible:ring-offset-float`}>
+      <button type="button" aria-haspopup="dialog" onClick={(event) => onOpen(e, event.currentTarget)} className={`min-w-0 flex-1 rounded-chip text-start ${focusRing} focus-visible:ring-offset-float`}>
         <span className="block truncate text-body font-semibold leading-5">{e.title}</span>
         <span className="block text-label leading-5 text-ink-muted">{when}</span>
       </button>
       {e.meetingUrl && (
-        <Button size="xs" shape="rounded" onClick={() => (onJoin ? onJoin(e) : window.open(e.meetingUrl, "_blank", "noopener"))} aria-label={`Join ${e.title}`}>
-          Join
+        <Button size="xs" shape="rounded" onClick={() => (onJoin ? onJoin(e) : openMeeting(e.meetingUrl))} aria-label={fillLabel(w.t.joinName, { title: e.title })}>
+          {w.t.join}
         </Button>
       )}
-      <IconButton aria-label="Dismiss" variant="ghost" size="xs" onClick={onDismiss}>
+      <IconButton aria-label={w.t.dismiss} variant="ghost" size="xs" onClick={onDismiss}>
         <X strokeWidth={1.5} />
       </IconButton>
     </motion.section>
@@ -1192,6 +1433,7 @@ function NextUp({
 /* ---------------------------------------------------------------------------------------------- */
 
 function TodoSidebar({
+  w,
   className,
   headingLevel,
   todos,
@@ -1200,6 +1442,7 @@ function TodoSidebar({
   onCreate,
   onClose,
 }: {
+  w: Words;
   className: string;
   headingLevel: HeadingLevel;
   todos: PlannerTodo[];
@@ -1211,33 +1454,34 @@ function TodoSidebar({
   const SidebarHeading = `h${Math.min(headingLevel + 1, 6)}` as "h3" | "h4" | "h5";
   const GroupHeading = `h${Math.min(headingLevel + 2, 6)}` as "h4" | "h5" | "h6";
   const id = useId();
+  const { t } = w;
   const reduce = useReduceMotion();
   const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set(groups.filter((g) => g.defaultClosed).map((g) => g.id)));
   const [hideDone, setHideDone] = useState(false);
   const [adding, setAdding] = useState<string | null>(null);
   const known = new Set(groups.map((g) => g.id));
-  const loose = todos.filter((t) => !t.group || !known.has(t.group));
-  const all: { id: string; label: string; key: string | undefined }[] = [...groups.map((g) => ({ id: g.id, label: g.label, key: g.id as string | undefined })), ...(loose.length || !groups.length ? [{ id: "__loose", label: "To-dos", key: undefined }] : [])];
-  const left = todos.filter((t) => !t.done).length;
+  const loose = todos.filter((todo) => !todo.group || !known.has(todo.group));
+  const all: { id: string; label: string; key: string | undefined }[] = [...groups.map((g) => ({ id: g.id, label: g.label, key: g.id as string | undefined })), ...(loose.length || !groups.length ? [{ id: "__loose", label: t.otherTodos, key: undefined }] : [])];
+  const left = todos.filter((todo) => !todo.done).length;
 
   return (
     <aside aria-labelledby={`${id}-title`} className={`flex min-h-0 flex-col bg-panel ${className}`}>
-      <div className="flex h-[61px] shrink-0 items-center gap-1 border-b border-line-faint pl-5 pr-3">
+      <div className="flex h-[61px] shrink-0 items-center gap-1 border-b border-line-faint ps-5 pe-3">
         <SidebarHeading id={`${id}-title`} className="min-w-0 flex-1 truncate text-body-lg font-semibold leading-6 text-ink">
-          To-dos <span className="ml-1 text-label font-medium text-ink-muted tabular-nums">{left} left</span>
+          {t.todos} <span className="ms-1 text-label font-medium text-ink-muted tabular-nums">{t.left(left)}</span>
         </SidebarHeading>
-        <IconButton aria-label="Hide completed" aria-pressed={hideDone} variant="ghost" size="xs" onClick={() => setHideDone(!hideDone)}>
+        <IconButton aria-label={t.hideCompleted} aria-pressed={hideDone} variant="ghost" size="xs" onClick={() => setHideDone(!hideDone)}>
           {hideDone ? <EyeOff strokeWidth={1.5} /> : <Eye strokeWidth={1.5} />}
         </IconButton>
         {onClose && (
-          <IconButton aria-label="Close to-dos" variant="ghost" size="xs" onClick={onClose} data-autofocus="">
+          <IconButton aria-label={t.closeTodos} variant="ghost" size="xs" onClick={onClose} data-autofocus="">
             <X strokeWidth={1.5} />
           </IconButton>
         )}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-5 pt-3 [scrollbar-width:thin]">
         {all.map((g) => {
-          const list = (g.key ? todos.filter((t) => t.group === g.key) : loose).filter((t) => !(hideDone && t.done));
+          const list = (g.key ? todos.filter((todo) => todo.group === g.key) : loose).filter((todo) => !(hideDone && todo.done));
           const open = !closed.has(g.id);
           const listId = `${id}-${g.id}`;
           return (
@@ -1255,13 +1499,13 @@ function TodoSidebar({
                       return next;
                     })
                   }
-                  className={`flex h-8 w-full items-center gap-2 rounded-control-sm px-2 text-left text-label font-semibold leading-5 text-ink transition-colors hover:bg-tint ${focusRing}`}
+                  className={`flex h-8 w-full items-center gap-2 rounded-control-sm px-2 text-start text-label font-semibold leading-5 text-ink transition-colors hover:bg-tint ${focusRing}`}
                 >
                   <motion.span aria-hidden initial={false} animate={{ rotate: open ? 0 : -90 }} transition={reduce ? { duration: 0 } : springs.snap} className="flex text-ink-faint">
                     <ChevronDown size={14} strokeWidth={1.75} />
                   </motion.span>
                   <span className="min-w-0 flex-1 truncate">{g.label}</span>
-                  <span className="text-caption font-medium text-ink-muted tabular-nums">{list.filter((t) => !t.done).length}</span>
+                  <span className="text-caption font-medium text-ink-muted tabular-nums">{formatNumber(list.filter((todo) => !todo.done).length, w.locale)}</span>
                 </button>
               </GroupHeading>
               <AnimatePresence initial={false}>
@@ -1275,26 +1519,26 @@ function TodoSidebar({
                     transition={springs.glide}
                     className="overflow-hidden"
                   >
-                    <ul className="flex flex-col gap-0.5 pb-1 pl-2 pt-1">
-                      {list.map((t) => (
-                        <li key={t.id} className="flex min-h-8 items-center rounded-control-sm px-2 py-1 hover:bg-inset/70">
+                    <ul className="flex flex-col gap-0.5 pb-1 ps-2 pt-1">
+                      {list.map((todo) => (
+                        <li key={todo.id} className="flex min-h-8 items-center rounded-control-sm px-2 py-1 hover:bg-inset/70">
                           <Checkbox
                             size="sm"
-                            checked={t.done}
-                            onCheckedChange={(done) => onToggle?.(t.id, done)}
-                            label={<span className={t.done ? "text-ink-muted line-through" : ""}>{t.label}</span>}
+                            checked={todo.done}
+                            onCheckedChange={(done) => onToggle?.(todo.id, done)}
+                            label={<span className={todo.done ? "text-ink-muted line-through" : ""}>{todo.label}</span>}
                             className="w-full"
                           />
                         </li>
                       ))}
-                      {list.length === 0 && <li className="px-2 py-1 text-label leading-5 text-ink-faint">{hideDone ? "All done here" : "Nothing yet"}</li>}
+                      {list.length === 0 && <li className="px-2 py-1 text-label leading-5 text-ink-faint">{hideDone ? t.allDone : t.nothingYet}</li>}
                       {onCreate && (
                         <li className="px-1">
                           {adding === g.id ? (
                             <input
                               autoFocus
-                              aria-label={`New to-do in ${g.label}`}
-                              placeholder="New to-do"
+                              aria-label={fillLabel(t.newTodoIn, { group: g.label })}
+                              placeholder={t.newTodo}
                               onKeyDown={(event) => {
                                 const label = event.currentTarget.value.trim();
                                 if (event.key === "Enter" && label) {
@@ -1316,7 +1560,7 @@ function TodoSidebar({
                               className={`flex h-8 items-center gap-2 rounded-control-sm px-1 text-label leading-5 text-ink-muted transition-colors hover:text-ink ${focusRing}`}
                             >
                               <Plus aria-hidden size={14} strokeWidth={1.75} />
-                              Add to-do
+                              {t.addTodo}
                             </button>
                           )}
                         </li>
@@ -1334,7 +1578,8 @@ function TodoSidebar({
 }
 
 /** The to-do drawer for narrow containers: it takes focus, Escape or the scrim close it, and focus goes back. */
-function Drawer({ id, reduce, onClose, children }: { id: string; reduce: boolean; onClose: () => void; children: (close: () => void) => ReactNode }) {
+function Drawer({ id, reduce, rtl, onClose, children }: { id: string; reduce: boolean; rtl: boolean; onClose: () => void; children: (close: () => void) => ReactNode }) {
+  const away = rtl ? "100%" : "-100%";
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
   useEffect(() => {
@@ -1357,9 +1602,9 @@ function Drawer({ id, reduce, onClose, children }: { id: string; reduce: boolean
       <motion.div
         ref={panel}
         id={id}
-        initial={reduce ? { opacity: 0 } : { x: "-100%" }}
+        initial={reduce ? { opacity: 0 } : { x: away }}
         animate={reduce ? { opacity: 1 } : { x: 0 }}
-        exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { x: "-100%" }}
+        exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { x: away }}
         transition={springs.glide}
         onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
           if (event.key === "Escape") {
@@ -1367,7 +1612,7 @@ function Drawer({ id, reduce, onClose, children }: { id: string; reduce: boolean
             onClose();
           }
         }}
-        className="absolute inset-y-0 left-0 z-30 w-72 max-w-[85%] shadow-floating"
+        className="absolute inset-y-0 start-0 z-30 w-72 max-w-[85%] shadow-floating"
       >
         {children(onClose)}
       </motion.div>

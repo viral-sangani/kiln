@@ -15,6 +15,7 @@ import { Check, ChevronDown, ChevronsUpDown, FileCode2, LoaderCircle, X } from "
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { AgentCodeTokens, AgentDisclosure, followEnd, useAnnouncer } from "../../../../core/ai-agents.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useControllableState } from "../../../../core/state.js";
 import { tokenize, type CodeLanguage } from "../data-display/code-block.js";
 import { CopyButton } from "../actions/copy-button.js";
@@ -70,20 +71,8 @@ export interface FileDiffProps extends Omit<ComponentProps<"div">, "children"> {
   copyable?: boolean;
   /** Scroll the lines past this height, in px, e.g. 360. */
   maxHeight?: number;
-  /** Names the Copy button, e.g. "Copy patch". */
-  copyLabel?: string;
-  /** The Accept button, e.g. "Apply". */
-  acceptLabel?: string;
-  /** The Reject button, e.g. "Discard". */
-  rejectLabel?: string;
-  /** The line once accepted, e.g. "Applied". */
-  acceptedLabel?: string;
-  /** The line once rejected, e.g. "Discarded". */
-  rejectedLabel?: string;
-  /** The fold button's text for `n` unchanged lines, folded or shown, e.g. `(n, shown) => (shown ? "Hide" : "Show") + " " + n + " lines"`. */
-  foldLabel?: (hidden: number, shown: boolean) => string;
-  /** Marks the lines between two hunks, which the diff does not include. */
-  gapLabel?: (hidden: number) => string;
+  /** Replaces the words it writes itself, e.g. `{ accept: "Apply", rejected: "Discarded" }`. `{count}` and `{file}` are filled in. */
+  labels?: Partial<FileDiffLabels>;
   /** Extra content under the header, e.g. the agent's note on the change. */
   note?: ReactNode;
 }
@@ -94,6 +83,46 @@ type Row =
   | { kind: "fold"; id: string; lines: Numbered[] }
   | { kind: "gap"; id: string; hidden: number };
 
+
+/** Every word a FileDiff shows or announces. `{count}` and `{file}` are filled in. */
+export const fileDiffLabels = {
+  copy: "Copy diff",
+  accept: "Accept",
+  reject: "Reject",
+  accepted: "Accepted",
+  rejected: "Rejected",
+  show: "Show {count} unchanged lines",
+  showOne: "Show 1 unchanged line",
+  hide: "Hide {count} unchanged lines",
+  hideOne: "Hide 1 unchanged line",
+  gap: "{count} unchanged lines not shown",
+  gapOne: "1 unchanged line not shown",
+  region: "Changes to {file}",
+  oldLine: "Old line",
+  newLine: "New line",
+  change: "Change",
+  code: "Code",
+  added: "Added",
+  removed: "Removed",
+  /** Read after the header's added count. */
+  addedCount: "{count} added",
+  /** Read after the header's removed count. */
+  removedCount: "{count} removed",
+  /** Read in the header while the diff streams in. */
+  writing: "writing",
+  /** The table's caption; `{added}` and `{removed}` are the counts. */
+  caption: "{file}: {added} added, {removed} removed",
+  /** The copy button's hint when the clipboard refused, on a Mac. */
+  copyPressMac: "Press ⌘C",
+  /** The same hint elsewhere. */
+  copyPressOther: "Press Ctrl+C",
+  /** Spoken when the clipboard refused, on a Mac. */
+  copyFailedMac: "Couldn’t copy. The text is selected, press Command C.",
+  /** The same elsewhere. */
+  copyFailedOther: "Couldn’t copy. The text is selected, press Control C.",
+};
+
+export type FileDiffLabels = typeof fileDiffLabels;
 const EXT: Record<string, CodeLanguage> = { ts: "ts", mts: "ts", cts: "ts", tsx: "tsx", js: "js", mjs: "js", cjs: "js", jsx: "jsx", json: "json", py: "python", go: "go", sh: "bash", bash: "bash", zsh: "bash" };
 const spring = springs.glide;
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
@@ -186,10 +215,10 @@ function toRows(lines: Numbered[], context: number): Row[] {
 }
 
 // Changed rows number their lines in ink-muted: ink-faint drops under 4.5:1 on the washes.
-const MARK: Record<FileDiffLineType, { sign: string; word: string; row: string; edge: string; tone: string; number: string }> = {
-  added: { sign: "+", word: "Added", row: "bg-positive-wash", edge: "shadow-[inset_2px_0_0_var(--kiln-positive)]", tone: "text-positive-ink", number: "text-ink-muted" },
-  removed: { sign: "−", word: "Removed", row: "bg-critical-wash", edge: "shadow-[inset_2px_0_0_var(--kiln-critical)]", tone: "text-critical-ink", number: "text-ink-muted" },
-  context: { sign: "", word: "", row: "", edge: "", tone: "", number: "text-ink-faint" },
+const MARK: Record<FileDiffLineType, { sign: string; row: string; edge: string; tone: string; number: string }> = {
+  added: { sign: "+", row: "bg-positive-wash", edge: "shadow-[inset_2px_0_0_var(--kiln-positive)]", tone: "text-positive-ink", number: "text-ink-muted" },
+  removed: { sign: "−", row: "bg-critical-wash", edge: "shadow-[inset_2px_0_0_var(--kiln-critical)]", tone: "text-critical-ink", number: "text-ink-muted" },
+  context: { sign: "", row: "", edge: "", tone: "", number: "text-ink-faint" },
 };
 
 /** Five blocks split between additions and deletions, so the shape of the change reads at a glance. */
@@ -206,18 +235,19 @@ function DiffStat({ added, removed }: { added: number; removed: number }) {
   );
 }
 
-function LineRow({ line, language, fresh, reduce }: { line: Numbered; language: CodeLanguage; fresh: boolean; reduce: boolean }) {
+function LineRow({ line, language, fresh, reduce, words }: { line: Numbered; language: CodeLanguage; fresh: boolean; reduce: boolean; words: FileDiffLabels }) {
   const m = MARK[line.type];
+  const word = line.type === "context" ? "" : words[line.type];
   const tokens = useMemo(() => tokenize(line.content, language)[0] ?? [], [line.content, language]);
   return (
     <motion.tr className={m.row} initial={fresh && !reduce ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.18 }}>
-      <td className={`w-px select-none whitespace-nowrap pl-3 pr-2 text-right tabular-nums ${m.number} ${m.edge}`}>{line.oldLine}</td>
-      <td className={`w-px select-none whitespace-nowrap pr-2 text-right tabular-nums ${m.number}`}>{line.newLine}</td>
+      <td className={`w-px select-none whitespace-nowrap ps-3 pe-2 text-end tabular-nums ${m.number} ${m.edge}`}>{line.oldLine}</td>
+      <td className={`w-px select-none whitespace-nowrap pe-2 text-end tabular-nums ${m.number}`}>{line.newLine}</td>
       <td className={`w-5 select-none text-center ${m.tone}`}>
         <span aria-hidden>{m.sign}</span>
-        {m.word && <span className="sr-only">{m.word}</span>}
+        {word && <span className="sr-only">{word}</span>}
       </td>
-      <td className="whitespace-pre pr-4 text-ink">
+      <td className="whitespace-pre pe-4 text-ink">
         {line.content ? <AgentCodeTokens tokens={tokens} /> : "​"}
       </td>
     </motion.tr>
@@ -241,18 +271,13 @@ export function FileDiff({
   onReject,
   copyable = true,
   maxHeight = 360,
-  copyLabel = "Copy diff",
-  acceptLabel = "Accept",
-  rejectLabel = "Reject",
-  acceptedLabel = "Accepted",
-  rejectedLabel = "Rejected",
-  foldLabel = (n, shown) => `${shown ? "Hide" : "Show"} ${n} unchanged ${n === 1 ? "line" : "lines"}`,
-  gapLabel = (n) => `${n} unchanged ${n === 1 ? "line" : "lines"} not shown`,
+  labels,
   note,
   className = "",
   ...rest
 }: FileDiffProps) {
   const reduce = useReduceMotion();
+  const words = { ...fileDiffLabels, ...labels };
   const id = useId();
   const contentId = `${id}-content`;
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
@@ -300,7 +325,7 @@ export function FileDiff({
   const decide = (next: "accepted" | "rejected") => {
     decided.current = true;
     setDecision(next);
-    say(`${next === "accepted" ? acceptedLabel : rejectedLabel}: ${file}`);
+    say(`${next === "accepted" ? words.accepted : words.rejected}: ${file}`);
     if (next === "accepted") onAccept?.();
     else onReject?.();
   };
@@ -319,7 +344,7 @@ export function FileDiff({
           aria-expanded={isOpen}
           aria-controls={contentId}
           onClick={() => setOpen(!isOpen)}
-          className={`flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-control px-2.5 text-left transition-colors hover:bg-ink/[0.03] ${ring}`}
+          className={`flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-control px-2.5 text-start transition-colors hover:bg-ink/[0.03] ${ring}`}
         >
           <FileCode2 aria-hidden size={16} strokeWidth={1.5} className="shrink-0 text-ink-muted" />
           <span className="min-w-0 flex-1 truncate font-mono text-label leading-5" title={file}>
@@ -329,14 +354,14 @@ export function FileDiff({
           <span className="flex shrink-0 items-center gap-2 font-mono text-caption leading-4 tabular-nums">
             {added > 0 && (
               <span className="text-positive-ink">
-                <span aria-hidden>+{added}</span>
-                <span className="sr-only">, {added} added</span>
+                <span aria-hidden dir="ltr">+{added}</span>
+                <span className="sr-only">, {fillLabel(words.addedCount, { count: added })}</span>
               </span>
             )}
             {removed > 0 && (
               <span className="text-critical-ink">
-                <span aria-hidden>−{removed}</span>
-                <span className="sr-only">, {removed} removed</span>
+                <span aria-hidden dir="ltr">−{removed}</span>
+                <span className="sr-only">, {fillLabel(words.removedCount, { count: removed })}</span>
               </span>
             )}
           </span>
@@ -344,42 +369,48 @@ export function FileDiff({
           {streaming && (
             <span className="flex shrink-0 text-ai-ink">
               <LoaderCircle aria-hidden size={16} strokeWidth={1.5} className={reduce ? "" : "animate-spin"} />
-              <span className="sr-only">, writing</span>
+              <span className="sr-only">, {words.writing}</span>
             </span>
           )}
           <motion.span aria-hidden className="flex shrink-0 text-ink-muted" animate={{ rotate: isOpen ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring}>
             <ChevronDown size={16} strokeWidth={1.5} />
           </motion.span>
         </button>
-        {copyable && <CopyButton value={unified} aria-label={copyLabel} size="sm" className="mr-0.5" />}
+        {copyable && <CopyButton
+            value={unified}
+            aria-label={words.copy}
+            labels={{ copy: words.copy, pressMac: words.copyPressMac, pressOther: words.copyPressOther, failedMac: words.copyFailedMac, failedOther: words.copyFailedOther }}
+            size="sm"
+            className="me-0.5"
+          />}
       </div>
 
       {note && <div className="px-4 pb-3 text-label leading-5 text-ink-muted">{note}</div>}
 
       <AgentDisclosure id={contentId} open={isOpen} reduce={reduce}>
         <div className="px-1.5 pb-1.5">
-          <div ref={viewport} tabIndex={0} role="region" aria-label={`Changes to ${file}`} style={{ maxHeight }} className={`overflow-auto rounded-control bg-inset py-1.5 ${insetRing}`}>
+          <div ref={viewport} dir="ltr" tabIndex={0} role="region" aria-label={fillLabel(words.region, { file })} style={{ maxHeight }} className={`overflow-auto rounded-control bg-inset py-1.5 ${insetRing}`}>
             <table className="min-w-full border-collapse font-mono text-caption leading-5">
               <caption className="sr-only">
-                {file}: {added} added, {removed} removed
+                {fillLabel(words.caption, { file, added, removed })}
               </caption>
               <thead className="sr-only">
                 <tr>
-                  <th scope="col">Old line</th>
-                  <th scope="col">New line</th>
-                  <th scope="col">Change</th>
-                  <th scope="col">Code</th>
+                  <th scope="col">{words.oldLine}</th>
+                  <th scope="col">{words.newLine}</th>
+                  <th scope="col">{words.change}</th>
+                  <th scope="col">{words.code}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row) => {
-                  if (row.kind === "line") return <LineRow key={row.line.id} line={row.line} language={lang} fresh={streaming && !mounted.current.has(row.line.id)} reduce={reduce} />;
+                  if (row.kind === "line") return <LineRow key={row.line.id} line={row.line} language={lang} fresh={streaming && !mounted.current.has(row.line.id)} reduce={reduce} words={words} />;
                   if (row.kind === "gap")
                     return (
                       <tr key={row.id}>
                         <td colSpan={4} className="px-3 py-1 font-sans text-caption leading-5 text-ink-muted">
-                          <span aria-hidden className="mr-2 tracking-widest">⋯</span>
-                          {gapLabel(row.hidden)}
+                          <span aria-hidden className="me-2 tracking-widest">⋯</span>
+                          {row.hidden === 1 ? words.gapOne : fillLabel(words.gap, { count: row.hidden })}
                         </td>
                       </tr>
                     );
@@ -394,11 +425,11 @@ export function FileDiff({
                           className={`flex h-7 w-full items-center gap-2 rounded-control-xs bg-tint px-2 font-sans text-caption font-medium leading-4 text-ink-muted transition-colors hover:text-ink ${insetRing}`}
                         >
                           <ChevronsUpDown aria-hidden size={14} strokeWidth={1.5} />
-                          {foldLabel(row.lines.length, shown)}
+                          {row.lines.length === 1 ? (shown ? words.hideOne : words.showOne) : fillLabel(shown ? words.hide : words.show, { count: row.lines.length })}
                         </button>
                       </td>
                     </tr>,
-                    ...(shown ? row.lines.map((l) => <LineRow key={l.id} line={l} language={lang} fresh={false} reduce={reduce} />) : []),
+                    ...(shown ? row.lines.map((l) => <LineRow key={l.id} line={l} language={lang} fresh={false} reduce={reduce} words={words} />) : []),
                   ];
                 })}
               </tbody>
@@ -420,10 +451,10 @@ export function FileDiff({
                 transition={spring}
               >
                 <Button size="sm" variant="secondary" leadingIcon={<X />} disabled={streaming} onClick={() => decide("rejected")}>
-                  {rejectLabel}
+                  {words.reject}
                 </Button>
                 <Button size="sm" variant="primary" leadingIcon={<Check />} disabled={streaming} onClick={() => decide("accepted")}>
-                  {acceptLabel}
+                  {words.accept}
                 </Button>
               </motion.div>
             ) : (
@@ -440,7 +471,7 @@ export function FileDiff({
                 <span aria-hidden className={`grid size-6 place-items-center rounded-full ${decision === "accepted" ? "bg-positive-wash" : "bg-tint"}`}>
                   {decision === "accepted" ? <Check size={14} strokeWidth={2} /> : <X size={14} strokeWidth={2} />}
                 </span>
-                {decision === "accepted" ? acceptedLabel : rejectedLabel}
+                {decision === "accepted" ? words.accepted : words.rejected}
               </motion.p>
             )}
           </AnimatePresence>

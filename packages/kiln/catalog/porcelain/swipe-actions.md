@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 A list whose rows slide sideways to reveal actions such as archive and delete, with a menu for keyboards.
 
 ```tsx
-import { SwipeActions, SwipeActionsRow } from "@kiln/ui/porcelain";
+import { SwipeActions, SwipeActionsRow } from "@kilnui/react/porcelain";
 ```
 
 Search words: swipeable list, swipe to delete, swipe row, inbox actions, leading trailing actions, mail list.
@@ -16,16 +16,15 @@ Search words: swipeable list, swipe to delete, swipe row, inbox actions, leading
 "use client";
 
 import { useState } from "react";
-import { Avatar, Button } from "@kiln/ui/porcelain";
-import { SwipeActions, SwipeActionsRow, type SwipeActionsAction } from "@kiln/ui/porcelain";
+import { Avatar, Button, SwipeActions, SwipeActionsRow, type SwipeActionsAction } from "@kilnui/react/porcelain";
 import { Archive, Mail, MailOpen, Trash2 } from "lucide-react";
 
-/* Swipe actions: an inbox. Swipe a row left to archive or delete it, right to mark it read; keys use its menu. */
+/* Swipe actions: the nursery's inbox. Swipe a row left to archive or delete it, right to mark it read; keys use its menu. */
 const INBOX = [
-  { id: "msg-1", from: "Lena Ortiz", subject: "Venue shortlist for the offsite", preview: "Three options near the lake, all with a big kitchen.", time: "9:41" },
-  { id: "msg-2", from: "Billing", subject: "Invoice #2087 is ready", preview: "Your December invoice for the Team plan is attached.", time: "8:15" },
-  { id: "msg-3", from: "Arjun Mehta", subject: "Re: launch checklist", preview: "I moved the QA pass to Thursday so design can finish.", time: "Tue" },
-  { id: "msg-4", from: "Kai Nakamura", subject: "Photos from Saturday", preview: "The full set is in the shared album now.", time: "Mon" },
+  { id: "msg-1", from: "Beatriz Nogueira", subject: "Is the ‘Rozanne’ geranium back in stock?", preview: "I’d like six for a shady bank, and can collect on Saturday.", time: "9:41" },
+  { id: "msg-2", from: "Seed library", subject: "3 packets due back this week", preview: "Tongues of Fire and Ojo de Cabra beans, lent in February.", time: "8:15" },
+  { id: "msg-3", from: "Callum Fraser", subject: "Re: hedging for the school garden", preview: "Forty hornbeam is perfect. Can you deliver before half term?", time: "Tue" },
+  { id: "msg-4", from: "Anouk de Vries", subject: "Photos of the foxgloves you sold me", preview: "Two metres tall and the bees won’t leave them alone.", time: "Mon" },
 ];
 
 export default function SwipeActionsDemo() {
@@ -45,7 +44,7 @@ export default function SwipeActionsDemo() {
 
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
-      <SwipeActions aria-label="Inbox">
+      <SwipeActions aria-label="Nursery inbox">
         {messages.map((message) => {
           const isUnread = unread.includes(message.id);
           const leading: SwipeActionsAction[] = [
@@ -145,6 +144,18 @@ export interface SwipeActionsRowProps extends NativeRow {
   disabled?: boolean;
   /** The row's content: an avatar, a subject line and a preview, say. */
   children: ReactNode;
+  /** The menu's words; `{label}` is the row's label. */
+  labels?: Partial<typeof swipeActionsLabels>;
+}
+```
+
+### Also exported
+
+```ts
+/** The row menu's own words, in English. */
+const swipeActionsLabels = {
+  menu: "Actions for {label}",
+  more: "More actions for {label}",
 }
 ```
 
@@ -181,4 +192,4 @@ export interface SwipeActionsValue {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/swipe-actions.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/swipe-actions` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/swipe-actions. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/swipe-actions.tsx`.

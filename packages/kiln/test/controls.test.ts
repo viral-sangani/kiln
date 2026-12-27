@@ -1,6 +1,8 @@
 // The pure helpers behind Toast, Segmented control, Toggle group, Slider and File dropzone (src/core/controls.ts).
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { clamp, decimalsOf, isFocusVisible, rovingIndex, rubberBand } from "../src/core/controls.js";
+import { clamp, decimalsOf, fillLabel, fillNodes, isFocusVisible, rovingIndex, rubberBand } from "../src/core/controls.js";
 
 describe("clamp and decimalsOf", () => {
   it("keeps a number between two limits", () => {
@@ -73,5 +75,26 @@ describe("isFocusVisible", () => {
       },
     } as unknown as Element;
     expect(isFocusVisible(old)).toBe(true);
+  });
+});
+
+describe("fillLabel and fillNodes", () => {
+  const html = (template: string, values: Parameters<typeof fillNodes>[1]) => renderToStaticMarkup(fillNodes(template, values));
+
+  it("fills the slots with values, wherever a language puts them", () => {
+    expect(fillLabel("{count} of {total} done", { count: 2, total: 5 })).toBe("2 of 5 done");
+    expect(fillLabel("Von {total} sind {count} fertig", { count: 2, total: 5 })).toBe("Von 5 sind 2 fertig");
+  });
+
+  it("fills them with elements too, and keeps the spaces around them", () => {
+    const name = createElement("strong", null, "Imani");
+    expect(html("{name} added {count} notes", { name, count: 3 })).toBe("<strong>Imani</strong> added 3 notes");
+    expect(html("Added by {name}", { name })).toBe("Added by <strong>Imani</strong>");
+  });
+
+  it("leaves a slot without a value as written, and a template without slots alone", () => {
+    expect(fillLabel("Moved to {column}", {})).toBe("Moved to {column}");
+    expect(html("Moved to {column}", {})).toBe("Moved to {column}");
+    expect(html("Nothing here", { name: "Imani" })).toBe("Nothing here");
   });
 });

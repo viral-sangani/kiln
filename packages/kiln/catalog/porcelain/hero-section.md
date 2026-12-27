@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Arc (MIT)
 A landing page hero with a headline, actions, an install line and a product shot that settles from a tilt.
 
 ```tsx
-import { HeroSectionWindow, HeroSection } from "@kiln/ui/porcelain/blocks";
+import { HeroSectionWindow, HeroSection } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: hero, landing page, above the fold, headline, jumbotron, product screenshot, marketing hero, logo cloud.
@@ -15,13 +15,13 @@ Search words: hero, landing page, above the fold, headline, jumbotron, product s
 ```tsx
 "use client";
 
-import { AnnouncementPill, Badge, SegmentedControl } from "@kiln/ui/porcelain";
+import { AnnouncementPill, Badge, SegmentedControl } from "@kilnui/react/porcelain";
 import {
   HeroSection,
   HeroSectionWindow,
   type HeroSectionLogo,
   type HeroSectionVariant,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { CalendarDays, FileText, Inbox, Sparkles } from "lucide-react";
 import { useState } from "react";
 
@@ -183,6 +183,10 @@ export interface HeroSectionProps extends Omit<ComponentProps<"section">, "title
   animateIn?: boolean;
   /** Level of the title (default 1: a page's hero is usually its only h1). */
   headingLevel?: 1 | 2 | 3 | 4;
+  /** Replaces the words the hero writes itself, e.g. `{ customers: "Kunden" }`. */
+  labels?: Partial<HeroSectionLabels>;
+  /** Replaces the install line's copy button words, e.g. `{ copy: "Kopieren" }`. */
+  copyLabels?: CopyButtonLabels;
 }
 ```
 
@@ -216,6 +220,16 @@ export interface HeroSectionLogo {
   /** The customer's logo, e.g. `<NorthwindLogo />`. Without one a letter tile stands in. */
   logo?: ReactNode;
 }
+
+/** Every word the hero writes itself, for translation. */
+export interface HeroSectionLabels {
+  /** Read after an external action: "(opens in a new tab)". */
+  opensInNewTab: string;
+  /** Names the install line's copy button when `install.copyLabel` is not set: "Copy install command". */
+  copyInstall: string;
+  /** Names the logos when `logosLabel` is not set: "Customers". */
+  customers: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/hero-section.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/hero-section` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/hero-section. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/hero-section.tsx`.

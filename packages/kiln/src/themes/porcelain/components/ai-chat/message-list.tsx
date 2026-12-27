@@ -16,6 +16,7 @@ import { ArrowDown } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { Skeleton, SkeletonGroup } from "../feedback/skeleton.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 type NativeDiv = Omit<ComponentProps<"div">, "children" | "onScroll">;
 
@@ -42,7 +43,22 @@ export interface MessageListProps extends NativeDiv {
   unreadLabel?: (count: number) => string;
   /** Class for the column that holds the messages (default spacing: 24 px between messages, 16 px around). */
   contentClassName?: string;
+  /** The other words it writes itself, to translate them, e.g. `{ loadingOlder: "Ältere Nachrichten werden geladen" }`. */
+  labels?: Partial<MessageListLabels>;
 }
+
+/** The words Message list writes itself, besides `label`, `jumpLabel` and `unreadLabel`. */
+export interface MessageListLabels {
+  /** Names the placeholder rows while older messages load: "Loading earlier messages". */
+  loadingOlder: string;
+  /** Names the jump button when there are unread messages; `{jump}` is `jumpLabel`, `{unread}` the count: "{jump}, {unread}". */
+  jumpWithUnread: string;
+}
+
+const DEFAULT_LABELS: MessageListLabels = {
+  loadingOlder: "Loading earlier messages",
+  jumpWithUnread: "{jump}, {unread}",
+};
 
 /** The message a row holds says who wrote it: `data-from` on the row or on its first message inside. */
 function fromOf(el: Element): string | null {
@@ -62,8 +78,10 @@ export function MessageList({
   unreadLabel = (n) => (n === 1 ? "1 new message" : `${n} new messages`),
   className = "",
   contentClassName = "flex flex-col gap-6 p-4",
+  labels,
   ...rest
 }: MessageListProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const scroller = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -240,7 +258,7 @@ export function MessageList({
       >
         <div ref={track}>
           {loadingOlder && (
-            <SkeletonGroup label="Loading earlier messages" className="flex flex-col gap-3 px-4 pt-4">
+            <SkeletonGroup label={t.loadingOlder} className="flex flex-col gap-3 px-4 pt-4">
               <Skeleton width="56%" />
               <Skeleton width="72%" />
               <Skeleton width="40%" />
@@ -266,13 +284,13 @@ export function MessageList({
             <button
               type="button"
               onClick={jump}
-              aria-label={unread > 0 ? `${jumpLabel}, ${unreadLabel(unread)}` : undefined}
-              className="pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-float pl-2.5 pr-3 text-label font-medium leading-5 text-ink shadow-floating outline-none transition-[scale] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel"
+              aria-label={unread > 0 ? fillLabel(t.jumpWithUnread, { jump: jumpLabel, unread: unreadLabel(unread) }) : undefined}
+              className="pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-float ps-2.5 pe-3 text-label font-medium leading-5 text-ink shadow-floating outline-none transition-[scale] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel"
             >
               <ArrowDown size={14} strokeWidth={2} aria-hidden />
               {jumpLabel}
               {unread > 0 && (
-                <span className="-mr-1 grid h-5 min-w-5 place-items-center rounded-full bg-signal-wash px-1.5 text-caption font-medium leading-4 tabular-nums text-signal-ink">
+                <span className="-me-1 grid h-5 min-w-5 place-items-center rounded-full bg-signal-wash px-1.5 text-caption font-medium leading-4 tabular-nums text-signal-ink">
                   {unread > 99 ? "99+" : unread}
                 </span>
               )}

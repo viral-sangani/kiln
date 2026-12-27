@@ -6,11 +6,13 @@
  */
 "use client";
 
-import { useCallback, useEffect, useEffectEvent, useId, useImperativeHandle, useRef, useState, type FocusEvent, type ReactNode, type Ref } from "react";
+import { useCallback, useEffect, useEffectEvent, useId, useImperativeHandle, useRef, useState, type ComponentProps, type FocusEvent, type MouseEvent, type ReactNode, type Ref } from "react";
 import { animate, AnimatePresence, motion } from "motion/react";
 import { Bell } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 
 export type BellButtonBadge = "count" | "dot";
 export type BellButtonSize = "sm" | "md" | "lg";
@@ -22,14 +24,20 @@ export interface BellButtonApi {
 }
 
 /** Drive the bell from code (tours, demos). None of these move focus or clear the badge. */
-export interface BellButtonHandle {
+export interface BellButtonActions {
   /** Plays the arrival: the bell tips, rings back and settles. */
   ring: () => void;
   open: () => void;
   close: () => void;
 }
 
-export interface BellButtonProps {
+type NativeButton = Omit<
+  ComponentProps<"button">,
+  "children" | "type" | "onClick" | "aria-label" | "disabled" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd" | "onDragOver"
+>;
+
+/** Native button props (`ref`, `id`, `data-*`, handlers) go to the bell; `className` and `style` to its wrapper. */
+export interface BellButtonProps extends NativeButton {
   /** Unread count. 0 hides the badge; when it goes up the bell rings and the badge pops in. */
   count?: number;
   /** "count" shows the number in a red pill, "dot" a red dot for news with no number to read. */
@@ -48,7 +56,8 @@ export interface BellButtonProps {
   ringOnIncrease?: boolean;
   /** A click cleared the badge: mark the notifications as seen here. */
   onClear?: () => void;
-  onClick?: () => void;
+  /** Runs first on a press; call `preventDefault()` to keep the bell from opening or clearing. */
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   /** What the bell opens: an anchored panel (a dialog) under it. Pass a function to get `close`. */
   panel?: ReactNode | ((api: BellButtonApi) => ReactNode);
   /** Panel width in px, never wider than the viewport minus 16. */
@@ -69,9 +78,22 @@ export interface BellButtonProps {
   disabled?: boolean;
   /** Replaces the computed name (label plus the badge). */
   "aria-label"?: string;
-  ref?: Ref<BellButtonHandle>;
+  /** Drives the bell from code: `ring()`, `open()` and `close()`. */
+  actionsRef?: Ref<BellButtonActions>;
+  /** Words it adds to the name for screen readers, e.g. `{ unread: "{count} ungelesen" }`. */
+  labels?: Partial<BellButtonLabels>;
   className?: string;
 }
+
+/** Words the bell adds to its name. `{count}` is filled in. */
+export const bellButtonLabels = {
+  /** With `badge="dot"`. */
+  dot: "new activity",
+  /** With a count. */
+  unread: "{count} unread",
+};
+
+export type BellButtonLabels = typeof bellButtonLabels;
 
 const EDGE = 8; // kept free at the viewport edge
 const quick = { type: "spring", stiffness: 520, damping: 30 } as const;
@@ -131,8 +153,12 @@ export function BellButton({
   onOpenChange,
   disabled = false,
   "aria-label": ariaLabel,
+  actionsRef,
+  labels,
   ref,
   className = "",
+  style,
+  ...rest
 }: BellButtonProps) {
   const reduce = useReduceMotion();
   const panelId = useId();
@@ -151,6 +177,7 @@ export function BellButton({
   if (!open && engaged) setEngaged(false);
   const wrap = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const buttonRef = useMergedRefs(button, ref);
   const swing = useRef<HTMLSpanElement>(null);
   const pop = useRef<HTMLSpanElement>(null);
   const panelEl = useRef<HTMLDivElement | null>(null);
@@ -171,7 +198,8 @@ export function BellButton({
 
   const visible = count > 0 && !cleared;
   const text = count > max ? `${max}+` : String(count);
-  const name = ariaLabel ?? (visible ? `${label}, ${badge === "dot" ? "new activity" : `${text} unread`}` : label);
+  const words = { ...bellButtonLabels, ...labels };
+  const name = ariaLabel ?? (visible ? `${label}, ${badge === "dot" ? words.dot : fillLabel(words.unread, { count: text })}` : label);
 
   // Tip −14°, ring back +10°, then a small bounce to rest. The badge pops if it was already showing.
   const play = useCallback(
@@ -210,7 +238,7 @@ export function BellButton({
   );
 
   useImperativeHandle(
-    ref,
+    actionsRef,
     () => ({
       ring: () => play(visible),
       open: () => {
@@ -314,9 +342,10 @@ export function BellButton({
     if (open && next && !wrap.current?.contains(next)) close(false);
   };
 
-  const press = () => {
+  const press = (event: MouseEvent<HTMLButtonElement>) => {
     if (disabled) return;
-    onClick?.();
+    onClick?.(event);
+    if (event.defaultPrevented) return;
     if (panel && open) {
       close(false);
       return;
@@ -337,9 +366,10 @@ export function BellButton({
   const dot = badge === "dot";
 
   return (
-    <span ref={wrap} onBlur={onBlur} className={`relative inline-flex shrink-0 ${className}`}>
+    <span ref={wrap} onBlur={onBlur} style={style} className={`relative inline-flex shrink-0 ${className}`}>
       <motion.button
-        ref={button}
+        {...rest}
+        ref={buttonRef}
         type="button"
         aria-label={name}
         aria-haspopup={panel ? "dialog" : undefined}
@@ -402,7 +432,7 @@ export function BellButton({
               [top ? "bottom" : "top"]: `calc(100% + ${sideOffset}px)`,
               transformOrigin: `${pos.origin}px ${top ? "100%" : "0%"}`,
             }}
-            className="absolute z-50 rounded-menu bg-panel text-left text-body leading-5 text-ink shadow-floating outline-none dark:bg-float"
+            className="absolute z-50 rounded-menu bg-panel text-start text-body leading-5 text-ink shadow-floating outline-none dark:bg-float"
           >
             {typeof panel === "function" ? panel({ close: () => close(true) }) : panel}
           </motion.div>

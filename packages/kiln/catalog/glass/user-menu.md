@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from Arc (MIT)
 The account menu behind a person's photo, with their status, theme switch, shortcuts and sign out.
 
 ```tsx
-import { UserMenu, USER_MENU_STATUSES } from "@kiln/ui/glass";
+import { UserMenu } from "@kilnui/react/glass";
 ```
 
 Search words: account menu, profile menu, avatar dropdown, user dropdown, sign out, presence status, top bar.
@@ -13,10 +13,10 @@ Search words: account menu, profile menu, avatar dropdown, user dropdown, sign o
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { UserMenu, type UserMenuItem } from "@kiln/ui/glass";
+import { UserMenu, type UserMenuItem } from "@kilnui/react/glass";
 import { Keyboard, Settings, UserRound } from "lucide-react";
 import { useState } from "react";
 
@@ -95,6 +95,8 @@ export interface UserMenuProps extends Omit<ComponentProps<"button">, "children"
   onOpenChange?: (open: boolean) => void;
   /** Below 640 px the menu rises as a Bottom sheet with larger rows. */
   sheetOnPhones?: boolean;
+  /** The words it writes itself, e.g. { signOut: "Se déconnecter" }. Pass `statuses` or `themes` whole. */
+  labels?: Partial<UserMenuLabels>;
 }
 ```
 
@@ -103,9 +105,9 @@ export interface UserMenuProps extends Omit<ComponentProps<"button">, "children"
 ```ts
 /** Statuses in menu order, with the Avatar dot each one shows. */
 const USER_MENU_STATUSES: { value: UserMenuStatus; label: string; dot: AvatarStatus }[] = [
-  { value: "available", label: "Available", dot: "online" },
-  { value: "busy", label: "Busy", dot: "busy" },
-  { value: "away", label: "Away", dot: "away" },
+  { value: "available", label: DEFAULT_STATUS_LABELS.available, dot: "online" },
+  { value: "busy", label: DEFAULT_STATUS_LABELS.busy, dot: "busy" },
+  { value: "away", label: DEFAULT_STATUS_LABELS.away, dot: "away" },
 ]
 ```
 
@@ -137,6 +139,24 @@ export interface UserMenuItem {
   /** Runs as the menu closes, with focus already back on the trigger. */
   onSelect?: () => void;
 }
+
+/** The words User menu writes itself. */
+export interface UserMenuLabels {
+  /** Names the status switch. */
+  status: string;
+  /** Names the theme switch. */
+  theme: string;
+  /** The presence names, e.g. { available: "Available", busy: "Busy", away: "Away" }. */
+  statuses: Record<UserMenuStatus, string>;
+  /** The theme names, e.g. { light: "Light", dark: "Dark", system: "System" }. */
+  themes: Record<UserMenuTheme, string>;
+  /** The sign out row. */
+  signOut: string;
+  /** The sign out row while it waits. */
+  signingOut: string;
+  /** Names the trigger, e.g. (name, status) => `Account menu, ${name}, ${status}`; status is there when the dot shows. */
+  account: (name: string, status?: string) => string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/user-menu.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/navigation/user-menu` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/navigation/user-menu. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/user-menu.tsx`.

@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A social channels dashboard: today's tally on a goal gauge, audience growth with engagement lines, the busiest hours, and the audience by age and country.
 
 ```tsx
-import { SocialDashboard } from "@kiln/ui/glass/blocks";
+import { SocialDashboard } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: analytics dashboard, social analytics, engagement chart, heatmap, world map, audience demographics, KPI dashboard, admin overview.
@@ -13,10 +13,10 @@ Search words: analytics dashboard, social analytics, engagement chart, heatmap, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, DropdownMenu, toast } from "@kiln/ui/glass";
+import { Button, DropdownMenu, toast } from "@kilnui/react/glass";
 import {
   SocialDashboard,
   type SocialDashboardActivity,
@@ -27,7 +27,7 @@ import {
   type SocialDashboardPeriod,
   type SocialDashboardTrend,
   type SocialDashboardUpcoming,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
@@ -223,6 +223,8 @@ export interface SocialDashboardProps extends Omit<ComponentProps<"section">, "t
   action?: ReactNode;
   /** Level of the title's heading; the cards' headings sit one below (default 2). */
   headingLevel?: HeadingLevel;
+  /** Replaces the words the dashboard writes itself, e.g. `{ postSchedule: "Queue" }`. */
+  labels?: Partial<SocialDashboardLabels>;
   className?: string;
 }
 ```
@@ -332,6 +334,107 @@ export interface SocialDashboardPeriod {
   days?: number;
 }
 
+/** Every word the dashboard writes itself, for translation. `{name}` slots are filled in. */
+export interface SocialDashboardLabels {
+  // Header
+  /** Names the period menu and its group, "Period". */
+  period: string;
+  /** The period button's name before the dates are known, "Period: {period}". */
+  periodIs: string;
+  /** The period button's name with its dates, "Period: {period}, {dates}". */
+  periodWithDates: string;
+  /** The schedule button, "Post schedule". */
+  postSchedule: string;
+  /** The schedule popover's title, "Up next". */
+  upNext: string;
+  /** "Nothing scheduled." */
+  nothingScheduled: string;
+  /** The popover's close button, "Close". */
+  close: string;
+  // Overview
+  /** "Overview". */
+  overview: string;
+  /** Names the Overview's measure picker, "Overview measure". */
+  overviewMeasure: string;
+  /** The gauge's spoken summary, "{total} of {goal} {noun} today: {channels}."; `{channels}` lists `channelValue` with commas. */
+  gaugeSummary: string;
+  /** One channel in the summary, "{name} {value}". */
+  channelValue: string;
+  /** The gauge without goals, "No goal". */
+  noGoal: string;
+  /** Under the figure while a channel is picked, "from {name}". */
+  fromChannel: string;
+  /** Under the figure, "of {goal} {noun}". */
+  ofGoal: string;
+  /** "Your social platforms". */
+  yourPlatforms: string;
+  /** A channel tile's name, "{name}: {followers} followers, {value} {noun} today". */
+  channelSummary: string;
+  /** "Followers". */
+  followers: string;
+  /** "Comments". */
+  comments: string;
+  /** "Likes". */
+  likes: string;
+  /** "Shares". */
+  shares: string;
+  // Most active time
+  /** "Most active time". */
+  mostActive: string;
+  /** The card's line, "Peak: {day}, {slot}". */
+  peak: string;
+  /** Names the measure picker, "Activity measure". */
+  activityMeasure: string;
+  /** Names the channel chips, "Channels". */
+  channels: string;
+  /** Names the grid, "{measure} by day and time". */
+  byDayAndTime: string;
+  /** The measure when there is none, "Activity". */
+  activity: string;
+  /** The grid's name with how to use it, "{label}. Use the arrow keys to read each slot." */
+  gridHint: string;
+  /** One slot, read aloud and in the tooltip, "{day}, {slot}: {value} {noun}". */
+  slotValue: string;
+  /** An empty grid, "No activity yet". */
+  noActivity: string;
+  // Audience growth
+  /** "Audience growth and engagement". */
+  growth: string;
+  /** Names the granularity picker, "Granularity". */
+  granularity: string;
+  /** "Total followers". */
+  totalFollowers: string;
+  /** A channel's share as read aloud, "{share} of followers". */
+  ofFollowers: string;
+  /** Names the chart, given the granularity's label, e.g. "Engagement per channel, monthly". */
+  engagementChart: (granularity: string) => string;
+  /** The chart's category name in its table, given the granularity, e.g. "Week" for a weekly one. */
+  chartCategory: (trend: SocialDashboardTrend) => string;
+  /** The category name with no granularity, "Period". */
+  chartPeriod: string;
+  // Age and country
+  /** "Audience by age". */
+  audienceByAge: string;
+  /** Names the age picker, "Age breakdown". */
+  ageBreakdown: string;
+  /** "No age data yet". */
+  noAgeData: string;
+  /** "Growth by country". */
+  growthByCountry: string;
+  /** Names the measure picker, "Country measure". */
+  countryMeasure: string;
+  /** Names the country chips, "Top countries". */
+  topCountries: string;
+  /** The map's spoken summary, "{measure} by country: {countries}."; `{countries}` lists `countryValue` with commas. */
+  countrySummary: string;
+  /** One country in the summary, "{name} {share}". */
+  countryValue: string;
+  /** The measure when there is none, "Share". */
+  share: string;
+  /** A country chip's name, "{name}: {share}". */
+  countryShare: string;
+}
+
 /** A post in the Post schedule popover. */
 export interface SocialDashboardUpcoming {
   id: string;
@@ -343,4 +446,4 @@ export interface SocialDashboardUpcoming {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/social-dashboard.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/social-dashboard` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/social-dashboard. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/social-dashboard.tsx`.

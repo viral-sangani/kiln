@@ -3,7 +3,7 @@
  * Ported from beUI (https://github.com/starc007/ui-components), components/agents/voice-orb.tsx @ 76c1804.
  * Copyright (c) 2026 Saurabh Chauhan. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Also from beUI (https://github.com/starc007/ui-components), components/agents/voice-orb/renderer.ts @ 76c1804. Copyright (c) 2026 Saurabh Chauhan.
- * Changed for Kiln: an SVG orb in the AI tokens in place of the WebGL shader and its hex colours (the breathing,
+ * Changed for Kiln: an SVG drop of the theme's ink in place of the WebGL shader and its hex colours (the breathing,
  * rippling silhouette keeps the shader's maths); four voice states (idle, listening, thinking, speaking) that read
  * apart without motion; the state as polite live text for screen readers; with reduced motion a still orb.
  */
@@ -32,7 +32,7 @@ export interface VoiceOrbProps extends Omit<ComponentProps<"div">, "children"> {
   stateLabels?: Partial<Record<VoiceOrbState, string>>;
 }
 
-const STATE_WORDS: Record<VoiceOrbState, string> = {
+const STATE_LABELS: Record<VoiceOrbState, string> = {
   idle: "Ready",
   listening: "Listening",
   thinking: "Thinking",
@@ -114,7 +114,7 @@ export function VoiceOrb({
 }: VoiceOrbProps) {
   const reduce = useReduceMotion();
   const uid = useId().replace(/[^\w-]/g, "");
-  const words = { ...STATE_WORDS, ...stateLabels };
+  const words = { ...STATE_LABELS, ...stateLabels };
   const svg = useRef<SVGSVGElement>(null);
   const latest = useRef({ state, level, analyser });
   useLayoutEffect(() => {
@@ -202,15 +202,7 @@ export function VoiceOrb({
       {/* Keyed on reduced motion, so switching it off the loop restarts and switching it on resets the still frame. */}
       <svg key={reduce ? "still" : "live"} ref={svg} aria-hidden width={size} height={size} viewBox="0 0 200 200" className="block shrink-0 overflow-visible">
         <defs>
-          <radialGradient id={`${uid}-fill`} cx="36%" cy="30%" r="78%">
-            <stop offset="0" style={{ stopColor: "var(--kiln-ai-from)" }} />
-            <stop offset="1" style={{ stopColor: "var(--kiln-ai-to)" }} />
-          </radialGradient>
-          <radialGradient id={`${uid}-sheen`} cx="50%" cy="50%" r="50%">
-            <stop offset="0" style={{ stopColor: "var(--kiln-on-spotlight)", stopOpacity: 0.55 }} />
-            <stop offset="1" style={{ stopColor: "var(--kiln-on-spotlight)", stopOpacity: 0 }} />
-          </radialGradient>
-          {/* Softens the swirls inside the orb, so they read as light moving in glass rather than flat shapes. */}
+          {/* Softens the swirls inside the orb, so they read as ink turning in water rather than flat shapes. */}
           <filter id={`${uid}-soft`} x="-30%" y="-30%" width="160%" height="160%">
             <feGaussianBlur stdDeviation="7" />
           </filter>
@@ -219,21 +211,21 @@ export function VoiceOrb({
           </clipPath>
         </defs>
         {/* The halo swells with the voice while listening and speaking. */}
-        <circle data-part="halo" cx={C} cy={C} r={f.haloR} opacity={f.haloOpacity} style={{ fill: "var(--kiln-ai)" }} />
+        <circle data-part="halo" cx={C} cy={C} r={f.haloR.toFixed(2)} opacity={f.haloOpacity.toFixed(3)} style={{ fill: "var(--kiln-ink)" }} />
         {/* Thinking: three dots circle the orb. */}
-        <g data-part="orbit" opacity={f.orbitOpacity} transform={`rotate(${f.orbitAngle} ${C} ${C})`} style={{ fill: "var(--kiln-ai)" }}>
+        <g data-part="orbit" opacity={f.orbitOpacity.toFixed(3)} transform={`rotate(${f.orbitAngle.toFixed(2)} ${C} ${C})`} style={{ fill: "var(--kiln-ink)" }}>
           {[0, 120, 240].map((deg) => (
-            <circle key={deg} cx={C + Math.cos((deg * Math.PI) / 180) * (R + 16)} cy={C + Math.sin((deg * Math.PI) / 180) * (R + 16)} r={deg === 0 ? 4 : 3} />
+            <circle key={deg} cx={(C + Math.cos((deg * Math.PI) / 180) * (R + 16)).toFixed(2)} cy={(C + Math.sin((deg * Math.PI) / 180) * (R + 16)).toFixed(2)} r={deg === 0 ? 4 : 3} />
           ))}
         </g>
         <g data-part="squash" transform={f.squash}>
-          <path data-part="body" d={f.body} fill={`url(#${uid}-fill)`} />
+          {/* Thinner ink, with denser ink moving in it: one colour, so it reads on any page in Light and in Dark. */}
+          <path data-part="body" d={f.body} style={{ fill: "var(--kiln-ink)", opacity: 0.72 }} />
           <g clipPath={`url(#${uid}-clip)`}>
             <g filter={`url(#${uid}-soft)`}>
-              <path data-part="swirl-a" d={f.swirlA} style={{ fill: "var(--kiln-ai)", opacity: 0.55 }} />
-              <path data-part="swirl-b" d={f.swirlB} style={{ fill: "var(--kiln-ai-from)", opacity: 0.6 }} />
+              <path data-part="swirl-a" d={f.swirlA} style={{ fill: "var(--kiln-ink)", opacity: 0.6 }} />
+              <path data-part="swirl-b" d={f.swirlB} style={{ fill: "var(--kiln-ink)", opacity: 0.7 }} />
             </g>
-            <ellipse cx={C - 22} cy={C - 26} rx={30} ry={20} transform={`rotate(-32 ${C - 22} ${C - 26})`} fill={`url(#${uid}-sheen)`} />
           </g>
         </g>
       </svg>

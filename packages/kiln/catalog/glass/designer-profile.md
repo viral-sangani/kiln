@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A creative’s public profile: cover and avatar with follow, hire and message, an about card that expands, details with skills that filter the case studies, and a case-study carousel.
 
 ```tsx
-import { DesignerProfile } from "@kiln/ui/glass/blocks";
+import { DesignerProfile } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: portfolio, profile page, freelancer profile, creator page, case studies, hire me, user profile, dribbble profile, contra profile.
@@ -13,7 +13,7 @@ Search words: portfolio, profile page, freelancer profile, creator page, case st
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import {
@@ -21,7 +21,7 @@ import {
   type DesignerProfileCaseStudy,
   type DesignerProfileMessage,
   type DesignerProfilePerson,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 import { useRef, useState } from "react";
 
 const ROSA: DesignerProfilePerson = {
@@ -88,8 +88,8 @@ const ROSA_WORK: DesignerProfileCaseStudy[] = [
   {
     id: "quillon",
     client: "Quillon",
-    title: "Invoices freelancers actually finish",
-    summary: "A prototype-led redesign of invoicing for a bookkeeping app, tested every week with its own customers.",
+    title: "Expense reports people finish on the train",
+    summary: "A prototype-led redesign of receipt capture for a bookkeeping app, tested every week with its own customers.",
     role: "Product designer",
     year: 2024,
     skills: ["Prototyping", "Product design"],
@@ -143,7 +143,7 @@ export default function DesignerProfileDemo() {
 A creative's public profile: a cover and avatar with follow, hire and message, an about card that expands, a
 details card whose skills filter the case studies, and a carousel of case studies that open in a dialog.
 
-`DesignerProfile(props: DesignerProfileProps)`. Defaults: `about = NO_STRINGS`, `more = NO_STRINGS`, `skills = NO_STRINGS`, `caseStudies = NO_STUDIES`, `defaultSkill = null`, `defaultFollowing = false`, `defaultMuted = false`, `availableLists = NO_STRINGS`, `defaultLists = NO_STRINGS`, `messages = NO_MESSAGES`, `headingLevel = 2`, `className = ""`.
+`DesignerProfile(props: DesignerProfileProps)`. Defaults: `about = NO_STRINGS`, `more = NO_STRINGS`, `skills = NO_STRINGS`, `caseStudies = NO_STUDIES`, `defaultSkill = null`, `defaultFollowing = false`, `defaultMuted = false`, `availableLists = NO_STRINGS`, `defaultLists = NO_STRINGS`, `hireOptions = HIRE`, `messages = NO_MESSAGES`, `headingLevel = 2`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface DesignerProfileProps extends Omit<ComponentProps<"section">, "title" | "children" | "about"> {
@@ -189,7 +189,7 @@ export interface DesignerProfileProps extends Omit<ComponentProps<"section">, "t
   defaultLists?: string[];
   /** Called with every list they are in after a change, including a list just made. */
   onListsChange?: (lists: string[]) => void;
-  /** Hire me's choices. Each list you leave out keeps its default. */
+  /** Hire me's choices, which the caller writes, e.g. `{ budgets: ["Under €5k", "€5k and up"] }`. Each list you leave out keeps its English default. */
   hireOptions?: Partial<DesignerProfileHireOptions>;
   /** Called by Hire me's Send request. Return a promise to show sending, and reject it to show an error. Leave it out to drop Hire me. */
   onHireRequest?: (request: DesignerProfileHireRequest) => void | Promise<void>;
@@ -205,6 +205,10 @@ export interface DesignerProfileProps extends Omit<ComponentProps<"section">, "t
   action?: ReactNode;
   /** The heading level of the name, 2 to 4; section titles go one lower. */
   headingLevel?: HeadingLevel;
+  /** BCP 47 locale for its counts and the list of featured links, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** Replaces the words the profile writes itself, e.g. `{ hireMe: "Work with me" }`. */
+  labels?: Partial<DesignerProfileLabels>;
   className?: string;
 }
 ```
@@ -280,6 +284,167 @@ export interface DesignerProfileHireOptions {
   budgets: string[];
   starts: string[];
 }
+
+/** Every word the profile writes itself, for translation. `{name}` is the person's first name; other slots are filled in. */
+export interface DesignerProfileLabels {
+  // Header
+  /** The badge on the avatar, "Verified designer". */
+  verified: string;
+  /** The dot beside the name, "Online now". */
+  onlineNow: string;
+  /** The menu button, "More options". */
+  moreOptions: string;
+  /** "Hire me". */
+  hireMe: string;
+  /** "Follow". */
+  follow: string;
+  /** "Following". */
+  following: string;
+  /** Announced after Follow, "You’re following {name}". */
+  followed: string;
+  /** Announced after unfollowing, "You unfollowed {name}". */
+  unfollowed: string;
+  // Menu
+  /** "Copy profile link". */
+  copyProfileLink: string;
+  /** "Share profile". */
+  shareProfile: string;
+  /** "Mute updates". */
+  muteUpdates: string;
+  /** "Report profile". */
+  reportProfile: string;
+  /** "Profile link copied". */
+  profileLinkCopied: string;
+  /** "Couldn’t copy the link." */
+  copyFailed: string;
+  /** "Updates from {name} muted". */
+  mutedNotice: string;
+  /** "Updates from {name} back on". */
+  unmutedNotice: string;
+  /** "Thanks. We’ll review this profile." */
+  reported: string;
+  // About and details
+  /** "Experience". */
+  experience: string;
+  /** "About me". */
+  aboutMe: string;
+  /** The featured sentence; `{links}` is the list of links, "My work has been featured on {links}." */
+  featured: string;
+  /** "Read more". */
+  readMore: string;
+  /** "Read less". */
+  readLess: string;
+  /** The details card's hidden heading, "Details". */
+  details: string;
+  /** The skills row and a case study's skill list, "Skills". */
+  skills: string;
+  /** Names the skill chips, "Filter case studies by skill". */
+  filterBySkill: string;
+  /** The chip that shows every case study, "All". */
+  all: string;
+  /** "Location". */
+  location: string;
+  /** "Website". */
+  website: string;
+  /** "Email". */
+  email: string;
+  /** Read after a link that opens a new tab, ", opens in a new tab". */
+  opensInNewTab: string;
+  // Lists and message
+  /** The lists button before any list, "Add to list". */
+  addToList: string;
+  /** The lists button with one list, "In {list}". */
+  inList: string;
+  /** The lists button with several, e.g. "In 2 lists". `n` is `count` formatted. */
+  inLists: (count: number, n: string) => string;
+  /** The lists popover's title, "Save {name} to". */
+  saveTo: string;
+  /** Names the new-list field, "New list name". */
+  newListName: string;
+  /** "New list, then Enter". */
+  newListPlaceholder: string;
+  /** "Saved to {list}". */
+  savedTo: string;
+  /** "Removed from {list}". */
+  removedFrom: string;
+  /** "Message". */
+  message: string;
+  // Case studies
+  /** "Case studies". */
+  caseStudies: string;
+  /** Names the scrolling row, e.g. "Case studies, 4 projects". */
+  caseStudiesRegion: (count: number, n: string) => string;
+  /** The skill filter's chip, "Clear the {skill} filter". */
+  clearSkill: string;
+  /** "Previous case studies". */
+  previous: string;
+  /** "Next case studies". */
+  next: string;
+  /** "View all {count}". */
+  viewAll: string;
+  /** "Show fewer". */
+  showFewer: string;
+  /** When no case study has the skill, "No case studies tagged {skill} yet." */
+  noStudies: string;
+  /** "Visit site". */
+  visitSite: string;
+  /** "Ask about this". */
+  askAboutThis: string;
+  /** The message it starts, "About “{title}”: ". */
+  askDraft: string;
+  // Hire me
+  /** "Hire {name}". */
+  hireTitle: string;
+  /** "Share the basics and {name} will reply with availability and a quote." */
+  hireHint: string;
+  /** The confirmation's title and announcement, "Request sent to {name}". */
+  requestSent: string;
+  /** The confirmation's line, given how fast they reply when known, e.g. "Nadia usually replies within a few hours. The reply lands in your inbox." */
+  requestSentHint: (name: string, replies?: string) => string;
+  /** "Done". */
+  done: string;
+  /** "Cancel". */
+  cancel: string;
+  /** "Send request". */
+  sendRequest: string;
+  /** "Project type". */
+  projectType: string;
+  /** "Budget". */
+  budget: string;
+  /** "Start". */
+  start: string;
+  /** "Project details". */
+  projectDetails: string;
+  /** "What are you building, and where could {name} help?" */
+  detailsPlaceholder: string;
+  /** "A sentence or two is plenty." */
+  detailsHint: string;
+  /** "Add a sentence or two so {name} can quote." */
+  detailsError: string;
+  /** "The request didn’t go through. Try again." */
+  requestFailed: string;
+  // Messages
+  /** The message dialog's line when they give no reply time, "Send {name} a message." */
+  messageHint: string;
+  /** Names the thread, "Conversation with {name}". */
+  conversation: string;
+  /** Who wrote your messages, "You". */
+  you: string;
+  /** Under a message, "{name} · {at}". */
+  messageMeta: string;
+  /** An empty thread, "Say hello, or ask {name} about a project. Messages stay in your inbox." */
+  emptyThread: string;
+  /** Names the composer, "Message {name}". */
+  messageTo: string;
+  /** The composer's placeholder, "Message {name}…". */
+  messagePlaceholder: string;
+  /** "Send". */
+  send: string;
+  /** "Message sent". */
+  messageSent: string;
+  /** The dialogs' and the popover's close button, "Close". */
+  close: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/designer-profile.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/designer-profile` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/designer-profile. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/designer-profile.tsx`.

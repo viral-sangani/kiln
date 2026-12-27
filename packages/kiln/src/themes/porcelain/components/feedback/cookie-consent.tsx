@@ -15,9 +15,11 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useTransform, type Variants } from "motion/react";
 import { Cookie, X } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { guidanceStorageGet, guidanceStorageSet, useGuidanceHydrated } from "../../../../core/guidance.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { Button } from "../actions/button.js";
 import { IconButton } from "../actions/icon-button.js";
 import { Switch } from "../choice/switch.js";
@@ -69,6 +71,12 @@ export interface CookieConsentLabels {
   alwaysOn: string;
   /** The spoken name of the panel's close button. */
   close: string;
+  /** Read with Save, e.g. "2 of 3 optional categories allowed". `{allowed}` and `{total}` are filled in. */
+  allowed: string;
+  /** Announced once a choice is saved. */
+  saved: string;
+  /** Shown when `action` fails without a message of its own. */
+  failed: string;
 }
 
 export interface CookieConsentProps extends Omit<ComponentProps<"div">, "children" | "defaultValue" | "onChange"> {
@@ -80,7 +88,7 @@ export interface CookieConsentProps extends Omit<ComponentProps<"div">, "childre
   defaultValue?: CookieConsentValue | null;
   /** Called with each new choice and how it was made, e.g. (value, { action: "reject-all", updatedAt }). */
   onValueChange?: (value: CookieConsentValue | null, detail: { action: CookieConsentAction; updatedAt: Date }) => void;
-  /** Remembers the choice in localStorage under this key, e.g. "acme-consent". Read it elsewhere with `cookieConsentRead`. */
+  /** Remembers the choice in localStorage under this key, e.g. "shop-consent". Read it elsewhere with `cookieConsentRead`. */
   storageKey?: string;
   /** Change it when the categories or the policy change, to ask again, e.g. "2". */
   version?: string;
@@ -102,6 +110,16 @@ export interface CookieConsentProps extends Omit<ComponentProps<"div">, "childre
   reopenSide?: "left" | "right";
   /** Replace any of the words, e.g. { acceptAll: "Allow all" }. */
   labels?: Partial<CookieConsentLabels>;
+  /**
+   * Sends each choice to your server before it is kept, e.g. a server action that sets a cookie. It gets a FormData
+   * with `choice` ("accept-all", "reject-all" or "save") and one `name` entry per allowed category. While it runs
+   * the buttons wait; if it throws, the bar stays open with the error's message and nothing is saved.
+   */
+  action?: (formData: FormData) => unknown;
+  /** The field name for the allowed categories in `action`'s FormData. Default "consent". */
+  name?: string;
+  /** A message from the server, shown in the bar and the panel, e.g. from your action's state. */
+  error?: ReactNode;
 }
 
 /** Four common groups; replace them with the ones the site really uses. */
@@ -124,6 +142,9 @@ const LABELS: CookieConsentLabels = {
   reopen: "Cookie preferences",
   alwaysOn: "Always on",
   close: "Close preferences",
+  allowed: "{allowed} of {total} optional categories allowed",
+  saved: "Cookie choices saved",
+  failed: "Your choice couldn’t be saved. Try again.",
 };
 
 const CLEARED = "kiln-cookie-consent-clear";
@@ -231,7 +252,11 @@ export function CookieConsent({
   showReopenButton = true,
   reopenSide,
   labels: overrides,
+  action,
+  name = "consent",
+  error,
   className = "",
+  ref,
   ...rest
 }: CookieConsentProps) {
   const labels = { ...LABELS, ...overrides };
@@ -309,6 +334,7 @@ export function CookieConsent({
     const onClear = (event: Event) => {
       if ((event as CustomEvent<string>).detail !== storageKey) return;
       setFocusTarget(null);
+      setSaid("");
       if (panelNow.current) setPanel(false);
       commit(null, "reset");
     };
@@ -316,16 +342,44 @@ export function CookieConsent({
     return () => window.removeEventListener(CLEARED, onClear);
   }, [commit, setPanel, storageKey]);
 
-  const choose = (action: "accept-all" | "reject-all" | "save") => {
-    const next = action === "save" ? { ...draft } : Object.fromEntries(categories.map((category) => [category.id, category.required ? true : action === "accept-all"]));
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [said, setSaid] = useState("");
+  const problem = failed ?? error;
+  const choose = async (choice: "accept-all" | "reject-all" | "save") => {
+    if (pending) return;
+    const next = choice === "save" ? { ...draft } : Object.fromEntries(categories.map((category) => [category.id, category.required ? true : choice === "accept-all"]));
+    if (action) {
+      const data = new FormData();
+      data.set("choice", choice);
+      for (const id of Object.keys(next)) if (next[id]) data.append(name, id);
+      setPending(true);
+      setFailed(null);
+      try {
+        await action(data);
+      } catch (err) {
+        setFailed(err instanceof Error && err.message ? err.message : labels.failed);
+        return;
+      } finally {
+        setPending(false);
+      }
+    }
     // Focus stays on the page: the surface folds into its reopen button, which takes focus when there is one.
     setFocusTarget(showReopenButton ? "chip" : null);
-    commit(next, action);
+    setFailed(null);
+    setSaid(labels.saved);
+    commit(next, choice);
     if (panelOpen) setPanel(false);
   };
+  const problemLine = problem ? (
+    <p role="alert" className="m-0 text-label leading-5 text-critical-ink">
+      {problem}
+    </p>
+  ) : null;
 
   // Geometry: the layer is measured, each face gets an explicit width and reports its height, and the surface springs to it.
   const layerRef = useRef<HTMLDivElement>(null);
+  const setLayer = useMergedRefs(layerRef, ref);
   const [layerWidth, setLayerWidth] = useState(0);
   // The room above the layer's bottom edge: the viewport, or the positioned box it fills, less the 16 px margins.
   const [room, setRoom] = useState<number>();
@@ -423,7 +477,7 @@ export function CookieConsent({
   return (
     <div
       {...rest}
-      ref={layerRef}
+      ref={setLayer}
       data-position={position}
       // The layer spans the bottom edge and lets clicks through; only the surface takes pointer input.
       className={`pointer-events-none inset-x-4 bottom-4 h-0 ${strategy === "absolute" ? "absolute z-10" : "fixed z-50"} ${className}`}
@@ -451,22 +505,25 @@ export function CookieConsent({
                   role="region"
                   aria-label={labels.bar}
                   aria-describedby={messageId}
-                  className={`@container py-2.5 pl-[18px] ${stack ? "pr-[18px] pt-4" : "pr-2.5"}`}
+                  className={`@container py-2.5 ps-[18px] ${stack ? "pe-[18px] pt-4" : "pe-2.5"}`}
                 >
                   <div className={stack ? "grid gap-3" : "flex items-center gap-4"}>
-                    <p id={messageId} className="m-0 min-w-0 flex-auto text-body leading-5 text-ink-muted text-pretty">
-                      {labels.message}
-                      {policyLink && <> {policyLink}</>}
-                    </p>
+                    <div className="grid min-w-0 flex-auto gap-1">
+                      <p id={messageId} className="m-0 text-body leading-5 text-ink-muted text-pretty">
+                        {labels.message}
+                        {policyLink && <> {policyLink}</>}
+                      </p>
+                      {problemLine}
+                    </div>
                     {/* Narrow bars keep refusing and accepting side by side, with Customize on the row under them. */}
                     <div className={stack ? "grid grid-cols-[auto_1fr_1fr] gap-1.5 @max-[300px]:grid-cols-2 @max-[300px]:[&>:first-child]:order-1 @max-[300px]:[&>:first-child]:col-span-2" : "flex flex-none items-center gap-1.5"}>
                       <Button size="sm" variant="ghost" data-autofocus="" onClick={openPanel}>
                         {labels.customize}
                       </Button>
-                      <Button size="sm" variant="secondary" onClick={() => choose("reject-all")}>
+                      <Button size="sm" variant="secondary" aria-disabled={pending || undefined} onClick={() => choose("reject-all")}>
                         {labels.rejectAll}
                       </Button>
-                      <Button size="sm" variant="secondary" onClick={() => choose("accept-all")}>
+                      <Button size="sm" variant="secondary" aria-disabled={pending || undefined} onClick={() => choose("accept-all")}>
                         {labels.acceptAll}
                       </Button>
                     </div>
@@ -495,7 +552,7 @@ export function CookieConsent({
                     <h2 id={titleId} tabIndex={-1} data-autofocus="" className="m-0 rounded-micro text-body-lg font-medium leading-6 outline-none focus-visible:ring-2 focus-visible:ring-signal">
                       {labels.preferencesTitle}
                     </h2>
-                    <IconButton aria-label={labels.close} variant="ghost" shape="circle" size="sm" className="-mr-2" onClick={closePanel}>
+                    <IconButton aria-label={labels.close} variant="ghost" shape="circle" size="sm" className="-me-2" onClick={closePanel}>
                       <X strokeWidth={1.75} />
                     </IconButton>
                   </div>
@@ -536,17 +593,18 @@ export function CookieConsent({
                       );
                     })}
                   </ul>
+                  {problemLine}
                   <div className="grid shrink-0 grid-cols-2 gap-1.5 border-t border-line-faint pt-2 @[340px]:grid-cols-[auto_auto_1fr]">
-                    <Button size="sm" variant="secondary" onClick={() => choose("reject-all")}>
+                    <Button size="sm" variant="secondary" aria-disabled={pending || undefined} onClick={() => choose("reject-all")}>
                       {labels.rejectAll}
                     </Button>
-                    <Button size="sm" variant="secondary" onClick={() => choose("accept-all")}>
+                    <Button size="sm" variant="secondary" aria-disabled={pending || undefined} onClick={() => choose("accept-all")}>
                       {labels.acceptAll}
                     </Button>
-                    <Button size="sm" variant="primary" aria-describedby={countId} className="col-span-2 @[340px]:col-span-1" onClick={() => choose("save")}>
+                    <Button size="sm" variant="primary" aria-disabled={pending || undefined} aria-describedby={countId} className="col-span-2 @[340px]:col-span-1" onClick={() => choose("save")}>
                       {labels.save}
                     </Button>
-                    <span id={countId} className="sr-only">{`${allowed} of ${optional.length} optional categories allowed`}</span>
+                    <span id={countId} className="sr-only">{fillLabel(labels.allowed, { allowed, total: optional.length })}</span>
                   </div>
                 </Face>
               )}
@@ -569,6 +627,9 @@ export function CookieConsent({
           </motion.div>
         )}
       </AnimatePresence>
+      <span role="status" className="sr-only">
+        {said}
+      </span>
     </div>
   );
 }

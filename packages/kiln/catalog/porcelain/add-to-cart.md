@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from beUI (MIT)
 An add-to-cart button that morphs into a quantity stepper once the item is in the cart.
 
 ```tsx
-import { AddToCart } from "@kiln/ui/porcelain";
+import { AddToCart } from "@kilnui/react/porcelain";
 ```
 
 Search words: buy button, shopping cart, add to bag, quantity stepper, basket, ecommerce.
@@ -15,20 +15,20 @@ Search words: buy button, shopping cart, add to bag, quantity stepper, basket, e
 ```tsx
 "use client";
 
-import { AddToCart } from "@kiln/ui/porcelain";
+import { AddToCart } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
-// ─── Add to cart ────────────────────────────────────────────────────────────────────────────────
 export default function AddToCartDemo() {
   const [quantity, setQuantity] = useState(0);
   return (
-    <div className="flex w-full max-w-60 flex-col gap-3 rounded-panel bg-panel p-4 shadow-resting">
+    <div className="flex w-full max-w-64 flex-col gap-3 rounded-panel bg-panel p-4 shadow-resting">
       <div>
-        <p className="text-body font-medium leading-5 text-ink">Stoneware mug, sand</p>
-        <p className="text-caption text-ink-muted">$24.00 · {quantity === 0 ? "In stock" : `${quantity} in your cart`}</p>
+        <p className="text-body font-medium leading-5 text-ink">Gnocchi kit for two</p>
+        <p className="text-caption text-ink-muted">Potatoes, 00 flour, sage, parmesan</p>
+        <p className="text-caption text-ink-muted">$14.50 · {quantity === 0 ? "delivered Thursday" : `${quantity} in your basket`}</p>
       </div>
       {/* Adding turns the button into a quantity stepper; taking the last one out turns it back. */}
-      <AddToCart quantity={quantity} onQuantityChange={setQuantity} max={12} quantityLabel="Mugs in cart" />
+      <AddToCart quantity={quantity} onQuantityChange={setQuantity} max={6} quantityLabel="Kits in basket" />
     </div>
   );
 }
@@ -74,4 +74,4 @@ export interface AddToCartProps extends NativeDiv {
 export type AddToCartSize = "sm" | "md";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/add-to-cart.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/add-to-cart` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/add-to-cart. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/add-to-cart.tsx`.

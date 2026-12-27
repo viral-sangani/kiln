@@ -13,10 +13,11 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useTransform, type AnimationPlaybackControls } from "motion/react";
 import { ArrowRight, ChevronDown, ChevronUp, Pause, Play, X } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { guidanceStorageGet, guidanceStorageSet, guidanceWrap, useGuidanceObserveSize, useGuidancePageVisible, useGuidanceSize } from "../../../../core/guidance.js";
-import { Countdown } from "./countdown.js";
+import { Countdown, type CountdownLabels } from "./countdown.js";
 
 export interface AnnouncementBarAction {
   /** The link's words, e.g. "See what's new". */
@@ -28,9 +29,9 @@ export interface AnnouncementBarAction {
 }
 
 export interface AnnouncementBarMessage {
-  /** Stable id, reported to the callbacks, e.g. "spring-sale". */
+  /** Stable id, reported to the callbacks, e.g. "easter-buns". */
   id: string;
-  /** The line itself, e.g. "Spring sale: 30% off every annual plan." */
+  /** The line itself, e.g. "Hot cross buns are back until Easter." */
   message: ReactNode;
   /** A call to action after the line. */
   action?: AnnouncementBarAction;
@@ -41,12 +42,36 @@ export interface AnnouncementBarMessage {
 /** subtle: a quiet band on the page colour; contrast: the inverted band; accent: a wash of the accent. */
 export type AnnouncementBarVariant = "subtle" | "contrast" | "accent";
 
+/** Every word the bar writes itself. `{position}` and `{total}` are filled in. */
+export const announcementBarLabels = {
+  /** The region's name, unless `label` says. */
+  region: "Announcements",
+  slide: "{position} of {total}",
+  previous: "Previous announcement",
+  next: "Next announcement",
+  pause: "Pause announcements",
+  resume: "Resume announcements",
+  dismiss: "Dismiss",
+  /** A countdown's name when it has no label. */
+  timeLeft: "Time left",
+  /** What a countdown says once it reaches zero. */
+  ended: "Ended",
+  /** What screen readers call each message when there are several. */
+  slideRole: "slide",
+  /** What screen readers call the bar when it has several messages. */
+  carouselRole: "carousel",
+  /** The countdowns' own words (units, spoken time), as Countdown's `labels`, e.g. `{ daysShort: "T" }`. */
+  countdown: {} as Partial<CountdownLabels>,
+};
+
+export type AnnouncementBarLabels = typeof announcementBarLabels;
+
 type NativeSection = Omit<ComponentProps<"section">, "children" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd">;
 
 export interface AnnouncementBarProps extends NativeSection {
-  /** The messages, shown one at a time, e.g. [{ id: "launch", message: "Kiln 2.0 is here", action: { label: "Read more", href: "/blog" } }]. */
+  /** The messages, shown one at a time, e.g. [{ id: "launch", message: "The online shop is open", action: { label: "Order now", href: "/shop" } }]. */
   messages: AnnouncementBarMessage[];
-  /** Remembers a dismissal in localStorage under this key, e.g. "spring-sale-2026". A new key shows a new campaign to everyone again. */
+  /** Remembers a dismissal in localStorage under this key, e.g. "easter-buns-2026". A new key shows a new campaign to everyone again. */
   storageKey?: string;
   /** Controlled: whether the bar shows. */
   open?: boolean;
@@ -72,10 +97,14 @@ export interface AnnouncementBarProps extends NativeSection {
   variant?: AnnouncementBarVariant;
   /** Called when a message's action is used, e.g. for analytics. */
   onAction?: (message: AnnouncementBarMessage) => void;
-  /** Called when a message's countdown reaches zero, e.g. to swap the sale message for "Sale ended". */
+  /** Called when a message's countdown reaches zero, e.g. to swap the line for "Orders for Easter are closed". */
   onCountdownEnd?: (message: AnnouncementBarMessage) => void;
-  /** The region's accessible name, e.g. "Announcements". */
+  /** The region's accessible name. Default `labels.region`. */
   label?: string;
+  /** Replace any built-in word, e.g. for another language. */
+  labels?: Partial<AnnouncementBarLabels>;
+  /** BCP 47 locale for countdowns' digits and words. Default "en-US". */
+  locale?: string;
 }
 
 /** Forgets a dismissal remembered under `storageKey`, so the bar shows again. */
@@ -118,7 +147,11 @@ function Face({
   onSize,
   onAction,
   onCountdownEnd,
+  words,
+  locale,
 }: {
+  words: AnnouncementBarLabels;
+  locale: string;
   message: AnnouncementBarMessage;
   direction: number;
   position: number;
@@ -139,7 +172,7 @@ function Face({
     onAction?.(message);
   };
   const ctaClass = `group/cta inline-flex items-center gap-1 whitespace-nowrap rounded-mini font-medium underline decoration-current/30 underline-offset-[3px] outline-none transition-[text-decoration-color] hover:decoration-current focus-visible:ring-2 focus-visible:ring-offset-2 ${v.ring}`;
-  const arrow = <ArrowRight aria-hidden size={14} strokeWidth={1.75} className="transition-transform duration-150 motion-safe:group-hover/cta:translate-x-0.5" />;
+  const arrow = <ArrowRight aria-hidden size={14} strokeWidth={1.75} className="transition-transform duration-150 rtl:-scale-x-100 motion-safe:group-hover/cta:translate-x-0.5 rtl:motion-safe:group-hover/cta:-translate-x-0.5" />;
   // Next rises from below and leaves upward; previous runs the other way.
   const from = reduce ? { opacity: 0 } : { opacity: 0, y: `${direction * 70}%`, filter: "blur(4px)" };
   const gone = reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: `${direction * -60}%`, filter: "blur(4px)", transition: { y: springs.glide, opacity: { duration: durations.fast, ease: easings.out }, filter: { duration: durations.fast } } };
@@ -151,12 +184,12 @@ function Face({
       exit={gone}
       transition={reduce ? { duration: durations.base } : { y: springs.glide, opacity: { duration: durations.base, ease: easings.out }, filter: { duration: durations.base } }}
       role={total > 1 ? "group" : undefined}
-      aria-roledescription={total > 1 ? "slide" : undefined}
-      aria-label={total > 1 ? `${position} of ${total}` : undefined}
+      aria-roledescription={total > 1 ? words.slideRole : undefined}
+      aria-label={total > 1 ? fillLabel(words.slide, { position, total }) : undefined}
       inert={!present}
       className="absolute inset-x-0 top-0 flex min-h-8 items-center justify-center @max-[35rem]:justify-start"
     >
-      <p className="m-0 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-0.5 py-1.5 text-center text-body leading-5 text-balance @max-[35rem]:justify-start @max-[35rem]:gap-x-2.5 @max-[35rem]:text-left">
+      <p className="m-0 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-0.5 py-1.5 text-center text-body leading-5 text-balance @max-[35rem]:justify-start @max-[35rem]:gap-x-2.5 @max-[35rem]:text-start">
         <span className="min-w-0">{message.message}</span>
         {countdown && (
           <span className={`inline-flex items-baseline gap-1.5 whitespace-nowrap ${v.muted}`}>
@@ -165,8 +198,10 @@ function Face({
               variant="inline"
               target={countdown.to}
               timeZone={countdown.timeZone}
-              label={countdown.label ?? "Time left"}
-              completeLabel="Ended"
+              label={countdown.label ?? words.timeLeft}
+              completeLabel={words.ended}
+              labels={words.countdown}
+              locale={locale}
               onComplete={() => onCountdownEnd?.(message)}
             />
           </span>
@@ -210,7 +245,9 @@ export function AnnouncementBar({
   variant = "subtle",
   onAction,
   onCountdownEnd,
-  label = "Announcements",
+  label: labelProp,
+  labels,
+  locale = "en-US",
   className = "",
   onPointerEnter,
   onPointerLeave,
@@ -218,6 +255,8 @@ export function AnnouncementBar({
   onBlur,
   ...rest
 }: AnnouncementBarProps) {
+  const words = { ...announcementBarLabels, ...labels };
+  const label = labelProp ?? words.region;
   const reduce = useReduceMotion();
   const uid = useId();
   const total = messages.length;
@@ -301,7 +340,7 @@ export function AnnouncementBar({
           key="bar"
           {...rest}
           aria-label={label}
-          aria-roledescription={total > 1 ? "carousel" : undefined}
+          aria-roledescription={total > 1 ? words.carouselRole : undefined}
           initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
           animate={{ height: "auto", opacity: 1 }}
           exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0, transition: { height: springs.glide, opacity: { duration: durations.fast, ease: easings.out } } }}
@@ -324,7 +363,7 @@ export function AnnouncementBar({
           }}
           className={`@container overflow-hidden ${className}`}
         >
-          <div className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-1.5 pl-4 pr-2 @max-[35rem]:gap-2 @max-[35rem]:pl-3.5 ${v.bar}`}>
+          <div className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-1.5 ps-4 pe-2 @max-[35rem]:grid-cols-[minmax(0,1fr)_auto] @max-[35rem]:gap-2 @max-[35rem]:ps-3.5 ${v.bar}`}>
             {/* Mirrors the controls, so the message is centred on the page rather than in the space they leave. */}
             <div aria-hidden style={{ width: mirror } as CSSProperties} className="@max-[35rem]:hidden" />
             <motion.div id={`${uid}-slides`} className="relative min-h-8 overflow-hidden" style={{ height: size.height }} aria-live={running ? "off" : "polite"} aria-atomic="false">
@@ -340,17 +379,19 @@ export function AnnouncementBar({
                   onSize={size.report}
                   onAction={onAction}
                   onCountdownEnd={onCountdownEnd}
+                  words={words}
+                  locale={locale}
                 />
               </AnimatePresence>
             </motion.div>
             <div className="flex items-center gap-0.5">
               {navigable && (
                 <>
-                  <button type="button" aria-label="Previous announcement" aria-controls={`${uid}-slides`} onClick={() => go(-1)} className={iconClass}>
+                  <button type="button" aria-label={words.previous} aria-controls={`${uid}-slides`} onClick={() => go(-1)} className={iconClass}>
                     <ChevronUp aria-hidden size={16} strokeWidth={1.75} />
                   </button>
                   {rotating && (
-                    <button type="button" aria-label={userPaused ? "Resume announcements" : "Pause announcements"} aria-pressed={userPaused} onClick={() => setUserPaused((p) => !p)} className={iconClass}>
+                    <button type="button" aria-label={userPaused ? words.resume : words.pause} aria-pressed={userPaused} onClick={() => setUserPaused((p) => !p)} className={iconClass}>
                       <svg viewBox="0 0 20 20" aria-hidden className="size-5 -rotate-90 overflow-visible">
                         <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" strokeOpacity={0.25} strokeWidth={1.75} />
                         <motion.circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeDasharray={RING} style={{ strokeDashoffset: dash }} />
@@ -358,13 +399,13 @@ export function AnnouncementBar({
                       <span className="absolute inset-0 grid place-items-center">{userPaused ? <Play aria-hidden size={9} strokeWidth={2.4} fill="currentColor" /> : <Pause aria-hidden size={9} strokeWidth={2.4} fill="currentColor" />}</span>
                     </button>
                   )}
-                  <button type="button" aria-label="Next announcement" aria-controls={`${uid}-slides`} onClick={() => go(1)} className={iconClass}>
+                  <button type="button" aria-label={words.next} aria-controls={`${uid}-slides`} onClick={() => go(1)} className={iconClass}>
                     <ChevronDown aria-hidden size={16} strokeWidth={1.75} />
                   </button>
                 </>
               )}
               {dismissible && (
-                <button type="button" aria-label="Dismiss" onClick={dismiss} className={iconClass}>
+                <button type="button" aria-label={words.dismiss} onClick={dismiss} className={iconClass}>
                   <X aria-hidden size={16} strokeWidth={1.75} />
                 </button>
               )}

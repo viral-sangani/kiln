@@ -1,8 +1,9 @@
 /*!
  * Kiln · Porcelain · Skeleton
- * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/feedback/skeleton.tsx @ 71248f2.
+ * Based on UI Stacks (https://github.com/nazmijavier/uistacks), components/feedback/skeleton.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Rewritten for Kiln: logical margins for right-to-left pages.
  */
 "use client";
 
@@ -85,9 +86,28 @@ export interface SkeletonLayoutProps {
   /** Columns for table. */
   columns?: number;
   shimmer?: boolean;
+  /** What screen readers hear while it shows, e.g. "Loading invoices". Default: the layout's `labels` entry. */
   label?: string;
+  /** The words it writes itself, to translate them, e.g. `{ list: "Liste wird geladen" }`. `label` wins. */
+  labels?: Partial<SkeletonLayoutLabels>;
   className?: string;
 }
+
+/** Every word Skeleton layout writes itself. */
+export interface SkeletonLayoutLabels {
+  /** Read while the list layout shows: "Loading list". */
+  list: string;
+  /** Read while the card layout shows: "Loading card". */
+  card: string;
+  /** Read while the table layout shows: "Loading table". */
+  table: string;
+}
+
+const DEFAULT_LAYOUT_LABELS: SkeletonLayoutLabels = {
+  list: "Loading list",
+  card: "Loading card",
+  table: "Loading table",
+};
 
 // Fixed, varied widths read like real text (and match on the server and the client).
 const WIDTHS = ["62%", "48%", "71%", "55%", "66%", "44%", "58%", "69%"];
@@ -131,7 +151,7 @@ function Card({ shimmer }: { shimmer: boolean }) {
       <div className="flex h-7 items-center gap-2.5">
         <Skeleton shape="circle" width={28} shimmer={shimmer} delay={0.25} />
         <Skeleton width={96} height={10} shimmer={shimmer} delay={0.25} />
-        <Skeleton width={64} className="ml-auto" shimmer={shimmer} delay={0.3} />
+        <Skeleton width={64} className="ms-auto" shimmer={shimmer} delay={0.3} />
       </div>
     </div>
   );
@@ -146,7 +166,7 @@ function Table({ rows, columns, shimmer }: { rows: number; columns: number; shim
         {Array.from({ length: cols }, (_, c) => (
           // An 18 px line box like 12 px header text; the last bar is right-aligned like a figures column.
           <div key={c} className="flex h-[18px] items-center">
-            <Skeleton width={c === 0 ? "40%" : "56%"} height={10} shimmer={false} className={`opacity-70 ${c === cols - 1 ? "ml-auto" : ""}`} />
+            <Skeleton width={c === 0 ? "40%" : "56%"} height={10} shimmer={false} className={`opacity-70 ${c === cols - 1 ? "ms-auto" : ""}`} />
           </div>
         ))}
       </div>
@@ -159,7 +179,7 @@ function Table({ rows, columns, shimmer }: { rows: number; columns: number; shim
                 <Skeleton width={WIDTHS[(r + c) % WIDTHS.length]} shimmer={shimmer} delay={r * 0.1} />
               </div>
             ) : (
-              <Skeleton key={c} width={SHORT[(r * cols + c) % SHORT.length]} className={c === cols - 1 ? "ml-auto" : ""} shimmer={shimmer} delay={r * 0.1} />
+              <Skeleton key={c} width={SHORT[(r * cols + c) % SHORT.length]} className={c === cols - 1 ? "ms-auto" : ""} shimmer={shimmer} delay={r * 0.1} />
             )
           )}
         </div>
@@ -169,8 +189,8 @@ function Table({ rows, columns, shimmer }: { rows: number; columns: number; shim
 }
 
 /** Ready-made loading layouts built from Skeleton shapes, inside a status region. */
-export function SkeletonLayout({ layout, rows = 3, columns = 4, shimmer = true, label, className = "" }: SkeletonLayoutProps) {
-  const fallback = layout === "list" ? "Loading list" : layout === "card" ? "Loading card" : "Loading table";
+export function SkeletonLayout({ layout, rows = 3, columns = 4, shimmer = true, label, labels, className = "" }: SkeletonLayoutProps) {
+  const fallback = { ...DEFAULT_LAYOUT_LABELS, ...labels }[layout];
   return (
     <SkeletonGroup label={label ?? fallback} className={className}>
       {layout === "list" && <ListRows rows={rows} shimmer={shimmer} />}

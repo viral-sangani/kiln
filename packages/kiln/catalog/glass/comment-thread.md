@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from Arc (MIT)
 A threaded discussion with nested replies, reactions, mentions, edit and delete, that folds away when resolved.
 
 ```tsx
-import { CommentThread } from "@kiln/ui/glass";
+import { CommentThread } from "@kilnui/react/glass";
 ```
 
 Search words: comments, discussion, replies, review thread, figma comments, mentions, conversation, social.
@@ -13,27 +13,27 @@ Search words: comments, discussion, replies, review thread, figma comments, ment
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { CommentThread, type CommentThreadAuthor, type CommentThreadComment } from "@kiln/ui/glass";
+import { CommentThread, type CommentThreadAuthor, type CommentThreadComment } from "@kilnui/react/glass";
 import { useState } from "react";
 
-// ─── Comment thread ─────────────────────────────────────────────────────────────────────────────
-const ME: CommentThreadAuthor = { id: "u-ana", name: "Ana Ruiz" };
+// ─── Comment thread: notes on a plant label before it goes to print ────────────────────────────
+const ME: CommentThreadAuthor = { id: "u-odile", name: "Odile Marchetti" };
 
-const PEOPLE: CommentThreadAuthor[] = [ME, { id: "u-sam", name: "Sam Ortiz" }, { id: "u-lee", name: "Lee Moreau" }];
+const PEOPLE: CommentThreadAuthor[] = [ME, { id: "u-jun", name: "Jun Matsuda" }, { id: "u-saoirse", name: "Saoirse Byrne" }];
 
 const THREAD: CommentThreadComment[] = [
   {
     id: "c1",
     author: PEOPLE[1]!,
-    body: "Should the headline promise “minutes” or keep it vague? @Ana Ruiz you ran the last test.",
+    body: "The label says “full sun”, but ours flowered best on the north bed. @Odile Marchetti should it say sun or part shade?",
     createdAt: "2h",
-    reactions: [{ id: "like", users: ["u-lee"] }],
+    reactions: [{ id: "like", users: ["u-saoirse"] }],
     replies: [
-      { id: "c2", author: ME, body: "Minutes tested better, but only with the number in it: “Set up in 5 minutes”.", createdAt: "1h", reactions: [{ id: "love", users: ["u-sam", "u-lee"] }] },
-      { id: "c3", author: PEOPLE[2]!, body: "Agreed. I can swap it in the hero today.", createdAt: "45m" },
+      { id: "c2", author: ME, body: "Sun or part shade. It sulks in deep shade, but afternoon shade is fine.", createdAt: "1h", reactions: [{ id: "love", users: ["u-jun", "u-saoirse"] }] },
+      { id: "c3", author: PEOPLE[2]!, body: "Changed. I’ll print the 9 cm labels this afternoon.", createdAt: "45m" },
     ],
   },
 ];
@@ -43,7 +43,7 @@ export default function CommentThreadDemo() {
   const [resolved, setResolved] = useState(false);
   return (
     <CommentThread
-      title="Hero headline"
+      title="Label: Geranium ‘Rozanne’"
       currentUser={ME}
       people={PEOPLE}
       comments={comments}
@@ -185,4 +185,4 @@ export interface CommentThreadLabels {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/comment-thread.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/comment-thread` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/comment-thread. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/comment-thread.tsx`.

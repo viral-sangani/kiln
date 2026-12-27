@@ -1,11 +1,12 @@
-import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
+import { useLayoutEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
 
 /*
  * The Blocks page's full screen: a native modal <dialog>, opened with showModal() while it is mounted. That puts it in
  * the browser's top layer and makes the page behind it inert, and a block's own layers find it: Kiln mounts a menu,
  * select list, sheet or dialog opened inside an open <dialog> in that dialog (core/layer.ts), so they stay visible,
- * clickable and inside the focus loop. The preview isn't re-rendered to get there: it lives in a holder element
- * (`useMovable`) that moves between the inline section and this dialog, so what someone typed or opened survives.
+ * clickable and inside the focus loop. The preview isn't re-rendered to get there: React renders it in the page, inside
+ * a holder element, and while full screen is on the holder itself moves into this dialog and back, so what someone typed
+ * or opened survives, and a page built ahead of time has the block in its HTML.
  *
  * Keys, the same contract as Kiln's modal layers (core/modal.ts), which this page can't import:
  * - Escape exits, unless something inside used it first: a Floating UI layer cancels the key (claimEscape), a block's
@@ -36,26 +37,6 @@ function tabbables(root: Element): HTMLElement[] {
 const layerInside = (dialog: HTMLElement) => !!dialog.querySelector(`dialog[open], [${ESCAPE_LAYER}]`);
 
 /**
- * A holder element for content that moves between places without re-rendering: portal the content into `holder`,
- * and pass `attach` as the ref of each place it can sit. The holder is `display: contents`, so its children lay out
- * as the place's own. Render the place before the portal, so the content's layout effects measure it in position.
- */
-export function useMovable() {
-  const [holder] = useState(() => {
-    const el = document.createElement("div");
-    el.className = "contents";
-    return el;
-  });
-  const attach = useCallback(
-    (place: HTMLElement | null) => {
-      if (place && holder.parentElement !== place) place.appendChild(holder);
-    },
-    [holder],
-  );
-  return { holder, attach };
-}
-
-/**
  * Keeps Tab inside the open full screen. A React handler, so put it on an element around the content (inside the
  * portal): a layer in the block that moves Tab itself (a popover into its panel) handles the key first.
  */
@@ -78,8 +59,11 @@ export function trapTab(event: ReactKeyboardEvent<HTMLElement>, dialog: HTMLDial
 export interface FullScreenProps {
   /** The ref for the <dialog>, for `trapTab`. */
   dialogRef: RefObject<HTMLDialogElement | null>;
-  /** Where the moving content sits: `attach` from `useMovable`. */
-  place: (node: HTMLElement | null) => void;
+  /**
+   * The holder of the content that moves in: an element React renders as the only child of its parent, so it can leave
+   * and come back without React noticing. It goes back to that parent when full screen ends.
+   */
+  content: RefObject<HTMLElement | null>;
   /** The id of the element that names it. */
   labelledBy: string;
   /** Escape, or another close request. */
@@ -90,7 +74,7 @@ export interface FullScreenProps {
 }
 
 /** The open full screen. Render it only while full screen is on; unmounting closes it. */
-export function FullScreen({ dialogRef, place, labelledBy, onExit, initialFocus, className = "" }: FullScreenProps) {
+export function FullScreen({ dialogRef, content, labelledBy, onExit, initialFocus, className = "" }: FullScreenProps) {
   const latest = useRef({ onExit, initialFocus });
   useLayoutEffect(() => {
     latest.current = { onExit, initialFocus };
@@ -98,8 +82,12 @@ export function FullScreen({ dialogRef, place, labelledBy, onExit, initialFocus,
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
+    const holder = content.current;
     if (!dialog) return;
     let closing = false;
+    // In before the dialog opens, so focus can land inside it; home again before React removes the dialog.
+    const home = holder?.parentElement;
+    if (holder) dialog.append(holder);
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", ""); // jsdom
     (latest.current.initialFocus() ?? dialog).focus({ preventScroll: true });
@@ -134,9 +122,10 @@ export function FullScreen({ dialogRef, place, labelledBy, onExit, initialFocus,
       dialog.removeEventListener("close", onClose);
       if (typeof dialog.close === "function") dialog.close();
       else dialog.removeAttribute("open");
+      if (holder && home) home.append(holder);
       html.style.overflow = overflow;
     };
-  }, [dialogRef]);
+  }, [dialogRef, content]);
 
   return (
     <dialog
@@ -144,7 +133,6 @@ export function FullScreen({ dialogRef, place, labelledBy, onExit, initialFocus,
       aria-labelledby={labelledBy}
       className={`fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden border-0 text-ink outline-none backdrop:bg-transparent ${className}`}
     >
-      <div ref={place} className="contents" />
     </dialog>
   );
 }

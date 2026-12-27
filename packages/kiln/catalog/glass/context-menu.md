@@ -5,7 +5,7 @@ Liquid Glass theme · Overlays · component · ported from Arc (MIT)
 A menu that opens where you right-click or long-press an item, or on Shift+F10, with the same rows as Dropdown menu.
 
 ```tsx
-import { ContextMenu } from "@kiln/ui/glass";
+import { ContextMenu } from "@kilnui/react/glass";
 ```
 
 Search words: context menu, right-click menu, long press menu, secondary click, shortcut menu, radix context menu.
@@ -13,22 +13,19 @@ Search words: context menu, right-click menu, long press menu, secondary click, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { IconButton } from "@kiln/ui/glass";
+import { ContextMenu, DropdownMenu, IconButton, type DropdownMenuEntry } from "@kilnui/react/glass";
+import { Apple, Link2, MoreHorizontal, Mountain, Sailboat, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { DropdownMenu, type DropdownMenuEntry } from "@kiln/ui/glass";
-import { ContextMenu } from "@kiln/ui/glass";
-import { Link2, MoreHorizontal, Star, Trash2 } from "lucide-react";
-import { Apple, Mountain, Sailboat } from "lucide-react";
 
 /* Context menu: right-click, long-press, or Shift+F10 on a photo. The same actions sit behind its "⋯" button. */
 // Stand-ins for photos: a wash of colour and a glyph for each scene.
 const PHOTOS = [
-  { id: "harbour", title: "Harbour at dusk", scene: <Sailboat />, look: "from-ai-wash to-signal-wash text-signal-ink" },
-  { id: "market", title: "Morning market", scene: <Apple />, look: "from-caution-wash to-positive-wash text-caution-ink" },
-  { id: "ridge", title: "Ridge trail", scene: <Mountain />, look: "from-positive-wash to-signal-wash text-positive-ink" },
+  { id: "harbour", title: "Harbour at dusk", scene: <Sailboat />, look: "bg-signal-wash text-signal-ink" },
+  { id: "market", title: "Morning market", scene: <Apple />, look: "bg-caution-wash text-caution-ink" },
+  { id: "ridge", title: "Ridge trail", scene: <Mountain />, look: "bg-positive-wash text-positive-ink" },
 ];
 
 const PHOTO_ACTIONS: DropdownMenuEntry[] = [
@@ -58,7 +55,7 @@ export default function ContextMenuDemo() {
               className="flex w-full flex-col gap-1.5 rounded-control text-left outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page"
               onClick={() => setLast(`open · ${photo.title}`)}
             >
-              <span aria-hidden className={`grid aspect-[4/3] w-full place-items-center rounded-control bg-linear-to-br shadow-hairline [&_svg]:size-7 ${photo.look}`}>
+              <span aria-hidden className={`grid aspect-[4/3] w-full place-items-center rounded-control shadow-hairline [&_svg]:size-7 ${photo.look}`}>
                 {photo.scene}
               </span>
               <span className="truncate px-0.5 text-label text-ink">{photo.title}</span>
@@ -97,7 +94,7 @@ focusable so keyboard users can reach the menu.
 `ContextMenu(props: ContextMenuProps)`. Defaults: `defaultOpen = false`, `menuLabel = "Actions"`, `disabled = false`, `longPress = true`, `menuClassName = ""`, `className = ""`.
 
 ```ts
-export interface ContextMenuProps extends Omit<ComponentProps<"div">, "onContextMenu"> {
+export interface ContextMenuProps extends ComponentProps<"div"> {
   /** The rows, as in Dropdown menu: actions, checkbox rows, radio groups, groups, separators and submenus. */
   items: DropdownMenuEntry[];
   /** Called with the id of the action row that was picked, e.g. (id) => run(id, file). */
@@ -121,4 +118,4 @@ export interface ContextMenuProps extends Omit<ComponentProps<"div">, "onContext
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/context-menu.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/overlays/context-menu` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/overlays/context-menu. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/context-menu.tsx`.

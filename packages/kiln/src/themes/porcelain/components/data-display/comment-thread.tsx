@@ -14,6 +14,7 @@ import { AnimatePresence, animate, motion, useMotionValue, type Transition } fro
 import { Check, ChevronRight, CornerDownRight, RotateCcw, X } from "lucide-react";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { useControllableState } from "../../../../core/state.js";
 import { socialReplyParent, socialSplitMentions, socialTreeCount, socialTreeFind, socialTreeMap } from "../../../../core/social.js";
 import { Button } from "../actions/button.js";
@@ -353,6 +354,7 @@ export function CommentThread({
   nowLabel = "Just now",
   labels,
   className = "",
+  ref,
   ...rest
 }: CommentThreadProps) {
   const t: Required<CommentThreadLabels> = { ...LABELS, ...Object.fromEntries(Object.entries(labels ?? {}).filter(([, value]) => value !== undefined)) };
@@ -501,7 +503,7 @@ export function CommentThread({
                           )}
                         </p>
                         <div className="mt-1.5 flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1">
-                          <Reactions size="sm" options={reactions} value={entries} onValueChange={(_, change) => react(comment.id, change.id, change.reacted)} aria-label={t.reactionsTo(comment.author.name)} addLabel={t.addReaction} />
+                          <Reactions size="sm" options={reactions} value={entries} onValueChange={(_, change) => react(comment.id, change.id, change.reacted)} aria-label={t.reactionsTo(comment.author.name)} labels={{ add: t.addReaction }} />
                           <AnimatePresence mode="wait" initial={false}>
                             {confirming ? (
                               <motion.div
@@ -520,7 +522,7 @@ export function CommentThread({
                                   requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(`[data-delete="${CSS.escape(comment.id)}"]`)?.focus({ preventScroll: true }));
                                 }}
                               >
-                                <span className="mr-1 text-caption leading-4 text-ink">{t.deleteConfirm}</span>
+                                <span className="me-1 text-caption leading-4 text-ink">{t.deleteConfirm}</span>
                                 <Button variant="ghost" size="xs" onClick={() => setUi((current) => ({ ...current, confirming: null }))}>
                                   {t.cancel}
                                 </Button>
@@ -574,14 +576,14 @@ export function CommentThread({
                 type="button"
                 aria-expanded={!collapsed}
                 onClick={() => setUi((current) => ({ ...current, collapsed: { ...current.collapsed, [comment.id]: !collapsed } }))}
-                className={`-ml-1.5 mt-0.5 inline-flex h-7 w-fit items-center gap-1.5 rounded-full pl-1.5 pr-2 text-caption font-medium leading-4 text-ink-muted transition-colors duration-150 hover:bg-tint hover:text-ink ${focusRing}`}
+                className={`-ms-1.5 mt-0.5 inline-flex h-7 w-fit items-center gap-1.5 rounded-full ps-1.5 pe-2 text-caption font-medium leading-4 text-ink-muted transition-colors duration-150 hover:bg-tint hover:text-ink ${focusRing}`}
               >
                 <motion.span aria-hidden className="grid place-items-center" initial={false} animate={{ rotate: collapsed ? 0 : 90 }} transition={reduce ? { duration: 0 } : springs.snap}>
                   <ChevronRight className="size-3.5" strokeWidth={1.75} />
                 </motion.span>
                 {collapsed ? t.showReplies(socialTreeCount(replies)) : t.hideReplies}
                 {collapsed && repliers.length > 0 && (
-                  <span aria-hidden className="pl-1">
+                  <span aria-hidden className="ps-1">
                     <AvatarGroup size="xs" max={3} people={repliers.map((person) => ({ name: person.name, src: person.avatar }))} />
                   </span>
                 )}
@@ -594,7 +596,7 @@ export function CommentThread({
           {replies.length > 0 && !collapsed && (
             <motion.div key="replies" className="overflow-clip" {...grow}>
               {/* Replies hang from a quiet rail under their parent's avatar. */}
-              <ul className="relative m-0 ml-[1.375rem] grid list-none p-0 pl-2 before:absolute before:bottom-4 before:left-0 before:top-0.5 before:w-px before:bg-line">
+              <ul className="relative m-0 ms-[1.375rem] grid list-none p-0 ps-2 before:absolute before:bottom-4 before:start-0 before:top-0.5 before:w-px before:bg-line">
                 <AnimatePresence initial={false}>{replies.map((reply) => renderComment(reply, depth + 1))}</AnimatePresence>
               </ul>
             </motion.div>
@@ -612,11 +614,11 @@ export function CommentThread({
   };
 
   return (
-    <section ref={root} {...rest} aria-labelledby={title ? headingId : undefined} aria-label={title ? undefined : t.thread} className={`w-full min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <section aria-labelledby={title ? headingId : undefined} aria-label={title ? undefined : t.thread} {...rest} ref={useMergedRefs(root, ref)} className={`w-full min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`}>
       <AutoHeight reduce={reduce} morphKey={isResolved ? "resolved" : "thread"} className="rounded-[inherit]">
         <AnimatePresence mode="popLayout" initial={false}>
           {isResolved ? (
-            <motion.div key="resolved" className="flex items-center gap-3 py-2.5 pl-3.5 pr-2.5" {...face}>
+            <motion.div key="resolved" className="flex items-center gap-3 py-2.5 ps-3.5 pe-2.5" {...face}>
               <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-positive-wash text-positive-ink">
                 <Check className="size-3.5" strokeWidth={2} />
               </span>
@@ -643,7 +645,7 @@ export function CommentThread({
             </motion.div>
           ) : (
             <motion.div key="thread" className="grid" {...face}>
-              <header className="flex items-center justify-between gap-3 pb-2 pl-[1.125rem] pr-3 pt-3">
+              <header className="flex items-center justify-between gap-3 pb-2 ps-[1.125rem] pe-3 pt-3">
                 <div className="grid min-w-0">
                   {title && (
                     <Heading id={headingId} className="m-0 truncate text-body font-medium leading-5 text-ink">
@@ -669,7 +671,7 @@ export function CommentThread({
                 <AnimatePresence initial={false}>
                   {replyTo && (
                     <motion.div key="replying" className="overflow-clip" {...grow}>
-                      <span className="flex items-center gap-1.5 pb-2 pl-0.5 text-caption leading-4 text-ink-muted min-[420px]:pl-[2.125rem]">
+                      <span className="flex items-center gap-1.5 pb-2 ps-0.5 text-caption leading-4 text-ink-muted min-[420px]:ps-[2.125rem]">
                         <CornerDownRight className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
                         <span className="min-w-0 truncate">{highlight(t.replyingTo(replyTo.name), replyTo.name)}</span>
                         <IconButton variant="ghost" size="xs" aria-label={t.cancelReply} onClick={() => setReplyTo(null)}>

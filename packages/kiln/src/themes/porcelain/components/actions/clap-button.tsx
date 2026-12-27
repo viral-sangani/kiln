@@ -14,6 +14,7 @@ import { Hand } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { MicroActionsRoll, microActionsFormatCount, microActionsSpring, microActionsTap, useMicroActionsAnnounce } from "../../../../core/micro-actions.js";
 
 export type ClapButtonSize = "sm" | "md" | "lg";
@@ -36,6 +37,8 @@ export interface ClapButtonProps extends NativeButton {
   onClapsChange?: (claps: number) => void;
   /** Most claps one viewer can give; at the cap a press shakes the hands instead, e.g. 50. */
   maxClaps?: number;
+  /** The locale numbers are written in, e.g. "de-DE". Default "en-US", so a page built on a server matches. */
+  locale?: string;
   /** Turns the total into text, e.g. `(n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))`. Default: 1,284. */
   formatCount?: (count: number) => string;
   /** Reads the claps to screen readers as the button's description, e.g. `(count, mine) => `${count} claps, ${mine} yours``. */
@@ -44,11 +47,29 @@ export interface ClapButtonProps extends NativeButton {
   maxLabel?: (max: number) => string;
   /** Outline for a button on its own, ghost for a row of post actions. */
   variant?: ClapButtonVariant;
+  /** The words it writes itself, to translate them, e.g. `{ clap: "Applaudieren", max: "Mehr geht nicht: {max}" }`. */
+  labels?: Partial<ClapButtonLabels>;
   /** 32, 36 or 40 px tall. */
   size?: ClapButtonSize;
   /** The button's name, e.g. "Clap for this story". */
   "aria-label"?: string;
 }
+
+/** Every word Clap button writes itself. */
+export interface ClapButtonLabels {
+  /** The button's name when there is no `aria-label`: "Clap". */
+  clap: string;
+  /** The claps, as the button's description; gets the numbers and how they are written: "1,284 claps, 3 from you". */
+  count: (total: number, mine: number, totalText: string, mineText: string) => string;
+  /** Announced once at the cap; `{max}` is the cap: "You’ve given the most claps you can, {max}". */
+  max: string;
+}
+
+const DEFAULT_LABELS: ClapButtonLabels = {
+  clap: "Clap",
+  count: (total, mine, totalText, mineText) => `${totalText} ${total === 1 ? "clap" : "claps"}${mine > 0 ? `, ${mineText} from you` : ""}`,
+  max: "You’ve given the most claps you can, {max}",
+};
 
 type Bubble = { kind: "streak"; value: number } | { kind: "max" };
 
@@ -102,12 +123,14 @@ export function ClapButton({
   defaultClaps = 0,
   onClapsChange,
   maxClaps = 50,
-  formatCount = microActionsFormatCount,
-  describeCount = (total, mine) => `${microActionsFormatCount(total)} ${total === 1 ? "clap" : "claps"}${mine > 0 ? `, ${microActionsFormatCount(mine)} from you` : ""}`,
-  maxLabel = (max) => `You’ve given the most claps you can, ${microActionsFormatCount(max)}`,
+  locale = "en-US",
+  formatCount = (n: number) => microActionsFormatCount(n, locale),
+  labels,
+  describeCount: describeCountProp,
+  maxLabel: maxLabelProp,
   variant = "outline",
   size = "md",
-  "aria-label": ariaLabel = "Clap",
+  "aria-label": ariaLabelProp,
   "aria-describedby": describedBy,
   type = "button",
   disabled,
@@ -120,6 +143,10 @@ export function ClapButton({
   className = "",
   ...rest
 }: ClapButtonProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
+  const ariaLabel = ariaLabelProp ?? t.clap;
+  const describeCount = describeCountProp ?? ((total: number, mine: number) => t.count(total, mine, microActionsFormatCount(total, locale), microActionsFormatCount(mine, locale)));
+  const maxLabel = maxLabelProp ?? ((max: number) => fillLabel(t.max, { max: microActionsFormatCount(max, locale) }));
   const reduce = useReduceMotion();
   const [total, setTotal] = useControllableState(count, defaultCount, onCountChange);
   const [mine, setMine] = useControllableState(claps, defaultClaps, onClapsChange);

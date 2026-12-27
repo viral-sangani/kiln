@@ -11,6 +11,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
+import { chartKey } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 
@@ -23,15 +25,54 @@ export interface RidgelineSeries {
   color?: string;
 }
 
+/** Every word Ridgeline writes or reads out. `{name}`, `{median}` and the rest are filled in. */
+export const ridgelineLabels = {
+  /** The chart's name when it has no `title` or `label`. */
+  chart: "Ridgeline",
+  /** Shown in place of the chart when there are no values. */
+  empty: "No data yet",
+  /** Opens the summary read by screen readers; each series' median follows. */
+  medians: "{name}. Medians:",
+  /** A series with no values. */
+  none: "none",
+  /** One row as screen readers hear it. */
+  row: "median {median}, middle half {q1} to {q3}, range {min} to {max}, {count} values",
+  /** A row with no values. */
+  noValues: "no values",
+  /** A span of values in the tooltip. */
+  span: "{from} to {to}",
+  /** The tooltip's lines, and the key under a tinted chart. */
+  median: "Median",
+  middle: "Middle half",
+  range: "Range",
+  /** Under the cursor: the share of the row at or below its value. */
+  below: "{percent} at or below {value}",
+  /** Read out as the keyboard moves the cursor. */
+  belowOf: "{percent} of {series} at or below {value}",
+  /** Names the list of rows. */
+  rows: "{name}, by row",
+  /** Heads the data table's columns. */
+  seriesColumn: "Series",
+  q1Column: "First quartile",
+  q3Column: "Third quartile",
+  minColumn: "Lowest",
+  maxColumn: "Highest",
+  countColumn: "Count",
+};
+
+export type RidgelineLabels = typeof ridgelineLabels;
+
 export interface RidgelineProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** One ridge per series, drawn top to bottom. */
   series: RidgelineSeries[];
   /** Tooltip, table and spoken values, e.g. (v) => `${v.toFixed(1)}°C`. */
   format?: (value: number) => string;
-  /** Axis labels, e.g. (v) => `${v}°`. Defaults to `format`. */
+  /** Axis labels, e.g. (v) => `${v}°`. Defaults to `format`, or to short numbers such as "1.2M" when there is no `format`. */
   formatAxis?: (value: number) => string;
-  /** The value range along the axis, e.g. [-10, 35]. Defaults to the data with a little room on each side. */
-  domain?: [number, number];
+  /** Start of the value axis, e.g. -10. Defaults to the data with a little room, rounded down. */
+  min?: number;
+  /** End of the value axis, e.g. 35. Defaults to the data with a little room, rounded up. */
+  max?: number;
   /** How far the tallest ridge rises into the rows above, in row heights, e.g. 2.4 (default 2). */
   overlap?: number;
   /** Height of one row in px, e.g. 32 (default 28). */
@@ -54,10 +95,10 @@ export interface RidgelineProps extends Omit<ComponentProps<"div">, "children" |
   title?: string;
   /** Line under the title, e.g. "Lisbon · 2026". */
   description?: string;
-  /** Locale for the default number format, e.g. "pt-PT" (default "en-US"). */
+  /** Locale for the default number and percent formats, e.g. "pt-PT" (default "en-US"). The value axis keeps low values on the left on a right-to-left page. */
   locale?: string;
-  /** Shown in place of the chart when there are no values (default "No data yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ median: "Typical" }`. */
+  labels?: Partial<RidgelineLabels>;
 }
 
 type Stats = { q1: number; median: number; q3: number; min: number; max: number; n: number; sorted: number[] };
@@ -72,8 +113,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 function quantile(sorted: number[], q: number) {
   if (!sorted.length) return 0;
@@ -145,7 +185,8 @@ export function Ridgeline({
   series,
   format,
   formatAxis,
-  domain,
+  min,
+  max,
   overlap = 2,
   rowHeight = 28,
   bandwidth,
@@ -158,7 +199,7 @@ export function Ridgeline({
   title,
   description,
   locale = "en-US",
-  emptyLabel = "No data yet",
+  labels,
   className = "",
   ...rest
 }: RidgelineProps) {
@@ -167,29 +208,31 @@ export function Ridgeline({
   const inView = useInView(boxRef, { once: true, amount: 0.3 });
   // A true minus sign keeps negative values tight and lined up with the tabular digits.
   const fmt = useMemo(() => format ?? ((v: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(v).replace("-", "−")), [format, locale]);
-  const fmtAxis = formatAxis ?? fmt;
-  const name = label ?? title ?? "Ridgeline";
+  const fmtAxis = useMemo(
+    () => formatAxis ?? format ?? ((v: number) => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(v).replace("-", "−")),
+    [formatAxis, format, locale],
+  );
+  const text = { ...ridgelineLabels, ...labels };
+  const name = label ?? title ?? text.chart;
   const names = series.map((s) => s.name);
   const keys = names.map((_, i) => keyAt(names, i));
   const empty = series.length === 0 || series.every((s) => !s.values.some(Number.isFinite));
 
   // Targets: one density per series on a shared domain, scaled so the tallest peak of all rises `overlap` rows.
-  const signature = JSON.stringify([series.map((s) => s.values), keys, domain, bandwidth]);
+  const signature = JSON.stringify([series.map((s) => s.values), keys, min, max, bandwidth]);
   const model = useMemo(() => {
     const stats = series.map((s) => statsOf(s.values));
     const widths = stats.map((s) => bandwidth ?? silverman(s));
     const filled = stats.map((s, i) => ({ s, room: 2.5 * widths[i] })).filter(({ s }) => s.n);
-    let lo = domain?.[0] ?? Math.min(...filled.map(({ s, room }) => s.min - room));
-    let hi = domain?.[1] ?? Math.max(...filled.map(({ s, room }) => s.max + room));
+    let lo = min ?? Math.min(...filled.map(({ s, room }) => s.min - room));
+    let hi = max ?? Math.max(...filled.map(({ s, room }) => s.max + room));
     if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo === hi) {
       lo = 0;
       hi = 1;
     }
-    if (!domain) {
-      const step = niceStep(hi - lo, 5);
-      lo = Math.floor(lo / step) * step;
-      hi = Math.ceil(hi / step) * step;
-    }
+    const step = niceStep(hi - lo, 5);
+    if (min === undefined) lo = Math.floor(lo / step) * step;
+    if (max === undefined) hi = Math.ceil(hi / step) * step;
     const curves = stats.map((s, i) =>
       s.n ? density(s, lo, hi, widths[i]) : { xs: Array.from({ length: SAMPLES }, (_, k) => lo + ((hi - lo) * k) / (SAMPLES - 1)), ys: new Array<number>(SAMPLES).fill(0) },
     );
@@ -274,7 +317,9 @@ export function Ridgeline({
   };
 
   // Axis ticks for the target domain.
-  const tickCount = Math.max(2, Math.min(ticks ?? Infinity, Math.floor(plotW / 72)));
+  // At least 72 px a tick, more when the labels at the ends are long.
+  const tickRoom = Math.max(72, Math.max(fmtAxis(model.lo).length, fmtAxis(model.hi).length) * 6.6 + 16);
+  const tickCount = Math.max(2, Math.min(ticks ?? Infinity, Math.floor(plotW / tickRoom)));
   const step = niceStep(model.hi - model.lo, tickCount);
   const tickValues: number[] = [];
   for (let v = Math.ceil(model.lo / step) * step; v <= model.hi + 1e-9; v += step) tickValues.push(Math.round(v * 1e6) / 1e6 || 0);
@@ -283,14 +328,15 @@ export function Ridgeline({
   const toneOf = (t: number) => `color-mix(in oklab, var(--kiln-viz-1) ${Math.round(38 + clamp(t, 0, 1) * 62)}%, var(--kiln-panel))`;
   const colorOf = (i: number) => series[i]?.color ?? (tint ? toneOf((model.stats[i].median - model.lo) / (model.hi - model.lo || 1)) : "var(--kiln-viz-1)");
   const below = (i: number, v: number) => (model.stats[i].n ? model.stats[i].sorted.filter((x) => x <= v).length / model.stats[i].n : 0);
-  const pct = (f: number) => `${Math.round(f * 100)}%`;
+  const pct = (f: number) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(f);
+  const num = (v: number) => v.toLocaleString(locale);
   const describe = (i: number) => {
     const s = model.stats[i];
     return s.n
-      ? `${names[i]}: median ${fmt(s.median)}, middle half ${fmt(s.q1)} to ${fmt(s.q3)}, range ${fmt(s.min)} to ${fmt(s.max)}, ${s.n} values`
-      : `${names[i]}: no values`;
+      ? `${names[i]}: ${fillLabel(text.row, { median: fmt(s.median), q1: fmt(s.q1), q3: fmt(s.q3), min: fmt(s.min), max: fmt(s.max), count: num(s.n) })}`
+      : `${names[i]}: ${text.noValues}`;
   };
-  const summary = empty ? `${name}. ${emptyLabel}.` : `${name}. Medians: ${series.map((s, i) => `${s.name} ${model.stats[i].n ? fmt(model.stats[i].median) : "none"}`).join(", ")}.`;
+  const summary = empty ? `${name}. ${text.empty}.` : `${fillLabel(text.medians, { name })} ${series.map((s, i) => `${s.name} ${model.stats[i].n ? fmt(model.stats[i].median) : text.none}`).join(", ")}.`;
 
   const valueAt = (x: number) => frame.lo + clamp((x - gutter) / plotW, 0, 1) * (frame.hi - frame.lo);
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
@@ -361,7 +407,7 @@ export function Ridgeline({
     tipLeft = ax + GAP + tip.w <= width ? ax + GAP : ax - GAP - tip.w >= 0 ? ax - GAP - tip.w : clamp(ax - tip.w / 2, 0, Math.max(0, width - tip.w));
     tipTop = ay - tip.h - GAP >= 0 ? ay - tip.h - GAP : clamp(ay + GAP, 0, Math.max(0, height - tip.h));
   }
-  const announce = activeRow >= 0 && keyboard && cursor ? `${pct(below(activeRow, cursor.value))} of ${names[activeRow]} at or below ${fmt(cursor.value)}` : "";
+  const announce = activeRow >= 0 && keyboard && cursor ? fillLabel(text.belowOf, { percent: pct(below(activeRow, cursor.value)), series: names[activeRow], value: fmt(cursor.value) }) : "";
 
   const lens = activeRow >= 0 ? frame.shapes.get(keys[activeRow]) : undefined;
 
@@ -387,10 +433,10 @@ export function Ridgeline({
         }}
       >
         {empty ? (
-          <p className="absolute inset-0 grid place-items-center text-label text-ink-muted">{emptyLabel}</p>
+          <p className="absolute inset-0 grid place-items-center text-label text-ink-muted">{text.empty}</p>
         ) : (
           <>
-            <svg role="img" aria-label={summary} width={Math.max(width, 1)} height={height} className="absolute inset-0 block overflow-visible">
+            <svg role="img" aria-label={summary} width={Math.max(width, 1)} height={height} className="absolute inset-0 block overflow-visible [direction:ltr]">
               {tickValues.map((v) => (
                 <g key={v} aria-hidden>
                   <line x1={r2(sx(v))} x2={r2(sx(v))} y1={top - rowHeight / 2} y2={height - AXIS + 4} stroke="var(--kiln-line-soft)" shapeRendering="crispEdges" />
@@ -440,7 +486,7 @@ export function Ridgeline({
               )}
             </svg>
 
-            <div role="list" aria-label={`${name}, by row`} className="absolute inset-0">
+            <div role="list" aria-label={fillLabel(text.rows, { name })} className="absolute inset-0">
               {series.map((s, i) => (
                 <div
                   key={keys[i]}
@@ -492,24 +538,24 @@ export function Ridgeline({
                   <p className={`text-caption font-medium leading-4 ${tipMuted}`}>{names[tipRow]}</p>
                   <div className="mt-2 flex flex-col gap-1 text-label leading-5 tabular-nums">
                     <p className="flex items-baseline justify-between gap-4">
-                      <span className={tipMuted}>Median</span>
+                      <span className={tipMuted}>{text.median}</span>
                       <span className="font-medium text-on-contrast">{fmt(model.stats[tipRow].median)}</span>
                     </p>
                     <p className="flex items-baseline justify-between gap-4">
-                      <span className={tipMuted}>Middle half</span>
+                      <span className={tipMuted}>{text.middle}</span>
                       <span className="text-on-contrast">
-                        {fmt(model.stats[tipRow].q1)} to {fmt(model.stats[tipRow].q3)}
+                        {fillLabel(text.span, { from: fmt(model.stats[tipRow].q1), to: fmt(model.stats[tipRow].q3) })}
                       </span>
                     </p>
                     <p className="flex items-baseline justify-between gap-4">
-                      <span className={tipMuted}>Range</span>
+                      <span className={tipMuted}>{text.range}</span>
                       <span className="text-on-contrast">
-                        {fmt(model.stats[tipRow].min)} to {fmt(model.stats[tipRow].max)}
+                        {fillLabel(text.span, { from: fmt(model.stats[tipRow].min), to: fmt(model.stats[tipRow].max) })}
                       </span>
                     </p>
                     {cursor && (
                       <p className={`mt-1 text-caption leading-4 ${tipMuted}`}>
-                        {pct(below(tipRow, cursor.value))} at or below {fmt(cursor.value)}
+                        {fillLabel(text.below, { percent: pct(below(tipRow, cursor.value)), value: fmt(cursor.value) })}
                       </p>
                     )}
                   </div>
@@ -522,7 +568,7 @@ export function Ridgeline({
 
       {tint && !empty && (
         <div aria-hidden className="flex flex-wrap items-center justify-end gap-2 text-caption leading-4 tabular-nums text-ink-muted">
-          <span className="mr-1">Median</span>
+          <span className="me-1">{text.median}</span>
           <span>{fmtAxis(model.lo)}</span>
           <span className="inline-flex gap-0.5">
             {[0, 0.25, 0.5, 0.75, 1].map((t) => (
@@ -542,13 +588,13 @@ export function Ridgeline({
             <caption>{name}</caption>
             <thead>
               <tr>
-                <th scope="col">Series</th>
-                <th scope="col">Median</th>
-                <th scope="col">First quartile</th>
-                <th scope="col">Third quartile</th>
-                <th scope="col">Lowest</th>
-                <th scope="col">Highest</th>
-                <th scope="col">Count</th>
+                <th scope="col">{text.seriesColumn}</th>
+                <th scope="col">{text.median}</th>
+                <th scope="col">{text.q1Column}</th>
+                <th scope="col">{text.q3Column}</th>
+                <th scope="col">{text.minColumn}</th>
+                <th scope="col">{text.maxColumn}</th>
+                <th scope="col">{text.countColumn}</th>
               </tr>
             </thead>
             <tbody>
@@ -562,7 +608,7 @@ export function Ridgeline({
                     <td>{st.n ? fmt(st.q3) : "–"}</td>
                     <td>{st.n ? fmt(st.min) : "–"}</td>
                     <td>{st.n ? fmt(st.max) : "–"}</td>
-                    <td>{st.n}</td>
+                    <td>{num(st.n)}</td>
                   </tr>
                 );
               })}

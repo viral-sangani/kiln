@@ -17,6 +17,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, usePresence, useTransform, useVelocity } from "motion/react";
+import { splitLetters, splitNumber } from "./letters.js";
 
 /* Words and stagger ----------------------------------------------------------------------------------------------- */
 
@@ -85,7 +86,7 @@ export interface TextEffectsMorph {
 
 /** The first text of a morph: every letter is there already. */
 export function textEffectsMorphStart(text: string): TextEffectsMorph {
-  const glyphs = Array.from(text, (char, id) => ({ id, char }));
+  const glyphs = splitLetters(text).map((char, id) => ({ id, char }));
   return { text, glyphs, nextId: glyphs.length, entering: new Map() };
 }
 
@@ -94,7 +95,7 @@ export function textEffectsMorphStart(text: string): TextEffectsMorph {
  * the rest arrive with new ids, numbered in reading order.
  */
 export function textEffectsMorphNext(previous: TextEffectsMorph, text: string): TextEffectsMorph {
-  const chars = Array.from(text);
+  const chars = splitLetters(text);
   const reuse = new Map(textEffectsLcs(previous.glyphs.map((g) => g.char), chars).map(([o, n]) => [n, previous.glyphs[o]!.id]));
   let nextId = previous.nextId;
   const entering = new Map<number, number>();
@@ -313,40 +314,61 @@ export interface TextEffectsReelsProps {
 }
 
 /**
- * Characters on slot-machine reels: they spin into a new text one after another, left to right, with a soft landing
- * and no overshoot; each slot's width follows its character on a spring. Drawn for the eye only (aria-hidden): the
- * component around it renders the text for screen readers.
+ * Characters on slot-machine reels: they spin into a new text one after another, in reading order, with a soft landing
+ * and no overshoot; each slot's width follows its character on a spring. A number's digits stand left to right in every
+ * language, and what is around them where its own script puts it. Drawn for the eye only (aria-hidden): the component
+ * around it renders the text for screen readers.
  */
 export function TextEffectsReels({ text, align, rising, duration, stagger, spins, reduce, initialText, className, style }: TextEffectsReelsProps) {
-  const chars = Array.from(text);
+  const chars = splitLetters(text);
   const keys = textEffectsReelKeys(chars, align);
   // Reels there on the first render show at once (or spin from `initialText`); later ones spin in.
   const [initial] = useState(() => new Set(keys));
   const [start] = useState(() => {
     if (initialText === undefined) return new Map<string, string>();
-    const startChars = Array.from(initialText);
+    const startChars = splitLetters(initialText);
     const startKeys = textEffectsReelKeys(startChars, align);
     return new Map(startKeys.map((key, i) => [key, startChars[i]!]));
   });
+  const reels = (first: number, end: number) => (
+    <AnimatePresence initial={false}>
+      {chars.slice(first, end).map((char, n) => {
+        const i = first + n;
+        return (
+          <Reel
+            key={keys[i]}
+            char={char}
+            from={initial.has(keys[i]!) ? start.get(keys[i]!) : undefined}
+            order={i}
+            entering={!initial.has(keys[i]!)}
+            rising={rising}
+            duration={duration}
+            stagger={stagger}
+            spins={spins}
+            reduce={reduce}
+          />
+        );
+      })}
+    </AnimatePresence>
+  );
+  // A number: its first and last digit, and the marks between them.
+  const { before, number } = align === "end" ? splitNumber(text) : { before: "", number: "" };
+  const from = splitLetters(before).length;
+  const to = from + splitLetters(number).length;
   return (
     <span aria-hidden="true" className={className} style={{ ...rootStyle, ...style }}>
-      <span style={rowStyle}>
-        <AnimatePresence initial={false}>
-          {chars.map((char, i) => (
-            <Reel
-              key={keys[i]}
-              char={char}
-              from={initial.has(keys[i]!) ? start.get(keys[i]!) : undefined}
-              order={i}
-              entering={!initial.has(keys[i]!)}
-              rising={rising}
-              duration={duration}
-              stagger={stagger}
-              spins={spins}
-              reduce={reduce}
-            />
-          ))}
-        </AnimatePresence>
+      <span dir="auto" style={rowStyle}>
+        {number ? (
+          <>
+            {reels(0, from)}
+            <span dir="ltr" style={rowStyle}>
+              {reels(from, to)}
+            </span>
+            {reels(to, chars.length)}
+          </>
+        ) : (
+          reels(0, chars.length)
+        )}
       </span>
     </span>
   );

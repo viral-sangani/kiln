@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 A scrolling list of product updates grouped by month, with kind filters, a month bar that follows the scroll, expandable entries and a subscribe field.
 
 ```tsx
-import { ChangelogFeed } from "@kiln/ui/glass/blocks";
+import { ChangelogFeed } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: changelog, release notes, what's new, product updates, updates feed, version history, announcements.
@@ -13,98 +13,99 @@ Search words: changelog, release notes, what's new, product updates, updates fee
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ChangelogFeed, type ChangelogFeedEntry } from "@kiln/ui/glass/blocks";
+import { ChangelogFeed, type ChangelogFeedEntry } from "@kilnui/react/glass/blocks";
 import { ArrowUpRight } from "lucide-react";
 
-// Sample data is invented for the playground. The blocks take everything through props.
 /** Stands in for a network call: resolves after `ms`. Nothing is sent anywhere. */
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+// Tidewater is a tide and wind forecast app for people who sail and paddle. Everything here is made up, and the
+// block takes all of it through props.
 const CF_ENTRIES: ChangelogFeedEntry[] = [
   {
-    id: "saved-views",
+    id: "saved-spots",
     date: "2026-12-09",
-    version: "3.9.0",
+    version: "4.2.0",
     kind: "new",
-    title: "Saved views",
-    summary: "Pin a filtered list to the sidebar and come back to it in one click.",
-    details: ["Save any combination of filters, sort and grouping.", "Drag pinned views to reorder them.", "Share a view with your team, or keep it to yourself."],
+    title: "Saved spots",
+    summary: "Pin the harbours and beaches you go to, and open their forecast in one click.",
+    details: ["Drag pinned spots to reorder them.", "Each spot remembers the boat or board you last checked it for.", "Share a spot with your club, or keep it to yourself."],
   },
   {
-    id: "csv-export",
+    id: "offline-charts",
     date: "2026-12-02",
-    version: "3.8.2",
+    version: "4.1.2",
     kind: "improved",
-    title: "Faster CSV exports",
-    summary: "Exports of a year of entries now finish in seconds instead of minutes.",
-    details: ["Large exports stream as they are built, so the download starts at once."],
+    title: "Forecasts load without signal",
+    summary: "The next three days of your saved spots download overnight, so they open at sea.",
+    details: ["Downloads wait for Wi-Fi unless you turn that off in Settings."],
   },
   {
-    id: "timer-drift",
+    id: "dst-shift",
     date: "2026-12-02",
-    version: "3.8.2",
+    version: "4.1.2",
     kind: "fixed",
-    title: "Timers no longer drift after sleep",
-    summary: "A laptop waking from sleep could add a few seconds to a running timer.",
+    title: "Tide times no longer jump an hour when the clocks change",
+    summary: "On the night the clocks went back in October, high water showed an hour late.",
   },
   {
-    id: "invoice-cli",
+    id: "forecast-cli",
     date: "2026-11-18",
-    version: "3.8.0",
+    version: "4.1.0",
     kind: "new",
-    title: "Invoices from the command line",
-    summary: "Export approved time as an invoice draft from your terminal or a CI job.",
-    details: ["Authenticate with a workspace token.", "Drafts land in Invoices for a final check before sending."],
+    title: "Forecasts from the command line",
+    summary: "Pull a spot's tides and wind into a spreadsheet or a club newsletter from your terminal.",
+    details: ["Authenticate with a personal token.", "CSV and JSON, in your units."],
     media: {
       type: "code",
-      title: "export-invoices.sh",
+      title: "weekend.sh",
       language: "bash",
-      code: "hourglass invoices draft \\\n  --client northwind \\\n  --period 2026-11 \\\n  --approved-only",
+      code: 'tidewater forecast \\\n  --spot "Falmouth" \\\n  --days 3 \\\n  --format csv',
     },
   },
   {
-    id: "week-view",
+    id: "calm-days",
     date: "2026-11-04",
-    version: "3.7.0",
+    version: "4.0.0",
     kind: "improved",
     title: "A calmer week view",
-    summary: "Days with no entries fold away, and totals sit beside each day instead of below.",
+    summary: "Days under 5 knots fold away, and each day's best window sits beside its date.",
   },
   {
-    id: "rounding",
+    id: "southern-arrows",
     date: "2026-10-27",
-    version: "3.6.3",
+    version: "3.9.3",
     kind: "fixed",
-    title: "Rounding on invoices matches the report",
-    summary: "Invoices rounded each entry while reports rounded the total; both now round the total.",
+    title: "Wind arrows point the right way south of the equator",
+    summary: "Arrows showed where the wind blew to instead of where it came from in the southern hemisphere.",
   },
   {
-    id: "approvals-notes",
+    id: "spot-notes",
     date: "2026-10-14",
-    version: "3.6.0",
+    version: "3.9.0",
     kind: "new",
-    title: "Notes on approvals",
-    summary: "Leave a note when you approve or send back a week.",
-    details: ["Notes appear beside the week for the person who logged it.", "Sent-back weeks show what to change at the top."],
+    title: "Notes on spots",
+    summary: "Write down where to launch, where the rocks are, and when the car park fills up.",
+    details: ["Notes sync to everyone you share the spot with.", "A note can pin itself to a tide height, such as 'only above 2 m'."],
   },
   {
-    id: "keyboard-entry",
+    id: "keyboard-hours",
     date: "2026-09-30",
-    version: "3.5.1",
+    version: "3.8.1",
     kind: "improved",
-    title: "Keyboard entry everywhere",
-    summary: "Type durations like 1h 30m in any cell, and move between days with the arrow keys.",
+    title: "Step through the hours with the keyboard",
+    summary: "Left and right move an hour, Shift moves a day, and the readout follows.",
   },
   {
-    id: "timezone-fix",
+    id: "midnight-tide",
     date: "2026-09-16",
-    version: "3.5.0",
+    version: "3.8.0",
     kind: "fixed",
-    title: "Entries near midnight stay on the right day",
-    summary: "Entries logged across midnight in another time zone could move to the next day.",
+    title: "High tides near midnight stay on the right day",
+    summary: "A high tide at 23:50 in another time zone could appear under the next day.",
   },
 ];
 
@@ -112,11 +113,11 @@ export default function ChangelogFeedExample() {
   return (
     <ChangelogFeed
       entries={CF_ENTRIES}
-      description="Version 3.9 shipped on December 9, 2026."
+      description="Version 4.2 shipped on December 9, 2026."
       onSubscribe={() => wait(900)}
       endNote={
         <>
-          That's everything since 3.5 in September.{" "}
+          That's everything since 3.8 in September.{" "}
           <a href="#archive" className="inline-flex items-center gap-0.5 font-medium text-ink underline underline-offset-2">
             Older releases
             <ArrowUpRight aria-hidden size={14} strokeWidth={1.75} />
@@ -174,6 +175,8 @@ export interface ChangelogFeedProps extends Omit<ComponentProps<"section">, "tit
   kindLabels?: Partial<Record<ChangeKind, string>>;
   /** BCP 47 locale for months and dates (default "en-US"). */
   locale?: string;
+  /** Replaces the words the feed writes itself, e.g. `{ subscribe: "Abonnieren" }`. */
+  labels?: Partial<ChangelogFeedLabels>;
   className?: string;
 }
 ```
@@ -220,6 +223,62 @@ export interface ChangelogFeedEntry {
   /** A picture or a code snippet shown when the entry opens. */
   media?: ChangelogFeedMedia;
 }
+
+/** Every word the feed writes itself, for translation. The kinds' tags are `kindLabels`. */
+export interface ChangelogFeedLabels {
+  // Subscribe
+  /** The pill that opens the email field: "Subscribe". */
+  subscribe: string;
+  /** Names the email field: "Email address for release notes". */
+  email: string;
+  /** The email field's placeholder: "you@company.com". */
+  emailPlaceholder: string;
+  /** Names the send button: "Subscribe to release notes". */
+  send: string;
+  /** When the address doesn't look like one: "Enter a valid email address". */
+  invalidEmail: string;
+  /** When `onSubscribe` rejects without a message: "That didn't go through. Try again.". */
+  failed: string;
+  /** The pill once it worked: "Subscribed". */
+  subscribed: string;
+  /** Announced once it worked: "Subscribed. Updates will go to {email}.". */
+  subscribedTo: string;
+  /** Takes it back: "Undo". */
+  undo: string;
+  /** Names the Undo button: "Undo subscription for {email}". */
+  undoFor: string;
+  // Filter and counts
+  /** Names the kind filter: "Filter by kind". */
+  filterByKind: string;
+  /** Clears the filter: "Show all". */
+  showAll: string;
+  /** After the rolling count when nothing is filtered: "updates". */
+  updates: string;
+  /** After the rolling count when filtered: "of {total} updates". */
+  ofUpdates: string;
+  /** Announced when nothing is filtered: "Showing all {total} updates". */
+  showingAll: string;
+  /** Announced when filtered: "Showing {shown} of {total} updates". */
+  showing: string;
+  // Months
+  /** The bar when no month is left: "No updates". */
+  noUpdates: string;
+  /** After the month's count in the bar: "update" or "updates". */
+  monthCount: (count: number) => string;
+  /** Names the month buttons: "Jump to month". */
+  jumpToMonth: string;
+  /** Names one month button: "Jump to {month}". */
+  jumpTo: string;
+  /** Entries without a date: "Undated". */
+  undated: string;
+  // List
+  /** Names the scrolling list: "Release notes". */
+  releaseNotes: string;
+  /** When the filter hides every entry: "No updates of this kind yet.". */
+  noUpdatesOfKind: string;
+  /** An entry's release: "v{version}". */
+  version: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/changelog-feed.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/changelog-feed` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/changelog-feed. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/changelog-feed.tsx`.

@@ -14,24 +14,27 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type SubmitEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { FloatingFocusManager, FloatingPortal, autoUpdate, flip, offset, shift, useDismiss, useFloating, useInteractions, useRole } from "@floating-ui/react";
+import { FloatingFocusManager, FloatingPortal, autoUpdate, flip, offset, shift, useFloating, useInteractions, useRole } from "@floating-ui/react";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, CircleCheck, Info, MapPin, MessageCircle, Plus, Search, Send, TriangleAlert, X } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { springs } from "../../../core/motion.js";
 import { claimEscape, useLayerHost } from "../../../core/layer.js";
+import { useLayerDismiss } from "../../../core/layer-dismiss.js";
 import { useControllableState } from "../../../core/state.js";
+import { fillLabel } from "../../../core/controls.js";
+import { dateFormat, formatDate, formatNumber, sameSpaces } from "../../../core/dates.js";
 import { addDays, minutesOf, sameDay, startOfDay, startOfWeek, useNow } from "../../../core/panelo-blocks.js";
 import { workClash, workNextFree } from "../../../core/work-pages.js";
 import { Button } from "../components/actions/button.js";
 import { IconButton } from "../components/actions/icon-button.js";
-import { Select } from "../components/choice/select.js";
+import { Select, type SelectLabels } from "../components/choice/select.js";
 import { SegmentedControl } from "../components/choice/segmented-control.js";
 import { Avatar } from "../components/data-display/avatar.js";
-import { TimePicker } from "../components/date-time/time-picker.js";
+import { TimePicker, type TimePickerLabels } from "../components/date-time/time-picker.js";
 import { Badge, type BadgeTone } from "../components/feedback/badge.js";
-import { Dialog } from "../components/overlays/dialog.js";
-import { Input } from "../components/text-entry/input.js";
-import { Textarea } from "../components/text-entry/textarea.js";
+import { Dialog, type DialogLabels } from "../components/overlays/dialog.js";
+import { Input, type InputLabels } from "../components/text-entry/input.js";
+import { Textarea, type TextareaLabels } from "../components/text-entry/textarea.js";
 import type { HeadingLevel } from "./parts.js";
 
 /** Where a visit stands: booked, under way, done, not done, or late enough to need a call. */
@@ -160,15 +163,209 @@ export interface DispatchBoardProps extends Omit<ComponentProps<"section">, "tit
   action?: ReactNode;
   /** Heading level for the title; the board and the visit card are one level below (default 2). */
   headingLevel?: HeadingLevel;
+  /** BCP 47 locale for the dates, times and numbers it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** The words it writes itself, e.g. `{ today: "Heute", newVisit: "Neuer Besuch" }`. Pass `statuses` whole. */
+  labels?: Partial<DispatchBoardLabels>;
   className?: string;
 }
 
-const STATUS: Record<DispatchBoardStatus, { label: string; block: string; time: string; swatch: string; tone: BadgeTone }> = {
-  confirmed: { label: "Confirmed", block: "bg-panel text-ink ring-1 ring-inset ring-line", time: "text-ink-muted", swatch: "bg-panel ring-1 ring-inset ring-line", tone: "neutral" },
-  "in-progress": { label: "In progress", block: "bg-contrast text-on-contrast", time: "text-on-contrast", swatch: "bg-contrast", tone: "accent" },
-  completed: { label: "Completed", block: "bg-tint text-ink", time: "text-ink-muted", swatch: "bg-tint ring-1 ring-inset ring-line-soft", tone: "success" },
-  missed: { label: "Missed", block: "border border-dashed border-critical bg-critical-wash text-critical-ink", time: "text-critical-ink", swatch: "border border-dashed border-critical bg-critical-wash", tone: "danger" },
-  "at-risk": { label: "At risk", block: "bg-caution-wash text-caution-ink ring-1 ring-inset ring-caution", time: "text-caution-ink", swatch: "bg-caution-wash ring-1 ring-inset ring-caution", tone: "warning" },
+/** Every word Dispatch board writes itself, for translation. Dates, times and numbers come in already formatted. */
+export interface DispatchBoardLabels {
+  /** The status names, e.g. `{ confirmed: "Confirmed", "in-progress": "In progress", completed: "Completed", missed: "Missed", "at-risk": "At risk" }`. */
+  statuses: Record<DispatchBoardStatus, string>;
+  /** A count of visits, e.g. (count) => count === 1 ? "1 visit" : `${count} visits`. */
+  visits: (count: number) => string;
+
+  // The header
+  /** The line under the heading in the day view, e.g. "Monday, January 5 · 12 visits · 4 on shift". */
+  daySummary: (date: string, visits: number, onShift: number) => string;
+  /** The line under the heading in the week view; `noun` is `personLabel`'s, e.g. "Week of Jan 5 · 30 visits · 4 caregivers". */
+  weekSummary: (date: string, visits: number, people: number, noun: string) => string;
+  /** Announced when the week changes, e.g. "Week of {date}". */
+  weekOf: string;
+  /** Names the arrow back in the day view, "Previous day". */
+  previousDay: string;
+  /** Names the arrow back in the week view, "Previous week". */
+  previousWeek: string;
+  /** Names the arrow forward in the day view, "Next day". */
+  nextDay: string;
+  /** Names the arrow forward in the week view, "Next week". */
+  nextWeek: string;
+  /** The button back to today, "Today". */
+  today: string;
+  /** Names the day and week switch, "Range". */
+  range: string;
+  /** The switch's first option, "Day". */
+  day: string;
+  /** The switch's second option, "Week". */
+  week: string;
+  /** Names the people and clients switch, "Group by". */
+  groupBy: string;
+  /** The grouping by clients, "Clients". */
+  clients: string;
+  /** Names the area filter, "Service area". */
+  serviceArea: string;
+  /** The area filter's first option, "All service areas". */
+  allAreas: string;
+  /** Names the search box, e.g. (people) => `Search ${people} and clients`, with `personLabel.other`. */
+  search: (people: string) => string;
+  /** The search box's placeholder, "Search". */
+  searchPlaceholder: string;
+  /** The button that opens the form, and the form's title, "New visit". */
+  newVisit: string;
+
+  // The board
+  /** The board's heading in the day view, e.g. (date, noun) => `${date} · by ${noun}`. */
+  dayCaption: (date: string, noun: string) => string;
+  /** The board's heading in the week view, e.g. (date, noun) => `Week of ${date} · by ${noun}`. */
+  weekCaption: (date: string, noun: string) => string;
+  /** One client, as the board's heading groups by it: "client". */
+  clientNoun: string;
+  /** Several clients, as in "No clients match": "clients". */
+  clientsNoun: string;
+  /** Names the list of statuses, "Legend". */
+  legend: string;
+  /** Names the day table, "{caption}: visits by time". */
+  dayTable: string;
+  /** Names the week table, "{caption}: hours and visits per day". */
+  weekTable: string;
+  /** The first column's heading when grouped by people, e.g. (person) => `${person} · hours`, with `personLabel.one`. */
+  personColumn: (person: string) => string;
+  /** The first column's heading in the day view when grouped by clients, "Client · service". */
+  clientServiceColumn: string;
+  /** The first column's heading in the week view when grouped by clients, "Client · hours". */
+  clientHoursColumn: string;
+  /** Names the hour axis, "Time of day". */
+  timeOfDay: string;
+  /** The now marker, "Now, {time}": the time shows, the words around it are for screen readers. */
+  now: string;
+  /** Under the name of someone who is off, "Off today". */
+  offToday: string;
+  /** Hours worked, "{hours} h". */
+  hours: string;
+  /** Hours worked in the week, under a name, "{hours} h this week". */
+  hoursThisWeek: string;
+  /** The coverage row when some visits are missed or at risk, e.g. (count) => `${count} needs a look`. */
+  needsLook: (count: number) => string;
+  /** The coverage row when none are, "All covered". */
+  allCovered: string;
+  /** The coverage row's banner when some visits need a look, "Missed and at-risk visits are marked in red and amber". */
+  needsLookMessage: string;
+  /** The coverage row's banner when none do, "Every visit has someone on it". */
+  coveredMessage: string;
+  /** When no row is left, e.g. (noun, query, area) => `No ${noun} match “${query}” in ${area}.`; query and area may be empty. */
+  noRowsMatch: (noun: string, query: string, area: string) => string;
+  /** Names a day in the week view, e.g. "Ada Brennan, Monday, January 5: 6.5 hours, 4 visits. Open the day." */
+  openDay: (name: string, date: string, hours: string, visits: number) => string;
+  /** A day in the week view without visits, "Off". */
+  off: string;
+  /** The week view without rows, "No visits this week." */
+  noVisitsWeek: string;
+  /** The week view without rows while a search or filter is on, "No visits this week match the filters." */
+  noVisitsWeekFiltered: string;
+  /** Under the day view, e.g. (shown, total, noun) => `Showing ${shown} of ${total} ${noun}`. */
+  showing: (shown: number, total: number, noun: string) => string;
+  /** Shows every row, "Show all". */
+  showAll: string;
+  /** Shows the first rows again, "Show fewer". */
+  showFewer: string;
+  /** Under the week view, e.g. (count, noun) => `${count} ${noun} this week`. */
+  rowsThisWeek: (count: number, noun: string) => string;
+  /** The hint under the day view, "Dotted links are travel time between visits". */
+  travelHint: string;
+  /** The hint under the week view, "Select a day to open it". */
+  weekHint: string;
+  /** Travel time between two visits, "{minutes}m". */
+  travel: string;
+  /** Names a visit, "{client}, {start} to {end}, {status}". */
+  visit: string;
+
+  // The visit card
+  /** The time's term, "Time". */
+  time: string;
+  /** A visit's times, in the card and the form's hint, "{start} to {end}". */
+  timeSpan: string;
+  /** For a visit without a person, "Unassigned". */
+  unassigned: string;
+  /** The check-in's term, "Check-in". */
+  checkIn: string;
+  /** For a visit without a check-in, "Not yet due". */
+  notYetDue: string;
+  /** The note's term, "Note". */
+  note: string;
+  /** Names the card's close button, "Close". */
+  close: string;
+  /** Names the message box, "Message to {name}". */
+  messageTo: string;
+  /** Names the message box for a visit without a person, "Message to the {person}", with `personLabel.one`. */
+  messageToRole: string;
+  /** The message box's placeholder, "Message {name} about {client}", with the first name and a short client name. */
+  messagePlaceholder: string;
+  /** Stands for a person without a name in the placeholder and the sent line, "them". */
+  them: string;
+  /** The hint beside the message's buttons, "⌘ Enter to send". */
+  sendHint: string;
+  /** Closes the message box and the form, "Cancel". */
+  cancel: string;
+  /** Sends the message, "Send". */
+  send: string;
+  /** Opens the visit, "Open visit". */
+  openVisit: string;
+  /** Opens the message box, "Message". */
+  message: string;
+  /** Shown and announced once a message is sent, "Sent to {name} · “{message}”". */
+  sent: string;
+
+  // The new visit form
+  /** The form's description, "Adds a confirmed visit on {date}." */
+  newVisitDescription: string;
+  /** Adds the visit, "Add visit". */
+  addVisit: string;
+  /** The client field's label, "Client". */
+  client: string;
+  /** The client field's placeholder, "e.g. Walter Pruitt". */
+  clientPlaceholder: string;
+  /** The service field's label, "Service". */
+  service: string;
+  /** The start time's label, "Starts". */
+  starts: string;
+  /** The length field's label, "Length". */
+  length: string;
+  /** A length option, e.g. (minutes) => minutes === 60 ? "1 hour" : `${minutes / 60} hours`. */
+  lengthOption: (minutes: number) => string;
+  /** The error for an empty client, "Enter the client's name." */
+  clientRequired: string;
+  /** The error for no start time, "Pick a start time." */
+  startRequired: string;
+  /** The error for a clash, "Overlaps {client} ({start} – {end}). Pick another time or {person}.", with `personLabel.one`. */
+  overlaps: string;
+  /** The error for a visit past the day's end, "Ends after {time}. Pick an earlier time." */
+  endsLate: string;
+  /** The hint for a time that clashes, "{start} to {end} · overlaps a visit". */
+  overlapsHint: string;
+  /** The hint before a time is picked, "Booked times are greyed out". */
+  bookedHint: string;
+
+  // The Kiln components inside
+  /** The new visit form's Dialog, e.g. `{ close: "Schließen" }`. */
+  dialog: Partial<DialogLabels>;
+  /** The form's Time picker. */
+  timePicker: Partial<TimePickerLabels>;
+  /** The area filter's and the form's Selects. */
+  select: Partial<SelectLabels>;
+  /** The search box's and the client field's Input. */
+  input: Partial<InputLabels>;
+  /** The message box's Textarea. */
+  textarea: Partial<TextareaLabels>;
+}
+
+const STATUS: Record<DispatchBoardStatus, { block: string; time: string; swatch: string; tone: BadgeTone }> = {
+  confirmed: { block: "bg-panel text-ink ring-1 ring-inset ring-line", time: "text-ink-muted", swatch: "bg-panel ring-1 ring-inset ring-line", tone: "neutral" },
+  "in-progress": { block: "bg-contrast text-on-contrast", time: "text-on-contrast", swatch: "bg-contrast", tone: "accent" },
+  completed: { block: "bg-tint text-ink", time: "text-ink-muted", swatch: "bg-tint ring-1 ring-inset ring-line-soft", tone: "success" },
+  missed: { block: "border border-dashed border-critical bg-critical-wash text-critical-ink", time: "text-critical-ink", swatch: "border border-dashed border-critical bg-critical-wash", tone: "danger" },
+  "at-risk": { block: "bg-caution-wash text-caution-ink ring-1 ring-inset ring-caution", time: "text-caution-ink", swatch: "bg-caution-wash ring-1 ring-inset ring-caution", tone: "warning" },
 };
 const STATUS_ORDER: DispatchBoardStatus[] = ["confirmed", "in-progress", "completed", "missed", "at-risk"];
 const SUMMARY_TONE = {
@@ -179,26 +376,132 @@ const SUMMARY_TONE = {
 const LENGTHS = [60, 90, 120, 180];
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
 
-const fmt = (d: Date, options: Intl.DateTimeFormatOptions) => d.toLocaleString("en-US", options);
-/** "7:30": the board's compact clock; the axis already says AM or PM. */
-const clock = (d: Date) => `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`;
+/** "7:30": the board's compact clock, without AM or PM, which the axis already says. */
+const clockIn = (locale: string) => (d: Date) =>
+  sameSpaces(
+    dateFormat(locale, { hour: "numeric", minute: "2-digit" })
+      .formatToParts(d)
+      .filter((part) => part.type !== "dayPeriod")
+      .map((part) => part.value)
+      .join(""),
+  ).trim();
 /** "10:00 AM". */
-const clockFull = (d: Date) => fmt(d, { hour: "numeric", minute: "2-digit" });
-const hourLabel = (h: number) => `${h % 12 || 12} ${h < 12 || h === 24 ? "AM" : "PM"}`;
+const clockFullIn = (locale: string) => (d: Date) => formatDate(d, locale, { hour: "numeric", minute: "2-digit" });
+/** "7 AM": an hour on the axis. */
+const hourLabelIn = (locale: string) => (h: number) => formatDate(new Date(2000, 0, 1, h), locale, { hour: "numeric" });
 /** "Walter Pruitt" → "Walter P.". */
 const short = (name: string) => {
   const parts = name.trim().split(/\s+/);
   return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : name;
 };
 const hours = (list: DispatchBoardVisit[]) => list.reduce((n, v) => n + (+v.end - +v.start), 0) / 3_600_000;
-const plural = (n: number, label: { one: string; other: string }) => `${n} ${n === 1 ? label.one : label.other}`;
+const noun = (n: number, label: { one: string; other: string }) => (n === 1 ? label.one : label.other);
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 const atTime = (day: Date, value: string) => {
   const [h, m] = value.split(":").map(Number);
   return new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m);
 };
-const lengthLabel = (m: number) => (m === 60 ? "1 hour" : `${m / 60} hours`);
+
+const DEFAULT_LABELS: DispatchBoardLabels = {
+  statuses: { confirmed: "Confirmed", "in-progress": "In progress", completed: "Completed", missed: "Missed", "at-risk": "At risk" },
+  visits: (count) => (count === 1 ? "1 visit" : `${count} visits`),
+  daySummary: (date, visits, onShift) => `${date} · ${visits === 1 ? "1 visit" : `${visits} visits`} · ${onShift} on shift`,
+  weekSummary: (date, visits, people, noun) => `Week of ${date} · ${visits === 1 ? "1 visit" : `${visits} visits`} · ${people} ${noun}`,
+  weekOf: "Week of {date}",
+  previousDay: "Previous day",
+  previousWeek: "Previous week",
+  nextDay: "Next day",
+  nextWeek: "Next week",
+  today: "Today",
+  range: "Range",
+  day: "Day",
+  week: "Week",
+  groupBy: "Group by",
+  clients: "Clients",
+  serviceArea: "Service area",
+  allAreas: "All service areas",
+  search: (people) => `Search ${people} and clients`,
+  searchPlaceholder: "Search",
+  newVisit: "New visit",
+  dayCaption: (date, noun) => `${date} · by ${noun}`,
+  weekCaption: (date, noun) => `Week of ${date} · by ${noun}`,
+  clientNoun: "client",
+  clientsNoun: "clients",
+  legend: "Legend",
+  dayTable: "{caption}: visits by time",
+  weekTable: "{caption}: hours and visits per day",
+  personColumn: (person) => `${capital(person)} · hours`,
+  clientServiceColumn: "Client · service",
+  clientHoursColumn: "Client · hours",
+  timeOfDay: "Time of day",
+  now: "Now, {time}",
+  offToday: "Off today",
+  hours: "{hours} h",
+  hoursThisWeek: "{hours} h this week",
+  needsLook: (count) => `${count} need${count === 1 ? "s" : ""} a look`,
+  allCovered: "All covered",
+  needsLookMessage: "Missed and at-risk visits are marked in red and amber",
+  coveredMessage: "Every visit has someone on it",
+  noRowsMatch: (noun, query, area) => `No ${noun} match${query ? ` “${query}”` : ""}${area ? ` in ${area}` : ""}.`,
+  openDay: (name, date, hours, visits) => `${name}, ${date}: ${hours} hours, ${visits === 1 ? "1 visit" : `${visits} visits`}. Open the day.`,
+  off: "Off",
+  noVisitsWeek: "No visits this week.",
+  noVisitsWeekFiltered: "No visits this week match the filters.",
+  showing: (shown, total, noun) => `Showing ${shown} of ${total} ${noun}`,
+  showAll: "Show all",
+  showFewer: "Show fewer",
+  rowsThisWeek: (count, noun) => `${count} ${noun} this week`,
+  travelHint: "Dotted links are travel time between visits",
+  weekHint: "Select a day to open it",
+  travel: "{minutes}m",
+  visit: "{client}, {start} to {end}, {status}",
+  time: "Time",
+  timeSpan: "{start} to {end}",
+  unassigned: "Unassigned",
+  checkIn: "Check-in",
+  notYetDue: "Not yet due",
+  note: "Note",
+  close: "Close",
+  messageTo: "Message to {name}",
+  messageToRole: "Message to the {person}",
+  messagePlaceholder: "Message {name} about {client}",
+  them: "them",
+  sendHint: "⌘ Enter to send",
+  cancel: "Cancel",
+  send: "Send",
+  openVisit: "Open visit",
+  message: "Message",
+  sent: "Sent to {name} · “{message}”",
+  newVisitDescription: "Adds a confirmed visit on {date}.",
+  addVisit: "Add visit",
+  client: "Client",
+  clientPlaceholder: "e.g. Walter Pruitt",
+  service: "Service",
+  starts: "Starts",
+  length: "Length",
+  lengthOption: (minutes) => (minutes === 60 ? "1 hour" : `${minutes / 60} hours`),
+  clientRequired: "Enter the client's name.",
+  startRequired: "Pick a start time.",
+  overlaps: "Overlaps {client} ({start} – {end}). Pick another time or {person}.",
+  endsLate: "Ends after {time}. Pick an earlier time.",
+  overlapsHint: "{start} to {end} · overlaps a visit",
+  bookedHint: "Booked times are greyed out",
+  dialog: {},
+  timePicker: {},
+  select: {},
+  input: {},
+  textarea: {},
+};
+
+/** The formatters and words one board shares with its parts. */
+interface Words {
+  t: DispatchBoardLabels;
+  locale: string;
+  clock: (d: Date) => string;
+  clockFull: (d: Date) => string;
+  hourLabel: (h: number) => string;
+}
 
 interface Row {
   key: string;
@@ -243,9 +546,17 @@ export function DispatchBoard({
   description,
   action,
   headingLevel = 2,
+  locale = "en-US",
+  labels,
   className = "",
   ...rest
 }: DispatchBoardProps) {
+  const t = { ...DEFAULT_LABELS, ...labels, statuses: { ...DEFAULT_LABELS.statuses, ...labels?.statuses } };
+  const words: Words = { t, locale, clock: clockIn(locale), clockFull: clockFullIn(locale), hourLabel: hourLabelIn(locale) };
+  const { clock, hourLabel } = words;
+  const fmt = (d: Date, options: Intl.DateTimeFormatOptions) => formatDate(d, locale, options);
+  const num = (n: number) => formatNumber(n, locale);
+  const tenths = (n: number) => sameSpaces(new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n));
   const Heading = `h${headingLevel}` as const;
   const SubHeading = `h${Math.min(headingLevel + 1, 6)}` as "h3" | "h4" | "h5";
   const id = useId();
@@ -319,7 +630,7 @@ export function DispatchBoard({
               title: p.name,
               src: p.src,
               absence: shows ? off : undefined,
-              subtitle: shows ? [p.role, "Off today"].filter(Boolean).join(" · ") : [p.role, `${total.toFixed(1)} h`].filter(Boolean).join(" · "),
+              subtitle: shows ? [p.role, t.offToday].filter(Boolean).join(" · ") : [p.role, fillLabel(t.hours, { hours: tenths(total) })].filter(Boolean).join(" · "),
               visits: shows ? [] : mine,
             },
           ];
@@ -338,13 +649,13 @@ export function DispatchBoard({
   const away = dayRows.filter((r) => r.absence);
   const ordered = [...working, ...away];
   const rows = showAll || q || area ? ordered : [...working.slice(0, Math.max(0, pinnedRows - away.length)), ...away];
-  const rowNoun = groupBy === "people" ? personLabel : { one: "client", other: "clients" };
+  const rowNoun = groupBy === "people" ? personLabel : { one: t.clientNoun, other: t.clientsNoun };
 
   const needsLook = dayVisits.filter((v) => v.status === "missed" || v.status === "at-risk").length;
   const coverage: DispatchBoardSummary = summary ?? {
-    title: needsLook ? `${needsLook} need${needsLook === 1 ? "s" : ""} a look` : "All covered",
-    detail: `${dayVisits.length} visit${dayVisits.length === 1 ? "" : "s"}`,
-    message: needsLook ? "Missed and at-risk visits are marked in red and amber" : "Every visit has someone on it",
+    title: needsLook ? t.needsLook(needsLook) : t.allCovered,
+    detail: t.visits(dayVisits.length),
+    message: needsLook ? t.needsLookMessage : t.coveredMessage,
     tone: needsLook ? "caution" : "positive",
   };
 
@@ -361,7 +672,7 @@ export function DispatchBoard({
         return { hours: hours(mine), visits: mine.length };
       });
       const total = days.reduce((n, d) => n + d.hours, 0);
-      return { key, title: p?.name ?? key, src: p?.src, subtitle: [p?.role, `${total.toFixed(1)} h this week`].filter(Boolean).join(" · "), days };
+      return { key, title: p?.name ?? key, src: p?.src, subtitle: [p?.role, fillLabel(t.hoursThisWeek, { hours: tenths(total) })].filter(Boolean).join(" · "), days };
     })
     .filter((r) => r.days.some((d) => d.visits));
   const busiest = Math.max(8, ...weekRows.flatMap((r) => r.days.map((d) => d.hours)));
@@ -371,12 +682,12 @@ export function DispatchBoard({
     setDate(addDays(date, dir * (view === "week" ? 7 : 1)));
   };
   const longDay = fmt(date, { weekday: "long", month: "long", day: "numeric" });
+  const weekPeople = new Set(weekVisits.map((v) => v.person)).size;
   const line =
     description ??
-    (view === "week"
-      ? `Week of ${fmt(weekStart, { month: "short", day: "numeric" })} · ${plural(weekVisits.length, { one: "visit", other: "visits" })} · ${plural(new Set(weekVisits.map((v) => v.person)).size, personLabel)}`
-      : `${longDay} · ${plural(dayVisits.length, { one: "visit", other: "visits" })} · ${onShift} on shift`);
-  const caption = view === "week" ? `Week of ${fmt(weekStart, { month: "short", day: "numeric" })} · by ${groupBy === "people" ? personLabel.one : "client"}` : `${fmt(date, { weekday: "short", month: "short", day: "numeric" })} · by ${groupBy === "people" ? personLabel.one : "client"}`;
+    (view === "week" ? t.weekSummary(fmt(weekStart, { month: "short", day: "numeric" }), weekVisits.length, weekPeople, noun(weekPeople, personLabel)) : t.daySummary(longDay, dayVisits.length, onShift));
+  const byNoun = groupBy === "people" ? personLabel.one : t.clientNoun;
+  const caption = view === "week" ? t.weekCaption(fmt(weekStart, { month: "short", day: "numeric" }), byNoun) : t.dayCaption(fmt(date, { weekday: "short", month: "short", day: "numeric" }), byNoun);
 
   // When the day opens, the timeline scrolls sideways to now (today) or to the first visit, so a narrow board starts
   // where the work is. Once per day and view, not on every tick of the clock.
@@ -402,6 +713,8 @@ export function DispatchBoard({
   const hourMarks = Array.from({ length: dayEnd - dayStart }, (_, i) => dayStart + i);
   const nowMinutes = isToday && now ? minutesOf(now) : null;
   const showNow = nowMinutes !== null && nowMinutes >= dayStart * 60 && nowMinutes <= dayEnd * 60;
+  // The time shows; the words around it are for screen readers.
+  const [nowBefore, nowAfter = ""] = t.now.split("{time}");
   const tone = SUMMARY_TONE[coverage.tone ?? "positive"];
   const SummaryIcon = tone.icon;
 
@@ -414,12 +727,12 @@ export function DispatchBoard({
           </Heading>
           <p className="mt-0.5 text-body leading-5 text-ink-muted tabular-nums">{line}</p>
           <p role="status" className="sr-only">
-            {view === "week" ? `Week of ${fmt(weekStart, { month: "long", day: "numeric" })}` : longDay}
+            {view === "week" ? fillLabel(t.weekOf, { date: fmt(weekStart, { month: "long", day: "numeric" }) }) : longDay}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1">
-            <IconButton aria-label={view === "week" ? "Previous week" : "Previous day"} variant="outline" size="sm" onClick={() => step(-1)}>
+            <IconButton aria-label={view === "week" ? t.previousWeek : t.previousDay} variant="outline" size="sm" onClick={() => step(-1)}>
               <ChevronLeft strokeWidth={1.75} />
             </IconButton>
             <Button
@@ -432,18 +745,18 @@ export function DispatchBoard({
                 setDate(now);
               }}
             >
-              Today
+              {t.today}
             </Button>
-            <IconButton aria-label={view === "week" ? "Next week" : "Next day"} variant="outline" size="sm" onClick={() => step(1)}>
+            <IconButton aria-label={view === "week" ? t.nextWeek : t.nextDay} variant="outline" size="sm" onClick={() => step(1)}>
               <ChevronRight strokeWidth={1.75} />
             </IconButton>
           </div>
           <SegmentedControl
             size="sm"
-            aria-label="Range"
+            aria-label={t.range}
             options={[
-              { value: "day", label: "Day" },
-              { value: "week", label: "Week" },
+              { value: "day", label: t.day },
+              { value: "week", label: t.week },
             ]}
             value={view}
             onValueChange={(v) => {
@@ -453,10 +766,10 @@ export function DispatchBoard({
           />
           <SegmentedControl
             size="sm"
-            aria-label="Group by"
+            aria-label={t.groupBy}
             options={[
               { value: "people", label: capital(personLabel.other) },
-              { value: "clients", label: "Clients" },
+              { value: "clients", label: t.clients },
             ]}
             value={groupBy}
             onValueChange={(v) => {
@@ -467,42 +780,44 @@ export function DispatchBoard({
           />
           {areas && areas.length > 0 && (
             <div className="w-full @md:w-48">
-            <Select
-              size="sm"
-              aria-label="Service area"
-              options={[{ value: "", label: "All service areas", icon: <MapPin /> }, ...areas.map((a) => ({ value: a, label: a, description: plural(areaCounts.get(a) ?? 0, { one: "visit", other: "visits" }), icon: <MapPin /> }))]}
-              value={area}
-              onValueChange={(v) => {
-                setSelected(null);
-                setArea(v);
-              }}
-            />
+              <Select
+                size="sm"
+                aria-label={t.serviceArea}
+                options={[{ value: "", label: t.allAreas, icon: <MapPin /> }, ...areas.map((a) => ({ value: a, label: a, description: t.visits(areaCounts.get(a) ?? 0), icon: <MapPin /> }))]}
+                value={area}
+                onValueChange={(v) => {
+                  setSelected(null);
+                  setArea(v);
+                }}
+                labels={t.select}
+              />
             </div>
           )}
           <div className="w-full @md:w-44">
-          <Input
-            size="sm"
-            type="search"
-            aria-label={`Search ${personLabel.other} and clients`}
-            placeholder="Search"
-            leadingIcon={<Search />}
-            value={query}
-            onValueChange={(v) => {
-              setSelected(null);
-              setQuery(v);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Escape" && query) {
-                e.preventDefault();
-                setQuery("");
-              }
-            }}
-          />
+            <Input
+              size="sm"
+              type="search"
+              aria-label={t.search(personLabel.other)}
+              placeholder={t.searchPlaceholder}
+              leadingIcon={<Search />}
+              value={query}
+              onValueChange={(v) => {
+                setSelected(null);
+                setQuery(v);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && query) {
+                  e.preventDefault();
+                  setQuery("");
+                }
+              }}
+              labels={t.input}
+            />
           </div>
           {action}
           {onVisitCreate && (
             <Button size="sm" leadingIcon={<Plus />} aria-haspopup="dialog" onClick={() => setCreating(true)}>
-              New visit
+              {t.newVisit}
             </Button>
           )}
         </div>
@@ -515,11 +830,11 @@ export function DispatchBoard({
             {caption}
           </SubHeading>
           {view === "day" && (
-            <ul aria-label="Legend" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption leading-4 text-ink-muted">
+            <ul aria-label={t.legend} className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption leading-4 text-ink-muted">
               {STATUS_ORDER.map((s) => (
                 <li key={s} className="flex items-center gap-1.5">
                   <span aria-hidden className={`size-2.5 rounded-micro ${STATUS[s].swatch}`} />
-                  {STATUS[s].label}
+                  {t.statuses[s]}
                 </li>
               ))}
             </ul>
@@ -528,30 +843,31 @@ export function DispatchBoard({
 
         {view === "day" ? (
           <div ref={scroller} className="overflow-x-auto rounded-control bg-panel shadow-hairline [scrollbar-width:thin]">
-            <div role="table" aria-label={`${caption}: visits by time`} className="min-w-[1000px] @3xl:min-w-[1080px]">
+            <div role="table" aria-label={fillLabel(t.dayTable, { caption })} className="min-w-[1000px] @3xl:min-w-[1080px]">
               <div role="row" className="grid h-8 grid-cols-[136px_minmax(0,1fr)] @md:grid-cols-[168px_minmax(0,1fr)] border-b border-line-faint @3xl:grid-cols-[208px_minmax(0,1fr)]">
-                <div role="columnheader" className="sticky left-0 z-30 flex min-w-0 items-center border-r border-line-faint bg-inset px-3.5 text-caption leading-4 text-ink-muted">
-                  <span className="truncate">{groupBy === "people" ? `${capital(personLabel.one)} · hours` : "Client · service"}</span>
+                <div role="columnheader" className="sticky start-0 z-30 flex min-w-0 items-center border-e border-line-faint bg-inset px-3.5 text-caption leading-4 text-ink-muted">
+                  <span className="truncate">{groupBy === "people" ? t.personColumn(personLabel.one) : t.clientServiceColumn}</span>
                 </div>
                 <div role="columnheader" className="relative text-caption leading-4 text-ink-muted">
-                  <span className="sr-only">Time of day</span>
+                  <span className="sr-only">{t.timeOfDay}</span>
                   {/* The now pill takes the place of the hour label it would cover. */}
                   {hourMarks.filter((h) => !showNow || nowMinutes === null || nowMinutes < h * 60 - 25 || nowMinutes > h * 60 + 50).map((h) => (
-                    <span key={h} aria-hidden className="absolute top-1/2 -translate-y-1/2 whitespace-nowrap pl-1.5 tabular-nums" style={{ left: pct(h * 60) }}>
+                    <span key={h} aria-hidden className="absolute top-1/2 -translate-y-1/2 whitespace-nowrap ps-1.5 tabular-nums" style={{ left: pct(h * 60) }}>
                       {hourLabel(h)}
                     </span>
                   ))}
                   {showNow && now && (
                     <span className="absolute top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-mini bg-contrast px-1.5 py-0.5 font-semibold text-on-contrast tabular-nums" style={{ left: pct(nowMinutes!) }}>
-                      <span className="sr-only">Now, </span>
+                      {nowBefore ? <span className="sr-only">{nowBefore}</span> : null}
                       {clock(now)}
+                      {nowAfter ? <span className="sr-only">{nowAfter}</span> : null}
                     </span>
                   )}
                 </div>
               </div>
 
               <div role="row" className="grid h-16 grid-cols-[136px_minmax(0,1fr)] @md:grid-cols-[168px_minmax(0,1fr)] border-b border-line-faint @3xl:grid-cols-[208px_minmax(0,1fr)]">
-                <div role="rowheader" className="sticky left-0 z-30 flex min-w-0 items-center gap-2.5 border-r border-line-faint bg-inset px-3.5">
+                <div role="rowheader" className="sticky start-0 z-30 flex min-w-0 items-center gap-2.5 border-e border-line-faint bg-inset px-3.5">
                   <span className={`hidden size-8 shrink-0 place-items-center rounded-chip @md:grid ${tone.tile}`}>
                     <SummaryIcon aria-hidden size={16} strokeWidth={1.75} />
                   </span>
@@ -568,7 +884,7 @@ export function DispatchBoard({
 
               {rows.map((row) => (
                 <div key={row.key} role="row" className="grid h-14 grid-cols-[136px_minmax(0,1fr)] @md:grid-cols-[168px_minmax(0,1fr)] border-b border-line-faint last:border-b-0 @3xl:grid-cols-[208px_minmax(0,1fr)]">
-                  <div role="rowheader" className="sticky left-0 z-30 flex min-w-0 items-center gap-2.5 border-r border-line-faint bg-inset px-3.5">
+                  <div role="rowheader" className="sticky start-0 z-30 flex min-w-0 items-center gap-2.5 border-e border-line-faint bg-inset px-3.5">
                     {/* On a phone the name needs the room more than the face does. */}
                     <span className="hidden shrink-0 @md:block">
                       {groupBy === "people" ? (
@@ -599,6 +915,7 @@ export function DispatchBoard({
                             previous={groupBy === "people" ? previous : undefined}
                             label={label}
                             time={minutes < 75 ? clock(visit.start) : `${clock(visit.start)} – ${clock(visit.end)}`}
+                            words={words}
                             pct={pct}
                             open={open}
                             flash={flash === visit.id}
@@ -612,26 +929,23 @@ export function DispatchBoard({
               ))}
             </div>
             {!rows.length && (
-              <p className="px-4 py-8 text-center text-body text-ink-muted">
-                No {rowNoun.other} match{q ? ` “${query.trim()}”` : ""}
-                {area ? ` in ${area}` : ""}.
-              </p>
+              <p className="px-4 py-8 text-center text-body text-ink-muted">{t.noRowsMatch(rowNoun.other, q ? query.trim() : "", area)}</p>
             )}
           </div>
         ) : (
           <div className="overflow-x-auto rounded-control bg-panel shadow-hairline [scrollbar-width:thin]">
             <table className="w-full min-w-[860px] border-collapse text-label">
-              <caption className="sr-only">{caption}: hours and visits per day</caption>
+              <caption className="sr-only">{fillLabel(t.weekTable, { caption })}</caption>
               <thead>
                 <tr className="h-8 border-b border-line-faint text-caption leading-4 text-ink-muted">
-                  <th scope="col" className="sticky left-0 z-10 w-[208px] border-r border-line-faint bg-inset px-3.5 text-left font-normal">
-                    {groupBy === "people" ? `${capital(personLabel.one)} · hours` : "Client · hours"}
+                  <th scope="col" className="sticky start-0 z-10 w-[208px] border-e border-line-faint bg-inset px-3.5 text-start font-normal">
+                    {groupBy === "people" ? t.personColumn(personLabel.one) : t.clientHoursColumn}
                   </th>
                   {weekDays.map((d) => {
                     const today = now ? sameDay(d, now) : false;
                     return (
-                      <th key={+d} scope="col" className={`px-2 text-left font-normal tabular-nums ${today ? "font-medium text-ink" : ""}`} aria-current={today ? "date" : undefined}>
-                        {`${fmt(d, { weekday: "short" })} ${d.getDate()}`}
+                      <th key={+d} scope="col" className={`px-2 text-start font-normal tabular-nums ${today ? "font-medium text-ink" : ""}`} aria-current={today ? "date" : undefined}>
+                        {fmt(d, { weekday: "short" })} {num(d.getDate())}
                       </th>
                     );
                   })}
@@ -640,7 +954,7 @@ export function DispatchBoard({
               <tbody>
                 {weekRows.map((row) => (
                   <tr key={row.key} className="h-14 border-b border-line-faint last:border-b-0">
-                    <th scope="row" className="sticky left-0 z-10 border-r border-line-faint bg-inset px-3.5 text-left font-normal">
+                    <th scope="row" className="sticky start-0 z-10 border-e border-line-faint bg-inset px-3.5 text-start font-normal">
                       <span className="flex items-center gap-2.5">
                         <Avatar name={row.title} src={row.src} size="sm" shape={groupBy === "people" ? "circle" : "square"} className="shrink-0" aria-hidden />
                         <span className="min-w-0">
@@ -661,19 +975,19 @@ export function DispatchBoard({
                                 setDate(d);
                                 setView("day");
                               }}
-                              aria-label={`${row.title}, ${fmt(d, { weekday: "long", month: "long", day: "numeric" })}: ${day.hours.toFixed(1)} hours, ${plural(day.visits, { one: "visit", other: "visits" })}. Open the day.`}
-                              className={`flex h-11 w-full cursor-pointer flex-col justify-center gap-1.5 rounded-control-xs px-2 text-left transition-colors hover:bg-tint ${focusRing}`}
+                              aria-label={t.openDay(row.title, fmt(d, { weekday: "long", month: "long", day: "numeric" }), tenths(day.hours), day.visits)}
+                              className={`flex h-11 w-full cursor-pointer flex-col justify-center gap-1.5 rounded-control-xs px-2 text-start transition-colors hover:bg-tint ${focusRing}`}
                             >
                               <span className="flex items-baseline justify-between gap-2">
-                                <span className="text-label font-medium leading-4 text-ink tabular-nums">{day.hours.toFixed(1)} h</span>
-                                <span className="text-caption leading-4 text-ink-muted tabular-nums">{day.visits}</span>
+                                <span className="text-label font-medium leading-4 text-ink tabular-nums">{fillLabel(t.hours, { hours: tenths(day.hours) })}</span>
+                                <span className="text-caption leading-4 text-ink-muted tabular-nums">{num(day.visits)}</span>
                               </span>
                               <span aria-hidden className="h-1 overflow-hidden rounded-full bg-rail">
                                 <span className="block h-full rounded-full bg-ink-faint" style={{ width: `${Math.min(100, (day.hours / busiest) * 100)}%` }} />
                               </span>
                             </button>
                           ) : (
-                            <span className="block px-2 text-caption text-ink-faint">Off</span>
+                            <span className="block px-2 text-caption text-ink-faint">{t.off}</span>
                           )}
                         </td>
                       );
@@ -682,24 +996,24 @@ export function DispatchBoard({
                 ))}
               </tbody>
             </table>
-            {!weekRows.length && <p className="px-4 py-8 text-center text-body text-ink-muted">No visits this week{q || area ? " match the filters" : ""}.</p>}
+            {!weekRows.length && <p className="px-4 py-8 text-center text-body text-ink-muted">{q || area ? t.noVisitsWeekFiltered : t.noVisitsWeek}</p>}
           </div>
         )}
 
         <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-6 gap-y-1 px-2.5 py-1.5 text-caption leading-4 text-ink-muted">
           {view === "day" ? (
             <span className="flex items-center gap-2 tabular-nums">
-              {rows.length ? `Showing ${rows.length} of ${plural(ordered.length, rowNoun)}` : null}
+              {rows.length ? t.showing(rows.length, ordered.length, noun(ordered.length, rowNoun)) : null}
               {(ordered.length > rows.length || showAll) && !q && !area && (
                 <Button variant="ghost" size="xs" onClick={() => setShowAll((v) => !v)}>
-                  {showAll ? "Show fewer" : "Show all"}
+                  {showAll ? t.showFewer : t.showAll}
                 </Button>
               )}
             </span>
           ) : (
-            <span className="tabular-nums">{plural(weekRows.length, rowNoun)} this week</span>
+            <span className="tabular-nums">{t.rowsThisWeek(weekRows.length, noun(weekRows.length, rowNoun))}</span>
           )}
-          <span>{view === "day" ? "Dotted links are travel time between visits" : "Select a day to open it"}</span>
+          <span>{view === "day" ? t.travelHint : t.weekHint}</span>
         </div>
       </div>
 
@@ -711,6 +1025,7 @@ export function DispatchBoard({
           anchor={selected.anchor}
           headingLevel={headingLevel}
           personLabel={personLabel}
+          words={words}
           onClose={() => setSelected(null)}
           onOpen={onVisitOpen}
           onMessage={onMessage}
@@ -727,6 +1042,7 @@ export function DispatchBoard({
           dayEnd={dayEnd}
           people={people.filter((p) => !offToday.has(p.id))}
           personLabel={personLabel}
+          words={words}
           visits={dayVisits}
           services={services}
           onCreate={(draft) => {
@@ -751,7 +1067,7 @@ function Track({ marks, pct, now }: { marks: number[]; pct: (minutes: number) =>
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       {marks.slice(1).map((h) => (
-        <span key={h} className="absolute inset-y-0 border-l border-dashed border-line-soft" style={{ left: pct(h * 60) }} />
+        <span key={h} className="absolute inset-y-0 border-s border-dashed border-line-soft" style={{ left: pct(h * 60) }} />
       ))}
       {now !== null && <span className="absolute inset-y-0 z-20 w-px -translate-x-1/2 bg-ink" style={{ left: pct(now) }} />}
     </div>
@@ -776,6 +1092,7 @@ function VisitBlock({
   open,
   flash,
   onToggle,
+  words,
 }: {
   visit: DispatchBoardVisit;
   previous?: DispatchBoardVisit;
@@ -785,7 +1102,9 @@ function VisitBlock({
   open: boolean;
   flash: boolean;
   onToggle: (anchor: HTMLElement) => void;
+  words: Words;
 }) {
+  const { t, clockFull } = words;
   const s = STATUS[visit.status];
   return (
     <>
@@ -796,7 +1115,7 @@ function VisitBlock({
           style={{ left: pct(minutesOf(previous.end)), width: `calc(${pct(minutesOf(visit.start))} - ${pct(minutesOf(previous.end))})` }}
         >
           <span className="absolute inset-x-1.5 top-1/2 border-t-[1.5px] border-dotted border-line" />
-          <span className="relative bg-panel px-1 text-caption leading-4 text-ink-muted tabular-nums">{visit.travel}m</span>
+          <span className="relative bg-panel px-1 text-caption leading-4 text-ink-muted tabular-nums">{fillLabel(t.travel, { minutes: formatNumber(visit.travel, words.locale) })}</span>
         </span>
       ) : null}
       <button
@@ -804,9 +1123,9 @@ function VisitBlock({
         data-visit={visit.id}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`${visit.client}, ${clockFull(visit.start)} to ${clockFull(visit.end)}, ${s.label}`}
+        aria-label={fillLabel(t.visit, { client: visit.client, start: clockFull(visit.start), end: clockFull(visit.end), status: t.statuses[visit.status] })}
         onClick={(e) => onToggle(e.currentTarget)}
-        className={`absolute inset-y-2 z-10 flex min-w-0 cursor-pointer flex-col justify-center overflow-hidden rounded-chip px-2 text-left transition-[box-shadow,translate] duration-150 hover:-translate-y-px hover:shadow-resting motion-reduce:transition-none ${s.block} ${
+        className={`absolute inset-y-2 z-10 flex min-w-0 cursor-pointer flex-col justify-center overflow-hidden rounded-chip px-2 text-start transition-[box-shadow,translate] duration-150 hover:-translate-y-px hover:shadow-resting motion-reduce:transition-none ${s.block} ${
           open ? "z-20 shadow-floating outline-2 outline-offset-1 outline-signal" : ""
         } ${flash ? "outline-2 outline-offset-1 outline-positive" : ""} ${focusRing}`}
         style={{ left: `calc(${pct(minutesOf(visit.start))} + 2px)`, width: `calc(${pct(minutesOf(visit.end))} - ${pct(minutesOf(visit.start))} - 4px)` }}
@@ -831,6 +1150,7 @@ function VisitCard({
   anchor,
   headingLevel,
   personLabel,
+  words,
   onClose,
   onOpen,
   onMessage,
@@ -840,6 +1160,7 @@ function VisitCard({
   anchor: HTMLElement;
   headingLevel: HeadingLevel;
   personLabel: { one: string; other: string };
+  words: Words;
   onClose: () => void;
   onOpen?: (visit: DispatchBoardVisit) => void;
   onMessage?: (visit: DispatchBoardVisit, text: string) => void;
@@ -850,7 +1171,8 @@ function VisitCard({
   const [composing, setComposing] = useState(false);
   const [draft, setDraft] = useState("");
   const [sent, setSent] = useState<string | null>(null);
-  const first = person?.name.split(" ")[0] ?? "them";
+  const { t, clockFull } = words;
+  const first = person?.name.split(" ")[0] ?? t.them;
   const { refs, floatingStyles, context } = useFloating({
     open: true,
     onOpenChange: (open, event, reason) => {
@@ -864,7 +1186,7 @@ function VisitCard({
   });
   const { getFloatingProps } = useInteractions([
     // A press on the visit that opened it toggles it shut through that visit's own click.
-    useDismiss(context, { outsidePress: (event) => !anchor.contains(event.target as Node) }),
+    useLayerDismiss(context, { outsidePress: (event) => !anchor.contains(event.target as Node) }),
     useRole(context, { role: "dialog" }),
   ]);
   const host = useLayerHost(anchor, true);
@@ -881,25 +1203,25 @@ function VisitCard({
     setComposing(false);
   };
   const facts: [string, ReactNode][] = [
-    ["Time", `${clockFull(visit.start)} to ${clockFull(visit.end)}`],
+    [t.time, fillLabel(t.timeSpan, { start: clockFull(visit.start), end: clockFull(visit.end) })],
     [
       capital(personLabel.one),
       <span key="p" className="flex items-center justify-end gap-1.5">
         {person && <Avatar name={person.name} src={person.src} size="xs" aria-hidden />}
-        {person?.name ?? "Unassigned"}
+        {person?.name ?? t.unassigned}
       </span>,
     ],
     [
-      "Check-in",
+      t.checkIn,
       <span key="c" className="flex items-center justify-end gap-1.5">
         {visit.verified && <Check aria-hidden size={14} strokeWidth={2.25} className="text-positive-ink" />}
-        {visit.checkIn ?? "Not yet due"}
+        {visit.checkIn ?? t.notYetDue}
       </span>,
     ],
   ];
   if (visit.note)
     facts.push([
-      "Note",
+      t.note,
       <span key="n" className="flex items-center justify-end gap-1.5">
         <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-caution" />
         {visit.note}
@@ -924,13 +1246,13 @@ function VisitCard({
                 </CardHeading>
                 <p className="truncate text-label leading-5 text-ink-muted">{[visit.service, visit.area].filter(Boolean).join(" · ")}</p>
               </div>
-              <IconButton aria-label="Close" variant="ghost" size="xs" onClick={onClose}>
+              <IconButton aria-label={t.close} variant="ghost" size="xs" onClick={onClose}>
                 <X strokeWidth={1.5} />
               </IconButton>
             </div>
             <div className="mt-2">
               <Badge tone={s.tone} dot>
-                {s.label}
+                {t.statuses[visit.status]}
               </Badge>
             </div>
 
@@ -938,7 +1260,7 @@ function VisitCard({
               {facts.map(([term, value]) => (
                 <div key={term} className="flex min-h-9 items-center justify-between gap-3 border-b border-line-faint py-1.5 text-label leading-5 last:border-b-0">
                   <dt className="shrink-0 text-ink-muted">{term}</dt>
-                  <dd className="min-w-0 text-right font-medium text-ink">{value}</dd>
+                  <dd className="min-w-0 text-end font-medium text-ink">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -946,13 +1268,14 @@ function VisitCard({
             {composing && onMessage ? (
               <form className="mt-3 flex flex-col gap-2" onSubmit={send}>
                 <Textarea
-                  aria-label={`Message to ${person?.name ?? `the ${personLabel.one}`}`}
+                  aria-label={person ? fillLabel(t.messageTo, { name: person.name }) : fillLabel(t.messageToRole, { person: personLabel.one })}
                   autoFocus
                   minRows={2}
                   maxRows={5}
                   value={draft}
                   onValueChange={setDraft}
-                  placeholder={`Message ${first} about ${short(visit.client)}`}
+                  placeholder={fillLabel(t.messagePlaceholder, { name: first, client: short(visit.client) })}
+                  labels={t.textarea}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) send();
                     if (e.key === "Escape") {
@@ -962,13 +1285,13 @@ function VisitCard({
                   }}
                 />
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-caption text-ink-muted">⌘ Enter to send</span>
+                  <span className="text-caption text-ink-muted">{t.sendHint}</span>
                   <span className="flex gap-2">
                     <Button variant="ghost" size="sm" onClick={() => setComposing(false)}>
-                      Cancel
+                      {t.cancel}
                     </Button>
                     <Button type="submit" size="sm" leadingIcon={<Send />} disabled={!draft.trim()}>
-                      Send
+                      {t.send}
                     </Button>
                   </span>
                 </div>
@@ -978,19 +1301,19 @@ function VisitCard({
                 <div className="mt-3 flex gap-2">
                   {onOpen && (
                     <Button size="sm" className="flex-1" trailingIcon={<ChevronRight />} onClick={() => onOpen(visit)}>
-                      Open visit
+                      {t.openVisit}
                     </Button>
                   )}
                   {onMessage && (
                     <Button variant="secondary" size="sm" className={onOpen ? "" : "flex-1"} leadingIcon={<MessageCircle />} onClick={() => setComposing(true)}>
-                      Message
+                      {t.message}
                     </Button>
                   )}
                 </div>
               )
             )}
             <p role="status" className={sent ? "mt-2 truncate text-caption leading-4 text-ink-muted" : "sr-only"}>
-              {sent ? `Sent to ${first} · “${sent}”` : ""}
+              {sent ? fillLabel(t.sent, { name: first, message: sent }) : ""}
             </p>
           </motion.div>
         </div>
@@ -1012,6 +1335,7 @@ function NewVisitDialog({
   dayEnd,
   people,
   personLabel,
+  words,
   visits,
   services,
   onCreate,
@@ -1024,10 +1348,12 @@ function NewVisitDialog({
   dayEnd: number;
   people: DispatchBoardPerson[];
   personLabel: { one: string; other: string };
+  words: Words;
   visits: DispatchBoardVisit[];
   services?: string[];
   onCreate: (draft: DispatchBoardDraft) => void;
 }) {
+  const { t, locale, clock, clockFull, hourLabel } = words;
   const formId = useId();
   const [client, setClient] = useState("");
   const [service, setService] = useState(services?.[0] ?? "");
@@ -1061,8 +1387,14 @@ function NewVisitDialog({
   const late = to ? minutesOf(to) > dayEnd * 60 || !sameDay(to, date) : false;
   const name = client.trim();
   const errors = {
-    client: !name ? "Enter the client's name." : undefined,
-    start: !from ? "Pick a start time." : clash ? `Overlaps ${short(clash.client)} (${clock(clash.start)} – ${clock(clash.end)}). Pick another time or ${personLabel.one}.` : late ? `Ends after ${hourLabel(dayEnd)}. Pick an earlier time.` : undefined,
+    client: !name ? t.clientRequired : undefined,
+    start: !from
+      ? t.startRequired
+      : clash
+        ? fillLabel(t.overlaps, { client: short(clash.client), start: clock(clash.start), end: clock(clash.end), person: personLabel.one })
+        : late
+          ? fillLabel(t.endsLate, { time: hourLabel(dayEnd) })
+          : undefined,
   };
   const valid = !errors.client && !errors.start;
 
@@ -1078,25 +1410,27 @@ function NewVisitDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title="New visit"
-      description={`Adds a confirmed visit on ${fmt(date, { weekday: "long", month: "long", day: "numeric" })}.`}
+      title={t.newVisit}
+      description={fillLabel(t.newVisitDescription, { date: formatDate(date, locale, { weekday: "long", month: "long", day: "numeric" }) })}
+      labels={t.dialog}
       footer={({ close }) => (
         <>
           <Button variant="secondary" onClick={close}>
-            Cancel
+            {t.cancel}
           </Button>
           <Button type="submit" form={formId}>
-            Add visit
+            {t.addVisit}
           </Button>
         </>
       )}
     >
       <form id={formId} noValidate onSubmit={submit} className="grid gap-4 pb-1">
-        <Input label="Client" placeholder="e.g. Walter Pruitt" value={client} onValueChange={setClient} error={tried ? errors.client : undefined} required />
+        <Input label={t.client} placeholder={t.clientPlaceholder} value={client} onValueChange={setClient} error={tried ? errors.client : undefined} required labels={t.input} />
         <div className="grid gap-3 sm:grid-cols-2">
-          {services && services.length > 0 && <Select label="Service" options={services.map((s) => ({ value: s, label: s }))} value={service} onValueChange={setService} />}
+          {services && services.length > 0 && <Select label={t.service} options={services.map((s) => ({ value: s, label: s }))} value={service} onValueChange={setService} labels={t.select} />}
           <Select
             label={capital(personLabel.one)}
+            labels={t.select}
             options={people.map((p) => ({ value: p.id, label: p.name, description: [p.role, p.area].filter(Boolean).join(" · ") || undefined }))}
             value={person}
             onValueChange={(v) => {
@@ -1105,18 +1439,19 @@ function NewVisitDialog({
             }}
           />
           <TimePicker
-            label="Starts"
+            label={t.starts}
             step={30}
-            hourCycle={12}
+            locale={locale}
+            labels={t.timePicker}
             min={`${String(dayStart).padStart(2, "0")}:00`}
             max={hhmm(new Date(2000, 0, 1, dayEnd, -minutes))}
             isTimeDisabled={(t) => !!workClash(theirs, atTime(date, t), new Date(+atTime(date, t) + minutes * 60_000))}
             value={start}
             onValueChange={setStart}
             error={tried ? errors.start : undefined}
-            hint={!tried || !errors.start ? (from && to ? `${clockFull(from)} to ${clockFull(to)}${clash ? " · overlaps a visit" : ""}` : "Booked times are greyed out") : undefined}
+            hint={!tried || !errors.start ? (from && to ? fillLabel(clash ? t.overlapsHint : t.timeSpan, { start: clockFull(from), end: clockFull(to) }) : t.bookedHint) : undefined}
           />
-          <Select label="Length" options={LENGTHS.map((m) => ({ value: String(m), label: lengthLabel(m) }))} value={length} onValueChange={setLength} />
+          <Select label={t.length} options={LENGTHS.map((m) => ({ value: String(m), label: t.lengthOption(m) }))} value={length} onValueChange={setLength} labels={t.select} />
         </div>
       </form>
     </Dialog>

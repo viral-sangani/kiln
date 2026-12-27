@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from beUI (MIT)
 A follow toggle that confirms with a check, reads Following, and offers Unfollow on hover.
 
 ```tsx
-import { FollowButton } from "@kiln/ui/glass";
+import { FollowButton } from "@kilnui/react/glass";
 ```
 
 Search words: subscribe button, follow toggle, connect, add friend, unfollow, social profile.
@@ -13,16 +13,16 @@ Search words: subscribe button, follow toggle, connect, add friend, unfollow, so
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Avatar, FollowButton } from "@kiln/ui/glass";
+import { Avatar, FollowButton } from "@kilnui/react/glass";
 import { useState } from "react";
 
-// ─── Follow button ──────────────────────────────────────────────────────────────────────────────
 const PEOPLE = [
-  { id: "p1", name: "Maya Okafor", role: "Design lead at Fernway" },
-  { id: "p2", name: "Tomás Reyes", role: "Writes about pricing" },
+  { id: "p1", name: "Kemi Adeyemi", role: "West African home cooking · 84 recipes" },
+  { id: "p2", name: "Theo Lindqvist", role: "Swedish baking, mostly buns · 41 recipes" },
+  { id: "p3", name: "Hana Sato", role: "Weeknight Japanese · 62 recipes" },
 ];
 
 export default function FollowButtonDemo() {
@@ -86,4 +86,4 @@ export interface FollowButtonProps extends NativeButton {
 export type FollowButtonSize = "sm" | "md" | "lg";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/follow-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/follow-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/follow-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/follow-button.tsx`.

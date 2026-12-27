@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from beUI (MIT)
 A folder whose files fan out on hover and fly into an overlay showing them all when pressed.
 
 ```tsx
-import { ProjectFolder } from "@kiln/ui/glass";
+import { ProjectFolder } from "@kilnui/react/glass";
 ```
 
 Search words: folder, files, file preview, directory, project card, stack.
@@ -13,8 +13,8 @@ Search words: folder, files, file preview, directory, project card, stack.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { ProjectFolder, type ProjectFolderPreview } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { ProjectFolder, type ProjectFolderPreview } from "@kilnui/react/glass";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */
 function landscape(sky: number, land: number, width = 1200, height = 800, grey = false) {
@@ -82,8 +82,10 @@ export interface ProjectFolderProps extends NativeButton {
   defaultExpanded?: boolean;
   /** Called when the overlay opens or closes, e.g. to load full-size files. */
   onExpandedChange?: (expanded: boolean) => void;
-  /** Names the overlay's close button, e.g. "Close Brand refresh". Defaults to "Close" and the title. */
+  /** Names the overlay's close button, e.g. "Close Brand refresh". Defaults to `labels.close`. */
   closeLabel?: string;
+  /** Every word the folder writes itself, e.g. `{ close: "Fermer {title}", count: "{count} {noun}" }`. */
+  labels?: Partial<ProjectFolderLabels>;
   /** The folder's <button>. */
   ref?: Ref<HTMLButtonElement>;
 }
@@ -98,6 +100,14 @@ export interface ProjectFolderPreview {
   /** What the card shows, e.g. an <img> with alt text, or a file thumbnail. */
   content: ReactNode;
 }
+
+/** Every word ProjectFolder writes itself. `{name}` slots are filled in. */
+export interface ProjectFolderLabels {
+  /** "Close {title}": the overlay's close button. */
+  close: string;
+  /** "{count} {noun}": the count under the folder, with `itemLabel` or its plural. */
+  count: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/project-folder.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/project-folder` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/project-folder. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/project-folder.tsx`.

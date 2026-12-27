@@ -16,6 +16,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Comp
 import { AnimatePresence, motion, useInView } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export interface TreemapItem {
   /** Unique among its siblings, used in the zoom path. Defaults to the label. */
@@ -28,6 +29,35 @@ export interface TreemapItem {
   children?: TreemapItem[];
 }
 
+/** Every word Treemap writes or reads out. `{percent}`, `{count}` and the rest are filled in. */
+export const treemapLabels = {
+  /** The chart's name when it has no `title` or `label`. */
+  chart: "Treemap",
+  /** Shown in place of the tiles when there is nothing to draw. */
+  empty: "No data yet",
+  /** The first breadcrumb, naming the whole. */
+  root: "All",
+  /** A tile's share of the level it sits in. */
+  share: "{percent} of {whole}",
+  /** How many tiles a level or a tile holds: one, then several. */
+  item: "{count} item",
+  items: "{count} items",
+  /** After a tile's share, when it holds others. */
+  inside: "{items} inside",
+  /** Names the breadcrumb trail. */
+  path: "{name} path",
+  /** Read once a tile has focus. */
+  hint: "Arrow keys move between tiles.",
+  /** Added to the hint when tiles hold others. */
+  drillHint: "Enter zooms into a tile that holds others, Escape zooms out.",
+  /** Heads the data table's columns. */
+  itemColumn: "Item",
+  valueColumn: "Value",
+  shareColumn: "Share",
+};
+
+export type TreemapLabels = typeof treemapLabels;
+
 export interface TreemapProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** The top-level items. */
   items: TreemapItem[];
@@ -37,8 +67,6 @@ export interface TreemapProps extends Omit<ComponentProps<"div">, "children" | "
   title?: string;
   /** Under the title, e.g. "Fiscal year 2026". */
   description?: string;
-  /** The first breadcrumb, naming the whole (default "All"). */
-  rootLabel?: string;
   /** Formats sizes, e.g. "$1.2M". */
   format?: (value: number) => string;
   /** Tile area height in px (default 320). The width follows the container. */
@@ -49,8 +77,8 @@ export interface TreemapProps extends Omit<ComponentProps<"div">, "children" | "
   zoom?: string[];
   defaultZoom?: string[];
   onZoomChange?: (path: string[]) => void;
-  /** Shown when there is nothing to draw (default "No data yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ root: "All rivers" }`. */
+  labels?: Partial<TreemapLabels>;
   /** Locale for the default number and percent formats, e.g. "de-DE" (default "en-US"). */
   locale?: string;
 }
@@ -133,7 +161,9 @@ function squarify(nodes: Node[], rect: Rect) {
 /** A rough width for a line of text at the label sizes, so a tile shows a value whole or not at all. */
 const textWidth = (text: string, perChar: number) => text.length * perChar;
 const textFits = (text: string, width: number, perChar: number, padding = 16) => textWidth(text, perChar) + padding <= width;
-const shrink = (r: Rect, by: number): Rect => ({ x: r.x + by / 2, y: r.y + by / 2, w: Math.max(0, r.w - by), h: Math.max(0, r.h - by) });
+const r2 = (v: number) => Math.round(v * 100) / 100;
+/** Inset by `by`, rounded to 0.01 px so a page built on a server writes the same numbers as the browser. */
+const shrink = (r: Rect, by: number): Rect => ({ x: r2(r.x + by / 2), y: r2(r.y + by / 2), w: r2(Math.max(0, r.w - by)), h: r2(Math.max(0, r.h - by)) });
 
 function useWidth(fallback: number) {
   const ref = useRef<HTMLDivElement>(null);
@@ -155,14 +185,13 @@ export function Treemap({
   label,
   title,
   description,
-  rootLabel = "All",
   format,
   height = 320,
   drill = true,
   zoom: zoomProp,
   defaultZoom = [],
   onZoomChange,
-  emptyLabel = "No data yet",
+  labels,
   locale = "en-US",
   className = "",
   ...rest
@@ -174,7 +203,11 @@ export function Treemap({
   const shown = inView || reduce;
   const fmt = format ?? ((v: number) => v.toLocaleString(locale));
   const percent = useMemo(() => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }), [locale]);
-  const name = label ?? title ?? "Treemap";
+  const text = { ...treemapLabels, ...labels };
+  const rootLabel = text.root;
+  const plural = useMemo(() => new Intl.PluralRules(locale), [locale]);
+  const itemsText = (count: number) => fillLabel(plural.select(count) === "one" ? text.item : text.items, { count: count.toLocaleString(locale) });
+  const name = label ?? title ?? text.chart;
 
   const roots = useMemo(() => build(items, [], [], null), [items]);
   const rootValue = roots.reduce((a, n) => a + n.value, 0);
@@ -209,7 +242,7 @@ export function Treemap({
     const node = byKey.get(path.join("/"));
     const now = node ?? null;
     const kids = now ? now.children : roots;
-    setAnnounce(`${now ? now.names.join(", ") : rootLabel}: ${fmt(now ? now.value : rootValue)}, ${kids.length} ${kids.length === 1 ? "item" : "items"}`);
+    setAnnounce(`${now ? now.names.join(", ") : rootLabel}: ${fmt(now ? now.value : rootValue)}, ${itemsText(kids.length)}`);
   };
 
   // Layout: the current level fills the stage; a branch with room holds its children under a header.
@@ -221,7 +254,7 @@ export function Treemap({
     return squarify(node.children, { x: PAD, y: HEADER, w: r.w - PAD * 2, h: r.h - HEADER - PAD });
   };
   const siblingsMax = Math.max(1, ...level.map((n) => n.value));
-  const fill = (node: Node, peak: number) => `color-mix(in oklab, ${PALETTE[node.hue % PALETTE.length]} ${Math.round(14 + 26 * clamp(node.value / peak, 0, 1))}%, var(--kiln-inset))`;
+  const fill = (node: Node, peak: number) => `color-mix(in oklab, ${PALETTE[node.hue % PALETTE.length]} ${Math.round(12 + 20 * clamp(node.value / peak, 0, 1))}%, var(--kiln-inset))`;
   const share = (node: Node) => {
     const parent = node.path.length > 1 ? byKey.get(node.path.slice(0, -1).join("/")) : null;
     const of = parent ? parent.value : rootValue;
@@ -229,7 +262,7 @@ export function Treemap({
   };
   const describe = (node: Node) => {
     const s = share(node);
-    return `${node.label}: ${fmt(node.value)}, ${percent.format(s.pct)} of ${s.of}${node.children.length ? `, ${node.children.length} ${node.children.length === 1 ? "item" : "items"} inside` : ""}`;
+    return `${node.label}: ${fmt(node.value)}, ${fillLabel(text.share, { percent: percent.format(s.pct), whole: s.of })}${node.children.length ? `, ${fillLabel(text.inside, { items: itemsText(node.children.length) })}` : ""}`;
   };
 
   // Hover and focus: one tile (or a tile inside a branch) shows its detail.
@@ -334,10 +367,10 @@ export function Treemap({
         </div>
       )}
       {nested && drill && (
-        <nav aria-label={`${name} path`} className="flex min-w-0 items-center justify-between gap-3">
+        <nav aria-label={fillLabel(text.path, { name })} className="flex min-w-0 items-center justify-between gap-3">
           <ol className="flex min-w-0 flex-wrap items-center gap-x-1 text-label leading-5">
             {[null, ...trail].map((node, i, list) => {
-              const text = node ? node.label : rootLabel;
+              const crumb = node ? node.label : rootLabel;
               const current = i === list.length - 1;
               return (
                 <li key={node?.key ?? ""} className="flex min-w-0 items-center gap-x-1">
@@ -348,7 +381,7 @@ export function Treemap({
                   )}
                   {current ? (
                     <span aria-current="location" className="truncate px-1 font-medium text-ink">
-                      {text}
+                      {crumb}
                     </span>
                   ) : (
                     <button
@@ -361,7 +394,7 @@ export function Treemap({
                       }}
                       className="inline-flex h-7 items-center truncate rounded-control-xs px-1.5 text-ink-muted transition-colors hover:bg-tint hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-signal"
                     >
-                      {text}
+                      {crumb}
                     </button>
                   )}
                 </li>
@@ -379,7 +412,7 @@ export function Treemap({
         onPointerLeave={() => setHover(null)}
       >
         {empty ? (
-          <p className="grid h-full place-items-center rounded-nested bg-inset text-label leading-5 text-ink-muted">{emptyLabel}</p>
+          <p className="grid h-full place-items-center rounded-nested bg-inset text-label leading-5 text-ink-muted">{text.empty}</p>
         ) : (
           <AnimatePresence initial={false} mode="popLayout">
             <motion.div
@@ -485,7 +518,7 @@ export function Treemap({
                 <span className="font-medium tabular-nums text-on-contrast">{fmt(activeNode.value)}</span>
               </p>
               <p className="text-caption leading-4 text-[color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparent)] tabular-nums">
-                {percent.format(share(activeNode).pct)} of {share(activeNode).of}
+                {fillLabel(text.share, { percent: percent.format(share(activeNode).pct), whole: share(activeNode).of })}
               </p>
             </motion.div>
           )}
@@ -495,7 +528,7 @@ export function Treemap({
       {!empty && (
         <>
           <p id={`${uid}-hint`} className="sr-only">
-            {`Arrow keys move between tiles.${drill && nested ? " Enter zooms into a tile that holds others, Escape zooms out." : ""}`}
+            {drill && nested ? `${text.hint} ${text.drillHint}` : text.hint}
           </p>
           <p role="status" className="sr-only">
             {announce}
@@ -506,9 +539,9 @@ export function Treemap({
               <caption>{name}</caption>
               <thead>
                 <tr>
-                  <th scope="col">Item</th>
-                  <th scope="col">Value</th>
-                  <th scope="col">Share</th>
+                  <th scope="col">{text.itemColumn}</th>
+                  <th scope="col">{text.valueColumn}</th>
+                  <th scope="col">{text.shareColumn}</th>
                 </tr>
               </thead>
               <tbody>
@@ -516,7 +549,7 @@ export function Treemap({
                   <tr key={node.key}>
                     <th scope="row">{node.names.join(" / ")}</th>
                     <td>{fmt(node.value)}</td>
-                    <td>{`${percent.format(share(node).pct)} of ${share(node).of}`}</td>
+                    <td>{fillLabel(text.share, { percent: percent.format(share(node).pct), whole: share(node).of })}</td>
                   </tr>
                 ))}
               </tbody>

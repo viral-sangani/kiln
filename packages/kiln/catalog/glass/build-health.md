@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · original Kiln work
 How often CI goes green on the first try, as a week of daily columns against a target, with re-runs and median run time.
 
 ```tsx
-import { BuildHealth } from "@kiln/ui/glass/blocks";
+import { BuildHealth } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: CI, pipeline, pass rate, flaky builds, build times, devops dashboard.
@@ -13,8 +13,8 @@ Search words: CI, pipeline, pass rate, flaky builds, build times, devops dashboa
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { BuildHealth } from "@kiln/ui/glass/blocks";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { BuildHealth } from "@kilnui/react/glass/blocks";
 
 export default function BuildHealthExample() {
   return (
@@ -44,10 +44,10 @@ export default function BuildHealthExample() {
 
 ### BuildHealth
 
-`BuildHealth(props: BuildHealthProps)`. Defaults: `title = "Build health"`, `headingLevel = 2`, `className = ""`.
+`BuildHealth(props: BuildHealthProps)`. Defaults: `title = "Build health"`, `headingLevel = 2`, `locale = "en-US"`, `className = ""`.
 
 ```ts
-export interface BuildHealthProps {
+export interface BuildHealthProps extends Omit<ComponentProps<"section">, "action" | "target" | "title">, PanelStateProps {
   /** Oldest first, usually seven. */
   days: BuildDay[];
   /** The goal for the first-try rate, 0 to 1. Drawn as a dashed line. */
@@ -65,7 +65,10 @@ export interface BuildHealthProps {
   title?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
-  className?: string;
+  /** BCP 47 locale for the numbers it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** Replaces the words the card writes itself, e.g. `{ reruns: "Wiederholungen" }`. */
+  labels?: Partial<BuildHealthLabels>;
 }
 ```
 
@@ -80,6 +83,30 @@ export interface BuildDay {
   /** Runs that day. Weights the week's rate when given. */
   runs?: number;
 }
+
+/** Every word the card writes itself, for translation. */
+export interface BuildHealthLabels {
+  /** Under the week's rate: "green on the first try this week". */
+  rateCaption: string;
+  /** The badge when the week meets the target: "On target ({target})". */
+  onTarget: string;
+  /** The badge when it falls short: "{points} pts under {target}". */
+  underTarget: string;
+  /** Names the columns: "First-try green rate by day". */
+  byDay: string;
+  /** What screen readers hear for a column: "Mon: 92%, under target, 38 runs". `runs` is undefined when not given. */
+  day: (day: string, rate: string, under: boolean, runs: number | undefined) => string;
+  /** A column's tooltip: "{day}: {rate}". */
+  dayTitle: string;
+  /** The first figure underneath: "Re-runs". */
+  reruns: string;
+  /** The second figure underneath: "Median run time". */
+  medianRunTime: string;
+  /** After each figure's change: "vs last week". */
+  versusLastWeek: string;
+  /** Writes a run time: 402 → "6m 42s". */
+  duration: (seconds: number) => string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/build-health.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/build-health` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/build-health. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/build-health.tsx`.

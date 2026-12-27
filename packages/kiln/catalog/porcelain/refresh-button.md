@@ -2,10 +2,10 @@
 
 Porcelain theme · Actions · component · ported from beUI (MIT)
 
-A refresh button whose arrows wind up, spin while the reload runs and coast to a stop on Updated.
+Reloads data on demand: the arrows spin while it loads and it says Updated.
 
 ```tsx
-import { RefreshButton } from "@kiln/ui/porcelain";
+import { RefreshButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: reload button, sync button, refetch, spinner button, update data, retry.
@@ -15,29 +15,45 @@ Search words: reload button, sync button, refetch, spinner button, update data, 
 ```tsx
 "use client";
 
-import { RefreshButton } from "@kiln/ui/porcelain";
+import { RefreshButton } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // Stands in for a network call in these examples.
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-// ─── Refresh button ─────────────────────────────────────────────────────────────────────────────
+const ROUNDS = [
+  ["Blood oranges", "Purple sprouting broccoli", "Forced rhubarb"],
+  ["Wild garlic", "Jersey Royals", "Forced rhubarb"],
+];
+
 export default function RefreshButtonDemo() {
+  const [round, setRound] = useState(0);
   const [updated, setUpdated] = useState("Updated 12 minutes ago");
   return (
-    <div className="flex w-full max-w-xs items-center justify-between gap-3 rounded-panel bg-panel px-4 py-3 shadow-resting">
-      <div>
-        <p className="text-body font-medium leading-5 text-ink">Open invoices</p>
-        <p className="text-caption text-ink-muted">{updated}</p>
+    <div className="w-full max-w-xs rounded-panel bg-panel px-4 py-3 shadow-resting">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-body font-medium leading-5 text-ink">In season at your market</p>
+          <p className="text-caption text-ink-muted">{updated}</p>
+        </div>
+        <RefreshButton
+          variant="ghost"
+          size="sm"
+          aria-label="Refresh what’s in season"
+          onRefresh={async () => {
+            await wait(1200);
+            setRound((r) => (r + 1) % ROUNDS.length);
+            setUpdated("Updated just now");
+          }}
+        />
       </div>
-      <RefreshButton
-        variant="ghost"
-        size="sm"
-        onRefresh={async () => {
-          await wait(1200);
-          setUpdated("Updated just now");
-        }}
-      />
+      <ul className="mt-2 flex flex-col gap-1">
+        {ROUNDS[round].map((item) => (
+          <li key={item} className="text-label text-ink">
+            {item}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -66,6 +82,11 @@ export interface RefreshButtonProps extends NativeButton {
   /** Outline for a button on its own, ghost for a toolbar. */
   variant?: RefreshButtonVariant;
   /** 32, 36 or 40 px tall. */
+  /** The phase, when the parent controls it: "busy" while its own request runs, "done" when it worked, "idle" again
+   *  when it failed. Without it the button runs its own round from `onRefresh`. */
+  status?: RefreshButtonStatus;
+  /** Called with each phase the button moves to. */
+  onStatusChange?: (status: RefreshButtonStatus) => void;
   size?: RefreshButtonSize;
 }
 ```
@@ -75,7 +96,10 @@ export interface RefreshButtonProps extends NativeButton {
 ```ts
 export type RefreshButtonSize = "sm" | "md" | "lg";
 
+/** Ready, working, or showing that it worked. */
+export type RefreshButtonStatus = MicroActionsTaskPhase;
+
 export type RefreshButtonVariant = "outline" | "ghost";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/refresh-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/refresh-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/refresh-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/refresh-button.tsx`.

@@ -6,7 +6,8 @@
  * (useHover with safePolygon, so the pointer can cross into the card; useFocus for keyboard focus), Kiln's Avatar in
  * the profile, and a controlled `open` pair. Kept from Arc: the 500 ms wait, the 140 ms grace, one card at a time,
  * the 80 ms warm hand-off between triggers, opening on keyboard focus only when it is visible, and Escape staying
- * closed until the pointer leaves. No tap toggle, so a link trigger still just navigates on touch.
+ * closed until the pointer leaves. On touch a tap does what the trigger does (a link navigates) and the card never
+ * opens: a first tap that only previews would make every mention take two taps.
  */
 "use client";
 
@@ -20,17 +21,18 @@ import {
   safePolygon,
   shift,
   size,
-  useDismiss,
   useFloating,
   useFocus,
   useHover,
   useInteractions,
   useMergeRefs,
   useRole,
+  useFloatingNodeId,
 } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { claimEscape, useLayerHost } from "../../../../core/layer.js";
+import { useLayerDismiss } from "../../../../core/layer-dismiss.js";
 import { originOf, placementOf, towardAnchor } from "../../../../core/menus.js";
 import { useControllableState } from "../../../../core/state.js";
 import { Avatar } from "../data-display/avatar.js";
@@ -111,7 +113,11 @@ export function HoverCard({
   const setOpenRef = useRef(setOpen);
   setOpenRef.current = setOpen;
 
+  // A node in the tree of the layer around it (core/layer-tree.tsx), so a popover holding this one counts it as inside.
+  const layerNode = useFloatingNodeId();
+
   const floating = useFloating<HTMLElement>({
+    nodeId: layerNode,
     open,
     onOpenChange: (next, event, reason) => {
       claimEscape(event, reason);
@@ -143,7 +149,7 @@ export function HoverCard({
     handleClose: safePolygon(),
   });
   const focus = useFocus(context, { enabled: !disabled, visibleOnly: true });
-  const dismiss = useDismiss(context);
+  const dismiss = useLayerDismiss(context);
   const role = useRole(context, { role: "tooltip" });
   const { getReferenceProps, getFloatingProps } = useInteractions([hover, focus, dismiss, role]);
 
@@ -184,7 +190,7 @@ export function HoverCard({
                 exit={{ opacity: 0, ...fromTravel, transition: reduce ? { duration: 0 } : { duration: 0.12, ease: easings.inOut } }}
                 transition={reduce || instant.current ? { duration: durations.fast } : { ...springs.glide, opacity: { duration: durations.fast, ease: easings.out } }}
                 style={{ ...style, width, transformOrigin: originOf(placement) }}
-                className={`max-w-full rounded-menu bg-float p-4 text-left text-body leading-5 text-ink shadow-floating ${className}`}
+                className={`max-w-full rounded-menu bg-float p-4 text-start text-body leading-5 text-ink shadow-floating ${className}`}
               >
                 {content}
               </motion.div>

@@ -1,17 +1,19 @@
 // Preview stages: the shell stays Porcelain in every theme, and a theme's own look (Liquid Glass) applies only inside
 // the previews and the layers they open. See src/gallery/stage.ts and src/styles/scope-css.ts.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import { afterEach, describe, expect, it } from "vitest";
-import { Button, Dialog, DropdownMenu, Input } from "@kiln/ui/porcelain";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { THEMES } from "../src/demos";
 import { ComponentPage } from "../src/gallery/ComponentPage";
 import { SearchPalette } from "../src/gallery/Search";
-import { markStageLayers, SHELL_LAYER, stageProps } from "../src/gallery/stage";
-import { LIGHT_SURFACES, lightBlackStage, onBlack, ownImports, scopeCss, scopeSelectors, stageScope } from "../src/styles/scope-css";
+import { stageProps } from "../src/gallery/stage";
+import { Live } from "../src/gallery/Live";
+import { Stopped, createHand, text } from "../src/gallery/play/engine";
+import { loadExample } from "../src/demos";
+import { ownImports, scopeCss, scopeSelectors, stageScope } from "../src/styles/scope-css";
 
 const glassDir = join(dirname(fileURLToPath(import.meta.url)), "../../../packages/kiln/src/themes/glass");
 const read = (file: string) => readFileSync(join(glassDir, file), "utf8");
@@ -58,50 +60,37 @@ describe("scopeCss", () => {
     expect(scopeSelectors('.x:is(.a, .b), [class*="bg-scrim/"]', "[s]").split(",\n")).toHaveLength(4);
   });
 
-  it("keeps Light and Dark apart on Liquid Glass's black previews: Light only adjusts what sits straight on the black", () => {
-    // The theme's .dark values go only to .dark ancestors, never to every preview.
+  it("keeps the theme's Light and Dark apart: .dark values go only to stages under .dark", () => {
     const scoped = scopeCss(read("tokens.css"), scope);
     for (const sel of selectorsOf(scoped).filter((s) => s.includes(".dark"))) expect(sel).toMatch(/^\.dark :is\(|\)\.dark$/);
-
-    const rules = onBlack("glass", read("tokens.css"));
-    const [onStage, onSurface] = rules.split(/\n}\n/);
-    const value = (block: string, token: string) => block.match(new RegExp(`${token}: ([^;]+);`))?.[1];
-    const tokens = read("tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
-    const darkBlock = tokens.slice(tokens.indexOf("\n.dark {"));
-    // Straight on black: Dark's ink and lines. On a light surface inside: Light's.
-    expect(value(onStage, "--kiln-ink")).toBe(darkBlock.match(/--kiln-ink: ([^;]+);/)![1]);
-    expect(value(onSurface, "--kiln-ink")).toBe(tokens.match(/--kiln-ink: ([^;]+);/)![1]);
-    expect(value(onStage, "--kiln-line")).toBe("oklch(1 0 0 / 0.15)");
-    expect(value(onStage, "--kiln-ink-faint")).toBeDefined();
-    // Surfaces themselves keep Light's values: panels, menus and pages stay light.
-    for (const token of ["--kiln-panel", "--kiln-float", "--kiln-page", "--kiln-backdrop", "--kiln-contrast"]) expect(rules).not.toContain(`${token}:`);
-    expect(onBlack("porcelain", read("tokens.css"))).toBe("");
-
-    document.body.innerHTML = `<html-root class="dark"><div data-kiln-stage="glass" id="darkPreview"></div></html-root>
-      <div data-kiln-stage="glass" id="preview"><div class="bg-panel/85" id="card"></div><span id="bare"></span></div>
-      <div data-kiln-stage="glass" data-kiln-stage-mode="follow" id="tokens"></div><div data-kiln-stage-layer="glass" id="layer"></div>`;
-    const stage = lightBlackStage("glass");
-    const matches = (id: string, sel: string) => document.getElementById(id)!.matches(sel);
-    expect(["preview", "darkPreview", "tokens", "layer"].map((id) => matches(id, stage))).toEqual([true, false, false, false]);
-    expect(matches("card", `:where(${stage}) :is(${LIGHT_SURFACES})`)).toBe(true);
-    expect(matches("bare", `:where(${stage}) :is(${LIGHT_SURFACES})`)).toBe(false);
-    document.body.innerHTML = "";
   });
 
-  it("paints no gradient behind Liquid Glass: a flat page, black in Dark, and a black preview", () => {
+  it("paints no gradient behind Liquid Glass: a flat page, black in Dark, and a photograph for each mode behind its previews", () => {
     const tokens = read("tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
     expect([...tokens.matchAll(/--kiln-glass-ambient:\s*([^;]+);/g)].map((m) => m[1])).toEqual(["none"]);
     const dark = tokens.slice(tokens.indexOf("\n.dark {"));
     expect(dark).toContain("--kiln-page: oklch(0 0 0);");
     expect(dark).toContain("--kiln-backdrop: oklch(0 0 0);");
 
-    const stage = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../src/styles/glass.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(stage).toMatch(/\[data-kiln-stage="glass"\]:not\(\[data-kiln-stage-mode\]\) \{\s*background-color: #000;\s*background-image: none;/);
+    const here = dirname(fileURLToPath(import.meta.url));
+    const stage = readFileSync(join(here, "../src/styles/glass.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(stage).not.toContain("gradient(");
-    // Dark utilities follow the page's mode inside a preview, as everywhere else.
-    expect(stage).not.toContain("@custom-variant dark");
-    // Light's WebGL glass is tinted white on the black, not read as a dark page.
-    expect(stage).toMatch(/:not\(\.dark \*\) \{[^}]*--glass-tint: #ffffff;/);
+    // A preview wears the theme as a project gets it: its stage sets a backdrop, and none of the theme's own values.
+    expect(stage).not.toMatch(/--[\w-]+\s*:/);
+    // Small photographs, each with a tiny inline copy under it so the stage is never blank while it loads.
+    const photo = (file: string) => new RegExp(`background-color: #[0-9a-f]{6};\\s*background-image: url\\("\\./backdrop/${file}"\\), url\\("data:image/webp;base64,`);
+    const [light, night] = [...stage.matchAll(/\[data-kiln-stage="glass"\]:not\(\[data-kiln-stage-mode\]\)([^{]*)\{([^}]*)\}/g)];
+    expect(light[1].trim()).toBe("");
+    expect(light[2]).toMatch(photo("brofjorden-fog.webp"));
+    expect(night[1].trim()).toBe(":is(.dark, .dark *)");
+    expect(night[2]).toMatch(photo("brofjorden.webp"));
+    const backdrop = join(here, "../src/styles/backdrop");
+    for (const file of ["brofjorden-fog.webp", "brofjorden.webp"]) expect(statSync(join(backdrop, file)).size).toBeLessThan(30_000);
+    // Their source, author and licence travel with them, and into the site's notices.
+    const about = readFileSync(join(backdrop, "README.md"), "utf8");
+    for (const page of ["File:Fog_over_Brofjorden_3.jpg", "File:Waxing_half_moon_over_Brofjorden_1.jpg"]) expect(about).toContain(`https://commons.wikimedia.org/wiki/${page}`);
+    expect(about).toMatch(/W\.carter[\s\S]*CC0/);
+    expect(readFileSync(join(here, "../vite.config.ts"), "utf8")).toContain('"src/styles/backdrop/README.md"');
   });
 });
 
@@ -122,172 +111,137 @@ describe("stages", () => {
   });
 });
 
-describe("markStageLayers", () => {
-  let stop = () => {};
+describe("layers in previews", () => {
   afterEach(() => {
-    stop();
     cleanup();
     document.body.innerHTML = "";
   });
 
-  const flush = () => act(() => Promise.resolve());
-
-  it("marks a layer that opens in <body> from a stage, and not one from the shell", async () => {
-    document.body.innerHTML = `<div id="root"><button id="shell">Search</button><div data-kiln-stage="glass"><button id="trigger">Open</button></div></div>`;
-    stop = markStageLayers();
-
-    document.getElementById("trigger")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-    const menu = document.createElement("div");
-    document.body.append(menu);
-    await flush();
-    expect(menu.getAttribute("data-kiln-stage-layer")).toBe("glass");
-
-    document.getElementById("shell")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-    const palette = document.createElement("div");
-    document.body.append(palette);
-    await flush();
-    expect(palette.hasAttribute("data-kiln-stage-layer")).toBe(false);
-  });
-
-  it("follows a layer opened from inside another, and one that mounts in an open dialog", async () => {
-    document.body.innerHTML = `<div id="root"><div data-kiln-stage="glass"><button id="trigger">Open</button></div><dialog open id="full"></dialog></div>`;
-    stop = markStageLayers();
-    document.getElementById("trigger")!.dispatchEvent(new Event("focusin", { bubbles: true }));
-    const menu = document.createElement("div");
-    document.body.append(menu);
-    await flush();
-    menu.dispatchEvent(new Event("pointerover", { bubbles: true }));
-    const submenu = document.createElement("div");
-    document.getElementById("full")!.append(submenu);
-    await flush();
-    expect(submenu.getAttribute("data-kiln-stage-layer")).toBe("glass");
-  });
-
-  // The regression: a dialog that focuses its first field on open fires focusin from inside itself before the observer
-  // has reported (and marked) it, which used to read as "the shell" and leave a Glass dialog Porcelain.
-  it.each([
-    ["pointer", (el: Element) => el.dispatchEvent(new Event("pointerdown", { bubbles: true }))],
-    ["keyboard", (el: Element) => el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))],
-  ])("keeps the stage of a dialog opened by %s that focuses inside itself at once", async (_, open) => {
-    document.body.innerHTML = `<div id="root"><div data-kiln-stage="glass"><button id="trigger">Open</button></div></div>`;
-    stop = markStageLayers();
-    open(document.getElementById("trigger")!);
-    const dialog = document.createElement("dialog");
-    dialog.innerHTML = `<input id="field" />`;
-    document.body.append(dialog);
-    // Same task, before any microtask: the observer has not run yet.
-    document.getElementById("field")!.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
-    await flush();
-    expect(dialog.getAttribute("data-kiln-stage-layer")).toBe("glass");
-
-    // A menu opened from inside it mounts in the dialog and is glass too.
-    document.getElementById("field")!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
-    const menu = document.createElement("div");
-    dialog.append(menu);
-    await flush();
-    expect(menu.getAttribute("data-kiln-stage-layer")).toBe("glass");
-  });
-
-  it("gives a layer that mounts inside a marked one that layer's mark, whatever was touched last", async () => {
-    document.body.innerHTML = `<div id="root"><button id="shell">Home</button></div><dialog open data-kiln-stage-layer="glass" id="d"></dialog>`;
-    stop = markStageLayers();
-    document.getElementById("shell")!.dispatchEvent(new Event("pointerover", { bubbles: true }));
-    const nested = document.createElement("div");
-    document.getElementById("d")!.append(nested);
-    await flush();
-    expect(nested.getAttribute("data-kiln-stage-layer")).toBe("glass");
-  });
-
-  it("never marks a shell layer, even when \"/\" is pressed on a stage's button", async () => {
-    document.body.innerHTML = `<div id="root"><div data-kiln-stage="glass"><button id="trigger">Open</button></div></div>`;
-    stop = markStageLayers();
-    document.getElementById("trigger")!.dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true }));
-    const palette = document.createElement("dialog");
-    palette.innerHTML = `<div class="${SHELL_LAYER}"><input id="q" /></div>`;
-    document.body.append(palette);
-    document.getElementById("q")!.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
-    await flush();
-    expect(palette.hasAttribute("data-kiln-stage-layer")).toBe(false);
-    // Nor what opens inside it, and focus in it counts as the shell.
-    const inner = document.createElement("div");
-    palette.append(inner);
-    const after = document.createElement("div");
-    document.body.append(after);
-    await flush();
-    expect(inner.hasAttribute("data-kiln-stage-layer")).toBe(false);
-    expect(after.hasAttribute("data-kiln-stage-layer")).toBe(false);
-  });
-
-  it("takes the mark off a layer whose shell content arrives after it was marked", async () => {
-    document.body.innerHTML = `<div id="root"><div data-kiln-stage="glass"><button id="trigger">Open</button></div></div>`;
-    stop = markStageLayers();
-    document.getElementById("trigger")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-    const host = document.createElement("div");
-    document.body.append(host);
-    await flush();
-    expect(host.getAttribute("data-kiln-stage-layer")).toBe("glass");
-    const panel = document.createElement("div");
-    panel.className = SHELL_LAYER;
-    host.append(panel);
-    await flush();
-    expect(host.hasAttribute("data-kiln-stage-layer")).toBe(false);
-  });
-
-  it("stops listening and observing when stopped, and can be stopped twice", async () => {
-    document.body.innerHTML = `<div id="root"><div data-kiln-stage="glass"><button id="trigger">Open</button></div></div>`;
-    const end = markStageLayers();
-    document.getElementById("trigger")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-    const pending = document.createElement("div");
-    document.body.append(pending);
-    end();
-    end();
-    const later = document.createElement("div");
-    document.body.append(later);
-    await flush();
-    expect(pending.hasAttribute("data-kiln-stage-layer")).toBe(false);
-    expect(later.hasAttribute("data-kiln-stage-layer")).toBe(false);
-  });
-
-  it("marks a real Dialog opened from a stage, and the menu inside it, but not the shell's search palette", async () => {
-    stop = markStageLayers();
-    const glass = THEMES.find((t) => t.id === "glass")!;
+  it("opens a preview's layers inside its stage, so they wear its theme, and the shell's palette outside every stage", async () => {
+    const porcelain = THEMES.find((t) => t.id === "porcelain")!;
+    const demo = porcelain.demos.find((d) => d.category === "overlays" && d.slug === "dialog")!;
+    await loadExample("porcelain", demo);
     render(
       <MotionConfig reducedMotion="always">
-        <SearchPalette theme={glass} />
-        <div {...stageProps("glass")}>
-          <Dialog trigger={<Button>Rename</Button>} title="Rename file">
-            <Input label="Name" defaultValue="report.pdf" />
-            <DropdownMenu trigger={<Button variant="secondary">More</Button>} items={[{ id: "copy", label: "Copy link" }]} />
-          </Dialog>
+        <SearchPalette theme={porcelain} />
+        <div {...stageProps(porcelain)} data-testid="stage">
+          <Live theme={porcelain} demo={demo} place="page" />
         </div>
       </MotionConfig>,
     );
-    const rename = screen.getByRole("button", { name: "Rename" });
+    const stage = screen.getByTestId("stage");
+    // Every preview is a layer container.
+    expect(stage.querySelector("[data-kiln-layer-container]")).not.toBeNull();
+    const open = stage.querySelector<HTMLButtonElement>("button")!;
     await act(async () => {
-      rename.focus();
-      fireEvent.keyDown(rename, { key: "Enter" });
-      fireEvent.click(rename);
+      open.focus();
+      fireEvent.click(open);
     });
-    const dialog = screen.getByRole("dialog", { name: "Rename file" });
-    expect(dialog.closest("[data-kiln-stage]")).toBeNull();
-    expect(dialog.closest("[data-kiln-stage-layer]")?.getAttribute("data-kiln-stage-layer")).toBe("glass");
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.closest("[data-kiln-stage]")).toBe(stage);
 
-    const more = screen.getByRole("button", { name: "More" });
+    // "/" opens the shell's palette, which is no stage's.
     await act(async () => {
-      more.focus();
-      fireEvent.keyDown(more, { key: "ArrowDown" });
-    });
-    expect(screen.getByRole("menu").closest("[data-kiln-stage-layer]")?.getAttribute("data-kiln-stage-layer")).toBe("glass");
-    await act(async () => {
-      fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-    });
-
-    // "/" pressed on a stage's button opens the shell's palette, which stays Porcelain.
-    await act(async () => {
-      rename.focus();
-      fireEvent.keyDown(rename, { key: "/" });
+      fireEvent.keyDown(document.body, { key: "/" });
     });
     const palette = await screen.findByRole("dialog", { name: "Search components" });
-    expect(palette.closest("[data-kiln-stage-layer]")).toBeNull();
+    expect(palette.closest("[data-kiln-stage]")).toBeNull();
+  });
+
+  it("gives a preview that opens a dialog room for it", async () => {
+    const porcelain = THEMES.find((t) => t.id === "porcelain")!;
+    const dialog = porcelain.demos.find((d) => d.category === "overlays" && d.slug === "dialog")!;
+    const button = porcelain.demos.find((d) => d.category === "actions" && d.slug === "button")!;
+    await Promise.all([loadExample("porcelain", dialog), loadExample("porcelain", button)]);
+    const { container, rerender } = render(<Live theme={porcelain} demo={dialog} place="tile" />);
+    const box = () => container.querySelector<HTMLElement>("[data-kiln-layer-container]")!;
+    expect(parseFloat(box().style.minHeight)).toBeGreaterThanOrEqual(300);
+    expect(box().style.overflow).toBe("clip");
+    rerender(<Live theme={porcelain} demo={button} place="tile" />);
+    // One that opens nothing keeps its own size and lets its shadows show past its edge.
+    expect(box().style.minHeight).toBe("");
+    expect(box().style.overflow).toBe("visible");
+  });
+});
+
+describe("the drawn hand", () => {
+  it("has a demo for every script", () => {
+    const play = join(dirname(fileURLToPath(import.meta.url)), "../src/gallery/play");
+    const scripts = readdirSync(play, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .flatMap((category) => readdirSync(join(play, category.name)).map((file) => `${category.name}/${file.replace(/\.ts$/, "")}`));
+    const demos = new Set(THEMES[0]!.demos.map((demo) => `${demo.category}/${demo.slug}`));
+    expect(scripts.length).toBeGreaterThan(80);
+    expect(scripts.filter((script) => !demos.has(script))).toEqual([]);
+  });
+
+  // In a test the hand runs instant, as under reduced motion: every step at once, with nothing drawn.
+  const setup = ({ instant = true } = {}) => {
+    const onClick = vi.fn();
+    const onEnter = vi.fn();
+    const onLeave = vi.fn();
+    render(
+      <div data-kiln-stage="">
+        <div data-testid="root">
+          <input aria-label="Name" />
+          <button type="button" onClick={onClick} onPointerEnter={onEnter} onPointerLeave={onLeave}>
+            Book a seat
+          </button>
+        </div>
+      </div>,
+    );
+    const root = screen.getByTestId("root");
+    const stage = root.parentElement!;
+    const controller = new AbortController();
+    const hand = createHand({ root, stage, place: "page", instant, signal: controller.signal, draw: () => {} });
+    return { hand, controller, onClick, onEnter, onLeave };
+  };
+
+  it("presses with the events the demo's own code listens for, and leaves focus and the page alone", async () => {
+    const { hand, onClick, onEnter } = setup();
+    const field = screen.getByLabelText("Name");
+    field.focus();
+    await act(() => hand.press(text("Book a seat")));
+    expect(onEnter).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(field);
+    expect(window.scrollY).toBe(0);
+    hand.release();
+  });
+
+  it("drags in a few moves even when nothing is animated, so a control can tell a drag from a press", async () => {
+    const { hand } = setup();
+    const button = screen.getByRole("button");
+    button.getBoundingClientRect = () => new DOMRect(0, 0, 200, 40);
+    const moves: number[] = [];
+    button.addEventListener("pointermove", (event) => event.buttons && moves.push(event.clientX));
+    await act(() => hand.drag({ target: button, x: 0.75 }, { target: button, x: 0.25 }));
+    expect(moves).toEqual([135, 100, 50]);
+    hand.release();
+  });
+
+  it("does the rest at once when time runs out, and still rests where its script ends", async () => {
+    const { hand, onClick, onEnter, onLeave } = setup({ instant: false });
+    const play = (async () => {
+      await hand.hover(text("Book a seat"), 60_000);
+      await hand.press(text("Book a seat"));
+      await hand.wait(60_000);
+      hand.stay();
+    })();
+    await act(async () => {
+      await vi.waitFor(() => expect(onEnter).toHaveBeenCalled());
+      hand.finish();
+      await play;
+    });
+    expect(onClick).toHaveBeenCalledTimes(1);
+    hand.release();
+    expect(onLeave).not.toHaveBeenCalled();
+  });
+
+  it("stops, with nothing left pressed, as soon as its play is called off", async () => {
+    const { hand, controller } = setup();
+    controller.abort();
+    await expect(hand.press("button")).rejects.toBeInstanceOf(Stopped);
+    hand.release();
   });
 });

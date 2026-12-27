@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from Arc (MIT)
 A Monthly and Yearly switch for pricing, with a savings note and a price that counts to its new amount.
 
 ```tsx
-import { BillingToggle, BillingTogglePrice } from "@kiln/ui/glass";
+import { BillingToggle, BillingTogglePrice } from "@kilnui/react/glass";
 ```
 
 Search words: pricing toggle, monthly yearly, annual billing, billing period, plan price, subscription switch.
@@ -13,10 +13,10 @@ Search words: pricing toggle, monthly yearly, annual billing, billing period, pl
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { BillingToggle, BillingTogglePrice, Button, type BillingToggleOption } from "@kiln/ui/glass";
+import { BillingToggle, BillingTogglePrice, Button, type BillingToggleOption } from "@kilnui/react/glass";
 import { Check } from "lucide-react";
 import { useState } from "react";
 
@@ -122,6 +122,8 @@ export interface BillingTogglePriceProps extends Omit<ComponentProps<"span">, "c
   was?: number;
   /** Reads the new price out once it lands, in a polite live region. */
   announce?: boolean;
+  /** The words it writes itself, to translate them, e.g. `{ price: "Preis", was: "Früher {price}" }`. */
+  labels?: Partial<BillingTogglePriceLabels>;
 }
 ```
 
@@ -140,6 +142,16 @@ export interface BillingToggleOption {
 }
 
 export type BillingToggleSize = "md" | "lg";
+
+/** Every word Billing toggle price writes itself. */
+export interface BillingTogglePriceLabels {
+  /** Names the price for screen readers without a `period`: "Price". */
+  price: string;
+  /** Names the price with a `period`: "Price {period}". */
+  pricePer: string;
+  /** Reads the struck-through earlier price; `{price}` is the amount: "Was {price}". */
+  was: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/billing-toggle.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/billing-toggle` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/billing-toggle. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/billing-toggle.tsx`.

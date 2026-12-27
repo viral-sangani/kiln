@@ -1,6 +1,6 @@
 /*!
  * Kiln · core · helpers for the sidebars and data components ported from beUI and Panelo UI (Sidebar, AI sidebar,
- * Resource sidebar, Data grid, Task table, Voice note, Attachment upload).
+ * Dual sidebar, Data grid, Task table, Voice note, Attachment upload).
  * The tree moves are ported from beUI (https://github.com/starc007/ui-components),
  * components/agents/ai-sidebar/tree.ts @ 76c1804. Copyright (c) 2026 Saurabh Chauhan. MIT License; the full notice is
  * in THIRD_PARTY_NOTICES.md.

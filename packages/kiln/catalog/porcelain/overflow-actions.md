@@ -2,10 +2,10 @@
 
 Porcelain theme · Actions · component · ported from beUI (MIT)
 
-A row of main actions whose extra actions slide out of a More button instead of a dropdown.
+A few main actions as buttons, with the rest sliding out of a More button in the same row instead of a menu.
 
 ```tsx
-import { OverflowActions } from "@kiln/ui/porcelain";
+import { OverflowActions } from "@kilnui/react/porcelain";
 ```
 
 Search words: more actions, overflow menu, kebab, action group, expandable buttons, secondary actions.
@@ -16,28 +16,40 @@ Search words: more actions, overflow menu, kebab, action group, expandable butto
 "use client";
 
 import { useState } from "react";
-import { OverflowActions, type OverflowActionsItem } from "@kiln/ui/porcelain";
-import { Copy, FileDown, FolderInput, MessageSquare, Share2 } from "lucide-react";
+import { OverflowActions, type OverflowActionsItem } from "@kilnui/react/porcelain";
+import { CalendarPlus, Copy, FolderInput, Pencil, Printer } from "lucide-react";
 
-/* Overflow actions: two actions always show; the rest slide out of the More button. */
-const DOC_PRIMARY: OverflowActionsItem[] = [
-  { id: "share", label: "Share", icon: <Share2 /> },
-  { id: "comment", label: "Comment", icon: <MessageSquare /> },
+/* Two actions always show; the rest slide out of the More button. */
+const PRIMARY: OverflowActionsItem[] = [
+  { id: "edit", label: "Edit", icon: <Pencil /> },
+  { id: "plan", label: "Add to week", icon: <CalendarPlus /> },
 ];
 
-const DOC_MORE: OverflowActionsItem[] = [
+const MORE: OverflowActionsItem[] = [
   { id: "duplicate", label: "Duplicate", icon: <Copy /> },
-  { id: "move", label: "Move", icon: <FolderInput /> },
-  { id: "export", label: "Export", icon: <FileDown /> },
+  { id: "move", label: "Move to collection", icon: <FolderInput /> },
+  { id: "print", label: "Print", icon: <Printer /> },
 ];
+
+const DONE: Record<string, string> = {
+  edit: "Editing Cardamom buns",
+  plan: "Added to Saturday",
+  duplicate: "Cardamom buns (copy) created",
+  move: "Choose a collection",
+  print: "Printing 2 pages",
+};
 
 export default function OverflowActionsDemo() {
   const [last, setLast] = useState<string | null>(null);
   return (
-    <div className="flex w-full min-w-0 flex-col items-center gap-4">
-      <OverflowActions aria-label="Document actions" primaryActions={DOC_PRIMARY} overflowActions={DOC_MORE} onAction={(item) => setLast(item.label)} />
+    <div className="flex w-full max-w-md min-w-0 flex-col gap-3 rounded-panel bg-panel p-4 shadow-resting">
+      <div>
+        <p className="text-body font-medium text-ink">Cardamom buns</p>
+        <p className="text-caption text-ink-muted">Makes 12 · 3 h, mostly rising</p>
+      </div>
+      <OverflowActions className="self-start" aria-label="Recipe actions" primaryActions={PRIMARY} overflowActions={MORE} onAction={(item) => setLast(DONE[item.id])} />
       <p className="h-5 text-label text-ink-muted" aria-live="polite">
-        {last ? `${last} chosen` : "Nothing chosen yet"}
+        {last ?? ""}
       </p>
     </div>
   );
@@ -97,4 +109,4 @@ export interface OverflowActionsItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/overflow-actions.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/overflow-actions` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/overflow-actions. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/overflow-actions.tsx`.

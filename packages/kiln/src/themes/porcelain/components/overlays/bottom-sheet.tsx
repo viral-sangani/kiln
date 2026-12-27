@@ -33,7 +33,7 @@ import { AnimatePresence, animate, motion, useMotionValue, usePresence, useTrans
 import { X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
-import { useModal, useModalState, useScrollEdges, type ModalTrigger } from "../../../../core/modal.js";
+import { useCloseRequest, useModal, useModalState, useScrollEdges, type ModalTrigger } from "../../../../core/modal.js";
 import { IconButton } from "../actions/icon-button.js";
 
 export interface BottomSheetApi {
@@ -44,6 +44,31 @@ export interface BottomSheetApi {
 }
 
 type NativeDialog = Omit<ComponentProps<"dialog">, "open" | "title" | "children" | "role" | "className">;
+
+/** The words Bottom sheet writes itself. */
+export interface BottomSheetLabels {
+  /** Names the close button. */
+  close: string;
+  /** Names the drag handle, which also resizes it with the arrow keys. */
+  handle: string;
+  /** How the handle is described to screen readers. */
+  handleHint: string;
+  /** Read out when it rests at its tallest. */
+  expanded: string;
+  /** Read out when it rests at its lowest. */
+  collapsed: string;
+  /** Read out when it rests in between, e.g. (percent) => `Sheet at ${percent} percent height`. */
+  at: (percent: number) => string;
+}
+
+const LABELS: BottomSheetLabels = {
+  close: "Close",
+  handle: "Resize sheet",
+  handleHint: "Up and down arrow keys resize it.",
+  expanded: "Sheet expanded",
+  collapsed: "Sheet collapsed",
+  at: (percent) => `Sheet at ${percent} percent height`,
+};
 
 export interface BottomSheetProps extends NativeDialog {
   /** The button that opens it, e.g. `<Button>Share</Button>`. Leave it out and drive `open` yourself. */
@@ -74,12 +99,8 @@ export interface BottomSheetProps extends NativeDialog {
   dismissOnEscape?: boolean;
   /** A press on the dimmed page above it closes it. */
   dismissOnBackdrop?: boolean;
-  /** Names the close button, e.g. "Close" or a translation. */
-  closeLabel?: string;
-  /** Names the drag handle, which also resizes it with the arrow keys, e.g. "Resize sheet". */
-  handleLabel?: string;
-  /** How the handle is described to screen readers, e.g. "Up and down arrow keys resize it." */
-  handleHint?: string;
+  /** The words it writes itself, e.g. { close: "Fermer" }. */
+  labels?: Partial<BottomSheetLabels>;
   /** The <dialog> element (a full-viewport box). Other props, such as `aria-*` and `data-*`, go on it too. */
   ref?: Ref<HTMLDialogElement>;
   /** Classes for the sheet. */
@@ -132,9 +153,7 @@ export function BottomSheet({
   onSnapChange,
   dismissOnEscape = true,
   dismissOnBackdrop = true,
-  closeLabel = "Close",
-  handleLabel = "Resize sheet",
-  handleHint = "Up and down arrow keys resize it.",
+  labels: labelsProp,
   className = "",
   ...rest
 }: BottomSheetProps) {
@@ -160,9 +179,7 @@ export function BottomSheet({
                 onSnapChange={onSnapChange}
                 dismissOnEscape={dismissOnEscape}
                 dismissOnBackdrop={dismissOnBackdrop}
-                closeLabel={closeLabel}
-                handleLabel={handleLabel}
-                handleHint={handleHint}
+                labels={{ ...LABELS, ...labelsProp }}
                 className={className}
                 close={close}
                 returnFocus={modal.opener}
@@ -180,9 +197,7 @@ interface FrameProps extends Omit<BottomSheetProps, "trigger" | "open" | "defaul
   dark: boolean;
   snapPoints: number[];
   defaultSnap: number;
-  closeLabel: string;
-  handleLabel: string;
-  handleHint: string;
+  labels: BottomSheetLabels;
   close: () => void;
   returnFocus: () => HTMLElement | null;
 }
@@ -200,9 +215,7 @@ function SheetFrame({
   initialFocus,
   dismissOnEscape,
   dismissOnBackdrop,
-  closeLabel,
-  handleLabel,
-  handleHint,
+  labels,
   className,
   close,
   returnFocus,
@@ -301,7 +314,7 @@ function SheetFrame({
         detentRef.current = stop;
         setDetent(stop);
         if (notify) onSnapChange?.(stop);
-        setAnnouncement(stop === topStop ? "Sheet expanded" : stop === 0 ? "Sheet collapsed" : `Sheet at ${Math.round(stops[stop]! * 100)} percent height`);
+        setAnnouncement(stop === topStop ? labels.expanded : stop === 0 ? labels.collapsed : labels.at(Math.round(stops[stop]! * 100)));
       }
       // Collapsing takes the content back to its start, so the peek always shows the top of it.
       const body = bodyRef.current;
@@ -399,6 +412,9 @@ function SheetFrame({
     [y],
   );
 
+  // A parent that keeps `open` true after a fling gets the sheet back at its snap point.
+  const asked = useCloseRequest(isPresent, () => go(detentRef.current));
+
   const endDrag = useCallback(
     (time: number) => {
       const state = drag.current;
@@ -423,11 +439,12 @@ function SheetFrame({
       if (target === "closed") {
         if (!reduced) go("closed", velocity);
         close();
+        asked();
         return;
       }
       settleAt(target, velocity);
     },
-    [close, go, offset, reduced, settleAt, stops, topStop, y],
+    [asked, close, go, offset, reduced, settleAt, stops, topStop, y],
   );
 
   // Touch drags on the content move the sheet until it is fully open; once open, the content scrolls and a pull down
@@ -545,7 +562,8 @@ function SheetFrame({
   }
   function bodyFocus(event: FocusEvent<HTMLDivElement>) {
     if (detentRef.current === topStop || !(event.target instanceof Element)) return;
-    if (event.target.getBoundingClientRect().bottom > window.innerHeight - 8) settleAt(topStop);
+    const bottom = dialog.current?.getBoundingClientRect().bottom ?? window.innerHeight;
+    if (event.target.getBoundingClientRect().bottom > bottom - 8) settleAt(topStop);
   }
 
   // With focus on the sheet or its content, reading keys open the sheet first and then scroll the content.
@@ -575,7 +593,8 @@ function SheetFrame({
   const expanded = detent === topStop;
   const api: BottomSheetApi = { close, snapTo: (index) => settleAt(clamp(Math.round(index), 0, topStop)) };
   const style: CSSProperties = {
-    height: `calc(${stops[topStop]! * 100}dvh + ${EXTENSION}px)`,
+    // cqh: the height of the <dialog>, which is the viewport, or the layer container it opened in.
+    height: `calc(${stops[topStop]! * 100}cqh + ${EXTENSION}px)`,
     bottom: -EXTENSION,
     paddingBottom: `calc(${EXTENSION}px + env(safe-area-inset-bottom, 0px))`,
   };
@@ -594,7 +613,7 @@ function SheetFrame({
         onKeyDown?.(e);
         modal.onKeyDown(e);
       }}
-      className={`fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-transparent data-[closing]:pointer-events-none ${dark ? "dark" : ""}`}
+      className={`fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible [container-type:size] border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-transparent data-[closing]:pointer-events-none ${dark ? "dark" : ""}`}
     >
       <motion.div aria-hidden className="absolute inset-0 bg-scrim" style={{ opacity: backdrop }} onPointerDown={backdropDown} onClick={backdropClick} />
       <motion.div
@@ -603,7 +622,7 @@ function SheetFrame({
         style={{ ...style, y, opacity: presence }}
         data-expanded={expanded ? "" : undefined}
         onKeyDown={sheetKey}
-        className={`group/sheet absolute inset-x-0 mx-auto flex w-full max-w-xl flex-col overflow-hidden rounded-t-panel-lg bg-panel text-left text-body leading-5 text-ink shadow-floating outline-none will-change-transform dark:bg-float ${className}`}
+        className={`group/sheet absolute inset-x-0 mx-auto flex w-full max-w-xl flex-col overflow-hidden rounded-t-panel-lg bg-panel text-start text-body leading-5 text-ink shadow-floating outline-none will-change-transform dark:bg-float ${className}`}
       >
         {/* The whole header is the handle, so a drag can start anywhere above the content. */}
         <div
@@ -616,7 +635,7 @@ function SheetFrame({
           <button
             type="button"
             data-grabber=""
-            aria-label={handleLabel}
+            aria-label={labels.handle}
             aria-expanded={expanded}
             aria-describedby={`${uid}-hint`}
             onClick={handleClick}
@@ -626,7 +645,7 @@ function SheetFrame({
             <span aria-hidden className="h-[5px] w-9 rounded-full bg-ink-faint transition-colors duration-150 group-hover/handle:bg-ink-muted group-data-[dragging]/sheet:bg-ink-muted" />
           </button>
           <span id={`${uid}-hint`} hidden>
-            {handleHint}
+            {labels.handleHint}
           </span>
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0 pt-1">
@@ -639,7 +658,7 @@ function SheetFrame({
                 </p>
               )}
             </div>
-            <IconButton aria-label={closeLabel} variant="soft" size="sm" onClick={close} className="shrink-0">
+            <IconButton aria-label={labels.close} variant="soft" size="sm" onClick={close} className="shrink-0">
               <X strokeWidth={1.75} />
             </IconButton>
           </div>

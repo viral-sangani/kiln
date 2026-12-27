@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 Two images stacked with a divider you drag, or move with the arrow keys, to compare before and after.
 
 ```tsx
-import { ImageCompare } from "@kiln/ui/porcelain";
+import { ImageCompare } from "@kilnui/react/porcelain";
 ```
 
 Search words: before after, comparison slider, image slider, reveal, diff, juxtapose.
@@ -13,7 +13,7 @@ Search words: before after, comparison slider, image slider, reveal, diff, juxta
 ## Example
 
 ```tsx
-import { ImageCompare } from "@kiln/ui/porcelain";
+import { ImageCompare } from "@kilnui/react/porcelain";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */
 function landscape(sky: number, land: number, width = 1200, height = 800, grey = false) {
@@ -93,4 +93,4 @@ export interface ImageCompareProps extends NativeDiv {
 export type ImageCompareOrientation = "horizontal" | "vertical";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/image-compare.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/image-compare` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/image-compare. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/image-compare.tsx`.

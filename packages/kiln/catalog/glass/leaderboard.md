@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
 Ranks people by score for a chosen period, shows who moved, and keeps your own row in sight.
 
 ```tsx
-import { Leaderboard } from "@kiln/ui/glass";
+import { Leaderboard } from "@kilnui/react/glass";
 ```
 
 Search words: ranking, top performers, scoreboard, standings, sales leaderboard, gamification.
@@ -13,75 +13,75 @@ Search words: ranking, top performers, scoreboard, standings, sales leaderboard,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Leaderboard, type LeaderboardPeriod } from "@kiln/ui/glass";
+import { Leaderboard, type LeaderboardPeriod } from "@kilnui/react/glass";
 import { useState } from "react";
 
-const usd0 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const count = new Intl.NumberFormat("en-US");
 
-// ─── Leaderboard ────────────────────────────────────────────────────────────────────────────────
-const REPS = [
-  { id: "mara", name: "Mara Okafor", meta: "Enterprise · West" },
-  { id: "tomas", name: "Tomas Lindqvist", meta: "Mid-market · North" },
-  { id: "priya", name: "Priya Raman", meta: "Enterprise · East" },
-  { id: "jonah", name: "Jonah Weiss", meta: "SMB · Central" },
-  { id: "aiko", name: "Aiko Tanaka", meta: "Mid-market · West" },
-  { id: "luis", name: "Luis Ferreira", meta: "SMB · South" },
-  { id: "nadia", name: "Nadia Haddad", meta: "Enterprise · Central" },
-  { id: "sam", name: "Sam Carter", meta: "Mid-market · East" },
-  { id: "elif", name: "Elif Demir", meta: "SMB · North" },
+// ─── Leaderboard: who brought the most seed back to the library ────────────────────────────────
+const SAVERS = [
+  { id: "wren", name: "Wren Adeyemi", meta: "Tomatoes · 9 varieties" },
+  { id: "kalani", name: "Kalani Akana", meta: "Beans · 6 varieties" },
+  { id: "ingrid", name: "Ingrid Solberg", meta: "Sunflowers · 3 varieties" },
+  { id: "mirela", name: "Mirela Popescu", meta: "Beans · 4 varieties" },
+  { id: "bastien", name: "Bastien Morel", meta: "Corn · 2 varieties" },
+  { id: "ffion", name: "Ffion Pritchard", meta: "Cucumbers · 5 varieties" },
+  { id: "yusuf", name: "Yusuf Demir", meta: "Peppers · 4 varieties" },
+  { id: "tamsin", name: "Tamsin Okoro", meta: "Kale and squash · 3 varieties" },
+  { id: "pedro", name: "Pedro Alcântara", meta: "Tomatoes · 2 varieties" },
 ];
 
 type Scores = Record<string, number>;
 
-/** A period of closed revenue; each rep's delta is worked out from their rank in the period before. */
-function revenuePeriod(id: string, label: string, now: Scores, before: Scores): LeaderboardPeriod {
+/** A period of packets returned; each saver's delta is worked out from their rank in the period before. */
+function returnsPeriod(id: string, label: string, now: Scores, before: Scores): LeaderboardPeriod {
   const rank = (scores: Scores) => Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
   const nowRank = rank(now);
   const beforeRank = rank(before);
   return {
     id,
     label,
-    rows: REPS.map((rep) => ({ ...rep, score: now[rep.id], delta: beforeRank.indexOf(rep.id) - nowRank.indexOf(rep.id) })),
+    rows: SAVERS.map((saver) => ({ ...saver, score: now[saver.id], delta: beforeRank.indexOf(saver.id) - nowRank.indexOf(saver.id) })),
   };
 }
 
 const PERIODS: LeaderboardPeriod[] = [
-  revenuePeriod(
-    "week",
-    "Week",
-    { mara: 48200, tomas: 41750, priya: 39900, jonah: 27300, aiko: 25650, luis: 19800, nadia: 18400, sam: 15200, elif: 12950 },
-    { mara: 39100, tomas: 44300, priya: 31250, jonah: 22800, aiko: 28400, luis: 16700, nadia: 23900, sam: 17600, elif: 9800 },
+  returnsPeriod(
+    "october",
+    "October",
+    { wren: 46, kalani: 41, ingrid: 38, mirela: 27, bastien: 22, ffion: 19, yusuf: 14, tamsin: 12, pedro: 9 },
+    { wren: 31, kalani: 44, ingrid: 18, mirela: 21, bastien: 26, ffion: 12, yusuf: 17, tamsin: 6, pedro: 11 },
   ),
-  revenuePeriod(
-    "month",
-    "Month",
-    { mara: 182400, tomas: 171900, priya: 196300, jonah: 118200, aiko: 124750, luis: 87300, nadia: 143600, sam: 131050, elif: 64200 },
-    { mara: 171300, tomas: 158900, priya: 160200, jonah: 121700, aiko: 118300, luis: 79900, nadia: 149800, sam: 102400, elif: 70100 },
+  returnsPeriod(
+    "season",
+    "Season",
+    { wren: 128, kalani: 137, ingrid: 96, mirela: 81, bastien: 64, ffion: 72, yusuf: 49, tamsin: 41, pedro: 33 },
+    { wren: 112, kalani: 104, ingrid: 88, mirela: 63, bastien: 70, ffion: 51, yusuf: 52, tamsin: 22, pedro: 36 },
   ),
-  revenuePeriod(
-    "quarter",
-    "Quarter",
-    { mara: 512800, tomas: 498300, priya: 541700, jonah: 356900, aiko: 377200, luis: 268400, nadia: 433100, sam: 501200, elif: 201500 },
-    { mara: 488900, tomas: 463000, priya: 470400, jonah: 372500, aiko: 365800, luis: 251900, nadia: 401700, sam: 352100, elif: 214300 },
+  returnsPeriod(
+    "all-time",
+    "All time",
+    { wren: 412, kalani: 388, ingrid: 251, mirela: 196, bastien: 230, ffion: 174, yusuf: 158, tamsin: 63, pedro: 141 },
+    { wren: 284, kalani: 251, ingrid: 155, mirela: 115, bastien: 166, ffion: 102, yusuf: 109, tamsin: 22, pedro: 108 },
   ),
 ];
 
 export default function LeaderboardDemo() {
-  const [period, setPeriod] = useState("week");
+  const [period, setPeriod] = useState("october");
   const current = PERIODS.find((p) => p.id === period) ?? PERIODS[0];
   const total = current.rows.reduce((sum, row) => sum + row.score, 0);
   return (
     <Leaderboard
-      title="Top reps"
-      description={`Closed revenue · team total ${usd0.format(total)}`}
+      title="Seed savers"
+      description={`Packets returned to the library · ${count.format(total)} in all`}
       periods={PERIODS}
       period={period}
       onPeriodChange={setPeriod}
-      you="sam"
-      format={(v) => usd0.format(v)}
+      you="tamsin"
+      format={(v) => count.format(v)}
     />
   );
 }
@@ -91,10 +91,10 @@ export default function LeaderboardDemo() {
 
 ### Leaderboard
 
-`Leaderboard(props: LeaderboardProps)`. Defaults: `format = (v) => Math.round(v).toLocaleString("en-US")`, `maxHeight = 336`, `className = ""`.
+`Leaderboard(props: LeaderboardProps)`. Defaults: `locale = "en-US"`, `maxHeight = 336`, `className = ""`.
 
 ```ts
-export interface LeaderboardProps {
+export interface LeaderboardProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** One or more periods; with more than one a segmented control switches them and the rows re-order. */
   periods: LeaderboardPeriod[];
   period?: string;
@@ -106,13 +106,33 @@ export interface LeaderboardProps {
   title?: string;
   /** Under the title, e.g. "Deals closed · this quarter". */
   description?: string;
-  /** Formats the scores (default 1,284). */
+  /** Formats the scores (default `locale`'s grouping, e.g. 1,284). */
   format?: (value: number) => string;
+  /** BCP 47 locale for the scores and ranks, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** Replace any built-in string, e.g. for another language. */
+  labels?: Partial<LeaderboardLabels>;
   /** Read after each score by screen readers, e.g. "deals". */
   scoreLabel?: string;
   /** The list scrolls past this height in px (default 336, about seven rows). */
   maxHeight?: number;
-  className?: string;
+}
+```
+
+### Also exported
+
+```ts
+const leaderboardLabels: LeaderboardLabels = {
+  title: "Leaderboard",
+  you: "You",
+  rank: "Rank {rank}",
+  up: "up {count}",
+  down: "down {count}",
+  same: "no change",
+  leads: "{period}: {name} leads with {score}.",
+  yourRank: "Your rank: {rank}.",
+  jumpToYou: "Your rank: {rank}. Scroll to your row.",
+  period: "Period",
 }
 ```
 
@@ -138,6 +158,30 @@ export interface LeaderboardPeriod {
   /** In any order; ranked by score, high to low. */
   rows: LeaderboardRow[];
 }
+
+/** Every string the leaderboard writes itself. `{rank}`, `{name}` and the rest are filled in. */
+export interface LeaderboardLabels {
+  /** "Leaderboard": the card's name when it has no title. */
+  title: string;
+  /** "You": the pill on your row. */
+  you: string;
+  /** "Rank {rank}" */
+  rank: string;
+  /** "up {count}": a row that climbed. */
+  up: string;
+  /** "down {count}": a row that fell. */
+  down: string;
+  /** "no change" */
+  same: string;
+  /** "{period}: {name} leads with {score}.": announced when the period changes. */
+  leads: string;
+  /** "Your rank: {rank}.": announced after `leads`. */
+  yourRank: string;
+  /** "Your rank: {rank}. Scroll to your row.": the pinned row's button. */
+  jumpToYou: string;
+  /** "Period": the period switch. */
+  period: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/leaderboard.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/leaderboard` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/leaderboard. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/leaderboard.tsx`.

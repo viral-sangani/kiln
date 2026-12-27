@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 An app sidebar with a workspace switcher, a search that filters every item (press /), folding groups and badges, that collapses to an icon rail.
 
 ```tsx
-import { WorkspaceSidebar } from "@kiln/ui/porcelain/blocks";
+import { WorkspaceSidebar } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: sidebar, side nav, navigation, nav menu, team switcher, collapsible sidebar, tree nav.
@@ -15,20 +15,19 @@ Search words: sidebar, side nav, navigation, nav menu, team switcher, collapsibl
 ```tsx
 "use client";
 
-import { IconButton } from "@kiln/ui/porcelain";
-import { FolderKanban, House, Inbox, Settings } from "lucide-react";
+import { IconButton } from "@kilnui/react/porcelain";
+import { CircleDot, Code, FolderKanban, GitPullRequest, House, Inbox, Palette, Receipt, Settings, Smartphone } from "lucide-react";
 import { useState } from "react";
 import {
   WorkspaceSidebar,
   type WorkspaceSidebarSection,
   type WorkspaceSidebarWorkspace,
-} from "@kiln/ui/porcelain/blocks";
-import { CircleDot, Code, GitPullRequest, Palette, Receipt, Smartphone } from "lucide-react";
+} from "@kilnui/react/porcelain/blocks";
 
 const WORKSPACES: WorkspaceSidebarWorkspace[] = [
-  { id: "northwind", name: "Northwind Studio", detail: "Team plan · 12 members" },
-  { id: "fieldnote", name: "Fieldnote Labs", detail: "Free plan · 3 members" },
-  { id: "harbor", name: "Harbor & Pine", detail: "Business plan · 41 members" },
+  { id: "copperline", name: "Copperline Studio", detail: "Team plan · 12 members" },
+  { id: "copperline-labs", name: "Copperline Labs", detail: "Free plan · 3 members" },
+  { id: "west-dock", name: "West Dock Clients", detail: "Business plan · 41 members" },
 ];
 
 const WORKSPACE_SECTIONS: WorkspaceSidebarSection[] = [
@@ -94,7 +93,7 @@ export default function WorkspaceSidebarDemo() {
       <WorkspaceSidebar
         headingLevel={3}
         workspaces={WORKSPACES}
-        defaultWorkspaceId="northwind"
+        defaultWorkspaceId="copperline"
         sections={sections}
         activeId={active.id}
         onNavigate={(item, event) => {
@@ -110,7 +109,7 @@ export default function WorkspaceSidebarDemo() {
             ),
           )
         }
-        user={{ name: "Mira Chen", detail: "mira@example.com" }}
+        user={{ name: "Lucía Ferrer", detail: "lucia@copperline.studio" }}
         userAction={
           <IconButton aria-label="Account settings" size="xs" variant="ghost">
             <Settings strokeWidth={1.5} />
@@ -135,7 +134,7 @@ export default function WorkspaceSidebarDemo() {
 `WorkspaceSidebar(props: WorkspaceSidebarProps)`. Defaults: `title = "Workspace"`, `headingLevel = 2`, `defaultQuery = ""`, `searchShortcut = "/"`, `defaultCollapsed = false`, `className = ""`.
 
 ```ts
-export interface WorkspaceSidebarProps {
+export interface WorkspaceSidebarProps extends Omit<ComponentProps<"aside">, "action" | "title" | "onDrag" | "onDragStart" | "onDragEnd" | "onAnimationStart"> {
   /** Names the sidebar for assistive tech, e.g. "Northwind" (default "Workspace"). It is a visually hidden heading. */
   title?: string;
   /** One control in the header, e.g. a "New page" icon button. */
@@ -182,7 +181,8 @@ export interface WorkspaceSidebarProps {
   userAction?: ReactNode;
   /** Pinned above the person, e.g. an upgrade card. Hidden in the rail. */
   footer?: ReactNode;
-  className?: string;
+  /** The words it writes itself, e.g. `{ search: "Suchen", createWorkspace: "Arbeitsbereich erstellen" }`. See `WorkspaceSidebarLabels`. */
+  labels?: Partial<WorkspaceSidebarLabels>;
 }
 ```
 
@@ -228,6 +228,33 @@ export interface WorkspaceSidebarUser {
   detail?: string;
   src?: string;
 }
+
+/** Every word Workspace sidebar writes itself, for translation. */
+export interface WorkspaceSidebarLabels {
+  /** The fold button's name while open: "Collapse sidebar". */
+  collapse: string;
+  /** Its name in the rail: "Expand sidebar". */
+  expand: string;
+  /** The search field's placeholder, and the rail's search button and tooltip: "Search". */
+  search: string;
+  /** The search field's name: "Search the sidebar". */
+  searchField: string;
+  /** When nothing matches the search: "Nothing matches “{query}”". */
+  noMatches: string;
+  /** A group's name in the rail, where picking it unfolds the sidebar: "{label}, open group". */
+  openGroup: string;
+  /** An item's name in the rail when it has a count or tag: "{label}, {badge}". */
+  withBadge: string;
+  /** The placeholder of an "add" row's field: "Name". */
+  newItemPlaceholder: string;
+  // The switcher
+  /** The switcher's name, with the current workspace: "Workspace: {name}". */
+  workspace: string;
+  /** The heading over the list, and its name: "Workspaces". */
+  workspaces: string;
+  /** "Create workspace". */
+  createWorkspace: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/workspace-sidebar.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/workspace-sidebar` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/workspace-sidebar. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/workspace-sidebar.tsx`.

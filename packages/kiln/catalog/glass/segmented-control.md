@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from Arc (MIT)
 One choice from a few options side by side, with a thumb that slides under the chosen one, for views, periods and modes.
 
 ```tsx
-import { SegmentedControl } from "@kiln/ui/glass";
+import { SegmentedControl } from "@kilnui/react/glass";
 ```
 
 Search words: segmented control, segmented button, button group, view switcher, tabs toggle, radio buttons, pill switch.
@@ -13,11 +13,11 @@ Search words: segmented control, segmented button, button group, view switcher, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { SegmentedControl, type SegmentedControlOption } from "@kiln/ui/glass";
+import { SegmentedControl, type SegmentedControlOption } from "@kilnui/react/glass";
 import { Columns3, LayoutList } from "lucide-react";
 
 /* Segmented control: a calendar header's view switch (Year is on a higher plan) and a layout switch, plus a
@@ -93,8 +93,10 @@ export interface SegmentedControlProps extends Omit<ComponentProps<"div">, "defa
   fullWidth?: boolean;
   /** Greys out the whole control and ignores input. */
   disabled?: boolean;
-  /** Posts the value with a form through a hidden input, e.g. "calendarView". */
+  /** Posts the value under this name, e.g. "calendarView". A disabled control posts nothing. */
   name?: string;
+  /** The id of the form to post with, when the control sits outside it. */
+  form?: string;
   /** Names the group when there is no visible label, e.g. "Calendar view". */
   "aria-label"?: string;
   /** Points at a visible label's id instead of `aria-label`. */
@@ -125,4 +127,4 @@ export type SegmentedControlSize = "sm" | "md" | "lg";
 export type SegmentedControlShape = "rounded" | "pill";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/segmented-control.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/segmented-control` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/segmented-control. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/segmented-control.tsx`.

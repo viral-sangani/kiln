@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from Panelo UI (MIT)
 Counts per hour of each day as a grid, by day, week, month or year, with a forecast for hours still to come and a table view.
 
 ```tsx
-import { HourHeatmap } from "@kiln/ui/glass";
+import { HourHeatmap } from "@kilnui/react/glass";
 ```
 
 Search words: punch card, hour by day heatmap, time of day heatmap, traffic heatmap, busiest hours, weekly heatmap, matrix heatmap.
@@ -13,24 +13,33 @@ Search words: punch card, hour by day heatmap, time of day heatmap, traffic heat
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { HourHeatmap, type HourHeatmapPoint } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { HourHeatmap, type HourHeatmapPoint } from "@kilnui/react/glass";
 
-/* Hour heatmap: visits to a shop's website each hour; the hours after 3:40 pm on December 12, 2026 are its forecast. */
-const VISITS_NOW = "2026-12-12T15:40";
-
-const VISITS: HourHeatmapPoint[] = Array.from({ length: 36 * 24 }, (_, i) => {
+/* Hour heatmap: passengers through the ticket gates at Leeds station each hour. Weekdays peak before nine and after
+   five; Saturdays fill up at midday. The hours after 3:40 pm on December 12, 2026 are the station's forecast. */
+const GATES_NOW = "2026-12-12T15:40";
+const GATES: HourHeatmapPoint[] = Array.from({ length: 36 * 24 }, (_, i) => {
   const at = new Date(Date.UTC(2026, 10, 7) + i * 3_600_000);
+  const hour = at.getUTCHours();
   const weekend = at.getUTCDay() === 0 || at.getUTCDay() === 6;
-  const daytime = Math.exp(-((at.getUTCHours() - 14) ** 2) / 18);
-  const busy = 0.6 + ((Math.floor(i / 24) * 7) % 9) / 10; // some days are busier than others
-  return { time: at.toISOString().slice(0, 16), value: Math.round(((weekend ? 34 : 72) * daytime + 3 + ((i * 37) % 11)) * busy) };
+  const peak = (h: number, width: number) => Math.exp(-((hour - h) ** 2) / width);
+  const flow = weekend ? 2600 * peak(13, 10) : 4800 * peak(8, 1.4) + 4100 * peak(17.5, 1.8) + 1400 * peak(12.5, 6);
+  const night = hour < 5 ? 0.05 : 1;
+  return { time: at.toISOString().slice(0, 16), value: Math.round((flow + 180 + ((i * 37) % 11) * 20) * night) };
 });
 
-export default function HourHeatmapExample() {
+export default function StationGates() {
   return (
     <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
-      <HourHeatmap title="Store visits" description="Each hour, local time" points={VISITS} now={VISITS_NOW} hours={[6, 23]} />
+      <HourHeatmap
+        title="Through the gates"
+        description="Leeds station · each hour"
+        points={GATES}
+        now={GATES_NOW}
+        hours={[5, 23]}
+        unit={{ one: "passenger", other: "passengers" }}
+      />
     </div>
   );
 }
@@ -40,7 +49,7 @@ export default function HourHeatmapExample() {
 
 ### HourHeatmap
 
-`HourHeatmap(props: HourHeatmapProps)`. Defaults: `defaultPeriod = "week"`, `weekDays = 14`, `weekStartsOn = 1`, `slotMinutes = 10`, `defaultTable = false`, `unit = { one: "visit", other: "visits" }`, `emptyLabel = "No activity yet"`, `locale = "en-US"`, `className = ""`.
+`HourHeatmap(props: HourHeatmapProps)`. Defaults: `defaultPeriod = "week"`, `weekDays = 14`, `weekStartsOn = 1`, `slotMinutes = 10`, `defaultTable = false`, `unit = { one: "visit", other: "visits" }`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface HourHeatmapProps extends Omit<ComponentProps<"div">, "children" | "title"> {
@@ -80,11 +89,18 @@ export interface HourHeatmapProps extends Omit<ComponentProps<"div">, "children"
   description?: string;
   /** Names the grid for screen readers, e.g. "Visits by hour". Defaults to the title. */
   label?: string;
-  /** Shown instead of the grid when there are no points (default "No activity yet"). */
-  emptyLabel?: string;
-  /** Locale for dates, hours and numbers, e.g. "en-GB" (default "en-US"). */
+  /** Replaces any of the words the grid writes, e.g. `{ empty: "No trains yet" }`. */
+  labels?: Partial<HourHeatmapLabels>;
+  /** Locale for dates, hours and numbers, e.g. "en-GB" (default "en-US"). Hours keep running left to right on a right-to-left page. */
   locale?: string;
 }
+```
+
+### Also exported
+
+```ts
+/** Every word Hour heatmap writes or reads out. `{units}` is `unit.other`; `{name}` and the rest are filled in. */
+const hourHeatmapLabels // 22 keys
 ```
 
 ### Types
@@ -96,6 +112,8 @@ export interface HourHeatmapPoint {
   /** How much happened then, e.g. 312 visits. Points in the same hour (or slot) add up. */
   value: number;
 }
+
+export type HourHeatmapLabels = typeof hourHeatmapLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/hour-heatmap.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/charts/hour-heatmap` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/charts/hour-heatmap. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/hour-heatmap.tsx`.

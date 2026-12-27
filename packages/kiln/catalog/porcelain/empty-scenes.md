@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Arc (MIT)
 One animated drawing for four empty states, no results, offline, caught up and not found, whose shapes morph as the scene or its action changes.
 
 ```tsx
-import { EmptyScenes } from "@kiln/ui/porcelain/blocks";
+import { EmptyScenes } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: empty state, zero state, no results, offline, inbox zero, illustration, blank slate, morph.
@@ -13,7 +13,7 @@ Search words: empty state, zero state, no results, offline, inbox zero, illustra
 ## Example
 
 ```tsx
-import { EmptyScenes, type EmptyScenesScene } from "@kiln/ui/porcelain/blocks";
+import { EmptyScenes, type EmptyScenesScene } from "@kilnui/react/porcelain/blocks";
 
 // Stands in for a network call in these examples. A signal lets a cancelled passkey prompt stop waiting.
 const wait = (ms: number, signal?: AbortSignal) =>
@@ -41,8 +41,8 @@ const EMPTY_SCENES: EmptyScenesScene[] = [
     id: "offline",
     label: "Offline",
     idle: { title: "You’re offline", description: "Edits stay on this device and sync when the connection returns.", actionLabel: "Try again" },
-    done: { title: "Back online", description: "Three edits synced to Harbor Studio just now.", actionLabel: "Go offline" },
-    loading: "Reaching sync.harbor.dev…",
+    done: { title: "Back online", description: "Three edits synced to Tidepool Studio just now.", actionLabel: "Go offline" },
+    loading: "Reaching sync.tidepool.app…",
     onAction: (phase) => (phase === "idle" ? wait(1400) : "idle"),
   },
   {
@@ -56,9 +56,9 @@ const EMPTY_SCENES: EmptyScenesScene[] = [
   {
     id: "map",
     label: "Not found",
-    idle: { title: "Page not found", description: "The link to /projects/harbor-2025 is broken, or the page has moved.", actionLabel: "Find the page" },
-    done: { title: "Found it in Archive", description: "Harbor 2025 roadmap moved to /archive/harbor-2025 in March.", actionLabel: "Show broken link" },
-    loading: "Searching the workspace for Harbor 2025…",
+    idle: { title: "Page not found", description: "The link to /projects/tidepool-2025 is broken, or the page has moved.", actionLabel: "Find the page" },
+    done: { title: "Found it in Archive", description: "Tidepool 2025 roadmap moved to /archive/tidepool-2025 in March.", actionLabel: "Show broken link" },
+    loading: "Searching the workspace for Tidepool 2025…",
     onAction: (phase) => (phase === "idle" ? wait(1200) : "idle"),
   },
 ];
@@ -145,4 +145,4 @@ export interface EmptyScenesScene {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/empty-scenes.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/empty-scenes` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/empty-scenes. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/empty-scenes.tsx`.

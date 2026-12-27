@@ -5,7 +5,7 @@ Porcelain theme · AI agents · component · ported from beUI (MIT)
 One call an AI agent makes to a tool, with its status and timing, and its arguments and result folded underneath.
 
 ```tsx
-import { ToolCall } from "@kiln/ui/porcelain";
+import { ToolCall } from "@kilnui/react/porcelain";
 ```
 
 Search words: function call, tool result, tool use, MCP call, terminal output, agent step, collapsible log.
@@ -15,66 +15,72 @@ Search words: function call, tool result, tool use, MCP call, terminal output, a
 ```tsx
 "use client";
 
-import { useState } from "react";
-import { ToolCall, type ToolCallStatus } from "@kiln/ui/porcelain";
-import { useEffect } from "react";
+import { ToolCall, type ToolCallStatus } from "@kilnui/react/porcelain";
+import { useEffect, useState } from "react";
 
-/* Tool call: three calls from a support agent's turn. Run the tests again to watch the log stream in and the call
-   fold away when it passes; the failed request can be run again too. */
-const ORDER_ARGS = { orderId: "ORD-48213", include: ["items", "shipping"] };
+/* Three calls from a coding agent fixing the holds queue in a library catalogue. The test run fails first; run it again
+   to watch the log stream in and the call fold away when it passes. The catalogue record fetch timed out. */
+const SEARCH_ARGS = { query: "holds skipped after check-in at another branch", repo: "shelfmark/catalogue", state: "open" };
 
-const ORDER_RESULT = { id: "ORD-48213", status: "shipped", carrier: "Parcelway", eta: "2026-12-14", items: 3, total: 128.4 };
-
-const TEST_LOG = [
-  "$ pnpm test checkout",
-  " ✓ cart totals (12 tests) 84ms",
-  " ✓ promo codes (7 tests) 41ms",
-  " ✓ shipping rules (9 tests) 63ms",
-  "",
-  " Test files  3 passed (3)",
-  "      Tests  28 passed (28)",
+const SEARCH_RESULT = [
+  { number: 1184, title: "Hold skipped when a book is returned to Eastgate", comments: 9, labels: ["bug", "holds"] },
+  { number: 1201, title: "Patron at Harbor never notified for a DVD on hold", comments: 3, labels: ["bug", "notices"] },
 ];
 
-const TRACKING_PAGE = "Parcelway tracking · ORD-48213\nIn transit: left the Reno sorting centre at 06:12.\nExpected delivery: Monday 14 December.";
+const FAILING_LOG = [
+  "$ pnpm test holds",
+  " ✓ places a hold at the patron's branch (4 tests) 38ms",
+  " ✗ fills a hold when the item is checked in elsewhere",
+  "   Expected: { holdFor: 'P-20417', routeTo: 'harbor' }",
+  "   Received: { shelve: 'eastgate' }",
+  "     at test/holds/queue.test.ts:62:7",
+  "",
+  " Test files  1 failed (2)",
+  "      Tests  1 failed | 11 passed (12)",
+].join("\n");
+
+const PASSING_LOG = [
+  "$ pnpm test holds",
+  " ✓ places a hold at the patron's branch (4 tests) 38ms",
+  " ✓ fills a hold when the item is checked in elsewhere (3 tests) 22ms",
+  " ✓ skips suspended holds (2 tests) 9ms",
+  " ✓ sends the right notice (3 tests) 17ms",
+  "",
+  " Test files  2 passed (2)",
+  "      Tests  12 passed (12)",
+];
 
 export default function ToolCallDemo() {
-  const [tests, setTests] = useState<{ status: ToolCallStatus; lines: number }>({ status: "done", lines: TEST_LOG.length });
-  const [tracking, setTracking] = useState<ToolCallStatus>("failed");
-  // The test run prints a line at a time, then passes.
+  const [tests, setTests] = useState<{ status: ToolCallStatus; lines: number }>({ status: "failed", lines: 0 });
+  // The run prints a line at a time, then passes.
   useEffect(() => {
     if (tests.status !== "running") return;
-    const timer = setTimeout(() => setTests((t) => (t.lines < TEST_LOG.length ? { ...t, lines: t.lines + 1 } : { ...t, status: "done" })), 450);
+    const timer = setTimeout(() => setTests((t) => (t.lines < PASSING_LOG.length ? { ...t, lines: t.lines + 1 } : { ...t, status: "done" })), 420);
     return () => clearTimeout(timer);
   }, [tests]);
-  // This time the tracking page answers.
-  useEffect(() => {
-    if (tracking !== "running") return;
-    const timer = setTimeout(() => setTracking("done"), 1600);
-    return () => clearTimeout(timer);
-  }, [tracking]);
+  const failed = tests.status === "failed";
   return (
     <div className="flex w-full flex-col items-center gap-3">
-      <ToolCall name="orders.lookup" title="Look up order ORD-48213" kind="request" duration={640} args={ORDER_ARGS} result={ORDER_RESULT} />
+      <ToolCall name="github.search_issues" title="Search open issues about holds" kind="search" duration={840} args={SEARCH_ARGS} result={SEARCH_RESULT} />
       <ToolCall
         name="shell"
-        title="Run the checkout tests"
+        title="Run the holds tests"
         kind="terminal"
         status={tests.status}
-        duration={tests.status === "done" ? 3150 : undefined}
-        result={TEST_LOG.slice(0, tests.lines).join("\n")}
+        duration={tests.status === "running" ? undefined : failed ? 2410 : 2980}
+        result={failed ? FAILING_LOG : PASSING_LOG.slice(0, tests.lines).join("\n")}
         resultFormat="terminal"
+        error={failed ? "Exited with code 1: one test failed." : undefined}
         onRetry={() => setTests({ status: "running", lines: 1 })}
       />
       <ToolCall
         name="web.fetch"
-        title="Read the tracking page"
-        kind="search"
-        status={tracking}
-        duration={tracking === "failed" ? 5000 : tracking === "done" ? 1600 : undefined}
-        args={{ url: "https://track.parcelway.example/ORD-48213" }}
-        result={tracking === "done" ? TRACKING_PAGE : undefined}
-        error="The request timed out after 5s."
-        onRetry={() => setTracking("running")}
+        title="Read the catalogue record"
+        kind="request"
+        status="failed"
+        duration={10000}
+        args={{ url: "https://catalogue.example.org/api/records/b2219034.marc" }}
+        error="The request timed out after 10 seconds. The catalogue server may be busy."
       />
     </div>
   );
@@ -85,7 +91,7 @@ export default function ToolCallDemo() {
 
 ### ToolCall
 
-`ToolCall(props: ToolCallProps)`. Defaults: `kind = "tool"`, `status = "done"`, `defaultOpen = false`, `collapseOnComplete = true`, `maxHeight = 240`, `copyable = true`, `argumentsLabel = "Arguments"`, `resultLabel = "Result"`, `copyLabel = "Copy result"`, `retryLabel = "Run again"`, `waitingLabel = "Waiting for the result…"`, `className = ""`.
+`ToolCall(props: ToolCallProps)`. Defaults: `kind = "tool"`, `status = "done"`, `defaultOpen = false`, `collapseOnComplete = true`, `maxHeight = 240`, `copyable = true`, `className = ""`.
 
 ```ts
 export interface ToolCallProps extends Omit<ComponentProps<"div">, "title" | "children"> {
@@ -123,18 +129,25 @@ export interface ToolCallProps extends Omit<ComponentProps<"div">, "title" | "ch
   copyable?: boolean;
   /** Shows a Run again button once the call has finished. */
   onRetry?: () => void;
-  /** Status words, e.g. `{ done: "Finished" }`. English by default. */
-  statusLabels?: Partial<Record<ToolCallStatus, string>>;
-  /** The heading over the arguments, e.g. "Input". */
-  argumentsLabel?: string;
-  /** The heading over the result, e.g. "Output". */
-  resultLabel?: string;
-  /** Names the Copy button, e.g. "Copy output". */
-  copyLabel?: string;
-  /** Names the Run again button, e.g. "Retry search". */
-  retryLabel?: string;
-  /** Shown while a running call has no result yet, e.g. "Waiting for the API…". */
-  waitingLabel?: string;
+  /** Replaces the words it writes itself, e.g. `{ done: "Fertig", copy: "Ausgabe kopieren" }`. English by default. */
+  labels?: Partial<ToolCallLabels>;
+}
+```
+
+### Also exported
+
+```ts
+const toolCallLabels: ToolCallLabels = {
+  pending: "Waiting",
+  running: "Running",
+  done: "Done",
+  failed: "Failed",
+  canceled: "Canceled",
+  arguments: "Arguments",
+  result: "Result",
+  copy: "Copy result",
+  retry: "Run again",
+  waiting: "Waiting for the result…",
 }
 ```
 
@@ -146,6 +159,20 @@ export type ToolCallStatus = "pending" | "running" | "done" | "failed" | "cancel
 export type ToolCallKind = "tool" | "terminal" | "request" | "search" | "file";
 
 export type ToolCallResultFormat = "text" | "json" | "terminal";
+
+/** Words a ToolCall writes itself: one per status, and the names of its parts and buttons. */
+export interface ToolCallLabels extends Record<ToolCallStatus, string> {
+  /** The heading over the arguments. Default "Arguments". */
+  arguments: string;
+  /** The heading over the result. Default "Result". */
+  result: string;
+  /** Names the Copy button. Default "Copy result". */
+  copy: string;
+  /** Names the Run again button. Default "Run again". */
+  retry: string;
+  /** Shown while a running call has no result yet. Default "Waiting for the result…". */
+  waiting: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-agents/tool-call.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/ai-agents/tool-call` in the playground.
+Live demo: https://kiln.sidemaxx.ing/ai-agents/tool-call. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-agents/tool-call.tsx`.

@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from beUI (MIT)
 Picks one option on a turning 3D drum, like a phone's date wheels, by flick, scroll, tap, keys or typing.
 
 ```tsx
-import { WheelPicker } from "@kiln/ui/porcelain";
+import { WheelPicker } from "@kilnui/react/porcelain";
 ```
 
 Search words: picker wheel, drum picker, scroll picker, ios picker, date wheel, spinner, slot picker, rotating list.
@@ -16,7 +16,7 @@ Search words: picker wheel, drum picker, scroll picker, ios picker, date wheel, 
 "use client";
 
 import { useMemo, useState } from "react";
-import { WheelPicker } from "@kiln/ui/porcelain";
+import { WheelPicker } from "@kilnui/react/porcelain";
 
 /* Wheel picker: a date of birth on three wheels; the day wheel follows the month's length. */
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -72,12 +72,16 @@ export interface WheelPickerProps extends Omit<ComponentProps<"div">, "defaultVa
   visibleCount?: number;
   /** Row height in px (default 36). */
   itemHeight?: number;
-  /** Posts the value with a form through a hidden input. */
+  /** Posts the value under this name. A disabled wheel posts nothing. */
   name?: string;
+  /** The id of the form to post with, when the wheel sits outside it. */
+  form?: string;
   /** Greys the wheel out and ignores input. */
   disabled?: boolean;
   /** Names the wheel when there is no visible label, e.g. "Minutes". */
   "aria-label"?: string;
+  /** The words it writes itself, to translate them, e.g. `{ options: "Optionen" }`. */
+  labels?: Partial<WheelPickerLabels>;
 }
 ```
 
@@ -85,6 +89,12 @@ export interface WheelPickerProps extends Omit<ComponentProps<"div">, "defaultVa
 
 ```ts
 export type WheelPickerOption = string | { value: string; label: string; disabled?: boolean };
+
+/** Every word Wheel picker writes itself. */
+export interface WheelPickerLabels {
+  /** Names the wheel with no label or `aria-label`: "Options". */
+  options: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/wheel-picker.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/wheel-picker` in the playground.
+Live demo: https://kiln.sidemaxx.ing/choice/wheel-picker. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/wheel-picker.tsx`.

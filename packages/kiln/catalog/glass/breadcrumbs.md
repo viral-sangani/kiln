@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from UI Stacks (MIT)
 The trail from the root to the current page, folding its middle into a menu when it runs long.
 
 ```tsx
-import { Breadcrumbs } from "@kiln/ui/glass";
+import { Breadcrumbs } from "@kilnui/react/glass";
 ```
 
 Search words: breadcrumbs, path, location trail, hierarchy navigation, back navigation.
@@ -13,10 +13,10 @@ Search words: breadcrumbs, path, location trail, hierarchy navigation, back navi
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Breadcrumbs, Button, type BreadcrumbItem } from "@kiln/ui/glass";
+import { Breadcrumbs, Button, type BreadcrumbItem } from "@kilnui/react/glass";
 import { Folder, HardDrive } from "lucide-react";
 import { useState } from "react";
 
@@ -114,7 +114,7 @@ export default function BreadcrumbsDemo() {
 `Breadcrumbs(props: BreadcrumbsProps)`. Defaults: `maxItems = 4`, `itemsAfterCollapse = 2`, `separator = "chevron"`, `size = "md"`, `"aria-label" = "Breadcrumb"`, `className = ""`.
 
 ```ts
-export interface BreadcrumbsProps {
+export interface BreadcrumbsProps extends Omit<ComponentProps<"nav">, "children"> {
   /** Root first. The last item is the current page: plain text with aria-current, never a link. */
   items: BreadcrumbItem[];
   /**
@@ -124,15 +124,19 @@ export interface BreadcrumbsProps {
   maxItems?: number;
   /** Crumbs kept after the menu when folded. */
   itemsAfterCollapse?: number;
+  /** What sits between crumbs: a chevron, or a slash. */
   separator?: "chevron" | "slash";
+  /** Text size of the crumbs. */
   size?: "sm" | "md";
   /**
    * Called on a crumb click or a pick in the “…” menu (index is the item's place in `items`). Call
    * `event.preventDefault()` to route in your app (Next.js router.push) instead of following the href.
    */
   onNavigate?: (item: BreadcrumbItem, index: number, event: MouseEvent<HTMLElement>) => void;
+  /** The trail's accessible name. Default "Breadcrumb". */
   "aria-label"?: string;
-  className?: string;
+  /** The words it writes itself, e.g. { more: (n) => `${n} de plus` }. */
+  labels?: Partial<BreadcrumbsLabels>;
 }
 ```
 
@@ -148,6 +152,12 @@ export interface BreadcrumbItem {
   /** A 16 px glyph before the label. Shown on the first crumb only. */
   icon?: ReactNode;
 }
+
+/** The words Breadcrumbs writes itself. */
+export interface BreadcrumbsLabels {
+  /** Names the “…” menu button, e.g. (count) => `Show ${count} more`. */
+  more: (count: number) => string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/breadcrumbs.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/navigation/breadcrumbs` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/navigation/breadcrumbs. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/breadcrumbs.tsx`.

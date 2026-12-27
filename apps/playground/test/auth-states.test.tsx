@@ -1,5 +1,4 @@
-// The auth and empty-state blocks: Sign in steps, Passkey login, Sign up card, Painted login, Empty scenes and Not
-// found. Each one's steps, validation, focus, controlled state and keyboard, with axe on the states the demos never reach.
+// The auth and empty-state blocks: Passwordless sign in, Sign up, Empty scenes and Not found. Each one's steps, validation, focus, controlled state and keyboard, with axe on the states the demos never reach.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
@@ -7,13 +6,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   EmptyScenes,
   NotFound,
-  PaintedLogin,
-  PasskeyLogin,
-  SignInSteps,
-  SignUpCard,
+  PasswordlessSignIn,
+  SignUp,
   type EmptyScenesScene,
   type NotFoundVariant,
-} from "@kiln/ui/porcelain/blocks";
+  type PasswordlessSignInLabels,
+  type SignUpLabels,
+} from "@kilnui/react/porcelain/blocks";
 import { violations } from "./axe";
 
 function mount(ui: ReactNode) {
@@ -49,13 +48,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/* Sign in steps ---------------------------------------------------------------------------------- */
+/* Passwordless sign in ---------------------------------------------------------------------------------- */
 
-describe("Sign in steps", () => {
+describe("Passwordless sign in", () => {
   it("checks the email, offers a fix for a mistyped domain, then sends a code", async () => {
     const request = deferred();
     const onEmailSubmit = vi.fn(() => request.promise);
-    const { container } = mount(<SignInSteps onEmailSubmit={onEmailSubmit} />);
+    const { container } = mount(<PasswordlessSignIn onEmailSubmit={onEmailSubmit} />);
     const email = screen.getByLabelText("Email");
 
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
@@ -90,7 +89,7 @@ describe("Sign in steps", () => {
     const onCodeSubmit = vi.fn((code: string) => (code === "123456" ? MIRA : Promise.reject(new Error("That code has expired."))));
     const onSignIn = vi.fn();
     const { container } = mount(
-      <SignInSteps defaultStep="code" defaultEmail={MIRA.email} onCodeSubmit={onCodeSubmit} onSignIn={onSignIn} details={[{ label: "Workspace", value: "Harbor Studio" }]} onSignOut={() => {}} />,
+      <PasswordlessSignIn defaultStep="code" defaultEmail={MIRA.email} onCodeSubmit={onCodeSubmit} onSignIn={onSignIn} details={[{ label: "Workspace", value: "Harbor Studio" }]} onSignOut={() => {}} />,
     );
     typeCode("111111");
     await settle();
@@ -119,7 +118,7 @@ describe("Sign in steps", () => {
   it("signs in with a passkey or a provider, and names the method", async () => {
     const onPasskey = vi.fn(async () => MIRA);
     const onSignIn = vi.fn();
-    const { unmount } = mount(<SignInSteps onPasskey={onPasskey} onSignIn={onSignIn} />);
+    const { unmount } = mount(<PasswordlessSignIn onPasskey={onPasskey} onSignIn={onSignIn} />);
     fireEvent.click(screen.getByRole("button", { name: "Sign in with a passkey" }));
     await settle();
     expect(onSignIn).toHaveBeenCalledWith(MIRA, "passkey");
@@ -127,7 +126,7 @@ describe("Sign in steps", () => {
     unmount();
 
     const onProviderSelect = vi.fn(() => MIRA);
-    mount(<SignInSteps providers={[{ id: "sso", name: "SSO" }]} onProviderSelect={onProviderSelect} />);
+    mount(<PasswordlessSignIn providers={[{ id: "sso", name: "SSO" }]} onProviderSelect={onProviderSelect} />);
     const list = screen.getByRole("list", { name: "Single sign-on" });
     fireEvent.click(within(list).getByRole("button", { name: "Continue with SSO" }));
     await settle();
@@ -138,7 +137,7 @@ describe("Sign in steps", () => {
 
   it("follows a controlled step and asks for changes through onStepChange", async () => {
     const onStepChange = vi.fn();
-    mount(<SignInSteps step="code" defaultEmail={MIRA.email} onStepChange={onStepChange} />);
+    mount(<PasswordlessSignIn step="code" defaultEmail={MIRA.email} onStepChange={onStepChange} />);
     fireEvent.click(screen.getByRole("button", { name: "Change email" }));
     await settle();
     expect(onStepChange).toHaveBeenCalledWith("email");
@@ -146,95 +145,12 @@ describe("Sign in steps", () => {
   });
 });
 
-/* Passkey login ---------------------------------------------------------------------------------- */
+/* Sign up ---------------------------------------------------------------------------------------- */
 
-describe("Passkey login", () => {
-  it("waits for the passkey, and Cancel aborts the request and gives focus back", async () => {
-    let signal: AbortSignal | undefined;
-    const onPasskey = vi.fn((given: AbortSignal) => {
-      signal = given;
-      return new Promise<typeof MIRA>(() => {});
-    });
-    const { container } = mount(<PasskeyLogin onPasskey={onPasskey} legalLinks={[{ label: "Terms", href: "#terms" }]} />);
-    expect(screen.getByRole("heading", { name: "Sign in" })).toBeTruthy();
-    const passkey = screen.getByRole("button", { name: "Sign in with passkey" });
-    fireEvent.click(passkey);
-    expect(passkey.getAttribute("aria-busy")).toBe("true");
-    expect(passkey.textContent).toContain("Waiting for your device");
-    expect(within(screen.getByRole("navigation", { name: "Legal" })).getByRole("link", { name: "Terms" })).toBeTruthy();
-    expect(await violations(container)).toEqual([]);
-
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(signal?.aborted).toBe(true);
-    expect(passkey.textContent).toContain("Sign in with passkey");
-    expect(document.activeElement).toBe(passkey);
-  });
-
-  it("shows a refused passkey, then signs in by emailed code", async () => {
-    const onSignIn = vi.fn();
-    const { container } = mount(
-      <PasskeyLogin
-        onPasskey={() => Promise.reject(new Error("No passkey on this device."))}
-        onEmailSubmit={() => undefined}
-        onCodeSubmit={(code) => (code === "123456" ? undefined : Promise.reject(new Error("Wrong code.")))}
-        onSignIn={onSignIn}
-      />,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Sign in with passkey" }));
-    await settle();
-    expect(screen.getByRole("alert").textContent).toContain("No passkey on this device.");
-    expect(await violations(container)).toEqual([]);
-
-    fireEvent.click(screen.getByRole("button", { name: "Use email instead" }));
-    await settle();
-    expect(screen.getByRole("heading", { name: "Sign in with email" })).toBeTruthy();
-    const email = screen.getByLabelText("Email");
-    expect(document.activeElement).toBe(email);
-    fireEvent.change(email, { target: { value: "Mira.Chen@harbor.dev" } });
-    fireEvent.click(screen.getByRole("button", { name: "Send code" }));
-    await settle();
-    expect(screen.getByRole("heading", { name: "Check your email" })).toBeTruthy();
-    typeCode("123456");
-    await settle();
-    await settle();
-    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Welcome back" }));
-    expect(onSignIn).toHaveBeenCalledWith({ account: { email: "mira.chen@harbor.dev" }, method: "email", mode: "sign-in" });
-    expect(await violations(container)).toEqual([]);
-  });
-
-  it("switches to sign up, uncontrolled or controlled, and starts on email without a passkey handler", async () => {
-    const onModeChange = vi.fn();
-    const { unmount } = mount(<PasskeyLogin onPasskey={() => MIRA} onModeChange={onModeChange} />);
-    fireEvent.click(screen.getByRole("button", { name: "Sign up" }));
-    await settle();
-    expect(onModeChange).toHaveBeenCalledWith("sign-up");
-    expect(screen.getByRole("heading", { name: "Create your account" })).toBeTruthy();
-    expect(screen.getByLabelText("Work email")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Sign in" })).toBeTruthy();
-    unmount();
-
-    const { rerender } = render(
-      <MotionConfig reducedMotion="always">
-        <PasskeyLogin mode="sign-in" onModeChange={onModeChange} />
-      </MotionConfig>,
-    );
-    expect(screen.getByRole("heading", { name: "Sign in with email" })).toBeTruthy();
-    rerender(
-      <MotionConfig reducedMotion="always">
-        <PasskeyLogin mode="sign-up" onModeChange={onModeChange} />
-      </MotionConfig>,
-    );
-    await settle();
-    expect(screen.getByRole("heading", { name: "Create your account" })).toBeTruthy();
-  });
-});
-
-/* Sign up card ----------------------------------------------------------------------------------- */
-
-describe("Sign up card", () => {
+describe("Sign up", () => {
   it("shows every problem after a submit, focuses the first one and never submits", async () => {
     const onSubmit = vi.fn();
-    const { container } = mount(<SignUpCard termsLabel="I agree to the terms" confirmPassword onSubmit={onSubmit} />);
+    const { container } = mount(<SignUp termsLabel="I agree to the terms" confirmPassword onSubmit={onSubmit} />);
     fireEvent.click(screen.getByRole("button", { name: "Create account" }));
     expect(shows("Enter your name.")).toBe(true);
     expect(shows("Enter your email address.")).toBe(true);
@@ -253,7 +169,7 @@ describe("Sign up card", () => {
   it("is pending while the submit runs, shows a rejection, and welcomes the person once it resolves", async () => {
     let request = deferred();
     const onSubmit = vi.fn(() => request.promise);
-    const { container } = mount(<SignUpCard termsLabel="I agree to the terms" onSubmit={onSubmit} />);
+    const { container } = mount(<SignUp termsLabel="I agree to the terms" onSubmit={onSubmit} />);
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Mira Chen" } });
     fireEvent.change(screen.getByLabelText("Work email"), { target: { value: "mira.chen@harbor.dev" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "harbor-2026" } });
@@ -286,7 +202,7 @@ describe("Sign up card", () => {
   });
 
   it("finishes through a provider that fills in the name, and takes controlled values", async () => {
-    mount(<SignUpCard providers={[{ id: "sso", name: "SSO" }]} onProviderSelect={() => ({ name: "Mira Chen", email: MIRA.email })} />);
+    mount(<SignUp providers={[{ id: "sso", name: "SSO" }]} onProviderSelect={() => ({ name: "Mira Chen", email: MIRA.email })} />);
     fireEvent.click(within(screen.getByRole("list", { name: "Sign up with" })).getByRole("button", { name: "Sign up with SSO" }));
     await settle();
     expect(screen.getByRole("heading", { name: "Welcome, Mira" })).toBeTruthy();
@@ -296,7 +212,7 @@ describe("Sign up card", () => {
   it("reports edits through onValuesChange and keeps showing the controlled values", () => {
     const onValuesChange = vi.fn();
     const values = { name: "Mira", email: "", password: "", confirmPassword: "", updates: false, terms: false };
-    mount(<SignUpCard values={values} onValuesChange={onValuesChange} />);
+    mount(<SignUp values={values} onValuesChange={onValuesChange} />);
     const name = screen.getByLabelText("Full name") as HTMLInputElement;
     fireEvent.change(name, { target: { value: "Mira Chen" } });
     expect(onValuesChange).toHaveBeenCalledWith({ ...values, name: "Mira Chen" });
@@ -304,67 +220,229 @@ describe("Sign up card", () => {
   });
 });
 
-/* Painted login ---------------------------------------------------------------------------------- */
 
-describe("Painted login", () => {
-  it("shows the arrow only once both fields have text, and Enter still asks for what is missing", async () => {
-    const onSubmit = vi.fn();
-    const { container } = mount(<PaintedLogin eyebrow="Log in to" title="Fernleaf" onSubmit={onSubmit} />);
-    const email = screen.getByLabelText("Email");
-    expect(screen.queryByRole("button", { name: "Log in" })).toBeNull();
-    fireEvent.keyDown(email, { key: "Enter" });
-    expect(shows("Enter your email address.")).toBe(true);
-    expect(shows("Enter your password.")).toBe(true);
-    expect(document.activeElement).toBe(email);
-    expect(onSubmit).not.toHaveBeenCalled();
-    expect(await violations(container)).toEqual([]);
+/* Every word through labels ---------------------------------------------------------------------------- */
 
-    fireEvent.change(email, { target: { value: "mira@harbor.dev" } });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "tidepool-42" } });
-    expect(screen.getByRole("button", { name: "Log in" })).toBeTruthy();
-    expect(await violations(container)).toEqual([]);
-  });
+describe("every word through labels", () => {
+  it("Passwordless sign in: each step, its messages and what it announces", async () => {
+    const labels: PasswordlessSignInLabels = {
+      intro: "Wir senden Ihnen einen {length}-stelligen Code.",
+      email: "E-Mail",
+      emailPlaceholder: "name@beispiel.de",
+      emailRequired: "Geben Sie Ihre E-Mail ein.",
+      emailInvalid: "Geben Sie eine ganze Adresse ein.",
+      didYouMean: "Meinten Sie {email}?",
+      useEmail: "{email} verwenden",
+      emailChanged: "E-Mail geändert zu {email}",
+      continue: "Weiter",
+      or: "oder",
+      passkey: "Mit Passkey anmelden",
+      providerList: "Einmalanmeldung",
+      continueWith: "Weiter mit {provider}",
+      checkEmail: "Prüfen Sie Ihre E-Mail",
+      enterCode: "Geben Sie den {length}-stelligen Code ein.",
+      change: "Ändern",
+      changeEmail: "E-Mail ändern",
+      code: "Bestätigungscode",
+      verify: "Bestätigen",
+      codeIncomplete: "Geben Sie alle {length} Ziffern ein.",
+      resend: "Code erneut senden",
+      resendIn: "Erneut senden in {time}",
+      resendAvailableIn: "Code erneut senden, möglich in {seconds} Sekunden",
+      resending: "Neuer Code wird gesendet…",
+      sendFailed: "Code nicht gesendet. Erneut versuchen.",
+      codeFailed: "Der Code passt nicht.",
+      resendFailed: "Neuer Code nicht gesendet.",
+      passkeyFailed: "Passkey abgebrochen",
+      providerFailed: "{provider} nicht abgeschlossen",
+      sending: "Code wird gesendet",
+      sent: "Code gesendet an {email}",
+      notSent: "Code nicht gesendet",
+      checking: "Code wird geprüft",
+      noMatch: "Code passt nicht",
+      resent: "Neuer Code gesendet",
+      notResent: "Neuer Code nicht gesendet",
+      editEmail: "E-Mail bearbeiten",
+      waitingForPasskey: "Warte auf Passkey",
+      opening: "{provider} wird geöffnet",
+      signedIn: "Angemeldet mit {method}",
+      withEmailCode: "einem E-Mail-Code",
+      withPasskey: "einem Passkey",
+      signedOut: "Abgemeldet",
+      welcomeBack: (firstName) => (firstName ? `Willkommen zurück, ${firstName}` : "Willkommen zurück"),
+      signedInWith: "Angemeldet mit",
+      emailCodeMethod: "E-Mail-Code",
+      passkeyMethod: "Passkey",
+      signOut: "Abmelden",
+      otpInput: { cell: "Ziffer {index} von {length}" },
+    };
+    const send = deferred();
+    const onCodeSubmit = vi.fn((code: string) => (code === "123456" ? MIRA : Promise.reject(new Error(""))));
+    const { container } = mount(
+      <PasswordlessSignIn
+        providers={[{ id: "sso", name: "SSO" }]}
+        onPasskey={() => Promise.reject(new Error(""))}
+        onEmailSubmit={() => send.promise}
+        onCodeSubmit={onCodeSubmit}
+        onSignOut={() => {}}
+        labels={labels}
+      />,
+    );
+    expect(shows("Wir senden Ihnen einen 6-stelligen Code.")).toBe(true);
+    const email = screen.getByLabelText("E-Mail");
+    expect(email.getAttribute("placeholder")).toBe("name@beispiel.de");
+    expect(shows("oder")).toBe(true);
+    expect(within(screen.getByRole("list", { name: "Einmalanmeldung" })).getByRole("button", { name: "Weiter mit SSO" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Mit Passkey anmelden" }));
+    expect(shows("Warte auf Passkey")).toBe(true);
+    await settle();
+    expect(shows("Passkey abgebrochen")).toBe(true);
 
-  it("is pending while the submit runs, shows a rejection, then says who is signed in", async () => {
-    let request = deferred();
-    const onSubmit = vi.fn(() => request.promise);
-    const { container } = mount(<PaintedLogin defaultEmail="mira@harbor.dev" onSubmit={onSubmit} />);
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "tidepool-42" } });
-    fireEvent.click(screen.getByRole("button", { name: "Log in" }));
-    expect(onSubmit).toHaveBeenCalledWith({ email: "mira@harbor.dev", password: "tidepool-42" });
-    expect(screen.getByRole("button", { name: "Log in" }).getAttribute("aria-busy")).toBe("true");
-    expect(shows("Logging in…")).toBe(true);
-
+    fireEvent.click(screen.getByRole("button", { name: "Weiter" }));
+    expect(shows("Geben Sie Ihre E-Mail ein.")).toBe(true);
+    fireEvent.change(email, { target: { value: "mira@" } });
+    expect(shows("Geben Sie eine ganze Adresse ein.")).toBe(true);
+    fireEvent.change(email, { target: { value: "mira@gmial.com" } });
+    fireEvent.blur(email);
+    expect(screen.getByRole("button", { name: "mira@gmail.com verwenden" }).parentElement?.textContent).toBe("Meinten Sie mira@gmail.com?");
+    fireEvent.click(screen.getByRole("button", { name: "mira@gmail.com verwenden" }));
+    expect(shows("E-Mail geändert zu mira@gmail.com")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Weiter" }));
+    expect(shows("Code wird gesendet")).toBe(true);
     await act(async () => {
-      request.reject(new Error("That email and password don't match."));
-      await request.promise.catch(() => {});
+      send.resolve();
+      await send.promise;
     });
     await settle();
-    expect(screen.getByRole("alert").textContent).toContain("That email and password don't match.");
+
+    expect(shows("Code gesendet an mira@gmail.com")).toBe(true);
+    expect(screen.getByRole("heading", { name: "Prüfen Sie Ihre E-Mail" })).toBeTruthy();
+    expect(shows("Geben Sie den 6-stelligen Code ein.")).toBe(true);
+    expect(screen.getByRole("button", { name: "E-Mail ändern" }).textContent).toBe("Ändern");
+    expect(screen.getByRole("group", { name: "Bestätigungscode" })).toBeTruthy();
+    const resend = screen.getByRole("button", { name: "Code erneut senden, möglich in 30 Sekunden" });
+    expect(resend.textContent).toMatch(/^Erneut senden in/);
+    fireEvent.click(screen.getByRole("button", { name: "Bestätigen" }));
+    expect(shows("Geben Sie alle 6 Ziffern ein.")).toBe(true);
+    fireEvent.change(screen.getByLabelText("Ziffer 1 von 6"), { target: { value: "111111" } });
+    await settle();
+    expect(shows("Der Code passt nicht.")).toBe(true);
+    expect(shows("Code passt nicht")).toBe(true);
     expect(await violations(container)).toEqual([]);
 
-    request = deferred();
-    fireEvent.click(screen.getByRole("button", { name: "Log in" }));
+    fireEvent.change(screen.getByLabelText("Ziffer 1 von 6"), { target: { value: "123456" } });
+    await settle();
+    expect(screen.getByRole("heading", { name: "Willkommen zurück, Mira" })).toBeTruthy();
+    expect(shows("Angemeldet mit einem E-Mail-Code")).toBe(true);
+    const rows = within(container.querySelector("dl")!);
+    expect(rows.getByText("Angemeldet mit")).toBeTruthy();
+    expect(rows.getByText("E-Mail-Code")).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Abmelden" }));
+    await settle();
+    expect(shows("Abgemeldet")).toBe(true);
+  });
+
+  it("Sign up: fields, every message, providers and the welcome step", async () => {
+    const labels: SignUpLabels = {
+      name: "Vollständiger Name",
+      namePlaceholder: "Erika Muster",
+      email: "Arbeits-E-Mail",
+      emailPlaceholder: "name@beispiel.de",
+      password: "Passwort",
+      passwordPlaceholder: "Passwort wählen",
+      confirmPassword: "Passwort bestätigen",
+      confirmPasswordPlaceholder: "Noch einmal eingeben",
+      nameRequired: "Geben Sie Ihren Namen ein.",
+      nameTooShort: "Geben Sie den vollen Namen ein.",
+      emailRequired: "Geben Sie Ihre E-Mail ein.",
+      emailInvalid: "Geben Sie eine ganze Adresse ein.",
+      passwordRequired: "Wählen Sie ein Passwort.",
+      passwordNeeds: (rule) => `Dem Passwort fehlt: ${rule}.`,
+      confirmRequired: "Bestätigen Sie das Passwort.",
+      passwordsDiffer: "Die Passwörter weichen ab.",
+      termsRequired: "Stimmen Sie den Bedingungen zu.",
+      submitFailed: "Konto nicht angelegt. Erneut versuchen.",
+      providerList: "Registrieren mit",
+      signUpWith: "Registrieren mit {provider}",
+      or: "oder",
+      opening: "{provider} wird geöffnet",
+      providerFailed: "{provider} nicht abgeschlossen",
+      creating: "Konto wird angelegt",
+      notCreated: "Konto nicht angelegt",
+      created: "Konto angelegt mit {method}",
+      yourEmail: "Ihrer E-Mail",
+      welcome: (firstName) => `Willkommen, ${firstName || "du"}`,
+      ready: "Ihr Konto ist bereit.",
+      confirmationSent: "Wir haben eine Bestätigung an {email} gesendet.",
+      signedUpWith: "Registriert mit",
+      emailMethod: "E-Mail",
+      productUpdates: "Neuigkeiten",
+      on: "An",
+      off: "Aus",
+      passwordInput: { show: "Passwort zeigen" },
+    };
+    const request = deferred();
+    const onSubmit = vi.fn().mockRejectedValueOnce(new Error("")).mockReturnValue(request.promise);
+    const { container } = mount(
+      <SignUp
+        providers={[{ id: "sso", name: "SSO" }]}
+        onProviderSelect={() => Promise.reject(new Error(""))}
+        confirmPassword
+        termsLabel="Ich stimme zu"
+        updatesLabel="Neuigkeiten per E-Mail"
+        submitLabel="Konto anlegen"
+        onSubmit={onSubmit}
+        labels={labels}
+      />,
+    );
+    const list = screen.getByRole("list", { name: "Registrieren mit" });
+    fireEvent.click(within(list).getByRole("button", { name: "Registrieren mit SSO" }));
+    expect(shows("SSO wird geöffnet")).toBe(true);
+    await settle();
+    expect(shows("SSO nicht abgeschlossen")).toBe(true);
+    expect(shows("oder")).toBe(true);
+    expect(screen.getByLabelText("Vollständiger Name").getAttribute("placeholder")).toBe("Erika Muster");
+    expect(screen.getByLabelText("Arbeits-E-Mail").getAttribute("placeholder")).toBe("name@beispiel.de");
+    expect(screen.getByLabelText("Passwort").getAttribute("placeholder")).toBe("Passwort wählen");
+    expect(screen.getByLabelText("Passwort bestätigen").getAttribute("placeholder")).toBe("Noch einmal eingeben");
+    expect(screen.getAllByRole("button", { name: "Passwort zeigen" })).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "Konto anlegen" }));
+    for (const message of ["Geben Sie Ihren Namen ein.", "Geben Sie Ihre E-Mail ein.", "Wählen Sie ein Passwort.", "Bestätigen Sie das Passwort.", "Stimmen Sie den Bedingungen zu."])
+      expect(shows(message)).toBe(true);
+    fireEvent.change(screen.getByLabelText("Vollständiger Name"), { target: { value: "M" } });
+    fireEvent.change(screen.getByLabelText("Arbeits-E-Mail"), { target: { value: "mira@" } });
+    fireEvent.change(screen.getByLabelText("Passwort"), { target: { value: "harbor" } });
+    fireEvent.change(screen.getByLabelText("Passwort bestätigen"), { target: { value: "harbour" } });
+    expect(shows("Geben Sie den vollen Namen ein.")).toBe(true);
+    expect(shows("Geben Sie eine ganze Adresse ein.")).toBe(true);
+    expect(shows("Dem Passwort fehlt: At least 8 characters.")).toBe(true);
+    expect(shows("Die Passwörter weichen ab.")).toBe(true);
+
+    fireEvent.change(screen.getByLabelText("Vollständiger Name"), { target: { value: "Mira Chen" } });
+    fireEvent.change(screen.getByLabelText("Arbeits-E-Mail"), { target: { value: "mira.chen@harbor.dev" } });
+    fireEvent.change(screen.getByLabelText("Passwort"), { target: { value: "harbor-2026" } });
+    fireEvent.change(screen.getByLabelText("Passwort bestätigen"), { target: { value: "harbor-2026" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Ich stimme zu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Konto anlegen" }));
+    expect(shows("Konto wird angelegt")).toBe(true);
+    await settle();
+    expect(screen.getByRole("alert").textContent).toContain("Konto nicht angelegt. Erneut versuchen.");
+    expect(shows("Konto nicht angelegt")).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Konto anlegen" }));
     await act(async () => {
       request.resolve();
       await request.promise;
     });
     await settle();
-    const done = screen.getByText(/Signed in as/).closest("[role=status]");
-    expect(done?.textContent).toContain("mira@harbor.dev");
-    expect(document.activeElement).toBe(done);
+    expect(screen.getByRole("heading", { name: "Willkommen, Mira" })).toBeTruthy();
+    expect(shows("Konto angelegt mit Ihrer E-Mail")).toBe(true);
+    expect(container.textContent).toContain("Ihr Konto ist bereit. Wir haben eine Bestätigung an mira.chen@harbor.dev gesendet.");
+    const rows = within(container.querySelector("dl")!);
+    for (const word of ["Registriert mit", "E-Mail", "Neuigkeiten", "Aus"]) expect(rows.getByText(word)).toBeTruthy();
     expect(await violations(container)).toEqual([]);
-  });
-
-  it("goes back by link or by button, and names the section after the headline", () => {
-    const onBack = vi.fn();
-    const { unmount } = mount(<PaintedLogin title="Welcome back" backHref="/" />);
-    expect(screen.getByRole("link", { name: "Back" }).getAttribute("href")).toBe("/");
-    expect(screen.getByRole("region", { name: "Welcome back" })).toBeTruthy();
-    unmount();
-    mount(<PaintedLogin onBack={onBack} backLabel="All notebooks" />);
-    fireEvent.click(screen.getByRole("button", { name: "All notebooks" }));
-    expect(onBack).toHaveBeenCalled();
   });
 });
 
@@ -488,5 +566,13 @@ describe("Not found", () => {
     fireEvent.click(screen.getByRole("button", { name: "Go back" }));
     expect(onClick).toHaveBeenCalled();
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("takes the words it writes itself from labels", () => {
+    const { container } = mount(
+      <NotFound variant="terminal" title="Seite nicht gefunden" path="/preise" labels={{ error: "Fehler {code}:", noSuchPath: "cd: Datei oder Verzeichnis nicht gefunden: {path}" }} />,
+    );
+    expect(screen.getByRole("heading", { name: "Fehler 404: Seite nicht gefunden" })).toBeTruthy();
+    expect(container.textContent).toContain("cd: Datei oder Verzeichnis nicht gefunden: /preise");
   });
 });

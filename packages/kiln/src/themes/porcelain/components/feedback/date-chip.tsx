@@ -1,13 +1,15 @@
 /*!
  * Kiln · Porcelain · Date chip
- * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/feedback/date-chip.tsx @ 71248f2.
+ * Based on UI Stacks (https://github.com/nazmijavier/uistacks), components/feedback/date-chip.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Rewritten for Kiln: every word in `labels` with the locale's plural rules; logical padding.
  */
 "use client";
 
 import { useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 
@@ -37,13 +39,43 @@ export interface DateChipProps extends Omit<ComponentProps<"span">, "children"> 
   fill?: "muted" | "surface";
   /** The glyph before the words. */
   icon?: boolean;
-  /** What the date is, read before it by screen readers: "Due Friday, October 31". */
+  /** What the date is, read before it by screen readers: "Due Friday, October 31". Default `labels.due`. */
   label?: string;
-  /** BCP 47 locale for the date itself, e.g. "id-ID" for "31 Okt". The words around it ("Due", "Tomorrow") stay English; use `children` and `label` for those. Default "en-US". */
+  /** BCP 47 locale for the date and the plural rules, e.g. "id-ID" for "31 Okt". Default "en-US". */
   locale?: string;
+  /** Replace any built-in word, e.g. for another language: `{ today: "Heute", tomorrow: "Morgen" }`. */
+  labels?: Partial<DateChipLabels>;
   /** Replace the words; the state still sets the glyph and the tone. */
   children?: ReactNode;
 }
+
+/** Every word the chip shows or reads out. `{date}`, `{count}` and `{label}` are filled in. */
+export const dateChipLabels = {
+  /** What the date is, unless `label` says. */
+  due: "Due",
+  done: "Done {date}",
+  late: "{date} · {count}d late",
+  today: "Today",
+  tomorrow: "Tomorrow",
+  inDaysOne: "In {count} day",
+  inDaysOther: "In {count} days",
+  /** What a screen reader hears instead. */
+  spokenDone: "Done {date}",
+  spokenOverdue: "Overdue: {label} {date}",
+  spokenLateOne: "Overdue: {label} {date}, {count} day late",
+  spokenLateOther: "Overdue: {label} {date}, {count} days late",
+  spokenToday: "{label} today, {date}",
+  spokenTomorrow: "{label} tomorrow, {date}",
+  spokenInDaysOne: "{label} in {count} day, {date}",
+  spokenInDaysOther: "{label} in {count} days, {date}",
+  spokenUpcoming: "{label} {date}",
+  /** Read before `children`. */
+  prefixSoon: "Due soon: ",
+  prefixOverdue: "Overdue: ",
+  prefixDone: "Done: ",
+};
+
+export type DateChipLabels = typeof dateChipLabels;
 
 const DAY = 86_400_000;
 
@@ -113,8 +145,8 @@ const TEXT: Record<DateChipState, string> = {
   done: "text-ink-faint",
 };
 const SIZES = {
-  sm: { plain: "h-4 gap-1 text-caption leading-4", pill: "h-5 gap-1 pl-1.5 pr-2 text-caption leading-4" },
-  md: { plain: "h-5 gap-1.5 text-label leading-5 tracking-[-0.003em]", pill: "h-6 gap-1.5 pl-2 pr-2.5 text-label leading-5 tracking-[-0.003em]" },
+  sm: { plain: "h-4 gap-1 text-caption leading-4", pill: "h-5 gap-1 ps-1.5 pe-2 text-caption leading-4" },
+  md: { plain: "h-5 gap-1.5 text-label leading-5 tracking-[-0.003em]", pill: "h-6 gap-1.5 ps-2 pe-2.5 text-label leading-5 tracking-[-0.003em]" },
 } as const;
 const spring = springs.glide;
 
@@ -156,13 +188,18 @@ export function DateChip({
   size = "sm",
   fill = "muted",
   icon = true,
-  label = "Due",
+  label: labelProp,
   locale = "en-US",
+  labels,
   children,
   className = "",
   style,
   ...rest
 }: DateChipProps) {
+  const text = { ...dateChipLabels, ...labels };
+  const label = labelProp ?? text.due;
+  const plural = new Intl.PluralRules(locale);
+  const many = (count: number, one: string, other: string) => fillLabel(plural.select(count) === "one" ? one : other, { count, label });
   const reduce = useReduceMotion();
   const clock = useSyncExternalStore(now ? noSubscribe : subscribeDay, () => (now ? 0 : todayKey()), () => 0);
   const today = now ? toDay(now) : clock ? new Date(clock) : null;
@@ -183,24 +220,23 @@ export function DateChip({
   }
 
   // The words, and what a screen reader hears in their place.
-  const lower = label.charAt(0).toLowerCase() + label.slice(1);
   let words: string;
   let spoken: string;
   if (state === "done") {
     const d = closed ?? due;
-    words = `Done ${short(d, today, locale)}`;
-    spoken = `Done ${long(d, locale)}`;
+    words = fillLabel(text.done, { date: short(d, today, locale) });
+    spoken = fillLabel(text.spokenDone, { date: long(d, locale) });
   } else if (state === "overdue") {
     const late = left !== null && left < 0 ? -left : 0;
-    words = late ? `${short(due, today, locale)} · ${late}d late` : short(due, today, locale);
-    spoken = `Overdue: ${lower} ${long(due, locale)}${late ? `, ${late} ${late === 1 ? "day" : "days"} late` : ""}`;
+    words = late ? fillLabel(text.late, { date: short(due, today, locale), count: late }) : short(due, today, locale);
+    spoken = fillLabel(late ? many(late, text.spokenLateOne, text.spokenLateOther) : text.spokenOverdue, { label, date: long(due, locale) });
   } else if (state === "due-soon" && left !== null && left >= 0) {
-    const rel = left === 0 ? "Today" : left === 1 ? "Tomorrow" : `In ${left} days`;
-    words = rel;
-    spoken = `${label} ${rel.toLowerCase()}, ${long(due, locale)}`;
+    words = left === 0 ? text.today : left === 1 ? text.tomorrow : many(left, text.inDaysOne, text.inDaysOther);
+    const said = left === 0 ? fillLabel(text.spokenToday, { label }) : left === 1 ? fillLabel(text.spokenTomorrow, { label }) : many(left, text.spokenInDaysOne, text.spokenInDaysOther);
+    spoken = fillLabel(said, { date: long(due, locale) });
   } else {
     words = short(due, today, locale);
-    spoken = `${label} ${long(due, locale)}`;
+    spoken = fillLabel(text.spokenUpcoming, { label, date: long(due, locale) });
   }
 
   const pill = variant === "pill";
@@ -237,7 +273,7 @@ export function DateChip({
       )}
       {children !== undefined ? (
         <span>
-          {state !== "upcoming" && <span className="sr-only">{state === "due-soon" ? "Due soon: " : state === "overdue" ? "Overdue: " : "Done: "}</span>}
+          {state !== "upcoming" && <span className="sr-only">{state === "due-soon" ? text.prefixSoon : state === "overdue" ? text.prefixOverdue : text.prefixDone}</span>}
           {children}
         </span>
       ) : (

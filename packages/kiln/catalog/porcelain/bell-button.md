@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from UI Stacks (MIT)
 A notification bell that rings when the unread count goes up and opens a panel of recent activity.
 
 ```tsx
-import { BellButton } from "@kiln/ui/porcelain";
+import { BellButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: notifications, bell, inbox, unread count, activity feed, notification center.
@@ -15,7 +15,7 @@ Search words: notifications, bell, inbox, unread count, activity feed, notificat
 ```tsx
 "use client";
 
-import { BellButton, Button } from "@kiln/ui/porcelain";
+import { BellButton, Button } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 interface Activity {
@@ -27,15 +27,15 @@ interface Activity {
 }
 
 const ACTIVITY: Activity[] = [
-  { id: 1, who: "Dana Whitfield", what: "approved invoice INV-2041", when: "2 min ago", unread: true },
-  { id: 2, who: "Marco Ruiz", what: "commented on the Q3 budget", when: "1 hr ago", unread: true },
-  { id: 3, who: "Priya Raman", what: "added you to Harbor & Pine", when: "Yesterday", unread: false },
+  { id: 1, who: "Ines Duarte", what: "replied to your note on Brown butter gnocchi", when: "2 min ago", unread: true },
+  { id: 2, who: "Theo Lindqvist", what: "cooked your Cardamom buns and left 5 stars", when: "1 hr ago", unread: true },
+  { id: 3, who: "Kemi Adeyemi", what: "started following you", when: "Yesterday", unread: false },
 ];
 
 const ARRIVALS = [
-  { who: "Lena Okafor", what: "paid invoice INV-2038 ($860.00)" },
-  { who: "Tomás Berg", what: "mentioned you in Launch checklist" },
-  { who: "Maya Ortiz", what: "shared Brand refresh v2 with you" },
+  { who: "Hana Sato", what: "saved your Miso aubergine to Weeknights" },
+  { who: "Rafael Costa", what: "asked whether the shakshuka freezes" },
+  { who: "Amara Nwosu", what: "added a photo to Jollof rice" },
 ];
 
 export default function BellButtonDemo() {
@@ -53,14 +53,14 @@ export default function BellButtonDemo() {
 
   return (
     <div className="flex w-full max-w-[340px] flex-col items-center gap-3">
-      <div className="flex w-full items-center justify-between rounded-control bg-panel py-1.5 pl-3 pr-1.5 shadow-resting">
-        <span className="text-body font-medium text-ink">Larkspur Studio</span>
+      <div className="flex w-full items-center justify-between rounded-control bg-panel py-1.5 ps-3 pe-1.5 shadow-resting">
+        <span className="text-body font-medium text-ink">Your kitchen</span>
         <BellButton
           count={unread}
           panelWidth={320}
           panel={({ close }) => (
             <div className="flex flex-col py-2">
-              <div className="flex items-center justify-between gap-3 pb-1 pl-4 pr-2">
+              <div className="flex items-center justify-between gap-3 pb-1 ps-4 pe-2">
                 <p className="text-body font-medium text-ink">Notifications</p>
                 <Button
                   variant="ghost"
@@ -80,7 +80,7 @@ export default function BellButtonDemo() {
                     <button
                       type="button"
                       onClick={() => markRead(i.id)}
-                      className="flex w-full items-start gap-2.5 rounded-control-sm px-2.5 py-2 text-left outline-none transition-colors hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal"
+                      className="flex w-full items-start gap-2.5 rounded-control-sm px-2.5 py-2 text-start outline-none transition-colors hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal"
                     >
                       <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${i.unread ? "bg-signal" : ""}`} />
                       <span className="flex min-w-0 flex-col">
@@ -101,7 +101,7 @@ export default function BellButtonDemo() {
         />
       </div>
       <Button variant="secondary" size="sm" onClick={arrive}>
-        Simulate a new notification
+        Show a new notification
       </Button>
     </div>
   );
@@ -118,7 +118,8 @@ A quiet ghost bell that wakes up when something arrives. The badge's 2 px ring t
 `BellButton(props: BellButtonProps)`. Defaults: `count = 0`, `badge = "count"`, `max = 99`, `label = "Notifications"`, `size = "md"`, `clearOnOpen = true`, `ringOnIncrease = true`, `panelWidth = 360`, `align = "end"`, `alignOffset = 0`, `sideOffset = 8`, `flip = true`, `defaultOpen = false`, `disabled = false`, `className = ""`.
 
 ```ts
-export interface BellButtonProps {
+/** Native button props (`ref`, `id`, `data-*`, handlers) go to the bell; `className` and `style` to its wrapper. */
+export interface BellButtonProps extends NativeButton {
   /** Unread count. 0 hides the badge; when it goes up the bell rings and the badge pops in. */
   count?: number;
   /** "count" shows the number in a red pill, "dot" a red dot for news with no number to read. */
@@ -137,7 +138,8 @@ export interface BellButtonProps {
   ringOnIncrease?: boolean;
   /** A click cleared the badge: mark the notifications as seen here. */
   onClear?: () => void;
-  onClick?: () => void;
+  /** Runs first on a press; call `preventDefault()` to keep the bell from opening or clearing. */
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   /** What the bell opens: an anchored panel (a dialog) under it. Pass a function to get `close`. */
   panel?: ReactNode | ((api: BellButtonApi) => ReactNode);
   /** Panel width in px, never wider than the viewport minus 16. */
@@ -158,8 +160,23 @@ export interface BellButtonProps {
   disabled?: boolean;
   /** Replaces the computed name (label plus the badge). */
   "aria-label"?: string;
-  ref?: Ref<BellButtonHandle>;
+  /** Drives the bell from code: `ring()`, `open()` and `close()`. */
+  actionsRef?: Ref<BellButtonActions>;
+  /** Words it adds to the name for screen readers, e.g. `{ unread: "{count} ungelesen" }`. */
+  labels?: Partial<BellButtonLabels>;
   className?: string;
+}
+```
+
+### Also exported
+
+```ts
+/** Words the bell adds to its name. `{count}` is filled in. */
+const bellButtonLabels = {
+  /** With `badge="dot"`. */
+  dot: "new activity",
+  /** With a count. */
+  unread: "{count} unread",
 }
 ```
 
@@ -177,12 +194,14 @@ export interface BellButtonApi {
 }
 
 /** Drive the bell from code (tours, demos). None of these move focus or clear the badge. */
-export interface BellButtonHandle {
+export interface BellButtonActions {
   /** Plays the arrival: the bell tips, rings back and settles. */
   ring: () => void;
   open: () => void;
   close: () => void;
 }
+
+export type BellButtonLabels = typeof bellButtonLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/bell-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/bell-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/bell-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/bell-button.tsx`.

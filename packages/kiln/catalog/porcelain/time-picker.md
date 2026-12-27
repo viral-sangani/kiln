@@ -2,42 +2,52 @@
 
 Porcelain theme · Date and time · component · ported from Arc (MIT)
 
-A field that opens a list of times, or hour and minute columns, with a step, earliest and latest times and booked slots.
+A field for one time of day: pick it from a list or hour and minute columns, or type it into hour and minute boxes, with a step, limits and times that are taken.
 
 ```tsx
-import { TimePicker } from "@kiln/ui/porcelain";
+import { TimePicker } from "@kilnui/react/porcelain";
 ```
 
-Search words: time picker, time select, clock, appointment slots, hour minute, AM PM, schedule.
+Search words: time picker, time input, time field, time select, clock, appointment slots, hour minute, AM PM, typed time.
 
 ## Example
 
 ```tsx
 "use client";
 
-import { TimePicker } from "@kiln/ui/porcelain";
+import { TimePicker } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
-/* Time picker: an appointment slot from a list, and a reminder set in columns. */
-const BOOKED = ["10:30", "11:00", "14:00"];
+/* Time picker: a ferry from the timetable, and a start time typed straight in. */
+const FULL_SAILINGS = ["11:30", "12:00", "15:30"];
 
 export default function TimePickerDemo() {
-  const [slot, setSlot] = useState<string | null>("09:30");
-  const [reminder, setReminder] = useState<string | null>(null);
+  const [ferry, setFerry] = useState<string | null>("10:30");
+  const [setOff, setSetOff] = useState<string | null>("06:45");
   return (
     <div className="flex w-full max-w-xs flex-col gap-4">
       <TimePicker
-        label="Appointment"
-        hint="Every half hour, 9 AM to 5 PM. Struck-out times are booked."
-        value={slot}
-        onValueChange={setSlot}
+        label="Ferry back to Portree"
+        hint="Every half hour, 8 AM to 6 PM. Struck-out sailings are full."
+        value={ferry}
+        onValueChange={setFerry}
         step={30}
-        min="09:00"
-        max="17:00"
-        isTimeDisabled={(time) => BOOKED.includes(time)}
-        name="appointment"
+        min="08:00"
+        max="18:00"
+        isTimeDisabled={(time) => FULL_SAILINGS.includes(time)}
+        name="ferry"
       />
-      <TimePicker label="Daily reminder" view="columns" step={5} value={reminder} onValueChange={setReminder} placeholder="No reminder" />
+      <TimePicker
+        label="Leave the hut"
+        hint="Type it, or open the list. Before 10 AM to reach the pass by noon."
+        typeable
+        value={setOff}
+        onValueChange={setSetOff}
+        step={15}
+        min="05:00"
+        max="10:00"
+        name="setOff"
+      />
     </div>
   );
 }
@@ -47,7 +57,10 @@ export default function TimePickerDemo() {
 
 ### TimePicker
 
-`TimePicker(props: TimePickerProps)`. Defaults: `defaultValue = null`, `defaultOpen = false`, `view = "list"`, `step = 15`, `placeholder = "Pick a time"`, `size = "md"`, `locale = "en-US"`, `clearable = true`, `disabled = false`, `className = ""`.
+A field that opens a list of times (or hour, minute and AM/PM columns) to pick one; with `typeable`, hour and minute
+boxes to type it. It posts "14:30", like `<input type="time">`, and writes times in the locale's own clock.
+
+`TimePicker(props: TimePickerProps)`. Defaults: `defaultValue = null`, `defaultOpen = false`, `view = "list"`, `step = 15`, `typeable = false`, `size = "md"`, `locale = "en-US"`, `clearable = true`, `disabled = false`, `className = ""`.
 
 ```ts
 export interface TimePickerProps extends Omit<ComponentProps<"div">, "children" | "defaultValue" | "onChange" | "id" | "aria-label" | "placeholder"> {
@@ -56,8 +69,9 @@ export interface TimePickerProps extends Omit<ComponentProps<"div">, "children" 
   hint?: ReactNode;
   /** Error message under the field. Setting it turns the edge red and is announced. */
   error?: ReactNode;
-  /** 32 or 36 px tall. */
+  /** 32, 36, 40 or 48 px tall, matching Input. */
   size?: DatePickerSize;
+  /** Turns the field off; a disabled field posts nothing. */
   disabled?: boolean;
   /** The trigger's id, which the label points at. */
   id?: string;
@@ -65,6 +79,7 @@ export interface TimePickerProps extends Omit<ComponentProps<"div">, "children" 
   "aria-label"?: string;
   /** The picked time as 24-hour "HH:MM", e.g. "14:30", or null for none. */
   value?: string | null;
+  /** Starting time when uncontrolled; a form reset goes back to it. */
   defaultValue?: string | null;
   /** Called with the picked time as "HH:MM", or null when it is cleared. */
   onValueChange?: (value: string | null) => void;
@@ -84,20 +99,40 @@ export interface TimePickerProps extends Omit<ComponentProps<"div">, "children" 
   max?: string;
   /** Times that can't be picked, e.g. booked slots: `(time) => booked.includes(time)`. Gets "HH:MM". */
   isTimeDisabled?: (time: string) => boolean;
-  /** Shown while no time is picked. Default "Pick a time". */
+  /** Shown while no time is picked. Default `labels.placeholder`. */
   placeholder?: string;
+  /**
+   * Type the time into hour and minute boxes (digits, ↑ ↓, Home, End, A and P, or a pasted "4:30 pm"); the button at
+   * the end opens the list or columns. For times people know by heart: a start time, an alarm, a departure.
+   */
+  typeable?: boolean;
+  /** Words to replace, e.g. `{ placeholder: "Uhrzeit wählen", set: "OK" }`. AM and PM come from `locale`. */
+  labels?: Partial<TimePickerLabels>;
   /** BCP 47 locale for the times and the AM/PM names, e.g. "en-GB". Default "en-US". */
   locale?: string;
   /** Show a clear button while a time is picked. Default true. */
   clearable?: boolean;
-  /** Adds a hidden input so the time posts with a form, as "14:30". */
+  /** Posts the time under this name, as "14:30", the way `<input type="time">` does. */
   name?: string;
+  /** The id of the form to post with, when the field sits outside it. */
+  form?: string;
+  /** Stops the form from being sent until a time is picked. */
+  required?: boolean;
 }
+```
+
+### Also exported
+
+```ts
+/** Every word Time picker writes or reads out. `{label}`, `{from}`, `{to}` and `{period}` are filled in. */
+const timePickerLabels // 19 keys
 ```
 
 ### Types
 
 ```ts
+export type TimePickerLabels = typeof timePickerLabels;
+
 /** "list": one scrolling list of times. "columns": hour, minute and AM/PM columns. */
 export type TimePickerView = "list" | "columns";
 
@@ -105,4 +140,4 @@ export type TimePickerView = "list" | "columns";
 export type TimePickerHourCycle = 12 | 24;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/date-time/time-picker.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/date-time/time-picker` in the playground.
+Live demo: https://kiln.sidemaxx.ing/date-time/time-picker. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/date-time/time-picker.tsx`.

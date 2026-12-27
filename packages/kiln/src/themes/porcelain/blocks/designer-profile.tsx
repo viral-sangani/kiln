@@ -20,7 +20,8 @@ import { ArrowDown, ArrowUp, ArrowUpRight, BadgeCheck, Check, ChevronLeft, Chevr
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { durations, easings } from "../../../core/motion.js";
 import { useControllableState } from "../../../core/state.js";
-import { crmAbsoluteUrl, crmCopy, crmPlural, useCrmNotice } from "../../../core/crm-pages.js";
+import { crmAbsoluteUrl, crmCopy, useCrmNotice } from "../../../core/crm-pages.js";
+import { fillLabel, fillNodes } from "../../../core/controls.js";
 import { Button } from "../components/actions/button.js";
 import { IconButton } from "../components/actions/icon-button.js";
 import { Checkbox } from "../components/choice/checkbox.js";
@@ -109,6 +110,245 @@ export interface DesignerProfileHireOptions {
   starts: string[];
 }
 
+/** Every word the profile writes itself, for translation. `{name}` is the person's first name; other slots are filled in. */
+export interface DesignerProfileLabels {
+  // Header
+  /** The badge on the avatar, "Verified designer". */
+  verified: string;
+  /** The dot beside the name, "Online now". */
+  onlineNow: string;
+  /** The menu button, "More options". */
+  moreOptions: string;
+  /** "Hire me". */
+  hireMe: string;
+  /** "Follow". */
+  follow: string;
+  /** "Following". */
+  following: string;
+  /** Announced after Follow, "You’re following {name}". */
+  followed: string;
+  /** Announced after unfollowing, "You unfollowed {name}". */
+  unfollowed: string;
+  // Menu
+  /** "Copy profile link". */
+  copyProfileLink: string;
+  /** "Share profile". */
+  shareProfile: string;
+  /** "Mute updates". */
+  muteUpdates: string;
+  /** "Report profile". */
+  reportProfile: string;
+  /** "Profile link copied". */
+  profileLinkCopied: string;
+  /** "Couldn’t copy the link." */
+  copyFailed: string;
+  /** "Updates from {name} muted". */
+  mutedNotice: string;
+  /** "Updates from {name} back on". */
+  unmutedNotice: string;
+  /** "Thanks. We’ll review this profile." */
+  reported: string;
+  // About and details
+  /** "Experience". */
+  experience: string;
+  /** "About me". */
+  aboutMe: string;
+  /** The featured sentence; `{links}` is the list of links, "My work has been featured on {links}." */
+  featured: string;
+  /** "Read more". */
+  readMore: string;
+  /** "Read less". */
+  readLess: string;
+  /** The details card's hidden heading, "Details". */
+  details: string;
+  /** The skills row and a case study's skill list, "Skills". */
+  skills: string;
+  /** Names the skill chips, "Filter case studies by skill". */
+  filterBySkill: string;
+  /** The chip that shows every case study, "All". */
+  all: string;
+  /** "Location". */
+  location: string;
+  /** "Website". */
+  website: string;
+  /** "Email". */
+  email: string;
+  /** Read after a link that opens a new tab, ", opens in a new tab". */
+  opensInNewTab: string;
+  // Lists and message
+  /** The lists button before any list, "Add to list". */
+  addToList: string;
+  /** The lists button with one list, "In {list}". */
+  inList: string;
+  /** The lists button with several, e.g. "In 2 lists". `n` is `count` formatted. */
+  inLists: (count: number, n: string) => string;
+  /** The lists popover's title, "Save {name} to". */
+  saveTo: string;
+  /** Names the new-list field, "New list name". */
+  newListName: string;
+  /** "New list, then Enter". */
+  newListPlaceholder: string;
+  /** "Saved to {list}". */
+  savedTo: string;
+  /** "Removed from {list}". */
+  removedFrom: string;
+  /** "Message". */
+  message: string;
+  // Case studies
+  /** "Case studies". */
+  caseStudies: string;
+  /** Names the scrolling row, e.g. "Case studies, 4 projects". */
+  caseStudiesRegion: (count: number, n: string) => string;
+  /** The skill filter's chip, "Clear the {skill} filter". */
+  clearSkill: string;
+  /** "Previous case studies". */
+  previous: string;
+  /** "Next case studies". */
+  next: string;
+  /** "View all {count}". */
+  viewAll: string;
+  /** "Show fewer". */
+  showFewer: string;
+  /** When no case study has the skill, "No case studies tagged {skill} yet." */
+  noStudies: string;
+  /** "Visit site". */
+  visitSite: string;
+  /** "Ask about this". */
+  askAboutThis: string;
+  /** The message it starts, "About “{title}”: ". */
+  askDraft: string;
+  // Hire me
+  /** "Hire {name}". */
+  hireTitle: string;
+  /** "Share the basics and {name} will reply with availability and a quote." */
+  hireHint: string;
+  /** The confirmation's title and announcement, "Request sent to {name}". */
+  requestSent: string;
+  /** The confirmation's line, given how fast they reply when known, e.g. "Nadia usually replies within a few hours. The reply lands in your inbox." */
+  requestSentHint: (name: string, replies?: string) => string;
+  /** "Done". */
+  done: string;
+  /** "Cancel". */
+  cancel: string;
+  /** "Send request". */
+  sendRequest: string;
+  /** "Project type". */
+  projectType: string;
+  /** "Budget". */
+  budget: string;
+  /** "Start". */
+  start: string;
+  /** "Project details". */
+  projectDetails: string;
+  /** "What are you building, and where could {name} help?" */
+  detailsPlaceholder: string;
+  /** "A sentence or two is plenty." */
+  detailsHint: string;
+  /** "Add a sentence or two so {name} can quote." */
+  detailsError: string;
+  /** "The request didn’t go through. Try again." */
+  requestFailed: string;
+  // Messages
+  /** The message dialog's line when they give no reply time, "Send {name} a message." */
+  messageHint: string;
+  /** Names the thread, "Conversation with {name}". */
+  conversation: string;
+  /** Who wrote your messages, "You". */
+  you: string;
+  /** Under a message, "{name} · {at}". */
+  messageMeta: string;
+  /** An empty thread, "Say hello, or ask {name} about a project. Messages stay in your inbox." */
+  emptyThread: string;
+  /** Names the composer, "Message {name}". */
+  messageTo: string;
+  /** The composer's placeholder, "Message {name}…". */
+  messagePlaceholder: string;
+  /** "Send". */
+  send: string;
+  /** "Message sent". */
+  messageSent: string;
+  /** The dialogs' and the popover's close button, "Close". */
+  close: string;
+}
+
+const DEFAULT_LABELS: DesignerProfileLabels = {
+  verified: "Verified designer",
+  onlineNow: "Online now",
+  moreOptions: "More options",
+  hireMe: "Hire me",
+  follow: "Follow",
+  following: "Following",
+  followed: "You’re following {name}",
+  unfollowed: "You unfollowed {name}",
+  copyProfileLink: "Copy profile link",
+  shareProfile: "Share profile",
+  muteUpdates: "Mute updates",
+  reportProfile: "Report profile",
+  profileLinkCopied: "Profile link copied",
+  copyFailed: "Couldn’t copy the link.",
+  mutedNotice: "Updates from {name} muted",
+  unmutedNotice: "Updates from {name} back on",
+  reported: "Thanks. We’ll review this profile.",
+  experience: "Experience",
+  aboutMe: "About me",
+  featured: "My work has been featured on {links}.",
+  readMore: "Read more",
+  readLess: "Read less",
+  details: "Details",
+  skills: "Skills",
+  filterBySkill: "Filter case studies by skill",
+  all: "All",
+  location: "Location",
+  website: "Website",
+  email: "Email",
+  opensInNewTab: ", opens in a new tab",
+  addToList: "Add to list",
+  inList: "In {list}",
+  inLists: (_, n) => `In ${n} lists`,
+  saveTo: "Save {name} to",
+  newListName: "New list name",
+  newListPlaceholder: "New list, then Enter",
+  savedTo: "Saved to {list}",
+  removedFrom: "Removed from {list}",
+  message: "Message",
+  caseStudies: "Case studies",
+  caseStudiesRegion: (count, n) => `Case studies, ${n} ${count === 1 ? "project" : "projects"}`,
+  clearSkill: "Clear the {skill} filter",
+  previous: "Previous case studies",
+  next: "Next case studies",
+  viewAll: "View all {count}",
+  showFewer: "Show fewer",
+  noStudies: "No case studies tagged {skill} yet.",
+  visitSite: "Visit site",
+  askAboutThis: "Ask about this",
+  askDraft: "About “{title}”: ",
+  hireTitle: "Hire {name}",
+  hireHint: "Share the basics and {name} will reply with availability and a quote.",
+  requestSent: "Request sent to {name}",
+  requestSentHint: (name, replies) => `${replies ? `${name} ${replies.charAt(0).toLowerCase()}${replies.slice(1)}. ` : ""}The reply lands in your inbox.`,
+  done: "Done",
+  cancel: "Cancel",
+  sendRequest: "Send request",
+  projectType: "Project type",
+  budget: "Budget",
+  start: "Start",
+  projectDetails: "Project details",
+  detailsPlaceholder: "What are you building, and where could {name} help?",
+  detailsHint: "A sentence or two is plenty.",
+  detailsError: "Add a sentence or two so {name} can quote.",
+  requestFailed: "The request didn’t go through. Try again.",
+  messageHint: "Send {name} a message.",
+  conversation: "Conversation with {name}",
+  you: "You",
+  messageMeta: "{name} · {at}",
+  emptyThread: "Say hello, or ask {name} about a project. Messages stay in your inbox.",
+  messageTo: "Message {name}",
+  messagePlaceholder: "Message {name}…",
+  send: "Send",
+  messageSent: "Message sent",
+  close: "Close",
+};
+
 export interface DesignerProfileProps extends Omit<ComponentProps<"section">, "title" | "children" | "about"> {
   /** The person, e.g. `{ name: "Nadia Brandt", tagline: "Product designer in Lisbon", verified: true }`. */
   person: DesignerProfilePerson;
@@ -152,7 +392,7 @@ export interface DesignerProfileProps extends Omit<ComponentProps<"section">, "t
   defaultLists?: string[];
   /** Called with every list they are in after a change, including a list just made. */
   onListsChange?: (lists: string[]) => void;
-  /** Hire me's choices. Each list you leave out keeps its default. */
+  /** Hire me's choices, which the caller writes, e.g. `{ budgets: ["Under €5k", "€5k and up"] }`. Each list you leave out keeps its English default. */
   hireOptions?: Partial<DesignerProfileHireOptions>;
   /** Called by Hire me's Send request. Return a promise to show sending, and reject it to show an error. Leave it out to drop Hire me. */
   onHireRequest?: (request: DesignerProfileHireRequest) => void | Promise<void>;
@@ -168,6 +408,10 @@ export interface DesignerProfileProps extends Omit<ComponentProps<"section">, "t
   action?: ReactNode;
   /** The heading level of the name, 2 to 4; section titles go one lower. */
   headingLevel?: HeadingLevel;
+  /** BCP 47 locale for its counts and the list of featured links, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** Replaces the words the profile writes itself, e.g. `{ hireMe: "Work with me" }`. */
+  labels?: Partial<DesignerProfileLabels>;
   className?: string;
 }
 
@@ -196,16 +440,18 @@ type SubHeading = "h3" | "h4" | "h5";
 /** "https://nadia.example/" → "nadia.example". */
 const bareHost = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
-/** "A", "A and B", "A, B, and C". */
-function joinLinks(links: DesignerProfileLink[]) {
-  return links.map((l, i) => (
-    <span key={l.href}>
-      <a href={l.href} className={`rounded-micro text-ink underline decoration-line underline-offset-[3px] transition-colors hover:decoration-ink ${focusRing}`}>
+/** The links as the locale lists them: "A", "A and B", "A, B, and C" in English. */
+function joinLinks(links: DesignerProfileLink[], locale: string) {
+  let i = 0;
+  return new Intl.ListFormat(locale, { type: "conjunction" }).formatToParts(links.map((l) => l.label)).map((part, n) => {
+    if (part.type === "literal") return <span key={`sep-${n}`}>{part.value}</span>;
+    const l = links[i++]!;
+    return (
+      <a key={l.href} href={l.href} className={`rounded-micro text-ink underline decoration-line underline-offset-[3px] transition-colors hover:decoration-ink ${focusRing}`}>
         {l.label}
       </a>
-      {i < links.length - 2 ? ", " : i === links.length - 2 ? (links.length > 2 ? ", and " : " and ") : "."}
-    </span>
-  ));
+    );
+  });
 }
 
 /* ---------------------------------------------------------------------------------------------- */
@@ -226,7 +472,7 @@ function CoverPattern() {
 function SiteSketch({ variant }: { variant: number }) {
   const bar = "rounded-full bg-rail-strong";
   return (
-    <span className="flex size-full flex-col overflow-hidden rounded-tl-control bg-panel shadow-floating">
+    <span className="flex size-full flex-col overflow-hidden rounded-ss-control bg-panel shadow-floating">
       <span className="flex h-5 shrink-0 items-center gap-1 border-b border-line-faint px-2.5">
         {[0, 1, 2].map((i) => (
           <span key={i} className="size-1.5 rounded-full bg-rail-strong" />
@@ -257,7 +503,7 @@ function SiteSketch({ variant }: { variant: number }) {
       )}
       {variant % 3 === 2 && (
         <span className="flex flex-1">
-          <span className="flex w-1/4 flex-col gap-2 border-r border-line-faint p-3">
+          <span className="flex w-1/4 flex-col gap-2 border-e border-line-faint p-3">
             {[0, 1, 2, 3].map((i) => (
               <span key={i} className={`h-1.5 ${i === 0 ? "w-full bg-signal" : "w-4/5 bg-rail-strong"} rounded-full`} />
             ))}
@@ -285,7 +531,7 @@ function StudyPicture({ study, index, lift = false }: { study: DesignerProfileCa
     return <img src={study.image} alt="" draggable={false} className={`absolute inset-0 size-full object-cover ${reduce ? "" : "transition-transform duration-300 ease-out"} ${lift ? "group-hover:scale-[1.03]" : ""}`} />;
   }
   return (
-    <span className={`absolute left-[9%] top-[11%] h-[110%] w-[115%] ${reduce ? "" : "transition-transform duration-300 ease-out"} ${lift ? "group-hover:-translate-y-1.5" : ""}`}>
+    <span className={`absolute start-[9%] top-[11%] h-[110%] w-[115%] ${reduce ? "" : "transition-transform duration-300 ease-out"} ${lift ? "group-hover:-translate-y-1.5" : ""}`}>
       <SiteSketch variant={index} />
     </span>
   );
@@ -343,7 +589,7 @@ function StudyCard({ study, index, onOpen }: { study: DesignerProfileCaseStudy; 
       onClick={onOpen}
       aria-haspopup="dialog"
       aria-label={`${study.client}: ${study.title}`}
-      className={`group relative block aspect-[290/246] w-full overflow-hidden rounded-nested bg-tint text-left shadow-resting ${focusRing}`}
+      className={`group relative block aspect-[290/246] w-full overflow-hidden rounded-nested bg-tint text-start shadow-resting ${focusRing}`}
     >
       <StudyPicture study={study} index={index} lift />
       <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%]">
@@ -376,7 +622,9 @@ function HireDialog({
   replies,
   options,
   onSend,
+  t,
 }: {
+  t: DesignerProfileLabels;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   first: string;
@@ -423,19 +671,20 @@ function HireDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title={sent ? `Request sent to ${first}` : `Hire ${first}`}
-      description={sent ? `${replies ? `${first} ${replies.charAt(0).toLowerCase()}${replies.slice(1)}. ` : ""}The reply lands in your inbox.` : `Share the basics and ${first} will reply with availability and a quote.`}
+      title={fillLabel(sent ? t.requestSent : t.hireTitle, { name: first })}
+      description={sent ? t.requestSentHint(first, replies) : fillLabel(t.hireHint, { name: first })}
+      labels={{ close: t.close }}
       initialFocus={sent ? undefined : detailsRef}
       footer={({ close }) =>
         sent ? (
-          <Button onClick={close}>Done</Button>
+          <Button onClick={close}>{t.done}</Button>
         ) : (
           <>
             <Button variant="outline" onClick={close}>
-              Cancel
+              {t.cancel}
             </Button>
             <Button type="submit" form={`${id}-form`} loading={status === "sending"}>
-              Send request
+              {t.sendRequest}
             </Button>
           </>
         )
@@ -449,28 +698,28 @@ function HireDialog({
         </div>
       ) : (
         <form id={`${id}-form`} noValidate onSubmit={submit} className="flex flex-col gap-4 pb-1">
-          <Select label="Project type" value={project} onValueChange={setProject} options={options.projects.map((v) => ({ value: v, label: v }))} />
+          <Select label={t.projectType} value={project} onValueChange={setProject} options={options.projects.map((v) => ({ value: v, label: v }))} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Select label="Budget" value={budget} onValueChange={setBudget} options={options.budgets.map((v) => ({ value: v, label: v }))} />
-            <Select label="Start" value={start} onValueChange={setStart} options={options.starts.map((v) => ({ value: v, label: v }))} />
+            <Select label={t.budget} value={budget} onValueChange={setBudget} options={options.budgets.map((v) => ({ value: v, label: v }))} />
+            <Select label={t.start} value={start} onValueChange={setStart} options={options.starts.map((v) => ({ value: v, label: v }))} />
           </div>
           <Textarea
             ref={detailsRef}
-            label="Project details"
+            label={t.projectDetails}
             value={details}
             onValueChange={setDetails}
             // Auto-grow measures on mount, while the dialog is still hidden, and would collapse the box to one line.
             autoGrow={false}
             minRows={4}
             required
-            placeholder={`What are you building, and where could ${first} help?`}
-            hint="A sentence or two is plenty."
-            error={tried && short ? `Add a sentence or two so ${first} can quote.` : undefined}
+            placeholder={fillLabel(t.detailsPlaceholder, { name: first })}
+            hint={t.detailsHint}
+            error={tried && short ? fillLabel(t.detailsError, { name: first }) : undefined}
           />
           {status === "failed" && (
             <p role="alert" className="flex items-center gap-2 rounded-control bg-critical-wash px-3 py-2 text-body leading-5 text-critical-ink">
               <CircleAlert aria-hidden size={16} strokeWidth={2} className="shrink-0" />
-              The request didn’t go through. Try again.
+              {t.requestFailed}
             </p>
           )}
         </form>
@@ -489,7 +738,9 @@ function MessageDialog({
   draft,
   onDraftChange,
   onSend,
+  t,
 }: {
+  t: DesignerProfileLabels;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   person: DesignerProfilePerson;
@@ -514,20 +765,20 @@ function MessageDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={person.name} description={person.replies ?? `Send ${first} a message.`} initialFocus={draftRef}>
-      <ol aria-label={`Conversation with ${first}`} className="flex min-h-40 flex-col gap-3 py-1">
+    <Dialog open={open} onOpenChange={onOpenChange} title={person.name} description={person.replies ?? fillLabel(t.messageHint, { name: first })} labels={{ close: t.close }} initialFocus={draftRef}>
+      <ol aria-label={fillLabel(t.conversation, { name: first })} className="flex min-h-40 flex-col gap-3 py-1">
         {messages.length > 0 ? (
           messages.map((m) => {
             const theirs = m.from === "them";
             return (
               <li key={m.id} className={`flex flex-col gap-1 ${theirs ? "items-start" : "items-end"}`}>
                 <p className={`max-w-[85%] whitespace-pre-wrap break-words rounded-panel px-4 py-2.5 text-body leading-6 text-ink ${theirs ? "rounded-es-mini bg-inset" : "rounded-ee-mini bg-tint"}`}>{m.text}</p>
-                <span className="text-caption leading-4 text-ink-muted">{`${theirs ? first : "You"} · ${m.at}`}</span>
+                <span className="text-caption leading-4 text-ink-muted">{fillLabel(t.messageMeta, { name: theirs ? first : t.you, at: m.at })}</span>
               </li>
             );
           })
         ) : (
-          <li className="m-auto max-w-64 text-center text-body leading-6 text-ink-muted">Say hello, or ask {first} about a project. Messages stay in your inbox.</li>
+          <li className="m-auto max-w-64 text-center text-body leading-6 text-ink-muted">{fillLabel(t.emptyThread, { name: first })}</li>
         )}
         <li ref={endRef} aria-hidden />
       </ol>
@@ -541,12 +792,12 @@ function MessageDialog({
         <Textarea
           ref={draftRef}
           id={`${id}-draft`}
-          aria-label={`Message ${first}`}
+          aria-label={fillLabel(t.messageTo, { name: first })}
           value={draft}
           onValueChange={onDraftChange}
           autoGrow={false}
           minRows={2}
-          placeholder={`Message ${first}…`}
+          placeholder={fillLabel(t.messagePlaceholder, { name: first })}
           className="min-w-0 flex-1"
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -555,7 +806,7 @@ function MessageDialog({
             }
           }}
         />
-        <IconButton type="submit" aria-label="Send" variant="solid" size="md" disabled={!draft.trim()} className="mb-1">
+        <IconButton type="submit" aria-label={t.send} variant="solid" size="md" disabled={!draft.trim()} className="mb-1">
           <ArrowUp strokeWidth={2} />
         </IconButton>
       </form>
@@ -593,7 +844,7 @@ export function DesignerProfile({
   lists: listsProp,
   defaultLists = NO_STRINGS,
   onListsChange,
-  hireOptions,
+  hireOptions = HIRE,
   onHireRequest,
   messages = NO_MESSAGES,
   onMessageSend,
@@ -601,9 +852,12 @@ export function DesignerProfile({
   title,
   action,
   headingLevel = 2,
+  locale = "en-US",
+  labels,
   className = "",
   ...rest
 }: DesignerProfileProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const id = useId();
   const reduce = useReduceMotion();
   const [skill, setSkill] = useControllableState<string | null>(skillProp, defaultSkill, onSkillChange);
@@ -637,14 +891,14 @@ export function DesignerProfile({
 
   const copyLink = async () => {
     const ok = await crmCopy(link());
-    say(ok ? "Profile link copied" : "Couldn’t copy the link.", ok);
+    say(ok ? t.profileLinkCopied : t.copyFailed, ok);
   };
 
   const moreItems: DropdownMenuEntry[] = [
-    { id: "copy", label: "Copy profile link", icon: <Link2 strokeWidth={1.75} />, onSelect: () => void copyLink() },
+    { id: "copy", label: t.copyProfileLink, icon: <Link2 strokeWidth={1.75} />, onSelect: () => void copyLink() },
     {
       id: "share",
-      label: "Share profile",
+      label: t.shareProfile,
       icon: <Share2 strokeWidth={1.75} />,
       onSelect: () => {
         if (typeof navigator !== "undefined" && navigator.share) {
@@ -657,29 +911,29 @@ export function DesignerProfile({
     {
       type: "checkbox",
       id: "mute",
-      label: "Mute updates",
+      label: t.muteUpdates,
       icon: <VolumeX strokeWidth={1.75} />,
       checked: muted,
       onCheckedChange: (on) => {
         setMuted(on);
-        say(on ? `Updates from ${first} muted` : `Updates from ${first} back on`);
+        say(fillLabel(on ? t.mutedNotice : t.unmutedNotice, { name: first }));
       },
     },
     {
       id: "report",
-      label: "Report profile",
+      label: t.reportProfile,
       tone: "danger",
       icon: <Flag strokeWidth={1.75} />,
       onSelect: () => {
         onReport?.();
-        say("Thanks. We’ll review this profile.");
+        say(t.reported);
       },
     },
   ];
 
   const toggleList = (name: string, on: boolean) => {
     setLists(on ? [...lists.filter((l) => l !== name), name] : lists.filter((l) => l !== name));
-    say(on ? `Saved to ${name}` : `Removed from ${name}`);
+    say(fillLabel(on ? t.savedTo : t.removedFrom, { list: name }));
   };
   const createList = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -687,16 +941,16 @@ export function DesignerProfile({
     if (!name) return;
     if (!lists.includes(name)) setLists([...lists, name]);
     setNewList("");
-    say(`Saved to ${name}`);
+    say(fillLabel(t.savedTo, { list: name }));
   };
 
   const listLabel =
     lists.length === 0 ? (
-      "Add to list"
+      t.addToList
     ) : (
       <>
         <Check aria-hidden size={16} strokeWidth={2} className="shrink-0" />
-        <span className="truncate">{lists.length === 1 ? `In ${lists[0]}` : `In ${lists.length} lists`}</span>
+        <span className="truncate">{lists.length === 1 ? fillLabel(t.inList, { list: lists[0]! }) : t.inLists(lists.length, lists.length.toLocaleString(locale))}</span>
       </>
     );
 
@@ -715,7 +969,7 @@ export function DesignerProfile({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, transition: { duration: reduce ? 0 : durations.fast } }}
             transition={{ duration: reduce ? 0 : durations.base, ease: easings.out }}
-            className="absolute right-3 top-3 z-10 inline-flex h-8 max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full bg-panel px-3 text-label leading-5 text-ink shadow-floating"
+            className="absolute end-3 top-3 z-10 inline-flex h-8 max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full bg-panel px-3 text-label leading-5 text-ink shadow-floating"
           >
             {notice.ok ? <Check size={14} strokeWidth={2} className="shrink-0 text-positive" /> : <CircleAlert size={14} strokeWidth={2} className="shrink-0 text-critical" />}
             <span className="truncate">{notice.text}</span>
@@ -729,9 +983,9 @@ export function DesignerProfile({
             <Avatar name={person.name} src={person.src} size="xl" aria-hidden className="ring-4 ring-panel [&>span]:text-display-lg" style={{ width: 104, height: 104 }} />
             {person.verified && (
               // Tooltip's wrapper sets its own position, so a span around it does the placing.
-              <span className="absolute bottom-0.5 right-0.5 flex">
-                <Tooltip content="Verified designer">
-                  <span role="img" aria-label="Verified designer" tabIndex={0} className={`grid rounded-full bg-panel ${focusRing}`}>
+              <span className="absolute bottom-0.5 end-0.5 flex">
+                <Tooltip content={t.verified}>
+                  <span role="img" aria-label={t.verified} tabIndex={0} className={`grid rounded-full bg-panel ${focusRing}`}>
                     <BadgeCheck aria-hidden size={28} strokeWidth={2} className="fill-signal text-panel" />
                   </span>
                 </Tooltip>
@@ -745,8 +999,8 @@ export function DesignerProfile({
                 {title ?? person.name}
               </Heading>
               {person.online && (
-                <Tooltip content="Online now">
-                  <span role="img" aria-label="Online now" tabIndex={0} className={`grid size-6 shrink-0 place-items-center rounded-full ${focusRing}`}>
+                <Tooltip content={t.onlineNow}>
+                  <span role="img" aria-label={t.onlineNow} tabIndex={0} className={`grid size-6 shrink-0 place-items-center rounded-full ${focusRing}`}>
                     <span className="size-2 rounded-full bg-positive shadow-[0_0_0_3px_var(--kiln-positive-wash)]" />
                   </span>
                 </Tooltip>
@@ -761,14 +1015,14 @@ export function DesignerProfile({
               align="end"
               items={moreItems}
               trigger={
-                <IconButton aria-label="More options" variant="outline" shape="square" size="md">
+                <IconButton aria-label={t.moreOptions} variant="outline" shape="square" size="md">
                   <Ellipsis strokeWidth={1.75} />
                 </IconButton>
               }
             />
             {onHireRequest && (
               <Button variant="outline" aria-haspopup="dialog" className="@max-xl:flex-1" onClick={() => setHiring(true)}>
-                Hire me
+                {t.hireMe}
               </Button>
             )}
             <Button
@@ -778,10 +1032,10 @@ export function DesignerProfile({
               className="@max-xl:flex-1"
               onClick={() => {
                 setFollowing(!following);
-                say(following ? `You unfollowed ${first}` : `You’re following ${first}`);
+                say(fillLabel(following ? t.unfollowed : t.followed, { name: first }));
               }}
             >
-              {following ? "Following" : "Follow"}
+              {following ? t.following : t.follow}
             </Button>
           </div>
         </div>
@@ -791,19 +1045,19 @@ export function DesignerProfile({
             <section aria-labelledby={`${id}-about`} className={card}>
               {experience && (
                 <>
-                  <Sub className="text-body-lg font-semibold leading-6 tracking-[-0.01em] text-ink">Experience</Sub>
+                  <Sub className="text-body-lg font-semibold leading-6 tracking-[-0.01em] text-ink">{t.experience}</Sub>
                   <p className="mt-1.5 text-body leading-6 text-ink-muted">{experience}</p>
                   <div aria-hidden className="my-6 h-px bg-line-soft" />
                 </>
               )}
               <Sub id={`${id}-about`} className="text-body-lg font-semibold leading-6 tracking-[-0.01em] text-ink">
-                About me
+                {t.aboutMe}
               </Sub>
               <div className="mt-1.5 grid gap-3.5 text-body leading-6 text-ink-muted">
                 {about.map((p) => (
                   <p key={p}>{p}</p>
                 ))}
-                {featured && featured.length > 0 && <p>My work has been featured on {joinLinks(featured)}</p>}
+                {featured && featured.length > 0 && <p>{fillNodes(t.featured, { links: joinLinks(featured, locale) })}</p>}
               </div>
               {more.length > 0 && (
                 <>
@@ -826,8 +1080,8 @@ export function DesignerProfile({
                       </motion.div>
                     )}
                   </AnimatePresence>
-                  <button type="button" aria-expanded={moreOpen} aria-controls={moreOpen ? `${id}-more` : undefined} onClick={() => setMoreOpen((o) => !o)} className={`-ml-1.5 mt-2 ${textButton}`}>
-                    {moreOpen ? "Read less" : "Read more"}
+                  <button type="button" aria-expanded={moreOpen} aria-controls={moreOpen ? `${id}-more` : undefined} onClick={() => setMoreOpen((o) => !o)} className={`-ms-1.5 mt-2 ${textButton}`}>
+                    {moreOpen ? t.readLess : t.readMore}
                     <ArrowDown aria-hidden size={14} strokeWidth={2} className={`${reduce ? "" : "transition-transform duration-300"} ${moreOpen ? "rotate-180" : ""}`} />
                   </button>
                 </>
@@ -837,18 +1091,18 @@ export function DesignerProfile({
 
           <section aria-labelledby={`${id}-details`} className={`${card} grid gap-5`}>
             <Sub id={`${id}-details`} className="sr-only">
-              Details
+              {t.details}
             </Sub>
             <dl className="grid gap-5">
               {skills.length > 0 && (
                 <div>
-                  <dt className="text-label font-medium leading-5 text-ink-muted">Skills</dt>
+                  <dt className="text-label font-medium leading-5 text-ink-muted">{t.skills}</dt>
                   <dd className="mt-2">
                     <FilterChips
-                      aria-label="Filter case studies by skill"
+                      aria-label={t.filterBySkill}
                       size="sm"
                       multiple={false}
-                      all="All"
+                      all={t.all}
                       // A case study can show several skills, so the sum of the chips' counts would count it twice.
                       allCount={caseStudies.length}
                       clearLabel={false}
@@ -861,7 +1115,7 @@ export function DesignerProfile({
               )}
               {person.location && (
                 <div>
-                  <dt className="text-label font-medium leading-5 text-ink-muted">Location</dt>
+                  <dt className="text-label font-medium leading-5 text-ink-muted">{t.location}</dt>
                   <dd className="mt-1.5 flex items-center gap-2 text-body-lg font-medium leading-6 text-ink">
                     <MapPin aria-hidden size={16} strokeWidth={1.75} className="shrink-0 text-ink-muted" />
                     {person.location}
@@ -870,21 +1124,21 @@ export function DesignerProfile({
               )}
               {person.website && (
                 <div>
-                  <dt className="text-label font-medium leading-5 text-ink-muted">Website</dt>
+                  <dt className="text-label font-medium leading-5 text-ink-muted">{t.website}</dt>
                   <dd className="mt-1">
-                    <a href={person.website} target="_blank" rel="noreferrer" className={`-ml-1 inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-control-xs px-1 text-body-lg font-semibold leading-6 text-ink hover:underline hover:underline-offset-4 ${focusRing}`}>
+                    <a href={person.website} target="_blank" rel="noreferrer" className={`-ms-1 inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-control-xs px-1 text-body-lg font-semibold leading-6 text-ink hover:underline hover:underline-offset-4 ${focusRing}`}>
                       <span className="truncate">{bareHost(person.website)}</span>
                       <ArrowUpRight aria-hidden size={16} strokeWidth={1.75} className="shrink-0" />
-                      <span className="sr-only">, opens in a new tab</span>
+                      <span className="sr-only">{t.opensInNewTab}</span>
                     </a>
                   </dd>
                 </div>
               )}
               {person.email && (
                 <div>
-                  <dt className="text-label font-medium leading-5 text-ink-muted">Email</dt>
+                  <dt className="text-label font-medium leading-5 text-ink-muted">{t.email}</dt>
                   <dd className="mt-1">
-                    <a href={`mailto:${person.email}`} className={`-ml-1 inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-control-xs px-1 text-body-lg font-semibold leading-6 text-ink hover:underline hover:underline-offset-4 ${focusRing}`}>
+                    <a href={`mailto:${person.email}`} className={`-ms-1 inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-control-xs px-1 text-body-lg font-semibold leading-6 text-ink hover:underline hover:underline-offset-4 ${focusRing}`}>
                       <span className="truncate">{person.email}</span>
                       <ArrowUpRight aria-hidden size={16} strokeWidth={1.75} className="shrink-0" />
                     </a>
@@ -896,11 +1150,12 @@ export function DesignerProfile({
               <div className={`mt-1 grid gap-3 ${onMessageSend ? "grid-cols-2" : ""}`}>
                 <Popover
                   portal
-                  placement="bottom"
+                  side="bottom"
                   align="start"
                   width={264}
                   padding="sm"
-                  title={`Save ${first} to`}
+                  title={fillLabel(t.saveTo, { name: first })}
+                  labels={{ close: t.close }}
                   trigger={
                     <Button variant="outline" className="min-w-0">
                       {listLabel}
@@ -917,12 +1172,12 @@ export function DesignerProfile({
                     </ul>
                   )}
                   <form onSubmit={createList} className="mt-1 border-t border-line-faint px-0.5 pt-1.5">
-                    <Input size="sm" aria-label="New list name" placeholder="New list, then Enter" leadingIcon={<Plus strokeWidth={1.75} />} value={newList} onValueChange={setNewList} autoComplete="off" />
+                    <Input size="sm" aria-label={t.newListName} placeholder={t.newListPlaceholder} leadingIcon={<Plus strokeWidth={1.75} />} value={newList} onValueChange={setNewList} autoComplete="off" />
                   </form>
                 </Popover>
                 {onMessageSend && (
                   <Button aria-haspopup="dialog" onClick={() => setMessaging(true)}>
-                    Message
+                    {t.message}
                   </Button>
                 )}
               </div>
@@ -935,13 +1190,13 @@ export function DesignerProfile({
             <div className="flex min-h-8 flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <Sub id={`${id}-cases`} className="text-title-sm font-semibold leading-7 tracking-[-0.01em] text-ink">
-                  Case studies
+                  {t.caseStudies}
                 </Sub>
                 {skill && (
                   <button
                     type="button"
                     onClick={() => setSkill(null)}
-                    aria-label={`Clear the ${skill} filter`}
+                    aria-label={fillLabel(t.clearSkill, { skill })}
                     className={`inline-flex h-7 items-center gap-1 rounded-full bg-contrast px-2.5 text-label font-medium text-on-contrast transition-opacity hover:opacity-85 ${focusRing}`}
                   >
                     {skill}
@@ -952,17 +1207,17 @@ export function DesignerProfile({
               <div className="flex items-center gap-2">
                 {!all && (ends.back || ends.on) && (
                   <div className="flex gap-1.5">
-                    <IconButton aria-label="Previous case studies" aria-controls={`${id}-list`} variant="outline" size="sm" disabled={!ends.back} onClick={() => page(-1)}>
+                    <IconButton aria-label={t.previous} aria-controls={`${id}-list`} variant="outline" size="sm" disabled={!ends.back} onClick={() => page(-1)}>
                       <ChevronLeft strokeWidth={1.75} className="rtl:-scale-x-100" />
                     </IconButton>
-                    <IconButton aria-label="Next case studies" aria-controls={`${id}-list`} variant="outline" size="sm" disabled={!ends.on} onClick={() => page(1)}>
+                    <IconButton aria-label={t.next} aria-controls={`${id}-list`} variant="outline" size="sm" disabled={!ends.on} onClick={() => page(1)}>
                       <ChevronRight strokeWidth={1.75} className="rtl:-scale-x-100" />
                     </IconButton>
                   </div>
                 )}
                 {studies.length > 2 && (
                   <button type="button" aria-expanded={all} aria-controls={`${id}-list`} onClick={() => setAll((a) => !a)} className={textButton}>
-                    {all ? "Show fewer" : `View all ${studies.length}`}
+                    {all ? t.showFewer : fillLabel(t.viewAll, { count: studies.length.toLocaleString(locale) })}
                     <ArrowDown aria-hidden size={14} strokeWidth={2} className={`${reduce ? "" : "transition-transform duration-300"} ${all ? "rotate-180" : ""}`} />
                   </button>
                 )}
@@ -983,7 +1238,7 @@ export function DesignerProfile({
                 <div
                   ref={scroller}
                   role="region"
-                  aria-label={`Case studies, ${crmPlural(studies.length, "project")}`}
+                  aria-label={t.caseStudiesRegion(studies.length, studies.length.toLocaleString(locale))}
                   tabIndex={0}
                   style={edgeMask(ends.back, ends.on, ends.rtl)}
                   className={`-mx-5 mt-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] @xl:mx-0 @xl:rounded-nested @xl:px-0 ${focusRing}`}>
@@ -997,7 +1252,7 @@ export function DesignerProfile({
                 </div>
               )
             ) : (
-              <p className="mt-4 rounded-panel bg-inset p-6 text-body text-ink-muted">No case studies tagged {skill} yet.</p>
+              <p className="mt-4 rounded-panel bg-inset p-6 text-body text-ink-muted">{fillLabel(t.noStudies, { skill: skill ?? "" })}</p>
             )}
           </section>
         )}
@@ -1014,24 +1269,25 @@ export function DesignerProfile({
           size="lg"
           title={study.item.title}
           description={study.item.summary}
+          labels={{ close: t.close }}
           footer={({ close }) => (
             <>
               {study.item.href && (
                 <a href={study.item.href} target="_blank" rel="noreferrer" className={outlineLink}>
-                  Visit site
+                  {t.visitSite}
                   <ArrowUpRight aria-hidden strokeWidth={1.75} />
-                  <span className="sr-only">, opens in a new tab</span>
+                  <span className="sr-only">{t.opensInNewTab}</span>
                 </a>
               )}
               {onMessageSend && (
                 <Button
                   onClick={() => {
                     close();
-                    setDraft(`About “${study.item.title}”: `);
+                    setDraft(fillLabel(t.askDraft, { title: study.item.title }));
                     setMessaging(true);
                   }}
                 >
-                  Ask about this
+                  {t.askAboutThis}
                 </Button>
               )}
             </>
@@ -1041,7 +1297,7 @@ export function DesignerProfile({
             <StudyPicture study={study.item} index={study.index} />
           </div>
           <p className="mt-4 text-label leading-5 text-ink-muted">{[study.item.client, study.item.year, study.item.role].filter(Boolean).join(" · ")}</p>
-          <ul aria-label="Skills" className="mt-2.5 flex flex-wrap gap-1.5 pb-1">
+          <ul aria-label={t.skills} className="mt-2.5 flex flex-wrap gap-1.5 pb-1">
             {study.item.skills.map((s) => (
               <li key={s}>
                 <Badge size="md" variant="outline">
@@ -1060,9 +1316,10 @@ export function DesignerProfile({
           first={first}
           replies={person.replies}
           options={options}
+          t={t}
           onSend={async (request) => {
             await onHireRequest(request);
-            say(`Request sent to ${first}`);
+            say(fillLabel(t.requestSent, { name: first }));
           }}
         />
       )}
@@ -1076,9 +1333,10 @@ export function DesignerProfile({
           messages={messages}
           draft={draft}
           onDraftChange={setDraft}
+          t={t}
           onSend={(text) => {
             onMessageSend(text);
-            say("Message sent");
+            say(t.messageSent);
           }}
         />
       )}

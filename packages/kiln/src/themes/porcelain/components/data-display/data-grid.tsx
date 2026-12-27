@@ -7,20 +7,21 @@
  * place of @tanstack/react-virtual, with aria-rowcount and aria-rowindex so the rows not drawn still count; sorting
  * from core/tables.ts; Kiln's Checkbox, Icon button, Dropdown menu, Skeleton and Empty state; the hover handles that
  * floated over a row or column are a "…" menu in the header cell and a trailing row-actions column, which a keyboard
- * reaches too; a column is renamed from its menu; edits are drafts that save on Enter or blur and roll back on Escape,
- * so a sorted column does not reshuffle mid-word; Enter and the up and down arrows move between a column's cells;
- * columns resize and reorder from the keyboard as well; row and column callbacks name rows and columns by key, not by
- * a sorted index.
+ * reaches too; a column is renamed from its menu; the body follows the WAI-ARIA grid pattern: one Tab stop, arrow keys
+ * between cells, Enter, F2 or typing to edit, Escape to cancel; edits are drafts that save on Enter, blur or when their
+ * row scrolls away, so a sorted column does not reshuffle mid-word and no text is lost; columns resize and reorder
+ * from the keyboard as well; row and column callbacks name rows and columns by key, not by a sorted index.
  */
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { isValidElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { ArrowDownToLine, ArrowLeft, ArrowLeftToLine, ArrowRight, ArrowRightToLine, ArrowUp, ArrowUpToLine, GripVertical, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { nextSort, sortRowsBy, sortWord, type TableSort } from "../../../../core/tables.js";
+import { nextSort, sortRowsBy, sortWord, tableRowKey, type TableRowWithId, type TableSort } from "../../../../core/tables.js";
 import { moveIndex, rowWindow } from "../../../../core/sidebars-data.js";
 import { Checkbox } from "../choice/checkbox.js";
 import { IconButton } from "../actions/icon-button.js";
@@ -39,7 +40,7 @@ export interface DataGridColumn<T> {
   header: string;
   /** Your own cell, e.g. `(row) => <Badge>{row.plan}</Badge>`. Without it the cell shows `row[key]`. */
   cell?: (row: T, context: { index: number; selected: boolean }) => ReactNode;
-  /** Makes the cells text fields that save on Enter or blur (ignored with `cell`). */
+  /** Lets the cells be edited: Enter, F2, a double click or typing opens a field that saves on Enter or blur (ignored with `cell`). */
   editable?: boolean;
   /** Lets the header sort the rows: ascending, descending, then off. */
   sortable?: boolean;
@@ -54,6 +55,7 @@ export interface DataGridColumn<T> {
 /** Every string the grid shows or announces. `{row}`, `{column}` and the rest are filled in. */
 export const dataGridLabels = {
   empty: "No rows to show",
+  error: "Couldn’t load the rows",
   selectAll: "Select all rows",
   selectRow: "Select row {row}",
   cell: "{column}, row {row}",
@@ -74,6 +76,8 @@ export const dataGridLabels = {
   insertBelow: "Insert row below",
   deleteRow: "Delete row",
   sorted: "Sorted by {column}, {direction}.",
+  ascending: "ascending",
+  descending: "descending",
   unsorted: "Sort cleared.",
   moved: "{column} moved to position {position} of {count}.",
   loading: "Loading more rows",
@@ -86,9 +90,12 @@ export interface DataGridProps<T> extends Omit<ComponentProps<"div">, "children"
   rows: T[];
   /** The columns, in their starting order. */
   columns: DataGridColumn<T>[];
-  /** A stable key per row, e.g. `(row) => row.id`. Selection, edits and row actions use it (default the index). */
+  /**
+   * A stable key per row, e.g. `(row) => row.sku`. Selection, edits and row actions use it. Rows with an `id` are keyed
+   * by it; for any other rows it is required, as an index would hand a deleted row's selection to the next one.
+   */
   rowKey?: (row: T, index: number) => string;
-  /** Names the grid for screen readers, e.g. "Customers". */
+  /** Names the grid for screen readers, e.g. "Seed stock". */
   label: string;
   /** The sort, when you control it, e.g. `{ key: "name", direction: "asc" }`; null for none. */
   sort?: DataGridSort | null;
@@ -142,22 +149,30 @@ export interface DataGridProps<T> extends Omit<ComponentProps<"div">, "children"
   loadingRows?: number;
   /** Shown when there are no rows (default an Empty state). */
   empty?: ReactNode;
+  /** The rows failed to load: true or a message shows an error, announced, in their place; or your own node, e.g. `<EmptyState variant="error">` with a retry. */
+  error?: ReactNode;
   /** Replace any built-in string, e.g. for another language. */
   labels?: Partial<DataGridLabels>;
 }
 
+type NavColumn<T> = { kind: "select" } | { kind: "data"; column: DataGridColumn<T> } | { kind: "actions" };
+
 const SELECT_WIDTH = 44;
 const ACTIONS_WIDTH = 48;
 const INPUT_WIDTH = 120;
-const ALIGN: Record<DataGridAlign, string> = { start: "text-left", center: "text-center", end: "text-right" };
+const ALIGN: Record<DataGridAlign, string> = { start: "text-start", center: "text-center", end: "text-end" };
 const JUSTIFY: Record<DataGridAlign, string> = { start: "justify-start", center: "justify-center", end: "justify-end" };
-const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 const RING = "outline-none focus-visible:ring-2 focus-visible:ring-signal";
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
 /** `row[key]`, for rows that are plain objects. */
 function read<T>(row: T, key: string): unknown {
   return row && typeof row === "object" ? (row as Record<string, unknown>)[key] : undefined;
 }
+
+/** A cell's value as the text its field edits. */
+const asText = (value: unknown) => (value === null || value === undefined ? "" : String(value));
 
 /** Keeps the user's column order across new `columns`: known keys stay put, new ones land where `columns` puts them. */
 function mergeOrder(order: string[], keys: string[]): string[] {
@@ -170,10 +185,13 @@ function mergeOrder(order: string[], keys: string[]): string[] {
   return kept;
 }
 
+export function DataGrid<T extends TableRowWithId>(props: DataGridProps<T>): ReactNode;
+export function DataGrid<T>(props: DataGridProps<T> & { rowKey: (row: T, index: number) => string }): ReactNode;
 /**
  * A spreadsheet-like table for long or growing data. Only the rows in view are drawn, so thousands stay fast, and it
  * can load more at the bottom. Cells, column names, widths and order can be edited, and rows and columns added or
- * removed. Data table is lighter for a page of records you read and select.
+ * removed. The body is one Tab stop: arrow keys move between cells, Enter or typing edits, Escape cancels. Data table
+ * is lighter for a page of records you read and select.
  */
 export function DataGrid<T>({
   rows,
@@ -206,6 +224,7 @@ export function DataGrid<T>({
   loading = false,
   loadingRows = 3,
   empty,
+  error,
   labels,
   className = "",
   ...rest
@@ -224,13 +243,16 @@ export function DataGrid<T>({
   const [renaming, setRenaming] = useState<string | null>(null);
   const [drag, setDrag] = useState<{ key: string; drop: number } | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  // The cell that holds the grid's one Tab stop, by its place on screen, and the cell being edited, by keys.
+  const [active, setActive] = useState({ row: 0, col: 0 });
+  const [editing, setEditing] = useState<{ row: string; column: string; draft: string | null } | null>(null);
 
   const keys = columns.map((c) => c.key);
   const orderKeys = mergeOrder(order, keys);
   if (orderKeys.join("\u0000") !== order.join("\u0000")) setOrder(orderKeys);
   const shown = orderKeys.map((key) => columns.find((c) => c.key === key)!);
 
-  const keyed = useMemo(() => rows.map((row, index) => ({ row, index, key: rowKey ? rowKey(row, index) : String(index) })), [rows, rowKey]);
+  const keyed = useMemo(() => rows.map((row, index) => ({ row, index, key: tableRowKey(row, index, rowKey) })), [rows, rowKey]);
   const sorted = useMemo(() => {
     const column = sort ? columns.find((c) => c.key === sort.key) : undefined;
     if (manualSort || !sort || !column) return keyed;
@@ -250,9 +272,19 @@ export function DataGrid<T>({
     return () => observer?.disconnect();
   }, []);
 
+  const hasRowMenu = Boolean(onInsertRow || onDeleteRow);
+  const hasColumnMenu = Boolean(onColumnRename || onInsertColumn || onDeleteColumn || reorderable);
+  const navColumns: NavColumn<T>[] = [...(selectable ? [{ kind: "select" as const }] : []), ...shown.map((column) => ({ kind: "data" as const, column })), ...(hasRowMenu ? [{ kind: "actions" as const }] : [])];
+
   // The header row is sticky at the top of the scroller, so the body's view starts below it.
   const view = Math.max(rowHeight, (viewport || height) - rowHeight);
   const win = rowWindow({ scrollTop, viewport: view, rowHeight, count: sorted.length, overscan });
+  const lastRow = sorted.length - 1;
+  // The Tab stop stays on the last cell used while its row is drawn; scrolled away, it moves to the first row in view.
+  const tabRow = active.row >= win.start && active.row < win.end && active.row <= lastRow ? active.row : clamp(Math.floor(scrollTop / rowHeight), 0, Math.max(0, lastRow));
+  const tabCol = clamp(active.col, 0, navColumns.length - 1);
+  const tabIndexOf = (row: number, col: number) => (row === tabRow && col === tabCol ? 0 : -1);
+  const isRtl = () => (scroller.current ? getComputedStyle(scroller.current).direction === "rtl" : false);
 
   // Near the bottom, ask once for more; the ask re-arms when a load finishes or new rows arrive.
   const asked = useRef(false);
@@ -262,6 +294,13 @@ export function DataGrid<T>({
   const onScroll = () => {
     const el = scroller.current;
     if (!el) return;
+    // A focused cell about to scroll out of the drawn rows hands focus to the scroller, so it is not dropped on the page.
+    const focused = (document.activeElement as HTMLElement | null)?.closest?.("[data-cell]");
+    if (focused && el.contains(focused)) {
+      const row = Number(focused.getAttribute("data-cell")!.split(":")[0]);
+      const next = rowWindow({ scrollTop: el.scrollTop, viewport: view, rowHeight, count: sorted.length, overscan });
+      if (row < next.start || row >= next.end) el.focus({ preventScroll: true });
+    }
     setScrollTop(el.scrollTop);
     if (!onEndReached || loading || asked.current) return;
     if (el.scrollHeight - el.scrollTop - el.clientHeight < rowHeight * 4) {
@@ -270,8 +309,6 @@ export function DataGrid<T>({
     }
   };
 
-  const hasRowMenu = Boolean(onInsertRow || onDeleteRow);
-  const hasColumnMenu = Boolean(onColumnRename || onInsertColumn || onDeleteColumn || reorderable);
   const span = shown.length + (selectable ? 1 : 0) + (hasRowMenu ? 1 : 0) + 1;
   const widthOf = (column: DataGridColumn<T>) => widths[column.key] ?? column.width;
   const minWidth = shown.reduce((sum, column) => sum + (widthOf(column) ?? (column.editable || onColumnRename ? Math.max(minColumnWidth, INPUT_WIDTH) : minColumnWidth)), (selectable ? SELECT_WIDTH : 0) + (hasRowMenu ? ACTIONS_WIDTH : 0));
@@ -279,7 +316,7 @@ export function DataGrid<T>({
   const toggleSort = (column: DataGridColumn<T>) => {
     const next = nextSort(sort, column.key);
     setSort(next);
-    setAnnouncement(next ? fill(text.sorted, { column: column.header, direction: sortWord(next.direction) }) : text.unsorted);
+    setAnnouncement(next ? fillLabel(text.sorted, { column: column.header, direction: next.direction === "asc" ? text.ascending : text.descending }) : text.unsorted);
   };
 
   const moveColumn = (key: string, to: number) => {
@@ -290,15 +327,17 @@ export function DataGrid<T>({
     setOrder(next);
     onColumnOrderChange?.(next);
     const column = columns.find((c) => c.key === key);
-    setAnnouncement(fill(text.moved, { column: column?.header ?? key, position: target + 1, count: next.length }));
+    setAnnouncement(fillLabel(text.moved, { column: column?.header ?? key, position: target + 1, count: next.length }));
   };
 
   /* Reordering by pointer: the grip follows the pointer across the header, and a line shows where it will land. */
   const dropAt = (clientX: number) => {
+    const rtl = isRtl();
     let drop = orderKeys.length;
     for (let i = 0; i < orderKeys.length; i++) {
       const box = heads.current.get(orderKeys[i]!)?.getBoundingClientRect();
-      if (box && clientX < box.left + box.width / 2) {
+      const middle = box ? box.left + box.width / 2 : 0;
+      if (box && (rtl ? clientX > middle : clientX < middle)) {
         drop = i;
         break;
       }
@@ -322,18 +361,18 @@ export function DataGrid<T>({
     setDrag(null);
   };
 
-  /* Resizing: a drag on the header's edge, or the arrow keys on it. */
-  const resizing = useRef<{ key: string; x: number; width: number } | null>(null);
+  /* Resizing: a drag on the header's edge, or the arrow keys on it. Right to left, the edge and the keys mirror. */
+  const resizing = useRef<{ key: string; x: number; width: number; rtl: boolean } | null>(null);
   const setWidth = (key: string, width: number) => setWidths((now) => ({ ...now, [key]: Math.max(minColumnWidth, Math.round(width)) }));
   const resizeDown = (event: PointerEvent<HTMLDivElement>, key: string) => {
     if (event.button !== 0) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture?.(event.pointerId);
-    resizing.current = { key, x: event.clientX, width: heads.current.get(key)?.offsetWidth || widths[key] || minColumnWidth };
+    resizing.current = { key, x: event.clientX, width: heads.current.get(key)?.offsetWidth || widths[key] || minColumnWidth, rtl: isRtl() };
   };
   const resizeMove = (event: PointerEvent<HTMLDivElement>) => {
     const start = resizing.current;
-    if (start) setWidth(start.key, start.width + event.clientX - start.x);
+    if (start) setWidth(start.key, start.width + (event.clientX - start.x) * (start.rtl ? -1 : 1));
   };
   const resizeUp = () => {
     const start = resizing.current;
@@ -343,7 +382,9 @@ export function DataGrid<T>({
   const resizeKey = (event: KeyboardEvent<HTMLDivElement>, column: DataGridColumn<T>) => {
     const now = widths[column.key] ?? (heads.current.get(column.key)?.offsetWidth || column.width || minColumnWidth);
     const step = event.shiftKey ? 48 : 16;
-    const next = event.key === "ArrowLeft" ? now - step : event.key === "ArrowRight" ? now + step : event.key === "Home" ? minColumnWidth : null;
+    const wider = isRtl() ? "ArrowLeft" : "ArrowRight";
+    const narrower = isRtl() ? "ArrowRight" : "ArrowLeft";
+    const next = event.key === narrower ? now - step : event.key === wider ? now + step : event.key === "Home" ? minColumnWidth : null;
     if (next === null) return;
     event.preventDefault();
     const width = Math.max(minColumnWidth, Math.round(next));
@@ -351,15 +392,80 @@ export function DataGrid<T>({
     onColumnResize?.(column.key, width);
   };
 
-  /* Moving between a column's editable cells: rows outside the view scroll in first. */
-  const focusCell = (index: number, key: string) => {
+  /* Moving the Tab stop: rows outside the view scroll in first, then the cell takes focus. */
+  const focusCell = (row: number, col: number) => {
     const el = scroller.current;
-    if (!el || index < 0 || index >= sorted.length) return;
-    const top = index * rowHeight;
-    if (top < el.scrollTop) el.scrollTop = top;
-    else if (top + rowHeight > el.scrollTop + view) el.scrollTop = top + rowHeight - view;
+    if (!el || sorted.length === 0) return;
+    const r = clamp(row, 0, lastRow);
+    const c = clamp(col, 0, navColumns.length - 1);
+    setActive({ row: r, col: c });
+    const top = r * rowHeight;
+    let target = el.scrollTop;
+    if (top < el.scrollTop) target = top;
+    else if (top + rowHeight > el.scrollTop + view) target = top + rowHeight - view;
+    const find = () => el.querySelector<HTMLElement>(`[data-cell="${r}:${c}"]`);
+    const now = find();
+    if (now && target === el.scrollTop) {
+      now.focus();
+      return;
+    }
+    el.scrollTop = target;
     setScrollTop(el.scrollTop);
-    requestAnimationFrame(() => requestAnimationFrame(() => el.querySelector<HTMLElement>(`[data-cell="${index}:${key}"]`)?.focus()));
+    requestAnimationFrame(() => requestAnimationFrame(() => find()?.focus()));
+  };
+
+  const startEdit = (row: string, column: string, draft: string | null) => setEditing({ row, column, draft });
+
+  // The grid's keys, read before the cell's own: arrows move, Enter, F2 or a character edits. Only the focused cell
+  // itself counts, so a field being edited, or a control inside your own cell, keeps its keys.
+  const onGridKeyDown = (event: KeyboardEvent<HTMLTableSectionElement>) => {
+    const target = event.target as HTMLElement;
+    const at = target.getAttribute("data-cell");
+    if (!at || event.altKey) return;
+    const [row = 0, col = 0] = at.split(":").map(Number);
+    const rtl = isRtl();
+    const page = Math.max(1, Math.floor(view / rowHeight) - 1);
+    const jump = event.ctrlKey || event.metaKey;
+    let to: [number, number] | null = null;
+    if (event.key === "Home") to = [jump ? 0 : row, 0];
+    else if (event.key === "End") to = [jump ? lastRow : row, navColumns.length - 1];
+    else if (!jump) {
+      if (event.key === "ArrowDown") to = [row + 1, col];
+      else if (event.key === "ArrowUp") to = [row - 1, col];
+      else if (event.key === "ArrowRight") to = [row, col + (rtl ? -1 : 1)];
+      else if (event.key === "ArrowLeft") to = [row, col + (rtl ? 1 : -1)];
+      else if (event.key === "PageDown") to = [row + page, col];
+      else if (event.key === "PageUp") to = [row - page, col];
+    }
+    if (to) {
+      // Stopped here, so a row menu's trigger does not open on the down arrow.
+      event.preventDefault();
+      event.stopPropagation();
+      focusCell(to[0], to[1]);
+      return;
+    }
+    const nav = navColumns[col];
+    const entry = sorted[row];
+    if (nav?.kind !== "data" || !entry) return;
+    if (nav.column.editable && !nav.column.cell) {
+      const typed = event.key.length === 1 && !jump;
+      if (event.key !== "Enter" && event.key !== "F2" && event.key !== "Backspace" && event.key !== "Delete" && !typed) return;
+      event.preventDefault();
+      startEdit(entry.key, nav.column.key, typed ? event.key : event.key === "Backspace" || event.key === "Delete" ? "" : null);
+    } else if (event.key === "Enter") {
+      // A cell of your own with a control in it: Enter steps inside.
+      const inner = target.querySelector<HTMLElement>(FOCUSABLE);
+      if (!inner) return;
+      event.preventDefault();
+      inner.focus();
+    }
+  };
+
+  const onGridFocus = (event: { target: EventTarget }) => {
+    const at = (event.target as HTMLElement).closest?.("[data-cell]")?.getAttribute("data-cell");
+    if (!at) return;
+    const [row = 0, col = 0] = at.split(":").map(Number);
+    if (row !== active.row || col !== active.col) setActive({ row, col });
   };
 
   const columnEntries = (column: DataGridColumn<T>, index: number): DropdownMenuEntry[] => {
@@ -367,13 +473,13 @@ export function DataGrid<T>({
     if (onColumnRename) entries.push({ id: "rename", label: text.rename, icon: <Pencil />, onSelect: () => setRenaming(column.key) });
     if (reorderable) {
       if (entries.length) entries.push({ type: "separator", id: "s-move" });
-      entries.push({ id: "left", label: text.moveLeft, icon: <ArrowLeft />, disabled: index === 0, onSelect: () => moveColumn(column.key, index - 1) });
-      entries.push({ id: "right", label: text.moveRight, icon: <ArrowRight />, disabled: index === shown.length - 1, onSelect: () => moveColumn(column.key, index + 1) });
+      entries.push({ id: "left", label: text.moveLeft, icon: <ArrowLeft className="rtl:-scale-x-100" />, disabled: index === 0, onSelect: () => moveColumn(column.key, index - 1) });
+      entries.push({ id: "right", label: text.moveRight, icon: <ArrowRight className="rtl:-scale-x-100" />, disabled: index === shown.length - 1, onSelect: () => moveColumn(column.key, index + 1) });
     }
     if (onInsertColumn) {
       if (entries.length) entries.push({ type: "separator", id: "s-insert" });
-      entries.push({ id: "insert-left", label: text.insertLeft, icon: <ArrowLeftToLine />, onSelect: () => onInsertColumn(column.key, "before") });
-      entries.push({ id: "insert-right", label: text.insertRight, icon: <ArrowRightToLine />, onSelect: () => onInsertColumn(column.key, "after") });
+      entries.push({ id: "insert-left", label: text.insertLeft, icon: <ArrowLeftToLine className="rtl:-scale-x-100" />, onSelect: () => onInsertColumn(column.key, "before") });
+      entries.push({ id: "insert-right", label: text.insertRight, icon: <ArrowRightToLine className="rtl:-scale-x-100" />, onSelect: () => onInsertColumn(column.key, "after") });
     }
     if (onDeleteColumn) {
       if (entries.length) entries.push({ type: "separator", id: "s-delete" });
@@ -398,7 +504,7 @@ export function DataGrid<T>({
       {selectable && <td className="border-b border-line-soft" />}
       {shown.map((column, i) => (
         <td key={column.key} className="border-b border-line-soft px-3">
-          <Skeleton width={column.align === "end" ? "40%" : ["70%", "55%", "62%", "48%"][(r + i) % 4]} height={10} delay={r * 0.08} className={column.align === "end" ? "ml-auto" : ""} />
+          <Skeleton width={column.align === "end" ? "40%" : ["70%", "55%", "62%", "48%"][(r + i) % 4]} height={10} delay={r * 0.08} className={column.align === "end" ? "ms-auto" : ""} />
         </td>
       ))}
       {hasRowMenu && <td className="border-b border-line-soft" />}
@@ -414,16 +520,19 @@ export function DataGrid<T>({
         ref={scroller}
         role="region"
         aria-labelledby={`${id}-caption`}
-        tabIndex={0}
+        // With rows, the grid's own cell is the Tab stop; the scroller only takes focus that a scrolled-away cell gives up.
+        tabIndex={sorted.length ? -1 : 0}
         onScroll={onScroll}
         style={{ height }}
         className="relative overflow-auto overscroll-contain rounded-panel outline-none [overflow-anchor:none] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
       >
         <table
+          role="grid"
           aria-rowcount={sorted.length + 1}
+          aria-multiselectable={selectable || undefined}
           aria-busy={loading || undefined}
           style={{ tableLayout: "fixed", minWidth: `max(100%, ${Math.round(minWidth)}px)` }}
-          className={`border-separate border-spacing-0 text-left text-label leading-5 ${shown.every((c) => widthOf(c) !== undefined) ? "w-max" : "w-full"}`}
+          className={`border-separate border-spacing-0 text-start text-label leading-5 ${shown.every((c) => widthOf(c) !== undefined) ? "w-max" : "w-full"}`}
         >
           <caption id={`${id}-caption`} className="sr-only">
             {label}
@@ -451,6 +560,7 @@ export function DataGrid<T>({
                 const active = sort?.key === column.key ? sort.direction : null;
                 const align = column.align ?? "start";
                 const dragging = drag?.key === column.key;
+                const last = index === shown.length - 1;
                 return (
                   <th
                     key={column.key}
@@ -460,19 +570,21 @@ export function DataGrid<T>({
                     }}
                     scope="col"
                     aria-sort={active ? sortWord(active) : undefined}
-                    data-drop={drag && drag.drop === index ? "before" : drag && index === shown.length - 1 && drag.drop === shown.length ? "after" : undefined}
-                    className={`${head} group/head before:pointer-events-none before:absolute before:inset-y-1 before:left-0 before:w-0.5 before:rounded-full before:bg-signal before:opacity-0 data-[drop=before]:before:opacity-100 after:pointer-events-none after:absolute after:inset-y-1 after:right-0 after:w-0.5 after:rounded-full after:bg-signal after:opacity-0 data-[drop=after]:after:opacity-100`}
+                    data-drop={drag && drag.drop === index ? "before" : drag && last && drag.drop === shown.length ? "after" : undefined}
+                    // Each header sits above the next, so a resize handle can reach across the edge into it.
+                    style={{ zIndex: 11 + shown.length - index }}
+                    className={`${head} group/head before:pointer-events-none before:absolute before:inset-y-1 before:start-0 before:w-0.5 before:rounded-full before:bg-signal before:opacity-0 data-[drop=before]:before:opacity-100 after:pointer-events-none after:absolute after:inset-y-1 after:end-0 after:w-0.5 after:rounded-full after:bg-signal after:opacity-0 data-[drop=after]:after:opacity-100`}
                   >
                     <motion.div
                       animate={{ opacity: dragging ? 0.5 : 1, scale: dragging && !reduce ? 1.03 : 1 }}
                       transition={reduce ? { duration: 0 } : springs.snap}
-                      className={`flex h-full min-w-0 items-center gap-0.5 px-1.5 ${JUSTIFY[align]}`}
+                      className={`flex h-full min-w-0 items-center gap-0.5 ps-1.5 ${resizable ? (last ? "pe-6" : "pe-3") : "pe-1.5"} ${JUSTIFY[align]}`}
                       style={{ height: rowHeight }}
                     >
                       {reorderable && (
                         <button
                           type="button"
-                          aria-label={fill(text.reorder, { column: column.header })}
+                          aria-label={fillLabel(text.reorder, { column: column.header })}
                           aria-keyshortcuts="ArrowLeft ArrowRight"
                           onPointerDown={(event) => gripDown(event, column.key)}
                           onPointerMove={gripMove}
@@ -481,11 +593,12 @@ export function DataGrid<T>({
                           onKeyDown={(event) => {
                             if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
                             event.preventDefault();
-                            moveColumn(column.key, index + (event.key === "ArrowLeft" ? -1 : 1));
+                            const earlier = isRtl() ? "ArrowRight" : "ArrowLeft";
+                            moveColumn(column.key, index + (event.key === earlier ? -1 : 1));
                             requestAnimationFrame(() => heads.current.get(column.key)?.querySelector<HTMLElement>("[data-grip]")?.focus());
                           }}
                           data-grip=""
-                          className={`grid h-7 w-5 shrink-0 cursor-grab touch-none place-items-center rounded-control-xs text-ink-faint transition-colors hover:text-ink active:cursor-grabbing ${RING}`}
+                          className={`grid h-7 w-6 shrink-0 cursor-grab touch-none place-items-center rounded-control-xs text-ink-faint transition-colors hover:text-ink active:cursor-grabbing ${RING}`}
                         >
                           <GripVertical size={14} strokeWidth={1.75} />
                         </button>
@@ -493,7 +606,7 @@ export function DataGrid<T>({
                       {renaming === column.key ? (
                         <DataGridRename
                           header={column.header}
-                          label={fill(text.renameField, { column: column.header })}
+                          label={fillLabel(text.renameField, { column: column.header })}
                           onDone={(value) => {
                             setRenaming(null);
                             if (value !== null && value.trim() && value.trim() !== column.header) onColumnRename?.(column.key, value.trim());
@@ -526,14 +639,14 @@ export function DataGrid<T>({
                       {hasColumnMenu && renaming !== column.key && (
                         <DropdownMenu
                           align="end"
-                          aria-label={fill(text.columnActions, { column: column.header })}
+                          aria-label={fillLabel(text.columnActions, { column: column.header })}
                           items={columnEntries(column, index)}
                           trigger={
                             <IconButton
-                              aria-label={fill(text.columnActions, { column: column.header })}
+                              aria-label={fillLabel(text.columnActions, { column: column.header })}
                               size="xs"
                               variant="ghost"
-                              className={`ml-auto opacity-0 transition-opacity focus-visible:opacity-100 group-hover/head:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100`}
+                              className={`ms-auto opacity-0 transition-opacity focus-visible:opacity-100 group-hover/head:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100`}
                             >
                               <MoreHorizontal />
                             </IconButton>
@@ -541,12 +654,13 @@ export function DataGrid<T>({
                         />
                       )}
                     </motion.div>
-                    {/* Inside its own cell: the next sticky header would paint over a handle that hung past the edge. */}
+                    {/* 24 px wide, centred on the edge and reaching into the next header, which this one sits above.
+                        The last column keeps it inside, so it does not widen the scroll. */}
                     {resizable && (
                       <div
                         role="separator"
                         aria-orientation="vertical"
-                        aria-label={fill(text.resize, { column: column.header })}
+                        aria-label={fillLabel(text.resize, { column: column.header })}
                         aria-valuenow={Math.round(widths[column.key] ?? column.width ?? minColumnWidth)}
                         aria-valuemin={minColumnWidth}
                         tabIndex={0}
@@ -561,7 +675,10 @@ export function DataGrid<T>({
                             return others;
                           })
                         }
-                        className="absolute inset-y-1.5 right-0 z-10 w-2.5 cursor-col-resize touch-none rounded-full outline-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line after:transition-colors hover:after:w-0.5 hover:after:bg-signal focus-visible:after:w-0.5 focus-visible:after:bg-signal"
+                        data-resize=""
+                        className={`absolute inset-y-0 z-10 w-6 cursor-col-resize touch-none outline-none after:absolute after:inset-y-1.5 after:w-px after:rounded-full after:bg-line after:transition-colors hover:after:w-0.5 hover:after:bg-signal focus-visible:after:w-0.5 focus-visible:after:bg-signal ${
+                          last ? "end-0 after:end-0" : "-end-3 after:start-[11px]"
+                        }`}
                       />
                     )}
                   </th>
@@ -575,8 +692,16 @@ export function DataGrid<T>({
               <td aria-hidden className={head} />
             </tr>
           </thead>
-          <tbody>
-            {sorted.length === 0 ? (
+          <tbody onKeyDownCapture={onGridKeyDown} onFocus={onGridFocus}>
+            {error ? (
+              <tr>
+                <td colSpan={span} className="px-4 py-10">
+                  <div className="flex justify-center">
+                    {isValidElement(error) ? error : <EmptyState variant="error" size="sm" title={typeof error === "string" ? error : text.error} />}
+                  </div>
+                </td>
+              </tr>
+            ) : sorted.length === 0 ? (
               loading ? (
                 Array.from({ length: Math.max(1, Math.ceil(view / rowHeight)) }, (_, r) => skeletonRow(r))
               ) : (
@@ -597,36 +722,73 @@ export function DataGrid<T>({
                   const index = win.start + offset;
                   const isSelected = selectedSet.has(entry.key);
                   return (
-                    <tr key={entry.key} aria-rowindex={index + 2} style={{ height: rowHeight }} className={`transition-colors ${isSelected ? "bg-signal-wash" : "hover:bg-inset"}`}>
-                      {selectable && (
-                        <td className="border-b border-line-soft">
-                          <div className="flex items-center justify-center">
-                            <Checkbox
-                              size="sm"
-                              checked={isSelected}
-                              onCheckedChange={(on) => setSelected(on ? [...selected, entry.key] : selected.filter((key) => key !== entry.key))}
-                              aria-label={fill(text.selectRow, { row: index + 1 })}
-                            />
-                          </div>
-                        </td>
-                      )}
-                      {shown.map((column) => {
+                    <tr
+                      key={entry.key}
+                      aria-rowindex={index + 2}
+                      aria-selected={selectable ? isSelected : undefined}
+                      style={{ height: rowHeight }}
+                      className={`transition-colors ${isSelected ? "bg-signal-wash" : "hover:bg-inset"}`}
+                    >
+                      {navColumns.map((nav, col) => {
+                        const cellId = `${index}:${col}`;
+                        if (nav.kind === "select")
+                          return (
+                            <td key="select" role="gridcell" className="border-b border-line-soft">
+                              <div className="flex items-center justify-center">
+                                <Checkbox
+                                  size="sm"
+                                  data-cell={cellId}
+                                  tabIndex={tabIndexOf(index, col)}
+                                  checked={isSelected}
+                                  onCheckedChange={(on) => setSelected(on ? [...selected, entry.key] : selected.filter((key) => key !== entry.key))}
+                                  aria-label={fillLabel(text.selectRow, { row: index + 1 })}
+                                />
+                              </div>
+                            </td>
+                          );
+                        if (nav.kind === "actions")
+                          return (
+                            <td key="actions" role="gridcell" className="border-b border-line-soft text-center">
+                              <DropdownMenu
+                                align="end"
+                                aria-label={fillLabel(text.rowActions, { row: index + 1 })}
+                                items={rowEntries(entry.key, entry.index)}
+                                trigger={
+                                  <IconButton aria-label={fillLabel(text.rowActions, { row: index + 1 })} size="xs" variant="ghost" data-cell={cellId} tabIndex={tabIndexOf(index, col)}>
+                                    <MoreHorizontal />
+                                  </IconButton>
+                                }
+                              />
+                            </td>
+                          );
+                        const column = nav.column;
                         const align = column.align ?? "start";
                         const value = read(entry.row, column.key);
+                        const editable = Boolean(column.editable && !column.cell);
+                        const isEditing = editable && editing?.row === entry.key && editing.column === column.key;
                         return (
-                          <td key={column.key} className={`truncate border-b border-line-soft px-3 ${ALIGN[align]}`}>
-                            {column.cell ? (
-                              column.cell(entry.row, { index: entry.index, selected: isSelected })
-                            ) : column.editable ? (
-                              <DataGridCell
-                                value={value === null || value === undefined ? "" : String(value)}
-                                label={fill(text.cell, { column: column.header, row: index + 1 })}
+                          <td
+                            key={column.key}
+                            role="gridcell"
+                            data-cell={cellId}
+                            tabIndex={tabIndexOf(index, col)}
+                            onDoubleClick={editable && !isEditing ? () => startEdit(entry.key, column.key, null) : undefined}
+                            className={`truncate border-b border-line-soft px-3 outline-none focus:ring-2 focus:ring-inset focus:ring-signal ${editable && !isEditing ? "cursor-text hover:bg-tint" : ""} ${ALIGN[align]}`}
+                          >
+                            {isEditing ? (
+                              <DataGridEditor
+                                initial={editing.draft ?? asText(value)}
+                                label={fillLabel(text.cell, { column: column.header, row: index + 1 })}
                                 placeholder={text.placeholder}
                                 align={align}
-                                cell={`${index}:${column.key}`}
-                                onCommit={(next) => onCellEdit?.(entry.key, column.key, next)}
-                                onMove={(step) => focusCell(index + step, column.key)}
+                                onDone={(draft, step, refocus) => {
+                                  setEditing((now) => (now?.row === entry.key && now.column === column.key ? null : now));
+                                  if (draft !== null && draft !== asText(value)) onCellEdit?.(entry.key, column.key, draft);
+                                  if (refocus) focusCell(index + step, col);
+                                }}
                               />
+                            ) : column.cell ? (
+                              column.cell(entry.row, { index: entry.index, selected: isSelected })
                             ) : value === null || value === undefined || value === "" ? (
                               <span className="text-ink-faint">–</span>
                             ) : (
@@ -635,20 +797,6 @@ export function DataGrid<T>({
                           </td>
                         );
                       })}
-                      {hasRowMenu && (
-                        <td className="border-b border-line-soft text-center">
-                          <DropdownMenu
-                            align="end"
-                            aria-label={fill(text.rowActions, { row: index + 1 })}
-                            items={rowEntries(entry.key, entry.index)}
-                            trigger={
-                              <IconButton aria-label={fill(text.rowActions, { row: index + 1 })} size="xs" variant="ghost">
-                                <MoreHorizontal />
-                              </IconButton>
-                            }
-                          />
-                        </td>
-                      )}
                       <td aria-hidden className="border-b border-line-soft" />
                     </tr>
                   );
@@ -671,35 +819,63 @@ export function DataGrid<T>({
   );
 }
 
-/** An editable cell: a draft that saves on Enter or blur, rolls back on Escape, and moves down a column on Enter. */
-function DataGridCell({ value, label, placeholder, align, cell, onCommit, onMove }: { value: string; label: string; placeholder: string; align: DataGridAlign; cell: string; onCommit: (value: string) => void; onMove: (step: number) => void }) {
-  const [draft, setDraft] = useState<string | null>(null);
-  const commit = () => {
-    if (draft !== null && draft !== value) onCommit(draft);
-    setDraft(null);
+/**
+ * A cell being edited: a draft that saves on Enter, blur, or when its row scrolls out of view and the field goes away,
+ * and rolls back on Escape. Enter and the up and down arrows save and move down or up the column.
+ */
+function DataGridEditor({ initial, label, placeholder, align, onDone }: { initial: string; label: string; placeholder: string; align: DataGridAlign; onDone: (draft: string | null, step: number, refocus: boolean) => void }) {
+  const [draft, setDraft] = useState(initial);
+  const input = useRef<HTMLInputElement>(null);
+  const state = useRef({ draft: initial, done: false, mounted: false, onDone });
+  state.current.draft = draft;
+  state.current.onDone = onDone;
+  const finish = (next: string | null, step: number, refocus: boolean) => {
+    const now = state.current;
+    if (now.done) return;
+    now.done = true;
+    now.onDone(next, step, refocus);
   };
+  useLayoutEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    el.setSelectionRange(el.value.length, el.value.length);
+  }, []);
+  useEffect(() => {
+    const now = state.current;
+    now.mounted = true;
+    return () => {
+      now.mounted = false;
+      // Gone for good (not React's test remount): save the draft rather than lose it.
+      queueMicrotask(() => {
+        if (!now.mounted && !now.done) {
+          now.done = true;
+          now.onDone(now.draft, 0, false);
+        }
+      });
+    };
+  }, []);
   return (
     <input
-      value={draft ?? value}
+      ref={input}
+      value={draft}
       aria-label={label}
       placeholder={placeholder}
-      data-cell={cell}
       size={1}
       onChange={(event) => setDraft(event.target.value)}
-      onBlur={commit}
+      onBlur={() => finish(draft, 0, false)}
       onKeyDown={(event) => {
-        if (event.key === "Escape" && draft !== null) {
-          // A draft rolls back; Escape with nothing to undo is left to a dialog around the grid.
+        if (event.key === "Escape") {
+          // Escape here cancels the edit only; a dialog around the grid stays open.
           event.preventDefault();
           event.stopPropagation();
-          setDraft(null);
+          finish(null, 0, true);
         } else if (event.key === "Enter" || event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
-          commit();
-          onMove(event.key === "ArrowUp" || (event.key === "Enter" && event.shiftKey) ? -1 : 1);
+          finish(draft, event.key === "ArrowUp" || (event.key === "Enter" && event.shiftKey) ? -1 : 1, true);
         }
       }}
-      className={`-mx-2 h-8 w-[calc(100%+1rem)] min-w-0 appearance-none rounded-control-xs border-0 bg-transparent px-2 text-label text-ink outline-none transition-colors placeholder:text-ink-faint hover:bg-tint focus:bg-panel focus:ring-2 focus:ring-signal dark:focus:bg-inset ${ALIGN[align]}`}
+      className={`-mx-2 h-8 w-[calc(100%+1rem)] min-w-0 appearance-none rounded-control-xs border-0 bg-panel px-2 text-label text-ink outline-none ring-2 ring-signal placeholder:text-ink-faint dark:bg-inset ${ALIGN[align]}`}
     />
   );
 }

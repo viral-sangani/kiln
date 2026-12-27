@@ -7,16 +7,20 @@
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
  * Also: `columns` lays the options out in a grid, and `hideLabel` keeps the label for screen readers only. A "tiles"
  * layout (cards in a grid, the meta under the text), a `glide` ring that springs from card to card, and per-option
- * `icon` and `disabledReason`.
+ * `icon` and `disabledReason`. It posts, resets and can be required through the shared form helpers, and takes the
+ * native props of its root.
  */
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CircleAlert } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { useGlideRing } from "../../../../core/forms.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { useControllableState } from "../../../../core/state.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 
 export interface RadioOption {
   value: string;
@@ -31,10 +35,14 @@ export interface RadioOption {
   disabledReason?: ReactNode;
 }
 
-export interface RadioGroupProps {
+export interface RadioGroupProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
+  /** The choices, in order. */
   options: RadioOption[];
+  /** Controlled value. */
   value?: string;
+  /** Starting value when uncontrolled; a form reset goes back to it. */
   defaultValue?: string;
+  /** Called with the chosen option's value. */
   onValueChange?: (value: string) => void;
   /** The question above the options. */
   label?: ReactNode;
@@ -55,13 +63,16 @@ export interface RadioGroupProps {
   columns?: number;
   /** Keep the label and description for screen readers only, when the context already says what the choice is. */
   hideLabel?: boolean;
-  /** Adds a hidden input so the value posts with a form. */
+  /** Posts the chosen value under this name. */
   name?: string;
+  /** The id of the form to post with, when the group sits outside it. */
+  form?: string;
+  /** Stops the form from being sent until something is chosen. */
   required?: boolean;
+  /** Turns every option off; a disabled group posts nothing. */
   disabled?: boolean;
+  /** Class for the root, which holds the label, the options and the message. */
   className?: string;
-  /** Name the group when there is no visible label. */
-  "aria-label"?: string;
 }
 
 const spring = springs.snap;
@@ -83,14 +94,22 @@ export function RadioGroup({
   columns,
   hideLabel = false,
   name,
+  form,
   required,
-  disabled = false,
+  disabled: disabledProp = false,
   className = "",
+  ref,
   "aria-label": ariaLabel,
+  "aria-labelledby": labelledBy,
+  "aria-describedby": describedBy,
+  ...rest
 }: RadioGroupProps) {
   const id = useId();
-  const [own, setOwn] = useState(defaultValue);
-  const current = value ?? own;
+  const [current, setCurrent, setOwn] = useControllableState<string | undefined>(value, defaultValue, onValueChange as ((v: string | undefined) => void) | undefined);
+  const root = useRef<HTMLDivElement>(null);
+  const disabled = useFieldsetDisabled(root) || disabledProp;
+  const setRoot = useMergedRefs(root, ref);
+  useFormReset(root, () => setOwn(defaultValue), form);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
   const reduce = useReduceMotion();
 
@@ -107,11 +126,7 @@ export function RadioGroup({
   const groupRef = useRef<HTMLDivElement>(null);
   const ringStyle = useGlideRing(groupRef, checkedIndex, reduce, gliding);
 
-  const select = (i: number) => {
-    const next = options[i].value;
-    if (value === undefined) setOwn(next);
-    if (next !== current) onValueChange?.(next);
-  };
+  const select = (i: number) => setCurrent(options[i].value);
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     const at = enabled.indexOf(i);
@@ -155,7 +170,7 @@ export function RadioGroup({
         : "gap-3";
 
   return (
-    <div className={`flex flex-col gap-3 ${className}`}>
+    <div ref={setRoot} {...rest} className={`relative flex flex-col gap-3 ${className}`}>
       {(label || description) && (
         <div className={`flex flex-col gap-0.5 ${hideLabel ? "sr-only" : ""}`}>
           {label && (
@@ -174,8 +189,8 @@ export function RadioGroup({
       <div
         role="radiogroup"
         aria-label={label ? undefined : ariaLabel}
-        aria-labelledby={label ? `${id}-label` : undefined}
-        aria-describedby={[description && `${id}-description`, error && `${id}-error`].filter(Boolean).join(" ") || undefined}
+        aria-labelledby={label ? `${id}-label` : labelledBy}
+        aria-describedby={[describedBy, description && `${id}-description`, error && `${id}-error`].filter(Boolean).join(" ") || undefined}
         aria-orientation={orientation}
         aria-invalid={invalid || undefined}
         aria-required={required || undefined}
@@ -191,6 +206,8 @@ export function RadioGroup({
           // inside cards the message carries the error and the cards keep their look
           const red = invalid && !cards;
           const description = off && o.disabledReason ? o.disabledReason : o.description;
+          // Disabled dims everything but the description: that is where the reason stands.
+          const dim = off ? "opacity-50" : "";
           return (
             <button
               key={o.value}
@@ -207,7 +224,7 @@ export function RadioGroup({
               onClick={() => select(i)}
               onKeyDown={(e) => onKeyDown(e, i)}
               data-glide-item={gliding ? "" : undefined}
-              className={`group text-left disabled:cursor-not-allowed disabled:opacity-50 ${
+              className={`group text-start disabled:cursor-not-allowed ${
                 cards
                   ? `${tiles ? "grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1" : "flex items-center gap-3"} rounded-menu transition-[background-color,box-shadow] duration-150 ${md ? "p-4" : "p-3"} ${orientation === "horizontal" ? "min-w-0 flex-1" : "w-full"} ${
                       on
@@ -217,7 +234,7 @@ export function RadioGroup({
                   : "flex items-start gap-2 outline-none"
               }`}
             >
-              <span className={`flex h-5 shrink-0 items-center ${tiles ? "col-start-2 row-start-1" : ""}`}>
+              <span className={`flex h-5 shrink-0 items-center ${tiles ? "col-start-2 row-start-1" : ""} ${dim}`}>
                 <span
                   aria-hidden
                   className={`grid aspect-square shrink-0 place-items-center rounded-full transition-[background-color,box-shadow] duration-150 ${md ? "size-[18px]" : "size-4"} ${
@@ -252,7 +269,7 @@ export function RadioGroup({
               </span>
 
               <span className={`flex min-w-0 flex-1 flex-col gap-0.5 ${tiles ? "col-start-1 row-start-1" : ""}`}>
-                <span id={`${id}-${i}-label`} className={`text-ink ${cards ? "font-medium" : ""} ${md ? "text-body leading-5" : "text-label leading-5"} ${o.icon && cards ? "flex items-center gap-2" : ""}`}>
+                <span id={`${id}-${i}-label`} className={`text-ink ${cards ? "font-medium" : ""} ${md ? "text-body leading-5" : "text-label leading-5"} ${o.icon && cards ? "flex items-center gap-2" : ""} ${dim}`}>
                   {o.icon && cards && <span className={`flex shrink-0 [&_svg]:size-4 ${on ? "text-ink" : "text-ink-muted"}`}>{o.icon}</span>}
                   {o.label}
                 </span>
@@ -266,7 +283,7 @@ export function RadioGroup({
               {o.meta && (
                 <span
                   id={`${id}-${i}-meta`}
-                  className={`shrink-0 font-medium tabular-nums text-ink ${
+                  className={`shrink-0 font-medium tabular-nums text-ink ${dim} ${
                     tiles ? `col-span-2 row-start-2 mt-2 ${md ? "text-title-sm leading-6" : "text-body-lg leading-[22px]"}` : md ? "text-body leading-5" : "text-label leading-5"
                   }`}
                 >
@@ -296,7 +313,7 @@ export function RadioGroup({
         )}
       </AnimatePresence>
 
-      {name && <input type="hidden" name={name} value={current ?? ""} />}
+      <FormValue name={name} value={current ?? null} form={form} disabled={disabled} required={required} onMissing={() => tabStop !== undefined && items.current[tabStop]?.focus()} />
     </div>
   );
 }

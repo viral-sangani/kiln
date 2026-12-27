@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from Arc (MIT)
 Numbered steps joined by a line that fills as you go, for a checkout or setup flow, with finished steps you can go back to.
 
 ```tsx
-import { Stepper } from "@kiln/ui/porcelain";
+import { Stepper } from "@kilnui/react/porcelain";
 ```
 
 Search words: steps, progress steps, wizard, multi-step form, checkout progress, step indicator, breadcrumb steps.
@@ -15,7 +15,7 @@ Search words: steps, progress steps, wizard, multi-step form, checkout progress,
 ```tsx
 "use client";
 
-import { Button, Stepper, type StepperStep } from "@kiln/ui/porcelain";
+import { Button, Stepper, type StepperStep } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Stepper: a four-step checkout, with Back and Next; finished steps can be revisited. */
@@ -76,6 +76,8 @@ export interface StepperProps extends NativeDiv {
   label?: string;
   /** Announced, and shown in the caption, once every step is complete, e.g. "Order placed". */
   completeLabel?: string;
+  /** The other words it writes itself, e.g. { position: (n, count, label) => `Étape ${n} sur ${count} : ${label}` }. */
+  labels?: Partial<StepperLabels>;
   /** The root: a <nav> when navigable, else a <div>. */
   ref?: Ref<HTMLElement>;
 }
@@ -98,6 +100,18 @@ export interface StepperStep {
   /** Marks the step as failed: the marker turns into an alert and this replaces the description, e.g. "Card declined". */
   error?: string;
 }
+
+/** The words Stepper writes itself, besides `label` and `completeLabel`. */
+export interface StepperLabels {
+  /** Read after a completed step's name. */
+  complete: string;
+  /** Read after a step not reached yet. */
+  upcoming: string;
+  /** Read after a step with an error. */
+  error: string;
+  /** Announced when the step in progress changes, e.g. (n, count, label) => `Step ${n} of ${count}: ${label}`. */
+  position: (n: number, count: number, label: string) => string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/stepper.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/navigation/stepper` in the playground.
+Live demo: https://kiln.sidemaxx.ing/navigation/stepper. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/stepper.tsx`.

@@ -2,10 +2,10 @@
 
 Porcelain theme · Navigation · component · ported from beUI (MIT)
 
-A vertical list of links whose small dot hops along an arc to the current page.
+A short vertical list of sections whose small dot hops along an arc to the current one, for a sidebar with a handful of places.
 
 ```tsx
-import { BounceNav } from "@kiln/ui/porcelain";
+import { BounceNav } from "@kilnui/react/porcelain";
 ```
 
 Search words: sidebar nav, side navigation, vertical nav, nav indicator, menu list, active dot.
@@ -16,27 +16,37 @@ Search words: sidebar nav, side navigation, vertical nav, nav indicator, menu li
 "use client";
 
 import { useState } from "react";
-import { BounceNav, type BounceNavItem } from "@kiln/ui/porcelain";
-import { BarChart3, Home, Inbox, ListTodo, Pencil, Pin } from "lucide-react";
+import { BounceNav, type BounceNavItem } from "@kilnui/react/porcelain";
+import { Archive, FileSignature, Images, Inbox, Landmark, Wrench } from "lucide-react";
 
-/* Bounce nav: a sidebar list whose dot hops along an arc to the page you pick. */
-const SIDEBAR: BounceNavItem[] = [
-  { id: "today", label: "Today", icon: <Home /> },
-  { id: "inbox", label: "Inbox", icon: <Inbox /> },
-  { id: "tasks", label: "My tasks", icon: <ListTodo /> },
-  { id: "notes", label: "Notes", icon: <Pencil /> },
-  { id: "pinned", label: "Pinned", icon: <Pin /> },
-  { id: "reports", label: "Reports", icon: <BarChart3 />, disabled: true },
+/* Bounce nav: the sections of a photo archive's back office. The dot hops along an arc to the one you pick. */
+const SECTIONS: BounceNavItem[] = [
+  { id: "inbox", label: "New arrivals", icon: <Inbox /> },
+  { id: "collection", label: "Collection", icon: <Images /> },
+  { id: "loans", label: "Loans", icon: <Landmark /> },
+  { id: "conservation", label: "Conservation", icon: <Wrench /> },
+  { id: "rights", label: "Rights requests", icon: <FileSignature /> },
+  { id: "deaccession", label: "Deaccessions", icon: <Archive />, disabled: true },
 ];
 
+const SUMMARY: Record<string, { heading: string; line: string }> = {
+  inbox: { heading: "14 new arrivals", line: "The Okoro bequest: glass negatives waiting to be numbered." },
+  collection: { heading: "38,412 photographs", line: "1,906 still need a caption; 212 were scanned this week." },
+  loans: { heading: "3 loans out", line: "Harbour Lives returns from the Maritime Museum on 14 March." },
+  conservation: { heading: "6 in treatment", line: "Plate 1912-041 is drying after its silver mirroring was cleaned." },
+  rights: { heading: "9 requests", line: "A publisher asks to reproduce Mill Street in Snow on a book cover." },
+};
+
 export default function BounceNavDemo() {
-  const [page, setPage] = useState("today");
+  const [section, setSection] = useState("collection");
+  const now = SUMMARY[section] ?? SUMMARY.collection!;
   return (
-    <div className="flex w-full max-w-sm gap-6">
-      <BounceNav aria-label="Workspace" items={SIDEBAR} value={page} onValueChange={setPage} className="w-44 shrink-0" />
-      <p className="self-center text-body text-ink-muted">
-        Showing <span className="font-medium text-ink">{SIDEBAR.find((item) => item.id === page)?.label}</span>
-      </p>
+    <div className="flex w-full max-w-lg flex-col gap-4 rounded-panel bg-panel p-3 shadow-resting sm:flex-row sm:gap-5">
+      <BounceNav aria-label="Archive" items={SECTIONS} value={section} onValueChange={setSection} className="shrink-0 sm:w-48" />
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 border-t border-line-soft px-1 pt-3 sm:border-s sm:border-t-0 sm:ps-5 sm:pt-0">
+        <p className="text-title-sm font-semibold text-ink">{now.heading}</p>
+        <p className="text-body text-ink-muted">{now.line}</p>
+      </div>
     </div>
   );
 }
@@ -86,4 +96,4 @@ export interface BounceNavItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/bounce-nav.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/navigation/bounce-nav` in the playground.
+Live demo: https://kiln.sidemaxx.ing/navigation/bounce-nav. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/bounce-nav.tsx`.

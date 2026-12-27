@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from beUI (MIT)
 A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.
 
 ```tsx
-import { MorphingSearch } from "@kiln/ui/porcelain";
+import { MorphingSearch } from "@kilnui/react/porcelain";
 ```
 
 Search words: search bar, autocomplete, combobox, filter chips, quick switcher, recent searches, typeahead.
@@ -16,25 +16,25 @@ Search words: search bar, autocomplete, combobox, filter chips, quick switcher, 
 "use client";
 
 import { useState } from "react";
-import { MorphingSearch, type MorphingSearchResult } from "@kiln/ui/porcelain";
-import { Calendar, LayoutDashboard, Receipt, Settings, Users } from "lucide-react";
+import { MorphingSearch, type MorphingSearchResult } from "@kilnui/react/porcelain";
+import { Calendar, LayoutDashboard, Package, Users, Wrench } from "lucide-react";
 
 /* Morphing search: one bar, two modes. With `results` it is a quick switcher; without, Enter turns terms into filter chips. */
 const PAGES: MorphingSearchResult[] = [
-  { id: "dashboard", title: "Dashboard", description: "Today's numbers at a glance", icon: <LayoutDashboard />, keywords: ["home", "overview"] },
-  { id: "invoices", title: "Invoices", description: "Sent, paid and overdue", icon: <Receipt />, keywords: ["billing", "payments"] },
-  { id: "calendar", title: "Calendar", description: "Meetings and deadlines", icon: <Calendar />, keywords: ["schedule", "events"] },
-  { id: "people", title: "People", description: "Your team and guests", icon: <Users />, keywords: ["members", "contacts"] },
-  { id: "settings", title: "Settings", description: "Workspace and account", icon: <Settings />, keywords: ["preferences", "account"] },
+  { id: "workshop", title: "Workshop", description: "Bikes on the stands today", icon: <LayoutDashboard />, keywords: ["home", "overview", "today"] },
+  { id: "repairs", title: "Repairs", description: "Booked, in progress and ready", icon: <Wrench />, keywords: ["tickets", "jobs", "work orders"] },
+  { id: "bookings", title: "Bookings", description: "Drop-offs and pickups", icon: <Calendar />, keywords: ["schedule", "calendar"] },
+  { id: "customers", title: "Customers", description: "Riders and their bikes", icon: <Users />, keywords: ["people", "contacts"] },
+  { id: "parts", title: "Parts", description: "Stock and supplier orders", icon: <Package />, keywords: ["inventory", "stock"] },
 ];
 
-const ORDER_TERMS = ["Paid", "Refunded", "Pending", "Express shipping", "Gift wrap", "Over $100", "Returning customer"];
+const REPAIR_TERMS = ["Ready to collect", "Waiting for parts", "In progress", "E-bike", "Wheel build", "Over €100", "Returning customer"];
 
 export default function MorphingSearchDemo() {
   const [opened, setOpened] = useState<string | null>(null);
-  const [filters, setFilters] = useState<string[]>(["Paid"]);
+  const [filters, setFilters] = useState<string[]>(["Ready to collect"]);
   return (
-    <div className="grid w-full gap-10 md:grid-cols-2">
+    <div className="grid w-full grid-cols-1 gap-10 md:grid-cols-2">
       <div className="flex flex-col items-center gap-3">
         <p className="text-caption font-medium text-ink-muted">Pick a result</p>
         <MorphingSearch results={PAGES} onSelect={(page) => setOpened(page.title)} placeholder="Jump to…" label="Jump to a page" />
@@ -44,7 +44,7 @@ export default function MorphingSearchDemo() {
       </div>
       <div className="flex flex-col items-center gap-3">
         <p className="text-caption font-medium text-ink-muted">Filter with chips</p>
-        <MorphingSearch suggestions={ORDER_TERMS} chips={filters} onChipsChange={setFilters} defaultRecents={["Pending"]} placeholder="Filter orders" maxChips={4} name="filter" />
+        <MorphingSearch suggestions={REPAIR_TERMS} chips={filters} onChipsChange={setFilters} defaultRecents={["Waiting for parts"]} placeholder="Filter repairs" maxChips={4} name="filter" />
         <p className="h-5 text-label text-ink-muted">{filters.length ? `${filters.length} of 4 filters` : "No filters"}</p>
       </div>
     </div>
@@ -59,7 +59,7 @@ export default function MorphingSearchDemo() {
 A search bar that hugs its placeholder at rest, stretches when focused, and grows a panel of results out of its
 edge. Pick a result, or build filter chips from suggestions and recent searches.
 
-`MorphingSearch(props: MorphingSearchProps)`. Defaults: `suggestions = []`, `defaultChips = []`, `defaultRecents = []`, `maxRecents = 5`, `defaultQuery = ""`, `defaultOpen = false`, `loading = false`, `emptyMessage = "No results"`, `side = "bottom"`, `placeholder = "Search"`, `disabled = false`, `className = ""`.
+`MorphingSearch(props: MorphingSearchProps)`. Defaults: `suggestions = []`, `defaultChips = []`, `defaultRecents = []`, `maxRecents = 5`, `defaultQuery = ""`, `defaultOpen = false`, `loading = false`, `side = "bottom"`, `disabled = false`, `className = ""`.
 
 ```ts
 export interface MorphingSearchProps extends NativeDiv {
@@ -117,7 +117,17 @@ export interface MorphingSearchProps extends NativeDiv {
   name?: string;
   /** Controls at the end of the bar, e.g. a filter button. */
   actions?: ReactNode;
+  /** The id of the form the chips post with, when the search sits outside it. */
+  form?: string;
+  /** Replace any word, e.g. for another language. */
+  labels?: Partial<MorphingSearchLabels>;
 }
+```
+
+### Also exported
+
+```ts
+const morphingSearchLabels: MorphingSearchLabels // 16 keys
 ```
 
 ### Types
@@ -137,6 +147,42 @@ export interface MorphingSearchResult {
   /** Runs when this result is picked, before the search's `onSelect`. */
   onSelect?: () => void;
 }
+
+/** Every word the search shows or says. `{value}` and `{max}` are filled in. */
+export interface MorphingSearchLabels {
+  /** "Search": the field's placeholder. */
+  placeholder: string;
+  /** "No results": shown when picking finds nothing. */
+  empty: string;
+  /** "Results": the results list and its heading. */
+  results: string;
+  /** "Suggestions": the suggestions list and its heading. */
+  suggestions: string;
+  /** "Recent": the recent searches' heading. */
+  recent: string;
+  /** "Clear": clears the recent searches. */
+  clear: string;
+  /** "Cleared recent searches": announced. */
+  cleared: string;
+  /** "Arrow keys move through the results; Enter opens one.": the field's description when picking results. */
+  hintResults: string;
+  /** "Enter adds a filter. Backspace at the start of the field selects the last filter, and again removes it. Delete removes the highlighted recent search." */
+  hintFilters: string;
+  /** "Up to {max} filters": shown when no more filters fit. */
+  full: string;
+  /** "Added filter {value}": announced. */
+  added: string;
+  /** "Removed filter {value}": announced. */
+  removed: string;
+  /** "Remove filter {value}": a chip's remove button. */
+  removeChip: string;
+  /** "Removed {value} from recent searches": announced. */
+  removedRecent: string;
+  /** "Recent searches": the list of recent searches. */
+  recentSearches: string;
+  /** "Searching…": shown while results load. */
+  searching: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/morphing-search.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/text-entry/morphing-search` in the playground.
+Live demo: https://kiln.sidemaxx.ing/text-entry/morphing-search. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/morphing-search.tsx`.

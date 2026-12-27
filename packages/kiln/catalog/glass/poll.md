@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from beUI (MIT)
 A question with options to vote on that turns into result bars with percentages once you vote.
 
 ```tsx
-import { Poll } from "@kiln/ui/glass";
+import { Poll } from "@kilnui/react/glass";
 ```
 
 Search words: vote, survey, poll results, quick poll, voting, twitter poll, social.
@@ -13,10 +13,10 @@ Search words: vote, survey, poll results, quick poll, voting, twitter poll, soci
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Poll, type PollOption } from "@kiln/ui/glass";
+import { Poll, type PollOption } from "@kilnui/react/glass";
 import { useState } from "react";
 
 // ─── Poll ───────────────────────────────────────────────────────────────────────────────────────
@@ -44,7 +44,7 @@ export default function PollDemo() {
 A poll answered with one tap. Your pick's ring fills and draws a check, your bar fills first and the rest follow in a
 wave, each share slides in and counts up, and the total ticks over. Picking another choice moves every bar at once.
 
-`Poll(props: PollProps)`. Defaults: `defaultValue = null`, `closed = false`, `` formatTotal = (n) => `${microActionsFormatCount(n)} ${n === 1 ? "vote" : "votes"}` ``, `className = ""`.
+`Poll(props: PollProps)`. Defaults: `defaultValue = null`, `closed = false`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface PollProps extends Omit<ComponentProps<"fieldset">, "defaultValue" | "onChange" | "children"> {
@@ -66,6 +66,10 @@ export interface PollProps extends Omit<ComponentProps<"fieldset">, "defaultValu
   formatTotal?: (total: number) => string;
   /** Names the group when there is no `question`, e.g. "Feature poll". */
   "aria-label"?: string;
+  /** The locale numbers are written in, e.g. "de-DE". Default "en-US", so a page built on a server matches. */
+  locale?: string;
+  /** The words it writes itself, to translate them, e.g. `{ voted: "Deine Stimme: {option}" }`. */
+  labels?: Partial<PollLabels>;
 }
 ```
 
@@ -80,6 +84,20 @@ export interface PollOption {
   /** Votes before the viewer's, e.g. 128. Their vote adds one to this option's share. */
   votes: number;
 }
+
+/** Every word Poll writes itself. `{percent}` comes written in `locale`, e.g. "42%". */
+export interface PollLabels {
+  /** Names the group when there is no `question` or `aria-label`: "Poll". */
+  poll: string;
+  /** The total under the choices, without `formatTotal`; gets the count and how it is written: "1,284 votes". */
+  votes: (count: number, countText: string) => string;
+  /** Names a choice once the shares show: "{option}, {percent}". */
+  share: string;
+  /** Names the viewer's choice in a closed poll: "{option}, {percent}, your vote". */
+  yourShare: string;
+  /** Announced when the viewer votes: "You voted for {option}". */
+  voted: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/poll.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/poll` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/poll. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/poll.tsx`.

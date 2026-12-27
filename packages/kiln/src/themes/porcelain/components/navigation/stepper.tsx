@@ -54,6 +54,8 @@ export interface StepperProps extends NativeDiv {
   label?: string;
   /** Announced, and shown in the caption, once every step is complete, e.g. "Order placed". */
   completeLabel?: string;
+  /** The other words it writes itself, e.g. { position: (n, count, label) => `Étape ${n} sur ${count} : ${label}` }. */
+  labels?: Partial<StepperLabels>;
   /** The root: a <nav> when navigable, else a <div>. */
   ref?: Ref<HTMLElement>;
 }
@@ -67,7 +69,24 @@ const leave = { duration: durations.fast, ease: easings.out } as const;
 const settle = { duration: durations.base, ease: easings.out } as const;
 const glyphFrom = { opacity: 0, scale: 0.5, filter: "blur(2px)" };
 const glyphRest = { opacity: 1, scale: 1, filter: "blur(0px)" };
-const STATUS_WORDS: Record<StepperStatus, string> = { complete: "Completed", current: "", upcoming: "Not started", error: "Error" };
+/** The words Stepper writes itself, besides `label` and `completeLabel`. */
+export interface StepperLabels {
+  /** Read after a completed step's name. */
+  complete: string;
+  /** Read after a step not reached yet. */
+  upcoming: string;
+  /** Read after a step with an error. */
+  error: string;
+  /** Announced when the step in progress changes, e.g. (n, count, label) => `Step ${n} of ${count}: ${label}`. */
+  position: (n: number, count: number, label: string) => string;
+}
+
+const LABELS: StepperLabels = {
+  complete: "Completed",
+  upcoming: "Not started",
+  error: "Error",
+  position: (n, count, label) => `Step ${n} of ${count}: ${label}`,
+};
 
 /** Text that rises in when it changes. Its slot springs to the new height for a moment after a change, so a message that
  *  wraps eases the steps below it down; other resizes (fonts, the container) follow at once. */
@@ -190,11 +209,13 @@ export function Stepper({
   compact = false,
   label = "Progress",
   completeLabel = "All steps complete",
+  labels: labelsProp,
   className = "",
   ref,
   ...rest
 }: StepperProps) {
   const reduce = useReduceMotion();
+  const labels = { ...LABELS, ...labelsProp };
   const [raw, setValue] = useControllableState(value, defaultValue, onValueChange);
   const count = steps.length;
   const active = guidanceClamp(Math.round(raw), 0, count);
@@ -255,22 +276,22 @@ export function Stepper({
               <Marker number={index + 1} kind={kind} status={status} current={isCurrent} pressable={clickable} glyphDelay={delayAt(index)} ringDelay={ringDelay} reduce={reduce} />
               <span className={`grid min-w-0 ${vertical ? "pt-1" : ""} ${folded}`}>
                 <span className={`block text-body font-medium leading-5 [overflow-wrap:anywhere] transition-colors duration-200 ${LABEL[status]} ${clickable ? "group-hover/step:text-ink" : ""}`}>{step.label}</span>
-                {STATUS_WORDS[status] && <span className="sr-only">, {STATUS_WORDS[status]}</span>}
+                {status !== "current" && <span className="sr-only">, {labels[status]}</span>}
                 <SwapText text={detail} className={`pt-0.5 text-caption leading-4 ${step.error ? "text-critical-ink" : "text-ink-muted"}`} reduce={reduce} />
               </span>
             </>
           );
-          const head = `group/step grid rounded-chip text-left outline-none ${vertical ? "w-full grid-cols-[1.75rem_minmax(0,1fr)] items-start gap-x-3" : "w-fit max-w-full justify-items-start gap-y-3"} ${compact && vertical ? "grid-cols-[1.75rem] gap-x-0" : ""}`;
+          const head = `group/step grid rounded-chip text-start outline-none ${vertical ? "w-full grid-cols-[1.75rem_minmax(0,1fr)] items-start gap-x-3" : "w-fit max-w-full justify-items-start gap-y-3"} ${compact && vertical ? "grid-cols-[1.75rem] gap-x-0" : ""}`;
           return (
-            <li key={step.id} data-status={status} className={`relative min-w-0 ${last ? "" : vertical ? (compact ? "pb-6" : "pb-5") : "pr-4"}`}>
+            <li key={step.id} data-status={status} className={`relative min-w-0 ${last ? "" : vertical ? (compact ? "pb-6" : "pb-5") : "pe-4"}`}>
               {!last && (
                 <span
                   aria-hidden
-                  className={`pointer-events-none absolute overflow-hidden rounded-full bg-line ${vertical ? "bottom-1.5 left-[13px] top-[34px] w-0.5" : "left-9 right-2 top-[13px] h-0.5"}`}
+                  className={`pointer-events-none absolute overflow-hidden rounded-full bg-line ${vertical ? "bottom-1.5 start-[13px] top-[34px] w-0.5" : "start-9 end-2 top-[13px] h-0.5"}`}
                 >
                   <motion.span
                     key={orientation}
-                    className={`absolute inset-0 rounded-[inherit] bg-signal ${vertical ? "origin-top" : "origin-left"}`}
+                    className={`absolute inset-0 rounded-[inherit] bg-signal ${vertical ? "origin-top" : "origin-left rtl:origin-right"}`}
                     initial={false}
                     animate={vertical ? { scaleY: index < active ? 1 : 0 } : { scaleX: index < active ? 1 : 0 }}
                     transition={reduce ? still : { ...springs.glide, delay: delayAt(index) }}
@@ -305,7 +326,7 @@ export function Stepper({
         </span>
       )}
       <span className="sr-only" aria-live="polite">
-        {now ? `Step ${active + 1} of ${count}: ${now.label}` : completeLabel}
+        {now ? labels.position(active + 1, count, now.label) : completeLabel}
       </span>
     </Root>
   );

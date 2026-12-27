@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { Bracket, BumpChart, CompositionChart, SankeyChart, SeatMap, StatusBar, type BracketMatch, type BracketRound } from "@kiln/ui/porcelain";
+import { Bracket, BumpChart, CompositionChart, SankeyChart, SeatMap, StatusBar, type BracketMatch, type BracketRound } from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -56,7 +56,7 @@ describe("Sankey chart", () => {
     expect(onActiveChange).toHaveBeenLastCalledWith("a");
     await press("ArrowRight");
     const trial = document.activeElement as HTMLElement;
-    expect(trial.getAttribute("aria-label")).toBe("Trial: 100; in 100, out 100; from Ads 60, Blog 40; to Paid 70, Lost 30; Fourteen days");
+    expect(trial.getAttribute("aria-label")).toBe("Trial: 100; in 100, out 100; From Ads 60, Blog 40; To Paid 70, Lost 30; Fourteen days");
     expect(trial.tabIndex).toBe(0);
     expect(container.textContent).toContain("Fourteen days");
     await press("ArrowRight");
@@ -99,13 +99,13 @@ describe("Bump chart", () => {
   ];
 
   it("summarises each line and lists the ranks in a hidden table", () => {
-    const { container } = still(<BumpChart label="Regions" periods={periods} series={series} />);
+    const { container } = still(<BumpChart label="Regions" categories={periods} series={series} />);
     expect(screen.getByRole("img").getAttribute("aria-label")).toBe("Regions, Q1 to Q3. North: from rank 1 to rank 1; South: from rank 2 to rank 1; East: from rank 3 to rank 2.");
     expect(within(container.querySelector("table")!).getAllByRole("row")).toHaveLength(periods.length + 1);
   });
 
   it("moves along a line with left and right, and between ranks with up and down", async () => {
-    const { container } = still(<BumpChart label="Regions" periods={periods} series={series} />);
+    const { container } = still(<BumpChart label="Regions" categories={periods} series={series} />);
     const points = within(screen.getByRole("group", { name: "Regions: ranks by period" })).getAllByRole("button");
     expect(points).toHaveLength(8);
     const start = points.find((p) => p.tabIndex === 0)!;
@@ -129,7 +129,7 @@ describe("Bump chart", () => {
 
   it("pins a line from a point or the legend, uncontrolled and controlled", async () => {
     const onActiveChange = vi.fn();
-    const { rerender } = still(<BumpChart label="Regions" periods={periods} series={series} onActiveChange={onActiveChange} />);
+    const { rerender } = still(<BumpChart label="Regions" categories={periods} series={series} onActiveChange={onActiveChange} />);
     const legend = within(screen.getByRole("group", { name: "Regions: series" }));
     const north = legend.getByRole("button", { name: "North: rank 1, no change since Q1" });
     await click(north);
@@ -141,7 +141,7 @@ describe("Bump chart", () => {
     expect(onActiveChange).toHaveBeenLastCalledWith(null);
     rerender(
       <MotionConfig reducedMotion="always">
-        <BumpChart label="Regions" periods={periods} series={series} active="East" />
+        <BumpChart label="Regions" categories={periods} series={series} active="East" />
       </MotionConfig>,
     );
     expect(legend.getByRole("button", { name: "East: rank 2, up 1 place since Q1" }).getAttribute("aria-pressed")).toBe("true");
@@ -430,5 +430,29 @@ describe("Seat map", () => {
   it("is a single-seat picker with one passenger", () => {
     still(<SeatMap label="Seats" layout={layout} passengers={[passengers[0]]} />);
     expect(within(screen.getByRole("list", { name: "Passengers" })).queryAllByRole("button")).toHaveLength(0);
+  });
+});
+
+describe("Flow charts' own words come from labels", () => {
+  it("Composition chart: the legend's heading and group, and the tooltip for a period with missing data", () => {
+    const series = [
+      { name: "Web", values: [1, 3, 1] },
+      { name: "Laden", values: [1, null, 3] },
+    ];
+    const labels = { latest: "Zuletzt · {category}", parts: "{name}: Anteile", noComplete: "Für diesen Zeitraum fehlen Daten" };
+    const { container, rerender } = still(<CompositionChart label="Mix" categories={["Jan", "Feb", "Mär"]} series={series} labels={labels} />);
+    expect(screen.getByRole("group", { name: "Mix: Anteile" })).toBeTruthy();
+    expect(container.textContent).toContain("Zuletzt · Mär");
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <CompositionChart label="Mix" categories={["Jan", "Feb", "Mär"]} series={series} active={1} labels={labels} />
+      </MotionConfig>,
+    );
+    expect(container.textContent).toContain("Für diesen Zeitraum fehlen Daten");
+  });
+
+  it("Status bar: the legend's name", () => {
+    still(<StatusBar label="API" data={[{ label: "7. Dez.", status: "operational" }]} labels={{ statuses: "{name}: Zustände" }} />);
+    expect(screen.getByRole("list", { name: "API: Zustände" })).toBeTruthy();
   });
 });

@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from beUI (MIT)
 A share button that fans out a few round options, like copy link or email, and confirms the one you pick.
 
 ```tsx
-import { ShareButton } from "@kiln/ui/glass";
+import { ShareButton } from "@kilnui/react/glass";
 ```
 
 Search words: share menu, share sheet, copy link, radial menu, fan menu, speed dial, social share.
@@ -13,34 +13,39 @@ Search words: share menu, share sheet, copy link, radial menu, fan menu, speed d
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ShareButton, type ShareButtonAction } from "@kiln/ui/glass";
+import { ShareButton, type ShareButtonAction } from "@kilnui/react/glass";
 import { AtSign, Link, Mail } from "lucide-react";
 
 // Stands in for a network call in these examples.
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-// ─── Share button ───────────────────────────────────────────────────────────────────────────────
 const SHARE_ACTIONS: ShareButtonAction[] = [
   { id: "copy", label: "Copy link", doneLabel: "Link copied", icon: <Link /> },
   { id: "email", label: "Email", doneLabel: "Email draft opened", icon: <Mail /> },
-  { id: "post", label: "Post", doneLabel: "Post drafted", icon: <AtSign /> },
+  { id: "message", label: "Message", doneLabel: "Message drafted", icon: <AtSign /> },
 ];
 
 export default function ShareButtonDemo() {
   return (
-    // Leaves room above for the fan of options.
-    <div className="flex min-h-44 w-full items-end justify-center pb-2">
-      <ShareButton
-        actions={SHARE_ACTIONS}
-        label="Share report"
-        onAction={async (id) => {
-          if (id === "copy") await navigator.clipboard.writeText("https://example.com/reports/q3-revenue");
-          else await wait(400);
-        }}
-      />
+    // Leaves room above the button for the fan of options.
+    <div className="flex min-h-56 w-full max-w-xs flex-col justify-between gap-3 rounded-panel bg-panel p-4 shadow-resting">
+      <div>
+        <p className="text-body font-medium text-ink">Cardamom buns</p>
+        <p className="text-caption text-ink-muted">Makes 12 · 3 h, mostly rising</p>
+      </div>
+      <div className="flex justify-center">
+        <ShareButton
+          actions={SHARE_ACTIONS}
+          label="Share recipe"
+          onAction={async (id) => {
+            if (id === "copy") await navigator.clipboard.writeText("https://recipes.example/r/cardamom-buns");
+            else await wait(400);
+          }}
+        />
+      </div>
     </div>
   );
 }
@@ -78,6 +83,8 @@ export interface ShareButtonProps extends NativeDiv {
   side?: ShareButtonSide;
   /** The trigger and bubbles: 32, 36 or 40 px. */
   size?: ShareButtonSize;
+  /** The words it writes itself, to translate them, e.g. `{ options: "Optionen: {label}" }`. */
+  labels?: Partial<ShareButtonLabels>;
   /** The root element, for measuring or focus. */
   ref?: Ref<HTMLDivElement>;
 }
@@ -100,6 +107,12 @@ export interface ShareButtonAction {
   /** The name once the action is done, e.g. "Copied". It is announced too. */
   doneLabel?: string;
 }
+
+/** Every word Share button writes itself. The actions' own words are in `actions`. */
+export interface ShareButtonLabels {
+  /** Names the open fan; `{label}` is the trigger's name: "{label} options". */
+  options: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/share-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/share-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/share-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/share-button.tsx`.

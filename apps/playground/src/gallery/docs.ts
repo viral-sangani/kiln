@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { use } from "react";
 
 /*
  * A component's catalog page, packages/kiln/catalog/<theme>/<slug>.md, read for the component pages. scripts/catalog.mjs
@@ -35,7 +35,7 @@ export interface ApiEntry {
 }
 
 export interface ComponentDoc {
-  /** e.g. `import { Button } from "@kiln/ui/porcelain";` */
+  /** e.g. `import { Button } from "@kilnui/react/porcelain";` */
   importLine: string;
   /** "ported from UI Stacks (MIT)", "original" and so on. */
   origin: string;
@@ -149,6 +149,20 @@ function defaultsOf(line: string): Record<string, string> {
   return found;
 }
 
+/** The exported types that are a plain list of choices, by name: ButtonSize is `"xs" | "sm" | "md"`. */
+function choicesOf(types: string): Map<string, string> {
+  const found = new Map<string, string>();
+  for (const [, name, list] of types.matchAll(/^export type (\w+) =((?:\s*\|?\s*(?:"[^"]*"|-?[\d.]+|true|false|null))+);/gm))
+    found.set(name!, list!.trim().replace(/^\|\s*/, "").replace(/\s*\|\s*/g, " | "));
+  return found;
+}
+
+/** A prop's type with such names replaced by their choices, alone or beside others (`ButtonSize | null`). */
+function spellOut(type: string, choices: Map<string, string>): string {
+  const parts = type.split(" | ");
+  return parts.some((part) => choices.has(part)) ? parts.map((part) => choices.get(part) ?? part).join(" | ") : type;
+}
+
 export function readDoc(markdown: string): ComponentDoc {
   const doc: ComponentDoc = { importLine: "", origin: "", example: "", api: [] };
   let section = "";
@@ -193,14 +207,16 @@ export function readDoc(markdown: string): ComponentDoc {
       } else entry.code = block.text;
     }
   }
+  // A type that is only a list of choices says more as the list: `"sm" | "md"` rather than ButtonSize.
+  const choices = choicesOf(doc.types ?? "");
+  for (const { props } of doc.api) for (const prop of props) prop.type = spellOut(prop.type, choices);
   return doc;
 }
 
 const cache = new Map<string, Promise<ComponentDoc | null>>();
 
-/** Loads and reads a component's catalog page once; null when the catalog has none. */
-export function loadDoc(theme: string, slug: string): Promise<ComponentDoc | null> {
-  const key = `${theme}/${slug}`;
+/** Loads and reads one catalog page once; null when the catalog has none. */
+function loadPage(key: string): Promise<ComponentDoc | null> {
   let pending = cache.get(key);
   if (!pending) {
     const load = PAGES[`../../../../packages/kiln/catalog/${key}.md`];
@@ -210,18 +226,40 @@ export function loadDoc(theme: string, slug: string): Promise<ComponentDoc | nul
   return pending;
 }
 
-/** The catalog page of a component: undefined while it loads, null when there is none. */
-export function useDoc(theme: string, slug: string): ComponentDoc | null | undefined {
-  const [state, setState] = useState<{ key: string; doc: ComponentDoc | null } | undefined>();
+const themed = new Map<string, Promise<ComponentDoc | null>>();
+
+/**
+ * A component's catalog page for a theme. A theme that wears Porcelain's components may not have a page of its own
+ * for one yet: then it reads Porcelain's, with the imports rewritten to the theme, as the catalog itself does. The same
+ * promise comes back each time, so a component can read it with `use`.
+ */
+export function loadDoc(theme: string, slug: string): Promise<ComponentDoc | null> {
   const key = `${theme}/${slug}`;
-  useEffect(() => {
-    let live = true;
-    void loadDoc(theme, slug).then((doc) => {
-      if (live) setState({ key, doc });
+  let pending = themed.get(key);
+  if (!pending) {
+    pending = loadPage(key).then(async (doc) => {
+      if (doc || theme === "porcelain") return doc;
+      const base = await loadPage(`porcelain/${slug}`);
+      if (!base) return null;
+      const to = (text: string) => text.replaceAll("@kilnui/react/porcelain", `@kilnui/react/${theme}`);
+      return { ...base, importLine: to(base.importLine), example: to(base.example) };
     });
-    return () => {
-      live = false;
-    };
-  }, [key, slug, theme]);
-  return state?.key === key ? state.doc : undefined;
+    // Marked as React marks a promise it has read, so `use` returns a page that has arrived at once, without suspending.
+    const marked = pending as Promise<ComponentDoc | null> & { status?: string; value?: ComponentDoc | null };
+    marked.status = "pending";
+    void pending.then((doc) => {
+      marked.status = "fulfilled";
+      marked.value = doc;
+    });
+    themed.set(key, pending);
+  }
+  return pending;
+}
+
+/**
+ * The catalog page of a component, null when there is none. It suspends while the page loads, so render it inside a
+ * <Suspense>: on a page built ahead of time, the props and the import line are then in the HTML.
+ */
+export function useDoc(theme: string, slug: string): ComponentDoc | null {
+  return use(loadDoc(theme, slug));
 }

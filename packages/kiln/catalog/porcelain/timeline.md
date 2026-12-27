@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from UI Stacks (MIT)
 A record's history as dated events, grouped by day, with attachments and a fold for older entries.
 
 ```tsx
-import { Timeline } from "@kiln/ui/porcelain";
+import { Timeline } from "@kilnui/react/porcelain";
 ```
 
 Search words: activity feed, history, audit log, events, changelog, feed.
@@ -15,64 +15,65 @@ Search words: activity feed, history, audit log, events, changelog, feed.
 ```tsx
 "use client";
 
-import { Badge, Button, Timeline, type TimelineEvent } from "@kiln/ui/porcelain";
-import { BadgeCheck, CircleCheck, Eye, FilePlus, Mail, Send, StickyNote } from "lucide-react";
+import { Badge, Button, Timeline, type TimelineEvent } from "@kilnui/react/porcelain";
+import { Archive, BookOpen, HandHeart, Package, Sprout, StickyNote, Wind } from "lucide-react";
 import { useRef, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */
 const panel = "w-full rounded-panel bg-panel p-4 shadow-resting";
 
-// ─── Timeline ───────────────────────────────────────────────────────────────────────────────────
-const INVOICE_ACTIVITY: TimelineEvent[] = [
+// ─── Timeline: one seed lot's way from the garden to the library shelf ─────────────────────────
+const LOT_HISTORY: TimelineEvent[] = [
   {
-    id: "paid",
+    id: "shelved",
     day: "Today",
-    title: "Payment of $1,250.00 received",
+    title: "Shelved in drawer T-4",
     time: "10:42 AM",
     dateTime: "2026-12-10T10:42",
-    icon: <CircleCheck strokeWidth={1.5} />,
+    icon: <Archive strokeWidth={1.5} />,
     tone: "success",
-    body: "Paid by card ending 4821. The payout lands on Dec 12.",
+    body: "64 packets of 25 seeds, ready to lend from the first of February.",
   },
   {
-    id: "reminder",
+    id: "germination",
     day: "Today",
-    title: "Reminder sent to Mara Okafor",
-    time: "9:00 AM",
-    dateTime: "2026-12-10T09:00",
-    icon: <Mail strokeWidth={1.5} />,
-    body: "Sent automatically, 2 days before the due date.",
+    title: "Germination test: 92% sprouted",
+    time: "9:15 AM",
+    dateTime: "2026-12-10T09:15",
+    icon: <Sprout strokeWidth={1.5} />,
+    body: "46 of 50 seeds on damp paper after 7 days at 24 °C.",
+    attachments: [{ name: "germination-test-SL-0612.jpg", meta: "1.2 MB" }],
   },
-  { id: "viewed", day: "Dec 8", title: "Mara Okafor viewed the invoice", time: "4:07 PM", dateTime: "2026-12-08T16:07", icon: <Eye strokeWidth={1.5} /> },
+  { id: "packed", day: "Dec 3", title: "Counted and packed by Kalani Akana", time: "2:20 PM", dateTime: "2026-12-03T14:20", icon: <Package strokeWidth={1.5} /> },
   {
-    id: "sent",
-    day: "Dec 6",
-    title: "Invoice INV-2041 sent",
+    id: "dried",
+    day: "Oct 2",
+    title: "Cleaned and dried",
+    time: "6:05 PM",
+    dateTime: "2026-10-02T18:05",
+    icon: <Wind strokeWidth={1.5} />,
+    body: "Fermented for three days, rinsed, then dried on plates for a week.",
+  },
+  {
+    id: "returned",
+    day: "Sep 24",
+    title: "Returned by Wren Adeyemi",
     time: "11:30 AM",
-    dateTime: "2026-12-06T11:30",
-    icon: <Send strokeWidth={1.5} />,
-    attachments: [{ name: "INV-2041.pdf", meta: "84 KB" }],
+    dateTime: "2026-09-24T11:30",
+    icon: <HandHeart strokeWidth={1.5} />,
+    body: "From 6 plants grown 40 m from the nearest other tomato.",
   },
-  { id: "approved", day: "Dec 6", title: "Approved by Priya Raman", time: "11:12 AM", dateTime: "2026-12-06T11:12", icon: <BadgeCheck strokeWidth={1.5} /> },
-  {
-    id: "created",
-    day: "Dec 5",
-    title: "Draft created by Tomas Lindqvist",
-    time: "3:48 PM",
-    dateTime: "2026-12-05T15:48",
-    icon: <FilePlus strokeWidth={1.5} />,
-    body: "Brand refresh, phase 2 · 1 line · $1,250.00",
-  },
+  { id: "lent", day: "Feb 14", title: "Lent to Wren Adeyemi", time: "10:00 AM", dateTime: "2026-02-14T10:00", icon: <BookOpen strokeWidth={1.5} /> },
 ];
 
 const NOTES = [
-  "Mara asked for the next invoice to be split into two payments.",
-  "Payout matched to the bank statement.",
-  "Sent Halden Studio a thank-you for paying early.",
+  "Two packets set aside for the school garden in March.",
+  "Seed coat looks clean; no sign of canker.",
+  "Ask Wren to grow it out again in 2028 to keep the line fresh.",
 ];
 
 export default function TimelineDemo() {
-  const [events, setEvents] = useState(INVOICE_ACTIVITY);
+  const [events, setEvents] = useState(LOT_HISTORY);
   const [expanded, setExpanded] = useState(false);
   const added = useRef(0);
 
@@ -93,16 +94,16 @@ export default function TimelineDemo() {
     <div className={panel}>
       <div className="mb-4 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
-          <p className="truncate text-body font-medium leading-5 text-ink">INV-2041 · Halden Studio</p>
+          <p className="truncate text-body font-medium leading-5 text-ink">Cherokee Purple, 2026</p>
           <Badge tone="success" dot>
-            Paid
+            On the shelf
           </Badge>
         </div>
         <Button size="xs" variant="secondary" leadingIcon={<StickyNote />} onClick={addNote}>
           Add note
         </Button>
       </div>
-      <Timeline events={events} visible={4} expanded={expanded} onExpandedChange={setExpanded} aria-label="Invoice INV-2041 activity" />
+      <Timeline events={events} visible={4} expanded={expanded} onExpandedChange={setExpanded} aria-label="Seed lot SL-0612 history" />
     </div>
   );
 }
@@ -112,10 +113,10 @@ export default function TimelineDemo() {
 
 ### Timeline
 
-`Timeline(props: TimelineProps)`. Defaults: `defaultExpanded = false`, `` moreLabel = (n) => `Show ${n} more` ``, `lessLabel = "Show less"`, `"aria-label" = "Activity"`, `className = ""`.
+`Timeline(props: TimelineProps)`. Defaults: `defaultExpanded = false`, `"aria-label" = "Activity"`, `className = ""`.
 
 ```ts
-export interface TimelineProps {
+export interface TimelineProps extends Omit<ComponentProps<"div">, "children"> {
   /** In display order, newest first or oldest first. */
   events: TimelineEvent[];
   /** Events shown before the "Show N more" fold. Leave it out to show them all. */
@@ -124,11 +125,13 @@ export interface TimelineProps {
   expanded?: boolean;
   defaultExpanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
-  /** Fold button text for the hidden count. */
+  /** Fold button text for the hidden count. Defaults to `labels.more`. */
   moreLabel?: (hidden: number) => string;
+  /** Fold button text while open. Defaults to `labels.less`. */
   lessLabel?: string;
+  /** Every word the timeline writes itself, e.g. `{ less: "Afficher moins", newEvent: "Nouveau : {title}" }`. */
+  labels?: Partial<TimelineLabels>;
   "aria-label"?: string;
-  className?: string;
 }
 ```
 
@@ -163,6 +166,20 @@ export interface TimelineEvent {
   body?: ReactNode;
   attachments?: TimelineAttachment[];
 }
+
+/** Every word Timeline writes itself. `{name}` slots are filled in. */
+export interface TimelineLabels {
+  /** "Show 3 more": the fold button while closed. */
+  more: (hidden: number) => string;
+  /** "Show less": the fold button while open. */
+  less: string;
+  /** "New: {title}": announced for an event added with a text title. */
+  newEvent: string;
+  /** "New: {title}, {time}": the same, with a time. */
+  newEventAt: string;
+  /** "2 new events": announced for events added without text titles. */
+  newEvents: (count: number) => string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/timeline.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/timeline` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/timeline. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/timeline.tsx`.

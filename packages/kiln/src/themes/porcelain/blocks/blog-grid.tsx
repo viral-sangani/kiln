@@ -14,13 +14,15 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Comp
 import { AnimatePresence, LayoutGroup, animate, motion, useMotionValue } from "motion/react";
 import { ArrowLeft } from "lucide-react";
 import { FilterChips } from "../components/choice/filter-chips.js";
-import { Pagination } from "../components/navigation/pagination.js";
+import { Pagination, type PaginationLabels } from "../components/navigation/pagination.js";
 import { Avatar } from "../components/data-display/avatar.js";
 import { useControllableState } from "../../../core/state.js";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../core/motion.js";
 import { contentPage } from "../../../core/content-blocks.js";
+import { fillLabel } from "../../../core/controls.js";
 import type { HeadingLevel } from "./parts.js";
+import { useMergedRefs } from "../../../core/refs.js";
 
 /** Who wrote a post. */
 export interface BlogGridAuthor {
@@ -55,6 +57,34 @@ export interface BlogGridPost {
   featured?: boolean;
 }
 
+/** Every word the grid writes itself, for translation. */
+export interface BlogGridLabels {
+  /** After the author: "{minutes} min read". */
+  readTime: string;
+  /** The reader's way back: "All posts". */
+  allPosts: string;
+  /** Names the category filter: "Filter by category". */
+  filterByCategory: string;
+  /** The filter's chip for every post: "All". */
+  all: string;
+  /** When a category has no posts: "No posts in Design yet."; `category` is null for all posts. */
+  noPosts: (category: string | null) => string;
+  /** What the pager counts: "posts". */
+  posts: string;
+  /** Names the pager: "Blog pages". */
+  pages: string;
+}
+
+const DEFAULT_LABELS: BlogGridLabels = {
+  readTime: "{minutes} min read",
+  allPosts: "All posts",
+  filterByCategory: "Filter by category",
+  all: "All",
+  noPosts: (category) => `No posts in ${category ?? "this list"} yet.`,
+  posts: "posts",
+  pages: "Blog pages",
+};
+
 export interface BlogGridProps extends Omit<ComponentProps<"section">, "title" | "children"> {
   /** The posts, in any order; the grid shows them newest first. */
   posts: BlogGridPost[];
@@ -80,8 +110,12 @@ export interface BlogGridProps extends Omit<ComponentProps<"section">, "title" |
   getHref?: (post: BlogGridPost) => string;
   /** Called when a post opens, from a link or the in-place reader. */
   onPostOpen?: (post: BlogGridPost) => void;
-  /** BCP 47 locale for the dates (default "en-US"). */
+  /** BCP 47 locale for the dates and numbers (default "en-US"). */
   locale?: string;
+  /** Replaces the words the grid writes itself, e.g. `{ allPosts: "Alle Beiträge" }`. */
+  labels?: Partial<BlogGridLabels>;
+  /** Replaces the pager's own words, e.g. `{ next: "Nächste Seite" }`. */
+  paginationLabels?: Partial<PaginationLabels>;
   /** The heading (default "From the blog"). */
   title?: ReactNode;
   /** A line under the heading, e.g. "Product news, design notes and engineering deep dives." */
@@ -160,18 +194,23 @@ export function BlogGrid({
   getHref,
   onPostOpen,
   locale = "en-US",
+  labels,
+  paginationLabels,
   title = "From the blog",
   description,
   action,
   headingLevel = 2,
   className = "",
+  ref,
   ...rest
 }: BlogGridProps) {
   const id = useId();
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const Heading = `h${headingLevel}` as "h2";
   const CardHeading = `h${Math.min(6, headingLevel + 1)}` as "h3";
   const root = useRef<HTMLElement>(null);
+  const rootRefs = useMergedRefs(root, ref);
   const [category, setCategoryState] = useControllableState<string | null>(categoryProp, defaultCategory, onCategoryChange);
   const [pageState, setPageState] = useControllableState(pageProp, defaultPage, onPageChange);
   const [direction, setDirection] = useState(0);
@@ -243,7 +282,7 @@ export function BlogGrid({
       <span aria-hidden className="text-ink-muted">
         ·
       </span>
-      <span className="shrink-0 text-ink-muted">{post.readTime} min read</span>
+      <span className="shrink-0 text-ink-muted">{fillLabel(t.readTime, { minutes: post.readTime.toLocaleString(locale) })}</span>
     </p>
   );
   const cover = (post: BlogGridPost, featured = false, inReader = false) =>
@@ -271,7 +310,7 @@ export function BlogGrid({
     const href = getHref?.(post);
     const fades = returning !== null && (reduce || post.id !== returning);
     // The title's link or button stretches over the whole card, and draws its focus ring around it.
-    const stretch = "text-left outline-none after:absolute after:-inset-1.5 after:rounded-nested after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-signal";
+    const stretch = "text-start outline-none after:absolute after:-inset-1.5 after:rounded-nested after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-signal";
     const label = href ? (
       <a href={href} data-post={post.id} onClick={() => open(post)} className={stretch}>
         {post.title}
@@ -309,7 +348,7 @@ export function BlogGrid({
   const pageKey = `${category ?? "all"}-${view.page}`;
 
   return (
-    <section ref={root} aria-labelledby={`${id}-title`} className={`@container w-full min-w-0 text-ink ${className}`} {...rest}>
+    <section ref={rootRefs} aria-labelledby={`${id}-title`} className={`@container w-full min-w-0 text-ink ${className}`} {...rest}>
       <LayoutGroup id={id}>
         <div className="relative mx-auto max-w-[74rem] px-4 py-12 @[42rem]:px-6 @[42rem]:py-16">
           <AnimatePresence mode="popLayout" initial={false}>
@@ -325,10 +364,10 @@ export function BlogGrid({
                     type="button"
                     onClick={close}
                     autoFocus
-                    className={`-ml-2 inline-flex h-9 items-center gap-1.5 rounded-full pl-2 pr-3 text-body font-medium text-ink-muted transition-colors hover:bg-tint hover:text-ink ${focusRing}`}
+                    className={`-ms-2 inline-flex h-9 items-center gap-1.5 rounded-full ps-2 pe-3 text-body font-medium text-ink-muted transition-colors hover:bg-tint hover:text-ink ${focusRing}`}
                   >
                     <ArrowLeft aria-hidden size={16} strokeWidth={1.75} />
-                    All posts
+                    {t.allPosts}
                   </button>
                 </motion.div>
                 <motion.header {...fadeIn(true)} className="grid gap-3">
@@ -364,7 +403,9 @@ export function BlogGrid({
                 {categories.length > 1 && (
                   <motion.div {...fadeIn(back)}>
                     <FilterChips
-                      aria-label="Filter by category"
+                      aria-label={t.filterByCategory}
+                      all={t.all}
+                      locale={locale}
                       options={categories.map((c) => ({ value: c, label: c, count: counts.get(c) }))}
                       value={category === null ? [] : [category]}
                       onValueChange={(next) => setCategory(next[0] ?? null)}
@@ -389,12 +430,12 @@ export function BlogGrid({
                       {view.posts.length > 0 && (
                         <div className="grid gap-x-6 gap-y-10 @[34rem]:grid-cols-2 @[56rem]:grid-cols-3 @[56rem]:gap-y-12">{view.posts.map((post) => card(post))}</div>
                       )}
-                      {view.filtered.length === 0 && <p className="py-16 text-center text-body text-ink-muted">No posts in {category ?? "this list"} yet.</p>}
+                      {view.filtered.length === 0 && <p className="py-16 text-center text-body text-ink-muted">{t.noPosts(category)}</p>}
                     </motion.div>
                   </AnimatePresence>
                   {view.pageCount > 1 && (
                     <motion.div {...fadeIn(back)} className="border-t border-line pt-6">
-                      <Pagination total={view.total} pageSize={pageSize} pageSizes={[]} page={view.page} onPageChange={setPage} itemLabel="posts" aria-label="Blog pages" />
+                      <Pagination total={view.total} pageSize={pageSize} pageSizes={[]} page={view.page} onPageChange={setPage} itemLabel={t.posts} aria-label={t.pages} labels={paginationLabels} locale={locale} />
                     </motion.div>
                   )}
                 </AutoHeight>

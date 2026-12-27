@@ -58,26 +58,35 @@ export interface ToolCallProps extends Omit<ComponentProps<"div">, "title" | "ch
   copyable?: boolean;
   /** Shows a Run again button once the call has finished. */
   onRetry?: () => void;
-  /** Status words, e.g. `{ done: "Finished" }`. English by default. */
-  statusLabels?: Partial<Record<ToolCallStatus, string>>;
-  /** The heading over the arguments, e.g. "Input". */
-  argumentsLabel?: string;
-  /** The heading over the result, e.g. "Output". */
-  resultLabel?: string;
-  /** Names the Copy button, e.g. "Copy output". */
-  copyLabel?: string;
-  /** Names the Run again button, e.g. "Retry search". */
-  retryLabel?: string;
-  /** Shown while a running call has no result yet, e.g. "Waiting for the API…". */
-  waitingLabel?: string;
+  /** Replaces the words it writes itself, e.g. `{ done: "Fertig", copy: "Ausgabe kopieren" }`. English by default. */
+  labels?: Partial<ToolCallLabels>;
 }
 
-const STATUS_WORDS: Record<ToolCallStatus, string> = {
+/** Words a ToolCall writes itself: one per status, and the names of its parts and buttons. */
+export interface ToolCallLabels extends Record<ToolCallStatus, string> {
+  /** The heading over the arguments. Default "Arguments". */
+  arguments: string;
+  /** The heading over the result. Default "Result". */
+  result: string;
+  /** Names the Copy button. Default "Copy result". */
+  copy: string;
+  /** Names the Run again button. Default "Run again". */
+  retry: string;
+  /** Shown while a running call has no result yet. Default "Waiting for the result…". */
+  waiting: string;
+}
+
+export const toolCallLabels: ToolCallLabels = {
   pending: "Waiting",
   running: "Running",
   done: "Done",
   failed: "Failed",
   canceled: "Canceled",
+  arguments: "Arguments",
+  result: "Result",
+  copy: "Copy result",
+  retry: "Run again",
+  waiting: "Waiting for the result…",
 };
 
 const STATUS_TONE: Record<ToolCallStatus, string> = {
@@ -193,12 +202,7 @@ export function ToolCall({
   maxHeight = 240,
   copyable = true,
   onRetry,
-  statusLabels,
-  argumentsLabel = "Arguments",
-  resultLabel = "Result",
-  copyLabel = "Copy result",
-  retryLabel = "Run again",
-  waitingLabel = "Waiting for the result…",
+  labels,
   className = "",
   ...rest
 }: ToolCallProps) {
@@ -206,7 +210,8 @@ export function ToolCall({
   const id = useId();
   const triggerId = `${id}-trigger`;
   const contentId = `${id}-content`;
-  const words = { ...STATUS_WORDS, ...statusLabels };
+  const words = { ...toolCallLabels, ...labels };
+  const statusWord = words[status];
   const running = status === "running";
   const finished = status === "done" || status === "failed" || status === "canceled";
 
@@ -233,8 +238,8 @@ export function ToolCall({
   useEffect(() => {
     if (lastStatus.current === status) return;
     lastStatus.current = status;
-    if (finished) say(`${name}: ${words[status]}${duration !== undefined ? `, ${formatAgentDuration(duration)}` : ""}`);
-  }, [status, finished, name, words, duration, say]);
+    if (finished) say(`${name}: ${statusWord}${duration !== undefined ? `, ${formatAgentDuration(duration)}` : ""}`);
+  }, [status, finished, name, statusWord, duration, say]);
 
   const resultText = result === undefined ? "" : asText(result);
   const format: ToolCallResultFormat = resultFormat ?? (typeof result === "string" ? "text" : "json");
@@ -257,7 +262,7 @@ export function ToolCall({
         aria-expanded={isOpen}
         aria-controls={contentId}
         onClick={() => setOpen(!isOpen)}
-        className={`group flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-ink/[0.02] ${isOpen ? "rounded-t-panel" : "rounded-panel"} ${ring}`}
+        className={`group flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-start transition-colors hover:bg-ink/[0.02] ${isOpen ? "rounded-t-panel" : "rounded-panel"} ${ring}`}
       >
         <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-control-sm bg-inset text-ink-muted [&_svg]:size-4 [&_svg]:stroke-[1.5]">
           {icon ?? KIND_ICON[kind]}
@@ -275,7 +280,7 @@ export function ToolCall({
         <span className={`flex shrink-0 items-center gap-1.5 text-caption font-medium leading-4 ${STATUS_TONE[status]}`}>
           <StatusGlyph status={status} reduce={reduce} />
           {/* A narrow row keeps the glyph and the time; the word stays for screen readers. */}
-          <span className="@max-[22rem]:sr-only">{words[status]}</span>
+          <span className="@max-[22rem]:sr-only">{statusWord}</span>
           {time && <span className="font-normal tabular-nums text-ink-muted">{time}</span>}
         </span>
         <motion.span aria-hidden className="flex shrink-0 text-ink-muted" animate={{ rotate: isOpen ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring}>
@@ -293,25 +298,25 @@ export function ToolCall({
           )}
           {args !== undefined && (
             <div className="flex flex-col gap-1.5">
-              <p className="text-caption font-medium leading-4 text-ink-muted">{argumentsLabel}</p>
-              <CodeView text={asText(args)} format={typeof args === "string" ? "text" : "json"} label={argumentsLabel} maxHeight={maxHeight} />
+              <p className="text-caption font-medium leading-4 text-ink-muted">{words.arguments}</p>
+              <CodeView text={asText(args)} format={typeof args === "string" ? "text" : "json"} label={words.arguments} maxHeight={maxHeight} />
             </div>
           )}
           {(hasResult || running || showActions) && (
             <div className="flex flex-col gap-1.5">
               <div className="flex min-h-7 items-center gap-1">
-                <p className="mr-auto text-caption font-medium leading-4 text-ink-muted">{resultLabel}</p>
-                {copyable && hasResult && <CopyButton value={resultText} aria-label={copyLabel} size="sm" />}
+                <p className="me-auto text-caption font-medium leading-4 text-ink-muted">{words.result}</p>
+                {copyable && hasResult && <CopyButton value={resultText} aria-label={words.copy} size="sm" />}
                 {onRetry && finished && (
-                  <IconButton aria-label={retryLabel} size="xs" onClick={onRetry}>
+                  <IconButton aria-label={words.retry} size="xs" onClick={onRetry}>
                     <RotateCcw strokeWidth={1.5} />
                   </IconButton>
                 )}
               </div>
               {hasResult ? (
-                <CodeView text={resultText} format={format} label={resultLabel} maxHeight={maxHeight} viewportRef={viewport} />
+                <CodeView text={resultText} format={format} label={words.result} maxHeight={maxHeight} viewportRef={viewport} />
               ) : (
-                running && <p className="rounded-control bg-inset px-3 py-2.5 text-caption leading-5 text-ink-muted">{waitingLabel}</p>
+                running && <p className="rounded-control bg-inset px-3 py-2.5 text-caption leading-5 text-ink-muted">{words.waiting}</p>
               )}
             </div>
           )}

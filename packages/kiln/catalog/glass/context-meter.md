@@ -5,7 +5,7 @@ Liquid Glass theme · AI chat · component · ported from beUI (MIT)
 Shows how full an AI chat's context window is, what fills it, and warns with an offer to compact near the limit.
 
 ```tsx
-import { ContextMeter } from "@kiln/ui/glass";
+import { ContextMeter } from "@kilnui/react/glass";
 ```
 
 Search words: token usage, context window, token counter, usage ring, context limit, compact conversation, LLM tokens.
@@ -13,14 +13,12 @@ Search words: token usage, context window, token counter, usage ring, context li
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button } from "@kiln/ui/glass";
-import { useState } from "react";
+import { Button, ContextMeter, type ContextMeterSegment, type ContextMeterVariant } from "@kilnui/react/glass";
+import { useEffect, useState } from "react";
 import { MessageSquarePlus } from "lucide-react";
-import { useEffect } from "react";
-import { ContextMeter, type ContextMeterSegment, type ContextMeterVariant } from "@kiln/ui/glass";
 
 /* Context meter: how full a chat's context window is. Add replies to fill it; near the limit it warns and offers to
    compact the conversation into a summary. Hover or focus the meter for the breakdown. */
@@ -76,7 +74,7 @@ export default function ContextMeterDemo() {
 
 ### ContextMeter
 
-`ContextMeter(props: ContextMeterProps)`. Defaults: `variant = "ring"`, `warnAt = 0.8`, `dangerAt = 0.95`, `formatTokens = defaultFormat`, `placement = "top"`, `title = "Context window"`, `compacting = false`, `compactLabel = "Compact"`, `warningLabel = "Nearing the limit. Compact the chat to free up room."`, `dangerLabel = "Almost full. The oldest messages will be dropped next."`, `freeLabel = "Free"`, `className = ""`.
+`ContextMeter(props: ContextMeterProps)`. Defaults: `variant = "ring"`, `warnAt = 0.8`, `dangerAt = 0.95`, `locale = "en-US"`, `formatTokens = compactIn(locale)`, `side = "top"`, `title = "Context window"`, `compacting = false`, `compactLabel = "Compact"`, `warningLabel = "Nearing the limit. Compact the chat to free up room."`, `dangerLabel = "Almost full. The oldest messages will be dropped next."`, `freeLabel = "Free"`, `className = ""`.
 
 ```ts
 export interface ContextMeterProps extends Omit<ComponentProps<"button">, "children" | "title"> {
@@ -90,10 +88,12 @@ export interface ContextMeterProps extends Omit<ComponentProps<"button">, "child
   warnAt?: number;
   /** Share of the window (0 to 1) where it turns critical, e.g. 0.95. */
   dangerAt?: number;
-  /** Formats a token count. Default: compact, e.g. "42.1k". */
+  /** Formats a token count. Default: compact in `locale`, e.g. "42.1k". */
   formatTokens?: (tokens: number) => string;
+  /** The locale token counts are written in, e.g. "de-DE". Default "en-US", so a page built on a server matches. */
+  locale?: string;
   /** Which side the breakdown prefers; it flips when there is no room. */
-  placement?: "top" | "bottom";
+  side?: "top" | "bottom";
   /** The breakdown's heading and the start of the meter's name, e.g. "Context". */
   title?: string;
   /** Shows a Compact button beside the meter once it reaches the warning; shrink the segments yourself. */
@@ -108,6 +108,8 @@ export interface ContextMeterProps extends Omit<ComponentProps<"button">, "child
   dangerLabel?: string;
   /** The row for what is left, e.g. "Available". */
   freeLabel?: string;
+  /** The other words it writes itself, to translate them, e.g. `{ usage: "{used} von {limit} Tokens" }`. */
+  labels?: Partial<ContextMeterLabels>;
 }
 ```
 
@@ -126,6 +128,20 @@ export interface ContextMeterSegment {
   /** Tokens it takes, e.g. 18400. */
   tokens: number;
 }
+
+/** The words Context meter writes itself, besides the props above. `{percent}` comes written in `locale`, e.g. "42%". */
+export interface ContextMeterLabels {
+  /** The meter's name: "{title}: {percent} used, {used} of {limit} tokens". */
+  name: string;
+  /** Its name at the warning level: "{title}: {percent} used, {used} of {limit} tokens. Nearing the limit". */
+  nameWarning: string;
+  /** Its name near the limit: "{title}: {percent} used, {used} of {limit} tokens. Almost full". */
+  nameDanger: string;
+  /** The line under the breakdown's heading: "{used} of {limit} tokens". */
+  usage: string;
+  /** Announced on crossing into the warning or near the limit; `{message}` is the level's line: "{title} {percent} full. {message}". */
+  crossed: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/context-meter.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/ai-chat/context-meter` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/ai-chat/context-meter. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/context-meter.tsx`.

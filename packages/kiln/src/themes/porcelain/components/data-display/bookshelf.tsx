@@ -14,8 +14,10 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { clamp, useHoverCapable } from "../../../../core/media.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { composeHandlers } from "../../../../core/handlers.js";
 
-export type BookshelfTone = "paper" | "stone" | "ink" | "night" | "signal" | "ai";
+export type BookshelfTone = "paper" | "stone" | "ink" | "night" | "signal" | "clay";
 
 export interface BookshelfBook {
   /** Unique key, also the open `value`. */
@@ -67,9 +69,9 @@ const TONES: Record<BookshelfTone, string> = {
   ink: "bg-contrast text-on-contrast",
   night: "bg-spotlight text-on-spotlight",
   signal: "bg-signal-wash text-signal-ink",
-  ai: "bg-ai-wash text-ai-ink",
+  clay: "bg-[color-mix(in_oklab,var(--kiln-viz-2)_22%,var(--kiln-on-contrast))] text-[color-mix(in_oklab,var(--kiln-viz-2)_40%,var(--kiln-ink))]",
 };
-const TONE_ORDER: BookshelfTone[] = ["night", "signal", "paper", "ai", "ink", "stone"];
+const TONE_ORDER: BookshelfTone[] = ["night", "signal", "paper", "clay", "ink", "stone"];
 
 // A book turning in 3D reads as a thing, so it takes a little longer than an interface move. Opening pulls the book
 // forward and turns it a beat later; closing turns it back first and pushes it in a beat later.
@@ -137,6 +139,13 @@ export function Bookshelf({
   label = "Bookshelf",
   className = "",
   style,
+  ref,
+  onPointerDown: onPointerDownProp,
+  onPointerMove: onPointerMoveProp,
+  onPointerUp: onPointerUpProp,
+  onPointerCancel: onPointerCancelProp,
+  onWheel: onWheelProp,
+  onClickCapture: onClickCaptureProp,
   ...rest
 }: BookshelfProps) {
   const reduce = useReduceMotion();
@@ -269,13 +278,14 @@ export function Bookshelf({
   return (
     <div
       {...rest}
-      ref={frameRef}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
-      onWheel={onWheel}
+      ref={useMergedRefs(frameRef, ref)}
+      onPointerDown={composeHandlers(onPointerDownProp, onPointerDown)}
+      onPointerMove={composeHandlers(onPointerMoveProp, onPointerMove)}
+      onPointerUp={composeHandlers(onPointerUpProp, onPointerUp)}
+      onPointerCancel={composeHandlers(onPointerCancelProp, onPointerUp)}
+      onWheel={composeHandlers(onWheelProp, onWheel)}
       onClickCapture={(e) => {
+        onClickCaptureProp?.(e);
         // A swipe that ends on a book must not open it.
         if (!swallowClick.current) return;
         swallowClick.current = false;

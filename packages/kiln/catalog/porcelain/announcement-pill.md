@@ -1,11 +1,11 @@
 # Announcement pill
 
-Porcelain theme · Marketing · component · ported from UI Stacks (MIT)
+Porcelain theme · Marketing · component · based on UI Stacks (MIT)
 
-A small tagged line above a hero; click it and the next announcement rolls in as the pill resizes.
+A small tagged line above a hero that links to the news; change its text and the new line rolls in as the pill resizes.
 
 ```tsx
-import { AnnouncementPill } from "@kiln/ui/porcelain";
+import { AnnouncementPill } from "@kilnui/react/porcelain";
 ```
 
 Search words: announcement, hero badge, what's new, release pill, eyebrow, launch.
@@ -15,26 +15,26 @@ Search words: announcement, hero badge, what's new, release pill, eyebrow, launc
 ```tsx
 "use client";
 
-import { AnnouncementPill } from "@kiln/ui/porcelain";
+import { AnnouncementPill } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
-// ─── Announcement pill ──────────────────────────────────────────────────────────────────────────
-const ANNOUNCEMENTS = [
-  { tag: "New", line: "Kiln 2.4 brings charts that follow your theme" },
-  { tag: "Beta", line: "Kiln Studio: edit your tokens visually" },
-  { tag: "Guide", line: "Move from hex codes to tokens in an afternoon" },
+// Press the first pill to roll to the next notice.
+const NOTICES = [
+  { tag: "New", line: "Weekly orders: your loaf, baked every Saturday" },
+  { tag: "Back", line: "Hot cross buns until Easter Monday" },
+  { tag: "Closed", line: "Summer break from 11 to 18 August" },
 ];
 
 export default function AnnouncementPillDemo() {
   const [index, setIndex] = useState(0);
-  const current = ANNOUNCEMENTS[index];
+  const current = NOTICES[index];
   return (
     <div className="flex w-full flex-col items-center gap-3">
-      <AnnouncementPill tag={current.tag} onClick={() => setIndex((i) => (i + 1) % ANNOUNCEMENTS.length)}>
+      <AnnouncementPill tag={current.tag} onClick={() => setIndex((i) => (i + 1) % NOTICES.length)}>
         {current.line}
       </AnnouncementPill>
       <AnnouncementPill tag={false} arrow={false}>
-        Free for teams of up to five
+        Free collection from the shop on Mill Lane
       </AnnouncementPill>
     </div>
   );
@@ -45,24 +45,47 @@ export default function AnnouncementPillDemo() {
 
 ### AnnouncementPill
 
-`AnnouncementPill(props: AnnouncementPillProps)`. Defaults: `tag = "New"`, `arrow = true`, `className = ""`.
+`AnnouncementPill(props: AnnouncementPillProps)`. Defaults: `arrow = true`, `className = ""`.
 
 ```ts
-export interface AnnouncementPillProps {
+export interface AnnouncementPillProps extends Native {
   /** The announcement line. When it changes (a string), the old line rolls up and the pill eases to the new width. */
   children: ReactNode;
-  /** The dark tag before the line, e.g. "New" or "Beta". `false` hides it. */
+  /** The dark tag before the line, e.g. "Beta". Default `labels.tag` ("New"); `false` hides it. */
   tag?: ReactNode | false;
   /** Renders a link; without it the pill is a button (with `onClick`) or plain text. */
   href?: string;
+  /** The link's target, e.g. "_blank". */
   target?: string;
+  /** The link's rel; "noreferrer" by default for a new tab. */
   rel?: string;
+  /** Makes the pill a button when there is no `href`. */
   onClick?: (event: MouseEvent<HTMLElement>) => void;
   /** Hide the trailing arrow. */
   arrow?: boolean;
-  "aria-label"?: string;
-  className?: string;
+  /** Replace any built-in word. */
+  labels?: Partial<AnnouncementPillLabels>;
+  /** The root: a link, a button or a paragraph. */
+  ref?: Ref<HTMLElement>;
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/announcement-pill.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/marketing/announcement-pill` in the playground.
+### Also exported
+
+```ts
+/** Every word the pill writes itself. */
+const announcementPillLabels = {
+  /** The tag, unless `tag` says otherwise. */
+  tag: "New",
+  /** Read after a link that opens a new tab. */
+  newTab: " (opens in a new tab)",
+}
+```
+
+### Types
+
+```ts
+export type AnnouncementPillLabels = typeof announcementPillLabels;
+```
+
+Live demo: https://kiln.sidemaxx.ing/marketing/announcement-pill. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/announcement-pill.tsx`.

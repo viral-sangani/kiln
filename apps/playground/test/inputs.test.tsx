@@ -5,15 +5,20 @@ import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
+  ChipInput,
   ColorPicker,
+  FileDropzone,
+  RichTextEditor as Editor,
   MentionInput,
+  MorphingSearch,
   RichTextEditor,
   ScrubInput,
+  SearchInput,
   ShortcutRecorder,
   SignaturePad,
   type MentionInputValue,
   type SignaturePadValue,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (node: ReactNode) => <MotionConfig reducedMotion="always">{node}</MotionConfig>;
@@ -512,5 +517,318 @@ describe("Rich text editor", () => {
       fireEvent.keyDown(buttons.at(-1)!, { key: "Escape" });
     });
     expect(document.activeElement).toBe(editor);
+  });
+});
+
+describe("Chip input", () => {
+  const PEOPLE = [
+    { value: "javi@spokeandchain.example", label: "Javier Ortega" },
+    { value: "jana@spokeandchain.example", label: "Jana Novak" },
+  ];
+
+  it("adds what was typed on Enter, and a suggestion only once the arrow keys pick it", async () => {
+    const onValueChange = vi.fn();
+    const { container } = render(still(<ChipInput label="Mechanics" validate={null} suggestions={PEOPLE} onValueChange={onValueChange} />));
+    const field = screen.getByRole("combobox", { name: "Mechanics" });
+    act(() => field.focus());
+    fireEvent.change(field, { target: { value: "ja" } });
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    expect(field.getAttribute("aria-activedescendant")).toBeNull();
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(last(onValueChange)).toEqual(["ja"]);
+    fireEvent.change(field, { target: { value: "ja" } });
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    expect(field.getAttribute("aria-activedescendant")).toBeTruthy();
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(last(onValueChange)).toEqual(["ja", "jana@spokeandchain.example"]);
+    expect(await violations(container)).toEqual([]);
+  });
+});
+
+describe("File dropzone", () => {
+  const PHOTO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
+  const EARLIER = [
+    { id: "frame", name: "Cracked dropout.jpg", size: 412_000, type: "image/jpeg", preview: PHOTO, status: "uploaded" as const, progress: 100 },
+    { id: "invoice", name: "Purchase receipt.pdf", size: 88_000, type: "application/pdf" },
+  ];
+
+  it("opens an image row's preview in a dialog", async () => {
+    render(still(<FileDropzone defaultValue={EARLIER} />));
+    fireEvent.click(screen.getByRole("button", { name: "Preview Cracked dropout.jpg" }));
+    await waitFor(() => expect(screen.getByRole("dialog", { name: "Cracked dropout.jpg" })).toBeTruthy());
+    expect(await violations(document.body)).toEqual([]);
+  });
+
+  it("says when the list is full and takes no more until a row goes", async () => {
+    render(still(<FileDropzone defaultValue={EARLIER} maxFiles={2} />));
+    const zone = screen.getByRole("button", { name: "File limit reached" });
+    expect(zone).toHaveProperty("disabled", true);
+    expect(screen.getByText("2 of 2 files added")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Remove Purchase receipt.pdf" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Add files" })).toHaveProperty("disabled", false));
+  });
+
+  it("is required until a file is listed, goes back on a form reset, and takes its words from labels", () => {
+    render(
+      still(
+        <form aria-label="Warranty claim">
+          <FileDropzone name="photos" required labels={{ title: "Fotos hinzufügen" }} />
+        </form>,
+      ),
+    );
+    const form = screen.getByRole<HTMLFormElement>("form");
+    expect(screen.getByRole("button", { name: "Fotos hinzufügen" })).toBeTruthy();
+    expect(form.checkValidity()).toBe(false);
+    const picker = form.querySelector<HTMLInputElement>("input[type=file]:not([name])")!;
+    fireEvent.change(picker, { target: { files: [new File(["x"], "crank.jpg", { type: "image/jpeg" })] } });
+    expect(screen.getByText("crank.jpg")).toBeTruthy();
+    expect(form.checkValidity()).toBe(true);
+    expect(form.querySelector("input[type=file][name=photos]")).toBeTruthy();
+    act(() => form.reset());
+    expect(form.checkValidity()).toBe(false);
+  });
+});
+
+describe("Rich text editor in a form", () => {
+  it("posts its HTML under its name, is required while empty, and goes back on a form reset", () => {
+    render(
+      still(
+        <form aria-label="Job card">
+          <Editor label="Work done" name="notes" required defaultValue="<p>Trued the rear wheel</p>" />
+        </form>,
+      ),
+    );
+    const form = screen.getByRole<HTMLFormElement>("form");
+    const data = () => new FormData(form).get("notes");
+    expect(data()).toBe("<p>Trued the rear wheel</p>");
+    expect(form.checkValidity()).toBe(true);
+    const editor = screen.getByRole("textbox", { name: "Work done" });
+    act(() => {
+      editor.innerHTML = "<p><br></p>";
+      fireEvent.input(editor);
+    });
+    expect(form.checkValidity()).toBe(false);
+    act(() => form.reset());
+    expect(data()).toBe("<p>Trued the rear wheel</p>");
+  });
+});
+
+/* Every word a text entry component writes itself can be replaced through `labels`. -------------------------------- */
+
+describe("text entry words", () => {
+  const said = (text: string | RegExp) => expect(screen.getAllByText(text).length).toBeGreaterThan(0);
+
+  it("MentionInput lists, counts and finds nothing in its labels, and counts members in its locale", async () => {
+    const labels = {
+      people: "Personnes",
+      channels: "Canaux",
+      peopleFound: (n: number) => `${n} personnes trouvées.`,
+      channelsFound: (n: number) => `${n} canaux trouvés.`,
+      noMatches: "Aucun résultat",
+      noPeople: "Personne ne correspond à « {query} »",
+    };
+    render(still(<MentionInput label="Commentaire" people={PEOPLE} channels={[{ id: "c1", name: "lancement", members: 1284 }]} labels={labels} locale="ar-EG" />));
+    const box = screen.getByRole("combobox", { name: "Commentaire" });
+    await act(async () => box.focus());
+    await act(async () => void fireEvent.change(box, { target: { value: "@ma" } }));
+    expect(screen.getByRole("listbox", { name: "Personnes" })).toBeTruthy();
+    said("2 personnes trouvées.");
+    await act(async () => void fireEvent.change(box, { target: { value: "@zz" } }));
+    said("Personne ne correspond à « zz »");
+    said("Aucun résultat");
+    await act(async () => void fireEvent.change(box, { target: { value: "#la" } }));
+    expect(screen.getByRole("listbox", { name: "Canaux" })).toBeTruthy();
+    said("١٢٨٤");
+  });
+
+  it("MorphingSearch names its lists and its wait in labels", async () => {
+    const labels = { results: "Résultats", recentSearches: "Recherches récentes", searching: "Recherche…" };
+    const { unmount } = render(still(<MorphingSearch label="Aller à" results={[{ id: "a", title: "Factures" }]} loading labels={labels} />));
+    await act(async () => void fireEvent.focus(screen.getByRole("combobox", { name: "Aller à" })));
+    expect(screen.getByRole("listbox", { name: "Résultats" })).toBeTruthy();
+    said("Recherche…");
+    unmount();
+    render(still(<MorphingSearch label="Filtrer" defaultRecents={["factures"]} labels={labels} />));
+    await act(async () => void fireEvent.focus(screen.getByRole("combobox", { name: "Filtrer" })));
+    expect(screen.getByRole("listbox", { name: "Recherches récentes" })).toBeTruthy();
+  });
+
+  it("SearchInput's shortcut key and ScrubInput's unit come from labels", () => {
+    render(
+      still(
+        <>
+          <SearchInput aria-label="Suchen" labels={{ keyControl: "Strg" }} />
+          <ScrubInput label="W" aria-label="Largeur" defaultValue={50} units={["px", "%"]} defaultUnit="%" labels={{ changeUnit: "Unité : {unit}. Changer", valueWithUnit: "{value} {unit}", percent: "pour cent" }} />
+        </>,
+      ),
+    );
+    said("Strg");
+    expect(screen.getByRole("button", { name: "Unité : %. Changer" })).toBeTruthy();
+    expect(screen.getByRole("spinbutton", { name: "Largeur" }).getAttribute("aria-valuetext")).toBe("50 pour cent");
+  });
+
+  it("ShortcutRecorder records, refuses and asks in its labels, with its own key names", async () => {
+    const labels = {
+      capControl: "Strg",
+      control: "Steuerung",
+      pressKeys: "Tasten drücken",
+      recording: "Aufnahme",
+      recordingStarted: "Aufnahme läuft.",
+      recordingHint: "Esc bricht ab",
+      includeModifier: "Strg oder Alt dazunehmen",
+      reserved: "{shortcut} gehört zu {name}.",
+      alreadyUsed: "Schon belegt: {name}",
+      usedBy: "{shortcut} gehört zu {name}. Trotzdem?",
+      useAnyway: "Trotzdem",
+      cancel: "Abbrechen",
+      keptPrevious: "Alte Belegung behalten",
+      shortcutSet: "Kürzel: {shortcut}",
+      clear: "Kürzel löschen",
+      resetTo: "Zurück zu {shortcut}",
+      none: "keinem",
+    };
+    render(still(<ShortcutRecorder label="Befehle" platform="other" bindings={[{ shortcut: "mod+shift+p", label: "Palette" }]} labels={labels} />));
+    const button = screen.getByRole("button", { name: /Befehle/ });
+    await act(async () => void fireEvent.click(button));
+    said("Tasten drücken");
+    said("Aufnahme");
+    said("Esc bricht ab");
+    expect(screen.getByRole("status").textContent).toBe("Aufnahme läuft.");
+    await act(async () => void fireEvent.keyDown(button, { key: "k", code: "KeyK" }));
+    said("Strg oder Alt dazunehmen");
+    await act(async () => void fireEvent.keyDown(button, { key: "w", code: "KeyW", ctrlKey: true }));
+    expect(screen.getByRole("status").textContent).toBe("Steuerung W gehört zu Close tab.");
+    expect(document.getElementById(button.getAttribute("aria-describedby")!)?.textContent).toBe("Strg+W gehört zu Close tab.");
+    await act(async () => void fireEvent.click(button));
+    await act(async () => void fireEvent.keyDown(button, { key: "P", code: "KeyP", ctrlKey: true, shiftKey: true }));
+    said("Palette");
+    expect(document.getElementById(button.getAttribute("aria-describedby")!)?.textContent).toContain("Schon belegt: Palette");
+    expect(screen.getByRole("status").textContent).toBe("Steuerung Shift P gehört zu Palette. Trotzdem?");
+    expect(screen.getByRole("button", { name: "Trotzdem" })).toBeTruthy();
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Abbrechen" })));
+    expect(screen.getByRole("status").textContent).toBe("Alte Belegung behalten");
+    await act(async () => void fireEvent.click(button));
+    await act(async () => void fireEvent.keyDown(button, { key: "k", code: "KeyK", ctrlKey: true }));
+    expect(screen.getByRole("status").textContent).toBe("Kürzel: Steuerung K");
+    expect(button.textContent).toContain("Strg");
+    expect(screen.getByRole("button", { name: "Kürzel löschen" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Zurück zu keinem" })).toBeTruthy();
+  });
+
+  it("SignaturePad names its surface, buttons and tabs and announces in its labels", async () => {
+    const labels = {
+      pad: ({ label, strokes }: { label: string; strokes: number }) => `${label} : ${strokes} trait(s)`,
+      drawHint: "Dessinez avec la souris.",
+      undo: "Annuler",
+      redo: "Rétablir",
+      clear: "Effacer",
+      howToSign: "Signer : {label}",
+      draw: "Dessiner",
+      type: "Saisir",
+      strokeAdded: (n: number) => `Trait ajouté, ${n} en tout.`,
+      typePrompt: "Saisissez votre nom",
+    };
+    render(still(<SignaturePad label="Signature du locataire" labels={labels} />));
+    const pad = screen.getByRole("img", { name: "Signature du locataire : 0 trait(s)" });
+    said("Dessinez avec la souris.");
+    expect(screen.getByRole("button", { name: "Annuler" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Rétablir" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Effacer" })).toBeTruthy();
+    expect(screen.getByRole("tablist", { name: "Signer : Signature du locataire" })).toBeTruthy();
+    await draw(pad, 40);
+    said("Trait ajouté, 1 en tout.");
+    expect(pad.getAttribute("aria-label")).toBe("Signature du locataire : 1 trait(s)");
+    await act(async () => void fireEvent.click(screen.getByRole("tab", { name: "Saisir" })));
+    said("Saisissez votre nom");
+    expect(screen.getByRole("tab", { name: "Dessiner" })).toBeTruthy();
+  });
+
+  it("RichTextEditor's toolbar, link form and announcements come from labels", async () => {
+    const labels = {
+      formatting: "Mise en forme",
+      bold: "Gras",
+      link: "Lien",
+      blockquote: "Citation",
+      toolOn: "{tool} activée",
+      selectToLink: "Sélectionnez du texte",
+      backToFormatting: "Retour",
+      linkPlaceholder: "Collez un lien",
+      linkAddress: "Adresse du lien",
+      applyLink: "Appliquer",
+      linkAdded: "Lien ajouté",
+      editor: "Éditeur",
+    };
+    render(still(<RichTextEditor defaultValue="<p>Ship the beta today</p>" labels={labels} />));
+    const editor = screen.getByRole("textbox", { name: "Éditeur" });
+    const toolbar = screen.getByRole("toolbar", { name: "Mise en forme" });
+    expect(within(toolbar).getByRole("button", { name: "Gras" })).toBeTruthy();
+    await act(async () => {
+      editor.focus();
+      selectText(editor, "beta");
+    });
+    await act(async () => void fireEvent.click(within(toolbar).getByRole("button", { name: "Citation" }), { detail: 1 }));
+    said("Citation activée");
+    await act(async () => {
+      editor.focus();
+      const range = document.createRange();
+      range.setStart(editor.querySelector("blockquote, p")!.firstChild!, 0);
+      range.collapse(true);
+      window.getSelection()!.removeAllRanges();
+      window.getSelection()!.addRange(range);
+    });
+    await act(async () => void fireEvent.click(within(toolbar).getByRole("button", { name: "Lien" }), { detail: 1 }));
+    said("Sélectionnez du texte");
+    await act(async () => {
+      editor.focus();
+      selectText(editor, "today");
+    });
+    await act(async () => void fireEvent.click(within(toolbar).getByRole("button", { name: "Lien" }), { detail: 1 }));
+    expect(screen.getByRole("button", { name: "Retour" })).toBeTruthy();
+    const address = screen.getByRole("textbox", { name: "Adresse du lien" });
+    expect(address.getAttribute("placeholder")).toBe("Collez un lien");
+    await act(async () => void fireEvent.change(address, { target: { value: "https://example.com" } }));
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Appliquer" })));
+    said("Lien ajouté");
+  });
+});
+
+describe("Color picker's own words come from labels", () => {
+  it("names the square, sliders, fields and swatches, and says when a colour can't be read", async () => {
+    const labels = {
+      area: "{label}: Sättigung und Helligkeit",
+      areaRole: "2D-Regler",
+      areaValue: "Sättigung {saturation} %, Helligkeit {brightness} %",
+      hue: "{label}: Farbton",
+      hueValue: "{degrees} Grad",
+      opacity: "{label}: Deckkraft",
+      opacityValue: "{percent} %",
+      format: "Format: {format}. Wechseln",
+      formatRgb: "RGB-Werte",
+      value: "{label}: Wert",
+      red: "{label}: Rot",
+      redShort: "Ro",
+      invalid: "Diese Farbe lässt sich nicht lesen",
+      swatches: "Vorlagen",
+    };
+    render(still(<ColorPicker label="Akzent" inline defaultValue="#2F6BFF" swatches={["#E5484D"]} labels={labels} />));
+    const area = screen.getByRole("slider", { name: "Akzent: Sättigung und Helligkeit" });
+    expect(area.getAttribute("aria-roledescription")).toBe("2D-Regler");
+    expect(area.getAttribute("aria-valuetext")).toMatch(/^Sättigung \d+ %, Helligkeit \d+ %$/);
+    expect(screen.getByRole("slider", { name: "Akzent: Farbton" }).getAttribute("aria-valuetext")).toMatch(/^\d+ Grad$/);
+    expect(screen.getByRole("slider", { name: "Akzent: Deckkraft" }).getAttribute("aria-valuetext")).toBe("100 %");
+    expect(screen.getByRole("group", { name: "Vorlagen" })).toBeTruthy();
+
+    const field = screen.getByRole("textbox", { name: "Akzent: Wert" });
+    fireEvent.change(field, { target: { value: "nope" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(screen.getByText("Diese Farbe lässt sich nicht lesen")).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Format: Hex. Wechseln" }));
+    });
+    expect(screen.getByRole("button", { name: "Format: RGB-Werte. Wechseln" }).textContent).toBe("RGB-Werte");
+    expect(screen.getByRole("textbox", { name: "Akzent: Rot" })).toBeTruthy();
+    expect(screen.getByText("Ro")).toBeTruthy();
   });
 });

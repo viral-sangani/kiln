@@ -15,7 +15,8 @@ import { X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { rovingIndex } from "../../../../core/controls.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { isRtl, logicalKey, rovingIndex } from "../../../../core/controls.js";
 import { displacedIndex, moveItem, reconcileOrder, roundnessOf } from "../../../../core/gestures.js";
 
 export interface MorphingTabsItem {
@@ -54,7 +55,17 @@ export interface MorphingTabsProps extends NativeDiv {
   reorderable?: boolean;
   /** Names the tab list, e.g. "Project views". */
   "aria-label"?: string;
+  /** The words it writes itself, e.g. { close: (label) => `Fermer ${label}` }. */
+  labels?: Partial<MorphingTabsLabels>;
 }
+
+/** The words Morphing tabs writes itself. */
+export interface MorphingTabsLabels {
+  /** The hint on a tab's close button, e.g. (label) => `Close ${label}`. */
+  close: (label: string) => string;
+}
+
+const LABELS: MorphingTabsLabels = { close: (label) => `Close ${label}` };
 
 const DRAG_SLOP = 5;
 /** The design width of a tab, and the narrowest it may get before its label stops reading. */
@@ -77,7 +88,10 @@ interface Geometry {
   panelRadius: number;
 }
 
-/** The surface: the panel's top edge rising into the active tab with soft fillets either side. */
+/** Far below any panel: the outline shapes the top only, and the panel's own radius rounds its bottom corners. */
+const FAR = 9999;
+
+/** The surface's outline: the panel's top edge rising into the active tab with soft fillets either side. */
 export function morphingTabsPath(tabLeft: number, { width, tab, tabRadius, panelRadius }: Geometry): string {
   const panelLeft = INSET;
   const panelRight = width - INSET;
@@ -93,7 +107,7 @@ export function morphingTabsPath(tabLeft: number, { width, tab, tabRadius, panel
   const leftPanel = Math.min(panelRadius, leftJoin - panelLeft);
   const rightPanel = Math.min(panelRadius, panelRight - rightJoin);
   return [
-    `M${panelLeft} ${bottom + panelRadius}`,
+    `M${panelLeft} ${FAR}`,
     `V${bottom + leftPanel}`,
     `Q${panelLeft} ${bottom} ${panelLeft + leftPanel} ${bottom}`,
     `H${leftJoin}`,
@@ -106,7 +120,7 @@ export function morphingTabsPath(tabLeft: number, { width, tab, tabRadius, panel
     `C${right} ${bottom - rightDepth * 0.45} ${rightJoin - rightDepth * 0.55} ${bottom} ${rightJoin} ${bottom}`,
     `H${panelRight - rightPanel}`,
     `Q${panelRight} ${bottom} ${panelRight} ${bottom + rightPanel}`,
-    `V${bottom + panelRadius}`,
+    `V${FAR}`,
     "Z",
   ].join(" ");
 }
@@ -137,7 +151,9 @@ export function MorphingTabs({
   onClose,
   reorderable = true,
   "aria-label": label = "Tabs",
+  labels,
   className = "",
+  ref,
   ...rest
 }: MorphingTabsProps) {
   const uid = useId();
@@ -154,6 +170,8 @@ export function MorphingTabs({
   const activeId = active?.id ?? null;
 
   const root = useRef<HTMLDivElement>(null);
+
+  const rootRef = useMergedRefs(root, ref);
   const tabs = useRef(new Map<string, HTMLButtonElement>());
   const positions = useRef(new Map<string, MotionValue<number>>());
   const drag = useRef<Drag | null>(null);
@@ -235,9 +253,11 @@ export function MorphingTabs({
 
   const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, id: string) => {
     const at = order.indexOf(id);
-    if (event.altKey && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+    // Left and right follow the writing direction.
+    const key = logicalKey(event.key, isRtl(event.currentTarget));
+    if (event.altKey && (key === "ArrowLeft" || key === "ArrowRight")) {
       event.preventDefault();
-      const to = at + (event.key === "ArrowLeft" ? -1 : 1);
+      const to = at + (key === "ArrowLeft" ? -1 : 1);
       if (!reorderable || to < 0 || to >= order.length || byId.get(id)?.disabled) return;
       setOrder(moveItem(order, at, to));
       return;
@@ -247,7 +267,7 @@ export function MorphingTabs({
       close(id);
       return;
     }
-    const to = rovingIndex(event.key, at, order.length, (i) => !byId.get(order[i]!)?.disabled);
+    const to = rovingIndex(key, at, order.length, (i) => !byId.get(order[i]!)?.disabled);
     if (to < 0 || event.key === "ArrowUp" || event.key === "ArrowDown") return;
     event.preventDefault();
     select(order[to]!, true);
@@ -307,19 +327,8 @@ export function MorphingTabs({
   if (ordered.length === 0) return null;
 
   return (
-    <div {...rest} ref={root} className={`relative isolate min-w-0 overflow-hidden rounded-panel-lg bg-inset shadow-[inset_0_0_0_1px_var(--kiln-line-soft)] ${className}`}>
-      {geometry.width > INSET * 2 && active && (
-        <svg
-          aria-hidden="true"
-          focusable="false"
-          viewBox={`0 0 ${geometry.width} ${RAIL + geometry.panelRadius}`}
-          preserveAspectRatio="none"
-          className={`pointer-events-none absolute inset-x-0 top-0 w-full fill-panel ${draggingId === activeId ? "z-20" : "z-0"}`}
-          style={{ height: RAIL + geometry.panelRadius }}
-        >
-          <SurfacePath key={driverKind} left={driver} shape={shape} />
-        </svg>
-      )}
+    <div {...rest} ref={rootRef} className={`relative isolate min-w-0 overflow-hidden rounded-panel-lg bg-inset shadow-[inset_0_0_0_1px_var(--kiln-line-soft)] ${className}`}>
+      {active && <Surface key={driverKind} left={driver} shape={shape} lifted={draggingId === activeId} />}
       <div role="tablist" aria-label={label} aria-orientation="horizontal" className="relative z-30" style={{ height: RAIL }}>
         {ordered.map((item, index) => {
           const on = item.id === activeId;
@@ -370,9 +379,9 @@ export function MorphingTabs({
                     select(item.id);
                   }}
                   onKeyDown={(event) => onTabKeyDown(event, item.id)}
-                  className={`relative z-10 flex h-full w-full min-w-0 items-center gap-2 rounded-t-menu px-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal disabled:opacity-45 ${
+                  className={`relative z-10 flex h-full w-full min-w-0 items-center gap-2 rounded-t-menu px-3 text-start outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal disabled:opacity-45 ${
                     on ? "text-ink" : "pb-1.5 text-ink-muted enabled:hover:text-ink"
-                  } ${onClose ? "pr-9" : ""} ${on ? "" : "rounded-b-menu"}`}
+                  } ${onClose ? "pe-9" : ""} ${on ? "" : "rounded-b-menu"}`}
                 >
                   {item.icon && <span className="grid size-4 shrink-0 place-items-center [&_svg]:size-4">{item.icon}</span>}
                   <span className="min-w-0 truncate whitespace-nowrap text-body font-medium leading-5">{item.label}</span>
@@ -384,12 +393,12 @@ export function MorphingTabs({
                     data-close=""
                     tabIndex={-1}
                     aria-hidden="true"
-                    title={`Close ${item.label}`}
+                    title={(labels?.close ?? LABELS.close)(item.label)}
                     onClick={(event) => {
                       event.stopPropagation();
                       close(item.id);
                     }}
-                    className={`absolute right-2 z-20 grid size-7 place-items-center rounded-full text-ink-muted transition-colors hover:bg-ink/10 hover:text-ink ${on ? "top-1/2 -translate-y-1/2" : "top-[calc(50%-3px)] -translate-y-1/2"}`}
+                    className={`absolute end-2 z-20 grid size-7 place-items-center rounded-full text-ink-muted transition-colors hover:bg-ink/10 hover:text-ink ${on ? "top-1/2 -translate-y-1/2" : "top-[calc(50%-3px)] -translate-y-1/2"}`}
                   >
                     <X className="size-3.5" strokeWidth={1.75} />
                   </button>
@@ -403,7 +412,7 @@ export function MorphingTabs({
         id={`${uid}-panel`}
         role="tabpanel"
         aria-labelledby={active ? `${uid}-tab-${order.indexOf(active.id)}` : undefined}
-        className="relative z-20 mx-3 mb-3 min-h-40 overflow-hidden rounded-b-panel bg-panel text-ink"
+        className="relative z-20 mx-3 mb-3 min-h-40 overflow-hidden rounded-b-panel text-ink"
       >
         <AnimatePresence mode="popLayout" initial={false}>
           {active && (
@@ -424,9 +433,18 @@ export function MorphingTabs({
   );
 }
 
-function SurfacePath({ left, shape }: { left: MotionValue<number>; shape: Geometry }) {
-  const d = useTransform(left, (value) => morphingTabsPath(value, shape));
-  return <motion.path d={d} />;
+/**
+ * The open tab and the panel as one piece of the panel colour, cut to shape. One piece, not a shape laid over a box, so
+ * a see-through panel (Liquid Glass) is the same all over. Until the rail is measured, on the server too, it is the panel alone.
+ */
+function Surface({ left, shape, lifted }: { left: MotionValue<number>; shape: Geometry; lifted: boolean }) {
+  const measured = shape.width > INSET * 2;
+  const clipPath = useTransform(left, (value) => (measured ? `path("${morphingTabsPath(value, shape)}")` : "none"));
+  return (
+    <motion.div aria-hidden className={`pointer-events-none absolute inset-x-0 bottom-3 ${lifted ? "z-20" : "z-0"}`} style={{ clipPath, top: measured ? 0 : RAIL }}>
+      <div className="absolute inset-x-3 inset-y-0 rounded-b-panel bg-panel" />
+    </motion.div>
+  );
 }
 
 interface SpringTabProps {

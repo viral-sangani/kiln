@@ -2,10 +2,10 @@
 
 Porcelain theme · Effects · component · ported from UI Stacks (MIT)
 
-Shows content as skeleton bars in their real places while it is made, then wipes each piece in under a soft light.
+Holds generated content as skeleton bars in its real layout, then wipes each piece in; use it when an AI writes or refreshes a section.
 
 ```tsx
-import { ContentResolve } from "@kiln/ui/porcelain";
+import { ContentResolve } from "@kilnui/react/porcelain";
 ```
 
 Search words: loading reveal, skeleton, AI generating, shimmer, content placeholder, streaming reveal.
@@ -15,68 +15,45 @@ Search words: loading reveal, skeleton, AI generating, shimmer, content placehol
 ```tsx
 "use client";
 
-import { Button, ContentResolve, type ResolveOrder } from "@kiln/ui/porcelain";
+import { Button, ContentResolve } from "@kilnui/react/porcelain";
 import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 
-// ─── Content resolve ────────────────────────────────────────────────────────────────────────────
-const SUMMARIES = [
+/* Content resolve: an assistant writes tonight's sky summary; its pieces show as bars in their places, then resolve in. */
+const FORECASTS = [
   {
-    title: "Revenue up 12% on last week",
-    body: "Card payments drove most of the lift, led by the new annual plan. Refunds held steady at 0.8% of orders.",
-    tags: ["Payments", "Annual plan", "Refunds"],
+    title: "Clear from 21:00, best after the Moon sets",
+    body: "Cloud breaks up by nine and stays below 10% until dawn. The Moon sets at 22:40, so faint galaxies are worth waiting for.",
+    tags: ["Seeing 4 of 5", "Moonset 22:40", "Wind 8 km/h"],
   },
   {
-    title: "Signups are back above target",
-    body: "Trial starts rose to 1,140 after the pricing page change. Most new teams came from the docs and search.",
-    tags: ["Signups", "Pricing", "Search"],
+    title: "Patchy cloud, good gaps around midnight",
+    body: "A band of high cloud crosses before 23:00. Jupiter and the Moon will show through it; leave the Andromeda Galaxy for later.",
+    tags: ["Seeing 3 of 5", "Gaps at 23:30", "Dew likely"],
   },
-  {
-    title: "Support load fell by a fifth",
-    body: "Median first reply is down to 38 minutes. Billing questions dropped most after the invoice redesign.",
-    tags: ["Support", "Billing", "Invoices"],
-  },
-];
-
-// Each regenerate reveals the next summary in the next order, so all three can be compared.
-const ORDERS: { order: ResolveOrder; text: string }[] = [
-  { order: "flow", text: "in reading order" },
-  { order: "random", text: "in a random order" },
-  { order: "together", text: "all at once" },
 ];
 
 export default function ContentResolveDemo() {
   const [round, setRound] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState("Summary is up to date.");
-  const summary = SUMMARIES[round % SUMMARIES.length];
-  const order = ORDERS[round % ORDERS.length];
+  const [writing, setWriting] = useState(false);
+  const forecast = FORECASTS[round % FORECASTS.length]!;
 
-  // A pretend model call: the new summary is "written" for a moment, then resolves in.
+  // A stand-in for the model call: the new summary is written for a moment, then resolves in.
   useEffect(() => {
-    if (!loading) return;
-    const t = setTimeout(() => {
-      setLoading(false);
-      setStatus(`Revealing ${order.text}…`);
-    }, 1600);
-    return () => clearTimeout(t);
-  }, [loading, order.text]);
-
-  const regenerate = () => {
-    setRound((r) => r + 1);
-    setLoading(true);
-    setStatus("Writing a new summary…");
-  };
+    if (!writing) return;
+    const id = setTimeout(() => setWriting(false), 1400);
+    return () => clearTimeout(id);
+  }, [writing]);
 
   return (
-    <div className="flex w-full flex-col gap-3">
-      <ContentResolve loading={loading} order={order.order} onResolved={() => setStatus("Summary is up to date.")}>
+    <div className="flex w-full max-w-md flex-col gap-3">
+      <ContentResolve loading={writing} label="Writing tonight's summary">
         <article className="rounded-panel bg-panel p-5 shadow-resting">
-          <p className="text-caption leading-4 text-ink-muted">Weekly summary · Nov 30 – Dec 6</p>
-          <h3 className="mt-1 text-title-sm font-medium leading-6 tracking-[-0.01em] text-ink">{summary.title}</h3>
-          <p className="mt-2 text-body leading-5 text-ink-muted">{summary.body}</p>
+          <p className="text-caption leading-4 text-ink-muted">Tonight at Kestrel Ridge · updated 18:05</p>
+          <h3 className="mt-1 text-title-sm font-medium leading-6 tracking-[-0.01em] text-ink">{forecast.title}</h3>
+          <p className="mt-2 text-body leading-5 text-ink-muted">{forecast.body}</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
-            {summary.tags.map((tag) => (
+            {forecast.tags.map((tag) => (
               <span key={tag} className="rounded-chip bg-tint px-2.5 py-0.5 text-caption font-medium leading-4 text-ink-muted">
                 {tag}
               </span>
@@ -84,12 +61,19 @@ export default function ContentResolveDemo() {
           </div>
         </article>
       </ContentResolve>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button size="sm" variant="secondary" leadingIcon={<RefreshCw />} loading={loading} onClick={regenerate}>
-          Regenerate
-        </Button>
-        <p className="text-label leading-5 text-ink-muted">{status}</p>
-      </div>
+      <Button
+        size="sm"
+        variant="secondary"
+        className="self-start"
+        leadingIcon={<RefreshCw />}
+        loading={writing}
+        onClick={() => {
+          setRound((r) => r + 1);
+          setWriting(true);
+        }}
+      >
+        Check the forecast again
+      </Button>
     </div>
   );
 }
@@ -100,13 +84,13 @@ export default function ContentResolveDemo() {
 ### ContentResolve
 
 Shows any content being generated: while `loading`, each line of text, image and pill is a skeleton bar in its
-real place under a slow shimmer. When it turns false, a soft violet light sweeps across each bar and the real
+real place under a slow shimmer. When it turns false, a soft shadow sweeps across each bar and the real
 piece wipes in behind it, in reading order, all together or at random.
 
 `ContentResolve(props: ContentResolveProps)`. Defaults: `order = "flow"`, `speed = 1`, `seed = 7`, `label = "Generating"`, `className = ""`.
 
 ```ts
-export interface ContentResolveProps {
+export interface ContentResolveProps extends Omit<ComponentProps<"div">, "children"> {
   /**
    * True while the content is still being made: its text, images and pills show as skeleton bars in their real
    * places. Turning it false resolves the real content in, piece by piece, under a soft light. Turning it true
@@ -128,7 +112,6 @@ export interface ContentResolveProps {
   label?: string;
   /** Called once the last piece has resolved. */
   onResolved?: () => void;
-  className?: string;
 }
 ```
 
@@ -138,4 +121,4 @@ export interface ContentResolveProps {
 export type ResolveOrder = "flow" | "together" | "random";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/content-resolve.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/effects/content-resolve` in the playground.
+Live demo: https://kiln.sidemaxx.ing/effects/content-resolve. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/content-resolve.tsx`.

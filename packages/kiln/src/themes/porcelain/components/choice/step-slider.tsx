@@ -6,11 +6,14 @@
  */
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
 import { CircleHelp } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 import { springs } from "../../../../core/motion.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export interface StepSliderLevel {
   value: string;
@@ -18,11 +21,14 @@ export interface StepSliderLevel {
   label: string;
 }
 
-export interface StepSliderProps {
+export interface StepSliderProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
   /** The levels from low to high. The kit draws 3 or 5; 2 to 7 fit. A plain string is both value and label. */
   levels: (string | StepSliderLevel)[];
+  /** Controlled level. */
   value?: string;
+  /** Starting level when uncontrolled; a form reset goes back to it. Defaults to the first. */
   defaultValue?: string;
+  /** Called with the new level's value and its position from 0. */
   onValueChange?: (value: string, index: number) => void;
   /** The setting's name, top left. */
   label?: ReactNode;
@@ -35,13 +41,33 @@ export interface StepSliderProps {
   recommended?: string;
   /** The tag next to the level name on the recommended stop. */
   recommendedLabel?: string;
+  /** Greys the slider out and ignores input; a disabled slider posts nothing. */
   disabled?: boolean;
-  /** Posts the value with a form through a hidden input. */
+  /** Posts the level's value under this name. */
   name?: string;
+  /** The id of the form to post with, when the slider sits outside it. */
+  form?: string;
+  /** Class for the root. */
   className?: string;
-  /** Names the slider when there is no label. */
-  "aria-label"?: string;
+  /** The words it writes itself, to translate them, e.g. `{ level: "Stufe", moreInfo: "Mehr dazu" }`. */
+  labels?: Partial<StepSliderLabels>;
 }
+
+/** Every word Step slider writes itself, besides `recommendedLabel`. */
+export interface StepSliderLabels {
+  /** Names the slider with no label or `aria-label`: "Level". */
+  level: string;
+  /** The value read out at the recommended level; `{recommended}` is `recommendedLabel` in lower case: "{level}, {recommended}". */
+  recommendedValue: string;
+  /** Names the help icon after the label: "More info". */
+  moreInfo: string;
+}
+
+const DEFAULT_LABELS: StepSliderLabels = {
+  level: "Level",
+  recommendedValue: "{level}, {recommended}",
+  moreInfo: "More info",
+};
 
 const spring = springs.snap;
 const quick = { duration: 0.18, ease: [0.22, 1, 0.36, 1] } as const;
@@ -60,17 +86,26 @@ export function StepSlider({
   endLabel,
   recommended,
   recommendedLabel = "Recommended",
-  disabled = false,
+  disabled: disabledProp = false,
   name,
+  form,
   className = "",
   "aria-label": ariaLabel,
+  labels,
+  ref,
+  ...rest
 }: StepSliderProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const id = useId();
   const reduce = useReduceMotion();
   const items = levels.map((l) => (typeof l === "string" ? { value: l, label: l } : l));
   const n = items.length;
   const last = Math.max(1, n - 1);
   const [own, setOwn] = useState(defaultValue ?? items[0]?.value);
+  const root = useRef<HTMLDivElement>(null);
+  const disabled = useFieldsetDisabled(root) || disabledProp;
+  const setRoot = useMergedRefs(root, ref);
+  useFormReset(root, () => setOwn(defaultValue ?? items[0]?.value), form);
   const index = Math.max(0, items.findIndex((l) => l.value === (value ?? own)));
   const level = items[index];
   const rec = recommended === undefined ? -1 : items.findIndex((l) => l.value === recommended);
@@ -175,7 +210,7 @@ export function StepSlider({
   const hasEnds = startLabel !== undefined || endLabel !== undefined;
 
   return (
-    <div className={`flex w-full min-w-0 flex-col gap-2.5 ${className}`}>
+    <div {...rest} ref={setRoot} className={`flex w-full min-w-0 flex-col gap-2.5 ${className}`}>
       <div className="relative flex h-6 min-w-0 items-center gap-3">
         <div className="flex min-w-0 shrink items-center gap-0.5">
           {label && (
@@ -183,11 +218,11 @@ export function StepSlider({
               {label}
             </span>
           )}
-          {help && <Help text={help} reduce={reduce} faded={disabled} />}
+          {help && <Help text={help} reduce={reduce} faded={disabled} label={t.moreInfo} />}
         </div>
         {/* The readout repeats the slider's value text, so screen readers skip it. When the row is short it gives up
             space first: the tag wraps onto a second line that the 20 px box hides, so the label keeps its words. */}
-        <div aria-hidden className={`ml-auto flex h-5 min-w-0 shrink-[1000] flex-wrap content-start items-center justify-end overflow-hidden ${fade}`}>
+        <div aria-hidden className={`ms-auto flex h-5 min-w-0 shrink-[1000] flex-wrap content-start items-center justify-end overflow-hidden ${fade}`}>
           <span className="inline-grid justify-items-end">
             <AnimatePresence initial={false} custom={dir}>
               <motion.span
@@ -215,14 +250,15 @@ export function StepSlider({
                 transition={quick}
                 className="flex overflow-hidden"
               >
-                <span className="whitespace-nowrap pl-2 text-micro font-medium uppercase leading-4 tracking-[0.04em] text-ink-faint">{recommendedLabel}</span>
+                <span className="whitespace-nowrap ps-2 text-micro font-medium uppercase leading-4 tracking-[0.04em] text-ink-faint">{recommendedLabel}</span>
               </motion.span>
             )}
           </AnimatePresence>
         </div>
       </div>
 
-      <div className={`flex flex-col ${fade}`}>
+      {/* Left to right in every language, as Slider is. */}
+      <div dir="ltr" className={`flex flex-col ${fade}`}>
         <div
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -275,11 +311,11 @@ export function StepSlider({
               aria-valuemin={1}
               aria-valuemax={n}
               aria-valuenow={index + 1}
-              aria-valuetext={onRec ? `${level?.label}, ${recommendedLabel.toLowerCase()}` : level?.label}
+              aria-valuetext={onRec ? fillLabel(t.recommendedValue, { level: level?.label ?? "", recommended: recommendedLabel.toLowerCase() }) : level?.label}
               aria-orientation="horizontal"
               aria-disabled={disabled || undefined}
               aria-labelledby={label ? labelId : undefined}
-              aria-label={label ? undefined : (ariaLabel ?? "Level")}
+              aria-label={label ? undefined : (ariaLabel ?? t.level)}
               aria-describedby={hasEnds ? endsId : undefined}
               onKeyDown={onKeyDown}
               style={{ left }}
@@ -307,13 +343,13 @@ export function StepSlider({
           </div>
         )}
       </div>
-      {name && <input type="hidden" name={name} value={level?.value ?? ""} />}
+      <FormValue name={name} value={level?.value ?? null} form={form} disabled={disabled} />
     </div>
   );
 }
 
 /* The help icon after the label: its text shows on hover or focus and is always in the DOM for aria-describedby. */
-function Help({ text, reduce, faded }: { text: ReactNode; reduce: boolean; faded: boolean }) {
+function Help({ text, reduce, faded, label }: { text: ReactNode; reduce: boolean; faded: boolean; label: string }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   // Leaving the icon closes after a beat, so the pointer can cross the gap onto the tooltip and keep it open.
@@ -332,7 +368,7 @@ function Help({ text, reduce, faded }: { text: ReactNode; reduce: boolean; faded
     <>
       <button
         type="button"
-        aria-label="More info"
+        aria-label={label}
         aria-describedby={`${id}-tip`}
         onPointerEnter={enter}
         onPointerLeave={leave}
@@ -361,7 +397,7 @@ function Help({ text, reduce, faded }: { text: ReactNode; reduce: boolean; faded
             transition={spring}
             onPointerEnter={enter}
             onPointerLeave={leave}
-            className="absolute bottom-full left-0 z-20 mb-1.5 w-max max-w-[240px] origin-bottom-left rounded-control-sm bg-contrast px-2.5 py-1.5 text-caption leading-4 text-on-contrast shadow-resting"
+            className="absolute bottom-full start-0 z-20 mb-1.5 w-max max-w-[240px] origin-bottom-left rounded-control-sm rtl:origin-bottom-right bg-contrast px-2.5 py-1.5 text-caption leading-4 text-on-contrast shadow-resting"
           >
             {text}
           </motion.span>

@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · original Kiln work
 Sidebar with search, sections of links and the signed-in person; a breadcrumb header with actions; a content area that scrolls.
 
 ```tsx
-import { AppShell } from "@kiln/ui/porcelain/blocks";
+import { AppShell } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: layout, sidebar, navigation, dashboard shell, app frame, breadcrumbs, responsive drawer, admin layout.
@@ -15,8 +15,8 @@ Search words: layout, sidebar, navigation, dashboard shell, app frame, breadcrum
 ```tsx
 "use client";
 
-import { Button, IconButton } from "@kiln/ui/porcelain";
-import { AppShell, type AppShellNavSection } from "@kiln/ui/porcelain/blocks";
+import { Button, IconButton } from "@kilnui/react/porcelain";
+import { AppShell, type AppShellNavSection } from "@kilnui/react/porcelain/blocks";
 import { ChartColumn, Ellipsis, FolderKanban, House, Inbox, Settings, Share2, Users } from "lucide-react";
 import { useState } from "react";
 
@@ -107,7 +107,7 @@ export default function AppShellDemo() {
 `AppShell(props: AppShellProps)`. Defaults: `navLabel = "Main"`, `embedded = false`, `className = ""`.
 
 ```ts
-export interface AppShellProps {
+export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
   /** The product mark and name at the top of the sidebar. */
   brand?: ReactNode;
   nav: AppShellNavSection[];
@@ -127,8 +127,9 @@ export interface AppShellProps {
   navLabel?: string;
   /** Renders the content area as a plain div instead of <main>, for a preview inside another page. */
   embedded?: boolean;
+  /** The words it writes itself, e.g. `{ openMenu: "Menü öffnen", closeMenu: "Menü schließen" }`. See `AppShellLabels`. */
+  labels?: Partial<AppShellLabels>;
   children?: ReactNode;
-  className?: string;
 }
 ```
 
@@ -166,6 +167,20 @@ export interface AppShellSearch {
   /** The letter that focuses search with ⌘ or Ctrl. Off by default, so the shell doesn't take a shortcut your app uses. */
   shortcut?: string | false;
 }
+
+/** Every word App shell writes itself, for translation. */
+export interface AppShellLabels {
+  /** The narrow layout's button that opens the sidebar: "Open menu". */
+  openMenu: string;
+  /** The button that closes it: "Close menu". */
+  closeMenu: string;
+  /** The search field's placeholder when `search.placeholder` is not set: "Search". */
+  search: string;
+  /** The search field's own words: its clear button and what it announces. */
+  searchInput: Partial<SearchInputLabels>;
+  /** The breadcrumbs' own words: the “…” button's name. */
+  breadcrumbs: Partial<BreadcrumbsLabels>;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/app-shell.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/app-shell` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/app-shell. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/app-shell.tsx`.

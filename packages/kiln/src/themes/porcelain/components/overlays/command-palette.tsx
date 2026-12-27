@@ -31,6 +31,7 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useModal, useModalState, type ModalTrigger } from "../../../../core/modal.js";
 import { Kbd } from "../data-display/kbd.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export interface CommandPaletteItem {
   /** Unique across the palette, nested pages included. Recent stores it. */
@@ -88,9 +89,58 @@ export interface CommandPaletteProps {
   recentLabel?: string;
   /** Names the palette for screen readers. */
   "aria-label"?: string;
+  /** The other words it writes itself, e.g. { close: "Fermer", results: (n) => `${n} résultats` }. */
+  labels?: Partial<CommandPaletteLabels>;
   /** Classes for the panel. */
   className?: string;
 }
+
+/** The words Command palette writes itself, besides `placeholder`, `emptyMessage` and `recentLabel`. */
+export interface CommandPaletteLabels {
+  /** Names the button that empties the search. */
+  clear: string;
+  /** Names the close button. */
+  close: string;
+  /** The heading for items without a group, and the list's name at the top level. */
+  commands: string;
+  /** The search field's hint inside a page of commands, e.g. (page) => `Search ${page}`. */
+  searchIn: (page: string) => string;
+  /** Read out as the matches change, e.g. (n) => `${n} results`. */
+  results: (count: number) => string;
+  /** The heading when nothing matches the search; `{message}` is `emptyMessage`: "{message} for “{query}”". */
+  noMatchesFor: string;
+  /** Under that heading: "Try a different word, or clear the search." */
+  tryAgain: string;
+  /** The close button's key hint, where there is a keyboard: "Esc". */
+  escape: string;
+  // The key hints along the bottom
+  /** After the arrow keys: "to move". */
+  hintMove: string;
+  /** After Return: "to choose". */
+  hintChoose: string;
+  /** After Backspace, inside a page: "to go back". */
+  hintBack: string;
+  /** The Escape key: "esc". */
+  hintEscape: string;
+  /** After Escape: "to close". */
+  hintClose: string;
+}
+
+const LABELS: CommandPaletteLabels = {
+  clear: "Clear search",
+  close: "Close",
+  commands: "Commands",
+  searchIn: (page) => `Search ${page}`,
+  results: (count) => `${count} ${count === 1 ? "result" : "results"}`,
+  noMatchesFor: "{message} for “{query}”",
+  tryAgain: "Try a different word, or clear the search.",
+  escape: "Esc",
+  hintMove: "to move",
+  hintChoose: "to choose",
+  hintBack: "to go back",
+  hintEscape: "esc",
+  hintClose: "to close",
+};
 
 /* Search ranking, from Arc ----------------------------------------------------------------------------- */
 
@@ -208,6 +258,7 @@ export function CommandPalette({
   recentLimit = 5,
   recentLabel = "Recent",
   "aria-label": ariaLabel = "Command palette",
+  labels,
   className = "",
 }: CommandPaletteProps) {
   const modal = useModalState({ open: openProp, defaultOpen, onOpenChange, trigger });
@@ -257,6 +308,7 @@ export function CommandPalette({
                 recentLimit={recentLimit}
                 recentLabel={recentLabel}
                 ariaLabel={ariaLabel}
+                labels={{ ...LABELS, ...labels }}
                 className={className}
                 close={close}
                 returnFocus={modal.opener}
@@ -281,6 +333,7 @@ interface FrameProps {
   recentLimit: number;
   recentLabel: string;
   ariaLabel: string;
+  labels: CommandPaletteLabels;
   className: string;
   close: () => void;
   returnFocus: () => HTMLElement | null;
@@ -291,7 +344,7 @@ interface Group {
   rows: { item: CommandPaletteItem; index: number; ranges: Range[] }[];
 }
 
-function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeholder, emptyMessage, recentLimit, recentLabel, ariaLabel, className, close, returnFocus }: FrameProps) {
+function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeholder, emptyMessage, recentLimit, recentLabel, ariaLabel, labels, className, close, returnFocus }: FrameProps) {
   const present = useIsPresent();
   const reduce = useReduceMotion();
   const uid = useId();
@@ -325,13 +378,13 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
     if (recentItems.length) map.set(recentLabel, recentItems.map((item, order) => ({ item, score: 0, ranges: [], order })));
     for (const entry of rank(pageItems, query)) {
       if (listed.has(entry.item)) continue;
-      const group = entry.item.group ?? "Commands";
+      const group = entry.item.group ?? labels.commands;
       map.set(group, [...(map.get(group) ?? []), entry]);
     }
     const all: CommandPaletteItem[] = [];
     const out: Group[] = [...map.entries()].map(([label, entries]) => ({ label, rows: entries.map(({ item, ranges }) => ({ item, ranges, index: all.push(item) - 1 })) }));
     return { groups: out, flat: all };
-  }, [byId, page, pageItems, query, recent, recentLabel, recentLimit]);
+  }, [byId, page, pageItems, query, recent, recentLabel, recentLimit, labels.commands]);
 
   const firstEnabled = flat.findIndex((item) => !item.disabled);
   // An icon column only when some command brings an icon, so a list without them has no dead gap.
@@ -438,7 +491,7 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
   const enter = reduce ? fadeIn : { default: springs.glide, opacity: { duration: durations.fast, ease: easings.out } };
   const trimmed = query.trim();
   const listId = `${uid}-list`;
-  const searchLabel = page ? `Search ${page.label}` : placeholder;
+  const searchLabel = page ? labels.searchIn(page.label) : placeholder;
 
   return (
     <dialog
@@ -449,7 +502,7 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
       tabIndex={-1}
       data-closing={present ? undefined : ""}
       onKeyDown={modal.onKeyDown}
-      className={`fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-transparent data-[closing]:pointer-events-none ${dark ? "dark" : ""}`}
+      className={`fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible [container-type:size] border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-transparent data-[closing]:pointer-events-none ${dark ? "dark" : ""}`}
     >
       <motion.div
         aria-hidden
@@ -460,7 +513,7 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
         transition={fadeIn}
       />
       <div
-        className="absolute inset-0 flex items-start justify-center px-3 pt-[12dvh] sm:px-6"
+        className="absolute inset-0 flex items-start justify-center px-3 pt-[12cqh] sm:px-6"
         onPointerDown={(e) => (pressedBackdrop.current = e.target === e.currentTarget)}
         onClick={(e) => {
           if (pressedBackdrop.current && e.target === e.currentTarget) close();
@@ -472,14 +525,14 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={reduce ? { opacity: 0, transition: fadeOut } : { opacity: 0, y: 4, scale: 0.98, transition: fadeOut }}
           transition={enter}
-          className={`flex max-h-[76dvh] w-full max-w-xl origin-top flex-col overflow-hidden rounded-panel-lg bg-panel text-left text-body leading-5 text-ink shadow-floating dark:bg-float ${className}`}
+          className={`flex max-h-[76cqh] w-full max-w-xl origin-top flex-col overflow-hidden rounded-panel-lg bg-panel text-start text-body leading-5 text-ink shadow-floating dark:bg-float ${className}`}
         >
           <div className="flex min-h-14 shrink-0 items-center gap-2.5 border-b border-line-soft px-4">
             <Search aria-hidden size={18} strokeWidth={1.75} className="shrink-0 text-ink-muted" />
             {page && (
               <span className="inline-flex shrink-0 items-center gap-1 rounded-chip bg-tint px-2 py-0.5 text-label font-medium text-ink">
                 {page.label}
-                <ChevronRight aria-hidden size={14} className="text-ink-muted" />
+                <ChevronRight aria-hidden size={14} className="text-ink-muted rtl:-scale-x-100" />
               </span>
             )}
             <input
@@ -506,7 +559,7 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
             {query && (
               <button
                 type="button"
-                aria-label="Clear search"
+                aria-label={labels.clear}
                 onClick={() => {
                   reset();
                   inputRef.current?.focus();
@@ -518,15 +571,15 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
             )}
             <button
               type="button"
-              aria-label="Close"
+              aria-label={labels.close}
               onClick={close}
               // A key hint where there is a keyboard; on phones a word, so it never sits as a second X beside Clear.
-              className="grid h-7 min-w-7 shrink-0 place-items-center rounded-chip px-1.5 font-medium outline-none transition-colors hover:bg-tint hover:text-ink focus-visible:ring-2 focus-visible:ring-signal max-sm:-mr-1.5 max-sm:text-body max-sm:text-ink sm:border sm:border-line-soft sm:text-caption sm:text-ink-muted"
+              className="grid h-7 min-w-7 shrink-0 place-items-center rounded-chip px-1.5 font-medium outline-none transition-colors hover:bg-tint hover:text-ink focus-visible:ring-2 focus-visible:ring-signal max-sm:-me-1.5 max-sm:text-body max-sm:text-ink sm:border sm:border-line-soft sm:text-caption sm:text-ink-muted"
             >
               <span aria-hidden className="max-sm:hidden">
-                Esc
+                {labels.escape}
               </span>
-              <span className="sm:hidden">Close</span>
+              <span className="sm:hidden">{labels.close}</span>
             </button>
           </div>
           <motion.div className="min-h-0 overflow-hidden" initial={false} animate={{ height: listHeight }} transition={reduce ? { duration: 0 } : springs.glide}>
@@ -535,10 +588,10 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
               ref={listRef}
               id={listId}
               role="listbox"
-              aria-label={page ? page.label : "Commands"}
+              aria-label={page ? page.label : labels.commands}
               // Focus stays in the search field: a press on a command must not move it to the dialog.
               onMouseDown={(e) => e.preventDefault()}
-              className={`relative max-h-[min(22rem,calc(76dvh-7rem))] overflow-y-auto overscroll-contain ${flat.length ? "p-2" : ""}`}
+              className={`relative max-h-[min(22rem,calc(76cqh-7rem))] overflow-y-auto overscroll-contain ${flat.length ? "p-2" : ""}`}
             >
               <motion.span aria-hidden className="pointer-events-none absolute inset-x-2 top-0 rounded-control-sm bg-ink/[0.06]" style={{ y: highlightY, height: highlightHeight, opacity: highlightOpacity }} />
               {groups.map((group, g) => (
@@ -568,9 +621,9 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
                         </span>
                         {item.description && <span className="min-w-0 truncate text-caption text-ink-muted">{item.description}</span>}
                       </span>
-                      {item.items && <ChevronRight aria-hidden size={16} className="shrink-0 text-ink-muted" />}
+                      {item.items && <ChevronRight aria-hidden size={16} className="shrink-0 text-ink-muted rtl:-scale-x-100" />}
                       {item.shortcut && item.shortcut.length > 0 && (
-                        <span className="ml-auto flex shrink-0 gap-1 max-sm:hidden">
+                        <span className="ms-auto flex shrink-0 gap-1 max-sm:hidden">
                           {item.shortcut.map((k, n) => (
                             <Kbd key={`${k}-${n}`}>{k}</Kbd>
                           ))}
@@ -585,8 +638,8 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
             {flat.length === 0 && (
               <div className="grid justify-items-center gap-1 px-4 pb-8 pt-7 text-center">
                 <Search aria-hidden size={20} className="mb-1.5 text-ink-faint" />
-                <p className="max-w-full truncate text-body font-medium text-ink">{trimmed ? `${emptyMessage} for “${trimmed}”` : emptyMessage}</p>
-                {trimmed && <p className="text-caption text-ink-muted">Try a different word, or clear the search.</p>}
+                <p className="max-w-full truncate text-body font-medium text-ink">{trimmed ? fillLabel(labels.noMatchesFor, { message: emptyMessage, query: trimmed }) : emptyMessage}</p>
+                {trimmed && <p className="text-caption text-ink-muted">{labels.tryAgain}</p>}
               </div>
             )}
             </div>
@@ -595,25 +648,25 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
             <span className="inline-flex items-center gap-1.5">
               <Kbd>↑</Kbd>
               <Kbd>↓</Kbd>
-              to move
+              {labels.hintMove}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Kbd>↵</Kbd>
-              to choose
+              {labels.hintChoose}
             </span>
             {pages.length > 0 && (
               <span className="inline-flex items-center gap-1.5">
                 <Kbd>⌫</Kbd>
-                to go back
+                {labels.hintBack}
               </span>
             )}
-            <span className="ml-auto inline-flex items-center gap-1.5">
-              <Kbd>esc</Kbd>
-              to close
+            <span className="ms-auto inline-flex items-center gap-1.5">
+              <Kbd>{labels.hintEscape}</Kbd>
+              {labels.hintClose}
             </span>
           </div>
           <span role="status" aria-live="polite" className="sr-only">
-            {trimmed ? (flat.length ? `${flat.length} ${flat.length === 1 ? "result" : "results"}` : "No results") : ""}
+            {trimmed ? (flat.length ? labels.results(flat.length) : emptyMessage) : ""}
           </span>
         </motion.div>
       </div>

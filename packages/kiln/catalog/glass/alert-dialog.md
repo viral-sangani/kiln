@@ -5,7 +5,7 @@ Liquid Glass theme · Overlays · component · original Kiln work
 A confirmation that interrupts before a destructive or important action, with a spinner while it runs.
 
 ```tsx
-import { AlertDialog } from "@kiln/ui/glass";
+import { AlertDialog } from "@kilnui/react/glass";
 ```
 
 Search words: confirm dialog, are you sure, destructive confirmation, delete confirmation, alertdialog, confirm modal.
@@ -13,13 +13,11 @@ Search words: confirm dialog, are you sure, destructive confirmation, delete con
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button } from "@kiln/ui/glass";
+import { AlertDialog, Badge, Button } from "@kilnui/react/glass";
 import { useState } from "react";
-import { AlertDialog } from "@kiln/ui/glass";
-import { Badge } from "@kiln/ui/glass";
 import { LogOut, Monitor, Smartphone } from "lucide-react";
 
 /* Alert dialog: sign out of every other device. Confirming waits on the request, with a spinner on the button. */
@@ -83,8 +81,9 @@ export default function AlertDialogDemo() {
 `AlertDialog(props: AlertDialogProps)`. Defaults: `confirmLabel = "Confirm"`, `cancelLabel = "Cancel"`, `tone = "neutral"`, `defaultOpen = false`, `className = ""`.
 
 ```ts
-export interface AlertDialogProps {
-  /** The button that opens it, e.g. `<Button variant="destructive">Delete project</Button>`. Leave it out and drive `open` yourself. */
+/** Other props, such as `id`, `data-*` and handlers, go on the <dialog> element, as on Dialog. */
+export interface AlertDialogProps extends NativeDialog {
+  /** The button that opens it, e.g. `<Button variant="destructive">Delete collection</Button>`. Leave it out and drive `open` yourself. */
   trigger?: ModalTrigger;
   /** The question, which also names the dialog, e.g. "Delete this project?". */
   title: ReactNode;
@@ -109,6 +108,8 @@ export interface AlertDialogProps {
   defaultOpen?: boolean;
   /** Called with false when it closes (confirmed or cancelled), and with true when the trigger opens it. */
   onOpenChange?: (open: boolean) => void;
+  /** The <dialog> element (a full-viewport box). */
+  ref?: Ref<HTMLDialogElement>;
   /** Classes for the panel. */
   className?: string;
 }
@@ -120,4 +121,4 @@ export interface AlertDialogProps {
 export type AlertDialogTone = "neutral" | "danger";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/alert-dialog.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/overlays/alert-dialog` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/overlays/alert-dialog. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/alert-dialog.tsx`.

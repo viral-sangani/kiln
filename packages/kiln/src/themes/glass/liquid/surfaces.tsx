@@ -40,8 +40,13 @@ const GLASS_LOOKS: Record<SkinPart, ReadonlySet<string>> = {
 /** The floating surfaces: menus, popovers and dialogs. */
 const FLOATING: ReadonlySet<SkinPart> = new Set(["menu", "popover", "dialog"]);
 
-/** A control's glass: the tint covers 60% of the backdrop (Liquid Glass UI's button), --kiln-glass-clear-fill. */
-const CONTROL_TINT = 0.6;
+/**
+ * A control's glass. Dark: black over 60% of the backdrop, Liquid Glass UI's button. Light: white over 80%, so a
+ * secondary button over a dark photo reads as a light, enabled control and not a grey, disabled one
+ * (--kiln-glass-clear-fill, checked in both modes).
+ */
+const CONTROL_TINT = 0.8;
+const CONTROL_OPTICS: GlassOptics = { dark: { tint: 0.6 } };
 const CARD_TINT = 0.85;
 /**
  * Menus, popovers and dialogs: white over 90% in Light, as dense as their CSS look, so small labels, shortcuts and
@@ -120,7 +125,7 @@ export function GlassSurfaces({ children, disabled = false }: GlassSurfacesProps
             moved: off ? undefined : followGlass,
           };
         }
-        return { host, layer: <GlassLayer material="clear" tint={CONTROL_TINT} disabled={off} /> };
+        return { host, layer: <GlassLayer material="clear" tint={CONTROL_TINT} disabled={off} optics={CONTROL_OPTICS} /> };
       },
     }),
     [off],

@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
 Displays code with light syntax colour, line numbers, highlighted lines, language tabs and a copy button.
 
 ```tsx
-import { CodeBlock, tokenize } from "@kiln/ui/glass";
+import { CodeBlock } from "@kilnui/react/glass";
 ```
 
 Search words: code, syntax highlighting, snippet, pre, line numbers, copy code, language tabs.
@@ -13,10 +13,10 @@ Search words: code, syntax highlighting, snippet, pre, line numbers, copy code, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { CodeBlock, type CodeBlockTab } from "@kiln/ui/glass";
+import { CodeBlock, type CodeBlockTab } from "@kilnui/react/glass";
 import { useState } from "react";
 
 // ─── Code block ─────────────────────────────────────────────────────────────────────────────────
@@ -100,7 +100,7 @@ export default function CodeBlockDemo() {
 `CodeBlock(props: CodeBlockProps)`. Defaults: `code = ""`, `language = "ts"`, `lineNumbers = true`, `wrap = false`, `copyLabel = "Copy code"`, `copiedLabel = "Copied"`, `className = ""`.
 
 ```ts
-export interface CodeBlockProps {
+export interface CodeBlockProps extends Omit<ComponentProps<"div">, "children" | "onCopy"> {
   /** Language or file tabs. With one tab (or `code`), the header shows its label instead. */
   tabs?: CodeBlockTab[];
   /** A single snippet, when there are no tabs. */
@@ -120,9 +120,14 @@ export interface CodeBlockProps {
   wrap?: boolean;
   /** Scroll the code past this height, in px. */
   maxHeight?: number;
+  /** The copy button's name, e.g. "Copy command". */
   copyLabel?: string;
+  /** What the copy button says once it has copied. */
   copiedLabel?: string;
+  /** Called with the code after it is copied. */
   onCopy?: (code: string) => void;
+  /** The block's other words: the language switcher's name and the message when copying fails. */
+  labels?: Partial<CodeBlockLabels>;
   className?: string;
 }
 ```
@@ -131,6 +136,13 @@ export interface CodeBlockProps {
 
 ```ts
 function tokenize(code: string, language: CodeLanguage): Tok[][]
+
+/** The block's own words, in English. */
+const codeBlockLabels: CodeBlockLabels = {
+  language: "Language",
+  copyFailed: "Couldn't copy. Select the code to copy it.",
+  code: "{name} code",
+}
 ```
 
 ### Types
@@ -147,6 +159,16 @@ export interface CodeBlockTab {
   /** 1-based line numbers to highlight. */
   highlight?: number[];
 }
+
+/** Every word CodeBlock writes itself. `{name}` is filled in. */
+export interface CodeBlockLabels {
+  /** "Language": the tabs' name. */
+  language: string;
+  /** "Couldn't copy. Select the code to copy it.": announced when copying fails. */
+  copyFailed: string;
+  /** "{name} code": the code's name, from the tab's label or its language. */
+  code: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/code-block.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/code-block` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/code-block. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/code-block.tsx`.

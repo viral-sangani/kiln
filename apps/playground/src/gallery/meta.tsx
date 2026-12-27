@@ -1,39 +1,5 @@
-import {
-  Bot,
-  CalendarDays,
-  ChartLine,
-  Compass,
-  Layers,
-  LayoutTemplate,
-  Megaphone,
-  MessageSquare,
-  MousePointerClick,
-  Sparkles,
-  Table2,
-  TextCursorInput,
-  ToggleRight,
-  BellRing,
-  type LucideIcon,
-} from "lucide-react";
-import { CATEGORIES, type CategoryId, type Demo, type ThemeDemos } from "../demos";
-
-/** A glyph for each shared category, in the side navigation and on the overview. */
-export const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
-  actions: MousePointerClick,
-  "text-entry": TextCursorInput,
-  choice: ToggleRight,
-  "date-time": CalendarDays,
-  navigation: Compass,
-  overlays: Layers,
-  feedback: BellRing,
-  "data-display": Table2,
-  charts: ChartLine,
-  "ai-chat": MessageSquare,
-  "ai-agents": Bot,
-  marketing: Megaphone,
-  effects: Sparkles,
-  blocks: LayoutTemplate,
-};
+import { CATEGORIES, THEMES, type CategoryId, type Demo, type ThemeDemos } from "../demos";
+import { REPO } from "../install";
 
 /**
  * The demo each category shows on its overview card, and how far it is shrunk. A cover is laid out wider than the card
@@ -54,7 +20,7 @@ const COVERS: Record<CategoryId, { slug: string; scale: number }> = {
   "ai-agents": { slug: "tool-call", scale: 0.52 },
   marketing: { slug: "stats-band", scale: 0.45 },
   effects: { slug: "content-resolve", scale: 0.55 },
-  blocks: { slug: "sales-kpi-row", scale: 0.4 },
+  blocks: { slug: "kpi-row", scale: 0.4 },
 };
 
 export function coverOf(theme: ThemeDemos, category: CategoryId): { demo: Demo; scale: number } | null {
@@ -77,4 +43,15 @@ export function neighbours<T>(list: readonly T[], index: number): { previous?: T
 export function countLabel(category: CategoryId, count: number) {
   const noun = category === "blocks" ? "block" : "component";
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
+}
+
+/**
+ * A component's or block's source file on GitHub. A theme that wears Porcelain's components (the very same demos) has
+ * only a one-line re-export of its own, so this points at Porcelain's file, as the catalog does.
+ */
+export function sourceUrl(theme: ThemeDemos, demo: Demo): string {
+  const base = THEMES[0]!;
+  const owner = theme.id !== base.id && base.demos.includes(demo) ? base.id : theme.id;
+  const path = demo.category === "blocks" ? `blocks/${demo.slug}.tsx` : `components/${demo.category}/${demo.slug}.tsx`;
+  return `${REPO}/blob/main/packages/kiln/src/themes/${owner}/${path}`;
 }

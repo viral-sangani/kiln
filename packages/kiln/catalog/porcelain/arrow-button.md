@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from beUI (MIT)
 A large pill call to action whose knob of chevrons stretches across it on hover or focus.
 
 ```tsx
-import { ArrowButton } from "@kiln/ui/porcelain";
+import { ArrowButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: CTA, hero button, get started, expanding arrow, animated button, landing page button.
@@ -13,16 +13,22 @@ Search words: CTA, hero button, get started, expanding arrow, animated button, l
 ## Example
 
 ```tsx
-import { ArrowButton } from "@kiln/ui/porcelain";
+"use client";
+
+import { ArrowButton } from "@kilnui/react/porcelain";
 
 export default function ArrowButtonDemo() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-3">
-      <ArrowButton>Start building</ArrowButton>
-      <ArrowButton variant="secondary" size="md">
-        Book a demo
-      </ArrowButton>
-    </div>
+    <section className="flex w-full max-w-md flex-col items-center gap-4 text-center">
+      <h2 className="text-title font-medium text-ink">Dinner, decided in a minute</h2>
+      <p className="text-body text-ink-muted">Tell us what is in the fridge and we will suggest three recipes you can cook tonight.</p>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <ArrowButton>Find a recipe</ArrowButton>
+        <ArrowButton variant="secondary" size="md">
+          Browse the collection
+        </ArrowButton>
+      </div>
+    </section>
   );
 }
 ```
@@ -56,4 +62,4 @@ export type ArrowButtonVariant = "primary" | "secondary";
 export type ArrowButtonSize = "md" | "lg";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/arrow-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/arrow-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/arrow-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/arrow-button.tsx`.

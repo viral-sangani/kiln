@@ -5,7 +5,7 @@ Liquid Glass theme · Overlays · component · ported from beUI (MIT)
 A button that blooms into a grid of actions from its own centre, such as a Create menu.
 
 ```tsx
-import { BloomMenu } from "@kiln/ui/glass";
+import { BloomMenu } from "@kilnui/react/glass";
 ```
 
 Search words: create menu, grid menu, morphing menu, new item menu, quick add, launcher menu.
@@ -13,30 +13,31 @@ Search words: create menu, grid menu, morphing menu, new item menu, quick add, l
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { BloomMenu, type BloomMenuItem } from "@kiln/ui/glass";
-import { CalendarPlus, CheckSquare, Receipt, StickyNote, UserPlus, Vote } from "lucide-react";
+import { BloomMenu, type BloomMenuItem } from "@kilnui/react/glass";
+import { BookImage, FileText, Image, Landmark, Mail, ScanLine } from "lucide-react";
 
-/* Bloom menu: a Create button that blooms into a grid of things to make. Arrow keys move through the grid. */
-const CREATE_ITEMS: BloomMenuItem[] = [
-  { id: "note", label: "Note", icon: <StickyNote /> },
-  { id: "task", label: "Task", icon: <CheckSquare /> },
-  { id: "event", label: "Event", icon: <CalendarPlus /> },
-  { id: "contact", label: "Contact", icon: <UserPlus /> },
-  { id: "expense", label: "Expense", icon: <Receipt /> },
-  { id: "poll", label: "Poll", icon: <Vote /> },
+/* Bloom menu: an Add button in a photo archive that blooms into a grid of things to record. Arrow keys move through
+   the grid. */
+const ADD_ITEMS: BloomMenuItem[] = [
+  { id: "photograph", label: "Photograph", icon: <Image /> },
+  { id: "album", label: "Album", icon: <BookImage /> },
+  { id: "scan", label: "Scan batch", icon: <ScanLine /> },
+  { id: "letter", label: "Letter", icon: <Mail /> },
+  { id: "loan", label: "Loan", icon: <Landmark /> },
+  { id: "note", label: "Note", icon: <FileText /> },
 ];
 
 export default function BloomMenuDemo() {
-  const [made, setMade] = useState<string | null>(null);
+  const [added, setAdded] = useState<string | null>(null);
   return (
     <div className="flex min-h-80 w-full flex-col items-center justify-center gap-6">
-      <BloomMenu items={CREATE_ITEMS} onSelect={(item) => setMade(item.label)} />
+      <BloomMenu items={ADD_ITEMS} onSelect={(item) => setAdded(item.label)} />
       <p className="h-5 text-label text-ink-muted" aria-live="polite">
-        {made ? `New ${made.toLowerCase()} created` : ""}
+        {added ? `New ${added.toLowerCase()} record started` : ""}
       </p>
     </div>
   );
@@ -50,7 +51,7 @@ export default function BloomMenuDemo() {
 A button that blooms into a grid of actions, growing from its own centre, and folds back into the button when
 an action is picked.
 
-`BloomMenu(props: BloomMenuProps)`. Defaults: `label = "Create"`, `icon = <Plus />`, `columns = 3`, `defaultOpen = false`, `closeLabel = "Close menu"`, `className = ""`.
+`BloomMenu(props: BloomMenuProps)`. Defaults: `label = "Create"`, `icon = <Plus />`, `columns = 3`, `defaultOpen = false`, `className = ""`.
 
 ```ts
 export interface BloomMenuProps extends Omit<ComponentProps<"div">, "children" | "onSelect"> {
@@ -70,8 +71,8 @@ export interface BloomMenuProps extends Omit<ComponentProps<"div">, "children" |
   defaultOpen?: boolean;
   /** Called with true when the menu opens and false when it closes. */
   onOpenChange?: (open: boolean) => void;
-  /** Names the close button. Default "Close menu". */
-  closeLabel?: string;
+  /** The words it writes itself, e.g. { close: "Fermer le menu" }. */
+  labels?: Partial<BloomMenuLabels>;
 }
 ```
 
@@ -90,6 +91,12 @@ export interface BloomMenuItem {
   /** Runs when this item is picked, before the menu's `onSelect`. */
   onSelect?: () => void;
 }
+
+/** The words Bloom menu writes itself. */
+export interface BloomMenuLabels {
+  /** Names the button that folds the menu back. */
+  close: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/bloom-menu.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/overlays/bloom-menu` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/overlays/bloom-menu. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/bloom-menu.tsx`.

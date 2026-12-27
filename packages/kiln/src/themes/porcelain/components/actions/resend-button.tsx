@@ -11,6 +11,7 @@
 import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, LoaderCircle, RotateCw } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 import {
@@ -277,7 +278,7 @@ export function ResendButton({
         </span>
         {cooling && (
           <span id={descriptionId} hidden>
-            {waitLabel.replace("{time}", time)}
+            {fillLabel(waitLabel, { time })}
           </span>
         )}
       </motion.button>

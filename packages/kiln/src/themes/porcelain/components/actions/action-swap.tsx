@@ -15,9 +15,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type TargetAndTransition, type Transition, type Variants } from "motion/react";
 import { CircleAlert } from "lucide-react";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { splitLetters } from "../../../../core/letters.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
-import { assignRef, ButtonSpinner, isThenable, pressScaleFor, useGlyphs, useMorphWidth } from "../../../../core/buttons.js";
+import { ButtonSpinner, isThenable, pressScaleFor, useGlyphs, useMorphWidth } from "../../../../core/buttons.js";
 
 /** How one label turns into the next: "morph" keeps the letters two labels share and lifts the rest in; "blur" swaps
  *  the whole label through a soft blur; "roll" rolls it up through its own slot; "cascade" rolls it letter by letter. */
@@ -61,7 +63,7 @@ const fadeIn: TargetAndTransition = { opacity: 0 };
 const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: 0 } };
 const instant: Transition = { duration: durations.instant };
 
-const letters = (text: string) => [...text].map((char, i) => (
+const letters = (text: string) => splitLetters(text).map((char, i) => (
   <span key={i} className="inline-block whitespace-pre">
     {char}
   </span>
@@ -91,13 +93,13 @@ export function ActionSwapText({ text, effect = "morph", reserve, align = "start
         className={`relative inline-grid shrink-0 items-center whitespace-pre ${align === "center" ? "justify-items-center" : "justify-items-start"} ${kind === "roll" || kind === "cascade" ? "[clip-path:inset(0_-100vw)]" : ""}`}
       >
         {sizers.map((s) => (
-          <span key={s} className={`invisible col-start-1 row-start-1 ${kind === "morph" && s === text ? "hidden" : ""}`}>
+          <span key={s} dir="auto" className={`invisible col-start-1 row-start-1 ${kind === "morph" && s === text ? "hidden" : ""}`}>
             {kind === "cascade" ? letters(s) : s}
           </span>
         ))}
         {kind === "morph" ? (
           // The row is the current text: kept letters stay, new ones rise in, and leaving ones pop out of the flow.
-          <span className="relative col-start-1 row-start-1 inline-flex whitespace-pre">
+          <span dir="auto" className="relative col-start-1 row-start-1 inline-flex whitespace-pre">
             <AnimatePresence mode="popLayout" initial={false}>
               {glyphs.map((g) => (
                 <motion.span
@@ -118,12 +120,14 @@ export function ActionSwapText({ text, effect = "morph", reserve, align = "start
         ) : kind === "cascade" ? (
           <AnimatePresence initial={false}>
             <motion.span key={text} className={layer} initial="initial" animate="animate" exit="exit">
-              {[...text].map((char, i) => (
-                // Own states: a label that swaps away and straight back re-enters mid-exit, and only owned targets restore.
-                <motion.span key={i} className="inline-block whitespace-pre" custom={i * STAGGER} variants={LETTER} initial="initial" animate="animate" exit="exit">
-                  {char}
-                </motion.span>
-              ))}
+              <span dir="auto">
+                {splitLetters(text).map((char, i) => (
+                  // Own states: a label that swaps away and straight back re-enters mid-exit, and only owned targets restore.
+                  <motion.span key={i} className="inline-block whitespace-pre" custom={i * STAGGER} variants={LETTER} initial="initial" animate="animate" exit="exit">
+                    {char}
+                  </motion.span>
+                ))}
+              </span>
             </motion.span>
           </AnimatePresence>
         ) : (
@@ -180,6 +184,8 @@ export interface ActionSwapProps extends NativeButton {
   onAction?: (next: ActionSwapState, current: ActionSwapState) => void | PromiseLike<unknown>;
   /** Shown for a moment after `onAction` fails. */
   failureLabel?: string;
+  /** Spoken while `onAction` runs into a state with no `pendingLabel`. Default "Working". */
+  workingLabel?: string;
   /** How the label changes. */
   effect?: ActionSwapEffect;
   /** Primary fills with the contrast colour; Secondary is a raised white pill. A state's `tone` overrides it. */
@@ -240,6 +246,7 @@ export function ActionSwap({
   onValueChange,
   onAction,
   failureLabel = "Try again",
+  workingLabel = "Working",
   effect = "morph",
   variant = "primary",
   size = "md",
@@ -254,6 +261,7 @@ export function ActionSwap({
 }: ActionSwapProps) {
   const reduce = useReduceMotion();
   const own = useRef<HTMLButtonElement | null>(null);
+  const mergedRef = useMergedRefs(own, ref);
   const [internal, setInternal] = useState(defaultValue ?? states[0]?.id ?? "");
   const [phase, setPhase] = useState<Phase>(IDLE);
   const [spoken, setSpoken] = useState("");
@@ -292,7 +300,7 @@ export function ActionSwap({
       return;
     }
     setPhase({ kind: "working", target: to });
-    setSpoken(to.pendingLabel ?? "Working");
+    setSpoken(to.pendingLabel ?? workingLabel);
     const started = performance.now();
     const settle = (done: () => void) => window.setTimeout(() => run.current === id && done(), Math.max(0, MIN_WORKING - (performance.now() - started)));
     result.then(
@@ -350,10 +358,7 @@ export function ActionSwap({
     <>
       <motion.button
         {...rest}
-        ref={(node) => {
-          own.current = node;
-          assignRef(ref, node);
-        }}
+        ref={mergedRef}
         type={type}
         // Pinned, so the server and a reduced-motion client (which drops whileTap, and Motion's implicit tabindex) agree.
         tabIndex={rest.tabIndex ?? 0}

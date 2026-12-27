@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from beUI (MIT)
 A composable app sidebar that folds to an icon rail with tooltips (⌘B), has folding groups and a gliding highlight, and becomes a slide-over sheet on phones.
 
 ```tsx
-import { SidebarProvider, Sidebar, SidebarTrigger, SidebarRail, SidebarInset, SidebarHeader, SidebarContent, SidebarFooter, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, useSidebar } from "@kiln/ui/porcelain";
+import { SidebarProvider, Sidebar, SidebarTrigger, SidebarRail, SidebarInset, SidebarHeader, SidebarContent, SidebarFooter, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, useSidebar } from "@kilnui/react/porcelain";
 ```
 
 Search words: sidebar, side nav, app navigation, collapsible sidebar, nav drawer, shadcn sidebar, icon rail, off-canvas menu.
@@ -33,7 +33,7 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { ChartColumn, ChevronsUpDown, FolderKanban, House, Inbox, LifeBuoy, Plus, Users } from "lucide-react";
 import { useState } from "react";
 
@@ -393,4 +393,4 @@ export type SidebarVariant = "sidebar" | "floating" | "inset";
 export type SidebarCollapsible = "icon" | "offcanvas" | "none";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/sidebar.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/navigation/sidebar` in the playground.
+Live demo: https://kiln.sidemaxx.ing/navigation/sidebar. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/sidebar.tsx`.

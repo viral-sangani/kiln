@@ -30,6 +30,7 @@ import {
 } from "react";
 import { AnimatePresence, animate, motion, motionValue, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { fillLabel, isRtl, logicalKey } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -70,6 +71,8 @@ export interface CarouselProps extends NativeSection {
   autoplay?: boolean;
   /** The row of tabs and arrows under the slides. Keys, drags and swipes still work without it. */
   controls?: boolean;
+  /** Every word the carousel writes; `slide` fills in `{index}` and `{count}` unless `slideLabel` is given. */
+  labels?: Partial<CarouselLabels>;
   /** The <section>. */
   ref?: Ref<HTMLElement>;
 }
@@ -111,7 +114,40 @@ const MIN_SCALE = 0.55;
 /** Position springs settle well below a pixel. */
 const GLIDE = { ...springs.glide, restDelta: 0.0005, restSpeed: 0.01 };
 
-const defaultSlideLabel = (index: number, count: number) => `${index + 1} of ${count}`;
+/** Every word Carousel writes itself. `{index}` and `{count}` are filled in. */
+export interface CarouselLabels {
+  /** "Slides": the track's name. */
+  slides: string;
+  /** "{index} of {count}": a slide's name and its dot. */
+  slide: string;
+  /** "Choose a slide": the dots' group. */
+  chooseSlide: string;
+  /** "Previous slide" */
+  previous: string;
+  /** "Next slide" */
+  next: string;
+  /** "Start slide rotation" */
+  start: string;
+  /** "Pause slide rotation" */
+  pause: string;
+  /** "carousel": what screen readers call the whole. */
+  carousel: string;
+  /** "slide": what screen readers call one slide. */
+  slideRole: string;
+}
+
+/** The carousel's own words, in English. */
+export const carouselLabels: CarouselLabels = {
+  slides: "Slides",
+  slide: "{index} of {count}",
+  chooseSlide: "Choose a slide",
+  previous: "Previous slide",
+  next: "Next slide",
+  start: "Start slide rotation",
+  pause: "Pause slide rotation",
+  carousel: "carousel",
+  slideRole: "slide",
+};
 
 interface Cylinder {
   size: number;
@@ -167,7 +203,8 @@ export function Carousel({
   itemSize = 180,
   visibleSlides = 5,
   curve = "concave",
-  slideLabel = defaultSlideLabel,
+  slideLabel: slideLabelProp,
+  labels,
   interval,
   autoplay = false,
   controls = true,
@@ -181,6 +218,8 @@ export function Carousel({
 }: CarouselProps) {
   const slides = Children.toArray(children);
   const count = slides.length;
+  const text = { ...carouselLabels, ...labels };
+  const slideLabel = slideLabelProp ?? ((i: number, n: number) => fillLabel(text.slide, { index: i + 1, count: n }));
   const last = Math.max(0, count - 1);
   const cylinder = layout === "cylinder";
   const id = useId();
@@ -222,13 +261,15 @@ export function Carousel({
   const running = canRotate && playing && !hovered && !focusPaused && !dragging && inView && pageVisible;
 
   /** Pixels the pointer travels for one slide. */
-  const pxPerSlide = () => (cylinder ? geometry.gap / DRAG_SPEED : step.get());
+  const pxPerSlide = () => (cylinder ? geometry.gap / DRAG_SPEED : Math.abs(step.get()));
+  /** 1 when the next slide lies to the right, -1 in a right-to-left layout. Multiplies every sideways distance. */
+  const way = () => (isRtl(rootRef.current) ? -1 : 1);
   const ready = () => count > 1 && pxPerSlide() > 0;
   /** The row resists past its ends; the cylinder has none. */
   const band = (raw: number) => {
     if (cylinder) return raw;
     const size = viewportWidth.current || 1;
-    const px = step.get() || 1;
+    const px = pxPerSlide() || 1;
     if (raw < 0) return -rubberBand(-raw * px, size) / px;
     if (raw > last) return last + rubberBand((raw - last) * px, size) / px;
     return raw;
@@ -236,7 +277,7 @@ export function Carousel({
   const unband = (shown: number) => {
     if (cylinder) return shown;
     const size = viewportWidth.current || 1;
-    const px = step.get() || 1;
+    const px = pxPerSlide() || 1;
     if (shown < 0) return -rubberBandInverse(-shown * px, size) / px;
     if (shown > last) return last + rubberBandInverse((shown - last) * px, size) / px;
     return shown;
@@ -369,7 +410,7 @@ export function Carousel({
       travel.current = null;
       state.raw = unband(position.get());
     }
-    state.raw += (event.deltaX * (event.deltaMode === 1 ? 16 : 1)) / pxPerSlide();
+    state.raw += (way() * event.deltaX * (event.deltaMode === 1 ? 16 : 1)) / pxPerSlide();
     position.set(band(state.raw));
     window.clearTimeout(state.timer);
     state.timer = window.setTimeout(() => {
@@ -443,7 +484,7 @@ export function Carousel({
       setDragging(true);
     }
     if (current.locked !== "x") return;
-    position.set(band(current.origin - (event.clientX - current.startX) / pxPerSlide()));
+    position.set(band(current.origin - (way() * (event.clientX - current.startX)) / pxPerSlide()));
     pushSample(current.samples, { t: event.timeStamp, x: event.clientX, y: event.clientY });
   }
 
@@ -454,7 +495,7 @@ export function Carousel({
     if (current.locked === "x") {
       swallowClick.current = true;
       setDragging(false);
-      const px = cancelled ? 0 : releaseVelocity(current.samples, event.timeStamp).x;
+      const px = cancelled ? 0 : way() * releaseVelocity(current.samples, event.timeStamp).x;
       const speed = -px / pxPerSlide();
       const pos = position.get();
       if (cylinder) {
@@ -492,7 +533,7 @@ export function Carousel({
     if (node.closest("input, textarea, select, [contenteditable]")) return;
     let next: number | null = null;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-      const by = event.key === "ArrowRight" ? 1 : -1;
+      const by = logicalKey(event.key, isRtl(rootRef.current)) === "ArrowRight" ? 1 : -1;
       if (cylinder) land(target.current + by);
       else goTo(clamp(target.current + by, 0, last));
       next = indexAt(target.current);
@@ -536,7 +577,7 @@ export function Carousel({
   const slideProps = (i: number) => ({
     id: `${id}-slide-${i}`,
     role: tabs ? "tabpanel" : "group",
-    "aria-roledescription": "slide",
+    "aria-roledescription": text.slideRole,
     "aria-label": slideLabel(i, count),
     inert: i !== index,
   });
@@ -546,7 +587,7 @@ export function Carousel({
     <section
       {...rest}
       ref={setRoot}
-      aria-roledescription="carousel"
+      aria-roledescription={text.carousel}
       aria-label={label}
       data-layout={layout}
       style={rootStyle}
@@ -560,12 +601,12 @@ export function Carousel({
         onBlur?.(event);
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusPaused(false);
       }}
-      className={`@container grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-4 ${className}`}
+      className={`@container grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-4 [--carousel-way:1] rtl:[--carousel-way:-1] ${className}`}
     >
       <div
         ref={viewportRef}
         role="group"
-        aria-label="Slides"
+        aria-label={text.slides}
         tabIndex={0}
         data-dragging={dragging || undefined}
         onPointerDown={onPointerDown}
@@ -601,7 +642,7 @@ export function Carousel({
           <motion.div
             ref={trackRef}
             style={{ x }}
-            className={`flex gap-4 ${edgePad} [&:not([data-measured])]:translate-x-[calc(var(--carousel-start)*-1*(var(--carousel-slide)+1rem))]`}
+            className={`flex gap-4 ${edgePad} [&:not([data-measured])]:translate-x-[calc(var(--carousel-way)*var(--carousel-start)*-1*(var(--carousel-slide)+1rem))]`}
           >
             {slides.map((slide, i) => (
               <RowSlide key={isValidElement(slide) && slide.key != null ? slide.key : i} index={i} position={position} {...slideProps(i)}>
@@ -614,7 +655,7 @@ export function Carousel({
       {tabs && (
         <div className={`flex min-w-0 items-center gap-2 @max-[340px]:gap-1 ${cylinder ? "justify-center" : edgePad}`}>
           {canRotate && (
-            <IconButton ref={playRef} variant="outline" size="sm" aria-label={playing ? "Pause slide rotation" : "Start slide rotation"} onClick={toggleRotation}>
+            <IconButton ref={playRef} variant="outline" size="sm" aria-label={playing ? text.pause : text.start} onClick={toggleRotation}>
               <span className="grid size-4 place-items-center [&_svg]:!size-[15px]">
                 <AnimatePresence initial={false}>
                   <motion.span
@@ -631,7 +672,7 @@ export function Carousel({
               </span>
             </IconButton>
           )}
-          <div role="tablist" aria-label="Choose a slide" className="flex min-w-0 flex-wrap items-center">
+          <div role="tablist" aria-label={text.chooseSlide} className="flex min-w-0 flex-wrap items-center">
             {slides.map((_, i) => (
               <CarouselDot
                 key={i}
@@ -650,26 +691,26 @@ export function Carousel({
               />
             ))}
           </div>
-          <div className={`flex shrink-0 gap-2 @max-[340px]:gap-1 ${cylinder ? "" : "ml-auto"}`}>
+          <div className={`flex shrink-0 gap-2 @max-[340px]:gap-1 ${cylinder ? "" : "ms-auto"}`}>
             <IconButton
               variant="outline"
               size="sm"
-              aria-label="Previous slide"
+              aria-label={text.previous}
               aria-disabled={!cylinder && index === 0 ? true : undefined}
               onClick={() => (cylinder ? land(target.current - 1) : target.current > 0 && goTo(target.current - 1))}
               className="aria-disabled:cursor-default aria-disabled:opacity-45"
             >
-              <ChevronLeft strokeWidth={1.75} aria-hidden />
+              <ChevronLeft strokeWidth={1.75} aria-hidden className="rtl:-scale-x-100" />
             </IconButton>
             <IconButton
               variant="outline"
               size="sm"
-              aria-label="Next slide"
+              aria-label={text.next}
               aria-disabled={!cylinder && index === last ? true : undefined}
               onClick={() => (cylinder ? land(target.current + 1) : target.current < last && goTo(target.current + 1))}
               className="aria-disabled:cursor-default aria-disabled:opacity-45"
             >
-              <ChevronRight strokeWidth={1.75} aria-hidden />
+              <ChevronRight strokeWidth={1.75} aria-hidden className="rtl:-scale-x-100" />
             </IconButton>
           </div>
         </div>
@@ -729,10 +770,12 @@ function CylinderSlide({ index, count, position, geometry: g, children, ...rest 
     return g.convex ? -valley : valley;
   });
   const visibility = useTransform(() => (Math.abs(x.get()) > g.half + g.size ? "hidden" : "visible"));
+  // In CSS, so the server draws a right-to-left page the right way round too.
+  const place = useTransform(x, (value) => `calc(var(--carousel-way) * ${value}px)`);
   return (
     <motion.div
       {...rest}
-      style={{ x, y, scale, visibility, width: g.size, height: g.size, marginLeft: -g.size / 2, marginTop: -g.size / 2 }}
+      style={{ x: place, y, scale, visibility, width: g.size, height: g.size, marginLeft: -g.size / 2, marginTop: -g.size / 2 }}
       className="absolute left-1/2 top-1/2"
     >
       {children}
@@ -784,7 +827,7 @@ function CarouselDot({
     >
       <motion.span aria-hidden style={{ width }} className="relative block h-1.5 overflow-hidden rounded-full bg-rail-strong transition-colors duration-150 group-hover/dot:bg-ink-faint">
         <motion.span style={{ opacity: emphasis }} className="absolute inset-0 bg-ink" />
-        <motion.span style={{ scaleX: drain }} className="absolute inset-0 origin-right bg-rail-strong" />
+        <motion.span style={{ scaleX: drain }} className="absolute inset-0 origin-right bg-rail-strong rtl:origin-left" />
       </motion.span>
     </button>
   );

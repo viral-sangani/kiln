@@ -13,11 +13,12 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type RefObject } from "react";
 import { AnimatePresence, LayoutGroup, animate, motion, useMotionValue, type AnimationPlaybackControls, type Transition } from "motion/react";
 import { SmilePlus, X } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { socialToggleReaction } from "../../../../core/social.js";
-import { MicroActionsRoll, microActionsFormatCount } from "../../../../core/micro-actions.js";
+import { MicroActionsRoll } from "../../../../core/micro-actions.js";
 import { REACTION_PICKER_OPTIONS, ReactionPickerGlyph, ReactionPickerTray, type ReactionPickerOption } from "./reaction-picker.js";
 
 /** One reaction under a post: which option, how many people chose it, and whether the viewer is one of them. */
@@ -51,15 +52,37 @@ export interface ReactionsProps extends Omit<ComponentProps<"div">, "defaultValu
   /** 28 px pills for dense rows such as comments, or 32 px. */
   size?: ReactionsSize;
   /** Where the picker opens; it flips when there is no room. */
-  placement?: "top" | "bottom";
-  /** Names the bar, e.g. "Reactions to this update". */
+  side?: "top" | "bottom";
+  /** Names the bar, e.g. "Reactions to the rye loaf". Default `labels.group`. */
   "aria-label"?: string;
-  /** Names the add button, e.g. "Add reaction". */
-  addLabel?: string;
+  /** Formats the counts, e.g. "de-DE" for 1.284 (default "en-US"). */
+  locale?: string;
+  /** Replace any built-in word, e.g. for another language. */
+  labels?: Partial<ReactionsLabels>;
 }
 
+/** Every word the bar reads out. `{reaction}` and `{count}` are filled in. */
+export const reactionsLabels = {
+  /** Names the bar. */
+  group: "Reactions",
+  /** Names the add button. */
+  add: "Add reaction",
+  /** Names a pill. */
+  pillOne: "{reaction}, {count} reaction",
+  pillOther: "{reaction}, {count} reactions",
+  /** Added to a pill's name when the viewer is among them. */
+  yours: ", including yours",
+  /** Read out after a press. */
+  addedOne: "Added {reaction}. {count} reaction.",
+  addedOther: "Added {reaction}. {count} reactions.",
+  removedOne: "Removed {reaction}. {count} reaction.",
+  removedOther: "Removed {reaction}. {count} reactions.",
+  removedAll: "Removed {reaction}.",
+};
+
+export type ReactionsLabels = typeof reactionsLabels;
+
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
-const noun = (n: number) => (n === 1 ? "reaction" : "reactions");
 
 /** Follows the natural size of `content` on one axis: after `key` changes the size springs to it; any other resize
  *  (a late font, a reflow) jumps, so nothing wobbles on load. */
@@ -141,13 +164,17 @@ export function Reactions({
   defaultValue = [],
   onValueChange,
   size = "md",
-  placement = "top",
-  "aria-label": ariaLabel = "Reactions",
-  addLabel = "Add reaction",
+  side = "top",
+  "aria-label": ariaLabel,
+  locale = "en-US",
+  labels,
   className = "",
   style,
   ...rest
 }: ReactionsProps) {
+  const text = { ...reactionsLabels, ...labels };
+  const name = ariaLabel ?? text.group;
+  const formatCount = (n: number) => new Intl.NumberFormat(locale).format(n);
   const reduce = useReduceMotion();
   const [list, setList] = useControllableState(value, defaultValue);
   const [pops, setPops] = useState<Record<string, number>>({});
@@ -185,7 +212,8 @@ export function Reactions({
     }
     if (reacted) setPops((was) => ({ ...was, [id]: (was[id] ?? 0) + 1 }));
     setList(next);
-    const line = reacted ? `Added ${option.label}. ${count} ${noun(count)}.` : count ? `Removed ${option.label}. ${count} ${noun(count)}.` : `Removed ${option.label}.`;
+    const values = { reaction: option.label, count: formatCount(count) };
+    const line = fillLabel(reacted ? (count === 1 ? text.addedOne : text.addedOther) : !count ? text.removedAll : count === 1 ? text.removedOne : text.removedOther, values);
     // A trailing space tells the same line apart, so it is read again.
     setSaid((was) => line + (was.endsWith(" ") ? "" : " "));
     onValueChange?.(next, { id, reacted });
@@ -193,7 +221,7 @@ export function Reactions({
 
   return (
     <motion.div {...rest} className={`relative min-w-0 ${className}`} style={{ ...style, height }}>
-      <div ref={bar} role="group" aria-label={ariaLabel} className={`relative flex flex-wrap items-center ${sm ? "gap-1" : "gap-1.5"}`}>
+      <div ref={bar} role="group" aria-label={name} className={`relative flex flex-wrap items-center ${sm ? "gap-1" : "gap-1.5"}`}>
         <LayoutGroup>
           <AnimatePresence mode="popLayout" initial={false}>
             {shown.map((reaction) => {
@@ -205,7 +233,7 @@ export function Reactions({
                   type="button"
                   data-reaction={reaction.id}
                   aria-pressed={reaction.reacted}
-                  aria-label={`${option.label}, ${reaction.count} ${noun(reaction.count)}${reaction.reacted ? ", including yours" : ""}`}
+                  aria-label={fillLabel(reaction.count === 1 ? text.pillOne : text.pillOther, { reaction: option.label, count: formatCount(reaction.count) }) + (reaction.reacted ? text.yours : "")}
                   onClick={() => toggle(reaction.id)}
                   initial={reduce ? { opacity: 0 } : PILL_IN}
                   animate={REST}
@@ -213,7 +241,7 @@ export function Reactions({
                   whileTap={reduce ? undefined : { scale: 0.96 }}
                   transition={reduce ? { duration: durations.fast, layout: { duration: 0 } } : { layout: springs.glide, scale: springs.snap, opacity: { duration: durations.fast } }}
                   className={`relative inline-flex shrink-0 select-none items-center rounded-full font-medium tabular-nums transition-[background-color,color,box-shadow] duration-150 ${focusRing} ${
-                    sm ? "h-7 gap-1 pl-1.5 pr-2 text-caption" : "h-8 gap-1.5 pl-2 pr-2.5 text-label"
+                    sm ? "h-7 gap-1 ps-1.5 pe-2 text-caption" : "h-8 gap-1.5 ps-2 pe-2.5 text-label"
                   } ${
                     reaction.reacted
                       ? "bg-signal-wash text-signal-ink ring-1 ring-inset ring-signal/40 hover:ring-signal/70 [&_svg]:fill-signal/20"
@@ -221,7 +249,7 @@ export function Reactions({
                   }`}
                 >
                   <KickGlyph option={option} pop={pops[reaction.id] ?? 0} reduce={reduce} size={16} />
-                  <MicroActionsRoll text={microActionsFormatCount(reaction.count)} align="end" reduce={reduce} />
+                  <MicroActionsRoll text={formatCount(reaction.count)} align="end" reduce={reduce} />
                 </motion.button>
               );
             })}
@@ -232,13 +260,13 @@ export function Reactions({
             layout="position"
             transition={reduce ? { layout: { duration: 0 } } : { layout: springs.glide }}
             type="button"
-            aria-label={addLabel}
+            aria-label={text.add}
             aria-expanded={open}
             aria-controls={open ? trayId : undefined}
             data-state={open ? "open" : "closed"}
             onClick={() => setOpen(!open)}
             onKeyDown={(event) => {
-              if (event.key !== (placement === "top" ? "ArrowUp" : "ArrowDown") || open) return;
+              if (event.key !== (side === "top" ? "ArrowUp" : "ArrowDown") || open) return;
               event.preventDefault();
               setOpen(true);
             }}
@@ -270,8 +298,8 @@ export function Reactions({
         anchor={add}
         options={options}
         isChosen={(id) => shown.some((reaction) => reaction.id === id && reaction.reacted)}
-        placement={placement}
-        label={ariaLabel}
+        side={side}
+        label={name}
         onPick={(option) => {
           setOpen(false);
           add.current?.focus({ preventScroll: true });

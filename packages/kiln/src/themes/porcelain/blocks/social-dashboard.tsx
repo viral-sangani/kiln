@@ -16,10 +16,11 @@ import { CalendarClock, CalendarDays, ChevronDown } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../core/state.js";
 import { formatDayRange } from "../../../core/dates.js";
+import { fillLabel, isRtl, logicalKey } from "../../../core/controls.js";
 import { addDays, startOfDay, useNow } from "../../../core/panelo-blocks.js";
 import { WORLD_GRID, WORLD_ROWS, gaugeBand, gaugeSegments, heatLevel, peakCell, worldDotsPath, worldPlace } from "../../../core/stats-pages.js";
 import { Button } from "../components/actions/button.js";
-import { DonutChart } from "../components/charts/donut-chart.js";
+import { PieChart } from "../components/charts/pie-chart.js";
 import { LineChart } from "../components/charts/line-chart.js";
 import { FilterChips } from "../components/choice/filter-chips.js";
 import { Select } from "../components/choice/select.js";
@@ -134,6 +135,156 @@ export interface SocialDashboardPeriod {
   days?: number;
 }
 
+/** Every word the dashboard writes itself, for translation. `{name}` slots are filled in. */
+export interface SocialDashboardLabels {
+  // Header
+  /** Names the period menu and its group, "Period". */
+  period: string;
+  /** The period button's name before the dates are known, "Period: {period}". */
+  periodIs: string;
+  /** The period button's name with its dates, "Period: {period}, {dates}". */
+  periodWithDates: string;
+  /** The schedule button, "Post schedule". */
+  postSchedule: string;
+  /** The schedule popover's title, "Up next". */
+  upNext: string;
+  /** "Nothing scheduled." */
+  nothingScheduled: string;
+  /** The popover's close button, "Close". */
+  close: string;
+  // Overview
+  /** "Overview". */
+  overview: string;
+  /** Names the Overview's measure picker, "Overview measure". */
+  overviewMeasure: string;
+  /** The gauge's spoken summary, "{total} of {goal} {noun} today: {channels}."; `{channels}` lists `channelValue` with commas. */
+  gaugeSummary: string;
+  /** One channel in the summary, "{name} {value}". */
+  channelValue: string;
+  /** The gauge without goals, "No goal". */
+  noGoal: string;
+  /** Under the figure while a channel is picked, "from {name}". */
+  fromChannel: string;
+  /** Under the figure, "of {goal} {noun}". */
+  ofGoal: string;
+  /** "Your social platforms". */
+  yourPlatforms: string;
+  /** A channel tile's name, "{name}: {followers} followers, {value} {noun} today". */
+  channelSummary: string;
+  /** "Followers". */
+  followers: string;
+  /** "Comments". */
+  comments: string;
+  /** "Likes". */
+  likes: string;
+  /** "Shares". */
+  shares: string;
+  // Most active time
+  /** "Most active time". */
+  mostActive: string;
+  /** The card's line, "Peak: {day}, {slot}". */
+  peak: string;
+  /** Names the measure picker, "Activity measure". */
+  activityMeasure: string;
+  /** Names the channel chips, "Channels". */
+  channels: string;
+  /** Names the grid, "{measure} by day and time". */
+  byDayAndTime: string;
+  /** The measure when there is none, "Activity". */
+  activity: string;
+  /** The grid's name with how to use it, "{label}. Use the arrow keys to read each slot." */
+  gridHint: string;
+  /** One slot, read aloud and in the tooltip, "{day}, {slot}: {value} {noun}". */
+  slotValue: string;
+  /** An empty grid, "No activity yet". */
+  noActivity: string;
+  // Audience growth
+  /** "Audience growth and engagement". */
+  growth: string;
+  /** Names the granularity picker, "Granularity". */
+  granularity: string;
+  /** "Total followers". */
+  totalFollowers: string;
+  /** A channel's share as read aloud, "{share} of followers". */
+  ofFollowers: string;
+  /** Names the chart, given the granularity's label, e.g. "Engagement per channel, monthly". */
+  engagementChart: (granularity: string) => string;
+  /** The chart's category name in its table, given the granularity, e.g. "Week" for a weekly one. */
+  chartCategory: (trend: SocialDashboardTrend) => string;
+  /** The category name with no granularity, "Period". */
+  chartPeriod: string;
+  // Age and country
+  /** "Audience by age". */
+  audienceByAge: string;
+  /** Names the age picker, "Age breakdown". */
+  ageBreakdown: string;
+  /** "No age data yet". */
+  noAgeData: string;
+  /** "Growth by country". */
+  growthByCountry: string;
+  /** Names the measure picker, "Country measure". */
+  countryMeasure: string;
+  /** Names the country chips, "Top countries". */
+  topCountries: string;
+  /** The map's spoken summary, "{measure} by country: {countries}."; `{countries}` lists `countryValue` with commas. */
+  countrySummary: string;
+  /** One country in the summary, "{name} {share}". */
+  countryValue: string;
+  /** The measure when there is none, "Share". */
+  share: string;
+  /** A country chip's name, "{name}: {share}". */
+  countryShare: string;
+}
+
+const DEFAULT_LABELS: SocialDashboardLabels = {
+  period: "Period",
+  periodIs: "Period: {period}",
+  periodWithDates: "Period: {period}, {dates}",
+  postSchedule: "Post schedule",
+  upNext: "Up next",
+  nothingScheduled: "Nothing scheduled.",
+  close: "Close",
+  overview: "Overview",
+  overviewMeasure: "Overview measure",
+  gaugeSummary: "{total} of {goal} {noun} today: {channels}.",
+  channelValue: "{name} {value}",
+  noGoal: "No goal",
+  fromChannel: "from {name}",
+  ofGoal: "of {goal} {noun}",
+  yourPlatforms: "Your social platforms",
+  channelSummary: "{name}: {followers} followers, {value} {noun} today",
+  followers: "Followers",
+  comments: "Comments",
+  likes: "Likes",
+  shares: "Shares",
+  mostActive: "Most active time",
+  peak: "Peak: {day}, {slot}",
+  activityMeasure: "Activity measure",
+  channels: "Channels",
+  byDayAndTime: "{measure} by day and time",
+  activity: "Activity",
+  gridHint: "{label}. Use the arrow keys to read each slot.",
+  slotValue: "{day}, {slot}: {value} {noun}",
+  noActivity: "No activity yet",
+  growth: "Audience growth and engagement",
+  granularity: "Granularity",
+  totalFollowers: "Total followers",
+  ofFollowers: "{share} of followers",
+  engagementChart: (granularity) => `Engagement per channel, ${granularity.toLowerCase()}`,
+  chartCategory: (trend) => (trend.label === "Weekly" ? "Week" : "Period"),
+  chartPeriod: "Period",
+  audienceByAge: "Audience by age",
+  ageBreakdown: "Age breakdown",
+  noAgeData: "No age data yet",
+  growthByCountry: "Growth by country",
+  countryMeasure: "Country measure",
+  topCountries: "Top countries",
+  countrySummary: "{measure} by country: {countries}.",
+  countryValue: "{name} {share}",
+  share: "Share",
+  countryShare: "{name}: {share}",
+};
+
 /** A post in the Post schedule popover. */
 export interface SocialDashboardUpcoming {
   id: string;
@@ -183,6 +334,8 @@ export interface SocialDashboardProps extends Omit<ComponentProps<"section">, "t
   action?: ReactNode;
   /** Level of the title's heading; the cards' headings sit one below (default 2). */
   headingLevel?: HeadingLevel;
+  /** Replaces the words the dashboard writes itself, e.g. `{ postSchedule: "Queue" }`. */
+  labels?: Partial<SocialDashboardLabels>;
   className?: string;
 }
 
@@ -233,9 +386,11 @@ export function SocialDashboard({
   description,
   action,
   headingLevel = 2,
+  labels,
   className = "",
   ...rest
 }: SocialDashboardProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const Heading = `h${headingLevel}` as const;
   const sub = Math.min(headingLevel + 1, 4) as HeadingLevel;
   const id = useId();
@@ -252,21 +407,21 @@ export function SocialDashboard({
           </Heading>
           {description && <p className="mt-0.5 text-body leading-5 text-ink-muted">{description}</p>}
         </div>
-        {periods && periods.length > 0 && <PeriodPicker periods={periods} value={period} onChange={setPeriod} now={nowProp} locale={locale} />}
-        {upcoming && <UpNext upcoming={upcoming} channels={channels} />}
+        {periods && periods.length > 0 && <PeriodPicker periods={periods} value={period} onChange={setPeriod} now={nowProp} locale={locale} t={t} />}
+        {upcoming && <UpNext upcoming={upcoming} channels={channels} t={t} />}
         {action}
       </header>
 
       <div className="mt-6 grid grid-cols-1 gap-4 @5xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4 @2xl:grid @2xl:grid-cols-2 @5xl:flex">
-          <OverviewCard channels={channels} goals={goals} colorOf={colorOf} locale={locale} level={sub} />
-          <ActiveCard channels={channels} activity={activity} colorOf={colorOf} locale={locale} level={sub} />
+          <OverviewCard channels={channels} goals={goals} colorOf={colorOf} locale={locale} level={sub} t={t} />
+          <ActiveCard channels={channels} activity={activity} colorOf={colorOf} locale={locale} level={sub} t={t} />
         </div>
         <div className="flex min-w-0 flex-col gap-4">
-          <GrowthCard channels={channels} trends={trends} followersChange={followersChange} colorOf={colorOf} locale={locale} level={sub} />
+          <GrowthCard channels={channels} trends={trends} followersChange={followersChange} colorOf={colorOf} locale={locale} level={sub} t={t} />
           <div className="grid flex-1 grid-cols-1 gap-4 @2xl:grid-cols-2 @5xl:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
-            <AgeCard ages={ages} description={periodInfo?.label} locale={locale} level={sub} />
-            <CountryCard countries={countries} metrics={countryMetrics} level={sub} />
+            <AgeCard ages={ages} description={periodInfo?.label} locale={locale} level={sub} t={t} />
+            <CountryCard countries={countries} metrics={countryMetrics} locale={locale} level={sub} t={t} />
           </div>
         </div>
       </div>
@@ -278,7 +433,7 @@ export function SocialDashboard({
 /* Header                                                                                         */
 /* ---------------------------------------------------------------------------------------------- */
 
-function PeriodPicker({ periods, value, onChange, now: nowProp, locale }: { periods: SocialDashboardPeriod[]; value: string; onChange: (id: string) => void; now?: Date; locale: string }) {
+function PeriodPicker({ periods, value, onChange, now: nowProp, locale, t }: { periods: SocialDashboardPeriod[]; value: string; onChange: (id: string) => void; now?: Date; locale: string; t: SocialDashboardLabels }) {
   const now = useNow(nowProp);
   const current = periods.find((p) => p.id === value) ?? periods[0];
   // The dates need the clock, which is read after mount; until then the button shows the period's name.
@@ -286,10 +441,10 @@ function PeriodPicker({ periods, value, onChange, now: nowProp, locale }: { peri
   return (
     <DropdownMenu
       align="end"
-      aria-label="Period"
-      items={[{ type: "radio", id: "period", label: "Period", value, onValueChange: onChange, options: periods.map((p) => ({ value: p.id, label: p.label })) }]}
+      aria-label={t.period}
+      items={[{ type: "radio", id: "period", label: t.period, value, onValueChange: onChange, options: periods.map((p) => ({ value: p.id, label: p.label })) }]}
       trigger={
-        <Button variant="secondary" shape="rounded" leadingIcon={<CalendarDays />} trailingIcon={<ChevronDown />} aria-label={`Period: ${current?.label ?? ""}${text !== current?.label ? `, ${text}` : ""}`} className="w-full @md:w-auto">
+        <Button variant="secondary" shape="rounded" leadingIcon={<CalendarDays />} trailingIcon={<ChevronDown />} aria-label={fillLabel(text !== current?.label ? t.periodWithDates : t.periodIs, { period: current?.label ?? "", dates: text })} className="w-full @md:w-auto">
           <span className="tabular-nums">{text}</span>
         </Button>
       }
@@ -297,16 +452,17 @@ function PeriodPicker({ periods, value, onChange, now: nowProp, locale }: { peri
   );
 }
 
-function UpNext({ upcoming, channels }: { upcoming: SocialDashboardUpcoming[]; channels: SocialDashboardChannel[] }) {
+function UpNext({ upcoming, channels, t }: { upcoming: SocialDashboardUpcoming[]; channels: SocialDashboardChannel[]; t: SocialDashboardLabels }) {
   return (
     <Popover
       align="end"
       padding="sm"
       width={320}
-      title="Up next"
+      title={t.upNext}
+      labels={{ close: t.close }}
       trigger={
         <Button variant="secondary" shape="rounded" leadingIcon={<CalendarClock />} className="flex-1 @md:flex-none">
-          Post schedule
+          {t.postSchedule}
         </Button>
       }
     >
@@ -328,7 +484,7 @@ function UpNext({ upcoming, channels }: { upcoming: SocialDashboardUpcoming[]; c
           })}
         </ul>
       ) : (
-        <p className="px-2.5 py-3 text-label leading-5 text-ink-muted">Nothing scheduled.</p>
+        <p className="px-2.5 py-3 text-label leading-5 text-ink-muted">{t.nothingScheduled}</p>
       )}
     </Popover>
   );
@@ -352,7 +508,7 @@ const SWEEP = 212;
 const ROUND = 7;
 const GAP = 2.4;
 
-function OverviewCard({ channels, goals, colorOf, locale, level }: { channels: SocialDashboardChannel[]; goals: SocialDashboardGoal[]; colorOf: (id: string) => string; locale: string; level: HeadingLevel }) {
+function OverviewCard({ channels, goals, colorOf, locale, level, t }: { channels: SocialDashboardChannel[]; goals: SocialDashboardGoal[]; colorOf: (id: string) => string; locale: string; level: HeadingLevel; t: SocialDashboardLabels }) {
   const uid = useId();
   const [metric, setMetric] = useState(goals[0]?.id ?? "");
   const [pinned, setPinned] = useState<string | null>(null);
@@ -366,12 +522,17 @@ function OverviewCard({ channels, goals, colorOf, locale, level }: { channels: S
   const { segments, rest } = gaugeSegments(parts, goal?.goal ?? 0, START, SWEEP);
   const focusName = channels.find((c) => c.id === focus)?.name;
   const summary = goal
-    ? `${num(total)} of ${num(goal.goal)} ${goal.noun} today: ${parts.map((p) => `${channels.find((c) => c.id === p.id)?.name} ${num(p.value)}`).join(", ")}.`
-    : "No goal";
+    ? fillLabel(t.gaugeSummary, {
+        total: num(total),
+        goal: num(goal.goal),
+        noun: goal.noun,
+        channels: parts.map((p) => fillLabel(t.channelValue, { name: channels.find((c) => c.id === p.id)?.name ?? "", value: num(p.value) })).join(", "),
+      })
+    : t.noGoal;
   const HeadingSub = `h${Math.min(level + 1, 6)}` as "h3" | "h4" | "h5";
 
   return (
-    <Panel title="Overview" level={level} action={<CardPick label="Overview measure" value={goal?.id ?? ""} options={goals} onChange={setMetric} />}>
+    <Panel title={t.overview} level={level} action={<CardPick label={t.overviewMeasure} value={goal?.id ?? ""} options={goals} onChange={setMetric} />}>
       <div className="relative mx-auto mt-4 aspect-[250/170] w-full max-w-[16rem]">
         <svg role="img" aria-label={summary} viewBox={`${-R - 5} ${-R - 5} ${2 * R + 10} ${R + 50}`} className="absolute inset-0 size-full overflow-visible">
           <defs>
@@ -394,24 +555,24 @@ function OverviewCard({ channels, goals, colorOf, locale, level }: { channels: S
         </svg>
         <div aria-hidden className="absolute inset-x-0 top-[49%] flex flex-col items-center text-center">
           <span className="text-display font-semibold leading-10 tracking-[-0.03em] tabular-nums text-ink">{num(focus ? valueOf(focus) : total)}</span>
-          <span className="mt-1 text-caption leading-4 text-ink-muted">{focus ? `from ${focusName}` : `of ${compact(goal?.goal ?? 0, locale)} ${goal?.noun ?? ""}`}</span>
+          <span className="mt-1 text-caption leading-4 text-ink-muted">{focus ? fillLabel(t.fromChannel, { name: focusName ?? "" }) : fillLabel(t.ofGoal, { goal: compact(goal?.goal ?? 0, locale), noun: goal?.noun ?? "" })}</span>
         </div>
       </div>
       <div className="mt-4 rounded-nested bg-inset px-3 pt-2.5 pb-3">
-        <HeadingSub className="text-label leading-5 text-ink-muted">Your social platforms</HeadingSub>
+        <HeadingSub className="text-label leading-5 text-ink-muted">{t.yourPlatforms}</HeadingSub>
         <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1.5">
           {channels.map((c) => (
             <button
               key={c.id}
               type="button"
               aria-pressed={pinned === c.id}
-              aria-label={`${c.name}: ${num(c.followers)} followers, ${num(valueOf(c.id))} ${goal?.noun ?? ""} today`}
+              aria-label={fillLabel(t.channelSummary, { name: c.name, followers: num(c.followers), value: num(valueOf(c.id)), noun: goal?.noun ?? "" })}
               onPointerEnter={() => setHovered(c.id)}
               onPointerLeave={() => setHovered(null)}
               onFocus={() => setHovered(c.id)}
               onBlur={() => setHovered(null)}
               onClick={() => setPinned(pinned === c.id ? null : c.id)}
-              className={`flex min-h-24 min-w-0 cursor-pointer flex-col rounded-control bg-panel p-2 text-left outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-inset ${
+              className={`flex min-h-24 min-w-0 cursor-pointer flex-col rounded-control bg-panel p-2 text-start outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-inset ${
                 focus === c.id ? "shadow-control" : "shadow-hairline"
               } ${pinned === c.id ? "ring-1 ring-signal" : ""}`}
             >
@@ -420,17 +581,17 @@ function OverviewCard({ channels, goals, colorOf, locale, level }: { channels: S
                 <span className="text-label font-semibold leading-4 tabular-nums text-ink">{compact(c.followers, locale)}</span>
               </span>
               <span className="mt-1 flex items-center justify-between gap-1 text-caption leading-4 text-ink-muted">
-                Followers
-                <Delta value={c.followersChange} className="text-caption!" />
+                {t.followers}
+                <Delta locale={locale} value={c.followersChange} className="text-caption!" />
               </span>
               <span className="mt-auto flex justify-between gap-2 border-t border-line pt-1.5">
                 <span className="min-w-0">
                   <span className="block text-caption font-medium leading-4 tabular-nums text-ink">{compact(c.comments, locale)}</span>
-                  <span className="block text-caption leading-4 text-ink-muted">Comments</span>
+                  <span className="block text-caption leading-4 text-ink-muted">{t.comments}</span>
                 </span>
-                <span className="min-w-0 text-right">
+                <span className="min-w-0 text-end">
                   <span className="block text-caption font-medium leading-4 tabular-nums text-ink">{compact(c.likes, locale)}</span>
-                  <span className="block text-caption leading-4 text-ink-muted">Likes</span>
+                  <span className="block text-caption leading-4 text-ink-muted">{t.likes}</span>
                 </span>
               </span>
             </button>
@@ -445,7 +606,7 @@ function OverviewCard({ channels, goals, colorOf, locale, level }: { channels: S
 /* Most active time                                                                               */
 /* ---------------------------------------------------------------------------------------------- */
 
-function ActiveCard({ channels, activity, colorOf, locale, level }: { channels: SocialDashboardChannel[]; activity: SocialDashboardActivity; colorOf: (id: string) => string; locale: string; level: HeadingLevel }) {
+function ActiveCard({ channels, activity, colorOf, locale, level, t }: { channels: SocialDashboardChannel[]; activity: SocialDashboardActivity; colorOf: (id: string) => string; locale: string; level: HeadingLevel; t: SocialDashboardLabels }) {
   const [metricId, setMetricId] = useState(activity.metrics[0]?.id ?? "");
   const [on, setOn] = useState<string[]>(() => channels.map((c) => c.id));
   const metric = activity.metrics.find((m) => m.id === metricId) ?? activity.metrics[0];
@@ -453,18 +614,19 @@ function ActiveCard({ channels, activity, colorOf, locale, level }: { channels: 
   const values = activity.rows.map((_, ri) => activity.columns.map((_, ci) => shown.reduce((n, cid) => n + (metric?.values[cid]?.[ri]?.[ci] ?? 0), 0)));
   const [pr, pc] = peakCell(values);
   const slot = (ri: number) => activity.rowNames?.[ri] ?? activity.rows[ri];
-  const describe = (ri: number, ci: number) => `${activity.columns[ci]}, ${slot(ri)}: ${Math.round(values[ri]?.[ci] ?? 0).toLocaleString(locale)} ${metric?.noun ?? ""}`;
+  const describe = (ri: number, ci: number) =>
+    fillLabel(t.slotValue, { day: activity.columns[ci] ?? "", slot: slot(ri) ?? "", value: Math.round(values[ri]?.[ci] ?? 0).toLocaleString(locale), noun: metric?.noun ?? "" });
   return (
     <Panel
-      title="Most active time"
+      title={t.mostActive}
       level={level}
-      description={values.length && activity.columns.length ? `Peak: ${activity.columns[pc]}, ${slot(pr)}` : undefined}
-      action={<CardPick label="Activity measure" value={metric?.id ?? ""} options={activity.metrics} onChange={setMetricId} />}
+      description={values.length && activity.columns.length ? fillLabel(t.peak, { day: activity.columns[pc] ?? "", slot: slot(pr) ?? "" }) : undefined}
+      action={<CardPick label={t.activityMeasure} value={metric?.id ?? ""} options={activity.metrics} onChange={setMetricId} />}
       className="flex flex-1 flex-col"
     >
       {channels.length > 1 && (
         <FilterChips
-          aria-label="Channels"
+          aria-label={t.channels}
           size="sm"
           all={false}
           clearLabel={false}
@@ -475,12 +637,12 @@ function ActiveCard({ channels, activity, colorOf, locale, level }: { channels: 
           onValueChange={(next) => next.length && setOn(next)}
         />
       )}
-      <HeatGrid values={values} rows={activity.rows} columns={activity.columns} describe={describe} label={`${metric?.label ?? "Activity"} by day and time`} className="mt-4 min-h-64 flex-1" />
+      <HeatGrid values={values} rows={activity.rows} columns={activity.columns} describe={describe} label={fillLabel(t.byDayAndTime, { measure: metric?.label ?? t.activity })} t={t} className="mt-4 min-h-64 flex-1" />
     </Panel>
   );
 }
 
-function HeatGrid({ values, rows, columns, describe, label, className = "" }: { values: number[][]; rows: string[]; columns: string[]; describe: (r: number, c: number) => string; label: string; className?: string }) {
+function HeatGrid({ values, rows, columns, describe, label, t, className = "" }: { values: number[][]; rows: string[]; columns: string[]; describe: (r: number, c: number) => string; label: string; t: SocialDashboardLabels; className?: string }) {
   const uid = useId();
   const reduce = useReduceMotion();
   const flat = values.flat();
@@ -489,8 +651,10 @@ function HeatGrid({ values, rows, columns, describe, label, className = "" }: { 
   const [at, setAt] = useState<[number, number] | null>(null);
   const [cell, setCell] = useState<[number, number]>([0, 0]);
   const [ar, ac] = at ?? cell;
-  const keys = (e: KeyboardEvent) => {
-    const move = ({ ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] } as Record<string, [number, number]>)[e.key];
+  const keys = (e: KeyboardEvent<HTMLElement>) => {
+    // Left and right follow the writing direction, as the days do.
+    const key = logicalKey(e.key, isRtl(e.currentTarget));
+    const move = ({ ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] } as Record<string, [number, number]>)[key];
     let next: [number, number] | null = move ? [Math.max(0, Math.min(rows.length - 1, ar + move[0])), Math.max(0, Math.min(columns.length - 1, ac + move[1]))] : null;
     if (e.key === "Home") next = [ar, 0];
     if (e.key === "End") next = [ar, columns.length - 1];
@@ -499,14 +663,14 @@ function HeatGrid({ values, rows, columns, describe, label, className = "" }: { 
     setCell(next);
     setAt(next);
   };
-  if (!rows.length || !columns.length) return <p className={`grid place-items-center text-label leading-5 text-ink-muted ${className}`}>No activity yet</p>;
+  if (!rows.length || !columns.length) return <p className={`grid place-items-center text-label leading-5 text-ink-muted ${className}`}>{t.noActivity}</p>;
   const grid = { gridTemplateColumns: `2.75rem repeat(${columns.length}, minmax(0, 1fr))` };
   return (
     <div className={`flex min-h-0 flex-col ${className}`}>
       <div
         tabIndex={0}
         role="group"
-        aria-label={`${label}. Use the arrow keys to read each slot.`}
+        aria-label={fillLabel(t.gridHint, { label })}
         aria-describedby={`${uid}-read`}
         onKeyDown={keys}
         onFocus={() => setAt(cell)}
@@ -577,6 +741,7 @@ function GrowthCard({
   colorOf,
   locale,
   level,
+  t,
 }: {
   channels: SocialDashboardChannel[];
   trends: SocialDashboardTrend[];
@@ -584,27 +749,29 @@ function GrowthCard({
   colorOf: (id: string) => string;
   locale: string;
   level: HeadingLevel;
+  t: SocialDashboardLabels;
 }) {
   const reduce = useReduceMotion();
   const [trendId, setTrendId] = useState(trends[0]?.id ?? "");
   const [focus, setFocus] = useState<string | null>(null);
-  const trend = trends.find((t) => t.id === trendId) ?? trends[0];
+  const trend = trends.find((tr) => tr.id === trendId) ?? trends[0];
+  const percent = (share: number) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(share / 100);
   const total = channels.reduce((n, c) => n + c.followers, 0);
   const axis = (v: number) => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(v);
   return (
     <Panel
-      title="Audience growth and engagement"
+      title={t.growth}
       level={level}
-      action={<CardPick label="Granularity" value={trend?.id ?? ""} options={trends} onChange={setTrendId} />}
+      action={<CardPick label={t.granularity} value={trend?.id ?? ""} options={trends} onChange={setTrendId} />}
       className="flex flex-col"
     >
       <div className="mt-4 flex min-h-0 flex-1 flex-col gap-6 @3xl:flex-row @3xl:gap-0">
         <div className="flex shrink-0 flex-col @3xl:w-60 @3xl:border-e @3xl:border-line @3xl:pe-6">
           <div className="border-b border-line pb-5">
-            <p className="text-label leading-5 text-ink-muted">Total followers</p>
+            <p className="text-label leading-5 text-ink-muted">{t.totalFollowers}</p>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="text-display-sm font-semibold leading-9 tracking-[-0.03em] tabular-nums text-ink">{total.toLocaleString(locale)}</span>
-              {followersChange !== undefined && <Delta value={followersChange} />}
+              {followersChange !== undefined && <Delta locale={locale} value={followersChange} />}
             </p>
           </div>
           <ul className="flex flex-col gap-5 pt-5">
@@ -616,7 +783,8 @@ function GrowthCard({
                     <span aria-hidden className={`size-2.5 rounded-mini ${seriesBg[i % seriesBg.length]}`} />
                     {c.name}
                     <span className="ms-auto text-label font-normal tabular-nums text-ink-muted">
-                      {Math.round(share)}%<span className="sr-only"> of followers</span>
+                      <span aria-hidden>{percent(share)}</span>
+                      <span className="sr-only">{fillLabel(t.ofFollowers, { share: percent(share) })}</span>
                     </span>
                   </p>
                   <span aria-hidden className="mt-2 block h-4 overflow-hidden rounded-mini bg-inset" style={{ backgroundImage: HATCH }}>
@@ -625,9 +793,9 @@ function GrowthCard({
                   <p className="mt-2 flex flex-wrap gap-x-3.5 text-caption leading-4 text-ink-muted">
                     {(
                       [
-                        ["Likes", c.likes],
-                        ["Comments", c.comments],
-                        ["Shares", c.shares],
+                        [t.likes, c.likes],
+                        [t.comments, c.comments],
+                        [t.shares, c.shares],
                       ] as const
                     ).map(([label, v]) => (
                       <span key={label} className="whitespace-nowrap">
@@ -650,8 +818,8 @@ function GrowthCard({
           format={(v) => Math.round(v).toLocaleString(locale)}
           formatAxis={axis}
           height={280}
-          label={`Engagement per channel, ${trend?.label.toLowerCase() ?? ""}`}
-          categoryName={trend?.label === "Weekly" ? "Week" : "Period"}
+          label={t.engagementChart(trend?.label ?? "")}
+          labels={{ category: trend ? t.chartCategory(trend) : t.chartPeriod }}
         />
       </div>
     </Panel>
@@ -662,22 +830,24 @@ function GrowthCard({
 /* Audience by age                                                                                */
 /* ---------------------------------------------------------------------------------------------- */
 
-function AgeCard({ ages, description, locale, level }: { ages: SocialDashboardAgeGroup[]; description?: string; locale: string; level: HeadingLevel }) {
+function AgeCard({ ages, description, locale, level, t }: { ages: SocialDashboardAgeGroup[]; description?: string; locale: string; level: HeadingLevel; t: SocialDashboardLabels }) {
   const [groupId, setGroupId] = useState(ages[0]?.id ?? "");
   const group = ages.find((a) => a.id === groupId) ?? ages[0];
   return (
-    <Panel title="Audience by age" level={level} description={description} action={<CardPick label="Age breakdown" value={group?.id ?? ""} options={ages} onChange={setGroupId} />}>
+    <Panel title={t.audienceByAge} level={level} description={description} action={<CardPick label={t.ageBreakdown} value={group?.id ?? ""} options={ages} onChange={setGroupId} />}>
       {group && group.bands.length > 0 ? (
-        <DonutChart
+        <PieChart
           key={group.id}
-          className="mt-4 rounded-none! bg-transparent! p-0! shadow-none!"
+          variant="donut"
+          className="mt-4"
           slices={group.bands.map((b) => ({ label: b.label, value: b.value }))}
           format={(v) => compact(v, locale)}
-          totalLabel={group.label}
+          labels={{ total: group.label }}
+          locale={locale}
           size={176}
         />
       ) : (
-        <p className="py-10 text-center text-label leading-5 text-ink-muted">No age data yet</p>
+        <p className="py-10 text-center text-label leading-5 text-ink-muted">{t.noAgeData}</p>
       )}
     </Panel>
   );
@@ -689,7 +859,7 @@ function AgeCard({ ages, description, locale, level }: { ages: SocialDashboardAg
 
 const WORLD_DOTS = worldDotsPath();
 
-function CountryCard({ countries, metrics, level }: { countries: SocialDashboardCountry[]; metrics: { id: string; label: string }[]; level: HeadingLevel }) {
+function CountryCard({ countries, metrics, locale, level, t }: { countries: SocialDashboardCountry[]; metrics: { id: string; label: string }[]; locale: string; level: HeadingLevel; t: SocialDashboardLabels }) {
   const [metricId, setMetricId] = useState(metrics[0]?.id ?? "");
   // Hovering or focusing a country shows it on the map; pressing its chip keeps it there.
   const [hovered, setActive] = useState<string | null>(null);
@@ -700,10 +870,11 @@ function CountryCard({ countries, metrics, level }: { countries: SocialDashboard
   const list = [...countries].sort((a, b) => shareOf(b) - shareOf(a));
   const max = Math.max(1, ...list.map(shareOf));
   const shown = active ? list.find((c) => c.code === active) : undefined;
-  const summary = `${metric?.label ?? "Share"} by country: ${list.map((c) => `${c.name} ${shareOf(c)}%`).join(", ")}.`;
+  const percent = (c: SocialDashboardCountry) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 }).format(shareOf(c) / 100);
+  const summary = fillLabel(t.countrySummary, { measure: metric?.label ?? t.share, countries: list.map((c) => fillLabel(t.countryValue, { name: c.name, share: percent(c) })).join(", ") });
   return (
-    <Panel title="Growth by country" level={level} action={<CardPick label="Country measure" value={metric?.id ?? ""} options={metrics} onChange={setMetricId} />}>
-      <ul aria-label="Top countries" className="mt-4 flex flex-wrap gap-1.5">
+    <Panel title={t.growthByCountry} level={level} action={<CardPick label={t.countryMeasure} value={metric?.id ?? ""} options={metrics} onChange={setMetricId} />}>
+      <ul aria-label={t.topCountries} className="mt-4 flex flex-wrap gap-1.5">
         {list.slice(0, 4).map((c) => (
           <li key={c.code}>
             <button
@@ -714,14 +885,14 @@ function CountryCard({ countries, metrics, level }: { countries: SocialDashboard
               onBlur={() => setActive(null)}
               onClick={() => setPinned(pinned === c.code ? null : c.code)}
               aria-pressed={pinned === c.code}
-              aria-label={`${c.name}: ${shareOf(c)}%`}
+              aria-label={fillLabel(t.countryShare, { name: c.name, share: percent(c) })}
               className={`flex h-7 cursor-pointer items-center gap-1.5 rounded-control-xs px-2 text-label font-medium leading-5 whitespace-nowrap outline-none transition-[opacity,background-color] focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel ${
                 active === c.code ? "bg-signal-wash text-signal-ink" : "bg-inset text-ink"
               } ${active && active !== c.code ? "opacity-60" : ""}`}
             >
               <span aria-hidden className="size-1.5 rounded-full bg-signal" />
               {c.short ?? c.code}
-              <span className="tabular-nums text-ink-muted">{shareOf(c)}%</span>
+              <span className="tabular-nums text-ink-muted">{percent(c)}</span>
             </button>
           </li>
         ))}
@@ -747,7 +918,7 @@ function CountryCard({ countries, metrics, level }: { countries: SocialDashboard
             className="pointer-events-none absolute z-10 rounded-control-xs bg-contrast px-2.5 py-1.5 text-caption leading-4 whitespace-nowrap text-on-contrast shadow-floating"
             style={{ left: `${(worldPlace(shown.lat, shown.lon).x / WORLD_GRID.cols) * 100}%`, top: `${(worldPlace(shown.lat, shown.lon).y / WORLD_ROWS) * 100}%`, transform: "translate(-50%, calc(-100% - 10px))" }}
           >
-            <span className="font-semibold">{shown.name}</span> · {shareOf(shown)}%
+            <span className="font-semibold">{shown.name}</span> · {percent(shown)}
           </div>
         )}
       </div>

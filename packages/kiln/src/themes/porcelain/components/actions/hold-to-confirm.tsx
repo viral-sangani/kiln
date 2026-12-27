@@ -13,10 +13,12 @@
 import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type TargetAndTransition } from "motion/react";
 import { Trash2 } from "lucide-react";
+import { fillLabel } from "../../../../core/controls.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { assignRef, DrawnCheck, holdSeconds, pressScaleFor, useHold } from "../../../../core/buttons.js";
+import { DrawnCheck, holdSeconds, pressScaleFor, useHold } from "../../../../core/buttons.js";
 import { ActionSwapText } from "./action-swap.js";
 
 export type HoldToConfirmTone = "accent" | "danger" | "neutral";
@@ -49,7 +51,20 @@ export interface HoldToConfirmProps extends Native {
   onConfirmedChange?: (confirmed: boolean) => void;
   /** Called when a hold starts and ends, e.g. to show a hint beside it. */
   onHoldChange?: (holding: boolean) => void;
+  /** Replaces the words it tells screen readers, e.g. `{ hint: "Halten Sie {seconds} lang gedrückt." }`. */
+  labels?: Partial<HoldToConfirmLabels>;
+  /** The locale the hold's length is written in, e.g. "de-DE". Default "en-US". */
+  locale?: string;
 }
+
+/** What it tells screen readers about the hold. `{seconds}` is filled in, e.g. "1.2 seconds". */
+export const holdToConfirmLabels = {
+  hint: "Press and hold for {seconds} to confirm. With a keyboard, hold Space or Enter.",
+  second: "second",
+  seconds: "seconds",
+};
+
+export type HoldToConfirmLabels = typeof holdToConfirmLabels;
 
 // The surface carries the tone's ink; the fill is a second copy of the face in the fill's colours, revealed by a clip.
 const TONES: Record<HoldToConfirmTone, { surface: string; fill: string }> = {
@@ -128,11 +143,15 @@ export function HoldToConfirm({
   onKeyUp,
   onBlur,
   onContextMenu,
+  labels,
+  locale = "en-US",
   ...rest
 }: HoldToConfirmProps) {
+  const words = { ...holdToConfirmLabels, ...labels };
   const reduce = useReduceMotion();
   const hintId = useId();
   const own = useRef<HTMLButtonElement | null>(null);
+  const mergedRef = useMergedRefs(own, ref);
   const [done, setDone] = useControllableState(confirmed, defaultConfirmed, onConfirmedChange);
   const scale = useMotionValue(1);
   const hold = useHold({
@@ -175,10 +194,7 @@ export function HoldToConfirm({
     <>
       <motion.button
         {...rest}
-        ref={(node: HTMLButtonElement | null) => {
-          own.current = node;
-          assignRef(ref, node);
-        }}
+        ref={mergedRef}
         type="button"
         disabled={disabled}
         aria-disabled={done || undefined}
@@ -232,7 +248,7 @@ export function HoldToConfirm({
         </motion.span>
       </motion.button>
       <span id={hintId} className="sr-only">
-        {`Press and hold for ${holdSeconds(duration)} to confirm. With a keyboard, hold Space or Enter.`}
+        {fillLabel(words.hint, { seconds: holdSeconds(duration, locale, words.second, words.seconds) })}
       </span>
       <span className="sr-only" role="status">
         {done ? confirmedLabel : ""}

@@ -4,14 +4,17 @@
  * Copyright (c) 2026 Elia Kuratli. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Also from beUI (https://github.com/starc007/ui-components), components/charts/xy/path.ts @ 76c1804. Copyright (c) 2026 Saurabh Chauhan.
  * Changed for Kiln: tokens and utilities instead of CSS modules; Grouped bar's API (categories and series, format,
- * formatAxis, groupLabel, ticks, legend); gaps for missing values, reference lines, step curves and an optional area
+ * formatAxis, categoryLabel, ticks, legend); gaps for missing values, reference lines, step curves and an optional area
  * per series; a left value axis drawn in SVG; the crosshair as a slider with a visible focus ring; a tooltip that lists
- * every series, including the ones with no value at that point; a hidden data table; the shared reduced-motion hook.
+ * every series, including the ones with no value at that point; a hidden data table; every word replaceable; on touch
+ * the tooltip stays until the next tap; the shared reduced-motion hook.
  */
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
+import { axisLabels, chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
 
@@ -35,6 +38,28 @@ export interface LineChartReference {
   label: string;
 }
 
+/** Every word Line chart shows or reads out. `{name}`, `{from}` and the rest are filled in. */
+export const lineChartLabels = {
+  /** The chart's name when it has no `title` or `label`. */
+  chart: "Line chart",
+  /** Shown in the plot when there is nothing to draw. */
+  empty: "No data yet",
+  /** In place of a value that is missing. */
+  missing: "No data",
+  /** Heads the categories in the data table read by screen readers, e.g. "Day". */
+  category: "Category",
+  /** Opens the summary read by screen readers. */
+  range: "{name}, {from} to {to}.",
+  /** One series in the summary. */
+  extremes: "{series}: latest {latest} ({latestAt}), high {high} ({highAt}), low {low} ({lowAt})",
+  /** Names the crosshair, which screen readers announce as a slider. */
+  points: "{name}, point by point",
+  /** Read once the crosshair has focus. */
+  hint: "Use the arrow keys to read each point.",
+};
+
+export type LineChartLabels = typeof lineChartLabels;
+
 export interface LineChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** The points along the x axis, e.g. days or months. */
   categories: string[];
@@ -57,7 +82,7 @@ export interface LineChartProps extends Omit<ComponentProps<"div">, "children" |
   /** Value-axis labels, e.g. "$20k". */
   formatAxis?: (value: number) => string;
   /** The tooltip heading for a category, e.g. "Tue, Dec 8". Defaults to the category. */
-  groupLabel?: (category: string, index: number) => string;
+  categoryLabel?: (category: string, index: number) => string;
   /** Plot height in px (default 220). The width follows the container. */
   height?: number;
   /** Names the chart for screen readers, e.g. "Signups per day, November 2026". Defaults to the title. */
@@ -66,18 +91,16 @@ export interface LineChartProps extends Omit<ComponentProps<"div">, "children" |
   title?: string;
   /** Under the title, e.g. "Last 30 days". */
   description?: string;
-  /** The series key above the plot. Default: shown when there is more than one series. */
+  /** The key above the plot, naming the series and the reference lines. Default: shown when there is more than one series or any reference. */
   legend?: boolean;
-  /** Names the categories in the data table read by screen readers, e.g. "Day" (default "Category"). */
-  categoryName?: string;
-  /** Shown in the plot when there is nothing to draw (default "No data yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ empty: "No readings yet", category: "Day" }`. */
+  labels?: Partial<LineChartLabels>;
   /** The point under the crosshair (index), or null. Hover and the arrow keys set it. */
   active?: number | null;
   defaultActive?: number | null;
   /** Called as the crosshair moves, and with null when it leaves; use it to drive a headline readout. */
   onActiveChange?: (index: number | null) => void;
-  /** Locale for the default number formats, e.g. "de-DE" (default "en-US"). */
+  /** Locale for numbers, e.g. "de-DE" (default "en-US"). On a right-to-left page the heading, legend and tooltip follow the page; the plot keeps time running left to right. */
   locale?: string;
 }
 
@@ -210,8 +233,7 @@ function Swatch({ color, dashed }: { color: string; dashed?: boolean }) {
   );
 }
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 const muted = "text-[color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparent)]";
 
@@ -226,14 +248,13 @@ export function LineChart({
   ticks = 4,
   format,
   formatAxis,
-  groupLabel = (c) => c,
+  categoryLabel = (c) => c,
   height = 220,
   label,
   title,
   description,
   legend,
-  categoryName = "Category",
-  emptyLabel = "No data yet",
+  labels,
   active: activeProp,
   defaultActive = null,
   onActiveChange,
@@ -250,13 +271,15 @@ export function LineChart({
 
   const fmt = format ?? ((v: number) => v.toLocaleString(locale));
   const fmtAxis = formatAxis ?? ((v: number) => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(v));
-  const name = label ?? title ?? "Line chart";
+  const text = { ...lineChartLabels, ...labels };
+  const name = label ?? title ?? text.chart;
   const n = categories.length;
   const last = n - 1;
   const colors = series.map((s, i) => s.color ?? PALETTE[i % PALETTE.length]);
   const known = series.flatMap((s) => s.values.slice(0, n).filter((v): v is number => v !== null && Number.isFinite(v)));
   const empty = n === 0 || known.length === 0;
-  const showLegend = legend ?? series.length > 1;
+  // References are named in the legend, so their labels never sit on the lines; it shows for them too.
+  const showLegend = legend ?? (series.length > 1 || references.length > 0);
 
   // The crosshair, controlled or not. An index left over from longer data reads as nothing.
   const [own, setOwn] = useState<number | null>(defaultActive);
@@ -267,12 +290,13 @@ export function LineChart({
     if (activeProp === undefined) setOwn(i);
     onActiveChange?.(i);
   };
+  useClearOnTapAway(boxRef, active !== null, () => setActive(null));
 
   const scale = scaleFor([...known, ...references.map((r) => r.value)], ticks, min, max);
   const plotW = Math.max(width - AXIS - RIGHT, 1);
   const total = TOP + height + BOTTOM;
-  const x = (i: number) => AXIS + (n > 1 ? (i / last) * plotW : plotW / 2);
-  const y = (v: number) => TOP + (1 - (v - scale.lo) / (scale.hi - scale.lo)) * height;
+  const x = (i: number) => r2(AXIS + (n > 1 ? (i / last) * plotW : plotW / 2));
+  const y = (v: number) => r2(TOP + (1 - (v - scale.lo) / (scale.hi - scale.lo)) * height);
   const valueAt = (s: LineChartSeries, i: number) => {
     const v = s.values[i];
     return v === null || v === undefined || !Number.isFinite(v) ? null : v;
@@ -282,26 +306,38 @@ export function LineChart({
     return v === null ? null : { x: x(i), y: y(clamp(v, scale.lo, scale.hi)) };
   });
   const base = y(clamp(0, scale.lo, scale.hi));
+  // The paths depend on the data and the size only, so moving the crosshair over thousands of points redraws none.
+  const paths = useMemo(
+    () =>
+      series.map((s) => {
+        const points = pointsOf(s);
+        // A value with no neighbour on either side draws no line, so it gets a dot of its own.
+        const lone = points.filter((p, j): p is { x: number; y: number } => p !== null && !points[j - 1] && !points[j + 1]);
+        return { line: linePath(points, curve), area: (s.area ?? area) ? areaPath(points, base, curve) : "", lone };
+      }),
+    // x, y and base follow from these alone.
+    [series, categories, curve, area, width, height, scale.lo, scale.hi],
+  );
 
-  // Category labels that fit: at most one per 64 px, counted back from the latest so the newest always shows.
-  const room = Math.max(2, Math.floor(plotW / 64));
-  const stride = Math.max(1, Math.ceil(n / room));
+  // Category labels that fit: at least 64 px each, wider for long ones, counted back from the latest so the newest
+  // always shows; a label too long for its slot is shortened.
+  const { stride, fit: fitLabel } = axisLabels(categories, plotW, 64);
   const labelled = new Set(categories.map((_, i) => i).filter((i) => (last - i) % stride === 0));
 
   // Screen readers: a summary on the image, the full table, and the crosshair as a slider.
   const extremes = (s: LineChartSeries) => {
-    const list = categories.map((c, i) => ({ c: groupLabel(c, i), v: valueAt(s, i) })).filter((p): p is { c: string; v: number } => p.v !== null);
-    if (!list.length) return `${s.name}: no data`;
+    const list = categories.map((c, i) => ({ c: categoryLabel(c, i), v: valueAt(s, i) })).filter((p): p is { c: string; v: number } => p.v !== null);
+    if (!list.length) return `${s.name}: ${text.missing}`;
     const hi = list.reduce((a, b) => (b.v > a.v ? b : a));
     const lo = list.reduce((a, b) => (b.v < a.v ? b : a));
     const end = list[list.length - 1];
-    return `${s.name}: latest ${fmt(end.v)} (${end.c}), high ${fmt(hi.v)} (${hi.c}), low ${fmt(lo.v)} (${lo.c})`;
+    return fillLabel(text.extremes, { series: s.name, latest: fmt(end.v), latestAt: end.c, high: fmt(hi.v), highAt: hi.c, low: fmt(lo.v), lowAt: lo.c });
   };
   const summary = empty
-    ? `${name}: ${emptyLabel}.`
-    : `${name}, ${groupLabel(categories[0], 0)} to ${groupLabel(categories[last], last)}. ${series.map(extremes).join(". ")}.${references.length ? ` ${references.map((r) => `${r.label} ${fmt(r.value)}`).join(". ")}.` : ""}`;
+    ? `${name}: ${text.empty}.`
+    : `${fillLabel(text.range, { name, from: categoryLabel(categories[0], 0), to: categoryLabel(categories[last], last) })} ${series.map(extremes).join(". ")}.${references.length ? ` ${references.map((r) => `${r.label} ${fmt(r.value)}`).join(". ")}.` : ""}`;
   const pointText = (i: number) =>
-    `${groupLabel(categories[i], i)}: ${series.map((s) => `${s.name} ${valueAt(s, i) === null ? "no data" : fmt(valueAt(s, i)!)}`).join(", ")}`;
+    `${categoryLabel(categories[i], i)}: ${series.map((s) => `${s.name} ${valueAt(s, i) === null ? text.missing : fmt(valueAt(s, i)!)}`).join(", ")}`;
 
   const indexAt = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -360,10 +396,18 @@ export function LineChart({
               {s.name}
             </span>
           ))}
+          {references.map((r, i) => (
+            <span key={`ref-${keyAt(references.map((x) => x.label), i)}`} className="inline-flex h-6 items-center gap-1.5 text-label leading-5 tracking-[-0.003em] text-ink-muted">
+              <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden className="shrink-0">
+                <line x1="1" x2="13" y1="5" y2="5" stroke="var(--kiln-ink-faint)" strokeWidth="1.5" strokeDasharray="3 2" />
+              </svg>
+              <span className="tabular-nums">{`${r.label} ${fmt(r.value)}`}</span>
+            </span>
+          ))}
         </div>
       )}
       <div ref={boxRef} className="relative [contain:inline-size]" style={{ height: total }}>
-        <svg role="img" aria-label={summary} width={width} height={total} className="block overflow-visible">
+        <svg role="img" aria-label={summary} width={width} height={total} className="block overflow-visible [direction:ltr]">
           <defs>
             {series.map((_, i) => (
               <linearGradient key={keyAt(series.map((x) => x.name), i)} id={`${uid}-fill-${i}`} x1="0" x2="0" y1="0" y2="1">
@@ -407,7 +451,7 @@ export function LineChart({
                 textAnchor={n > 1 && i === last ? "end" : n > 1 && i === 0 ? "start" : "middle"}
                 className={`text-caption tabular-nums transition-colors ${active === i ? "fill-ink" : "fill-ink-muted"}`}
               >
-                {c}
+                {fitLabel(c)}
               </text>
             ) : null,
           )}
@@ -415,12 +459,11 @@ export function LineChart({
           {!empty && (
             <g clipPath={drawn ? undefined : `url(#${uid}-draw)`}>
               {series.map((s, i) => {
-                const points = pointsOf(s);
                 return (
                   <g key={keyAt(series.map((x) => x.name), i)}>
-                    {(s.area ?? area) && <path d={areaPath(points, base, curve)} fill={`url(#${uid}-fill-${i})`} />}
+                    {paths[i].area && <path d={paths[i].area} fill={`url(#${uid}-fill-${i})`} />}
                     <path
-                      d={linePath(points, curve)}
+                      d={paths[i].line}
                       fill="none"
                       stroke={colors[i]}
                       strokeWidth={s.dashed ? 1.75 : 2}
@@ -428,22 +471,27 @@ export function LineChart({
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
+                    {paths[i].lone.map((p) => (
+                      <circle key={`${p.x}`} cx={p.x} cy={p.y} r={3.5} fill={colors[i]} />
+                    ))}
                   </g>
                 );
               })}
             </g>
           )}
 
-          {/* Reference lines, with their label at the right end */}
+          {/* Reference lines. The legend names them; with the legend turned off, each is labelled at its right end. */}
           {!empty &&
             references.map((r, i) => {
               const ry = r2(y(clamp(r.value, scale.lo, scale.hi)));
               return (
                 <g key={keyAt(references.map((x) => x.label), i)}>
                   <line x1={AXIS} x2={AXIS + plotW} y1={ry} y2={ry} stroke="var(--kiln-ink-faint)" strokeDasharray="4 4" />
-                  <text x={AXIS + plotW} y={ry - 6} textAnchor="end" stroke="var(--kiln-panel)" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke" className="fill-ink-muted text-caption tabular-nums">
-                    {`${r.label} ${fmt(r.value)}`}
-                  </text>
+                  {!showLegend && (
+                    <text x={AXIS + plotW} y={ry - 6} textAnchor="end" stroke="var(--kiln-panel)" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke" className="fill-ink-muted text-caption tabular-nums">
+                      {`${r.label} ${fmt(r.value)}`}
+                    </text>
+                  )}
                 </g>
               );
             })}
@@ -463,7 +511,7 @@ export function LineChart({
 
         {empty ? (
           <p className="absolute grid place-items-center text-label leading-5 text-ink-muted" style={{ left: AXIS, top: TOP, width: plotW, height }}>
-            {emptyLabel}
+            {text.empty}
           </p>
         ) : (
           <>
@@ -471,7 +519,7 @@ export function LineChart({
             <div
               role="slider"
               tabIndex={0}
-              aria-label={`${name}, point by point`}
+              aria-label={fillLabel(text.points, { name })}
               aria-orientation="horizontal"
               aria-valuemin={1}
               aria-valuemax={n}
@@ -483,6 +531,8 @@ export function LineChart({
                 if (e.pointerType === "mouse" || e.buttons) setActive(indexAt(e));
               }}
               onPointerLeave={(e) => {
+                // A finger lifting ends the touch too: the point it chose stays until the next tap, or until focus leaves.
+                if (e.pointerType !== "mouse") return;
                 if (e.currentTarget !== document.activeElement || !e.currentTarget.matches(":focus-visible")) setActive(null);
               }}
               onKeyDown={onKeyDown}
@@ -494,7 +544,7 @@ export function LineChart({
               style={{ left: AXIS - 4, top: TOP - 4, width: plotW + 8, height: height + 8 }}
             />
             <span id={`${uid}-hint`} className="sr-only">
-              Use the arrow keys to read each point.
+              {text.hint}
             </span>
           </>
         )}
@@ -512,7 +562,7 @@ export function LineChart({
               style={tipStyle}
               className="pointer-events-none absolute z-10 w-max max-w-[240px] min-w-[160px] rounded-control-sm bg-contrast p-3 shadow-floating"
             >
-              <p className={`text-caption font-medium leading-4 ${muted}`}>{groupLabel(categories[active], active)}</p>
+              <p className={`text-caption font-medium leading-4 ${muted}`}>{categoryLabel(categories[active], active)}</p>
               <div className="mt-2 flex flex-col gap-1.5">
                 {series.map((s, i) => {
                   const v = valueAt(s, active);
@@ -520,7 +570,7 @@ export function LineChart({
                     <div key={keyAt(series.map((x) => x.name), i)} className="flex items-center gap-2 text-label leading-5">
                       <Swatch color={colors[i]} dashed={s.dashed} />
                       <span className={`min-w-0 flex-1 truncate ${muted}`}>{s.name}</span>
-                      <span className={`pl-2 font-medium tabular-nums ${v === null ? muted : "text-on-contrast"}`}>{v === null ? "No data" : fmt(v)}</span>
+                      <span className={`ps-2 font-medium tabular-nums ${v === null ? muted : "text-on-contrast"}`}>{v === null ? text.missing : fmt(v)}</span>
                     </div>
                   );
                 })}
@@ -537,7 +587,7 @@ export function LineChart({
             <caption>{name}</caption>
             <thead>
               <tr>
-                <th scope="col">{categoryName}</th>
+                <th scope="col">{text.category}</th>
                 {series.map((s, i) => (
                   <th key={keyAt(series.map((x) => x.name), i)} scope="col">
                     {s.name}
@@ -548,9 +598,9 @@ export function LineChart({
             <tbody>
               {categories.map((c, i) => (
                 <tr key={keyAt(categories, i)}>
-                  <th scope="row">{groupLabel(c, i)}</th>
+                  <th scope="row">{categoryLabel(c, i)}</th>
                   {series.map((s, j) => (
-                    <td key={keyAt(series.map((x) => x.name), j)}>{valueAt(s, i) === null ? "No data" : fmt(valueAt(s, i)!)}</td>
+                    <td key={keyAt(series.map((x) => x.name), j)}>{valueAt(s, i) === null ? text.missing : fmt(valueAt(s, i)!)}</td>
                   ))}
                 </tr>
               ))}

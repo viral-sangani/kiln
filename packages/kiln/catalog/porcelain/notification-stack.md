@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from beUI (MIT)
 Recent notifications stacked like cards that fan out into a list on hover or tap, with an optional View all link.
 
 ```tsx
-import { NotificationStack } from "@kiln/ui/porcelain";
+import { NotificationStack } from "@kilnui/react/porcelain";
 ```
 
 Search words: stacked notifications, notification cards, ios notifications, activity stack, alerts, inbox preview.
@@ -13,22 +13,22 @@ Search words: stacked notifications, notification cards, ios notifications, acti
 ## Example
 
 ```tsx
-import { NotificationStack, type NotificationStackItem } from "@kiln/ui/porcelain";
-import { CalendarClock, CreditCard, GitPullRequest, MessageSquare } from "lucide-react";
+import { NotificationStack, type NotificationStackItem } from "@kilnui/react/porcelain";
+import { MessageSquare, PackageCheck, ShoppingBag, Wheat } from "lucide-react";
 
-// ─── Notification stack ─────────────────────────────────────────────────────────────────────────
+// What the bakery's phone shows on a Friday afternoon.
 const STACK_ITEMS: NotificationStackItem[] = [
-  { id: "n1", title: "Priya approved your pull request", description: "Checkout: keep the cart when signing in", trailing: "2m", icon: <GitPullRequest /> },
-  { id: "n2", title: "Design review moved to 3:30", description: "Room 4B, with the onboarding team", trailing: "18m", icon: <CalendarClock /> },
-  { id: "n3", title: "Tomás replied in #launch", description: "Copy for the pricing page is ready", trailing: "1h", icon: <MessageSquare /> },
-  { id: "n4", title: "Invoice INV-2042 was paid", description: "Fernhill Bakery, $480.00", trailing: "3h", icon: <CreditCard /> },
+  { id: "o-214", title: "New order for Saturday", description: "Two dark rye and six cinnamon knots, 9:00 collection", trailing: "2m", icon: <ShoppingBag /> },
+  { id: "m-88", title: "Priya asked about the spelt loaf", description: "Does it have any wheat flour in it?", trailing: "16m", icon: <MessageSquare /> },
+  { id: "o-209", title: "Weekly order paused", description: "Owen is away until the 28th", trailing: "1h", icon: <PackageCheck /> },
+  { id: "s-12", title: "Flour delivery booked", description: "Six sacks of rye from the mill, Tuesday morning", trailing: "3h", icon: <Wheat /> },
 ];
 
 export default function NotificationStackDemo() {
   return (
     // The stack fans upward from where it sits, so it rests at the bottom with room above for the open list.
     <div className="flex min-h-76 w-full max-w-sm items-end justify-center py-2">
-      <NotificationStack items={STACK_ITEMS} className="w-full" />
+      <NotificationStack items={STACK_ITEMS} labels={{ title: "Shop", empty: "No new orders" }} className="w-full" />
     </div>
   );
 }
@@ -41,7 +41,7 @@ export default function NotificationStackDemo() {
 Recent notifications as a compact stack of cards that fans out into a list when pointed at, tapped or opened from its
 footer, then folds back. The footer shows the count and, once open, leads to the full inbox.
 
-`NotificationStack(props: NotificationStackProps)`. Defaults: `defaultExpanded = false`, `maxVisible = 3`, `direction = "up"`, `label = "Notifications"`, `viewAllLabel = "View all"`, `collapseLabel = "Show less"`, `emptyLabel = "All caught up"`, `className = ""`.
+`NotificationStack(props: NotificationStackProps)`. Defaults: `defaultExpanded = false`, `maxVisible = 3`, `direction = "up"`, `className = ""`.
 
 ```ts
 export interface NotificationStackProps extends Omit<ComponentProps<"section">, "children" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd"> {
@@ -59,14 +59,27 @@ export interface NotificationStackProps extends Omit<ComponentProps<"section">, 
   maxVisible?: number;
   /** Which way the cards fan out. "up" keeps the footer in place, for the bottom of a screen or panel. */
   direction?: "up" | "down";
-  /** The footer's word while folded, which also names the section, e.g. "Notifications". */
-  label?: string;
-  /** The footer's word while open, when `onViewAll` is set, e.g. "View all". */
-  viewAllLabel?: string;
-  /** The footer's word while open, without `onViewAll`, e.g. "Show less". */
-  collapseLabel?: string;
-  /** Shown when there are no notifications, e.g. "All caught up". */
-  emptyLabel?: string;
+  /** Replace any built-in word, e.g. `{ title: "Orders", empty: "No new orders" }`. */
+  labels?: Partial<NotificationStackLabels>;
+}
+```
+
+### Also exported
+
+```ts
+/** Every word the stack shows or reads out. `{count}` is filled in. */
+const notificationStackLabels = {
+  /** The footer's word while folded, which also names the section. */
+  title: "Notifications",
+  /** The footer's word while open, when `onViewAll` is set. */
+  viewAll: "View all",
+  /** The footer's word while open, without `onViewAll`. */
+  collapse: "Show less",
+  /** Shown when there are no notifications. */
+  empty: "All caught up",
+  /** Read before the footer's word. */
+  countOne: "1 notification.",
+  countOther: "{count} notifications.",
 }
 ```
 
@@ -74,17 +87,19 @@ export interface NotificationStackProps extends Omit<ComponentProps<"section">, 
 
 ```ts
 export interface NotificationStackItem {
-  /** Unique key, e.g. "inv-2041". */
+  /** Unique key, e.g. "order-118". */
   id: string;
-  /** The card's heading, e.g. "Invoice #2041 was paid". */
+  /** The card's heading, e.g. "Order 118 is ready to collect". */
   title: ReactNode;
-  /** A line under the title, e.g. "Northwind paid $4,280.00 by card." */
+  /** A line under the title, e.g. "Two seeded loaves, paid online." */
   description?: ReactNode;
   /** Small text at the card's top right, such as the time, e.g. "2m". */
   trailing?: ReactNode;
-  /** A 32 px leading visual, e.g. <Avatar size="sm" name="Maya Chen" />. */
+  /** A 32 px leading visual, e.g. <Avatar size="sm" name="Ines Duarte" />. */
   icon?: ReactNode;
 }
+
+export type NotificationStackLabels = typeof notificationStackLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/notification-stack.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/feedback/notification-stack` in the playground.
+Live demo: https://kiln.sidemaxx.ing/feedback/notification-stack. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/notification-stack.tsx`.

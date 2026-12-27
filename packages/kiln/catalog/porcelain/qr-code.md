@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from beUI (MIT)
 A scannable QR code drawn on a canvas that can build itself piece by piece in one of four styles.
 
 ```tsx
-import { QrCode } from "@kiln/ui/porcelain";
+import { QrCode } from "@kilnui/react/porcelain";
 ```
 
 Search words: QR code, qrcode, barcode, scan to join, invite code, share link.
@@ -21,7 +21,7 @@ import {
   SegmentedControl,
   type QrCodeVariant,
   type SegmentedControlOption,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* QR code: an invite code that can replay its build in any style. */
@@ -80,8 +80,10 @@ export interface QrCodeProps extends Omit<ComponentProps<"canvas">, "children" |
   origin?: QrCodeOrigin;
   /** "light" keeps dark modules on a white tile in both modes, so every camera reads it; "surface" draws ink on the panel and follows the theme (light modules in Dark, which some older scanners miss). */
   paper?: QrCodePaper;
-  /** Read by screen readers, e.g. "QR code to join the workspace". Defaults to "QR code for" and the value. */
+  /** Read by screen readers, e.g. "QR code to join the workspace". Defaults to `labels.qrCode`. */
   label?: string;
+  /** Every word the code writes itself, e.g. `{ qrCode: "Code QR pour {value}" }`. */
+  labels?: Partial<QrCodeLabels>;
   /** Called when a build or a teardown finishes, with the `shown` value it ended on. */
   onSettled?: (shown: boolean) => void;
   ref?: Ref<HTMLCanvasElement>;
@@ -101,6 +103,12 @@ export interface QrCodeOrigin {
   /** Vertical position as a share of the height, 0 at the top edge. */
   y: number;
 }
+
+/** Every word QrCode writes itself. */
+export interface QrCodeLabels {
+  /** "QR code for {value}": the image's name when it has no `label`. */
+  qrCode: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/qr-code.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/qr-code` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/qr-code. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/qr-code.tsx`.

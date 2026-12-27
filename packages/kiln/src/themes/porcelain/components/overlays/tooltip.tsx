@@ -11,18 +11,22 @@
  */
 "use client";
 
-import { cloneElement, useEffect, useId, useLayoutEffect, useMemo, useRef, type CSSProperties, type FocusEvent, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
+import { cloneElement, useEffect, useId, useLayoutEffect, useMemo, useRef, type ComponentProps, type CSSProperties, type FocusEvent, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { FloatingPortal, arrow as tipMiddleware, autoUpdate, flip, offset, shift, useDismiss, useFloating, useHover, useInteractions, type ElementProps } from "@floating-ui/react";
+import { FloatingPortal, arrow as tipMiddleware, autoUpdate, flip, offset, shift, useFloating, useHover, useInteractions, useFloatingNodeId, type ElementProps } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
 import { claimEscape, useLayerHost } from "../../../../core/layer.js";
+import { useLayerDismiss } from "../../../../core/layer-dismiss.js";
 import { originOf, towardAnchor } from "../../../../core/menus.js";
 import { useControllableState } from "../../../../core/state.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 
-export type TooltipPlacement = "top" | "bottom" | "left" | "right";
+export type TooltipSide = "top" | "right" | "bottom" | "left";
+export type TooltipAlign = "start" | "center" | "end";
 
-export interface TooltipProps {
+/** Other props, such as `style`, `id`, `data-*` and handlers, go on the inline wrapper around the trigger. */
+export interface TooltipProps extends Omit<ComponentProps<"span">, "content" | "title" | "children"> {
   /** The hint. With size "md" it is the line under the title. */
   content: ReactNode;
   /** Bold first line of the "md" card. */
@@ -31,7 +35,9 @@ export interface TooltipProps {
   shortcut?: string[];
   /** Preferred side; it flips to the opposite side when the viewport has no room, and above or below when neither
    *  side has, e.g. a 240 px card to the right of a trigger on a phone. */
-  placement?: TooltipPlacement;
+  side?: TooltipSide;
+  /** How the bubble lines up with the trigger along that side; start follows the writing direction above or below. */
+  align?: TooltipAlign;
   /** "sm" is a one-line label; "md" is a 240 px card with a title. */
   size?: "sm" | "md";
   /** The rounded tip that points at the trigger. */
@@ -63,7 +69,7 @@ const POSITIONED = /(?:^|\s)(?:absolute|fixed|sticky)(?=\s|$)/;
 const EDGE_OF = { top: "bottom", bottom: "top", left: "right", right: "left" } as const;
 
 // The kit's rounded tip, one drawing per side (it points at the trigger).
-const ARROW: Record<TooltipPlacement, { w: number; h: number; d: string }> = {
+const ARROW: Record<TooltipSide, { w: number; h: number; d: string }> = {
   top: { w: 12, h: 6, d: "M0 0H12L7.41 4.59C6.63 5.37 5.37 5.37 4.59 4.59L0 0Z" },
   bottom: { w: 12, h: 6, d: "M0 6H12L7.41 1.41C6.63 0.63 5.37 0.63 4.59 1.41L0 6Z" },
   left: { w: 6, h: 12, d: "M0 0V12L4.59 7.41C5.37 6.63 5.37 5.37 4.59 4.59L0 0Z" },
@@ -72,7 +78,7 @@ const ARROW: Record<TooltipPlacement, { w: number; h: number; d: string }> = {
 
 function Keys({ id, keys }: { id: string; keys: string[] }) {
   return (
-    <span id={id} className="flex shrink-0 items-center gap-1">
+    <span id={id} dir="ltr" className="flex shrink-0 items-center gap-1">
       {keys.map((k) => (
         <kbd
           key={k}
@@ -94,7 +100,8 @@ export function Tooltip({
   content,
   title,
   shortcut,
-  placement = "top",
+  side: preferred = "top",
+  align = "center",
   size = "sm",
   arrow = true,
   delay = 300,
@@ -104,6 +111,8 @@ export function Tooltip({
   disabled = false,
   children,
   className = "",
+  ref,
+  ...rest
 }: TooltipProps) {
   const id = useId();
   const reduce = useReduceMotion();
@@ -112,7 +121,11 @@ export function Tooltip({
   const tipRef = useRef<SVGSVGElement>(null);
   const focusTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  // A node in the tree of the layer around it (core/layer-tree.tsx), so a popover holding this one counts it as inside.
+  const layerNode = useFloatingNodeId();
+
   const floating = useFloating<HTMLSpanElement>({
+    nodeId: layerNode,
     open,
     onOpenChange: (next, event, reason) => {
       // Escape hides it, and is used up so a dialog around the trigger stays open.
@@ -120,7 +133,7 @@ export function Tooltip({
       clearTimeout(focusTimer.current);
       setOpen(next);
     },
-    placement,
+    placement: align === "center" ? preferred : `${preferred}-${align}`,
     strategy: "fixed",
     middleware: [
       offset(arrow ? GAP + TIP - 1 : GAP),
@@ -134,13 +147,14 @@ export function Tooltip({
     whileElementsMounted: autoUpdate,
   });
   const { refs, floatingStyles, context, middlewareData, update } = floating;
-  const side = floating.placement.split("-")[0] as TooltipPlacement;
+  const side = floating.placement.split("-")[0] as TooltipSide;
+  const wrapperRef = useMergedRefs(refs.setReference, ref);
 
   // Hover opens it after `delay`; the grace period lets the pointer cross onto the bubble, which stays hoverable.
   // Without `move`, a pointer resting on the trigger after a press or Escape leaves it hidden until it comes back.
   const hover = useHover(context, { enabled: !disabled, mouseOnly: true, move: false, delay: { open: delay, close: GRACE } });
   // A press on the trigger hides it, and so does one anywhere else.
-  const dismiss = useDismiss(context, { referencePress: true });
+  const dismiss = useLayerDismiss(context, { referencePress: true });
   // Keyboard focus opens it after the same delay; a click that focuses the trigger does not.
   const focus = useMemo<ElementProps>(
     () => ({
@@ -167,7 +181,7 @@ export function Tooltip({
     const timer = focusTimer;
     return () => clearTimeout(timer.current);
   }, []);
-  // The tip's box turns with the side, so measure again once it has (a `placement` change while it shows).
+  // The tip's box turns with the side, so measure again once it has (a `side` change while it shows).
   useLayoutEffect(() => {
     if (open) update();
   }, [open, side, update]);
@@ -194,7 +208,7 @@ export function Tooltip({
   const from = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, ...towardAnchor(side, 4) };
 
   return (
-    <span ref={refs.setReference} {...getReferenceProps()} className={`${POSITIONED.test(className) ? "" : "relative "}inline-flex ${className}`}>
+    <span {...getReferenceProps(rest)} ref={wrapperRef} className={`${POSITIONED.test(className) ? "" : "relative "}inline-flex ${className}`}>
       {trigger}
       <AnimatePresence>
         {open && host.root && (

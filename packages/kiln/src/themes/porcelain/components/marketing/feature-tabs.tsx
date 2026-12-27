@@ -1,17 +1,20 @@
 /*!
  * Kiln · Porcelain · Feature tabs
- * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/feature-tabs.tsx @ 71248f2.
+ * Based on UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/feature-tabs.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Rewritten for Kiln: native props and composed handlers on the root; arrow keys and the progress bar follow the writing direction.
  */
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { springs } from "../../../../core/motion.js";
 
 export interface FeatureTab {
+  /** Unique among the tabs; the value `onValueChange` reports. */
   id: string;
+  /** The tab's name. */
   title: string;
   /** One or two lines, shown under the title while the tab is open. */
   description?: ReactNode;
@@ -21,11 +24,14 @@ export interface FeatureTab {
   preview: ReactNode;
 }
 
-export interface FeatureTabsProps {
+export interface FeatureTabsProps extends Omit<ComponentProps<"div">, "children" | "defaultValue"> {
+  /** The features, in order. */
   items: FeatureTab[];
   /** The open tab's id, controlled. */
   value?: string;
+  /** The tab open at first, when the component controls itself. Default the first. */
   defaultValue?: string;
+  /** Called with the id of the tab that opens, by a pick or by auto play. */
   onValueChange?: (id: string) => void;
   /** Time each tab stays open before the next one, in ms. Default 6000. */
   interval?: number;
@@ -37,7 +43,6 @@ export interface FeatureTabsProps {
   panelHeight?: number;
   /** An accessible name for the tab list. Default "Features". */
   "aria-label"?: string;
-  className?: string;
 }
 
 const noSubscribe = () => () => {};
@@ -62,6 +67,11 @@ export function FeatureTabs({
   panelHeight = 380,
   "aria-label": label = "Features",
   className = "",
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+  onBlur,
+  ...rest
 }: FeatureTabsProps) {
   const prefers = useReducedMotion();
   const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
@@ -121,7 +131,9 @@ export function FeatureTabs({
   };
 
   const onKey = (e: KeyboardEvent) => {
-    const keys: Record<string, number> = { ArrowDown: index + 1, ArrowRight: index + 1, ArrowUp: index - 1, ArrowLeft: index - 1, Home: 0, End: items.length - 1 };
+    // Left and right follow the writing direction; up and down don't.
+    const forward = getComputedStyle(e.currentTarget).direction === "rtl" ? -1 : 1;
+    const keys: Record<string, number> = { ArrowDown: index + 1, ArrowRight: index + forward, ArrowUp: index - 1, ArrowLeft: index - forward, Home: 0, End: items.length - 1 };
     if (!(e.key in keys)) return;
     e.preventDefault();
     choose(keys[e.key], true);
@@ -129,10 +141,21 @@ export function FeatureTabs({
 
   return (
     <div
-      onPointerEnter={() => (hold.current = true)}
-      onPointerLeave={(e) => (hold.current = e.currentTarget.contains(document.activeElement))}
-      onFocus={() => (hold.current = true)}
+      {...rest}
+      onPointerEnter={(e) => {
+        onPointerEnter?.(e);
+        hold.current = true;
+      }}
+      onPointerLeave={(e) => {
+        onPointerLeave?.(e);
+        hold.current = e.currentTarget.contains(document.activeElement);
+      }}
+      onFocus={(e) => {
+        onFocus?.(e);
+        hold.current = true;
+      }}
       onBlur={(e) => {
+        onBlur?.(e);
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hold.current = false;
       }}
       className={`@container w-full rounded-panel bg-panel p-3 shadow-resting ${className}`}
@@ -154,7 +177,7 @@ export function FeatureTabs({
                 aria-controls={`${id}-panel`}
                 tabIndex={on ? 0 : -1}
                 onClick={() => choose(i)}
-                className={`relative isolate flex w-full flex-col rounded-control px-4 py-3 text-left transition-colors ${on ? "text-ink" : "text-ink-muted hover:text-ink"} ${focusRing}`}
+                className={`relative isolate flex w-full flex-col rounded-control px-4 py-3 text-start transition-colors ${on ? "text-ink" : "text-ink-muted hover:text-ink"} ${focusRing}`}
               >
                 {on && (
                   <motion.span
@@ -177,13 +200,13 @@ export function FeatureTabs({
                       transition={spring}
                       className="block overflow-hidden"
                     >
-                      <span className={`block pt-1 text-pretty text-body leading-5 text-ink-muted ${t.icon ? "pl-8" : ""}`}>{t.description}</span>
+                      <span className={`block pt-1 text-pretty text-body leading-5 text-ink-muted ${t.icon ? "ps-8" : ""}`}>{t.description}</span>
                     </motion.span>
                   )}
                 </AnimatePresence>
                 {on && running && (
-                  <span aria-hidden className={`mt-3 block h-[3px] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--kiln-ink)_10%,transparent)] ${t.icon ? "ml-8" : ""}`}>
-                    <span ref={bar} className="block h-full origin-left scale-x-0 rounded-full bg-ink" />
+                  <span aria-hidden className={`mt-3 block h-[3px] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--kiln-ink)_10%,transparent)] ${t.icon ? "ms-8" : ""}`}>
+                    <span ref={bar} className="block h-full origin-left scale-x-0 rtl:origin-right rounded-full bg-ink" />
                   </span>
                 )}
               </button>

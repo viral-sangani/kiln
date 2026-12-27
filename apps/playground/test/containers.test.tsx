@@ -31,7 +31,7 @@ import {
   ShaderBackground,
   Spinner,
   TiltCard,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -327,7 +327,7 @@ describe("Spinner", () => {
 
   it("renders every style without a console error", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    const variants = ["ring", "dots", "bars", "dot-matrix", "dither", "glyphs", "morph", "comet", "scramble", "metaballs", "newton", "helix"] as const;
+    const variants = ["ring", "dots", "bars", "dot-matrix", "glyphs"] as const;
     const { container } = render(
       <>
         {variants.map((v) => (

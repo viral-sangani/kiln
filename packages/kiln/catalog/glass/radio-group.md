@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from UI Stacks (MIT)
 Exactly one pick from a short list, as plain radios, as cards with a price, or as icon tiles with a gliding ring.
 
 ```tsx
-import { RadioGroup } from "@kiln/ui/glass";
+import { RadioGroup } from "@kilnui/react/glass";
 ```
 
 Search words: radio buttons, single choice, option cards, plan picker, shipping options, radio cards, radio grid, theme picker, radio tiles, selectable cards.
@@ -13,10 +13,10 @@ Search words: radio buttons, single choice, option cards, plan picker, shipping 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { RadioGroup, type RadioOption } from "@kiln/ui/glass";
+import { RadioGroup, type RadioOption } from "@kilnui/react/glass";
 import { Gift, Leaf, Package } from "lucide-react";
 import { useState } from "react";
 
@@ -71,10 +71,14 @@ export default function RadioGroupDemo() {
 `RadioGroup(props: RadioGroupProps)`. Defaults: `validation = "none"`, `size = "md"`, `layout = "list"`, `orientation = "vertical"`, `hideLabel = false`, `disabled = false`, `className = ""`.
 
 ```ts
-export interface RadioGroupProps {
+export interface RadioGroupProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
+  /** The choices, in order. */
   options: RadioOption[];
+  /** Controlled value. */
   value?: string;
+  /** Starting value when uncontrolled; a form reset goes back to it. */
   defaultValue?: string;
+  /** Called with the chosen option's value. */
   onValueChange?: (value: string) => void;
   /** The question above the options. */
   label?: ReactNode;
@@ -95,13 +99,16 @@ export interface RadioGroupProps {
   columns?: number;
   /** Keep the label and description for screen readers only, when the context already says what the choice is. */
   hideLabel?: boolean;
-  /** Adds a hidden input so the value posts with a form. */
+  /** Posts the chosen value under this name. */
   name?: string;
+  /** The id of the form to post with, when the group sits outside it. */
+  form?: string;
+  /** Stops the form from being sent until something is chosen. */
   required?: boolean;
+  /** Turns every option off; a disabled group posts nothing. */
   disabled?: boolean;
+  /** Class for the root, which holds the label, the options and the message. */
   className?: string;
-  /** Name the group when there is no visible label. */
-  "aria-label"?: string;
 }
 ```
 
@@ -122,4 +129,4 @@ export interface RadioOption {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/radio-group.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/radio-group` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/radio-group. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/radio-group.tsx`.

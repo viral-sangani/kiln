@@ -16,6 +16,7 @@ import { Shrink, TriangleAlert } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { AgentPreview, useAgentPreview, useAnnouncer } from "../../../../core/ai-agents.js";
 import { Button } from "../actions/button.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export type ContextMeterVariant = "ring" | "bar";
 export type ContextMeterLevel = "normal" | "warning" | "danger";
@@ -40,10 +41,12 @@ export interface ContextMeterProps extends Omit<ComponentProps<"button">, "child
   warnAt?: number;
   /** Share of the window (0 to 1) where it turns critical, e.g. 0.95. */
   dangerAt?: number;
-  /** Formats a token count. Default: compact, e.g. "42.1k". */
+  /** Formats a token count. Default: compact in `locale`, e.g. "42.1k". */
   formatTokens?: (tokens: number) => string;
+  /** The locale token counts are written in, e.g. "de-DE". Default "en-US", so a page built on a server matches. */
+  locale?: string;
   /** Which side the breakdown prefers; it flips when there is no room. */
-  placement?: "top" | "bottom";
+  side?: "top" | "bottom";
   /** The breakdown's heading and the start of the meter's name, e.g. "Context". */
   title?: string;
   /** Shows a Compact button beside the meter once it reaches the warning; shrink the segments yourself. */
@@ -58,10 +61,33 @@ export interface ContextMeterProps extends Omit<ComponentProps<"button">, "child
   dangerLabel?: string;
   /** The row for what is left, e.g. "Available". */
   freeLabel?: string;
+  /** The other words it writes itself, to translate them, e.g. `{ usage: "{used} von {limit} Tokens" }`. */
+  labels?: Partial<ContextMeterLabels>;
 }
 
-const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
-const defaultFormat = (tokens: number) => compact.format(tokens).toLowerCase();
+/** The words Context meter writes itself, besides the props above. `{percent}` comes written in `locale`, e.g. "42%". */
+export interface ContextMeterLabels {
+  /** The meter's name: "{title}: {percent} used, {used} of {limit} tokens". */
+  name: string;
+  /** Its name at the warning level: "{title}: {percent} used, {used} of {limit} tokens. Nearing the limit". */
+  nameWarning: string;
+  /** Its name near the limit: "{title}: {percent} used, {used} of {limit} tokens. Almost full". */
+  nameDanger: string;
+  /** The line under the breakdown's heading: "{used} of {limit} tokens". */
+  usage: string;
+  /** Announced on crossing into the warning or near the limit; `{message}` is the level's line: "{title} {percent} full. {message}". */
+  crossed: string;
+}
+
+const DEFAULT_LABELS: ContextMeterLabels = {
+  name: "{title}: {percent} used, {used} of {limit} tokens",
+  nameWarning: "{title}: {percent} used, {used} of {limit} tokens. Nearing the limit",
+  nameDanger: "{title}: {percent} used, {used} of {limit} tokens. Almost full",
+  usage: "{used} of {limit} tokens",
+  crossed: "{title} {percent} full. {message}",
+};
+
+const compactIn = (locale: string) => (tokens: number) => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(tokens).toLowerCase();
 
 // Kiln's data colours in their fixed order; a sixth segment onward reuses the last.
 const SHADES = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-3)", "var(--kiln-viz-4)", "var(--kiln-viz-5)"];
@@ -83,8 +109,9 @@ export function ContextMeter({
   variant = "ring",
   warnAt = 0.8,
   dangerAt = 0.95,
-  formatTokens = defaultFormat,
-  placement = "top",
+  locale = "en-US",
+  formatTokens = compactIn(locale),
+  side = "top",
   title = "Context window",
   onCompact,
   compacting = false,
@@ -92,22 +119,26 @@ export function ContextMeter({
   warningLabel = "Nearing the limit. Compact the chat to free up room.",
   dangerLabel = "Almost full. The oldest messages will be dropped next.",
   freeLabel = "Free",
+  labels,
   className = "",
   ref,
   ...rest
 }: ContextMeterProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
-  const preview = useAgentPreview({ placement, delay: 120 });
+  const preview = useAgentPreview({ placement: side, delay: 120 });
   const merged = useMergeRefs([preview.refs.setReference, ref]);
 
   const used = segments.reduce((sum, s) => sum + Math.max(0, s.tokens), 0);
-  const share = limit > 0 ? Math.min(1, used / limit) : 0;
+  // Rounded, so the numbers written into the page are the same on the server and in the browser.
+  const share = limit > 0 ? Math.round(Math.min(1, used / limit) * 1000) / 1000 : 0;
   const percent = Math.round(share * 100);
   // From the rounded percent, so the colour always agrees with the number shown.
   const level: ContextMeterLevel = percent >= dangerAt * 100 ? "danger" : percent >= warnAt * 100 ? "warning" : "normal";
   const usedText = formatTokens(used);
   const limitText = formatTokens(limit);
-  const name = `${title}: ${percent}% used, ${usedText} of ${limitText} tokens${level === "danger" ? ". Almost full" : level === "warning" ? ". Nearing the limit" : ""}`;
+  const percentText = (percent / 100).toLocaleString(locale, { style: "percent", maximumFractionDigits: 0 });
+  const name = fillLabel(level === "danger" ? t.nameDanger : level === "warning" ? t.nameWarning : t.name, { title, percent: percentText, used: usedText, limit: limitText });
 
   // The ring and the bar follow the share on one spring; reduced motion jumps.
   const progress = useMotionValue(share);
@@ -121,7 +152,7 @@ export function ContextMeter({
   }, [share, reduce, progress]);
   // A round cap draws a dot at 0, so the arc hides until there is something to show.
   const arcOpacity = useTransform(progress, (v) => (v > 0.001 ? 1 : 0));
-  const barWidth = useTransform(progress, (v) => `${v * 100}%`);
+  const barWidth = useTransform(progress, (v) => `${(v * 100).toFixed(2)}%`);
 
   // Crossing into the warning or near the limit is announced; the changes in between are not.
   const [said, say, quiet] = useAnnouncer();
@@ -130,15 +161,15 @@ export function ContextMeter({
     if (level === lastLevel.current) return;
     const rising = level !== "normal" && (lastLevel.current === "normal" || level === "danger");
     lastLevel.current = level;
-    if (rising) say(`${title} ${percent}% full. ${level === "danger" ? dangerLabel : warningLabel}`);
+    if (rising) say(fillLabel(t.crossed, { title, percent: percentText, message: level === "danger" ? dangerLabel : warningLabel }));
     else quiet();
-  }, [level, percent, title, warningLabel, dangerLabel, say, quiet]);
+  }, [level, percentText, title, warningLabel, dangerLabel, say, quiet, t.crossed]);
 
   // Where each segment ends along the bar, 0 to 1.
   let run = 0;
   const ends = segments.map((s) => {
     run += Math.max(0, s.tokens);
-    return limit > 0 ? Math.min(1, run / limit) : 0;
+    return limit > 0 ? Math.round(Math.min(1, run / limit) * 1000) / 1000 : 0;
   });
 
   return (
@@ -150,7 +181,7 @@ export function ContextMeter({
         ref={merged}
         aria-label={name}
         data-level={level}
-        className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-panel pl-2 pr-2.5 text-caption font-medium leading-4 shadow-control transition-colors hover:bg-inset ${LEVEL_TONE[level]} ${ring}`}
+        className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-panel ps-2 pe-2.5 text-caption font-medium leading-4 shadow-control transition-colors hover:bg-inset ${LEVEL_TONE[level]} ${ring}`}
       >
         {variant === "ring" ? (
           <svg aria-hidden width={16} height={16} viewBox="0 0 16 16" className="shrink-0 -rotate-90">
@@ -159,13 +190,13 @@ export function ContextMeter({
           </svg>
         ) : (
           <span aria-hidden className="relative h-1.5 w-12 shrink-0 overflow-hidden rounded-full bg-rail">
-            <motion.span className="absolute inset-y-0 left-0 rounded-full bg-current" style={{ width: barWidth }} />
+            <motion.span className="absolute inset-y-0 start-0 rounded-full bg-current" style={{ width: barWidth }} />
           </span>
         )}
         {level !== "normal" && <TriangleAlert aria-hidden size={14} strokeWidth={1.75} className="shrink-0" />}
         {/* A fixed width, so 9% and 100% take the same room. */}
-        <span aria-hidden className="w-[4ch] text-right tabular-nums">
-          {percent}%
+        <span aria-hidden className="w-[4ch] text-end tabular-nums">
+          {percentText}
         </span>
       </button>
       {onCompact && level !== "normal" && (
@@ -174,23 +205,23 @@ export function ContextMeter({
         </Button>
       )}
 
-      <AgentPreview preview={preview} reduce={reduce} className="w-[288px] max-w-[calc(100vw-16px)] rounded-menu bg-float p-3.5 text-left shadow-floating">
+      <AgentPreview preview={preview} reduce={reduce} className="w-[288px] max-w-[calc(100vw-16px)] rounded-menu bg-float p-3.5 text-start shadow-floating">
         <span className="flex items-baseline justify-between gap-3">
           <span className="text-label font-medium leading-5 text-ink">{title}</span>
-          <span className={`text-label font-medium leading-5 tabular-nums ${LEVEL_TONE[level]}`}>{percent}%</span>
+          <span className={`text-label font-medium leading-5 tabular-nums ${LEVEL_TONE[level]}`}>{percentText}</span>
         </span>
         <span className="mt-0.5 block text-caption leading-4 tabular-nums text-ink-muted">
-          {usedText} of {limitText} tokens
+          {fillLabel(t.usage, { used: usedText, limit: limitText })}
         </span>
         {/* The segments side by side on one track; the list under it carries the numbers. */}
         <span aria-hidden className="mt-3 flex h-2 overflow-hidden rounded-full bg-rail">
           {segments.map((s, i) => (
             <motion.span
               key={s.key}
-              className="h-full border-r-2 border-float last:border-r-0"
+              className="h-full border-e-2 border-float last:border-e-0"
               style={{ backgroundColor: shade(i) }}
               initial={reduce ? false : { width: 0 }}
-              animate={{ width: `${(ends[i] - (ends[i - 1] ?? 0)) * 100}%` }}
+              animate={{ width: `${((ends[i] - (ends[i - 1] ?? 0)) * 100).toFixed(2)}%` }}
               transition={reduce ? { duration: 0 } : { ...FILL, delay: 0.04 * i }}
             />
           ))}
@@ -201,14 +232,14 @@ export function ContextMeter({
               <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ backgroundColor: shade(i) }} />
               <span className="min-w-0 flex-1 truncate text-ink">{s.label}</span>
               <span className="tabular-nums text-ink-muted">{formatTokens(Math.max(0, s.tokens))}</span>
-              <span className="w-[4ch] text-right tabular-nums text-ink-muted">{limit > 0 ? Math.round((Math.max(0, s.tokens) / limit) * 100) : 0}%</span>
+              <span className="w-[4ch] text-end tabular-nums text-ink-muted">{limit > 0 ? Math.round((Math.max(0, s.tokens) / limit) * 100) : 0}%</span>
             </span>
           ))}
           <span className="flex items-center gap-2 text-ink-muted">
             <span aria-hidden className="size-2 shrink-0 rounded-full shadow-[inset_0_0_0_1px_var(--kiln-rail-strong)]" />
             <span className="min-w-0 flex-1 truncate">{freeLabel}</span>
             <span className="tabular-nums">{formatTokens(Math.max(0, limit - used))}</span>
-            <span className="w-[4ch] text-right tabular-nums">{100 - percent}%</span>
+            <span className="w-[4ch] text-end tabular-nums">{100 - percent}%</span>
           </span>
         </span>
         {level !== "normal" && (

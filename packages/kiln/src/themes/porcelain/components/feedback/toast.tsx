@@ -33,8 +33,10 @@ import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, usePres
 import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
-import { isFocusVisible, rubberBand } from "../../../../core/controls.js";
+import { fillLabel, isFocusVisible, rubberBand } from "../../../../core/controls.js";
 import { openModals } from "../../../../core/modal.js";
+import { layerContainer } from "../../../../core/layer.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { Button } from "../actions/button.js";
 import { IconButton } from "../actions/icon-button.js";
 
@@ -51,9 +53,9 @@ export interface ToastAction {
 export interface ToastOptions {
   /** Reuse an id to update a toast in place instead of stacking a new one, e.g. the id `toast.loading` returned. */
   id?: string;
-  /** The main line, e.g. "Invoice sent". */
+  /** The main line, e.g. "Order placed". */
   title: string;
-  /** A second line in muted text, e.g. "Acme Corp will get it in a minute." */
+  /** A second line in muted text, e.g. "We'll email you when it's out of the oven." */
   description?: string;
   /** Neutral (default), accent for information, success, warning or danger. Sets the icon and how it is announced. */
   tone?: ToastTone;
@@ -117,9 +119,29 @@ export interface ToasterProps extends Omit<ComponentProps<"section">, "children"
   hotkey?: string | false;
   /** Shows a close button on each toast (default true). */
   closeButton?: boolean;
-  /** Accessible name of the region (default "Notifications"); the hotkey is added in brackets. */
-  label?: string;
+  /** Replace any built-in word, e.g. for another language: `{ region: "Benachrichtigungen", dismiss: "Schließen" }`. */
+  labels?: Partial<ToasterLabels>;
 }
+
+/** Every word the Toaster shows or reads out. `{hotkey}` is filled in. */
+export const toasterLabels = {
+  /** The region's name. */
+  region: "Notifications",
+  /** Added to the region's name while the hotkey is on. */
+  regionHotkey: "{region} ({hotkey})",
+  /** The close button on each toast. */
+  dismiss: "Dismiss notification",
+  /** Read before the title of a loading toast. */
+  loading: "In progress",
+  /** Read before the title, by tone. */
+  neutral: "Notice",
+  accent: "Info",
+  success: "Success",
+  warning: "Warning",
+  danger: "Error",
+};
+
+export type ToasterLabels = typeof toasterLabels;
 
 type ToastRecord = Required<Pick<ToastOptions, "title" | "tone">> &
   Omit<ToastOptions, "title" | "tone"> & { id: string; loading: boolean; dismissible: boolean; seq: number; version: number };
@@ -236,7 +258,6 @@ const STEP = 0.05;
 /** A swipe this far toward the edge has faded most of the way out. */
 const SWIPE_FADE = 280;
 
-const TONE_NAMES: Record<ToastTone, string> = { neutral: "Notice", accent: "Info", success: "Success", warning: "Warning", danger: "Error" };
 const TONE_ICONS: Partial<Record<ToastTone, { icon: typeof Info; color: string }>> = {
   accent: { icon: Info, color: "text-signal-ink" },
   success: { icon: CircleCheck, color: "text-positive-ink" },
@@ -297,12 +318,14 @@ const isModal = (dialog: HTMLDialogElement) => {
  * opened last, wherever it sits in the DOM. A modal <dialog> the page opened itself (showModal) has no such record: it
  * counts when it sits inside the top layer, or when no layer is open, and then the last one in DOM order wins.
  */
-function topModal(): HTMLDialogElement | null {
-  const layers = openModals().filter((dialog) => dialog.isConnected);
+function topModal(home: Element): HTMLDialogElement | null {
+  // A region in a layer container follows the layers in that container; one in the page, the page's.
+  const scope = layerContainer(home);
+  const layers = openModals().filter((dialog) => dialog.isConnected && layerContainer(dialog) === scope);
   const layer = layers[layers.length - 1] ?? null;
   let own: HTMLDialogElement | null = null;
   for (const dialog of document.querySelectorAll<HTMLDialogElement>("dialog[open]")) {
-    if (!layers.includes(dialog) && (!layer || layer.contains(dialog)) && isModal(dialog)) own = dialog;
+    if (!layers.includes(dialog) && (!layer || layer.contains(dialog)) && isModal(dialog) && layerContainer(dialog) === scope) own = dialog;
   }
   return own ?? layer;
 }
@@ -352,13 +375,14 @@ interface ItemProps {
   swipeDir: number;
   base: number;
   closeButton: boolean;
+  dismissLabel: string;
   onMeasure: (id: string, height: number) => void;
   onDragChange: (dragging: boolean) => void;
   onTap: () => void;
   onHandOff: (leaving: HTMLElement, keyboard: boolean) => void;
 }
 
-function ToastItem({ toast: record, target, expanded, front, hidden, paused, reduce, dir, swipeDir, base, closeButton, onMeasure, onDragChange, onTap, onHandOff }: ItemProps) {
+function ToastItem({ toast: record, target, expanded, front, hidden, paused, reduce, dir, swipeDir, base, closeButton, dismissLabel, onMeasure, onDragChange, onTap, onHandOff }: ItemProps) {
   const { id } = record;
   const [isPresent, safeToRemove] = usePresence();
   const itemRef = useRef<HTMLLIElement>(null);
@@ -580,7 +604,7 @@ function ToastItem({ toast: record, target, expanded, front, hidden, paused, red
           front || expanded ? "bg-float shadow-floating" : "bg-inset shadow-resting"
         }`}
       >
-        <motion.div ref={contentRef} style={{ opacity: contentOpacity }} className="flex items-start gap-3 py-3 pl-4 pr-3 @max-[21rem]:flex-wrap @max-[21rem]:gap-y-2">
+        <motion.div ref={contentRef} style={{ opacity: contentOpacity }} className="flex items-start gap-3 py-3 ps-4 pe-3 @max-[21rem]:flex-wrap @max-[21rem]:gap-y-2">
           {hasIcon && (
             // A new tone morphs its icon in place: the old glyph shrinks away while the new one grows.
             <span aria-hidden className={`relative mt-px grid size-5 shrink-0 place-items-center [&_svg]:size-[18px] ${record.icon !== undefined ? "text-ink-muted" : (tone?.color ?? "text-ink-muted")}`}>
@@ -596,7 +620,7 @@ function ToastItem({ toast: record, target, expanded, front, hidden, paused, red
             </span>
           )}
           <div className="relative min-w-0 flex-1">
-            <span className="relative block text-body font-medium leading-5">
+            <span className="relative block text-body font-medium leading-5 [overflow-wrap:anywhere]">
               <AnimatePresence mode="popLayout" initial={false}>
                 <Swap key={record.title} className="block" {...swap}>
                   {record.title}
@@ -605,7 +629,7 @@ function ToastItem({ toast: record, target, expanded, front, hidden, paused, red
             </span>
             <AnimatePresence mode="popLayout" initial={false}>
               {record.description ? (
-                <Swap key={record.description} className="mt-0.5 block text-label leading-5 text-ink-muted" {...swap}>
+                <Swap key={record.description} className="mt-0.5 block text-label leading-5 text-ink-muted [overflow-wrap:anywhere]" {...swap}>
                   {record.description}
                 </Swap>
               ) : null}
@@ -620,7 +644,7 @@ function ToastItem({ toast: record, target, expanded, front, hidden, paused, red
                 animate={{ width: "auto", opacity: 1 }}
                 exit={reduce ? { opacity: 0, transition: fade } : { width: 0, opacity: 0 }}
                 transition={reduce ? fade : { width: springs.glide, opacity: fade }}
-                className={`-my-1 flex shrink-0 justify-end overflow-hidden p-1 @max-[21rem]:order-1 @max-[21rem]:basis-full @max-[21rem]:justify-start ${hasIcon ? "@max-[21rem]:pl-8" : ""}`}
+                className={`-my-1 flex shrink-0 justify-end overflow-hidden p-1 @max-[21rem]:order-1 @max-[21rem]:basis-full @max-[21rem]:justify-start ${hasIcon ? "@max-[21rem]:ps-8" : ""}`}
               >
                 <Button size="xs" variant="secondary" onClick={onAction} className="whitespace-nowrap">
                   {record.action.label}
@@ -629,7 +653,7 @@ function ToastItem({ toast: record, target, expanded, front, hidden, paused, red
             ) : null}
           </AnimatePresence>
           {closeButton && record.dismissible && (
-            <IconButton ref={closeRef} size="xs" variant="ghost" aria-label="Dismiss notification" onClick={() => dismiss(id)} className="-my-1 -mr-1">
+            <IconButton ref={closeRef} size="xs" variant="ghost" aria-label={dismissLabel} onClick={() => dismiss(id)} className="-my-1 -me-1">
               <X strokeWidth={1.75} />
             </IconButton>
           )}
@@ -655,7 +679,7 @@ export function Toaster({
   duration = 5000,
   hotkey = "F8",
   closeButton = true,
-  label = "Notifications",
+  labels,
   className = "",
   onFocus: onFocusProp,
   onBlur: onBlurProp,
@@ -681,17 +705,18 @@ export function Toaster({
   const placed = useRef<HTMLDialogElement | null>(null);
   // The region lives in the top layer, so it paints above everything, an open modal dialog included. jsdom and old
   // engines have no popover support: there it stays an ordinary fixed element.
-  const canPop = hydrated && typeof HTMLElement !== "undefined" && typeof HTMLElement.prototype.showPopover === "function";
+  // In a layer container it stays an ordinary fixed element too, so the container keeps it inside its box.
+  const [contained, setContained] = useState(false);
+  const canPop = hydrated && !contained && typeof HTMLElement !== "undefined" && typeof HTMLElement.prototype.showPopover === "function";
   const regionRef = useRef<HTMLElement>(null);
   // The region's own ref, and the caller's `ref` too.
-  const setRegion = useCallback(
-    (node: HTMLElement | null) => {
-      regionRef.current = node;
-      if (typeof ref === "function") ref(node);
-      else if (ref) ref.current = node;
-    },
-    [ref],
-  );
+  const setRegion = useMergedRefs(regionRef, ref);
+  const text = { ...toasterLabels, ...labels };
+  // Read in the announcement effect, which runs on toasts alone, so new words apply from the next toast on.
+  const words = useRef(text);
+  useLayoutEffect(() => {
+    words.current = text;
+  });
   const listRef = useRef<HTMLOListElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const timers = useRef(new Set<number>());
@@ -724,8 +749,9 @@ export function Toaster({
   useLayoutEffect(() => {
     const home = homeRef.current;
     if (!slot || !home) return;
+    setContained(!!layerContainer(home));
     const place = () => {
-      const top = topModal();
+      const top = topModal(home);
       const dialog = top && !top.contains(home) ? top : null;
       const parent = dialog ?? home;
       placed.current = top;
@@ -774,8 +800,8 @@ export function Toaster({
     for (const r of [...toasts].reverse()) {
       if (announced.get(r.id) === r.version || !records.includes(r)) continue;
       announced.set(r.id, r.version);
-      const text = [r.loading ? "In progress" : TONE_NAMES[r.tone], ": ", r.title, r.description ? `. ${r.description}` : ""].join("");
-      const message = { key: r.seq * 1000 + r.version, text };
+      const said = [r.loading ? words.current.loading : words.current[r.tone], ": ", r.title, r.description ? `. ${r.description}` : ""].join("");
+      const message = { key: r.seq * 1000 + r.version, text: said };
       const urgent = !r.loading && (r.tone === "danger" || r.tone === "warning");
       (urgent ? setAssertive : setPolite)((list) => [...list, message].slice(-4));
       // The hidden copy goes after a while, so reading the page later finds the toast itself, not a duplicate.
@@ -837,7 +863,7 @@ export function Toaster({
     }
   }
 
-  const name = hotkey ? `${label} (${hotkey})` : label;
+  const name = hotkey ? fillLabel(text.regionHotkey, { region: text.region, hotkey }) : text.region;
 
   const region = (
     <section
@@ -881,6 +907,7 @@ export function Toaster({
               swipeDir={swipeDir}
               base={duration}
               closeButton={closeButton}
+              dismissLabel={text.dismiss}
               onMeasure={measure}
               onDragChange={setDragging}
               onTap={toggleTap}

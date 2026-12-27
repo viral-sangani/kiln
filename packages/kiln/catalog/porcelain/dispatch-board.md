@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A day timeline of visits by person or by client, with travel links, a coverage row, a week summary, a visit card and a new visit form that avoids clashes.
 
 ```tsx
-import { DispatchBoard } from "@kiln/ui/porcelain/blocks";
+import { DispatchBoard } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: dispatch board, field service schedule, caregiver schedule, gantt, timeline, shift scheduler, resource scheduler, home care.
@@ -22,7 +22,7 @@ import {
   type DispatchBoardPerson,
   type DispatchBoardStatus,
   type DispatchBoardVisit,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 
 const DISPATCH_AREAS = ["Riverside", "Old Town", "Hillcrest", "Lakeview"];
 
@@ -57,16 +57,15 @@ const DISPATCH_SHAPES = [
   [[540, 690], [720, 810], [840, 900], [960, 1080]],
 ];
 
-const DISPATCH_TODAY = (() => {
-  const d = new Date();
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-})();
+// The sample is a Wednesday, late in the morning. Leave `now` out in an app: the board then follows the clock.
+const DISPATCH_NOW = new Date(2027, 2, 10, 11, 20);
+const DISPATCH_TODAY = new Date(2027, 2, 10);
 
 const DISPATCH_OFF = "dov";
 
 const DISPATCH_VISITS: DispatchBoardVisit[] = (() => {
-  const now = Date.now();
-  const monday = new Date(DISPATCH_TODAY.getFullYear(), DISPATCH_TODAY.getMonth(), DISPATCH_TODAY.getDate() - ((DISPATCH_TODAY.getDay() + 6) % 7));
+  const now = +DISPATCH_NOW;
+  const monday = new Date(2027, 2, 8);
   const visits: DispatchBoardVisit[] = [];
   for (let day = 0; day < 7; day++) {
     const date = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + day);
@@ -109,6 +108,7 @@ export default function DispatchBoardDemo() {
   return (
     <DispatchBoard
       headingLevel={3}
+      now={DISPATCH_NOW}
       people={DISPATCH_PEOPLE}
       visits={visits}
       absences={DISPATCH_ABSENCES}
@@ -127,7 +127,7 @@ export default function DispatchBoardDemo() {
 
 ### DispatchBoard
 
-`DispatchBoard(props: DispatchBoardProps)`. Defaults: `absences = []`, `defaultView = "day"`, `defaultGroupBy = "people"`, `dayStart = 7`, `dayEnd = 19`, `pinnedRows = 10`, `personLabel = { one: "caregiver", other: "caregivers" }`, `title = "Schedule"`, `headingLevel = 2`, `className = ""`.
+`DispatchBoard(props: DispatchBoardProps)`. Defaults: `absences = []`, `defaultView = "day"`, `defaultGroupBy = "people"`, `dayStart = 7`, `dayEnd = 19`, `pinnedRows = 10`, `personLabel = { one: "caregiver", other: "caregivers" }`, `title = "Schedule"`, `headingLevel = 2`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface DispatchBoardProps extends Omit<ComponentProps<"section">, "title" | "children" | "defaultValue"> {
@@ -182,6 +182,10 @@ export interface DispatchBoardProps extends Omit<ComponentProps<"section">, "tit
   action?: ReactNode;
   /** Heading level for the title; the board and the visit card are one level below (default 2). */
   headingLevel?: HeadingLevel;
+  /** BCP 47 locale for the dates, times and numbers it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** The words it writes itself, e.g. `{ today: "Heute", newVisit: "Neuer Besuch" }`. Pass `statuses` whole. */
+  labels?: Partial<DispatchBoardLabels>;
   className?: string;
 }
 ```
@@ -264,6 +268,196 @@ export interface DispatchBoardDraft {
   start: Date;
   end: Date;
 }
+
+/** Every word Dispatch board writes itself, for translation. Dates, times and numbers come in already formatted. */
+export interface DispatchBoardLabels {
+  /** The status names, e.g. `{ confirmed: "Confirmed", "in-progress": "In progress", completed: "Completed", missed: "Missed", "at-risk": "At risk" }`. */
+  statuses: Record<DispatchBoardStatus, string>;
+  /** A count of visits, e.g. (count) => count === 1 ? "1 visit" : `${count} visits`. */
+  visits: (count: number) => string;
+
+  // The header
+  /** The line under the heading in the day view, e.g. "Monday, January 5 · 12 visits · 4 on shift". */
+  daySummary: (date: string, visits: number, onShift: number) => string;
+  /** The line under the heading in the week view; `noun` is `personLabel`'s, e.g. "Week of Jan 5 · 30 visits · 4 caregivers". */
+  weekSummary: (date: string, visits: number, people: number, noun: string) => string;
+  /** Announced when the week changes, e.g. "Week of {date}". */
+  weekOf: string;
+  /** Names the arrow back in the day view, "Previous day". */
+  previousDay: string;
+  /** Names the arrow back in the week view, "Previous week". */
+  previousWeek: string;
+  /** Names the arrow forward in the day view, "Next day". */
+  nextDay: string;
+  /** Names the arrow forward in the week view, "Next week". */
+  nextWeek: string;
+  /** The button back to today, "Today". */
+  today: string;
+  /** Names the day and week switch, "Range". */
+  range: string;
+  /** The switch's first option, "Day". */
+  day: string;
+  /** The switch's second option, "Week". */
+  week: string;
+  /** Names the people and clients switch, "Group by". */
+  groupBy: string;
+  /** The grouping by clients, "Clients". */
+  clients: string;
+  /** Names the area filter, "Service area". */
+  serviceArea: string;
+  /** The area filter's first option, "All service areas". */
+  allAreas: string;
+  /** Names the search box, e.g. (people) => `Search ${people} and clients`, with `personLabel.other`. */
+  search: (people: string) => string;
+  /** The search box's placeholder, "Search". */
+  searchPlaceholder: string;
+  /** The button that opens the form, and the form's title, "New visit". */
+  newVisit: string;
+
+  // The board
+  /** The board's heading in the day view, e.g. (date, noun) => `${date} · by ${noun}`. */
+  dayCaption: (date: string, noun: string) => string;
+  /** The board's heading in the week view, e.g. (date, noun) => `Week of ${date} · by ${noun}`. */
+  weekCaption: (date: string, noun: string) => string;
+  /** One client, as the board's heading groups by it: "client". */
+  clientNoun: string;
+  /** Several clients, as in "No clients match": "clients". */
+  clientsNoun: string;
+  /** Names the list of statuses, "Legend". */
+  legend: string;
+  /** Names the day table, "{caption}: visits by time". */
+  dayTable: string;
+  /** Names the week table, "{caption}: hours and visits per day". */
+  weekTable: string;
+  /** The first column's heading when grouped by people, e.g. (person) => `${person} · hours`, with `personLabel.one`. */
+  personColumn: (person: string) => string;
+  /** The first column's heading in the day view when grouped by clients, "Client · service". */
+  clientServiceColumn: string;
+  /** The first column's heading in the week view when grouped by clients, "Client · hours". */
+  clientHoursColumn: string;
+  /** Names the hour axis, "Time of day". */
+  timeOfDay: string;
+  /** The now marker, "Now, {time}": the time shows, the words around it are for screen readers. */
+  now: string;
+  /** Under the name of someone who is off, "Off today". */
+  offToday: string;
+  /** Hours worked, "{hours} h". */
+  hours: string;
+  /** Hours worked in the week, under a name, "{hours} h this week". */
+  hoursThisWeek: string;
+  /** The coverage row when some visits are missed or at risk, e.g. (count) => `${count} needs a look`. */
+  needsLook: (count: number) => string;
+  /** The coverage row when none are, "All covered". */
+  allCovered: string;
+  /** The coverage row's banner when some visits need a look, "Missed and at-risk visits are marked in red and amber". */
+  needsLookMessage: string;
+  /** The coverage row's banner when none do, "Every visit has someone on it". */
+  coveredMessage: string;
+  /** When no row is left, e.g. (noun, query, area) => `No ${noun} match “${query}” in ${area}.`; query and area may be empty. */
+  noRowsMatch: (noun: string, query: string, area: string) => string;
+  /** Names a day in the week view, e.g. "Ada Brennan, Monday, January 5: 6.5 hours, 4 visits. Open the day." */
+  openDay: (name: string, date: string, hours: string, visits: number) => string;
+  /** A day in the week view without visits, "Off". */
+  off: string;
+  /** The week view without rows, "No visits this week." */
+  noVisitsWeek: string;
+  /** The week view without rows while a search or filter is on, "No visits this week match the filters." */
+  noVisitsWeekFiltered: string;
+  /** Under the day view, e.g. (shown, total, noun) => `Showing ${shown} of ${total} ${noun}`. */
+  showing: (shown: number, total: number, noun: string) => string;
+  /** Shows every row, "Show all". */
+  showAll: string;
+  /** Shows the first rows again, "Show fewer". */
+  showFewer: string;
+  /** Under the week view, e.g. (count, noun) => `${count} ${noun} this week`. */
+  rowsThisWeek: (count: number, noun: string) => string;
+  /** The hint under the day view, "Dotted links are travel time between visits". */
+  travelHint: string;
+  /** The hint under the week view, "Select a day to open it". */
+  weekHint: string;
+  /** Travel time between two visits, "{minutes}m". */
+  travel: string;
+  /** Names a visit, "{client}, {start} to {end}, {status}". */
+  visit: string;
+
+  // The visit card
+  /** The time's term, "Time". */
+  time: string;
+  /** A visit's times, in the card and the form's hint, "{start} to {end}". */
+  timeSpan: string;
+  /** For a visit without a person, "Unassigned". */
+  unassigned: string;
+  /** The check-in's term, "Check-in". */
+  checkIn: string;
+  /** For a visit without a check-in, "Not yet due". */
+  notYetDue: string;
+  /** The note's term, "Note". */
+  note: string;
+  /** Names the card's close button, "Close". */
+  close: string;
+  /** Names the message box, "Message to {name}". */
+  messageTo: string;
+  /** Names the message box for a visit without a person, "Message to the {person}", with `personLabel.one`. */
+  messageToRole: string;
+  /** The message box's placeholder, "Message {name} about {client}", with the first name and a short client name. */
+  messagePlaceholder: string;
+  /** Stands for a person without a name in the placeholder and the sent line, "them". */
+  them: string;
+  /** The hint beside the message's buttons, "⌘ Enter to send". */
+  sendHint: string;
+  /** Closes the message box and the form, "Cancel". */
+  cancel: string;
+  /** Sends the message, "Send". */
+  send: string;
+  /** Opens the visit, "Open visit". */
+  openVisit: string;
+  /** Opens the message box, "Message". */
+  message: string;
+  /** Shown and announced once a message is sent, "Sent to {name} · “{message}”". */
+  sent: string;
+
+  // The new visit form
+  /** The form's description, "Adds a confirmed visit on {date}." */
+  newVisitDescription: string;
+  /** Adds the visit, "Add visit". */
+  addVisit: string;
+  /** The client field's label, "Client". */
+  client: string;
+  /** The client field's placeholder, "e.g. Walter Pruitt". */
+  clientPlaceholder: string;
+  /** The service field's label, "Service". */
+  service: string;
+  /** The start time's label, "Starts". */
+  starts: string;
+  /** The length field's label, "Length". */
+  length: string;
+  /** A length option, e.g. (minutes) => minutes === 60 ? "1 hour" : `${minutes / 60} hours`. */
+  lengthOption: (minutes: number) => string;
+  /** The error for an empty client, "Enter the client's name." */
+  clientRequired: string;
+  /** The error for no start time, "Pick a start time." */
+  startRequired: string;
+  /** The error for a clash, "Overlaps {client} ({start} – {end}). Pick another time or {person}.", with `personLabel.one`. */
+  overlaps: string;
+  /** The error for a visit past the day's end, "Ends after {time}. Pick an earlier time." */
+  endsLate: string;
+  /** The hint for a time that clashes, "{start} to {end} · overlaps a visit". */
+  overlapsHint: string;
+  /** The hint before a time is picked, "Booked times are greyed out". */
+  bookedHint: string;
+
+  // The Kiln components inside
+  /** The new visit form's Dialog, e.g. `{ close: "Schließen" }`. */
+  dialog: Partial<DialogLabels>;
+  /** The form's Time picker. */
+  timePicker: Partial<TimePickerLabels>;
+  /** The area filter's and the form's Selects. */
+  select: Partial<SelectLabels>;
+  /** The search box's and the client field's Input. */
+  input: Partial<InputLabels>;
+  /** The message box's Textarea. */
+  textarea: Partial<TextareaLabels>;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/dispatch-board.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/dispatch-board` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/dispatch-board. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/dispatch-board.tsx`.

@@ -9,11 +9,12 @@
  */
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent, type ReactNode, type ComponentProps } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, CircleAlert, ImagePlus } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { springs } from "../../../core/motion.js";
+import { fillLabel, isRtl, logicalKey } from "../../../core/controls.js";
 import { normalizeHex } from "../../../core/panelo-blocks.js";
 import { useControllableState } from "../../../core/state.js";
 import { Button } from "../components/actions/button.js";
@@ -54,7 +55,124 @@ export interface AppearanceToggle {
   description?: ReactNode;
 }
 
-export interface AppearanceSettingsProps {
+/** Every word Appearance settings writes itself, for translation. */
+export interface AppearanceSettingsLabels {
+  // Header and footer
+  /** The badge beside the heading while there are edits: "Unsaved changes". */
+  unsavedBadge: string;
+  /** The footer's line while there are edits: "You have unsaved changes". */
+  unsaved: string;
+  /** The footer's line after a save: "Changes saved". */
+  changesSaved: string;
+  /** "Reset". */
+  reset: string;
+  /** "Save changes". */
+  save: string;
+  /** Shown on the save button just after a save: "Saved". */
+  saved: string;
+  /** When `onSave` rejects without a message: "Your changes weren't saved. Try again.". */
+  saveFailed: string;
+  // Logo
+  /** "Company logo". */
+  logoTitle: string;
+  /** "Shown in the sidebar and on emails. PNG, JPG, SVG or WebP.". */
+  logoDescription: string;
+  /** The logo image's alt text: "Current logo". */
+  currentLogo: string;
+  /** While a file is dragged over: "Drop to upload". */
+  dropToUpload: string;
+  /** With a logo: "Replace your logo". */
+  replaceLogo: string;
+  /** Without one: "Drop a logo here". */
+  dropLogo: string;
+  /** Under it; `{size}` is the largest file in MB: "Square works best, at least 128 px. Up to {size} MB.". */
+  logoHint: string;
+  /** "Remove". */
+  remove: string;
+  /** The upload button with a logo: "Replace". */
+  replace: string;
+  /** The upload button without one: "Upload logo". */
+  uploadLogo: string;
+  /** The file is not an image: "Choose an image file: PNG, JPG, SVG or WebP.". */
+  notImage: string;
+  /** The file is too big: "Choose an image under {size} MB.". */
+  tooLarge: string;
+  /** When `onLogoSelect` rejects without a message: "That upload didn't work. Try again.". */
+  uploadFailed: string;
+  // Brand colour
+  /** "Brand colour". */
+  brandTitle: string;
+  /** "Tints the sidebar mark, links and buttons in emails.". */
+  brandDescription: string;
+  /** The hex field's label: "Custom colour". */
+  customColour: string;
+  /** The hex field's error: "Use six hex digits, like 2C68F6.". */
+  hexInvalid: string;
+  // Theme and density
+  /** The heading, and the cards' name: "Interface theme". */
+  themeTitle: string;
+  /** "Light, Dark, or whatever each person's system uses.". */
+  themeDescription: string;
+  /** "Light". */
+  light: string;
+  /** "Dark". */
+  dark: string;
+  /** "System". */
+  system: string;
+  /** The heading, and the cards' name: "Table density". */
+  densityTitle: string;
+  /** "How much room each table row gets.". */
+  densityDescription: string;
+  /** "Comfortable". */
+  comfortable: string;
+  /** "Compact". */
+  compact: string;
+  // Layout
+  /** "Layout". */
+  layoutTitle: string;
+  /** "Small changes to how the app is laid out.". */
+  layoutDescription: string;
+}
+
+const DEFAULT_LABELS: AppearanceSettingsLabels = {
+  unsavedBadge: "Unsaved changes",
+  unsaved: "You have unsaved changes",
+  changesSaved: "Changes saved",
+  reset: "Reset",
+  save: "Save changes",
+  saved: "Saved",
+  saveFailed: "Your changes weren't saved. Try again.",
+  logoTitle: "Company logo",
+  logoDescription: "Shown in the sidebar and on emails. PNG, JPG, SVG or WebP.",
+  currentLogo: "Current logo",
+  dropToUpload: "Drop to upload",
+  replaceLogo: "Replace your logo",
+  dropLogo: "Drop a logo here",
+  logoHint: "Square works best, at least 128 px. Up to {size} MB.",
+  remove: "Remove",
+  replace: "Replace",
+  uploadLogo: "Upload logo",
+  notImage: "Choose an image file: PNG, JPG, SVG or WebP.",
+  tooLarge: "Choose an image under {size} MB.",
+  uploadFailed: "That upload didn't work. Try again.",
+  brandTitle: "Brand colour",
+  brandDescription: "Tints the sidebar mark, links and buttons in emails.",
+  customColour: "Custom colour",
+  hexInvalid: "Use six hex digits, like 2C68F6.",
+  themeTitle: "Interface theme",
+  themeDescription: "Light, Dark, or whatever each person's system uses.",
+  light: "Light",
+  dark: "Dark",
+  system: "System",
+  densityTitle: "Table density",
+  densityDescription: "How much room each table row gets.",
+  comfortable: "Comfortable",
+  compact: "Compact",
+  layoutTitle: "Layout",
+  layoutDescription: "Small changes to how the app is laid out.",
+};
+
+export interface AppearanceSettingsProps extends Omit<ComponentProps<"section">, "action" | "defaultValue" | "onReset" | "title" | "value"> {
   /** The heading (default "Appearance"). */
   title?: ReactNode;
   /** A line under the heading, e.g. "How Northwind looks to everyone in it." */
@@ -84,7 +202,10 @@ export interface AppearanceSettingsProps {
   onLogoSelect?: (file: File) => string | Promise<string>;
   /** The largest logo file accepted, in bytes (default 2 MB). */
   maxLogoBytes?: number;
-  className?: string;
+  /** BCP 47 locale for the file size it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** The words it writes itself, e.g. `{ save: "Änderungen speichern", reset: "Zurücksetzen" }`. See `AppearanceSettingsLabels`. */
+  labels?: Partial<AppearanceSettingsLabels>;
 }
 
 const FALLBACK: AppearanceSettingsValue = { logo: null, brandColor: "#2C68F6", theme: "system", density: "comfortable", toggles: {} };
@@ -110,8 +231,13 @@ export function AppearanceSettings({
   onReset,
   onLogoSelect,
   maxLogoBytes = 2 * 1024 * 1024,
+  locale = "en-US",
+  labels,
   className = "",
+  ...rest
 }: AppearanceSettingsProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
+  const maxSize = (maxLogoBytes / 1024 / 1024).toLocaleString(locale, { maximumFractionDigits: 1 });
   const Heading = `h${headingLevel}` as const;
   const RowHeading = `h${Math.min(headingLevel + 1, 6)}` as "h3" | "h4" | "h5";
   const id = useId();
@@ -161,8 +287,8 @@ export function AppearanceSettings({
   const takeFile = async (file: File | undefined) => {
     if (!file) return;
     setLogoError(null);
-    if (!file.type.startsWith("image/")) return setLogoError("Choose an image file: PNG, JPG, SVG or WebP.");
-    if (file.size > maxLogoBytes) return setLogoError(`Choose an image under ${Math.round((maxLogoBytes / 1024 / 1024) * 10) / 10} MB.`);
+    if (!file.type.startsWith("image/")) return setLogoError(t.notImage);
+    if (file.size > maxLogoBytes) return setLogoError(fillLabel(t.tooLarge, { size: maxSize }));
     if (!onLogoSelect) {
       const url = URL.createObjectURL(file);
       created.current.add(url);
@@ -172,7 +298,7 @@ export function AppearanceSettings({
     try {
       setLogo(await onLogoSelect(file));
     } catch (reason) {
-      setLogoError(reason instanceof Error && reason.message ? reason.message : "That upload didn't work. Try again.");
+      setLogoError(reason instanceof Error && reason.message ? reason.message : t.uploadFailed);
     } finally {
       setLogoBusy(false);
     }
@@ -201,7 +327,7 @@ export function AppearanceSettings({
       try {
         await result;
       } catch (reason) {
-        setSaveError(reason instanceof Error && reason.message ? reason.message : "Your changes weren't saved. Try again.");
+        setSaveError(reason instanceof Error && reason.message ? reason.message : t.saveFailed);
         return;
       } finally {
         setSaving(false);
@@ -216,7 +342,7 @@ export function AppearanceSettings({
   const fade = reduce ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0 } } } : { initial: { opacity: 0, y: 4 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -4 } };
 
   return (
-    <section aria-labelledby={`${id}-title`} className={`@container w-full rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <section {...rest} aria-labelledby={`${id}-title`} className={`@container w-full rounded-panel bg-panel text-ink shadow-resting ${className}`}>
       <header className="flex items-start justify-between gap-3 border-b border-line-faint px-5 py-5 @2xl:px-8">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -227,7 +353,7 @@ export function AppearanceSettings({
               {dirty && (
                 <motion.span key="dirty" {...fade} transition={springs.snap} className="inline-flex">
                   <Badge tone="warning" dot>
-                    Unsaved changes
+                    {t.unsavedBadge}
                   </Badge>
                 </motion.span>
               )}
@@ -239,7 +365,7 @@ export function AppearanceSettings({
       </header>
 
       <div className="px-5 @2xl:px-8">
-        <Row heading={RowHeading} title="Company logo" description="Shown in the sidebar and on emails. PNG, JPG, SVG or WebP.">
+        <Row heading={RowHeading} title={t.logoTitle} description={t.logoDescription}>
           <div
             onDragEnter={(e) => {
               e.preventDefault();
@@ -255,21 +381,21 @@ export function AppearanceSettings({
             }`}
           >
             <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-control-lg bg-panel shadow-hairline">
-              {draft.logo ? <img src={draft.logo} alt="Current logo" className="size-full object-contain" /> : <ImagePlus aria-hidden size={22} strokeWidth={1.5} className="text-ink-faint" />}
+              {draft.logo ? <img src={draft.logo} alt={t.currentLogo} className="size-full object-contain" /> : <ImagePlus aria-hidden size={22} strokeWidth={1.5} className="text-ink-faint" />}
             </span>
             {/* Narrow: the text takes the row beside the tile and the buttons wrap under it. */}
             <div className="min-w-0 grow basis-[calc(100%-5rem)] @md:basis-0">
-              <p className="text-label font-medium leading-5 text-ink">{dragging ? "Drop to upload" : draft.logo ? "Replace your logo" : "Drop a logo here"}</p>
-              <p className="text-caption leading-4 text-ink-muted">Square works best, at least 128 px. Up to {Math.round((maxLogoBytes / 1024 / 1024) * 10) / 10} MB.</p>
+              <p className="text-label font-medium leading-5 text-ink">{dragging ? t.dropToUpload : draft.logo ? t.replaceLogo : t.dropLogo}</p>
+              <p className="text-caption leading-4 text-ink-muted">{fillLabel(t.logoHint, { size: maxSize })}</p>
             </div>
-            <div className="flex shrink-0 items-center gap-2 @max-md:pl-20">
+            <div className="flex shrink-0 items-center gap-2 @max-md:ps-20">
               {draft.logo && (
                 <Button variant="ghost" size="sm" onClick={() => setLogo(null)} disabled={logoBusy}>
-                  Remove
+                  {t.remove}
                 </Button>
               )}
               <Button variant="secondary" size="sm" loading={logoBusy} onClick={() => fileRef.current?.click()}>
-                {draft.logo ? "Replace" : "Upload logo"}
+                {draft.logo ? t.replace : t.uploadLogo}
               </Button>
             </div>
             <input
@@ -293,14 +419,14 @@ export function AppearanceSettings({
           )}
         </Row>
 
-        <Row heading={RowHeading} title="Brand colour" description="Tints the sidebar mark, links and buttons in emails." id={`${id}-brand`}>
+        <Row heading={RowHeading} title={t.brandTitle} description={t.brandDescription} id={`${id}-brand`}>
           <div className="flex flex-col gap-4">
             {swatches.length > 0 && (
               <Swatches labelledBy={`${id}-brand`} swatches={swatches} value={draft.brandColor} onValueChange={(brandColor) => update({ brandColor })} />
             )}
             <div className="flex items-start gap-3">
               <Input
-                label="Custom colour"
+                label={t.customColour}
                 size="sm"
                 prefix="#"
                 maxLength={7}
@@ -328,7 +454,7 @@ export function AppearanceSettings({
                     }
                   }
                 }}
-                error={hexTouched && !hexValid ? "Use six hex digits, like 2C68F6." : undefined}
+                error={hexTouched && !hexValid ? t.hexInvalid : undefined}
               />
               <span
                 aria-hidden
@@ -339,32 +465,32 @@ export function AppearanceSettings({
           </div>
         </Row>
 
-        <Row heading={RowHeading} title="Interface theme" description="Light, Dark, or whatever each person's system uses.">
+        <Row heading={RowHeading} title={t.themeTitle} description={t.themeDescription}>
           <RadioGroup
-            aria-label="Interface theme"
+            aria-label={t.themeTitle}
             layout="cards"
             size="sm"
             orientation="horizontal"
             columns={3}
             options={(["light", "dark", "system"] as const).map((theme) => ({
               value: theme,
-              label: <Picture label={theme === "system" ? "System" : theme === "dark" ? "Dark" : "Light"}>{<ThemeThumbnail theme={theme} />}</Picture>,
+              label: <Picture label={t[theme]}>{<ThemeThumbnail theme={theme} />}</Picture>,
             }))}
             value={draft.theme}
             onValueChange={(theme) => update({ theme: theme as AppearanceTheme })}
           />
         </Row>
 
-        <Row heading={RowHeading} title="Table density" description="How much room each table row gets.">
+        <Row heading={RowHeading} title={t.densityTitle} description={t.densityDescription}>
           <RadioGroup
-            aria-label="Table density"
+            aria-label={t.densityTitle}
             layout="cards"
             size="sm"
             orientation="horizontal"
             columns={3}
             options={(["comfortable", "compact"] as const).map((density) => ({
               value: density,
-              label: <Picture label={density === "compact" ? "Compact" : "Comfortable"}>{<TableThumbnail density={density} />}</Picture>,
+              label: <Picture label={t[density]}>{<TableThumbnail density={density} />}</Picture>,
             }))}
             value={draft.density}
             onValueChange={(density) => update({ density: density as AppearanceDensity })}
@@ -372,7 +498,7 @@ export function AppearanceSettings({
         </Row>
 
         {toggles.length > 0 && (
-          <Row heading={RowHeading} title="Layout" description="Small changes to how the app is laid out.">
+          <Row heading={RowHeading} title={t.layoutTitle} description={t.layoutDescription}>
             <div className="flex flex-col gap-4">
               {toggles.map((toggle) => (
                 <Switch
@@ -390,28 +516,28 @@ export function AppearanceSettings({
       </div>
 
       <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-line-faint px-5 py-4 @2xl:px-8">
-        <p role="status" className="mr-auto min-w-0 text-label leading-5 text-ink-muted">
+        <p role="status" className="me-auto min-w-0 text-label leading-5 text-ink-muted">
           {saveError ? (
             <span className="flex items-center gap-1.5 text-critical-ink">
               <CircleAlert aria-hidden size={16} strokeWidth={1.5} className="shrink-0" />
               {saveError}
             </span>
           ) : justSaved ? (
-            "Changes saved"
+            t.changesSaved
           ) : dirty ? (
-            "You have unsaved changes"
+            t.unsaved
           ) : (
             ""
           )}
         </p>
         <Button variant="secondary" disabled={!dirty || saving} onClick={reset}>
-          Reset
+          {t.reset}
         </Button>
         <Button disabled={!dirty && !justSaved} loading={saving} onClick={save} aria-disabled={justSaved && !dirty ? true : undefined}>
           {/* Both labels share one grid cell, so the button keeps the wider one's width and never jumps. */}
           <span className="grid [&>*]:[grid-area:1/1]">
             <motion.span initial={false} animate={justSaved ? { opacity: 0, y: reduce ? 0 : -4 } : { opacity: 1, y: 0 }} transition={reduce ? { duration: 0 } : springs.snap}>
-              Save changes
+              {t.save}
             </motion.span>
             <motion.span
               aria-hidden
@@ -421,7 +547,7 @@ export function AppearanceSettings({
               className="flex items-center justify-center gap-1.5"
             >
               <Check size={16} strokeWidth={2.25} />
-              Saved
+              {t.saved}
             </motion.span>
           </span>
         </Button>
@@ -466,14 +592,15 @@ function Swatches({ labelledBy, swatches, value, onValueChange }: { labelledBy: 
   const checked = swatches.findIndex((s) => s.value.toUpperCase() === value.toUpperCase());
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, i: number) => {
     const n = swatches.length;
+    const key = logicalKey(event.key, isRtl(event.currentTarget));
     const to =
-      event.key === "ArrowRight" || event.key === "ArrowDown"
+      key === "ArrowRight" || key === "ArrowDown"
         ? (i + 1) % n
-        : event.key === "ArrowLeft" || event.key === "ArrowUp"
+        : key === "ArrowLeft" || key === "ArrowUp"
           ? (i - 1 + n) % n
-          : event.key === "Home"
+          : key === "Home"
             ? 0
-            : event.key === "End"
+            : key === "End"
               ? n - 1
               : -1;
     if (to < 0) return;

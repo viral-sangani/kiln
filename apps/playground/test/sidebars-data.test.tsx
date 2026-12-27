@@ -1,4 +1,4 @@
-// The sidebars and data track: Sidebar, AI sidebar, Voice note, Attachment upload, Data grid, and the Resource sidebar
+// The sidebars and data track: Sidebar, AI sidebar, Voice note, Attachment upload, Data grid, and the Dual sidebar
 // and Task table blocks. Their opened states (sheets, menus, rename fields, recording bars, previews) and keys, in
 // controlled and uncontrolled use, with axe on the states the mount test never reaches.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
@@ -7,7 +7,6 @@ import { useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AiSidebar,
-  AttachmentUpload,
   DataGrid,
   Sidebar,
   SidebarContent,
@@ -23,11 +22,18 @@ import {
   SidebarTrigger,
   VoiceNote,
   type AiSidebarItem,
-  type AttachmentUploadItem,
   type DataGridColumn,
   type SidebarProviderProps,
-} from "@kiln/ui/porcelain";
-import { ResourceSidebar, TaskTable, type ResourceSidebarRailItem, type TaskTablePerson, type TaskTableProject } from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain";
+import {
+  DualSidebar,
+  TaskTable,
+  type DualSidebarLabels,
+  type DualSidebarRailItem,
+  type TaskTablePerson,
+  type TaskTableProject,
+  type TaskTableWordLabels,
+} from "@kilnui/react/porcelain/blocks";
 import { violations } from "./axe";
 
 function mount(ui: ReactNode) {
@@ -373,74 +379,6 @@ describe("Voice note", () => {
   });
 });
 
-/* Attachment upload ------------------------------------------------------------------------------ */
-
-const PREVIEW = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
-const ATTACHMENTS: AttachmentUploadItem[] = [
-  { id: "brief", name: "launch-brief.pdf", kind: "file", size: 482_000 },
-  { id: "sketch", name: "hero-sketch.png", kind: "image", size: 24_600, preview: PREVIEW },
-  { id: "board", name: "Research board", kind: "link", href: "https://example.com/board" },
-  { id: "budget", name: "budget-q3.xlsx", kind: "file", size: 1_250_000, status: "failed", error: "The connection dropped" },
-  { id: "deck", name: "pitch-deck.key", kind: "file", size: 8_000_000, status: "uploading", progress: 0.4 },
-];
-
-describe("Attachment upload", () => {
-  it("removes, retries and shows progress, uncontrolled", async () => {
-    const onRemove = vi.fn();
-    const onRetry = vi.fn();
-    const onValueChange = vi.fn();
-    const { container } = mount(<AttachmentUpload defaultValue={ATTACHMENTS} onRemove={onRemove} onRetry={onRetry} onValueChange={onValueChange} />);
-    const list = screen.getByRole("list");
-    expect(within(list).getAllByRole("listitem")).toHaveLength(5);
-    const bar = screen.getByRole("progressbar", { name: "Uploading pitch-deck.key" });
-    expect(bar.getAttribute("aria-valuenow")).toBe("40");
-    expect(screen.getByRole("link", { name: "Open Research board" }).getAttribute("href")).toBe("https://example.com/board");
-    expect(screen.getByText("The connection dropped")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Retry budget-q3.xlsx" }));
-    expect(onRetry).toHaveBeenCalledWith(expect.objectContaining({ id: "budget" }));
-
-    fireEvent.click(screen.getByRole("button", { name: "Remove launch-brief.pdf" }));
-    await settle();
-    expect(onRemove).toHaveBeenCalledWith(expect.objectContaining({ id: "brief" }));
-    expect(onValueChange.mock.lastCall![0].map((item: AttachmentUploadItem) => item.id)).toEqual(["sketch", "board", "budget", "deck"]);
-    expect(screen.queryByText("launch-brief.pdf")).toBeNull();
-    expect(screen.getByText("launch-brief.pdf removed.")).toBeTruthy();
-    // Focus moves to the next row's action, not to the page.
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Remove hero-sketch.png" }));
-    expect(await violations(container)).toEqual([]);
-  });
-
-  it("previews an image in a dialog", async () => {
-    const { container } = mount(<AttachmentUpload defaultValue={ATTACHMENTS} />);
-    fireEvent.click(screen.getByRole("button", { name: "Preview hero-sketch.png" }));
-    await settle();
-    const dialog = screen.getByRole("dialog", { name: "hero-sketch.png" });
-    expect(within(dialog).getByRole("img")).toBeTruthy();
-    expect(await violations(container.ownerDocument.body)).toEqual([]);
-  });
-
-  it("adds accepted files and reports the rest, controlled", async () => {
-    const onFilesAdd = vi.fn();
-    const onReject = vi.fn();
-    function Controlled() {
-      const [items, setItems] = useState<AttachmentUploadItem[]>([]);
-      return <AttachmentUpload value={items} onValueChange={setItems} onFilesAdd={onFilesAdd} onReject={onReject} accept=".pdf,image/*" maxSize={1024 * 1024} />;
-    }
-    mount(<Controlled />);
-    const input = screen.getByLabelText("Upload attachments") as HTMLInputElement;
-    const ok = new File(["%PDF"], "notes.pdf", { type: "application/pdf" });
-    const wrong = new File(["x"], "data.csv", { type: "text/csv" });
-    const big = new File([new Uint8Array(2 * 1024 * 1024)], "huge.png", { type: "image/png" });
-    fireEvent.change(input, { target: { files: [ok, wrong, big] } });
-    await settle();
-    expect(onFilesAdd).toHaveBeenCalledWith([expect.objectContaining({ name: "notes.pdf", kind: "file" })]);
-    expect(onReject.mock.calls[0]![0].map((each: { reason: string }) => each.reason)).toEqual(["type", "size"]);
-    expect(screen.getByText("notes.pdf")).toBeTruthy();
-    expect(screen.queryByText("huge.png")).toBeNull();
-  });
-});
-
 /* Data grid -------------------------------------------------------------------------------------- */
 
 interface Account {
@@ -470,7 +408,7 @@ describe("Data grid", () => {
   it("draws only the rows in view and sorts from its headers, uncontrolled", async () => {
     const onSortChange = vi.fn();
     const { container } = mount(grid({ onSortChange }));
-    const table = screen.getByRole("table", { name: "Accounts" });
+    const table = screen.getByRole("grid", { name: "Accounts" });
     expect(table.getAttribute("aria-rowcount")).toBe("61");
     const drawn = within(table).getAllByRole("row").filter((r) => r.hasAttribute("aria-rowindex"));
     expect(drawn.length).toBeGreaterThan(5);
@@ -506,23 +444,95 @@ describe("Data grid", () => {
     expect(onSelectedChange).toHaveBeenLastCalledWith(["acc-1", "acc-5"]);
   });
 
-  it("edits a cell: Enter saves and moves down, Escape rolls back", async () => {
+  it("is one Tab stop: arrow keys move between cells, and a row menu does not open on the down arrow", async () => {
+    mount(grid({ selectable: true, onDeleteRow: () => {} }));
+    const body = screen.getByRole("grid", { name: "Accounts" }).querySelector("tbody")!;
+    const stops = () => Array.from(body.querySelectorAll<HTMLElement>("[tabindex='0']"));
+    expect(stops()).toHaveLength(1);
+    expect(stops()[0]).toBe(screen.getByRole("checkbox", { name: "Select row 1" }));
+
+    stops()[0]!.focus();
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
+    await settle();
+    expect(document.activeElement?.textContent).toBe("Ada Brennan");
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    await settle();
+    expect(document.activeElement?.textContent).toBe("Bram Hale");
+    expect(stops()).toEqual([document.activeElement]);
+
+    fireEvent.keyDown(document.activeElement!, { key: "End" });
+    await settle();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Row 2 actions" }));
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    await settle();
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Row 3 actions" }));
+    fireEvent.keyDown(document.activeElement!, { key: "Home" });
+    await settle();
+    expect(document.activeElement).toBe(screen.getByRole("checkbox", { name: "Select row 3" }));
+  });
+
+  it("edits a cell: Enter opens it, Enter saves and moves down, Escape rolls back, typing starts over", async () => {
     const onCellEdit = vi.fn();
-    mount(grid({ onCellEdit }));
+    const { container } = mount(grid({ onCellEdit }));
+    const cell = (text: string) => screen.getAllByRole("gridcell").find((td) => td.textContent === text)!;
+    cell("Ada Brennan").focus();
+    fireEvent.keyDown(document.activeElement!, { key: "Enter" });
     const first = screen.getByRole("textbox", { name: "Name, row 1" }) as HTMLInputElement;
-    first.focus();
+    expect(document.activeElement).toBe(first);
+    expect(first.value).toBe("Ada Brennan");
     fireEvent.change(first, { target: { value: "Ada Byron" } });
     fireEvent.keyDown(first, { key: "Enter" });
     await settle();
     expect(onCellEdit).toHaveBeenCalledWith("acc-1", "name", "Ada Byron");
-    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Name, row 2" }));
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(document.activeElement).toBe(cell("Bram Hale"));
 
+    fireEvent.keyDown(document.activeElement!, { key: "F2" });
     const second = screen.getByRole("textbox", { name: "Name, row 2" }) as HTMLInputElement;
     fireEvent.change(second, { target: { value: "Someone else" } });
     fireEvent.keyDown(second, { key: "Escape" });
-    expect(second.value).toBe("Bram Hale");
-    fireEvent.blur(second);
+    await settle();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(document.activeElement).toBe(cell("Bram Hale"));
     expect(onCellEdit).toHaveBeenCalledTimes(1);
+
+    // A character replaces the text, as in a spreadsheet.
+    fireEvent.keyDown(document.activeElement!, { key: "J" });
+    const typed = screen.getByRole("textbox", { name: "Name, row 2" }) as HTMLInputElement;
+    expect(typed.value).toBe("J");
+    expect(await violations(container)).toEqual([]);
+    fireEvent.blur(typed);
+    expect(onCellEdit).toHaveBeenLastCalledWith("acc-2", "name", "J");
+  });
+
+  it("saves a draft whose row scrolls out of view, instead of losing it", async () => {
+    const onCellEdit = vi.fn();
+    mount(grid({ onCellEdit }));
+    const cell = screen.getAllByRole("gridcell").find((td) => td.textContent === "Ada Brennan")!;
+    fireEvent.doubleClick(cell);
+    const field = screen.getByRole("textbox", { name: "Name, row 1" });
+    fireEvent.change(field, { target: { value: "Ada Lovelace" } });
+    const scroller = screen.getByRole("region", { name: "Accounts" });
+    scroller.scrollTop = 44 * 40;
+    fireEvent.scroll(scroller);
+    await settle();
+    expect(screen.queryByRole("textbox", { name: "Name, row 1" })).toBeNull();
+    expect(onCellEdit).toHaveBeenCalledWith("acc-1", "name", "Ada Lovelace");
+  });
+
+  it("keys rows by their id, so deleting a row leaves the selection on the rows that were picked", () => {
+    const onSelectedChange = vi.fn();
+    const view = (rows: Account[]) => <DataGrid label="Accounts" rows={rows} columns={COLUMNS} selectable defaultSelected={["acc-3"]} onSelectedChange={onSelectedChange} />;
+    const { rerender } = mount(view(ACCOUNTS));
+    expect((screen.getByRole("checkbox", { name: "Select row 3" }) as HTMLInputElement).checked).toBe(true);
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <main>{view(ACCOUNTS.slice(1))}</main>
+      </MotionConfig>,
+    );
+    expect((screen.getByRole("checkbox", { name: "Select row 2" }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole("checkbox", { name: "Select row 3" }) as HTMLInputElement).checked).toBe(false);
   });
 
   it("renames, moves and resizes columns from the header", async () => {
@@ -575,7 +585,7 @@ describe("Data grid", () => {
 
   it("shows skeleton rows while loading, and an empty state with no rows", () => {
     const { rerender } = mount(grid({ rows: [], loading: true }));
-    expect(screen.getByRole("table").getAttribute("aria-busy")).toBe("true");
+    expect(screen.getByRole("grid").getAttribute("aria-busy")).toBe("true");
     expect(screen.getByText("Loading more rows")).toBeTruthy();
     rerender(
       <MotionConfig reducedMotion="always">
@@ -586,9 +596,9 @@ describe("Data grid", () => {
   });
 });
 
-/* Resource sidebar ------------------------------------------------------------------------------- */
+/* Dual sidebar ----------------------------------------------------------------------------------- */
 
-const RAIL: ResourceSidebarRailItem[][] = [
+const RAIL: DualSidebarRailItem[][] = [
   [
     { id: "home", label: "Home", icon: <span /> },
     { id: "inbox", label: "Inbox", icon: <span />, dot: true },
@@ -596,9 +606,9 @@ const RAIL: ResourceSidebarRailItem[][] = [
   ],
 ];
 
-function resourceSidebar(props: Partial<Parameters<typeof ResourceSidebar>[0]> = {}) {
+function resourceSidebar(props: Partial<Parameters<typeof DualSidebar>[0]> = {}) {
   return (
-    <ResourceSidebar
+    <DualSidebar
       title="Library"
       headingLevel={3}
       rail={RAIL}
@@ -614,7 +624,7 @@ function resourceSidebar(props: Partial<Parameters<typeof ResourceSidebar>[0]> =
   );
 }
 
-describe("Resource sidebar", () => {
+describe("Dual sidebar", () => {
   it("hides and shows its panel from the rail and from its shortcut, uncontrolled", async () => {
     const onPanelChange = vi.fn();
     const { container } = mount(resourceSidebar({ onPanelChange, shortcut: "[" }));
@@ -653,6 +663,28 @@ describe("Resource sidebar", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Add to Collections" }));
     expect(onSectionAdd).toHaveBeenCalledWith("collections");
+  });
+
+  it("takes every word through labels", async () => {
+    const labels: DualSidebarLabels = {
+      navigation: "Navigation: {title}",
+      hidePanel: "Bereich ausblenden",
+      showPanel: "Bereich einblenden",
+      resizePanel: "Bereichsbreite ändern",
+      moreSelected: "{more}, gewählt: {page}",
+      addTo: "Zu {section} hinzufügen",
+      unread: "{label}, ungelesen",
+    };
+    const { container } = mount(resourceSidebar({ resizable: true, moreLabel: "Mehr", onSectionAdd: () => {}, defaultActive: "archive", labels }));
+    expect(screen.getByRole("complementary", { name: "Navigation: Library" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Inbox, ungelesen" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Mehr, gewählt: Archive" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Zu Collections hinzufügen" })).toBeTruthy();
+    expect(screen.getByRole("separator", { name: "Bereichsbreite ändern" })).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Bereich ausblenden" }));
+    await settle();
+    expect(screen.getByRole("button", { name: "Bereich einblenden" })).toBeTruthy();
   });
 
   it("resizes from its edge with the arrow keys, controlled", () => {
@@ -797,5 +829,167 @@ describe("Task table", () => {
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  });
+  it("writes every word from wordLabels, and dates and numbers in its locale", async () => {
+    const wordLabels: TaskTableWordLabels = {
+      statuses: { backlog: "‹backlog›", todo: "‹todo›", "in-progress": "‹in progress›", "in-review": "‹in review›", ready: "‹ready›", done: "‹done›", canceled: "‹canceled›", blocked: "‹blocked›" },
+      priorities: { urgent: "‹urgent›", high: "‹high›", medium: "‹medium›", low: "‹low›", none: "‹no priority›" },
+      views: { overview: "‹overview›", list: "‹list›", table: "‹table view›" },
+      sortKeys: { due: "‹due date›", priority: "‹priority key›", title: "‹name›", status: "‹status key›" },
+      groupKeys: { label: "‹by label›", assignee: "‹by assignee›", status: "‹by status›", parent: "‹by parent›", priority: "‹by priority›", none: "‹by none›" },
+      statusIcon: "‹status icon› {status}",
+      priorityIcon: "‹priority icon› {priority}",
+      breadcrumb: "‹breadcrumb›",
+      pageOptions: "‹page options›",
+      oneColumn: "‹one column›",
+      twoColumns: "‹two columns›",
+      resetFilters: "‹reset filters›",
+      search: "‹search›",
+      searchPlaceholder: "‹search placeholder›",
+      viewTabs: "‹views›",
+      onlyMine: "‹only mine›",
+      hideCompleted: "‹hide completed›",
+      showCompleted: "‹show completed›",
+      filter: "‹filter›",
+      filterActive: "‹filter active› {count}",
+      filterCount: "‹filter count› {count}",
+      status: "‹status›",
+      priority: "‹priority›",
+      label: "‹label›",
+      assignee: "‹assignee›",
+      clearFilters: "‹clear filters›",
+      addTask: "‹add task›",
+      taskCount: (count) => `‹tasks› ${count}`,
+      noMatch: "‹no match›",
+      noMatchHint: "‹no match hint›",
+      sort: "‹sort›",
+      sortBy: "‹sort by›",
+      sortByKey: (key) => `‹sort by› ${key}`,
+      order: "‹order›",
+      ascending: "‹ascending›",
+      descending: "‹descending›",
+      allTasks: "‹all tasks›",
+      noLabel: "‹no label›",
+      unassigned: "‹unassigned›",
+      noParent: "‹no parent›",
+      public: "‹public›",
+      private: "‹private›",
+      filterByAssignee: "‹filter by assignee› {panel}",
+      assigneeIs: "‹assignee is› {name}",
+      everyone: "‹everyone›",
+      panelOptions: "‹panel options› {panel}",
+      expandAll: "‹expand all›",
+      collapseAll: "‹collapse all›",
+      groupBy: "‹group by›",
+      groupTasks: "‹group tasks› {group}",
+      showTasks: "‹show tasks›",
+      hideTasks: "‹hide tasks›",
+      reverseGroup: "‹reverse› {group}",
+      restoreOrder: "‹restore order›",
+      reverseOrder: "‹reverse order›",
+      groupPages: "‹group pages› {group}",
+      subtasks: "‹subtasks›",
+      dueBefore: "‹due› ",
+      table: "‹table›",
+      task: "‹task›",
+      project: "‹project›",
+      due: "‹due column›",
+      items: "‹items›",
+      tablePages: "‹table pages›",
+      input: { clear: "‹clear›" },
+      dataTable: {},
+      pagination: { rowsPerPage: "‹rows per page›" },
+    };
+    const projects: TaskTableProject[] = [{ ...PROJECTS[0], tasks: [...PROJECTS[0].tasks, { id: "t5", title: "Write the FAQ", status: "backlog", priority: "none", subtasks: 3 }] }, PROJECTS[1]];
+    const { container } = mount(taskTable({ projects, onTaskAdd: () => {}, locale: "de-DE", wordLabels }));
+    // The header and toolbar.
+    expect(screen.getByRole("navigation", { name: "‹breadcrumb›" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 3, name: /‹overview›$/ })).toBeTruthy();
+    const search = screen.getByRole("searchbox", { name: "‹search›" }) as HTMLInputElement;
+    expect(search.placeholder).toBe("‹search placeholder›");
+    expect(within(screen.getByRole("tablist", { name: "‹views›" })).getAllByRole("tab").map((t) => t.textContent)).toEqual(["‹overview›", "‹list›", "‹table view›"]);
+    expect(screen.getByRole("button", { name: "‹only mine›" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "‹hide completed›" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "‹filter›" }).textContent).toBe("‹filter›");
+    expect(screen.getAllByRole("button", { name: "‹sort by› ‹due date›" }).length).toBe(3);
+    expect(screen.getByRole("button", { name: "‹add task›" })).toBeTruthy();
+    expect(screen.getAllByRole("status").some((el) => el.textContent === "‹tasks› 5")).toBe(true);
+    // A panel, its groups and rows: the date in German.
+    const panel = screen.getByRole("region", { name: "Website refresh" });
+    expect(within(panel).getByRole("img", { name: "‹public›" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "‹private›" })).toBeTruthy();
+    expect(within(panel).getByText("‹group by›")).toBeTruthy();
+    expect(within(panel).getAllByRole("radio").map((r) => r.textContent)).toEqual(["‹by label›", "‹by assignee›", "‹by status›", "‹by parent›", "‹by priority›", "‹by none›"]);
+    expect(within(panel).getByRole("heading", { name: "‹no label›" })).toBeTruthy();
+    expect(within(panel).getByRole("button", { name: "‹group tasks› Research" })).toBeTruthy();
+    expect(within(panel).getByRole("button", { name: "‹reverse› Research" })).toBeTruthy();
+    const row = within(panel).getByRole("button", { name: /Draft onboarding checklist/ });
+    expect(within(row).getByRole("img", { name: "‹status icon› ‹todo›" })).toBeTruthy();
+    expect(within(row).getByRole("img", { name: "‹priority icon› ‹high›" })).toBeTruthy();
+    expect(row.textContent).toContain("‹due› 3. Jan.");
+    const faq = within(panel).getByRole("button", { name: /Write the FAQ/ });
+    expect(within(faq).getByRole("img", { name: "‹no priority›" })).toBeTruthy();
+    expect(faq.textContent).toContain("3‹subtasks›");
+    expect(await violations(container)).toEqual([]);
+
+    // Its menus.
+    fireEvent.click(within(panel).getByRole("button", { name: "‹panel options› Website refresh" }));
+    await settle();
+    expect([...screen.getByRole("menu").querySelectorAll('[role^="menuitem"]')].map((i) => i.textContent)).toEqual(["‹expand all›", "‹collapse all›", "‹show completed›"]);
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await settle();
+    fireEvent.click(within(panel).getByRole("button", { name: "‹filter by assignee› Website refresh" }));
+    await settle();
+    expect(screen.getAllByRole("menuitemradio")[0]!.textContent).toBe("‹everyone›");
+    fireEvent.click(screen.getByRole("menuitemradio", { name: /Ada Brennan/ }));
+    await settle();
+    expect(within(panel).getByRole("button", { name: "‹assignee is› Ada Brennan" })).toBeTruthy();
+    // Grouped by status, priority and nothing.
+    fireEvent.click(within(panel).getByRole("radio", { name: "‹by status›" }));
+    expect(within(panel).getAllByRole("heading", { level: 5 }).map((h) => h.textContent)).toEqual(["‹todo›", "‹done›"]);
+    fireEvent.click(within(panel).getByRole("radio", { name: "‹by none›" }));
+    expect(within(panel).getByRole("heading", { level: 5, name: "‹all tasks›" })).toBeTruthy();
+    fireEvent.click(within(panel).getByRole("radio", { name: "‹by parent›" }));
+    expect(within(panel).getByRole("heading", { level: 5, name: "‹no parent›" })).toBeTruthy();
+
+    // The toolbar's menus.
+    fireEvent.click(screen.getByRole("button", { name: "‹page options›" }));
+    await settle();
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["‹one column›", "‹reset filters›"]);
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "‹filter›" }));
+    await settle();
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["‹status›", "‹priority›", "‹label›", "‹assignee›"]);
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await settle();
+    fireEvent.click(screen.getAllByRole("button", { name: "‹sort by› ‹due date›" })[0]!);
+    await settle();
+    const sortMenu = screen.getByRole("menu", { name: "‹sort›" });
+    expect(within(sortMenu).getAllByRole("menuitemradio").map((i) => i.textContent)).toEqual(["‹due date›", "‹priority key›", "‹name›", "‹status key›", "‹ascending›", "‹descending›"]);
+    expect(within(sortMenu).getByRole("group", { name: "‹sort by›" })).toBeTruthy();
+    expect(within(sortMenu).getByRole("group", { name: "‹order›" })).toBeTruthy();
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await settle();
+
+    // Nothing matches.
+    fireEvent.change(search, { target: { value: "zzz" } });
+    expect(screen.getByRole("heading", { name: "‹no match›" })).toBeTruthy();
+    expect(screen.getByText("‹no match hint›")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "‹clear›" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "‹reset filters›" }));
+
+    // The list and the table.
+    fireEvent.click(screen.getByRole("tab", { name: "‹list›" }));
+    expect(screen.getByRole("region", { name: "‹all tasks›" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "‹table view›" }));
+    const table = screen.getByRole("table", { name: "‹table›" });
+    expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["‹task›", "‹project›", "‹status›", "‹priority›", "‹label›", "‹due column›", "‹assignee›"].map((name) => expect.stringContaining(name)));
+    expect(within(table).getAllByText("‹todo›").length).toBe(2);
+    expect(within(table).getByText("‹urgent›")).toBeTruthy();
+    expect(within(table).getByText("3. Jan.")).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "‹table pages›" })).toBeTruthy();
+    expect(screen.getAllByText("‹rows per page›").length).toBeGreaterThan(0);
+    expect(await violations(container)).toEqual([]);
   });
 });

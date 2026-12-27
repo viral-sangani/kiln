@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from beUI (MIT)
 A horizontal timeline of event cards around a fixed playhead that you drag, flick, swipe or step through with the arrow keys.
 
 ```tsx
-import { TimelineScrubber, timelineScrubberGeometry, timelineScrubberX, timelineScrubberScale, timelineScrubberYears } from "@kiln/ui/glass";
+import { TimelineScrubber } from "@kilnui/react/glass";
 ```
 
 Search words: timeline, history, release history, scrubber, carousel timeline, milestones, changelog.
@@ -13,8 +13,8 @@ Search words: timeline, history, release history, scrubber, carousel timeline, m
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { TimelineScrubber, type TimelineScrubberEvent } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { TimelineScrubber, type TimelineScrubberEvent } from "@kilnui/react/glass";
 
 /* Timeline scrubber: a product's release history, each card with a small chart of the week after. */
 function Bars({ values, tone }: { values: number[]; tone: string }) {
@@ -49,7 +49,7 @@ A horizontal timeline of event cards around a fixed playhead. Drag, flick, swipe
 through it; the card at the playhead is full size and the others shrink and fade behind, with year numerals
 drifting in the background.
 
-`TimelineScrubber(props: TimelineScrubberProps)`. Defaults: `itemWidth = 340`, `height = 480`, `years = true`, `ruler = true`, `cables = true`, `formatDate = dateOf`, `formatYear = yearOf`, `className = ""`.
+`TimelineScrubber(props: TimelineScrubberProps)`. Defaults: `itemWidth = 340`, `height = 480`, `years = true`, `ruler = true`, `cables = true`, `locale = "en-US"`, `formatYear = yearOf`, `className = ""`.
 
 ```ts
 export interface TimelineScrubberProps extends Omit<ComponentProps<"section">, "children" | "defaultValue" | "onChange" | "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel"> {
@@ -71,8 +71,10 @@ export interface TimelineScrubberProps extends Omit<ComponentProps<"section">, "
   ruler?: boolean;
   /** Lines fanning from the top and bottom centre to the cards near the playhead. */
   cables?: boolean;
-  /** Formats the date on each card. Defaults to a short date like "Mar 4 ’24". */
+  /** Formats the date on each card. Defaults to a short date like "Mar 4 ’24" in `locale`. */
   formatDate?: (date: Date) => string;
+  /** BCP 47 locale for the default date, e.g. "fr-FR" (default "en-US"). */
+  locale?: string;
   /** Formats the year numerals. Defaults to a two-digit year like "’24". */
   formatYear?: (date: Date) => string;
   /** Replace the spoken words, e.g. { label: "Release history" }. */
@@ -134,4 +136,4 @@ export interface TimelineScrubberGeometry {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/timeline-scrubber.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/timeline-scrubber` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/timeline-scrubber. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/timeline-scrubber.tsx`.

@@ -2,10 +2,10 @@
 
 Liquid Glass theme · Effects · component · ported from beUI (MIT)
 
-A headline whose last word is revealed by a moving edge of colour, cycling through several words in the same place.
+Cycles the last word of a headline through several words behind an edge of colour; use it for a hero that names several audiences or uses.
 
 ```tsx
-import { ChromaticText } from "@kiln/ui/glass";
+import { ChromaticText } from "@kilnui/react/glass";
 ```
 
 Search words: rotating words, gradient text, rainbow text, word rotator, typewriter alternative, hero headline, color sweep.
@@ -13,28 +13,19 @@ Search words: rotating words, gradient text, rainbow text, word rotator, typewri
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { useState } from "react";
-import { Button } from "@kiln/ui/glass";
-import { ChromaticText } from "@kiln/ui/glass";
-import { RotateCcw } from "lucide-react";
+import { ChromaticText } from "@kilnui/react/glass";
 
-const tile = "w-full rounded-panel bg-panel p-5 shadow-resting";
-
-// ─── Chromatic text ─────────────────────────────────────────────────────────────────────────────
+/* Chromatic text: a headline whose last word is swept in by an edge of colour, one sight after another, resting on the last. */
 export default function ChromaticTextDemo() {
-  const [run, setRun] = useState(0);
   return (
-    <div className={`${tile} flex flex-col items-start gap-4`}>
-      <h2 className="m-0 text-display-sm font-semibold leading-9 tracking-tight">
-        <ChromaticText key={run} prefix="Built for" words={["designers", "engineers", "writers", "everyone"]} />
+    <div className="flex w-full flex-col items-start gap-3 rounded-panel bg-panel p-6 shadow-resting">
+      <h2 className="m-0 text-display-sm font-semibold leading-9 tracking-tight text-ink">
+        <ChromaticText prefix="Tonight, see" words={["Jupiter's moons", "the Orion Nebula", "the Pleiades", "Saturn's rings"]} hold={0.6} duration={1.1} />
       </h2>
-      <p className="max-w-[44ch] text-body leading-6 text-ink-muted">One workspace for the people who make the product, from the first sketch to the release.</p>
-      <Button size="sm" variant="ghost" leadingIcon={<RotateCcw />} onClick={() => setRun((n) => n + 1)}>
-        Replay
-      </Button>
+      <p className="max-w-[44ch] text-body leading-6 text-ink-muted">Clear skies from nine. Our guides will point the big telescope at whatever is highest.</p>
     </div>
   );
 }
@@ -56,7 +47,7 @@ export interface ChromaticTextProps extends Omit<ComponentProps<"span">, "childr
   prefix?: string;
   /** The words revealed one after another, e.g. ["designers", "engineers", "everyone"]. One word reveals once. */
   words: string[];
-  /** Which tokens colour the moving edge: the chart hues ("viz"), the accent family ("signal") or the AI accent ("ai"). */
+  /** Which tokens colour the moving edge: the chart hues ("viz") or the accent family ("signal"). */
   palette?: ChromaticTextPalette;
   /** Seconds the colour takes to sweep across a word, e.g. 1.6. */
   duration?: number;
@@ -77,7 +68,7 @@ export interface ChromaticTextProps extends Omit<ComponentProps<"span">, "childr
 ### Types
 
 ```ts
-export type ChromaticTextPalette = "viz" | "signal" | "ai";
+export type ChromaticTextPalette = "viz" | "signal";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/chromatic-text.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/chromatic-text` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/chromatic-text. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/chromatic-text.tsx`.

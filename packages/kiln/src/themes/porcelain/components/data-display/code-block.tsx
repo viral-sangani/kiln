@@ -6,11 +6,12 @@
  */
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Copy } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export type CodeLanguage = "ts" | "tsx" | "js" | "jsx" | "json" | "python" | "go" | "bash" | "text";
 
@@ -24,7 +25,24 @@ export interface CodeBlockTab {
   highlight?: number[];
 }
 
-export interface CodeBlockProps {
+/** Every word CodeBlock writes itself. `{name}` is filled in. */
+export interface CodeBlockLabels {
+  /** "Language": the tabs' name. */
+  language: string;
+  /** "Couldn't copy. Select the code to copy it.": announced when copying fails. */
+  copyFailed: string;
+  /** "{name} code": the code's name, from the tab's label or its language. */
+  code: string;
+}
+
+/** The block's own words, in English. */
+export const codeBlockLabels: CodeBlockLabels = {
+  language: "Language",
+  copyFailed: "Couldn't copy. Select the code to copy it.",
+  code: "{name} code",
+};
+
+export interface CodeBlockProps extends Omit<ComponentProps<"div">, "children" | "onCopy"> {
   /** Language or file tabs. With one tab (or `code`), the header shows its label instead. */
   tabs?: CodeBlockTab[];
   /** A single snippet, when there are no tabs. */
@@ -44,9 +62,14 @@ export interface CodeBlockProps {
   wrap?: boolean;
   /** Scroll the code past this height, in px. */
   maxHeight?: number;
+  /** The copy button's name, e.g. "Copy command". */
   copyLabel?: string;
+  /** What the copy button says once it has copied. */
   copiedLabel?: string;
+  /** Called with the code after it is copied. */
   onCopy?: (code: string) => void;
+  /** The block's other words: the language switcher's name and the message when copying fails. */
+  labels?: Partial<CodeBlockLabels>;
   className?: string;
 }
 
@@ -163,9 +186,12 @@ export function CodeBlock({
   maxHeight,
   copyLabel = "Copy code",
   copiedLabel = "Copied",
+  labels,
   onCopy,
   className = "",
+  ...rest
 }: CodeBlockProps) {
+  const text = { ...codeBlockLabels, ...labels };
   const reduce = useReduceMotion();
   const id = useId();
   const tabs = useMemo<CodeBlockTab[]>(() => (tabsProp?.length ? tabsProp : [{ id: "code", label: title ?? "", language, code, highlight }]), [tabsProp, title, language, code, highlight]);
@@ -246,13 +272,13 @@ export function CodeBlock({
   const gutter = Math.max(2, String(lines.length).length);
 
   return (
-    <div className={`@container w-full max-w-[640px] rounded-panel bg-panel p-1.5 shadow-resting ${className}`}>
+    <div {...rest} className={`@container w-full max-w-[640px] rounded-panel bg-panel p-1.5 shadow-resting ${className}`}>
       {/* The header lines up with the code panel's edges, so the frame is 6 px on every side. */}
       <div className="flex items-center gap-3 pb-1.5">
         {multi ? (
           <div
             role="tablist"
-            aria-label="Language"
+            aria-label={text.language}
             className="isolate flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-full bg-[color-mix(in_srgb,var(--kiln-ink)_6%,transparent)] p-0.5 dark:bg-inset"
           >
             {tabs.map((t, i) => {
@@ -287,7 +313,7 @@ export function CodeBlock({
             })}
           </div>
         ) : (
-          <span className="min-w-0 truncate pl-3 text-label font-medium leading-5 text-ink">{tab.label || tab.language}</span>
+          <span className="min-w-0 truncate ps-3 text-label font-medium leading-5 text-ink">{tab.label || tab.language}</span>
         )}
         <motion.button
           type="button"
@@ -295,7 +321,7 @@ export function CodeBlock({
           onClick={copy}
           aria-label={copied ? copiedLabel : copyLabel}
           // In a narrow card the button folds to its icon; the label stays for screen readers.
-          className={`ml-auto inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-panel pl-2.5 pr-3 text-label font-medium leading-5 text-ink shadow-button relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 dark:bg-float @max-[26rem]:w-8 @max-[26rem]:px-0 ${focusRing}`}
+          className={`ms-auto inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-panel ps-2.5 pe-3 text-label font-medium leading-5 text-ink shadow-button relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 dark:bg-float @max-[26rem]:w-8 @max-[26rem]:px-0 ${focusRing}`}
         >
           <span className="relative grid size-4 place-items-center [&>*]:col-start-1 [&>*]:row-start-1">
             <AnimatePresence mode="popLayout" initial={false}>
@@ -324,7 +350,7 @@ export function CodeBlock({
           </span>
         </motion.button>
         <span role="status" aria-live="polite" className="sr-only">
-          {copied ? copiedLabel : copyFailed ? "Couldn't copy. Select the code to copy it." : ""}
+          {copied ? copiedLabel : copyFailed ? text.copyFailed : ""}
         </span>
       </div>
 
@@ -342,9 +368,10 @@ export function CodeBlock({
             <motion.pre
               key={tab.id}
               data-tab={tab.id}
+              dir="ltr"
               tabIndex={0}
               onScroll={(e) => checkEdge(e.currentTarget)}
-              aria-label={`${tab.label || tab.language} code`}
+              aria-label={fillLabel(text.code, { name: String(tab.label || tab.language) })}
               initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, transition: { duration: 0.1 } }}

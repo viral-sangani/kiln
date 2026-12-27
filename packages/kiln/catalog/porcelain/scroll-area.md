@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 A scrolling box with soft faded edges and a thin overlay scrollbar that appears while you scroll.
 
 ```tsx
-import { ScrollArea } from "@kiln/ui/porcelain";
+import { ScrollArea } from "@kilnui/react/porcelain";
 ```
 
 Search words: scroll area, scrollbar, overflow, scroll container, fade edges, custom scrollbar.
@@ -13,7 +13,7 @@ Search words: scroll area, scrollbar, overflow, scroll container, fade edges, cu
 ## Example
 
 ```tsx
-import { ScrollArea } from "@kiln/ui/porcelain";
+import { ScrollArea } from "@kilnui/react/porcelain";
 
 /* Scroll area: a long activity feed in a short box, with soft edges and a thin overlay scrollbar. */
 const ACTIVITY = [
@@ -104,4 +104,4 @@ export interface ScrollAreaEdges {
 export type ScrollAreaOrientation = "vertical" | "horizontal" | "both";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/scroll-area.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/scroll-area` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/scroll-area. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/scroll-area.tsx`.

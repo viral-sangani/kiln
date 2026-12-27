@@ -10,7 +10,7 @@
  */
 "use client";
 
-import { useCallback, useId, useLayoutEffect, useRef, useState, type ComponentProps, type MouseEvent, type PointerEvent, type ReactNode, type Ref } from "react";
+import { createContext, useCallback, useContext, useId, useLayoutEffect, useRef, useState, type ComponentProps, type MouseEvent, type PointerEvent, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, LayoutGroup, motion, useIsPresent, useMotionValue, type Variants } from "motion/react";
 import { ChevronLeft, ChevronRight, Minus, Plus, X } from "lucide-react";
@@ -58,9 +58,46 @@ export interface LightboxProps extends NativeSection {
   renderCaption?: (image: LightboxImage) => ReactNode;
   /** Classes for each thumbnail button. */
   thumbnailClassName?: string;
+  /** The words it writes itself, e.g. { close: "Fermer" }. */
+  labels?: Partial<LightboxLabels>;
   /** The gallery's <section>. */
   ref?: Ref<HTMLElement>;
 }
+
+/** The words Lightbox writes itself. */
+export interface LightboxLabels {
+  /** Names a thumbnail, from its image's alt text, e.g. (alt) => `Open ${alt}`. */
+  open: (alt: string) => string;
+  /** Names the viewer's close button. */
+  close: string;
+  /** Names the arrow to the previous image. */
+  previous: string;
+  /** Names the arrow to the next image. */
+  next: string;
+  /** Read before the caption, e.g. (n, count) => `Image ${n} of ${count}: `. */
+  position: (n: number, count: number) => string;
+  /** Names the zoom button while the image fits. */
+  zoomIn: string;
+  /** Names the zoom button while the image is zoomed. */
+  zoomOut: string;
+  /** How to pan a zoomed image, read with the zoom button. */
+  panHelp: string;
+  /** Shown in place of an image that failed to load: "This image couldn't be loaded." */
+  failed: string;
+}
+
+const LABELS: LightboxLabels = {
+  open: (alt) => `Open ${alt}`,
+  close: "Close viewer",
+  previous: "Previous image",
+  next: "Next image",
+  position: (n, count) => `Image ${n} of ${count}: `,
+  zoomIn: "Zoom in",
+  zoomOut: "Zoom out",
+  panHelp: "While zoomed in, drag the image to pan it, or keep this button focused and use the arrow keys.",
+  failed: "This image couldn't be loaded.",
+};
+const LabelsContext = createContext(LABELS);
 
 const COLUMNS: Record<LightboxColumns, string> = {
   2: "grid-cols-2",
@@ -89,10 +126,12 @@ export function Lightbox({
   columns = 3,
   renderCaption,
   thumbnailClassName = "",
+  labels: labelsProp,
   className = "",
   ref,
   ...rest
 }: LightboxProps) {
+  const labels = { ...LABELS, ...labelsProp };
   const reduce = useReduceMotion();
   const groupId = useId();
   const dialogId = useId();
@@ -127,7 +166,7 @@ export function Lightbox({
                   else thumbs.current.delete(item.id);
                 }}
                 type="button"
-                aria-label={`Open ${item.alt}`}
+                aria-label={labels.open(item.alt)}
                 aria-haspopup="dialog"
                 aria-expanded={item.id === selected}
                 aria-controls={item.id === selected ? dialogId : undefined}
@@ -154,6 +193,7 @@ export function Lightbox({
       </section>
       {host.root &&
         createPortal(
+          <LabelsContext.Provider value={labels}>
           <AnimatePresence>
             {image && (
               <LightboxViewer
@@ -171,7 +211,8 @@ export function Lightbox({
                 returnFocus={() => thumbs.current.get(image.id) ?? null}
               />
             )}
-          </AnimatePresence>,
+          </AnimatePresence>
+          </LabelsContext.Provider>,
           host.root,
         )}
     </LayoutGroup>
@@ -193,6 +234,7 @@ interface ViewerProps {
 }
 
 function LightboxViewer({ id, label, image, index, count, layoutId, reduce, renderCaption, close, move, returnFocus }: ViewerProps) {
+  const labels = useContext(LabelsContext);
   const present = useIsPresent();
   const dialog = useRef<HTMLDialogElement>(null);
   const [zoom, setZoom] = useState(false);
@@ -241,7 +283,7 @@ function LightboxViewer({ id, label, image, index, count, layoutId, reduce, rend
         }
       }}
       // Always Dark: photos read best on a dark ground, and every token below is checked there.
-      className="dark fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-transparent data-[closing]:pointer-events-none"
+      className="dark fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible [container-type:size] border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-transparent data-[closing]:pointer-events-none"
     >
       <motion.div aria-hidden className="absolute inset-0 bg-page/95" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeOut }} transition={fadeIn} />
       <div className="absolute inset-3 flex flex-col sm:inset-6" onPointerDown={down} onClick={click}>
@@ -256,7 +298,7 @@ function LightboxViewer({ id, label, image, index, count, layoutId, reduce, rend
           <span aria-hidden className="text-label tabular-nums text-ink-muted">
             {index + 1} / {count}
           </span>
-          <IconButton aria-label="Close viewer" variant="soft" onClick={close}>
+          <IconButton aria-label={labels.close} variant="soft" onClick={close}>
             <X strokeWidth={1.75} />
           </IconButton>
         </motion.div>
@@ -269,18 +311,18 @@ function LightboxViewer({ id, label, image, index, count, layoutId, reduce, rend
           transition={fadeIn}
           className="flex items-center justify-between gap-3 pt-3"
         >
-          <IconButton aria-label="Previous image" variant="soft" aria-disabled={index <= 0 || undefined} onClick={() => move(-1)} className="aria-disabled:cursor-default aria-disabled:opacity-30">
+          <IconButton aria-label={labels.previous} variant="soft" aria-disabled={index <= 0 || undefined} onClick={() => move(-1)} className="aria-disabled:cursor-default aria-disabled:opacity-30">
             <ChevronLeft strokeWidth={1.75} />
           </IconButton>
           <div aria-hidden className="min-w-0 flex-1 text-center text-body leading-5 text-ink">
             {caption}
           </div>
-          <IconButton aria-label="Next image" variant="soft" aria-disabled={index >= count - 1 || undefined} onClick={() => move(1)} className="aria-disabled:cursor-default aria-disabled:opacity-30">
+          <IconButton aria-label={labels.next} variant="soft" aria-disabled={index >= count - 1 || undefined} onClick={() => move(1)} className="aria-disabled:cursor-default aria-disabled:opacity-30">
             <ChevronRight strokeWidth={1.75} />
           </IconButton>
         </motion.div>
         <p className="sr-only" aria-live="polite" aria-atomic="true">
-          {`Image ${index + 1} of ${count}: `}
+          {labels.position(index + 1, count)}
           {caption}
         </p>
       </div>
@@ -323,6 +365,7 @@ function LightboxFrame({
   const y = useMotionValue(0);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const panHelp = useId();
+  const labels = useContext(LabelsContext);
 
   // A new image starts unzoomed and centred.
   useLayoutEffect(() => setZoom(false), [session, setZoom]);
@@ -360,7 +403,7 @@ function LightboxFrame({
           layoutId={layoutId}
           transition={springs.glide}
           className="relative flex max-h-full max-w-full items-center justify-center"
-          style={{ aspectRatio: `${image.width} / ${image.height}`, width: `min(100%, calc((100dvh - 160px) * ${image.width / image.height}))` }}
+          style={{ aspectRatio: `${image.width} / ${image.height}`, width: `min(100%, calc((100cqh - 160px) * ${image.width / image.height}))` }}
         >
           <div className={`absolute inset-0 ${zoom ? "" : "overflow-hidden"}`}>
             <AnimatePresence initial={false} custom={{ direction, reduce }}>
@@ -405,14 +448,14 @@ function LightboxFrame({
           </div>
           {failed && (
             <p role="status" className="absolute inset-0 flex items-center justify-center bg-inset p-4 text-center text-body text-ink">
-              This image couldn't be loaded.
+              {labels.failed}
             </p>
           )}
         </motion.div>
       </div>
-      <span data-lightbox-content="" className="absolute bottom-3 right-3">
+      <span data-lightbox-content="" className="absolute bottom-3 end-3">
         <IconButton
-          aria-label={zoom ? "Zoom out" : "Zoom in"}
+          aria-label={zoom ? labels.zoomOut : labels.zoomIn}
           aria-pressed={zoom}
           aria-describedby={panHelp}
           variant="soft"
@@ -434,7 +477,7 @@ function LightboxFrame({
         </IconButton>
       </span>
       <span id={panHelp} className="sr-only">
-        While zoomed in, drag the image to pan it, or keep this button focused and use the arrow keys.
+        {labels.panHelp}
       </span>
     </div>
   );

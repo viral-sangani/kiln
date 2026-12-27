@@ -5,12 +5,16 @@
 //   role="button" without a name on purpose, because VoiceOver's cursor only fires focus on buttons.
 import axe from "axe-core";
 
-/** axe's violations under `root`, one line each, so `expect(...).toEqual([])` shows what failed. */
-export async function violations(root: Element = document.body, exclude: string[] = []): Promise<string[]> {
+/** The rules that parts which each pass alone can break together: an id used twice, a label or reference that lands on another part. */
+export const BETWEEN_PARTS = ["duplicate-id-aria", "aria-valid-attr-value", "form-field-multiple-labels", "label", "frame-title-unique"];
+
+/** axe's violations under `root`, one line each, so `expect(...).toEqual([])` shows what failed. `only` runs just those rules. */
+export async function violations(root: Element = document.body, exclude: string[] = [], only?: string[]): Promise<string[]> {
   const context = { include: [root], exclude: ["[data-floating-ui-focus-guard]", ...exclude].map((selector) => [selector]) };
   const result = await axe.run(context as axe.ElementContext, {
-    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-    rules: { "color-contrast": { enabled: false } },
+    ...(only
+      ? { runOnly: { type: "rule", values: only } }
+      : { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, rules: { "color-contrast": { enabled: false } } }),
   });
   return result.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
 }

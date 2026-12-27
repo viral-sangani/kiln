@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
 
 ```tsx
-import { RecordsTable, recordsTableMatches, recordsTableCsv } from "@kiln/ui/glass/blocks";
+import { RecordsTable } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: records, CRM table, admin table, saved views, bulk actions, export CSV, data table page, list view.
@@ -13,18 +13,17 @@ Search words: records, CRM table, admin table, saved views, bulk actions, export
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button } from "@kiln/ui/glass";
+import { Badge, Button } from "@kilnui/react/glass";
 import { useState } from "react";
-import { Badge } from "@kiln/ui/glass";
 import {
   RecordsTable,
   type RecordsTableBulkAction,
   type RecordsTableColumn,
   type RecordsTableView,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 import { Archive, Plus, Trophy } from "lucide-react";
 
 // Sample data is invented for the playground. Blocks take everything through props.
@@ -152,14 +151,14 @@ export default function RecordsTableDemo() {
 
 ### RecordsTable
 
-`RecordsTable<T>(props: RecordsTableProps<T>)`. Defaults: `rowKey = "id" as keyof T`, `views = []`, `searchPlaceholder = "Search"`, `defaultSelected = []`, `exportable = true`, `exportName = "records"`, `pageSize = 10`, `itemLabel = { one: "record", other: "records" }`, `density = "comfortable"`, `minWidth = 560`, `headingLevel = 2`, `locale = "en-US"`, `className = ""`.
+`RecordsTable<T>(props: RecordsTableProps<T>)`. Defaults: `rowKey = "id" as keyof T`, `views = []`, `searchPlaceholder = "Search"`, `defaultSelected = []`, `exportable = true`, `exportName = "records"`, `pageSize = 10`, `itemLabel = { one: "record", other: "records" }`, `density = "comfortable"`, `minWidth = 560`, `headingLevel = 2`, `locale = "en-US"`, `loading = false`, `className = ""`.
 
 ```ts
 export interface RecordsTableProps<T> extends Omit<ComponentProps<"section">, "title" | "children"> {
   /** Every record; the block filters, sorts and pages them. */
   rows: T[];
   columns: RecordsTableColumn<T>[];
-  /** Each row's stable id: a field name, or a function such as `(row) => row.ref`. Default "id". */
+  /** Each row's stable id: a field name, or a function such as `(row) => row.ref`. Default "id"; rows without an `id` need it. */
   rowKey?: keyof T | ((row: T) => string);
   /** Saved views as tabs, each with a count, e.g. `[{ id: "all", label: "All" }, { id: "won", label: "Won", filters: { stage: ["won"] } }]`. */
   views?: RecordsTableView[];
@@ -203,6 +202,22 @@ export interface RecordsTableProps<T> extends Omit<ComponentProps<"section">, "t
   label?: string;
   /** Formats counts and numbers. */
   locale?: string;
+  /** Shows placeholder rows while the records load. */
+  loading?: boolean;
+  /** Shown instead of the table when the records could not load, e.g. "Couldn't load deals". */
+  error?: ReactNode;
+  /** Called by the error's retry button; without it there is no button. */
+  onRetry?: () => void;
+  /** Words for the error state. */
+  stateLabels?: PanelStateProps["stateLabels"];
+  /** Replaces the words the table writes itself, e.g. `{ export: "Exportieren" }`. */
+  labels?: Partial<RecordsTableLabels>;
+  /** Replaces the data table's own words, e.g. `{ selectAll: "Alle auswählen" }`. */
+  tableLabels?: Partial<DataTableLabels>;
+  /** Replaces the filter toolbar's own words, e.g. `{ sort: "Sortieren" }`. */
+  toolbarLabels?: Partial<typeof filterToolbarLabels>;
+  /** Replaces the pager's own words, e.g. `{ next: "Nächste Seite" }`. */
+  paginationLabels?: Partial<PaginationLabels>;
   className?: string;
 }
 ```
@@ -251,6 +266,34 @@ export interface RecordsTableBulkAction {
   /** Gets the ids of the selected rows that the current view shows; the selection clears afterwards. */
   onSelect: (ids: string[]) => void;
 }
+
+/** Every word the table writes itself, for translation. */
+export interface RecordsTableLabels {
+  /** Names the table when there is no `label` and the title is not plain text: "Records". */
+  records: string;
+  /** Names the view tabs: "Views". */
+  views: string;
+  /** Names the toolbar: "{table} filters". */
+  filters: string;
+  /** Saves the matching rows as CSV: "Export". */
+  export: string;
+  /** Names the bar for the selected rows: "Selected rows". */
+  selectedRows: string;
+  /** The count in that bar: "{count} selected". */
+  selected: string;
+  /** Saves the selected rows: "Export selected". */
+  exportSelected: string;
+  /** Clears the selection: "Clear selection". */
+  clearSelection: string;
+  /** The empty heading: "No {items} match", where `items` is `itemLabel.other`. */
+  noMatch: string;
+  /** Under it while filtered: "Try other filters or a different search.". */
+  noMatchHint: string;
+  /** Under it otherwise: "This view has no {items} yet.". */
+  emptyView: string;
+  /** Clears the filters and search: "Clear filters". */
+  clearFilters: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/records-table.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/records-table` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/records-table. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/records-table.tsx`.

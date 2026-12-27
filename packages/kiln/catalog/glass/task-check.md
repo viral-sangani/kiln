@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from beUI (MIT)
 A round to-do checkbox whose label is struck through with a drawn line when the task is done.
 
 ```tsx
-import { TaskCheck } from "@kiln/ui/glass";
+import { TaskCheck } from "@kilnui/react/glass";
 ```
 
 Search words: todo, to-do item, checklist, task list, strikethrough, complete task, checkbox.
@@ -13,17 +13,17 @@ Search words: todo, to-do item, checklist, task list, strikethrough, complete ta
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { TaskCheck } from "@kiln/ui/glass";
+import { TaskCheck } from "@kilnui/react/glass";
 import { useState } from "react";
 
-// ─── Task check ─────────────────────────────────────────────────────────────────────────────────
+/* Task check: the week before a hut-to-hut walk, ticked off one by one. */
 const LAUNCH_TASKS = [
-  { id: "t1", label: "Write the release notes", detail: "Due today", done: true },
-  { id: "t2", label: "Record the walkthrough video", detail: "Ana is editing the second cut" },
-  { id: "t3", label: "Schedule the announcement email", detail: "Tuesday, 9:00" },
+  { id: "t1", label: "Break in the new boots", detail: "Two long walks done", done: true },
+  { id: "t2", label: "Download the offline maps", detail: "Stages 1 to 11, about 2 GB" },
+  { id: "t3", label: "Confirm the bed at Rifugio Bonatti", detail: "Night 4 · pay the deposit by Friday" },
 ];
 
 export default function TaskCheckDemo() {
@@ -32,7 +32,7 @@ export default function TaskCheckDemo() {
   return (
     <div className="w-full max-w-sm rounded-panel bg-panel p-4 shadow-resting">
       <div className="mb-2 flex items-baseline justify-between">
-        <p className="text-body font-medium leading-5 text-ink">Launch checklist</p>
+        <p className="text-body font-medium leading-5 text-ink">Before the walk</p>
         <span className="text-caption leading-4 tabular-nums text-ink-muted">{left === 0 ? "All done" : `${left} left`}</span>
       </div>
       <div className="flex flex-col gap-1">
@@ -53,7 +53,7 @@ export default function TaskCheckDemo() {
 
 A to-do row. Checking fills the round box, draws the check in and strikes a pen line through the task as the text
 dims; unchecking takes the line back right to left and clears the box. It is a native checkbox labelled by the text,
-so it works in forms and with Space.
+so it works in forms, with react-hook-form's `register`, and with Space. The ref goes to the checkbox.
 
 `TaskCheck(props: TaskCheckProps)`. Defaults: `defaultChecked = false`, `className = ""`.
 
@@ -75,4 +75,4 @@ export interface TaskCheckProps extends Omit<ComponentProps<"input">, "type" | "
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/task-check.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/task-check` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/task-check. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/task-check.tsx`.

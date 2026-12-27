@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · original Kiln work
 Last night's data tests: how many failed of how many ran, and each failing test with its model and failed rows.
 
 ```tsx
-import { DataTests } from "@kiln/ui/porcelain/blocks";
+import { DataTests } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: data quality, dbt tests, failing tests, data pipeline, warehouse checks, data observability.
@@ -13,7 +13,7 @@ Search words: data quality, dbt tests, failing tests, data pipeline, warehouse c
 ## Example
 
 ```tsx
-import { DataTests } from "@kiln/ui/porcelain/blocks";
+import { DataTests } from "@kilnui/react/porcelain/blocks";
 
 export default function DataTestsExample() {
   return (
@@ -40,10 +40,10 @@ export default function DataTestsExample() {
 
 ### DataTests
 
-`DataTests(props: DataTestsProps)`. Defaults: `visible = 5`, `title = "Data tests"`, `headingLevel = 2`, `className = ""`.
+`DataTests(props: DataTestsProps)`. Defaults: `visible = 5`, `title = "Data tests"`, `headingLevel = 2`, `locale = "en-US"`, `className = ""`.
 
 ```ts
-export interface DataTestsProps {
+export interface DataTestsProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** Tests that ran. */
   total: number;
   /** Tests that did not pass. Errors are listed first, then by failed rows. */
@@ -57,7 +57,10 @@ export interface DataTestsProps {
   title?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
-  className?: string;
+  /** BCP 47 locale for the numbers it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** Replaces the words the card writes itself, e.g. `{ showFewer: "Weniger zeigen" }`. */
+  labels?: Partial<DataTestsLabels>;
 }
 ```
 
@@ -77,6 +80,38 @@ export interface FailingTest {
   /** Makes the row a link, e.g. to the failing rows. */
   href?: string;
 }
+
+/** Every word the card writes itself, for translation. */
+export interface DataTestsLabels {
+  /** After `ranAt` in the description: " · took {duration}". */
+  tookAfter: string;
+  /** The description without `ranAt`: "Took {duration}". */
+  took: string;
+  /** After the count of failures: "failed of {total}". */
+  failedOf: string;
+  /** After that, when some only warned: ", {count} warned". */
+  warned: string;
+  /** Names the bar: "{passed} passed, {warned} warned, {failed} failed". */
+  bar: string;
+  /** In place of the list when nothing failed: "All {total} tests passed.". */
+  allPassed: string;
+  /** Read before a warning's model: "Warning.". */
+  warning: string;
+  /** Read before a failure's model: "Failed.". */
+  failed: string;
+  /** The model a test checks: "on {model}". */
+  on: string;
+  /** Under a test's count: "row" or "rows". */
+  rows: (count: number) => string;
+  /** Folds the list back: "Show fewer". */
+  showFewer: string;
+  /** Opens the whole list: "Show all {count}". */
+  showAll: string;
+  /** The badge when only warnings remain: "Passed with warnings". */
+  passedWithWarnings: string;
+  /** Writes the run's length: 402 → "6m 42s". */
+  duration: (seconds: number) => string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/data-tests.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/data-tests` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/data-tests. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/data-tests.tsx`.

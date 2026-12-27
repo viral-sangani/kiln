@@ -2,10 +2,10 @@
 
 Porcelain theme · Actions · component · ported from beUI (MIT)
 
-A track with a handle to drag to the end, for an action that should take a deliberate gesture, like paying.
+Commits when its handle is dragged to the end, a deliberate gesture for touch screens, like paying.
 
 ```tsx
-import { SlideToConfirm } from "@kiln/ui/porcelain";
+import { SlideToConfirm } from "@kilnui/react/porcelain";
 ```
 
 Search words: slide to unlock, swipe button, swipe to confirm, drag to pay, slider button, gesture confirm.
@@ -15,15 +15,35 @@ Search words: slide to unlock, swipe button, swipe to confirm, drag to pay, slid
 ```tsx
 "use client";
 
-import { SlideToConfirm } from "@kiln/ui/porcelain";
+import { SlideToConfirm } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
+const BASKET = [
+  { item: "Gnocchi kit for two", price: "$14.50" },
+  { item: "Sage, 1 bunch", price: "$2.20" },
+  { item: "Parmigiano Reggiano, 200 g", price: "$9.80" },
+];
+
 export default function SlideToConfirmDemo() {
-  const [paid, setPaid] = useState(0);
+  const [ordered, setOrdered] = useState(false);
   return (
-    <div className="flex flex-col items-center gap-3">
-      <SlideToConfirm label="Slide to pay $48.00" completeLabel="Paid" onComplete={() => setPaid((n) => n + 1)} />
-      <p className="text-caption text-ink-muted">{paid === 0 ? "No payments yet" : `${paid} payment${paid === 1 ? "" : "s"} sent`}</p>
+    <div className="flex w-full max-w-xs flex-col gap-3 rounded-panel bg-panel p-4 shadow-resting">
+      <ul className="flex flex-col gap-1">
+        {BASKET.map((b) => (
+          <li key={b.item} className="flex justify-between text-label">
+            <span className="text-ink">{b.item}</span>
+            <span className="tabular-nums text-ink-muted">{b.price}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="flex justify-between border-t border-line pt-2 text-body font-medium text-ink">
+        <span>Total, delivered Thursday</span>
+        <span className="tabular-nums">$26.50</span>
+      </p>
+      <SlideToConfirm label="Slide to order" completeLabel="Ordered" onComplete={() => setOrdered(true)} />
+      <p role="status" className="min-h-4 text-caption text-ink-muted">
+        {ordered ? "Order placed. We’ll text you when it’s on the way." : ""}
+      </p>
     </div>
   );
 }
@@ -59,7 +79,19 @@ export interface SlideToConfirmProps extends Omit<ComponentProps<"div">, "childr
   onCompletedChange?: (completed: boolean) => void;
   /** Dims it and stops the handle. */
   disabled?: boolean;
+  /** The words it writes itself, to translate them, e.g. `{ hint: "Zum Ende ziehen oder Enter drücken." }`. */
+  labels?: Partial<SlideToConfirmLabels>;
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/slide-to-confirm.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/slide-to-confirm` in the playground.
+### Types
+
+```ts
+/** Every word Slide to confirm writes itself. */
+export interface SlideToConfirmLabels {
+  /** Read after the handle's name, to say how to use it: "Drag to the end, or press Enter, to confirm." */
+  hint: string;
+}
+```
+
+Live demo: https://kiln.sidemaxx.ing/actions/slide-to-confirm. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/slide-to-confirm.tsx`.

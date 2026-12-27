@@ -5,7 +5,7 @@ Porcelain theme · Overlays · component · ported from Arc (MIT)
 A searchable list of commands that opens with ⌘K, with groups, shortcuts, recent picks and nested pages.
 
 ```tsx
-import { CommandPalette } from "@kiln/ui/porcelain";
+import { CommandPalette } from "@kilnui/react/porcelain";
 ```
 
 Search words: cmdk, command menu, spotlight, quick open, kbar, cmd k, omnibar.
@@ -15,9 +15,8 @@ Search words: cmdk, command menu, spotlight, quick open, kbar, cmd k, omnibar.
 ```tsx
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
+import { Button, CommandPalette, type CommandPaletteItem } from "@kilnui/react/porcelain";
 import { useState } from "react";
-import { CommandPalette, type CommandPaletteItem } from "@kiln/ui/porcelain";
 import {
   Archive,
   Copy,
@@ -120,6 +119,8 @@ export interface CommandPaletteProps {
   recentLabel?: string;
   /** Names the palette for screen readers. */
   "aria-label"?: string;
+  /** The other words it writes itself, e.g. { close: "Fermer", results: (n) => `${n} résultats` }. */
+  labels?: Partial<CommandPaletteLabels>;
   /** Classes for the panel. */
   className?: string;
 }
@@ -150,6 +151,37 @@ export interface CommandPaletteItem {
   /** Choosing it opens a page of these commands instead, e.g. the themes under "Change theme". Backspace goes back. */
   items?: CommandPaletteItem[];
 }
+
+/** The words Command palette writes itself, besides `placeholder`, `emptyMessage` and `recentLabel`. */
+export interface CommandPaletteLabels {
+  /** Names the button that empties the search. */
+  clear: string;
+  /** Names the close button. */
+  close: string;
+  /** The heading for items without a group, and the list's name at the top level. */
+  commands: string;
+  /** The search field's hint inside a page of commands, e.g. (page) => `Search ${page}`. */
+  searchIn: (page: string) => string;
+  /** Read out as the matches change, e.g. (n) => `${n} results`. */
+  results: (count: number) => string;
+  /** The heading when nothing matches the search; `{message}` is `emptyMessage`: "{message} for “{query}”". */
+  noMatchesFor: string;
+  /** Under that heading: "Try a different word, or clear the search." */
+  tryAgain: string;
+  /** The close button's key hint, where there is a keyboard: "Esc". */
+  escape: string;
+  // The key hints along the bottom
+  /** After the arrow keys: "to move". */
+  hintMove: string;
+  /** After Return: "to choose". */
+  hintChoose: string;
+  /** After Backspace, inside a page: "to go back". */
+  hintBack: string;
+  /** The Escape key: "esc". */
+  hintEscape: string;
+  /** After Escape: "to close". */
+  hintClose: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/command-palette.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/overlays/command-palette` in the playground.
+Live demo: https://kiln.sidemaxx.ing/overlays/command-palette. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/command-palette.tsx`.

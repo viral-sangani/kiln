@@ -5,7 +5,7 @@ Porcelain theme · AI agents · component · ported from beUI (MIT)
 A tree of an agent's projects, folders, files and bookmarks that you can drag into place, move with the keyboard, rename in place and act on from a row menu.
 
 ```tsx
-import { AiSidebar, aiSidebarLabels } from "@kiln/ui/porcelain";
+import { AiSidebar } from "@kilnui/react/porcelain";
 ```
 
 Search words: file tree, resource tree, drag and drop tree, project explorer, chat history sidebar, folders, sortable tree, workspace files.
@@ -15,28 +15,28 @@ Search words: file tree, resource tree, drag and drop tree, project explorer, ch
 ```tsx
 "use client";
 
-import { AiSidebar, type AiSidebarItem } from "@kiln/ui/porcelain";
+import { AiSidebar, type AiSidebarItem } from "@kilnui/react/porcelain";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 
 const AI_TREE: AiSidebarItem[] = [
   {
-    id: "proj-launch",
-    label: "Launch plan",
+    id: "proj-catalogue",
+    label: "shelfmark/catalogue",
     kind: "project",
     children: [
-      { id: "doc-brief", label: "Campaign brief", kind: "file" },
-      { id: "doc-timeline", label: "Timeline and owners for the spring launch", kind: "file" },
-      { id: "bm-competitors", label: "Competitor pricing", kind: "bookmark" },
+      { id: "chat-holds", label: "Holds skipped across branches", kind: "file" },
+      { id: "chat-marc", label: "Import MARC records from the state union catalogue", kind: "file" },
+      { id: "bm-issue", label: "Issue #1184", kind: "bookmark" },
     ],
   },
   {
-    id: "folder-research",
-    label: "Research",
+    id: "folder-notes",
+    label: "Notes",
     kind: "folder",
     children: [
-      { id: "doc-interviews", label: "Interview notes", kind: "file" },
-      { id: "doc-survey", label: "Survey results", kind: "file" },
+      { id: "doc-loan-rules", label: "Loan rules from January", kind: "file" },
+      { id: "doc-branch-codes", label: "Branch codes", kind: "file" },
     ],
   },
   { id: "folder-archive", label: "Archive", kind: "folder", children: [], disabled: true },
@@ -49,7 +49,7 @@ function withoutItem(items: AiSidebarItem[], id: string): AiSidebarItem[] {
 
 export default function AiSidebarDemo() {
   const [items, setItems] = useState(AI_TREE);
-  const [active, setActive] = useState("doc-brief");
+  const [active, setActive] = useState("chat-holds");
   return (
     <div className="flex w-full max-w-72 flex-col gap-2 rounded-panel bg-panel p-2 shadow-resting">
       <p className="px-2.5 pt-1 text-caption font-medium text-ink-muted">Workspace</p>
@@ -58,7 +58,7 @@ export default function AiSidebarDemo() {
         onItemsChange={setItems}
         activeId={active}
         onActiveChange={setActive}
-        defaultExpandedIds={["proj-launch"]}
+        defaultExpandedIds={["proj-catalogue"]}
         onMove={() => new Promise((resolve) => setTimeout(resolve, 300))}
         menuItems={(item, entries) => [...entries, { type: "separator", id: "delete-sep" }, { id: "delete", label: "Delete", icon: <Trash2 />, tone: "danger", onSelect: () => setItems((now) => withoutItem(now, item.id)) }]}
       />
@@ -147,4 +147,4 @@ export type AiSidebarMove = TreeMove;
 export type AiSidebarLabels = typeof aiSidebarLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-agents/ai-sidebar.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/ai-agents/ai-sidebar` in the playground.
+Live demo: https://kiln.sidemaxx.ing/ai-agents/ai-sidebar. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-agents/ai-sidebar.tsx`.

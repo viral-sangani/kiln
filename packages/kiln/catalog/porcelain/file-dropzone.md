@@ -5,10 +5,10 @@ Porcelain theme · Text entry · component · ported from Arc (MIT)
 Drag files in or browse for them, then watch each one's upload progress, errors and thumbnails in a list you can retry or remove from.
 
 ```tsx
-import { FileDropzone } from "@kiln/ui/porcelain";
+import { FileDropzone } from "@kilnui/react/porcelain";
 ```
 
-Search words: file upload, dropzone, drag and drop, attachments, file picker, upload progress, image upload.
+Search words: file upload, dropzone, drag and drop, attachments, attachment upload, file picker, upload progress, image upload, uploader.
 
 ## Example
 
@@ -16,18 +16,23 @@ Search words: file upload, dropzone, drag and drop, attachments, file picker, up
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FileDropzone, type FileDropzoneFile } from "@kiln/ui/porcelain";
+import { FileDropzone, type FileDropzoneFile } from "@kilnui/react/porcelain";
 
 const MB = 1024 * 1024;
 
-// Receipts sent earlier: one uploaded, one that failed and can be retried.
-const EARLIER_RECEIPTS: FileDropzoneFile[] = [
-  { id: "hotel-lisbon", name: "Hotel invoice, Lisbon.pdf", size: 248_120, type: "application/pdf", status: "uploaded", progress: 100 },
-  { id: "taxi-airport", name: "Taxi to the airport.jpg", size: 1_840_300, type: "image/jpeg", status: "failed", error: "Network connection lost" },
+// A sketch of the damage, so the uploaded photo has a thumbnail that opens larger.
+const DROPOUT = `data:image/svg+xml,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'><rect width='160' height='120' fill='oklch(0.9 0.01 250)'/><path d='M20 96 L80 40 L140 96' fill='none' stroke='oklch(0.35 0.02 250)' stroke-width='10' stroke-linecap='round'/><circle cx='80' cy='40' r='12' fill='oklch(0.35 0.02 250)'/><path d='M96 58 l10 8 -6 4 10 9' fill='none' stroke='oklch(0.6 0.18 30)' stroke-width='3'/></svg>",
+)}`;
+
+// A warranty claim started at the counter: one photo uploaded, one that dropped and can be retried.
+const CLAIM_FILES: FileDropzoneFile[] = [
+  { id: "dropout", name: "Rear dropout, close up.jpg", size: 1_204_300, type: "image/jpeg", preview: DROPOUT, status: "uploaded", progress: 100 },
+  { id: "receipt", name: "Purchase receipt, March.pdf", size: 96_480, type: "application/pdf", status: "failed", error: "Network connection lost" },
 ];
 
 export default function FileDropzoneDemo() {
-  const [files, setFiles] = useState<FileDropzoneFile[]>(EARLIER_RECEIPTS);
+  const [files, setFiles] = useState<FileDropzoneFile[]>(CLAIM_FILES);
   const uploads = useRef(new Map<string, number>());
   const added = useRef(0);
   useEffect(() => {
@@ -62,8 +67,8 @@ export default function FileDropzoneDemo() {
   return (
     <div className="w-full max-w-md">
       <FileDropzone
-        label="Upload receipts"
-        description="Drop receipts here or browse your device"
+        label="Add photos of the damage"
+        description="Drop photos or the receipt here, or browse"
         accept="image/*,.pdf"
         maxSize={10 * MB}
         maxFiles={6}
@@ -87,7 +92,7 @@ thumbnail, their size, upload progress and any error, plus Retry and Remove. The
 you new files through `onFilesAdd`, and you pass each file's `status` and `progress` back in through `value`.
 Refused files (wrong type, too large, too many) shake the target and say why underneath.
 
-`FileDropzone(props: FileDropzoneProps)`. Defaults: `multiple = true`, `disabled = false`, `label = "Add files"`, `description = "Drop files here or browse your device"`, `className = ""`.
+`FileDropzone(props: FileDropzoneProps)`. Defaults: `multiple = true`, `disabled = false`, `className = ""`.
 
 ```ts
 export interface FileDropzoneProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children" | "onDrop"> {
@@ -123,7 +128,23 @@ export interface FileDropzoneProps extends Omit<ComponentProps<"div">, "defaultV
   note?: ReactNode;
   /** The title while files hover over the zone. Default "Drop to add files". */
   dropLabel?: string;
+  /** The name the picked files post under, as a file input's would, e.g. "photos". The form needs
+   *  `encType="multipart/form-data"`. Rows from an earlier session have no File, so they don't post. */
+  name?: string;
+  /** The id of the form it posts with, when it sits outside it. */
+  form?: string;
+  /** Stops the form from sending while no file is listed. */
+  required?: boolean;
+  /** Replace any word, e.g. for another language. */
+  labels?: Partial<FileDropzoneLabels>;
 }
+```
+
+### Also exported
+
+```ts
+/** Every word the dropzone shows or says. `{name}`, `{count}`, `{max}`, `{size}` and `{progress}` are filled in. */
+const fileDropzoneLabels // 31 keys
 ```
 
 ### Types
@@ -161,6 +182,8 @@ export interface FileDropzoneRejection {
   /** The sentence shown under the dropzone, e.g. "setup.exe isn't an accepted file type." */
   message: string;
 }
+
+export type FileDropzoneLabels = typeof fileDropzoneLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/file-dropzone.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/text-entry/file-dropzone` in the playground.
+Live demo: https://kiln.sidemaxx.ing/text-entry/file-dropzone. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/file-dropzone.tsx`.

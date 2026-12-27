@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from beUI (MIT)
 A dark pill that springs open into the live activity that is running, such as a call, a timer or a download.
 
 ```tsx
-import { DynamicIsland, DynamicIslandView } from "@kiln/ui/porcelain";
+import { DynamicIsland, DynamicIslandView } from "@kilnui/react/porcelain";
 ```
 
 Search words: live activity, morphing pill, status pill, notch, now playing, activity indicator.
@@ -16,8 +16,7 @@ Search words: live activity, morphing pill, status pill, notch, now playing, act
 "use client";
 
 import { useState } from "react";
-import { Avatar, Button } from "@kiln/ui/porcelain";
-import { DynamicIsland, DynamicIslandView } from "@kiln/ui/porcelain";
+import { Avatar, Button, DynamicIsland, DynamicIslandView } from "@kilnui/react/porcelain";
 import { Download, Mic, Phone, Timer } from "lucide-react";
 
 /* Dynamic island: a pill at the top of a screen that grows into whichever live activity is running. */
@@ -127,4 +126,4 @@ export interface DynamicIslandViewProps {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/dynamic-island.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/feedback/dynamic-island` in the playground.
+Live demo: https://kiln.sidemaxx.ing/feedback/dynamic-island. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/dynamic-island.tsx`.

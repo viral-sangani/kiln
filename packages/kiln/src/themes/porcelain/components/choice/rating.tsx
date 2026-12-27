@@ -6,19 +6,35 @@
  */
 "use client";
 
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { motion } from "motion/react";
 import { Star } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { fillLabel, isRtl, logicalKey } from "../../../../core/controls.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { useControllableState } from "../../../../core/state.js";
+import { FormValue, useFieldsetDisabled, useFormReset } from "../../../../core/form-fields.js";
 import { springs } from "../../../../core/motion.js";
 
 export type RatingSize = "sm" | "md" | "lg";
 export type RatingVariant = "stars" | "compact";
 
-export interface RatingProps {
+/** Every word Rating writes itself. `{value}`, `{max}`, `{count}` and `{name}` are filled in. */
+export const ratingLabels = {
+  name: "Rating",
+  value: "{value} of {max} stars",
+  named: "{name}: {value} of {max} stars",
+  count: "{count} reviews",
+};
+
+export type RatingLabels = typeof ratingLabels;
+
+export interface RatingProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
   /** The rating, 0 to `max`. Read-only ratings can carry any decimal (4.6); the stars round it to the nearest half. */
   value?: number;
+  /** Starting rating when uncontrolled; a form reset goes back to it. */
   defaultValue?: number;
+  /** Called with the new rating. */
   onValueChange?: (value: number) => void;
   /** Number of stars (5). */
   max?: number;
@@ -35,18 +51,21 @@ export interface RatingProps {
   size?: RatingSize;
   /** The number beside the stars (4.6). It follows the hover preview when interactive. */
   showValue?: boolean;
-  /** Reviews behind the rating; shows “4.6 · 2,184 reviews”. */
+  /** Reviews behind the rating; shows “4.6 · 2,184 reviews” (`labels.count`). */
   count?: number;
-  /** Noun after the count (reviews). */
-  countLabel?: string;
   /** BCP 47 locale for the numbers, e.g. "id-ID" for 1.250. Default "en-US". */
   locale?: string;
   /** A word per whole star, e.g. ["Poor", "Fair", "Good", "Great", "Excellent"]; shown beside the stars. */
-  labels?: string[];
-  /** Posts the value with a form. */
+  levels?: string[];
+  /** Posts the rating under this name; no rating posts "". A disabled rating posts nothing. */
   name?: string;
-  "aria-label"?: string;
-  "aria-labelledby"?: string;
+  /** The id of the form to post with, when the rating sits outside it. */
+  form?: string;
+  /** Stops the form from being sent until a star is picked. */
+  required?: boolean;
+  /** Words to replace, e.g. `{ count: "{count} avis" }`. */
+  labels?: Partial<RatingLabels>;
+  /** Class for the root. */
   className?: string;
 }
 
@@ -76,7 +95,7 @@ function StarCell({ px, fill, tone, pop, reduce }: { px: number; fill: number; t
     >
       <Star size={px} strokeWidth={1.5} strokeLinejoin="round" className="absolute inset-0 fill-current text-[color-mix(in_srgb,var(--kiln-ink)_13%,transparent)]" />
       <motion.span
-        className="absolute inset-y-0 left-0 overflow-hidden"
+        className="absolute inset-y-0 start-0 overflow-hidden"
         initial={false}
         animate={{ width: `${fill * 100}%` }}
         transition={reduce ? { duration: 0 } : spring}
@@ -94,29 +113,38 @@ export function Rating({
   max = 5,
   step = 0.5,
   readOnly = false,
-  disabled = false,
+  disabled: disabledProp = false,
   allowClear = true,
   variant = "stars",
   size = "md",
   showValue,
   count,
-  countLabel = "reviews",
   locale = "en-US",
-  labels,
+  levels,
   name,
+  form,
+  required,
+  labels,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
   className = "",
+  ref,
+  ...rest
 }: RatingProps) {
   const uid = useId();
   const reduce = useReduceMotion();
   const nf = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const one = useMemo(() => new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), [locale]);
-  const [inner, setInner] = useState(defaultValue);
-  const value = Math.min(max, Math.max(0, valueProp ?? inner));
+  const text = { ...ratingLabels, ...labels };
+  const [current, setCurrent, setOwn] = useControllableState(valueProp, defaultValue, onValueChange);
+  const value = Math.min(max, Math.max(0, current));
   const [hover, setHover] = useState<number | null>(null);
   const [pop, setPop] = useState<{ at: number; n: number }>({ at: -1, n: 0 });
   const row = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLElement>(null);
+  const disabled = useFieldsetDisabled(rootRef) || disabledProp;
+  const setRoot = useMergedRefs<HTMLElement>(rootRef, ref as never);
+  useFormReset(rootRef, () => setOwn(defaultValue), form);
   const s = SIZE[size];
   const interactive = !readOnly && !disabled;
   const shown = interactive && hover !== null ? hover : value;
@@ -124,16 +152,17 @@ export function Rating({
   const drawn = Math.round(shown * 2) / 2;
   const tone = interactive ? "var(--kiln-signal)" : "var(--kiln-ink)";
   // A half star keeps the word of the whole star below it (3.5 is still "Good"), never rounds up.
-  const wordFor = (v: number) => (labels && v > 0 ? labels[Math.min(labels.length, Math.max(1, Math.floor(v))) - 1] : undefined);
+  const wordFor = (v: number) => (levels && v > 0 ? levels[Math.min(levels.length, Math.max(1, Math.floor(v))) - 1] : undefined);
   const word = wordFor(shown);
-  const valueText = `${one.format(value)} of ${max} stars${wordFor(value) ? `, ${wordFor(value)}` : ""}`;
+  const stated = (v: number) => fillLabel(ariaLabel ? text.named : text.value, { value: one.format(v), max: nf.format(max), name: ariaLabel ?? "" });
+  const valueText = `${fillLabel(text.value, { value: one.format(value), max: nf.format(max) })}${wordFor(value) ? `, ${wordFor(value)}` : ""}`;
+  const countText = count === undefined ? "" : fillLabel(text.count, { count: nf.format(count) });
   const withValue = showValue ?? (readOnly || count !== undefined);
 
   const commit = (next: number) => {
     const v = clampTo(next, max, step);
     const final = allowClear && v === value ? 0 : v;
-    if (valueProp === undefined) setInner(final);
-    onValueChange?.(final);
+    setCurrent(final);
     setPop((p) => ({ at: Math.ceil(final) - 1, n: p.n + 1 }));
   };
 
@@ -143,7 +172,9 @@ export function Rating({
     if (!el) return 0;
     const box = el.getBoundingClientRect();
     const pitch = s.px + s.gap;
-    const x = Math.min(max * pitch - s.gap - 0.01, Math.max(0, e.clientX - box.left - PAD));
+    // From the start edge: the left in left-to-right, the right in right-to-left.
+    const from = isRtl(el) ? box.right - e.clientX : e.clientX - box.left;
+    const x = Math.min(max * pitch - s.gap - 0.01, Math.max(0, from - PAD));
     const i = Math.min(max - 1, Math.floor(x / pitch));
     const inStar = (x - i * pitch) / s.px;
     return step === 0.5 && inStar <= 0.5 ? i + 0.5 : i + 1;
@@ -151,7 +182,7 @@ export function Rating({
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!interactive) return;
-    const k = e.key;
+    const k = logicalKey(e.key, isRtl(e.currentTarget));
     let next: number | null = null;
     if (k === "ArrowRight" || k === "ArrowUp") next = value + step;
     else if (k === "ArrowLeft" || k === "ArrowDown") next = value - step;
@@ -162,8 +193,7 @@ export function Rating({
     e.preventDefault();
     const v = clampTo(next, max, step);
     if (v === value) return;
-    if (valueProp === undefined) setInner(v);
-    onValueChange?.(v);
+    setCurrent(v);
     if (v > value) setPop((p) => ({ at: Math.ceil(v) - 1, n: p.n + 1 }));
   };
 
@@ -186,7 +216,7 @@ export function Rating({
       )}
       {count !== undefined && (
         <span className={`whitespace-nowrap text-ink-muted ${s.text}`}>
-          {nf.format(count)} {countLabel}
+          {countText}
         </span>
       )}
     </>
@@ -196,8 +226,10 @@ export function Rating({
     return (
       <span
         role="img"
-        aria-label={`${ariaLabel ? `${ariaLabel}: ` : ""}${one.format(value)} of ${max} stars${count !== undefined ? `, ${nf.format(count)} ${countLabel}` : ""}`}
-        className={`inline-flex h-7 items-center gap-1 rounded-full bg-inset pl-2 pr-2.5 ${className}`}
+        {...(rest as ComponentProps<"span">)}
+        ref={setRoot}
+        aria-label={`${stated(value)}${count !== undefined ? `, ${countText}` : ""}`}
+        className={`inline-flex h-7 items-center gap-1 rounded-full bg-inset ps-2 pe-2.5 ${className}`}
       >
         <Star aria-hidden size={16} strokeWidth={1.5} strokeLinejoin="round" className="shrink-0 fill-current text-ink" />
         <span aria-hidden className="text-label font-medium leading-5 tabular-nums text-ink">
@@ -218,8 +250,8 @@ export function Rating({
 
   if (readOnly) {
     return (
-      <div className={`inline-flex items-center gap-1.5 ${className}`}>
-        <div role="img" aria-label={`${ariaLabel ? `${ariaLabel}: ` : ""}${one.format(value)} of ${max} stars`} className="flex items-center" style={{ gap: s.gap }}>
+      <div {...rest} ref={setRoot} className={`inline-flex items-center gap-1.5 ${className}`}>
+        <div role="img" aria-label={stated(value)} className="flex items-center" style={{ gap: s.gap }}>
           {stars}
         </div>
         {meta}
@@ -228,12 +260,12 @@ export function Rating({
   }
 
   return (
-    <div className={`inline-flex items-center gap-2 ${disabled ? "opacity-50" : ""} ${className}`}>
+    <div {...rest} ref={setRoot} className={`relative inline-flex items-center gap-2 ${disabled ? "opacity-50" : ""} ${className}`}>
       <div
         ref={row}
         role="slider"
         tabIndex={disabled ? -1 : 0}
-        aria-label={ariaLabelledby ? undefined : (ariaLabel ?? "Rating")}
+        aria-label={ariaLabelledby ? undefined : (ariaLabel ?? text.name)}
         aria-labelledby={ariaLabelledby}
         aria-valuemin={0}
         aria-valuemax={max}
@@ -253,7 +285,7 @@ export function Rating({
       <span id={`${uid}-count`} className="contents">
         {meta}
       </span>
-      {name && <input type="hidden" name={name} value={value} />}
+      <FormValue name={name} value={value > 0 ? String(value) : ""} form={form} disabled={disabled} required={required} onMissing={() => row.current?.focus()} />
     </div>
   );
 }

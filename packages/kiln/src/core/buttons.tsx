@@ -12,11 +12,12 @@
 "use client";
 
 // Shared by Porcelain's buttons: Action swap (and its ActionSwapText, which Action button, Hold to confirm and the
-// three button groups use), Button group, Floating button group, Hold to confirm, Confirm button and Button's ripple.
+// Toolbar and Button group use), Button group, Toolbar, Hold to confirm, Confirm button and Button's ripple.
 // The pure parts are tested in packages/kiln/test/buttons.test.ts.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type Ref, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
+import { splitLetters } from "./letters.js";
 import { durations, easings, springs } from "./motion.js";
 
 /** How far a pressed button sinks: a little less for a wide one, so its edges don't travel further than a small one's. */
@@ -27,16 +28,10 @@ export function isThenable(value: unknown): value is PromiseLike<unknown> {
   return typeof value === "object" && value !== null && typeof (value as { then?: unknown }).then === "function";
 }
 
-/** Hands a node to a caller's ref as well as the component's own, e.g. ref={(node) => { own.current = node; assignRef(ref, node); }}. */
-export function assignRef<T>(ref: Ref<T> | undefined, node: T | null) {
-  if (typeof ref === "function") ref(node);
-  else if (ref) (ref as RefObject<T | null>).current = node;
-}
-
-/** Spoken length of a hold, e.g. 1200 -> "1.2 seconds". */
-export function holdSeconds(ms: number): string {
+/** Spoken length of a hold, e.g. 1200 -> "1.2 seconds", in `locale` and with the caller's words for the unit. */
+export function holdSeconds(ms: number, locale = "en-US", one = "second", many = "seconds"): string {
   const s = Math.round(ms / 100) / 10;
-  return `${s.toLocaleString("en-US", { maximumFractionDigits: 1 })} ${s === 1 ? "second" : "seconds"}`;
+  return `${s.toLocaleString(locale, { maximumFractionDigits: 1 })} ${s === 1 ? one : many}`;
 }
 
 /* Width that follows new text ----------------------------------------------------------------------------------- */
@@ -93,8 +88,8 @@ export function useMorphWidth(content: RefObject<HTMLElement | null>, key: strin
  * replaces the whole word instead of keeping a lone "S".
  */
 export function glyphRuns(prev: string, next: string): { start: number; end: number } {
-  const a = [...prev];
-  const b = [...next];
+  const a = splitLetters(prev);
+  const b = splitLetters(next);
   let start = 0;
   let end = 0;
   while (start < a.length && start < b.length && a[start] === b[start]) start++;
@@ -116,10 +111,10 @@ const toGlyphs = (chars: string[], seq: number, lead = 0): Glyph[] => chars.map(
 
 /** The letters of `text`, keeping the identity of the ones it shares with the text before it (see glyphRuns). */
 export function useGlyphs(text: string): Glyph[] {
-  const [state, setState] = useState(() => ({ text, seq: 0, glyphs: toGlyphs([...text], 0) }));
+  const [state, setState] = useState(() => ({ text, seq: 0, glyphs: toGlyphs(splitLetters(text), 0) }));
   if (state.text === text) return state.glyphs;
-  const prev = [...state.text];
-  const next = [...text];
+  const prev = splitLetters(state.text);
+  const next = splitLetters(text);
   const { start, end } = glyphRuns(state.text, text);
   const seq = state.seq + 1;
   const glyphs = [...state.glyphs.slice(0, start), ...toGlyphs(next.slice(start, next.length - end), seq, prev.length ? 0 : 0.1), ...state.glyphs.slice(state.glyphs.length - end)];

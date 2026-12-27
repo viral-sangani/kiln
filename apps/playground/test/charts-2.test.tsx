@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { BrushChart, FunnelChart, Ridgeline, SlopeChart, Streamgraph, WaffleChart } from "@kiln/ui/porcelain";
+import { BrushChart, FunnelChart, Ridgeline, SlopeChart, type SlopeChartSeries, Streamgraph, WaffleChart } from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -44,7 +44,7 @@ describe("Streamgraph", () => {
     // One tab stop: the latest point.
     expect(points.map((p) => p.tabIndex)).toEqual([-1, -1, -1, 0]);
     await focus(points[3]);
-    expect(points[3].getAttribute("aria-label")).toBe("Week of Sep 27: Billing 150, Shipping 110, Returns 45; total 305");
+    expect(points[3].getAttribute("aria-label")).toBe("Week of Sep 27: Billing 150, Shipping 110, Returns 45; Total 305");
     expect(container.textContent).toContain("Week of Sep 27");
     await press("ArrowLeft");
     expect(document.activeElement).toBe(points[2]);
@@ -67,7 +67,7 @@ describe("Streamgraph", () => {
     expect(onHiddenSeriesChange).toHaveBeenLastCalledWith(["Returns"]);
     expect(returns.getAttribute("aria-pressed")).toBe("false");
     // A hidden layer leaves the readings.
-    expect(screen.getAllByRole("listitem")[0].getAttribute("aria-label")).toBe("Sep 6: Billing 120, Shipping 80; total 200");
+    expect(screen.getAllByRole("listitem")[0].getAttribute("aria-label")).toBe("Sep 6: Billing 120, Shipping 80; Total 200");
 
     rerender(
       <MotionConfig reducedMotion="always">
@@ -188,6 +188,12 @@ describe("Brush chart", () => {
     still(<BrushChart label="Sign-ups" categories={["Nov 1"]} series={[{ name: "Sign-ups", values: [3] }]} />);
     expect(screen.getByText("No data yet")).toBeTruthy();
     expect(screen.queryAllByRole("slider")).toHaveLength(0);
+  });
+
+  it("takes its value axis below zero when a value in view is negative", () => {
+    const { container } = still(<BrushChart categories={["Mon", "Tue", "Wed", "Thu"]} series={[{ name: "Tide", values: [-1.2, 0.8, 2.6, -0.4] }]} />);
+    const ticks = [...container.querySelectorAll('svg text[text-anchor="end"]')].map((t) => t.textContent ?? "");
+    expect(ticks.some((t) => /^[-−]\d/.test(t))).toBe(true);
   });
 });
 
@@ -394,5 +400,17 @@ describe("Funnel chart", () => {
     const { container } = still(<FunnelChart label="Checkout" stages={[]} />);
     expect(screen.getByText("No data yet")).toBeTruthy();
     expect(await violations(container)).toEqual([]);
+  });
+});
+
+describe("Slope chart's own words come from labels", () => {
+  it("names each item's change in the summary, and each rank change in the table", () => {
+    const series: SlopeChartSeries[] = [
+      { name: "E-Mail", values: [5.8, 5.2] },
+      { name: "Suche", values: [3.1, 6.4] },
+    ];
+    still(<SlopeChart label="Konversion" categories={["Q2", "Q3"]} series={series} ranks labels={{ itemRange: "{item}: {from} → {to}", rankRange: "Platz {from} → {to}" }} />);
+    expect(screen.getByRole("img").getAttribute("aria-label")).toContain("Suche: 3.1 → 6.4");
+    expect(screen.getByRole("table").textContent).toContain("Platz 2 → 1");
   });
 });

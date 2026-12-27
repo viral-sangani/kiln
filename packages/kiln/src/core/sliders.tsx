@@ -14,6 +14,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type MotionValue, type Variants } from "motion/react";
 import { clamp } from "./controls.js";
+import { splitNumber } from "./letters.js";
 import { durations, easings, springs } from "./motion.js";
 
 /**
@@ -118,18 +119,11 @@ const wheelSpring = physicalSpring(0.26);
 /** How far the wheel's window reaches past the line box, where a turning digit fades out. */
 const FEATHER = "0.2em";
 
-/** Digits are keyed by place value and the text around them by side, so $950 to $1,000 opens a column and a comma while the rest roll. */
-function partsOf(text: string): Part[] {
-  const chars = [...text];
-  const first = chars.findIndex(isDigit);
-  const last = chars.length - 1 - [...chars].reverse().findIndex(isDigit);
+/** Digits are keyed by place value and the marks between them by the place they follow, so 950 to 1,000 opens a column and a comma while the rest roll. */
+function partsOf(number: string): Part[] {
+  const chars = [...number];
   let place = chars.filter(isDigit).length;
-  return chars.map((char, index): Part => {
-    if (first < 0 || index < first) return { key: `p${index}${char}`, text: char };
-    if (index > last) return { key: `s${chars.length - index}${char}`, text: char };
-    if (isDigit(char)) return { key: `d${--place}`, digit: Number(char) };
-    return { key: `g${place}${char}`, text: char };
-  });
+  return chars.map((char): Part => (isDigit(char) ? { key: `d${--place}`, digit: Number(char) } : { key: `g${place}${char}`, text: char }));
 }
 
 /* A new column opens its width while it rises the way the value moved; a leaving one closes. */
@@ -198,20 +192,32 @@ export interface RollingDigitsProps {
   reduce: boolean;
 }
 
-/** A formatted value whose digits roll the way it moved. Decorative: the control's aria-valuetext carries the value. */
+/**
+ * A formatted value whose digits roll the way it moved. Decorative: the control's aria-valuetext carries the value.
+ * Digits read left to right in every language; the currency or unit around them stands where its own script puts it.
+ */
 export function RollingDigits({ value, text, reduce }: RollingDigitsProps) {
   const [trail, setTrail] = useState({ value, dir: 1 });
   if (trail.value !== value) setTrail({ value, dir: value > trail.value ? 1 : -1 });
   const dir = trail.value === value ? trail.dir : value > trail.value ? 1 : -1;
+  const { before, number, after } = splitNumber(text);
+  const row = (parts: Part[]) => (
+    <AnimatePresence initial={false} custom={dir}>
+      {parts.map((part) => (
+        <motion.span key={part.key} custom={dir} variants={reduce ? still : slot} initial="enter" animate="center" exit="exit" style={"digit" in part ? columnStyle : textStyle}>
+          {"digit" in part ? <Wheel digit={part.digit} dir={dir} reduce={reduce} /> : part.text}
+        </motion.span>
+      ))}
+    </AnimatePresence>
+  );
+  const around = (part: string) => row(part ? [{ key: part, text: part }] : []);
   return (
-    <span style={rowStyle}>
-      <AnimatePresence initial={false} custom={dir}>
-        {partsOf(text).map((part) => (
-          <motion.span key={part.key} custom={dir} variants={reduce ? still : slot} initial="enter" animate="center" exit="exit" style={"digit" in part ? columnStyle : textStyle}>
-            {"digit" in part ? <Wheel digit={part.digit} dir={dir} reduce={reduce} /> : part.text}
-          </motion.span>
-        ))}
-      </AnimatePresence>
+    <span dir="auto" style={rowStyle}>
+      {around(before)}
+      <span dir="ltr" style={rowStyle}>
+        {row(partsOf(number))}
+      </span>
+      {around(after)}
     </span>
   );
 }

@@ -23,10 +23,10 @@ const GROUPS: [Group, string[]][] = [
     () => import("./arc/previews/inputs"),
     [
       "button", "action-button", "action-swap", "button-group", "split-button", "copy-button", "hold-to-confirm",
-      "confirm-button", "expanding-button-group", "floating-button-group", "theme-toggle", "billing-toggle", "input",
+      "confirm-button", "toolbar", "theme-toggle", "billing-toggle", "input",
       "textarea", "password-input", "search-input", "otp-input", "phone-input", "currency-input", "number-input", "chip-input", "mention-input", "rich-text-editor", "inline-edit", "scrub-input",
       "shortcut-recorder", "kbd", "signature-pad", "file-dropzone", "checkbox", "switch",
-      "radio-group", "select", "combobox", "multi-select", "morph-select", "segmented-control", "toggle-group",
+      "radio-group", "select", "combobox", "multi-select", "segmented-control", "toggle-group",
       "filter-chips", "slider", "step-slider", "ruler-slider", "rating", "color-picker", "calendar", "date-picker",
       "date-range-picker", "time-picker",
     ],
@@ -44,11 +44,11 @@ const GROUPS: [Group, string[]][] = [
   [
     () => import("./arc/previews/data"),
     [
-      "avatar", "avatar-stack", "card", "expandable-card", "expandable-text", "code-block", "json-viewer", "data-table",
-      "tree-table", "filter-toolbar", "expanding-search", "scroll-area", "resizable-panels", "timeline", "sortable-list",
+      "avatar", "card", "expandable-card", "expandable-text", "code-block", "json-viewer", "data-table",
+      "tree-table", "filter-toolbar", "scroll-area", "resizable-panels", "timeline", "sortable-list",
       "swipe-actions", "swipe-deck", "carousel", "image-compare", "icon-morph", "countdown", "comment-thread",
       "message-list", "prompt-input", "text-morph", "text-reveal", "text-shimmer", "scroll-reveal", "slot-text",
-      "rolling-number", "line-chart", "bar-chart", "sparkline", "donut-chart", "gauge", "stat-card", "activity-heatmap",
+      "rolling-number", "line-chart", "bar-chart", "sparkline", "gauge", "stat-card",
       "brush-chart", "ridgeline", "slope-chart", "streamgraph", "treemap", "waffle-chart",
     ],
   ],
@@ -56,9 +56,9 @@ const GROUPS: [Group, string[]][] = [
   [
     () => import("./arc/previews/blocks"),
     [
-      "blog-grid", "changelog-feed", "comparison-table", "contact-section", "cta-section", "empty-scenes",
+      "blog-grid", "changelog-feed", "comparison-table", "contact-section", "cta-banner", "empty-scenes",
       "faq-section", "hero-section", "marquee", "newsletter-signup", "page-header", "plan-comparison",
-      "sign-in-steps", "passkey-login", "sign-up-card", "site-footer", "site-header", "stats-band",
+      "passwordless-sign-in", "sign-up", "site-footer", "site-header", "stats-band",
     ],
   ],
 ];

@@ -1,4 +1,4 @@
-import { Button } from "@kiln/ui/porcelain";
+import { Button } from "@kilnui/react/porcelain";
 import { createElement, useEffect, useState, useSyncExternalStore, type ComponentType } from "react";
 
 /*

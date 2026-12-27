@@ -2,110 +2,163 @@
 
 Liquid Glass theme · Blocks · block · original Kiln work
 
-A full analytics page with a collapsible sidebar, headline metric cards, a traffic chart with a time range control and a sortable campaigns table that searches by name, channel, owner and status.
+A reporting page from your daily numbers: a folding sidebar, a range control, metrics that pick what the chart draws against the period before, and a table of your rows with filters and search.
 
 ```tsx
-import { AnalyticsDashboard } from "@kiln/ui/glass/blocks";
+import { AnalyticsDashboard } from "@kilnui/react/glass/blocks";
 ```
 
-Search words: admin dashboard, dashboard-01, SaaS dashboard, KPI cards, area chart, data table, sidebar layout, analytics page, reporting.
+Search words: admin dashboard, SaaS dashboard, KPI cards, metrics overview, compare periods, reporting page, sidebar layout, newsletter stats, data table.
 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, toast } from "@kiln/ui/glass";
+import { Badge, Button, toast, type DataTableColumn } from "@kilnui/react/glass";
 import {
   AnalyticsDashboard,
+  type AnalyticsDashboardFilter,
   type AnalyticsDashboardMetric,
   type AnalyticsDashboardNavItem,
   type AnalyticsDashboardNavSection,
-  type AnalyticsDashboardPoint,
-  type AnalyticsDashboardRow,
-} from "@kiln/ui/glass/blocks";
-import {
-  ChartColumn,
-  CircleHelp,
-  CirclePlus,
-  Database,
-  FileChartColumn,
-  FolderOpen,
-  Gauge,
-  LayoutDashboard,
-  ListChecks,
-  Plus,
-  Settings,
-  Share2,
-  Users,
-} from "lucide-react";
+} from "@kilnui/react/glass/blocks";
+import { CircleHelp, Globe, LayoutDashboard, Mail, PenLine, Settings, Share2, TrendingUp, Users, Wallet } from "lucide-react";
 import { useState } from "react";
 
-// Sample data is invented for the playground. The block takes everything through props.
-const AD_NAV: AnalyticsDashboardNavSection[] = [
+// Northbound is a weekly newsletter about travelling Europe by train. It goes out on Thursdays, so sign-ups,
+// unsubscribes and opens all rise that day. Everything below is made up, and the block takes all of it through props.
+
+const NAV: AnalyticsDashboardNavSection[] = [
   {
     id: "main",
     items: [
-      { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard /> },
-      { id: "lifecycle", label: "Lifecycle", icon: <ListChecks /> },
-      { id: "analytics", label: "Analytics", icon: <ChartColumn /> },
-      { id: "projects", label: "Projects", icon: <FolderOpen /> },
-      { id: "team", label: "Team", icon: <Users />, badge: 3 },
+      { id: "overview", label: "Overview", icon: <LayoutDashboard /> },
+      { id: "issues", label: "Issues", icon: <Mail />, badge: 2 },
+      { id: "subscribers", label: "Subscribers", icon: <Users /> },
+      { id: "growth", label: "Growth", icon: <TrendingUp /> },
+      { id: "earnings", label: "Earnings", icon: <Wallet /> },
     ],
   },
-  {
-    id: "documents",
-    label: "Documents",
-    items: [
-      { id: "library", label: "Data library", icon: <Database /> },
-      { id: "reports", label: "Reports", icon: <FileChartColumn /> },
-      { id: "benchmarks", label: "Benchmarks", icon: <Gauge /> },
-    ],
-  },
+  { id: "publication", label: "Publication", items: [{ id: "website", label: "Website", icon: <Globe /> }] },
 ];
 
-const AD_FOOTER: AnalyticsDashboardNavItem[] = [
+const FOOTER: AnalyticsDashboardNavItem[] = [
   { id: "settings", label: "Settings", icon: <Settings /> },
-  { id: "help", label: "Get help", icon: <CircleHelp /> },
+  { id: "help", label: "Help", icon: <CircleHelp /> },
 ];
 
-const AD_METRICS: AnalyticsDashboardMetric[] = [
-  { id: "revenue", label: "Total revenue", value: "$48,210", delta: 12.5, trend: "Trending up this month", detail: "Revenue for the last 6 months" },
-  { id: "customers", label: "New customers", value: "1,234", delta: -20, trend: "Down 20% this period", detail: "Acquisition needs attention" },
-  { id: "accounts", label: "Active accounts", value: "45,678", delta: 12.5, trend: "Strong user retention", detail: "Engagement beats targets" },
-  { id: "growth", label: "Growth rate", value: "4.5%", delta: 4.5, trend: "Steady performance", detail: "Meets growth projections" },
+// 168 days, twice the longest range, so every range has the same number of days before it to compare with.
+const DAYS = 168;
+const LAST = new Date(2026, 10, 30);
+const dates = Array.from({ length: DAYS }, (_, i) => new Date(2026, 10, 30 - (DAYS - 1 - i)));
+const isIssueDay = (d: Date) => d.getDay() === 4;
+
+const signups = dates.map((d, i) => {
+  const day = isIssueDay(d) ? 2.4 : d.getDay() === 5 ? 1.5 : d.getDay() === 0 || d.getDay() === 6 ? 0.7 : 1;
+  return Math.round((30 + i * 0.1) * day * (1 + 0.15 * Math.sin(i / 9)));
+});
+const unsubscribes = dates.map((d, i) => Math.round((isIssueDay(d) ? 15 : 3) + i / 40 + 2 * Math.cos(i / 5)));
+const openRate = dates.map((d, i) => Math.round((isIssueDay(d) ? 56 : 47) * 10 + 24 * Math.sin(i / 11)) / 10);
+// Subscribers on each day: where the list stood before the first day, plus every sign-up, minus every unsubscribe.
+const subscribers = signups.reduce<number[]>((list, s, i) => [...list, (list[i - 1] ?? 16_420) + s - unsubscribes[i]], []);
+
+const percent = (v: number) => `${v.toLocaleString("en-US", { maximumFractionDigits: 1 })}%`;
+
+const METRICS: AnalyticsDashboardMetric[] = [
+  { id: "subscribers", label: "Subscribers", values: subscribers, aggregate: "last" },
+  { id: "signups", label: "New subscribers", values: signups },
+  { id: "unsubscribes", label: "Unsubscribes", values: unsubscribes, goodDirection: "down" },
+  { id: "opens", label: "Open rate", values: openRate, aggregate: "mean", change: "points", format: percent },
 ];
 
-// 90 days of traffic ending on 30 June 2026: weekly rhythm plus slower swells, so each range has its own shape.
-const AD_END = new Date(2026, 5, 30);
+interface Issue {
+  id: string;
+  title: string;
+  /** null for a draft. */
+  sent: Date | null;
+  status: "sent" | "scheduled" | "draft";
+  recipients: number | null;
+  opened: number | null;
+  clicked: number | null;
+  unsubscribed: number | null;
+}
 
-const AD_POINTS: AnalyticsDashboardPoint[] = Array.from({ length: 90 }, (_, i) => {
-  const date = new Date(AD_END.getFullYear(), AD_END.getMonth(), AD_END.getDate() - (89 - i));
-  const week = date.getDay() === 0 || date.getDay() === 6 ? 0.72 : 1;
-  const swell = 1 + 0.28 * Math.sin(i / 6.5) + 0.12 * Math.cos(i / 2.3);
-  const desktop = Math.round(420 * week * swell + 60 * Math.sin(i * 1.7));
-  const mobile = Math.round(260 * (2 - week) * 0.62 * swell + 40 * Math.cos(i * 1.3));
-  return { date, values: [desktop, mobile] };
+const TITLES = [
+  "Interrail or point-to-point? We did the sums",
+  "Reader trips: Glasgow to Inverness in October",
+  "Ferries that take you on from the last station",
+  "Taking a bike on the train, country by country",
+  "What a 40-minute connection really means",
+  "Winter timetables and the routes that disappear",
+  "Booking windows: when tickets actually open",
+  "The slow way to Lisbon",
+  "Sleeper cabins compared, from couchette to deluxe",
+  "How to read a rail map without crying",
+  "A week on regional lines with one ticket",
+  "Night trains are back on the Vienna–Paris line",
+];
+
+// The last twelve Thursdays, newest first. Each issue's figures are that day's figures above, so the table and the
+// chart agree.
+const SENT: Issue[] = TITLES.map((title, n) => {
+  const i = DAYS - 5 - n * 7;
+  return {
+    id: `issue-${120 - n}`,
+    title,
+    sent: dates[i],
+    status: "sent",
+    recipients: subscribers[i - 1],
+    opened: openRate[i],
+    clicked: Math.round(openRate[i] * (0.21 + (n % 4) * 0.015) * 10) / 10,
+    unsubscribed: unsubscribes[i],
+  };
 });
 
-const AD_ROWS: AnalyticsDashboardRow[] = [
-  { id: "c1", name: "Spring launch", channel: "Email", status: "live", visitors: 18_240, conversion: 3.4, owner: { name: "Mira Chen" } },
-  { id: "c2", name: "Pricing page refresh", channel: "Search", status: "live", visitors: 24_910, conversion: 4.1, owner: { name: "Jonah Reyes" } },
-  { id: "c3", name: "Partner webinar", channel: "Social", status: "scheduled", visitors: 0, conversion: 0, owner: { name: "Aiko Tanaka" } },
-  { id: "c4", name: "Winback series", channel: "Email", status: "paused", visitors: 6_420, conversion: 1.8, owner: { name: "Mira Chen" } },
-  { id: "c5", name: "Developer docs ads", channel: "Search", status: "live", visitors: 11_380, conversion: 2.6, owner: { name: "Samir Patel" } },
-  { id: "c6", name: "Customer stories", channel: "Social", status: "ended", visitors: 9_870, conversion: 2.2, owner: { name: "Aiko Tanaka" } },
-  { id: "c7", name: "Holiday preview", channel: "Display", status: "scheduled", visitors: 0, conversion: 0, owner: { name: "Jonah Reyes" } },
-  { id: "c8", name: "Referral boost", channel: "Referral", status: "live", visitors: 7_150, conversion: 5.3, owner: { name: "Samir Patel" } },
-  { id: "c9", name: "Q1 retargeting", channel: "Display", status: "ended", visitors: 14_600, conversion: 1.2, owner: { name: "Mira Chen" } },
+const ISSUES: Issue[] = [
+  { id: "issue-121", title: "Christmas markets you can reach by train", sent: new Date(2026, 11, 3), status: "scheduled", recipients: null, opened: null, clicked: null, unsubscribed: null },
+  { id: "draft-1", title: "The new Brussels–Berlin service, ridden on day one", sent: null, status: "draft", recipients: null, opened: null, clicked: null, unsubscribed: null },
+  { id: "draft-2", title: "Your questions about seat reservations", sent: null, status: "draft", recipients: null, opened: null, clicked: null, unsubscribed: null },
+  ...SENT,
+];
+
+const STATUS = { sent: { label: "Sent", tone: "neutral" }, scheduled: { label: "Scheduled", tone: "accent" }, draft: { label: "Draft", tone: "warning" } } as const;
+const date = (d: Date | null) => (d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "–");
+const count = (v: number | null) => (v === null ? "–" : v.toLocaleString("en-US"));
+const rate = (v: number | null) => (v === null ? "–" : percent(v));
+
+const COLUMNS: DataTableColumn<Issue>[] = [
+  { key: "title", header: "Issue", sortable: true, cell: (r) => <span className="font-medium text-ink">{r.title}</span> },
+  { key: "sent", header: "Date", sortable: true, width: 96, sortValue: (r) => r.sent?.getTime() ?? Infinity, text: (r) => date(r.sent), cell: (r) => date(r.sent) },
+  {
+    key: "status",
+    header: "Status",
+    hideBelow: 520,
+    text: (r) => STATUS[r.status].label,
+    cell: (r) => (
+      <Badge tone={STATUS[r.status].tone} dot>
+        {STATUS[r.status].label}
+      </Badge>
+    ),
+  },
+  { key: "recipients", header: "Recipients", numeric: true, sortable: true, hideBelow: 640, text: (r) => count(r.recipients), cell: (r) => count(r.recipients) },
+  { key: "opened", header: "Opened", numeric: true, sortable: true, hideBelow: 420, text: (r) => rate(r.opened), cell: (r) => rate(r.opened) },
+  { key: "clicked", header: "Clicked", numeric: true, sortable: true, hideBelow: 720, text: (r) => rate(r.clicked), cell: (r) => rate(r.clicked) },
+  { key: "unsubscribed", header: "Unsubscribed", numeric: true, sortable: true, hideBelow: 800, text: (r) => count(r.unsubscribed), cell: (r) => count(r.unsubscribed) },
+];
+
+const FILTERS: AnalyticsDashboardFilter<Issue>[] = [
+  { value: "sent", label: "Sent", match: (r) => r.status === "sent" },
+  { value: "scheduled", label: "Scheduled", match: (r) => r.status === "scheduled" },
+  { value: "draft", label: "Drafts", match: (r) => r.status === "draft" },
 ];
 
 export default function AnalyticsDashboardDemo() {
-  const [page, setPage] = useState("dashboard");
-  const label = [...AD_NAV.flatMap((s) => s.items), ...AD_FOOTER].find((i) => i.id === page)?.label ?? "Dashboard";
+  const [page, setPage] = useState("overview");
+  const label = [...NAV.flatMap((s) => s.items), ...FOOTER].find((i) => i.id === page)?.label ?? "Overview";
   return (
-    <div className="h-[880px] w-full overflow-hidden rounded-nested ring-1 ring-line-soft">
+    <div className="h-[920px] w-full overflow-hidden rounded-nested ring-1 ring-line-soft">
       <AnalyticsDashboard
         embedded
         brand={
@@ -113,33 +166,31 @@ export default function AnalyticsDashboardDemo() {
             <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-mini bg-contrast text-micro font-semibold text-on-contrast">
               N
             </span>
-            Northwind
+            Northbound
           </>
         }
-        brandName="Northwind"
-        quickAction={{ label: "Quick create", icon: <CirclePlus />, onSelect: () => toast("New report drafted") }}
-        nav={AD_NAV}
-        footerNav={AD_FOOTER}
-        user={{ name: "Mira Chen" }}
+        brandName="Northbound"
+        quickAction={{ label: "New issue", icon: <PenLine />, onSelect: () => toast("Draft started") }}
+        nav={NAV}
+        footerNav={FOOTER}
+        user={{ name: "Ines Duarte" }}
         activeNav={page}
         onNavigate={(item) => setPage(item.id)}
         title={label}
-        description="Updated 5 minutes ago"
+        description={`Through ${LAST.toLocaleDateString("en-US", { month: "long", day: "numeric" })}`}
         action={
-          <Button variant="secondary" size="sm" leadingIcon={<Share2 />} onClick={() => toast("Link copied")}>
+          <Button variant="secondary" size="sm" leadingIcon={<Share2 />} onClick={() => toast("Report link copied")}>
             Share
           </Button>
         }
-        metrics={AD_METRICS}
-        series={["Desktop", "Mobile"]}
-        points={AD_POINTS}
-        rows={AD_ROWS}
-        tableAction={
-          <Button variant="secondary" size="sm" leadingIcon={<Plus />} onClick={() => toast("Campaign added")}>
-            Add campaign
-          </Button>
-        }
-        onRowOpen={(row) => toast(`Opened ${row.name}`)}
+        dates={dates}
+        metrics={METRICS}
+        rows={ISSUES}
+        columns={COLUMNS}
+        tableTitle="Issues"
+        filters={FILTERS}
+        defaultHiddenColumns={["clicked"]}
+        onRowOpen={(row) => toast(`Opened “${row.title}”`)}
       />
     </div>
   );
@@ -150,17 +201,17 @@ export default function AnalyticsDashboardDemo() {
 
 ### AnalyticsDashboard
 
-A full analytics page: a collapsible sidebar, headline metrics, traffic over a chosen range and a filterable, sortable table.
+A full analytics page: a collapsible sidebar, metrics that pick what the chart draws, the chart against the period before, and a table of your rows.
 
-`AnalyticsDashboard(props: AnalyticsDashboardProps)`. Defaults: `footerNav = []`, `defaultSidebarOpen = true`, `sidebarShortcut = false`, `mobileBelow = 768`, `chartTitle = "Visitors"`, `ranges = DEFAULT_RANGES`, `tableTitle = "Campaigns"`, `defaultHiddenColumns = []`, `title = "Dashboard"`, `headingLevel = 2`, `embedded = false`, `locale = "en-US"`, `className = ""`.
+`AnalyticsDashboard<T>(props: AnalyticsDashboardProps<T>)`. Defaults: `footerNav = []`, `defaultSidebarOpen = true`, `sidebarShortcut = false`, `mobileBelow = 768`, `dates = []`, `ranges = DEFAULT_RANGES`, `columns = []`, `rowKey = "id" as keyof T`, `tableTitle = "Rows"`, `filters = []`, `defaultHiddenColumns = []`, `loading = false`, `title = "Overview"`, `headingLevel = 2`, `embedded = false`, `locale = "en-US"`, `className = ""`.
 
 ```ts
-export interface AnalyticsDashboardProps {
-  /** The product mark and name at the top of the sidebar, e.g. `<><Logo /> Northwind</>`. */
+export interface AnalyticsDashboardProps<T = Record<string, unknown>> extends Omit<ComponentProps<"div">, "title" | "children"> {
+  /** The product mark and name at the top of the sidebar, e.g. `<><Logo /> Northbound</>`. */
   brand?: ReactNode;
-  /** The brand's name, for the folded rail's tooltip and the brand button's label, e.g. "Northwind". */
+  /** The brand's name, for the folded rail's tooltip, e.g. "Northbound". */
   brandName?: string;
-  /** A strong first row in the sidebar, e.g. `{ label: "Quick create", icon: <CirclePlus /> }`. */
+  /** A strong first row in the sidebar, e.g. `{ label: "New issue", icon: <PenLine /> }`. */
   quickAction?: AnalyticsDashboardQuickAction;
   /** The sidebar's sections of links. */
   nav: AnalyticsDashboardNavSection[];
@@ -170,7 +221,7 @@ export interface AnalyticsDashboardProps {
   user?: AnalyticsDashboardUser;
   /** The current page's nav id, when you control it. It is highlighted and gets aria-current="page". */
   activeNav?: string;
-  /** The nav id highlighted at first, uncontrolled, e.g. "dashboard". */
+  /** The nav id highlighted at first, uncontrolled, e.g. "overview". */
   defaultActiveNav?: string;
   /** Called on every nav click with the item. Call `event.preventDefault()` to route in your app instead of following the href. */
   onNavigate?: (item: AnalyticsDashboardNavItem, event: MouseEvent<HTMLElement>) => void;
@@ -185,41 +236,58 @@ export interface AnalyticsDashboardProps {
   /** Below this width in px, of the viewport or of the dashboard itself, the sidebar becomes a sheet behind the menu button (default 768). */
   mobileBelow?: number;
 
-  /** The headline numbers, in order. Two or four read best. */
+  /** The days the metrics' `values` belong to, oldest first and one per day. The ranges count back from the last. */
+  dates?: Date[];
+  /** The headline metrics, in order. Two or four read best; those with `values` can be picked for the chart. */
   metrics: AnalyticsDashboardMetric[];
-
-  /** The traffic series' names, e.g. ["Desktop", "Mobile"]. */
-  series: string[];
-  /** Daily traffic, oldest first. The ranges count back from the last point. */
-  points: AnalyticsDashboardPoint[];
-  /** The chart's heading (default "Visitors"). */
-  chartTitle?: string;
-  /** The range control's choices (default the last 90, 30 and 7 days). */
+  /** The metric the chart draws, when you control it. */
+  metric?: string;
+  /** The metric the chart draws at first, uncontrolled (default the first with values). */
+  defaultMetric?: string;
+  onMetricChange?: (metric: string) => void;
+  /** The range control's choices (default 7 days, 4 weeks and 12 weeks). */
   ranges?: AnalyticsDashboardRange[];
   /** The chosen range's value, when you control it. */
   range?: string;
-  /** The range shown at first, uncontrolled (default the first range). */
+  /** The range shown at first, uncontrolled (default the second range, or the only one). */
   defaultRange?: string;
   onRangeChange?: (range: string) => void;
-  /** Formats traffic in the readout and the tooltip, e.g. `(v) => v.toLocaleString()`. */
-  formatTraffic?: (value: number) => string;
+  /** Replaces the chart and the table below the metrics, e.g. a StatusBar and a DataTable of your own. */
+  children?: ReactNode;
 
-  /** The table's rows, in their natural order. */
-  rows: AnalyticsDashboardRow[];
-  /** The table's heading (default "Campaigns"). */
+  /** The table's rows, in their natural order. Leave it out for a page without a table. */
+  rows?: T[];
+  /** The table's columns, left to right. The first names each row; the rest can be hidden from the Columns menu. */
+  columns?: DataTableColumn<T>[];
+  /** Each row's stable id: a field name or a function. Default "id"; rows without an `id` need it. */
+  rowKey?: keyof T | ((row: T) => string);
+  /** The table's heading (default "Rows"), e.g. "Issues". */
   tableTitle?: string;
-  /** One control beside the table's Columns menu, e.g. an Add campaign button. */
+  /** Tabs over the table that narrow it, each with its count, after an All tab. */
+  filters?: AnalyticsDashboardFilter<T>[];
+  /** What the search box looks through for a row. Default: the text of every column. `false` hides the search box. */
+  searchText?: ((row: T) => string) | false;
+  /** The table's sort at first, e.g. `{ key: "sent", direction: "desc" }`. */
+  defaultSort?: DataTableSort | null;
+  /** One control beside the table's Columns menu, e.g. a New issue button. */
   tableAction?: ReactNode;
-  /** Columns hidden at first; people can show them again from the Columns menu. */
-  defaultHiddenColumns?: AnalyticsDashboardColumn[];
-  /** Called when a row is clicked, or its name gets Enter or Space. */
-  onRowOpen?: (row: AnalyticsDashboardRow) => void;
+  /** Column keys hidden at first; people can show them again from the Columns menu. */
+  defaultHiddenColumns?: string[];
+  /** Called when a row is clicked, or its first cell gets Enter or Space. */
+  onRowOpen?: (row: T) => void;
   /** Called with the selected row ids whenever the selection changes. */
   onSelectedChange?: (ids: string[]) => void;
 
-  /** The page heading (default "Dashboard"). */
+  /** Shows placeholders while the data loads. */
+  loading?: boolean;
+  /** Replaces everything under the header when the data could not load, e.g. "We couldn't load the last 28 days". */
+  error?: ReactNode;
+  /** Shows a retry button with `error`. */
+  onRetry?: () => void;
+
+  /** The page heading (default "Overview"). */
   title?: ReactNode;
-  /** A muted line after the heading, e.g. "Updated 5 minutes ago". */
+  /** A muted line after the heading, e.g. "Updated at 09:40". */
   description?: ReactNode;
   /** One control at the end of the header, e.g. a Share button. */
   action?: ReactNode;
@@ -229,8 +297,17 @@ export interface AnalyticsDashboardProps {
   embedded?: boolean;
   /** BCP 47 locale for the numbers and dates it formats, e.g. "de-DE" (default "en-US"). */
   locale?: string;
-  className?: string;
+  /** Replaces any of the words the dashboard writes itself. */
+  labels?: Partial<AnalyticsDashboardLabels>;
+  ref?: Ref<HTMLDivElement>;
 }
+```
+
+### Also exported
+
+```ts
+/** A metric's figure for the range, the figure for the range before it, and the change between them. */
+function analyticsDashboardFigures(metric: AnalyticsDashboardMetric, days: number)
 ```
 
 ### Types
@@ -238,11 +315,11 @@ export interface AnalyticsDashboardProps {
 ```ts
 export interface AnalyticsDashboardNavItem {
   id: string;
-  /** e.g. "Analytics". */
+  /** e.g. "Subscribers". */
   label: string;
-  /** A 16 px glyph before the label, e.g. `<ChartColumn />`. It is all that shows in the folded rail. */
+  /** A 16 px glyph before the label, e.g. `<Users />`. It is all that shows in the folded rail. */
   icon?: ReactNode;
-  /** Makes the item a link, e.g. "/analytics". Without one it is a button that only calls `onNavigate`. */
+  /** Makes the item a link, e.g. "/subscribers". Without one it is a button that only calls `onNavigate`. */
   href?: string;
   /** A count or short tag after the label, e.g. 3. */
   badge?: ReactNode;
@@ -250,81 +327,111 @@ export interface AnalyticsDashboardNavItem {
 
 export interface AnalyticsDashboardNavSection {
   id: string;
-  /** A small heading over the section, e.g. "Documents". Leave it out for the first section. */
+  /** A small heading over the section, e.g. "Publication". Leave it out for the first section. */
   label?: string;
   items: AnalyticsDashboardNavItem[];
 }
 
 export interface AnalyticsDashboardUser {
-  /** e.g. "Mira Chen". */
+  /** e.g. "Ines Duarte". */
   name: string;
   /** A photo URL. Without one the avatar shows an initial. */
   src?: string;
 }
 
-/** The first row of the sidebar, drawn as a strong button, e.g. Quick create. */
+/** The first row of the sidebar, drawn as a strong button, e.g. New issue. */
 export interface AnalyticsDashboardQuickAction {
-  /** e.g. "Quick create". */
+  /** e.g. "New issue". */
   label: string;
-  /** A 16 px glyph, e.g. `<CirclePlus />`. */
+  /** A 16 px glyph, e.g. `<PenLine />`. */
   icon?: ReactNode;
   onSelect?: () => void;
 }
 
 export interface AnalyticsDashboardMetric {
   id: string;
-  /** e.g. "Total revenue". */
+  /** e.g. "New subscribers". */
   label: string;
-  /** The headline, already formatted, e.g. "$48,210". */
-  value: ReactNode;
-  /** Change against the previous period in percent, e.g. 12.5 or -20. */
-  delta?: number;
-  /** Which way is good news: "up" for revenue, "down" for churn (default "up"). Sets green or red. */
+  /**
+   * One value per entry in `dates`, oldest first, e.g. sign-ups per day. With it the dashboard works out the figure for
+   * the chosen range, its change against the range before, and draws it when the metric is picked.
+   */
+  values?: number[];
+  /** How a range's values become one figure: "sum" for counts, "mean" for rates, "last" for a running total (default "sum"). */
+  aggregate?: "sum" | "mean" | "last";
+  /** "percent" compares figures as a percent change; "points" subtracts them, for rates already in percent (default "percent"). */
+  change?: "percent" | "points";
+  /** Formats the figure, the chart's axis and its tooltip, e.g. `(v) => `${v.toFixed(1)}%``. Default: a number in `locale`. */
+  format?: (value: number) => string;
+  /** Which way is good news: "up" for sign-ups, "down" for cancellations (default "up"). Sets green or red. */
   goodDirection?: "up" | "down";
-  /** Replaces the percent sign after the delta, e.g. " pts". */
-  deltaUnit?: string;
-  /** A short read of the trend, shown strong under the value, e.g. "Trending up this month". */
-  trend?: string;
-  /** A muted line under the trend, e.g. "Visitors for the last 6 months". */
-  detail?: string;
-}
-
-/** One day of traffic. */
-export interface AnalyticsDashboardPoint {
-  date: Date;
-  /** One value per series, in the order of `series`, e.g. [412, 268]. */
-  values: number[];
+  /** A fixed figure for a metric without `values`, already formatted, e.g. "$18,420". */
+  value?: ReactNode;
+  /** A fixed change in percent for a metric without `values`, e.g. 4.2, or points with `change: "points"`. */
+  delta?: number;
+  /** A muted line under the figure, e.g. "Across 3 plans". Replaces the comparison with the range before. */
+  detail?: ReactNode;
 }
 
 /** A choice in the range control. */
 export interface AnalyticsDashboardRange {
-  /** e.g. "30d". */
+  /** e.g. "28d". */
   value: string;
-  /** The segment's text, e.g. "30 days". */
+  /** The segment's text, e.g. "4 weeks". */
   label: string;
-  /** How many days back from the latest point it shows, e.g. 30. */
+  /** How many of the latest days it covers, e.g. 28. The comparison is the same number of days before them. */
   days: number;
-  /** The chart's description for this range, e.g. "Total for the last 30 days". */
-  description?: string;
 }
 
-export type AnalyticsDashboardStatus = "live" | "scheduled" | "paused" | "ended";
-
-export interface AnalyticsDashboardRow {
-  id: string;
-  /** e.g. "Spring launch". */
-  name: string;
-  /** e.g. "Email", "Search", "Social". */
-  channel: string;
-  status: AnalyticsDashboardStatus;
-  /** Visitors it brought in this period, e.g. 18240. */
-  visitors: number;
-  /** Visitors who converted, in percent, e.g. 3.4. */
-  conversion: number;
-  owner: AnalyticsDashboardUser;
+/** A filter tab over the table, e.g. `{ value: "sent", label: "Sent", match: (row) => row.status === "sent" }`. */
+export interface AnalyticsDashboardFilter<T> {
+  value: string;
+  label: string;
+  match: (row: T) => boolean;
 }
 
-export type AnalyticsDashboardColumn = "channel" | "status" | "visitors" | "conversion" | "owner";
+/** Every word the dashboard writes itself, for translation. */
+export interface AnalyticsDashboardLabels {
+  /** Names the sidebar for assistive tech: "Main". */
+  sidebar: string;
+  /** Names the list of metrics. */
+  metrics: string;
+  /** Names the range control. */
+  range: string;
+  /** The dashed series' name. */
+  previous: string;
+  /** The line under a figure, after its change, e.g. "vs 1,204 before" (the range before, of the same length). */
+  versus: (previous: string, days: number) => string;
+  /** Read before a change by screen readers. */
+  change: string;
+  /** The unit after a change in points. */
+  points: string;
+  /** The table's first filter tab. */
+  all: string;
+  /** The column picker's button. */
+  columns: string;
+  /** Names the filter tabs. */
+  filter: (table: string) => string;
+  /** The search box's name and placeholder. */
+  search: (table: string) => string;
+  /** The count under the table. */
+  count: (shown: number, total: number, table: string) => string;
+  /** The count under the table while rows are selected. */
+  selected: (selected: number, total: number) => string;
+  clearSelection: string;
+  /** The empty table's heading when filters hide every row. */
+  noMatch: (table: string) => string;
+  noMatchHint: string;
+  clearFilters: string;
+  /** The empty table's heading when there are no rows at all. */
+  noRows: (table: string) => string;
+  /** Announced while the data loads. */
+  loading: string;
+  /** The error state's action. */
+  retry: string;
+  /** The chart's category name in its hidden table. */
+  day: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/analytics-dashboard.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/analytics-dashboard` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/analytics-dashboard. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/analytics-dashboard.tsx`.

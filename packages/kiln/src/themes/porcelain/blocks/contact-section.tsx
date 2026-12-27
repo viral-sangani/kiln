@@ -13,16 +13,17 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ElementType, type KeyboardEvent, type ReactNode, type SubmitEvent } from "react";
 import { AnimatePresence, LayoutGroup, motion, useAnimate, useIsPresent, type Variants } from "motion/react";
 import { Clock } from "lucide-react";
+import { fillLabel, isRtl, logicalKey } from "../../../core/controls.js";
 import { durations, easings, springs } from "../../../core/motion.js";
 import { looksLikeEmail, useNarrowerThan, useNow } from "../../../core/panelo-blocks.js";
 import { hourLabel, officeState } from "../../../core/site-blocks.js";
 import { useControllableState } from "../../../core/state.js";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { Button } from "../components/actions/button.js";
-import { CopyButton } from "../components/actions/copy-button.js";
+import { CopyButton, type CopyButtonLabels } from "../components/actions/copy-button.js";
 import { FilterChips } from "../components/choice/filter-chips.js";
 import { Input } from "../components/text-entry/input.js";
-import { Textarea } from "../components/text-entry/textarea.js";
+import { Textarea, type TextareaLabels } from "../components/text-entry/textarea.js";
 
 export type ContactSectionVariant = "form" | "channels" | "offices";
 
@@ -74,6 +75,88 @@ export interface ContactSectionOffice {
   hours?: [number, number];
 }
 
+/** Every word Contact section writes itself, for translation. */
+export interface ContactSectionLabels {
+  // Form
+  /** Names the form: "Contact form". */
+  form: string;
+  /** "Name". */
+  name: string;
+  /** "Email". */
+  email: string;
+  /** The topic picker's label: "Topic". */
+  topic: string;
+  /** "Message". */
+  message: string;
+  /** "Send message". */
+  send: string;
+  /** "Enter your name". */
+  nameRequired: string;
+  /** "Enter your email address". */
+  emailRequired: string;
+  /** "Enter an email like name@example.com". */
+  emailInvalid: string;
+  /** The message field is empty: "Tell us how we can help". */
+  messageRequired: string;
+  /** The message is short: "Add a little more detail, at least {count} characters". */
+  messageTooShort: string;
+  /** When `onSubmit` rejects: "We couldn't send your message. Check your connection and try again.". */
+  sendFailed: string;
+  // Confirmation
+  /** Its heading, with the first name: "Thanks, {name}". */
+  thanks: string;
+  /** Its line when `successMessage` is not set; `{email}` is the address: "Your message is on its way. We’ll reply to {email}.". */
+  onItsWay: string;
+  /** "Send another message". */
+  sendAnother: string;
+  // Details and offices
+  /** A detail's copy button name without `copyLabel`: "Copy {label}". */
+  copyDetail: string;
+  /** Read after an office's time: "local time". */
+  localTime: string;
+  /** Before the time is known: "Checking hours". */
+  checkingHours: string;
+  /** An open office; `time` is the closing hour in `locale` ("18 Uhr"), `hour` the 24 h number. English writes "Open until 6pm". */
+  openUntil: (time: string, hour: number) => string;
+  /** "Closed now". */
+  closedNow: string;
+  /** An office's copy button: "Copy address". */
+  copyAddress: string;
+  /** Its name: "Copy the {city} address". */
+  copyOfficeAddress: string;
+  /** The copy buttons' own words, such as "Press ⌘C" when the clipboard refuses. */
+  copyButton: CopyButtonLabels;
+  /** The message field's own words: "characters used". */
+  textarea: Partial<TextareaLabels>;
+}
+
+const DEFAULT_LABELS: ContactSectionLabels = {
+  form: "Contact form",
+  name: "Name",
+  email: "Email",
+  topic: "Topic",
+  message: "Message",
+  send: "Send message",
+  nameRequired: "Enter your name",
+  emailRequired: "Enter your email address",
+  emailInvalid: "Enter an email like name@example.com",
+  messageRequired: "Tell us how we can help",
+  messageTooShort: "Add a little more detail, at least {count} characters",
+  sendFailed: "We couldn't send your message. Check your connection and try again.",
+  thanks: "Thanks, {name}",
+  onItsWay: "Your message is on its way. We’ll reply to {email}.",
+  sendAnother: "Send another message",
+  copyDetail: "Copy {label}",
+  localTime: "local time",
+  checkingHours: "Checking hours",
+  openUntil: (_time, hour) => `Open until ${hourLabel(hour)}`,
+  closedNow: "Closed now",
+  copyAddress: "Copy address",
+  copyOfficeAddress: "Copy the {city} address",
+  copyButton: {},
+  textarea: {},
+};
+
 export interface ContactSectionProps extends Omit<ComponentProps<"section">, "title" | "children" | "onSubmit"> {
   /** "form": a validated form that turns into a confirmation. "channels": ways to reach you with a detail panel. "offices": cards with live local time. */
   variant?: ContactSectionVariant;
@@ -111,6 +194,8 @@ export interface ContactSectionProps extends Omit<ComponentProps<"section">, "ti
   locale?: string;
   /** Level of the title (default 2). Office names and the confirmation are one level below. */
   headingLevel?: 2 | 3;
+  /** The words it writes itself, e.g. `{ send: "Nachricht senden", closedNow: "Jetzt geschlossen" }`. See `ContactSectionLabels`. */
+  labels?: Partial<ContactSectionLabels>;
 }
 
 const MAX_MESSAGE = 500;
@@ -197,13 +282,13 @@ function MorphPanel({ faceKey, direction = 1, axis = "y", reduce, children, ...r
 }
 
 type Errors = Partial<Record<"name" | "email" | "message", string>>;
-function validate(values: { name: string; email: string; message: string }): Errors {
+function validate(values: { name: string; email: string; message: string }, t: ContactSectionLabels): Errors {
   const errors: Errors = {};
-  if (!values.name.trim()) errors.name = "Enter your name";
-  if (!values.email.trim()) errors.email = "Enter your email address";
-  else if (!looksLikeEmail(values.email)) errors.email = "Enter an email like name@example.com";
+  if (!values.name.trim()) errors.name = t.nameRequired;
+  if (!values.email.trim()) errors.email = t.emailRequired;
+  else if (!looksLikeEmail(values.email)) errors.email = t.emailInvalid;
   const text = values.message.trim();
-  if (text.length < MIN_MESSAGE) errors.message = text ? `Add a little more detail, at least ${MIN_MESSAGE} characters` : "Tell us how we can help";
+  if (text.length < MIN_MESSAGE) errors.message = text ? fillLabel(t.messageTooShort, { count: MIN_MESSAGE }) : t.messageRequired;
   return errors;
 }
 
@@ -215,7 +300,8 @@ function ContactForm({
   successMessage,
   reduce,
   heading: Heading,
-}: Pick<ContactSectionProps, "topics" | "defaultTopic" | "onSubmit" | "note" | "successMessage"> & { reduce: boolean; heading: ElementType }) {
+  t,
+}: Pick<ContactSectionProps, "topics" | "defaultTopic" | "onSubmit" | "note" | "successMessage"> & { reduce: boolean; heading: ElementType; t: ContactSectionLabels }) {
   const [values, setValues] = useState({ name: "", email: "", message: "" });
   const [topic, setTopic] = useState(defaultTopic ?? topics?.[0] ?? "");
   const [errors, setErrors] = useState<Errors>({});
@@ -240,7 +326,7 @@ function ContactForm({
   const update = (field: keyof typeof values) => (text: string) => {
     const next = { ...values, [field]: text };
     setValues(next);
-    if (submitted) setErrors(validate(next));
+    if (submitted) setErrors(validate(next, t));
   };
 
   const submit = async (event: SubmitEvent<HTMLFormElement>) => {
@@ -248,7 +334,7 @@ function ContactForm({
     if (phase !== "editing") return;
     setSubmitted(true);
     setFailure(null);
-    const found = validate(values);
+    const found = validate(values, t);
     setErrors(found);
     if (found.name) return nameRef.current?.focus();
     if (found.email) return emailRef.current?.focus();
@@ -261,7 +347,7 @@ function ContactForm({
       setPhase("sent");
     } catch {
       setPhase("editing");
-      setFailure("We couldn't send your message. Check your connection and try again.");
+      setFailure(t.sendFailed);
     }
   };
 
@@ -285,22 +371,22 @@ function ContactForm({
             </svg>
           </span>
           <Heading ref={successRef} tabIndex={-1} className="m-0 text-heading font-semibold leading-8 tracking-[-0.02em] text-ink outline-none">
-            Thanks, {sent.name.split(/\s+/)[0]}
+            {fillLabel(t.thanks, { name: sent.name.split(/\s+/)[0] ?? "" })}
           </Heading>
           <p className="m-0 mb-3 max-w-[360px] text-body leading-[22px] text-ink-muted">
-            {successMessage ? successMessage(sent) : <>Your message is on its way. We&rsquo;ll reply to {sent.email}.</>}
+            {successMessage ? successMessage(sent) : fillLabel(t.onItsWay, { email: sent.email })}
           </p>
           <Button variant="secondary" onClick={reset}>
-            Send another message
+            {t.sendAnother}
           </Button>
         </div>
       ) : (
-        <form onSubmit={submit} noValidate aria-label="Contact form" className="grid gap-5">
+        <form onSubmit={submit} noValidate aria-label={t.form} className="grid gap-5">
           <div className="grid grid-cols-2 gap-4 @max-[520px]:grid-cols-1">
-            <Input ref={nameRef} label="Name" name="name" autoComplete="name" value={values.name} onValueChange={update("name")} error={errors.name} readOnly={busy} />
+            <Input ref={nameRef} label={t.name} name="name" autoComplete="name" value={values.name} onValueChange={update("name")} error={errors.name} readOnly={busy} />
             <Input
               ref={emailRef}
-              label="Email"
+              label={t.email}
               name="email"
               type="email"
               inputMode="email"
@@ -314,10 +400,10 @@ function ContactForm({
           {topics && topics.length > 0 && (
             <div className="grid gap-2">
               <span aria-hidden className="text-body font-medium leading-5 text-ink">
-                Topic
+                {t.topic}
               </span>
               <FilterChips
-                aria-label="Topic"
+                aria-label={t.topic}
                 multiple={false}
                 all={false}
                 clearLabel={false}
@@ -328,7 +414,7 @@ function ContactForm({
               />
             </div>
           )}
-          <Textarea ref={messageRef} label="Message" name="message" maxLength={MAX_MESSAGE} minRows={4} value={values.message} onValueChange={update("message")} error={errors.message} readOnly={busy} />
+          <Textarea ref={messageRef} label={t.message} labels={t.textarea} name="message" maxLength={MAX_MESSAGE} minRows={4} value={values.message} onValueChange={update("message")} error={errors.message} readOnly={busy} />
           <AnimatePresence initial={false}>
             {failure && (
               <motion.p
@@ -347,7 +433,7 @@ function ContactForm({
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
             {note ? <p className="m-0 text-body leading-5 text-ink-muted">{note}</p> : <span />}
             <Button type="submit" loading={busy} className="@max-[520px]:w-full">
-              Send message
+              {t.send}
             </Button>
           </div>
         </form>
@@ -372,7 +458,8 @@ function Channels({ channels, value, onChange, label, reduce }: { channels: Cont
   // ↑ ↓ (or ← → when the list runs across) move and select; Home and End jump to the ends.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const [back, forward] = narrow ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
-    const delta = event.key === forward ? 1 : event.key === back ? -1 : 0;
+    const key = logicalKey(event.key, isRtl(event.currentTarget));
+    const delta = key === forward ? 1 : key === back ? -1 : 0;
     const edge = event.key === "Home" ? 0 : event.key === "End" ? channels.length - 1 : -1;
     if (!delta && edge < 0) return;
     event.preventDefault();
@@ -405,7 +492,7 @@ function Channels({ channels, value, onChange, label, reduce }: { channels: Cont
                 aria-controls={selected ? `${id}-panel` : undefined}
                 tabIndex={selected ? 0 : -1}
                 onClick={() => choose(channel.value)}
-                className="group/channel relative isolate flex flex-none items-center gap-3 rounded-nested px-4 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                className="group/channel relative isolate flex flex-none items-center gap-3 rounded-nested px-4 py-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-signal"
               >
                 {selected && <motion.span layoutId={`${id}-channel`} aria-hidden transition={reduce ? { duration: 0 } : springs.glide} className="absolute inset-0 -z-10 rounded-[inherit] bg-inset" />}
                 {channel.icon && (
@@ -429,8 +516,10 @@ function Channels({ channels, value, onChange, label, reduce }: { channels: Cont
   );
 }
 
-function Offices({ offices, now: fixed, locale, heading: Heading }: { offices: ContactSectionOffice[]; now?: Date; locale: string; heading: ElementType }) {
+function Offices({ offices, now: fixed, locale, heading: Heading, t }: { offices: ContactSectionOffice[]; now?: Date; locale: string; heading: ElementType; t: ContactSectionLabels }) {
   const now = useNow(fixed, 15_000);
+  // A whole hour in the locale, from a fixed day in UTC so neither the clock nor the machine's zone is read.
+  const hourIn = (hour: number) => new Intl.DateTimeFormat(locale, { hour: "numeric", timeZone: "UTC" }).format(Date.UTC(2000, 0, 3, hour % 24));
   return (
     <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4 p-0">
       {offices.map((office) => {
@@ -443,7 +532,7 @@ function Offices({ offices, now: fixed, locale, heading: Heading }: { offices: C
               <span className="inline-flex flex-none items-baseline gap-1.5 text-body leading-5 text-ink-muted">
                 <Clock aria-hidden size={14} strokeWidth={1.75} className="self-center" />
                 <span className="tabular-nums">{state ? state.time : "--:--"}</span>
-                <span className="sr-only"> local time</span>
+                <span className="sr-only"> {t.localTime}</span>
               </span>
             </div>
             <span className="inline-flex items-center gap-2 text-body leading-5 text-ink-muted">
@@ -453,7 +542,7 @@ function Offices({ offices, now: fixed, locale, heading: Heading }: { offices: C
                   state?.open ? "bg-positive shadow-[0_0_0_3px_color-mix(in_srgb,var(--kiln-positive)_18%,transparent)]" : "bg-line"
                 }`}
               />
-              {!state ? "Checking hours" : state.open ? `Open until ${hourLabel(hours[1])}` : "Closed now"}
+              {!state ? t.checkingHours : state.open ? t.openUntil(hourIn(hours[1]), hours[1]) : t.closedNow}
             </span>
             <address className="mt-1 grid text-body not-italic leading-[22px] text-ink-muted">
               {office.address.map((line) => (
@@ -469,7 +558,14 @@ function Offices({ offices, now: fixed, locale, heading: Heading }: { offices: C
                 <span />
               )}
               {/* The negative margin lines the ghost button's icon and edge up with the text, on the right or wrapped under it. */}
-              <CopyButton value={office.address.join(", ")} label="Copy address" aria-label={`Copy the ${office.city} address`} size="sm" className="-mx-2.5" />
+              <CopyButton
+                value={office.address.join(", ")}
+                label={t.copyAddress}
+                aria-label={fillLabel(t.copyOfficeAddress, { city: office.city })}
+                labels={t.copyButton}
+                size="sm"
+                className="-mx-2.5"
+              />
             </div>
           </li>
         );
@@ -501,9 +597,11 @@ export function ContactSection({
   now,
   locale = "en-US",
   headingLevel = 2,
+  labels,
   className = "",
   ...rest
 }: ContactSectionProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const id = useId();
   const reduce = useReduceMotion();
   const Heading = `h${headingLevel}` as ElementType;
@@ -525,15 +623,15 @@ export function ContactSection({
                 <li key={detail.label} className="flex min-h-8 items-center gap-2 text-body leading-5 text-ink-muted [&>svg]:size-4 [&>svg]:shrink-0">
                   {detail.icon}
                   <span className="min-w-0 truncate">{detail.label}</span>
-                  {detail.copyValue && <CopyButton value={detail.copyValue} aria-label={detail.copyLabel ?? `Copy ${detail.label}`} />}
+                  {detail.copyValue && <CopyButton value={detail.copyValue} aria-label={detail.copyLabel ?? fillLabel(t.copyDetail, { label: detail.label })} labels={t.copyButton} />}
                 </li>
               ))}
             </ul>
           )}
         </div>
-        {form && <ContactForm topics={topics} defaultTopic={defaultTopic} onSubmit={onSubmit} note={note} successMessage={successMessage} reduce={reduce} heading={SubHeading} />}
+        {form && <ContactForm topics={topics} defaultTopic={defaultTopic} onSubmit={onSubmit} note={note} successMessage={successMessage} reduce={reduce} heading={SubHeading} t={t} />}
         {variant === "channels" && <Channels channels={channels} value={activeChannel} onChange={setChannel} label={channelsLabel} reduce={reduce} />}
-        {variant === "offices" && <Offices offices={offices} now={now} locale={locale} heading={SubHeading} />}
+        {variant === "offices" && <Offices offices={offices} now={now} locale={locale} heading={SubHeading} t={t} />}
       </div>
     </section>
   );

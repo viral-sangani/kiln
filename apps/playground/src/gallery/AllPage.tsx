@@ -1,11 +1,11 @@
 import { CATEGORIES, type ThemeDemos } from "../demos";
-import { DemoTile } from "./DemoTile";
+import { TileGrid } from "./DemoTile";
 import { demosIn } from "./meta";
 import { TokenCards } from "./Tokens";
 
 /**
  * Tooling, not in the navigation: the tokens and every demo on one page, which `pnpm shoot` and the page-wide axe test
- * load, since problems between demos (duplicate ids, landmarks) only show up together. Reach it at #/all.
+ * load, since problems between demos (duplicate ids, landmarks) only show up together. Reach it at /all.
  */
 export function AllPage({ theme }: { theme: ThemeDemos }) {
   return (
@@ -19,7 +19,7 @@ export function AllPage({ theme }: { theme: ThemeDemos }) {
         <h2 id="tokens-title" className="mb-4 text-heading font-semibold leading-8 tracking-[-0.015em] text-ink">
           Tokens
         </h2>
-        <TokenCards />
+        <TokenCards theme={theme} />
       </section>
       {CATEGORIES.map((category) => {
         const demos = demosIn(theme, category.id);
@@ -28,11 +28,7 @@ export function AllPage({ theme }: { theme: ThemeDemos }) {
             <h2 id={`${category.id}-title`} className="mb-4 text-heading font-semibold leading-8 tracking-[-0.015em] text-ink">
               {category.label}
             </h2>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
-              {demos.map((demo) => (
-                <DemoTile key={demo.slug} demo={demo} />
-              ))}
-            </div>
+            <TileGrid theme={theme} demos={demos} />
           </section>
         );
       })}

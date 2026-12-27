@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from UI Stacks (MIT)
 Pill toggles with counts that narrow a list, several at a time or just one, with extras folded behind “+N more”.
 
 ```tsx
-import { FilterChips } from "@kiln/ui/porcelain";
+import { FilterChips } from "@kilnui/react/porcelain";
 ```
 
 Search words: filters, chips, tags, toggle group, facets, pill filters, chip group, show more chips.
@@ -15,7 +15,7 @@ Search words: filters, chips, tags, toggle group, facets, pill filters, chip gro
 ```tsx
 "use client";
 
-import { FilterChips, type FilterChipOption } from "@kiln/ui/porcelain";
+import { FilterChips, type FilterChipOption } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Filter chips: stage chips (several at once, the last two folded behind "+2 more") and owner chips (one at a time)
@@ -70,7 +70,7 @@ export default function FilterChipsDemo() {
 `FilterChips(props: FilterChipsProps)`. Defaults: `multiple = true`, `all = true`, `clearLabel = "Clear"`, `size = "md"`, `locale = "en-US"`, `` moreLabel = (hidden) => `+${hidden} more` ``, `lessLabel = "Show less"`, `disabled = false`, `"aria-label" = "Filters"`, `className = ""`.
 
 ```ts
-export interface FilterChipsProps {
+export interface FilterChipsProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
   options: FilterChipOption[];
   /** The selected values. Empty means everything (the All chip is on). */
   value?: string[];
@@ -84,6 +84,7 @@ export interface FilterChipsProps {
   allCount?: number;
   /** The text link that clears the selection; it shows while something is selected. False hides it. */
   clearLabel?: string | false;
+  /** Chip height: 32, 36 or 40 px (sm, md, lg), matching Button. */
   size?: FilterChipsSize;
   /** BCP 47 locale for the counts, e.g. "id-ID" for 1.250. Default "en-US". */
   locale?: string;
@@ -96,6 +97,8 @@ export interface FilterChipsProps {
   disabled?: boolean;
   /** Names the group for screen readers, e.g. "Filter by stage". */
   "aria-label"?: string;
+  /** The other words it writes itself, to translate them, e.g. `{ all: "Alle", clearName: "Filter: {clear}" }`. */
+  labels?: Partial<FilterChipsLabels>;
   className?: string;
 }
 ```
@@ -113,7 +116,15 @@ export interface FilterChipOption {
   disabled?: boolean;
 }
 
-export type FilterChipsSize = "sm" | "md";
+export type FilterChipsSize = "sm" | "md" | "lg";
+
+/** The words Filter chips writes itself, besides `clearLabel`, `moreLabel` and `lessLabel`. */
+export interface FilterChipsLabels {
+  /** The chip that clears the selection, unless `all` names it: "All". */
+  all: string;
+  /** The clear link's name; `{clear}` is `clearLabel`, the part that shows: "{clear} filters". */
+  clearName: string;
+}
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/filter-chips.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/filter-chips` in the playground.
+Live demo: https://kiln.sidemaxx.ing/choice/filter-chips. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/filter-chips.tsx`.

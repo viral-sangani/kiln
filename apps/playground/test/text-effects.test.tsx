@@ -20,7 +20,7 @@ import {
   TextScramble,
   TextShimmer,
   WaveReveal,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
