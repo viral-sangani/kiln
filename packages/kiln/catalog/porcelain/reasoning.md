@@ -58,7 +58,7 @@ export default function ReasoningDemo() {
 
 ### Reasoning
 
-`Reasoning(props: ReasoningProps)`. Defaults: `status = "done"`, `defaultOpen = false`, `thinkingLabel = "Thinking…"`, `doneLabel = defaultDone`, `className = ""`.
+`Reasoning(props: ReasoningProps)`. Defaults: `status = "done"`, `defaultOpen = false`, `className = ""`.
 
 ```ts
 export interface ReasoningProps extends Omit<ComponentProps<"div">, "children"> {
@@ -78,6 +78,8 @@ export interface ReasoningProps extends Omit<ComponentProps<"div">, "children"> 
   thinkingLabel?: string;
   /** The label once done, from the seconds (undefined when unknown), e.g. (s) => `Thought for ${s} s`. */
   doneLabel?: (seconds: number | undefined) => string;
+  /** The words it writes itself, to translate them, e.g. `{ thinking: "Denkt nach…" }`. `thinkingLabel` and `doneLabel` win. */
+  labels?: Partial<ReasoningLabels>;
 }
 ```
 
@@ -86,6 +88,16 @@ export interface ReasoningProps extends Omit<ComponentProps<"div">, "children"> 
 ```ts
 /** "thinking": the model is still reasoning. "done": it has finished. */
 export type ReasoningStatus = "thinking" | "done";
+
+/** Every word Reasoning writes itself. */
+export interface ReasoningLabels {
+  /** The label while it works: "Thinking…". */
+  thinking: string;
+  /** The label once done, from the seconds (undefined when unknown): "Thought for 12 s", "Thought for a few seconds". */
+  done: (seconds: number | undefined) => string;
+  /** Announced once done, from the seconds: "Thought for 12 seconds", "Thought for a few seconds". */
+  doneSaid: (seconds: number | undefined) => string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/ai-chat/reasoning. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/reasoning.tsx`.

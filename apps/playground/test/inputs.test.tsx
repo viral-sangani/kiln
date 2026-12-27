@@ -792,3 +792,43 @@ describe("text entry words", () => {
     said("Lien ajouté");
   });
 });
+
+describe("Color picker's own words come from labels", () => {
+  it("names the square, sliders, fields and swatches, and says when a colour can't be read", async () => {
+    const labels = {
+      area: "{label}: Sättigung und Helligkeit",
+      areaRole: "2D-Regler",
+      areaValue: "Sättigung {saturation} %, Helligkeit {brightness} %",
+      hue: "{label}: Farbton",
+      hueValue: "{degrees} Grad",
+      opacity: "{label}: Deckkraft",
+      opacityValue: "{percent} %",
+      format: "Format: {format}. Wechseln",
+      formatRgb: "RGB-Werte",
+      value: "{label}: Wert",
+      red: "{label}: Rot",
+      redShort: "Ro",
+      invalid: "Diese Farbe lässt sich nicht lesen",
+      swatches: "Vorlagen",
+    };
+    render(still(<ColorPicker label="Akzent" inline defaultValue="#2F6BFF" swatches={["#E5484D"]} labels={labels} />));
+    const area = screen.getByRole("slider", { name: "Akzent: Sättigung und Helligkeit" });
+    expect(area.getAttribute("aria-roledescription")).toBe("2D-Regler");
+    expect(area.getAttribute("aria-valuetext")).toMatch(/^Sättigung \d+ %, Helligkeit \d+ %$/);
+    expect(screen.getByRole("slider", { name: "Akzent: Farbton" }).getAttribute("aria-valuetext")).toMatch(/^\d+ Grad$/);
+    expect(screen.getByRole("slider", { name: "Akzent: Deckkraft" }).getAttribute("aria-valuetext")).toBe("100 %");
+    expect(screen.getByRole("group", { name: "Vorlagen" })).toBeTruthy();
+
+    const field = screen.getByRole("textbox", { name: "Akzent: Wert" });
+    fireEvent.change(field, { target: { value: "nope" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(screen.getByText("Diese Farbe lässt sich nicht lesen")).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Format: Hex. Wechseln" }));
+    });
+    expect(screen.getByRole("button", { name: "Format: RGB-Werte. Wechseln" }).textContent).toBe("RGB-Werte");
+    expect(screen.getByRole("textbox", { name: "Akzent: Rot" })).toBeTruthy();
+    expect(screen.getByText("Ro")).toBeTruthy();
+  });
+});

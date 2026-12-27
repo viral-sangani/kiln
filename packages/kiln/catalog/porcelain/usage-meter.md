@@ -88,7 +88,7 @@ export interface UsageMeterProps extends Omit<ComponentProps<"div">, "children" 
   /** Formats the numbers, e.g. "de-DE" for 42,6 GB. */
   locale?: string;
   /** The meter's other words; `{amount}`, `{limit}`, `{unit}`, `{name}` and `{share}` are filled in. */
-  labels?: Partial<typeof usageMeterLabels>;
+  labels?: Partial<UsageMeterLabels>;
 }
 ```
 
@@ -98,23 +98,8 @@ export interface UsageMeterProps extends Omit<ComponentProps<"div">, "children" 
 /** The status of `total` against `limit`. */
 function usageMeterStatus(total: number, limit: number, warnAt = 0.9): UsageMeterStatus
 
-/** The meter's own words, in English. `{unit}` comes with a trailing space when there is one. */
-const usageMeterLabels = {
-  used: "{unit}of {limit} used",
-  free: "{unit}free",
-  overLimit: "{unit}over the limit",
-  inCategory: "{unit}in {name} · {share}% of plan",
-  badgeOver: "{amount} over",
-  badgeNear: "Almost full",
-  badgeFree: "{amount} free",
-  summary: "{name}: {amount} of {limit} used.",
-  summaryOver: "Over the limit by {amount}.",
-  summaryFree: "{amount} free.",
-  summaryNear: "{amount} free, almost full.",
-  announceOver: "Over the plan limit by {amount}.",
-  announceNear: "Almost full. {amount} free.",
-  announceOk: "Under the limit. {amount} free.",
-}
+/** The meter's own words, in English. */
+const usageMeterLabels: UsageMeterLabels // 16 keys
 ```
 
 ### Types
@@ -131,6 +116,42 @@ export interface UsageMeterSegment {
 
 /** ok: comfortably under; near: at or past `warnAt` of the limit; over: past the limit. */
 export type UsageMeterStatus = "ok" | "near" | "over";
+
+/** Every word UsageMeter writes itself. `{unit}` comes with a trailing space when there is one. */
+export interface UsageMeterLabels {
+  /** "{unit}of {limit} used": the caption beside the headline. */
+  used: string;
+  /** "{unit}free": the caption while a category or the free share is pointed at. */
+  free: string;
+  /** "{unit}over the limit" */
+  overLimit: string;
+  /** "{unit}in {name} · {share}% of plan": the caption for a category. */
+  inCategory: string;
+  /** "{amount} over": the badge past the limit. */
+  badgeOver: string;
+  /** "Almost full": the badge near the limit. */
+  badgeNear: string;
+  /** "{amount} free": the badge under the limit. */
+  badgeFree: string;
+  /** "{name}: {amount} of {limit} used.": the bar's name, before one of the next three. */
+  summary: string;
+  /** "Over the limit by {amount}." */
+  summaryOver: string;
+  /** "{amount} free." */
+  summaryFree: string;
+  /** "{amount} free, almost full." */
+  summaryNear: string;
+  /** "Over the plan limit by {amount}.": announced when the status changes. */
+  announceOver: string;
+  /** "Almost full. {amount} free.": announced. */
+  announceNear: string;
+  /** "Under the limit. {amount} free.": announced. */
+  announceOk: string;
+  /** "{amount} of {limit} used": the headline as screen readers hear it. */
+  usedOf: string;
+  /** "{name} by category": the legend's name. */
+  byCategory: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/data-display/usage-meter. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/usage-meter.tsx`.

@@ -200,6 +200,10 @@ export interface PageHeaderProps extends Omit<ComponentProps<"section">, "title"
   condense?: boolean;
   /** Level of the title (default 1). */
   headingLevel?: 1 | 2 | 3 | 4;
+  /** Replaces the words the header writes itself, e.g. `{ moreActions: "Weitere Aktionen" }`. */
+  labels?: Partial<PageHeaderLabels>;
+  /** Replaces the breadcrumbs' own words, e.g. `{ more: (n) => `${n} weitere` }`. */
+  breadcrumbsLabels?: Partial<BreadcrumbsLabels>;
 }
 ```
 
@@ -231,6 +235,16 @@ export interface PageHeaderTab {
   count?: number | string;
   /** A 16 px glyph before the label. */
   icon?: ReactNode;
+}
+
+/** Every word the header writes itself, for translation. */
+export interface PageHeaderLabels {
+  /** Names the condensed bar's title, which scrolls back up: "{title}, back to top". */
+  backToTop: string;
+  /** Names the overflow menu's button: "More actions". */
+  moreActions: string;
+  /** Names the body when there are no tabs: "{title} content". */
+  content: string;
 }
 ```
 

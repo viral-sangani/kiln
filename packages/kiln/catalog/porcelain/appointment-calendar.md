@@ -183,6 +183,12 @@ export interface AppointmentCalendarProps extends Omit<ComponentProps<"section">
   hourHeight?: number;
   /** ISO 4217 code for prices, e.g. "EUR" (default "USD"). */
   currency?: string;
+  /** BCP 47 locale for weekdays, months, times and prices, e.g. "de-DE" (default "en-US"). Times use its clock. */
+  locale?: string;
+  /** The first day of the week, 0 for Sunday. Default: the given `locale`'s first day, or Monday without one. */
+  weekStartsOn?: Weekday;
+  /** The words it writes itself, e.g. `{ today: "Heute" }`. */
+  labels?: Partial<AppointmentCalendarLabels>;
   /** Keys outside text fields: N new, T today, ← → page, / search, W waitlist. */
   shortcuts?: boolean;
   /** Pin "now", e.g. for tests and screenshots. Otherwise the real clock, read after mount and every 30 seconds. */
@@ -280,6 +286,259 @@ export interface AppointmentCalendarStat {
   change?: number;
   /** Whether a rise is good news (default true): a falling no-show rate is good. */
   goodWhenUp?: boolean;
+}
+
+/** Every word the appointment calendar writes itself, for translation. Dates, times and prices follow `locale`. */
+export interface AppointmentCalendarLabels {
+  // Statuses
+  /** "Booked". */
+  booked: string;
+  /** "Confirmed". */
+  confirmed: string;
+  /** "Completed". */
+  completed: string;
+  /** "No-show". */
+  noShow: string;
+  /** "Cancelled". */
+  cancelled: string;
+
+  // Toolbar
+  /** Names the view switch: "View". */
+  view: string;
+  /** "Day". */
+  viewDay: string;
+  /** "Week". */
+  viewWeek: string;
+  /** "Month". */
+  viewMonth: string;
+  /** "Staff": a column per person for one day. */
+  viewStaff: string;
+  /** "Today". */
+  today: string;
+  /** "Previous day". */
+  previousDay: string;
+  /** "Previous week". */
+  previousWeek: string;
+  /** "Previous month". */
+  previousMonth: string;
+  /** "Next day". */
+  nextDay: string;
+  /** "Next week". */
+  nextWeek: string;
+  /** "Next month". */
+  nextMonth: string;
+  /** Announced as the week view's period: "Week of {date}", e.g. "Week of December 7, 2026". */
+  weekOf: string;
+  /** Names the status menu: "Filter by status". */
+  statusMenu: string;
+  /** The status filter's name: "Status filter: {value}". */
+  statusFilter: string;
+  /** "All statuses". */
+  allStatuses: string;
+  /** The status filter with several picked: "3 statuses". */
+  someStatuses: (count: number) => string;
+  /** "Show all statuses". */
+  showAllStatuses: string;
+  /** Names the staff menu: "Filter by staff". */
+  staffMenu: string;
+  /** The staff filter's name: "Staff filter: {value}". */
+  staffFilter: string;
+  /** "All staff". */
+  allStaff: string;
+  /** The staff filter with several picked: "2 staff". */
+  someStaff: (count: number) => string;
+  /** "Show all staff". */
+  showAllStaff: string;
+  /** The waitlist's button and heading: "Waitlist". */
+  waitlist: string;
+  /** The add button, and the booking dialog's title for a new booking: "New appointment". */
+  newAppointment: string;
+  /** "Hide stats". */
+  hideStats: string;
+  /** "Show stats". */
+  showStats: string;
+
+  // Takings and search
+  /** The takings chip's heading: "Booked today". */
+  bookedToday: string;
+  /** The takings chip's name: "Booked today: {total}". */
+  bookedTodayTotal: string;
+  /** "Nothing booked today." */
+  nothingBookedToday: string;
+  /** The search button and panel: "Find an appointment". */
+  find: string;
+  /** The search box's name and placeholder: "Customer, service or staff". */
+  searchField: string;
+  /** Names the list of results: "Matches". */
+  matches: string;
+  /** "No appointments match “{query}”." */
+  noMatches: string;
+  /** "Type a name to find a booking, past or upcoming." */
+  searchHint: string;
+
+  // Stats
+  /** A stat's help button: "About {title}". */
+  about: string;
+  /** A stat's period when it has none: "Last 7 days". */
+  lastSevenDays: string;
+  /** After a stat's change: "vs last period". */
+  versusLastPeriod: string;
+
+  // Grid
+  /** The time zone over the hours: "GMT{offset}", e.g. "GMT+1". A long offset goes on a line of its own. */
+  timeZone: string;
+  /** A closed day: "Closed". */
+  closed: string;
+  /** Under a column's heading: "1 appointment", "3 appointments". */
+  appointments: (count: number) => string;
+  /** Names a closed day's column: "{day}, closed". */
+  closedDay: string;
+  /** Names a person's column: "{name}, {day}". */
+  staffColumn: string;
+  /** Names a booking: "{customer}, {service}, {weekday} {time}, {status}". */
+  bookingName: string;
+  /** Names a booking whose service is unknown: "{customer}, {weekday} {time}, {status}". */
+  bookingNameNoService: string;
+  /** A full time range: "{start} – {end}", e.g. "10:00 AM – 10:45 AM". */
+  timeRange: string;
+  /** A booking's times in the grid: "{start}–{end}", e.g. "10:00–10:45". */
+  shortTimeRange: string;
+  /** "Unknown customer". */
+  unknownCustomer: string;
+  /** A booking's short name when the customer is unknown: "Unknown". */
+  unknown: string;
+  /** A day of the month grid, read by screen readers: "Thursday, December 10, today, 2 appointments". */
+  monthDay: (day: string, count: number, today: boolean, closed: boolean) => string;
+  /** Under a full day of the month grid: "+{count} more". */
+  more: string;
+
+  // The booking's card
+  /** "Confirm". */
+  confirm: string;
+  /** "Check out". */
+  checkOut: string;
+  /** "Restore". */
+  restore: string;
+  /** "Mark no-show". */
+  markNoShow: string;
+  /** The card's heading when the service is unknown: "Appointment". */
+  appointment: string;
+  /** The edit button, and the booking dialog's title for an edit: "Edit appointment". */
+  editAppointment: string;
+  /** "Cancel appointment". */
+  cancelAppointment: string;
+  /** The card's and the dialog's close buttons: "Close". */
+  close: string;
+  /** Read before the customer's name: "Customer: ". */
+  customerPrefix: string;
+  /** Read before the notes: "Notes: ". */
+  notesPrefix: string;
+  /** Between the start and end times: "to". */
+  to: string;
+  /** Who it is with: "with {name}". */
+  withStaff: string;
+  /** A length of time: "45 min", "1 hr", "1 hr 30 min". */
+  duration: (hours: number, minutes: number) => string;
+
+  // The booking dialog
+  /** "Book a customer in with someone on the team." */
+  newDescription: string;
+  /** The description when editing: "{customer} · {date}". */
+  editDescription: string;
+  /** The customer in `editDescription` when unknown: "Booking". */
+  unnamedBooking: string;
+  /** Closes a new booking: "Discard". */
+  discard: string;
+  /** Closes an edit: "Cancel". */
+  cancel: string;
+  /** "Book appointment". */
+  bookAppointment: string;
+  /** "Save changes". */
+  saveChanges: string;
+  /** "Customer". */
+  customerField: string;
+  /** "Choose a customer". */
+  customerPlaceholder: string;
+  /** "Choose a customer." */
+  customerError: string;
+  /** "Service". */
+  serviceField: string;
+  /** "Choose a service". */
+  servicePlaceholder: string;
+  /** "Choose a service." */
+  serviceError: string;
+  /** A service's length in its option: "{minutes} min". */
+  serviceMinutes: string;
+  /** The staff field: "With". */
+  withField: string;
+  /** "Day". */
+  dayField: string;
+  /** "Pick a day." */
+  dayError: string;
+  /** "Starts". */
+  startsField: string;
+  /** "Ends". */
+  endsField: string;
+  /** "End after the start." */
+  endError: string;
+  /** The double-booking warning: "{staff} already has {customer} at {time}. You can still book it." */
+  clash: string;
+  /** `staff` in the warning when unknown: "They". */
+  they: string;
+  /** `customer` in the warning when unknown: "someone". */
+  someone: string;
+  /** "Repeat weekly". */
+  repeat: string;
+  /** "Books the same time for the next four weeks." */
+  repeatHint: string;
+  /** "Notes". */
+  notesField: string;
+  /** "e.g. Prefers a quiet room". */
+  notesPlaceholder: string;
+
+  // Waitlist
+  /** "Auto-fill". */
+  autoFill: string;
+  /** "Close waitlist". */
+  closeWaitlist: string;
+  /** How long someone has waited: "Waiting 25 min", "Waiting 3 h", "Waiting 2 d". */
+  waited: (minutes: number) => string;
+  /** The book button: "Book". */
+  book: string;
+  /** The book button's name: "Book {name}". */
+  bookName: string;
+  /** The remove button's name: "Remove {name} from the waitlist". */
+  remove: string;
+  /** `name` in the waitlist's words when the customer is unknown: "them". */
+  them: string;
+  /** "Nobody's waiting." */
+  nobodyWaiting: string;
+
+  // Announcements, in the bar at the bottom
+  /** "Booked 4 weekly sessions". */
+  bookedWeekly: (count: number) => string;
+  /** "Appointment cancelled". */
+  appointmentCancelled: string;
+  /** "No free slot in the next two weeks". */
+  noFreeSlot: string;
+  /** "Nothing to fill: the waitlist is empty or the next two weeks are full". */
+  nothingToFill: string;
+  /** "Booked 2 from the waitlist". */
+  bookedFromWaitlist: (count: number) => string;
+  /** "Removed {name} from the waitlist". */
+  removed: string;
+  /** "Undo". */
+  undo: string;
+  /** "Dismiss". */
+  dismiss: string;
+
+  // The fields inside the booking dialog, which have words of their own
+  /** Passed to each Select, e.g. its search box's words. */
+  select?: Partial<SelectLabels>;
+  /** Passed to the Day field and its calendar. */
+  datePicker?: Partial<DatePickerLabels & CalendarLabels>;
+  /** Passed to the Starts and Ends fields. */
+  timePicker?: Partial<TimePickerLabels>;
 }
 ```
 

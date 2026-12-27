@@ -82,6 +82,8 @@ export interface TodoListProps extends Omit<ComponentProps<"div">, "children" | 
   progressLabel?: (done: number, total: number) => string;
   /** Shown when there are no items yet. */
   emptyLabel?: string;
+  /** The other words it writes itself, to translate them, e.g. `{ itemFinished: "{item}: {status}" }`. */
+  labels?: Partial<TodoListLabels>;
 }
 ```
 
@@ -101,6 +103,12 @@ export interface TodoListItem {
   progress?: number;
   /** Small text at the end of the row, e.g. "2 files" or "12s". */
   detail?: ReactNode;
+}
+
+/** The words Todo list writes itself, besides `statusLabels`, `progressLabel` and `emptyLabel`. */
+export interface TodoListLabels {
+  /** Announced when an item finishes; `{status}` is its status word, `{item}` its title: "{status}: {item}". */
+  itemFinished: string;
 }
 ```
 

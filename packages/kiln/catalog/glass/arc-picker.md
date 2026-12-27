@@ -82,6 +82,8 @@ export interface ArcPickerProps extends Omit<ComponentProps<"div">, "children" |
   instructions?: string;
   /** Shown when there are no options (default "No options"). */
   emptyLabel?: string;
+  /** The words it writes itself, to translate them, e.g. `{ hintVertical: "Ziehen oder scrollen, um zu wählen." }`. `instructions` wins. */
+  labels?: Partial<ArcPickerLabels>;
 }
 ```
 
@@ -98,6 +100,14 @@ export interface ArcPickerOption {
 }
 
 export type ArcPickerSide = ArcSide;
+
+/** Every word Arc picker writes itself, besides `emptyLabel` and the name. */
+export interface ArcPickerLabels {
+  /** The gesture hint when the arc runs across: "Drag sideways or scroll to choose. Arrow keys move, Home and End jump to the ends." */
+  hintHorizontal: string;
+  /** The gesture hint when the arc runs up and down: "Drag up or down or scroll to choose. Arrow keys move, Home and End jump to the ends." */
+  hintVertical: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/choice/arc-picker. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/arc-picker.tsx`.

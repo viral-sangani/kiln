@@ -139,6 +139,8 @@ export interface StatusIconProps extends Omit<ComponentProps<"svg">, "children">
    * says it; the glyph is then hidden from assistive tech.
    */
   label?: string | null;
+  /** The words it writes itself, to translate them, e.g. `{ "in-review": "In Prüfung", name: "Status: {status}" }`. */
+  labels?: Partial<StatusIconLabels>;
 }
 ```
 
@@ -180,6 +182,38 @@ export type StatusIconSize = 14 | 16;
 
 /** States for work that runs on its own, such as saving, syncing or a build. One icon morphs between them. */
 export type StatusIconSyncStatus = "idle" | "syncing" | "success" | "warning" | "error";
+
+/** Every word Status icon writes itself: each state's word, and the name made from it. */
+export interface StatusIconLabels {
+  /** "Backlog". */
+  backlog: string;
+  /** "Todo". */
+  todo: string;
+  /** "In progress". */
+  "in-progress": string;
+  /** "In review". */
+  "in-review": string;
+  /** "Ready". */
+  ready: string;
+  /** "Done". */
+  done: string;
+  /** "Canceled". */
+  canceled: string;
+  /** "Blocked". */
+  blocked: string;
+  /** The idle sync state: "Idle". */
+  idle: string;
+  /** The syncing state: "Syncing". */
+  syncing: string;
+  /** The success sync state: "Done". */
+  success: string;
+  /** The warning sync state: "Needs attention". */
+  warning: string;
+  /** The error sync state: "Failed". */
+  error: string;
+  /** The name; `{status}` is the state's word: "Status: {status}". */
+  name: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/feedback/status-icon. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/status-icon.tsx`.

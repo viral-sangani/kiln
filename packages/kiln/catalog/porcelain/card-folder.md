@@ -82,9 +82,9 @@ export interface CardFolderProps extends NativeDiv {
   onDetailsVisibleChange?: (visible: boolean) => void;
   /** A control over the card's top-right corner that rises with it, e.g. a menu button. Style it for your card face. */
   action?: ReactNode;
+  /** Every word the folder writes itself, e.g. `{ expiry: "Expire", show: "Afficher les détails" }`. */
+  labels?: Partial<CardFolderLabels>;
   /** Names the card button, e.g. "Travel card, ending in 4242". Defaults to the title, last four and expiry. */
-  /** The eye button's and the spoken number's words; `{number}` and `{last}` are filled in. */
-  labels?: Partial<typeof cardFolderLabels>;
   label?: string;
   /** Blocks lifting the card and revealing its details, and dims it. */
   disabled?: boolean;
@@ -99,11 +99,42 @@ export interface CardFolderProps extends NativeDiv {
 
 ```ts
 /** The folder's own words, in English. */
-const cardFolderLabels = {
+const cardFolderLabels: CardFolderLabels = {
   show: "Show card details",
   hide: "Hide card details",
   number: "Card number {number}",
   numberEnding: "Card number ending in {last}",
+  card: "{title}, ending in {last}, expires {expiry}",
+  expiry: "Expiry",
+  cvv: "CVV",
+  cvvValue: "CVV {cvv}",
+  cvvHidden: "CVV hidden",
+}
+```
+
+### Types
+
+```ts
+/** Every word CardFolder writes itself. `{name}` slots are filled in. */
+export interface CardFolderLabels {
+  /** "Show card details": the eye button. */
+  show: string;
+  /** "Hide card details": the eye button while the details show. */
+  hide: string;
+  /** "Card number {number}": the spoken number once revealed. */
+  number: string;
+  /** "Card number ending in {last}": the spoken number while masked. */
+  numberEnding: string;
+  /** "{title}, ending in {last}, expires {expiry}": the card button's name when it has no `label`. */
+  card: string;
+  /** "Expiry": over the expiry date. */
+  expiry: string;
+  /** "CVV": over the security code. */
+  cvv: string;
+  /** "CVV {cvv}": the spoken security code once revealed. */
+  cvvValue: string;
+  /** "CVV hidden": the spoken security code while masked. */
+  cvvHidden: string;
 }
 ```
 

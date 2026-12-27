@@ -187,8 +187,12 @@ export interface BlogGridProps extends Omit<ComponentProps<"section">, "title" |
   getHref?: (post: BlogGridPost) => string;
   /** Called when a post opens, from a link or the in-place reader. */
   onPostOpen?: (post: BlogGridPost) => void;
-  /** BCP 47 locale for the dates (default "en-US"). */
+  /** BCP 47 locale for the dates and numbers (default "en-US"). */
   locale?: string;
+  /** Replaces the words the grid writes itself, e.g. `{ allPosts: "Alle Beiträge" }`. */
+  labels?: Partial<BlogGridLabels>;
+  /** Replaces the pager's own words, e.g. `{ next: "Nächste Seite" }`. */
+  paginationLabels?: Partial<PaginationLabels>;
   /** The heading (default "From the blog"). */
   title?: ReactNode;
   /** A line under the heading, e.g. "Product news, design notes and engineering deep dives." */
@@ -235,6 +239,24 @@ export interface BlogGridPost {
   body?: ReactNode;
   /** Shows it as the large card on page one (default the newest post). */
   featured?: boolean;
+}
+
+/** Every word the grid writes itself, for translation. */
+export interface BlogGridLabels {
+  /** After the author: "{minutes} min read". */
+  readTime: string;
+  /** The reader's way back: "All posts". */
+  allPosts: string;
+  /** Names the category filter: "Filter by category". */
+  filterByCategory: string;
+  /** The filter's chip for every post: "All". */
+  all: string;
+  /** When a category has no posts: "No posts in Design yet."; `category` is null for all posts. */
+  noPosts: (category: string | null) => string;
+  /** What the pager counts: "posts". */
+  posts: string;
+  /** Names the pager: "Blog pages". */
+  pages: string;
 }
 ```
 

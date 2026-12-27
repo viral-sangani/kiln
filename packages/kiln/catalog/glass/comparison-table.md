@@ -119,6 +119,8 @@ export interface ComparisonTableProps extends Omit<ComponentProps<"section">, "t
   maxHeight?: number | string;
   /** Below this width (px) the table shows your column and one competitor, with a picker (default 640). */
   stackBelow?: number;
+  /** Replaces the words the table writes itself, e.g. `{ included: "Enthalten" }`. */
+  labels?: Partial<ComparisonTableLabels>;
   className?: string;
 }
 ```
@@ -159,6 +161,30 @@ export interface ComparisonTableSection {
   id: string;
   title: string;
   rows: ComparisonTableRow[];
+}
+
+/** Every word the table writes itself, for translation. */
+export interface ComparisonTableLabels {
+  /** A check, read and in the key: "Included". */
+  included: string;
+  /** A half mark, read and in the key: "Partial". */
+  partial: string;
+  /** A dash, read and in the key: "Not included". */
+  notIncluded: string;
+  /** The switch: "Only differences". */
+  onlyDifferences: string;
+  /** Names the phone layout's picker: "Compare {name} with". */
+  compareWith: string;
+  /** Names the scrolling table: "{title}, scrollable". */
+  scrollable: string;
+  /** Names it there when `title` is not a string: "Comparison". */
+  comparison: string;
+  /** The hidden first column's name: "Feature". */
+  feature: string;
+  /** Announced when the switch turns on: "Showing only the rows that differ". */
+  showingDifferences: string;
+  /** Announced when it turns off: "Showing every row". */
+  showingAll: string;
 }
 ```
 

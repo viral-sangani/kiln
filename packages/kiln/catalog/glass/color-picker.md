@@ -79,6 +79,8 @@ export interface ColorPickerProps extends NativeDiv {
   name?: string;
   /** The id of the form to post with, when the picker sits outside it. */
   form?: string;
+  /** The words it writes itself, to translate them, e.g. `{ done: "Fertig", hue: "{label}: Farbton" }`. */
+  labels?: Partial<ColorPickerLabels>;
   /** Classes for the wrapper. */
   className?: string;
 }
@@ -115,6 +117,75 @@ export interface ColorPickerSwatch {
   value: string;
   /** What a screen reader says, e.g. "Ocean". Defaults to the hex value. */
   label?: string;
+}
+
+/** Every word Color picker writes itself, besides `label`. `{label}` is the picker's label. */
+export interface ColorPickerLabels {
+  // The header
+  /** Names the eyedropper button: "Pick a color from the screen". */
+  pickFromScreen: string;
+  /** Names the button that closes the panel: "Done". */
+  done: string;
+  /** Names the panel behind the trigger: "{label} picker". */
+  picker: string;
+  // The square and the sliders
+  /** Names the saturation and brightness square: "{label} saturation and brightness". */
+  area: string;
+  /** What screen readers call the square: "2D slider". */
+  areaRole: string;
+  /** The square's value; `{saturation}` and `{brightness}` are percents: "Saturation {saturation}%, brightness {brightness}%". */
+  areaValue: string;
+  /** Names the hue slider: "{label} hue". */
+  hue: string;
+  /** The hue slider's value: "{degrees} degrees". */
+  hueValue: string;
+  /** Names the opacity slider: "{label} opacity". */
+  opacity: string;
+  /** The opacity slider's value: "{percent}%". */
+  opacityValue: string;
+  // The fields
+  /** Names the button that switches the fields; `{format}` is the current one: "Format: {format}. Switch format". */
+  format: string;
+  /** The hex format: "Hex". */
+  formatHex: string;
+  /** The RGB format: "RGB". */
+  formatRgb: string;
+  /** The HSL format: "HSL". */
+  formatHsl: string;
+  /** Names the hex field: "{label} value". */
+  value: string;
+  /** Names the red field: "{label} red". */
+  red: string;
+  /** Names the green field: "{label} green". */
+  green: string;
+  /** Names the blue field: "{label} blue". */
+  blue: string;
+  /** Names the hue field: "{label} hue". */
+  hueField: string;
+  /** Names the saturation field: "{label} saturation". */
+  saturation: string;
+  /** Names the lightness field: "{label} lightness". */
+  lightness: string;
+  /** Names the opacity field: "{label} opacity percent". */
+  opacityField: string;
+  /** The letter under the red field: "R". */
+  redShort: string;
+  /** The letter under the green field: "G". */
+  greenShort: string;
+  /** The letter under the blue field: "B". */
+  blueShort: string;
+  /** The letter under the hue field: "H". */
+  hueShort: string;
+  /** The letter under the saturation field: "S". */
+  saturationShort: string;
+  /** The letter under the lightness field: "L". */
+  lightnessShort: string;
+  /** The letter under the opacity field: "A". */
+  opacityShort: string;
+  /** Shown when the typed colour can't be read: "Enter a hex, RGB, HSL or OKLCH color". */
+  invalid: string;
+  /** Names the preset colours: "Swatches". */
+  swatches: string;
 }
 ```
 

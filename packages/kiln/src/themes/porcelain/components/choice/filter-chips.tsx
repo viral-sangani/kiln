@@ -14,6 +14,7 @@ import { useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNo
 import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useFollowHeight } from "../../../../core/forms.js";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { ActionSwapText } from "../actions/action-swap.js";
@@ -57,8 +58,23 @@ export interface FilterChipsProps extends Omit<ComponentProps<"div">, "defaultVa
   disabled?: boolean;
   /** Names the group for screen readers, e.g. "Filter by stage". */
   "aria-label"?: string;
+  /** The other words it writes itself, to translate them, e.g. `{ all: "Alle", clearName: "Filter: {clear}" }`. */
+  labels?: Partial<FilterChipsLabels>;
   className?: string;
 }
+
+/** The words Filter chips writes itself, besides `clearLabel`, `moreLabel` and `lessLabel`. */
+export interface FilterChipsLabels {
+  /** The chip that clears the selection, unless `all` names it: "All". */
+  all: string;
+  /** The clear link's name; `{clear}` is `clearLabel`, the part that shows: "{clear} filters". */
+  clearName: string;
+}
+
+const DEFAULT_LABELS: FilterChipsLabels = {
+  all: "All",
+  clearName: "{clear} filters",
+};
 
 const spring = springs.snap;
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
@@ -96,10 +112,12 @@ export function FilterChips({
   lessLabel = "Show less",
   disabled = false,
   "aria-label": ariaLabel = "Filters",
+  labels,
   className = "",
   ref,
   ...rest
 }: FilterChipsProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const s = SIZES[size];
   const [own, setOwn] = useState<string[]>(defaultValue ?? []);
@@ -132,7 +150,7 @@ export function FilterChips({
     commit(on.has(v) ? selected.filter((x) => x !== v) : [...selected, v]);
   };
 
-  const allLabel = all === false ? null : typeof all === "string" ? all : "All";
+  const allLabel = all === false ? null : typeof all === "string" ? all : t.all;
   const total = allCount ?? (options.some((o) => o.count !== undefined) ? options.reduce((n, o) => n + (o.count ?? 0), 0) : undefined);
   const items: (FilterChipOption & { key: string })[] = [
     ...(allLabel ? [{ value: ALL, key: ALL, label: allLabel, count: total }] : []),
@@ -283,10 +301,10 @@ export function FilterChips({
                 requestAnimationFrame(() => chips.current.get(first)?.focus());
               }
             }}
+            aria-label={fillLabel(t.clearName, { clear: clearLabel })}
             className={`inline-flex ${size === "sm" ? "h-7" : "h-8"} shrink-0 items-center rounded-full px-1.5 text-label font-medium leading-5 text-ink-muted underline-offset-4 transition-colors hover:text-ink hover:underline ${ring}`}
           >
             {clearLabel}
-            <span className="sr-only"> filters</span>
           </motion.button>
         )}
       </AnimatePresence>

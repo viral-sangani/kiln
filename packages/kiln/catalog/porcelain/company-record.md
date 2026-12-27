@@ -204,7 +204,7 @@ One company's record in a CRM: a top bar with the trail, a star and the details 
 you are and who last wrote; tabs over a timeline that folds by group, filters by kind and opens each meeting's guest
 list; the team; and the record's facts, deal and lists beside it (in a drawer when the block is narrow).
 
-`CompanyRecord(props: CompanyRecordProps)`. Defaults: `defaultTab = "activity"`, `defaultFilters = ALL_FILTERS`, `defaultStarred = false`, `headingLevel = 2`, `className = ""`.
+`CompanyRecord(props: CompanyRecordProps)`. Defaults: `defaultTab = "activity"`, `defaultFilters = ALL_FILTERS`, `defaultStarred = false`, `headingLevel = 2`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface CompanyRecordProps extends Omit<ComponentProps<"section">, "title" | "children"> {
@@ -252,6 +252,10 @@ export interface CompanyRecordProps extends Omit<ComponentProps<"section">, "tit
   action?: ReactNode;
   /** Level of the record's heading; the tab and details headings sit one below it. */
   headingLevel?: HeadingLevel;
+  /** BCP 47 locale for the counts it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** Replaces the words the record writes itself, e.g. `{ filters: "Filter" }`. */
+  labels?: Partial<CompanyRecordLabels>;
   className?: string;
 }
 ```
@@ -368,6 +372,139 @@ export interface CompanyRecordList {
   /** The company's status on the list, e.g. "Kickoff". */
   status?: string;
   href?: string;
+}
+
+/** Every word the record writes itself, for translation. `{name}` slots are filled in; a sentence keeps its chips in its slots. */
+export interface CompanyRecordLabels {
+  // Tabs and the Filters menu
+  /** The Activity tab and its heading, "Activity". */
+  activity: string;
+  /** The Emails tab and filter, "Emails". */
+  emails: string;
+  /** The Files tab and filter, and the chip in a file row that opens it, "Files". */
+  files: string;
+  /** The Notes tab, "Notes". */
+  notes: string;
+  /** The Notes filter, which covers comments too, "Notes and comments". */
+  notesAndComments: string;
+  /** The Team tab and its heading, "Team". */
+  team: string;
+  /** The Tasks tab and filter, "Tasks". */
+  tasks: string;
+  /** The Meetings filter, "Meetings". */
+  meetings: string;
+  /** The filter for list and deal-stage changes, "Record changes". */
+  recordChanges: string;
+  /** The Filters button, "Filters". */
+  filters: string;
+  /** The Filters button's name while some kinds are off, "Filters, {shown} of {total} kinds shown". */
+  filtersNarrowed: string;
+  /** Names the Filters menu, "Show these kinds of activity". */
+  filterMenu: string;
+  /** The menu entry and empty-state action that turn every kind back on, "Show everything". */
+  showEverything: string;
+  /** A count of items: under a filter, beside a tab's heading, and read after a group's name. `n` is `count` formatted, e.g. "3 items". */
+  items: (count: number, n: string) => string;
+  /** A count of people: a meeting's guests and the Team heading, e.g. "4 people". */
+  people: (count: number, n: string) => string;
+  // Empty states
+  /** The Activity tab's heading when the filters hide everything, "Nothing matches these filters". */
+  noMatches: string;
+  /** "Turn a kind back on, or show everything on the record." */
+  noMatchesHint: string;
+  /** The Activity tab's heading with no activity at all, "No activity yet". */
+  noActivity: string;
+  /** "Meetings, emails, notes and tasks show here as they happen." */
+  noActivityHint: string;
+  /** An empty tab's heading, given the tab's label, e.g. "No emails yet". */
+  emptyTab: (label: string, tab: CompanyRecordTab) => string;
+  /** An empty tab's line, e.g. "Emails logged against Northwind show here." */
+  emptyTabHint: (label: string, company: string, tab: CompanyRecordTab) => string;
+  // Timeline
+  /** A scheduled meeting; `{guests}` is the guest list's button, e.g. "{guests} are invited to a meeting". */
+  invited: (count: number) => string;
+  /** A meeting that happened, "{guests} met". */
+  met: string;
+  /** "{actor} completed a task {task}". */
+  completedTask: string;
+  /** "{actor} has a task {task}". */
+  hasTask: string;
+  /** Read after a done task's title, ", done". */
+  done: string;
+  /** "{actor} added {file} to {files}"; `{files}` opens the Files tab. */
+  addedFile: string;
+  /** "{actor} added {company} to {list}". */
+  addedToList: string;
+  /** "{actor} left a comment". */
+  leftComment: string;
+  /** "{actor} added a note". */
+  addedNote: string;
+  /** "{actor} sent an email". */
+  sentEmail: string;
+  /** "{actor} moved {deal} from {from} {to}"; `{to}` is an arrow and the new stage. */
+  movedDeal: string;
+  /** Read before the new stage, after the arrow, "to". */
+  to: string;
+  /** A meeting card's badge, "Scheduled". */
+  scheduled: string;
+  /** A meeting card's badge, "Completed". */
+  completed: string;
+  /** Under an email card, e.g. "4 messages in thread". */
+  messagesInThread: (count: number, n: string) => string;
+  /** The button that shows the rest of Upcoming, e.g. "Show 2 upcoming activities". */
+  showUpcoming: (count: number, n: string) => string;
+  /** The same button once open, e.g. "Hide 2 upcoming activities". */
+  hideUpcoming: (count: number, n: string) => string;
+  // Guests
+  /** A guest's reply, "Going". */
+  going: string;
+  /** "Maybe". */
+  maybe: string;
+  /** "Awaiting". */
+  awaiting: string;
+  /** The guest list's tally, one reply each, joined with " · ": "{count} going". */
+  goingCount: string;
+  /** "{count} maybe". */
+  maybeCount: string;
+  /** "{count} awaiting". */
+  awaitingCount: string;
+  // Connection strength
+  /** "Weak". */
+  weak: string;
+  /** "Good". */
+  good: string;
+  /** "Strong". */
+  strong: string;
+  /** "Very strong". */
+  veryStrong: string;
+  /** The chip under the name, "{strength} with {name}". */
+  strengthWith: string;
+  // Details
+  /** The record details' heading, the button that opens them and the drawer's title, "Record details". */
+  recordDetails: string;
+  /** The connection's row, "Connection". */
+  connection: string;
+  /** The connection's line without evidence, "With {name}". */
+  connectionWith: string;
+  /** "About". */
+  about: string;
+  /** "Deal". */
+  deal: string;
+  /** "Lists". */
+  lists: string;
+  // Top bar
+  /** The star's name, "Star {name}". */
+  star: string;
+  /** Read after the way back up in a narrow block, "Back to {page}". */
+  backTo: string;
+  /** Names the tabs, "{name} record". */
+  record: string;
+  /** The last-email chip's name, "Last email from {name}, {when}". */
+  lastEmail: string;
+  /** The drawer's and the guest list's close button, "Close". */
+  close: string;
+  /** The breadcrumbs' button for the folded middle, e.g. "Show 2 more". */
+  moreCrumbs: (count: number) => string;
 }
 ```
 

@@ -199,6 +199,12 @@ export interface ChatPanelProps extends Omit<ComponentProps<"section">, "action"
   action?: ReactNode;
   /** Heading level for the title (default 2). */
   headingLevel?: HeadingLevel;
+  /** Replaces the words the panel writes itself, e.g. `{ newChat: "Neuer Chat" }`. */
+  labels?: Partial<ChatPanelLabels>;
+  /** Replaces each message's own words, e.g. `{ copy: "Kopieren" }`. */
+  messageLabels?: Partial<MessageLabels>;
+  /** Replaces the prompt's own words, e.g. `{ send: "Senden" }`. */
+  promptLabels?: Partial<PromptInputLabels>;
 }
 ```
 
@@ -241,6 +247,18 @@ export interface ChatPanelSuggestion {
   description?: string;
   /** A 16 px glyph on the card. */
   icon?: ReactNode;
+}
+
+/** Every word the panel writes itself, for translation. */
+export interface ChatPanelLabels {
+  /** Names the button that starts over: "New chat". */
+  newChat: string;
+  /** Names the suggestions: "Suggestions". */
+  suggestions: string;
+  /** Names the conversation when `title` is a string: "Conversation with {title}". */
+  conversationWith: string;
+  /** Names it otherwise: "Conversation". */
+  conversation: string;
 }
 ```
 

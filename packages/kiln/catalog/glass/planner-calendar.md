@@ -146,7 +146,7 @@ export default function PlannerCalendarDemo() {
 
 ### PlannerCalendar
 
-`PlannerCalendar(props: PlannerCalendarProps)`. Defaults: `headingLevel = 2`, `defaultView = "week"`, `weekStartsOn = 1`, `hour24 = false`, `showWeekends = true`, `startHour = 8`, `hourHeight = 56`, `todoGroups = []`, `className = ""`.
+`PlannerCalendar(props: PlannerCalendarProps)`. Defaults: `headingLevel = 2`, `defaultView = "week"`, `weekStartsOn = 1`, `locale = "en-US"`, `showWeekends = true`, `startHour = 8`, `hourHeight = 56`, `todoGroups = []`, `className = ""`.
 
 ```ts
 export interface PlannerCalendarProps extends Omit<ComponentProps<"section">, "action" | "title"> {
@@ -174,8 +174,12 @@ export interface PlannerCalendarProps extends Omit<ComponentProps<"section">, "a
   now?: Date;
   /** The first day of the week: 0 Sunday or 1 Monday (default 1). */
   weekStartsOn?: 0 | 1;
-  /** Show 24-hour times, e.g. "14:30". */
+  /** Show 24-hour times, e.g. "14:30". Default: the clock `locale` uses (12-hour for "en-US"). */
   hour24?: boolean;
+  /** BCP 47 locale for weekdays, months and times, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** The words it writes itself, e.g. `{ today: "Heute" }`. */
+  labels?: Partial<PlannerCalendarLabels>;
   /** Show Saturday and Sunday in the week view (default true). */
   showWeekends?: boolean;
   /** The hour the day and week views scroll to (default 8). */
@@ -260,6 +264,141 @@ export interface PlannerTodoGroup {
   label: string;
   /** Start folded shut. */
   defaultClosed?: boolean;
+}
+
+/** Every word the planner writes itself, for translation. Dates and times follow `locale`. */
+export interface PlannerCalendarLabels {
+  // Header
+  /** Names the view switch: "View". */
+  view: string;
+  /** "Day". */
+  viewDay: string;
+  /** "Week". */
+  viewWeek: string;
+  /** "Month". */
+  viewMonth: string;
+  /** "Today". */
+  today: string;
+  /** "Previous day". */
+  previousDay: string;
+  /** "Previous week". */
+  previousWeek: string;
+  /** "Previous month". */
+  previousMonth: string;
+  /** "Next day". */
+  nextDay: string;
+  /** "Next week". */
+  nextWeek: string;
+  /** "Next month". */
+  nextMonth: string;
+  /** The week number after the period: "Week {week}". */
+  weekNumber: string;
+  /** Announced for the week view, and names its grid: "Week {week}, {from} to {to}". */
+  weekSpoken: string;
+  /** The to-do button in a narrow planner, and the to-do sidebar's heading: "To-dos". */
+  todos: string;
+
+  // Day and week
+  /** How to move through the grid, read by screen readers: "Arrow keys move between days and events. Enter opens one." */
+  gridHint: string;
+  /** A day's heading button: "Thursday, December 10, today, 2 events. Open day". */
+  dayHeading: (day: string, count: number, today: boolean) => string;
+  /** Names a day's list of events: "{day}, events". */
+  dayEvents: string;
+  /** Names an event: "{title}, {time}". */
+  eventName: string;
+  /** Names an event with a place: "{title}, {time}, {location}". */
+  eventNameAt: string;
+  /** A full time range: "{start} – {end}", e.g. "10:00 AM – 11:30 AM". */
+  timeRange: string;
+  /** The noon mark on a 12-hour clock: "Noon". */
+  noon: string;
+
+  // Narrow list and month
+  /** Today's heading in the narrow list: "{day} · Today". */
+  agendaToday: string;
+  /** A day with no events in the narrow list: "Nothing planned". */
+  nothingPlanned: string;
+  /** A day of the month grid, read by screen readers: "Thursday, December 10, today, 2 events". */
+  monthDay: (day: string, count: number, today: boolean) => string;
+  /** Under a full day of the month grid: "+{count} more". */
+  more: string;
+
+  // The event card
+  /** "Edit event". */
+  editEvent: string;
+  /** "Delete event". */
+  deleteEvent: string;
+  /** "Close". */
+  close: string;
+  /** "Join meeting". */
+  joinMeeting: string;
+  /** "Location". */
+  location: string;
+  /** "Guests". */
+  guests: string;
+  /** "Notes". */
+  notes: string;
+  /** Read before each detail: "{label}: ", e.g. "Location: ". */
+  detail: string;
+  /** "1 guest", "4 guests". */
+  guestCount: (count: number) => string;
+  /** The replies under the guest count: "2 going, 1 maybe, 1 awaiting". */
+  guestReplies: (going: number, maybe: number, declined: number, awaiting: number) => string;
+  /** "Organiser". */
+  organiser: string;
+  /** A guest's reply: "Going". */
+  going: string;
+  /** "Declined". */
+  declined: string;
+  /** "Maybe". */
+  maybe: string;
+  /** No reply yet: "Awaiting". */
+  awaiting: string;
+  /** Names your reply: "Going?". */
+  rsvp: string;
+  /** "Yes". */
+  yes: string;
+  /** "No". */
+  no: string;
+  /** Your reply "Maybe". */
+  rsvpMaybe: string;
+  /** A length of time: "45 min", "1 hr", "1 hr 30 min". */
+  duration: (hours: number, minutes: number) => string;
+
+  // Next up
+  /** Names the next-up card: "Next up". */
+  nextUp: string;
+  /** "Starts in 5 minutes". */
+  startsIn: (minutes: number) => string;
+  /** "20 minutes left". */
+  minutesLeft: (minutes: number) => string;
+  /** "Join". */
+  join: string;
+  /** The join button's name: "Join {title}". */
+  joinName: string;
+  /** "Dismiss". */
+  dismiss: string;
+
+  // To-dos
+  /** After the to-do heading: "3 left". */
+  left: (count: number) => string;
+  /** "Hide completed". */
+  hideCompleted: string;
+  /** "Close to-dos". */
+  closeTodos: string;
+  /** The group for to-dos without a known one: "To-dos". */
+  otherTodos: string;
+  /** A group with every to-do hidden: "All done here". */
+  allDone: string;
+  /** An empty group: "Nothing yet". */
+  nothingYet: string;
+  /** Names the new to-do box: "New to-do in {group}". */
+  newTodoIn: string;
+  /** The new to-do box's placeholder: "New to-do". */
+  newTodo: string;
+  /** "Add to-do". */
+  addTodo: string;
 }
 ```
 

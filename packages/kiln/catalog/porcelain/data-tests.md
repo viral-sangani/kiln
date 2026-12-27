@@ -59,6 +59,8 @@ export interface DataTestsProps extends Omit<ComponentProps<"section">, "action"
   headingLevel?: HeadingLevel;
   /** BCP 47 locale for the numbers it writes, e.g. "de-DE" (default "en-US"). */
   locale?: string;
+  /** Replaces the words the card writes itself, e.g. `{ showFewer: "Weniger zeigen" }`. */
+  labels?: Partial<DataTestsLabels>;
 }
 ```
 
@@ -77,6 +79,38 @@ export interface FailingTest {
   severity?: "error" | "warn";
   /** Makes the row a link, e.g. to the failing rows. */
   href?: string;
+}
+
+/** Every word the card writes itself, for translation. */
+export interface DataTestsLabels {
+  /** After `ranAt` in the description: " · took {duration}". */
+  tookAfter: string;
+  /** The description without `ranAt`: "Took {duration}". */
+  took: string;
+  /** After the count of failures: "failed of {total}". */
+  failedOf: string;
+  /** After that, when some only warned: ", {count} warned". */
+  warned: string;
+  /** Names the bar: "{passed} passed, {warned} warned, {failed} failed". */
+  bar: string;
+  /** In place of the list when nothing failed: "All {total} tests passed.". */
+  allPassed: string;
+  /** Read before a warning's model: "Warning.". */
+  warning: string;
+  /** Read before a failure's model: "Failed.". */
+  failed: string;
+  /** The model a test checks: "on {model}". */
+  on: string;
+  /** Under a test's count: "row" or "rows". */
+  rows: (count: number) => string;
+  /** Folds the list back: "Show fewer". */
+  showFewer: string;
+  /** Opens the whole list: "Show all {count}". */
+  showAll: string;
+  /** The badge when only warnings remain: "Passed with warnings". */
+  passedWithWarnings: string;
+  /** Writes the run's length: 402 → "6m 42s". */
+  duration: (seconds: number) => string;
 }
 ```
 

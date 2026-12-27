@@ -183,6 +183,10 @@ export interface HeroSectionProps extends Omit<ComponentProps<"section">, "title
   animateIn?: boolean;
   /** Level of the title (default 1: a page's hero is usually its only h1). */
   headingLevel?: 1 | 2 | 3 | 4;
+  /** Replaces the words the hero writes itself, e.g. `{ customers: "Kunden" }`. */
+  labels?: Partial<HeroSectionLabels>;
+  /** Replaces the install line's copy button words, e.g. `{ copy: "Kopieren" }`. */
+  copyLabels?: CopyButtonLabels;
 }
 ```
 
@@ -215,6 +219,16 @@ export interface HeroSectionLogo {
   name: string;
   /** The customer's logo, e.g. `<NorthwindLogo />`. Without one a letter tile stands in. */
   logo?: ReactNode;
+}
+
+/** Every word the hero writes itself, for translation. */
+export interface HeroSectionLabels {
+  /** Read after an external action: "(opens in a new tab)". */
+  opensInNewTab: string;
+  /** Names the install line's copy button when `install.copyLabel` is not set: "Copy install command". */
+  copyInstall: string;
+  /** Names the logos when `logosLabel` is not set: "Customers". */
+  customers: string;
 }
 ```
 

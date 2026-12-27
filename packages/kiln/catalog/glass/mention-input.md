@@ -75,7 +75,7 @@ export default function MentionInputDemo() {
 
 ### MentionInput
 
-`MentionInput(props: MentionInputProps)`. Defaults: `submitOnEnter = false`, `minRows = 2`, `maxRows = 8`, `side = "bottom"`, `maxSuggestions = 6`, `className = ""`.
+`MentionInput(props: MentionInputProps)`. Defaults: `submitOnEnter = false`, `minRows = 2`, `maxRows = 8`, `side = "bottom"`, `maxSuggestions = 6`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface MentionInputProps extends NativeTextarea {
@@ -109,6 +109,10 @@ export interface MentionInputProps extends NativeTextarea {
   maxSuggestions?: number;
   /** Imperative actions: focus, insert, openSuggestions and clear, e.g. for an "@" button in a toolbar. */
   actionsRef?: Ref<MentionInputActions>;
+  /** Every word the field writes itself, e.g. `{ people: "Personnes", noMatches: "Aucun résultat" }`. */
+  labels?: Partial<MentionInputLabels>;
+  /** The language channel member counts are written in, e.g. "ar-EG" (default "en-US"). */
+  locale?: string;
   /** Classes for the wrapper. */
   className?: string;
 }
@@ -168,6 +172,24 @@ export interface MentionInputActions {
   /** Types `@` or `#` at the caret so the suggestions open, adding a space first when needed. */
   openSuggestions: (kind: MentionInputKind) => void;
   clear: () => void;
+}
+
+/** Every word MentionInput writes itself. `{query}` is filled in. */
+export interface MentionInputLabels {
+  /** "People": the list of people. */
+  people: string;
+  /** "Channels": the list of channels. */
+  channels: string;
+  /** "3 people. Up and down to choose, Enter to insert.": announced while people are suggested. */
+  peopleFound: (count: number) => string;
+  /** "3 channels. Up and down to choose, Enter to insert.": announced while channels are suggested. */
+  channelsFound: (count: number) => string;
+  /** "No matches": announced when nothing matches. */
+  noMatches: string;
+  /** "No people match “{query}”": shown when no person matches. */
+  noPeople: string;
+  /** "No channels match “{query}”": shown when no channel matches. */
+  noChannels: string;
 }
 ```
 

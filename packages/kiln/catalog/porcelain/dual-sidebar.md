@@ -217,6 +217,8 @@ export interface DualSidebarProps extends Omit<ComponentProps<"aside">, "title">
   railClassName?: string;
   /** Classes for the panel. */
   panelClassName?: string;
+  /** The words it writes itself, e.g. `{ hidePanel: "Bereich ausblenden", showPanel: "Bereich einblenden" }`. See `DualSidebarLabels`. */
+  labels?: Partial<DualSidebarLabels>;
 }
 ```
 
@@ -276,6 +278,24 @@ export interface DualSidebarSection {
 }
 
 export type DualSidebarPanel = "open" | "hidden";
+
+/** Every word Dual sidebar writes itself, for translation. */
+export interface DualSidebarLabels {
+  /** Names the whole sidebar, from `title`: "{title} navigation". */
+  navigation: string;
+  /** The header's button and tooltip that put the panel away: "Hide panel". */
+  hidePanel: string;
+  /** The rail's button and tooltip that bring it back: "Show panel". */
+  showPanel: string;
+  /** Names the panel's edge: "Resize panel". */
+  resizePanel: string;
+  /** The "More" row's name while one of its pages is chosen: "{more}, {page} selected". */
+  moreSelected: string;
+  /** A section's add button without `addLabel`: "Add to {section}". */
+  addTo: string;
+  /** A rail icon's name with its dot: "{label}, unread". */
+  unread: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/blocks/dual-sidebar. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/dual-sidebar.tsx`.

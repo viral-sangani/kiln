@@ -117,6 +117,8 @@ export interface LightboxLabels {
   zoomOut: string;
   /** How to pan a zoomed image, read with the zoom button. */
   panHelp: string;
+  /** Shown in place of an image that failed to load: "This image couldn't be loaded." */
+  failed: string;
 }
 ```
 

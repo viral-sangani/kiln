@@ -128,6 +128,8 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
   navLabel?: string;
   /** Renders the content area as a plain div instead of <main>, for a preview inside another page. */
   embedded?: boolean;
+  /** The words it writes itself, e.g. `{ openMenu: "Menü öffnen", closeMenu: "Menü schließen" }`. See `AppShellLabels`. */
+  labels?: Partial<AppShellLabels>;
   children?: ReactNode;
 }
 ```
@@ -165,6 +167,20 @@ export interface AppShellSearch {
   onSearch?: (query: string) => void;
   /** The letter that focuses search with ⌘ or Ctrl. Off by default, so the shell doesn't take a shortcut your app uses. */
   shortcut?: string | false;
+}
+
+/** Every word App shell writes itself, for translation. */
+export interface AppShellLabels {
+  /** The narrow layout's button that opens the sidebar: "Open menu". */
+  openMenu: string;
+  /** The button that closes it: "Close menu". */
+  closeMenu: string;
+  /** The search field's placeholder when `search.placeholder` is not set: "Search". */
+  search: string;
+  /** The search field's own words: its clear button and what it announces. */
+  searchInput: Partial<SearchInputLabels>;
+  /** The breadcrumbs' own words: the “…” button's name. */
+  breadcrumbs: Partial<BreadcrumbsLabels>;
 }
 ```
 

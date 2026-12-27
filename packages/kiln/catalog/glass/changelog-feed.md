@@ -175,6 +175,8 @@ export interface ChangelogFeedProps extends Omit<ComponentProps<"section">, "tit
   kindLabels?: Partial<Record<ChangeKind, string>>;
   /** BCP 47 locale for months and dates (default "en-US"). */
   locale?: string;
+  /** Replaces the words the feed writes itself, e.g. `{ subscribe: "Abonnieren" }`. */
+  labels?: Partial<ChangelogFeedLabels>;
   className?: string;
 }
 ```
@@ -220,6 +222,62 @@ export interface ChangelogFeedEntry {
   details?: string[];
   /** A picture or a code snippet shown when the entry opens. */
   media?: ChangelogFeedMedia;
+}
+
+/** Every word the feed writes itself, for translation. The kinds' tags are `kindLabels`. */
+export interface ChangelogFeedLabels {
+  // Subscribe
+  /** The pill that opens the email field: "Subscribe". */
+  subscribe: string;
+  /** Names the email field: "Email address for release notes". */
+  email: string;
+  /** The email field's placeholder: "you@company.com". */
+  emailPlaceholder: string;
+  /** Names the send button: "Subscribe to release notes". */
+  send: string;
+  /** When the address doesn't look like one: "Enter a valid email address". */
+  invalidEmail: string;
+  /** When `onSubscribe` rejects without a message: "That didn't go through. Try again.". */
+  failed: string;
+  /** The pill once it worked: "Subscribed". */
+  subscribed: string;
+  /** Announced once it worked: "Subscribed. Updates will go to {email}.". */
+  subscribedTo: string;
+  /** Takes it back: "Undo". */
+  undo: string;
+  /** Names the Undo button: "Undo subscription for {email}". */
+  undoFor: string;
+  // Filter and counts
+  /** Names the kind filter: "Filter by kind". */
+  filterByKind: string;
+  /** Clears the filter: "Show all". */
+  showAll: string;
+  /** After the rolling count when nothing is filtered: "updates". */
+  updates: string;
+  /** After the rolling count when filtered: "of {total} updates". */
+  ofUpdates: string;
+  /** Announced when nothing is filtered: "Showing all {total} updates". */
+  showingAll: string;
+  /** Announced when filtered: "Showing {shown} of {total} updates". */
+  showing: string;
+  // Months
+  /** The bar when no month is left: "No updates". */
+  noUpdates: string;
+  /** After the month's count in the bar: "update" or "updates". */
+  monthCount: (count: number) => string;
+  /** Names the month buttons: "Jump to month". */
+  jumpToMonth: string;
+  /** Names one month button: "Jump to {month}". */
+  jumpTo: string;
+  /** Entries without a date: "Undated". */
+  undated: string;
+  // List
+  /** Names the scrolling list: "Release notes". */
+  releaseNotes: string;
+  /** When the filter hides every entry: "No updates of this kind yet.". */
+  noUpdatesOfKind: string;
+  /** An entry's release: "v{version}". */
+  version: string;
 }
 ```
 

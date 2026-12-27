@@ -92,6 +92,8 @@ export interface NotFoundProps extends Omit<ComponentProps<"section">, "title" |
   fullScreen?: boolean;
   /** Content under the actions, e.g. a search field or a support link. */
   footer?: ReactNode;
+  /** Replaces the words the page writes itself, e.g. `{ error: "Fehler {code}:" }`. */
+  labels?: Partial<NotFoundLabels>;
   className?: string;
 }
 ```
@@ -108,6 +110,14 @@ export interface NotFoundAction {
   href?: string;
   /** Called on click, for a button or alongside the link. */
   onClick?: () => void;
+}
+
+/** Every word the page writes itself, for translation. */
+export interface NotFoundLabels {
+  /** Read before the title: "Error {code}:". */
+  error: string;
+  /** The terminal's reply to the failed `cd`: "cd: no such file or directory: {path}". */
+  noSuchPath: string;
 }
 ```
 

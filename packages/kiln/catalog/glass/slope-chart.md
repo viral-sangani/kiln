@@ -92,7 +92,7 @@ export interface SlopeChartProps extends Omit<ComponentProps<"div">, "children" 
 
 ```ts
 /** Every word Slope chart writes or reads out. `{name}`, `{count}` and the rest are filled in. */
-const slopeChartLabels // 10 keys
+const slopeChartLabels // 12 keys
 ```
 
 ### Types

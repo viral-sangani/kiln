@@ -82,8 +82,10 @@ export interface ProjectFolderProps extends NativeButton {
   defaultExpanded?: boolean;
   /** Called when the overlay opens or closes, e.g. to load full-size files. */
   onExpandedChange?: (expanded: boolean) => void;
-  /** Names the overlay's close button, e.g. "Close Brand refresh". Defaults to "Close" and the title. */
+  /** Names the overlay's close button, e.g. "Close Brand refresh". Defaults to `labels.close`. */
   closeLabel?: string;
+  /** Every word the folder writes itself, e.g. `{ close: "Fermer {title}", count: "{count} {noun}" }`. */
+  labels?: Partial<ProjectFolderLabels>;
   /** The folder's <button>. */
   ref?: Ref<HTMLButtonElement>;
 }
@@ -97,6 +99,14 @@ export interface ProjectFolderPreview {
   id: string;
   /** What the card shows, e.g. an <img> with alt text, or a file thumbnail. */
   content: ReactNode;
+}
+
+/** Every word ProjectFolder writes itself. `{name}` slots are filled in. */
+export interface ProjectFolderLabels {
+  /** "Close {title}": the overlay's close button. */
+  close: string;
+  /** "{count} {noun}": the count under the folder, with `itemLabel` or its plural. */
+  count: string;
 }
 ```
 

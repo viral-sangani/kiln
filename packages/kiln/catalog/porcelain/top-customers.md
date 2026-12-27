@@ -70,6 +70,8 @@ export interface TopCustomersProps extends Omit<ComponentProps<"section">, "acti
   description?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
+  /** Replaces the words the card writes itself, e.g. `{ spend: "Umsatz" }`. */
+  labels?: Partial<TopCustomersLabels>;
 }
 ```
 
@@ -85,6 +87,26 @@ export interface TopCustomer {
   orders: number;
   /** Spend in the period, in `currency`. */
   spend: number;
+}
+
+/** Every word the card writes itself, for translation. */
+export interface TopCustomersLabels {
+  /** The first figure: "Customers". */
+  customers: string;
+  /** The second figure: "Repeat rate". */
+  repeatRate: string;
+  /** The third figure: "Avg. order". */
+  averageOrder: string;
+  /** The unit after the repeat rate's change: " pts". */
+  points: string;
+  /** The list's heading: "Top customers by spend". */
+  topBySpend: string;
+  /** Over the amounts: "Spend". */
+  spend: string;
+  /** Read before each name: "Rank {rank}:". */
+  rank: string;
+  /** After each name: "12 orders". `formatted` is the count in `locale`. */
+  orders: (count: number, formatted: string) => string;
 }
 ```
 

@@ -67,6 +67,18 @@ export interface SwitchProps extends Omit<ComponentProps<"button">, "type" | "ro
   required?: boolean;
   /** Class for the row that holds the switch and its text. */
   className?: string;
+  /** The words it writes itself, to translate them, e.g. `{ toggle: "Umschalten" }`. */
+  labels?: Partial<SwitchLabels>;
+}
+```
+
+### Types
+
+```ts
+/** Every word Switch writes itself. */
+export interface SwitchLabels {
+  /** Names a switch with no `label`: "Toggle". */
+  toggle: string;
 }
 ```
 

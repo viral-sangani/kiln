@@ -100,6 +100,8 @@ export interface IconToggleProps extends NativeButton {
   size?: IconToggleSize;
   /** The name, steady while aria-pressed says whether it is on, e.g. "Save Lemon tart". */
   "aria-label"?: string;
+  /** The ready-made icons' words, to translate them, e.g. `{ save: "Merken", saved: "Gemerkt" }`. `label` and `pressedLabel` still win. */
+  labels?: Partial<IconToggleLabels>;
 }
 ```
 
@@ -120,6 +122,28 @@ export interface IconToggleIcons {
   off: ReactNode;
   /** Shown while on, e.g. `<Star className="fill-current" />`. */
   on: ReactNode;
+}
+
+/** Every word Icon toggle writes itself: the ready-made icons' words, off and on. */
+export interface IconToggleLabels {
+  /** The bookmark while off: "Save". */
+  save: string;
+  /** The bookmark while on: "Saved". */
+  saved: string;
+  /** The pin while off: "Pin". */
+  pin: string;
+  /** The pin while on: "Pinned". */
+  pinned: string;
+  /** The lock while off: "Lock". */
+  lock: string;
+  /** The lock while on: "Locked". */
+  locked: string;
+  /** The speaker while off: "Mute". */
+  mute: string;
+  /** The speaker while on: "Muted". */
+  muted: string;
+  /** The name of a custom icon given no `label`: "Toggle". */
+  toggle: string;
 }
 ```
 

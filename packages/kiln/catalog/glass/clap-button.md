@@ -43,7 +43,7 @@ A clap button with a running total. Each tap pops the hands, fans out a few line
 streak's claps while the total rolls up. Holding the button claps at a steady rate. At the cap the hands shake and the
 bubble shows the cap instead. With reduced motion only the numbers change.
 
-`ClapButton(props: ClapButtonProps)`. Defaults: `defaultCount = 0`, `defaultClaps = 0`, `maxClaps = 50`, `locale = "en-US"`, `formatCount = (n: number) => microActionsFormatCount(n, locale)`, `` describeCount = (total, mine) => `${microActionsFormatCount(total, locale)} ${total === 1 ? "clap" : "claps"}${mine > 0 ? `, ${microActionsFormatCount(mine, locale)} from you` : ""}` ``, `` maxLabel = (max) => `You’ve given the most claps you can, ${microActionsFormatCount(max, locale)}` ``, `variant = "outline"`, `size = "md"`, `"aria-label" = "Clap"`, `type = "button"`, `className = ""`.
+`ClapButton(props: ClapButtonProps)`. Defaults: `defaultCount = 0`, `defaultClaps = 0`, `maxClaps = 50`, `locale = "en-US"`, `formatCount = (n: number) => microActionsFormatCount(n, locale)`, `variant = "outline"`, `size = "md"`, `type = "button"`, `className = ""`.
 
 ```ts
 export interface ClapButtonProps extends NativeButton {
@@ -71,6 +71,8 @@ export interface ClapButtonProps extends NativeButton {
   maxLabel?: (max: number) => string;
   /** Outline for a button on its own, ghost for a row of post actions. */
   variant?: ClapButtonVariant;
+  /** The words it writes itself, to translate them, e.g. `{ clap: "Applaudieren", max: "Mehr geht nicht: {max}" }`. */
+  labels?: Partial<ClapButtonLabels>;
   /** 32, 36 or 40 px tall. */
   size?: ClapButtonSize;
   /** The button's name, e.g. "Clap for this story". */
@@ -84,6 +86,16 @@ export interface ClapButtonProps extends NativeButton {
 export type ClapButtonSize = "sm" | "md" | "lg";
 
 export type ClapButtonVariant = "outline" | "ghost";
+
+/** Every word Clap button writes itself. */
+export interface ClapButtonLabels {
+  /** The button's name when there is no `aria-label`: "Clap". */
+  clap: string;
+  /** The claps, as the button's description; gets the numbers and how they are written: "1,284 claps, 3 from you". */
+  count: (total: number, mine: number, totalText: string, mineText: string) => string;
+  /** Announced once at the cap; `{max}` is the cap: "You’ve given the most claps you can, {max}". */
+  max: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/actions/clap-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/clap-button.tsx`.

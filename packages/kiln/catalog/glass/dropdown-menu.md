@@ -162,6 +162,8 @@ export interface DropdownMenuProps extends NativeDiv {
   ref?: Ref<HTMLDivElement>;
   /** Classes for the menu panel. */
   className?: string;
+  /** The words it writes itself, to translate them, e.g. `{ menu: "Menü" }`. */
+  labels?: Partial<DropdownMenuLabels>;
 }
 ```
 
@@ -263,6 +265,12 @@ export interface DropdownMenuAnchor {
   y: number;
   /** A key opened it (Shift+F10, the Menu key): focus goes to the first row. A pointer leaves it on the menu. */
   keyboard?: boolean;
+}
+
+/** Every word Dropdown menu writes itself. */
+export interface DropdownMenuLabels {
+  /** Names a menu opened at an `anchor` with no `aria-label`: "Menu". */
+  menu: string;
 }
 ```
 

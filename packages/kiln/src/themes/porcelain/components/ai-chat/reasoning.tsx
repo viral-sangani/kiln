@@ -37,14 +37,30 @@ export interface ReasoningProps extends Omit<ComponentProps<"div">, "children"> 
   thinkingLabel?: string;
   /** The label once done, from the seconds (undefined when unknown), e.g. (s) => `Thought for ${s} s`. */
   doneLabel?: (seconds: number | undefined) => string;
+  /** The words it writes itself, to translate them, e.g. `{ thinking: "Denkt nach…" }`. `thinkingLabel` and `doneLabel` win. */
+  labels?: Partial<ReasoningLabels>;
 }
+
+/** Every word Reasoning writes itself. */
+export interface ReasoningLabels {
+  /** The label while it works: "Thinking…". */
+  thinking: string;
+  /** The label once done, from the seconds (undefined when unknown): "Thought for 12 s", "Thought for a few seconds". */
+  done: (seconds: number | undefined) => string;
+  /** Announced once done, from the seconds: "Thought for 12 seconds", "Thought for a few seconds". */
+  doneSaid: (seconds: number | undefined) => string;
+}
+
+const DEFAULT_LABELS: ReasoningLabels = {
+  thinking: "Thinking…",
+  done: (s) => (s === undefined ? "Thought for a few seconds" : `Thought for ${s} s`),
+  doneSaid: (s) => (s === undefined ? "Thought for a few seconds" : `Thought for ${s} seconds`),
+};
 
 const KEYFRAMES = "@keyframes kiln-reasoning-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}";
 // The sweep: muted text with a band of full ink passing through it. Both ends read at AA on a panel.
 const SHIMMER =
   "bg-[linear-gradient(110deg,var(--kiln-ink-muted)_35%,var(--kiln-ink)_50%,var(--kiln-ink-muted)_65%)] bg-[length:200%_100%] bg-clip-text text-transparent";
-
-const defaultDone = (s: number | undefined) => (s === undefined ? "Thought for a few seconds" : `Thought for ${s} s`);
 
 export function Reasoning({
   children,
@@ -53,11 +69,15 @@ export function Reasoning({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
-  thinkingLabel = "Thinking…",
-  doneLabel = defaultDone,
+  thinkingLabel: thinkingLabelProp,
+  doneLabel: doneLabelProp,
+  labels,
   className = "",
   ...rest
 }: ReasoningProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
+  const thinkingLabel = thinkingLabelProp ?? t.thinking;
+  const doneLabel = doneLabelProp ?? t.done;
   const reduce = useReduceMotion();
   const panelId = useId();
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
@@ -91,7 +111,7 @@ export function Reasoning({
       setTimed(took);
       secs ??= took;
     }
-    if (before !== null) setSaid(doneLabel === defaultDone ? (secs === undefined ? "Thought for a few seconds" : `Thought for ${secs} seconds`) : doneLabel(secs));
+    if (before !== null) setSaid(doneLabelProp ? doneLabelProp(secs) : t.doneSaid(secs));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the status changes, not on every label change
   }, [thinking]);
   const seconds = duration !== undefined ? Math.max(0, Math.round(duration)) : timed;

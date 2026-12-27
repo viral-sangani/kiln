@@ -139,6 +139,20 @@ export interface MessageListProps extends NativeDiv {
   unreadLabel?: (count: number) => string;
   /** Class for the column that holds the messages (default spacing: 24 px between messages, 16 px around). */
   contentClassName?: string;
+  /** The other words it writes itself, to translate them, e.g. `{ loadingOlder: "Ältere Nachrichten werden geladen" }`. */
+  labels?: Partial<MessageListLabels>;
+}
+```
+
+### Types
+
+```ts
+/** The words Message list writes itself, besides `label`, `jumpLabel` and `unreadLabel`. */
+export interface MessageListLabels {
+  /** Names the placeholder rows while older messages load: "Loading earlier messages". */
+  loadingOlder: string;
+  /** Names the jump button when there are unread messages; `{jump}` is `jumpLabel`, `{unread}` the count: "{jump}, {unread}". */
+  jumpWithUnread: string;
 }
 ```
 

@@ -635,3 +635,26 @@ describe("Image generation", () => {
     expect(await violations(container)).toEqual([]);
   });
 });
+
+describe("Media's own words come from labels", () => {
+  it("Image generation: the status line, the prompt's quotes, the picture's name and Try again", () => {
+    const labels = { generating: "Bild entsteht", error: "Fehlgeschlagen", retry: "Erneut versuchen", prompt: "„{prompt}“", name: "{status} – {prompt}" };
+    const { rerender } = render(still(<ImageGeneration status="generating" prompt="Ein Leuchtturm" labels={labels} />));
+    expect(screen.getByRole("img", { name: "Bild entsteht – Ein Leuchtturm" })).toBeTruthy();
+    expect(screen.getByText("„Ein Leuchtturm“")).toBeTruthy();
+    rerender(still(<ImageGeneration status="error" prompt="Ein Leuchtturm" onRetry={() => {}} labels={labels} />));
+    expect(screen.getAllByText("Fehlgeschlagen").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Erneut versuchen" })).toBeTruthy();
+  });
+
+  it("Lightbox: what shows when an image fails to load", async () => {
+    const images = [{ id: "p1", src: PIXEL, alt: "Hafen", width: 1200, height: 800 }];
+    render(still(<Lightbox label="Fotos" images={images} defaultValue="p1" labels={{ failed: "Dieses Bild ließ sich nicht laden." }} />));
+    await flush();
+    const dialog = screen.getByRole("dialog", { name: "Fotos" });
+    await act(async () => {
+      for (const img of dialog.querySelectorAll("img")) fireEvent.error(img);
+    });
+    expect(within(dialog).getByRole("status").textContent?.trim()).toBe("Dieses Bild ließ sich nicht laden.");
+  });
+});

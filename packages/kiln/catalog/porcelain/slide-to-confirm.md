@@ -79,6 +79,18 @@ export interface SlideToConfirmProps extends Omit<ComponentProps<"div">, "childr
   onCompletedChange?: (completed: boolean) => void;
   /** Dims it and stops the handle. */
   disabled?: boolean;
+  /** The words it writes itself, to translate them, e.g. `{ hint: "Zum Ende ziehen oder Enter drücken." }`. */
+  labels?: Partial<SlideToConfirmLabels>;
+}
+```
+
+### Types
+
+```ts
+/** Every word Slide to confirm writes itself. */
+export interface SlideToConfirmLabels {
+  /** Read after the handle's name, to say how to use it: "Drag to the end, or press Enter, to confirm." */
+  hint: string;
 }
 ```
 

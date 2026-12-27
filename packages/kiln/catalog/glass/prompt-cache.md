@@ -62,6 +62,34 @@ export interface PromptCacheProps extends Omit<ComponentProps<"section">, "actio
   title?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
+  /** Replaces the words the card writes itself, e.g. `{ netSavings: "Netto gespart" }`. */
+  labels?: Partial<PromptCacheLabels>;
+}
+```
+
+### Types
+
+```ts
+/** Every word the card writes itself, for translation. */
+export interface PromptCacheLabels {
+  /** Over the main figure: "Net savings". */
+  netSavings: string;
+  /** The first bar: "Requests that hit the cache". */
+  requestsHit: string;
+  /** The second bar: "Input tokens read from cache". */
+  tokensRead: string;
+  /** Each bar's value: "{share} · {cached} of {total}". */
+  share: string;
+  /** The first row underneath: "Cache reads". */
+  cacheReads: string;
+  /** The second row underneath: "Cache writes". */
+  cacheWrites: string;
+  /** A row's tokens: "{count} tokens". */
+  tokens: string;
+  /** What reads saved: "{amount} saved". */
+  saved: string;
+  /** What writes cost: "{amount} extra". */
+  extra: string;
 }
 ```
 

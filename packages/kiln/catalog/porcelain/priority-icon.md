@@ -89,6 +89,8 @@ export interface PriorityIconProps extends Omit<ComponentProps<"svg">, "children
    * visible label already says it; the glyph is then hidden from assistive tech.
    */
   label?: string | null;
+  /** The words it writes itself, to translate them, e.g. `{ high: "Hoch", name: "Priorität: {priority}" }`. */
+  labels?: Partial<PriorityIconLabels>;
 }
 ```
 
@@ -113,6 +115,22 @@ const PRIORITY_LABELS: Record<Priority, string> = {
 export type Priority = "none" | "low" | "medium" | "high" | "urgent";
 
 export type PriorityIconSize = 14 | 16;
+
+/** Every word Priority icon writes itself. */
+export interface PriorityIconLabels {
+  /** The urgent level: "Urgent". */
+  urgent: string;
+  /** The high level: "High". */
+  high: string;
+  /** The medium level: "Medium". */
+  medium: string;
+  /** The low level: "Low". */
+  low: string;
+  /** The name with no priority: "No priority". */
+  none: string;
+  /** The name for a level; `{priority}` is the level's word: "Priority: {priority}". */
+  name: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/feedback/priority-icon. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/priority-icon.tsx`.

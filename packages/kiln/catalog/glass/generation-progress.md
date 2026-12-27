@@ -178,7 +178,7 @@ export interface GenerationProgressProps extends Omit<ComponentProps<"section">,
 
 ```ts
 /** Every word a GenerationProgress writes or announces. `{stage}`, `{count}`, `{seconds}`, `{time}`, `{title}` and `{error}` are filled in. */
-const generationProgressLabels // 21 keys
+const generationProgressLabels // 28 keys
 ```
 
 ### Types

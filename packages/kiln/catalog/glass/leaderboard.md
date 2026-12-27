@@ -122,8 +122,7 @@ export interface LeaderboardProps extends Omit<ComponentProps<"div">, "children"
 ### Also exported
 
 ```ts
-/** Every string the leaderboard writes itself. `{rank}`, `{name}` and the rest are filled in. */
-const leaderboardLabels = {
+const leaderboardLabels: LeaderboardLabels = {
   title: "Leaderboard",
   you: "You",
   rank: "Rank {rank}",
@@ -133,6 +132,7 @@ const leaderboardLabels = {
   leads: "{period}: {name} leads with {score}.",
   yourRank: "Your rank: {rank}.",
   jumpToYou: "Your rank: {rank}. Scroll to your row.",
+  period: "Period",
 }
 ```
 
@@ -159,7 +159,29 @@ export interface LeaderboardPeriod {
   rows: LeaderboardRow[];
 }
 
-export type LeaderboardLabels = typeof leaderboardLabels;
+/** Every string the leaderboard writes itself. `{rank}`, `{name}` and the rest are filled in. */
+export interface LeaderboardLabels {
+  /** "Leaderboard": the card's name when it has no title. */
+  title: string;
+  /** "You": the pill on your row. */
+  you: string;
+  /** "Rank {rank}" */
+  rank: string;
+  /** "up {count}": a row that climbed. */
+  up: string;
+  /** "down {count}": a row that fell. */
+  down: string;
+  /** "no change" */
+  same: string;
+  /** "{period}: {name} leads with {score}.": announced when the period changes. */
+  leads: string;
+  /** "Your rank: {rank}.": announced after `leads`. */
+  yourRank: string;
+  /** "Your rank: {rank}. Scroll to your row.": the pinned row's button. */
+  jumpToYou: string;
+  /** "Period": the period switch. */
+  period: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/data-display/leaderboard. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/leaderboard.tsx`.

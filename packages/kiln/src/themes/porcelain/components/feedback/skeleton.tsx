@@ -86,9 +86,28 @@ export interface SkeletonLayoutProps {
   /** Columns for table. */
   columns?: number;
   shimmer?: boolean;
+  /** What screen readers hear while it shows, e.g. "Loading invoices". Default: the layout's `labels` entry. */
   label?: string;
+  /** The words it writes itself, to translate them, e.g. `{ list: "Liste wird geladen" }`. `label` wins. */
+  labels?: Partial<SkeletonLayoutLabels>;
   className?: string;
 }
+
+/** Every word Skeleton layout writes itself. */
+export interface SkeletonLayoutLabels {
+  /** Read while the list layout shows: "Loading list". */
+  list: string;
+  /** Read while the card layout shows: "Loading card". */
+  card: string;
+  /** Read while the table layout shows: "Loading table". */
+  table: string;
+}
+
+const DEFAULT_LAYOUT_LABELS: SkeletonLayoutLabels = {
+  list: "Loading list",
+  card: "Loading card",
+  table: "Loading table",
+};
 
 // Fixed, varied widths read like real text (and match on the server and the client).
 const WIDTHS = ["62%", "48%", "71%", "55%", "66%", "44%", "58%", "69%"];
@@ -170,8 +189,8 @@ function Table({ rows, columns, shimmer }: { rows: number; columns: number; shim
 }
 
 /** Ready-made loading layouts built from Skeleton shapes, inside a status region. */
-export function SkeletonLayout({ layout, rows = 3, columns = 4, shimmer = true, label, className = "" }: SkeletonLayoutProps) {
-  const fallback = layout === "list" ? "Loading list" : layout === "card" ? "Loading card" : "Loading table";
+export function SkeletonLayout({ layout, rows = 3, columns = 4, shimmer = true, label, labels, className = "" }: SkeletonLayoutProps) {
+  const fallback = { ...DEFAULT_LAYOUT_LABELS, ...labels }[layout];
   return (
     <SkeletonGroup label={label ?? fallback} className={className}>
       {layout === "list" && <ListRows rows={rows} shimmer={shimmer} />}

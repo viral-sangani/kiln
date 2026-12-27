@@ -50,6 +50,12 @@ export const compositionChartLabels = {
   hint: "Use the arrow keys to read each period.",
   /** Heads the periods in the data table. */
   category: "Period",
+  /** In the tooltip, for a period whose parts are not all known. */
+  noComplete: "No complete data for this period",
+  /** Heads the legend while nothing is highlighted; `{category}` is the last period. */
+  latest: "Latest · {category}",
+  /** Names the legend's group of parts. */
+  parts: "{name}: parts",
 };
 
 export type CompositionChartLabels = typeof compositionChartLabels;
@@ -379,7 +385,7 @@ export function CompositionChart({
                   ))}
                 </div>
               ) : (
-                <p className="mt-1 text-caption leading-4 text-on-contrast">No complete data for this period</p>
+                <p className="mt-1 text-caption leading-4 text-on-contrast">{text.noComplete}</p>
               )}
             </motion.div>
           )}
@@ -389,9 +395,9 @@ export function CompositionChart({
       {legend && !empty && (
         <div className="flex min-w-0 flex-col gap-1.5">
           <p className="text-caption leading-4 text-ink-muted">
-            {active === null ? `Latest · ${categoryLabel(categories[shownAt], shownAt)}` : categoryLabel(categories[shownAt], shownAt)}
+            {active === null ? fillLabel(text.latest, { category: categoryLabel(categories[shownAt], shownAt) }) : categoryLabel(categories[shownAt], shownAt)}
           </p>
-          <div role="group" aria-label={`${name}: parts`} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,120px),1fr))] gap-x-2 gap-y-1">
+          <div role="group" aria-label={fillLabel(text.parts, { name })} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,120px),1fr))] gap-x-2 gap-y-1">
             {series.map((s, k) => {
               const c = columns[shownAt];
               return (

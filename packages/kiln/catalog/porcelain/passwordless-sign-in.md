@@ -161,6 +161,8 @@ export interface PasswordlessSignInProps extends Omit<ComponentProps<"section">,
   onSignOut?: () => void;
   /** A bar under the card, beside the status line, e.g. "No account? Sign up". */
   footer?: ReactNode;
+  /** The words it writes itself, e.g. `{ continue: "Weiter", verify: "Bestätigen" }`. See `PasswordlessSignInLabels`. */
+  labels?: Partial<PasswordlessSignInLabels>;
   className?: string;
 }
 ```
@@ -196,6 +198,113 @@ export interface PasswordlessSignInDetail {
   label: ReactNode;
   /** e.g. "Remembered for 30 days". */
   value: ReactNode;
+}
+
+/** Every word Passwordless sign in writes itself, for translation. The sign-in blocks share these keys. */
+export interface PasswordlessSignInLabels {
+  // Email step
+  /** The line under the heading when `description` is not set: "Enter your email and we'll send you a {length}-digit code.". */
+  intro: string;
+  /** The email field's label: "Email". */
+  email: string;
+  /** The email field's placeholder: "name@example.com". */
+  emailPlaceholder: string;
+  /** The email field is empty: "Enter your email address.". */
+  emailRequired: string;
+  /** The email field doesn't hold an address: "Enter a full address, like name@example.com.". */
+  emailInvalid: string;
+  /** The typo fix under the field; `{email}` is its button: "Did you mean {email}?". */
+  didYouMean: string;
+  /** The fix button's name: "Use {email}". */
+  useEmail: string;
+  /** Announced when the fix is taken: "Email changed to {email}". */
+  emailChanged: string;
+  /** The email step's button: "Continue". */
+  continue: string;
+  /** Between the form and the other ways in: "or". */
+  or: string;
+  /** "Sign in with a passkey". */
+  passkey: string;
+  /** Names the list of providers: "Single sign-on". */
+  providerList: string;
+  /** A provider button's name; `{provider}` is its name: "Continue with {provider}". */
+  continueWith: string;
+  // Code step
+  /** The code step's heading: "Check your email". */
+  checkEmail: string;
+  /** Its line: "Enter the {length}-digit code we sent.". */
+  enterCode: string;
+  /** The button beside the address: "Change". */
+  change: string;
+  /** Its name: "Change email". */
+  changeEmail: string;
+  /** The cells' label: "Verification code". */
+  code: string;
+  /** "Verify". */
+  verify: string;
+  /** The code is short: "Enter all {length} digits.". */
+  codeIncomplete: string;
+  /** "Resend code". */
+  resend: string;
+  /** While the button waits; `{time}` is the rolling countdown, "0:30": "Resend code in {time}". */
+  resendIn: string;
+  /** The resend button's name while it waits: "Resend code, available in {seconds} seconds". */
+  resendAvailableIn: string;
+  /** While a new code goes out: "Sending a new code…". */
+  resending: string;
+  // Errors, when a handler rejects without a message
+  /** "We couldn't send a code. Try again.". */
+  sendFailed: string;
+  /** "That code didn't match. Check the latest email and try again.". */
+  codeFailed: string;
+  /** "We couldn't send a new code. Try again.". */
+  resendFailed: string;
+  /** "Passkey sign-in was cancelled". */
+  passkeyFailed: string;
+  /** "{provider} sign-in didn't finish". */
+  providerFailed: string;
+  // Status line
+  /** "Sending a code". */
+  sending: string;
+  /** "Code sent to {email}". */
+  sent: string;
+  /** "Code not sent". */
+  notSent: string;
+  /** "Checking the code". */
+  checking: string;
+  /** "The code didn't match". */
+  noMatch: string;
+  /** "New code sent". */
+  resent: string;
+  /** "New code not sent". */
+  notResent: string;
+  /** "Edit your email". */
+  editEmail: string;
+  /** "Waiting for your passkey". */
+  waitingForPasskey: string;
+  /** "Opening {provider}". */
+  opening: string;
+  /** "Signed in with {method}"; `{method}` is `withEmailCode`, `withPasskey` or a provider's name. */
+  signedIn: string;
+  /** "an email code". */
+  withEmailCode: string;
+  /** "a passkey". */
+  withPasskey: string;
+  /** "Signed out". */
+  signedOut: string;
+  // Signed-in step
+  /** The heading, from the first name ("" when there is none): "Welcome back, Mira", or "Welcome back". */
+  welcomeBack: (firstName: string) => string;
+  /** The first row: "Signed in with". */
+  signedInWith: string;
+  /** Its value after a code: "Email code". */
+  emailCodeMethod: string;
+  /** Its value after a passkey: "Passkey". */
+  passkeyMethod: string;
+  /** "Sign out". */
+  signOut: string;
+  /** The code cells' own words: "Character {index} of {length}". */
+  otpInput: Partial<OtpInputLabels>;
 }
 ```
 

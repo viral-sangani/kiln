@@ -115,7 +115,7 @@ export interface CarouselProps extends NativeSection {
   /** The row of tabs and arrows under the slides. Keys, drags and swipes still work without it. */
   controls?: boolean;
   /** Every word the carousel writes; `slide` fills in `{index}` and `{count}` unless `slideLabel` is given. */
-  labels?: Partial<typeof carouselLabels>;
+  labels?: Partial<CarouselLabels>;
   /** The <section>. */
   ref?: Ref<HTMLElement>;
 }
@@ -125,7 +125,7 @@ export interface CarouselProps extends NativeSection {
 
 ```ts
 /** The carousel's own words, in English. */
-const carouselLabels = {
+const carouselLabels: CarouselLabels = {
   slides: "Slides",
   slide: "{index} of {count}",
   chooseSlide: "Choose a slide",
@@ -133,6 +133,8 @@ const carouselLabels = {
   next: "Next slide",
   start: "Start slide rotation",
   pause: "Pause slide rotation",
+  carousel: "carousel",
+  slideRole: "slide",
 }
 ```
 
@@ -142,6 +144,28 @@ const carouselLabels = {
 export type CarouselLayout = "row" | "cylinder";
 
 export type CarouselCurve = "concave" | "convex";
+
+/** Every word Carousel writes itself. `{index}` and `{count}` are filled in. */
+export interface CarouselLabels {
+  /** "Slides": the track's name. */
+  slides: string;
+  /** "{index} of {count}": a slide's name and its dot. */
+  slide: string;
+  /** "Choose a slide": the dots' group. */
+  chooseSlide: string;
+  /** "Previous slide" */
+  previous: string;
+  /** "Next slide" */
+  next: string;
+  /** "Start slide rotation" */
+  start: string;
+  /** "Pause slide rotation" */
+  pause: string;
+  /** "carousel": what screen readers call the whole. */
+  carousel: string;
+  /** "slide": what screen readers call one slide. */
+  slideRole: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/data-display/carousel. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/carousel.tsx`.

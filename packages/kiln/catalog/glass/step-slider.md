@@ -93,6 +93,8 @@ export interface StepSliderProps extends Omit<ComponentProps<"div">, "defaultVal
   form?: string;
   /** Class for the root. */
   className?: string;
+  /** The words it writes itself, to translate them, e.g. `{ level: "Stufe", moreInfo: "Mehr dazu" }`. */
+  labels?: Partial<StepSliderLabels>;
 }
 ```
 
@@ -103,6 +105,16 @@ export interface StepSliderLevel {
   value: string;
   /** The level name in the readout, e.g. "Standard". */
   label: string;
+}
+
+/** Every word Step slider writes itself, besides `recommendedLabel`. */
+export interface StepSliderLabels {
+  /** Names the slider with no label or `aria-label`: "Level". */
+  level: string;
+  /** The value read out at the recommended level; `{recommended}` is `recommendedLabel` in lower case: "{level}, {recommended}". */
+  recommendedValue: string;
+  /** Names the help icon after the label: "More info". */
+  moreInfo: string;
 }
 ```
 

@@ -107,6 +107,8 @@ export interface ContextMeterProps extends Omit<ComponentProps<"button">, "child
   dangerLabel?: string;
   /** The row for what is left, e.g. "Available". */
   freeLabel?: string;
+  /** The other words it writes itself, to translate them, e.g. `{ usage: "{used} von {limit} Tokens" }`. */
+  labels?: Partial<ContextMeterLabels>;
 }
 ```
 
@@ -124,6 +126,20 @@ export interface ContextMeterSegment {
   label: string;
   /** Tokens it takes, e.g. 18400. */
   tokens: number;
+}
+
+/** The words Context meter writes itself, besides the props above. `{percent}` comes written in `locale`, e.g. "42%". */
+export interface ContextMeterLabels {
+  /** The meter's name: "{title}: {percent} used, {used} of {limit} tokens". */
+  name: string;
+  /** Its name at the warning level: "{title}: {percent} used, {used} of {limit} tokens. Nearing the limit". */
+  nameWarning: string;
+  /** Its name near the limit: "{title}: {percent} used, {used} of {limit} tokens. Almost full". */
+  nameDanger: string;
+  /** The line under the breakdown's heading: "{used} of {limit} tokens". */
+  usage: string;
+  /** Announced on crossing into the warning or near the limit; `{message}` is the level's line: "{title} {percent} full. {message}". */
+  crossed: string;
 }
 ```
 

@@ -104,6 +104,8 @@ export interface FaqSectionProps extends Omit<ComponentProps<"section">, "title"
   searchPlaceholder?: string;
   /** A card at the end for questions the list doesn't answer. Leave it out to hide it. */
   contact?: FaqSectionContact;
+  /** Replaces the words the section writes itself, e.g. `{ general: "Allgemein" }`. */
+  labels?: Partial<FaqSectionLabels>;
   className?: string;
 }
 ```
@@ -138,6 +140,26 @@ export interface FaqSectionContact {
   href?: string;
   /** Called when the card is pressed, e.g. to open a chat. */
   onClick?: () => void;
+}
+
+/** Every word the section writes itself, for translation. */
+export interface FaqSectionLabels {
+  /** The topic of a question without a `category`: "General". */
+  general: string;
+  /** Names the topic rail in the columns variant: "Question topics". */
+  topics: string;
+  /** Names the search field: "Search questions". */
+  search: string;
+  /** The count while searching: "3 answers". */
+  answers: (count: number) => string;
+  /** The count otherwise: "12 questions". */
+  questions: (count: number) => string;
+  /** When nothing matches: "No answers mention “{query}”". */
+  noAnswers: string;
+  /** Under it: "Try another word, or ask us directly.". */
+  noAnswersHint: string;
+  /** Empties the search: "Clear search". */
+  clearSearch: string;
 }
 ```
 

@@ -31,7 +31,7 @@ import {
 import { AnimatePresence, animate, motion, useMotionValue, useSpring, useTransform, useVelocity, type MotionStyle, type MotionValue } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
-import { clamp, decimalsOf, isFocusVisible, rubberBand } from "../../../../core/controls.js";
+import { clamp, decimalsOf, fillLabel, isFocusVisible, rubberBand } from "../../../../core/controls.js";
 import { RollingDigits, physicalSpring, releaseVelocity } from "../../../../core/sliders.js";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { FormValue, useFormReset } from "../../../../core/form-fields.js";
@@ -114,7 +114,28 @@ export interface SliderProps<T extends SliderValue = number> extends Omit<Compon
   disabled?: boolean;
   /** Names the slider when there is no visible label, e.g. "Volume". */
   "aria-label"?: string;
+  /** The words it writes itself, to translate them, e.g. `{ minimum: "{name}, Minimum" }`. `thumbLabels` wins. */
+  labels?: Partial<SliderLabels>;
 }
+
+/** Every word Slider writes itself. */
+export interface SliderLabels {
+  /** Names a one-thumb slider with no label or `aria-label`: "Value". */
+  value: string;
+  /** Names a range with no label or `aria-label`, before the thumbs' names are made from it: "Range". */
+  range: string;
+  /** Names a range's low thumb; `{name}` is the slider's: "{name}, minimum". */
+  minimum: string;
+  /** Names a range's high thumb: "{name}, maximum". */
+  maximum: string;
+}
+
+const DEFAULT_LABELS: SliderLabels = {
+  value: "Value",
+  range: "Range",
+  minimum: "{name}, minimum",
+  maximum: "{name}, maximum",
+};
 
 type Drag = { pointer: number; index: number | null; grab: number; x: number; raw: number; samples: { t: number; p: number }[]; detent: number | null; touch: boolean };
 
@@ -301,10 +322,12 @@ export function Slider<T extends SliderValue = number>({
   locale = "en-US",
   disabled = false,
   "aria-label": ariaLabel,
+  labels,
   className = "",
   ref,
   ...rest
 }: SliderProps<T>): ReactNode {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const labelId = useId();
   const step = stepProp > 0 ? stepProp : 1;
@@ -668,8 +691,8 @@ export function Slider<T extends SliderValue = number>({
   const ticks = markList.filter((m) => m.value > min && m.value < max);
   const labelled = markList.filter((m) => m.label);
   const inRange = (mark: number) => (isRange ? mark >= values[0]! && mark <= values[1]! : mark <= values[0]!);
-  const base = typeof label === "string" ? label : (ariaLabel ?? "Range");
-  const names = thumbLabels ?? [`${base}, minimum`, `${base}, maximum`];
+  const base = typeof label === "string" ? label : (ariaLabel ?? t.range);
+  const names = thumbLabels ?? [fillLabel(t.minimum, { name: base }), fillLabel(t.maximum, { name: base })];
   const bars = counts.map((count, i) => (
     <span key={i} className="min-w-0 flex-1 rounded-t-micro rounded-b-[1px]" style={{ height: `${count ? Math.max(4, Math.round((count / tallest) * 1000) / 10) : 0}%` }} />
   ));
@@ -686,7 +709,7 @@ export function Slider<T extends SliderValue = number>({
     };
   };
   const ariaFor = (index: number): SliderAria => {
-    const thumbName = isRange ? names[index] : label ? undefined : (ariaLabel ?? "Value");
+    const thumbName = isRange ? names[index] : label ? undefined : (ariaLabel ?? t.value);
     return {
       role: "slider",
       "data-index": index,
@@ -773,7 +796,7 @@ export function Slider<T extends SliderValue = number>({
       )}
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center">
         {start && (
-          <motion.div className="col-start-1 row-start-1 mr-3 flex text-ink-muted [&_svg]:size-4" style={stretchy ? { x: startShift } : undefined}>
+          <motion.div className="col-start-1 row-start-1 me-3 flex text-ink-muted [&_svg]:size-4" style={stretchy ? { x: startShift } : undefined}>
             {start}
           </motion.div>
         )}
@@ -930,7 +953,7 @@ export function Slider<T extends SliderValue = number>({
           )}
         </div>
         {end && (
-          <motion.div className="col-start-3 row-start-1 ml-3 flex text-ink-muted [&_svg]:size-4" style={stretchy ? { x: endShift } : undefined}>
+          <motion.div className="col-start-3 row-start-1 ms-3 flex text-ink-muted [&_svg]:size-4" style={stretchy ? { x: endShift } : undefined}>
             {end}
           </motion.div>
         )}

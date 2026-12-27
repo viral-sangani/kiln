@@ -87,6 +87,20 @@ export interface RulerSliderProps extends Omit<ComponentProps<"div">, "defaultVa
   disabled?: boolean;
   /** Names the ruler when there is no visible label, e.g. "Height". */
   "aria-label"?: string;
+  /** The words it writes itself, to translate them, e.g. `{ value: "Wert" }`. */
+  labels?: Partial<RulerSliderLabels>;
+}
+```
+
+### Types
+
+```ts
+/** Every word Ruler slider writes itself. */
+export interface RulerSliderLabels {
+  /** Names the ruler with no label or `aria-label`: "Value". */
+  value: string;
+  /** The value read out with a `unit`: "{value} {unit}". */
+  withUnit: string;
 }
 ```
 

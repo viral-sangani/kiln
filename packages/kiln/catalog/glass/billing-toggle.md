@@ -122,6 +122,8 @@ export interface BillingTogglePriceProps extends Omit<ComponentProps<"span">, "c
   was?: number;
   /** Reads the new price out once it lands, in a polite live region. */
   announce?: boolean;
+  /** The words it writes itself, to translate them, e.g. `{ price: "Preis", was: "Früher {price}" }`. */
+  labels?: Partial<BillingTogglePriceLabels>;
 }
 ```
 
@@ -140,6 +142,16 @@ export interface BillingToggleOption {
 }
 
 export type BillingToggleSize = "md" | "lg";
+
+/** Every word Billing toggle price writes itself. */
+export interface BillingTogglePriceLabels {
+  /** Names the price for screen readers without a `period`: "Price". */
+  price: string;
+  /** Names the price with a `period`: "Price {period}". */
+  pricePer: string;
+  /** Reads the struck-through earlier price; `{price}` is the amount: "Was {price}". */
+  was: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/choice/billing-toggle. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/billing-toggle.tsx`.

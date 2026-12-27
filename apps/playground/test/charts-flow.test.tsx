@@ -432,3 +432,27 @@ describe("Seat map", () => {
     expect(within(screen.getByRole("list", { name: "Passengers" })).queryAllByRole("button")).toHaveLength(0);
   });
 });
+
+describe("Flow charts' own words come from labels", () => {
+  it("Composition chart: the legend's heading and group, and the tooltip for a period with missing data", () => {
+    const series = [
+      { name: "Web", values: [1, 3, 1] },
+      { name: "Laden", values: [1, null, 3] },
+    ];
+    const labels = { latest: "Zuletzt · {category}", parts: "{name}: Anteile", noComplete: "Für diesen Zeitraum fehlen Daten" };
+    const { container, rerender } = still(<CompositionChart label="Mix" categories={["Jan", "Feb", "Mär"]} series={series} labels={labels} />);
+    expect(screen.getByRole("group", { name: "Mix: Anteile" })).toBeTruthy();
+    expect(container.textContent).toContain("Zuletzt · Mär");
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <CompositionChart label="Mix" categories={["Jan", "Feb", "Mär"]} series={series} active={1} labels={labels} />
+      </MotionConfig>,
+    );
+    expect(container.textContent).toContain("Für diesen Zeitraum fehlen Daten");
+  });
+
+  it("Status bar: the legend's name", () => {
+    still(<StatusBar label="API" data={[{ label: "7. Dez.", status: "operational" }]} labels={{ statuses: "{name}: Zustände" }} />);
+    expect(screen.getByRole("list", { name: "API: Zustände" })).toBeTruthy();
+  });
+});

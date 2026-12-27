@@ -34,7 +34,19 @@ export interface SlideToConfirmProps extends Omit<ComponentProps<"div">, "childr
   onCompletedChange?: (completed: boolean) => void;
   /** Dims it and stops the handle. */
   disabled?: boolean;
+  /** The words it writes itself, to translate them, e.g. `{ hint: "Zum Ende ziehen oder Enter drücken." }`. */
+  labels?: Partial<SlideToConfirmLabels>;
 }
+
+/** Every word Slide to confirm writes itself. */
+export interface SlideToConfirmLabels {
+  /** Read after the handle's name, to say how to use it: "Drag to the end, or press Enter, to confirm." */
+  hint: string;
+}
+
+const DEFAULT_LABELS: SlideToConfirmLabels = {
+  hint: "Drag to the end, or press Enter, to confirm.",
+};
 
 /** The handle's chevron bends into a check as it travels. */
 const PATHS = ["M 8 5 L 15 12 L 8 19", "M 7 8 L 12 14 L 17 10", "M 5 12 L 10 17 L 19 7"];
@@ -54,10 +66,12 @@ export function SlideToConfirm({
   defaultCompleted = false,
   onCompletedChange,
   disabled = false,
+  labels,
   className = "",
   ref,
   ...rest
 }: SlideToConfirmProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const hintId = useId();
   const track = useRef<HTMLDivElement>(null);
@@ -155,7 +169,7 @@ export function SlideToConfirm({
         </svg>
       </motion.button>
       <span id={hintId} className="sr-only">
-        Drag to the end, or press Enter, to confirm.
+        {t.hint}
       </span>
       <span className="sr-only" role="status">
         {done ? completeLabel : ""}

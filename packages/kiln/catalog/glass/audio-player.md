@@ -135,7 +135,7 @@ export interface AudioPlayerProps extends Omit<ComponentProps<"div">, "children"
   /** Card: adds the transcript row at the bottom. */
   onTranscript?: () => void;
   /** Every word the player writes; `{time}`, `{total}`, `{speed}` and `{seconds}` are filled in. */
-  labels?: Partial<typeof audioPlayerLabels>;
+  labels?: Partial<AudioPlayerLabels>;
   disabled?: boolean;
   /** Play, pause, toggle and seek from your own code, e.g. `const player = useRef<AudioPlayerActions>(null)`. */
   actionsRef?: Ref<AudioPlayerActions>;
@@ -148,7 +148,7 @@ export interface AudioPlayerProps extends Omit<ComponentProps<"div">, "children"
 
 ```ts
 /** The player's own words, in English. */
-const audioPlayerLabels // 16 keys
+const audioPlayerLabels: AudioPlayerLabels // 18 keys
 ```
 
 ### Types
@@ -162,6 +162,46 @@ export interface AudioPlayerActions {
   toggle: () => void;
   /** Jumps to a time in seconds (it eases there while paused). */
   seek: (seconds: number) => void;
+}
+
+/** Every word AudioPlayer writes itself. `{time}`, `{total}`, `{speed}` and `{seconds}` are filled in. */
+export interface AudioPlayerLabels {
+  /** "Play" */
+  play: string;
+  /** "Pause" */
+  pause: string;
+  /** "Retry loading the audio": the retry button's name. */
+  retry: string;
+  /** "Retry": the retry button's text. */
+  retryButton: string;
+  /** "Seek": the waveform slider's name. */
+  seek: string;
+  /** "{time} of {total}": the slider's spoken value. */
+  position: string;
+  /** "Playback speed {speed}×" */
+  speed: string;
+  /** "Speed {speed}×": announced when the speed changes. */
+  speedChanged: string;
+  /** "Back {seconds} seconds" */
+  back: string;
+  /** "Forward {seconds} seconds" */
+  forward: string;
+  /** "View transcript" */
+  transcript: string;
+  /** "Playing": announced. */
+  playing: string;
+  /** "Paused": announced. */
+  paused: string;
+  /** "Finished": announced. */
+  finished: string;
+  /** "Loading audio" */
+  loading: string;
+  /** "Couldn’t load audio" */
+  failed: string;
+  /** "Audio player": the player's name when it has no `aria-label` and its title is not text. */
+  player: string;
+  /** "Recording length {time}": the transcript row's description. */
+  length: string;
 }
 ```
 

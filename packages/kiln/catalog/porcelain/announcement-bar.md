@@ -115,20 +115,7 @@ export interface AnnouncementBarProps extends NativeSection {
 function announcementBarClearDismissal(storageKey: string): void
 
 /** Every word the bar writes itself. `{position}` and `{total}` are filled in. */
-const announcementBarLabels = {
-  /** The region's name, unless `label` says. */
-  region: "Announcements",
-  slide: "{position} of {total}",
-  previous: "Previous announcement",
-  next: "Next announcement",
-  pause: "Pause announcements",
-  resume: "Resume announcements",
-  dismiss: "Dismiss",
-  /** A countdown's name when it has no label. */
-  timeLeft: "Time left",
-  /** What a countdown says once it reaches zero. */
-  ended: "Ended",
-}
+const announcementBarLabels // 12 keys
 ```
 
 ### Types

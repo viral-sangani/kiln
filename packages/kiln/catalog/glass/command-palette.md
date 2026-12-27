@@ -165,6 +165,23 @@ export interface CommandPaletteLabels {
   searchIn: (page: string) => string;
   /** Read out as the matches change, e.g. (n) => `${n} results`. */
   results: (count: number) => string;
+  /** The heading when nothing matches the search; `{message}` is `emptyMessage`: "{message} for “{query}”". */
+  noMatchesFor: string;
+  /** Under that heading: "Try a different word, or clear the search." */
+  tryAgain: string;
+  /** The close button's key hint, where there is a keyboard: "Esc". */
+  escape: string;
+  // The key hints along the bottom
+  /** After the arrow keys: "to move". */
+  hintMove: string;
+  /** After Return: "to choose". */
+  hintChoose: string;
+  /** After Backspace, inside a page: "to go back". */
+  hintBack: string;
+  /** The Escape key: "esc". */
+  hintEscape: string;
+  /** After Escape: "to close". */
+  hintClose: string;
 }
 ```
 

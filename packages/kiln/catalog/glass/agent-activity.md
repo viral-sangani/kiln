@@ -101,6 +101,8 @@ export interface AgentActivityProps extends Omit<ComponentProps<"div">, "childre
   statusLabels?: Partial<Record<AgentActivityStepStatus, string>>;
   /** What a running step of each kind is doing, for the header, e.g. `{ searching: "Looking up" }`. English by default. */
   kindLabels?: Partial<Record<AgentActivityKind, string>>;
+  /** The other words it writes itself, to translate them, e.g. `{ working: "Arbeitet…" }`. English by default. */
+  labels?: Partial<AgentActivityLabels>;
 }
 ```
 
@@ -134,6 +136,24 @@ export interface AgentActivityStep {
   detail?: ReactNode;
   /** A 16 px icon in place of the kind's. */
   icon?: ReactNode;
+}
+
+/** The words Agent activity writes itself, besides `statusLabels` and `kindLabels`. */
+export interface AgentActivityLabels {
+  /** The header once done, without `summary`; gets the time, the steps and how many failed: "Worked for 42s · 6 steps · 1 failed". */
+  workedFor: (duration: string, steps: number, failed: number) => string;
+  /** The header while a step runs; gets what it is doing and on what: "Reading src/app.ts…". */
+  doing: (action: string, target?: string) => string;
+  /** The header while working with no step running: "Working…". */
+  working: string;
+  /** Announced when a step finishes; `{status}` is its status word, `{step}` its label: "{status}: {step}". */
+  stepFinished: string;
+  /** Read after a step's added lines: "{count} added". */
+  added: string;
+  /** Read after a step's removed lines: "{count} removed". */
+  removed: string;
+  /** Writes a time in ms, as in the header and next to each step: "4.2s", "1m 20s". */
+  duration: (ms: number) => string;
 }
 ```
 

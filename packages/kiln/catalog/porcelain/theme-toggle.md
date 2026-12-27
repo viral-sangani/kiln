@@ -114,6 +114,8 @@ export interface ThemeToggleProps {
   "aria-labelledby"?: string;
   /** Ties the group to a note, such as a settings row's hint. */
   "aria-describedby"?: string;
+  /** The other words it writes itself, to translate them, e.g. `{ theme: "Design", darkMode: "{dark}-Modus" }`. */
+  labels?: Partial<ThemeToggleLabels>;
 }
 ```
 
@@ -126,6 +128,14 @@ export type ThemeMode = "light" | "dark";
 export type ThemeToggleTransition = ThemeTransitionEffect;
 
 export type ThemeToggleVariant = "segmented" | "button";
+
+/** The words Theme toggle writes itself, besides `lightLabel` and `darkLabel`. */
+export interface ThemeToggleLabels {
+  /** Names the group with no `aria-label`: "Theme". */
+  theme: string;
+  /** Names the button with variant="button" and no `aria-label`; `{dark}` is `darkLabel`: "{dark} mode". */
+  darkMode: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/choice/theme-toggle. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/theme-toggle.tsx`.

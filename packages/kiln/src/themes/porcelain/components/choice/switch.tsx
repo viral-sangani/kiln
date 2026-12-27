@@ -38,7 +38,19 @@ export interface SwitchProps extends Omit<ComponentProps<"button">, "type" | "ro
   required?: boolean;
   /** Class for the row that holds the switch and its text. */
   className?: string;
+  /** The words it writes itself, to translate them, e.g. `{ toggle: "Umschalten" }`. */
+  labels?: Partial<SwitchLabels>;
 }
+
+/** Every word Switch writes itself. */
+export interface SwitchLabels {
+  /** Names a switch with no `label`: "Toggle". */
+  toggle: string;
+}
+
+const DEFAULT_LABELS: SwitchLabels = {
+  toggle: "Toggle",
+};
 
 const spring = springs.snap;
 
@@ -60,8 +72,10 @@ export function Switch({
   disabled,
   onClick,
   "aria-describedby": describedBy,
+  labels,
   ...rest
 }: SwitchProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const autoId = useId();
   const switchId = id ?? autoId;
   const descId = `${switchId}-description`;
@@ -83,7 +97,7 @@ export function Switch({
         role="switch"
         aria-checked={on}
         // A fallback name when no label, aria-label or aria-labelledby is given (rest overrides it).
-        aria-label={label ? undefined : "Toggle"}
+        aria-label={label ? undefined : t.toggle}
         aria-describedby={[describedBy, description ? descId : undefined].filter(Boolean).join(" ") || undefined}
         disabled={disabled}
         onClick={(e) => {

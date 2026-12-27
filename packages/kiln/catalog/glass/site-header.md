@@ -111,10 +111,6 @@ export default function SiteHeaderDemo() {
 
 ### SiteHeader
 
-A website header in three layouts. It sticks to the top and turns solid once the page scrolls, marks the current
-section with an indicator that glides between links, opens mega menu panels whose content slides in from the side
-you moved toward, and folds into a menu sheet when its own width is narrow.
-
 `SiteHeader(props: SiteHeaderProps)`. Defaults: `variant = "mega"`, `sticky = true`, `scrollThreshold = 8`, `navLabel = "Main"`, `className = ""`.
 
 ```ts
@@ -145,6 +141,8 @@ export interface SiteHeaderProps extends Omit<ComponentProps<"header">, "childre
   scrollThreshold?: number;
   /** Names the navigation landmark (default "Main"). */
   navLabel?: string;
+  /** Replaces the words the header writes itself, e.g. `{ openMenu: "Menü öffnen" }`. */
+  labels?: Partial<SiteHeaderLabels>;
 }
 ```
 
@@ -211,6 +209,14 @@ export interface SiteHeaderDestination {
   href?: string;
   /** The top-level item it belongs to, e.g. "product". Missing for the brand and the actions. */
   section?: string;
+}
+
+/** Every word the header writes itself, for translation. */
+export interface SiteHeaderLabels {
+  /** Names the menu button while the sheet is closed: "Open menu". */
+  openMenu: string;
+  /** Names it while the sheet is open: "Close menu". */
+  closeMenu: string;
 }
 ```
 

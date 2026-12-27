@@ -16,6 +16,7 @@ import type { AnimationPlaybackControls, MotionValue, TargetAndTransition, Trans
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 /** One pane of a ResizablePanels group. It only carries configuration; the group renders it. */
 export interface ResizablePanelProps {
@@ -48,7 +49,21 @@ export interface ResizablePanelsProps {
   onLayoutChange?: (sizes: number[]) => void;
   /** Classes for the group, e.g. a height: the group needs a definite height. */
   className?: string;
+  /** The locale the dividers' percents are read in, e.g. "de-DE". Default "en-US", so a page built on a server matches. */
+  locale?: string;
+  /** The words it writes itself, to translate them, e.g. `{ hidden: "{panel} ausgeblendet, Enter zeigt es" }`. */
+  labels?: Partial<ResizablePanelsLabels>;
 }
+
+/** Every word Resizable panels writes itself. */
+export interface ResizablePanelsLabels {
+  /** A divider's value while a pane beside it is hidden; `{panel}` is that pane's label: "{panel} hidden, press Enter to show". */
+  hidden: string;
+}
+
+const DEFAULT_LABELS: ResizablePanelsLabels = {
+  hidden: "{panel} hidden, press Enter to show",
+};
 
 type Mode = "open" | "before" | "after";
 type Drag = {
@@ -112,7 +127,8 @@ export function ResizablePanel({ children }: ResizablePanelProps) {
  * Each divider is a focusable separator: arrows resize (Shift for bigger steps), Home and End jump to the limits, Enter
  * hides or restores a collapsible pane, Escape during a drag puts it back, and a double-click resets the layout.
  */
-export function ResizablePanels({ label, children, onLayoutChange, className = "" }: ResizablePanelsProps) {
+export function ResizablePanels({ label, children, onLayoutChange, className = "", locale = "en-US", labels }: ResizablePanelsProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const configs = Children.toArray(children)
     .filter((child): child is ReactElement<ResizablePanelProps> => isValidElement(child))
     .map((child) => child.props);
@@ -452,6 +468,8 @@ export function ResizablePanels({ label, children, onLayoutChange, className = "
               onPointerCancel={(event) => finish(event, true)}
               onKeyDown={(event) => onKeyDown(index - 1, event)}
               onDoubleClick={reset}
+              words={t}
+              locale={locale}
             />
           )}
           <Pane
@@ -535,10 +553,12 @@ interface HandleProps {
   onPointerCancel: (event: ReactPointerEvent<HTMLDivElement>) => void;
   onKeyDown: (event: ReactKeyboardEvent<HTMLDivElement>) => void;
   onDoubleClick: () => void;
+  words: ResizablePanelsLabels;
+  locale: string;
 }
 
 /** A one pixel divider with a wide grab area. It shows a grip while hovered, focused or dragged, and a restore tab once a neighbouring pane is hidden. */
-function Handle({ beforeId, before, after, share, available, limits, mode, active, reduced, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onKeyDown, onDoubleClick }: HandleProps) {
+function Handle({ beforeId, before, after, share, available, limits, mode, active, reduced, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onKeyDown, onDoubleClick, words, locale }: HandleProps) {
   const now = Math.round(share);
   const min = limits && available ? Math.round((limits.lo / available) * 100) : 0;
   const max = limits && available ? Math.round((limits.hi / available) * 100) : 100;
@@ -553,7 +573,7 @@ function Handle({ beforeId, before, after, share, available, limits, mode, activ
       aria-valuenow={now}
       aria-valuemin={Math.min(min, now)}
       aria-valuemax={Math.max(max, now)}
-      aria-valuetext={hidden ? `${hidden} hidden, press Enter to show` : `${now}%`}
+      aria-valuetext={hidden ? fillLabel(words.hidden, { panel: hidden }) : (now / 100).toLocaleString(locale, { style: "percent", maximumFractionDigits: 0 })}
       data-collapsed={mode === "open" ? undefined : mode}
       data-active={active || undefined}
       onPointerDown={onPointerDown}

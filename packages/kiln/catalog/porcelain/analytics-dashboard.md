@@ -391,6 +391,8 @@ export interface AnalyticsDashboardFilter<T> {
 
 /** Every word the dashboard writes itself, for translation. */
 export interface AnalyticsDashboardLabels {
+  /** Names the sidebar for assistive tech: "Main". */
+  sidebar: string;
   /** Names the list of metrics. */
   metrics: string;
   /** Names the range control. */

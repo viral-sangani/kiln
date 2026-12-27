@@ -65,7 +65,7 @@ export default function AppearanceSettingsDemo() {
 
 ### AppearanceSettings
 
-`AppearanceSettings(props: AppearanceSettingsProps)`. Defaults: `title = "Appearance"`, `headingLevel = 2`, `swatches = []`, `toggles = []`, `maxLogoBytes = 2 * 1024 * 1024`, `className = ""`.
+`AppearanceSettings(props: AppearanceSettingsProps)`. Defaults: `title = "Appearance"`, `headingLevel = 2`, `swatches = []`, `toggles = []`, `maxLogoBytes = 2 * 1024 * 1024`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface AppearanceSettingsProps extends Omit<ComponentProps<"section">, "action" | "defaultValue" | "onReset" | "title" | "value"> {
@@ -98,6 +98,10 @@ export interface AppearanceSettingsProps extends Omit<ComponentProps<"section">,
   onLogoSelect?: (file: File) => string | Promise<string>;
   /** The largest logo file accepted, in bytes (default 2 MB). */
   maxLogoBytes?: number;
+  /** BCP 47 locale for the file size it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** The words it writes itself, e.g. `{ save: "Änderungen speichern", reset: "Zurücksetzen" }`. See `AppearanceSettingsLabels`. */
+  labels?: Partial<AppearanceSettingsLabels>;
 }
 ```
 
@@ -134,6 +138,85 @@ export interface AppearanceToggle {
   label: string;
   /** e.g. "Let the page show through the desktop sidebar." */
   description?: ReactNode;
+}
+
+/** Every word Appearance settings writes itself, for translation. */
+export interface AppearanceSettingsLabels {
+  // Header and footer
+  /** The badge beside the heading while there are edits: "Unsaved changes". */
+  unsavedBadge: string;
+  /** The footer's line while there are edits: "You have unsaved changes". */
+  unsaved: string;
+  /** The footer's line after a save: "Changes saved". */
+  changesSaved: string;
+  /** "Reset". */
+  reset: string;
+  /** "Save changes". */
+  save: string;
+  /** Shown on the save button just after a save: "Saved". */
+  saved: string;
+  /** When `onSave` rejects without a message: "Your changes weren't saved. Try again.". */
+  saveFailed: string;
+  // Logo
+  /** "Company logo". */
+  logoTitle: string;
+  /** "Shown in the sidebar and on emails. PNG, JPG, SVG or WebP.". */
+  logoDescription: string;
+  /** The logo image's alt text: "Current logo". */
+  currentLogo: string;
+  /** While a file is dragged over: "Drop to upload". */
+  dropToUpload: string;
+  /** With a logo: "Replace your logo". */
+  replaceLogo: string;
+  /** Without one: "Drop a logo here". */
+  dropLogo: string;
+  /** Under it; `{size}` is the largest file in MB: "Square works best, at least 128 px. Up to {size} MB.". */
+  logoHint: string;
+  /** "Remove". */
+  remove: string;
+  /** The upload button with a logo: "Replace". */
+  replace: string;
+  /** The upload button without one: "Upload logo". */
+  uploadLogo: string;
+  /** The file is not an image: "Choose an image file: PNG, JPG, SVG or WebP.". */
+  notImage: string;
+  /** The file is too big: "Choose an image under {size} MB.". */
+  tooLarge: string;
+  /** When `onLogoSelect` rejects without a message: "That upload didn't work. Try again.". */
+  uploadFailed: string;
+  // Brand colour
+  /** "Brand colour". */
+  brandTitle: string;
+  /** "Tints the sidebar mark, links and buttons in emails.". */
+  brandDescription: string;
+  /** The hex field's label: "Custom colour". */
+  customColour: string;
+  /** The hex field's error: "Use six hex digits, like 2C68F6.". */
+  hexInvalid: string;
+  // Theme and density
+  /** The heading, and the cards' name: "Interface theme". */
+  themeTitle: string;
+  /** "Light, Dark, or whatever each person's system uses.". */
+  themeDescription: string;
+  /** "Light". */
+  light: string;
+  /** "Dark". */
+  dark: string;
+  /** "System". */
+  system: string;
+  /** The heading, and the cards' name: "Table density". */
+  densityTitle: string;
+  /** "How much room each table row gets.". */
+  densityDescription: string;
+  /** "Comfortable". */
+  comfortable: string;
+  /** "Compact". */
+  compact: string;
+  // Layout
+  /** "Layout". */
+  layoutTitle: string;
+  /** "Small changes to how the app is laid out.". */
+  layoutDescription: string;
 }
 ```
 

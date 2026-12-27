@@ -164,6 +164,8 @@ export interface MasonryProps<T> extends NativeDiv {
   animateItems?: boolean;
   /** Names the feed, e.g. "Inspiration board". */
   label?: string;
+  /** Every word the feed writes itself, e.g. `{ retry: "Réessayer", loadingMore: "Chargement" }`. */
+  labels?: Partial<MasonryLabels>;
   /** The scrolling <div>. Give it a height, e.g. `className="h-[32rem]"`, to scroll inside it; without one the page scrolls. */
   ref?: Ref<HTMLDivElement>;
 }
@@ -173,6 +175,20 @@ export interface MasonryProps<T> extends NativeDiv {
 
 ```ts
 export type MasonryKey = string | number;
+
+/** Every word Masonry writes itself. */
+export interface MasonryLabels {
+  /** "Nothing here yet": the empty state's title. */
+  emptyTitle: string;
+  /** "New cards will show up here as they're added.": the empty state's description. */
+  emptyDescription: string;
+  /** "Couldn't load more": the error note, also announced. */
+  loadFailed: string;
+  /** "Try again": the error note's button. */
+  retry: string;
+  /** "Loading more": announced while a page loads. */
+  loadingMore: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/data-display/masonry. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/masonry.tsx`.

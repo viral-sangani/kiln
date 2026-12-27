@@ -134,6 +134,8 @@ export interface SignInProps extends Omit<ComponentProps<"section">, "title" | "
   footer?: ReactNode;
   /** The submit button's label (default "Sign in"). */
   submitLabel?: string;
+  /** The words it writes itself, e.g. `{ email: "E-Mail", forgotPassword: "Passwort vergessen?" }`. See `SignInLabels`. */
+  labels?: Partial<SignInLabels>;
   /** Classes for the outer section. */
   className?: string;
 }
@@ -159,6 +161,41 @@ export interface SignInValues {
 }
 
 export type SignInLayout = "card" | "split";
+
+/** Every word Sign in writes itself, for translation. The sign-in blocks share these keys. */
+export interface SignInLabels {
+  // Fields
+  /** The email field's label: "Email". */
+  email: string;
+  /** The email field's placeholder: "name@company.com". */
+  emailPlaceholder: string;
+  /** The password field's label: "Password". */
+  password: string;
+  /** The password field's placeholder: "Your password". */
+  passwordPlaceholder: string;
+  /** The box under the password: "Remember me". */
+  rememberMe: string;
+  /** The reset link: "Forgot password?". */
+  forgotPassword: string;
+  // Messages
+  /** The email field is empty: "Enter your email address.". */
+  emailRequired: string;
+  /** The email field doesn't hold an address: "Enter a valid email address, like name@example.com.". */
+  emailInvalid: string;
+  /** The password field is empty: "Enter your password.". */
+  passwordRequired: string;
+  /** The form error when `onSubmit` rejects without a message: "Something went wrong. Try again.". */
+  unknownError: string;
+  /** Announced while the form is sent: "Signing in…". */
+  signingIn: string;
+  // Providers
+  /** The line above the providers: "Or sign in with". */
+  orSignInWith: string;
+  /** A provider button's name; `{provider}` is its name: "Continue with {provider}". */
+  continueWith: string;
+  /** The password field's own words: its eye button, "Show password". */
+  passwordInput: Partial<PasswordInputLabels>;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/blocks/sign-in. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/sign-in.tsx`.

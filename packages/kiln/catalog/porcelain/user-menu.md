@@ -104,9 +104,9 @@ export interface UserMenuProps extends Omit<ComponentProps<"button">, "children"
 ```ts
 /** Statuses in menu order, with the Avatar dot each one shows. */
 const USER_MENU_STATUSES: { value: UserMenuStatus; label: string; dot: AvatarStatus }[] = [
-  { value: "available", label: "Available", dot: "online" },
-  { value: "busy", label: "Busy", dot: "busy" },
-  { value: "away", label: "Away", dot: "away" },
+  { value: "available", label: DEFAULT_STATUS_LABELS.available, dot: "online" },
+  { value: "busy", label: DEFAULT_STATUS_LABELS.busy, dot: "busy" },
+  { value: "away", label: DEFAULT_STATUS_LABELS.away, dot: "away" },
 ]
 ```
 

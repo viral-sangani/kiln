@@ -274,7 +274,7 @@ export default function WeekDashboardDemo() {
 
 ### WeekDashboard
 
-`WeekDashboard(props: WeekDashboardProps)`. Defaults: `goal = 80`, `activity = []`, `live = false`, `defaultTab = "overview"`, `asideLabel = "Details"`, `title = "My week"`, `headingLevel = 2`, `className = ""`.
+`WeekDashboard(props: WeekDashboardProps)`. Defaults: `goal = 80`, `activity = []`, `live = false`, `defaultTab = "overview"`, `asideLabel = "Details"`, `title = "My week"`, `headingLevel = 2`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface WeekDashboardProps extends Omit<ComponentProps<"section">, "title" | "children" | "defaultValue"> {
@@ -321,6 +321,10 @@ export interface WeekDashboardProps extends Omit<ComponentProps<"section">, "tit
   action?: ReactNode;
   /** Heading level for the title; the cards and lists are one level below (default 2). */
   headingLevel?: HeadingLevel;
+  /** BCP 47 locale for the dates and numbers it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** The words it writes itself, e.g. `{ overview: "Übersicht", live: "Live" }`. Pass `statuses` and `kinds` whole. */
+  labels?: Partial<WeekDashboardLabels>;
   className?: string;
 }
 ```
@@ -417,6 +421,158 @@ export interface WeekDashboardActivity {
   mention?: boolean;
   /** Not read yet: a dot marks it until it is opened or marked read. */
   unread?: boolean;
+}
+
+/** Every word Week dashboard writes itself, for translation. Dates come in already formatted. */
+export interface WeekDashboardLabels {
+  /** The workflow status names, e.g. `{ backlog: "Backlog", todo: "Todo", "in-progress": "In progress", ... }`. */
+  statuses: Record<WorkflowStatus, string>;
+  /** The activity kinds, e.g. `{ handoff: "Handed off", reply: "Reply", shipped: "Shipped", risk: "At risk" }`. */
+  kinds: Record<WeekDashboardActivityKind, string>;
+
+  // The header and tabs
+  /** Names the tabs, "My week sections". */
+  sections: string;
+  /** The first tab, "Overview". */
+  overview: string;
+  /** The tab of issues on you, "On me". */
+  assigned: string;
+  /** The tab of issues you opened, "Opened by me". */
+  created: string;
+  /** The tab of issues you watch, "Watching". */
+  watching: string;
+  /** The last tab, and the heading of its feed, "Activity". */
+  activity: string;
+  /** The empty On me tab, "Nothing on you right now". */
+  assignedEmpty: string;
+  /** The empty Opened by me tab, "You haven't opened any issues". */
+  createdEmpty: string;
+  /** The empty Watching tab, "You aren't watching anything". */
+  watchingEmpty: string;
+  /** Names the faces in the header, "Also here: {names}". */
+  alsoHere: string;
+  /** The pill for a page that updates live, "Live". */
+  live: string;
+  /** Names the button that opens the side column, e.g. (aside) => `Show ${aside.toLowerCase()}`, with `asideLabel`. */
+  showAside: (aside: string) => string;
+
+  // Sprint hours
+  /** The card's heading, "Sprint hours". */
+  sprintHours: string;
+  /** The sprint menu's heading, "Sprint". */
+  sprint: string;
+  /** Names the sprint menu's button, "Sprint: {sprint}". */
+  sprintButton: string;
+  /** A number of hours, "{hours}h". */
+  hoursShort: string;
+  /** After the hours spent, "spent of {total}", with the total in `hoursShort`. */
+  spentOf: string;
+  /** The line under the figure, e.g. (booked, open) => `${booked}h booked · ${open}h still open`. */
+  sprintSummary: (booked: number, open: number) => string;
+  /** The line for a day you point at, after its date, e.g. (spent, booked, dayHours) => `4h spent, 2h booked of 24h`. */
+  dayDetail: (spent: number, booked: number, dayHours: number) => string;
+  /** Names the chart, "{name}: {days}", with the days in `chartDay` joined by "; ". */
+  chart: string;
+  /** One day in the chart's name, e.g. (day, spent, booked) => `${day} ${spent} hours spent, ${booked} booked`. */
+  chartDay: (day: string, spent: number, booked: number) => string;
+  /** Today's column, and the first day heading in Activity, "Today". */
+  today: string;
+  /** Names the chart's key, "Legend". */
+  legend: string;
+  /** The key for hours spent, "Spent". */
+  spent: string;
+  /** The key for hours booked, "Booked". */
+  booked: string;
+  /** The key for hours left, "Open". */
+  open: string;
+
+  // Delivery
+  /** The card's heading, "Delivery". */
+  delivery: string;
+  /** The line under it, "Shipped vs. committed · {figure} at goal", with `deliveryFigure` in ink. */
+  deliverySummary: string;
+  /** How many are at goal, "{count} of {total}". */
+  deliveryFigure: string;
+  /** The project menu's heading, "Project". */
+  project: string;
+  /** Names the project menu's button, "Project: {project}". */
+  projectButton: string;
+  /** Read for a row, e.g. (name, value, change) => `${name}: shipped ${value}% of committed issues, up ${change} points on last sprint`. */
+  deliveryRow: (name: string, value: number, change?: number) => string;
+  /** A change of zero, "±0". */
+  noChange: string;
+  /** The goal line's key, "Goal {goal}". */
+  goal: string;
+  /** What the changes compare with, "vs. last sprint". */
+  versusLast: string;
+
+  // Activity
+  /** The overview's feed heading, "Latest". */
+  latest: string;
+  /** Names a feed's filter, e.g. (feed) => `Show in ${feed.toLowerCase()}`. */
+  showIn: (feed: string) => string;
+  /** The filter's first option, "All". */
+  all: string;
+  /** The filter's option for mentions, "Mentions". */
+  mentions: string;
+  /** The filter's option for replies, "Replies". */
+  replies: string;
+  /** The empty feed, "Quiet so far. Changes to issues you follow land here." */
+  allEmpty: string;
+  /** The empty feed of mentions, "No mentions yet. When someone @mentions you, it lands here." */
+  mentionsEmpty: string;
+  /** The empty feed of replies, "No replies yet. Replies on issues you follow land here." */
+  repliesEmpty: string;
+  /** Opens the Activity tab, "See all". */
+  seeAll: string;
+  /** The day heading for yesterday, and an entry's time from yesterday, "Yesterday". */
+  yesterday: string;
+  /** An entry's time under a minute ago, "Just now". */
+  justNow: string;
+  /** An entry's time under an hour ago, "{count}m ago". */
+  minutesAgo: string;
+  /** An entry's time earlier today, "{count}h ago". */
+  hoursAgo: string;
+  /** Read before an unread entry, "Unread: ". */
+  unread: string;
+  /** Names an entry's menu, "Update actions". */
+  updateActions: string;
+  /** Names the button that opens it, "More for this update". */
+  moreForUpdate: string;
+  /** Opens the entry's issue, "Open {issue}". */
+  openIssue: string;
+  /** "Mark as read". */
+  markRead: string;
+  /** "Mute this thread". */
+  mute: string;
+
+  // Work lists
+  /** Names the status filter, "Filter by status". */
+  filterByStatus: string;
+  /** The empty list under a status filter, e.g. (status) => `Nothing ${status.toLowerCase()} here`. */
+  nothingInStatus: (status: string) => string;
+  /** Its description, "Clear the filter to see the rest." */
+  clearFilterHint: string;
+  /** The empty list's description, "New issues you take on show up here." */
+  newIssuesHint: string;
+  /** Clears the status filter, "Show all". */
+  showAll: string;
+  /** Calls `onNewIssue`, "New issue". */
+  newIssue: string;
+  /** Read after a title, ", {percent} done". */
+  progress: string;
+  /** Read after a title, ", assignee {name}". */
+  assignee: string;
+  /** What the due date is, "Due". */
+  due: string;
+
+  // The Kiln components inside
+  /** The due dates' Date chips, e.g. `{ today: "Heute" }`. */
+  dateChip: Partial<DateChipLabels>;
+  /** The side column's Drawer, e.g. `{ close: "Schließen" }`. */
+  drawer: Partial<DrawerLabels>;
+  /** The faces in the header. */
+  avatarGroup: Partial<typeof avatarGroupLabels>;
 }
 ```
 

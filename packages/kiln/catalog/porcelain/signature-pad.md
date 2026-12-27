@@ -87,6 +87,8 @@ export interface SignaturePadProps extends NativeDiv {
   form?: string;
   /** Stops the form from being sent until it is signed. */
   required?: boolean;
+  /** Every word the pad writes itself, e.g. `{ draw: "Dessiner", type: "Saisir", clear: "Effacer la signature" }`. */
+  labels?: Partial<SignaturePadLabels>;
   /** Classes for the wrapper. */
   className?: string;
 }
@@ -141,6 +143,40 @@ export interface SignaturePadExportOptions {
   font?: string;
   /** Pixels per pad unit for PNG, e.g. 3 for print. Defaults to 2. */
   scale?: number;
+}
+
+/** Every word SignaturePad writes itself. `{label}` is filled in. */
+export interface SignaturePadLabels {
+  /** "Signature: 2 strokes. Draw with a mouse, pen or finger, or use the Type tab.": the drawing surface's name. */
+  pad: (pad: { label: string; strokes: number; canType: boolean }) => string;
+  /** "Draw with a mouse, pen or finger.": under the drawing surface. */
+  drawHint: string;
+  /** "Undo" */
+  undo: string;
+  /** "Redo" */
+  redo: string;
+  /** "Clear signature" */
+  clear: string;
+  /** "How to sign: {label}": the Draw and Type tabs' name. */
+  howToSign: string;
+  /** "Draw": the tab. */
+  draw: string;
+  /** "Type": the tab. */
+  type: string;
+
+  // Announcements
+  /** "Stroke added. 2 in the signature." */
+  strokeAdded: (count: number) => string;
+  /** "Undone" */
+  undone: string;
+  /** "Redone" */
+  redone: string;
+  /** "Signature cleared. Undo brings it back." */
+  cleared: string;
+  /** "Draw your signature": after a switch to Draw. */
+  drawPrompt: string;
+  /** "Type your name to sign": after a switch to Type. */
+  typePrompt: string;
 }
 ```
 

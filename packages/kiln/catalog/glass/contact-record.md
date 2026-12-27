@@ -242,6 +242,8 @@ export interface ContactRecordProps extends Omit<ComponentProps<"section">, "tit
   action?: ReactNode;
   /** The heading level of the name, 2 to 4; panel and card titles go one lower. */
   headingLevel?: HeadingLevel;
+  /** Replaces the words the record writes itself, e.g. `{ create: "New" }`. */
+  labels?: Partial<ContactRecordLabels>;
   className?: string;
 }
 ```
@@ -409,6 +411,273 @@ export interface ContactRecordEdit {
   company: string;
   city: string;
   email: string;
+}
+
+/** Every word the record writes itself, for translation. `{name}` slots are filled in. */
+export interface ContactRecordLabels {
+  // Kinds, statuses, priorities and calls
+  /** "Call". */
+  call: string;
+  /** "Meeting". */
+  meeting: string;
+  /** "Note". */
+  note: string;
+  /** "Follow-up". */
+  followUp: string;
+  /** "To do". */
+  todo: string;
+  /** "In progress". */
+  inProgress: string;
+  /** "Done". */
+  done: string;
+  /** "High". */
+  high: string;
+  /** "Medium". */
+  medium: string;
+  /** "Low". */
+  low: string;
+  /** "Outgoing call". */
+  outgoingCall: string;
+  /** "Incoming call". */
+  incomingCall: string;
+  /** "Missed call". */
+  missedCall: string;
+  // Side panels
+  /** "Contact information". */
+  contactInformation: string;
+  /** "About". */
+  about: string;
+  /** "Company information". */
+  companyInformation: string;
+  /** A panel's grip, "Move {panel}". */
+  movePanel: string;
+  /** Read after the grip's name, "Drag to move, or use the arrow keys: up and down reorder, left and right switch column." */
+  moveHint: string;
+  /** An empty column, "Drop a section here". */
+  dropHere: string;
+  /** Announced after a move to the first column, "{panel} moved to the first column, position {position} of {total}." */
+  movedFirst: string;
+  /** Announced after a move to the last column, "{panel} moved to the last column, position {position} of {total}." */
+  movedLast: string;
+  /** The contact's email row, and the Edit contact field, "Email". */
+  emailField: string;
+  /** "Phone". */
+  phone: string;
+  /** "Address". */
+  address: string;
+  /** "Local time". */
+  localTime: string;
+  /** When the zone is not one the browser knows, "Unknown time zone". */
+  unknownTimeZone: string;
+  /** The bio's and the company's description, "Description". */
+  description: string;
+  /** "Industry". */
+  industry: string;
+  /** "Keywords". */
+  keywords: string;
+  /** "Links". */
+  links: string;
+  /** Unfolds long text, "Show more". */
+  showMore: string;
+  /** Folds it again, "Show less". */
+  showLess: string;
+  /** Shows the hidden keywords, "{count} more". */
+  moreKeywords: string;
+  /** Folds them again, "Show fewer". */
+  showFewer: string;
+  /** "Copy link". */
+  copyLink: string;
+  /** "Copied". */
+  copied: string;
+  /** The company panel's corner link, "Open {name}". */
+  openCompany: string;
+  /** Announced after Copy link, "Link to {name} copied". */
+  linkToCopied: string;
+  /** Announced when Copy link fails, "Couldn’t copy the link." */
+  copyLinkFailed: string;
+  // History
+  /** Names the tabs, "{name}’s history" with the first name. */
+  history: string;
+  /** "Activity". */
+  activity: string;
+  /** "Tasks". */
+  tasks: string;
+  /** "Calls". */
+  calls: string;
+  /** "Deals". */
+  deals: string;
+  /** The Email tab and card, "Email". */
+  email: string;
+  /** The Activity card's total; `n` is `count` formatted, e.g. "3 entries". */
+  entries: (count: number, n: string) => string;
+  /** "Nothing logged yet." */
+  nothingLogged: string;
+  /** A count of tasks, e.g. "4 tasks". */
+  taskCount: (count: number, n: string) => string;
+  /** The Tasks card's total, "{tasks} · {open} open"; `{tasks}` is `taskCount`. */
+  tasksTotal: string;
+  /** "No tasks on this contact yet." */
+  noTasks: string;
+  /** Read before a task's status, "Status: {status}". */
+  statusIs: string;
+  /** Names the status menu, "Status of {task}". */
+  statusOf: string;
+  /** The status menu's button, "Status: {status}. Change the status of {task}". */
+  changeStatus: string;
+  /** The status menu's group, "Status". */
+  status: string;
+  /** Read before a task's priority, "Priority: {priority}". */
+  priorityIs: string;
+  /** The Calls card's total, "{count} min talked". */
+  minutesTalked: string;
+  /** A call's length, "{count} min". */
+  minutes: string;
+  /** "No calls yet." */
+  noCalls: string;
+  /** The Deals card's total, "{value} open". */
+  openValue: string;
+  /** A deal's close date, "closes {date}". */
+  closes: string;
+  /** Names a deal's stage meter, "{deal} stage". */
+  dealStage: string;
+  /** The meter's value, "{stage}, stage {position} of {total}". */
+  stageOf: string;
+  /** "No deals yet." */
+  noDeals: string;
+  /** The Email card's total with unread threads, "{count} unread". */
+  unread: string;
+  /** A count of threads, e.g. "6 threads". */
+  threads: (count: number, n: string) => string;
+  /** An unread thread's subject as read aloud, "{subject}, unread". */
+  unreadSubject: string;
+  /** When you sent the latest message, "You · {when}". */
+  fromYou: string;
+  /** "No email yet." */
+  noEmail: string;
+  // Top bar and actions
+  /** Read after the way back up in a narrow block, "Back to {page}". */
+  backTo: string;
+  /** The Create menu's button, "Create". */
+  create: string;
+  /** The Create menu's group, "Add to this contact". */
+  addToContact: string;
+  /** "Task". */
+  composeTask: string;
+  /** "Call log". */
+  composeCall: string;
+  /** The badge beside an archived contact's name, "Archived". */
+  archivedBadge: string;
+  /** The subline's role and company, "{role} at {company}". */
+  roleAt: string;
+  /** "Email {name}" with the first name. */
+  emailPerson: string;
+  /** The call button's name and tooltip, "Call {name}" with the first name or the number. */
+  callPerson: string;
+  /** "Schedule a meeting". */
+  scheduleMeeting: string;
+  /** The meeting task's title, "Meeting with {name}". */
+  meetingWith: string;
+  /** The button, the dialog's title and its submit button, "Create task". */
+  createTask: string;
+  /** "Add to list". */
+  addToList: string;
+  /** Read after Add to list, e.g. "on 2 lists". */
+  onLists: (count: number, n: string) => string;
+  /** The lists menu's group, "Lists". */
+  lists: string;
+  /** "Added to {list}". */
+  addedTo: string;
+  /** "Removed from {list}". */
+  removedFrom: string;
+  /** "Edit". */
+  edit: string;
+  /** "More actions". */
+  moreActions: string;
+  /** "Copy email". */
+  copyEmail: string;
+  /** "Email copied". */
+  emailCopied: string;
+  /** "Copy link to contact". */
+  copyContactLink: string;
+  /** "Link copied". */
+  linkCopied: string;
+  /** "Couldn’t copy. Select the text and copy it instead." */
+  copyFailed: string;
+  /** "Restore contact". */
+  restoreContact: string;
+  /** "Archive contact". */
+  archiveContact: string;
+  /** "{name} restored". */
+  restored: string;
+  /** "{name} archived". */
+  archived: string;
+  /** "Task added for {name}". */
+  taskAdded: string;
+  /** Announced after logging, "{kind} logged". */
+  logged: string;
+  /** "Contact saved". */
+  contactSaved: string;
+  // Dialogs
+  /** A log dialog's title, given the kind's label, e.g. "Log a call". */
+  logTitle: (label: string, kind: ContactRecordKind) => string;
+  /** "It lands on {name}’s tasks as to do." */
+  taskHint: string;
+  /** "It is added to {name}’s activity, dated now." */
+  logHint: string;
+  /** "Log it". */
+  logIt: string;
+  /** "Cancel". */
+  cancel: string;
+  /** "Save". */
+  save: string;
+  /** "Type of work". */
+  typeOfWork: string;
+  /** "What happened". */
+  whatHappened: string;
+  /** "Title". */
+  titleField: string;
+  /** "What needs doing?" */
+  titlePlaceholder: string;
+  /** "Details". */
+  details: string;
+  /** "Summary". */
+  summary: string;
+  /** "Optional." */
+  optional: string;
+  /** "Ctrl or Cmd+Enter logs it." */
+  logShortcut: string;
+  /** "What was said or decided?" */
+  summaryPlaceholder: string;
+  /** "Priority". */
+  priority: string;
+  /** "Due". */
+  due: string;
+  /** "Give the task a title." */
+  titleError: string;
+  /** "Pick when it is due." */
+  dueError: string;
+  /** "Say what happened." */
+  textError: string;
+  /** "Edit contact". */
+  editContact: string;
+  /** "Changes show on the record straight away." */
+  editHint: string;
+  /** "Name". */
+  name: string;
+  /** "Role". */
+  role: string;
+  /** "Company". */
+  company: string;
+  /** "City". */
+  city: string;
+  /** "Enter a name." */
+  nameError: string;
+  /** "Enter an email like name@company.com." */
+  emailError: string;
+  /** The dialogs' close button, "Close". */
+  close: string;
+  /** The breadcrumbs' button for the folded middle, e.g. "Show 2 more". */
+  moreCrumbs: (count: number) => string;
 }
 ```
 

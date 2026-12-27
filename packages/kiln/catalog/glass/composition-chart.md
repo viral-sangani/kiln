@@ -115,7 +115,7 @@ export interface CompositionChartProps extends Omit<ComponentProps<"div">, "chil
 
 ```ts
 /** Every word Composition chart writes or reads out. `{name}`, `{from}` and the rest are filled in. */
-const compositionChartLabels // 9 keys
+const compositionChartLabels // 12 keys
 ```
 
 ### Types

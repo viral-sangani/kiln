@@ -43,7 +43,19 @@ export interface WheelPickerProps extends Omit<ComponentProps<"div">, "defaultVa
   disabled?: boolean;
   /** Names the wheel when there is no visible label, e.g. "Minutes". */
   "aria-label"?: string;
+  /** The words it writes itself, to translate them, e.g. `{ options: "Optionen" }`. */
+  labels?: Partial<WheelPickerLabels>;
 }
+
+/** Every word Wheel picker writes itself. */
+export interface WheelPickerLabels {
+  /** Names the wheel with no label or `aria-label`: "Options". */
+  options: string;
+}
+
+const DEFAULT_LABELS: WheelPickerLabels = {
+  options: "Options",
+};
 
 type Row = { value: string; label: string; disabled: boolean };
 type Drag = { pointer: number; y: number; from: number; moved: boolean; samples: SliderSample[] };
@@ -80,10 +92,12 @@ export function WheelPicker({
   form,
   disabled = false,
   "aria-label": ariaLabel,
+  labels,
   className = "",
   ref,
   ...rest
 }: WheelPickerProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const uid = useId();
   const labelId = `${uid}-label`;
@@ -344,7 +358,7 @@ export function WheelPicker({
         ref={rootRef}
         role="listbox"
         tabIndex={disabled ? -1 : 0}
-        aria-label={label ? undefined : (ariaLabel ?? "Options")}
+        aria-label={label ? undefined : (ariaLabel ?? t.options)}
         aria-labelledby={label ? labelId : undefined}
         aria-activedescendant={rows.length ? optionId(selected) : undefined}
         aria-disabled={disabled || undefined}

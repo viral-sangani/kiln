@@ -194,7 +194,7 @@ export interface FilterToolbarProps extends Omit<ComponentProps<"div">, "childre
   /** Formats the counts. */
   locale?: string;
   /** Every word the toolbar writes; `{field}`, `{count}` and the like are filled in. */
-  labels?: Partial<typeof filterToolbarLabels>;
+  labels?: Partial<FilterToolbarLabels>;
   className?: string;
 }
 ```
@@ -203,10 +203,10 @@ export interface FilterToolbarProps extends Omit<ComponentProps<"div">, "childre
 
 ```ts
 /** "Active", "Active, Paused" or "3 selected". */
-function filterToolbarSummary(field: FilterToolbarField, values: readonly string[], labels: Pick<typeof filterToolbarLabels, "any" | "selected"> = filterToolbarLabels): string
+function filterToolbarSummary(field: FilterToolbarField, values: readonly string[], labels: Pick<FilterToolbarLabels, "any" | "selected"> = filterToolbarLabels): string
 
 /** The toolbar's own words, in English. */
-const filterToolbarLabels // 21 keys
+const filterToolbarLabels: FilterToolbarLabels // 21 keys
 ```
 
 ### Types
@@ -252,6 +252,52 @@ export interface FilterToolbarView {
   value: string;
   label: string;
   icon: ReactNode;
+}
+
+/** Every word FilterToolbar writes itself. `{name}` slots are filled in. */
+export interface FilterToolbarLabels {
+  /** "Any": a field with nothing picked. */
+  any: string;
+  /** "{count} selected": a field with more than two values picked. */
+  selected: string;
+  /** "All": the option that clears a field. */
+  all: string;
+  /** "Filter": the button that opens the fields. */
+  filter: string;
+  /** "Add filter" */
+  addFilter: string;
+  /** "{field} filter": a field's chip. */
+  fieldFilter: string;
+  /** "Remove the {field} filter" */
+  removeFilter: string;
+  /** "Removed the {field} filter": announced. */
+  removed: string;
+  /** "Fields": the list of fields. */
+  fields: string;
+  /** "Back to fields" */
+  backToFields: string;
+  /** "Clear all" */
+  clearAll: string;
+  /** "Filters cleared": announced. */
+  cleared: string;
+  /** "{count} {noun}": the result count. */
+  count: string;
+  /** "{count} of {total} {noun}": the result count out of a total. */
+  countOfTotal: string;
+  /** "Sort": the sort button and its panel. */
+  sort: string;
+  /** "Sort by" */
+  sortBy: string;
+  /** "Order" */
+  order: string;
+  /** "Ascending" */
+  ascending: string;
+  /** "Descending" */
+  descending: string;
+  /** "Clear sort" */
+  clearSort: string;
+  /** "View" */
+  view: string;
 }
 ```
 

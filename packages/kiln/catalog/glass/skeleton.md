@@ -124,7 +124,10 @@ export interface SkeletonLayoutProps {
   /** Columns for table. */
   columns?: number;
   shimmer?: boolean;
+  /** What screen readers hear while it shows, e.g. "Loading invoices". Default: the layout's `labels` entry. */
   label?: string;
+  /** The words it writes itself, to translate them, e.g. `{ list: "Liste wird geladen" }`. `label` wins. */
+  labels?: Partial<SkeletonLayoutLabels>;
   className?: string;
 }
 ```
@@ -135,6 +138,16 @@ export interface SkeletonLayoutProps {
 export type SkeletonShape = "line" | "circle" | "block";
 
 export type SkeletonLayoutKind = "list" | "card" | "table";
+
+/** Every word Skeleton layout writes itself. */
+export interface SkeletonLayoutLabels {
+  /** Read while the list layout shows: "Loading list". */
+  list: string;
+  /** Read while the card layout shows: "Loading card". */
+  card: string;
+  /** Read while the table layout shows: "Loading table". */
+  table: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/feedback/skeleton. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/skeleton.tsx`.

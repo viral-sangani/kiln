@@ -143,6 +143,8 @@ export interface SliderProps<T extends SliderValue = number> extends Omit<Compon
   disabled?: boolean;
   /** Names the slider when there is no visible label, e.g. "Volume". */
   "aria-label"?: string;
+  /** The words it writes itself, to translate them, e.g. `{ minimum: "{name}, Minimum" }`. `thumbLabels` wins. */
+  labels?: Partial<SliderLabels>;
 }
 ```
 
@@ -162,6 +164,18 @@ export type SliderBubble = "auto" | "always" | "never";
 
 /** track: a thin track with round thumbs. inset: a well with the label and value inside. fluid: a pill that fills. wave: bars that crest at the value. */
 export type SliderVariant = "track" | "inset" | "fluid" | "wave";
+
+/** Every word Slider writes itself. */
+export interface SliderLabels {
+  /** Names a one-thumb slider with no label or `aria-label`: "Value". */
+  value: string;
+  /** Names a range with no label or `aria-label`, before the thumbs' names are made from it: "Range". */
+  range: string;
+  /** Names a range's low thumb; `{name}` is the slider's: "{name}, minimum". */
+  minimum: string;
+  /** Names a range's high thumb: "{name}, maximum". */
+  maximum: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/choice/slider. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/slider.tsx`.

@@ -114,7 +114,7 @@ export default function TimelineDemo() {
 
 ### Timeline
 
-`Timeline(props: TimelineProps)`. Defaults: `defaultExpanded = false`, `` moreLabel = (n) => `Show ${n} more` ``, `lessLabel = "Show less"`, `"aria-label" = "Activity"`, `className = ""`.
+`Timeline(props: TimelineProps)`. Defaults: `defaultExpanded = false`, `"aria-label" = "Activity"`, `className = ""`.
 
 ```ts
 export interface TimelineProps extends Omit<ComponentProps<"div">, "children"> {
@@ -126,9 +126,12 @@ export interface TimelineProps extends Omit<ComponentProps<"div">, "children"> {
   expanded?: boolean;
   defaultExpanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
-  /** Fold button text for the hidden count. */
+  /** Fold button text for the hidden count. Defaults to `labels.more`. */
   moreLabel?: (hidden: number) => string;
+  /** Fold button text while open. Defaults to `labels.less`. */
   lessLabel?: string;
+  /** Every word the timeline writes itself, e.g. `{ less: "Afficher moins", newEvent: "Nouveau : {title}" }`. */
+  labels?: Partial<TimelineLabels>;
   "aria-label"?: string;
 }
 ```
@@ -163,6 +166,20 @@ export interface TimelineEvent {
   tone?: TimelineTone;
   body?: ReactNode;
   attachments?: TimelineAttachment[];
+}
+
+/** Every word Timeline writes itself. `{name}` slots are filled in. */
+export interface TimelineLabels {
+  /** "Show 3 more": the fold button while closed. */
+  more: (hidden: number) => string;
+  /** "Show less": the fold button while open. */
+  less: string;
+  /** "New: {title}": announced for an event added with a text title. */
+  newEvent: string;
+  /** "New: {title}, {time}": the same, with a time. */
+  newEventAt: string;
+  /** "2 new events": announced for events added without text titles. */
+  newEvents: (count: number) => string;
 }
 ```
 

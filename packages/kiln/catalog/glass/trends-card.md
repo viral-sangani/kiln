@@ -38,7 +38,7 @@ export default function TrendsCardExample() {
 
 ### TrendsCard
 
-`TrendsCard(props: TrendsCardProps)`. Defaults: `dateLabel = (c) => c`, `format = signed`, `title = "Trends"`, `description = "Change vs prior period"`, `headingLevel = 2`, `locale = "en-US"`, `className = ""`.
+`TrendsCard(props: TrendsCardProps)`. Defaults: `dateLabel = (c) => c`, `title = "Trends"`, `description = "Change vs prior period"`, `headingLevel = 2`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface TrendsCardProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
@@ -68,8 +68,12 @@ export interface TrendsCardProps extends Omit<ComponentProps<"section">, "action
   action?: ReactNode;
   /** Heading level for the title (default 2). */
   headingLevel?: HeadingLevel;
-  /** Locale for the axis numbers (default "en-US"). */
+  /** Locale for the numbers (default "en-US"). */
   locale?: string;
+  /** Replaces the words the card writes itself, e.g. `{ range: "Zeitraum" }`. */
+  labels?: Partial<TrendsCardLabels>;
+  /** Replaces the line chart's own words, e.g. `{ hint: "Pfeiltasten lesen jeden Punkt." }`. */
+  chartLabels?: Partial<LineChartLabels>;
 }
 ```
 
@@ -92,6 +96,26 @@ export interface TrendsCardRange {
   label: string;
   /** How many of the latest days it shows, e.g. 31. */
   days: number;
+}
+
+/** Every word the card writes itself, for translation. */
+export interface TrendsCardLabels {
+  /** The default ranges: "Last month", "Last 2 months" and "All days". */
+  lastMonth: string;
+  lastTwoMonths: string;
+  allDays: string;
+  /** Names the range picker: "Range". */
+  range: string;
+  /** Names the readings: "Readings for {date}". */
+  readingsFor: string;
+  /** Names the readings when there is no day: "Readings". */
+  readings: string;
+  /** Names the card in the chart when `title` is not a string: "Trends". */
+  name: string;
+  /** Names the chart: "Trends, change vs prior period, May 2 to Aug 5". */
+  chartSummary: (name: string, description: string, from: string, to: string) => string;
+  /** Heads the days in the chart's hidden table: "Day". */
+  day: string;
 }
 ```
 

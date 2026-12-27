@@ -138,9 +138,7 @@ export interface SearchInputProps extends Omit<ComponentProps<"input">, "size" |
 ### Also exported
 
 ```ts
-/** Every word the search shows or says. `{name}` is filled in. */
-const searchInputLabels = {
-  /** Names the field when there is no `aria-label`. */
+const searchInputLabels: SearchInputLabels = {
   search: "Search",
   placeholder: "Search",
   clear: "Clear search",
@@ -150,8 +148,8 @@ const searchInputLabels = {
   removeTitle: "Remove {name}",
   instructions: "Use the arrow keys to move, Enter to search, and Delete to remove a search.",
   escapeHint: "Escape closes the search.",
-  /** The result count, in the field and read out once typing pauses. */
-  results: (count: number, format: (n: number) => string) => (count === 0 ? "No results" : `${format(count)} ${count === 1 ? "result" : "results"}`),
+  results: (count, format) => (count === 0 ? "No results" : `${format(count)} ${count === 1 ? "result" : "results"}`),
+  keyControl: "Ctrl",
 }
 ```
 
@@ -163,7 +161,31 @@ export type SearchInputSize = "sm" | "md" | "lg";
 /** outline: a white field with a hairline. filled: a grey well (on white cards). ghost: a bare glyph until it opens. */
 export type SearchInputVariant = "outline" | "filled" | "ghost";
 
-export type SearchInputLabels = typeof searchInputLabels;
+/** Every word the search shows or says. `{name}` is filled in. */
+export interface SearchInputLabels {
+  /** "Search": names the field when there is no `aria-label`. */
+  search: string;
+  /** "Search": the field's placeholder. */
+  placeholder: string;
+  /** "Clear search" */
+  clear: string;
+  /** "Close search" */
+  close: string;
+  /** "Recent": the recent searches' heading. */
+  recent: string;
+  /** "Removed {name} from recent searches": announced. */
+  removed: string;
+  /** "Remove {name}": a recent search's remove button. */
+  removeTitle: string;
+  /** "Use the arrow keys to move, Enter to search, and Delete to remove a search." */
+  instructions: string;
+  /** "Escape closes the search." */
+  escapeHint: string;
+  /** "No results", "1 result", "12 results": the result count, in the field and read out once typing pauses. */
+  results: (count: number, format: (n: number) => string) => string;
+  /** "Ctrl": the shortcut's key cap away from Apple devices. */
+  keyControl: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/text-entry/search-input. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/search-input.tsx`.

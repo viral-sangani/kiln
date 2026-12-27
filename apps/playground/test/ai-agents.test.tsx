@@ -495,3 +495,86 @@ describe("Every AI piece hands a caller's ref its element", () => {
     expect(container.contains(ref.current)).toBe(true);
   });
 });
+
+describe("Agent parts' own words come from labels", () => {
+  it("Agent activity: the headers, the step marks, durations and announcements", async () => {
+    const labels = {
+      workedFor: (duration: string, steps: number, failed: number) => `${steps} Schritte in ${duration}${failed ? `, ${failed} fehlgeschlagen` : ""}`,
+      doing: (action: string, target?: string) => `${action}: ${target ?? ""}`,
+      working: "Arbeitet…",
+      stepFinished: "{step} – {status}",
+      added: "{count} hinzugefügt",
+      removed: "{count} entfernt",
+      duration: (ms: number) => `${Math.round(ms / 1000)} s`,
+    };
+    const steps: AgentActivityStep[] = [
+      { id: "edit", kind: "editing", label: "Preise geändert", target: "pricing.ts", additions: 4, deletions: 2, duration: 3000, status: "done" },
+      { id: "test", kind: "running", label: "Tests ausgeführt", target: "pnpm test", status: "running" },
+    ];
+    const { container, rerender } = render(still(<AgentActivity steps={steps} kindLabels={{ running: "Führt aus" }} statusLabels={{ done: "Fertig" }} labels={labels} />));
+    expect(screen.getByText("Führt aus: pnpm test")).toBeTruthy();
+    const edit = screen.getAllByRole("listitem")[0]!;
+    expect(edit.textContent).toContain("4 hinzugefügt");
+    expect(edit.textContent).toContain("2 entfernt");
+    expect(edit.textContent).toContain("3 s");
+
+    rerender(still(<AgentActivity steps={[steps[0]!]} status="working" labels={labels} />));
+    expect(screen.getByText("Arbeitet…")).toBeTruthy();
+
+    rerender(still(<AgentActivity steps={steps.map((s) => ({ ...s, status: "done" as const }))} duration={6000} statusLabels={{ done: "Fertig" }} labels={labels} />));
+    await settle();
+    expect(announced(container)).toContain("Tests ausgeführt – Fertig");
+    expect(screen.getByRole("button", { name: "2 Schritte in 6 s" })).toBeTruthy();
+  });
+
+  it("File diff: the header's counts, writing, the caption and the copy button", () => {
+    render(
+      still(
+        <FileDiff
+          file="src/lib/pricing.ts"
+          diff={DIFF}
+          status="streaming"
+          labels={{ addedCount: "{count} neu", removedCount: "{count} weg", writing: "schreibt", caption: "{file}: {added} neu, {removed} weg", copy: "Diff kopieren" }}
+        />,
+      ),
+    );
+    const header = screen.getByRole("button", { name: /src\/lib\/pricing\.ts/ });
+    expect(header.textContent).toContain("3 neu");
+    expect(header.textContent).toContain("weg");
+    expect(header.textContent).toContain("schreibt");
+    expect(screen.getByRole("table").querySelector("caption")?.textContent).toMatch(/^src\/lib\/pricing\.ts: 3 neu, \d+ weg$/);
+    expect(screen.getByRole("button", { name: "Diff kopieren" })).toBeTruthy();
+  });
+
+  it("Todo list: a finished item's announcement", async () => {
+    const items: TodoListItem[] = [
+      { id: "a", title: "Farben anlegen", status: "in-progress" },
+      { id: "b", title: "Schalter bauen", status: "pending" },
+    ];
+    const props = { statusLabels: { done: "Erledigt" }, progressLabel: (done: number, total: number) => `${done} von ${total}`, labels: { itemFinished: "{item}: {status}" } };
+    const { container, rerender } = render(still(<TodoList items={items} {...props} />));
+    rerender(still(<TodoList items={items.map((i) => (i.id === "a" ? { ...i, status: "done" as const } : i))} {...props} />));
+    await settle();
+    expect(announced(container)).toContain("Farben anlegen: Erledigt. 1 von 2.");
+  });
+
+  it("Context meter: its name, the usage line, the percent in its locale and the announcement", async () => {
+    const segments = (tokens: number): ContextMeterSegment[] => [{ key: "messages", label: "Nachrichten", tokens }];
+    const labels = {
+      name: "{title}: {percent} belegt, {used} von {limit} Tokens",
+      nameWarning: "{title}: {percent} belegt, fast voll",
+      usage: "{used} von {limit} Tokens",
+      crossed: "{title} zu {percent} voll. {message}",
+    };
+    const props = { limit: 200_000, title: "Kontext", locale: "de-DE", warningLabel: "Bald voll.", labels };
+    const { container, rerender } = render(still(<ContextMeter segments={segments(62_400)} {...props} />));
+    const meter = screen.getByRole("button", { name: /^Kontext: 31\s%\sbelegt, 62\.400 von 200\.000 Tokens$/ });
+    await act(async () => meter.focus());
+    await settle();
+    expect(screen.getByRole("tooltip").textContent).toContain("62.400 von 200.000 Tokens");
+    rerender(still(<ContextMeter segments={segments(170_000)} {...props} />));
+    await settle();
+    expect(meter.getAttribute("aria-label")).toMatch(/^Kontext: 85\s%\sbelegt, fast voll$/);
+    expect(announced(container)).toMatch(/Kontext zu 85\s%\svoll\. Bald voll\./);
+  });
+});

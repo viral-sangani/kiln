@@ -98,6 +98,8 @@ export const confirmButtonLabels = {
   countdown: "{action} {seconds} seconds",
   /** Joins the pending label and the seconds when there is no `countdownLabel`. */
   pendingIn: "{pending} in",
+  /** How to confirm, read with the confirm button when `confirmMode` is "hold": "Press and hold". */
+  pressAndHold: "Press and hold",
 };
 
 export type ConfirmButtonLabels = typeof confirmButtonLabels;
@@ -555,7 +557,7 @@ export function ConfirmButton({
             </Part>
             {confirmMode === "hold" && (
               <span id={holdHintId} className="sr-only">
-                Press and hold
+                {words.pressAndHold}
               </span>
             )}
           </>

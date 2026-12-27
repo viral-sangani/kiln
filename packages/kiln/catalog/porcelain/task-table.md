@@ -115,7 +115,7 @@ A project tracker's task table: search, filters, "only mine", completed and sort
 panel per project grouped by label, assignee, status, parent or priority, with each group paged; List shows every
 task grouped by status; Table shows sortable rows and columns with pages.
 
-`TaskTable(props: TaskTableProps)`. Defaults: `title = "Tasks"`, `headingLevel = 2`, `people = []`, `labels = []`, `defaultView = "overview"`, `defaultGroupBy = "label"`, `defaultSort = { key: "due", direction: "asc" }`, `pageSize = 5`, `tablePageSize = 10`, `searchShortcut = false`, `className = ""`.
+`TaskTable(props: TaskTableProps)`. Defaults: `title = "Tasks"`, `headingLevel = 2`, `people = []`, `labels = []`, `defaultView = "overview"`, `defaultGroupBy = "label"`, `defaultSort = { key: "due", direction: "asc" }`, `pageSize = 5`, `tablePageSize = 10`, `searchShortcut = false`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface TaskTableProps extends Omit<ComponentProps<"section">, "action" | "title"> {
@@ -165,6 +165,13 @@ export interface TaskTableProps extends Omit<ComponentProps<"section">, "action"
   onTaskAdd?: () => void;
   /** ⌘K / Ctrl+K focuses the search. Give it to one table per page. */
   searchShortcut?: boolean;
+  /** BCP 47 locale for the dates and numbers it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /**
+   * The words it writes itself, e.g. `{ addTask: "Aufgabe hinzufügen" }`. Pass `statuses`, `priorities`, `views`,
+   * `sortKeys` and `groupKeys` whole. (`labels` is taken: it is the tags tasks carry.)
+   */
+  wordLabels?: Partial<TaskTableWordLabels>;
 }
 ```
 
@@ -237,6 +244,154 @@ export interface TaskTableFilters {
   priority: Priority[];
   label: string[];
   assignee: string[];
+}
+
+/** Every word Task table writes itself, for translation. Numbers and dates come in already formatted. */
+export interface TaskTableWordLabels {
+  /** The workflow status names, e.g. `{ backlog: "Backlog", todo: "Todo", "in-progress": "In progress", ... }`. */
+  statuses: Record<WorkflowStatus, string>;
+  /** The priority names, e.g. `{ urgent: "Urgent", high: "High", medium: "Medium", low: "Low", none: "No priority" }`. */
+  priorities: Record<Priority, string>;
+  /** The view tabs, e.g. `{ overview: "Overview", list: "List", table: "Table" }`. */
+  views: Record<TaskTableView, string>;
+  /** The sort menu's keys, e.g. `{ due: "Due date", priority: "Priority", title: "Name", status: "Status" }`. */
+  sortKeys: Record<TaskTableSortKey, string>;
+  /** The group by options, e.g. `{ label: "Label", assignee: "Assignee", status: "Status", parent: "Parent", priority: "Priority", none: "None" }`. */
+  groupKeys: Record<TaskTableGroupBy, string>;
+  /** Names a status icon, "Status: {status}". */
+  statusIcon: string;
+  /** Names a priority icon, "Priority: {priority}"; no priority reads its name alone. */
+  priorityIcon: string;
+
+  // The header and toolbar
+  /** Names the breadcrumb, "Breadcrumb". */
+  breadcrumb: string;
+  /** Names the page menu, "Page options". */
+  pageOptions: string;
+  /** Shows one panel per row, "One column". */
+  oneColumn: string;
+  /** Shows two panels per row, "Two columns". */
+  twoColumns: string;
+  /** Clears the search, filters and toggles, and the no-match state's action, "Reset filters". */
+  resetFilters: string;
+  /** Names the search box, "Search tasks". */
+  search: string;
+  /** The search box's placeholder, "Search tasks…". */
+  searchPlaceholder: string;
+  /** Names the view tabs, "Views". */
+  viewTabs: string;
+  /** Names the toggle for your own tasks, and its tip, "Only my tasks". */
+  onlyMine: string;
+  /** Names the toggle that hides done tasks, and its tip while they show, "Hide completed". */
+  hideCompleted: string;
+  /** The tip while done tasks are hidden, and the panel menu's checkbox, "Show completed". */
+  showCompleted: string;
+  /** The filter button, and its name without filters, "Filter". */
+  filter: string;
+  /** Names the filter button while filters are on, "Filter, {count} active". */
+  filterActive: string;
+  /** The filter button while filters are on, "Filter ({count})". */
+  filterCount: string;
+  /** The filter menu's status entry and the table's column, "Status". */
+  status: string;
+  /** The filter menu's priority entry and the table's column, "Priority". */
+  priority: string;
+  /** The filter menu's label entry and the table's column, "Label". */
+  label: string;
+  /** The filter menu's assignee entry and the table's column, "Assignee". */
+  assignee: string;
+  /** Clears the filters, "Clear filters". */
+  clearFilters: string;
+  /** The button that calls `onTaskAdd`, "Add task". */
+  addTask: string;
+  /** Announced when the rows change, e.g. (count) => count === 1 ? "1 task" : `${count} tasks`. */
+  taskCount: (count: number) => string;
+  /** The no-match state's heading, "No tasks match". */
+  noMatch: string;
+  /** The no-match state's description, "Clear the search or a filter to see tasks here." */
+  noMatchHint: string;
+
+  // Sorting
+  /** Names the sort menu, and the sort button, "Sort". */
+  sort: string;
+  /** The sort menu's keys heading, "Sort by". */
+  sortBy: string;
+  /** Names the sort button, e.g. (key) => `Sort by ${key.toLowerCase()}`, with a `sortKeys` name. */
+  sortByKey: (key: string) => string;
+  /** The sort menu's direction heading, "Order". */
+  order: string;
+  /** "Ascending". */
+  ascending: string;
+  /** "Descending". */
+  descending: string;
+
+  // Panels and groups
+  /** The list view's panel, and the group when nothing groups, "All tasks". */
+  allTasks: string;
+  /** The group of tasks without a label, "No label". */
+  noLabel: string;
+  /** The group of tasks without an assignee, "Unassigned". */
+  unassigned: string;
+  /** The group of tasks without a parent, "No parent". */
+  noParent: string;
+  /** Names the globe beside a public project, "Public". */
+  public: string;
+  /** Names the lock beside a private project, "Private". */
+  private: string;
+  /** Names a panel's assignee filter, "Filter {panel} by assignee". */
+  filterByAssignee: string;
+  /** Names it while someone is picked, "Assignee: {name}". */
+  assigneeIs: string;
+  /** The assignee filter's first option, "Everyone". */
+  everyone: string;
+  /** Names a panel's menu, "{panel} options". */
+  panelOptions: string;
+  /** "Expand all groups". */
+  expandAll: string;
+  /** "Collapse all groups". */
+  collapseAll: string;
+  /** Names a panel's grouping, "Group by". */
+  groupBy: string;
+  /** Names a group's show and hide button, "{group} tasks". */
+  groupTasks: string;
+  /** The tip while a group is hidden, "Show tasks". */
+  showTasks: string;
+  /** The tip while a group shows, "Hide tasks". */
+  hideTasks: string;
+  /** Names a group's order button, "Reverse {group} order". */
+  reverseGroup: string;
+  /** The tip while the order is reversed, "Restore order". */
+  restoreOrder: string;
+  /** The tip while it is not, "Reverse order". */
+  reverseOrder: string;
+  /** Names a group's pager, "{group} pages". */
+  groupPages: string;
+
+  // Rows and the table
+  /** Read after a subtask count, "subtasks". */
+  subtasks: string;
+  /** Read before a due date, "Due ". */
+  dueBefore: string;
+  /** Names the table, "Tasks". */
+  table: string;
+  /** The table's first column, "Task". */
+  task: string;
+  /** The table's project column, "Project". */
+  project: string;
+  /** The table's due date column, "Due". */
+  due: string;
+  /** What the table's pager counts, "tasks". */
+  items: string;
+  /** Names the table's pager, "Task pages". */
+  tablePages: string;
+
+  // The Kiln components inside
+  /** The search box's Input, e.g. `{ clear: "Löschen" }`. */
+  input: Partial<InputLabels>;
+  /** The Data table, e.g. `{ empty: "Keine Zeilen" }`. */
+  dataTable: Partial<DataTableLabels>;
+  /** The pagers, e.g. `{ rowsPerPage: "Zeilen pro Seite" }`. */
+  pagination: Partial<PaginationLabels>;
 }
 ```
 

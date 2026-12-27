@@ -108,6 +108,8 @@ export interface KbdProps extends NativeKbd {
   size?: KbdSize;
   /** Draws the key held down: it sinks 1 px and darkens. Wire it to real key presses. */
   pressed?: boolean;
+  /** The names of symbol keys, e.g. `{ command: "Commande", option: "Option" }`. */
+  labels?: Partial<KbdLabels>;
 }
 ```
 
@@ -125,6 +127,8 @@ export interface KbdComboProps extends Omit<ComponentProps<"kbd">, "children"> {
   separator?: ReactNode;
   /** Labels of the keys to draw held down, e.g. ["⌘"]. */
   pressed?: string[];
+  /** The names of symbol keys, passed to each key, e.g. `{ command: "Commande" }`. */
+  labels?: Partial<KbdLabels>;
 }
 ```
 
@@ -134,6 +138,34 @@ export interface KbdComboProps extends Omit<ComponentProps<"kbd">, "children"> {
 export type KbdVariant = "outline" | "soft" | "inverse";
 
 export type KbdSize = "sm" | "md";
+
+/** The names screen readers and the tooltip give symbol keys. */
+export interface KbdLabels {
+  /** "Command": ⌘ */
+  command: string;
+  /** "Shift": ⇧ */
+  shift: string;
+  /** "Option": ⌥ */
+  option: string;
+  /** "Control": ⌃ */
+  control: string;
+  /** "Enter": ↵ */
+  enter: string;
+  /** "Backspace": ⌫ */
+  backspace: string;
+  /** "Tab": ⇥ */
+  tab: string;
+  /** "Escape": ⎋ */
+  escape: string;
+  /** "Up arrow": ↑ */
+  up: string;
+  /** "Down arrow": ↓ */
+  down: string;
+  /** "Left arrow": ← */
+  left: string;
+  /** "Right arrow": → */
+  right: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/data-display/kbd. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/kbd.tsx`.

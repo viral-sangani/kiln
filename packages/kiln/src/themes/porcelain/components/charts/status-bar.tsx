@@ -61,6 +61,8 @@ export const statusBarLabels = {
   period: "Period",
   status: "Status",
   details: "Details",
+  /** Names the legend of statuses. */
+  statuses: "{name}: statuses",
 };
 
 export type StatusBarLabels = typeof statusBarLabels;
@@ -302,7 +304,7 @@ export function StatusBar({
       </div>
 
       {legend && !empty && (
-        <ul aria-label={`${name}: statuses`} className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-caption leading-4 text-ink-muted">
+        <ul aria-label={fillLabel(text.statuses, { name })} className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-caption leading-4 text-ink-muted">
           {tally.map(({ s, count }) => (
             <li key={s.id} className="flex items-center gap-1.5">
               <span aria-hidden className="h-3 w-1.5 rounded-full" style={{ background: colorOf(s) }} />

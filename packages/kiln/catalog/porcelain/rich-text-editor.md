@@ -89,6 +89,8 @@ export interface RichTextEditorProps extends NativeDiv {
   name?: string;
   /** The id of the form it posts with, when it sits outside it. */
   form?: string;
+  /** Every word the editor writes itself, e.g. `{ bold: "Gras", formatting: "Mise en forme" }`. */
+  labels?: Partial<RichTextEditorLabels>;
   /** Stops the form from sending while the editor is empty. */
   required?: boolean;
   /** Classes for the wrapper. */
@@ -139,6 +141,76 @@ export interface RichTextEditorActions {
   /** Replaces the content with Markdown, as one undoable step. */
   setMarkdown: (markdown: string) => void;
   clear: () => void;
+}
+
+/** Every word RichTextEditor writes itself. `{tool}` is filled in. */
+export interface RichTextEditorLabels {
+  // Toolbar buttons, by tool
+  /** "Bold" */
+  bold: string;
+  /** "Italic" */
+  italic: string;
+  /** "Strikethrough" */
+  strike: string;
+  /** "Inline code" */
+  code: string;
+  /** "Link" */
+  link: string;
+  /** "Heading 1" */
+  h1: string;
+  /** "Heading 2" */
+  h2: string;
+  /** "Bulleted list" */
+  ul: string;
+  /** "Numbered list" */
+  ol: string;
+  /** "Quote" */
+  blockquote: string;
+  /** "Edit link": the link button while the selection is in a link. */
+  editLink: string;
+  /** "Formatting": the toolbar's name. */
+  formatting: string;
+  /** "Ctrl": the key cap for Control in shortcuts, away from Apple devices. */
+  keyControl: string;
+  /** "Shift": the key cap for Shift, away from Apple devices. */
+  keyShift: string;
+  /** "Alt": the key cap for Alt, away from Apple devices. */
+  keyAlt: string;
+
+  // The link form
+  /** "Back to formatting" */
+  backToFormatting: string;
+  /** "Paste or type a link": the address field's placeholder. */
+  linkPlaceholder: string;
+  /** "Link address": the address field's name. */
+  linkAddress: string;
+  /** "Remove link" */
+  removeLink: string;
+  /** "Apply link" */
+  applyLink: string;
+
+  /** "Editor": the editing area's name without a `label` or `aria-label`. */
+  editor: string;
+
+  // Announcements
+  /** "Undone" */
+  undone: string;
+  /** "Redone" */
+  redone: string;
+  /** "{tool} on": after a block tool is turned on, e.g. "Quote on". */
+  toolOn: string;
+  /** "{tool} off" */
+  toolOff: string;
+  /** "Select text to link": the link button with nothing selected. */
+  selectToLink: string;
+  /** "Link added" */
+  linkAdded: string;
+  /** "Link removed" */
+  linkRemoved: string;
+  /** "That address can't be linked" */
+  linkRefused: string;
+  /** "Formatted": after a Markdown shortcut turns into formatting. */
+  formatted: string;
 }
 ```
 

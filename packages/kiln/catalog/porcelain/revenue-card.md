@@ -85,6 +85,32 @@ export interface RevenueCardProps extends Omit<ComponentProps<"section">, "actio
   action?: ReactNode;
   /** Heading level for the title (default 2). */
   headingLevel?: HeadingLevel;
+  /** Replaces the words the card writes itself, e.g. `{ daysShown: "Angezeigte Tage" }`. */
+  labels?: Partial<RevenueCardLabels>;
+  /** Replaces the line chart's own words, e.g. `{ hint: "Pfeiltasten lesen jeden Punkt." }`. */
+  chartLabels?: Partial<LineChartLabels>;
+}
+```
+
+### Types
+
+```ts
+/** Every word the card writes itself, for translation. */
+export interface RevenueCardLabels {
+  /** Names the range switch: "Days shown". */
+  daysShown: string;
+  /** A range in the switch: "{days}D". */
+  rangeOption: string;
+  /** After the total's change: "vs last period", from `previousLabel`. */
+  versus: (previousLabel: string) => string;
+  /** The readout's day at rest: "{day} (latest)". */
+  latest: string;
+  /** Names the card in the chart when `title` is not a string: "Revenue". */
+  name: string;
+  /** Names the chart: "{name} per day, {from} to {to}". */
+  chartSummary: string;
+  /** Heads the days in the chart's hidden table: "Day". */
+  day: string;
 }
 ```
 

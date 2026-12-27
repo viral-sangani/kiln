@@ -89,6 +89,8 @@ export interface CommandHeroProps extends Omit<ComponentProps<"section">, "title
   action?: ReactNode;
   /** Level of the heading (default 2). */
   headingLevel?: HeadingLevel;
+  /** Replaces the words the hero writes itself, e.g. `{ ready: "Bereit" }`. */
+  labels?: Partial<CommandHeroLabels>;
   className?: string;
 }
 ```
@@ -115,6 +117,32 @@ export interface CommandHeroGroup {
   id: string;
   label: string;
   items: CommandHeroItem[];
+}
+
+/** Every word the hero writes itself, for translation. */
+export interface CommandHeroLabels {
+  /** The shortcut's modifier on keyboards other than Apple's: "Ctrl". */
+  ctrl: string;
+  /** Names the button that empties the search: "Clear search". */
+  clearSearch: string;
+  /** The key on that button: "Esc". */
+  escape: string;
+  /** Names the list: "Agents and actions". */
+  list: string;
+  /** Beside the active row: "Run". */
+  run: string;
+  /** When nothing matches the search: "No agents or actions match “{query}”". */
+  noMatch: string;
+  /** The status bar at rest: "Workforce ready". */
+  ready: string;
+  /** While a run is on its way: "Sending to {agent}: {task}". */
+  sending: string;
+  /** Once it is handed over: "Handed to {agent}: {task}". */
+  handed: string;
+  /** When it fails: "Couldn't reach {agent}: {task}". */
+  failed: string;
+  /** The online count: "3 agents online". */
+  online: (count: number) => string;
 }
 ```
 

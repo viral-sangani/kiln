@@ -80,6 +80,8 @@ export interface WheelPickerProps extends Omit<ComponentProps<"div">, "defaultVa
   disabled?: boolean;
   /** Names the wheel when there is no visible label, e.g. "Minutes". */
   "aria-label"?: string;
+  /** The words it writes itself, to translate them, e.g. `{ options: "Optionen" }`. */
+  labels?: Partial<WheelPickerLabels>;
 }
 ```
 
@@ -87,6 +89,12 @@ export interface WheelPickerProps extends Omit<ComponentProps<"div">, "defaultVa
 
 ```ts
 export type WheelPickerOption = string | { value: string; label: string; disabled?: boolean };
+
+/** Every word Wheel picker writes itself. */
+export interface WheelPickerLabels {
+  /** Names the wheel with no label or `aria-label`: "Options". */
+  options: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/choice/wheel-picker. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/wheel-picker.tsx`.

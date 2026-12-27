@@ -181,6 +181,8 @@ export interface WorkspaceSidebarProps extends Omit<ComponentProps<"aside">, "ac
   userAction?: ReactNode;
   /** Pinned above the person, e.g. an upgrade card. Hidden in the rail. */
   footer?: ReactNode;
+  /** The words it writes itself, e.g. `{ search: "Suchen", createWorkspace: "Arbeitsbereich erstellen" }`. See `WorkspaceSidebarLabels`. */
+  labels?: Partial<WorkspaceSidebarLabels>;
 }
 ```
 
@@ -225,6 +227,33 @@ export interface WorkspaceSidebarUser {
   /** Second line, e.g. an email. */
   detail?: string;
   src?: string;
+}
+
+/** Every word Workspace sidebar writes itself, for translation. */
+export interface WorkspaceSidebarLabels {
+  /** The fold button's name while open: "Collapse sidebar". */
+  collapse: string;
+  /** Its name in the rail: "Expand sidebar". */
+  expand: string;
+  /** The search field's placeholder, and the rail's search button and tooltip: "Search". */
+  search: string;
+  /** The search field's name: "Search the sidebar". */
+  searchField: string;
+  /** When nothing matches the search: "Nothing matches “{query}”". */
+  noMatches: string;
+  /** A group's name in the rail, where picking it unfolds the sidebar: "{label}, open group". */
+  openGroup: string;
+  /** An item's name in the rail when it has a count or tag: "{label}, {badge}". */
+  withBadge: string;
+  /** The placeholder of an "add" row's field: "Name". */
+  newItemPlaceholder: string;
+  // The switcher
+  /** The switcher's name, with the current workspace: "Workspace: {name}". */
+  workspace: string;
+  /** The heading over the list, and its name: "Workspaces". */
+  workspaces: string;
+  /** "Create workspace". */
+  createWorkspace: string;
 }
 ```
 

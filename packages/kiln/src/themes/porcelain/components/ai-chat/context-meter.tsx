@@ -16,6 +16,7 @@ import { Shrink, TriangleAlert } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { AgentPreview, useAgentPreview, useAnnouncer } from "../../../../core/ai-agents.js";
 import { Button } from "../actions/button.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export type ContextMeterVariant = "ring" | "bar";
 export type ContextMeterLevel = "normal" | "warning" | "danger";
@@ -60,7 +61,31 @@ export interface ContextMeterProps extends Omit<ComponentProps<"button">, "child
   dangerLabel?: string;
   /** The row for what is left, e.g. "Available". */
   freeLabel?: string;
+  /** The other words it writes itself, to translate them, e.g. `{ usage: "{used} von {limit} Tokens" }`. */
+  labels?: Partial<ContextMeterLabels>;
 }
+
+/** The words Context meter writes itself, besides the props above. `{percent}` comes written in `locale`, e.g. "42%". */
+export interface ContextMeterLabels {
+  /** The meter's name: "{title}: {percent} used, {used} of {limit} tokens". */
+  name: string;
+  /** Its name at the warning level: "{title}: {percent} used, {used} of {limit} tokens. Nearing the limit". */
+  nameWarning: string;
+  /** Its name near the limit: "{title}: {percent} used, {used} of {limit} tokens. Almost full". */
+  nameDanger: string;
+  /** The line under the breakdown's heading: "{used} of {limit} tokens". */
+  usage: string;
+  /** Announced on crossing into the warning or near the limit; `{message}` is the level's line: "{title} {percent} full. {message}". */
+  crossed: string;
+}
+
+const DEFAULT_LABELS: ContextMeterLabels = {
+  name: "{title}: {percent} used, {used} of {limit} tokens",
+  nameWarning: "{title}: {percent} used, {used} of {limit} tokens. Nearing the limit",
+  nameDanger: "{title}: {percent} used, {used} of {limit} tokens. Almost full",
+  usage: "{used} of {limit} tokens",
+  crossed: "{title} {percent} full. {message}",
+};
 
 const compactIn = (locale: string) => (tokens: number) => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(tokens).toLowerCase();
 
@@ -94,10 +119,12 @@ export function ContextMeter({
   warningLabel = "Nearing the limit. Compact the chat to free up room.",
   dangerLabel = "Almost full. The oldest messages will be dropped next.",
   freeLabel = "Free",
+  labels,
   className = "",
   ref,
   ...rest
 }: ContextMeterProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const preview = useAgentPreview({ placement: side, delay: 120 });
   const merged = useMergeRefs([preview.refs.setReference, ref]);
@@ -110,7 +137,8 @@ export function ContextMeter({
   const level: ContextMeterLevel = percent >= dangerAt * 100 ? "danger" : percent >= warnAt * 100 ? "warning" : "normal";
   const usedText = formatTokens(used);
   const limitText = formatTokens(limit);
-  const name = `${title}: ${percent}% used, ${usedText} of ${limitText} tokens${level === "danger" ? ". Almost full" : level === "warning" ? ". Nearing the limit" : ""}`;
+  const percentText = (percent / 100).toLocaleString(locale, { style: "percent", maximumFractionDigits: 0 });
+  const name = fillLabel(level === "danger" ? t.nameDanger : level === "warning" ? t.nameWarning : t.name, { title, percent: percentText, used: usedText, limit: limitText });
 
   // The ring and the bar follow the share on one spring; reduced motion jumps.
   const progress = useMotionValue(share);
@@ -133,9 +161,9 @@ export function ContextMeter({
     if (level === lastLevel.current) return;
     const rising = level !== "normal" && (lastLevel.current === "normal" || level === "danger");
     lastLevel.current = level;
-    if (rising) say(`${title} ${percent}% full. ${level === "danger" ? dangerLabel : warningLabel}`);
+    if (rising) say(fillLabel(t.crossed, { title, percent: percentText, message: level === "danger" ? dangerLabel : warningLabel }));
     else quiet();
-  }, [level, percent, title, warningLabel, dangerLabel, say, quiet]);
+  }, [level, percentText, title, warningLabel, dangerLabel, say, quiet, t.crossed]);
 
   // Where each segment ends along the bar, 0 to 1.
   let run = 0;
@@ -168,7 +196,7 @@ export function ContextMeter({
         {level !== "normal" && <TriangleAlert aria-hidden size={14} strokeWidth={1.75} className="shrink-0" />}
         {/* A fixed width, so 9% and 100% take the same room. */}
         <span aria-hidden className="w-[4ch] text-end tabular-nums">
-          {percent}%
+          {percentText}
         </span>
       </button>
       {onCompact && level !== "normal" && (
@@ -180,17 +208,17 @@ export function ContextMeter({
       <AgentPreview preview={preview} reduce={reduce} className="w-[288px] max-w-[calc(100vw-16px)] rounded-menu bg-float p-3.5 text-start shadow-floating">
         <span className="flex items-baseline justify-between gap-3">
           <span className="text-label font-medium leading-5 text-ink">{title}</span>
-          <span className={`text-label font-medium leading-5 tabular-nums ${LEVEL_TONE[level]}`}>{percent}%</span>
+          <span className={`text-label font-medium leading-5 tabular-nums ${LEVEL_TONE[level]}`}>{percentText}</span>
         </span>
         <span className="mt-0.5 block text-caption leading-4 tabular-nums text-ink-muted">
-          {usedText} of {limitText} tokens
+          {fillLabel(t.usage, { used: usedText, limit: limitText })}
         </span>
         {/* The segments side by side on one track; the list under it carries the numbers. */}
         <span aria-hidden className="mt-3 flex h-2 overflow-hidden rounded-full bg-rail">
           {segments.map((s, i) => (
             <motion.span
               key={s.key}
-              className="h-full border-r-2 border-float last:border-r-0"
+              className="h-full border-e-2 border-float last:border-e-0"
               style={{ backgroundColor: shade(i) }}
               initial={reduce ? false : { width: 0 }}
               animate={{ width: `${((ends[i] - (ends[i - 1] ?? 0)) * 100).toFixed(2)}%` }}

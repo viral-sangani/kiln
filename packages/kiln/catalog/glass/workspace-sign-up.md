@@ -106,6 +106,8 @@ export interface WorkspaceSignUpProps extends Omit<ComponentProps<"section">, "a
   continueHref?: string;
   /** Called by the finished state's button when there is no href. */
   onContinue?: () => void;
+  /** The words it writes itself, e.g. `{ next: "Weiter", back: "Zurück" }`. See `WorkspaceSignUpLabels`. */
+  labels?: Partial<WorkspaceSignUpLabels>;
 }
 ```
 
@@ -155,6 +157,130 @@ export interface WorkspaceSignUpProvider {
   name: string;
   /** Your logo for it. Kiln ships no brand logos: without one it shows a letter tile. */
   icon?: ReactNode;
+}
+
+/** Every word Workspace sign up writes itself, for translation. The sign-in blocks share these keys. */
+export interface WorkspaceSignUpLabels {
+  // The steps: their names in the rail, then each step's heading and line
+  /** "Create your account". */
+  accountStep: string;
+  /** "Your account". */
+  accountTitle: string;
+  /** "Your name, your work email and a password.". */
+  accountBody: string;
+  /** "Set up your workspace". */
+  workspaceStep: string;
+  /** "Your workspace". */
+  workspaceTitle: string;
+  /** "Name it after your team or company. You can change it later.". */
+  workspaceBody: string;
+  /** "Invite your team". */
+  teamStep: string;
+  /** "Your team". */
+  teamTitle: string;
+  /** "Bring people in now, or skip this and do it later.". */
+  teamBody: string;
+  // Progress
+  /** Names the list of steps: "Progress". */
+  progress: string;
+  /** The narrow header's line: "Step {step} of {total}: {label}". */
+  stepOf: string;
+  /** The narrow header's line once finished: "All steps done". */
+  allDone: string;
+  /** Read after a finished step: ", done". */
+  stepDone: string;
+  /** Read after the current step: ", current step". */
+  stepCurrent: string;
+  /** Read after a later step: ", not started". */
+  stepUpcoming: string;
+  /** The team step's summary of invites: "1 invite", "3 invites". */
+  inviteCount: (count: number) => string;
+  // Account fields
+  /** "Full name". */
+  name: string;
+  /** "Ada Okafor". */
+  namePlaceholder: string;
+  /** "Work email". */
+  email: string;
+  /** "name@company.com". */
+  emailPlaceholder: string;
+  /** "Password". */
+  password: string;
+  // Workspace fields
+  /** "Workspace name". */
+  workspaceName: string;
+  /** "Northwind". */
+  workspaceNamePlaceholder: string;
+  /** "Workspace URL". */
+  workspaceUrl: string;
+  /** "northwind". */
+  workspaceUrlPlaceholder: string;
+  /** Under the URL: "Lowercase letters, numbers and dashes.". */
+  workspaceUrlHint: string;
+  /** The sizes' label, and the finished summary's row: "Team size". */
+  teamSize: string;
+  // Team fields
+  /** The plans' label, and the finished summary's row: "Plan". */
+  plan: string;
+  /** "Invite teammates". */
+  inviteTeammates: string;
+  /** "name@company.com". */
+  invitePlaceholder: string;
+  /** "Optional. Paste several addresses at once; each gets an email invite.". */
+  inviteHint: string;
+  // Messages
+  /** "Enter your name.". */
+  nameRequired: string;
+  /** "Enter your work email.". */
+  emailRequired: string;
+  /** "Enter a valid email address, like name@company.com.". */
+  emailInvalid: string;
+  /** "Create a password.". */
+  passwordRequired: string;
+  /** "Meet every rule under the field.". */
+  passwordRulesUnmet: string;
+  /** "Name your workspace.". */
+  workspaceRequired: string;
+  /** "Use at least 3 letters or numbers.". */
+  slugTooShort: string;
+  /** "Remove or fix the addresses marked in red.". */
+  invitesInvalid: string;
+  /** A step's error when a handler rejects without a message: "Something went wrong. Try again.". */
+  unknownError: string;
+  // Providers and buttons
+  /** A provider button's name: "Sign up with {provider}". */
+  signUpWith: string;
+  /** Between the providers and the form: "Or use your email". */
+  orUseEmail: string;
+  /** "Back". */
+  back: string;
+  /** "Next". */
+  next: string;
+  /** The last step's button: "Finish". */
+  finish: string;
+  /** The last step's button with invites: "Send invites and finish". */
+  sendAndFinish: string;
+  /** Announced while a step is sent: "Saving…". */
+  saving: string;
+  // Finished
+  /** The heading, from the first name ("" when there is none): "You're all set, Ada", or "You're all set". */
+  allSet: (firstName: string) => string;
+  /** "Your account and workspace are ready.". */
+  ready: string;
+  /** "Account". */
+  account: string;
+  /** "Workspace". */
+  workspace: string;
+  /** "Invites". */
+  invites: string;
+  /** The plan row with none picked: "None". */
+  noPlan: string;
+  /** The invites row with none: "None yet". */
+  noInvites: string;
+  /** The password field's own words: the eye button, the rules' states. */
+  passwordInput: Partial<PasswordInputLabels>;
+  /** The invite field's own words: "Remove {name}", what it announces. */
+  chipInput: Partial<ChipInputLabels>;
 }
 ```
 

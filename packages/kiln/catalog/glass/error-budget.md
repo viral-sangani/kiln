@@ -58,6 +58,8 @@ export interface ErrorBudgetProps extends Omit<ComponentProps<"section">, "actio
   headingLevel?: HeadingLevel;
   /** BCP 47 locale for the numbers it writes, e.g. "de-DE" (default "en-US"). */
   locale?: string;
+  /** Replaces the words the card writes itself, e.g. `{ left: "übrig" }`. */
+  labels?: Partial<ErrorBudgetLabels>;
 }
 ```
 
@@ -71,6 +73,47 @@ export interface BurnRate {
   rate: number;
   /** The rate that pages someone for this window, e.g. 14.4 for an hour. */
   threshold: number;
+}
+
+/** Every word the card writes itself, for translation. */
+export interface ErrorBudgetLabels {
+  /** The badge on the objective: "{objective} · {days} days". */
+  objective: string;
+  /** After the share left: "left". */
+  left: string;
+  /** The time left: "{left} of {budget}". */
+  timeLeft: string;
+  /** The time over when the budget is spent: "Over by {time}". */
+  over: string;
+  /** The state when nothing is left: "Spent". */
+  spent: string;
+  /** The state under a quarter left: "Running low". */
+  runningLow: string;
+  /** The state otherwise: "Healthy". */
+  healthy: string;
+  /** Names the bar: "{before} used before today, {today} used today, {left} left". */
+  bar: string;
+  /** The bar's first key: "Before today {share} · {time}". */
+  beforeToday: string;
+  /** The bar's second key: "Today {share} · {time}". */
+  today: string;
+  /** The table's caption: "Burn rate". */
+  burnRate: string;
+  /** The table's hidden column names: "Window", "Rate", "Pages at" and "State". */
+  window: string;
+  rate: string;
+  pagesAt: string;
+  state: string;
+  /** The threshold cell; the words around `{rate}` hide in a narrow card: "pages at {rate}". */
+  pagesAtRate: string;
+  /** A window that pages someone: "Paging". */
+  paging: string;
+  /** A window burning faster than the budget allows: "Fast". */
+  fast: string;
+  /** A window within budget: "Normal". */
+  normal: string;
+  /** Writes a length of time: 402 → "6m 42s". */
+  duration: (seconds: number) => string;
 }
 ```
 

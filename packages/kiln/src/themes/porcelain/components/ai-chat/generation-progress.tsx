@@ -86,6 +86,20 @@ export const generationProgressLabels = {
   show: "Show",
   hide: "Hide",
   output: "Output",
+  /** The status line once done; `{time}` is the elapsed time. */
+  doneIn: "Done in {time}",
+  /** The tokens it wrote; `{count}` is the number. */
+  tokens: "{count} tokens",
+  /** How fast it wrote them; `{count}` is the number. */
+  tokensPerSecond: "{count} tokens/s",
+  /** Read after a stage that is finished. */
+  stageDone: "done",
+  /** Read after the stage that is running. */
+  stageRunning: "running",
+  /** Read after the stage it stopped at. */
+  stageStopped: "stopped",
+  /** Read after a stage still to come. */
+  stageToDo: "to do",
 };
 
 export type GenerationProgressLabels = typeof generationProgressLabels;
@@ -100,6 +114,9 @@ const secondary = `${btn} px-3.5 bg-panel text-ink shadow-button dark:bg-float a
 const primary = `${btn} px-3.5 bg-[image:var(--kiln-button-primary-fill)] text-on-contrast shadow-button-primary before:bg-on-contrast hover:before:opacity-[0.08] active:before:opacity-[0.14]`;
 const iconBtn = `${btn} w-9 bg-panel text-ink shadow-button dark:bg-float after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 before:bg-ink hover:before:opacity-[0.04] active:before:opacity-[0.08]`;
 const aiText = "text-ai-ink";
+
+const KEYFRAMES =
+  "@keyframes gpshimmer{from{transform:translateX(-100%)}to{transform:translateX(250%)}}@keyframes gpqueue{from{transform:translateX(-110%)}to{transform:translateX(320%)}}@keyframes gpwiggle{0%,100%{transform:none}33%{transform:rotate(8deg) scale(1.05)}50%{transform:rotate(1deg) scale(1.08)}66%{transform:rotate(-6deg) scale(1.05)}}";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
@@ -133,9 +150,9 @@ export function AiSparkle({ size = 20, className = "", tone = "text-ai", ...rest
 }
 
 /** A number that rolls to its new value. */
-function Roll({ value, reduce, suffix = "", locale }: { value: number; reduce: boolean; suffix?: string; locale: string }) {
+function Roll({ value, reduce, format }: { value: number; reduce: boolean; format: (rounded: number) => string }) {
   const s = useSpring(value, { stiffness: 180, damping: 26 });
-  const text = useTransform(s, (v) => `${Math.round(v).toLocaleString(locale)}${suffix}`);
+  const text = useTransform(s, (v) => format(Math.round(v)));
   useEffect(() => {
     if (reduce) s.jump(value);
     else s.set(value);
@@ -211,7 +228,7 @@ function LiveTail({ output, reduce, muted }: { output: string; reduce: boolean; 
 }
 
 /** Stages on a rail: done dots fill, the running one breathes, and a line fills up to it. */
-function StageRail({ stages, stage, status, reduce, label }: { stages: string[]; stage: number; status: GenerationStatus; reduce: boolean; label: string }) {
+function StageRail({ stages, stage, status, reduce, words }: { stages: string[]; stage: number; status: GenerationStatus; reduce: boolean; words: GenerationProgressLabels }) {
   const last = stages.length - 1;
   const at = status === "queued" ? -1 : Math.min(stage, last);
   // How far the filled line runs from the first dot's centre to dot i's centre: the first and last dots hug the ends,
@@ -219,11 +236,11 @@ function StageRail({ stages, stage, status, reduce, label }: { stages: string[];
   const reach = (i: number) => (i <= 0 ? "calc(0% - 0px)" : i >= last ? "calc(100% - 14px)" : `calc(${((i + 0.5) / stages.length) * 100}% - 7px)`);
   return (
     <div className="@container">
-      <ol className="relative flex items-start justify-between" aria-label={label}>
+      <ol className="relative flex items-start justify-between" aria-label={words.stages}>
         {/* The rail runs between the first and last dot centres. */}
-        <span className="absolute left-[7px] right-[7px] top-[6px] h-0.5 rounded-full bg-rail" aria-hidden />
+        <span className="absolute start-[7px] end-[7px] top-[6px] h-0.5 rounded-full bg-rail" aria-hidden />
         <motion.span
-          className="absolute left-[7px] top-[6px] h-0.5 rounded-full bg-ai"
+          className="absolute start-[7px] top-[6px] h-0.5 rounded-full bg-ai"
           initial={false}
           animate={{ width: reach(at) }}
           transition={reduce ? { duration: 0 } : { duration: 0.7, ease }}
@@ -275,7 +292,7 @@ function StageRail({ stages, stage, status, reduce, label }: { stages: string[];
               >
                 {s}
               </span>
-              <span className="sr-only">{done ? "done" : running ? "running" : stopped ? "stopped" : "to do"}</span>
+              <span className="sr-only">{done ? words.stageDone : running ? words.stageRunning : stopped ? words.stageStopped : words.stageToDo}</span>
             </li>
           );
         })}
@@ -310,6 +327,7 @@ export function GenerationProgress({
 }: GenerationProgressProps) {
   const reduce = useReduceMotion();
   const words = { ...generationProgressLabels, ...labels };
+  const percent = (n: number) => (n / 100).toLocaleString(locale, { style: "percent", maximumFractionDigits: 0 });
   const id = useId();
   const [innerOpen, setInnerOpen] = useState(defaultOutputOpen);
   const open = openProp ?? innerOpen;
@@ -382,7 +400,7 @@ export function GenerationProgress({
       aria-labelledby={`${id}-t`}
       className={`@container w-full max-w-[480px] overflow-hidden rounded-panel bg-panel shadow-resting ${className}`}
     >
-      <style>{"@keyframes gpshimmer{from{transform:translateX(-100%)}to{transform:translateX(250%)}}@keyframes gpqueue{from{transform:translateX(-110%)}to{transform:translateX(320%)}}@keyframes gpwiggle{0%,100%{transform:none}33%{transform:rotate(8deg) scale(1.05)}50%{transform:rotate(1deg) scale(1.08)}66%{transform:rotate(-6deg) scale(1.05)}}"}</style>
+      <style>{KEYFRAMES}</style>
       <motion.div layout={!reduce ? "position" : false} className={`flex items-center gap-3 px-4 pt-4 @[400px]:px-5 @[400px]:pt-5 ${status === "done" && !(open && output) ? "pb-4 @[400px]:pb-5" : "pb-2"}`}>
         {/* The mark: a sparkle while working, a drawn check when done, the alert when it failed. */}
         <span
@@ -418,11 +436,11 @@ export function GenerationProgress({
           <p className="flex min-w-0 items-center gap-1.5 text-label leading-5 text-ink-muted">
             {status === "done" ? (
               <span className="min-w-0 truncate">
-                Done in <span className="tabular-nums">{clock(elapsed)}</span>
+                <span className="tabular-nums">{fillLabel(words.doneIn, { time: clock(elapsed) })}</span>
                 {tokens !== undefined && (
                   <>
                     {" · "}
-                    <Roll locale={locale} value={tokens} reduce={reduce} suffix=" tokens" />
+                    <Roll value={tokens} reduce={reduce} format={(n) => fillLabel(words.tokens, { count: n.toLocaleString(locale) })} />
                   </>
                 )}
               </span>
@@ -484,7 +502,7 @@ export function GenerationProgress({
           >
             {/* pt-2 leaves room for the running dot's pulse inside the fold's clip. */}
             <div className="flex flex-col gap-4 px-4 pb-4 pt-2 @[400px]:px-5 @[400px]:pb-5">
-              <StageRail stages={stages} stage={at} status={status} reduce={reduce} label={words.stages} />
+              <StageRail stages={stages} stage={at} status={status} reduce={reduce} words={words} />
               <div className="flex items-center gap-3">
                 <div
                   role="progressbar"
@@ -499,7 +517,7 @@ export function GenerationProgress({
                     <span className={`absolute inset-y-0 left-0 w-1/3 rounded-full bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-ai-ink)_35%,transparent),transparent)] dark:bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-ai-ink)_40%,transparent),transparent)] ${reduce ? "hidden" : "motion-safe:animate-[gpqueue_1.6s_ease-in-out_infinite]"}`} />
                   ) : (
                     <motion.span
-                      className={`absolute inset-y-0 left-0 overflow-hidden rounded-full transition-colors duration-300 ${
+                      className={`absolute inset-y-0 start-0 overflow-hidden rounded-full transition-colors duration-300 ${
                         status === "failed" ? "bg-critical" : status === "canceled" ? "bg-ink-faint" : "bg-ai"
                       }`}
                       initial={false}
@@ -513,7 +531,7 @@ export function GenerationProgress({
                   )}
                 </div>
                 <span className="w-10 shrink-0 text-end text-label font-medium text-ink">
-                  {status === "queued" ? <span className="text-ink-faint">0%</span> : <Roll locale={locale} value={Math.round(pct * 100)} reduce={reduce} suffix="%" />}
+                  {status === "queued" ? <span className="text-ink-faint">{percent(0)}</span> : <Roll value={Math.round(pct * 100)} reduce={reduce} format={percent} />}
                 </span>
               </div>
               {status === "failed" && error && (
@@ -542,11 +560,11 @@ export function GenerationProgress({
                   {/* Narrow cards move the clock down here. */}
                   <span className="tabular-nums @[400px]:hidden">{clock(elapsed)}</span>
                   <span aria-hidden className="@[400px]:hidden">·</span>
-                  <Roll locale={locale} value={tokens} reduce={reduce} suffix=" tokens" />
+                  <Roll value={tokens} reduce={reduce} format={(n) => fillLabel(words.tokens, { count: n.toLocaleString(locale) })} />
                   {elapsed > 0 && status === "generating" && (
                     <>
                       <span aria-hidden>·</span>
-                      <Roll locale={locale} value={Math.round(tokens / Math.max(1, elapsed))} reduce={reduce} suffix=" tokens/s" />
+                      <Roll value={Math.round(tokens / Math.max(1, elapsed))} reduce={reduce} format={(n) => fillLabel(words.tokensPerSecond, { count: n.toLocaleString(locale) })} />
                     </>
                   )}
                 </p>

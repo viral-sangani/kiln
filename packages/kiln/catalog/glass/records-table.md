@@ -210,6 +210,14 @@ export interface RecordsTableProps<T> extends Omit<ComponentProps<"section">, "t
   onRetry?: () => void;
   /** Words for the error state. */
   stateLabels?: PanelStateProps["stateLabels"];
+  /** Replaces the words the table writes itself, e.g. `{ export: "Exportieren" }`. */
+  labels?: Partial<RecordsTableLabels>;
+  /** Replaces the data table's own words, e.g. `{ selectAll: "Alle auswählen" }`. */
+  tableLabels?: Partial<DataTableLabels>;
+  /** Replaces the filter toolbar's own words, e.g. `{ sort: "Sortieren" }`. */
+  toolbarLabels?: Partial<typeof filterToolbarLabels>;
+  /** Replaces the pager's own words, e.g. `{ next: "Nächste Seite" }`. */
+  paginationLabels?: Partial<PaginationLabels>;
   className?: string;
 }
 ```
@@ -257,6 +265,34 @@ export interface RecordsTableBulkAction {
   tone?: "neutral" | "critical";
   /** Gets the ids of the selected rows that the current view shows; the selection clears afterwards. */
   onSelect: (ids: string[]) => void;
+}
+
+/** Every word the table writes itself, for translation. */
+export interface RecordsTableLabels {
+  /** Names the table when there is no `label` and the title is not plain text: "Records". */
+  records: string;
+  /** Names the view tabs: "Views". */
+  views: string;
+  /** Names the toolbar: "{table} filters". */
+  filters: string;
+  /** Saves the matching rows as CSV: "Export". */
+  export: string;
+  /** Names the bar for the selected rows: "Selected rows". */
+  selectedRows: string;
+  /** The count in that bar: "{count} selected". */
+  selected: string;
+  /** Saves the selected rows: "Export selected". */
+  exportSelected: string;
+  /** Clears the selection: "Clear selection". */
+  clearSelection: string;
+  /** The empty heading: "No {items} match", where `items` is `itemLabel.other`. */
+  noMatch: string;
+  /** Under it while filtered: "Try other filters or a different search.". */
+  noMatchHint: string;
+  /** Under it otherwise: "This view has no {items} yet.". */
+  emptyView: string;
+  /** Clears the filters and search: "Clear filters". */
+  clearFilters: string;
 }
 ```
 

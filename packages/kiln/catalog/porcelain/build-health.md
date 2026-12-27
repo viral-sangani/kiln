@@ -66,6 +66,8 @@ export interface BuildHealthProps extends Omit<ComponentProps<"section">, "actio
   headingLevel?: HeadingLevel;
   /** BCP 47 locale for the numbers it writes, e.g. "de-DE" (default "en-US"). */
   locale?: string;
+  /** Replaces the words the card writes itself, e.g. `{ reruns: "Wiederholungen" }`. */
+  labels?: Partial<BuildHealthLabels>;
 }
 ```
 
@@ -79,6 +81,30 @@ export interface BuildDay {
   rate: number;
   /** Runs that day. Weights the week's rate when given. */
   runs?: number;
+}
+
+/** Every word the card writes itself, for translation. */
+export interface BuildHealthLabels {
+  /** Under the week's rate: "green on the first try this week". */
+  rateCaption: string;
+  /** The badge when the week meets the target: "On target ({target})". */
+  onTarget: string;
+  /** The badge when it falls short: "{points} pts under {target}". */
+  underTarget: string;
+  /** Names the columns: "First-try green rate by day". */
+  byDay: string;
+  /** What screen readers hear for a column: "Mon: 92%, under target, 38 runs". `runs` is undefined when not given. */
+  day: (day: string, rate: string, under: boolean, runs: number | undefined) => string;
+  /** A column's tooltip: "{day}: {rate}". */
+  dayTitle: string;
+  /** The first figure underneath: "Re-runs". */
+  reruns: string;
+  /** The second figure underneath: "Median run time". */
+  medianRunTime: string;
+  /** After each figure's change: "vs last week". */
+  versusLastWeek: string;
+  /** Writes a run time: 402 → "6m 42s". */
+  duration: (seconds: number) => string;
 }
 ```
 

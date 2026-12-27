@@ -97,7 +97,7 @@ function fixedWords(file: string): string[] {
       case "NewExpression":
       case "CallExpression": {
         const callee = src.slice((node.callee as Node).start, (node.callee as unknown as { end: number }).end);
-        if (/Error$|^console\./.test(callee)) return;
+        if (/Error$|^console\.|^use\w+Context$/.test(callee)) return; // what a developer reads
         break;
       }
       case "SwitchCase":
@@ -112,56 +112,8 @@ function fixedWords(file: string): string[] {
   return found;
 }
 
-/** Modules whose words are still being moved into `labels`. Take a module off the list once it is done. */
-const PENDING = new Set([
-  // 1: controls, AI, charts
-  "components/actions/clap-button.tsx",
-  "components/actions/confirm-button.tsx",
-  "components/actions/icon-toggle.tsx",
-  "components/actions/share-button.tsx",
-  "components/actions/slide-to-confirm.tsx",
-  "components/ai-agents/agent-activity.tsx",
-  "components/ai-agents/file-diff.tsx",
-  "components/ai-agents/todo-list.tsx",
-  "components/ai-chat/context-meter.tsx",
-  "components/ai-chat/generation-progress.tsx",
-  "components/ai-chat/image-generation.tsx",
-  "components/ai-chat/message-list.tsx",
-  "components/ai-chat/prompt-input.tsx",
-  "components/ai-chat/reasoning.tsx",
-  "components/ai-chat/voice-orb.tsx",
-  "components/charts/composition-chart.tsx",
-  "components/charts/slope-chart.tsx",
-  "components/charts/status-bar.tsx",
-  "components/choice/arc-picker.tsx",
-  "components/choice/billing-toggle.tsx",
-  "components/choice/color-picker.tsx",
-  "components/choice/filter-chips.tsx",
-  "components/choice/poll.tsx",
-  "components/choice/ruler-slider.tsx",
-  "components/choice/slider.tsx",
-  "components/choice/step-slider.tsx",
-  "components/choice/switch.tsx",
-  "components/choice/theme-toggle.tsx",
-  "components/choice/wheel-picker.tsx",
-  "components/feedback/priority-icon.tsx",
-  "components/feedback/skeleton.tsx",
-  "components/feedback/status-icon.tsx",
-  "components/marketing/announcement-bar.tsx",
-  "components/navigation/resizable-panels.tsx",
-  "components/navigation/sidebar.tsx",
-  "components/navigation/user-menu.tsx",
-  "components/overlays/command-palette.tsx",
-  "components/overlays/dropdown-menu.tsx",
-  "components/overlays/lightbox.tsx",
-]);
-
 describe("the words a component writes itself", () => {
-  it.each(modules.filter((file) => !PENDING.has(file)))("%s: all in labels or props", (file) => {
+  it.each(modules)("%s: all in labels or props", (file) => {
     expect(fixedWords(file)).toEqual([]);
-  });
-
-  it("lists as pending only modules that are", () => {
-    expect([...PENDING].filter((file) => !modules.includes(file) || fixedWords(file).length === 0)).toEqual([]);
   });
 });

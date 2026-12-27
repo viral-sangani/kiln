@@ -97,6 +97,8 @@ export interface FilterChipsProps extends Omit<ComponentProps<"div">, "defaultVa
   disabled?: boolean;
   /** Names the group for screen readers, e.g. "Filter by stage". */
   "aria-label"?: string;
+  /** The other words it writes itself, to translate them, e.g. `{ all: "Alle", clearName: "Filter: {clear}" }`. */
+  labels?: Partial<FilterChipsLabels>;
   className?: string;
 }
 ```
@@ -115,6 +117,14 @@ export interface FilterChipOption {
 }
 
 export type FilterChipsSize = "sm" | "md" | "lg";
+
+/** The words Filter chips writes itself, besides `clearLabel`, `moreLabel` and `lessLabel`. */
+export interface FilterChipsLabels {
+  /** The chip that clears the selection, unless `all` names it: "All". */
+  all: string;
+  /** The clear link's name; `{clear}` is `clearLabel`, the part that shows: "{clear} filters". */
+  clearName: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/choice/filter-chips. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/filter-chips.tsx`.

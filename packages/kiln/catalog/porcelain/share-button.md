@@ -82,6 +82,8 @@ export interface ShareButtonProps extends NativeDiv {
   side?: ShareButtonSide;
   /** The trigger and bubbles: 32, 36 or 40 px. */
   size?: ShareButtonSize;
+  /** The words it writes itself, to translate them, e.g. `{ options: "Optionen: {label}" }`. */
+  labels?: Partial<ShareButtonLabels>;
   /** The root element, for measuring or focus. */
   ref?: Ref<HTMLDivElement>;
 }
@@ -103,6 +105,12 @@ export interface ShareButtonAction {
   icon: ReactNode;
   /** The name once the action is done, e.g. "Copied". It is announced too. */
   doneLabel?: string;
+}
+
+/** Every word Share button writes itself. The actions' own words are in `actions`. */
+export interface ShareButtonLabels {
+  /** Names the open fan; `{label}` is the trigger's name: "{label} options". */
+  options: string;
 }
 ```
 

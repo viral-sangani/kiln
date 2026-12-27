@@ -143,20 +143,7 @@ export interface PromptInputModelPickerProps extends NativeButton {
 
 ```ts
 /** Every word a PromptInput writes or announces itself. `{name}` and `{count}` are filled in. */
-const promptInputLabels = {
-  /** Names the field when it has no `aria-label`. */
-  field: "Message",
-  send: "Send message",
-  stop: "Stop generating",
-  attach: "Attach files",
-  attachments: "Attachments",
-  remove: "Remove {name}",
-  drop: "Drop files to attach",
-  attachedOne: "Attached {name}.",
-  attachedMany: "Attached {count} files.",
-  leftOutOne: "1 file was left out.",
-  leftOutMany: "{count} files were left out.",
-}
+const promptInputLabels // 14 keys
 ```
 
 ### Types

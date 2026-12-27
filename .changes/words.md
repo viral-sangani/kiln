@@ -1,0 +1,29 @@
+## Added
+
+- `labels` on ClapButton, IconToggle, ShareButton, SlideToConfirm, AgentActivity, TodoList, ContextMeter, ImageGeneration, MessageList, Reasoning, ArcPicker, BillingTogglePrice, ColorPicker, FilterChips, Poll, RulerSlider, Slider, StepSlider, Switch, ThemeToggle, WheelPicker, PriorityIcon, Skeleton layouts, StatusIcon, ResizablePanels, DropdownMenu and the others that already had it now covers every word they show or say.
+- `locale` on Poll and ResizablePanels; Context meter and Generation progress write percentages in theirs.
+- `labels` on AudioPlayer, Bracket, CardFolder, Carousel, CodeBlock, FilterToolbar, Kbd and KbdCombo, Leaderboard, Masonry, ProjectFolder, QrCode, SeatMap, SwipeDeck, Timeline, UsageMeter, MentionInput, MorphingSearch, RichTextEditor, ScrubInput, SearchInput, ShortcutRecorder and SignaturePad now covers every word they show or say, screen-reader announcements and key names included. SwipeDeck's `labels` takes any of its keys, not only both `left` and `right`. `shortcutRecorderKeys` and `shortcutRecorderFormat` take the key names as an optional third argument.
+- `locale` on Bracket, for the list of round names it announces, and on MentionInput, for channel member counts.
+- Appointment calendar and Planner calendar take `labels`: every word they write, shown or read aloud, including announcements, the booking dialog's, and the words of the Select, Date picker and Time picker inside the booking dialog.
+- Appointment calendar and Planner calendar take `locale` (default "en-US") for weekdays, months, times, ranges and prices; times follow its clock unless Planner's `hour24` says otherwise. Appointment calendar also takes `weekStartsOn`, which defaults to the locale's first day of the week when a `locale` is given, and to Monday without one, as before.
+- Appointment calendar and Planner calendar work right to left: the time gutter, bookings, panels and arrows mirror, and the arrow keys follow the writing direction.
+- Dispatch board and Week dashboard take `labels`, and Task table takes `wordLabels` (its `labels` already lists the tags tasks carry), for every word they write themselves, including what screen readers hear, the menus, empty states and forms, and the words of the Dialog, Drawer, Select, Time picker, Input, Textarea, Date chip, Data table and Pagination inside them.
+- Dispatch board, Week dashboard and Task table take `locale` (default "en-US") for their dates, times and numbers: Task table no longer writes English month names, and Dispatch board's hour axis and new visit form follow the locale's clock.
+- Company record, Contact record, Designer profile and Social dashboard take `labels`: every word they write themselves, on screen and for screen readers, in menus, dialogs, empty states and announcements, can be replaced, and they pass the close and "Show more" words on to their dialogs, drawer, popovers and breadcrumbs.
+- Company record and Designer profile take `locale` for the counts they write; Designer profile lists its featured links the locale's way ("A, B, and C" in English), and Social dashboard writes its shares as the locale's percentages.
+- Sign in, Sign up, Workspace sign up, Passwordless sign in, Appearance settings, Contact section, App shell, Workspace sidebar and Dual sidebar take `labels`, so every word they write themselves can be translated, including what they announce to screen readers and the words of the fields, menus and buttons inside them. The four sign-in blocks use the same keys for the same words (`email`, `emailRequired`, `continueWith`, ...).
+- Appearance settings takes `locale` for the largest logo size it writes ("Up to 1.5 MB" becomes "Bis 1,5 MB" in `de-DE`).
+- Every word these blocks write themselves can be replaced through a `labels` prop: BalanceCard, BlogGrid, BuildHealth, ChangelogFeed, ChatPanel, CommandHero, ComparisonTable, DataTests, ErrorBudget, FaqSection, HeroSection, NotFound, PageHeader, PlanComparison, ProfitAndLoss, PromptCache, RecordsTable, RevenueCard, SiteFooter, SiteHeader, TopCustomers and TrendsCard; AnalyticsDashboard's labels also name its sidebar (`sidebar`).
+- These blocks pass words on to the Kiln components inside them: `chartLabels` (BalanceCard, ProfitAndLoss, RevenueCard, TrendsCard), `paginationLabels` (BlogGrid, RecordsTable), `tableLabels` and `toolbarLabels` (RecordsTable), `messageLabels` and `promptLabels` (ChatPanel), `breadcrumbsLabels` (PageHeader) and `copyLabels` (HeroSection).
+- PlanComparison takes a `locale` for its default prices.
+- ChangelogFeed, FaqSection, HeroSection, PageHeader, SiteFooter and SiteHeader read right to left: their arrows turn around, and the header's current-link bar and the feed's bullets and notes sit on the reading side.
+
+## Fixed
+
+- In a right-to-left page, AudioPlayer, CardFolder, Carousel, CodeBlock's header, ProjectFolder, SeatMap's passenger list, RichTextEditor's quotes and lists, ScrubInput's multiplier and SignaturePad's baseline now sit on the reading side.
+- Appointment calendar and Planner calendar: times and prices rendered on a server now match the browser's, which writes different invisible spaces.
+- Social dashboard: in a right-to-left page the activity grid's left and right arrow keys now move the way the days run.
+- Contact record: a pinned local time writes plain spaces, so a page built ahead of time matches the browser's.
+- Right to left, the arrow keys in Appearance settings' swatches, Contact section's channel list and Workspace sidebar's groups follow the writing direction, and App shell's drawer, Workspace sidebar's and Dual sidebar's badge dots and Passwordless sign in's check sit on the correct side.
+- SiteHeader's ← and → follow the writing direction on a right-to-left page.
+- ProfitAndLoss's chart, BlogGrid's pager and filter counts, and TrendsCard's default figures now follow `locale` instead of always writing en-US numbers.

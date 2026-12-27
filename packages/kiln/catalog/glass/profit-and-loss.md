@@ -49,6 +49,32 @@ export interface ProfitAndLossProps extends Omit<ComponentProps<"section">, "act
   description?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
+  /** Replaces the words the card writes itself, e.g. `{ costs: "Kosten" }`. */
+  labels?: Partial<ProfitAndLossLabels>;
+  /** Replaces the bar chart's own words, e.g. `{ empty: "Noch keine Daten" }`. */
+  chartLabels?: Partial<BarChartLabels>;
+}
+```
+
+### Types
+
+```ts
+/** Every word the card writes itself, for translation. */
+export interface ProfitAndLossLabels {
+  /** The first figure and the chart's first series: "Net sales". */
+  netSales: string;
+  /** The second figure and the chart's second series: "Costs". */
+  costs: string;
+  /** The third figure: "Profit". */
+  profit: string;
+  /** The fourth figure: "Margin". */
+  margin: string;
+  /** The unit after the margin's change: " pts". */
+  points: string;
+  /** The description by default: "{month} vs {previous}". */
+  versus: string;
+  /** Names the chart: "Net sales and costs by month, {from} to {to}". */
+  chartSummary: string;
 }
 ```
 

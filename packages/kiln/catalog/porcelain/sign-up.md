@@ -148,6 +148,8 @@ export interface SignUpProps extends Omit<ComponentProps<"section">, "title" | "
   onContinue?: () => void;
   /** A bar under the card, beside the status line, e.g. "Have an account? Sign in". */
   footer?: ReactNode;
+  /** The words it writes itself, e.g. `{ email: "E-Mail (Arbeit)", or: "oder" }`. See `SignUpLabels`. */
+  labels?: Partial<SignUpLabels>;
   className?: string;
 }
 ```
@@ -182,6 +184,87 @@ export interface SignUpProvider {
   name: string;
   /** Your logo for it. Kiln ships no brand logos: without one it shows a letter tile. */
   icon?: ReactNode;
+}
+
+/** Every word Sign up writes itself, for translation. The sign-in blocks share these keys. */
+export interface SignUpLabels {
+  // Fields
+  /** The name field's label: "Full name". */
+  name: string;
+  /** The name field's placeholder: "Mira Chen". */
+  namePlaceholder: string;
+  /** The email field's label: "Work email". */
+  email: string;
+  /** The email field's placeholder: "name@example.com". */
+  emailPlaceholder: string;
+  /** The password field's label: "Password". */
+  password: string;
+  /** The password field's placeholder: "Choose a password". */
+  passwordPlaceholder: string;
+  /** The repeat field's label: "Confirm password". */
+  confirmPassword: string;
+  /** The repeat field's placeholder: "Type it again". */
+  confirmPasswordPlaceholder: string;
+  // Messages
+  /** The name field is empty: "Enter your name.". */
+  nameRequired: string;
+  /** The name is one letter: "Enter your full name.". */
+  nameTooShort: string;
+  /** The email field is empty: "Enter your email address.". */
+  emailRequired: string;
+  /** The email field doesn't hold an address: "Enter a full address, like name@example.com.". */
+  emailInvalid: string;
+  /** The password field is empty: "Choose a password.". */
+  passwordRequired: string;
+  /** The first password rule not met, from its label: "Your password needs at least 8 characters.". */
+  passwordNeeds: (rule: string) => string;
+  /** The repeat field is empty: "Confirm your password.". */
+  confirmRequired: string;
+  /** The repeat differs: "Passwords don't match.". */
+  passwordsDiffer: string;
+  /** The terms box is not ticked: "Accept the terms to continue.". */
+  termsRequired: string;
+  /** The form error when `onSubmit` rejects without a message: "We couldn't create your account. Try again.". */
+  submitFailed: string;
+  // Providers
+  /** Names the list of providers: "Sign up with". */
+  providerList: string;
+  /** A provider button's name; `{provider}` is its name: "Sign up with {provider}". */
+  signUpWith: string;
+  /** Between the providers and the form: "or". */
+  or: string;
+  /** Announced while a provider opens: "Opening {provider}". */
+  opening: string;
+  /** Announced when a provider rejects without a message: "{provider} didn't finish". */
+  providerFailed: string;
+  // Status line
+  /** Announced while the account is made: "Creating your account". */
+  creating: string;
+  /** Announced when it fails: "Account not created". */
+  notCreated: string;
+  /** Announced once made; `{method}` is `yourEmail` or a provider: "Account created with {method}". */
+  created: string;
+  /** The method in `created` for the form: "your email". */
+  yourEmail: string;
+  // Welcome step
+  /** The welcome heading, from the first name ("" when there is none): "Welcome, Mira", or "Welcome, there". */
+  welcome: (firstName: string) => string;
+  /** Under it: "Your account is ready.". */
+  ready: string;
+  /** After that, with the address; `{email}` shows in ink: "We sent a confirmation to {email}.". */
+  confirmationSent: string;
+  /** The first summary row: "Signed up with". */
+  signedUpWith: string;
+  /** Its value for the form: "Email". */
+  emailMethod: string;
+  /** The product updates row: "Product updates". */
+  productUpdates: string;
+  /** Its value when ticked: "On". */
+  on: string;
+  /** Its value when not: "Off". */
+  off: string;
+  /** The password fields' own words: the eye button, the meter and its levels. */
+  passwordInput: Partial<PasswordInputLabels>;
 }
 ```
 

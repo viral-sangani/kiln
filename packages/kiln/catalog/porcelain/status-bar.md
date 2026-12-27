@@ -99,7 +99,7 @@ export interface StatusBarProps extends Omit<ComponentProps<"div">, "children" |
 
 ```ts
 /** Every word Status bar writes or reads out. `{name}`, `{from}` and the rest are filled in. */
-const statusBarLabels // 9 keys
+const statusBarLabels // 10 keys
 
 /** The statuses a status bar uses unless you pass your own. */
 const STATUS_BAR_STATUSES: StatusBarStatus[] = [

@@ -111,7 +111,7 @@ code editor works. Dividers follow the pointer 1:1, resist past a pane's limits,
 Each divider is a focusable separator: arrows resize (Shift for bigger steps), Home and End jump to the limits, Enter
 hides or restores a collapsible pane, Escape during a drag puts it back, and a double-click resets the layout.
 
-`ResizablePanels(props: ResizablePanelsProps)`. Defaults: `className = ""`.
+`ResizablePanels(props: ResizablePanelsProps)`. Defaults: `className = ""`, `locale = "en-US"`.
 
 ```ts
 export interface ResizablePanelsProps {
@@ -123,6 +123,20 @@ export interface ResizablePanelsProps {
   onLayoutChange?: (sizes: number[]) => void;
   /** Classes for the group, e.g. a height: the group needs a definite height. */
   className?: string;
+  /** The locale the dividers' percents are read in, e.g. "de-DE". Default "en-US", so a page built on a server matches. */
+  locale?: string;
+  /** The words it writes itself, to translate them, e.g. `{ hidden: "{panel} ausgeblendet, Enter zeigt es" }`. */
+  labels?: Partial<ResizablePanelsLabels>;
+}
+```
+
+### Types
+
+```ts
+/** Every word Resizable panels writes itself. */
+export interface ResizablePanelsLabels {
+  /** A divider's value while a pane beside it is hidden; `{panel}` is that pane's label: "{panel} hidden, press Enter to show". */
+  hidden: string;
 }
 ```
 

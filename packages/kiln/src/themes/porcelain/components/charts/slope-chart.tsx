@@ -43,6 +43,10 @@ export const slopeChartLabels = {
   itemColumn: "Item",
   changeColumn: "Change",
   rankColumn: "Rank",
+  /** One item in the summary, from its first value to its second. */
+  itemRange: "{item} {from} to {to}",
+  /** The rank cell in the data table, with `ranks`. */
+  rankRange: "{from} to {to}",
 };
 
 export type SlopeChartLabels = typeof slopeChartLabels;
@@ -289,7 +293,7 @@ export function SlopeChart({
   const rankText = (row: Row) =>
     row.rank0 === row.rank1 ? words.same : fillLabel(row.rank1 < row.rank0 ? words.up : words.down, { count: Math.abs(row.rank0 - row.rank1), rank: row.rank1 });
   const readout = (row: Row) => `${row.s.name}: ${startLabel} ${fmt(at(row.s, 0))}, ${endLabel} ${fmt(at(row.s, 1))}, ${change(row.s)}${ranks ? `, ${rankText(row)}` : ""}`;
-  const summary = empty ? `${name}. ${words.empty}.` : `${fillLabel(words.range, { name, from: startLabel, to: endLabel })} ${byEnd.map((r) => `${r.s.name} ${fmt(at(r.s, 0))} to ${fmt(at(r.s, 1))}`).join(", ")}.`;
+  const summary = empty ? `${name}. ${words.empty}.` : `${fillLabel(words.range, { name, from: startLabel, to: endLabel })} ${byEnd.map((r) => fillLabel(words.itemRange, { item: r.s.name, from: fmt(at(r.s, 0)), to: fmt(at(r.s, 1)) })).join(", ")}.`;
 
   // The tooltip sits over the middle of the line in focus, above it when there is room, and stays inside the chart.
   const tipRef = useRef<HTMLDivElement>(null);
@@ -515,9 +519,7 @@ export function SlopeChart({
                   <td>{fmt(at(row.s, 1))}</td>
                   <td>{change(row.s)}</td>
                   {ranks && (
-                    <td>
-                      {row.rank0} to {row.rank1}
-                    </td>
+                    <td>{fillLabel(words.rankRange, { from: row.rank0, to: row.rank1 })}</td>
                   )}
                 </tr>
               ))}

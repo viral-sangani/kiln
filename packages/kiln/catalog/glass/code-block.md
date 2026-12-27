@@ -127,7 +127,7 @@ export interface CodeBlockProps extends Omit<ComponentProps<"div">, "children" |
   /** Called with the code after it is copied. */
   onCopy?: (code: string) => void;
   /** The block's other words: the language switcher's name and the message when copying fails. */
-  labels?: Partial<typeof codeBlockLabels>;
+  labels?: Partial<CodeBlockLabels>;
   className?: string;
 }
 ```
@@ -138,9 +138,10 @@ export interface CodeBlockProps extends Omit<ComponentProps<"div">, "children" |
 function tokenize(code: string, language: CodeLanguage): Tok[][]
 
 /** The block's own words, in English. */
-const codeBlockLabels = {
+const codeBlockLabels: CodeBlockLabels = {
   language: "Language",
   copyFailed: "Couldn't copy. Select the code to copy it.",
+  code: "{name} code",
 }
 ```
 
@@ -157,6 +158,16 @@ export interface CodeBlockTab {
   code: string;
   /** 1-based line numbers to highlight. */
   highlight?: number[];
+}
+
+/** Every word CodeBlock writes itself. `{name}` is filled in. */
+export interface CodeBlockLabels {
+  /** "Language": the tabs' name. */
+  language: string;
+  /** "Couldn't copy. Select the code to copy it.": announced when copying fails. */
+  copyFailed: string;
+  /** "{name} code": the code's name, from the tab's label or its language. */
+  code: string;
 }
 ```
 

@@ -156,7 +156,7 @@ export interface FileDiffProps extends Omit<ComponentProps<"div">, "children"> {
 function fileDiffLines(diff: string): FileDiffLine[]
 
 /** Every word a FileDiff shows or announces. `{count}` and `{file}` are filled in. */
-const fileDiffLabels // 18 keys
+const fileDiffLabels // 26 keys
 ```
 
 ### Types

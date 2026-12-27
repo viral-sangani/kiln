@@ -32,7 +32,7 @@ export interface VoiceOrbProps extends Omit<ComponentProps<"div">, "children"> {
   stateLabels?: Partial<Record<VoiceOrbState, string>>;
 }
 
-const STATE_WORDS: Record<VoiceOrbState, string> = {
+const STATE_LABELS: Record<VoiceOrbState, string> = {
   idle: "Ready",
   listening: "Listening",
   thinking: "Thinking",
@@ -114,7 +114,7 @@ export function VoiceOrb({
 }: VoiceOrbProps) {
   const reduce = useReduceMotion();
   const uid = useId().replace(/[^\w-]/g, "");
-  const words = { ...STATE_WORDS, ...stateLabels };
+  const words = { ...STATE_LABELS, ...stateLabels };
   const svg = useRef<SVGSVGElement>(null);
   const latest = useRef({ state, level, analyser });
   useLayoutEffect(() => {

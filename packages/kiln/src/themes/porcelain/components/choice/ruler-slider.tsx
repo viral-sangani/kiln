@@ -13,7 +13,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
-import { clamp, decimalsOf, rubberBand } from "../../../../core/controls.js";
+import { clamp, decimalsOf, fillLabel, rubberBand } from "../../../../core/controls.js";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 import { RollingDigits, physicalSpring, releaseVelocity, snapToStep, stepFrom, type SliderSample } from "../../../../core/sliders.js";
@@ -57,7 +57,22 @@ export interface RulerSliderProps extends Omit<ComponentProps<"div">, "defaultVa
   disabled?: boolean;
   /** Names the ruler when there is no visible label, e.g. "Height". */
   "aria-label"?: string;
+  /** The words it writes itself, to translate them, e.g. `{ value: "Wert" }`. */
+  labels?: Partial<RulerSliderLabels>;
 }
+
+/** Every word Ruler slider writes itself. */
+export interface RulerSliderLabels {
+  /** Names the ruler with no label or `aria-label`: "Value". */
+  value: string;
+  /** The value read out with a `unit`: "{value} {unit}". */
+  withUnit: string;
+}
+
+const DEFAULT_LABELS: RulerSliderLabels = {
+  value: "Value",
+  withUnit: "{value} {unit}",
+};
 
 type Drag = { pointer: number; x: number; from: number; moved: boolean; samples: SliderSample[] };
 
@@ -100,10 +115,12 @@ export function RulerSlider({
   form,
   disabled = false,
   "aria-label": ariaLabel,
+  labels,
   className = "",
   ref,
   ...rest
 }: RulerSliderProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const labelId = useId();
   const step = stepProp > 0 ? stepProp : 1;
@@ -310,12 +327,12 @@ export function RulerSlider({
         ref={viewportRef}
         role="slider"
         tabIndex={disabled ? -1 : 0}
-        aria-label={label ? undefined : (ariaLabel ?? "Value")}
+        aria-label={label ? undefined : (ariaLabel ?? t.value)}
         aria-labelledby={label ? labelId : undefined}
         aria-valuemin={min}
         aria-valuemax={top}
         aria-valuenow={current}
-        aria-valuetext={unit ? `${text} ${unit}` : text}
+        aria-valuetext={unit ? fillLabel(t.withUnit, { value: text, unit }) : text}
         aria-orientation="horizontal"
         aria-disabled={disabled || undefined}
         onPointerDown={onPointerDown}

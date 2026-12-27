@@ -131,6 +131,8 @@ export interface SiteFooterProps extends Omit<ComponentProps<"footer">, "childre
   onNavigate?: (link: SiteFooterLink, event: MouseEvent<HTMLElement>) => void;
   /** Level of the column and newsletter headings (default 2). */
   headingLevel?: 2 | 3 | 4;
+  /** Replaces the words the footer writes itself, e.g. `{ legal: "Rechtliches" }`. */
+  labels?: Partial<SiteFooterLabels>;
 }
 ```
 
@@ -186,6 +188,32 @@ export interface SiteFooterBrand {
   href?: string;
   /** Your logo before the name, e.g. `<Logo className="size-5" />`. */
   mark?: ReactNode;
+}
+
+/** Every word the footer writes itself, for translation. */
+export interface SiteFooterLabels {
+  /** Read after an external link's text: "(opens in a new tab)". */
+  opensInNewTab: string;
+  /** Names an icon-only external link: "{label} (opens in a new tab)". */
+  externalIconLink: string;
+  /** Names the newsletter's field: "Email address". */
+  email: string;
+  /** When the field is empty: "Enter your email address". */
+  emailRequired: string;
+  /** When the address doesn't look like one: "That email doesn't look right". */
+  emailInvalid: string;
+  /** When `onSubscribe` rejects: "We couldn't subscribe you. Try again in a moment". */
+  subscribeFailed: string;
+  /** The button once it worked: "Subscribed". */
+  subscribed: string;
+  /** Shown and announced once it worked: "Check {email} to confirm". */
+  confirm: string;
+  /** Names the social links: "Social". */
+  social: string;
+  /** Names the link columns: "Footer". */
+  footer: string;
+  /** Names the legal links: "Legal". */
+  legal: string;
 }
 ```
 

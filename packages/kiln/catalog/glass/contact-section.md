@@ -175,6 +175,8 @@ export interface ContactSectionProps extends Omit<ComponentProps<"section">, "ti
   locale?: string;
   /** Level of the title (default 2). Office names and the confirmation are one level below. */
   headingLevel?: 2 | 3;
+  /** The words it writes itself, e.g. `{ send: "Nachricht senden", closedNow: "Jetzt geschlossen" }`. See `ContactSectionLabels`. */
+  labels?: Partial<ContactSectionLabels>;
 }
 ```
 
@@ -229,6 +231,61 @@ export interface ContactSectionOffice {
   email?: string;
   /** Opening hours in local 24 h time (default [9, 18]). Open Monday to Friday. */
   hours?: [number, number];
+}
+
+/** Every word Contact section writes itself, for translation. */
+export interface ContactSectionLabels {
+  // Form
+  /** Names the form: "Contact form". */
+  form: string;
+  /** "Name". */
+  name: string;
+  /** "Email". */
+  email: string;
+  /** The topic picker's label: "Topic". */
+  topic: string;
+  /** "Message". */
+  message: string;
+  /** "Send message". */
+  send: string;
+  /** "Enter your name". */
+  nameRequired: string;
+  /** "Enter your email address". */
+  emailRequired: string;
+  /** "Enter an email like name@example.com". */
+  emailInvalid: string;
+  /** The message field is empty: "Tell us how we can help". */
+  messageRequired: string;
+  /** The message is short: "Add a little more detail, at least {count} characters". */
+  messageTooShort: string;
+  /** When `onSubmit` rejects: "We couldn't send your message. Check your connection and try again.". */
+  sendFailed: string;
+  // Confirmation
+  /** Its heading, with the first name: "Thanks, {name}". */
+  thanks: string;
+  /** Its line when `successMessage` is not set; `{email}` is the address: "Your message is on its way. We’ll reply to {email}.". */
+  onItsWay: string;
+  /** "Send another message". */
+  sendAnother: string;
+  // Details and offices
+  /** A detail's copy button name without `copyLabel`: "Copy {label}". */
+  copyDetail: string;
+  /** Read after an office's time: "local time". */
+  localTime: string;
+  /** Before the time is known: "Checking hours". */
+  checkingHours: string;
+  /** An open office; `time` is the closing hour in `locale` ("18 Uhr"), `hour` the 24 h number. English writes "Open until 6pm". */
+  openUntil: (time: string, hour: number) => string;
+  /** "Closed now". */
+  closedNow: string;
+  /** An office's copy button: "Copy address". */
+  copyAddress: string;
+  /** Its name: "Copy the {city} address". */
+  copyOfficeAddress: string;
+  /** The copy buttons' own words, such as "Press ⌘C" when the clipboard refuses. */
+  copyButton: CopyButtonLabels;
+  /** The message field's own words: "characters used". */
+  textarea: Partial<TextareaLabels>;
 }
 ```
 

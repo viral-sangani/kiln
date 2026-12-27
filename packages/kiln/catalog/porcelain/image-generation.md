@@ -107,6 +107,8 @@ export interface ImageGenerationProps extends NativeDiv {
   mediaClassName?: string;
   /** Classes for the status line. */
   statusClassName?: string;
+  /** The words it writes itself, to translate them, e.g. `{ complete: "Bild fertig", retry: "Erneut versuchen" }`. */
+  labels?: Partial<ImageGenerationLabels>;
 }
 ```
 
@@ -114,6 +116,26 @@ export interface ImageGenerationProps extends NativeDiv {
 
 ```ts
 export type ImageGenerationStatus = "queued" | "generating" | "refining" | "complete" | "error";
+
+/** Every word Image generation writes itself. */
+export interface ImageGenerationLabels {
+  /** The status line while queued: "Waiting to generate". */
+  queued: string;
+  /** The status line while generating: "Generating image". */
+  generating: string;
+  /** The status line while refining: "Refining details". */
+  refining: string;
+  /** The status line once complete: "Image ready". */
+  complete: string;
+  /** The status line when it failed: "Generation failed". */
+  error: string;
+  /** The button that calls `onRetry`: "Try again". */
+  retry: string;
+  /** The prompt under the status line, in quotes: "“{prompt}”". */
+  prompt: string;
+  /** The picture's name with a prompt and no `label`: "{status}: {prompt}". */
+  name: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/ai-chat/image-generation. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/image-generation.tsx`.

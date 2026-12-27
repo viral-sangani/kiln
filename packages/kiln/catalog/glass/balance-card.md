@@ -66,6 +66,10 @@ export interface BalanceCardProps extends Omit<ComponentProps<"section">, "actio
   action?: ReactNode;
   /** Heading level for the title (default 2). */
   headingLevel?: HeadingLevel;
+  /** Replaces the words the card writes itself, e.g. `{ total: "Gesamt" }`. */
+  labels?: Partial<BalanceCardLabels>;
+  /** Replaces the bar chart's own words, e.g. `{ empty: "Noch keine Daten" }`. */
+  chartLabels?: Partial<BarChartLabels>;
 }
 ```
 
@@ -82,6 +86,32 @@ export interface BalanceCardCategory {
 }
 
 export type BalanceCardView = "chart" | "table";
+
+/** Every word the card writes itself, for translation. */
+export interface BalanceCardLabels {
+  /** The first stat and the table's last column: "Total". */
+  total: string;
+  /** Names the card in the table and chart when `title` is not a string: "Balance". */
+  name: string;
+  /** Names the view switch: "View". */
+  view: string;
+  /** The view switch's chart option: "Chart". */
+  chart: string;
+  /** The view switch's table option: "Table". */
+  table: string;
+  /** Names the stats: "{month} balance". */
+  stats: string;
+  /** Read after a stat's change by screen readers: "from {month}". */
+  from: string;
+  /** Names the scrolling table: "{name}, table". */
+  tableRegion: string;
+  /** The table's caption: "{name} by month and category". */
+  caption: string;
+  /** The table's first column: "Month". */
+  month: string;
+  /** Names the chart: "Balance by month, Jan to Dec, stacked by cash, savings". */
+  chartSummary: (name: string, from: string, to: string, categories: string[]) => string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/blocks/balance-card. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/balance-card.tsx`.
