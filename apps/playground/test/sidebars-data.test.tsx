@@ -25,7 +25,15 @@ import {
   type DataGridColumn,
   type SidebarProviderProps,
 } from "@kiln/ui/porcelain";
-import { DualSidebar, TaskTable, type DualSidebarLabels, type DualSidebarRailItem, type TaskTablePerson, type TaskTableProject } from "@kiln/ui/porcelain/blocks";
+import {
+  DualSidebar,
+  TaskTable,
+  type DualSidebarLabels,
+  type DualSidebarRailItem,
+  type TaskTablePerson,
+  type TaskTableProject,
+  type TaskTableWordLabels,
+} from "@kiln/ui/porcelain/blocks";
 import { violations } from "./axe";
 
 function mount(ui: ReactNode) {
@@ -821,5 +829,167 @@ describe("Task table", () => {
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  });
+  it("writes every word from wordLabels, and dates and numbers in its locale", async () => {
+    const wordLabels: TaskTableWordLabels = {
+      statuses: { backlog: "‹backlog›", todo: "‹todo›", "in-progress": "‹in progress›", "in-review": "‹in review›", ready: "‹ready›", done: "‹done›", canceled: "‹canceled›", blocked: "‹blocked›" },
+      priorities: { urgent: "‹urgent›", high: "‹high›", medium: "‹medium›", low: "‹low›", none: "‹no priority›" },
+      views: { overview: "‹overview›", list: "‹list›", table: "‹table view›" },
+      sortKeys: { due: "‹due date›", priority: "‹priority key›", title: "‹name›", status: "‹status key›" },
+      groupKeys: { label: "‹by label›", assignee: "‹by assignee›", status: "‹by status›", parent: "‹by parent›", priority: "‹by priority›", none: "‹by none›" },
+      statusIcon: "‹status icon› {status}",
+      priorityIcon: "‹priority icon› {priority}",
+      breadcrumb: "‹breadcrumb›",
+      pageOptions: "‹page options›",
+      oneColumn: "‹one column›",
+      twoColumns: "‹two columns›",
+      resetFilters: "‹reset filters›",
+      search: "‹search›",
+      searchPlaceholder: "‹search placeholder›",
+      viewTabs: "‹views›",
+      onlyMine: "‹only mine›",
+      hideCompleted: "‹hide completed›",
+      showCompleted: "‹show completed›",
+      filter: "‹filter›",
+      filterActive: "‹filter active› {count}",
+      filterCount: "‹filter count› {count}",
+      status: "‹status›",
+      priority: "‹priority›",
+      label: "‹label›",
+      assignee: "‹assignee›",
+      clearFilters: "‹clear filters›",
+      addTask: "‹add task›",
+      taskCount: (count) => `‹tasks› ${count}`,
+      noMatch: "‹no match›",
+      noMatchHint: "‹no match hint›",
+      sort: "‹sort›",
+      sortBy: "‹sort by›",
+      sortByKey: (key) => `‹sort by› ${key}`,
+      order: "‹order›",
+      ascending: "‹ascending›",
+      descending: "‹descending›",
+      allTasks: "‹all tasks›",
+      noLabel: "‹no label›",
+      unassigned: "‹unassigned›",
+      noParent: "‹no parent›",
+      public: "‹public›",
+      private: "‹private›",
+      filterByAssignee: "‹filter by assignee› {panel}",
+      assigneeIs: "‹assignee is› {name}",
+      everyone: "‹everyone›",
+      panelOptions: "‹panel options› {panel}",
+      expandAll: "‹expand all›",
+      collapseAll: "‹collapse all›",
+      groupBy: "‹group by›",
+      groupTasks: "‹group tasks› {group}",
+      showTasks: "‹show tasks›",
+      hideTasks: "‹hide tasks›",
+      reverseGroup: "‹reverse› {group}",
+      restoreOrder: "‹restore order›",
+      reverseOrder: "‹reverse order›",
+      groupPages: "‹group pages› {group}",
+      subtasks: "‹subtasks›",
+      dueBefore: "‹due› ",
+      table: "‹table›",
+      task: "‹task›",
+      project: "‹project›",
+      due: "‹due column›",
+      items: "‹items›",
+      tablePages: "‹table pages›",
+      input: { clear: "‹clear›" },
+      dataTable: {},
+      pagination: { rowsPerPage: "‹rows per page›" },
+    };
+    const projects: TaskTableProject[] = [{ ...PROJECTS[0], tasks: [...PROJECTS[0].tasks, { id: "t5", title: "Write the FAQ", status: "backlog", priority: "none", subtasks: 3 }] }, PROJECTS[1]];
+    const { container } = mount(taskTable({ projects, onTaskAdd: () => {}, locale: "de-DE", wordLabels }));
+    // The header and toolbar.
+    expect(screen.getByRole("navigation", { name: "‹breadcrumb›" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 3, name: /‹overview›$/ })).toBeTruthy();
+    const search = screen.getByRole("searchbox", { name: "‹search›" }) as HTMLInputElement;
+    expect(search.placeholder).toBe("‹search placeholder›");
+    expect(within(screen.getByRole("tablist", { name: "‹views›" })).getAllByRole("tab").map((t) => t.textContent)).toEqual(["‹overview›", "‹list›", "‹table view›"]);
+    expect(screen.getByRole("button", { name: "‹only mine›" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "‹hide completed›" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "‹filter›" }).textContent).toBe("‹filter›");
+    expect(screen.getAllByRole("button", { name: "‹sort by› ‹due date›" }).length).toBe(3);
+    expect(screen.getByRole("button", { name: "‹add task›" })).toBeTruthy();
+    expect(screen.getAllByRole("status").some((el) => el.textContent === "‹tasks› 5")).toBe(true);
+    // A panel, its groups and rows: the date in German.
+    const panel = screen.getByRole("region", { name: "Website refresh" });
+    expect(within(panel).getByRole("img", { name: "‹public›" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "‹private›" })).toBeTruthy();
+    expect(within(panel).getByText("‹group by›")).toBeTruthy();
+    expect(within(panel).getAllByRole("radio").map((r) => r.textContent)).toEqual(["‹by label›", "‹by assignee›", "‹by status›", "‹by parent›", "‹by priority›", "‹by none›"]);
+    expect(within(panel).getByRole("heading", { name: "‹no label›" })).toBeTruthy();
+    expect(within(panel).getByRole("button", { name: "‹group tasks› Research" })).toBeTruthy();
+    expect(within(panel).getByRole("button", { name: "‹reverse› Research" })).toBeTruthy();
+    const row = within(panel).getByRole("button", { name: /Draft onboarding checklist/ });
+    expect(within(row).getByRole("img", { name: "‹status icon› ‹todo›" })).toBeTruthy();
+    expect(within(row).getByRole("img", { name: "‹priority icon› ‹high›" })).toBeTruthy();
+    expect(row.textContent).toContain("‹due› 3. Jan.");
+    const faq = within(panel).getByRole("button", { name: /Write the FAQ/ });
+    expect(within(faq).getByRole("img", { name: "‹no priority›" })).toBeTruthy();
+    expect(faq.textContent).toContain("3‹subtasks›");
+    expect(await violations(container)).toEqual([]);
+
+    // Its menus.
+    fireEvent.click(within(panel).getByRole("button", { name: "‹panel options› Website refresh" }));
+    await settle();
+    expect([...screen.getByRole("menu").querySelectorAll('[role^="menuitem"]')].map((i) => i.textContent)).toEqual(["‹expand all›", "‹collapse all›", "‹show completed›"]);
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await settle();
+    fireEvent.click(within(panel).getByRole("button", { name: "‹filter by assignee› Website refresh" }));
+    await settle();
+    expect(screen.getAllByRole("menuitemradio")[0]!.textContent).toBe("‹everyone›");
+    fireEvent.click(screen.getByRole("menuitemradio", { name: /Ada Brennan/ }));
+    await settle();
+    expect(within(panel).getByRole("button", { name: "‹assignee is› Ada Brennan" })).toBeTruthy();
+    // Grouped by status, priority and nothing.
+    fireEvent.click(within(panel).getByRole("radio", { name: "‹by status›" }));
+    expect(within(panel).getAllByRole("heading", { level: 5 }).map((h) => h.textContent)).toEqual(["‹todo›", "‹done›"]);
+    fireEvent.click(within(panel).getByRole("radio", { name: "‹by none›" }));
+    expect(within(panel).getByRole("heading", { level: 5, name: "‹all tasks›" })).toBeTruthy();
+    fireEvent.click(within(panel).getByRole("radio", { name: "‹by parent›" }));
+    expect(within(panel).getByRole("heading", { level: 5, name: "‹no parent›" })).toBeTruthy();
+
+    // The toolbar's menus.
+    fireEvent.click(screen.getByRole("button", { name: "‹page options›" }));
+    await settle();
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["‹one column›", "‹reset filters›"]);
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "‹filter›" }));
+    await settle();
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["‹status›", "‹priority›", "‹label›", "‹assignee›"]);
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await settle();
+    fireEvent.click(screen.getAllByRole("button", { name: "‹sort by› ‹due date›" })[0]!);
+    await settle();
+    const sortMenu = screen.getByRole("menu", { name: "‹sort›" });
+    expect(within(sortMenu).getAllByRole("menuitemradio").map((i) => i.textContent)).toEqual(["‹due date›", "‹priority key›", "‹name›", "‹status key›", "‹ascending›", "‹descending›"]);
+    expect(within(sortMenu).getByRole("group", { name: "‹sort by›" })).toBeTruthy();
+    expect(within(sortMenu).getByRole("group", { name: "‹order›" })).toBeTruthy();
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await settle();
+
+    // Nothing matches.
+    fireEvent.change(search, { target: { value: "zzz" } });
+    expect(screen.getByRole("heading", { name: "‹no match›" })).toBeTruthy();
+    expect(screen.getByText("‹no match hint›")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "‹clear›" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "‹reset filters›" }));
+
+    // The list and the table.
+    fireEvent.click(screen.getByRole("tab", { name: "‹list›" }));
+    expect(screen.getByRole("region", { name: "‹all tasks›" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "‹table view›" }));
+    const table = screen.getByRole("table", { name: "‹table›" });
+    expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["‹task›", "‹project›", "‹status›", "‹priority›", "‹label›", "‹due column›", "‹assignee›"].map((name) => expect.stringContaining(name)));
+    expect(within(table).getAllByText("‹todo›").length).toBe(2);
+    expect(within(table).getByText("‹urgent›")).toBeTruthy();
+    expect(within(table).getByText("3. Jan.")).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "‹table pages›" })).toBeTruthy();
+    expect(screen.getAllByText("‹rows per page›").length).toBeGreaterThan(0);
+    expect(await violations(container)).toEqual([]);
   });
 });

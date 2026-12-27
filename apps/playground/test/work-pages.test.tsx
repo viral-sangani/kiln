@@ -10,9 +10,11 @@ import {
   WeekDashboard,
   type AppointmentCalendarAppointment,
   type AppointmentCalendarWaitlistEntry,
+  type DispatchBoardLabels,
   type DispatchBoardVisit,
   type WeekDashboardActivity,
   type WeekDashboardIssue,
+  type WeekDashboardLabels,
 } from "@kiln/ui/porcelain/blocks";
 import { violations } from "./axe";
 
@@ -202,6 +204,161 @@ describe("Week dashboard", () => {
     expect(within(drawer).getByText("Pairing until 3 PM")).toBeTruthy();
     expect(await violations(container)).toEqual([]);
   });
+
+  it("writes every word from labels, dates and numbers in its locale", async () => {
+    const labels: WeekDashboardLabels = {
+      statuses: { backlog: "‹backlog›", todo: "‹todo›", "in-progress": "‹in progress›", "in-review": "‹in review›", ready: "‹ready›", done: "‹done›", canceled: "‹canceled›", blocked: "‹blocked›" },
+      kinds: { handoff: "‹handoff›", reply: "‹reply›", shipped: "‹shipped›", risk: "‹risk›" },
+      sections: "‹sections›",
+      overview: "‹overview›",
+      assigned: "‹assigned›",
+      created: "‹created›",
+      watching: "‹watching›",
+      activity: "‹activity›",
+      assignedEmpty: "‹assigned empty›",
+      createdEmpty: "‹created empty›",
+      watchingEmpty: "‹watching empty›",
+      alsoHere: "‹also here› {names}",
+      live: "‹live›",
+      showAside: (aside) => `‹show› ${aside}`,
+      sprintHours: "‹sprint hours›",
+      sprint: "‹sprint›",
+      sprintButton: "‹sprint› {sprint}",
+      hoursShort: "{hours} ‹h›",
+      spentOf: "‹spent of› {total}",
+      sprintSummary: (booked, open) => `‹booked› ${booked} ‹open› ${open}`,
+      dayDetail: (spent, booked, hours) => `‹day› ${spent}/${booked}/${hours}`,
+      chart: "‹chart› {name}: {days}",
+      chartDay: (day, spent, booked) => `${day} ‹spent› ${spent} ‹booked› ${booked}`,
+      today: "‹today›",
+      legend: "‹legend›",
+      spent: "‹spent›",
+      booked: "‹booked›",
+      open: "‹open›",
+      delivery: "‹delivery›",
+      deliverySummary: "‹summary› {figure} ‹at goal›",
+      deliveryFigure: "{count} ‹of› {total}",
+      project: "‹project›",
+      projectButton: "‹project› {project}",
+      deliveryRow: (name, value, change) => `‹row› ${name} ${value} ${change ?? ""}`,
+      noChange: "‹±0›",
+      goal: "‹goal› {goal}",
+      versusLast: "‹vs last›",
+      latest: "‹latest›",
+      showIn: (feed) => `‹show in› ${feed}`,
+      all: "‹all›",
+      mentions: "‹mentions›",
+      replies: "‹replies›",
+      allEmpty: "‹all empty›",
+      mentionsEmpty: "‹mentions empty›",
+      repliesEmpty: "‹replies empty›",
+      seeAll: "‹see all›",
+      yesterday: "‹yesterday›",
+      justNow: "‹just now›",
+      minutesAgo: "‹minutes› {count}",
+      hoursAgo: "‹hours› {count}",
+      unread: "‹unread› ",
+      updateActions: "‹update actions›",
+      moreForUpdate: "‹more›",
+      openIssue: "‹open› {issue}",
+      markRead: "‹mark read›",
+      mute: "‹mute›",
+      filterByStatus: "‹filter by status›",
+      nothingInStatus: (status) => `‹nothing› ${status}`,
+      clearFilterHint: "‹clear filter›",
+      newIssuesHint: "‹new issues hint›",
+      showAll: "‹show all›",
+      newIssue: "‹new issue›",
+      progress: " ‹progress› {percent}",
+      assignee: " ‹assignee› {name}",
+      due: "‹due›",
+      dateChip: { today: "‹chip today›" },
+      drawer: { close: "‹close›" },
+      avatarGroup: {},
+    };
+    const { container } = mount(
+      <WeekDashboard issues={ISSUES} cycles={CYCLES} delivery={DELIVERY} activity={ACTIVITY} viewers={[KWAME, MEI]} live now={NOW} aside={<p>Pairing</p>} asideLabel="Teammate" onNewIssue={() => {}} locale="de-DE" labels={labels} />,
+    );
+    // The header and tabs.
+    expect(screen.getByRole("heading", { level: 2, name: /Do\., 10\. Dez\./ })).toBeTruthy();
+    expect(screen.getByText("‹live›")).toBeTruthy();
+    expect(screen.getByRole("group", { name: "‹also here› Kwame Mensah, Mei Tanaka" })).toBeTruthy();
+    expect(screen.getByRole("tablist", { name: "‹sections›" })).toBeTruthy();
+    expect(screen.getAllByRole("tab").map((t) => t.textContent?.replace(/\d+$/, ""))).toEqual(["‹overview›", "‹assigned›", "‹created›", "‹watching›", "‹activity›"]);
+    // Sprint hours, in German digits and words.
+    expect(screen.getByRole("heading", { name: "‹sprint hours›" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "‹sprint› This cycle" })).toBeTruthy();
+    expect(screen.getByText("47 ‹h›")).toBeTruthy();
+    expect(screen.getByText("‹spent of› 120 ‹h›")).toBeTruthy();
+    expect(screen.getByText("‹booked› 38 ‹open› 35")).toBeTruthy();
+    expect(screen.getByRole("img", { name: /^‹chart› Cycle 14: Day 1 ‹spent› 18 ‹booked› 0; / })).toBeTruthy();
+    expect(screen.getByText("‹today›")).toBeTruthy();
+    expect(within(screen.getByRole("list", { name: "‹legend›" })).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["‹spent›", "‹booked›", "‹open›"]);
+    // Delivery.
+    expect(screen.getByRole("heading", { name: "‹delivery›" })).toBeTruthy();
+    expect(screen.getByText("1 ‹of› 2").parentElement?.textContent).toBe("‹summary› 1 ‹of› 2 ‹at goal›");
+    expect(screen.getByText("‹row› Ines Albrecht 92 6")).toBeTruthy();
+    expect(screen.getByText("92 %")).toBeTruthy();
+    expect(screen.getByText("‹goal› 80 %")).toBeTruthy();
+    expect(screen.getByText("‹vs last›")).toBeTruthy();
+    // The latest updates.
+    const latest = screen.getByRole("region", { name: "‹latest›" });
+    expect(within(latest).getByRole("radiogroup", { name: "‹show in› ‹latest›" })).toBeTruthy();
+    expect(within(latest).getAllByRole("radio").map((r) => r.textContent)).toEqual(["‹all›", "‹mentions›", "‹replies›"]);
+    expect(within(latest).getByText("‹unread›")).toBeTruthy();
+    expect(within(latest).getByText("‹minutes› 12 · Mobile app")).toBeTruthy();
+    expect(within(latest).getByText("‹hours› 3 · Mobile app")).toBeTruthy();
+    expect(within(latest).getByText("‹yesterday› · Billing")).toBeTruthy();
+    expect(within(latest).getByText("Mo · Mobile app")).toBeTruthy();
+    expect(within(latest).getAllByText("‹handoff›").length).toBe(1);
+    expect(within(latest).getByRole("button", { name: "‹see all›" })).toBeTruthy();
+    await click(within(latest).getAllByRole("button", { name: "‹more›" })[0]);
+    const menu = screen.getByRole("menu", { name: "‹update actions›" });
+    expect(within(menu).getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["‹open› APP-231", "‹mark read›"]);
+    await press("Escape");
+    await click(within(latest).getByRole("radio", { name: "‹mentions›" }));
+    await click(within(latest).getByRole("radio", { name: "‹all›" }));
+    expect(await violations(container)).toEqual([]);
+
+    // A work list, its filter and its empty states.
+    await click(screen.getByRole("tab", { name: /^‹assigned›/ }));
+    let panel = screen.getByRole("tabpanel");
+    expect(within(panel).getByRole("radiogroup", { name: "‹filter by status›" })).toBeTruthy();
+    expect(within(panel).getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual(["‹todo›1", "‹in progress›1", "‹in review›1"]);
+    expect(within(panel).getByText("‹progress› 50 %")).toBeTruthy();
+    expect(within(panel).getAllByText("‹assignee› Ines Albrecht").length).toBe(3);
+    expect(within(panel).getAllByText(/‹due›|‹chip today›/).length).toBeGreaterThan(0);
+    expect(await violations(container)).toEqual([]);
+    await click(screen.getByRole("tab", { name: /^‹watching›/ }));
+    panel = screen.getByRole("tabpanel");
+    expect(within(panel).getByText("‹watching empty›")).toBeTruthy();
+    expect(within(panel).getByText("‹new issues hint›")).toBeTruthy();
+    expect(within(panel).getByRole("button", { name: "‹new issue›" })).toBeTruthy();
+
+    // The Activity tab groups by day; an empty filter says so.
+    await click(screen.getByRole("tab", { name: /^‹activity›/ }));
+    panel = screen.getByRole("tabpanel");
+    expect(within(panel).getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual(["‹today›", "‹yesterday›", "Montag, 7. Dez."]);
+
+    // The aside's button and drawer.
+    await click(screen.getByRole("button", { name: "‹show› Teammate" }));
+    expect(within(screen.getByRole("dialog", { name: "Teammate" })).getByRole("button", { name: "‹close›" })).toBeTruthy();
+  });
+
+  it("writes the empty feeds and a filtered work list from labels", async () => {
+    const labels: Partial<WeekDashboardLabels> = { allEmpty: "‹all empty›", mentionsEmpty: "‹mentions empty›", repliesEmpty: "‹replies empty›", nothingInStatus: (status) => `‹nothing› ${status}`, clearFilterHint: "‹clear filter›", showAll: "‹show all›", statuses: { "in-review": "‹in review›" } as WeekDashboardLabels["statuses"] };
+    mount(<WeekDashboard issues={ISSUES} activity={[]} now={NOW} labels={labels} />);
+    const latest = screen.getByRole("region", { name: "Latest" });
+    expect(within(latest).getByText("‹all empty›")).toBeTruthy();
+    await click(within(latest).getByRole("radio", { name: "Mentions" }));
+    expect(within(latest).getByText("‹mentions empty›")).toBeTruthy();
+    await click(within(latest).getByRole("radio", { name: "Replies" }));
+    expect(within(latest).getByText("‹replies empty›")).toBeTruthy();
+    // Statuses merge: the ones not given keep their English.
+    await click(screen.getByRole("tab", { name: /^On me/ }));
+    const panel = screen.getByRole("tabpanel");
+    expect(within(panel).getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual(["Todo1", "In progress1", "‹in review›1"]);
+  });
 });
 
 /* Dispatch board --------------------------------------------------------------------------------- */
@@ -352,6 +509,199 @@ describe("Dispatch board", () => {
     await settle();
     const added = screen.getByRole("button", { name: "Ruth Gallagher, 11:00 AM to 12:30 PM, Confirmed" });
     expect(added.className).toContain("outline-positive");
+  });
+
+  it("writes every word from labels, dates and times in its locale", async () => {
+    const labels: DispatchBoardLabels = {
+      statuses: { confirmed: "‹confirmed›", "in-progress": "‹in progress›", completed: "‹completed›", missed: "‹missed›", "at-risk": "‹at risk›" },
+      visits: (count) => `‹visits› ${count}`,
+      daySummary: (date, visits, onShift) => `‹day› ${date} / ${visits} / ${onShift}`,
+      weekSummary: (date, visits, people, noun) => `‹week› ${date} / ${visits} / ${people} ${noun}`,
+      weekOf: "‹week of› {date}",
+      previousDay: "‹previous day›",
+      previousWeek: "‹previous week›",
+      nextDay: "‹next day›",
+      nextWeek: "‹next week›",
+      today: "‹today›",
+      range: "‹range›",
+      day: "‹day›",
+      week: "‹week›",
+      groupBy: "‹group by›",
+      clients: "‹clients›",
+      serviceArea: "‹service area›",
+      allAreas: "‹all areas›",
+      search: (people) => `‹search› ${people}`,
+      searchPlaceholder: "‹search›",
+      newVisit: "‹new visit›",
+      dayCaption: (date, noun) => `‹caption› ${date} ${noun}`,
+      weekCaption: (date, noun) => `‹week caption› ${date} ${noun}`,
+      clientNoun: "‹client›",
+      clientsNoun: "‹clients noun›",
+      legend: "‹legend›",
+      dayTable: "‹day table› {caption}",
+      weekTable: "‹week table› {caption}",
+      personColumn: (person) => `‹column› ${person}`,
+      clientServiceColumn: "‹client service›",
+      clientHoursColumn: "‹client hours›",
+      timeOfDay: "‹time of day›",
+      now: "‹now› {time} ‹after›",
+      offToday: "‹off today›",
+      hours: "{hours} ‹h›",
+      hoursThisWeek: "{hours} ‹h this week›",
+      needsLook: (count) => `‹needs look› ${count}`,
+      allCovered: "‹all covered›",
+      needsLookMessage: "‹needs look message›",
+      coveredMessage: "‹covered message›",
+      noRowsMatch: (noun, query, area) => `‹no match› ${noun} ${query} ${area}`,
+      openDay: (name, date, hours, visits) => `‹open day› ${name} ${date} ${hours} ${visits}`,
+      off: "‹off›",
+      noVisitsWeek: "‹no visits week›",
+      noVisitsWeekFiltered: "‹no visits week filtered›",
+      showing: (shown, total, noun) => `‹showing› ${shown}/${total} ${noun}`,
+      showAll: "‹show all›",
+      showFewer: "‹show fewer›",
+      rowsThisWeek: (count, noun) => `‹rows week› ${count} ${noun}`,
+      travelHint: "‹travel hint›",
+      weekHint: "‹week hint›",
+      travel: "{minutes} ‹min›",
+      visit: "‹visit› {client} {start} {end} {status}",
+      time: "‹time›",
+      timeSpan: "{start} ‹to› {end}",
+      unassigned: "‹unassigned›",
+      checkIn: "‹check-in›",
+      notYetDue: "‹not yet due›",
+      note: "‹note›",
+      close: "‹close›",
+      messageTo: "‹message to› {name}",
+      messageToRole: "‹message to the› {person}",
+      messagePlaceholder: "‹message› {name} {client}",
+      them: "‹them›",
+      sendHint: "‹send hint›",
+      cancel: "‹cancel›",
+      send: "‹send›",
+      openVisit: "‹open visit›",
+      message: "‹message›",
+      sent: "‹sent› {name} {message}",
+      newVisitDescription: "‹description› {date}",
+      addVisit: "‹add visit›",
+      client: "‹client field›",
+      clientPlaceholder: "‹client placeholder›",
+      service: "‹service›",
+      starts: "‹starts›",
+      length: "‹length›",
+      lengthOption: (minutes) => `‹length› ${minutes}`,
+      clientRequired: "‹client required›",
+      startRequired: "‹start required›",
+      overlaps: "‹overlaps› {client} {start} {end} {person}",
+      endsLate: "‹ends late› {time}",
+      overlapsHint: "{start} ‹to› {end} ‹overlaps›",
+      bookedHint: "‹booked hint›",
+      dialog: { close: "‹dialog close›" },
+      timePicker: { placeholder: "‹pick a time›" },
+      select: {},
+      input: {},
+      textarea: {},
+    };
+    const onMessage = vi.fn();
+    const { container } = mount(
+      <DispatchBoard people={PEOPLE} visits={VISITS} absences={ABSENCES} now={NOW} areas={["Riverside", "Old Town"]} services={["Personal care"]} onMessage={onMessage} onVisitOpen={() => {}} onVisitCreate={() => {}} locale="de-DE" labels={labels} />,
+    );
+    // The header, in German dates.
+    expect(screen.getByText("‹day› Donnerstag, 10. Dezember / 6 / 3")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "‹previous day›" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "‹next day›" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "‹today›" })).toBeTruthy();
+    expect(within(screen.getByRole("radiogroup", { name: "‹range›" })).getAllByRole("radio").map((r) => r.textContent)).toEqual(["‹day›", "‹week›"]);
+    expect(within(screen.getByRole("radiogroup", { name: "‹group by›" })).getAllByRole("radio").map((r) => r.textContent)).toEqual(["Caregivers", "‹clients›"]);
+    expect(screen.getByRole("combobox", { name: "‹service area›" }).textContent).toContain("‹all areas›");
+    expect((screen.getByRole("searchbox", { name: "‹search› caregivers" }) as HTMLInputElement).placeholder).toBe("‹search›");
+    expect(screen.getByRole("button", { name: "‹new visit›" })).toBeTruthy();
+    // The day table: hours in German, statuses, coverage and the rows.
+    expect(within(screen.getByRole("list", { name: "‹legend›" })).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["‹confirmed›", "‹in progress›", "‹completed›", "‹missed›", "‹at risk›"]);
+    const table = screen.getByRole("table", { name: "‹day table› ‹caption› Do., 10. Dez. caregiver" });
+    expect(within(table).getAllByRole("columnheader")[0].textContent).toBe("‹column› caregiver");
+    expect(within(table).getByText("‹time of day›")).toBeTruthy();
+    expect(within(table).getByText("08 Uhr")).toBeTruthy();
+    expect(within(table).getByText("‹now›").parentElement?.textContent).toBe("‹now› 11:00 ‹after›");
+    expect(within(table).getByText("‹needs look› 2")).toBeTruthy();
+    expect(within(table).getByText("‹visits› 6")).toBeTruthy();
+    expect(within(table).getByText("‹needs look message›")).toBeTruthy();
+    expect(within(table).getByText("CNA · 4,0 ‹h›")).toBeTruthy();
+    expect(within(table).getByText("HHA · ‹off today›")).toBeTruthy();
+    expect(within(table).getByText("12 ‹min›")).toBeTruthy();
+    const visit = within(table).getByRole("button", { name: "‹visit› Walter Pruitt 7:30 9:00 ‹completed›" });
+    expect(screen.getByText("‹showing› 4/4 caregivers")).toBeTruthy();
+    expect(screen.getByText("‹travel hint›")).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+
+    // The visit card and its message.
+    await click(visit);
+    const card = screen.getByRole("dialog", { name: "Walter Pruitt" });
+    expect(within(card).getByText("‹completed›")).toBeTruthy();
+    expect([...card.querySelectorAll("dt")].map((dt) => dt.textContent)).toEqual(["‹time›", "Caregiver", "‹check-in›"]);
+    expect(within(card).getByText("7:30 ‹to› 9:00")).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "‹close›" })).toBeTruthy();
+    expect(within(card).getByRole("button", { name: /‹open visit›/ })).toBeTruthy();
+    await click(within(card).getByRole("button", { name: /‹message›/ }));
+    const box = within(card).getByRole("textbox", { name: "‹message to› Odalys Brennan" }) as HTMLTextAreaElement;
+    expect(box.placeholder).toBe("‹message› Odalys Walter P.");
+    expect(within(card).getByText("‹send hint›")).toBeTruthy();
+    expect(within(card).getByRole("button", { name: /‹cancel›/ })).toBeTruthy();
+    fireEvent.change(box, { target: { value: "Hallo" } });
+    await click(within(card).getByRole("button", { name: /‹send›/ }));
+    expect(within(card).getByRole("status").textContent).toBe("‹sent› Odalys Hallo");
+    expect(await violations(container)).toEqual([]);
+    await press("Escape");
+
+    // A visit without a check-in, with a note.
+    await click(within(table).getByRole("button", { name: /^‹visit› Lillian Sato/ }));
+    const second = screen.getByRole("dialog", { name: "Lillian Sato" });
+    expect(within(second).getByText("‹not yet due›")).toBeTruthy();
+    expect(within(second).getByText("‹note›")).toBeTruthy();
+    await press("Escape");
+
+    // Nothing matches the search.
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "zzz" } });
+    expect(screen.getByText("‹no match› caregivers zzz")).toBeTruthy();
+    fireEvent.change(search, { target: { value: "" } });
+
+    // The week.
+    await click(screen.getByRole("radio", { name: "‹week›" }));
+    expect(screen.getByText("‹week› 7. Dez. / 7 / 3 caregivers")).toBeTruthy();
+    expect(screen.getByText("‹week of› 7. Dezember", { selector: "[role=status]" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "‹previous week›" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "‹next week›" })).toBeTruthy();
+    const week = screen.getByRole("table", { name: "‹week table› ‹week caption› 7. Dez. caregiver" });
+    expect(within(week).getByRole("columnheader", { name: "Do 10" })).toBeTruthy();
+    expect(within(week).getByRole("button", { name: "‹open day› Amara Nwosu Freitag, 11. Dezember 2,0 1" })).toBeTruthy();
+    expect(within(week).getAllByText("‹off›").length).toBeGreaterThan(0);
+    expect(within(week).getAllByText(/‹h this week›$/).length).toBe(3);
+    expect(screen.getByText("‹rows week› 3 caregivers")).toBeTruthy();
+    expect(screen.getByText("‹week hint›")).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+    await click(screen.getByRole("radio", { name: "‹clients›" }));
+    expect(within(screen.getByRole("table")).getAllByRole("columnheader")[0].textContent).toBe("‹client hours›");
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "zzz" } });
+    expect(screen.getByText("‹no visits week filtered›")).toBeTruthy();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
+    await click(screen.getByRole("radio", { name: "‹day›" }));
+    expect(screen.getAllByRole("columnheader")[0].textContent).toBe("‹client service›");
+
+    // The new visit form.
+    await click(screen.getByRole("button", { name: "‹new visit›" }));
+    const dialog = screen.getByRole("dialog", { name: "‹new visit›" });
+    expect(within(dialog).getByText("‹description› Donnerstag, 10. Dezember")).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "‹dialog close›" })).toBeTruthy();
+    expect((within(dialog).getByRole("textbox", { name: /‹client field›/ }) as HTMLInputElement).placeholder).toBe("‹client placeholder›");
+    expect(within(dialog).getByRole("combobox", { name: "‹service›" })).toBeTruthy();
+    expect(within(dialog).getByRole("combobox", { name: "‹length›" }).textContent).toContain("‹length› 90");
+    expect(within(dialog).getByText("‹starts›")).toBeTruthy();
+    expect(within(dialog).getByText("11:00 ‹to› 12:30")).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "‹cancel›" })).toBeTruthy();
+    await click(within(dialog).getByRole("button", { name: "‹add visit›" }));
+    expect(within(dialog).getAllByText("‹client required›").length).toBeGreaterThan(0);
+    expect(await violations(container)).toEqual([]);
   });
 });
 

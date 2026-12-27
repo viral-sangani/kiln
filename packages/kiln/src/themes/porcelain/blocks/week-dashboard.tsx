@@ -17,18 +17,19 @@ import { Activity as ActivityIcon, ArrowDown, ArrowUp, CalendarDays, ChevronDown
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../core/state.js";
 import { sameDay, useNow } from "../../../core/panelo-blocks.js";
-import { workAgo, workDayLabel } from "../../../core/work-pages.js";
+import { fillLabel } from "../../../core/controls.js";
+import { daysBetween, formatDate, formatNumber, sameSpaces } from "../../../core/dates.js";
 import { Button } from "../components/actions/button.js";
 import { IconButton } from "../components/actions/icon-button.js";
 import { FilterChips } from "../components/choice/filter-chips.js";
 import { SegmentedControl } from "../components/choice/segmented-control.js";
-import { Avatar, AvatarGroup } from "../components/data-display/avatar.js";
+import { Avatar, AvatarGroup, type avatarGroupLabels } from "../components/data-display/avatar.js";
 import { Badge, type BadgeTone } from "../components/feedback/badge.js";
-import { DateChip } from "../components/feedback/date-chip.js";
+import { DateChip, type DateChipLabels } from "../components/feedback/date-chip.js";
 import { EmptyState } from "../components/feedback/empty-state.js";
 import { STATUS_LABELS, StatusIcon, WORKFLOW_STATUSES, type WorkflowStatus } from "../components/feedback/status-icon.js";
 import { Tabs } from "../components/navigation/tabs.js";
-import { Drawer } from "../components/overlays/drawer.js";
+import { Drawer, type DrawerLabels } from "../components/overlays/drawer.js";
 import { DropdownMenu } from "../components/overlays/dropdown-menu.js";
 import type { HeadingLevel } from "./parts.js";
 import { useMergedRefs } from "../../../core/refs.js";
@@ -166,25 +167,278 @@ export interface WeekDashboardProps extends Omit<ComponentProps<"section">, "tit
   action?: ReactNode;
   /** Heading level for the title; the cards and lists are one level below (default 2). */
   headingLevel?: HeadingLevel;
+  /** BCP 47 locale for the dates and numbers it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** The words it writes itself, e.g. `{ overview: "Übersicht", live: "Live" }`. Pass `statuses` and `kinds` whole. */
+  labels?: Partial<WeekDashboardLabels>;
   className?: string;
 }
 
-const RELATIONS: { value: WeekDashboardRelation; label: string; empty: string; icon: ReactNode }[] = [
-  { value: "assigned", label: "On me", empty: "Nothing on you right now", icon: <UserRound /> },
-  { value: "created", label: "Opened by me", empty: "You haven't opened any issues", icon: <PenLine /> },
-  { value: "watching", label: "Watching", empty: "You aren't watching anything", icon: <Eye /> },
-];
-const KINDS: Record<WeekDashboardActivityKind, { label: string; tone: BadgeTone }> = {
-  handoff: { label: "Handed off", tone: "accent" },
-  reply: { label: "Reply", tone: "neutral" },
-  shipped: { label: "Shipped", tone: "success" },
-  risk: { label: "At risk", tone: "danger" },
+/** Every word Week dashboard writes itself, for translation. Dates come in already formatted. */
+export interface WeekDashboardLabels {
+  /** The workflow status names, e.g. `{ backlog: "Backlog", todo: "Todo", "in-progress": "In progress", ... }`. */
+  statuses: Record<WorkflowStatus, string>;
+  /** The activity kinds, e.g. `{ handoff: "Handed off", reply: "Reply", shipped: "Shipped", risk: "At risk" }`. */
+  kinds: Record<WeekDashboardActivityKind, string>;
+
+  // The header and tabs
+  /** Names the tabs, "My week sections". */
+  sections: string;
+  /** The first tab, "Overview". */
+  overview: string;
+  /** The tab of issues on you, "On me". */
+  assigned: string;
+  /** The tab of issues you opened, "Opened by me". */
+  created: string;
+  /** The tab of issues you watch, "Watching". */
+  watching: string;
+  /** The last tab, and the heading of its feed, "Activity". */
+  activity: string;
+  /** The empty On me tab, "Nothing on you right now". */
+  assignedEmpty: string;
+  /** The empty Opened by me tab, "You haven't opened any issues". */
+  createdEmpty: string;
+  /** The empty Watching tab, "You aren't watching anything". */
+  watchingEmpty: string;
+  /** Names the faces in the header, "Also here: {names}". */
+  alsoHere: string;
+  /** The pill for a page that updates live, "Live". */
+  live: string;
+  /** Names the button that opens the side column, e.g. (aside) => `Show ${aside.toLowerCase()}`, with `asideLabel`. */
+  showAside: (aside: string) => string;
+
+  // Sprint hours
+  /** The card's heading, "Sprint hours". */
+  sprintHours: string;
+  /** The sprint menu's heading, "Sprint". */
+  sprint: string;
+  /** Names the sprint menu's button, "Sprint: {sprint}". */
+  sprintButton: string;
+  /** A number of hours, "{hours}h". */
+  hoursShort: string;
+  /** After the hours spent, "spent of {total}", with the total in `hoursShort`. */
+  spentOf: string;
+  /** The line under the figure, e.g. (booked, open) => `${booked}h booked · ${open}h still open`. */
+  sprintSummary: (booked: number, open: number) => string;
+  /** The line for a day you point at, after its date, e.g. (spent, booked, dayHours) => `4h spent, 2h booked of 24h`. */
+  dayDetail: (spent: number, booked: number, dayHours: number) => string;
+  /** Names the chart, "{name}: {days}", with the days in `chartDay` joined by "; ". */
+  chart: string;
+  /** One day in the chart's name, e.g. (day, spent, booked) => `${day} ${spent} hours spent, ${booked} booked`. */
+  chartDay: (day: string, spent: number, booked: number) => string;
+  /** Today's column, and the first day heading in Activity, "Today". */
+  today: string;
+  /** Names the chart's key, "Legend". */
+  legend: string;
+  /** The key for hours spent, "Spent". */
+  spent: string;
+  /** The key for hours booked, "Booked". */
+  booked: string;
+  /** The key for hours left, "Open". */
+  open: string;
+
+  // Delivery
+  /** The card's heading, "Delivery". */
+  delivery: string;
+  /** The line under it, "Shipped vs. committed · {figure} at goal", with `deliveryFigure` in ink. */
+  deliverySummary: string;
+  /** How many are at goal, "{count} of {total}". */
+  deliveryFigure: string;
+  /** The project menu's heading, "Project". */
+  project: string;
+  /** Names the project menu's button, "Project: {project}". */
+  projectButton: string;
+  /** Read for a row, e.g. (name, value, change) => `${name}: shipped ${value}% of committed issues, up ${change} points on last sprint`. */
+  deliveryRow: (name: string, value: number, change?: number) => string;
+  /** A change of zero, "±0". */
+  noChange: string;
+  /** The goal line's key, "Goal {goal}". */
+  goal: string;
+  /** What the changes compare with, "vs. last sprint". */
+  versusLast: string;
+
+  // Activity
+  /** The overview's feed heading, "Latest". */
+  latest: string;
+  /** Names a feed's filter, e.g. (feed) => `Show in ${feed.toLowerCase()}`. */
+  showIn: (feed: string) => string;
+  /** The filter's first option, "All". */
+  all: string;
+  /** The filter's option for mentions, "Mentions". */
+  mentions: string;
+  /** The filter's option for replies, "Replies". */
+  replies: string;
+  /** The empty feed, "Quiet so far. Changes to issues you follow land here." */
+  allEmpty: string;
+  /** The empty feed of mentions, "No mentions yet. When someone @mentions you, it lands here." */
+  mentionsEmpty: string;
+  /** The empty feed of replies, "No replies yet. Replies on issues you follow land here." */
+  repliesEmpty: string;
+  /** Opens the Activity tab, "See all". */
+  seeAll: string;
+  /** The day heading for yesterday, and an entry's time from yesterday, "Yesterday". */
+  yesterday: string;
+  /** An entry's time under a minute ago, "Just now". */
+  justNow: string;
+  /** An entry's time under an hour ago, "{count}m ago". */
+  minutesAgo: string;
+  /** An entry's time earlier today, "{count}h ago". */
+  hoursAgo: string;
+  /** Read before an unread entry, "Unread: ". */
+  unread: string;
+  /** Names an entry's menu, "Update actions". */
+  updateActions: string;
+  /** Names the button that opens it, "More for this update". */
+  moreForUpdate: string;
+  /** Opens the entry's issue, "Open {issue}". */
+  openIssue: string;
+  /** "Mark as read". */
+  markRead: string;
+  /** "Mute this thread". */
+  mute: string;
+
+  // Work lists
+  /** Names the status filter, "Filter by status". */
+  filterByStatus: string;
+  /** The empty list under a status filter, e.g. (status) => `Nothing ${status.toLowerCase()} here`. */
+  nothingInStatus: (status: string) => string;
+  /** Its description, "Clear the filter to see the rest." */
+  clearFilterHint: string;
+  /** The empty list's description, "New issues you take on show up here." */
+  newIssuesHint: string;
+  /** Clears the status filter, "Show all". */
+  showAll: string;
+  /** Calls `onNewIssue`, "New issue". */
+  newIssue: string;
+  /** Read after a title, ", {percent} done". */
+  progress: string;
+  /** Read after a title, ", assignee {name}". */
+  assignee: string;
+  /** What the due date is, "Due". */
+  due: string;
+
+  // The Kiln components inside
+  /** The due dates' Date chips, e.g. `{ today: "Heute" }`. */
+  dateChip: Partial<DateChipLabels>;
+  /** The side column's Drawer, e.g. `{ close: "Schließen" }`. */
+  drawer: Partial<DrawerLabels>;
+  /** The faces in the header. */
+  avatarGroup: Partial<typeof avatarGroupLabels>;
+}
+
+const DEFAULT_LABELS: WeekDashboardLabels = {
+  statuses: STATUS_LABELS,
+  kinds: { handoff: "Handed off", reply: "Reply", shipped: "Shipped", risk: "At risk" },
+  sections: "My week sections",
+  overview: "Overview",
+  assigned: "On me",
+  created: "Opened by me",
+  watching: "Watching",
+  activity: "Activity",
+  assignedEmpty: "Nothing on you right now",
+  createdEmpty: "You haven't opened any issues",
+  watchingEmpty: "You aren't watching anything",
+  alsoHere: "Also here: {names}",
+  live: "Live",
+  showAside: (aside) => `Show ${aside.toLowerCase()}`,
+  sprintHours: "Sprint hours",
+  sprint: "Sprint",
+  sprintButton: "Sprint: {sprint}",
+  hoursShort: "{hours}h",
+  spentOf: "spent of {total}",
+  sprintSummary: (booked, open) => `${booked}h booked · ${open}h still open`,
+  dayDetail: (spent, booked, dayHours) => `${[spent ? `${spent}h spent` : "", booked ? `${booked}h booked` : ""].filter(Boolean).join(", ") || "Nothing logged"} of ${dayHours}h`,
+  chart: "{name}: {days}",
+  chartDay: (day, spent, booked) => `${day} ${spent} hours spent, ${booked} booked`,
+  today: "Today",
+  legend: "Legend",
+  spent: "Spent",
+  booked: "Booked",
+  open: "Open",
+  delivery: "Delivery",
+  deliverySummary: "Shipped vs. committed · {figure} at goal",
+  deliveryFigure: "{count} of {total}",
+  project: "Project",
+  projectButton: "Project: {project}",
+  deliveryRow: (name, value, change) =>
+    `${name}: shipped ${value}% of committed issues${change === undefined ? "" : `, ${change > 0 ? `up ${change}` : change < 0 ? `down ${-change}` : "no change"}${change ? " points" : ""} on last sprint`}`,
+  noChange: "±0",
+  goal: "Goal {goal}",
+  versusLast: "vs. last sprint",
+  latest: "Latest",
+  showIn: (feed) => `Show in ${feed.toLowerCase()}`,
+  all: "All",
+  mentions: "Mentions",
+  replies: "Replies",
+  allEmpty: "Quiet so far. Changes to issues you follow land here.",
+  mentionsEmpty: "No mentions yet. When someone @mentions you, it lands here.",
+  repliesEmpty: "No replies yet. Replies on issues you follow land here.",
+  seeAll: "See all",
+  yesterday: "Yesterday",
+  justNow: "Just now",
+  minutesAgo: "{count}m ago",
+  hoursAgo: "{count}h ago",
+  unread: "Unread: ",
+  updateActions: "Update actions",
+  moreForUpdate: "More for this update",
+  openIssue: "Open {issue}",
+  markRead: "Mark as read",
+  mute: "Mute this thread",
+  filterByStatus: "Filter by status",
+  nothingInStatus: (status) => `Nothing ${status.toLowerCase()} here`,
+  clearFilterHint: "Clear the filter to see the rest.",
+  newIssuesHint: "New issues you take on show up here.",
+  showAll: "Show all",
+  newIssue: "New issue",
+  progress: ", {percent} done",
+  assignee: ", assignee {name}",
+  due: "Due",
+  dateChip: {},
+  drawer: {},
+  avatarGroup: {},
 };
+
+/** The words and formats one dashboard shares with its parts. */
+interface Words {
+  t: WeekDashboardLabels;
+  locale: string;
+  /** A number in the locale's digits, e.g. "1,250". */
+  num: (n: number) => string;
+  /** A share in percent, e.g. 86 → "86%". */
+  percent: (n: number) => string;
+}
+
+/** When an entry happened: "Just now", "12m ago", "3h ago", "Yesterday", a weekday this week, then the date. */
+function agoLabel(at: Date, now: Date, { t, locale, num }: Words): string {
+  const minutes = Math.floor((+now - +at) / 60_000);
+  if (minutes < 1) return t.justNow;
+  if (minutes < 60) return fillLabel(t.minutesAgo, { count: num(minutes) });
+  const days = daysBetween(at, now);
+  if (days === 0) return fillLabel(t.hoursAgo, { count: num(Math.floor(minutes / 60)) });
+  if (days === 1) return t.yesterday;
+  if (days < 7) return formatDate(at, locale, { weekday: "short" });
+  return formatDate(at, locale, { month: "short", day: "numeric" });
+}
+
+/** The heading a day's activity sits under: "Today", "Yesterday", then "Monday, Nov 9". */
+function dayLabel(at: Date, now: Date, { t, locale }: Words): string {
+  const days = daysBetween(at, now);
+  if (days === 0) return t.today;
+  if (days === 1) return t.yesterday;
+  return formatDate(at, locale, { weekday: "long", month: "short", day: "numeric" });
+}
+
+const RELATIONS: { value: WeekDashboardRelation; empty: "assignedEmpty" | "createdEmpty" | "watchingEmpty"; icon: ReactNode }[] = [
+  { value: "assigned", empty: "assignedEmpty", icon: <UserRound /> },
+  { value: "created", empty: "createdEmpty", icon: <PenLine /> },
+  { value: "watching", empty: "watchingEmpty", icon: <Eye /> },
+];
+const KIND_TONES: Record<WeekDashboardActivityKind, BadgeTone> = { handoff: "accent", reply: "neutral", shipped: "success", risk: "danger" };
 type Filter = "all" | "mentions" | "replies";
-const FILTERS: { value: Filter; label: string; test: (a: WeekDashboardActivity) => boolean; empty: string }[] = [
-  { value: "all", label: "All", test: () => true, empty: "Quiet so far. Changes to issues you follow land here." },
-  { value: "mentions", label: "Mentions", test: (a) => !!a.mention, empty: "No mentions yet. When someone @mentions you, it lands here." },
-  { value: "replies", label: "Replies", test: (a) => a.kind === "reply", empty: "No replies yet. Replies on issues you follow land here." },
+const FILTERS: { value: Filter; test: (a: WeekDashboardActivity) => boolean; empty: "allEmpty" | "mentionsEmpty" | "repliesEmpty" }[] = [
+  { value: "all", test: () => true, empty: "allEmpty" },
+  { value: "mentions", test: (a) => !!a.mention, empty: "mentionsEmpty" },
+  { value: "replies", test: (a) => a.kind === "reply", empty: "repliesEmpty" },
 ];
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
 /** Diagonal hairlines for a meter's empty room, mixed from the ink so they read in Light and Dark. */
@@ -221,10 +475,19 @@ export function WeekDashboard({
   description,
   action,
   headingLevel = 2,
+  locale = "en-US",
+  labels,
   className = "",
   ref,
   ...rest
 }: WeekDashboardProps) {
+  const t = { ...DEFAULT_LABELS, ...labels, statuses: { ...STATUS_LABELS, ...labels?.statuses }, kinds: { ...DEFAULT_LABELS.kinds, ...labels?.kinds } };
+  const words: Words = {
+    t,
+    locale,
+    num: (n) => formatNumber(n, locale, true),
+    percent: (n) => sameSpaces(new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 3 }).format(n / 100)),
+  };
   const Heading = `h${headingLevel}` as const;
   const Sub = `h${Math.min(headingLevel + 1, 6)}` as "h3" | "h4" | "h5";
   const id = useId();
@@ -268,25 +531,26 @@ export function WeekDashboard({
     return () => clearTimeout(timer);
   }, [flash]);
 
-  const today = description ?? (now ? now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : null);
+  const today = description ?? (now ? formatDate(now, locale, { weekday: "short", month: "short", day: "numeric" }) : null);
   const listFor = (relation: WeekDashboardRelation) => issues.filter((i) => i.relations.includes(relation));
 
   const items = [
     {
       value: "overview",
-      label: "Overview",
+      label: t.overview,
       icon: <LayoutGrid />,
       content: (
         <div className="flex flex-col gap-6">
           {cycles?.length || delivery?.length ? (
             <div className="grid gap-4 @3xl:grid-cols-[minmax(0,0.92fr)_minmax(0,1fr)]">
-              {cycles?.length ? <SprintHours cycles={cycles} now={now} Sub={Sub} /> : null}
-              {delivery?.length ? <Delivery groups={delivery} goal={goal} Sub={Sub} /> : null}
+              {cycles?.length ? <SprintHours cycles={cycles} now={now} Sub={Sub} words={words} /> : null}
+              {delivery?.length ? <Delivery groups={delivery} goal={goal} Sub={Sub} words={words} /> : null}
             </div>
           ) : null}
           <ActivityFeed
-            title="Latest"
+            title={t.latest}
             Sub={Sub}
+            words={words}
             list={sorted.slice(0, 4)}
             now={now}
             isUnread={isUnread}
@@ -300,15 +564,16 @@ export function WeekDashboard({
     },
     ...RELATIONS.map((r) => ({
       value: r.value,
-      label: r.label,
+      label: t[r.value],
       icon: r.icon,
       count: listFor(r.value).length,
       content: (
         <WorkList
-          title={r.label}
+          title={t[r.value]}
           Sub={Sub}
+          words={words}
           list={listFor(r.value)}
-          empty={r.empty}
+          empty={t[r.empty]}
           status={statusFilter}
           onStatus={setStatusFilter}
           flash={flash}
@@ -320,10 +585,10 @@ export function WeekDashboard({
     })),
     {
       value: "activity",
-      label: "Activity",
+      label: t.activity,
       icon: <ActivityIcon />,
       count: unread || undefined,
-      content: <ActivityFeed title="Activity" Sub={Sub} list={sorted} now={now} grouped isUnread={isUnread} onOpen={openEntry} onRead={markRead} onMute={onActivityMute} />,
+      content: <ActivityFeed title={t.activity} Sub={Sub} words={words} list={sorted} now={now} grouped isUnread={isUnread} onOpen={openEntry} onRead={markRead} onMute={onActivityMute} />,
     },
   ];
 
@@ -343,7 +608,14 @@ export function WeekDashboard({
             </p>
           ) : null}
           {viewers?.length ? (
-            <AvatarGroup size="xs" max={3} people={viewers} aria-label={`Also here: ${viewers.map((v) => v.name).join(", ")}`} className="hidden @md:flex" />
+            <AvatarGroup
+              size="xs"
+              max={3}
+              people={viewers}
+              aria-label={fillLabel(t.alsoHere, { names: sameSpaces(new Intl.ListFormat(locale, { style: "short", type: "unit" }).format(viewers.map((v) => v.name))) })}
+              labels={t.avatarGroup}
+              className="hidden @md:flex"
+            />
           ) : null}
           {live ? (
             <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-inset px-2.5 text-caption font-medium text-ink">
@@ -351,12 +623,12 @@ export function WeekDashboard({
                 <span className="absolute inset-0 animate-ping rounded-full bg-critical opacity-60 [animation-duration:2s] motion-reduce:hidden" />
                 <span className="relative size-2 rounded-full bg-critical" />
               </span>
-              Live
+              {t.live}
             </span>
           ) : null}
           {action}
           {aside ? (
-            <IconButton aria-label={`Show ${asideLabel.toLowerCase()}`} aria-haspopup="dialog" variant="ghost" size="sm" className="@5xl:hidden" onClick={() => setAsideOpen(true)}>
+            <IconButton aria-label={t.showAside(asideLabel)} aria-haspopup="dialog" variant="ghost" size="sm" className="@5xl:hidden" onClick={() => setAsideOpen(true)}>
               <PanelRight strokeWidth={1.75} />
             </IconButton>
           ) : null}
@@ -365,7 +637,7 @@ export function WeekDashboard({
 
       <div className={aside ? "grid @5xl:grid-cols-[minmax(0,1fr)_288px]" : ""}>
         <div className="min-w-0 px-4 pb-6 pt-3 @2xl:px-6">
-          <Tabs items={items} value={tab} onValueChange={(v) => setTab(v as WeekDashboardTab)} label="My week sections" />
+          <Tabs items={items} value={tab} onValueChange={(v) => setTab(v as WeekDashboardTab)} label={t.sections} />
         </div>
         {aside ? (
           <aside aria-label={asideLabel} className="hidden min-w-0 border-s border-line-faint p-5 @5xl:block">
@@ -375,7 +647,7 @@ export function WeekDashboard({
       </div>
 
       {aside ? (
-        <Drawer title={asideLabel} open={asideOpen} onOpenChange={setAsideOpen} side="right" size="sm">
+        <Drawer title={asideLabel} open={asideOpen} onOpenChange={setAsideOpen} side="right" size="sm" labels={t.drawer}>
           {aside}
         </Drawer>
       ) : null}
@@ -391,7 +663,9 @@ export function WeekDashboard({
  * The sprint day by day: one column per working day, a day's team hours tall. Spent fills from the bottom in the
  * accent, booked sits on it a step quieter, and what's left is hatched. Today is ringed; pointing at a day reads it out.
  */
-function SprintHours({ cycles, now, Sub }: { cycles: WeekDashboardCycle[]; now: Date | null; Sub: "h3" | "h4" | "h5" }) {
+function SprintHours({ cycles, now, Sub, words }: { cycles: WeekDashboardCycle[]; now: Date | null; Sub: "h3" | "h4" | "h5"; words: Words }) {
+  const { t, num } = words;
+  const hoursShort = (n: number) => fillLabel(t.hoursShort, { hours: num(n) });
   const id = useId();
   const reduce = useReduceMotion();
   const [cycleId, setCycleId] = useState(cycles[0].id);
@@ -409,7 +683,7 @@ function SprintHours({ cycles, now, Sub }: { cycles: WeekDashboardCycle[]; now: 
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <Sub id={`${id}-title`} className={cardTitle}>
-            Sprint hours
+            {t.sprintHours}
           </Sub>
           <p className={cardSub}>{[cycle.name, cycle.detail].filter(Boolean).join(" · ")}</p>
         </div>
@@ -418,7 +692,7 @@ function SprintHours({ cycles, now, Sub }: { cycles: WeekDashboardCycle[]; now: 
             align="end"
             width={176}
             trigger={
-              <Button variant="outline" size="xs" leadingIcon={<Clock />} aria-label={`Sprint: ${cycle.label}`}>
+              <Button variant="outline" size="xs" leadingIcon={<Clock />} aria-label={fillLabel(t.sprintButton, { sprint: cycle.label })}>
                 {cycle.label}
               </Button>
             }
@@ -426,7 +700,7 @@ function SprintHours({ cycles, now, Sub }: { cycles: WeekDashboardCycle[]; now: 
               {
                 type: "radio",
                 id: "cycle",
-                label: "Sprint",
+                label: t.sprint,
                 value: cycle.id,
                 onValueChange: (v) => {
                   setCycleId(v);
@@ -440,24 +714,23 @@ function SprintHours({ cycles, now, Sub }: { cycles: WeekDashboardCycle[]; now: 
       </div>
 
       <p className="mt-5 flex items-baseline gap-1.5">
-        <span className="text-display font-semibold leading-10 tracking-[-0.03em] text-ink tabular-nums">{spent}h</span>
-        <span className="text-label text-ink-muted tabular-nums">spent of {total}h</span>
+        <span className="text-display font-semibold leading-10 tracking-[-0.03em] text-ink tabular-nums">{hoursShort(spent)}</span>
+        <span className="text-label text-ink-muted tabular-nums">{fillLabel(t.spentOf, { total: hoursShort(total) })}</span>
       </p>
       {/* One line that reads the sprint, or the day you point at; it keeps its height so nothing jumps. */}
       <p className="mt-1 h-4 truncate text-caption leading-4 text-ink-muted tabular-nums">
         {day ? (
           <>
-            <span className="font-medium text-ink">{day.date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span> ·{" "}
-            {[day.spent ? `${day.spent}h spent` : "", day.booked ? `${day.booked}h booked` : ""].filter(Boolean).join(", ") || "Nothing logged"} of {dayHours}h
+            <span className="font-medium text-ink">{formatDate(day.date, words.locale, { weekday: "short", month: "short", day: "numeric" })}</span> · {t.dayDetail(day.spent, day.booked, dayHours)}
           </>
         ) : (
-          `${bookedHours}h booked · ${Math.max(0, total - spent - bookedHours)}h still open`
+          t.sprintSummary(bookedHours, Math.max(0, total - spent - bookedHours))
         )}
       </p>
 
       <div
         role="img"
-        aria-label={`${cycle.name}: ${cycle.days.map((d) => `${d.label} ${d.spent} hours spent, ${d.booked} booked`).join("; ")}`}
+        aria-label={fillLabel(t.chart, { name: cycle.name, days: cycle.days.map((d) => t.chartDay(d.label, d.spent, d.booked)).join("; ") })}
         className="mt-4 flex min-h-[132px] flex-1 items-stretch gap-1.5"
         onPointerLeave={() => setHot(null)}
       >
@@ -469,24 +742,24 @@ function SprintHours({ cycles, now, Sub }: { cycles: WeekDashboardCycle[]; now: 
                 <span className={`rounded-t-micro ${grow}`} style={{ height: `${Math.min(100, (d.booked / dayHours) * 100)}%`, ...booked }} />
                 <span className={`bg-viz-1 ${grow}`} style={{ height: `${Math.min(100, (d.spent / dayHours) * 100)}%` }} />
               </div>
-              <span className={`truncate text-center text-caption leading-none tabular-nums ${isToday ? "font-semibold text-ink" : "text-ink-muted"}`}>{isToday ? "Today" : d.label}</span>
+              <span className={`truncate text-center text-caption leading-none tabular-nums ${isToday ? "font-semibold text-ink" : "text-ink-muted"}`}>{isToday ? t.today : d.label}</span>
             </div>
           );
         })}
       </div>
 
-      <ul aria-label="Legend" className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-caption text-ink-muted">
+      <ul aria-label={t.legend} className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-caption text-ink-muted">
         <li className="flex items-center gap-1.5">
           <span aria-hidden className="size-2 rounded-full bg-viz-1" />
-          Spent
+          {t.spent}
         </li>
         <li className="flex items-center gap-1.5">
           <span aria-hidden className="size-2 rounded-full" style={booked} />
-          Booked
+          {t.booked}
         </li>
         <li className="flex items-center gap-1.5">
           <span aria-hidden className="size-2 rounded-micro ring-1 ring-line" style={hatch} />
-          Open
+          {t.open}
         </li>
       </ul>
     </article>
@@ -501,7 +774,8 @@ function SprintHours({ cycles, now, Sub }: { cycles: WeekDashboardCycle[]; now: 
  * Who shipped what they committed: one row per person, best first, a bar to their share and a dashed goal line through
  * every row. At or over goal is the accent; under it is grey. The figure and the change on last sprint close each row.
  */
-function Delivery({ groups, goal, Sub }: { groups: WeekDashboardDeliveryGroup[]; goal: number; Sub: "h3" | "h4" | "h5" }) {
+function Delivery({ groups, goal, Sub, words }: { groups: WeekDashboardDeliveryGroup[]; goal: number; Sub: "h3" | "h4" | "h5"; words: Words }) {
+  const { t, num, percent } = words;
   const id = useId();
   const reduce = useReduceMotion();
   const [groupId, setGroupId] = useState(groups[0].id);
@@ -510,20 +784,19 @@ function Delivery({ groups, goal, Sub }: { groups: WeekDashboardDeliveryGroup[];
   const rows = [...group.rows].sort((a, b) => b.value - a.value);
   const atGoal = rows.filter((r) => r.value >= goal).length;
   const grow = reduce ? "" : "transition-[width,background-color] duration-500 ease-glide";
+  const [summaryBefore, summaryAfter = ""] = t.deliverySummary.split("{figure}");
 
   return (
     <article aria-labelledby={`${id}-title`} className={card}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <Sub id={`${id}-title`} className={cardTitle}>
-            Delivery
+            {t.delivery}
           </Sub>
           <p className={cardSub}>
-            Shipped vs. committed ·{" "}
-            <span className="text-ink tabular-nums">
-              {atGoal} of {rows.length}
-            </span>{" "}
-            at goal
+            {summaryBefore}
+            <span className="text-ink tabular-nums">{fillLabel(t.deliveryFigure, { count: num(atGoal), total: num(rows.length) })}</span>
+            {summaryAfter}
           </p>
         </div>
         {groups.length > 1 && (
@@ -531,7 +804,7 @@ function Delivery({ groups, goal, Sub }: { groups: WeekDashboardDeliveryGroup[];
             align="end"
             width={184}
             trigger={
-              <Button variant="secondary" size="xs" trailingIcon={<ChevronDown />} aria-label={`Project: ${group.label}`}>
+              <Button variant="secondary" size="xs" trailingIcon={<ChevronDown />} aria-label={fillLabel(t.projectButton, { project: group.label })}>
                 {group.label}
               </Button>
             }
@@ -539,7 +812,7 @@ function Delivery({ groups, goal, Sub }: { groups: WeekDashboardDeliveryGroup[];
               {
                 type: "radio",
                 id: "group",
-                label: "Project",
+                label: t.project,
                 value: group.id,
                 onValueChange: (v) => {
                   setGroupId(v);
@@ -562,25 +835,25 @@ function Delivery({ groups, goal, Sub }: { groups: WeekDashboardDeliveryGroup[];
               onPointerEnter={() => setHot(i)}
               className={`grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-1.5 transition-opacity duration-200 @lg:flex ${hot !== null && hot !== i ? "opacity-45" : ""}`}
             >
-              <span className="sr-only">{`${r.person.name}: shipped ${r.value}% of committed issues${r.change === undefined ? "" : `, ${change > 0 ? `up ${change}` : change < 0 ? `down ${-change}` : "no change"}${change ? " points" : ""} on last sprint`}`}</span>
+              <span className="sr-only">{t.deliveryRow(r.person.name, r.value, r.change)}</span>
               <span aria-hidden className="flex min-w-0 shrink-0 items-center gap-2 @lg:w-[6.5rem]">
                 <Avatar name={r.person.name} src={r.person.src} size="xs" />
                 <span className="truncate text-label text-ink">{firstName(r.person.name)}</span>
               </span>
               <span aria-hidden className="relative col-span-3 row-start-2 h-6 min-w-0 flex-1 @lg:row-start-auto @lg:h-7">
                 <span className="absolute inset-0 overflow-hidden rounded-mini" style={hatch}>
-                  <span className={`absolute inset-y-0 left-0 rounded-mini ${r.value >= goal ? "bg-viz-1" : "bg-rail-strong"} ${grow}`} style={{ width: `${Math.min(100, Math.max(r.value, 2))}%` }} />
+                  <span className={`absolute inset-y-0 start-0 rounded-mini ${r.value >= goal ? "bg-viz-1" : "bg-rail-strong"} ${grow}`} style={{ width: `${Math.min(100, Math.max(r.value, 2))}%` }} />
                 </span>
                 {/* The goal line runs through every row: each row draws its piece, reaching into the gaps. */}
-                <span className="pointer-events-none absolute -bottom-1.5 -top-1.5 border-s border-dashed border-ink-muted" style={{ left: `${goal}%` }} />
+                <span className="pointer-events-none absolute -bottom-1.5 -top-1.5 border-s border-dashed border-ink-muted" style={{ insetInlineStart: `${goal}%` }} />
               </span>
               <span aria-hidden className="w-10 shrink-0 text-end text-label font-semibold leading-none text-ink tabular-nums">
-                {r.value}%
+                {percent(r.value)}
               </span>
               {r.change !== undefined && (
                 <span aria-hidden className={`flex w-9 shrink-0 items-center justify-end gap-0.5 text-caption font-medium tabular-nums ${change > 0 ? "text-positive-ink" : "text-ink-muted"}`}>
                   {change > 0 ? <ArrowUp size={12} strokeWidth={2.6} /> : change < 0 ? <ArrowDown size={12} strokeWidth={2.6} /> : null}
-                  {change === 0 ? "±0" : Math.abs(change)}
+                  {change === 0 ? t.noChange : num(Math.abs(change))}
                 </span>
               )}
             </li>
@@ -590,9 +863,9 @@ function Delivery({ groups, goal, Sub }: { groups: WeekDashboardDeliveryGroup[];
       <div className="mt-4 flex items-center justify-between text-caption text-ink-muted">
         <span className="flex items-center gap-1.5">
           <span aria-hidden className="h-3 border-s border-dashed border-ink-muted" />
-          Goal {goal}%
+          {fillLabel(t.goal, { goal: percent(goal) })}
         </span>
-        <span>vs. last sprint</span>
+        <span>{t.versusLast}</span>
       </div>
     </article>
   );
@@ -605,6 +878,7 @@ function Delivery({ groups, goal, Sub }: { groups: WeekDashboardDeliveryGroup[];
 function ActivityFeed({
   title,
   Sub,
+  words,
   list,
   now,
   grouped = false,
@@ -616,6 +890,7 @@ function ActivityFeed({
 }: {
   title: string;
   Sub: "h3" | "h4" | "h5";
+  words: Words;
   list: WeekDashboardActivity[];
   now: Date | null;
   grouped?: boolean;
@@ -630,7 +905,8 @@ function ActivityFeed({
   const f = FILTERS.find((x) => x.value === filter)!;
   const shown = list.filter(f.test);
   const DayHeading = `h${Math.min(Number(Sub.slice(1)) + 1, 6)}` as "h4" | "h5" | "h6";
-  const days = grouped && now ? [...new Set(shown.map((a) => workDayLabel(a.at, now)))] : [null];
+  const { t } = words;
+  const days = grouped && now ? [...new Set(shown.map((a) => dayLabel(a.at, now, words)))] : [null];
 
   return (
     <section aria-labelledby={`${id}-title`}>
@@ -639,25 +915,25 @@ function ActivityFeed({
           {title}
         </Sub>
         <div className="flex items-center gap-3">
-          <SegmentedControl size="sm" aria-label={`Show in ${title.toLowerCase()}`} options={FILTERS.map(({ value, label }) => ({ value, label }))} value={filter} onValueChange={(v) => setFilter(v as Filter)} />
+          <SegmentedControl size="sm" aria-label={t.showIn(title)} options={FILTERS.map(({ value }) => ({ value, label: t[value] }))} value={filter} onValueChange={(v) => setFilter(v as Filter)} />
           {onViewAll ? (
             <Button variant="ghost" size="sm" onClick={onViewAll}>
-              See all
+              {t.seeAll}
             </Button>
           ) : null}
         </div>
       </div>
       {shown.length === 0 ? (
-        <p className="mt-3 border-t border-line-faint py-10 text-center text-label text-ink-muted">{f.empty}</p>
+        <p className="mt-3 border-t border-line-faint py-10 text-center text-label text-ink-muted">{t[f.empty]}</p>
       ) : (
         days.map((day) => (
           <div key={day ?? "all"}>
             {day ? <DayHeading className="mb-1 mt-5 text-caption font-medium uppercase tracking-[0.06em] text-ink-muted">{day}</DayHeading> : null}
             <ul className={`${day ? "" : "mt-3"} border-t border-line-faint`}>
               {shown
-                .filter((a) => !day || (now && workDayLabel(a.at, now) === day))
+                .filter((a) => !day || (now && dayLabel(a.at, now, words) === day))
                 .map((a) => (
-                  <ActivityRow key={a.id} entry={a} now={now} unread={isUnread(a)} onOpen={onOpen} onRead={onRead} onMute={onMute} />
+                  <ActivityRow key={a.id} entry={a} now={now} words={words} unread={isUnread(a)} onOpen={onOpen} onRead={onRead} onMute={onMute} />
                 ))}
             </ul>
           </div>
@@ -670,6 +946,7 @@ function ActivityFeed({
 function ActivityRow({
   entry,
   now,
+  words,
   unread,
   onOpen,
   onRead,
@@ -677,44 +954,45 @@ function ActivityRow({
 }: {
   entry: WeekDashboardActivity;
   now: Date | null;
+  words: Words;
   unread: boolean;
   onOpen: (entry: WeekDashboardActivity) => void;
   onRead: (entry: WeekDashboardActivity) => void;
   onMute?: (entry: WeekDashboardActivity) => void;
 }) {
-  const kind = KINDS[entry.kind];
-  const when = now ? workAgo(entry.at, now) : entry.at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const { t } = words;
+  const when = now ? agoLabel(entry.at, now, words) : formatDate(entry.at, words.locale, { hour: "numeric", minute: "2-digit" });
   return (
     <li className="group/row relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 border-b border-line-faint py-3 ps-3 @xl:grid-cols-[auto_minmax(0,1fr)_7.5rem_auto]">
       {/* Unread: a dot in the gutter that fades once it has been read. */}
-      <span aria-hidden className={`absolute left-0 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-signal transition-[opacity,scale] duration-300 motion-reduce:transition-none ${unread ? "opacity-100" : "scale-50 opacity-0"}`} />
+      <span aria-hidden className={`absolute start-0 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-signal transition-[opacity,scale] duration-300 motion-reduce:transition-none ${unread ? "opacity-100" : "scale-50 opacity-0"}`} />
       <Avatar name={entry.actor.name} src={entry.actor.src} size="sm" aria-hidden className="row-span-2 self-center @xl:row-span-1" />
       <button type="button" onClick={() => onOpen(entry)} className={`min-w-0 cursor-pointer rounded-micro text-start ${focusRing}`}>
         <span className={`block truncate text-body leading-5 [&_strong]:font-medium [&_strong]:text-ink group-hover/row:[&_strong]:underline group-hover/row:[&_strong]:decoration-line group-hover/row:[&_strong]:underline-offset-4 ${unread ? "text-ink" : "text-ink-muted"}`}>
-          {unread ? <span className="sr-only">Unread: </span> : null}
+          {unread ? <span className="sr-only">{t.unread}</span> : null}
           {entry.summary}
         </span>
         <span className="mt-0.5 block truncate text-caption leading-4 text-ink-muted">{[when, entry.project].filter(Boolean).join(" · ")}</span>
       </button>
       <div className="col-start-2 row-start-2 @xl:col-start-auto @xl:row-start-auto @xl:flex @xl:justify-center">
-        <Badge tone={kind.tone} size="sm" dot>
-          {kind.label}
+        <Badge tone={KIND_TONES[entry.kind]} size="sm" dot>
+          {t.kinds[entry.kind]}
         </Badge>
       </div>
       <div className="col-start-3 row-span-2 row-start-1 self-center @xl:col-start-auto @xl:row-span-1 @xl:row-start-auto">
         <DropdownMenu
           align="end"
           width={200}
-          aria-label="Update actions"
+          aria-label={t.updateActions}
           trigger={
-            <IconButton aria-label="More for this update" variant="ghost" size="sm">
+            <IconButton aria-label={t.moreForUpdate} variant="ghost" size="sm">
               <MoreHorizontal strokeWidth={1.75} />
             </IconButton>
           }
           items={[
-            ...(entry.issue ? [{ id: "open", label: `Open ${entry.issue}`, onSelect: () => onOpen(entry) }] : []),
-            { id: "read", label: "Mark as read", disabled: !unread, onSelect: () => onRead(entry) },
-            ...(onMute ? [{ type: "separator" as const }, { id: "mute", label: "Mute this thread", onSelect: () => onMute(entry) }] : []),
+            ...(entry.issue ? [{ id: "open", label: fillLabel(t.openIssue, { issue: entry.issue }), onSelect: () => onOpen(entry) }] : []),
+            { id: "read", label: t.markRead, disabled: !unread, onSelect: () => onRead(entry) },
+            ...(onMute ? [{ type: "separator" as const }, { id: "mute", label: t.mute, onSelect: () => onMute(entry) }] : []),
           ]}
         />
       </div>
@@ -730,6 +1008,7 @@ function ActivityRow({
 function WorkList({
   title,
   Sub,
+  words,
   list,
   empty,
   status,
@@ -741,6 +1020,7 @@ function WorkList({
 }: {
   title: string;
   Sub: "h3" | "h4" | "h5";
+  words: Words;
   list: WeekDashboardIssue[];
   empty: string;
   status: WorkflowStatus | null;
@@ -752,6 +1032,7 @@ function WorkList({
 }) {
   const id = useId();
   const reduce = useReduceMotion();
+  const { t, locale, num, percent } = words;
   const GroupHeading = `h${Math.min(Number(Sub.slice(1)) + 1, 6)}` as "h4" | "h5" | "h6";
   const present = WORKFLOW_STATUSES.filter((s) => list.some((i) => i.status === s));
   const shown = status ? list.filter((i) => i.status === status) : list;
@@ -760,16 +1041,18 @@ function WorkList({
     <section aria-labelledby={`${id}-title`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Sub id={`${id}-title`} className="text-body-lg font-semibold leading-5 tracking-[-0.01em] text-ink">
-          {title} <span className="font-normal text-ink-muted tabular-nums">{shown.length}</span>
+          {title} <span className="font-normal text-ink-muted tabular-nums">{num(shown.length)}</span>
         </Sub>
         {present.length > 1 && (
           <FilterChips
             size="sm"
-            aria-label="Filter by status"
+            aria-label={t.filterByStatus}
             multiple={false}
+            all={t.all}
+            locale={locale}
             allCount={list.length}
             clearLabel={false}
-            options={present.map((s) => ({ value: s, label: STATUS_LABELS[s], count: list.filter((i) => i.status === s).length }))}
+            options={present.map((s) => ({ value: s, label: t.statuses[s], count: list.filter((i) => i.status === s).length }))}
             value={status ? [status] : []}
             onValueChange={(v) => onStatus((v[0] as WorkflowStatus | undefined) ?? null)}
           />
@@ -781,9 +1064,9 @@ function WorkList({
           size="sm"
           variant={status ? "no-results" : "first-use"}
           headingAs="h4"
-          title={status ? `Nothing ${STATUS_LABELS[status].toLowerCase()} here` : empty}
-          description={status ? "Clear the filter to see the rest." : "New issues you take on show up here."}
-          primaryAction={status ? { label: "Show all", onClick: () => onStatus(null) } : onNewIssue ? { label: "New issue", icon: <Plus />, onClick: onNewIssue } : undefined}
+          title={status ? t.nothingInStatus(t.statuses[status]) : empty}
+          description={status ? t.clearFilterHint : t.newIssuesHint}
+          primaryAction={status ? { label: t.showAll, onClick: () => onStatus(null) } : onNewIssue ? { label: t.newIssue, icon: <Plus />, onClick: onNewIssue } : undefined}
           className="mt-4 rounded-nested bg-inset"
         />
       ) : (
@@ -794,8 +1077,8 @@ function WorkList({
               <div key={s}>
                 <GroupHeading className="flex h-9 items-center gap-2 border-b border-line-faint bg-inset px-4 text-label font-medium text-ink">
                   <StatusIcon status={s} size={14} label={null} />
-                  {STATUS_LABELS[s]}
-                  <span className="font-normal text-ink-muted tabular-nums">{group.length}</span>
+                  {t.statuses[s]}
+                  <span className="font-normal text-ink-muted tabular-nums">{num(group.length)}</span>
                 </GroupHeading>
                 <ul>
                   {group.map((issue) => {
@@ -809,14 +1092,14 @@ function WorkList({
                         <span className="w-[4.5rem] shrink-0 truncate font-mono text-caption text-ink-muted">{issue.id}</span>
                         <span className="min-w-0 flex-1 truncate text-body font-medium text-ink">
                           {issue.title}
-                          {issue.progress !== undefined ? <span className="sr-only">, {Math.round(issue.progress * 100)}% done</span> : null}
+                          {issue.progress !== undefined ? <span className="sr-only">{fillLabel(t.progress, { percent: percent(Math.round(issue.progress * 100)) })}</span> : null}
                         </span>
                         {issue.project ? <span className="hidden shrink-0 text-caption text-ink-muted @2xl:block">{issue.project}</span> : null}
-                        {issue.due ? <DateChip date={issue.due} now={now ?? undefined} variant="plain" size="sm" label="Due" className="hidden shrink-0 @md:inline-flex" /> : null}
+                        {issue.due ? <DateChip date={issue.due} now={now ?? undefined} variant="plain" size="sm" label={t.due} locale={locale} labels={t.dateChip} className="hidden shrink-0 @md:inline-flex" /> : null}
                         {issue.assignee ? (
                           <>
                             <Avatar name={issue.assignee.name} src={issue.assignee.src} size="xs" aria-hidden className="shrink-0" />
-                            <span className="sr-only">, assignee {issue.assignee.name}</span>
+                            <span className="sr-only">{fillLabel(t.assignee, { name: issue.assignee.name })}</span>
                           </>
                         ) : null}
                       </>
