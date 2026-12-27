@@ -2,31 +2,32 @@
 
 import { Ridgeline } from "@kiln/ui/porcelain";
 
-// Ridgeline: daily highs at a coastal weather station, 2026, made up but repeatable.
-const RIDGE_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-const ridgeNoise = (i: number) => {
-  const x = Math.sin(i * 78.233 + 1.7) * 24634.6345;
-  return x - Math.floor(x);
+// Ridgeline: how warm does each month get in Lisbon? Every day's high in 2026, made up but repeatable. Summer months
+// spread wider: a heat spell from the interior can add ten degrees in a day.
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const noise = (i: number) => {
+  let t = (i * 2654435761 + 0x6d2b79f5) | 0;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
-
-const RIDGE_HIGHS = RIDGE_MONTHS.map((month, m) => {
+const DAILY_HIGHS = MONTHS.map((month, m) => {
   const mean = 21.5 - 6.5 * Math.cos((2 * Math.PI * (m - 0.5)) / 12);
   const spread = m >= 5 && m <= 7 ? 2.8 : 2.2;
   const values = Array.from({ length: 30 }, (_, d) => {
     const k = m * 31 + d;
-    const bell = (ridgeNoise(k) + ridgeNoise(k + 400) + ridgeNoise(k + 800) - 1.5) * 2;
+    const bell = (noise(k) + noise(k + 400) + noise(k + 800) - 1.5) * 2;
     return Math.round((mean + bell * spread) * 10) / 10;
   });
   return { name: month, values };
 });
 
-export default function RidgelineExample() {
+export default function LisbonHighs() {
   return (
     <Ridgeline
       title="Daily highs by month"
-      description="Harbour weather station · 2026"
-      series={RIDGE_HIGHS}
+      description="Lisbon · every day of 2026"
+      series={DAILY_HIGHS}
       format={(v) => `${v.toFixed(1).replace("-", "\u2212")}°C`}
       formatAxis={(v) => `${v}°`}
     />

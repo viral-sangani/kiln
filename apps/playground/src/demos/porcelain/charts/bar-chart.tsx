@@ -2,29 +2,24 @@
 
 import { BarChart } from "@kiln/ui/porcelain";
 
-const usdShort = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
+// Bar chart: which months were wetter than usual at Kew Gardens? This year's rain beside the 1991–2020 average, in mm.
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-// Bar chart: revenue by month, stacked, with refunds below zero.
-const usdWhole = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-
-export default function BarChartExample() {
+export default function WetterThanUsual() {
   return (
     <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
       <BarChart
-        title="Net revenue"
-        description="By month, July to December 2026 · refunds below zero"
-        label="Net revenue by month, July to December 2026, stacked by source, refunds below zero"
-        categories={["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]}
+        title="Rain at Kew Gardens"
+        description="2026 beside the 1991–2020 average · millimetres"
+        label="Monthly rainfall at Kew Gardens in 2026 beside the 1991 to 2020 average"
+        categories={MONTHS}
         series={[
-          { name: "Subscriptions", values: [42100, 44800, 47200, 49900, 53400, 58100] },
-          { name: "Services", values: [8200, 6900, 9400, 7100, 10200, 12600] },
-          { name: "Refunds", values: [-3100, -2400, -5800, -2900, -3600, -4400], color: "var(--kiln-critical)" },
+          { name: "2026", values: [88.4, 61.2, 31.5, 22.8, 49.6, 12.1, 18.7, 71.3, 64.0, 102.6, 94.2, 58.9] },
+          { name: "Average", values: [53.1, 40.9, 37.8, 43.2, 46.4, 45.0, 44.2, 51.3, 50.6, 68.5, 64.7, 56.0], color: "var(--kiln-viz-3)" },
         ]}
-        stacked
         ticks={4}
-        references={[{ value: 60000, label: "Target" }]}
-        format={(v) => usdWhole.format(v)}
-        formatAxis={(v) => usdShort.format(v)}
+        format={(v) => `${v.toFixed(1)} mm`}
+        formatAxis={(v) => `${v}`}
         categoryLabel={(month) => `${month} 2026`}
       />
     </div>

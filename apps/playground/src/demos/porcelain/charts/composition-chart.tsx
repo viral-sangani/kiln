@@ -1,27 +1,26 @@
 "use client";
 
-import { CompositionChart, type CompositionChartSeries } from "@kiln/ui/porcelain";
-import { SegmentedControl } from "@kiln/ui/porcelain";
+import { CompositionChart, SegmentedControl, type CompositionChartSeries } from "@kiln/ui/porcelain";
 import { useState } from "react";
 
-/* Composition chart: each sales channel's share of monthly orders. */
-const ORDER_MONTHS = ["May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-const ORDER_CHANNELS: CompositionChartSeries[] = [
-  { name: "Online store", values: [4120, 4380, 4510, 4760, 5020, 5390, 7210, 6480] },
-  { name: "Marketplaces", values: [2210, 2340, 2490, 2620, 2580, 2710, 3940, 3610] },
-  { name: "Retail partners", values: [1680, 1610, 1590, 1720, 1810, 1930, 2460, 2150] },
-  { name: "Wholesale", values: [940, 1020, 880, 910, 1060, 990, 1120, 860] },
+/* Composition chart: how the Southern's trains arrived each month of 2026. November's leaf fall and storms push the
+   late share up; the summer heat in July shows as cancellations when rails buckle. */
+const MONTHS = ["May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const ARRIVALS: CompositionChartSeries[] = [
+  { name: "On time", values: [21840, 21420, 19310, 21960, 21580, 19840, 16920, 18870] },
+  { name: "Up to 15 min late", values: [3120, 3380, 3940, 3010, 3260, 4410, 5960, 4880] },
+  { name: "Over 15 min late", values: [610, 680, 1240, 590, 640, 1080, 1870, 1310] },
+  { name: "Cancelled", values: [290, 330, 1060, 300, 310, 520, 930, 640] },
 ];
 
-export default function ChannelMix() {
+export default function HowTrainsArrived() {
   const [variant, setVariant] = useState("bars");
   return (
     <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">Orders by channel</p>
-          <p className="mt-0.5 text-label leading-5 text-ink-muted">Share of monthly orders, May to December 2026</p>
+          <p className="text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">How the trains arrived</p>
+          <p className="mt-0.5 text-label leading-5 text-ink-muted">Southern · share of each month&apos;s trains, 2026</p>
         </div>
         <SegmentedControl
           aria-label="Chart style"
@@ -35,11 +34,11 @@ export default function ChannelMix() {
         />
       </div>
       <CompositionChart
-        label="Share of monthly orders by channel, May to December 2026"
-        categories={ORDER_MONTHS}
-        series={ORDER_CHANNELS}
+        label="Share of Southern trains on time, late and cancelled, May to December 2026"
+        categories={MONTHS}
+        series={ARRIVALS}
         variant={variant as "bars" | "area"}
-        format={(v) => `${v.toLocaleString("en-US")} orders`}
+        format={(v) => `${v.toLocaleString("en-US")} trains`}
         categoryLabel={(month) => `${month} 2026`}
       />
     </div>
