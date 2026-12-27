@@ -1,10 +1,16 @@
 // How fields take part in a form (packages/kiln/src/core/form-fields.tsx): what posts, what a reset puts back, and what
 // stops a form with a missing value.
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { MotionConfig } from "motion/react";
+import { Controller, useForm } from "react-hook-form";
+import type { ReactNode } from "react";
+import { ChipInput, CurrencyInput, Input, NumberInput, OtpInput, PasswordInput, SearchInput, Textarea } from "@kiln/ui/porcelain";
 import { FormValue, useFormReset } from "../../../packages/kiln/src/core/form-fields";
 import { violations } from "./axe";
+
+const still = (node: ReactNode) => <MotionConfig reducedMotion="always">{node}</MotionConfig>;
 
 const posted = (form: HTMLElement) => [...new FormData(form as HTMLFormElement).entries()].map(([name, value]) => `${name}=${String(value)}`);
 
@@ -113,5 +119,262 @@ describe("useFormReset", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send" })));
     expect(seen).toEqual(["large"]);
     expect(screen.getByRole("button", { name: "small" })).toBeTruthy();
+  });
+});
+
+// The native fields: without `value` the control is the browser's own, so what a form library writes through the ref
+// shows, and the parts drawn from it (the clear button, the counter, the strength meter) follow what is really there.
+describe("Native text fields in a form", () => {
+  type Booking = { name: string; notes: string; secret: string };
+  const BOOKING: Booking = { name: "Ines Duarte", notes: "Rear brake rubs", secret: "" };
+
+  function Booked({ onForm }: { onForm: (form: ReturnType<typeof useForm<Booking>>) => void }) {
+    const form = useForm<Booking>({ defaultValues: BOOKING });
+    onForm(form);
+    return (
+      <form aria-label="Booking" onSubmit={form.handleSubmit(() => {})}>
+        <Input label="Name" clearable {...form.register("name")} />
+        <Textarea label="Notes" maxLength={120} {...form.register("notes")} />
+        <PasswordInput label="Password" meter={false} {...form.register("secret")} />
+      </form>
+    );
+  }
+
+  it("shows react-hook-form's defaults, reset() and setValue(), with the clear button and counter following", async () => {
+    let form!: ReturnType<typeof useForm<Booking>>;
+    const { container } = render(still(<Booked onForm={(f) => (form = f)} />));
+    const name = screen.getByLabelText<HTMLInputElement>("Name");
+    const notes = screen.getByLabelText<HTMLTextAreaElement>("Notes");
+    expect(name.value).toBe("Ines Duarte");
+    expect(notes.value).toBe("Rear brake rubs");
+    expect(screen.getByRole("button", { name: "Clear" })).toBeTruthy();
+    expect(container.textContent).toContain("15/120");
+
+    act(() => form.setValue("notes", "Squeaks on the left"));
+    expect(notes.value).toBe("Squeaks on the left");
+    expect(container.textContent).toContain("19/120");
+
+    act(() => form.reset({ name: "", notes: "", secret: "" }));
+    expect(name.value).toBe("");
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Clear" })).toBeNull());
+    expect(container.textContent).toContain("0/120");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("clears like typing: react-hook-form and onValueChange hear the empty value", () => {
+    let form!: ReturnType<typeof useForm<Booking>>;
+    render(still(<Booked onForm={(f) => (form = f)} />));
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(form.getValues("name")).toBe("");
+    cleanup();
+    const onValueChange = vi.fn();
+    render(still(<Input aria-label="Frame size" clearable defaultValue="54 cm" onValueChange={onValueChange} />));
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(onValueChange).toHaveBeenLastCalledWith("");
+    expect(screen.getByLabelText<HTMLInputElement>("Frame size").value).toBe("");
+  });
+
+  it("goes back to its default on a form reset, and the parts drawn from it follow", async () => {
+    const { container } = render(
+      still(
+        <form aria-label="Booking">
+          <Input label="Name" name="name" clearable defaultValue="Ines Duarte" />
+          <Textarea label="Notes" name="notes" maxLength={120} defaultValue="Rear brake rubs" />
+          <button type="reset">Start over</button>
+        </form>,
+      ),
+    );
+    const name = screen.getByLabelText<HTMLInputElement>("Name");
+    fireEvent.change(name, { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Notes"), { target: { value: "" } });
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Clear" })).toBeNull());
+    expect(container.textContent).toContain("0/120");
+    act(() => screen.getByRole<HTMLFormElement>("form").reset());
+    expect(name.value).toBe("Ines Duarte");
+    expect(screen.getByRole("button", { name: "Clear" })).toBeTruthy();
+    expect(container.textContent).toContain("15/120");
+    expect(posted(screen.getByRole("form"))).toEqual(["name=Ines Duarte", "notes=Rear brake rubs"]);
+  });
+
+  it("keeps a caller's ref and its own: the clear button still empties the field", () => {
+    let held: HTMLInputElement | null = null;
+    render(still(<Input aria-label="Serial number" clearable defaultValue="WTU123" ref={(node) => void (held = node)} />));
+    expect(held).toBe(screen.getByLabelText("Serial number"));
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(held!.value).toBe("");
+    expect(document.activeElement).toBe(held);
+  });
+});
+
+// Fields that format what they show or gather several values: they post a plain value through FormValue, nothing while
+// disabled, can be required, and go back on a form reset.
+describe("Formatted and gathered fields in a form", () => {
+  it("Number input reads the locale's marks, takes a percent as typed, can be emptied, and posts a plain number", () => {
+    const onValueChange = vi.fn();
+    render(
+      still(
+        <form aria-label="Quote">
+          <NumberInput label="Discount" name="discount" defaultValue={0.5} formatOptions={{ style: "percent" }} onValueChange={onValueChange} />
+          <NumberInput label="Labour hours" name="hours" locale="de-DE" defaultValue={1.5} step={0.25} />
+        </form>,
+      ),
+    );
+    const discount = screen.getByRole<HTMLInputElement>("spinbutton", { name: "Discount" });
+    expect(discount.value).toBe("50%");
+    fireEvent.change(discount, { target: { value: "60" } });
+    fireEvent.blur(discount);
+    expect(discount.value).toBe("60%");
+    expect(onValueChange).toHaveBeenLastCalledWith(0.6);
+    const hours = screen.getByRole<HTMLInputElement>("spinbutton", { name: "Labour hours" });
+    expect(hours.value).toBe("1,5");
+    fireEvent.change(hours, { target: { value: "2,75" } });
+    fireEvent.keyDown(hours, { key: "Enter" });
+    expect(posted(screen.getByRole("form"))).toEqual(["discount=0.6", "hours=2.75"]);
+    fireEvent.change(discount, { target: { value: "" } });
+    fireEvent.blur(discount);
+    expect(onValueChange).toHaveBeenLastCalledWith(null);
+    expect(discount.value).toBe("");
+    expect(posted(screen.getByRole("form"))).toEqual(["hours=2.75"]);
+    act(() => screen.getByRole<HTMLFormElement>("form").reset());
+    expect(discount.value).toBe("50%");
+    expect(posted(screen.getByRole("form"))).toEqual(["discount=0.5", "hours=1.5"]);
+  });
+
+  it("Number input posts nothing while disabled and stops the form while required and empty", () => {
+    render(
+      <form aria-label="Order">
+        <NumberInput aria-label="Wheels" name="wheels" defaultValue={2} disabled />
+        <NumberInput aria-label="Tubes" name="tubes" defaultValue={null} required />
+      </form>,
+    );
+    const form = screen.getByRole<HTMLFormElement>("form");
+    expect(posted(form)).toEqual([]);
+    expect(form.checkValidity()).toBe(false);
+    fireEvent.keyDown(screen.getByRole("spinbutton", { name: "Tubes" }), { key: "ArrowUp" });
+    expect(form.checkValidity()).toBe(true);
+    expect(posted(form)).toEqual(["tubes=0"]);
+  });
+
+  it("Number input works with react-hook-form's Controller, reset() and setValue()", () => {
+    let form!: ReturnType<typeof useForm<{ bikes: number | null }>>;
+    function Repairs() {
+      form = useForm<{ bikes: number | null }>({ defaultValues: { bikes: 2 } });
+      return (
+        <Controller
+          control={form.control}
+          name="bikes"
+          render={({ field }) => <NumberInput aria-label="Bikes" min={1} value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} ref={field.ref} />}
+        />
+      );
+    }
+    render(still(<Repairs />));
+    const bikes = screen.getByRole<HTMLInputElement>("spinbutton", { name: "Bikes" });
+    fireEvent.keyDown(bikes, { key: "ArrowUp" });
+    expect(form.getValues("bikes")).toBe(3);
+    act(() => form.setValue("bikes", 5));
+    expect(bikes.value).toBe("5");
+    act(() => form.reset());
+    expect(bikes.value).toBe("2");
+  });
+
+  it("Number input's pill look turns minus into remove at the minimum", () => {
+    const onRemove = vi.fn();
+    render(still(<NumberInput variant="pill" aria-label="Quantity, Chain checker" min={1} defaultValue={2} onRemove={onRemove} />));
+    fireEvent.keyDown(screen.getByRole("spinbutton"), { key: "ArrowDown" });
+    fireEvent.click(screen.getByRole("button", { name: "Remove Chain checker" }));
+    expect(onRemove).toHaveBeenCalledOnce();
+  });
+
+  it("Currency input keeps a minus, posts a plain number, keeps working with a caller's ref and goes back on reset", () => {
+    const onValueChange = vi.fn();
+    let held: HTMLInputElement | null = null;
+    render(
+      still(
+        <form aria-label="Refund">
+          <CurrencyInput label="Adjustment" name="amount" currencyName="currency" defaultValue={-50} onValueChange={onValueChange} ref={(node) => void (held = node)} />
+        </form>,
+      ),
+    );
+    const field = screen.getByLabelText<HTMLInputElement>("Adjustment");
+    expect(held).toBe(field);
+    expect(field.value).toBe("-50.00");
+    fireEvent.change(field, { target: { value: "-1234.5", selectionStart: 7 } });
+    expect(field.value).toBe("-1,234.5");
+    expect(onValueChange).toHaveBeenLastCalledWith(-1234.5);
+    expect(posted(screen.getByRole("form"))).toEqual(["amount=-1234.50", "currency=USD"]);
+    act(() => screen.getByRole<HTMLFormElement>("form").reset());
+    expect(field.value).toBe("-50.00");
+  });
+
+  it("Currency input reads and posts a German amount, and posts nothing while disabled", () => {
+    render(
+      still(
+        <form aria-label="Booking">
+          <CurrencyInput label="Deposit" name="deposit" locale="de-DE" defaultCurrency="EUR" defaultValue={null} />
+          <CurrencyInput label="Old balance" name="old" defaultValue={12} disabled />
+        </form>,
+      ),
+    );
+    fireEvent.change(screen.getByLabelText("Deposit"), { target: { value: "1234,5" } });
+    expect(screen.getByLabelText<HTMLInputElement>("Deposit").value).toBe("1.234,5");
+    expect(posted(screen.getByRole("form"))).toEqual(["deposit=1234.50"]);
+  });
+
+  it("OTP input posts nothing while disabled, needs every cell when required, and goes back on reset", () => {
+    render(
+      still(
+        <form aria-label="Verify">
+          <OtpInput name="code" length={4} required defaultValue="" />
+          <OtpInput name="old" length={4} aria-label="Old code" defaultValue="1234" disabled />
+        </form>,
+      ),
+    );
+    const form = screen.getByRole<HTMLFormElement>("form");
+    expect(form.checkValidity()).toBe(false);
+    const first = screen.getAllByLabelText(/Character 1 of 4/)[0]!;
+    fireEvent.change(first, { target: { value: "48" } });
+    expect(form.checkValidity()).toBe(false);
+    fireEvent.paste(first, { clipboardData: { getData: () => "4821" } });
+    expect(form.checkValidity()).toBe(true);
+    expect(posted(form)).toEqual(["code=4821"]);
+    act(() => form.reset());
+    expect(posted(form)).toEqual(["code="]);
+  });
+
+  it("Chip input posts every chip under its name, nothing while disabled, and goes back on reset", () => {
+    render(
+      still(
+        <form aria-label="Notify">
+          <ChipInput label="Send updates to" name="cc" defaultValue={["ines@example.com"]} />
+          <ChipInput label="Old list" name="old" defaultValue={["tom@example.com"]} disabled />
+        </form>,
+      ),
+    );
+    const field = screen.getByLabelText("Send updates to");
+    fireEvent.change(field, { target: { value: "oskar@example.com" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(posted(screen.getByRole("form"))).toEqual(["cc=ines@example.com", "cc=oskar@example.com"]);
+    act(() => screen.getByRole<HTMLFormElement>("form").reset());
+    expect(posted(screen.getByRole("form"))).toEqual(["cc=ines@example.com"]);
+  });
+
+  it("Search input is a native field: react-hook-form's register, a clear and a form reset all reach it", async () => {
+    let form!: ReturnType<typeof useForm<{ q: string }>>;
+    function Find() {
+      form = useForm<{ q: string }>({ defaultValues: { q: "derailleur" } });
+      return (
+        <form aria-label="Find">
+          <SearchInput aria-label="Search parts" shortcut={false} {...form.register("q")} />
+        </form>
+      );
+    }
+    render(still(<Find />));
+    const field = screen.getByRole<HTMLInputElement>("combobox", { name: "Search parts" });
+    expect(field.value).toBe("derailleur");
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(form.getValues("q")).toBe("");
+    act(() => form.setValue("q", "cassette"));
+    expect(field.value).toBe("cassette");
+    expect(screen.getByRole("button", { name: "Clear search" })).toBeTruthy();
   });
 });

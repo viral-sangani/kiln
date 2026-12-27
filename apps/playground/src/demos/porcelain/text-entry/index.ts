@@ -23,13 +23,6 @@ export default [
     keywords: ["money input", "price", "amount", "currency", "payments", "formatted number"],
   },
   {
-    slug: "expanding-search",
-    name: "Expanding search",
-    origin: "ported",
-    summary: "A round search button that stretches into a field where it stands, with a live result count and a / shortcut.",
-    keywords: ["search", "collapsible search", "search icon", "toolbar search", "filter list"],
-  },
-  {
     slug: "inline-edit",
     name: "Inline edit",
     origin: "ported",
@@ -47,8 +40,8 @@ export default [
     slug: "number-input",
     name: "Number input",
     origin: "ported",
-    summary: "A number field with steppers on both sides or at the end, limits, a unit and press-and-hold repeat.",
-    keywords: ["number field", "stepper", "numeric input", "spin button", "increment", "quantity"],
+    summary: "A number field with steppers, limits and a unit that reads numbers in the locale's own way; its pill look is a cart line's quantity.",
+    keywords: ["number field", "stepper", "numeric input", "spin button", "increment", "quantity stepper", "cart quantity", "plus minus", "percent input"],
   },
   {
     slug: "otp-input",
@@ -75,8 +68,8 @@ export default [
     slug: "search-input",
     name: "Search input",
     origin: "ported",
-    summary: "A search field with a ⌘K shortcut, a loading spinner and a list of recent searches.",
-    keywords: ["search", "command K", "search bar", "recent searches", "find"],
+    summary: "A search field with a ⌘K shortcut, a spinner, a result count and recent searches, or a round button that opens into one.",
+    keywords: ["search", "command K", "search bar", "recent searches", "find", "expanding search", "collapsible search", "toolbar search"],
   },
   {
     slug: "textarea",

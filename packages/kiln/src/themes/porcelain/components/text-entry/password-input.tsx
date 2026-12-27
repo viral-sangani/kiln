@@ -13,13 +13,15 @@
  */
 "use client";
 
-import { useEffect, useId, useImperativeHandle, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, animate, motion } from "motion/react";
 import { Lock, Minus } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { EyeLidsGlyph, EyeSlashGlyph, useShake } from "../../../../core/forms.js";
 import { ActionSwapText } from "../actions/action-swap.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { useNativeValue } from "../../../../core/form-fields.js";
 
 export type PasswordStrength = "empty" | "weak" | "fair" | "good" | "strong";
 
@@ -124,10 +126,11 @@ export function PasswordInput({
   const msgId = `${inputId}-message`;
   const meterId = `${inputId}-meter`;
   const inner = useRef<HTMLInputElement>(null);
-  useImperativeHandle(ref, () => inner.current as HTMLInputElement, []);
+  const refs = useMergedRefs(inner, ref);
   const reduce = !!useReduceMotion();
-  const [own, setOwn] = useState(defaultValue ?? "");
-  const current = value ?? own;
+  // Without `value` the field is the browser's own (a password manager fills it); the meter reads what is in it.
+  const live = useNativeValue(inner, defaultValue ?? "");
+  const current = value ?? live;
   const [visible, setVisible] = useState(defaultVisible);
   // Dots and letters resolve into each other when the toggle flips (from Arc's Password strength); not on first paint.
   const shownOnce = useRef(visible);
@@ -193,10 +196,11 @@ export function PasswordInput({
       >
         <Lock size={16} strokeWidth={1.5} aria-hidden className="pointer-events-none shrink-0 text-ink-muted" />
         <input
-          ref={inner}
+          ref={refs}
           id={inputId}
           type={visible ? "text" : "password"}
-          value={current}
+          value={value}
+          defaultValue={defaultValue}
           disabled={disabled}
           placeholder={placeholder}
           autoComplete={autoComplete ?? (meter ? "new-password" : "current-password")}
@@ -205,7 +209,6 @@ export function PasswordInput({
           aria-invalid={invalid || undefined}
           aria-describedby={[describedBy, meter ? meterId : undefined, message ? msgId : undefined].filter(Boolean).join(" ") || undefined}
           onChange={(e) => {
-            if (value === undefined) setOwn(e.target.value);
             onChange?.(e);
             onValueChange?.(e.target.value);
           }}

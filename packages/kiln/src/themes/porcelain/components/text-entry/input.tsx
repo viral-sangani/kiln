@@ -7,11 +7,13 @@
  */
 "use client";
 
-import { useId, useImperativeHandle, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useId, useRef, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CircleAlert, CircleCheck, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { setNativeValue, useNativeValue } from "../../../../core/form-fields.js";
 
 export type InputSize = "sm" | "md" | "lg" | "xl";
 export type InputVariant = "outline" | "filled";
@@ -85,9 +87,11 @@ export function Input({
   const msgId = `${inputId}-message`;
   const okId = `${inputId}-ok`;
   const inner = useRef<HTMLInputElement>(null);
-  useImperativeHandle(ref, () => inner.current as HTMLInputElement, []);
-  const [own, setOwn] = useState(String(defaultValue ?? ""));
-  const current = value !== undefined ? String(value) : own;
+  const refs = useMergedRefs(inner, ref);
+  // Without `value` the field is the browser's own, so what a form library writes through the ref, autofill and a
+  // form reset show; the clear button follows what is really in it.
+  const live = useNativeValue(inner, String(defaultValue ?? ""));
+  const current = value !== undefined ? String(value) : live;
   const reduce = useReduceMotion();
 
   const state: InputValidation = error ? "error" : validation;
@@ -97,9 +101,9 @@ export function Input({
   const showClear = clearable && interactive && current.length > 0;
   const pop = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 };
 
+  // As if the text were deleted: onChange and onValueChange run with "", and so does a form library's listener.
   const clear = () => {
-    if (value === undefined) setOwn("");
-    onValueChange?.("");
+    if (inner.current) setNativeValue(inner.current, "");
     onClear?.();
     inner.current?.focus();
   };
@@ -141,15 +145,15 @@ export function Input({
         {prefix && <span className={`pointer-events-none shrink-0 text-ink-faint ${s.text}`}>{prefix}</span>}
 
         <input
-          ref={inner}
+          ref={refs}
           id={inputId}
-          value={current}
+          value={value}
+          defaultValue={defaultValue}
           disabled={disabled}
           readOnly={readOnly}
           aria-invalid={state === "error" || undefined}
           aria-describedby={[describedBy, message ? msgId : undefined, state === "success" ? okId : undefined].filter(Boolean).join(" ") || undefined}
           onChange={(e) => {
-            if (value === undefined) setOwn(e.target.value);
             onChange?.(e);
             onValueChange?.(e.target.value);
           }}

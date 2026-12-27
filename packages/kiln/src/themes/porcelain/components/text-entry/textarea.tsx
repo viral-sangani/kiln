@@ -8,11 +8,13 @@
  */
 "use client";
 
-import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { useNativeValue } from "../../../../core/form-fields.js";
 
 export type TextareaSize = "md" | "lg";
 export type TextareaVariant = "outline" | "filled";
@@ -81,9 +83,11 @@ export function Textarea({
   const msgId = `${fieldId}-message`;
   const countId = `${fieldId}-count`;
   const inner = useRef<HTMLTextAreaElement>(null);
-  useImperativeHandle(ref, () => inner.current as HTMLTextAreaElement, []);
-  const [own, setOwn] = useState(String(defaultValue ?? ""));
-  const current = value !== undefined ? String(value) : own;
+  const refs = useMergedRefs(inner, ref);
+  // Without `value` the field is the browser's own; the counter and the height follow what is really in it, including
+  // text a form library writes through the ref, autofill and a form reset.
+  const live = useNativeValue(inner, String(defaultValue ?? ""));
+  const current = value !== undefined ? String(value) : live;
   const reduce = useReduceMotion();
 
   const s = SIZES[size];
@@ -153,17 +157,17 @@ export function Textarea({
         }}
       >
         <textarea
-          ref={inner}
+          ref={refs}
           id={fieldId}
           rows={rows}
-          value={current}
+          value={value}
+          defaultValue={defaultValue}
           disabled={disabled}
           readOnly={readOnly}
           maxLength={maxLength}
           aria-invalid={state === "error" || undefined}
           aria-describedby={[describedBy, message ? msgId : undefined, showCount ? countId : undefined].filter(Boolean).join(" ") || undefined}
           onChange={(e) => {
-            if (value === undefined) setOwn(e.target.value);
             onChange?.(e);
             onValueChange?.(e.target.value);
           }}

@@ -5,6 +5,7 @@ import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
+  ChipInput,
   ColorPicker,
   MentionInput,
   RichTextEditor,
@@ -512,5 +513,31 @@ describe("Rich text editor", () => {
       fireEvent.keyDown(buttons.at(-1)!, { key: "Escape" });
     });
     expect(document.activeElement).toBe(editor);
+  });
+});
+
+describe("Chip input", () => {
+  const PEOPLE = [
+    { value: "javi@spokeandchain.example", label: "Javier Ortega" },
+    { value: "jana@spokeandchain.example", label: "Jana Novak" },
+  ];
+
+  it("adds what was typed on Enter, and a suggestion only once the arrow keys pick it", async () => {
+    const onValueChange = vi.fn();
+    const { container } = render(still(<ChipInput label="Mechanics" validate={null} suggestions={PEOPLE} onValueChange={onValueChange} />));
+    const field = screen.getByRole("combobox", { name: "Mechanics" });
+    act(() => field.focus());
+    fireEvent.change(field, { target: { value: "ja" } });
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    expect(field.getAttribute("aria-activedescendant")).toBeNull();
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(last(onValueChange)).toEqual(["ja"]);
+    fireEvent.change(field, { target: { value: "ja" } });
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    expect(field.getAttribute("aria-activedescendant")).toBeTruthy();
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(last(onValueChange)).toEqual(["ja", "jana@spokeandchain.example"]);
+    expect(await violations(container)).toEqual([]);
   });
 });

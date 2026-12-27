@@ -23,13 +23,6 @@ export default [
     keywords: ["filters", "chips", "tags", "toggle group", "facets", "pill filters", "chip group", "show more chips"],
   },
   {
-    slug: "quantity-stepper",
-    name: "Quantity stepper",
-    origin: "ported",
-    summary: "Plus and minus buttons for a count, where minus becomes remove at the lowest value.",
-    keywords: ["quantity", "stepper", "cart", "plus minus", "counter", "remove item"],
-  },
-  {
     slug: "radio-group",
     name: "Radio group",
     origin: "ported",
