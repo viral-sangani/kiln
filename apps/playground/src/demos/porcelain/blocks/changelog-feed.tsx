@@ -32,8 +32,8 @@ const CF_ENTRIES: ChangelogFeedEntry[] = [
     date: "2026-12-02",
     version: "4.1.2",
     kind: "fixed",
-    title: "Tide times no longer jump an hour in spring",
-    summary: "On the night the clocks changed, high water could show an hour late.",
+    title: "Tide times no longer jump an hour when the clocks change",
+    summary: "On the night the clocks went back in October, high water showed an hour late.",
   },
   {
     id: "forecast-cli",
