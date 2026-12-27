@@ -13,7 +13,7 @@
 
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type ComponentProps } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { FloatingFocusManager, FloatingPortal, autoUpdate, flip, offset, shift, useDismiss, useFloating, useInteractions, useRole } from "@floating-ui/react";
+import { FloatingFocusManager, FloatingPortal, autoUpdate, flip, offset, shift, useFloating, useInteractions, useRole } from "@floating-ui/react";
 import {
   AlignLeft,
   CalendarClock,
@@ -35,6 +35,7 @@ import {
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { springs } from "../../../core/motion.js";
 import { claimEscape, useLayerHost } from "../../../core/layer.js";
+import { useLayerDismiss } from "../../../core/layer-dismiss.js";
 import {
   addDays,
   addMonths,
@@ -991,7 +992,7 @@ function EventCard({
   });
   const { getFloatingProps } = useInteractions([
     // A press on the event that opened it toggles it shut through that event's own click.
-    useDismiss(context, { outsidePress: (event) => !anchor.contains(event.target as Node) }),
+    useLayerDismiss(context, { outsidePress: (event) => !anchor.contains(event.target as Node) }),
     useRole(context, { role: "dialog" }),
   ]);
   const host = useLayerHost(anchor, true);

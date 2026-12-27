@@ -24,18 +24,13 @@ import {
   type PlannerTodoGroup,
 } from "@kiln/ui/glass/blocks";
 
-// The sample week is the current one, so the now-line and the next-up card have something to show.
-const PLANNER_MONDAY = (() => {
-  const today = new Date();
-  return new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
-})();
+// The sample is one week in March, seen on Tuesday morning. Leave `now` out in an app: the calendar then follows the clock.
+const PLANNER_NOW = new Date(2027, 2, 9, 10, 20);
+const PLANNER_MONDAY = new Date(2027, 2, 8);
 
 const plannerAt = (day: number, hour: number, minute = 0) => new Date(PLANNER_MONDAY.getFullYear(), PLANNER_MONDAY.getMonth(), PLANNER_MONDAY.getDate() + day, hour, minute);
 
-const plannerSoon = (() => {
-  const start = new Date(Math.ceil((Date.now() + 20 * 60_000) / (15 * 60_000)) * 15 * 60_000);
-  return { start, end: new Date(+start + 30 * 60_000) };
-})();
+const plannerSoon = { start: plannerAt(1, 10, 45), end: plannerAt(1, 11, 15) };
 
 const PLANNER_PEOPLE = {
   mira: { id: "mira", name: "Mira Okonkwo" },
@@ -131,6 +126,7 @@ export default function PlannerCalendarDemo() {
     <div className="h-[720px]">
       <PlannerCalendar
         title="Studio planner"
+        now={PLANNER_NOW}
         headingLevel={3}
         events={events}
         todos={todos}

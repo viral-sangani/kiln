@@ -4,3 +4,5 @@
 export { useReduceMotion } from "./core/use-reduce-motion.js";
 export { springs, durations, easings, type SpringName } from "./core/motion.js";
 export { claimEscape, layerHost, useLayerHost, type LayerHost } from "./core/layer.js";
+export { useLayerDismiss } from "./core/layer-dismiss.js";
+export { LayerContainer, type LayerContainerProps } from "./core/layer-container.js";

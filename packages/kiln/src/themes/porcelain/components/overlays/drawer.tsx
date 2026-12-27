@@ -76,7 +76,8 @@ const SIDES: Record<DrawerSide, string> = {
   bottom: "inset-x-0 bottom-0 w-full rounded-t-panel-lg after:top-full after:inset-x-0 after:h-12",
 };
 const WIDTHS: Record<DrawerSize, string> = { sm: "w-90", md: "w-120", lg: "w-160" };
-const HEIGHTS: Record<DrawerSize, string> = { sm: "max-h-[40dvh]", md: "max-h-[60dvh]", lg: "max-h-[90dvh]" };
+// In cqh, the height of the <dialog>: the viewport, or the layer container it opened in.
+const HEIGHTS: Record<DrawerSize, string> = { sm: "max-h-[40cqh]", md: "max-h-[60cqh]", lg: "max-h-[90cqh]" };
 
 export function Drawer({
   trigger,
@@ -258,7 +259,7 @@ function DrawerFrame({
         onKeyDown?.(e);
         modal.onKeyDown(e);
       }}
-      className={`fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-transparent data-[closing]:pointer-events-none ${dark ? "dark" : ""}`}
+      className={`fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible [container-type:size] border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-transparent data-[closing]:pointer-events-none ${dark ? "dark" : ""}`}
     >
       <motion.div
         aria-hidden
@@ -268,7 +269,8 @@ function DrawerFrame({
         exit={{ opacity: 0, transition: fadeOut }}
         transition={fadeIn}
       />
-      <div className="absolute inset-0 overflow-hidden" onPointerDown={down} onClick={click}>
+      {/* Clipped, not hidden: a hidden overflow can be scrolled, and focus moving in scrolled the panel off its edge. */}
+      <div className="absolute inset-0 overflow-clip" onPointerDown={down} onClick={click}>
         <motion.div
           ref={panel}
           data-side={side}

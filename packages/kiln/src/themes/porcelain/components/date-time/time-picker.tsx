@@ -20,6 +20,7 @@ import { FloatingFocusManager, FloatingPortal } from "@floating-ui/react";
 import { Check, Clock3 } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { useLayerFocus } from "../../../../core/layer-container.js";
 import { usePickerLayer } from "../../../../core/date-time.js";
 import { useControllableState } from "../../../../core/state.js";
 import { FormValue, useFormReset } from "../../../../core/form-fields.js";
@@ -162,7 +163,10 @@ function TimeList({ id, label, slots, allowed, selected, name, every, onPick, mo
   });
   const typed = useRef({ text: "", at: 0 });
   useKeepInList(list, active);
-  useLayoutEffect(() => list.current?.focus({ preventScroll: true }), []);
+  const mayFocus = useLayerFocus(true);
+  useLayoutEffect(() => {
+    if (mayFocus) list.current?.focus({ preventScroll: true });
+  }, []);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const at = active == null ? -1 : enabled.indexOf(active);
@@ -363,7 +367,10 @@ function TimeColumns({ label, selected, allowed, every, cycle, locale, onSet, on
   const two = useMemo(() => new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false }), [locale]);
   const one = useMemo(() => new Intl.NumberFormat(locale, { useGrouping: false }), [locale]);
   const periods = dayPeriodNames(locale);
-  useLayoutEffect(() => body.current?.querySelector<HTMLElement>('[role="listbox"]')?.focus({ preventScroll: true }), []);
+  const mayFocus = useLayerFocus(true);
+  useLayoutEffect(() => {
+    if (mayFocus) body.current?.querySelector<HTMLElement>('[role="listbox"]')?.focus({ preventScroll: true });
+  }, []);
 
   /** The allowed time closest to `t` among `options`. */
   const nearest = (t: number, options: number[]) => options.filter(allowed).sort((a, b) => Math.abs(a - t) - Math.abs(b - t))[0];

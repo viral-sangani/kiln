@@ -22,7 +22,6 @@ import {
   shift,
   size,
   useClick,
-  useDismiss,
   useFloating,
   useInteractions,
   useMergeRefs,
@@ -32,6 +31,8 @@ import {
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { claimEscape, useLayerHost } from "../../../../core/layer.js";
+import { useLayerDismiss } from "../../../../core/layer-dismiss.js";
+import { useLayerFocus } from "../../../../core/layer-container.js";
 import { useControllableState } from "../../../../core/state.js";
 import { guidanceDepth } from "../../../../core/guidance.js";
 
@@ -140,7 +141,7 @@ export function MorphPopover({
   const { refs, context } = floating;
   const host = useLayerHost(refs.domReference, open);
   const click = useClick(context);
-  const dismiss = useDismiss(context);
+  const dismiss = useLayerDismiss(context);
   const role = useRole(context, { role: "dialog" });
   const { getReferenceProps, getFloatingProps } = useInteractions([click, dismiss, role]);
 
@@ -203,10 +204,11 @@ interface PanelProps {
 function MorphPopoverPanel({ context, setFloating, floatingStyles, placement, floatingProps, hostRoot, dark, reduce, initialFocus, labelledBy, ariaLabel, width, className, children }: PanelProps) {
   // While it retraces it no longer takes clicks or holds focus: focus goes back at once, not after the clip.
   const present = useIsPresent();
+  const mayFocus = useLayerFocus(true);
   const clip = reduce ? undefined : morphPopoverClip(placement, `calc((1 - var(${REVEAL})) * ${HIDDEN}%)`);
   return (
     <FloatingPortal root={hostRoot}>
-      <FloatingFocusManager context={context} modal={false} initialFocus={initialFocus ?? 0} returnFocus disabled={!present}>
+      <FloatingFocusManager context={context} modal={false} initialFocus={initialFocus ?? 0} returnFocus disabled={!present || !mayFocus}>
         <div
           ref={setFloating}
           {...floatingProps}

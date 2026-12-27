@@ -414,7 +414,7 @@ export function DateRangePicker({
                           weekStartsOn={weekStartsOn}
                           locale={locale}
                           today={todayProp}
-                          autoFocus
+                          autoFocus={layer.mayFocus}
                           aria-label={named}
                           labels={words}
                         />

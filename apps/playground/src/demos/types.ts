@@ -36,33 +36,26 @@ export interface Demo {
   origin: "ported" | "original";
   /** One plain sentence on what it is for. */
   summary: string;
-  /** Words someone might search for instead of the name: synonyms, common names in other libraries, use cases. */
-  keywords: string[];
   /** How much of the grid row the tile takes. Default "normal" (one column). */
   span?: "normal" | "wide" | "full";
 }
 
 /** An entry as a category's index.ts lists it. The folder says the category, so the entry doesn't repeat it. */
-export type DemoEntry = Omit<Demo, "category">;
+export type DemoEntry = Omit<Demo, "category"> & {
+  /**
+   * Words someone might search for instead of the name: synonyms, common names in other libraries, use cases. Pages
+   * don't carry them: they load with the search (words.ts).
+   */
+  keywords: string[];
+};
 
-/** The descriptor each theme ships as `@kiln/ui/<theme>/theme.json` (packages/kiln/src/themes/<theme>/theme.json). */
+/** What the site shows of the descriptor each theme ships (`@kiln/ui/<theme>/theme.json`). */
 export interface ThemeMeta {
-  id: string;
   name: string;
   /** One sentence on the look. */
   summary: string;
-  bestFor: string[];
-  look: Record<string, string>;
-  modes: string[];
   /** An export of the theme's components entry that a project renders once around the app, when its look needs one. */
   wrapper?: string;
-  /** Tokens meant to be turned per project, such as the accent hue. */
-  dials: { token: string; default: string; about: string }[];
-  /** How to style your own markup so it matches the theme: which utilities to use for pages, cards, text, colour and motion. */
-  guidance: string[];
-  /** Libraries the theme's components come from, with their licenses. */
-  sources: { name: string; url: string; license: string; copyright: string; commit?: string; usedFor: string }[];
-  originals?: string;
 }
 
 /** A theme as the playground shows it: its descriptor, a demo per component and block, and its look. */

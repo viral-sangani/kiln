@@ -5,7 +5,6 @@ import { App } from "./App";
 import { followLinks, InitialPath, keepScroll, reloadOnStaleFiles } from "./gallery/navigate";
 import { loadPage, preparePage } from "./gallery/pages";
 import { movedTo } from "./gallery/route";
-import { markStageLayers } from "./gallery/stage";
 
 /*
  * The site in the browser. Every page arrives as finished HTML, built ahead of time for one path (scripts/build.mjs
@@ -20,7 +19,6 @@ if (moved) history.replaceState(null, "", moved);
 
 reloadOnStaleFiles();
 keepScroll();
-markStageLayers();
 followLinks(document, preparePage);
 
 /** A page's HTML that React could not take over as it was: in a test run, and in the console for anyone looking. */

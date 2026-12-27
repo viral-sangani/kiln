@@ -2,7 +2,7 @@
 
 Liquid Glass theme · Effects · component · ported from beUI (MIT)
 
-Text that scrambles through random characters and resolves letter by letter when it changes, mounts or is pointed at.
+Scrambles text through random letters before it settles; use it for codes, keys and short nav labels that should feel technical.
 
 ```tsx
 import { TextScramble } from "@kiln/ui/glass";
@@ -16,38 +16,34 @@ Search words: scramble text, decrypt effect, hacker text, glitch text, shuffle l
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
+import { Button, TextScramble } from "@kiln/ui/glass";
+import { RefreshCw } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@kiln/ui/glass";
-import { TextScramble } from "@kiln/ui/glass";
-import { KeyRound } from "lucide-react";
 
-const tile = "w-full rounded-panel bg-panel p-5 shadow-resting";
-
-// ─── Text scramble ──────────────────────────────────────────────────────────────────────────────
-const INVITE_CODES = ["KILN-7Q4M-2XRT", "KILN-H8ZD-5NWA", "KILN-3PCV-9LKE"];
-
-const NAV_ITEMS = ["Work", "About", "Journal", "Contact"];
+/* Text scramble: a site's nav that scrambles on hover, and a door code that decodes when a new one is issued. */
+const NAV = ["Tonight", "Telescopes", "Events", "Visit"];
+const CODES = ["ORION-4417", "LYRA-0923", "CYGNUS-2286"];
 
 export default function TextScrambleDemo() {
-  const [index, setIndex] = useState(0);
+  const [code, setCode] = useState(0);
   return (
-    <div className={`${tile} flex flex-col gap-5`}>
-      <nav aria-label="Studio" className="flex flex-wrap gap-1">
-        {NAV_ITEMS.map((item) => (
-          <button
+    <div className="flex w-full max-w-sm flex-col gap-5 rounded-panel bg-panel p-5 shadow-resting">
+      <nav aria-label="Observatory" className="-mx-2 flex flex-wrap gap-1">
+        {NAV.map((item) => (
+          <a
             key={item}
-            type="button"
-            className="inline-flex h-8 items-center rounded-control-sm px-3 text-label font-medium text-ink-muted outline-none transition-colors hover:bg-tint hover:text-ink focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel"
+            href={`#${item.toLowerCase()}`}
+            className="inline-flex h-8 items-center rounded-control-sm px-2 text-label font-medium text-ink-muted outline-none transition-colors hover:bg-tint hover:text-ink focus-visible:ring-2 focus-visible:ring-signal"
           >
             <TextScramble text={item} playOnHover />
-          </button>
+          </a>
         ))}
       </nav>
-      <div className="flex flex-col gap-2">
-        <p className="text-label leading-5 text-ink-muted">Your invite code</p>
+      <div className="flex flex-col gap-1">
+        <p className="text-label leading-5 text-ink-muted">Late-entry door code</p>
         <div className="flex flex-wrap items-center gap-3">
-          <TextScramble text={INVITE_CODES[index]!} className="font-mono text-title-sm font-medium leading-7 tracking-wide text-ink" />
-          <Button size="xs" variant="secondary" leadingIcon={<KeyRound />} onClick={() => setIndex((i) => (i + 1) % INVITE_CODES.length)}>
+          <TextScramble text={CODES[code]!} className="font-mono text-title-sm font-medium leading-7 tracking-wide text-ink" />
+          <Button size="xs" variant="secondary" leadingIcon={<RefreshCw />} onClick={() => setCode((i) => (i + 1) % CODES.length)}>
             New code
           </Button>
         </div>

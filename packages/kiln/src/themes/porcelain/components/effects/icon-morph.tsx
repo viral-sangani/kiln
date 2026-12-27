@@ -18,7 +18,7 @@ import { durations, easings, springs } from "../../../../core/motion.js";
  *  chevron and its turn, a bell and the bell struck through, an empty heart and a full one. */
 export type IconMorphName = "menu" | "play" | "plus" | "copy" | "theme" | "chevron" | "bell" | "heart";
 
-export interface IconMorphProps extends Omit<SVGProps<SVGSVGElement>, "ref" | "children" | "name"> {
+export interface IconMorphProps extends Omit<SVGProps<SVGSVGElement>, "children" | "name"> {
   /** Which icon, e.g. "menu". */
   name: IconMorphName;
   /** The second state: menu shows close, play shows pause, plus and copy show a check, theme shows the moon, the

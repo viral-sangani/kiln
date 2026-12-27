@@ -136,7 +136,7 @@
 
   /* The WebGL glass (liquid/surfaces.tsx): the least cover its tint gives, mirrored here so scripts/check-contrast.mjs
      checks Kiln's inks on it, and the drop shadows a glass card and a glass menu, popover or dialog keep. */
-  --kiln-glass-clear-fill: oklch(1 0 0 / 0.6); /* a glass control: white over 60% of the backdrop */
+  --kiln-glass-clear-fill: oklch(1 0 0 / 0.8); /* a glass control: white over 80% of the backdrop */
   --kiln-glass-clear-fill-card: oklch(1 0 0 / 0.85); /* a glass card: white over 85% */
   --kiln-glass-card-drop: 0 16px 36px -10px oklch(0.3 0.04 262 / 0.14), 0 26px 56px -20px oklch(0.3 0.04 262 / 0.12); /* a glass card's drop shadow */
   --kiln-glass-clear-fill-float: oklch(1 0 0 / 0.9); /* a glass menu, popover or dialog: white over 90% */

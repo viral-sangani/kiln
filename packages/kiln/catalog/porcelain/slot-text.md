@@ -2,7 +2,7 @@
 
 Porcelain theme · Effects · component · ported from Arc (MIT)
 
-Text and numbers that spin into a new value on slot-machine reels, or roll over letter by letter, landing left to right.
+Rolls prices, counts and short words to their new value on reels; use it where a value changes after a choice, such as a ticket price.
 
 ```tsx
 import { SlotText } from "@kiln/ui/porcelain";
@@ -15,57 +15,55 @@ Search words: slot machine, odometer, flip text, rolling text, price change, tex
 ```tsx
 "use client";
 
+import { Button, SegmentedControl, SlotText } from "@kiln/ui/porcelain";
+import { RefreshCw } from "lucide-react";
 import { useState } from "react";
-import { Button, SegmentedControl } from "@kiln/ui/porcelain";
-import { SlotText } from "@kiln/ui/porcelain";
-import { Rocket } from "lucide-react";
 
-const tile = "w-full rounded-panel bg-panel p-5 shadow-resting";
+/* Slot text: a ticket price that spins to its new value, and a dome status that rolls letter by letter. */
+const PRICES = { adult: 8, child: 4, member: 0 } as const;
+type Visitor = keyof typeof PRICES;
+const DOME = ["Closed", "Opening", "Open"];
 
-// ─── Slot text ──────────────────────────────────────────────────────────────────────────────────
-const PRICES = { monthly: 24, yearly: 19 };
-
-const LAUNCH_STATES = ["Ready", "Launching", "Live"];
-
-const formatPrice = (n: number) => `$${n}`;
+const pounds = (n: number) => (n === 0 ? "Free" : `£${n}`);
 
 export default function SlotTextDemo() {
-  const [period, setPeriod] = useState<"monthly" | "yearly">("monthly");
-  const [launch, setLaunch] = useState(0);
-  const [visitors, setVisitors] = useState(12_480);
+  const [visitor, setVisitor] = useState<Visitor>("adult");
+  const [dome, setDome] = useState(0);
+  const [seats, setSeats] = useState(38);
   return (
-    <div className={`${tile} flex flex-col gap-5`}>
+    <div className="flex w-full max-w-md flex-col gap-5 rounded-panel bg-panel p-5 shadow-resting">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-label leading-5 text-ink-muted">Team plan</p>
-          <p className="flex items-baseline gap-1 text-ink">
-            <SlotText value={PRICES[period]} format={formatPrice} announce className="text-display font-semibold" />
-            <span className="text-body leading-5 text-ink-muted">per seat / month</span>
+          <p className="text-label leading-5 text-ink-muted">Friday open night</p>
+          <p className="flex items-baseline gap-1.5 text-ink">
+            <SlotText value={PRICES[visitor]} format={pounds} announce className="text-display font-semibold" />
+            <span className="text-body leading-5 text-ink-muted">a seat</span>
           </p>
         </div>
         <SegmentedControl
           size="sm"
-          aria-label="Billing period"
-          value={period}
-          onValueChange={(v) => setPeriod(v as "monthly" | "yearly")}
+          aria-label="Ticket"
+          value={visitor}
+          onValueChange={(v) => setVisitor(v as Visitor)}
           options={[
-            { value: "monthly", label: "Monthly" },
-            { value: "yearly", label: "Yearly" },
+            { value: "adult", label: "Adult" },
+            { value: "child", label: "Child" },
+            { value: "member", label: "Member" },
           ]}
         />
       </div>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-4">
-        <p className="text-body leading-6 text-ink-muted">
-          Visitors today: <SlotText value={visitors} className="font-medium text-ink" />
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-4 text-body leading-6 text-ink-muted">
+        <p>
+          Seats left: <SlotText value={seats} className="font-medium text-ink" />
         </p>
-        <Button size="xs" variant="secondary" onClick={() => setVisitors((v) => v + 137)}>
+        <Button size="xs" variant="secondary" leadingIcon={<RefreshCw />} onClick={() => setSeats((s) => Math.max(0, s - 3))}>
           Refresh
         </Button>
-        <p className="text-body leading-6 text-ink-muted">
-          Status: <SlotText value={LAUNCH_STATES[launch]!} effect="cascade" className="font-medium text-ink" />
+        <p>
+          Dome: <SlotText value={DOME[dome]!} effect="cascade" className="font-medium text-ink" />
         </p>
-        <Button size="xs" variant="ghost" leadingIcon={<Rocket />} onClick={() => setLaunch((l) => (l + 1) % LAUNCH_STATES.length)}>
-          Next step
+        <Button size="xs" variant="ghost" onClick={() => setDome((d) => (d + 1) % DOME.length)}>
+          Next
         </Button>
       </div>
     </div>

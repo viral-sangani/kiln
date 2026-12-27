@@ -2,7 +2,7 @@
 
 Liquid Glass theme · Effects · component · ported from beUI (MIT)
 
-Two screens in one box, such as a checkout and its confirmation, where a coloured wave from the pressed button carries in the second.
+Carries in a second screen on a wave from the pressed button; use it to go from an action to its confirmation, such as pay to booked.
 
 ```tsx
 import { WaveReveal } from "@kiln/ui/glass";
@@ -16,26 +16,25 @@ Search words: screen transition, success animation, ripple transition, page tran
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
-import { useState } from "react";
-import { Button } from "@kiln/ui/glass";
-import { WaveReveal } from "@kiln/ui/glass";
+import { Button, WaveReveal } from "@kiln/ui/glass";
 import { Check, CreditCard } from "lucide-react";
+import { useState } from "react";
 
-// ─── Wave reveal ────────────────────────────────────────────────────────────────────────────────
+/* Wave reveal: paying for tickets, where a wave from the Pay button carries in the confirmation. */
 export default function WaveRevealDemo() {
   const [paid, setPaid] = useState(false);
   return (
     <WaveReveal
       revealed={paid}
-      className="w-full rounded-panel bg-panel shadow-resting"
+      className="w-full max-w-sm rounded-panel bg-panel shadow-resting"
       revealedContent={
         <div className="flex min-h-64 flex-col items-center justify-center gap-3 p-6 text-center">
           <span className="grid size-10 place-items-center rounded-full bg-positive-wash text-positive-ink" aria-hidden>
             <Check size={20} />
           </span>
           <div>
-            <p className="text-lead font-medium leading-6 text-ink">Payment received</p>
-            <p className="mt-1 text-body leading-5 text-ink-muted">$48.00 to Larkspur Studio. A receipt is on its way.</p>
+            <p className="text-lead font-medium leading-6 text-ink">You&rsquo;re booked for Friday</p>
+            <p className="mt-1 text-body leading-5 text-ink-muted">Two seats at 20:30. Your tickets are in your email.</p>
           </div>
           <Button size="sm" variant="secondary" onClick={() => setPaid(false)}>
             Done
@@ -45,18 +44,18 @@ export default function WaveRevealDemo() {
     >
       <div className="flex min-h-64 flex-col justify-between gap-4 p-6">
         <div>
-          <p className="text-label leading-5 text-ink-muted">Order summary</p>
+          <p className="text-label leading-5 text-ink-muted">Your booking</p>
           <div className="mt-3 flex items-center justify-between text-body leading-5 text-ink">
-            <span>Brand workshop, 2 seats</span>
-            <span className="tabular-nums">$48.00</span>
+            <span>Open night, 2 adults</span>
+            <span className="tabular-nums">£16.00</span>
           </div>
           <div className="mt-2 flex items-center justify-between text-label leading-5 text-ink-muted">
-            <span>Card ending 4242</span>
-            <span>Visa</span>
+            <span>Friday 13 March, 20:30</span>
+            <span>Main dome</span>
           </div>
         </div>
         <Button leadingIcon={<CreditCard />} onClick={() => setPaid(true)} className="self-stretch">
-          Pay $48.00
+          Pay £16.00
         </Button>
       </div>
     </WaveReveal>

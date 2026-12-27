@@ -6,7 +6,8 @@
  * @ 76c1804. Copyright (c) 2026 Saurabh Chauhan.
  * Changed for Kiln: the band is the text colour over a base mixed toward Kiln's muted ink, so every part of the line
  * stays at body-text contrast; beUI's `as` and duration; `text` like Kiln's other text effects; utilities instead of a
- * CSS module; the shared reduced-motion hook (plain text, no sweep) and Kiln's motion tokens.
+ * CSS module; the shared reduced-motion hook (plain text, no sweep) and Kiln's motion tokens; the band sweeps the way
+ * the line reads.
  */
 "use client";
 
@@ -42,11 +43,11 @@ const FALLOFF = [
 ] as const;
 const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
 
-/** The band at sweep position `t` (0 sits left of the text, 1 right of it) over a base `settle` of the way to solid. */
+/** The band at sweep position `t` (0 sits before the text, 1 after it, in reading direction) over a base `settle` of the way to solid. */
 function shimmerImage(t: number, settle: number) {
   const base = `color-mix(in oklab, currentColor ${percent(settle)}, var(--text-shimmer-base))`;
   const stops = FALLOFF.map(([offset, strength]) => `color-mix(in oklab, currentColor ${percent(strength)}, ${base}) calc(${(t * 100).toFixed(2)}% + ${((2 * t - 1 + offset) * BAND).toFixed(3)}em)`);
-  return `linear-gradient(90deg, ${base}, ${stops.join(", ")}, ${base})`;
+  return `linear-gradient(var(--text-shimmer-angle), ${base}, ${stops.join(", ")}, ${base})`;
 }
 
 /**
@@ -131,7 +132,7 @@ export function TextShimmer({ text, active = true, duration = 1.8, as = "span", 
       ref={ref as Ref<HTMLSpanElement>}
       data-state={active ? "active" : "idle"}
       aria-busy={active || undefined}
-      className={`text-ink [--text-shimmer-base:color-mix(in_oklab,currentColor_12%,var(--kiln-ink-muted))] ${className}`}
+      className={`text-ink [--text-shimmer-angle:90deg] [--text-shimmer-base:color-mix(in_oklab,currentColor_12%,var(--kiln-ink-muted))] rtl:[--text-shimmer-angle:270deg] ${className}`}
     >
       <span ref={stage} className="group/shimmer relative inline-block max-w-full">
         <AnimatePresence mode="popLayout" initial={false}>

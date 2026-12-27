@@ -22,6 +22,7 @@ const NOTICE_FILES = [
   "src/originals/arc/NOTICE.md",
   "src/originals/beui/LICENSE-beui.txt",
   "src/originals/panelo/bundle/LICENSES.txt", // the packages compiled into Panelo's bundle, which is imported raw
+  "src/styles/backdrop/README.md", // the photograph behind Liquid Glass previews (CC0)
 ];
 const LICENSE_FILE = /^(licen[cs]e|notice|copying)(\.|-|$)/i;
 
@@ -88,8 +89,34 @@ const kilnStages = (): Plugin => ({
   },
 });
 
+// The demos' lists (src/demos/<theme>/<category>/index.ts) name each demo's search words, which only a search needs and
+// which weigh as much as the names and summaries. Pages get the lists without them; `<list>?words` has them alone, by
+// slug (src/demos/words.ts).
+const LIST = /\/src\/demos\/[\w-]+\/[\w-]+\/index\.ts$/;
+const WORDS = /^[ \t]*keywords: (\[(?:[^\]"]|"(?:[^"\\]|\\.)*")*\]),?\n/gm;
+const searchWords = (): Plugin => ({
+  name: "kiln-search-words",
+  enforce: "pre",
+  load(id) {
+    const [file, query] = id.split("?");
+    if (query !== "words" || !LIST.test(file)) return;
+    this.addWatchFile(file);
+    const entries = readFileSync(file, "utf8").split(/^[ \t]*slug: /m).slice(1);
+    const words = entries.map((entry) => {
+      const slug = /^"([\w-]+)"/.exec(entry)?.[1];
+      const [found] = entry.matchAll(WORDS);
+      if (!slug || !found) return this.error(`${file}: an entry${slug ? ` ("${slug}")` : ""} has no \`keywords: ["…"],\` line of its own.`);
+      return `${JSON.stringify(slug)}: ${found[1]}`;
+    });
+    return `export default {${words.join(",")}};`;
+  },
+  transform(code, id) {
+    if (LIST.test(id)) return { code: code.replace(WORDS, ""), map: null };
+  },
+});
+
 export default defineConfig({
-  plugins: [kilnStages(), react(), tailwindcss(), thirdPartyNotices()],
+  plugins: [kilnStages(), searchWords(), react(), tailwindcss(), thirdPartyNotices()],
   // The playground puts every component on one page, so its single chunk is large on purpose. Apps that import
   // a few components get only those: the package is one ES module per component.
   build: { chunkSizeWarningLimit: 4000 },

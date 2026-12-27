@@ -20,7 +20,6 @@ import {
   offset,
   shift,
   useClick,
-  useDismiss,
   useFloating,
   useInteractions,
   useListNavigation,
@@ -31,6 +30,7 @@ import { Check, ChevronDown, ChevronsUpDown, PanelLeftClose, PanelLeftOpen, Plus
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { springs } from "../../../core/motion.js";
 import { claimEscape, useLayerHost } from "../../../core/layer.js";
+import { useLayerDismiss } from "../../../core/layer-dismiss.js";
 import { filterTree, treePath, useGlobalKey } from "../../../core/panelo-blocks.js";
 import { useControllableState } from "../../../core/state.js";
 import { IconButton } from "../components/actions/icon-button.js";
@@ -640,7 +640,7 @@ function WorkspaceMenu({
   });
   const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions([
     useClick(context),
-    useDismiss(context),
+    useLayerDismiss(context),
     useRole(context, { role: "menu" }),
     useListNavigation(context, { listRef, activeIndex, selectedIndex, onNavigate: setActiveIndex, loop: true }),
     useTypeahead(context, { listRef: labelsRef, activeIndex, selectedIndex, onMatch: open ? setActiveIndex : undefined }),

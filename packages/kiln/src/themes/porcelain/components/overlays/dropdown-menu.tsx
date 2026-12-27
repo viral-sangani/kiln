@@ -42,7 +42,6 @@ import {
   shift,
   size,
   useClick,
-  useDismiss,
   useFloating,
   useFloatingNodeId,
   useFloatingParentNodeId,
@@ -61,6 +60,8 @@ import {
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
 import { claimEscape, useLayerHost, type LayerHost } from "../../../../core/layer.js";
+import { useLayerDismiss } from "../../../../core/layer-dismiss.js";
+import { useLayerFocus } from "../../../../core/layer-container.js";
 import { useSkin } from "../../../../core/skin.js";
 import { ariaKeyShortcuts, originOf, placementOf, towardAnchor } from "../../../../core/menus.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -508,6 +509,8 @@ function Surface({ floating, floatingProps, nested, entries, width, className = 
   const store = useStore();
   // While it animates out it no longer takes clicks or holds focus: focus goes back at once, not after the fade.
   const present = useIsPresent();
+  // In a layer container that focus was outside of, the menu shows without taking focus.
+  const mayFocus = useLayerFocus(true);
   const { refs, floatingStyles, context, placement } = floating;
   const from = store.reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, ...towardAnchor(placement, 4) };
   // A theme that draws its material (Liquid Glass) puts it here. The panel is then its host, so its rows scroll in a
@@ -524,7 +527,7 @@ function Surface({ floating, floatingProps, nested, entries, width, className = 
     // No focus guards: Safari gives them an unnamed button role. Tab is handled by the menu itself (see MenuRoot).
     // A submenu mounts inside its parent's portal, so it paints above the parent.
     <FloatingPortal root={nested ? undefined : store.host.root} preserveTabOrder={false}>
-      <FloatingFocusManager context={context} modal={false} guards={false} initialFocus={nested ? -1 : 0} returnFocus={!nested} disabled={!present}>
+      <FloatingFocusManager context={context} modal={false} guards={false} initialFocus={nested ? -1 : 0} returnFocus={!nested} disabled={!present || !mayFocus}>
         <div
           ref={refs.setFloating}
           style={floatingStyles}
@@ -594,7 +597,7 @@ function SubMenu({ entry }: { entry: DropdownMenuSub }) {
   const click = useClick(context, { event: "mousedown", toggle: false, ignoreMouse: true });
   const role = useRole(context, { role: "menu" });
   // A press outside closes the whole tree; Escape stays at this level, so it must not bubble to the parent menu.
-  const dismiss = useDismiss(context, { bubbles: { escapeKey: false, outsidePress: true } });
+  const dismiss = useLayerDismiss(context, { bubbles: { escapeKey: false, outsidePress: true } });
   const nav = useListNavigation(context, { listRef: elementsRef, activeIndex, nested: true, onNavigate: setActiveIndex, loop: store.loop });
   const typeahead = useTypeahead(context, { listRef: labelsRef, activeIndex, onMatch: open ? setActiveIndex : undefined });
   // Typeahead belongs to the open submenu's own rows, not to the row that opened it.
@@ -724,7 +727,7 @@ function MenuRoot({
   const click = useClick(context, { enabled: !anchor, event: "mousedown" });
   const role = useRole(context, { role: "menu" });
   // A menu at a point stays put, so scrolling the page under it closes it, as a native context menu does.
-  const dismiss = useDismiss(context, { ancestorScroll: Boolean(anchor) });
+  const dismiss = useLayerDismiss(context, { ancestorScroll: Boolean(anchor) });
   const nav = useListNavigation(context, {
     listRef: elementsRef,
     activeIndex,

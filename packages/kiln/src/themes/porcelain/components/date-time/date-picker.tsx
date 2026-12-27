@@ -497,7 +497,7 @@ export function DatePicker({
                       showToday={showToday}
                       monthYearPicker={monthYearPicker}
                       today={today}
-                      autoFocus
+                      autoFocus={layer.mayFocus}
                       aria-label={named ?? words.calendar}
                       labels={words}
                     />

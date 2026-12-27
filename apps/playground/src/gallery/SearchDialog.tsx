@@ -2,6 +2,7 @@ import { CommandPalette, type CommandPaletteItem } from "@kiln/ui/porcelain";
 import { House, LayoutGrid, Palette } from "lucide-react";
 import { useMemo, useState } from "react";
 import { CATEGORIES, type ThemeDemos } from "../demos";
+import { wordsOf } from "../demos/words";
 import { CATEGORY_ICONS } from "./category-icons";
 import { categoryOf, countLabel, demosIn } from "./meta";
 import { navigate } from "./navigate";
@@ -46,7 +47,7 @@ export default function SearchDialog({ theme, open, onOpenChange }: { theme: The
         description: d.summary,
         group: categoryOf(d.category).label,
         icon: <Icon />,
-        keywords: d.keywords,
+        keywords: wordsOf(d, theme.id),
       };
     });
     return [...pages, ...categories, ...components];

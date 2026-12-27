@@ -26,15 +26,13 @@ import {
 } from "@kiln/ui/porcelain/blocks";
 import { MessageCircle } from "lucide-react";
 
-// The sample sprint is the current week, so "Today" and the due dates have something to show.
-const WEEK_TODAY = (() => {
-  const d = new Date();
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-})();
+// The sample is one Wednesday afternoon in March. Leave `now` out in an app: the block then follows the clock.
+const WEEK_NOW = new Date(2027, 2, 10, 14, 5);
+const WEEK_TODAY = new Date(2027, 2, 10);
 
 const weekDay = (offset: number) => new Date(WEEK_TODAY.getFullYear(), WEEK_TODAY.getMonth(), WEEK_TODAY.getDate() + offset);
 
-const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000);
+const minutesAgo = (minutes: number) => new Date(+WEEK_NOW - minutes * 60_000);
 
 const WEEK_PEOPLE = {
   ines: { id: "ines", name: "Ines Albrecht" },
@@ -254,6 +252,7 @@ export default function WeekDashboardDemo() {
   return (
     <WeekDashboard
       headingLevel={3}
+      now={WEEK_NOW}
       issues={WEEK_ISSUES}
       cycles={WEEK_CYCLES}
       delivery={WEEK_DELIVERY}

@@ -8,6 +8,7 @@ import { render } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Example, loadExample, THEMES, type Demo } from "../src/demos";
+import { wordsOf } from "../src/demos/words";
 import { violations } from "./axe";
 
 const errors: string[] = [];
@@ -84,7 +85,7 @@ describe.each(THEMES.map((theme) => [theme.id, theme] as const))("coverage: %s",
   });
 
   it("gives every demo a summary and at least three search keywords", () => {
-    const thin = theme.demos.filter((d) => d.summary.length < 20 || d.keywords.length < 3).map((d) => d.slug);
+    const thin = theme.demos.filter((d) => d.summary.length < 20 || wordsOf(d, theme.id).length < 3).map((d) => d.slug);
     expect(thin).toEqual([]);
   });
 });

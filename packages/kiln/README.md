@@ -40,7 +40,7 @@ export function Save() {
 }
 ```
 
-Components come from `@kiln/ui/<theme>`, page sections from `@kiln/ui/<theme>/blocks`, and `springs` and `useReduceMotion` from `@kiln/ui`. Each component is its own module, so you ship only what you import.
+Components come from `@kiln/ui/<theme>`, page sections from `@kiln/ui/<theme>/blocks`, and the helpers every theme shares from `@kiln/ui`: `springs`, `useReduceMotion` and `LayerContainer`, which keeps the menus, dialogs and toasts opened inside it in its own box, such as a preview or a phone mock-up. Each component is its own module, so you ship only what you import.
 
 ## Themes
 

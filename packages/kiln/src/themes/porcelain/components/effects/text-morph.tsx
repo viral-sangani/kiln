@@ -6,7 +6,7 @@
  * Changed for Kiln: beUI's longest-common-subsequence pairing (in core/text-effects) decides which letters stay, so a
  * kept letter glides even when it moves past a change; Arc's soft trailing edge, sharpening letters and springing
  * width; `text` like Kiln's other text effects; utilities instead of a CSS module; the shared reduced-motion hook
- * (letters change in place) and Kiln's motion tokens.
+ * (letters change in place) and Kiln's motion tokens; the trailing edge is on the left in a right-to-left page.
  */
 "use client";
 
@@ -92,7 +92,7 @@ export function TextMorph({ text, as = "span", className = "", ref, ...rest }: T
       <span
         ref={frame}
         aria-hidden="true"
-        className="relative -my-[0.5em] -mr-[0.5em] -ml-[0.2em] box-content inline-block whitespace-nowrap py-[0.5em] pr-[0.5em] pl-[0.2em] text-start align-bottom [mask-image:linear-gradient(90deg,black_calc(100%-0.5em),transparent)]"
+        className="relative -my-[0.5em] -me-[0.5em] -ms-[0.2em] box-content inline-block whitespace-nowrap py-[0.5em] pe-[0.5em] ps-[0.2em] text-start align-bottom [mask-image:linear-gradient(90deg,black_calc(100%-0.5em),transparent)] rtl:[mask-image:linear-gradient(270deg,black_calc(100%-0.5em),transparent)]"
       >
         <span ref={track} className="relative inline-block whitespace-nowrap">
           <AnimatePresence mode="popLayout" initial={false}>

@@ -42,16 +42,15 @@ const DISPATCH_SHAPES = [
   [[540, 690], [720, 810], [840, 900], [960, 1080]],
 ];
 
-const DISPATCH_TODAY = (() => {
-  const d = new Date();
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-})();
+// The sample is a Wednesday, late in the morning. Leave `now` out in an app: the board then follows the clock.
+const DISPATCH_NOW = new Date(2027, 2, 10, 11, 20);
+const DISPATCH_TODAY = new Date(2027, 2, 10);
 
 const DISPATCH_OFF = "dov";
 
 const DISPATCH_VISITS: DispatchBoardVisit[] = (() => {
-  const now = Date.now();
-  const monday = new Date(DISPATCH_TODAY.getFullYear(), DISPATCH_TODAY.getMonth(), DISPATCH_TODAY.getDate() - ((DISPATCH_TODAY.getDay() + 6) % 7));
+  const now = +DISPATCH_NOW;
+  const monday = new Date(2027, 2, 8);
   const visits: DispatchBoardVisit[] = [];
   for (let day = 0; day < 7; day++) {
     const date = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + day);
@@ -94,6 +93,7 @@ export default function DispatchBoardDemo() {
   return (
     <DispatchBoard
       headingLevel={3}
+      now={DISPATCH_NOW}
       people={DISPATCH_PEOPLE}
       visits={visits}
       absences={DISPATCH_ABSENCES}

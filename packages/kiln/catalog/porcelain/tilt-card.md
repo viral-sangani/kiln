@@ -2,7 +2,7 @@
 
 Porcelain theme · Effects · component · ported from beUI (MIT)
 
-A card that leans toward the pointer in 3D with a soft glare, staying flat for touch and reduced motion.
+Leans a card toward the pointer in 3D with a soft glare; use it for a ticket, pass or product card worth picking up.
 
 ```tsx
 import { TiltCard } from "@kiln/ui/porcelain";
@@ -14,19 +14,19 @@ Search words: tilt, 3D card, parallax card, hover tilt, glare, ticket card.
 
 ```tsx
 import { Badge, TiltCard } from "@kiln/ui/porcelain";
-import { Sparkles } from "lucide-react";
+import { Telescope } from "lucide-react";
 
-/* Tilt card: an event pass that leans toward the pointer. */
+/* Tilt card: a member's season pass that leans toward the pointer. */
 export default function TiltCardDemo() {
   return (
     <TiltCard className="w-full max-w-xs p-5">
       <div className="flex items-center justify-between">
-        <Badge tone="accent">Speaker</Badge>
-        <Sparkles aria-hidden className="size-5 text-ai" />
+        <Badge tone="accent">Member</Badge>
+        <Telescope aria-hidden className="size-5 text-ink-muted" />
       </div>
-      <p className="mt-6 text-caption uppercase tracking-wide text-ink-muted">Field Notes Summit · Lisbon</p>
-      <p className="mt-1 text-title font-medium text-ink">Ana Ribeiro</p>
-      <p className="text-body text-ink-muted">Pass 0427 · Hall B</p>
+      <p className="mt-6 text-caption uppercase tracking-wide text-ink-muted">Kestrel Ridge Observatory · 2027 season</p>
+      <p className="mt-1 text-title font-medium text-ink">Noor Haddad</p>
+      <p className="text-body text-ink-muted">Pass 0217 · every open night</p>
     </TiltCard>
   );
 }

@@ -427,26 +427,26 @@ Landing page sections and parts: announcement pills, CTAs, signups, stats, testi
 
 Moments of motion: confetti, reveal effects.
 
-- [Confetti](confetti.md) (Confetti, useConfetti, fireConfetti, clearConfetti, CONFETTI_COLORS): A burst from a button or two cannons from the corners, kept inside its box; a quiet sparkle under reduced motion.
-- [Content resolve](content-resolve.md) (ContentResolve): Shows content as skeleton bars in their real places while it is made, then wipes each piece in under a soft light.
-- [Icon morph](icon-morph.md) (IconMorph): Icons that morph between two states, such as menu to close or play to pause, instead of swapping.
-- [Magnetic](magnetic.md) (Magnetic): A wrapper that draws a button a little toward the pointer and springs it back when the pointer leaves.
-- [Click burst](click-burst.md) (ClickBurst): Wraps any control and throws a small burst of stars and dots from where it was clicked.
-- [Text reveal](text-reveal.md) (TextReveal): A headline or sentence that rises into place word by word or letter by letter, sharpening out of a soft blur as it appears.
-- [Scroll reveal](scroll-reveal.md) (ScrollReveal, ScrollRevealTitle): Fades and lifts content into place as it scrolls into view, with section titles that blur in, rise, open their letter spacing or wipe in.
-- [Text morph](text-morph.md) (TextMorph): A short word or label that morphs into the next one in place, keeping the letters they share and gliding to its new width.
-- [Text shimmer](text-shimmer.md) (TextShimmer): A soft light sweeping across a status line such as Generating summary while work goes on, settling to solid text when it is done.
-- [Text scramble](text-scramble.md) (TextScramble): Text that scrambles through random characters and resolves letter by letter when it changes, mounts or is pointed at.
-- [Chromatic text](chromatic-text.md) (ChromaticText): A headline whose last word is revealed by a moving edge of colour, cycling through several words in the same place.
-- [Slot text](slot-text.md) (SlotText): Text and numbers that spin into a new value on slot-machine reels, or roll over letter by letter, landing left to right.
-- [Wave reveal](wave-reveal.md) (WaveReveal): Two screens in one box, such as a checkout and its confirmation, where a coloured wave from the pressed button carries in the second.
-- [Parallax](parallax.md) (Parallax): Content that drifts at its own pace as the page scrolls, for depth in a hero or between sections.
-- [Scroll progress](scroll-progress.md) (ScrollProgress): How far the reader is through the page or an article, as a thin accent bar along the top or a small ring.
-- [Tilt card](tilt-card.md) (TiltCard): A card that leans toward the pointer in 3D with a soft glare, staying flat for touch and reduced motion.
-- [Marquee](marquee.md) (Marquee): An endless scrolling strip of logos or items that pauses on hover, on focus or with its pause button.
-- [Hover highlight](hover-highlight.md) (HoverHighlight): A soft pill that glides between the items of a list or nav to follow the pointer and keyboard focus.
-- [Shader background](shader-background.md) (ShaderBackground): A quiet animated WebGL background of drifting colour, ribbons or dots, coloured from the theme for hero sections.
-- [Card dealer](card-dealer.md) (CardDealer): A card table with a face-down deck, a fanned hand and a pile, where cards arc between zones as you deal and play them.
+- [Confetti](confetti.md) (Confetti, useConfetti, fireConfetti, clearConfetti, CONFETTI_COLORS): Throws confetti from a button or the corners of its box; use it once, for a real milestone such as a booking or a first sale.
+- [Content resolve](content-resolve.md) (ContentResolve): Holds generated content as skeleton bars in its real layout, then wipes each piece in; use it when an AI writes or refreshes a section.
+- [Icon morph](icon-morph.md) (IconMorph): Turns one icon into another, such as menu into close or play into pause; use it on toggle buttons so the change reads as one control.
+- [Magnetic](magnetic.md) (Magnetic): Pulls a button a little toward the pointer and springs it back; use it on the one call to action of a landing page.
+- [Click burst](click-burst.md) (ClickBurst): Pops a small burst of sparks from a control as it is clicked; use it for small wins like ticking off a task or liking a post.
+- [Text reveal](text-reveal.md) (TextReveal): Brings a heading in word by word or letter by letter out of a soft blur; use it for the opening line of a page or section.
+- [Scroll reveal](scroll-reveal.md) (ScrollReveal, ScrollRevealTitle): Lifts sections and their titles into place as they scroll into view; use it on long pages so content arrives as the reader gets there.
+- [Text morph](text-morph.md) (TextMorph): Changes a short label into the next in place, keeping the letters they share; use it for buttons and statuses that change as work goes on.
+- [Text shimmer](text-shimmer.md) (TextShimmer): Sweeps a soft light across a status line while work goes on, then settles to plain text; use it for thinking and generating steps.
+- [Text scramble](text-scramble.md) (TextScramble): Scrambles text through random letters before it settles; use it for codes, keys and short nav labels that should feel technical.
+- [Chromatic text](chromatic-text.md) (ChromaticText): Cycles the last word of a headline through several words behind an edge of colour; use it for a hero that names several audiences or uses.
+- [Slot text](slot-text.md) (SlotText): Rolls prices, counts and short words to their new value on reels; use it where a value changes after a choice, such as a ticket price.
+- [Wave reveal](wave-reveal.md) (WaveReveal): Carries in a second screen on a wave from the pressed button; use it to go from an action to its confirmation, such as pay to booked.
+- [Parallax](parallax.md) (Parallax): Moves layers at different speeds as the page scrolls; use it for depth in a hero image or between sections.
+- [Scroll progress](scroll-progress.md) (ScrollProgress): Shows how far the reader is through a page or article as a thin bar or a small ring; use it on long reads and guides.
+- [Tilt card](tilt-card.md) (TiltCard): Leans a card toward the pointer in 3D with a soft glare; use it for a ticket, pass or product card worth picking up.
+- [Marquee](marquee.md) (Marquee): Scrolls a strip of logos or short items without end, with a pause button; use it for a logo wall or a live ticker.
+- [Hover highlight](hover-highlight.md) (HoverHighlight): Glides one soft pill between the items of a list or nav under the pointer and keyboard focus; use it for menus and side navs.
+- [Shader background](shader-background.md) (ShaderBackground): Draws a quiet animated WebGL background of colour, ribbons or dots from the theme; use it behind a hero or a banner, with a way to pause it.
+- [Card dealer](card-dealer.md) (CardDealer): Deals cards between a deck, a fanned hand and a pile with arcing moves; use it for flashcards, card games or picking from a set.
 
 ### Blocks
 

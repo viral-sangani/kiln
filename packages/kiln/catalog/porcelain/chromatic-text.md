@@ -2,7 +2,7 @@
 
 Porcelain theme · Effects · component · ported from beUI (MIT)
 
-A headline whose last word is revealed by a moving edge of colour, cycling through several words in the same place.
+Cycles the last word of a headline through several words behind an edge of colour; use it for a hero that names several audiences or uses.
 
 ```tsx
 import { ChromaticText } from "@kiln/ui/porcelain";
@@ -15,25 +15,16 @@ Search words: rotating words, gradient text, rainbow text, word rotator, typewri
 ```tsx
 "use client";
 
-import { useState } from "react";
-import { Button } from "@kiln/ui/porcelain";
 import { ChromaticText } from "@kiln/ui/porcelain";
-import { RotateCcw } from "lucide-react";
 
-const tile = "w-full rounded-panel bg-panel p-5 shadow-resting";
-
-// ─── Chromatic text ─────────────────────────────────────────────────────────────────────────────
+/* Chromatic text: a headline whose last word is swept in by an edge of colour, one sight after another, resting on the last. */
 export default function ChromaticTextDemo() {
-  const [run, setRun] = useState(0);
   return (
-    <div className={`${tile} flex flex-col items-start gap-4`}>
-      <h2 className="m-0 text-display-sm font-semibold leading-9 tracking-tight">
-        <ChromaticText key={run} prefix="Built for" words={["designers", "engineers", "writers", "everyone"]} />
+    <div className="flex w-full flex-col items-start gap-3 rounded-panel bg-panel p-6 shadow-resting">
+      <h2 className="m-0 text-display-sm font-semibold leading-9 tracking-tight text-ink">
+        <ChromaticText prefix="Tonight, see" words={["Jupiter's moons", "the Orion Nebula", "the Pleiades", "Saturn's rings"]} hold={0.6} duration={1.1} />
       </h2>
-      <p className="max-w-[44ch] text-body leading-6 text-ink-muted">One workspace for the people who make the product, from the first sketch to the release.</p>
-      <Button size="sm" variant="ghost" leadingIcon={<RotateCcw />} onClick={() => setRun((n) => n + 1)}>
-        Replay
-      </Button>
+      <p className="max-w-[44ch] text-body leading-6 text-ink-muted">Clear skies from nine. Our guides will point the big telescope at whatever is highest.</p>
     </div>
   );
 }

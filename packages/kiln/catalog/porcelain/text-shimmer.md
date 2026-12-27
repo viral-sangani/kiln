@@ -2,7 +2,7 @@
 
 Porcelain theme · Effects · component · ported from Arc (MIT)
 
-A soft light sweeping across a status line such as Generating summary while work goes on, settling to solid text when it is done.
+Sweeps a soft light across a status line while work goes on, then settles to plain text; use it for thinking and generating steps.
 
 ```tsx
 import { TextShimmer } from "@kiln/ui/porcelain";
@@ -15,33 +15,30 @@ Search words: shimmer text, loading text, shiny text, thinking, AI status, gradi
 ```tsx
 "use client";
 
+import { Button, TextShimmer } from "@kiln/ui/porcelain";
+import { Check, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button } from "@kiln/ui/porcelain";
-import { TextShimmer } from "@kiln/ui/porcelain";
-import { RotateCcw, Sparkles } from "lucide-react";
 
-const tile = "w-full rounded-panel bg-panel p-5 shadow-resting";
-
-// ─── Text shimmer ───────────────────────────────────────────────────────────────────────────────
-const SUMMARY_STEPS = ["Reading 12 files", "Drafting the summary", "Checking links"];
+/* Text shimmer: the status line of an assistant planning tonight's targets, shimmering while it works. */
+const STEPS = ["Reading the cloud forecast", "Checking what is above the trees", "Ordering targets by height"];
 
 export default function TextShimmerDemo() {
   const [step, setStep] = useState(0);
-  const done = step >= SUMMARY_STEPS.length;
+  const done = step >= STEPS.length;
   useEffect(() => {
     if (done) return;
-    const id = window.setTimeout(() => setStep((s) => s + 1), 1800);
-    return () => window.clearTimeout(id);
+    const id = setTimeout(() => setStep((s) => s + 1), 1300);
+    return () => clearTimeout(id);
   }, [step, done]);
   return (
-    <div className={`${tile} flex flex-col gap-4`}>
+    <div className="flex w-full max-w-xs flex-col gap-3 rounded-panel bg-panel p-5 shadow-resting">
       <div className="flex items-center gap-2">
-        <Sparkles size={16} className={done ? "text-positive" : "text-ai"} aria-hidden />
-        <TextShimmer text={done ? "Summary ready" : SUMMARY_STEPS[step]!} active={!done} className="text-body font-medium leading-5" />
+        {done ? <Check size={16} className="text-positive" aria-hidden /> : <Sparkles size={16} className="text-ai" aria-hidden />}
+        <TextShimmer text={done ? "Plan ready: 6 targets" : STEPS[step]!} active={!done} className="text-body font-medium leading-5" />
       </div>
-      <p className="text-label leading-5 text-ink-muted">{done ? "3 sections, 214 words." : "This usually takes a few seconds."}</p>
-      <Button size="sm" variant="secondary" leadingIcon={<RotateCcw />} disabled={!done} onClick={() => setStep(0)}>
-        Summarize again
+      <p className="text-label leading-5 text-ink-muted">{done ? "Starting with Jupiter at 21:10." : "This takes a few seconds."}</p>
+      <Button size="sm" variant="secondary" className="self-start" disabled={!done} onClick={() => setStep(0)}>
+        Plan again
       </Button>
     </div>
   );

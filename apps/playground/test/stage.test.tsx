@@ -1,16 +1,18 @@
 // Preview stages: the shell stays Porcelain in every theme, and a theme's own look (Liquid Glass) applies only inside
 // the previews and the layers they open. See src/gallery/stage.ts and src/styles/scope-css.ts.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import { afterEach, describe, expect, it } from "vitest";
-import { Button, Dialog, DropdownMenu, Input } from "@kiln/ui/porcelain";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { THEMES } from "../src/demos";
 import { ComponentPage } from "../src/gallery/ComponentPage";
 import { SearchPalette } from "../src/gallery/Search";
-import { markStageLayers, SHELL_LAYER, stageProps } from "../src/gallery/stage";
+import { stageProps } from "../src/gallery/stage";
+import { Live } from "../src/gallery/Live";
+import { Stopped, createHand, text } from "../src/gallery/play/engine";
+import { loadExample } from "../src/demos";
 import { LIGHT_SURFACES, lightBlackStage, onBlack, ownImports, scopeCss, scopeSelectors, stageScope } from "../src/styles/scope-css";
 
 const glassDir = join(dirname(fileURLToPath(import.meta.url)), "../../../packages/kiln/src/themes/glass");
@@ -88,7 +90,7 @@ describe("scopeCss", () => {
     document.body.innerHTML = "";
   });
 
-  it("paints no gradient behind Liquid Glass: a flat page, black in Dark, and a black preview", () => {
+  it("paints no gradient behind Liquid Glass: a flat page, black in Dark, and a photograph behind its previews", () => {
     const tokens = read("tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
     expect([...tokens.matchAll(/--kiln-glass-ambient:\s*([^;]+);/g)].map((m) => m[1])).toEqual(["none"]);
     const dark = tokens.slice(tokens.indexOf("\n.dark {"));
@@ -96,8 +98,14 @@ describe("scopeCss", () => {
     expect(dark).toContain("--kiln-backdrop: oklch(0 0 0);");
 
     const stage = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../src/styles/glass.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(stage).toMatch(/\[data-kiln-stage="glass"\]:not\(\[data-kiln-stage-mode\]\) \{\s*background-color: #000;\s*background-image: none;/);
+    // A small photograph, with a tiny inline copy under it so the stage is never blank while it loads.
+    expect(stage).toMatch(/\[data-kiln-stage="glass"\]:not\(\[data-kiln-stage-mode\]\) \{\s*background-color: #[0-9a-f]{6};\s*background-image: url\("\.\/backdrop\/brofjorden\.webp"\), url\("data:image\/webp;base64,/);
     expect(stage).not.toContain("gradient(");
+    const backdrop = join(dirname(fileURLToPath(import.meta.url)), "../src/styles/backdrop");
+    expect(statSync(join(backdrop, "brofjorden.webp")).size).toBeLessThan(60_000);
+    // Its source, author and licence travel with it, and into the site's notices.
+    expect(readFileSync(join(backdrop, "README.md"), "utf8")).toMatch(/commons\.wikimedia\.org[\s\S]*W\.carter[\s\S]*CC0/);
+    expect(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../vite.config.ts"), "utf8")).toContain('"src/styles/backdrop/README.md"');
     // Dark utilities follow the page's mode inside a preview, as everywhere else.
     expect(stage).not.toContain("@custom-variant dark");
     // Light's WebGL glass is tinted white on the black, not read as a dark page.
@@ -122,172 +130,105 @@ describe("stages", () => {
   });
 });
 
-describe("markStageLayers", () => {
-  let stop = () => {};
+describe("layers in previews", () => {
   afterEach(() => {
-    stop();
     cleanup();
     document.body.innerHTML = "";
   });
 
-  const flush = () => act(() => Promise.resolve());
-
-  it("marks a layer that opens in <body> from a stage, and not one from the shell", async () => {
-    document.body.innerHTML = `<div id="root"><button id="shell">Search</button><div data-kiln-stage="glass"><button id="trigger">Open</button></div></div>`;
-    stop = markStageLayers();
-
-    document.getElementById("trigger")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-    const menu = document.createElement("div");
-    document.body.append(menu);
-    await flush();
-    expect(menu.getAttribute("data-kiln-stage-layer")).toBe("glass");
-
-    document.getElementById("shell")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-    const palette = document.createElement("div");
-    document.body.append(palette);
-    await flush();
-    expect(palette.hasAttribute("data-kiln-stage-layer")).toBe(false);
-  });
-
-  it("follows a layer opened from inside another, and one that mounts in an open dialog", async () => {
-    document.body.innerHTML = `<div id="root"><div data-kiln-stage="glass"><button id="trigger">Open</button></div><dialog open id="full"></dialog></div>`;
-    stop = markStageLayers();
-    document.getElementById("trigger")!.dispatchEvent(new Event("focusin", { bubbles: true }));
-    const menu = document.createElement("div");
-    document.body.append(menu);
-    await flush();
-    menu.dispatchEvent(new Event("pointerover", { bubbles: true }));
-    const submenu = document.createElement("div");
-    document.getElementById("full")!.append(submenu);
-    await flush();
-    expect(submenu.getAttribute("data-kiln-stage-layer")).toBe("glass");
-  });
-
-  // The regression: a dialog that focuses its first field on open fires focusin from inside itself before the observer
-  // has reported (and marked) it, which used to read as "the shell" and leave a Glass dialog Porcelain.
-  it.each([
-    ["pointer", (el: Element) => el.dispatchEvent(new Event("pointerdown", { bubbles: true }))],
-    ["keyboard", (el: Element) => el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))],
-  ])("keeps the stage of a dialog opened by %s that focuses inside itself at once", async (_, open) => {
-    document.body.innerHTML = `<div id="root"><div data-kiln-stage="glass"><button id="trigger">Open</button></div></div>`;
-    stop = markStageLayers();
-    open(document.getElementById("trigger")!);
-    const dialog = document.createElement("dialog");
-    dialog.innerHTML = `<input id="field" />`;
-    document.body.append(dialog);
-    // Same task, before any microtask: the observer has not run yet.
-    document.getElementById("field")!.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
-    await flush();
-    expect(dialog.getAttribute("data-kiln-stage-layer")).toBe("glass");
-
-    // A menu opened from inside it mounts in the dialog and is glass too.
-    document.getElementById("field")!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
-    const menu = document.createElement("div");
-    dialog.append(menu);
-    await flush();
-    expect(menu.getAttribute("data-kiln-stage-layer")).toBe("glass");
-  });
-
-  it("gives a layer that mounts inside a marked one that layer's mark, whatever was touched last", async () => {
-    document.body.innerHTML = `<div id="root"><button id="shell">Home</button></div><dialog open data-kiln-stage-layer="glass" id="d"></dialog>`;
-    stop = markStageLayers();
-    document.getElementById("shell")!.dispatchEvent(new Event("pointerover", { bubbles: true }));
-    const nested = document.createElement("div");
-    document.getElementById("d")!.append(nested);
-    await flush();
-    expect(nested.getAttribute("data-kiln-stage-layer")).toBe("glass");
-  });
-
-  it("never marks a shell layer, even when \"/\" is pressed on a stage's button", async () => {
-    document.body.innerHTML = `<div id="root"><div data-kiln-stage="glass"><button id="trigger">Open</button></div></div>`;
-    stop = markStageLayers();
-    document.getElementById("trigger")!.dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true }));
-    const palette = document.createElement("dialog");
-    palette.innerHTML = `<div class="${SHELL_LAYER}"><input id="q" /></div>`;
-    document.body.append(palette);
-    document.getElementById("q")!.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
-    await flush();
-    expect(palette.hasAttribute("data-kiln-stage-layer")).toBe(false);
-    // Nor what opens inside it, and focus in it counts as the shell.
-    const inner = document.createElement("div");
-    palette.append(inner);
-    const after = document.createElement("div");
-    document.body.append(after);
-    await flush();
-    expect(inner.hasAttribute("data-kiln-stage-layer")).toBe(false);
-    expect(after.hasAttribute("data-kiln-stage-layer")).toBe(false);
-  });
-
-  it("takes the mark off a layer whose shell content arrives after it was marked", async () => {
-    document.body.innerHTML = `<div id="root"><div data-kiln-stage="glass"><button id="trigger">Open</button></div></div>`;
-    stop = markStageLayers();
-    document.getElementById("trigger")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-    const host = document.createElement("div");
-    document.body.append(host);
-    await flush();
-    expect(host.getAttribute("data-kiln-stage-layer")).toBe("glass");
-    const panel = document.createElement("div");
-    panel.className = SHELL_LAYER;
-    host.append(panel);
-    await flush();
-    expect(host.hasAttribute("data-kiln-stage-layer")).toBe(false);
-  });
-
-  it("stops listening and observing when stopped, and can be stopped twice", async () => {
-    document.body.innerHTML = `<div id="root"><div data-kiln-stage="glass"><button id="trigger">Open</button></div></div>`;
-    const end = markStageLayers();
-    document.getElementById("trigger")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-    const pending = document.createElement("div");
-    document.body.append(pending);
-    end();
-    end();
-    const later = document.createElement("div");
-    document.body.append(later);
-    await flush();
-    expect(pending.hasAttribute("data-kiln-stage-layer")).toBe(false);
-    expect(later.hasAttribute("data-kiln-stage-layer")).toBe(false);
-  });
-
-  it("marks a real Dialog opened from a stage, and the menu inside it, but not the shell's search palette", async () => {
-    stop = markStageLayers();
-    const glass = THEMES.find((t) => t.id === "glass")!;
+  it("opens a preview's layers inside its stage, so they wear its theme, and the shell's palette outside every stage", async () => {
+    const porcelain = THEMES.find((t) => t.id === "porcelain")!;
+    const demo = porcelain.demos.find((d) => d.category === "overlays" && d.slug === "dialog")!;
+    await loadExample("porcelain", demo);
     render(
       <MotionConfig reducedMotion="always">
-        <SearchPalette theme={glass} />
-        <div {...stageProps("glass")}>
-          <Dialog trigger={<Button>Rename</Button>} title="Rename file">
-            <Input label="Name" defaultValue="report.pdf" />
-            <DropdownMenu trigger={<Button variant="secondary">More</Button>} items={[{ id: "copy", label: "Copy link" }]} />
-          </Dialog>
+        <SearchPalette theme={porcelain} />
+        <div {...stageProps(porcelain)} data-testid="stage">
+          <Live theme={porcelain} demo={demo} place="page" />
         </div>
       </MotionConfig>,
     );
-    const rename = screen.getByRole("button", { name: "Rename" });
+    const stage = screen.getByTestId("stage");
+    // Every preview is a layer container.
+    expect(stage.querySelector("[data-kiln-layer-container]")).not.toBeNull();
+    const open = stage.querySelector<HTMLButtonElement>("button")!;
     await act(async () => {
-      rename.focus();
-      fireEvent.keyDown(rename, { key: "Enter" });
-      fireEvent.click(rename);
+      open.focus();
+      fireEvent.click(open);
     });
-    const dialog = screen.getByRole("dialog", { name: "Rename file" });
-    expect(dialog.closest("[data-kiln-stage]")).toBeNull();
-    expect(dialog.closest("[data-kiln-stage-layer]")?.getAttribute("data-kiln-stage-layer")).toBe("glass");
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.closest("[data-kiln-stage]")).toBe(stage);
 
-    const more = screen.getByRole("button", { name: "More" });
+    // "/" opens the shell's palette, which is no stage's.
     await act(async () => {
-      more.focus();
-      fireEvent.keyDown(more, { key: "ArrowDown" });
-    });
-    expect(screen.getByRole("menu").closest("[data-kiln-stage-layer]")?.getAttribute("data-kiln-stage-layer")).toBe("glass");
-    await act(async () => {
-      fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-    });
-
-    // "/" pressed on a stage's button opens the shell's palette, which stays Porcelain.
-    await act(async () => {
-      rename.focus();
-      fireEvent.keyDown(rename, { key: "/" });
+      fireEvent.keyDown(document.body, { key: "/" });
     });
     const palette = await screen.findByRole("dialog", { name: "Search components" });
-    expect(palette.closest("[data-kiln-stage-layer]")).toBeNull();
+    expect(palette.closest("[data-kiln-stage]")).toBeNull();
+  });
+
+  it("gives a preview that opens a dialog room for it", async () => {
+    const porcelain = THEMES.find((t) => t.id === "porcelain")!;
+    const dialog = porcelain.demos.find((d) => d.category === "overlays" && d.slug === "dialog")!;
+    const button = porcelain.demos.find((d) => d.category === "actions" && d.slug === "button")!;
+    await Promise.all([loadExample("porcelain", dialog), loadExample("porcelain", button)]);
+    const { container, rerender } = render(<Live theme={porcelain} demo={dialog} place="tile" />);
+    const box = () => container.querySelector<HTMLElement>("[data-kiln-layer-container]")!;
+    expect(parseFloat(box().style.minHeight)).toBeGreaterThanOrEqual(300);
+    expect(box().style.overflow).toBe("clip");
+    rerender(<Live theme={porcelain} demo={button} place="tile" />);
+    // One that opens nothing keeps its own size and lets its shadows show past its edge.
+    expect(box().style.minHeight).toBe("");
+    expect(box().style.overflow).toBe("visible");
+  });
+});
+
+describe("the drawn hand", () => {
+  it("has a demo for every script", () => {
+    const play = join(dirname(fileURLToPath(import.meta.url)), "../src/gallery/play");
+    const scripts = readdirSync(play, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .flatMap((category) => readdirSync(join(play, category.name)).map((file) => `${category.name}/${file.replace(/\.ts$/, "")}`));
+    const demos = new Set(THEMES[0]!.demos.map((demo) => `${demo.category}/${demo.slug}`));
+    expect(scripts.length).toBeGreaterThan(80);
+    expect(scripts.filter((script) => !demos.has(script))).toEqual([]);
+  });
+
+  // In a test the hand runs instant, as under reduced motion: every step at once, with nothing drawn.
+  const setup = (onClick = vi.fn(), onEnter = vi.fn()) => {
+    render(
+      <div data-kiln-stage="">
+        <div data-testid="root">
+          <input aria-label="Name" />
+          <button type="button" onClick={onClick} onPointerEnter={onEnter}>
+            Book a seat
+          </button>
+        </div>
+      </div>,
+    );
+    const root = screen.getByTestId("root");
+    const stage = root.parentElement!;
+    const controller = new AbortController();
+    const hand = createHand({ root, stage, place: "page", instant: true, signal: controller.signal, draw: () => {} });
+    return { hand, controller, onClick, onEnter };
+  };
+
+  it("presses with the events the demo's own code listens for, and leaves focus and the page alone", async () => {
+    const { hand, onClick, onEnter } = setup();
+    const field = screen.getByLabelText("Name");
+    field.focus();
+    await act(() => hand.press(text("Book a seat")));
+    expect(onEnter).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(field);
+    expect(window.scrollY).toBe(0);
+    hand.release();
+  });
+
+  it("stops, with nothing left pressed, as soon as its play is called off", async () => {
+    const { hand, controller } = setup();
+    controller.abort();
+    await expect(hand.press("button")).rejects.toBeInstanceOf(Stopped);
+    hand.release();
   });
 });

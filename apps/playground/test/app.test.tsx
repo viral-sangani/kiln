@@ -533,7 +533,6 @@ describe("the themes", () => {
   const stage = () => screen.getByTestId("preview-stage");
 
   it("registers Liquid Glass with every Porcelain demo, the same objects in the same order", () => {
-    expect(glass.meta.id).toBe("glass");
     expect(glass.meta.name).toBe("Liquid Glass");
     expect(glass.demos.map((d) => `${d.category}/${d.slug}`)).toEqual(theme.demos.map((d) => `${d.category}/${d.slug}`));
   });

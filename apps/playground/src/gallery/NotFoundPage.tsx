@@ -3,6 +3,7 @@ import { ArrowRight, Search } from "lucide-react";
 import { useContext } from "react";
 import renamed from "../../../../packages/kiln/renamed.json";
 import { CATEGORIES, THEMES, type Demo, type ThemeDemos } from "../demos";
+import { wordsOf } from "../demos/words";
 import { useHydrated } from "./hydrated";
 import { categoryOf } from "./meta";
 import { InitialPath } from "./navigate";
@@ -58,7 +59,7 @@ export function nearestDemos(theme: ThemeDemos, path: string, count = 5): Demo[]
     const slug = demo.slug;
     let score = distance(word, slug) / Math.max(word.length, slug.length);
     if (slug.includes(word) || word.includes(slug)) score = Math.min(score, 0.25);
-    if (demo.keywords.some((keyword) => keyword.toLowerCase().replace(/\s+/g, "-") === word)) score = Math.min(score, 0.2);
+    if (wordsOf(demo, theme.id).some((keyword) => keyword.toLowerCase().replace(/\s+/g, "-") === word)) score = Math.min(score, 0.2);
     if (asked && demo.category === asked) score -= 0.05;
     return { demo, score };
   });

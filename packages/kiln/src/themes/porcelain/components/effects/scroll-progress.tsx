@@ -4,7 +4,7 @@
  * Copyright (c) 2026 Saurabh Chauhan. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: native scroll through Motion's useScroll in place of beUI's Lenis provider, for the page, a scroll
  * box or one article; the accent on the rail colour; one props type for both shapes; the shared reduced-motion hook
- * (it follows the scroll exactly, without the spring).
+ * (it follows the scroll exactly, without the spring); the bar fills from the right in a right-to-left page.
  */
 "use client";
 
@@ -55,7 +55,7 @@ export function ScrollProgress({ variant = "bar", container, target, smooth = tr
       {...rest}
       aria-hidden="true"
       style={{ ...style, height: thickness ?? 3, scaleX: value }}
-      className={`${fixed ? "fixed" : "absolute"} ${position === "top" ? "top-0" : "bottom-0"} inset-x-0 z-50 origin-left bg-signal ${className}`}
+      className={`${fixed ? "fixed" : "absolute"} ${position === "top" ? "top-0" : "bottom-0"} inset-x-0 z-50 origin-left bg-signal rtl:origin-right ${className}`}
     />
   );
 }

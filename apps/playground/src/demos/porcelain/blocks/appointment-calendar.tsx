@@ -46,12 +46,13 @@ const BOOKING_CUSTOMERS: AppointmentCalendarCustomer[] = [
   "Paloma Ruiz",
 ].map((name, i) => ({ id: name.split(" ")[0].toLowerCase(), name, phone: `+1 555 01${String(20 + i * 3).padStart(2, "0")}` }));
 
+// The sample is a Thursday at noon. Leave `now` out in an app: the calendar then follows the clock.
+const BOOKING_NOW = new Date(2027, 2, 11, 12, 10);
+
 // Two weeks either side of this one, Tuesday to Sunday (the salon closes on Mondays). Each stylist starts at their own
 // hour and sees two or three people back to back, so a day has a dozen bookings without a wall of overlaps.
 const BOOKING_APPOINTMENTS: AppointmentCalendarAppointment[] = (() => {
-  const now = Date.now();
-  const today = new Date();
-  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
+  const monday = new Date(2027, 2, 8);
   const firstStart = [540, 630, 720, 810, 900];
   const list: AppointmentCalendarAppointment[] = [];
   for (let day = -14; day < 21; day++) {
@@ -67,7 +68,7 @@ const BOOKING_APPOINTMENTS: AppointmentCalendarAppointment[] = (() => {
         const start = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, from);
         const end = new Date(+start + service.minutes * 60_000);
         const status: AppointmentCalendarStatus =
-          seed % 17 === 0 ? "cancelled" : +end < now ? (seed % 13 === 0 ? "no-show" : "completed") : seed % 3 === 0 ? "booked" : "confirmed";
+          seed % 17 === 0 ? "cancelled" : +end < +BOOKING_NOW ? (seed % 13 === 0 ? "no-show" : "completed") : seed % 3 === 0 ? "booked" : "confirmed";
         list.push({
           id: `b-${day}-${member.id}-${i}`,
           customer: BOOKING_CUSTOMERS[seed % BOOKING_CUSTOMERS.length].id,
@@ -86,9 +87,9 @@ const BOOKING_APPOINTMENTS: AppointmentCalendarAppointment[] = (() => {
 })();
 
 const BOOKING_WAITLIST: AppointmentCalendarWaitlistEntry[] = [
-  { id: "w1", customer: "niamh", service: "colour", staff: "ilse", since: new Date(Date.now() - 3 * 3_600_000) },
-  { id: "w2", customer: "otto", service: "cut", since: new Date(Date.now() - 26 * 3_600_000) },
-  { id: "w3", customer: "paloma", service: "facial", staff: "teo", since: new Date(Date.now() - 50 * 3_600_000) },
+  { id: "w1", customer: "niamh", service: "colour", staff: "ilse", since: new Date(+BOOKING_NOW - 3 * 3_600_000) },
+  { id: "w2", customer: "otto", service: "cut", since: new Date(+BOOKING_NOW - 26 * 3_600_000) },
+  { id: "w3", customer: "paloma", service: "facial", staff: "teo", since: new Date(+BOOKING_NOW - 50 * 3_600_000) },
 ];
 
 const BOOKING_STATS: AppointmentCalendarStat[] = [
@@ -105,6 +106,7 @@ export default function AppointmentCalendarDemo() {
     <div className="h-[860px]">
       <AppointmentCalendar
         description="Northside salon"
+        now={BOOKING_NOW}
         headingLevel={3}
         staff={BOOKING_STAFF}
         customers={BOOKING_CUSTOMERS}

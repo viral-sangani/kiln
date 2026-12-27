@@ -41,7 +41,6 @@ import {
   offset,
   shift,
   size as fitSize,
-  useDismiss,
   useFloating,
   useInteractions,
   useListNavigation,
@@ -49,7 +48,8 @@ import {
 } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
-import { claimEscape, useLayerHost } from "../../../../core/layer.js";
+import { claimEscape, inLayerScope, useLayerHost } from "../../../../core/layer.js";
+import { useLayerDismiss } from "../../../../core/layer-dismiss.js";
 import { flattenOptions, sectionOptions } from "../../../../core/menus.js";
 import { useControllableState } from "../../../../core/state.js";
 import { useMergedRefs } from "../../../../core/refs.js";
@@ -301,7 +301,7 @@ function PopoverSelect({
       }
     },
   });
-  const dismiss = useDismiss(context);
+  const dismiss = useLayerDismiss(context);
   const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions([nav, typeahead, dismiss]);
   // The list keeps its own ARIA (on the listbox inside); the positioned box around it takes none.
   const { "aria-orientation": _orientation, "aria-activedescendant": _descendant, ...floatingProps } = getFloatingProps();
@@ -398,7 +398,8 @@ function PopoverSelect({
           },
           onBlur: (e: FocusEvent<HTMLButtonElement>) => {
             onBlur?.(e);
-            setOpenState(false);
+            // In a layer container, focus going out to the page leaves the list open, as a press there does.
+            if (inLayerScope(e.currentTarget, e.relatedTarget)) setOpenState(false);
           },
         })}
         ref={setTriggerRef}
@@ -928,7 +929,8 @@ function MorphSelect({
   useEffect(() => {
     if (!open) return;
     const down = (event: globalThis.PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) close(false);
+      const root = rootRef.current;
+      if (!root?.contains(event.target as Node) && inLayerScope(root, event.target)) close(false);
     };
     document.addEventListener("pointerdown", down);
     return () => document.removeEventListener("pointerdown", down);

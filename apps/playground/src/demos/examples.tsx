@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ComponentType, type ReactNode } from "react";
+import { lazy, type ComponentType } from "react";
 import type { Demo } from "./types";
 
 /*
@@ -52,12 +52,12 @@ function componentOf(theme: string, demo: Demo): ComponentType {
   return component;
 }
 
-/** A demo's live example. Shows `fallback` until its code has loaded. */
-export function Example({ theme, demo, fallback = null }: { theme: string; demo: Demo; fallback?: ReactNode }) {
+/**
+ * A demo's live example. It suspends until its code has loaded, so render it inside a <Suspense>: one boundary around
+ * the whole preview, as a boundary in here would still hold the page's ready-made HTML when the preview around it
+ * starts, and React would throw that HTML away.
+ */
+export function Example({ theme, demo }: { theme: string; demo: Demo }) {
   const Component = componentOf(theme, demo);
-  return (
-    <Suspense fallback={fallback}>
-      <Component />
-    </Suspense>
-  );
+  return <Component />;
 }

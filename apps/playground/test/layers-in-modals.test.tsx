@@ -35,6 +35,8 @@ import {
   WaffleChart,
 } from "@kiln/ui/porcelain";
 import { AppShell } from "@kiln/ui/porcelain/blocks";
+import { LayerContainer } from "@kiln/ui";
+import { Toaster, toast } from "@kiln/ui/porcelain";
 import { violations } from "./axe";
 
 const TODAY = new Date(2026, 2, 18);
@@ -446,5 +448,153 @@ describe("The App shell's nav drawer", () => {
     await escape();
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Edit task" })).toBeNull());
     expect(document.activeElement).toBe(opener);
+  });
+});
+
+/* A layer container: a preview, a phone mock-up or a panel that keeps its layers inside its own box. */
+
+function inContainer(ui: ReactNode) {
+  return render(
+    <MotionConfig reducedMotion="always">
+      <input aria-label="Search the site" />
+      <LayerContainer data-testid="box" style={{ width: 390, height: 640 }}>
+        <p>Preview</p>
+        {ui}
+      </LayerContainer>
+    </MotionConfig>,
+  );
+}
+const press = async (el: Element) => {
+  await act(async () => {
+    fireEvent.pointerDown(el);
+    fireEvent.mouseDown(el);
+    fireEvent.pointerUp(el);
+    fireEvent.mouseUp(el);
+    fireEvent.click(el);
+  });
+  await flush();
+};
+const searchBox = () => screen.getByRole("textbox", { name: "Search the site" });
+
+describe("A layer inside a LayerContainer", () => {
+  for (const [name, { ui, open, back }] of Object.entries(CASES)) {
+    it(`${name}: mounts inside the container, and Escape there closes it`, async () => {
+      inContainer(ui);
+      const box = screen.getByTestId("box");
+      const layer = await open();
+      expect(box.contains(layer)).toBe(true);
+      await escape();
+      await waitFor(() => expect(layer.isConnected).toBe(false));
+      await waitFor(() => expect(document.activeElement).toBe(back()));
+    });
+  }
+
+  it("ignores Escape and presses outside the container, and lets the key reach the page", async () => {
+    inContainer(<DropdownMenu defaultOpen trigger={<Button variant="secondary">Filters</Button>} items={[{ id: "recent", label: "Recently scanned" }]} />);
+    await flush();
+    const menu = screen.getByRole("menu");
+    expect(screen.getByTestId("box").contains(menu)).toBe(true);
+    let heard = 0;
+    const listen = (e: KeyboardEvent) => e.key === "Escape" && heard++;
+    window.addEventListener("keydown", listen);
+    await focus(searchBox());
+    expect(await escape()).toBe(false);
+    window.removeEventListener("keydown", listen);
+    expect(heard).toBe(1);
+    await press(searchBox());
+    expect(menu.isConnected).toBe(true);
+    // A press inside the container, outside the menu, closes it.
+    await press(screen.getByText("Preview"));
+    await waitFor(() => expect(menu.isConnected).toBe(false));
+  });
+
+  it("a Popover opened by itself stays open while the page is used", async () => {
+    inContainer(
+      <Popover portal defaultOpen title="Glass plate negative" trigger={<Button variant="secondary">Details</Button>}>
+        <p>Harbour at dusk, about 1912.</p>
+      </Popover>,
+    );
+    await flush();
+    const panel = screen.getByRole("dialog", { name: "Glass plate negative" });
+    expect(screen.getByTestId("box").contains(panel)).toBe(true);
+    await focus(searchBox());
+    await escape();
+    await press(searchBox());
+    expect(panel.isConnected).toBe(true);
+    await press(screen.getByText("Preview"));
+    await waitFor(() => expect(panel.isConnected).toBe(false));
+  });
+
+  it("a menu that opens by itself leaves focus where it was", async () => {
+    render(
+      <MotionConfig reducedMotion="always">
+        <input aria-label="Search the site" autoFocus />
+        <LayerContainer>
+          <DropdownMenu defaultOpen trigger={<Button variant="secondary">Filters</Button>} items={[{ id: "recent", label: "Recently scanned" }]} />
+        </LayerContainer>
+      </MotionConfig>,
+    );
+    await flush();
+    expect(screen.getByRole("menu")).toBeTruthy();
+    expect(document.activeElement).toBe(searchBox());
+  });
+
+  it("a Dialog covers only the container: the page stays usable and keeps focus", async () => {
+    render(
+      <MotionConfig reducedMotion="always">
+        <input aria-label="Search the site" autoFocus />
+        <LayerContainer data-testid="box">
+          <p>Preview</p>
+          <Dialog defaultOpen title="Lend this print">
+            <Button>Send request</Button>
+          </Dialog>
+        </LayerContainer>
+      </MotionConfig>,
+    );
+    await flush();
+    const box = screen.getByTestId("box");
+    const dialog = screen.getByRole("dialog", { name: "Lend this print" });
+    expect(dialog.parentElement).toBe(box);
+    expect(dialog.hasAttribute("aria-modal")).toBe(false);
+    expect(document.activeElement).toBe(searchBox());
+    expect(screen.getByText("Preview").hasAttribute("inert")).toBe(true);
+    expect(searchBox().closest("[inert]")).toBeNull();
+    expect(document.documentElement.style.overflow).not.toBe("hidden");
+
+    // Escape on the page is the page's; inside the dialog it closes it, and the container comes back to life.
+    await escape();
+    expect(dialog.isConnected).toBe(true);
+    await focus(button("Send request"));
+    await escape();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Lend this print" })).toBeNull());
+    expect(screen.getByText("Preview").hasAttribute("inert")).toBe(false);
+  });
+
+  it("a Dialog opened from inside takes focus, and gives it back", async () => {
+    inContainer(
+      <Dialog trigger={<Button>Lend this print</Button>} title="Lend this print">
+        <Button>Send request</Button>
+      </Dialog>,
+    );
+    await focus(button("Lend this print"));
+    await click(button("Lend this print"));
+    const dialog = screen.getByRole("dialog", { name: "Lend this print" });
+    expect(dialog.parentElement).toBe(screen.getByTestId("box"));
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    await escape();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Lend this print" })).toBeNull());
+    expect(document.activeElement).toBe(button("Lend this print"));
+  });
+
+  it("keeps a Toaster's region out of the top layer, so the container holds it", async () => {
+    inContainer(<Toaster />);
+    await act(async () => {
+      toast("Scan saved");
+    });
+    await flush();
+    const region = screen.getByRole("region", { name: /Notifications/ });
+    expect(screen.getByTestId("box").contains(region)).toBe(true);
+    expect(region.hasAttribute("popover")).toBe(false);
+    await act(async () => toast.dismiss());
   });
 });
