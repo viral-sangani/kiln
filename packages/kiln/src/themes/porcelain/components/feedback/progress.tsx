@@ -34,6 +34,10 @@ export interface ProgressProps extends Omit<ComponentProps<"div">, "children"> {
   valueText?: string;
   /** Number of segments for type="segments" (default 5). */
   segments?: number;
+  /** BCP 47 locale for the percent, e.g. "de-DE" for "40 %". Default "en-US". */
+  locale?: string;
+  /** The name read out when there is no `label` or `aria-label`. Default "Progress". */
+  fallbackLabel?: string;
 }
 
 const spring = springs.glide;
@@ -60,14 +64,15 @@ const RING: Record<ProgressSize, { px: number; stroke: number; value: string; la
 };
 
 /** The percent counts with the fill instead of jumping. */
-function Percent({ value, reduce }: { value: number; reduce: boolean }) {
+function Percent({ value, reduce, locale }: { value: number; reduce: boolean; locale: string }) {
   const mv = useSpring(reduce ? value : 0, { stiffness: 420, damping: 34 });
   useEffect(() => {
     if (reduce) mv.jump(value);
     else mv.set(value);
   }, [mv, value, reduce]);
   // The spring overshoots a little; the label never reads past 0–100.
-  const text = useTransform(mv, (v) => `${Math.min(100, Math.max(0, Math.round(v)))}%`);
+  const format = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
+  const text = useTransform(mv, (v) => format.format(Math.min(100, Math.max(0, Math.round(v))) / 100));
   return <motion.span>{text}</motion.span>;
 }
 
@@ -82,6 +87,8 @@ export function Progress({
   showValue = true,
   valueText,
   segments = 5,
+  locale = "en-US",
+  fallbackLabel = "Progress",
   className = "",
   ...rest
 }: ProgressProps) {
@@ -89,7 +96,7 @@ export function Progress({
   const labelId = useId();
   const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
   const color = TONES[tone];
-  const valueNode = showValue && !indeterminate ? valueText ?? <Percent value={pct} reduce={reduce} /> : null;
+  const valueNode = showValue && !indeterminate ? valueText ?? <Percent value={pct} reduce={reduce} locale={locale} /> : null;
   const enter = reduce ? false : undefined;
 
   const aria = {
@@ -100,7 +107,7 @@ export function Progress({
     "aria-valuetext": indeterminate ? undefined : valueText,
     "aria-labelledby": label ? labelId : undefined,
     // A fallback name without a label; an aria-label or aria-labelledby passed in overrides it.
-    "aria-label": label ? undefined : "Progress",
+    "aria-label": label ? undefined : fallbackLabel,
     "aria-busy": indeterminate || undefined,
   } as const;
 
@@ -165,7 +172,7 @@ export function Progress({
               {label}
             </span>
           )}
-          {valueNode && <span className={`ml-auto shrink-0 tabular-nums text-ink-muted ${l.value}`}>{valueNode}</span>}
+          {valueNode && <span className={`ms-auto shrink-0 tabular-nums text-ink-muted ${l.value}`}>{valueNode}</span>}
         </div>
       )}
 
@@ -185,7 +192,7 @@ export function Progress({
                   />
                 ) : (
                   <motion.div
-                    className="absolute inset-0"
+                    className="absolute inset-0 rtl:-scale-x-100"
                     style={{ background: color }}
                     initial={enter ?? { clipPath: reveal(0) }}
                     animate={{ clipPath: reveal(fill) }}
@@ -197,7 +204,8 @@ export function Progress({
           })}
         </div>
       ) : (
-        <div className={`relative w-full overflow-hidden rounded-full bg-rail ${l.track}`}>
+        // Mirrored in right-to-left pages, so the fill grows and the loop travels from the start edge.
+        <div className={`relative w-full overflow-hidden rounded-full bg-rail rtl:-scale-x-100 ${l.track}`}>
           {indeterminate ? (
             <motion.div
               className={`absolute inset-y-0 w-2/5 rounded-full ${reduce ? "left-[30%]" : "left-0"}`}

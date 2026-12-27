@@ -9,25 +9,30 @@
  */
 "use client";
 
-import { useId, type MouseEvent, type ReactNode } from "react";
+import { useId, type ComponentProps, type MouseEvent, type ReactNode } from "react";
 import { motion, useAnimationFrame, useMotionValue, useTransform } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 
 export interface CtaAction {
+  /** The button's words. */
   label: ReactNode;
   /** Renders a link; without it the action is a button. */
   href?: string;
+  /** Runs on click. */
   onClick?: (event: MouseEvent<HTMLElement>) => void;
 }
 
-export interface CtaBannerProps {
+export interface CtaBannerProps extends Omit<ComponentProps<"section">, "title" | "children"> {
   /** A short line above the headline. */
   eyebrow?: ReactNode;
+  /** The headline. */
   title: ReactNode;
   /** One line under the headline. */
   description?: ReactNode;
+  /** The main action, drawn dark with an arrow. */
   primary: CtaAction;
+  /** A quieter action next to it. */
   secondary?: CtaAction;
   /** Holds the light where it is (also stopped under reduced motion). */
   paused?: boolean;
@@ -37,9 +42,8 @@ export interface CtaBannerProps {
   headingLevel?: 2 | 3;
   /** "start": the copy and buttons side by side (default). "center": a centered closing section, the buttons under the copy. */
   align?: "start" | "center";
-  /** Fine print under the buttons, e.g. "No credit card required". */
+  /** Fine print under the buttons, e.g. "Orders close at 6 pm for next-day baking". */
   note?: ReactNode;
-  className?: string;
 }
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
@@ -67,7 +71,7 @@ function Action({ a, className, children }: { a: CtaAction; className: string; c
  * light that travels slowly around it. The light is three stacked dashes of the same edge path (narrow and bright
  * over wide and faint, plus a blurred glow), centred on one point, so its ends fade instead of stopping hard.
  */
-export function CtaBanner({ eyebrow, title, description, primary, secondary, paused = false, lapDuration = 9000, headingLevel = 2, align = "start", note, className = "" }: CtaBannerProps) {
+export function CtaBanner({ eyebrow, title, description, primary, secondary, paused = false, lapDuration = 9000, headingLevel = 2, align = "start", note, className = "", ...rest }: CtaBannerProps) {
   const reduce = useReduceMotion();
   const id = useId();
   const H = `h${headingLevel}` as "h2" | "h3";
@@ -88,6 +92,7 @@ export function CtaBanner({ eyebrow, title, description, primary, secondary, pau
   return (
     <section
       aria-labelledby={`${id}-title`}
+      {...rest}
       className={`@container relative w-full overflow-visible rounded-panel-lg bg-panel bg-[radial-gradient(120%_90%_at_50%_0%,color-mix(in_srgb,var(--kiln-ink)_4%,transparent),transparent_70%)] shadow-[0_1px_2px_color-mix(in_srgb,var(--kiln-shade)_4%,transparent),0_8px_24px_-8px_color-mix(in_srgb,var(--kiln-shade)_8%,transparent)] dark:shadow-none ${className}`}
     >
       <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
@@ -118,7 +123,7 @@ export function CtaBanner({ eyebrow, title, description, primary, secondary, pau
           <div className={`flex flex-col gap-3 @md:flex-row @md:items-center ${centered ? "@md:justify-center" : ""}`}>
             <Action a={primary} className={`${btn} group bg-[image:var(--kiln-button-primary-fill)] text-on-contrast shadow-button-primary`}>
               {primary.label}
-              <ArrowRight size={16} strokeWidth={1.5} aria-hidden className="transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
+              <ArrowRight size={16} strokeWidth={1.5} aria-hidden className="transition-transform duration-200 rtl:-scale-x-100 motion-safe:group-hover:translate-x-0.5 rtl:motion-safe:group-hover:-translate-x-0.5" />
             </Action>
             {secondary && (
               <Action a={secondary} className={`${btn} bg-inset text-ink shadow-button relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 dark:bg-float`}>
@@ -126,7 +131,7 @@ export function CtaBanner({ eyebrow, title, description, primary, secondary, pau
               </Action>
             )}
           </div>
-          {note && <p className={`text-label leading-5 text-ink-muted ${centered ? "text-center" : "@2xl:text-right"}`}>{note}</p>}
+          {note && <p className={`text-label leading-5 text-ink-muted ${centered ? "text-center" : "@2xl:text-end"}`}>{note}</p>}
         </div>
       </div>
     </section>

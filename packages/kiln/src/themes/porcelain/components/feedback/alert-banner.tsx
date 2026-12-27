@@ -6,23 +6,29 @@
  */
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CircleCheck, Info, OctagonAlert, TriangleAlert, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 
 export type AlertBannerVariant = "info" | "success" | "warning" | "danger";
 
 export interface AlertBannerAction {
+  /** The button's words. */
   label: string;
+  /** Runs on click. */
   onClick?: () => void;
   /** Renders the action as a link. */
   href?: string;
 }
 
-export interface AlertBannerProps {
+type NativeDiv = Omit<ComponentProps<"div">, "title" | "children" | "role" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd">;
+
+export interface AlertBannerProps extends NativeDiv {
   /** Info and success are polite status messages; warning and danger are announced at once (role alert). */
   variant?: AlertBannerVariant;
+  /** The message, one short sentence. */
   title: ReactNode;
   /** One or two lines under the title. */
   children?: ReactNode;
@@ -34,10 +40,12 @@ export interface AlertBannerProps {
   dismissible?: boolean;
   /** Accessible name of the close button. */
   dismissLabel?: string;
+  /** Shown or closed, when you control it. */
   open?: boolean;
+  /** Shown at first, when the banner controls itself. Default true. */
   defaultOpen?: boolean;
+  /** Called with false when someone closes the banner. */
   onOpenChange?: (open: boolean) => void;
-  className?: string;
 }
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
@@ -74,6 +82,8 @@ export function AlertBanner({
   defaultOpen = true,
   onOpenChange,
   className = "",
+  ref,
+  ...rest
 }: AlertBannerProps) {
   const [inner, setInner] = useState(defaultOpen);
   const open = openProp ?? inner;
@@ -81,6 +91,7 @@ export function AlertBanner({
   const v = VARIANTS[variant];
   const urgent = variant === "warning" || variant === "danger";
   const box = useRef<HTMLDivElement>(null);
+  const setBox = useMergedRefs(box, ref);
 
   const close = () => {
     if (box.current?.contains(document.activeElement)) focusAround(box.current);
@@ -94,8 +105,9 @@ export function AlertBanner({
     <AnimatePresence initial={false}>
       {open && (
         <motion.div
+          {...rest}
           key="banner"
-          ref={box}
+          ref={setBox}
           role={urgent ? "alert" : "status"}
           // Height (and any outer margin) folds on close; it only clips while it moves, so focus rings are never cut at rest.
           initial={{ height: reduce ? "auto" : 0, opacity: 0, overflow: "hidden" }}
@@ -104,7 +116,7 @@ export function AlertBanner({
           transition={reduce ? { duration: 0.12 } : { duration: 0.3, ease, opacity: { duration: 0.2 } }}
           className={className}
         >
-          <div className={`@container flex items-start gap-3 rounded-control py-3 pl-3.5 ${dismissible ? "pr-2" : "pr-3.5"} transition-colors duration-200 ${v.fill}`}>
+          <div className={`@container flex items-start gap-3 rounded-control py-3 ps-3.5 ${dismissible ? "pe-2" : "pe-3.5"} transition-colors duration-200 ${v.fill}`}>
             {/* A banner that changes variant (failed, then resolved) crossfades its icon and copy over the fill's change. */}
             {icon !== false && (
               <span className="relative mt-px size-5 shrink-0">

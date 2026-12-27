@@ -4,10 +4,23 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { createRef, type ReactNode } from "react";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  AlertBanner,
+  AnnouncementPill,
+  ChangelogEntry,
   CookieConsent,
+  CopyPromptBox,
+  Countdown,
+  CtaBanner,
+  DateChip,
+  EmptyState,
+  FeatureTabs,
   FeedbackWidget,
+  NotificationCenterPanel,
+  Progress,
+  TestimonialWall,
   NewsletterSignup,
   NotificationStack,
   OnboardingChecklist,
@@ -300,5 +313,128 @@ describe("Sign-up forms", () => {
     await waitFor(() => expect(action).toHaveBeenCalledOnce());
     expect(action.mock.calls[0]![0].get("message")).toBe("The rye sold out before nine.");
     await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Thanks"));
+  });
+});
+
+describe("Countdown and Date chip", () => {
+  it("count down in the given locale and words", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const now = Date.UTC(2026, 11, 13, 9, 0, 0);
+    const target = now + 2 * 86_400_000 + 3 * 3_600_000 + 500;
+    still(
+      <Countdown
+        target={target}
+        clock={() => now}
+        locale="ar-EG"
+        labels={{ label: "Der Ofen öffnet in", dayOther: "{count} Tage", hourOther: "{count} Stunden", minuteOther: "{count} Minuten", separator: " und " }}
+      />,
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    vi.useRealTimers();
+    const timer = screen.getByRole("timer", { name: "Der Ofen öffnet in" });
+    // Arabic-Indic digits, from Intl, and the replaced words.
+    expect(timer.textContent).toContain("٠٢");
+    expect(timer.textContent).toContain("٢ Tage");
+    expect(timer.textContent).toContain("٣ Stunden");
+  });
+
+  it("render the same HTML on the server whatever the server's clock says", () => {
+    const html = () => renderToString(<Countdown target="2027-03-01T06:00:00Z" />);
+    const spy = vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 0, 1));
+    const first = html();
+    spy.mockReturnValue(Date.UTC(2026, 5, 1));
+    const second = html();
+    spy.mockRestore();
+    expect(first).toBe(second);
+    const chip = () => renderToString(<DateChip date="2027-03-01" />);
+    expect(chip()).toBe(chip());
+  });
+
+  it("take every word of a date chip from labels, with the locale's plural rules", () => {
+    still(
+      <div>
+        <div data-testid="german">
+        <DateChip date="2026-12-15" now="2026-12-13" dueSoonDays={3} locale="de-DE" labels={{ inDaysOther: "In {count} Tagen", spokenInDaysOther: "{label} in {count} Tagen, {date}", due: "Fällig" }} />
+        <DateChip date="2026-12-10" now="2026-12-13" locale="de-DE" labels={{ due: "Fällig", late: "{date} · {count} T. zu spät", spokenLateOther: "Überfällig: {label} {date}, {count} Tage zu spät" }} />
+        </div>
+        <DateChip date="2026-12-10" now="2026-12-13" labels={{ prefixOverdue: "Überfällig: " }}>
+          Brot abholen
+        </DateChip>
+      </div>,
+    );
+    expect(screen.getByText("In 2 Tagen")).toBeTruthy();
+    expect(screen.getByText(/T\. zu spät/)).toBeTruthy();
+    expect(screen.getByText("Überfällig:", { normalizer: (t) => t.trim() })).toBeTruthy();
+    expect(screen.getByTestId("german").textContent).not.toMatch(/Due|Overdue|days/);
+  });
+});
+
+describe("Every word replaceable, every root open to native props", () => {
+  it("formats the percent of a progress bar in its locale", () => {
+    still(<Progress value={40} locale="de-DE" label="Teig geht auf" />);
+    expect(screen.getByRole("progressbar", { name: "Teig geht auf" }).textContent).toContain("40\u00a0%");
+  });
+
+  it("names the notification panel, its views and its counts from labels", () => {
+    still(
+      <NotificationCenterPanel
+        labels={{ title: "Bestellungen", summaryOther: "{count} neue Bestellungen", all: "Alle", unread: "Ungelesen", markAllRead: "Alle gelesen" }}
+        defaultNotifications={[
+          { id: "a", title: "Bestellung 118", time: "2 Min." },
+          { id: "b", title: "Bestellung 119", time: "5 Min." },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("region", { name: "Bestellungen" })).toBeTruthy();
+    expect(screen.getByText("2 neue Bestellungen")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Alle gelesen/ })).toBeTruthy();
+    expect(screen.getByText("Ungelesen")).toBeTruthy();
+  });
+
+  it("takes the changelog's tags and toggle, and the copy box's words, from labels", () => {
+    still(
+      <div>
+        <ChangelogEntry version="Frühling" date="6. März" title="Neue Brote" changes={[{ kind: "new", text: "Roggen" }]} details={<p>Mehr</p>} labels={{ new: "Neu", readMore: "Mehr lesen" }} />
+        <CopyPromptBox prompt="Hallo" labels={{ label: "Kopieren Sie das:", copy: "Kopieren" }} />
+      </div>,
+    );
+    expect(screen.getByText("Neu")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Mehr lesen/ })).toBeTruthy();
+    expect(screen.getByText("Kopieren Sie das:")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Kopieren" })).toBeTruthy();
+  });
+
+  it("passes id, style, data attributes, refs and handlers to the root", () => {
+    const refs = { banner: createRef<HTMLDivElement>(), wall: createRef<HTMLElement>(), pill: createRef<HTMLElement>() };
+    const onKeyDown = vi.fn();
+    const native = (id: string) => ({ id, "data-test": id, style: { marginTop: 3 } });
+    still(
+      <div>
+        <AlertBanner {...native("banner")} ref={refs.banner} title="Ofen ist heiß" />
+        <EmptyState {...native("empty")} title="Noch keine Bestellungen" />
+        <CtaBanner {...native("cta")} title="Bestellen" primary={{ label: "Los" }} />
+        <FeatureTabs {...native("tabs")} onKeyDown={onKeyDown} autoPlay={false} items={[{ id: "a", title: "A", preview: "a" }, { id: "b", title: "B", preview: "b" }]} />
+        <TestimonialWall {...native("wall")} ref={refs.wall} paused quotes={[{ quote: "Gut", name: "Ada" }]} labels={{ region: "Stimmen" }} />
+        <AnnouncementPill {...native("pill")} ref={refs.pill} labels={{ tag: "Neu" }}>Online-Laden</AnnouncementPill>
+        <ChangelogEntry {...native("log")} version="1" date="heute" title="T" />
+        <CopyPromptBox {...native("copy")} prompt="p" />
+      </div>,
+    );
+    for (const id of ["banner", "empty", "cta", "tabs", "wall", "pill", "log", "copy"]) {
+      const el = document.getElementById(id);
+      expect(el, id).toBeTruthy();
+      expect(el!.dataset.test).toBe(id);
+      expect(el!.style.marginTop).toBe("3px");
+    }
+    expect(refs.banner.current?.id).toBe("banner");
+    expect(refs.wall.current?.id).toBe("wall");
+    expect(refs.pill.current?.id).toBe("pill");
+    expect(screen.getByRole("region", { name: "Stimmen" })).toBeTruthy();
+    expect(screen.getAllByText("Neu").length).toBeGreaterThan(0);
+    fireEvent.keyDown(screen.getByRole("tab", { name: "A" }), { key: "ArrowDown" });
+    expect(onKeyDown).toHaveBeenCalled();
+    expect(screen.getByRole("tab", { name: "B" }).getAttribute("aria-selected")).toBe("true");
   });
 });

@@ -83,7 +83,7 @@ export interface CookieConsentProps extends Omit<ComponentProps<"div">, "childre
   defaultValue?: CookieConsentValue | null;
   /** Called with each new choice and how it was made, e.g. (value, { action: "reject-all", updatedAt }). */
   onValueChange?: (value: CookieConsentValue | null, detail: { action: CookieConsentAction; updatedAt: Date }) => void;
-  /** Remembers the choice in localStorage under this key, e.g. "acme-consent". Read it elsewhere with `cookieConsentRead`. */
+  /** Remembers the choice in localStorage under this key, e.g. "shop-consent". Read it elsewhere with `cookieConsentRead`. */
   storageKey?: string;
   /** Change it when the categories or the policy change, to ask again, e.g. "2". */
   version?: string;

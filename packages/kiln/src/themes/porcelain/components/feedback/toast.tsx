@@ -52,9 +52,9 @@ export interface ToastAction {
 export interface ToastOptions {
   /** Reuse an id to update a toast in place instead of stacking a new one, e.g. the id `toast.loading` returned. */
   id?: string;
-  /** The main line, e.g. "Invoice sent". */
+  /** The main line, e.g. "Order placed". */
   title: string;
-  /** A second line in muted text, e.g. "Acme Corp will get it in a minute." */
+  /** A second line in muted text, e.g. "We'll email you when it's out of the oven." */
   description?: string;
   /** Neutral (default), accent for information, success, warning or danger. Sets the icon and how it is announced. */
   tone?: ToastTone;

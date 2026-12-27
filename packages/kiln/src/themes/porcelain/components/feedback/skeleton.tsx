@@ -131,7 +131,7 @@ function Card({ shimmer }: { shimmer: boolean }) {
       <div className="flex h-7 items-center gap-2.5">
         <Skeleton shape="circle" width={28} shimmer={shimmer} delay={0.25} />
         <Skeleton width={96} height={10} shimmer={shimmer} delay={0.25} />
-        <Skeleton width={64} className="ml-auto" shimmer={shimmer} delay={0.3} />
+        <Skeleton width={64} className="ms-auto" shimmer={shimmer} delay={0.3} />
       </div>
     </div>
   );
@@ -146,7 +146,7 @@ function Table({ rows, columns, shimmer }: { rows: number; columns: number; shim
         {Array.from({ length: cols }, (_, c) => (
           // An 18 px line box like 12 px header text; the last bar is right-aligned like a figures column.
           <div key={c} className="flex h-[18px] items-center">
-            <Skeleton width={c === 0 ? "40%" : "56%"} height={10} shimmer={false} className={`opacity-70 ${c === cols - 1 ? "ml-auto" : ""}`} />
+            <Skeleton width={c === 0 ? "40%" : "56%"} height={10} shimmer={false} className={`opacity-70 ${c === cols - 1 ? "ms-auto" : ""}`} />
           </div>
         ))}
       </div>
@@ -159,7 +159,7 @@ function Table({ rows, columns, shimmer }: { rows: number; columns: number; shim
                 <Skeleton width={WIDTHS[(r + c) % WIDTHS.length]} shimmer={shimmer} delay={r * 0.1} />
               </div>
             ) : (
-              <Skeleton key={c} width={SHORT[(r * cols + c) % SHORT.length]} className={c === cols - 1 ? "ml-auto" : ""} shimmer={shimmer} delay={r * 0.1} />
+              <Skeleton key={c} width={SHORT[(r * cols + c) % SHORT.length]} className={c === cols - 1 ? "ms-auto" : ""} shimmer={shimmer} delay={r * 0.1} />
             )
           )}
         </div>

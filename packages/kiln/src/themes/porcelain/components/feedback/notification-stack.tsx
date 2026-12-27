@@ -18,15 +18,15 @@ import { useControllableState } from "../../../../core/state.js";
 import { useMergedRefs } from "../../../../core/refs.js";
 
 export interface NotificationStackItem {
-  /** Unique key, e.g. "inv-2041". */
+  /** Unique key, e.g. "order-118". */
   id: string;
-  /** The card's heading, e.g. "Invoice #2041 was paid". */
+  /** The card's heading, e.g. "Order 118 is ready to collect". */
   title: ReactNode;
-  /** A line under the title, e.g. "Northwind paid $4,280.00 by card." */
+  /** A line under the title, e.g. "Two seeded loaves, paid online." */
   description?: ReactNode;
   /** Small text at the card's top right, such as the time, e.g. "2m". */
   trailing?: ReactNode;
-  /** A 32 px leading visual, e.g. <Avatar size="sm" name="Maya Chen" />. */
+  /** A 32 px leading visual, e.g. <Avatar size="sm" name="Ines Duarte" />. */
   icon?: ReactNode;
 }
 

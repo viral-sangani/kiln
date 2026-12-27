@@ -18,11 +18,11 @@ import { signupEmailProblem, signupMethod, useSignup, type SignupAction, type Si
 
 /** One story teased in an issue. */
 export interface NewsletterSignupStory {
-  /** e.g. "Naming colours by role, not by hue". */
+  /** e.g. "Why rye needs a longer rest". */
   title: string;
   /** Reading time in minutes, e.g. 5. */
   minutes: number;
-  /** A square thumbnail, e.g. "/issues/52/reading-nook.jpg". It is decorative, so it has no alt text. */
+  /** A square thumbnail, e.g. "/letters/12/rye.jpg". It is decorative, so it has no alt text. */
   image?: string;
   /** Shown on a neutral tile when there is no image, e.g. <BookOpen size={16} strokeWidth={1.75} />. */
   icon?: ReactNode;
@@ -30,11 +30,11 @@ export interface NewsletterSignupStory {
 
 /** One issue as it appears on the stack. */
 export interface NewsletterSignupIssue {
-  /** e.g. 52. */
+  /** The issue number, e.g. 12. */
   number: number;
-  /** The send date as it should read, e.g. "Thursday, January 7". */
+  /** The send date as it should read, e.g. "Friday, March 6". */
   date: string;
-  /** e.g. "Tokens that survive a rebrand". */
+  /** e.g. "The first spring loaves". */
   subject: string;
   /** Up to three stories; any more are left out. */
   stories: NewsletterSignupStory[];
@@ -42,7 +42,7 @@ export interface NewsletterSignupIssue {
 
 /** The newsletter behind the form: its recent issues, and the next one, which joins them when someone subscribes. */
 export interface NewsletterSignupPublication {
-  /** The masthead, e.g. "Slow Pixels". */
+  /** The masthead, e.g. "Notes from the bakery". */
   name: string;
   /** The next issue. On success it lands on the front of the stack, addressed to the new reader. */
   upcoming: NewsletterSignupIssue;

@@ -28,9 +28,9 @@ export interface AnnouncementBarAction {
 }
 
 export interface AnnouncementBarMessage {
-  /** Stable id, reported to the callbacks, e.g. "spring-sale". */
+  /** Stable id, reported to the callbacks, e.g. "easter-buns". */
   id: string;
-  /** The line itself, e.g. "Spring sale: 30% off every annual plan." */
+  /** The line itself, e.g. "Hot cross buns are back until Easter." */
   message: ReactNode;
   /** A call to action after the line. */
   action?: AnnouncementBarAction;
@@ -44,9 +44,9 @@ export type AnnouncementBarVariant = "subtle" | "contrast" | "accent";
 type NativeSection = Omit<ComponentProps<"section">, "children" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd">;
 
 export interface AnnouncementBarProps extends NativeSection {
-  /** The messages, shown one at a time, e.g. [{ id: "launch", message: "Kiln 2.0 is here", action: { label: "Read more", href: "/blog" } }]. */
+  /** The messages, shown one at a time, e.g. [{ id: "launch", message: "The online shop is open", action: { label: "Order now", href: "/shop" } }]. */
   messages: AnnouncementBarMessage[];
-  /** Remembers a dismissal in localStorage under this key, e.g. "spring-sale-2026". A new key shows a new campaign to everyone again. */
+  /** Remembers a dismissal in localStorage under this key, e.g. "easter-buns-2026". A new key shows a new campaign to everyone again. */
   storageKey?: string;
   /** Controlled: whether the bar shows. */
   open?: boolean;
@@ -72,7 +72,7 @@ export interface AnnouncementBarProps extends NativeSection {
   variant?: AnnouncementBarVariant;
   /** Called when a message's action is used, e.g. for analytics. */
   onAction?: (message: AnnouncementBarMessage) => void;
-  /** Called when a message's countdown reaches zero, e.g. to swap the sale message for "Sale ended". */
+  /** Called when a message's countdown reaches zero, e.g. to swap the line for "Orders for Easter are closed". */
   onCountdownEnd?: (message: AnnouncementBarMessage) => void;
   /** The region's accessible name, e.g. "Announcements". */
   label?: string;
