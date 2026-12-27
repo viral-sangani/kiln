@@ -87,6 +87,12 @@ describe("scopeCss", () => {
     expect(["preview", "darkPreview", "tokens", "layer"].map((id) => matches(id, stage))).toEqual([true, false, false, false]);
     expect(matches("card", `:where(${stage}) :is(${LIGHT_SURFACES})`)).toBe(true);
     expect(matches("bare", `:where(${stage}) :is(${LIGHT_SURFACES})`)).toBe(false);
+
+    // A chosen segment's light thumb is a child under its label, or slides under it: that segment reads as light too.
+    document.body.innerHTML = `<div data-kiln-stage="glass">
+      <div class="bg-tint"><button id="on" aria-checked="true"><span class="absolute inset-0 -z-10 bg-panel"></span>Week</button><button id="off" aria-checked="false">Day</button></div>
+      <div class="bg-tint" id="track"><span class="absolute inset-y-1 bg-panel"></span><button id="light" aria-checked="true"></button><button id="dark" aria-checked="false"></button></div></div>`;
+    expect(["on", "off", "track", "light", "dark"].map((id) => matches(id, `:where(${stage}) :is(${LIGHT_SURFACES})`))).toEqual([true, false, false, true, false]);
     document.body.innerHTML = "";
   });
 

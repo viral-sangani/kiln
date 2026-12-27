@@ -126,9 +126,15 @@ export const lightBlackStage = (theme: string) => `[data-kiln-stage="${theme}"]:
 
 /**
  * The light surfaces inside a black preview, which take Light's values back: panels, menus, pages and backdrops (with
- * or without an alpha, e.g. bg-panel/85), and glass the WebGL layer tinted light.
+ * or without an alpha, e.g. bg-panel/85), and glass the WebGL layer tinted light. Two controls draw their light fill
+ * beside the label rather than around it: a segment or a tab whose thumb is a child laid under its label, and a group
+ * whose one thumb slides under the checked option (Theme toggle).
  */
-export const LIGHT_SURFACES = '[class*="bg-panel"], [class*="bg-float"], [class*="bg-page"], [class*="bg-backdrop"], [data-glass-tone="light"]';
+export const LIGHT_SURFACES = [
+  '[class*="bg-panel"], [class*="bg-float"], [class*="bg-page"], [class*="bg-backdrop"], [data-glass-tone="light"]',
+  ":has(> .absolute.inset-0:is(.bg-panel, .bg-float))",
+  ':has(> .absolute:is(.bg-panel, .bg-float)) > [aria-checked="true"]',
+].join(", ");
 
 /** The tokens that colour what sits on a surface rather than the surface: text, lines, fills and washes. */
 const ON_SURFACE = /^--kiln-(ink(-muted|-faint)?|line(-soft|-faint)?|tint|inset|rail(-strong)?|(signal|positive|caution|critical|ai)-(ink|wash))$/;
