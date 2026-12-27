@@ -382,7 +382,7 @@ function Guests({ item }: { item: Extract<CompanyRecordActivity, { kind: "meetin
   return (
     <Popover
       portal
-      placement="bottom"
+      side="bottom"
       align="start"
       width={288}
       padding="sm"

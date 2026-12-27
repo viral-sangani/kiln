@@ -98,8 +98,6 @@ export const MAP = {
   "message-list": "agents/message-scroller",
   "message-status": "micro-interactions/message-status",
   "metallic-button": "motion/button-metallic",
-  "morph-dialog": "motion/morphing-modal",
-  "morph-popover": "motion/popover-morph",
   "morph-select": "motion/select-morph",
   "morphing-search": "blocks/morphing-search",
   "morphing-tabs": "blocks/morphing-tabs",

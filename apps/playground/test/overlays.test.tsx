@@ -326,6 +326,80 @@ describe("Popover", () => {
     expect(document.activeElement).toBe(hide);
   });
 
+  it("opens on `side` and `align`, beside the trigger too, and mirrors start and end right to left", async () => {
+    const { unmount } = still(
+      <Popover portal side="right" align="center" aria-label="Plate details" trigger={<Button>Plate 41</Button>}>
+        <p>Glass negative, 1912.</p>
+      </Popover>,
+    );
+    let trigger = screen.getByRole("button", { name: "Plate 41" });
+    vi.spyOn(trigger, "getBoundingClientRect").mockReturnValue(rect(100, 40, 40, 32));
+    await click(trigger);
+    let panel = screen.getByRole("dialog", { name: "Plate details" });
+    // 10 px right of the trigger (140 + 10), centred on it (40 + 32 / 2; jsdom gives the panel no height).
+    expect(panel.style.left).toBe("150px");
+    expect(panel.style.top).toBe("56px");
+    expect(panel.querySelector("[data-popover-arrow]")!.getAttribute("class")).toContain("-rotate-90");
+    unmount();
+
+    still(
+      <div dir="rtl">
+        <Popover portal side="bottom" align="start" aria-label="Plate details" trigger={<Button>Plate 41</Button>}>
+          <p>Glass negative, 1912.</p>
+        </Popover>
+      </div>,
+    );
+    trigger = screen.getByRole("button", { name: "Plate 41" });
+    vi.spyOn(trigger, "getBoundingClientRect").mockReturnValue(rect(100, 40, 40, 32));
+    await click(trigger);
+    panel = screen.getByRole("dialog", { name: "Plate details" });
+    // Start is the trigger's right edge (100 + 40) right to left.
+    expect(panel.style.left).toBe("140px");
+    expect(panel.style.top).toBe("82px");
+  });
+
+  it('with entrance="reveal", uncovers the panel with a clip and draws no arrow', async () => {
+    render(
+      <Popover entrance="reveal" aria-label="Share" trigger={<Button>Share</Button>}>
+        <p>Anyone with the link can view.</p>
+      </Popover>,
+    );
+    await click(screen.getByRole("button", { name: "Share" }));
+    const panel = screen.getByRole("dialog", { name: "Share" });
+    expect(panel.style.clipPath).toContain("inset(");
+    expect(panel.querySelector("[data-popover-arrow]")).toBeNull();
+  });
+
+  it("passes native props and a ref to the panel, and names its close button from `labels`", async () => {
+    const ref = { current: null as HTMLDivElement | null };
+    const onKeyDown = vi.fn();
+    still(
+      <Popover
+        ref={ref}
+        id="caption-editor"
+        data-testid="panel"
+        style={{ minHeight: 120 }}
+        onKeyDown={onKeyDown}
+        showClose
+        labels={{ close: "Fermer" }}
+        title="Légende"
+        trigger={<Button>Légende</Button>}
+      >
+        <p>Port à l'aube.</p>
+      </Popover>,
+    );
+    const trigger = screen.getByRole("button", { name: "Légende" });
+    await click(trigger);
+    const panel = screen.getByTestId("panel");
+    expect(ref.current).toBe(panel);
+    expect(panel.id).toBe("caption-editor");
+    expect(trigger.getAttribute("aria-controls")).toBe("caption-editor");
+    expect(panel.style.minHeight).toBe("120px");
+    fireEvent.keyDown(panel, { key: "a" });
+    expect(onKeyDown).toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Fermer" })).toBeTruthy();
+  });
+
   it("with reduced motion, leaves at once", async () => {
     still(
       <Popover portal aria-label="Snooze" trigger={<Button>Snooze</Button>}>

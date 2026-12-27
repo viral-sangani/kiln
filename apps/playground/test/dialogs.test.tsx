@@ -253,6 +253,72 @@ describe("Dialog", () => {
   });
 });
 
+describe("Dialog with views", () => {
+  function PrintRequest({ onViewChange }: { onViewChange?: (view: string) => void }) {
+    return (
+      <Dialog
+        trigger={<Button>Request a print</Button>}
+        defaultView="size"
+        onViewChange={onViewChange}
+        title={({ view }) => (view === "size" ? "Choose a size" : "Confirm the request")}
+      >
+        {({ view, setView, close }) =>
+          view === "size" ? (
+            <Button onClick={() => setView("confirm")}>Continue with A3</Button>
+          ) : (
+            <div className="grid gap-3">
+              <Button variant="secondary" onClick={() => setView("size")}>
+                Back
+              </Button>
+              <Button onClick={close}>Send request</Button>
+            </div>
+          )
+        }
+      </Dialog>
+    );
+  }
+
+  it("moves between views, renaming itself and handing focus to the new view, then starts over when it opens again", async () => {
+    const onViewChange = vi.fn();
+    still(<PrintRequest onViewChange={onViewChange} />);
+    const trigger = screen.getByRole("button", { name: "Request a print" });
+    trigger.focus();
+    await click(trigger);
+    expect(screen.getByRole("dialog", { name: "Choose a size" })).toBeTruthy();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Continue with A3" })));
+    await click(screen.getByRole("button", { name: "Continue with A3" }));
+    expect(onViewChange).toHaveBeenLastCalledWith("confirm");
+    const dialog = await screen.findByRole("dialog", { name: "Confirm the request" });
+    await waitFor(() => expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Back" })));
+    expect(await violations()).toEqual([]);
+    await press("Escape");
+    await gone("dialog", "Confirm the request");
+    expect(document.activeElement).toBe(trigger);
+    await click(trigger);
+    expect(screen.getByRole("dialog", { name: "Choose a size" })).toBeTruthy();
+  });
+
+  it("follows a controlled view", async () => {
+    still(
+      <Dialog defaultOpen view="done" title={({ view }) => (view === "done" ? "Request sent" : "Choose a size")}>
+        {({ view }) => <p>{view === "done" ? "We'll email you when the print is ready." : "Pick a size."}</p>}
+      </Dialog>,
+    );
+    expect(screen.getByRole("dialog", { name: "Request sent" })).toBeTruthy();
+    expect(screen.getByText("We'll email you when the print is ready.")).toBeTruthy();
+  });
+
+  it('with entrance="unfold", reveals the panel with a clip', async () => {
+    render(
+      <Dialog defaultOpen entrance="unfold" title="Plate 1912-041">
+        <p>Harbour at dawn.</p>
+      </Dialog>,
+    );
+    const panel = screen.getByRole("heading", { name: "Plate 1912-041" }).closest("header")!.parentElement!;
+    expect(panel.style.clipPath).toContain("inset(");
+  });
+});
+
 describe("Alert dialog", () => {
   it("opens as an alertdialog with focus on the least destructive action, and ignores the backdrop", async () => {
     still(

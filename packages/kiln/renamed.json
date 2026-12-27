@@ -1,1 +1,4 @@
-[]
+[
+  { "from": "overlays/morph-popover", "name": "MorphPopover", "to": "overlays/popover", "how": "Use <Popover entrance=\"reveal\">; `side` and `align` work as before, and `width` defaults to 320." },
+  { "from": "overlays/morph-dialog", "name": "MorphDialog", "to": "overlays/dialog", "how": "Use <Dialog entrance=\"unfold\"> with `view`, `defaultView` and `onViewChange`; `title` and `footer` take a function of the view. `placement=\"bottom\"` is gone: use BottomSheet." }
+]
