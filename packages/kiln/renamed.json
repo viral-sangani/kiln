@@ -1,1 +1,3 @@
-[]
+[
+  { "from": "text-entry/time-input", "name": "TimeInput", "to": "date-time/time-picker", "how": "Use <TimePicker typeable>: the same hour and minute boxes, with the picker's list as the suggestions." }
+]

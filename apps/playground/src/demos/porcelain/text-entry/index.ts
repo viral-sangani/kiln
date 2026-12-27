@@ -85,13 +85,7 @@ export default [
     summary: "A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.",
     keywords: ["textarea", "multiline", "comment box", "message", "auto-resize", "character count"],
   },
-  {
-    slug: "time-input",
-    name: "Time input",
-    origin: "ported",
-    summary: "A time field with hour and minute segments, an AM/PM switch, suggested times and an “in 2 hours” hint.",
-    keywords: ["time picker", "time field", "schedule", "hour and minute", "AM PM", "reminder time"],
-  },
+
   {
     slug: "file-dropzone",
     name: "File dropzone",

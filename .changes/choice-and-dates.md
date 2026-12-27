@@ -1,6 +1,7 @@
 ## Breaking
 
 - Rating: the words per star moved from `labels` to `levels`; `labels` now holds the words Rating writes itself, and `countLabel="reviews"` is `labels={{ count: "{count} reviews" }}`. A rating of 0 posts "" instead of "0".
+- TimeInput is gone: use `<TimePicker typeable>`, which has the same hour and minute boxes and opens the picker's list or columns as suggestions.
 - Checkbox without `checked` no longer keeps React state: the native box holds it, as a plain check box does. Read it in `onCheckedChange` or from the form.
 
 ## Added
@@ -11,6 +12,8 @@
 - ColorPicker takes `name` and posts the colour as hex.
 - Switch takes `name`, `value` (default "on") and `required`, and posts like a check box.
 - MultiSelect, Rating and Combobox take `labels`; ColorSwatches takes `unavailableLabel`; Slider takes `locale`.
+- TimePicker takes `typeable`: hour and minute boxes to type the time into, with the list beside them, and a message when the typed time is outside `min` and `max`.
+- Calendar, DatePicker, DateRangePicker and TimePicker take `labels` for every word they write or read out; month, weekday and AM/PM names come from `locale`.
 - RadioGroup, Rating and StepSlider take a `ref` and the native props of their root.
 
 ## Fixed
@@ -23,4 +26,6 @@
 - MultiSelect with `searchable={false}` moves through its options with the arrow keys, Home and End; Enter and Space pick the highlighted one instead of pressing "Select all".
 - Slider with `defaultValue={40}` is typed as a number, not as `40`, and the positions it writes into the page are rounded.
 - Switch, and Checkbox without a label, have 24 px targets.
+- Calendar keeps its arrow keys when the caller passes a `ref`.
+- Calendar's month arrows and range highlight point the right way in a right-to-left layout.
 - SegmentedControl's and Rating's arrow keys follow a right-to-left layout.

@@ -34,7 +34,8 @@ import {
   toISODate,
 } from "../../../../core/dates.js";
 import { Button } from "../actions/button.js";
-import { Calendar, type CalendarRange, type CalendarWeekday } from "./calendar.js";
+import { Calendar, calendarLabels, type CalendarLabels, type CalendarRange, type CalendarWeekday } from "./calendar.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { DatePickerField, datePickerPanelMotion, type DatePickerSize } from "./date-picker.js";
 
 /** An inclusive range of whole days, `from` on or before `to`. */
@@ -91,7 +92,7 @@ export interface DateRangePickerProps extends Omit<ComponentProps<"div">, "child
   confirm?: boolean;
   /** Months side by side: 1, 2, or "auto" for two when the window is at least 768 px wide. Default "auto". */
   numberOfMonths?: 1 | 2 | "auto";
-  /** Shown while no range is picked. Default "Pick dates". */
+  /** Shown while no range is picked. Default `labels.placeholder`. */
   placeholder?: string;
   /** How the field writes the range, e.g. `{ month: "short", day: "numeric" }`. Default "Mar 3 – 9, 2026". */
   format?: Intl.DateTimeFormatOptions;
@@ -115,9 +116,28 @@ export interface DateRangePickerProps extends Omit<ComponentProps<"div">, "child
   form?: string;
   /** Stops the form from being sent until a range is applied. */
   required?: boolean;
+  /** Words to replace: the field's, and the calendar's (see `calendarLabels`). Preset names come with `presets`. */
+  labels?: Partial<DateRangePickerLabels & CalendarLabels>;
 }
 
 const DEFAULT_FORMAT: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" };
+
+/** Every word Date range picker writes or reads out, besides its calendar's and its presets'. `{label}` and `{count}` are filled in. */
+export const dateRangePickerLabels = {
+  placeholder: "Pick dates",
+  clear: "Clear dates",
+  none: "none",
+  name: "Date range",
+  panel: "{label}, choose a range",
+  presets: "Presets",
+  nothingPicked: "No dates picked",
+  pickStart: "Pick a start date",
+  pickEnd: "Pick an end date",
+  cancel: "Cancel",
+  apply: "Apply",
+};
+
+export type DateRangePickerLabels = typeof dateRangePickerLabels;
 const WIDE = "(min-width: 768px)";
 const noSubscribe = () => () => {};
 const subscribeWide = (notify: () => void) => {
@@ -144,7 +164,7 @@ export function DateRangePicker({
   label,
   hint,
   error,
-  placeholder = "Pick dates",
+  placeholder,
   size = "md",
   format = DEFAULT_FORMAT,
   min,
@@ -160,9 +180,11 @@ export function DateRangePicker({
   required,
   id,
   "aria-label": ariaLabel,
+  labels,
   className = "",
   ...rest
 }: DateRangePickerProps) {
+  const words = { ...calendarLabels, ...dateRangePickerLabels, ...labels };
   const uid = useId();
   const panelId = `${uid}-panel`;
   const reduce = useReduceMotion();
@@ -264,10 +286,10 @@ export function DateRangePicker({
   const text = committed ? formatDayRange(committed, locale, format) : "";
 
   const days = draft ? rangeLength(draft) : 0;
-  const summary = !draft ? "No dates picked" : draft.to ? formatDayRange({ from: draft.from, to: draft.to }, locale) : `${formatDate(draft.from, locale, DEFAULT_FORMAT)} – …`;
-  const detail = !draft ? "Pick a start date" : draft.to ? `${days} ${days === 1 ? "day" : "days"}` : "Pick an end date";
+  const summary = !draft ? words.nothingPicked : draft.to ? formatDayRange({ from: draft.from, to: draft.to }, locale) : `${formatDate(draft.from, locale, DEFAULT_FORMAT)} – …`;
+  const detail = !draft ? words.pickStart : draft.to ? fillLabel(days === 1 ? words.oneDay : words.days, { count: days }) : words.pickEnd;
   const panel = datePickerPanelMotion(reduce, layer.placement);
-  const named = typeof label === "string" ? label : (ariaLabel ?? "Date range");
+  const named = typeof label === "string" ? label : (ariaLabel ?? words.name);
 
   return (
     <DatePickerField
@@ -280,7 +302,8 @@ export function DateRangePicker({
       panelId={panelId}
       icon={<CalendarRangeIcon strokeWidth={1.75} />}
       text={text}
-      placeholder={placeholder}
+      placeholder={placeholder ?? words.placeholder}
+      emptyLabel={words.none}
       label={label}
       hint={hint}
       error={error}
@@ -294,7 +317,7 @@ export function DateRangePicker({
             }
           : undefined
       }
-      clearLabel="Clear dates"
+      clearLabel={words.clear}
       id={id}
       aria-label={ariaLabel}
       className={className}
@@ -328,7 +351,7 @@ export function DateRangePicker({
                   <motion.div
                     id={panelId}
                     role="dialog"
-                    aria-label={`${named}, choose a range`}
+                    aria-label={fillLabel(words.panel, { label: named })}
                     initial={panel.initial}
                     animate={panel.animate}
                     exit={panel.exit}
@@ -339,12 +362,12 @@ export function DateRangePicker({
                       {presets.length > 0 && (
                         <div
                           role="toolbar"
-                          aria-label="Presets"
+                          aria-label={words.presets}
                           aria-orientation={count > 1 ? "vertical" : "horizontal"}
                           onKeyDown={onRailKey}
                           className={
                             count > 1
-                              ? "flex w-40 shrink-0 flex-col gap-0.5 border-r border-line p-2"
+                              ? "flex w-40 shrink-0 flex-col gap-0.5 border-e border-line p-2"
                               : "flex min-w-0 gap-1 overflow-x-auto overscroll-x-contain border-b border-line p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                           }
                         >
@@ -359,7 +382,7 @@ export function DateRangePicker({
                                 tabIndex={i === railStop ? 0 : -1}
                                 onFocus={() => setRailFocus(i)}
                                 onClick={() => choosePreset(i)}
-                                className={`relative flex h-8 shrink-0 items-center whitespace-nowrap rounded-control-sm px-2.5 text-left text-label leading-5 outline-none transition-colors duration-150 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-signal disabled:cursor-not-allowed disabled:opacity-45 ${
+                                className={`relative flex h-8 shrink-0 items-center whitespace-nowrap rounded-control-sm px-2.5 text-start text-label leading-5 outline-none transition-colors duration-150 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-signal disabled:cursor-not-allowed disabled:opacity-45 ${
                                   on ? "font-medium text-ink" : "text-ink-muted hover:bg-ink/[0.04] hover:text-ink"
                                 }`}
                               >
@@ -393,6 +416,7 @@ export function DateRangePicker({
                           today={todayProp}
                           autoFocus
                           aria-label={named}
+                          labels={words}
                         />
                       </div>
                     </div>
@@ -402,12 +426,12 @@ export function DateRangePicker({
                           <p className="truncate text-label font-medium leading-5 tabular-nums text-ink">{summary}</p>
                           <p className="text-caption leading-4 tabular-nums text-ink-muted">{detail}</p>
                         </div>
-                        <div className="ml-auto flex shrink-0 gap-2">
+                        <div className="ms-auto flex shrink-0 gap-2">
                           <Button size="sm" variant="ghost" onClick={() => close(true)}>
-                            Cancel
+                            {words.cancel}
                           </Button>
                           <Button size="sm" variant="primary" disabled={!draft?.to} onClick={() => apply(draft)}>
-                            Apply
+                            {words.apply}
                           </Button>
                         </div>
                       </div>

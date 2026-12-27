@@ -19,7 +19,8 @@ import { usePickerLayer, type PickerLayer } from "../../../../core/date-time.js"
 import { formatDate, toISODate } from "../../../../core/dates.js";
 import { useControllableState } from "../../../../core/state.js";
 import { FormValue, useFormReset } from "../../../../core/form-fields.js";
-import { Calendar, type CalendarWeekday } from "./calendar.js";
+import { Calendar, calendarLabels, type CalendarLabels, type CalendarWeekday } from "./calendar.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export type DatePickerSize = "sm" | "md" | "lg" | "xl";
 
@@ -64,6 +65,15 @@ export interface DatePickerFieldProps extends Omit<ComponentProps<"div">, "child
   "aria-label"?: string;
   /** The panel and any hidden form inputs. */
   children?: ReactNode;
+  /**
+   * Fields typed in place of the value, such as hour and minute boxes. The field then holds them, and the trigger
+   * becomes a small button at its end named by `triggerLabel`.
+   */
+  control?: ReactNode;
+  /** The id the label points at when there is a `control`, e.g. its first box. */
+  labelFor?: string;
+  /** Names the trigger when there is a `control`, e.g. "Show times". */
+  triggerLabel?: string;
 }
 
 const SIZES: Record<DatePickerSize, { field: string; text: string; label: string; message: string }> = {
@@ -99,6 +109,9 @@ export function DatePickerField({
   id,
   "aria-label": ariaLabel,
   children,
+  control,
+  labelFor,
+  triggerLabel,
   className = "",
   ...rest
 }: DatePickerFieldProps) {
@@ -115,7 +128,7 @@ export function DatePickerField({
   return (
     <div {...rest} className={`flex w-full min-w-0 flex-col ${className}`}>
       {label && (
-        <label id={labelId} htmlFor={triggerId} className={`mb-1.5 w-fit font-medium text-ink ${s.label}`}>
+        <label id={labelId} htmlFor={control ? labelFor : triggerId} className={`mb-1.5 w-fit font-medium text-ink ${s.label}`}>
           {label}
         </label>
       )}
@@ -126,6 +139,39 @@ export function DatePickerField({
           error ? "shadow-[0_0_0_1px_var(--kiln-critical)]" : "shadow-control"
         } ${disabled ? "cursor-not-allowed opacity-50" : open ? "bg-inset" : "hover:bg-inset"}`}
       >
+        {control ? (
+          <div
+            role="group"
+            aria-labelledby={label ? labelId : undefined}
+            aria-label={label ? undefined : (ariaLabel ?? placeholder)}
+            className={`flex h-full w-full min-w-0 items-center gap-1 rounded-[inherit] ps-3 pe-1 ${s.text} ${
+              error ? "has-[input:focus-visible]:ring-critical" : "has-[input:focus-visible]:ring-signal"
+            } has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-offset-2 has-[input:focus-visible]:ring-offset-page`}
+          >
+            <span aria-hidden className="me-1 flex shrink-0 text-ink-muted [&_svg]:size-4">
+              {icon}
+            </span>
+            {control}
+            <span aria-hidden className="min-w-1 flex-1" />
+            <button
+              ref={triggerRef}
+              id={triggerId}
+              type="button"
+              disabled={disabled}
+              aria-haspopup={popup}
+              aria-expanded={open}
+              aria-controls={open ? panelId : undefined}
+              aria-label={triggerLabel}
+              onClick={onToggle}
+              onKeyDown={onTriggerKeyDown}
+              className="grid size-7 shrink-0 place-items-center rounded-full text-ink-muted outline-none transition-colors hover:bg-tint hover:text-ink focus-visible:ring-2 focus-visible:ring-signal disabled:cursor-not-allowed"
+            >
+              <motion.span aria-hidden initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : springs.glide} className="flex">
+                <ChevronDown size={16} strokeWidth={1.75} />
+              </motion.span>
+            </button>
+          </div>
+        ) : (
         <button
           ref={triggerRef}
           id={triggerId}
@@ -168,8 +214,9 @@ export function DatePickerField({
             <ChevronDown size={16} strokeWidth={1.75} />
           </motion.span>
         </button>
+        )}
         <AnimatePresence initial={false}>
-          {showClear && (
+          {showClear && !control && (
             <motion.button
               key="clear"
               type="button"
@@ -239,7 +286,7 @@ export interface DatePickerProps extends Omit<ComponentProps<"div">, "children" 
   hint?: ReactNode;
   /** Error message under the field. Setting it turns the edge red. */
   error?: ReactNode;
-  /** Shown while no day is picked. Default "Pick a date". */
+  /** Shown while no day is picked. Default `labels.placeholder`. */
   placeholder?: string;
   /** 32, 36, 40 or 48 px tall, matching Input. */
   size?: DatePickerSize;
@@ -277,10 +324,27 @@ export interface DatePickerProps extends Omit<ComponentProps<"div">, "children" 
   id?: string;
   /** Names the field when there is no label. */
   "aria-label"?: string;
+  /** Words to replace: the field's, and the calendar's (see `calendarLabels`). */
+  labels?: Partial<DatePickerLabels & CalendarLabels>;
 }
 
 const DEFAULT_FORMAT: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" };
 
+/** Every word Date picker writes or reads out, besides its calendar's. `{label}` is the field's name. */
+export const datePickerLabels = {
+  placeholder: "Pick a date",
+  clear: "Clear date",
+  none: "none",
+  panel: "{label}, choose a date",
+  panelUnnamed: "Choose a date",
+};
+
+export type DatePickerLabels = typeof datePickerLabels;
+
+/**
+ * A field that opens a calendar to pick one day. It posts the day as "2026-03-09", like `<input type="date">`, and
+ * never shifts it with the time zone: every day is a local calendar day. ArrowDown opens it; Escape closes it.
+ */
 export function DatePicker({
   value,
   defaultValue = null,
@@ -291,7 +355,7 @@ export function DatePicker({
   label,
   hint,
   error,
-  placeholder = "Pick a date",
+  placeholder,
   size = "md",
   format = DEFAULT_FORMAT,
   min,
@@ -310,9 +374,11 @@ export function DatePicker({
   required,
   id,
   "aria-label": ariaLabel,
+  labels,
   className = "",
   ...rest
 }: DatePickerProps) {
+  const words = { ...calendarLabels, ...datePickerLabels, ...labels };
   const uid = useId();
   const panelId = `${uid}-panel`;
   const reduce = useReduceMotion();
@@ -370,7 +436,8 @@ export function DatePicker({
       panelId={panelId}
       icon={<CalendarDays strokeWidth={1.75} />}
       text={text}
-      placeholder={placeholder}
+      placeholder={placeholder ?? words.placeholder}
+      emptyLabel={words.none}
       label={label}
       hint={hint}
       error={error}
@@ -384,7 +451,7 @@ export function DatePicker({
             }
           : undefined
       }
-      clearLabel="Clear date"
+      clearLabel={words.clear}
       id={id}
       aria-label={ariaLabel}
       className={className}
@@ -411,7 +478,7 @@ export function DatePicker({
                   <motion.div
                     id={panelId}
                     role="dialog"
-                    aria-label={named ? `${named}, choose a date` : "Choose a date"}
+                    aria-label={named ? fillLabel(words.panel, { label: named }) : words.panelUnnamed}
                     initial={panel.initial}
                     animate={panel.animate}
                     exit={panel.exit}
@@ -431,7 +498,8 @@ export function DatePicker({
                       monthYearPicker={monthYearPicker}
                       today={today}
                       autoFocus
-                      aria-label={named ?? "Calendar"}
+                      aria-label={named ?? words.calendar}
+                      labels={words}
                     />
                   </motion.div>
                 </div>
