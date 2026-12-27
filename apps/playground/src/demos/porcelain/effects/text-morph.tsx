@@ -1,35 +1,34 @@
 "use client";
 
+import { Button, TextMorph } from "@kiln/ui/porcelain";
 import { useEffect, useState } from "react";
-import { Button } from "@kiln/ui/porcelain";
-import { TextMorph } from "@kiln/ui/porcelain";
-import { Check, Send } from "lucide-react";
 
-const tile = "w-full rounded-panel bg-panel p-5 shadow-resting";
-
-// ─── Text morph ─────────────────────────────────────────────────────────────────────────────────
-const PUBLISH_LABELS = { draft: "Publish", busy: "Publishing", done: "Published" } as const;
+/* Text morph: the dome control's label and status morph from one word to the next as the roof opens. */
+const STEPS = {
+  closed: { status: "Closed", action: "Open the dome" },
+  opening: { status: "Opening", action: "Opening the dome" },
+  open: { status: "Open to the south", action: "Close the dome" },
+} as const;
+type Step = keyof typeof STEPS;
 
 export default function TextMorphDemo() {
-  const [step, setStep] = useState<keyof typeof PUBLISH_LABELS>("draft");
+  const [step, setStep] = useState<Step>("closed");
   useEffect(() => {
-    if (step !== "busy") return;
-    const id = window.setTimeout(() => setStep("done"), 1400);
-    return () => window.clearTimeout(id);
+    if (step !== "opening") return;
+    const id = setTimeout(() => setStep("open"), 1400);
+    return () => clearTimeout(id);
   }, [step]);
   return (
-    <div className={`${tile} flex flex-col gap-4`}>
+    <div className="flex w-full max-w-xs flex-col gap-4 rounded-panel bg-panel p-5 shadow-resting">
       <div>
-        <p className="text-body font-medium leading-5 text-ink">Pricing page refresh</p>
+        <p className="text-body font-medium leading-5 text-ink">Main dome</p>
         <p className="text-label leading-5 text-ink-muted">
-          Status: <TextMorph text={step === "draft" ? "Draft" : step === "busy" ? "Going live" : "Live"} className="font-medium text-ink" />
+          Roof: <TextMorph text={STEPS[step].status} className="font-medium text-ink" />
         </p>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" leadingIcon={step === "done" ? <Check /> : <Send />} disabled={step === "busy"} onClick={() => setStep(step === "done" ? "draft" : "busy")}>
-          <TextMorph text={step === "done" ? "Unpublish" : PUBLISH_LABELS[step]} />
-        </Button>
-      </div>
+      <Button size="sm" className="self-start" disabled={step === "opening"} onClick={() => setStep(step === "open" ? "closed" : "opening")}>
+        <TextMorph text={STEPS[step].action} />
+      </Button>
     </div>
   );
 }
