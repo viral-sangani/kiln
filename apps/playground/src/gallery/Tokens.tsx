@@ -3,11 +3,16 @@ import { Button } from "@kiln/ui/porcelain";
 import { motion } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 import type { ThemeDemos } from "../demos";
-import { ModeControl } from "./ModeControl";
+import themeCss from "../../../../packages/kiln/src/core/theme.css?raw";
 import { stageProps } from "./stage";
 
-/* The theme's tokens as swatches: colour, radius, shadow, type and motion. Every one reads the live value, so the
-   Light and Dark switch shows here at once. */
+/* The theme's tokens as swatches: colour, radius, shadow, type and motion, each with what it is for. Every one reads
+   the live value, so the Light and Dark switch shows here at once. */
+
+/** What each token is for, from its role comment in core/theme.css: "color-panel" is "cards, fields and sheets". */
+const ROLES: Record<string, string> = Object.fromEntries(
+  Array.from(themeCss.matchAll(/--((?:color|radius|shadow)-[\w-]+):\s*var\(--kiln-[\w-]+\);\s*\/\*\s*(.+?)\s*\*\//g), (m) => [m[1]!, m[2]!]),
+);
 
 const COLOR_GROUPS: { title: string; tokens: string[] }[] = [
   { title: "Surfaces", tokens: ["page", "backdrop", "panel", "float", "inset", "tint", "rail", "rail-strong"] },
@@ -46,11 +51,11 @@ const SHADOWS = [
 export function TokensPage({ theme }: { theme: ThemeDemos }) {
   return (
     <>
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pt-8 pb-6 lg:pt-10">
+      <header className="pt-8 pb-6 lg:pt-10">
         <h1 id="page-title" tabIndex={-1} className="text-display font-semibold leading-10 tracking-[-0.02em] text-ink outline-none">
           Tokens
         </h1>
-        <ModeControl />
+        <p className="mt-1 text-label leading-5 text-ink-muted">What every {theme.meta.name} component is drawn with. Use them as utilities: bg-panel, text-ink-muted, rounded-panel.</p>
       </header>
       <TokenCards theme={theme} headingLevel={2} />
     </>
@@ -65,16 +70,17 @@ export function TokenCards({ theme, headingLevel = 3 }: { theme: ThemeDemos; hea
   useEffect(() => void theme.stylesheet?.(), [theme]);
   return (
     <div {...stageProps(theme, "follow")} className={`grid grid-cols-1 gap-4 xl:grid-cols-2 ${theme.id === "porcelain" ? "" : "rounded-panel p-2 sm:p-4"}`}>
-      <TokenCard level={headingLevel} title="Colour" note="Raw values are --kiln-*; Tailwind utilities drop the prefix: bg-panel, text-ink-muted, ring-signal." className="xl:col-span-2">
+      <TokenCard level={headingLevel} title="Colour" className="xl:col-span-2">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 2xl:grid-cols-3">
           {COLOR_GROUPS.map((group) => (
             <div key={group.title}>
               <GroupHeading className="text-label font-medium leading-5 text-ink">{group.title}</GroupHeading>
-              <ul className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2">
+              <ul className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-x-2 gap-y-3">
                 {group.tokens.map((token) => (
                   <li key={token} className="min-w-0">
                     <span aria-hidden className="block h-11 rounded-control shadow-[inset_0_0_0_1px_var(--kiln-line-soft)]" style={{ background: `var(--kiln-${token})` }} />
-                    <code className="mt-1 block truncate font-mono text-caption leading-4 text-ink-muted">{token}</code>
+                    <code className="mt-1 block truncate font-mono text-caption leading-4 text-ink">{token}</code>
+                    {ROLES[`color-${token}`] && <span className="block text-caption leading-4 text-ink-muted">{ROLES[`color-${token}`]}</span>}
                   </li>
                 ))}
               </ul>
@@ -83,29 +89,31 @@ export function TokenCards({ theme, headingLevel = 3 }: { theme: ThemeDemos; hea
         </div>
       </TokenCard>
 
-      <TokenCard level={headingLevel} title="Radius" note="Every radius is a multiple of --kiln-roundness; try the Roundness dial.">
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-3">
+      <TokenCard level={headingLevel} title="Radius">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-x-3 gap-y-4">
           {RADII.map((name) => (
             <li key={name} className="min-w-0">
               <span aria-hidden className="block h-14 border border-line bg-inset" style={{ borderRadius: `var(--kiln-radius-${name})` }} />
-              <code className="mt-1 block truncate font-mono text-caption leading-4 text-ink-muted">{name}</code>
+              <code className="mt-1 block truncate font-mono text-caption leading-4 text-ink">{name}</code>
+              {ROLES[`radius-${name}`] && <span className="block text-caption leading-4 text-ink-muted">{ROLES[`radius-${name}`]}</span>}
             </li>
           ))}
         </ul>
       </TokenCard>
 
-      <TokenCard level={headingLevel} title="Shadow" note="Two elevations for surfaces, four edges for controls.">
+      <TokenCard level={headingLevel} title="Shadow">
         <ul className="grid grid-cols-2 gap-4 p-1 sm:grid-cols-3">
           {SHADOWS.map((shadow) => (
             <li key={shadow.name} className="min-w-0">
               <span aria-hidden className={`block h-14 rounded-control bg-panel ${shadow.className}`} />
-              <code className="mt-2 block truncate font-mono text-caption leading-4 text-ink-muted">{shadow.name}</code>
+              <code className="mt-2 block truncate font-mono text-caption leading-4 text-ink">{shadow.name}</code>
+              {ROLES[`shadow-${shadow.name}`] && <span className="block text-caption leading-4 text-ink-muted">{ROLES[`shadow-${shadow.name}`]}</span>}
             </li>
           ))}
         </ul>
       </TokenCard>
 
-      <TokenCard level={headingLevel} title="Type" note="Sizes only; components set their own line height.">
+      <TokenCard level={headingLevel} title="Type">
         <ul className="flex flex-col gap-2">
           {TYPE_SCALE.map((step) => (
             <li key={step.name} className="flex min-w-0 items-baseline gap-4">
@@ -116,19 +124,19 @@ export function TokenCards({ theme, headingLevel = 3 }: { theme: ThemeDemos; hea
         </ul>
       </TokenCard>
 
-      <TokenCard level={headingLevel} title="Motion" note="Three springs in src/core/motion.ts, shared by every theme. Reduce motion makes them jump.">
+      <TokenCard level={headingLevel} title="Motion" note="The springs every theme moves on. With reduced motion, things jump instead.">
         <SpringDemo />
       </TokenCard>
     </div>
   );
 }
 
-function TokenCard({ level, title, note, className = "", children }: { level: 2 | 3; title: string; note: string; className?: string; children: ReactNode }) {
+function TokenCard({ level, title, note, className = "", children }: { level: 2 | 3; title: string; note?: string; className?: string; children: ReactNode }) {
   const Heading = `h${level}` as const;
   return (
     <div className={`min-w-0 rounded-panel bg-panel p-5 shadow-resting ${className}`}>
       <Heading className="text-body font-medium leading-5 text-ink">{title}</Heading>
-      <p className="mt-0.5 mb-4 text-label leading-5 text-ink-muted">{note}</p>
+      {note ? <p className="mt-0.5 mb-4 text-label leading-5 text-ink-muted">{note}</p> : <div className="mb-4" />}
       {children}
     </div>
   );

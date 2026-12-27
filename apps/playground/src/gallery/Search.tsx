@@ -7,6 +7,7 @@ import { navigate } from "./navigate";
 import { hrefOf } from "./route";
 import { SHELL_LAYER } from "./stage";
 import { store } from "./store";
+import { useHydrated } from "./hydrated";
 
 const RECENT_KEY = "kiln-recent";
 
@@ -19,13 +20,22 @@ function readRecent(): string[] {
   }
 }
 
+/** The open palettes' openers, so a page (the one for an address that names nothing) can open the header's search. */
+const openers = new Set<() => void>();
+
+/** Opens the header's search. */
+export const openSearch = () => openers.forEach((open) => open());
+
 /**
  * Jump to any component, category or page: Kiln's own Command palette, opened from the header or with "/". Its ⌘K
  * stays off, so the Command palette demo keeps that key. Each item's id is the address it opens.
  */
 export function SearchPalette({ theme }: { theme: ThemeDemos }) {
   const [open, setOpen] = useState(false);
-  const [recent, setRecent] = useState(readRecent);
+  // Recent searches are this browser's: read once the page is live, so the first render matches the built HTML.
+  const hydrated = useHydrated();
+  const [saved, setRecent] = useState<string[]>();
+  const recent = saved ?? (hydrated ? readRecent() : []);
 
   const items = useMemo<CommandPaletteItem[]>(() => {
     const pages: CommandPaletteItem[] = [
@@ -60,8 +70,13 @@ export function SearchPalette({ theme }: { theme: ThemeDemos }) {
       event.preventDefault();
       setOpen(true);
     };
+    const open = () => setOpen(true);
+    openers.add(open);
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      openers.delete(open);
+      document.removeEventListener("keydown", onKey);
+    };
   }, []);
 
   return (
