@@ -35,7 +35,6 @@ import {
   offset,
   shift,
   useClick,
-  useDismiss,
   useFloating,
   useInteractions,
   useListNavigation,
@@ -45,7 +44,8 @@ import {
 } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
-import { claimEscape, useLayerHost } from "../../../../core/layer.js";
+import { claimEscape, useLayerHost, useLayerDismiss } from "../../../../core/layer.js";
+import { useLayerFocus } from "../../../../core/layer-container.js";
 import { acceptsFile, formatBytes, isImageType } from "../../../../core/files.js";
 import { IconButton } from "../actions/icon-button.js";
 
@@ -606,6 +606,7 @@ export function PromptInputModelPicker({
     middleware: [offset(8), flip({ padding: 8 }), shift({ padding: 8 })],
   });
   const host = useLayerHost(refs.domReference, open);
+  const mayFocus = useLayerFocus(open);
   const listRef = useRef<Array<HTMLElement | null>>([]);
   const labelsRef = useRef<Array<string | null>>([]);
   labelsRef.current = models.map((m) => m.label);
@@ -621,7 +622,7 @@ export function PromptInputModelPicker({
 
   const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions([
     useClick(context, { enabled: !disabled }),
-    useDismiss(context),
+    useLayerDismiss(context),
     useRole(context, { role: "listbox" }),
     useListNavigation(context, { listRef, activeIndex, selectedIndex, onNavigate: setActiveIndex, loop: true, disabledIndices }),
     // Typing a name while closed picks it straight away, as a native select does.
@@ -651,7 +652,7 @@ export function PromptInputModelPicker({
       </button>
       {open && (
         <FloatingPortal root={host.root}>
-          <FloatingFocusManager context={context} modal={false}>
+          <FloatingFocusManager context={context} modal={false} disabled={!mayFocus}>
             <div
               ref={refs.setFloating}
               style={floatingStyles}

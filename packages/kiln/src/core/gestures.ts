@@ -5,6 +5,7 @@
 // packages/kiln/test/gestures.test.ts. iOS-style edge resistance is `rubberBand` in controls.ts.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
+import { inLayerScope } from "./layer.js";
 
 /** One pointer reading during a drag: the event's timeStamp in ms and the position along the drag axis in px. */
 export type GestureSample = readonly [time: number, position: number];
@@ -112,6 +113,8 @@ export function usePressOutside(active: boolean, ref: RefObject<Element | null>,
     const onDown = (event: PointerEvent) => {
       const root = ref.current;
       if (root && event.target instanceof Node && root.contains(event.target)) return;
+      // In a layer container, only presses inside it count.
+      if (!inLayerScope(root, event.target)) return;
       latest.current();
     };
     document.addEventListener("pointerdown", onDown, true);

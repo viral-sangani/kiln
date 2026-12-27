@@ -418,7 +418,7 @@ export function DatePicker({
                       showToday={showToday}
                       monthYearPicker={monthYearPicker}
                       today={today}
-                      autoFocus
+                      autoFocus={layer.mayFocus}
                       aria-label={named ?? "Calendar"}
                     />
                   </motion.div>

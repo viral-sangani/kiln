@@ -22,13 +22,13 @@ import {
   shift,
   size as fitSize,
   useClick,
-  useDismiss,
   useFloating,
   useInteractions,
 } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
-import { claimEscape, useLayerHost } from "../../../../core/layer.js";
+import { claimEscape, useLayerHost, useLayerDismiss } from "../../../../core/layer.js";
+import { useLayerFocus } from "../../../../core/layer-container.js";
 import { flattenOptions, isOptionGroup, sectionOptions } from "../../../../core/menus.js";
 import { useControllableState } from "../../../../core/state.js";
 import { Button } from "../actions/button.js";
@@ -188,6 +188,7 @@ export function MultiSelect({
   const searchRef = useRef<HTMLInputElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const host = useLayerHost(triggerRef, open);
+  const mayFocus = useLayerFocus(open);
 
   const all = flattenOptions(options);
   const labelOf = (v: string) => all.find((o) => o.value === v)?.label ?? v;
@@ -239,7 +240,7 @@ export function MultiSelect({
     whileElementsMounted: autoUpdate,
   });
   const click = useClick(context);
-  const dismiss = useDismiss(context);
+  const dismiss = useLayerDismiss(context);
   const { getReferenceProps, getFloatingProps } = useInteractions([click, dismiss]);
 
   const commit = (next: string[]) => {
@@ -414,7 +415,7 @@ export function MultiSelect({
       <AnimatePresence>
         {open && (
           <FloatingPortal key="panel" root={host.root} preserveTabOrder={false}>
-            <FloatingFocusManager context={context} modal={false} guards={false} initialFocus={searchable ? searchRef : 0} returnFocus>
+            <FloatingFocusManager context={context} modal={false} guards={false} initialFocus={searchable ? searchRef : 0} returnFocus disabled={!mayFocus}>
               <div ref={refs.setFloating} style={floatingStyles} {...getFloatingProps()} className={`z-50 flex ${host.dark ? "dark" : ""}`}>
                 <motion.div
                   ref={panelRef}

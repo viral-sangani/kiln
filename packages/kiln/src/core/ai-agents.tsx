@@ -19,7 +19,6 @@ import {
   offset,
   shift,
   useClick,
-  useDismiss,
   useFloating,
   useFocus,
   useHover,
@@ -31,7 +30,7 @@ import {
   type UseInteractionsReturn,
 } from "@floating-ui/react";
 import { easings, springs } from "./motion.js";
-import { claimEscape, useLayerHost, type LayerHost } from "./layer.js";
+import { claimEscape, useLayerHost, useLayerDismiss, type LayerHost } from "./layer.js";
 import { useControllableState } from "./state.js";
 
 /**
@@ -231,7 +230,7 @@ export function useAgentPreview({ placement = "top", delay = 150 }: { placement?
   const focus = useFocus(context);
   // A tap opens it on touch screens, where there is no hover; the mouse already has hover.
   const click = useClick(context, { ignoreMouse: true, toggle: false });
-  const dismiss = useDismiss(context);
+  const dismiss = useLayerDismiss(context);
   const role = useRole(context, { role: "tooltip" });
   const { getReferenceProps, getFloatingProps } = useInteractions([hover, focus, click, dismiss, role]);
   const host = useLayerHost(refs.domReference as RefObject<Element | null>, open);

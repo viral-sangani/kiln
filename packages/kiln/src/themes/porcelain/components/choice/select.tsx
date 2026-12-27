@@ -21,7 +21,6 @@ import {
   offset,
   shift,
   size as fitSize,
-  useDismiss,
   useFloating,
   useInteractions,
   useListNavigation,
@@ -29,7 +28,7 @@ import {
 } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
-import { claimEscape, useLayerHost } from "../../../../core/layer.js";
+import { claimEscape, inLayerScope, useLayerHost, useLayerDismiss } from "../../../../core/layer.js";
 import { flattenOptions, sectionOptions } from "../../../../core/menus.js";
 import { useControllableState } from "../../../../core/state.js";
 
@@ -225,7 +224,7 @@ export function Select({
       }
     },
   });
-  const dismiss = useDismiss(context);
+  const dismiss = useLayerDismiss(context);
   const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions([nav, typeahead, dismiss]);
   // The list keeps its own ARIA (on the listbox inside); the positioned box around it takes none.
   const { "aria-orientation": _orientation, "aria-activedescendant": _descendant, ...floatingProps } = getFloatingProps();
@@ -324,7 +323,8 @@ export function Select({
           },
           onBlur: (e: FocusEvent<HTMLButtonElement>) => {
             onBlur?.(e);
-            setOpenState(false);
+            // In a layer container, focus going out to the page leaves the list open, as a press there does.
+            if (inLayerScope(e.currentTarget, e.relatedTarget)) setOpenState(false);
           },
         })}
         ref={setTriggerRef}

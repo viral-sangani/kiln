@@ -13,10 +13,10 @@
 
 import { cloneElement, useEffect, useId, useLayoutEffect, useMemo, useRef, type CSSProperties, type FocusEvent, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { FloatingPortal, arrow as tipMiddleware, autoUpdate, flip, offset, shift, useDismiss, useFloating, useHover, useInteractions, type ElementProps } from "@floating-ui/react";
+import { FloatingPortal, arrow as tipMiddleware, autoUpdate, flip, offset, shift, useFloating, useHover, useInteractions, type ElementProps } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
-import { claimEscape, useLayerHost } from "../../../../core/layer.js";
+import { claimEscape, useLayerHost, useLayerDismiss } from "../../../../core/layer.js";
 import { originOf, towardAnchor } from "../../../../core/menus.js";
 import { useControllableState } from "../../../../core/state.js";
 
@@ -140,7 +140,7 @@ export function Tooltip({
   // Without `move`, a pointer resting on the trigger after a press or Escape leaves it hidden until it comes back.
   const hover = useHover(context, { enabled: !disabled, mouseOnly: true, move: false, delay: { open: delay, close: GRACE } });
   // A press on the trigger hides it, and so does one anywhere else.
-  const dismiss = useDismiss(context, { referencePress: true });
+  const dismiss = useLayerDismiss(context, { referencePress: true });
   // Keyboard focus opens it after the same delay; a click that focuses the trigger does not.
   const focus = useMemo<ElementProps>(
     () => ({

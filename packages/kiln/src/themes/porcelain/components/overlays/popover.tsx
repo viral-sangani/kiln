@@ -32,7 +32,7 @@ import { X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { useSkin } from "../../../../core/skin.js";
-import { layerHost } from "../../../../core/layer.js";
+import { inLayerScope, layerContainer, layerFrame, useLayerHost } from "../../../../core/layer.js";
 
 const noSubscribe = () => () => {};
 
@@ -153,7 +153,7 @@ export function Popover({
   const open = !disabled && (openProp ?? inner);
   // `y` is the gap from the wrapper's top (panel below) or bottom (panel above) edge to the panel,
   // measured from the trigger, so a wrapper stretched by its parent still places it right.
-  const [pos, setPos] = useState({ side: placement, left: 0, y: GAP, arrow: width / 2, dark: false, ready: false });
+  const [pos, setPos] = useState({ side: placement, left: 0, y: GAP, arrow: width / 2, dark: false, ready: false, max: 0 });
   const wrap = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement | null>(null);
   const [engaged, setEngaged] = useState(false); // opened from the trigger: focus moves in and Escape belongs to it
@@ -197,25 +197,30 @@ export function Popover({
     const t0 = anchor?.current ?? w?.firstElementChild;
     if (!w || !c || !t0) return;
     const t = t0.getBoundingClientRect();
-    // In the body the panel is fixed, so it is placed from the viewport's edges instead of the wrapper's.
+    // The box it stays in: the viewport, or the layer container around it.
+    const frame = layerFrame(w);
+    // Portalled, the panel is fixed, so it is placed from that box's edges instead of the wrapper's.
     const rect = w.getBoundingClientRect();
-    const box = portal ? { left: 0, top: 0, bottom: document.documentElement.clientHeight || window.innerHeight } : rect;
+    const box = portal ? { left: frame.left, top: frame.top, bottom: frame.top + frame.height } : rect;
     const k = !portal && w.offsetWidth ? rect.width / w.offsetWidth : 1; // a zoomed or scaled parent
     const dark = portal && !!w.closest(".dark"); // the body is outside a nested dark scope
     const cw = c.offsetWidth * k;
     const ch = c.offsetHeight * k;
-    const below = window.innerHeight - t.bottom - GAP;
-    const above = t.top - GAP;
+    const below = frame.top + frame.height - t.bottom - GAP;
+    const above = t.top - frame.top - GAP;
     const flip = avoidCollisions && (placement === "bottom" ? below < ch && above > below : above < ch && below > above);
     const side: PopoverPlacement = flip ? (placement === "bottom" ? "top" : "bottom") : placement;
     const want = align === "start" ? t.left : align === "end" ? t.right - cw : t.left + t.width / 2 - cw / 2;
-    const vw = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth);
-    const max = Math.max(EDGE, vw - EDGE - cw);
-    const left = ((avoidCollisions ? Math.min(Math.max(want, EDGE), max) : want) - box.left) / k;
+    const max = Math.max(frame.left + EDGE, frame.left + frame.width - EDGE - cw);
+    const left = ((avoidCollisions ? Math.min(Math.max(want, frame.left + EDGE), max) : want) - box.left) / k;
+    // In a container it is never wider than the container; in the page its style caps it at the viewport.
+    const maxWidth = layerContainer(w) ? (frame.width - EDGE * 2) / k : 0;
     const arrowX = Math.min(Math.max((t.left + t.width / 2 - box.left) / k - left, 18), c.offsetWidth - 18);
     const y = side === "bottom" ? (t.bottom - box.top) / k + GAP : (box.bottom - t.top) / k + GAP;
     setPos((p) =>
-      p.side === side && Math.abs(p.left - left) < 0.5 && Math.abs(p.y - y) < 0.5 && Math.abs(p.arrow - arrowX) < 0.5 && p.dark === dark && p.ready ? p : { side, left, y, arrow: arrowX, dark, ready: true }
+      p.side === side && Math.abs(p.left - left) < 0.5 && Math.abs(p.y - y) < 0.5 && Math.abs(p.arrow - arrowX) < 0.5 && p.dark === dark && p.max === maxWidth && p.ready
+        ? p
+        : { side, left, y, arrow: arrowX, dark, ready: true, max: maxWidth }
     );
   }, [placement, align, avoidCollisions, portal, anchor]);
 
@@ -231,7 +236,8 @@ export function Popover({
   // Escape closes it when someone opened it or focus is inside (a popover opened by `open` alone
   // leaves the key to the page); a press outside both the trigger and the panel closes it too.
   const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.key !== "Escape" || e.defaultPrevented) return;
+    // In a layer container, only keys pressed inside it count.
+    if (e.key !== "Escape" || e.defaultPrevented || !inLayerScope(wrap.current, e.target)) return;
     const focused = document.activeElement;
     const inside = holds(focused);
     // Focus on the trigger or in the panel of a popover nested in this one: the key is the inner one's.
@@ -246,7 +252,7 @@ export function Popover({
   });
   const onOutside = useEffectEvent((e: PointerEvent) => {
     const target = e.target as Element | null;
-    if (!target || holds(target)) return;
+    if (!target || holds(target) || !inLayerScope(wrap.current, target)) return;
     // Clicking another control lets it keep the focus; clicking empty page sends focus home.
     const inside = !!panel.current?.contains(document.activeElement);
     close(inside && !target.closest(FOCUSABLE));
@@ -298,7 +304,7 @@ export function Popover({
   // Tab past the last control (or Shift+Tab out of the trigger) closes it without pulling focus back.
   const onBlur = (e: FocusEvent<HTMLDivElement>) => {
     const next = e.relatedTarget as Node | null;
-    if (open && next && !holds(next)) close(false);
+    if (open && next && !holds(next) && inLayerScope(wrap.current, next)) close(false);
   };
 
   // The panel in the body is out of the tab order's reach: Tab from the trigger steps in, Tab past the last
@@ -341,8 +347,10 @@ export function Popover({
     }
   };
 
-  // The body only exists after hydration; until then a portalled panel is not rendered.
-  const layer = (node: ReactNode) => (portal ? hydrated && createPortal(node, layerHost(wrap.current).root ?? document.body) : node);
+  // The body only exists after hydration; until then a portalled panel is not rendered. It mounts in the open dialog or
+  // layer container around the trigger, else in the body, worked out each time it opens.
+  const host = useLayerHost(wrap, open && portal);
+  const layer = (node: ReactNode) => (portal ? hydrated && host.root && createPortal(node, host.root) : node);
   const top = pos.side === "top";
   // With reduced motion it only fades in, and it leaves at once.
   const from = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: top ? 6 : -6 };
@@ -382,7 +390,7 @@ export function Popover({
             exit={{ ...from, transition: reduce ? { duration: 0 } : { duration: 0.12 } }}
             transition={spring}
             onAnimationStart={moved && (() => panel.current && moved(panel.current))}
-            style={{ width, maxWidth: `calc(100vw - ${EDGE * 2}px)`, left: pos.left, [top ? "bottom" : "top"]: pos.y, transformOrigin: `${pos.arrow}px ${top ? "100%" : "0%"}` }}
+            style={{ width, maxWidth: pos.max ? pos.max : `calc(100vw - ${EDGE * 2}px)`, left: pos.left, [top ? "bottom" : "top"]: pos.y, transformOrigin: `${pos.arrow}px ${top ? "100%" : "0%"}` }}
             className={`${portal ? `fixed ${pos.dark ? "dark" : ""}` : "absolute"} z-50 rounded-menu bg-panel text-left text-body leading-5 text-ink shadow-floating outline-none dark:bg-float ${className}`}
           >
             {skin?.layer}

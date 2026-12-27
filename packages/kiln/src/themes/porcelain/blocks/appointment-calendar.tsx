@@ -15,7 +15,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type SubmitEvent } from "react";
 import { motion } from "motion/react";
-import { FloatingFocusManager, FloatingPortal, autoUpdate, flip, offset, shift, useDismiss, useFloating, useInteractions, useRole } from "@floating-ui/react";
+import { FloatingFocusManager, FloatingPortal, autoUpdate, flip, offset, shift, useFloating, useInteractions, useRole } from "@floating-ui/react";
 import {
   ArrowRight,
   Check,
@@ -43,7 +43,7 @@ import {
 } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { springs } from "../../../core/motion.js";
-import { claimEscape, useLayerHost } from "../../../core/layer.js";
+import { claimEscape, useLayerHost, useLayerDismiss } from "../../../core/layer.js";
 import { useControllableState } from "../../../core/state.js";
 import { addDays, dayKey, eventLanes, formatDuration, formatTimeRange, minutesOf, sameDay, startOfDay, startOfWeek, useNow } from "../../../core/panelo-blocks.js";
 import { workClash, workNextFree } from "../../../core/work-pages.js";
@@ -1304,7 +1304,7 @@ function AppointmentCard({
   });
   const { getFloatingProps } = useInteractions([
     // A press on the booking that opened it toggles it shut through that booking's own click.
-    useDismiss(context, { outsidePress: (event) => !anchor.contains(event.target as Node) }),
+    useLayerDismiss(context, { outsidePress: (event) => !anchor.contains(event.target as Node) }),
     useRole(context, { role: "dialog" }),
   ]);
   const host = useLayerHost(anchor, true);
