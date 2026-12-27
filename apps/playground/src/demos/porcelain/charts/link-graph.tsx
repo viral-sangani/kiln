@@ -40,7 +40,7 @@ const PAGE_LINKS: LinkGraphLink[] = [
 export default function LinkGraphExample() {
   return (
     <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
-      <LinkGraph title="Help centre links" description="Which pages link to which" nodes={PAGES} links={PAGE_LINKS} noun={{ one: "page", other: "pages" }} />
+      <LinkGraph title="Help centre links" description="Which pages link to which" nodes={PAGES} links={PAGE_LINKS} unit={{ one: "page", other: "pages" }} />
     </div>
   );
 }

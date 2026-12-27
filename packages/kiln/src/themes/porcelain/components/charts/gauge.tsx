@@ -27,6 +27,14 @@ export interface GaugeThreshold {
   label: string;
 }
 
+/** Every word Gauge writes. */
+export const gaugeLabels = {
+  /** Names the `target` tick in the detail line and for screen readers. */
+  target: "Target",
+};
+
+export type GaugeLabels = typeof gaugeLabels;
+
 export interface GaugeProps extends Omit<ComponentProps<"div">, "children"> {
   /** The reading, e.g. 72. */
   value: number;
@@ -40,8 +48,7 @@ export interface GaugeProps extends Omit<ComponentProps<"div">, "children"> {
   description?: string;
   /** A tick across the arc, e.g. 80 for a goal or limit. */
   target?: number;
-  /** Names the tick in the readout and for screen readers (default "Target"). */
-  targetLabel?: string;
+
   /** Status bands, e.g. `[{ from: 0, tone: "success", label: "Healthy" }, { from: 80, tone: "danger", label: "High load" }]`. */
   thresholds?: GaugeThreshold[];
   /** The arc's colour when no band applies (default "accent"). */
@@ -52,6 +59,10 @@ export interface GaugeProps extends Omit<ComponentProps<"div">, "children"> {
   size?: number;
   /** Formats the readout, the scale ends and the spoken value. Default: the share of the range, e.g. "72%". */
   format?: (value: number) => string;
+  /** Replaces any of the words the gauge writes, e.g. `{ target: "Flood warning" }`. */
+  labels?: Partial<GaugeLabels>;
+  /** Locale for the default percentage, e.g. "de-DE" (default "en-US"). The arc fills left to right on a right-to-left page too. */
+  locale?: string;
 }
 
 const STROKE: Record<GaugeTone, string> = {
@@ -71,12 +82,13 @@ export function Gauge({
   label,
   description,
   target,
-  targetLabel = "Target",
   thresholds,
   tone = "accent",
   variant = "half",
   size = 200,
   format,
+  labels,
+  locale = "en-US",
   className = "",
   ref: forwarded,
   ...rest
@@ -89,7 +101,10 @@ export function Gauge({
 
   const top = max > min ? max : min + 1;
   const share = (v: number) => clamp((v - min) / (top - min), 0, 1);
-  const fmt = format ?? ((v: number) => `${Math.round(share(v) * 100)}%`);
+  const text = { ...gaugeLabels, ...labels };
+  const targetLabel = text.target;
+  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
+  const fmt = format ?? ((v: number) => percent.format(share(v)));
   const bands = [...(thresholds ?? [])].sort((a, b) => a.from - b.from);
   const bandAt = (v: number) => bands.filter((b) => v >= b.from - 1e-9).pop();
   const band = bandAt(value);
@@ -192,7 +207,7 @@ export function Gauge({
           )}
         </div>
         {half && (
-          <div aria-hidden className={`pointer-events-none absolute inset-x-0 flex justify-between ${scaleText}`} style={{ top: endY + thickness / 2 + 4 }}>
+          <div aria-hidden dir="ltr" className={`pointer-events-none absolute inset-x-0 flex justify-between ${scaleText}`} style={{ top: endY + thickness / 2 + 4 }}>
             <span style={{ width: thickness * 3, marginLeft: minX - (thickness * 3) / 2 }}>{fmt(min)}</span>
             <span style={{ width: thickness * 3, marginRight: size - maxX - (thickness * 3) / 2 }}>{fmt(top)}</span>
           </div>

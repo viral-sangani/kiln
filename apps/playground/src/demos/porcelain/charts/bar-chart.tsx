@@ -25,7 +25,7 @@ export default function BarChartExample() {
         references={[{ value: 60000, label: "Target" }]}
         format={(v) => usdWhole.format(v)}
         formatAxis={(v) => usdShort.format(v)}
-        groupLabel={(month) => `${month} 2026`}
+        categoryLabel={(month) => `${month} 2026`}
       />
     </div>
   );

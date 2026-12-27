@@ -542,8 +542,7 @@ function RevenueCard({
         formatAxis={axis}
         height={240}
         label={`${channel?.name ?? ""} revenue, ${rangeLabel.toLowerCase()}`}
-        categoryName="Day"
-        emptyLabel="No revenue for this range"
+        labels={{ category: "Day", empty: "No revenue for this range" }}
       />
     </Panel>
   );

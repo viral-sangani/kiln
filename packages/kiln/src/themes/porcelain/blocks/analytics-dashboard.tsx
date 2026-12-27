@@ -562,9 +562,9 @@ export function AnalyticsDashboard({
               <LineChart
                 className="mt-4"
                 label={`${chartTitle}, ${current?.description?.toLowerCase() ?? ""}`.replace(/, $/, "")}
-                categoryName="Day"
+                labels={{ category: "Day" }}
                 categories={shown.map((p) => shortDate(p.date))}
-                groupLabel={(_, i) => (shown[i] ? longDate(shown[i].date) : "")}
+                categoryLabel={(_, i) => (shown[i] ? longDate(shown[i].date) : "")}
                 series={series.map((name, i) => ({ name, values: shown.map((p) => p.values[i] ?? null) }))}
                 area
                 curve="smooth"

@@ -49,7 +49,7 @@ describe("Line chart", () => {
     expect(slider.getAttribute("aria-valuenow")).toBe("1");
     expect(slider.getAttribute("aria-valuetext")).toBe("Mon: Signups 10, Previous 8");
     await press(slider, "ArrowRight");
-    expect(slider.getAttribute("aria-valuetext")).toBe("Tue: Signups no data, Previous 12");
+    expect(slider.getAttribute("aria-valuetext")).toBe("Tue: Signups No data, Previous 12");
     expect(screen.getAllByText("No data")).toHaveLength(2); // the table cell and the tooltip row for the gap
     expect(await violations(container)).toEqual([]);
     await press(slider, "End");
@@ -145,12 +145,12 @@ describe("Bar chart", () => {
     const list = screen.getByRole("list", { name: "Net revenue" });
     const items = within(list).getAllByRole("listitem");
     expect(items.map((el) => el.getAttribute("aria-label"))).toEqual([
-      "Jul: Subscriptions 40, Refunds -5, total 35",
-      "Aug: Subscriptions 45, Refunds -2, total 43",
-      "Sep: Subscriptions 50, Refunds -8, total 42",
+      "Jul: Subscriptions 40, Refunds -5, Total 35",
+      "Aug: Subscriptions 45, Refunds -2, Total 43",
+      "Sep: Subscriptions 50, Refunds -8, Total 42",
     ]);
     const summary = document.getElementById(list.getAttribute("aria-describedby") ?? "")?.textContent;
-    expect(summary).toBe("3 groups, 2 series stacked. Highest total Aug, 43. Lowest total Jul, 35. Target 50.");
+    expect(summary).toBe("Subscriptions and Refunds stacked. Highest total Aug, 43. Lowest total Jul, 35. Target 50.");
     expect(await violations(container)).toEqual([]);
   });
 
@@ -204,7 +204,7 @@ describe("Sparkline chart", () => {
   const labels = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 
   it("describes the trend in its name", async () => {
-    const { container } = still(<SparklineChart label="Orders" values={values} labels={labels} />);
+    const { container } = still(<SparklineChart label="Orders" values={values} categories={labels} />);
     const name = screen.getByRole("img").getAttribute("aria-label") ?? "";
     expect(name).toContain("Orders");
     expect(name).toContain("high 8 (Thu)");
@@ -214,7 +214,7 @@ describe("Sparkline chart", () => {
   });
 
   it("reads each point from the keyboard when interactive", async () => {
-    const { container } = still(<SparklineChart label="Orders" values={values} labels={labels} interactive variant="bars" />);
+    const { container } = still(<SparklineChart label="Orders" values={values} categories={labels} interactive variant="bars" />);
     const slider = screen.getByRole("slider");
     await focus(slider);
     await press(slider, "Home");
@@ -226,7 +226,7 @@ describe("Sparkline chart", () => {
 
   it("says when there is nothing to draw", async () => {
     const { container } = still(<SparklineChart label="Orders" values={[]} />);
-    expect(screen.getByRole("img").getAttribute("aria-label")).toBe("Orders: no data");
+    expect(screen.getByRole("img").getAttribute("aria-label")).toBe("Orders: No data");
     expect(await violations(container)).toEqual([]);
   });
 });
@@ -238,7 +238,7 @@ describe("Gauge", () => {
         label="CPU usage"
         value={72}
         target={80}
-        targetLabel="Alert at"
+        labels={{ target: "Alert at" }}
         thresholds={[
           { from: 0, tone: "success", label: "Healthy" },
           { from: 60, tone: "warning", label: "Busy" },

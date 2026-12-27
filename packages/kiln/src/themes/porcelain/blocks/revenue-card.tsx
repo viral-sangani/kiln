@@ -132,8 +132,8 @@ export function RevenueCard({
         ]}
         format={fmt}
         formatAxis={(v) => moneyCompact(v, currency, locale)}
-        groupLabel={(_, i) => dayAt(i)}
-        categoryName="Day"
+        categoryLabel={(_, i) => dayAt(i)}
+        labels={{ category: "Day" }}
         height={200}
         legend={!!before}
         onActiveChange={setActive}

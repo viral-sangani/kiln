@@ -13,7 +13,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type RefObject } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings } from "../../../../core/motion.js";
 
@@ -25,6 +25,32 @@ export interface FunnelChartStage {
   /** Any CSS color, e.g. "var(--kiln-viz-2)". Defaults to the accent, lighter at each stage. */
   color?: string;
 }
+
+/** Every word Funnel chart writes or reads out. `{percent}`, `{count}` and the rest are filled in. */
+export const funnelChartLabels = {
+  /** The chart's name when it has no `title` or `label`. */
+  chart: "Funnel chart",
+  /** Shown in place of the chart when there are no stages. */
+  empty: "No data yet",
+  /** A stage's share of the first stage. */
+  ofStart: "{percent} of the start",
+  /** A stage's share of the stage before it. */
+  ofPrevious: "{percent} of the stage before",
+  /** How many more reached a stage than the one before. */
+  gained: "{count} gained",
+  /** How many fewer reached a stage than the one before. */
+  dropped: "{count} dropped",
+  /** Beside the last stage's share of the first, under the funnel and in the summary. */
+  overall: "Overall conversion",
+  /** Names the list of stages. */
+  stages: "{name}: stages",
+  /** Heads the data table's columns. */
+  stage: "Stage",
+  ofStartColumn: "Of the start",
+  ofPreviousColumn: "Of the stage before",
+};
+
+export type FunnelChartLabels = typeof funnelChartLabels;
 
 export interface FunnelChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** The stages in order, from the widest (everyone who started) to the narrowest. */
@@ -45,10 +71,10 @@ export interface FunnelChartProps extends Omit<ComponentProps<"div">, "children"
   title?: string;
   /** Line under the title, e.g. "Last 30 days · All channels". */
   description?: string;
-  /** Locale for the default number and percent formats, e.g. "de-DE" (default "en-US"). */
+  /** Locale for the default number and percent formats, e.g. "de-DE" (default "en-US"). On a right-to-left page the text follows the page; a horizontal funnel still narrows left to right. */
   locale?: string;
-  /** Shown in place of the funnel when there are no stages (default "No data yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ overall: "Reached the coast" }`. */
+  labels?: Partial<FunnelChartLabels>;
 }
 
 type Stage = FunnelChartStage & { key: string; share: number; ofStart: number | null; ofPrevious: number | null; change: number | null };
@@ -123,7 +149,7 @@ export function FunnelChart({
   title,
   description,
   locale = "en-US",
-  emptyLabel = "No data yet",
+  labels,
   className = "",
   ...rest
 }: FunnelChartProps) {
@@ -132,10 +158,11 @@ export function FunnelChart({
   const inView = useInView(boxRef, { once: true, amount: 0.3 });
   const fmt = useMemo(() => format ?? ((v: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(v)), [format, locale]);
   const percent = useMemo(() => {
-    const f = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-    return (v: number | null) => (v === null ? "–" : `${f.format(v)}%`);
+    const f = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1, minimumFractionDigits: 1 });
+    return (v: number | null) => (v === null ? "–" : f.format(v / 100));
   }, [locale]);
-  const name = label ?? title ?? "Funnel chart";
+  const text = { ...funnelChartLabels, ...labels };
+  const name = label ?? title ?? text.chart;
   const { rows, first, last, overall } = useMemo(() => buildFunnel(stages), [stages]);
   const n = rows.length;
   const empty = n === 0;
@@ -168,10 +195,14 @@ export function FunnelChart({
   };
 
   const readout = (s: Stage, i: number) =>
-    `${s.label}: ${fmt(s.value)} ${unit}, ${percent(s.ofStart)} of the start${i > 0 ? `, ${percent(s.ofPrevious)} of the stage before, ${fmt(Math.abs(s.change ?? 0))} ${(s.change ?? 0) > 0 ? "gained" : "dropped"}` : ""}`;
+    `${s.label}: ${fmt(s.value)} ${unit}, ${chartText(text.ofStart, { percent: percent(s.ofStart) })}${
+      i > 0
+        ? `, ${chartText(text.ofPrevious, { percent: percent(s.ofPrevious) })}, ${chartText((s.change ?? 0) > 0 ? text.gained : text.dropped, { count: fmt(Math.abs(s.change ?? 0)) })}`
+        : ""
+    }`;
   const summaryText = empty
-    ? `${name}. ${emptyLabel}.`
-    : `${name}: ${rows.map((s) => `${s.label} ${fmt(s.value)}`).join(", ")}. Overall conversion ${percent(overall)}.`;
+    ? `${name}. ${text.empty}.`
+    : `${name}: ${rows.map((s) => `${s.label} ${fmt(s.value)}`).join(", ")}. ${text.overall} ${percent(overall)}.`;
 
   // Geometry. Vertical: a label column, the funnel, a count column; rows of `height`. Horizontal: columns of at least
   // 96 px that scroll sideways when there are too many for the width.
@@ -260,15 +291,15 @@ export function FunnelChart({
       )}
       <div ref={boxRef} className="min-w-0 [contain:inline-size]">
         {empty ? (
-          <p className="grid min-h-40 place-items-center text-label text-ink-muted">{emptyLabel}</p>
+          <p className="grid min-h-40 place-items-center text-label text-ink-muted">{text.empty}</p>
         ) : horizontal ? (
           <div className="-mx-1 overflow-x-auto px-1 pb-1">
-            <div className="relative" style={{ width: alongSize }} onPointerLeave={(e) => e.pointerType === "mouse" && !keyboard && setActive(null)}>
+            <div dir="ltr" className="relative" style={{ width: alongSize }} onPointerLeave={(e) => e.pointerType === "mouse" && !keyboard && setActive(null)}>
               <div className="pointer-events-none absolute left-0" style={{ top: 44 }}>
                 {shape}
               </div>
               {chips}
-              <ol aria-label={`${name}: stages`} className="relative grid" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+              <ol aria-label={chartText(text.stages, { name })} className="relative grid" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
                 {rows.map((s, i) => (
                   <li
                     key={s.key}
@@ -304,7 +335,7 @@ export function FunnelChart({
                   </li>
                 ))}
               </ol>
-              <FunnelTip tipRef={tipRef} stage={active === null ? null : rows[active]} index={active} left={tipLeft} top={tipTop} reduce={reduce} fmt={fmt} percent={percent} unit={unit} />
+              <FunnelTip tipRef={tipRef} stage={active === null ? null : rows[active]} index={active} left={tipLeft} top={tipTop} reduce={reduce} fmt={fmt} percent={percent} unit={unit} text={text} />
             </div>
           </div>
         ) : (
@@ -313,7 +344,7 @@ export function FunnelChart({
               {shape}
             </div>
             {chips}
-            <ol aria-label={`${name}: stages`} className="relative flex flex-col">
+            <ol aria-label={chartText(text.stages, { name })} className="relative flex flex-col">
               {rows.map((s, i) => (
                 <li
                   key={s.key}
@@ -339,18 +370,18 @@ export function FunnelChart({
                   className={`grid min-w-0 items-center rounded-control-xs ${ring}`}
                   style={{ height: rowH, gridTemplateColumns: `${labelW}px minmax(0, 1fr) ${valueW}px` }}
                 >
-                  <span aria-hidden className={`min-w-0 pl-1 text-label leading-5 transition-colors ${rowH >= 48 ? "line-clamp-2" : "truncate"} ${active === i ? "text-ink" : "text-ink-muted"}`}>
+                  <span aria-hidden className={`min-w-0 ps-1 text-label leading-5 transition-colors ${rowH >= 48 ? "line-clamp-2" : "truncate"} ${active === i ? "text-ink" : "text-ink-muted"}`}>
                     {s.label}
                   </span>
                   <span aria-hidden />
-                  <span aria-hidden className="flex flex-col items-end pr-1">
+                  <span aria-hidden className="flex flex-col items-end pe-1">
                     <span className="text-body font-medium leading-5 tabular-nums text-ink">{fmt(s.value)}</span>
                     <span className="text-caption leading-4 tabular-nums text-ink-muted">{percent(s.ofStart)}</span>
                   </span>
                 </li>
               ))}
             </ol>
-            <FunnelTip tipRef={tipRef} stage={active === null ? null : rows[active]} index={active} left={tipLeft} top={tipTop} reduce={reduce} fmt={fmt} percent={percent} unit={unit} />
+            <FunnelTip tipRef={tipRef} stage={active === null ? null : rows[active]} index={active} left={tipLeft} top={tipTop} reduce={reduce} fmt={fmt} percent={percent} unit={unit} text={text} />
           </div>
         )}
       </div>
@@ -361,7 +392,7 @@ export function FunnelChart({
             {fmt(first)} → {fmt(last)} {unit}
           </span>
           <span className="flex items-center gap-2">
-            <span className="text-ink-muted">Overall conversion</span>
+            <span className="text-ink-muted">{text.overall}</span>
             <span className="font-medium tabular-nums text-ink">{percent(overall)}</span>
           </span>
         </div>
@@ -373,10 +404,10 @@ export function FunnelChart({
             <caption>{name}</caption>
             <thead>
               <tr>
-                <th scope="col">Stage</th>
+                <th scope="col">{text.stage}</th>
                 <th scope="col">{unit.charAt(0).toUpperCase() + unit.slice(1)}</th>
-                <th scope="col">Of the start</th>
-                <th scope="col">Of the stage before</th>
+                <th scope="col">{text.ofStartColumn}</th>
+                <th scope="col">{text.ofPreviousColumn}</th>
               </tr>
             </thead>
             <tbody>
@@ -406,6 +437,7 @@ function FunnelTip({
   fmt,
   percent,
   unit,
+  text,
 }: {
   tipRef: RefObject<HTMLDivElement | null>;
   stage: Stage | null;
@@ -416,6 +448,7 @@ function FunnelTip({
   fmt: (v: number) => string;
   percent: (v: number | null) => string;
   unit: string;
+  text: FunnelChartLabels;
 }) {
   return (
     <AnimatePresence>
@@ -438,13 +471,13 @@ function FunnelTip({
           <div className="mt-1.5 flex flex-col gap-0.5 text-caption leading-4 tabular-nums">
             {index > 0 && (
               <>
-                <span className="text-on-contrast">{percent(stage.ofPrevious)} of the stage before</span>
+                <span className="text-on-contrast">{chartText(text.ofPrevious, { percent: percent(stage.ofPrevious) })}</span>
                 <span className={tipMuted}>
-                  {fmt(Math.abs(stage.change ?? 0))} {(stage.change ?? 0) > 0 ? "gained" : "dropped"}
+                  {chartText((stage.change ?? 0) > 0 ? text.gained : text.dropped, { count: fmt(Math.abs(stage.change ?? 0)) })}
                 </span>
               </>
             )}
-            <span className={tipMuted}>{percent(stage.ofStart)} of the start</span>
+            <span className={tipMuted}>{chartText(text.ofStart, { percent: percent(stage.ofStart) })}</span>
           </div>
         </motion.div>
       )}

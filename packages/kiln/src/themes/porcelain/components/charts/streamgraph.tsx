@@ -11,7 +11,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
-import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 
@@ -25,6 +25,30 @@ export interface StreamgraphSeries {
 }
 
 export type StreamgraphOffset = "wiggle" | "silhouette" | "zero";
+
+/** Every word Streamgraph writes or reads out. `{name}`, `{from}` and the rest are filled in. */
+export const streamgraphLabels = {
+  /** The chart's name when it has no `title` or `label`. */
+  chart: "Streamgraph",
+  /** Shown in place of the plot when there is nothing to draw. */
+  empty: "No data yet",
+  /** Shown when every layer is hidden. */
+  allHidden: "Choose a layer to show",
+  /** Opens the summary read by screen readers. */
+  range: "{name}, {from} to {to}.",
+  /** One layer in the summary. */
+  layer: "{series} from {first} to {last}",
+  /** The sum of the shown layers. */
+  total: "Total",
+  /** Names the legend's toggles. */
+  layers: "{name}: layers",
+  /** Names the list of time points. */
+  points: "{name}, by time point",
+  /** Heads the time points in the data table. */
+  category: "Period",
+};
+
+export type StreamgraphLabels = typeof streamgraphLabels;
 
 export interface StreamgraphProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** The time points along the axis, oldest first, e.g. ["Sep 7", "Sep 14", "Sep 21"]. */
@@ -51,7 +75,7 @@ export interface StreamgraphProps extends Omit<ComponentProps<"div">, "children"
   directLabels?: boolean;
   /** At most this many time labels under the plot, e.g. 6 (default: as many as fit, one per 72 px). */
   ticks?: number;
-  /** Locale for the default number format, e.g. "de-DE" (default "en-US"). */
+  /** Locale for the default number format, e.g. "de-DE" (default "en-US"). On a right-to-left page the heading and legend follow the page; the plot keeps time running left to right. */
   locale?: string;
   /** Names of the hidden layers, e.g. ["Returns"] (controlled). A hidden layer thins away and the rest close over it. */
   hiddenSeries?: string[];
@@ -59,8 +83,8 @@ export interface StreamgraphProps extends Omit<ComponentProps<"div">, "children"
   defaultHiddenSeries?: string[];
   /** Called with the new hidden names when a legend toggle is pressed. */
   onHiddenSeriesChange?: (hidden: string[]) => void;
-  /** Shown in place of the plot when there is nothing to draw (default "No data yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ empty: "No gauges reporting" }`. */
+  labels?: Partial<StreamgraphLabels>;
 }
 
 // Kiln's data colours in a fixed order: the signal colour, then four muted hues (--kiln-viz-1 to --kiln-viz-5).
@@ -190,7 +214,7 @@ export function Streamgraph({
   hiddenSeries,
   defaultHiddenSeries,
   onHiddenSeriesChange,
-  emptyLabel = "No data yet",
+  labels,
   className = "",
   ...rest
 }: StreamgraphProps) {
@@ -198,7 +222,8 @@ export function Streamgraph({
   const [boxRef, width] = useWidth(560);
   const inView = useInView(boxRef, { once: true, amount: 0.3 });
   const fmt = useMemo(() => format ?? ((v: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(v)), [format, locale]);
-  const name = label ?? title ?? "Streamgraph";
+  const text = { ...streamgraphLabels, ...labels };
+  const name = label ?? title ?? text.chart;
   const n = categories.length;
   const last = n - 1;
   const empty = n === 0 || series.length === 0;
@@ -349,10 +374,12 @@ export function Streamgraph({
 
   const total = (j: number) => visible.reduce((sum, i) => sum + value(i, j), 0);
   const readout = (j: number) =>
-    `${categoryLabel(categories[j], j)}: ${visible.map((i) => `${names[i]} ${fmt(value(i, j))}`).join(", ")}${visible.length > 1 ? `; total ${fmt(total(j))}` : ""}`;
+    `${categoryLabel(categories[j], j)}: ${visible.map((i) => `${names[i]} ${fmt(value(i, j))}`).join(", ")}${visible.length > 1 ? `; ${text.total} ${fmt(total(j))}` : ""}`;
   const summary = empty
-    ? `${name}. ${emptyLabel}.`
-    : `${name}, ${categories[0]} to ${categories[last]}. ${visible.map((i) => `${names[i]} from ${fmt(value(i, 0))} to ${fmt(value(i, last))}`).join(", ")}.`;
+    ? `${name}. ${text.empty}.`
+    : `${chartText(text.range, { name, from: categoryLabel(categories[0], 0), to: categoryLabel(categories[last], last) })} ${visible
+        .map((i) => chartText(text.layer, { series: names[i], first: fmt(value(i, 0)), last: fmt(value(i, last)) }))
+        .join(", ")}.`;
 
   // Time labels that fit: at most one per 72 px (or `ticks`), counted back from the latest.
   const room = Math.max(2, Math.min(ticks ?? Infinity, Math.floor(plotW / 72)));
@@ -390,7 +417,7 @@ export function Streamgraph({
         </div>
       )}
       {showLegend && (
-        <div role="group" aria-label={`${name}: layers`} className="-mx-2 flex flex-wrap items-center gap-x-1 gap-y-0.5" onPointerLeave={() => setLegendLayer(null)}>
+        <div role="group" aria-label={chartText(text.layers, { name })} className="-mx-2 flex flex-wrap items-center gap-x-1 gap-y-0.5" onPointerLeave={() => setLegendLayer(null)}>
           {series.map((s, i) => {
             const isOff = off(i);
             const on = activeLayer === i;
@@ -473,9 +500,9 @@ export function Streamgraph({
           </svg>
 
           {empty || visible.length === 0 ? (
-            <p className="pointer-events-none absolute inset-0 grid place-items-center text-label text-ink-muted">{empty ? emptyLabel : "Choose a layer to show"}</p>
+            <p className="pointer-events-none absolute inset-0 grid place-items-center text-label text-ink-muted">{empty ? text.empty : text.allHidden}</p>
           ) : (
-            <div role="list" aria-label={`${name}, by time point`} className="absolute inset-0">
+            <div role="list" aria-label={chartText(text.points, { name })} className="absolute inset-0">
               {categories.map((_, i) => {
                 const band = last > 0 ? plotW / last : plotW;
                 const left = r2(clamp(xOf(i) - band / 2, 0, plotW));
@@ -534,7 +561,7 @@ export function Streamgraph({
                     ))}
                   {visible.length > 1 && (
                     <div className="mt-0.5 flex items-center gap-2 border-t border-[color-mix(in_srgb,var(--kiln-on-contrast)_16%,transparent)] pt-1.5 text-label leading-5">
-                      <span className={`flex-1 ${tipMuted}`}>Total</span>
+                      <span className={`flex-1 ${tipMuted}`}>{text.total}</span>
                       <span className="font-medium tabular-nums text-on-contrast">{fmt(total(index))}</span>
                     </div>
                   )}
@@ -568,7 +595,7 @@ export function Streamgraph({
             <caption>{name}</caption>
             <thead>
               <tr>
-                <th scope="col">Period</th>
+                <th scope="col">{text.category}</th>
                 {series.map((s, i) => (
                   <th key={keys[i]} scope="col">
                     {s.name}

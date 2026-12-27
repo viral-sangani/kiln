@@ -14,8 +14,8 @@ const months = ["Jan", "Feb", "Mar", "Apr"];
 export const CHARTS: Record<string, Record<string, unknown>> = {
   BarChart: { categories: months, series: [{ name: "Rain", values: [52, 40, 61, 38] }] },
   BrushChart: { categories: months, series: [{ name: "Level", values: [2.1, 2.4, 1.9, 2.8] }] },
-  BumpChart: { periods: months, series: [{ name: "Avon", ranks: [1, 2, 1, 1] }, { name: "Severn", ranks: [2, 1, 2, 2] }] },
-  CompareBars: { title: "Rain", labels: ["Mon", "Tue", "Wed"], periods: [{ id: "a", label: "This week", values: [3, 5, null] }, { id: "b", label: "Last week", values: [2, 4, 6] }] },
+  BumpChart: { categories: months, series: [{ name: "Avon", ranks: [1, 2, 1, 1] }, { name: "Severn", ranks: [2, 1, 2, 2] }] },
+  CompareBars: { title: "Rain", categories: ["Mon", "Tue", "Wed"], periods: [{ id: "a", label: "This week", values: [3, 5, null] }, { id: "b", label: "Last week", values: [2, 4, 6] }] },
   CompositionChart: { categories: months, series: [{ name: "Wind", values: [3, 4, 5, 4] }, { name: "Hydro", values: [2, 2, 3, 3] }] },
   ContributionChart: { days, end: "2026-11-21", weeks: 4 },
   FunnelChart: { stages: [{ label: "Booked", value: 100 }, { label: "Boarded", value: 80 }] },
@@ -120,5 +120,36 @@ describe("Every chart", () => {
     const long = [...html.matchAll(/ ([\w:-]+)="[^"]*?\d\.\d{5,}[^"]*"/g)].map((m) => `${m[1]}: ${m[0].slice(0, 70)}`);
     expect(long).toEqual([]);
     expect(html).not.toMatch(/[\u2009\u202F]/);
+  });
+});
+
+/** The exported English defaults of a chart's `labels`, e.g. `lineChartLabels` for LineChart. */
+const defaultsOf = (name: string) => (kiln as unknown as Record<string, Record<string, string> | undefined>)[`${name[0].toLowerCase()}${name.slice(1)}Labels`];
+/** The plain words of a template, without its `{blanks}`, long enough not to turn up in the data by chance. */
+const wordsOf = (template: string) =>
+  template
+    .split(/\{\w+\}/)
+    .map((w) => w.trim().replace(/^[.,;:·]+|[.,;:·]+$/g, "").trim())
+    .filter((w) => w.length >= 5 && /[a-z]{3}/i.test(w));
+
+describe("Every chart's words and numbers", () => {
+  it.each(Object.keys(CHARTS).filter((name) => name !== "BumpChart"))("%s writes its numbers in the locale it is given", (name) => {
+    const Chart = component(name);
+    const html = renderToString(<Chart {...CHARTS[name]} locale="ar-EG" />);
+    expect(html).toMatch(/[\u0660-\u0669]/);
+  });
+
+  it.each(Object.keys(CHARTS))("%s takes every word it writes from `labels`", (name) => {
+    const Chart = component(name);
+    const defaults = defaultsOf(name);
+    expect(defaults, `${name} exports its labels`).toBeTypeOf("object");
+    // Words only, not class names such as an icon's "lucide-table-2".
+    const words = (html: string) => html.replace(/ class="[^"]*"/g, "");
+    const plain = words(renderToString(<Chart {...CHARTS[name]} />));
+    const replaced = words(renderToString(<Chart {...CHARTS[name]} labels={Object.fromEntries(Object.keys(defaults!).map((k, i) => [k, `«${i}»`]))} />));
+    const shown = Object.values(defaults!).flatMap(wordsOf).filter((w) => plain.includes(w));
+    // Gauge names only a target, and Ring stats only a goal met, which this data has neither of.
+    if (name !== "Gauge" && name !== "RingStats") expect(shown.length, `${name} shows some of its words by default`).toBeGreaterThan(0);
+    expect(shown.filter((w) => replaced.includes(w))).toEqual([]);
   });
 });

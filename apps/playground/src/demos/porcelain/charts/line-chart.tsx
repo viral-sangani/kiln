@@ -27,8 +27,8 @@ export default function SignupTrend() {
           { name: "Previous 12 weeks", values: SIGNUPS_BEFORE, dashed: true },
         ]}
         references={[{ value: 1250, label: "Goal" }]}
-        groupLabel={(w) => `Week of ${w}`}
-        categoryName="Week"
+        categoryLabel={(w) => `Week of ${w}`}
+        labels={{ category: "Week" }}
         active={week}
         onActiveChange={setWeek}
         height={200}

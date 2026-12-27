@@ -4,15 +4,16 @@
  * Copyright (c) 2026 Elia Kuratli. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Also from beUI (https://github.com/starc007/ui-components), components/charts/xy/path.ts @ 76c1804. Copyright (c) 2026 Saurabh Chauhan.
  * Changed for Kiln: tokens and utilities instead of CSS modules; Grouped bar's API (categories and series, format,
- * formatAxis, groupLabel, ticks, legend); gaps for missing values, reference lines, step curves and an optional area
+ * formatAxis, categoryLabel, ticks, legend); gaps for missing values, reference lines, step curves and an optional area
  * per series; a left value axis drawn in SVG; the crosshair as a slider with a visible focus ring; a tooltip that lists
- * every series, including the ones with no value at that point; a hidden data table; the shared reduced-motion hook.
+ * every series, including the ones with no value at that point; a hidden data table; every word replaceable; on touch
+ * the tooltip stays until the next tap; the shared reduced-motion hook.
  */
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
 
@@ -36,6 +37,28 @@ export interface LineChartReference {
   label: string;
 }
 
+/** Every word Line chart shows or reads out. `{name}`, `{from}` and the rest are filled in. */
+export const lineChartLabels = {
+  /** The chart's name when it has no `title` or `label`. */
+  chart: "Line chart",
+  /** Shown in the plot when there is nothing to draw. */
+  empty: "No data yet",
+  /** In place of a value that is missing. */
+  missing: "No data",
+  /** Heads the categories in the data table read by screen readers, e.g. "Day". */
+  category: "Category",
+  /** Opens the summary read by screen readers. */
+  range: "{name}, {from} to {to}.",
+  /** One series in the summary. */
+  extremes: "{series}: latest {latest} ({latestAt}), high {high} ({highAt}), low {low} ({lowAt})",
+  /** Names the crosshair, which screen readers announce as a slider. */
+  points: "{name}, point by point",
+  /** Read once the crosshair has focus. */
+  hint: "Use the arrow keys to read each point.",
+};
+
+export type LineChartLabels = typeof lineChartLabels;
+
 export interface LineChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** The points along the x axis, e.g. days or months. */
   categories: string[];
@@ -58,7 +81,7 @@ export interface LineChartProps extends Omit<ComponentProps<"div">, "children" |
   /** Value-axis labels, e.g. "$20k". */
   formatAxis?: (value: number) => string;
   /** The tooltip heading for a category, e.g. "Tue, Dec 8". Defaults to the category. */
-  groupLabel?: (category: string, index: number) => string;
+  categoryLabel?: (category: string, index: number) => string;
   /** Plot height in px (default 220). The width follows the container. */
   height?: number;
   /** Names the chart for screen readers, e.g. "Signups per day, November 2026". Defaults to the title. */
@@ -69,16 +92,14 @@ export interface LineChartProps extends Omit<ComponentProps<"div">, "children" |
   description?: string;
   /** The series key above the plot. Default: shown when there is more than one series. */
   legend?: boolean;
-  /** Names the categories in the data table read by screen readers, e.g. "Day" (default "Category"). */
-  categoryName?: string;
-  /** Shown in the plot when there is nothing to draw (default "No data yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ empty: "No readings yet", category: "Day" }`. */
+  labels?: Partial<LineChartLabels>;
   /** The point under the crosshair (index), or null. Hover and the arrow keys set it. */
   active?: number | null;
   defaultActive?: number | null;
   /** Called as the crosshair moves, and with null when it leaves; use it to drive a headline readout. */
   onActiveChange?: (index: number | null) => void;
-  /** Locale for the default number formats, e.g. "de-DE" (default "en-US"). */
+  /** Locale for numbers, e.g. "de-DE" (default "en-US"). On a right-to-left page the heading, legend and tooltip follow the page; the plot keeps time running left to right. */
   locale?: string;
 }
 
@@ -226,14 +247,13 @@ export function LineChart({
   ticks = 4,
   format,
   formatAxis,
-  groupLabel = (c) => c,
+  categoryLabel = (c) => c,
   height = 220,
   label,
   title,
   description,
   legend,
-  categoryName = "Category",
-  emptyLabel = "No data yet",
+  labels,
   active: activeProp,
   defaultActive = null,
   onActiveChange,
@@ -250,7 +270,8 @@ export function LineChart({
 
   const fmt = format ?? ((v: number) => v.toLocaleString(locale));
   const fmtAxis = formatAxis ?? ((v: number) => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(v));
-  const name = label ?? title ?? "Line chart";
+  const text = { ...lineChartLabels, ...labels };
+  const name = label ?? title ?? text.chart;
   const n = categories.length;
   const last = n - 1;
   const colors = series.map((s, i) => s.color ?? PALETTE[i % PALETTE.length]);
@@ -301,18 +322,18 @@ export function LineChart({
 
   // Screen readers: a summary on the image, the full table, and the crosshair as a slider.
   const extremes = (s: LineChartSeries) => {
-    const list = categories.map((c, i) => ({ c: groupLabel(c, i), v: valueAt(s, i) })).filter((p): p is { c: string; v: number } => p.v !== null);
-    if (!list.length) return `${s.name}: no data`;
+    const list = categories.map((c, i) => ({ c: categoryLabel(c, i), v: valueAt(s, i) })).filter((p): p is { c: string; v: number } => p.v !== null);
+    if (!list.length) return `${s.name}: ${text.missing}`;
     const hi = list.reduce((a, b) => (b.v > a.v ? b : a));
     const lo = list.reduce((a, b) => (b.v < a.v ? b : a));
     const end = list[list.length - 1];
-    return `${s.name}: latest ${fmt(end.v)} (${end.c}), high ${fmt(hi.v)} (${hi.c}), low ${fmt(lo.v)} (${lo.c})`;
+    return chartText(text.extremes, { series: s.name, latest: fmt(end.v), latestAt: end.c, high: fmt(hi.v), highAt: hi.c, low: fmt(lo.v), lowAt: lo.c });
   };
   const summary = empty
-    ? `${name}: ${emptyLabel}.`
-    : `${name}, ${groupLabel(categories[0], 0)} to ${groupLabel(categories[last], last)}. ${series.map(extremes).join(". ")}.${references.length ? ` ${references.map((r) => `${r.label} ${fmt(r.value)}`).join(". ")}.` : ""}`;
+    ? `${name}: ${text.empty}.`
+    : `${chartText(text.range, { name, from: categoryLabel(categories[0], 0), to: categoryLabel(categories[last], last) })} ${series.map(extremes).join(". ")}.${references.length ? ` ${references.map((r) => `${r.label} ${fmt(r.value)}`).join(". ")}.` : ""}`;
   const pointText = (i: number) =>
-    `${groupLabel(categories[i], i)}: ${series.map((s) => `${s.name} ${valueAt(s, i) === null ? "no data" : fmt(valueAt(s, i)!)}`).join(", ")}`;
+    `${categoryLabel(categories[i], i)}: ${series.map((s) => `${s.name} ${valueAt(s, i) === null ? text.missing : fmt(valueAt(s, i)!)}`).join(", ")}`;
 
   const indexAt = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -473,7 +494,7 @@ export function LineChart({
 
         {empty ? (
           <p className="absolute grid place-items-center text-label leading-5 text-ink-muted" style={{ left: AXIS, top: TOP, width: plotW, height }}>
-            {emptyLabel}
+            {text.empty}
           </p>
         ) : (
           <>
@@ -481,7 +502,7 @@ export function LineChart({
             <div
               role="slider"
               tabIndex={0}
-              aria-label={`${name}, point by point`}
+              aria-label={chartText(text.points, { name })}
               aria-orientation="horizontal"
               aria-valuemin={1}
               aria-valuemax={n}
@@ -506,7 +527,7 @@ export function LineChart({
               style={{ left: AXIS - 4, top: TOP - 4, width: plotW + 8, height: height + 8 }}
             />
             <span id={`${uid}-hint`} className="sr-only">
-              Use the arrow keys to read each point.
+              {text.hint}
             </span>
           </>
         )}
@@ -524,7 +545,7 @@ export function LineChart({
               style={tipStyle}
               className="pointer-events-none absolute z-10 w-max max-w-[240px] min-w-[160px] rounded-control-sm bg-contrast p-3 shadow-floating"
             >
-              <p className={`text-caption font-medium leading-4 ${muted}`}>{groupLabel(categories[active], active)}</p>
+              <p className={`text-caption font-medium leading-4 ${muted}`}>{categoryLabel(categories[active], active)}</p>
               <div className="mt-2 flex flex-col gap-1.5">
                 {series.map((s, i) => {
                   const v = valueAt(s, active);
@@ -532,7 +553,7 @@ export function LineChart({
                     <div key={keyAt(series.map((x) => x.name), i)} className="flex items-center gap-2 text-label leading-5">
                       <Swatch color={colors[i]} dashed={s.dashed} />
                       <span className={`min-w-0 flex-1 truncate ${muted}`}>{s.name}</span>
-                      <span className={`pl-2 font-medium tabular-nums ${v === null ? muted : "text-on-contrast"}`}>{v === null ? "No data" : fmt(v)}</span>
+                      <span className={`ps-2 font-medium tabular-nums ${v === null ? muted : "text-on-contrast"}`}>{v === null ? text.missing : fmt(v)}</span>
                     </div>
                   );
                 })}
@@ -549,7 +570,7 @@ export function LineChart({
             <caption>{name}</caption>
             <thead>
               <tr>
-                <th scope="col">{categoryName}</th>
+                <th scope="col">{text.category}</th>
                 {series.map((s, i) => (
                   <th key={keyAt(series.map((x) => x.name), i)} scope="col">
                     {s.name}
@@ -560,9 +581,9 @@ export function LineChart({
             <tbody>
               {categories.map((c, i) => (
                 <tr key={keyAt(categories, i)}>
-                  <th scope="row">{groupLabel(c, i)}</th>
+                  <th scope="row">{categoryLabel(c, i)}</th>
                   {series.map((s, j) => (
-                    <td key={keyAt(series.map((x) => x.name), j)}>{valueAt(s, i) === null ? "No data" : fmt(valueAt(s, i)!)}</td>
+                    <td key={keyAt(series.map((x) => x.name), j)}>{valueAt(s, i) === null ? text.missing : fmt(valueAt(s, i)!)}</td>
                   ))}
                 </tr>
               ))}

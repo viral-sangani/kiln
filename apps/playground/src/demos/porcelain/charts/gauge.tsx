@@ -10,7 +10,7 @@ export default function GaugeExample() {
         description="api-eu-1 · last 5 minutes"
         value={72}
         target={80}
-        targetLabel="Alert at"
+        labels={{ target: "Alert at" }}
         thresholds={[
           { from: 0, tone: "success", label: "Healthy" },
           { from: 60, tone: "warning", label: "Busy" },

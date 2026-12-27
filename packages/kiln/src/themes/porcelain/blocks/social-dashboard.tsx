@@ -651,7 +651,7 @@ function GrowthCard({
           formatAxis={axis}
           height={280}
           label={`Engagement per channel, ${trend?.label.toLowerCase() ?? ""}`}
-          categoryName={trend?.label === "Weekly" ? "Week" : "Period"}
+          labels={{ category: trend?.label === "Weekly" ? "Week" : "Period" }}
         />
       </div>
     </Panel>

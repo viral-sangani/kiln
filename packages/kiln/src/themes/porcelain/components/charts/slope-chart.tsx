@@ -11,7 +11,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 
@@ -23,6 +23,28 @@ export interface SlopeChartSeries {
   /** Any CSS color, e.g. "var(--kiln-viz-2)". Defaults to a neutral line; `highlight` takes the accent. */
   color?: string;
 }
+
+/** Every word Slope chart writes or reads out. `{name}`, `{count}` and the rest are filled in. */
+export const slopeChartLabels = {
+  /** The chart's name when it has no `title` or `label`. */
+  chart: "Slope chart",
+  /** Shown in place of the chart when there are no items. */
+  empty: "No data yet",
+  /** Opens the summary read by screen readers. */
+  range: "{name}, {from} to {to}.",
+  /** Names the list of items. */
+  order: "{name}, in {end} order",
+  /** Rank movement, with `ranks`. */
+  same: "same rank",
+  up: "up {count} to rank {rank}",
+  down: "down {count} to rank {rank}",
+  /** Heads the data table's columns. */
+  itemColumn: "Item",
+  changeColumn: "Change",
+  rankColumn: "Rank",
+};
+
+export type SlopeChartLabels = typeof slopeChartLabels;
 
 export interface SlopeChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** The two moments compared, e.g. ["Q1", "Q2"] or ["2025", "2026"]. */
@@ -51,10 +73,10 @@ export interface SlopeChartProps extends Omit<ComponentProps<"div">, "children" 
   title?: string;
   /** Line under the title, e.g. "Q1 to Q2 2026". */
   description?: string;
-  /** Locale for the default number format, e.g. "de-DE" (default "en-US"). */
+  /** Locale for the default number format, e.g. "de-DE" (default "en-US"). The start stays on the left on a right-to-left page. */
   locale?: string;
-  /** Shown in place of the chart when there are no items (default "No data yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ empty: "No stations reported" }`. */
+  labels?: Partial<SlopeChartLabels>;
 }
 
 type Row = { s: SlopeChartSeries; i: number; key: string; y0: number; y1: number; l0: number; l1: number; rank0: number; rank1: number };
@@ -151,7 +173,7 @@ export function SlopeChart({
   title,
   description,
   locale = "en-US",
-  emptyLabel = "No data yet",
+  labels,
   className = "",
   ...rest
 }: SlopeChartProps) {
@@ -159,7 +181,8 @@ export function SlopeChart({
   const [stageRef, width] = useWidth(560);
   const inView = useInView(stageRef, { once: true, amount: 0.3 });
   const fmt = useMemo(() => format ?? ((v: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(v)), [format, locale]);
-  const name = label ?? title ?? "Slope chart";
+  const words = { ...slopeChartLabels, ...labels };
+  const name = label ?? title ?? words.chart;
   const [startLabel, endLabel] = categories;
   const empty = series.length === 0;
   const plotH = height ?? Math.max(200, series.length * 44);
@@ -263,9 +286,9 @@ export function SlopeChart({
     return formatChange ? formatChange(d, s) : `${d >= 0 ? "+" : "−"}${fmt(Math.abs(d))}`;
   };
   const rankText = (row: Row) =>
-    row.rank0 === row.rank1 ? "same rank" : row.rank1 < row.rank0 ? `up ${row.rank0 - row.rank1} to rank ${row.rank1}` : `down ${row.rank1 - row.rank0} to rank ${row.rank1}`;
+    row.rank0 === row.rank1 ? words.same : chartText(row.rank1 < row.rank0 ? words.up : words.down, { count: Math.abs(row.rank0 - row.rank1), rank: row.rank1 });
   const readout = (row: Row) => `${row.s.name}: ${startLabel} ${fmt(at(row.s, 0))}, ${endLabel} ${fmt(at(row.s, 1))}, ${change(row.s)}${ranks ? `, ${rankText(row)}` : ""}`;
-  const summary = empty ? `${name}. ${emptyLabel}.` : `${name}, ${startLabel} to ${endLabel}. ${byEnd.map((r) => `${r.s.name} ${fmt(at(r.s, 0))} to ${fmt(at(r.s, 1))}`).join(", ")}.`;
+  const summary = empty ? `${name}. ${words.empty}.` : `${chartText(words.range, { name, from: startLabel, to: endLabel })} ${byEnd.map((r) => `${r.s.name} ${fmt(at(r.s, 0))} to ${fmt(at(r.s, 1))}`).join(", ")}.`;
 
   // The tooltip sits over the middle of the line in focus, above it when there is room, and stays inside the chart.
   const tipRef = useRef<HTMLDivElement>(null);
@@ -316,7 +339,7 @@ export function SlopeChart({
         }}
       >
         {empty ? (
-          <p className="grid min-h-40 place-items-center text-label text-ink-muted">{emptyLabel}</p>
+          <p className="grid min-h-40 place-items-center text-label text-ink-muted">{words.empty}</p>
         ) : (
           <>
             <div aria-hidden className="relative h-7">
@@ -378,7 +401,7 @@ export function SlopeChart({
                 })}
               </svg>
 
-              <div role="list" aria-label={`${name}, in ${endLabel} order`} className="absolute inset-0">
+              <div role="list" aria-label={chartText(words.order, { name, end: endLabel })} className="absolute inset-0">
                 {byEnd.map((row, k) => {
                   const on = activeRow?.key === row.key;
                   const dim = activeRow !== null && !on;
@@ -476,11 +499,11 @@ export function SlopeChart({
             <caption>{name}</caption>
             <thead>
               <tr>
-                <th scope="col">Item</th>
+                <th scope="col">{words.itemColumn}</th>
                 <th scope="col">{startLabel}</th>
                 <th scope="col">{endLabel}</th>
-                <th scope="col">Change</th>
-                {ranks && <th scope="col">Rank</th>}
+                <th scope="col">{words.changeColumn}</th>
+                {ranks && <th scope="col">{words.rankColumn}</th>}
               </tr>
             </thead>
             <tbody>

@@ -12,7 +12,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
-import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 
@@ -24,6 +24,28 @@ export interface BrushChartSeries {
   /** Any CSS color, e.g. "var(--kiln-viz-2)". Defaults to Kiln's data colours, viz-1 to viz-5, in order. */
   color?: string;
 }
+
+/** Every word Brush chart writes or reads out. `{name}`, `{from}` and the rest are filled in. */
+export const brushChartLabels = {
+  /** The chart's name when it has no `title` or `label`. */
+  chart: "Brush chart",
+  /** Shown in place of the chart with fewer than two points. */
+  empty: "No data yet",
+  /** The window, e.g. "Mar 3 to Mar 17". */
+  window: "{from} to {to}",
+  /** Opens the summary read by screen readers. */
+  range: "{name}, {from} to {to}. Showing {window}:",
+  /** One series in the summary. */
+  series: "{series} from {first} to {last}, highest {high} on {highAt}",
+  /** Names the window's handles and the window itself. */
+  start: "{name}: range start",
+  end: "{name}: range end",
+  span: "{name}: range",
+  /** Heads the categories in the data table. */
+  category: "Period",
+};
+
+export type BrushChartLabels = typeof brushChartLabels;
 
 export interface BrushChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** One label per point, oldest first, e.g. a day each: ["Jun 1", "Jun 2", …]. */
@@ -58,10 +80,10 @@ export interface BrushChartProps extends Omit<ComponentProps<"div">, "children" 
   legend?: boolean;
   /** Gridline intervals on the value axis, e.g. 3 (default 4). */
   ticks?: number;
-  /** Locale for the default number formats, e.g. "de-DE" (default "en-US"). */
+  /** Locale for numbers, e.g. "de-DE" (default "en-US"). On a right-to-left page the heading, legend and tooltip follow the page; the plot and its window keep time running left to right. */
   locale?: string;
-  /** Shown in place of the chart with fewer than two points (default "No data yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ empty: "Not enough readings yet" }`. */
+  labels?: Partial<BrushChartLabels>;
 }
 
 // Kiln's data colours in a fixed order: the signal colour, then four muted hues (--kiln-viz-1 to --kiln-viz-5).
@@ -149,7 +171,7 @@ export function BrushChart({
   legend,
   ticks = 4,
   locale = "en-US",
-  emptyLabel = "No data yet",
+  labels,
   className = "",
   ...rest
 }: BrushChartProps) {
@@ -159,7 +181,8 @@ export function BrushChart({
   const inView = useInView(boxRef, { once: true, amount: 0.3 });
   const fmt = useMemo(() => format ?? ((v: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(v)), [format, locale]);
   const fmtAxis = useMemo(() => formatAxis ?? ((v: number) => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(v)), [formatAxis, locale]);
-  const name = label ?? title ?? "Brush chart";
+  const text = { ...brushChartLabels, ...labels };
+  const name = label ?? title ?? text.chart;
   const n = categories.length;
   const last = n - 1;
   const empty = n < 2 || series.length === 0;
@@ -356,16 +379,18 @@ export function BrushChart({
     tipLeft = ax + GAP + tipW <= width ? ax + GAP : ax - GAP - tipW >= 0 ? ax - GAP - tipW : clamp(ax - tipW / 2, 0, Math.max(0, width - tipW));
   }
 
-  const windowText = empty ? "" : `${categoryLabel(categories[start], start)} to ${categoryLabel(categories[end], end)}`;
+  const windowText = empty ? "" : chartText(text.window, { from: categoryLabel(categories[start], start), to: categoryLabel(categories[end], end) });
   const highOf = (k: number) => {
     let best = start;
     for (let i = start; i <= end; i++) if (value(k, i) > value(k, best)) best = i;
     return best;
   };
   const summary = empty
-    ? `${name}. ${emptyLabel}.`
-    : `${name}, ${categories[0]} to ${categories[last]}. Showing ${windowText}: ${series
-        .map((s, k) => `${s.name} from ${fmt(value(k, start))} to ${fmt(value(k, end))}, highest ${fmt(value(k, highOf(k)))} on ${categoryLabel(categories[highOf(k)], highOf(k))}`)
+    ? `${name}. ${text.empty}.`
+    : `${chartText(text.range, { name, from: categoryLabel(categories[0], 0), to: categoryLabel(categories[last], last), window: windowText })} ${series
+        .map((s, k) =>
+          chartText(text.series, { series: s.name, first: fmt(value(k, start)), last: fmt(value(k, end)), high: fmt(value(k, highOf(k))), highAt: categoryLabel(categories[highOf(k)], highOf(k)) }),
+        )
         .join("; ")}.`;
   const readout = (i: number) => `${categoryLabel(categories[i], i)}: ${series.map((s, k) => `${series.length > 1 ? `${s.name} ` : ""}${fmt(value(k, i))}`).join(", ")}`;
 
@@ -451,7 +476,7 @@ export function BrushChart({
           </svg>
 
           {empty ? (
-            <p className="pointer-events-none absolute inset-0 grid place-items-center text-label text-ink-muted">{emptyLabel}</p>
+            <p className="pointer-events-none absolute inset-0 grid place-items-center text-label text-ink-muted">{text.empty}</p>
           ) : (
             <div role="list" aria-label={`${name}, ${windowText}`} className="absolute top-0 bottom-0" style={{ left: X0, width: plotW }}>
               {Array.from({ length: span + 1 }, (_, o) => {
@@ -566,7 +591,7 @@ export function BrushChart({
             <div
               role="slider"
               tabIndex={0}
-              aria-label={`${name}: range start`}
+              aria-label={chartText(text.start, { name })}
               aria-orientation="horizontal"
               aria-valuemin={0}
               aria-valuemax={end - least}
@@ -581,7 +606,7 @@ export function BrushChart({
             <div
               role="slider"
               tabIndex={0}
-              aria-label={`${name}: range`}
+              aria-label={chartText(text.span, { name })}
               aria-orientation="horizontal"
               aria-valuemin={0}
               aria-valuemax={last - span}
@@ -594,7 +619,7 @@ export function BrushChart({
             <div
               role="slider"
               tabIndex={0}
-              aria-label={`${name}: range end`}
+              aria-label={chartText(text.end, { name })}
               aria-orientation="horizontal"
               aria-valuemin={start + least}
               aria-valuemax={last}
@@ -616,7 +641,7 @@ export function BrushChart({
             <caption>{`${name}, ${windowText}`}</caption>
             <thead>
               <tr>
-                <th scope="col">Period</th>
+                <th scope="col">{text.category}</th>
                 {series.map((s, k) => (
                   <th key={keys[k]} scope="col">
                     {s.name}

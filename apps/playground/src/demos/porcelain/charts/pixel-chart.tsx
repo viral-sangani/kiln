@@ -13,7 +13,7 @@ const ORDERS: PixelChartSeries[] = [
 export default function PixelChartExample() {
   return (
     <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
-      <PixelChart title="Orders this week" description="Online and in the shop, December 7 to 13" categories={WEEKDAYS} series={ORDERS} format={(v) => `${v} orders`} categoryName="Day" />
+      <PixelChart title="Orders this week" description="Online and in the shop, December 7 to 13" categories={WEEKDAYS} series={ORDERS} format={(v) => `${v} orders`} labels={{ category: "Day" }} />
     </div>
   );
 }

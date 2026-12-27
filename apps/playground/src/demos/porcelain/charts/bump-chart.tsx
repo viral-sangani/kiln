@@ -20,9 +20,9 @@ export default function BumpChartExample() {
       <BumpChart
         title="Most-used features"
         description="Ranked by weekly active users each month, July to December 2026"
-        periods={FEATURE_MONTHS}
+        categories={FEATURE_MONTHS}
         series={FEATURE_RANKS}
-        periodLabel={(month) => `${month} 2026`}
+        categoryLabel={(month) => `${month} 2026`}
       />
     </div>
   );

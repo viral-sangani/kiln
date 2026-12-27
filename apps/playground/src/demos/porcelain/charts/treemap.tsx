@@ -46,7 +46,7 @@ const REVENUE_BY_REGION: TreemapItem[] = [
 export default function TreemapExample() {
   return (
     <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
-      <Treemap title="Revenue by region" description="Fiscal year 2026" rootLabel="All regions" items={REVENUE_BY_REGION} format={(v) => usdShort.format(v)} height={300} />
+      <Treemap title="Revenue by region" description="Fiscal year 2026" labels={{ root: "All regions" }} items={REVENUE_BY_REGION} format={(v) => usdShort.format(v)} height={300} />
     </div>
   );
 }

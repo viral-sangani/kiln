@@ -9,7 +9,7 @@ export default function CompareBarsExample() {
   return (
     <CompareBars
       title="Card spending"
-      labels={WEEKDAYS}
+      categories={WEEKDAYS}
       compare
       describe={({ count, length, complete }) => (complete ? `spent · ${length} days` : `spent so far · ${count} of ${length} days`)}
       periods={[

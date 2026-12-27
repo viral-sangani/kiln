@@ -16,7 +16,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { Box, Grid3x3 } from "lucide-react";
-import { useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { CHART_DAY, chartClamp, chartEase, chartLerp, contributionIso, contributionModel, useChartMorph } from "../../../../core/charts-cards.js";
@@ -32,6 +32,46 @@ export interface ContributionChartDay {
 
 /** Flat week-by-weekday calendar, or the same days risen into isometric bars. */
 export type ContributionChartView = "calendar" | "3d";
+
+/** Every word Contribution chart writes or reads out. `{units}` is `unit.other`; `{count}` and the rest are filled in. */
+export const contributionChartLabels = {
+  /** Shown instead of the board when there are no days. */
+  empty: "No activity yet",
+  /** A count of days: one, then several. */
+  day: "day",
+  days: "days",
+  /** The stats' titles. */
+  active: "Active days",
+  busiest: "Busiest day",
+  longest: "Longest streak",
+  current: "Current streak",
+  /** Under the active days. */
+  of: "of {count}",
+  /** Under a stat with nothing to show yet. */
+  noneYet: "None yet",
+  noneToday: "None today",
+  /** One day as screen readers hear it; `{count}` is "No" for a quiet day. */
+  dayText: "{count} {unit} on {date}",
+  none: "No",
+  /** The summary read by screen readers. */
+  summary: "{heading}, on {active} of {length} days. Busiest day {date}, {count}. Longest streak {longest}; current streak {current}.",
+  /** The view switch and its options. */
+  view: "View",
+  calendar: "Calendar",
+  threeD: "3D",
+  /** Names the board; `{view}` is `calendarView` or `threeD`. */
+  board: "{name}, {view} view",
+  calendarView: "calendar",
+  /** What screen readers call the board. */
+  role: "contribution chart",
+  /** The ends of the colour key. */
+  less: "Less",
+  more: "More",
+  /** Read once the board has focus. */
+  hint: "Darker means more {units}. Arrow keys move by day and week, Home and End go to the first and last day.",
+};
+
+export type ContributionChartLabels = typeof contributionChartLabels;
 
 export interface ContributionChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** One entry per day; days missing inside the range count as zero, and repeated days add up. */
@@ -64,9 +104,9 @@ export interface ContributionChartProps extends Omit<ComponentProps<"div">, "chi
   label?: string;
   /** Shows the active days, busiest day and streaks above the board (default true). */
   stats?: boolean;
-  /** Shown instead of the board when there are no days (default "No activity yet"). */
-  emptyLabel?: string;
-  /** Locale for month, weekday and number names, e.g. "de-DE" (default "en-US"). */
+  /** Replaces any of the words the chart writes, e.g. `{ active: "Days with rain" }`. */
+  labels?: Partial<ContributionChartLabels>;
+  /** Locale for month, weekday and number names, e.g. "de-DE" (default "en-US"). Weeks keep running left to right on a right-to-left page. */
   locale?: string;
 }
 
@@ -122,7 +162,7 @@ export function ContributionChart({
   period = "in the last year",
   label,
   stats = true,
-  emptyLabel = "No activity yet",
+  labels,
   locale = "en-US",
   className = "",
   ...rest
@@ -153,7 +193,10 @@ export function ContributionChart({
       number: { format: (n: number) => sameSpaces(number.format(n)) },
     };
   }, [locale]);
-  const noun = (n: number) => (n === 1 ? unit.one : unit.other);
+  const text = { ...contributionChartLabels, ...labels };
+  const plural = useMemo(() => new Intl.PluralRules(locale), [locale]);
+  const noun = (n: number) => (plural.select(n) === "one" ? unit.one : unit.other);
+  const dayWord = (n: number) => (plural.select(n) === "one" ? text.day : text.days);
   const length = model?.counts.length ?? 0;
   const lead = model?.lead ?? 0;
   const cols = model?.weeks ?? 1;
@@ -198,7 +241,7 @@ export function ContributionChart({
         {title && <p className="truncate text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>}
         {description && <p className="-mt-3.5 text-label leading-5 text-ink-muted">{description}</p>}
         <p role="status" className="grid min-h-32 place-items-center rounded-nested bg-inset px-4 text-label leading-5 text-ink-muted">
-          {emptyLabel}
+          {text.empty}
         </p>
       </div>
     );
@@ -211,13 +254,22 @@ export function ContributionChart({
   const range = (from: number, to: number) => (from === to ? formats.day.format(dateOf(from)) : formatRangeWith(formats.day.raw, dateOf(from), dateOf(to)));
   const activeDays = model.counts.filter((c) => c > 0).length;
   const statItems = [
-    { label: "Active days", value: formats.number.format(activeDays), unit: activeDays === 1 ? "day" : "days", detail: `of ${formats.number.format(length)}` },
-    { label: "Busiest day", value: formats.number.format(model.counts[model.busiest]), unit: noun(model.counts[model.busiest]), detail: model.counts[model.busiest] ? formats.day.format(dateOf(model.busiest)) : "None yet" },
-    { label: "Longest streak", value: formats.number.format(model.longest.length), unit: model.longest.length === 1 ? "day" : "days", detail: model.longest.length ? range(model.longest.from, model.longest.to) : "None yet" },
-    { label: "Current streak", value: formats.number.format(model.current.length), unit: model.current.length === 1 ? "day" : "days", detail: model.current.length ? range(model.current.from, model.current.to) : "None today" },
+    { label: text.active, value: formats.number.format(activeDays), unit: dayWord(activeDays), detail: chartText(text.of, { count: formats.number.format(length) }) },
+    { label: text.busiest, value: formats.number.format(model.counts[model.busiest]), unit: noun(model.counts[model.busiest]), detail: model.counts[model.busiest] ? formats.day.format(dateOf(model.busiest)) : text.noneYet },
+    { label: text.longest, value: formats.number.format(model.longest.length), unit: dayWord(model.longest.length), detail: model.longest.length ? range(model.longest.from, model.longest.to) : text.noneYet },
+    { label: text.current, value: formats.number.format(model.current.length), unit: dayWord(model.current.length), detail: model.current.length ? range(model.current.from, model.current.to) : text.noneToday },
   ];
-  const dayText = (i: number) => `${model.counts[i] ? formats.number.format(model.counts[i]) : "No"} ${noun(model.counts[i])} on ${formats.long.format(dateOf(i))}`;
-  const summary = `${heading}, on ${formats.number.format(activeDays)} of ${formats.number.format(length)} days. Busiest day ${formats.long.format(dateOf(model.busiest))}, ${formats.number.format(model.counts[model.busiest])}. Longest streak ${model.longest.length} ${model.longest.length === 1 ? "day" : "days"}; current streak ${model.current.length}.`;
+  const dayText = (i: number) =>
+    chartText(text.dayText, { count: model.counts[i] ? formats.number.format(model.counts[i]) : text.none, unit: noun(model.counts[i]), date: formats.long.format(dateOf(i)) });
+  const summary = chartText(text.summary, {
+    heading,
+    active: formats.number.format(activeDays),
+    length: formats.number.format(length),
+    date: formats.long.format(dateOf(model.busiest)),
+    count: formats.number.format(model.counts[model.busiest]),
+    longest: `${formats.number.format(model.longest.length)} ${dayWord(model.longest.length)}`,
+    current: `${formats.number.format(model.current.length)} ${dayWord(model.current.length)}`,
+  });
 
   const prisms = model.counts
     .map((count, i) => {
@@ -267,11 +319,11 @@ export function ContributionChart({
         </div>
         {views.length > 1 && (
           <SegmentedControl
-            aria-label="View"
+            aria-label={text.view}
             size="sm"
             options={[
-              { value: "calendar", label: "Calendar", icon: <Grid3x3 /> },
-              { value: "3d", label: "3D", icon: <Box /> },
+              { value: "calendar", label: text.calendar, icon: <Grid3x3 /> },
+              { value: "3d", label: text.threeD, icon: <Box /> },
             ].filter((o) => views.includes(o.value as ContributionChartView))}
             value={view}
             onValueChange={(v) => setView(v as ContributionChartView)}
@@ -301,8 +353,8 @@ export function ContributionChart({
           ref={stageRef}
           tabIndex={0}
           role="group"
-          aria-roledescription="contribution chart"
-          aria-label={`${name}, ${view === "3d" ? "3D" : "calendar"} view`}
+          aria-roledescription={text.role}
+          aria-label={chartText(text.board, { name, view: view === "3d" ? text.threeD : text.calendarView })}
           aria-describedby={`${uid}-summary ${uid}-hint`}
           onKeyDown={onKey}
           onBlur={() => setActive(null)}
@@ -370,18 +422,18 @@ export function ContributionChart({
 
       <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2 text-caption leading-4 text-ink-muted">
         <div aria-hidden className="flex items-center gap-1.5">
-          <span>Less</span>
+          <span>{text.less}</span>
           {LEVELS.map((color, level) => (
             <span key={level} className="size-2.5 rounded-micro" style={{ background: color }} />
           ))}
-          <span>More</span>
+          <span>{text.more}</span>
         </div>
       </div>
       <p id={`${uid}-summary`} className="sr-only">
         {summary}
       </p>
       <p id={`${uid}-hint`} className="sr-only">
-        Darker means more {unit.other}. Arrow keys move by day and week, Home and End go to the first and last day.
+        {chartText(text.hint, { units: unit.other })}
       </p>
       <p aria-live="polite" className="sr-only">
         {active !== null ? dayText(active) : ""}

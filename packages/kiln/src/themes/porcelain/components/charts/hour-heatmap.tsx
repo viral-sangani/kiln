@@ -17,7 +17,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Table2 } from "lucide-react";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { formatRangeWith, sameSpaces } from "../../../../core/dates.js";
-import { useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { CHART_DAY, chartClamp, chartUtcTime, hourHeatmapData, hourHeatmapMatrix, hourHeatmapRanges, type HourHeatmapCell, type HourHeatmapPeriod } from "../../../../core/charts-cards.js";
@@ -33,6 +33,45 @@ export interface HourHeatmapPoint {
   /** How much happened then, e.g. 312 visits. Points in the same hour (or slot) add up. */
   value: number;
 }
+
+/** Every word Hour heatmap writes or reads out. `{units}` is `unit.other`; `{name}` and the rest are filled in. */
+export const hourHeatmapLabels = {
+  /** The grid's name when it has no `title` or `label`. */
+  chart: "Hour heatmap",
+  /** Shown instead of the grid when there are no points. */
+  empty: "No activity yet",
+  /** A cell without a value. */
+  missing: "No data",
+  /** The period switch and its options. */
+  period: "Period",
+  day: "Day",
+  week: "Week",
+  twoWeeks: "2 weeks",
+  month: "Month",
+  year: "Year",
+  /** Names the range picker. */
+  range: "Range",
+  /** The button that shows the numbers as a table, and the table's name. */
+  table: "Table",
+  tableName: "{name}, table",
+  /** Ends the table's caption when some values are forecast. */
+  forecastNote: "Values in italics are forecast.",
+  /** What the row headers are. */
+  hour: "Hour",
+  weekOf: "Week of",
+  weekday: "Weekday",
+  /** A forecast cell, and the forecast key. */
+  forecast: "forecast",
+  forecastKey: "Forecast",
+  /** The ends of the colour key. */
+  less: "Less",
+  more: "More",
+  /** Read once the grid has focus; `{forecast}` is `forecastAfter` when some cells are forecast. */
+  hint: "Darker cells mean more {units}.{forecast} Use the arrow keys to move between cells.",
+  forecastAfter: " Grey cells are forecast, after {date}, {time}.",
+};
+
+export type HourHeatmapLabels = typeof hourHeatmapLabels;
 
 export interface HourHeatmapProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** Hourly (or finer) values. Finer points unlock the day view, split into ten-minute slots. */
@@ -71,18 +110,13 @@ export interface HourHeatmapProps extends Omit<ComponentProps<"div">, "children"
   description?: string;
   /** Names the grid for screen readers, e.g. "Visits by hour". Defaults to the title. */
   label?: string;
-  /** Shown instead of the grid when there are no points (default "No activity yet"). */
-  emptyLabel?: string;
-  /** Locale for dates, hours and numbers, e.g. "en-GB" (default "en-US"). */
+  /** Replaces any of the words the grid writes, e.g. `{ empty: "No trains yet" }`. */
+  labels?: Partial<HourHeatmapLabels>;
+  /** Locale for dates, hours and numbers, e.g. "en-GB" (default "en-US"). Hours keep running left to right on a right-to-left page. */
   locale?: string;
 }
 
-const PERIODS: { value: HourHeatmapPeriod; label: string }[] = [
-  { value: "day", label: "Day" },
-  { value: "week", label: "Week" },
-  { value: "month", label: "Month" },
-  { value: "year", label: "Year" },
-];
+const PERIODS: HourHeatmapPeriod[] = ["day", "week", "month", "year"];
 const LABELS = "3.25rem";
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-1 focus-visible:ring-offset-panel";
 /** Sequential: one hue from near the panel to full signal. The forecast reads in grey on the same scale. */
@@ -112,7 +146,7 @@ export function HourHeatmap({
   title,
   description,
   label,
-  emptyLabel = "No activity yet",
+  labels,
   locale = "en-US",
   className = "",
   ref: forwarded,
@@ -122,12 +156,14 @@ export function HourHeatmap({
   const reduce = useReduceMotion();
   const data = useMemo(() => hourHeatmapData(points, slotMinutes), [points, slotMinutes]);
   const now = nowProp ? chartUtcTime(nowProp) : NaN;
-  const periods = (periodsProp ?? PERIODS.map((p) => p.value)).filter((p) => p !== "day" || data.subHour || periodsProp?.includes("day"));
+  const periods = (periodsProp ?? PERIODS).filter((p) => p !== "day" || data.subHour || periodsProp?.includes("day"));
   const [rawPeriod, setPeriod] = useControllableState<HourHeatmapPeriod>(periodProp, defaultPeriod, onPeriodChange);
   const period = periods.includes(rawPeriod) ? rawPeriod : (periods[0] ?? "week");
   const [table, setTable] = useControllableState<boolean>(tableProp, defaultTable, onTableChange);
   const fmt = format ?? ((v: number) => v.toLocaleString(locale));
-  const noun = (v: number) => (v === 1 ? unit.one : unit.other);
+  const text = { ...hourHeatmapLabels, ...labels };
+  const plural = useMemo(() => new Intl.PluralRules(locale), [locale]);
+  const noun = (v: number) => (plural.select(v) === "one" ? unit.one : unit.other);
 
   // Each period keeps the range it was left on; at first, the range holding `now`, or else the latest one.
   const ranges = useMemo(() => hourHeatmapRanges(data, period, weekStartsOn, weekDays), [data, period, weekStartsOn, weekDays]);
@@ -208,7 +244,7 @@ export function HourHeatmap({
       <div ref={rootRef} className={`flex w-full min-w-0 flex-col gap-4 ${className}`} {...rest}>
         {title && <p className="truncate text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>}
         <p role="status" className="grid min-h-32 place-items-center rounded-nested bg-inset px-4 text-label leading-5 text-ink-muted">
-          {emptyLabel}
+          {text.empty}
         </p>
       </div>
     );
@@ -238,9 +274,9 @@ export function HourHeatmap({
   };
   const cellName = (cell: HourHeatmapCell) =>
     m.rowKind === "hour" ? `${f.dayLong.format(cell.start)}, ${m.colKind === "slot" ? f.time.format(cell.start) : f.hour.format(cell.start)}` : f.dayYear.format(cell.start);
-  const cellValue = (cell: HourHeatmapCell) => (cell.value === null ? "no data" : `${fmt(cell.value)} ${noun(cell.value)}`);
+  const cellValue = (cell: HourHeatmapCell) => (cell.value === null ? text.missing : `${fmt(cell.value)} ${noun(cell.value)}`);
   const anyForecast = m.cells.some((row) => row.some((c) => c.forecast));
-  const name = label ?? title ?? "Hour heatmap";
+  const name = label ?? title ?? text.chart;
   const heading = `${name}, ${rangeLabel(start)}`;
   const year = period === "year";
   const rowHeight = `clamp(${m.minRow}px, calc(((100cqw - ${LABELS}) / ${colsN} - 3px) / ${m.ratio}), ${m.maxRow}px)`;
@@ -309,16 +345,16 @@ export function HourHeatmap({
       <div className="flex flex-wrap items-center gap-2">
         {periods.length > 1 && (
           <SegmentedControl
-            aria-label="Period"
+            aria-label={text.period}
             size="sm"
-            options={PERIODS.filter((p) => periods.includes(p.value)).map((p) => (p.value === "week" && weekDays === 14 ? { ...p, label: "2 weeks" } : p))}
+            options={PERIODS.filter((p) => periods.includes(p)).map((p) => ({ value: p, label: p === "week" && weekDays === 14 ? text.twoWeeks : text[p] }))}
             value={period}
             onValueChange={(v) => setPeriod(v as HourHeatmapPeriod)}
           />
         )}
         {ranges.length > 1 && (
           <Select
-            aria-label="Range"
+            aria-label={text.range}
             size="sm"
             options={ranges.map((r) => ({ value: String(r), label: rangeLabel(r) }))}
             value={String(start)}
@@ -327,24 +363,24 @@ export function HourHeatmap({
           />
         )}
         <Button variant={table ? "primary" : "secondary"} size="sm" aria-pressed={table} leadingIcon={<Table2 />} onClick={() => setTable(!table)} className="ms-auto">
-          Table
+          {text.table}
         </Button>
       </div>
 
       {table ? (
-        <div tabIndex={0} role="region" aria-label={`${heading}, table`} className={`max-h-[420px] overflow-auto rounded-nested shadow-control ${ring}`}>
+        <div tabIndex={0} role="region" aria-label={chartText(text.tableName, { name: heading })} className={`max-h-[420px] overflow-auto rounded-nested shadow-control ${ring}`}>
           <table className="w-full text-caption leading-4">
             <caption className="sr-only">
               {heading}
-              {anyForecast ? ". Values in italics are forecast." : ""}
+              {anyForecast ? `. ${text.forecastNote}` : ""}
             </caption>
             <thead className="sticky top-0 bg-panel">
               <tr className="border-b border-line text-ink-muted">
-                <th scope="col" className="px-3 py-2 text-left font-medium">
-                  <span className="sr-only">{m.rowKind === "hour" ? "Hour" : m.rowKind === "week" ? "Week of" : "Weekday"}</span>
+                <th scope="col" className="px-3 py-2 text-start font-medium">
+                  <span className="sr-only">{m.rowKind === "hour" ? text.hour : m.rowKind === "week" ? text.weekOf : text.weekday}</span>
                 </th>
                 {m.cols.map((_, c) => (
-                  <th key={c} scope="col" className="whitespace-nowrap px-2 py-2 text-right font-medium">
+                  <th key={c} scope="col" className="whitespace-nowrap px-2 py-2 text-end font-medium">
                     {colLabel(c).full || <span aria-hidden>·</span>}
                   </th>
                 ))}
@@ -353,11 +389,11 @@ export function HourHeatmap({
             <tbody className="divide-y divide-line tabular-nums">
               {m.rows.map((_, r) => (
                 <tr key={r}>
-                  <th scope="row" className="whitespace-nowrap px-3 py-1.5 text-left font-medium text-ink">
+                  <th scope="row" className="whitespace-nowrap px-3 py-1.5 text-start font-medium text-ink">
                     {rowLabel(r)}
                   </th>
                   {m.cells[r].map((cell, c) => (
-                    <td key={c} className={`px-2 py-1.5 text-right ${cell.forecast ? "italic text-ink-muted" : "text-ink"}`}>
+                    <td key={c} className={`px-2 py-1.5 text-end ${cell.forecast ? "italic text-ink-muted" : "text-ink"}`}>
                       {Number.isFinite(cell.start) && cell.value !== null ? fmt(cell.value) : ""}
                     </td>
                   ))}
@@ -371,6 +407,7 @@ export function HourHeatmap({
           <div
             ref={gridRef}
             role="grid"
+            dir="ltr"
             aria-label={heading}
             aria-readonly="true"
             aria-describedby={`${uid}-note`}
@@ -385,20 +422,20 @@ export function HourHeatmap({
             <div role="row" className="grid" style={template}>
               {/* The corner keeps its grid column; only its text is hidden. */}
               <span role="columnheader">
-                <span className="sr-only">{m.rowKind === "hour" ? "Hour" : m.rowKind === "week" ? "Week of" : "Weekday"}</span>
+                <span className="sr-only">{m.rowKind === "hour" ? text.hour : m.rowKind === "week" ? text.weekOf : text.weekday}</span>
               </span>
               {m.cols.map((_, c) => {
-                const text = colLabel(c);
+                const col = colLabel(c);
                 return (
                   // Short labels may spill into the gap beside them rather than cut "10" to "1…".
                   <span key={c} role="columnheader" className={`min-w-0 whitespace-nowrap pb-0.5 text-caption leading-4 text-ink-muted ${year ? "overflow-visible text-start" : "flex justify-center overflow-visible"}`}>
-                    {text.full === text.short ? (
-                      text.full
+                    {col.full === col.short ? (
+                      col.full
                     ) : (
                       // Weekday names join the dates once each column has room for them.
                       <>
-                        <span className={colsN > 7 ? "hidden @3xl:inline" : "hidden @xl:inline"}>{text.full}</span>
-                        <span className={colsN > 7 ? "@3xl:hidden" : "@xl:hidden"}>{text.short}</span>
+                        <span className={colsN > 7 ? "hidden @3xl:inline" : "hidden @xl:inline"}>{col.full}</span>
+                        <span className={colsN > 7 ? "@3xl:hidden" : "@xl:hidden"}>{col.short}</span>
                       </>
                     )}
                   </span>
@@ -419,7 +456,7 @@ export function HourHeatmap({
                       role="gridcell"
                       data-cell={`${r}-${c}`}
                       tabIndex={stop[0] === r && stop[1] === c ? 0 : -1}
-                      aria-label={`${cellName(cell)}: ${cellValue(cell)}${cell.forecast ? ", forecast" : ""}`}
+                      aria-label={`${cellName(cell)}: ${cellValue(cell)}${cell.forecast ? `, ${text.forecast}` : ""}`}
                       className={`block min-w-0 cursor-default transition-shadow duration-100 ${year ? "rounded-micro" : "rounded-mini"} ${on ? "outline outline-2 outline-offset-1 outline-ink" : ""} ${ring}`}
                       style={{ background: fillFor(cell, m.max) }}
                     />
@@ -433,15 +470,15 @@ export function HourHeatmap({
 
       <div aria-hidden className="flex flex-wrap items-center justify-end gap-x-5 gap-y-2 text-caption leading-4 text-ink-muted">
         <span className="flex items-center gap-1.5">
-          Less
+          {text.less}
           {RAMP.map((t) => (
             <span key={t} className="size-2.5 rounded-micro" style={{ background: fillFor({ start: 0, value: t * 100, forecast: false }, 100) }} />
           ))}
-          More
+          {text.more}
         </span>
         {anyForecast && (
           <span className="flex items-center gap-1.5">
-            Forecast
+            {text.forecastKey}
             {RAMP.slice(1, 4).map((t) => (
               <span key={t} className="size-2.5 rounded-micro" style={{ background: fillFor({ start: 0, value: t * 100, forecast: true }, 100) }} />
             ))}
@@ -449,7 +486,10 @@ export function HourHeatmap({
         )}
       </div>
       <p id={`${uid}-note`} className="sr-only">
-        Darker cells mean more {unit.other}.{anyForecast && Number.isFinite(now) ? ` Grey cells are forecast, after ${f.dayLong.format(now)}, ${f.time.format(now)}.` : ""} Use the arrow keys to move between cells.
+        {chartText(text.hint, {
+          units: unit.other,
+          forecast: anyForecast && Number.isFinite(now) ? chartText(text.forecastAfter, { date: f.dayLong.format(now), time: f.time.format(now) }) : "",
+        })}
       </p>
 
       <AnimatePresence>
@@ -465,8 +505,8 @@ export function HourHeatmap({
             style={{ left: chartClamp(tip.x, 90, Math.max(90, boxWidth - 90)), top: tip.y - 6 }}
           >
             <p className="text-label font-medium leading-5 tabular-nums text-on-contrast">
-              {tipCell.value === null ? "No data" : `${fmt(tipCell.value)} ${noun(tipCell.value)}`}
-              {tipCell.forecast ? " · forecast" : ""}
+              {tipCell.value === null ? text.missing : `${fmt(tipCell.value)} ${noun(tipCell.value)}`}
+              {tipCell.forecast ? ` · ${text.forecast}` : ""}
             </p>
             <p className="text-caption leading-4 text-[color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparent)]">{cellName(tipCell)}</p>
           </motion.div>

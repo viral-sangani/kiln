@@ -27,7 +27,7 @@ export default function SparklineExample() {
             <SparklineChart
               label={`${row.name}, last 14 days`}
               values={[...row.values]}
-              labels={LAST_14_DAYS}
+              categories={LAST_14_DAYS}
               variant={row.variant}
               tone={row.tone}
               format={row.format}

@@ -3,7 +3,7 @@
  * Ported from Panelo UI (https://github.com/raycanvas-ai/paneloui), components/panelo/blocks/charts/sales-chart.tsx and
  * sales-data.ts @ e619cf0.
  * Copyright (c) 2026 Raycanvas. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
- * Changed for Kiln: tokens and utilities; Line chart's API (categories and series, format, formatAxis, groupLabel,
+ * Changed for Kiln: tokens and utilities; Line chart's API (categories and series, format, formatAxis, categoryLabel,
  * ticks, legend, an active point you can control); any number of stacked series in Kiln's data colours; columns per
  * group fitted to the width, so a phone keeps every month without scrolling sideways; the middle column of each group
  * reaches its value, and the marker sits on the stack's top (it sat on one series); squares drawn as patterns rather
@@ -15,7 +15,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -29,6 +29,34 @@ export interface PixelChartSeries {
   /** Any CSS color. Defaults to Kiln's data colours, viz-1 to viz-5, in order. */
   color?: string;
 }
+
+/** Every word Pixel chart shows or reads out. `{name}`, `{from}` and the rest are filled in. */
+export const pixelChartLabels = {
+  /** The chart's name when it has no `title` or `label`. */
+  chart: "Pixel chart",
+  /** Shown in the plot when there is nothing to draw. */
+  empty: "No data yet",
+  /** In place of a value that is missing. */
+  missing: "No data",
+  /** The stack's sum in the tooltip, the table and what screen readers hear. */
+  total: "Total",
+  /** Heads the categories in the data table read by screen readers, e.g. "Month". */
+  category: "Category",
+  /** Opens the summary read by screen readers. */
+  range: "{name}, {from} to {to}.",
+  /** After the range when series are stacked; `{series}` lists them, e.g. "Rain and Snow". */
+  stacked: "{series} stacked.",
+  /** The rest of the summary. */
+  extremes: "Highest {highAt}, {high}. Lowest {lowAt}, {low}.",
+  /** The rest of the summary when series are stacked. */
+  stackExtremes: "Highest total {highAt}, {high}. Lowest total {lowAt}, {low}.",
+  /** Names the guide, which screen readers announce as a slider. */
+  points: "{name}, column by column",
+  /** Read once the guide has focus. */
+  hint: "Use the arrow keys to read each column.",
+};
+
+export type PixelChartLabels = typeof pixelChartLabels;
 
 export interface PixelChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** The groups along the x axis, e.g. months. */
@@ -48,7 +76,7 @@ export interface PixelChartProps extends Omit<ComponentProps<"div">, "children" 
   /** Value-axis labels, e.g. "$20k". */
   formatAxis?: (value: number) => string;
   /** The tooltip heading for a category, e.g. "June 2026". Defaults to the category. */
-  groupLabel?: (category: string, index: number) => string;
+  categoryLabel?: (category: string, index: number) => string;
   /** Plot height in px (default 240). The width follows the container. */
   height?: number;
   /** Names the chart for screen readers, e.g. "Revenue by month, 2026". Defaults to the title. */
@@ -59,17 +87,15 @@ export interface PixelChartProps extends Omit<ComponentProps<"div">, "children" 
   description?: string;
   /** The series key above the plot. Default: shown when there is more than one series. */
   legend?: boolean;
-  /** Names the categories in the data table read by screen readers, e.g. "Month" (default "Category"). */
-  categoryName?: string;
-  /** Shown in the plot when there is nothing to draw (default "No data yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ empty: "No trains logged", category: "Month" }`. */
+  labels?: Partial<PixelChartLabels>;
   /** The highlighted category (index), or null. Hover and the arrow keys move it; it stays where the pointer left it. */
   active?: number | null;
   /** The category highlighted at first when uncontrolled, e.g. 5. */
   defaultActive?: number | null;
   /** Called as the guide moves, and with null after Escape; use it to drive a headline readout. */
   onActiveChange?: (index: number | null) => void;
-  /** Locale for the default number formats, e.g. "de-DE" (default "en-US"). */
+  /** Locale for numbers, e.g. "de-DE" (default "en-US"). On a right-to-left page the heading, legend and tooltip follow the page; the plot keeps time running left to right. */
   locale?: string;
 }
 
@@ -112,14 +138,13 @@ export function PixelChart({
   columns,
   format,
   formatAxis,
-  groupLabel = (c) => c,
+  categoryLabel = (c) => c,
   height = 240,
   label,
   title,
   description,
   legend,
-  categoryName = "Category",
-  emptyLabel = "No data yet",
+  labels,
   active: activeProp,
   defaultActive = null,
   onActiveChange,
@@ -135,7 +160,8 @@ export function PixelChart({
 
   const fmt = format ?? ((v: number) => v.toLocaleString(locale));
   const fmtAxis = formatAxis ?? ((v: number) => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(v));
-  const name = label ?? title ?? "Pixel chart";
+  const text = { ...pixelChartLabels, ...labels };
+  const name = label ?? title ?? text.chart;
   const n = categories.length;
   const last = n - 1;
   const colors = series.map((s, i) => s.color ?? PALETTE[i % PALETTE.length]);
@@ -188,16 +214,18 @@ export function PixelChart({
   const labelled = (i: number) => (last - i) % stride === 0;
 
   const groupText = (i: number) => {
-    const parts = series.map((s, j) => `${s.name} ${valueAt(j, i) === null ? "no data" : fmt(valueAt(j, i)!)}`);
-    if (series.length > 1) parts.push(`total ${fmt(stacks[i])}`);
-    return `${groupLabel(categories[i], i)}: ${parts.join(", ")}`;
+    const parts = series.map((s, j) => `${s.name} ${valueAt(j, i) === null ? text.missing : fmt(valueAt(j, i)!)}`);
+    if (series.length > 1) parts.push(`${text.total} ${fmt(stacks[i])}`);
+    return `${categoryLabel(categories[i], i)}: ${parts.join(", ")}`;
   };
   const summary = (() => {
-    if (empty) return `${name}: ${emptyLabel}.`;
+    if (empty) return `${name}: ${text.empty}.`;
     const hi = stacks.reduce((a, v, i) => (v > stacks[a] ? i : a), 0);
     const lo = stacks.reduce((a, v, i) => (v < stacks[a] ? i : a), 0);
-    const what = series.length > 1 ? "total " : "";
-    return `${name}, ${groupLabel(categories[0], 0)} to ${groupLabel(categories[last], last)}${series.length > 1 ? `, ${series.map((s) => s.name).join(" and ")} stacked` : ""}. Highest ${what}${groupLabel(categories[hi], hi)}, ${fmt(stacks[hi])}. Lowest ${what}${groupLabel(categories[lo], lo)}, ${fmt(stacks[lo])}.`;
+    const range = chartText(text.range, { name, from: categoryLabel(categories[0], 0), to: categoryLabel(categories[last], last) });
+    const values = { high: fmt(stacks[hi]), highAt: categoryLabel(categories[hi], hi), low: fmt(stacks[lo]), lowAt: categoryLabel(categories[lo], lo) };
+    const stack = series.length > 1 ? ` ${chartText(text.stacked, { series: new Intl.ListFormat(locale).format(series.map((s) => s.name)) })}` : "";
+    return `${range}${stack} ${chartText(series.length > 1 ? text.stackExtremes : text.extremes, values)}`;
   })();
 
   const indexAt = (e: PointerEvent<HTMLDivElement>) => {
@@ -313,7 +341,7 @@ export function PixelChart({
 
         {empty ? (
           <p className="absolute grid place-items-center text-label leading-5 text-ink-muted" style={{ left: AXIS, top: TOP, width: plotW, height }}>
-            {emptyLabel}
+            {text.empty}
           </p>
         ) : (
           <>
@@ -321,7 +349,7 @@ export function PixelChart({
             <div
               role="slider"
               tabIndex={0}
-              aria-label={`${name}, ${categoryName.toLowerCase()} by ${categoryName.toLowerCase()}`}
+              aria-label={chartText(text.points, { name })}
               aria-orientation="horizontal"
               aria-valuemin={1}
               aria-valuemax={n}
@@ -340,7 +368,7 @@ export function PixelChart({
               style={{ left: AXIS - 4, top: TOP - 4, width: plotW + 8, height: height + 8 }}
             />
             <span id={`${uid}-hint`} className="sr-only">
-              Use the arrow keys to read each {categoryName.toLowerCase()}.
+              {text.hint}
             </span>
           </>
         )}
@@ -357,7 +385,7 @@ export function PixelChart({
               transition={reduce ? { duration: 0 } : { opacity: { duration: 0.12 }, default: { duration: durations.slow, ease: easings.out } }}
               className="pointer-events-none absolute z-10 w-max max-w-[240px] min-w-[168px] rounded-control-sm bg-contrast p-3 shadow-floating"
             >
-              <p className={`text-caption font-medium leading-4 ${muted}`}>{groupLabel(categories[active], active)}</p>
+              <p className={`text-caption font-medium leading-4 ${muted}`}>{categoryLabel(categories[active], active)}</p>
               <div className="mt-2 flex flex-col gap-1.5">
                 {series.map((s, j) => {
                   const v = valueAt(j, active);
@@ -365,14 +393,14 @@ export function PixelChart({
                     <div key={keyAt(keys, j)} className="flex items-center gap-2 text-label leading-5">
                       <span aria-hidden className="size-2.5 shrink-0 rounded-micro" style={{ background: colors[j] }} />
                       <span className={`min-w-0 flex-1 truncate ${muted}`}>{s.name}</span>
-                      <span className={`pl-2 font-medium tabular-nums ${v === null ? muted : "text-on-contrast"}`}>{v === null ? "No data" : fmt(v)}</span>
+                      <span className={`ps-2 font-medium tabular-nums ${v === null ? muted : "text-on-contrast"}`}>{v === null ? text.missing : fmt(v)}</span>
                     </div>
                   );
                 })}
                 {series.length > 1 && (
                   <div className="mt-0.5 flex items-center gap-2 border-t border-[color-mix(in_srgb,var(--kiln-on-contrast)_16%,transparent)] pt-1.5 text-label leading-5">
-                    <span className={`min-w-0 flex-1 ${muted}`}>Total</span>
-                    <span className="pl-2 font-medium tabular-nums text-on-contrast">{fmt(stacks[active])}</span>
+                    <span className={`min-w-0 flex-1 ${muted}`}>{text.total}</span>
+                    <span className="ps-2 font-medium tabular-nums text-on-contrast">{fmt(stacks[active])}</span>
                   </div>
                 )}
               </div>
@@ -388,21 +416,21 @@ export function PixelChart({
             <caption>{name}</caption>
             <thead>
               <tr>
-                <th scope="col">{categoryName}</th>
+                <th scope="col">{text.category}</th>
                 {series.map((s, j) => (
                   <th key={keyAt(keys, j)} scope="col">
                     {s.name}
                   </th>
                 ))}
-                {series.length > 1 && <th scope="col">Total</th>}
+                {series.length > 1 && <th scope="col">{text.total}</th>}
               </tr>
             </thead>
             <tbody>
               {categories.map((c, i) => (
                 <tr key={keyAt(categories, i)}>
-                  <th scope="row">{groupLabel(c, i)}</th>
+                  <th scope="row">{categoryLabel(c, i)}</th>
                   {series.map((_s, j) => (
-                    <td key={keyAt(keys, j)}>{valueAt(j, i) === null ? "No data" : fmt(valueAt(j, i)!)}</td>
+                    <td key={keyAt(keys, j)}>{valueAt(j, i) === null ? text.missing : fmt(valueAt(j, i)!)}</td>
                   ))}
                   {series.length > 1 && <td>{fmt(stacks[i])}</td>}
                 </tr>

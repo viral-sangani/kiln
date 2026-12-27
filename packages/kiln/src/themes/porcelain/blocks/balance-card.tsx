@@ -179,7 +179,7 @@ export function BalanceCard({
           stacked
           format={fmt}
           formatAxis={(v) => moneyCompact(v, currency, locale)}
-          groupLabel={monthLabel}
+          categoryLabel={monthLabel}
           height={220}
           // The stats above carry each category's colour, so they are the legend.
           legend={false}
