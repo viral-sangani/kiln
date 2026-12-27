@@ -7,7 +7,7 @@
  * window's), the sidebar turns into a drawer behind a menu button.
  */
 
-import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode, type ComponentProps } from "react";
 import { Menu, X } from "lucide-react";
 import { ESCAPE_LAYER } from "../../../core/layer.js";
 import { IconButton } from "../components/actions/icon-button.js";
@@ -47,7 +47,7 @@ export interface AppShellSearch {
   shortcut?: string | false;
 }
 
-export interface AppShellProps {
+export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
   /** The product mark and name at the top of the sidebar. */
   brand?: ReactNode;
   nav: AppShellNavSection[];
@@ -68,7 +68,6 @@ export interface AppShellProps {
   /** Renders the content area as a plain div instead of <main>, for a preview inside another page. */
   embedded?: boolean;
   children?: ReactNode;
-  className?: string;
 }
 
 const itemBase =
@@ -88,6 +87,7 @@ export function AppShell({
   embedded = false,
   children,
   className = "",
+  ...rest
 }: AppShellProps) {
   const [open, setOpen] = useState(false);
   const sidebarId = useId();
@@ -119,7 +119,7 @@ export function AppShell({
   }, [open]);
 
   return (
-    <div className={`@container/shell relative flex h-full min-h-[480px] w-full overflow-hidden bg-backdrop text-ink ${className}`}>
+    <div {...rest} className={`@container/shell relative flex h-full min-h-[480px] w-full overflow-hidden bg-backdrop text-ink ${className}`}>
       {open && <div aria-hidden className="absolute inset-0 z-10 bg-scrim @3xl/shell:hidden" onClick={() => close(true)} />}
 
       <div

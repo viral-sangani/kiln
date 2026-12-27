@@ -6,7 +6,7 @@
  * with the model it checks and the number of rows that broke it.
  */
 
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type ComponentProps } from "react";
 import { ChevronRight, CircleCheck, CircleX, TriangleAlert } from "lucide-react";
 import { Badge } from "../components/feedback/badge.js";
 import { Panel, duration, type HeadingLevel } from "./parts.js";
@@ -25,7 +25,7 @@ export interface FailingTest {
   href?: string;
 }
 
-export interface DataTestsProps {
+export interface DataTestsProps extends Omit<ComponentProps<"section">, "action" | "title"> {
   /** Tests that ran. */
   total: number;
   /** Tests that did not pass. Errors are listed first, then by failed rows. */
@@ -39,7 +39,6 @@ export interface DataTestsProps {
   title?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
-  className?: string;
 }
 
 export function DataTests({
@@ -52,6 +51,7 @@ export function DataTests({
   action,
   headingLevel = 2,
   className = "",
+  ...rest
 }: DataTestsProps) {
   const [showAll, setShowAll] = useState(false);
   const errors = failing.filter((test) => (test.severity ?? "error") === "error");
@@ -64,7 +64,7 @@ export function DataTests({
   const description = ranAt && took ? <>{ranAt}{` · took ${took}`}</> : ranAt ?? (took ? `Took ${took}` : undefined);
 
   return (
-    <Panel
+    <Panel {...rest}
       title={title}
       description={description}
       action={action}

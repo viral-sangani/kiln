@@ -22,6 +22,7 @@ import { useControllableState } from "../../../core/state.js";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { Button } from "../components/actions/button.js";
 import { IconButton } from "../components/actions/icon-button.js";
+import { useMergedRefs } from "../../../core/refs.js";
 
 export type SiteHeaderVariant = "simple" | "centered" | "mega";
 
@@ -202,6 +203,7 @@ export function SiteHeader({
   scrollThreshold = 8,
   navLabel = "Main",
   className = "",
+  ref,
   ...rest
 }: SiteHeaderProps) {
   const id = useId();
@@ -211,6 +213,7 @@ export function SiteHeader({
   });
   const scrolled = useScrolledPast(scrollThreshold, scrollContainer);
   const rootRef = useRef<HTMLElement>(null);
+  const rootRefs = useMergedRefs(rootRef, ref);
   const narrow = useNarrowerThan(rootRef, COLLAPSE_BELOW);
   const [hovered, setHovered] = useState<string | null>(null);
   const [open, setOpen] = useState<{ value: string; direction: number } | null>(null);
@@ -442,7 +445,7 @@ export function SiteHeader({
 
   return (
     <header
-      ref={rootRef}
+      ref={rootRefs}
       {...rest}
       data-variant={variant}
       data-solid={solid || undefined}

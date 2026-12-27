@@ -21,6 +21,7 @@ import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../core/motion.js";
 import { contentPage } from "../../../core/content-blocks.js";
 import type { HeadingLevel } from "./parts.js";
+import { useMergedRefs } from "../../../core/refs.js";
 
 /** Who wrote a post. */
 export interface BlogGridAuthor {
@@ -165,6 +166,7 @@ export function BlogGrid({
   action,
   headingLevel = 2,
   className = "",
+  ref,
   ...rest
 }: BlogGridProps) {
   const id = useId();
@@ -172,6 +174,7 @@ export function BlogGrid({
   const Heading = `h${headingLevel}` as "h2";
   const CardHeading = `h${Math.min(6, headingLevel + 1)}` as "h3";
   const root = useRef<HTMLElement>(null);
+  const rootRefs = useMergedRefs(root, ref);
   const [category, setCategoryState] = useControllableState<string | null>(categoryProp, defaultCategory, onCategoryChange);
   const [pageState, setPageState] = useControllableState(pageProp, defaultPage, onPageChange);
   const [direction, setDirection] = useState(0);
@@ -309,7 +312,7 @@ export function BlogGrid({
   const pageKey = `${category ?? "all"}-${view.page}`;
 
   return (
-    <section ref={root} aria-labelledby={`${id}-title`} className={`@container w-full min-w-0 text-ink ${className}`} {...rest}>
+    <section ref={rootRefs} aria-labelledby={`${id}-title`} className={`@container w-full min-w-0 text-ink ${className}`} {...rest}>
       <LayoutGroup id={id}>
         <div className="relative mx-auto max-w-[74rem] px-4 py-12 @[42rem]:px-6 @[42rem]:py-16">
           <AnimatePresence mode="popLayout" initial={false}>

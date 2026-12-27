@@ -9,7 +9,7 @@
  */
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent, type ReactNode, type ComponentProps } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, CircleAlert, ImagePlus } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
@@ -54,7 +54,7 @@ export interface AppearanceToggle {
   description?: ReactNode;
 }
 
-export interface AppearanceSettingsProps {
+export interface AppearanceSettingsProps extends Omit<ComponentProps<"section">, "action" | "defaultValue" | "onReset" | "title" | "value"> {
   /** The heading (default "Appearance"). */
   title?: ReactNode;
   /** A line under the heading, e.g. "How Northwind looks to everyone in it." */
@@ -84,7 +84,6 @@ export interface AppearanceSettingsProps {
   onLogoSelect?: (file: File) => string | Promise<string>;
   /** The largest logo file accepted, in bytes (default 2 MB). */
   maxLogoBytes?: number;
-  className?: string;
 }
 
 const FALLBACK: AppearanceSettingsValue = { logo: null, brandColor: "#2C68F6", theme: "system", density: "comfortable", toggles: {} };
@@ -111,6 +110,7 @@ export function AppearanceSettings({
   onLogoSelect,
   maxLogoBytes = 2 * 1024 * 1024,
   className = "",
+  ...rest
 }: AppearanceSettingsProps) {
   const Heading = `h${headingLevel}` as const;
   const RowHeading = `h${Math.min(headingLevel + 1, 6)}` as "h3" | "h4" | "h5";
@@ -216,7 +216,7 @@ export function AppearanceSettings({
   const fade = reduce ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0 } } } : { initial: { opacity: 0, y: 4 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -4 } };
 
   return (
-    <section aria-labelledby={`${id}-title`} className={`@container w-full rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <section {...rest} aria-labelledby={`${id}-title`} className={`@container w-full rounded-panel bg-panel text-ink shadow-resting ${className}`}>
       <header className="flex items-start justify-between gap-3 border-b border-line-faint px-5 py-5 @2xl:px-8">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">

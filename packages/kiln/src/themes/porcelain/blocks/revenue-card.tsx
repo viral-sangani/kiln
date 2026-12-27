@@ -9,13 +9,13 @@
  */
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type ComponentProps } from "react";
 import { LineChart } from "../components/charts/line-chart.js";
 import { SegmentedControl } from "../components/choice/segmented-control.js";
 import { useControllableState } from "../../../core/state.js";
 import { Delta, Panel, money, moneyCompact, sum, type HeadingLevel } from "./parts.js";
 
-export interface RevenueCardProps {
+export interface RevenueCardProps extends Omit<ComponentProps<"section">, "action" | "title"> {
   /** The days along the axis, oldest first, e.g. `["Nov 19", …, "Dec 16"]`. */
   categories: string[];
   /** Revenue for each day of this period, in the same order. */
@@ -48,7 +48,6 @@ export interface RevenueCardProps {
   action?: ReactNode;
   /** Heading level for the title (default 2). */
   headingLevel?: HeadingLevel;
-  className?: string;
 }
 
 export function RevenueCard({
@@ -69,6 +68,7 @@ export function RevenueCard({
   action,
   headingLevel = 2,
   className = "",
+  ...rest
 }: RevenueCardProps) {
   const all = categories.length;
   const [rawRange, setRange] = useControllableState<number>(rangeProp, defaultRange ?? all, onRangeChange);
@@ -87,7 +87,7 @@ export function RevenueCard({
   const dayChange = before && (before[at] ?? 0) > 0 ? ((now[at] ?? 0) / before[at] - 1) * 100 : undefined;
 
   return (
-    <Panel
+    <Panel {...rest}
       title={title}
       description={description}
       level={headingLevel}

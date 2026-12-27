@@ -63,6 +63,7 @@ import { Tooltip } from "../components/overlays/tooltip.js";
 import { Input } from "../components/text-entry/input.js";
 import { Textarea } from "../components/text-entry/textarea.js";
 import type { HeadingLevel } from "./parts.js";
+import { useMergedRefs } from "../../../core/refs.js";
 
 export type AppointmentCalendarView = "day" | "week" | "month" | "staff";
 /** Booked, then confirmed, then completed; or a no-show, or cancelled. */
@@ -286,6 +287,7 @@ export function AppointmentCalendar({
   action,
   headingLevel = 2,
   className = "",
+  ref,
   ...rest
 }: AppointmentCalendarProps) {
   const Heading = `h${headingLevel}` as const;
@@ -316,6 +318,7 @@ export function AppointmentCalendar({
   const [undo, setUndo] = useState<Undo | null>(null);
   const pendingOpen = useRef<string | null>(null);
   const root = useRef<HTMLElement>(null);
+  const rootRefs = useMergedRefs(root, ref);
   const scroller = useRef<HTMLDivElement>(null);
   const waitlistButton = useRef<HTMLButtonElement>(null);
   const formKey = useRef(0);
@@ -551,7 +554,7 @@ export function AppointmentCalendar({
   };
 
   return (
-    <section ref={root} aria-labelledby={`${id}-title`} className={`@container relative flex h-full min-h-[600px] min-w-0 flex-col overflow-hidden rounded-panel bg-panel text-ink shadow-resting ${className}`} {...rest}>
+    <section ref={rootRefs} aria-labelledby={`${id}-title`} className={`@container relative flex h-full min-h-[600px] min-w-0 flex-col overflow-hidden rounded-panel bg-panel text-ink shadow-resting ${className}`} {...rest}>
       {/* Header ------------------------------------------------------------------------------------ */}
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-4 @2xl:px-6">
         <div className="min-w-0 flex-1">

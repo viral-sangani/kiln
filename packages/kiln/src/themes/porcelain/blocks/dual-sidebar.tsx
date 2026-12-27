@@ -20,6 +20,7 @@ import { IconButton } from "../components/actions/icon-button.js";
 import { Tooltip } from "../components/overlays/tooltip.js";
 import { DropdownMenu, type DropdownMenuEntry } from "../components/overlays/dropdown-menu.js";
 import type { HeadingLevel } from "./parts.js";
+import { useMergedRefs } from "../../../core/refs.js";
 
 /** An icon on the rail: a space of the app, or an action such as "New". */
 export interface DualSidebarRailItem {
@@ -204,6 +205,7 @@ export function DualSidebar({
   panelClassName = "",
   className = "",
   style,
+  ref,
   ...rest
 }: DualSidebarProps) {
   const reduce = useReduceMotion();
@@ -214,6 +216,7 @@ export function DualSidebar({
   const [width, setWidth] = useControllableState(widthProp, defaultWidth, onWidthChange);
   const [dragging, setDragging] = useState(false);
   const root = useRef<HTMLElement>(null);
+  const rootRefs = useMergedRefs(root, ref);
   const showButton = useRef<HTMLButtonElement>(null);
   const hideButton = useRef<HTMLButtonElement>(null);
 
@@ -448,7 +451,7 @@ export function DualSidebar({
 
   return (
     <aside
-      ref={root}
+      ref={rootRefs}
       {...rest}
       aria-label={`${title} navigation`}
       style={{ ...style } as CSSProperties}

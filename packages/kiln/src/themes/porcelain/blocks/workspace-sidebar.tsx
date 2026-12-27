@@ -10,7 +10,7 @@
  */
 "use client";
 
-import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type ComponentProps } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   FloatingFocusManager,
@@ -82,7 +82,7 @@ export interface WorkspaceSidebarUser {
   src?: string;
 }
 
-export interface WorkspaceSidebarProps {
+export interface WorkspaceSidebarProps extends Omit<ComponentProps<"aside">, "action" | "title" | "onDrag" | "onDragStart" | "onDragEnd" | "onAnimationStart"> {
   /** Names the sidebar for assistive tech, e.g. "Northwind" (default "Workspace"). It is a visually hidden heading. */
   title?: string;
   /** One control in the header, e.g. a "New page" icon button. */
@@ -129,7 +129,6 @@ export interface WorkspaceSidebarProps {
   userAction?: ReactNode;
   /** Pinned above the person, e.g. an upgrade card. Hidden in the rail. */
   footer?: ReactNode;
-  className?: string;
 }
 
 const WIDE = 272;
@@ -163,6 +162,7 @@ export function WorkspaceSidebar({
   userAction,
   footer,
   className = "",
+  ...rest
 }: WorkspaceSidebarProps) {
   const Heading = `h${headingLevel}` as const;
   const SectionHeading = `h${Math.min(headingLevel + 1, 6)}` as "h3" | "h4" | "h5";
@@ -242,7 +242,7 @@ export function WorkspaceSidebar({
   const width = collapsed ? RAIL : WIDE;
 
   return (
-    <motion.aside
+    <motion.aside {...rest}
       aria-labelledby={`${id}-title`}
       initial={false}
       animate={{ width }}

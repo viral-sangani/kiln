@@ -6,7 +6,7 @@
  * the most, each with a bar for their share of the top spend.
  */
 
-import type { ReactNode } from "react";
+import type { ReactNode, ComponentProps } from "react";
 import { Avatar } from "../components/data-display/avatar.js";
 import { Delta, Panel, money, percent, type HeadingLevel } from "./parts.js";
 
@@ -21,7 +21,7 @@ export interface TopCustomer {
   spend: number;
 }
 
-export interface TopCustomersProps {
+export interface TopCustomersProps extends Omit<ComponentProps<"section">, "action" | "title"> {
   /** Customers who ordered in the period. */
   customers: number;
   /** Change against the last period in percent, e.g. 8.2. */
@@ -45,7 +45,6 @@ export interface TopCustomersProps {
   description?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
-  className?: string;
 }
 
 export function TopCustomers({
@@ -64,6 +63,7 @@ export function TopCustomers({
   action,
   headingLevel = 2,
   className = "",
+  ...rest
 }: TopCustomersProps) {
   const ranked = [...top].sort((a, b) => b.spend - a.spend).slice(0, limit);
   const highest = ranked[0]?.spend || 1;
@@ -76,7 +76,7 @@ export function TopCustomers({
   ];
 
   return (
-    <Panel title={title} description={description} action={action} level={headingLevel} className={className}>
+    <Panel {...rest} title={title} description={description} action={action} level={headingLevel} className={className}>
       <dl className="mt-4 grid grid-cols-3 gap-3">
         {figures.map((figure) => (
           <div key={figure.label} className="min-w-0">

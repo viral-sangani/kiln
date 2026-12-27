@@ -64,6 +64,7 @@ import { Tooltip } from "../components/overlays/tooltip.js";
 import { Input } from "../components/text-entry/input.js";
 import { Textarea } from "../components/text-entry/textarea.js";
 import { money, type HeadingLevel } from "./parts.js";
+import { useMergedRefs } from "../../../core/refs.js";
 
 /* ---------------------------------------------------------------------------------------------- */
 /* Types                                                                                          */
@@ -1187,10 +1188,12 @@ export function ContactRecord({
   action,
   headingLevel = 2,
   className = "",
+  ref,
   ...rest
 }: ContactRecordProps) {
   const id = useId();
   const rootRef = useRef<HTMLElement>(null);
+  const rootRefs = useMergedRefs(rootRef, ref);
   const reduce = useReduceMotion();
   const [tab, setTab] = useControllableState(tabProp, defaultTab, onTabChange);
   const [layout, setLayout] = useControllableState(layoutProp, defaultLayout, onLayoutChange);
@@ -1443,7 +1446,7 @@ export function ContactRecord({
   const subline = [contact.role && contact.company ? `${contact.role} at ${contact.company}` : contact.role || contact.company, contact.city].filter(Boolean).join(" · ");
 
   return (
-    <section {...rest} ref={rootRef} aria-labelledby={`${id}-name`} className={`@container min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <section {...rest} ref={rootRefs} aria-labelledby={`${id}-name`} className={`@container min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`}>
       <header className="flex min-h-13 items-center gap-2 border-b border-line-faint px-3 py-2 @md:px-4">
         <div className="min-w-0 flex-1">
           {breadcrumbs && breadcrumbs.length > 0 && (

@@ -32,6 +32,7 @@ import { Tabs } from "../components/navigation/tabs.js";
 import { Drawer } from "../components/overlays/drawer.js";
 import { DropdownMenu } from "../components/overlays/dropdown-menu.js";
 import type { HeadingLevel } from "./parts.js";
+import { useMergedRefs } from "../../../core/refs.js";
 
 export type WeekDashboardTab = "overview" | "assigned" | "created" | "watching" | "activity";
 /** How an issue relates to you: on you, opened by you, or one you watch. An issue can have several. */
@@ -222,6 +223,7 @@ export function WeekDashboard({
   action,
   headingLevel = 2,
   className = "",
+  ref,
   ...rest
 }: WeekDashboardProps) {
   const Heading = `h${headingLevel}` as const;
@@ -229,6 +231,7 @@ export function WeekDashboard({
   const id = useId();
   const now = useNow(nowProp);
   const root = useRef<HTMLElement>(null);
+  const rootRefs = useMergedRefs(root, ref);
   const [tab, setTabState] = useControllableState(tabProp, defaultTab, onTabChange);
   const [statusFilter, setStatusFilter] = useState<WorkflowStatus | null>(null);
   const [read, setRead] = useState<Set<string>>(() => new Set());
@@ -326,7 +329,7 @@ export function WeekDashboard({
   ];
 
   return (
-    <section ref={root} aria-labelledby={`${id}-title`} className={`@container min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`} {...rest}>
+    <section ref={rootRefs} aria-labelledby={`${id}-title`} className={`@container min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`} {...rest}>
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line-faint px-4 py-3 @2xl:px-6">
         <Heading id={`${id}-title`} className="flex min-w-0 items-center gap-2 text-title-sm font-semibold leading-6 tracking-[-0.01em] text-ink">
           <CalendarDays aria-hidden size={18} strokeWidth={1.75} className="shrink-0 text-ink-muted" />

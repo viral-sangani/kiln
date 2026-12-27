@@ -19,6 +19,7 @@ import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../core/motion.js";
 import { contentCellNote, contentCellValue, contentRowDiffers, type ContentCell } from "../../../core/content-blocks.js";
 import type { HeadingLevel } from "./parts.js";
+import { useMergedRefs } from "../../../core/refs.js";
 
 /** true is included, false is not, "partial" is limited, and text prints as written (a limit, a price). Add a note
  *  under it with `{ value: "partial", note: "Desktop app only" }`. */
@@ -175,12 +176,14 @@ export function ComparisonTable({
   maxHeight,
   stackBelow = 640,
   className = "",
+  ref,
   ...rest
 }: ComparisonTableProps) {
   const id = useId();
   const reduce = useReduceMotion();
   const Heading = `h${headingLevel}` as "h2";
   const root = useRef<HTMLElement>(null);
+  const rootRefs = useMergedRefs(root, ref);
   const [narrow, setNarrow] = useState(false);
   const [differencesOnly, setDifferencesOnly] = useControllableState(differencesProp, defaultDifferencesOnly, onDifferencesOnlyChange);
   const own = columns.find((c) => c.highlight) ?? columns[0];
@@ -246,7 +249,7 @@ export function ComparisonTable({
   let rowIndex = 0;
 
   return (
-    <section ref={root} aria-labelledby={`${id}-title`} className={`@container w-full min-w-0 text-ink ${className}`} {...rest}>
+    <section ref={rootRefs} aria-labelledby={`${id}-title`} className={`@container w-full min-w-0 text-ink ${className}`} {...rest}>
       <div className="mx-auto grid max-w-[67.5rem] gap-6 px-4 py-12 @[40rem]:gap-8 @[40rem]:px-6 @[40rem]:py-16">
         <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div className="grid max-w-[35rem] gap-3">

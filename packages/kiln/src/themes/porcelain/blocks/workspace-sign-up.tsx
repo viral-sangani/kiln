@@ -10,7 +10,7 @@
  */
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode, type SubmitEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode, type SubmitEvent, type ComponentProps } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Check, CircleAlert } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
@@ -70,7 +70,7 @@ export interface WorkspaceSignUpProvider {
   icon?: ReactNode;
 }
 
-export interface WorkspaceSignUpProps {
+export interface WorkspaceSignUpProps extends Omit<ComponentProps<"section">, "action" | "step" | "title"> {
   /** The heading, e.g. "Create your Fieldnote account". */
   title?: ReactNode;
   /** A line under the heading, e.g. "Three short steps and your workspace is ready." */
@@ -114,7 +114,6 @@ export interface WorkspaceSignUpProps {
   continueHref?: string;
   /** Called by the finished state's button when there is no href. */
   onContinue?: () => void;
-  className?: string;
 }
 
 const STEPS: { id: WorkspaceSignUpStep; label: string; title: string; body: string }[] = [
@@ -152,6 +151,7 @@ export function WorkspaceSignUp({
   continueHref,
   onContinue,
   className = "",
+  ...rest
 }: WorkspaceSignUpProps) {
   const Heading = `h${headingLevel}` as const;
   const StepHeading = `h${Math.min(headingLevel + 1, 6)}` as "h3" | "h4" | "h5";
@@ -262,7 +262,7 @@ export function WorkspaceSignUp({
     : { initial: { opacity: 0, x: 16 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -16, transition: { duration: 0.12 } } };
 
   return (
-    <section aria-labelledby={`${id}-title`} className={`@container w-full ${className}`}>
+    <section {...rest} aria-labelledby={`${id}-title`} className={`@container w-full ${className}`}>
       <div className="grid w-full overflow-hidden rounded-panel-lg bg-panel text-ink shadow-resting @3xl:min-h-[620px] @3xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         {/* The rail: brand, heading and progress on the dark spotlight band. A header with a step bar when narrow. */}
         <div className="m-2.5 mb-0 flex flex-col rounded-panel bg-spotlight ring-1 ring-inset ring-on-spotlight/10 px-5 py-5 text-on-spotlight @3xl:mb-2.5 @3xl:px-8 @3xl:py-9">

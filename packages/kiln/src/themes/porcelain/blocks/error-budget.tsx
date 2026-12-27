@@ -6,7 +6,7 @@
  * how much today, and how fast it is burning over a few look-back windows.
  */
 
-import type { ReactNode } from "react";
+import type { ReactNode, ComponentProps } from "react";
 import { Badge, type BadgeTone } from "../components/feedback/badge.js";
 import { Panel, duration, percent, type HeadingLevel } from "./parts.js";
 
@@ -19,7 +19,7 @@ export interface BurnRate {
   threshold: number;
 }
 
-export interface ErrorBudgetProps {
+export interface ErrorBudgetProps extends Omit<ComponentProps<"section">, "action" | "title"> {
   /** The objective as a fraction, e.g. 0.999 for 99.9%. */
   objective: number;
   /** Days in the SLO window (30). */
@@ -34,7 +34,6 @@ export interface ErrorBudgetProps {
   title?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
-  className?: string;
 }
 
 function burnState(rate: number, threshold: number): { tone: BadgeTone; text: string } {
@@ -56,6 +55,7 @@ export function ErrorBudget({
   action,
   headingLevel = 2,
   className = "",
+  ...rest
 }: ErrorBudgetProps) {
   const budgetSeconds = (1 - objective) * windowDays * 86_400;
   const used = usedBeforeToday + usedToday;
@@ -69,7 +69,7 @@ export function ErrorBudget({
   const objectiveText = `${(objective * 100).toLocaleString("en-US", { maximumFractionDigits: 3 })}%`;
 
   return (
-    <Panel
+    <Panel {...rest}
       title={title}
       description={service}
       level={headingLevel}

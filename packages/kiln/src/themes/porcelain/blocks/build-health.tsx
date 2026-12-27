@@ -6,7 +6,7 @@
  * re-runs and the median run time underneath.
  */
 
-import type { ReactNode } from "react";
+import type { ReactNode, ComponentProps } from "react";
 import { Badge } from "../components/feedback/badge.js";
 import { Delta, Panel, duration, percent, type HeadingLevel } from "./parts.js";
 
@@ -19,7 +19,7 @@ export interface BuildDay {
   runs?: number;
 }
 
-export interface BuildHealthProps {
+export interface BuildHealthProps extends Omit<ComponentProps<"section">, "action" | "target" | "title"> {
   /** Oldest first, usually seven. */
   days: BuildDay[];
   /** The goal for the first-try rate, 0 to 1. Drawn as a dashed line. */
@@ -37,7 +37,6 @@ export interface BuildHealthProps {
   title?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
-  className?: string;
 }
 
 export function BuildHealth({
@@ -52,6 +51,7 @@ export function BuildHealth({
   action,
   headingLevel = 2,
   className = "",
+  ...rest
 }: BuildHealthProps) {
   const weighted = days.every((day) => day.runs !== undefined);
   const runs = days.reduce((total, day) => total + (day.runs ?? 0), 0);
@@ -59,7 +59,7 @@ export function BuildHealth({
   const gap = Math.round((week - target) * 1000) / 10;
 
   return (
-    <Panel title={title} description={scope} action={action} level={headingLevel} className={className}>
+    <Panel {...rest} title={title} description={scope} action={action} level={headingLevel} className={className}>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div>
           <p className="text-display-sm font-medium leading-9 tracking-[-0.02em] tabular-nums text-ink">{percent(week)}</p>

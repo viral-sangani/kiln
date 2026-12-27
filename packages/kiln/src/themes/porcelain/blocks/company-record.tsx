@@ -61,6 +61,7 @@ import { Drawer } from "../components/overlays/drawer.js";
 import { DropdownMenu, type DropdownMenuEntry } from "../components/overlays/dropdown-menu.js";
 import { Popover } from "../components/overlays/popover.js";
 import type { HeadingLevel } from "./parts.js";
+import { useMergedRefs } from "../../../core/refs.js";
 
 /* ---------------------------------------------------------------------------------------------- */
 /* Types                                                                                          */
@@ -914,10 +915,12 @@ export function CompanyRecord({
   action,
   headingLevel = 2,
   className = "",
+  ref,
   ...rest
 }: CompanyRecordProps) {
   const id = useId();
   const rootRef = useRef<HTMLElement>(null);
+  const rootRefs = useMergedRefs(rootRef, ref);
   const narrow = useNarrowerThan(rootRef, 900);
   // The six tabs need about 660px with icons. Beside the details column that takes a 1100px block; stacked, 700px.
   const tightTabs = useNarrowerThan(rootRef, narrow ? 700 : 1100);
@@ -1044,7 +1047,7 @@ export function CompanyRecord({
   return (
     <section
       {...rest}
-      ref={rootRef}
+      ref={rootRefs}
       aria-labelledby={`${id}-name`}
       className={`@container min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`}
     >

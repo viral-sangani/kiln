@@ -11,7 +11,7 @@
  */
 "use client";
 
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type ComponentProps } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { FloatingFocusManager, FloatingPortal, autoUpdate, flip, offset, shift, useDismiss, useFloating, useInteractions, useRole } from "@floating-ui/react";
 import {
@@ -62,6 +62,7 @@ import { RadioGroup } from "../components/choice/radio-group.js";
 import { Avatar } from "../components/data-display/avatar.js";
 import { Tabs } from "../components/navigation/tabs.js";
 import type { HeadingLevel } from "./parts.js";
+import { useMergedRefs } from "../../../core/refs.js";
 
 export type PlannerView = "day" | "week" | "month";
 /** An event's colour, from the theme's hues: the accent, green, amber, red or violet. */
@@ -115,7 +116,7 @@ export interface PlannerTodoGroup {
   defaultClosed?: boolean;
 }
 
-export interface PlannerCalendarProps {
+export interface PlannerCalendarProps extends Omit<ComponentProps<"section">, "action" | "title"> {
   /** A small line over the period, e.g. "Studio planner". The period ("December 2026") is the heading's text. */
   title?: ReactNode;
   /** One control at the end of the header, e.g. a "New event" button. */
@@ -168,7 +169,6 @@ export interface PlannerCalendarProps {
   onRsvp?: (event: PlannerEvent, reply: PlannerReply) => void;
   /** Called by Join. Without it, Join opens `meetingUrl` in a new tab. */
   onJoin?: (event: PlannerEvent) => void;
-  className?: string;
 }
 
 // Each colour is a hue's bar, wash and ink: ink on wash is a contrast-checked pair in both modes.
@@ -216,11 +216,14 @@ export function PlannerCalendar({
   onRsvp,
   onJoin,
   className = "",
+  ref,
+  ...rest
 }: PlannerCalendarProps) {
   const Heading = `h${headingLevel}` as const;
   const id = useId();
   const reduce = useReduceMotion();
   const rootRef = useRef<HTMLElement>(null);
+  const rootRefs = useMergedRefs(rootRef, ref);
   const now = useNow(nowProp);
   const [view, setView] = useControllableState(viewProp, defaultView, onViewChange);
   // Before the clock is read after mount, today is unknown; until then the first render uses defaultDate or a fixed
@@ -305,7 +308,7 @@ export function PlannerCalendar({
   );
 
   return (
-    <section ref={rootRef} aria-labelledby={`${id}-period`} className={`@container relative flex h-full min-h-[560px] w-full overflow-hidden rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <section {...rest} ref={rootRefs} aria-labelledby={`${id}-period`} className={`@container relative flex h-full min-h-[560px] w-full overflow-hidden rounded-panel bg-panel text-ink shadow-resting ${className}`}>
       {hasSidebar && !drawerMode && (
         <TodoSidebar
           className="w-72 shrink-0 border-r border-line-faint"

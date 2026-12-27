@@ -3,7 +3,7 @@
 // demos never reach.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import type { MouseEvent, ReactNode } from "react";
+import { createRef, type MouseEvent, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ContactSection,
@@ -74,6 +74,24 @@ function header(props: Partial<Parameters<typeof SiteHeader>[0]> = {}) {
 }
 
 describe("Site header", () => {
+  it("hands its root to a caller's ref and still knows a press inside it from one outside", async () => {
+    const ref = createRef<HTMLElement>();
+    header({ ref, id: "top", "data-testid": "site-header" });
+    expect(ref.current).toBe(screen.getByTestId("site-header"));
+    expect(ref.current?.id).toBe("top");
+    const product = screen.getByRole("button", { name: "Product" });
+    await click(product);
+    const panel = screen.getByRole("region", { name: "Product" });
+    await act(async () => {
+      fireEvent.pointerDown(panel);
+    });
+    expect(product.getAttribute("aria-expanded")).toBe("true");
+    await act(async () => {
+      fireEvent.pointerDown(document.body);
+    });
+    expect(product.getAttribute("aria-expanded")).toBe("false");
+  });
+
   it("opens a panel on click, follows ← and → across items, and Escape closes it back onto the trigger", async () => {
     const { container } = header();
     const product = screen.getByRole("button", { name: "Product" });
