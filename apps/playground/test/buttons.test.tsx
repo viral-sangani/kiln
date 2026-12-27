@@ -10,8 +10,8 @@ import {
   ActionButton,
   BellButton,
   SplitButton,
-  type BellButtonHandle,
-  type SplitButtonHandle,
+  type BellButtonActions,
+  type SplitButtonActions,
   AddToCart,
   ClapButton,
   CopyButton,
@@ -405,7 +405,7 @@ describe("Every action hands a caller's ref its element", () => {
 
 describe("Bell and split buttons", () => {
   it("Bell button: actionsRef drives it, labels name the badge, and a caller can cancel the press", async () => {
-    const actions = createRef<BellButtonHandle>();
+    const actions = createRef<BellButtonActions>();
     const onClear = vi.fn();
     still(<BellButton actionsRef={actions} count={4} labels={{ unread: "{count} neue" }} onClick={(e) => e.preventDefault()} onClear={onClear} data-testid="bell" />);
     const bell = screen.getByRole("button", { name: "Notifications, 4 neue" });
@@ -417,7 +417,7 @@ describe("Bell and split buttons", () => {
   });
 
   it("Split button: actionsRef opens the menu, and native props reach the wrapper", async () => {
-    const actions = createRef<SplitButtonHandle>();
+    const actions = createRef<SplitButtonActions>();
     still(
       <SplitButton actionsRef={actions} id="print" actions={[{ id: "pdf", label: "Save as PDF" }]}>
         Print recipe

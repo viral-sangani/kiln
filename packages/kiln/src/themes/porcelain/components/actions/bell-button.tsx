@@ -23,7 +23,7 @@ export interface BellButtonApi {
 }
 
 /** Drive the bell from code (tours, demos). None of these move focus or clear the badge. */
-export interface BellButtonHandle {
+export interface BellButtonActions {
   /** Plays the arrival: the bell tips, rings back and settles. */
   ring: () => void;
   open: () => void;
@@ -78,7 +78,7 @@ export interface BellButtonProps extends NativeButton {
   /** Replaces the computed name (label plus the badge). */
   "aria-label"?: string;
   /** Drives the bell from code: `ring()`, `open()` and `close()`. */
-  actionsRef?: Ref<BellButtonHandle>;
+  actionsRef?: Ref<BellButtonActions>;
   /** Words it adds to the name for screen readers, e.g. `{ unread: "{count} ungelesen" }`. */
   labels?: Partial<BellButtonLabels>;
   className?: string;

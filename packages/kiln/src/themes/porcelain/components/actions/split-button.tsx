@@ -30,7 +30,7 @@ export interface SplitButtonAction {
 }
 
 /** Drive the menu from code, e.g. in a product tour. None of these move focus. */
-export interface SplitButtonHandle {
+export interface SplitButtonActions {
   open: () => void;
   close: () => void;
   /** Highlights a row as if the pointer were over it; null clears it. */
@@ -75,7 +75,7 @@ export interface SplitButtonProps extends Omit<ComponentProps<"div">, "children"
   /** Menu width in px. */
   menuWidth?: number;
   /** Drives the menu from code: `open()`, `close()` and `highlight(id)`. */
-  actionsRef?: Ref<SplitButtonHandle>;
+  actionsRef?: Ref<SplitButtonActions>;
   className?: string;
 }
 
