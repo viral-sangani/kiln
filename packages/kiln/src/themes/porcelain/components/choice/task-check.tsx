@@ -78,13 +78,15 @@ export function TaskCheck({ checked, defaultChecked = false, onCheckedChange, ch
   // Counts checks, so each one remounts the ripple and plays it again.
   const [ripples, setRipples] = useState(0);
 
+  // Disabled dims the box and the text, not the description: that is where the reason stands.
+  const dim = disabled ? "opacity-50" : "";
   return (
     <motion.label
       htmlFor={id ?? ownId}
       initial="rest"
       animate="rest"
       whileTap={reduce || disabled ? undefined : "press"}
-      className={`group inline-flex min-w-0 max-w-full select-none items-start gap-3 ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"} ${className}`}
+      className={`group inline-flex min-w-0 max-w-full select-none items-start gap-3 ${disabled ? "cursor-not-allowed" : "cursor-pointer"} ${className}`}
     >
       <input
         {...rest}
@@ -110,7 +112,7 @@ export function TaskCheck({ checked, defaultChecked = false, onCheckedChange, ch
         aria-hidden
         variants={{ rest: { scale: 1 }, press: { scale: 0.9 } }}
         transition={{ type: "spring", stiffness: 520, damping: 34 }}
-        className="relative mt-px inline-flex size-[18px] shrink-0 rounded-full peer-focus-visible:ring-2 peer-focus-visible:ring-signal peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-panel"
+        className={`relative mt-px inline-flex size-[18px] shrink-0 rounded-full peer-focus-visible:ring-2 peer-focus-visible:ring-signal peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-panel ${dim}`}
       >
         <span className={`relative inline-flex size-[18px] items-center justify-center rounded-full border-[1.5px] transition-colors duration-200 ${on ? "border-signal-ink" : "border-ink-faint group-hover:border-ink-muted"}`}>
           {ripples > 0 && !reduce && (
@@ -155,7 +157,7 @@ export function TaskCheck({ checked, defaultChecked = false, onCheckedChange, ch
           initial={false}
           animate={{ x: on && !reduce ? [0, 2, 0] : 0 }}
           transition={on && !reduce ? NUDGE : INSTANT}
-          className={`relative block min-w-0 truncate text-body leading-5 transition-colors duration-200 ${on ? "text-ink-muted" : "text-ink"}`}
+          className={`relative block min-w-0 truncate text-body leading-5 transition-colors duration-200 ${on ? "text-ink-muted" : "text-ink"} ${dim}`}
           style={{ transitionDelay: on && !reduce ? "160ms" : "0ms" }}
         >
           {children}

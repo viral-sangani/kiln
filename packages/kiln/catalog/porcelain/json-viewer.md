@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.
 
 ```tsx
-import { JsonViewer, jsonViewerPath, jsonViewerBranches } from "@kiln/ui/porcelain";
+import { JsonViewer } from "@kiln/ui/porcelain";
 ```
 
 Search words: json tree, object inspector, api response viewer, react-json-view, json explorer, payload viewer.

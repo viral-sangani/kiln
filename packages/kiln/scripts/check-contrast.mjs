@@ -136,8 +136,8 @@ const toLabColour = ({ L, C, h }) => toSrgb({ L, C, h });
 // panel.
 const DIRECT = new Set(["page", "backdrop", "panel", "float", "contrast", "spotlight", "signal", "critical"]);
 const PAIRS = [
-  ...["page", "panel", "float", "inset", "tint"].flatMap((bg) => [["ink", bg, 4.5], ["ink-muted", bg, 4.5]]),
-  ...["page", "panel", "float", "inset"].map((bg) => ["ink-faint", bg, 4.5]),
+  ...["page", "panel", "sheet", "float", "inset", "tint"].flatMap((bg) => [["ink", bg, 4.5], ["ink-muted", bg, 4.5]]),
+  ...["page", "panel", "sheet", "float", "inset"].map((bg) => ["ink-faint", bg, 4.5]),
   ["signal-ink", "signal-wash", 4.5], ["signal-ink", "panel", 4.5],
   ["positive-ink", "positive-wash", 4.5], ["positive-ink", "panel", 4.5],
   ["caution-ink", "caution-wash", 4.5], ["caution-ink", "panel", 4.5],

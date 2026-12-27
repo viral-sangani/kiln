@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · original Kiln work
 A reporting page from your daily numbers: a folding sidebar, a range control, metrics that pick what the chart draws against the period before, and a table of your rows with filters and search.
 
 ```tsx
-import { AnalyticsDashboard, analyticsDashboardFigures } from "@kiln/ui/glass/blocks";
+import { AnalyticsDashboard } from "@kiln/ui/glass/blocks";
 ```
 
 Search words: admin dashboard, SaaS dashboard, KPI cards, metrics overview, compare periods, reporting page, sidebar layout, newsletter stats, data table.

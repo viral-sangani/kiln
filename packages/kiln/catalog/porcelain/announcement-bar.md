@@ -5,7 +5,7 @@ Porcelain theme · Marketing · component · ported from Arc (MIT)
 A slim band across the top of a page that rotates short announcements, with a call to action, an optional countdown and a dismissal it can remember.
 
 ```tsx
-import { AnnouncementBar, announcementBarClearDismissal } from "@kiln/ui/porcelain";
+import { AnnouncementBar } from "@kiln/ui/porcelain";
 ```
 
 Search words: top banner, promo bar, site-wide notice, hello bar, sale banner, notification bar, ticker.

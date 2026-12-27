@@ -225,7 +225,7 @@ function IssueStack({ publication, to, reduce, text }: { publication: Newsletter
               exit="away"
               transition={settle}
               style={{ zIndex: 3 - depth }}
-              className={`grid min-w-0 origin-top content-start self-start rounded-panel bg-panel px-5 pb-4 pt-5 transition-shadow duration-300 [grid-area:1/1] motion-reduce:transition-none ${PAPER[depth]}`}
+              className={`grid min-w-0 origin-top content-start self-start rounded-panel bg-sheet px-5 pb-4 pt-5 transition-shadow duration-300 [grid-area:1/1] motion-reduce:transition-none ${PAPER[depth]}`}
             >
               <IssueCard issue={issue} name={publication.name} to={upcoming ? to : undefined} text={text} />
             </motion.article>

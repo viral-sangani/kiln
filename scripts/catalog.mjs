@@ -242,13 +242,17 @@ function moduleApi(file, publicNames) {
 }
 
 /**
- * What a list or an import line names: everything but the components' default words (`inputLabels`), which nobody needs
- * to get started. The component's own page still documents them.
+ * What an import line and a list name: what someone writes to use the component. That is its components and hooks, and
+ * any function its example calls (`toast`). Its other helpers and its default words (`inputLabels`) are on its own page.
  */
-const named = (values) => {
-  const rest = values.filter((name) => !name.endsWith("Labels"));
-  return (rest.length ? rest : values).join(", ");
+const mainNames = (api, example) => {
+  const values = api.exports.values;
+  const components = new Set(api.components.map((c) => c.name));
+  const main = values.filter((name) => components.has(name) || /^use[A-Z]/.test(name) || new RegExp(`\\b${name}\\(`).test(example));
+  return main.length ? main : values;
 };
+/** The names in an item's import line. */
+const named = (item) => /\{ (.*) \}/.exec(item.import)[1];
 
 /* Demos: summaries, keywords and examples -------------------------------------------------------- */
 
@@ -431,7 +435,7 @@ function themeMarkdown(theme, categories, items, tokens) {
     const inCategory = items.filter((i) => i.category === category.id);
     if (!inCategory.length) continue;
     out.push(`### ${category.label}`, "", category.about, "");
-    out.push(...inCategory.map((i) => `- [${i.name}](${i.slug}.md) (${named(i.exports.values)}): ${i.summary}`), "");
+    out.push(...inCategory.map((i) => `- [${i.name}](${i.slug}.md) (${named(i)}): ${i.summary}`), "");
   }
   out.push("## Sources", "");
   out.push(...theme.sources.map((s) => `- ${s.name} (${s.url}), ${s.license}, ${s.copyright}${s.commit ? `, commit ${s.commit}` : ""}: ${s.usedFor}.`));
@@ -479,7 +483,7 @@ function llmsTxt(pkg, themes, categories, items, core, tokens) {
       if (!inCategory.length) continue;
       const where = category.id === "blocks" ? ` (\`${theme.imports.blocks}\`)` : "";
       out.push(`### ${category.label}${where}`, "");
-      out.push(...inCategory.map((i) => `- ${i.slug} (${named(i.exports.values)}): ${i.summary}`), "");
+      out.push(...inCategory.map((i) => `- ${i.slug} (${named(i)}): ${i.summary}`), "");
     }
   }
   out.push("## Core: `@kiln/ui`", "", "Shared by every theme.", "");
@@ -627,7 +631,6 @@ for (const id of themeIds) {
     if (!api.exports.values.length) fail(`${fromRoot(code)} exports no components or values`);
     const origin = demo.origin === "ported" ? (api.provenance ?? "ported (see the theme's sources)") : "original Kiln work";
     const entry = kind === "block" ? theme.imports.blocks : theme.imports.components;
-    const valueList = named(api.exports.values);
     const item = {
       id: `${id}/${demo.slug}`,
       theme: id,
@@ -639,7 +642,7 @@ for (const id of themeIds) {
       origin,
       summary: demo.summary,
       keywords: demo.keywords,
-      import: `import { ${valueList} } from "${entry}";`,
+      import: `import { ${mainNames(api, example).join(", ")} } from "${entry}";`,
       exports: api.exports,
       props: api.components.map((c) => ({ component: c.name, type: c.propsType })),
       doc: `catalog/${id}/${demo.slug}.md`,

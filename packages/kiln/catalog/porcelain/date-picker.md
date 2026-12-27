@@ -5,7 +5,7 @@ Porcelain theme · Date and time · component · ported from Arc (MIT)
 A form field that opens a calendar to pick one day, with limits, days that can't be picked, a hint and a clear button.
 
 ```tsx
-import { DatePickerField, DatePicker, datePickerPanelMotion } from "@kiln/ui/porcelain";
+import { DatePickerField, DatePicker } from "@kiln/ui/porcelain";
 ```
 
 Search words: date picker, datepicker, date input, date field, calendar popover, birthday, due date.

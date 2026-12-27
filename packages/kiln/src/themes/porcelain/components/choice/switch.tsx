@@ -72,8 +72,10 @@ export function Switch({
   const reduce = useReduceMotion();
   const md = size === "md";
 
+  // Disabled dims the switch and its label, not the description: that is where the reason stands.
+  const dim = disabled ? "opacity-50" : "";
   const control = (
-    <span className="relative flex h-5 shrink-0 items-center">
+    <span className={`relative flex h-5 shrink-0 items-center ${dim}`}>
       <button
         ref={setRef}
         id={switchId}
@@ -108,12 +110,12 @@ export function Switch({
     </span>
   );
 
-  if (!label && !description) return <span className={`inline-flex ${disabled ? "opacity-50" : ""} ${className}`}>{control}</span>;
+  if (!label && !description) return <span className={`inline-flex ${className}`}>{control}</span>;
 
   const text = (
-    <span className={`flex min-w-0 flex-col gap-0.5 ${side === "left" ? (md ? "pr-2.5" : "pr-2") : md ? "pl-2.5" : "pl-2"}`}>
+    <span className={`flex min-w-0 flex-col gap-0.5 ${side === "left" ? (md ? "pe-2.5" : "pe-2") : md ? "ps-2.5" : "ps-2"}`}>
       {label && (
-        <label htmlFor={switchId} className={`w-fit text-ink ${md ? "text-body leading-5" : "text-label leading-5"} ${disabled ? "cursor-not-allowed" : "cursor-pointer"}`}>
+        <label htmlFor={switchId} className={`w-fit text-ink ${md ? "text-body leading-5" : "text-label leading-5"} ${disabled ? `cursor-not-allowed ${dim}` : "cursor-pointer"}`}>
           {label}
         </label>
       )}
@@ -126,7 +128,7 @@ export function Switch({
   );
 
   return (
-    <div className={`items-start ${side === "left" ? "flex w-full justify-between" : "inline-flex"} ${disabled ? "opacity-50" : ""} ${className}`}>
+    <div className={`items-start ${side === "left" ? "flex w-full justify-between" : "inline-flex"} ${className}`}>
       {side === "left" ? text : control}
       {side === "left" ? control : text}
     </div>

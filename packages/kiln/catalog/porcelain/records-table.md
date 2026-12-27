@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
 
 ```tsx
-import { RecordsTable, recordsTableMatches, recordsTableCsv } from "@kiln/ui/porcelain/blocks";
+import { RecordsTable } from "@kiln/ui/porcelain/blocks";
 ```
 
 Search words: records, CRM table, admin table, saved views, bulk actions, export CSV, data table page, list view.

@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
 Displays code with light syntax colour, line numbers, highlighted lines, language tabs and a copy button.
 
 ```tsx
-import { CodeBlock, tokenize } from "@kiln/ui/glass";
+import { CodeBlock } from "@kiln/ui/glass";
 ```
 
 Search words: code, syntax highlighting, snippet, pre, line numbers, copy code, language tabs.

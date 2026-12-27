@@ -14,6 +14,7 @@
   --color-page: var(--kiln-page); /* app background */
   --color-backdrop: var(--kiln-backdrop); /* area behind a group of panels */
   --color-panel: var(--kiln-panel); /* cards, fields and sheets */
+  --color-sheet: var(--kiln-sheet); /* a card lying on other cards: opaque in every theme, so none of them shows through */
   --color-float: var(--kiln-float); /* menus and popovers over a panel */
   --color-inset: var(--kiln-inset); /* sunken area inside a panel */
   --color-tint: var(--kiln-tint); /* neutral control fill, hover wells */

@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from Arc (MIT)
 The bar above a list or table with search, filter chips, an add-filter menu, sort and view controls and a result count.
 
 ```tsx
-import { FilterToolbar, filterToolbarSummary } from "@kiln/ui/glass";
+import { FilterToolbar } from "@kiln/ui/glass";
 ```
 
 Search words: filter bar, filters, faceted search, search and filter, query builder, table toolbar, sort menu.

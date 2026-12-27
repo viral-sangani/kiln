@@ -4,21 +4,17 @@
    components re-export Porcelain's, so every utility they use is in site.css already. */
 
 /*
- * A Glass preview stands on a photograph in Light and in Dark: a fjord at night under a half moon (backdrop/README.md),
- * so the glass has something to bend. No washes, gradients or patterns. The photo's tones are compressed so no spot is
- * lighter than OKLCH L 0.45, the darkest backdrop Glass's Dark values are checked against, so text and controls stay AA
- * wherever they land on it. Its tokens still follow the Light and Dark switch, so the two modes compare honestly: Light
- * keeps light glass, panels, menus and dialogs with dark ink, Dark keeps smoked glass with light ink.
+ * A Glass preview stands on a photograph, so the glass has something to bend: the same Swedish fjord in both modes, in
+ * morning fog for Light and at night under a half moon for Dark (backdrop/README.md). No washes, gradients or patterns.
+ * Each photo keeps to the range of backdrops the theme's colours are checked against (packages/kiln/src/themes/glass/
+ * tokens.css: Light from OKLCH L 0.70 up, Dark up to L 0.45). The fog is never darker than L 0.78, the night never lighter
+ * than L 0.45. So text and controls stay AA wherever they land, and a preview needs no colours of its own: it shows the
+ * theme as a project gets it. The Tokens page's stage is a reference, not a preview (data-kiln-stage-mode="follow"): it
+ * keeps the theme's own plain backdrop.
  *
- * The photo is darker than the backdrops Light is checked over (tokens.css: L >= 0.70), so in Light a preview adjusts
- * what sits straight on it (scope-css.ts writes it from tokens.css, see `onPhoto`): text, lines, tints and washes take
- * Dark's values there, and take Light's back on any light surface inside (a panel, a menu, a page, light glass). Light's
- * panels are denser here, so their faint ink stays AA over the photo, and the WebGL glass is tinted white (--glass-tint)
- * instead of reading the dark photo as a dark page. The Tokens page's stage is a reference, not a preview
- * (data-kiln-stage-mode="follow"): it keeps the theme's own backdrop.
- *
- * The photo is 18 KB; until it arrives, a 32 px copy inlined below stands in, so the stage is never blank and nothing
- * moves when it lands. The WebGL glass paints the stage's background into its picture of the page, photo included.
+ * The photos are about 18 KB each, and only the current mode's loads; until it arrives, a 32 px copy inlined below stands
+ * in, so the stage is never blank and nothing moves when it lands. The WebGL glass paints the stage's background into its
+ * picture of the page, photo included.
  */
 
 /* Text that only inherits its colour takes the stage's ink, not the shell's. */
@@ -31,15 +27,17 @@
 }
 
 [data-kiln-stage="glass"]:not([data-kiln-stage-mode]) {
-  background-color: #17202c;
-  background-image: url("./backdrop/brofjorden.webp"), url("data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAACQBACdASogABQAPu1qrVCppaQiqAqpMB2JYwC7ABEdGh5Owt9sZ1wRVGi8fSAA/uLapSWgW2tuY7wbgjh2wrh85i6ToZCO9HU+viOyqQmAD7YUEqnp1aVImf21BNiGAAA=");
+  background-color: #dfe9ef;
+  background-image: url("./backdrop/brofjorden-fog.webp"), url("data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAwCdASogABIAPtFYpEyoJSOiKA1RABoJZQCdMoABqfT983ZSUKcAAP7zj969Kcv+q/XXHKLb9N1G2jkwwrR9B3FUHP0hkkyOl1AA");
   background-size: cover;
-  /* The calm water and the moon's path sit behind most previews; the shoreline and the sky show on taller ones. */
-  background-position: center 62%;
+  /* The island and its reflection sit behind most previews; the hills and the far water show on taller ones. */
+  background-position: center 48%;
   background-repeat: no-repeat;
 }
 
-[data-kiln-stage="glass"]:not([data-kiln-stage-mode]):not(.dark *) {
-  --kiln-panel: oklch(0.995 0.004 255 / 0.9);
-  --glass-tint: #ffffff;
+[data-kiln-stage="glass"]:not([data-kiln-stage-mode]):is(.dark, .dark *) {
+  background-color: #17202c;
+  background-image: url("./backdrop/brofjorden.webp"), url("data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAACQBACdASogABQAPu1qrVCppaQiqAqpMB2JYwC7ABEdGh5Owt9sZ1wRVGi8fSAA/uLapSWgW2tuY7wbgjh2wrh85i6ToZCO9HU+viOyqQmAD7YUEqnp1aVImf21BNiGAAA=");
+  /* The calm water and the moon's path sit behind most previews; the shoreline and the sky show on taller ones. */
+  background-position: center 62%;
 }

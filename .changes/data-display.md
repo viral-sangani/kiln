@@ -24,6 +24,7 @@
 - DataGrid: column resize handles are 24 px wide (were 10), and the reorder grip 24 px.
 - DataGrid: right-to-left layouts mirror the arrow keys, the resize edge and the drop marker.
 - CommentThread no longer lets a caller's `ref` replace its own, which stopped it moving focus after Resolve, Edit and Delete.
+- Card: media that comes first reaches the card's top edge in Liquid Glass too, instead of leaving a gap above it.
 - Bookshelf, ExpandableText, RollingNumber, StatCard, SwipeActionsRow and TimelineScrubber pass a caller's `ref` on instead of dropping it.
 - TimelineScrubber keeps a caller's `aria-describedby` next to its own hint; CommentThread keeps a caller's `aria-label`.
 - DataTable, FilterToolbar, JsonViewer, Leaderboard, Timeline, TimelineScrubber and TreeTable mirror in right-to-left layouts, arrow keys included.

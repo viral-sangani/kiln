@@ -48,7 +48,7 @@ export default function OverflowActionsDemo() {
         <p className="text-body font-medium text-ink">Cardamom buns</p>
         <p className="text-caption text-ink-muted">Makes 12 · 3 h, mostly rising</p>
       </div>
-      <OverflowActions aria-label="Recipe actions" primaryActions={PRIMARY} overflowActions={MORE} onAction={(item) => setLast(DONE[item.id])} />
+      <OverflowActions className="self-start" aria-label="Recipe actions" primaryActions={PRIMARY} overflowActions={MORE} onAction={(item) => setLast(DONE[item.id])} />
       <p className="h-5 text-label text-ink-muted" aria-live="polite">
         {last ?? ""}
       </p>

@@ -521,17 +521,19 @@ export function MentionInput({
   const glide = reduce ? { duration: 0 } : springs.glide;
   const described = [hint ? hintId : null, describedBy].filter(Boolean).join(" ") || undefined;
 
+  // Disabled dims the field and its label, not the hint under it.
+  const dim = disabled ? "opacity-50" : "";
   return (
-    <div className={`flex w-full min-w-0 flex-col ${disabled ? "opacity-50" : ""} ${className}`}>
+    <div className={`flex w-full min-w-0 flex-col ${className}`}>
       {label && (
-        <label htmlFor={areaId} className="mb-1.5 w-fit text-body font-medium leading-5 text-ink">
+        <label htmlFor={areaId} className={`mb-1.5 w-fit text-body font-medium leading-5 text-ink ${dim}`}>
           {label}
         </label>
       )}
       <div
         style={{ minHeight: LINE * minRows + PAD_Y * 2, maxHeight: LINE * Math.max(minRows, maxRows) + PAD_Y * 2 }}
         className={`relative overflow-hidden rounded-control bg-panel shadow-control transition-[background-color,box-shadow] duration-150 has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-signal has-[textarea:focus-visible]:ring-offset-2 has-[textarea:focus-visible]:ring-offset-page ${
-          disabled ? "bg-inset" : "hover:not-focus-within:bg-inset"
+          disabled ? `bg-inset ${dim}` : "hover:not-focus-within:bg-inset"
         }`}
       >
         <div ref={backdropRef} aria-hidden className={`${metrics} pointer-events-none text-ink`} style={{ minHeight: LINE * minRows + PAD_Y * 2 }}>

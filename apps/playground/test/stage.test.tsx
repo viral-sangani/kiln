@@ -13,7 +13,7 @@ import { stageProps } from "../src/gallery/stage";
 import { Live } from "../src/gallery/Live";
 import { Stopped, createHand, text } from "../src/gallery/play/engine";
 import { loadExample } from "../src/demos";
-import { LIGHT_SURFACES, lightPhotoStage, onPhoto, ownImports, scopeCss, scopeSelectors, stageScope } from "../src/styles/scope-css";
+import { ownImports, scopeCss, scopeSelectors, stageScope } from "../src/styles/scope-css";
 
 const glassDir = join(dirname(fileURLToPath(import.meta.url)), "../../../packages/kiln/src/themes/glass");
 const read = (file: string) => readFileSync(join(glassDir, file), "utf8");
@@ -60,62 +60,37 @@ describe("scopeCss", () => {
     expect(scopeSelectors('.x:is(.a, .b), [class*="bg-scrim/"]', "[s]").split(",\n")).toHaveLength(4);
   });
 
-  it("keeps Light and Dark apart on Liquid Glass's previews: Light only adjusts what sits straight on the photo", () => {
-    // The theme's .dark values go only to .dark ancestors, never to every preview.
+  it("keeps the theme's Light and Dark apart: .dark values go only to stages under .dark", () => {
     const scoped = scopeCss(read("tokens.css"), scope);
     for (const sel of selectorsOf(scoped).filter((s) => s.includes(".dark"))) expect(sel).toMatch(/^\.dark :is\(|\)\.dark$/);
-
-    const rules = onPhoto("glass", read("tokens.css"));
-    const [onStage, onSurface] = rules.split(/\n}\n/);
-    const value = (block: string, token: string) => block.match(new RegExp(`${token}: ([^;]+);`))?.[1];
-    const tokens = read("tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
-    const darkBlock = tokens.slice(tokens.indexOf("\n.dark {"));
-    // Straight on the photo: Dark's ink and lines. On a light surface inside: Light's.
-    expect(value(onStage, "--kiln-ink")).toBe(darkBlock.match(/--kiln-ink: ([^;]+);/)![1]);
-    expect(value(onSurface, "--kiln-ink")).toBe(tokens.match(/--kiln-ink: ([^;]+);/)![1]);
-    expect(value(onStage, "--kiln-line")).toBe("oklch(1 0 0 / 0.15)");
-    expect(value(onStage, "--kiln-ink-faint")).toBeDefined();
-    // Surfaces themselves keep Light's values: panels, menus and pages stay light.
-    for (const token of ["--kiln-panel", "--kiln-float", "--kiln-page", "--kiln-backdrop", "--kiln-contrast"]) expect(rules).not.toContain(`${token}:`);
-    expect(onPhoto("porcelain", read("tokens.css"))).toBe("");
-
-    document.body.innerHTML = `<html-root class="dark"><div data-kiln-stage="glass" id="darkPreview"></div></html-root>
-      <div data-kiln-stage="glass" id="preview"><div class="bg-panel/85" id="card"></div><span id="bare"></span></div>
-      <div data-kiln-stage="glass" data-kiln-stage-mode="follow" id="tokens"></div><div data-kiln-stage-layer="glass" id="layer"></div>`;
-    const stage = lightPhotoStage("glass");
-    const matches = (id: string, sel: string) => document.getElementById(id)!.matches(sel);
-    expect(["preview", "darkPreview", "tokens", "layer"].map((id) => matches(id, stage))).toEqual([true, false, false, false]);
-    expect(matches("card", `:where(${stage}) :is(${LIGHT_SURFACES})`)).toBe(true);
-    expect(matches("bare", `:where(${stage}) :is(${LIGHT_SURFACES})`)).toBe(false);
-
-    // A chosen segment's light thumb is a child under its label, or slides under it: that segment reads as light too.
-    document.body.innerHTML = `<div data-kiln-stage="glass">
-      <div class="bg-tint"><button id="on" aria-checked="true"><span class="absolute inset-0 -z-10 bg-panel"></span>Week</button><button id="off" aria-checked="false">Day</button></div>
-      <div class="bg-tint" id="track"><span class="absolute inset-y-1 bg-panel"></span><button id="light" aria-checked="true"></button><button id="dark" aria-checked="false"></button></div></div>`;
-    expect(["on", "off", "track", "light", "dark"].map((id) => matches(id, `:where(${stage}) :is(${LIGHT_SURFACES})`))).toEqual([true, false, false, true, false]);
-    document.body.innerHTML = "";
   });
 
-  it("paints no gradient behind Liquid Glass: a flat page, black in Dark, and a photograph behind its previews", () => {
+  it("paints no gradient behind Liquid Glass: a flat page, black in Dark, and a photograph for each mode behind its previews", () => {
     const tokens = read("tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
     expect([...tokens.matchAll(/--kiln-glass-ambient:\s*([^;]+);/g)].map((m) => m[1])).toEqual(["none"]);
     const dark = tokens.slice(tokens.indexOf("\n.dark {"));
     expect(dark).toContain("--kiln-page: oklch(0 0 0);");
     expect(dark).toContain("--kiln-backdrop: oklch(0 0 0);");
 
-    const stage = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../src/styles/glass.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-    // A small photograph, with a tiny inline copy under it so the stage is never blank while it loads.
-    expect(stage).toMatch(/\[data-kiln-stage="glass"\]:not\(\[data-kiln-stage-mode\]\) \{\s*background-color: #[0-9a-f]{6};\s*background-image: url\("\.\/backdrop\/brofjorden\.webp"\), url\("data:image\/webp;base64,/);
+    const here = dirname(fileURLToPath(import.meta.url));
+    const stage = readFileSync(join(here, "../src/styles/glass.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(stage).not.toContain("gradient(");
-    const backdrop = join(dirname(fileURLToPath(import.meta.url)), "../src/styles/backdrop");
-    expect(statSync(join(backdrop, "brofjorden.webp")).size).toBeLessThan(60_000);
-    // Its source, author and licence travel with it, and into the site's notices.
-    expect(readFileSync(join(backdrop, "README.md"), "utf8")).toMatch(/commons\.wikimedia\.org[\s\S]*W\.carter[\s\S]*CC0/);
-    expect(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../vite.config.ts"), "utf8")).toContain('"src/styles/backdrop/README.md"');
-    // Dark utilities follow the page's mode inside a preview, as everywhere else.
-    expect(stage).not.toContain("@custom-variant dark");
-    // Light's WebGL glass is tinted white over the photo, not read as a dark page.
-    expect(stage).toMatch(/:not\(\.dark \*\) \{[^}]*--glass-tint: #ffffff;/);
+    // A preview wears the theme as a project gets it: its stage sets a backdrop, and none of the theme's own values.
+    expect(stage).not.toMatch(/--[\w-]+\s*:/);
+    // Small photographs, each with a tiny inline copy under it so the stage is never blank while it loads.
+    const photo = (file: string) => new RegExp(`background-color: #[0-9a-f]{6};\\s*background-image: url\\("\\./backdrop/${file}"\\), url\\("data:image/webp;base64,`);
+    const [light, night] = [...stage.matchAll(/\[data-kiln-stage="glass"\]:not\(\[data-kiln-stage-mode\]\)([^{]*)\{([^}]*)\}/g)];
+    expect(light[1].trim()).toBe("");
+    expect(light[2]).toMatch(photo("brofjorden-fog.webp"));
+    expect(night[1].trim()).toBe(":is(.dark, .dark *)");
+    expect(night[2]).toMatch(photo("brofjorden.webp"));
+    const backdrop = join(here, "../src/styles/backdrop");
+    for (const file of ["brofjorden-fog.webp", "brofjorden.webp"]) expect(statSync(join(backdrop, file)).size).toBeLessThan(30_000);
+    // Their source, author and licence travel with them, and into the site's notices.
+    const about = readFileSync(join(backdrop, "README.md"), "utf8");
+    for (const page of ["File:Fog_over_Brofjorden_3.jpg", "File:Waxing_half_moon_over_Brofjorden_1.jpg"]) expect(about).toContain(`https://commons.wikimedia.org/wiki/${page}`);
+    expect(about).toMatch(/W\.carter[\s\S]*CC0/);
+    expect(readFileSync(join(here, "../vite.config.ts"), "utf8")).toContain('"src/styles/backdrop/README.md"');
   });
 });
 

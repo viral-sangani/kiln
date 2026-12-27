@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from Arc (MIT)
 Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
 
 ```tsx
-import { ColorPicker, colorPickerToHex, colorPickerFormat, colorPickerParse } from "@kiln/ui/glass";
+import { ColorPicker } from "@kiln/ui/glass";
 ```
 
 Search words: colour picker, color input, hex picker, swatches, eyedropper, HSL, RGB.

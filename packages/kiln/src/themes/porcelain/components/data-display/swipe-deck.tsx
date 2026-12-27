@@ -302,7 +302,7 @@ function DeckCard({ id, depth, visible, decision, returnFrom, interactive, zInde
         onPointerCancel={up}
         className={`pointer-events-auto absolute inset-0 touch-pan-y select-none rounded-panel transition-shadow duration-150 [-webkit-tap-highlight-color:transparent] data-[top]:cursor-grab data-[dragging]:cursor-grabbing data-[dragging]:shadow-floating data-[flying]:shadow-floating group-focus-visible/deck:data-[top]:ring-2 group-focus-visible/deck:data-[top]:ring-signal group-focus-visible/deck:data-[top]:ring-offset-2 group-focus-visible/deck:data-[top]:ring-offset-page [&:not([data-top])]:pointer-events-none ${className}`}
       >
-        <div className="relative size-full overflow-hidden rounded-[inherit] bg-panel text-ink shadow-[0_0_0_1px_var(--kiln-line-soft)] dark:bg-float [&_img]:[-webkit-user-drag:none]">
+        <div className="relative size-full overflow-hidden rounded-[inherit] bg-sheet text-ink shadow-[0_0_0_1px_var(--kiln-line-soft)] [&_img]:[-webkit-user-drag:none]">
           {children}
           <motion.span aria-hidden style={{ opacity: shade }} className="pointer-events-none absolute inset-0 bg-shade/[0.04] dark:bg-shade/25" />
         </div>

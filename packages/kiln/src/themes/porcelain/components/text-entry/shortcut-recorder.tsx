@@ -422,15 +422,17 @@ export function ShortcutRecorder({
   const pop = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 };
   const quick = { duration: durations.instant };
 
+  // Disabled dims the field and its label, not the message under it.
+  const dim = disabled ? "opacity-50" : "";
   return (
-    <div {...rest} className={`relative flex w-full min-w-0 flex-col ${disabled ? "opacity-50" : ""} ${className}`}>
-      <span id={labelId} className={hideLabel ? "sr-only" : "mb-1.5 w-fit text-body font-medium leading-5 text-ink"}>
+    <div {...rest} className={`relative flex w-full min-w-0 flex-col ${className}`}>
+      <span id={labelId} className={hideLabel ? "sr-only" : `mb-1.5 w-fit text-body font-medium leading-5 text-ink ${dim}`}>
         {label}
       </span>
       <div
         data-state={state}
         className={`flex h-9 min-w-0 items-center rounded-control bg-panel transition-[box-shadow,background-color] duration-150 has-[[data-recorder]:focus-visible]:ring-2 has-[[data-recorder]:focus-visible]:ring-signal has-[[data-recorder]:focus-visible]:ring-offset-2 has-[[data-recorder]:focus-visible]:ring-offset-page ${edge} ${
-          disabled ? "bg-inset" : ""
+          disabled ? `bg-inset ${dim}` : ""
         }`}
       >
         <button

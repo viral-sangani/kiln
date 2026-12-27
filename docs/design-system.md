@@ -56,6 +56,7 @@ Kiln has one token vocabulary, shared by every theme. `packages/kiln/src/core/th
 | --- | --- | --- |
 | Page, app backdrop | `page`, `backdrop` | `bg`, `canvas` |
 | Card, floating layer | `panel`, `float` | `surface`, `raised` |
+| Card lying on other cards, opaque in every theme | `sheet` | `surface` |
 | Recessed fill, hover fill | `inset`, `tint` | `subtle`, `muted` |
 | Tracks (sliders, bars) | `rail`, `rail-strong` | `track`, `track-strong` |
 | Text: primary, secondary, tertiary | `ink`, `ink-muted`, `ink-faint` | `fg`, `fg-muted`, `fg-subtle` |
@@ -116,7 +117,10 @@ Add `.dark` to any ancestor (Kiln's `dark:` variant is `&:where(.dark, .dark *)`
 5. **Deltas are percent numbers**: `12.4` means +12.4%. Points carry a unit (`deltaLabel: "0.4 pts"`). `goodDirection` says which way is good news.
 6. **Blocks** take all of their data as props and own only UI state. Each block has `title`, `action`, `headingLevel` (2 to 4) and `className`, and lays itself out with container queries, so it fits any column.
 7. **JSDoc on every prop**, with a realistic example. Copy is in sentence case.
-8. **Layers.**
+8. **Words.** Text the caller is meant to write is a prop of its own: `title`, `placeholder`, `confirmLabel`. The words a component writes itself, many of them only for screen readers, sit in one `labels` prop with English defaults, so they can all be translated; one with a value in it is a template (`"{count} selected"`) or a function. Numbers and dates follow `locale`, which defaults to `en-US` rather than the machine's own, so a page built ahead of time matches the reader's.
+9. **Both directions.** Layers take `side` and `align`. Spacing and position use logical utilities (`ms-2`, `pe-3`, `start-0`), and arrow keys follow the writing direction (`logicalKey` in `src/core/controls.ts`).
+10. **`ref` is always the root element.** Imperative calls (`play()`, `clear()`) go through `actionsRef`, typed `<Component>Actions`.
+11. **Layers.**
    - Modal layers (dialogs, drawers, sheets, command palettes) use the native `<dialog>` opened with `showModal()`: the browser makes the page behind inert, closes on Escape and hands focus back. The `<dialog>` element itself is a full-viewport box that neither clips nor transforms; the panel inside it is what animates.
    - Anchored layers (menus, hover cards, select lists, picker panels, suggestion lists) use `@floating-ui/react` to place themselves, close and move focus: `useFloating` with `autoUpdate`, `offset`, `flip` and `shift`; `useDismiss`, `useRole`, `useListNavigation` and `useTypeahead`; `FloatingFocusManager` and `FloatingPortal`. Popover and Combobox came before it and place themselves. `FloatingFocusManager` keeps Tab order with empty focus guards; in Safari, Floating UI gives them `role="button"` without a name on purpose, so VoiceOver moves through them. Tests leave them out of axe (`apps/playground/test/axe.ts`).
    - A layer that renders outside its trigger's DOM mounts where `useLayerHost` (`src/core/layer.ts`) says: inside the open dialog that holds the trigger, so it stays clickable and above it, or else in `document.body`. When the trigger sits in a nested `.dark` scope, the layer gets `dark` too.
@@ -129,6 +133,7 @@ Add `.dark` to any ancestor (Kiln's `dark:` variant is `&:where(.dark, .dark *)`
 - Meet WCAG 2.2 AA. Text is at least 4.5:1 and UI parts and focus rings at least 3:1, in both modes. `scripts/check-contrast.mjs` proves the tokens, Badge tones, Avatar initials and the destructive button.
 - Focus is always visible: `focus-visible:ring-2 ring-signal`, offset in the surface colour.
 - Use native elements first, then the WAI-ARIA pattern (combobox, listbox, tabs, radiogroup, slider, tree, dialog). Never nest interactive controls; Search input's Recent rows were fixed for this. A listbox holds only options and groups, so an empty message sits next to it, not inside it (Combobox was fixed for this).
+- A disabled field dims its control and label, not its description or hint: that is where the reason stands, and people need to read it.
 - Every control has a name. Icon-only controls require `aria-label`. Charts carry `role="img"` with a summary, plus a hidden table or list when the values matter.
 - Async results announce through `role="status"` / `aria-live="polite"`.
 - Respect reduced motion everywhere. With it on, exits are instant as well as entrances, so a control never outlives the panel its `aria-controls` points at (Generation progress was fixed for this). Text is never under 12 px except micro labels. Touch targets are at least 28 px.
@@ -140,6 +145,7 @@ Add `.dark` to any ancestor (Kiln's `dark:` variant is `&:where(.dark, .dark *)`
 | Types (TypeScript 7, strict) | `pnpm typecheck` |
 | Contrast of every token pair, Badge tones and Avatar initials, Light and Dark | `pnpm check:contrast` (add `--hue <deg>` for other hues) |
 | Every `--kiln-*` a source file reads, including names built at runtime, exists in every theme | `packages/kiln/test/tokens.test.ts` |
+| Every word a component writes itself can be replaced: none sits in the markup | `packages/kiln/test/words.test.ts` |
 | The agent catalog (llms.txt, the per-item pages, catalog.json) matches the source, and every example typechecks | `pnpm catalog:check` |
 | The `kiln` CLI finds components by the words people use, and resolves slugs, names and exports | `packages/kiln/test/cli.test.ts` |
 | Every demo mounts in Light and Dark, with and without motion, error-free, and passes axe (WCAG 2.2 A/AA) | `apps/playground/test/demos.test.tsx` |

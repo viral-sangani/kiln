@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from beUI (MIT)
 Tabs that join their panel in one liquid shape, and can be dragged to reorder or closed like browser tabs.
 
 ```tsx
-import { MorphingTabs, morphingTabsPath } from "@kiln/ui/porcelain";
+import { MorphingTabs } from "@kiln/ui/porcelain";
 ```
 
 Search words: browser tabs, closable tabs, reorderable tabs, draggable tabs, liquid tabs, document tabs.
@@ -112,7 +112,7 @@ export interface MorphingTabsProps extends NativeDiv {
 ### Also exported
 
 ```ts
-/** The surface: the panel's top edge rising into the active tab with soft fillets either side. */
+/** The surface's outline: the panel's top edge rising into the active tab with soft fillets either side. */
 function morphingTabsPath(tabLeft: number, { width, tab, tabRadius, panelRadius }: Geometry): string
 ```
 

@@ -106,9 +106,11 @@ export function Checkbox({
   } ${md ? "size-3.5" : "size-3"}`;
   const svg = { viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.75, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
+  // Disabled dims the box and its label, not the description: that is where the reason stands.
+  const dim = disabled ? "opacity-50" : "";
   return (
-    <label className={`group inline-flex items-start gap-2 ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"} ${className}`}>
-      <span className="relative flex h-5 shrink-0 items-center">
+    <label className={`group inline-flex items-start gap-2 ${disabled ? "cursor-not-allowed" : "cursor-pointer"} ${className}`}>
+      <span className={`relative flex h-5 shrink-0 items-center ${dim}`}>
         <input
           ref={setRef}
           id={inputId}
@@ -145,7 +147,7 @@ export function Checkbox({
       {(label || description) && (
         <span className="flex min-w-0 flex-col gap-0.5">
           {label && (
-            <span id={labelId} className={`text-ink ${md ? "text-body leading-5" : "text-label leading-5"}`}>
+            <span id={labelId} className={`text-ink ${md ? "text-body leading-5" : "text-label leading-5"} ${dim}`}>
               {label}
             </span>
           )}

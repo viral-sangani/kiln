@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from Arc (MIT)
 Records a key combination for a settings page, shows it as key caps and warns about clashes and reserved keys.
 
 ```tsx
-import { ShortcutRecorder, shortcutRecorderNormalize, shortcutRecorderFromEvent, shortcutRecorderMatches, shortcutRecorderKeys, shortcutRecorderFormat, shortcutRecorderPlatform, shortcutRecorderReserved } from "@kiln/ui/porcelain";
+import { ShortcutRecorder } from "@kiln/ui/porcelain";
 ```
 
 Search words: hotkey input, keyboard shortcut, keybinding, key combo, accelerator, hotkey recorder.

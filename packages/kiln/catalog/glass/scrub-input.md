@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from Arc (MIT)
 A number field you change by dragging its label, as in design tools, that still takes typing, sums and arrow keys.
 
 ```tsx
-import { ScrubInput, scrubInputEvaluate } from "@kiln/ui/glass";
+import { ScrubInput } from "@kiln/ui/glass";
 ```
 
 Search words: drag to change number, scrubber, design tool input, number slider, inspector field, dial input.

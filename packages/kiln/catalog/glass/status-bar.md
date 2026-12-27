@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from beUI (MIT)
 One bar per day coloured by status, like an uptime history on a status page, with a legend and incident notes.
 
 ```tsx
-import { StatusBar, STATUS_BAR_STATUSES } from "@kiln/ui/glass";
+import { StatusBar } from "@kiln/ui/glass";
 ```
 
 Search words: uptime bar, status page, uptime history, incident timeline, health bar, availability chart, SLA history.

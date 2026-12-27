@@ -7,6 +7,7 @@
 - Category tiles say what each component does, and the grid has no gaps.
 - An address that names nothing suggests the nearest components and opens the search; a renamed component's old address points to its successor.
 - The Tokens page says what each token is for under its swatch.
+- Liquid Glass previews stand on a photograph of a fjord, in morning fog in Light and at night in Dark, so you see the glass bend something real.
 
 ## Fixed
 

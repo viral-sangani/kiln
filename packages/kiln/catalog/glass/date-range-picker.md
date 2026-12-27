@@ -5,7 +5,7 @@ Liquid Glass theme · Date and time · component · ported from Arc (MIT)
 A field for a start and end date, such as a trip or a report period: two months side by side, optional presets, then Apply.
 
 ```tsx
-import { DateRangePicker, dateRangePickerPresets } from "@kiln/ui/glass";
+import { DateRangePicker } from "@kiln/ui/glass";
 ```
 
 Search words: date range, range picker, from to dates, report period, presets, check-in check-out, analytics filter.

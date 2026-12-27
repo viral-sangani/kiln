@@ -5,7 +5,7 @@ Liquid Glass theme · AI chat · component · ported from beUI (MIT)
 The ticks under a chat message that go from sending to sent, delivered and read, with an optional word.
 
 ```tsx
-import { MessageStatus, MESSAGE_STATUS_LABELS } from "@kiln/ui/glass";
+import { MessageStatus } from "@kiln/ui/glass";
 ```
 
 Search words: read receipt, delivery status, double tick, seen, message ticks, whatsapp ticks, chat.

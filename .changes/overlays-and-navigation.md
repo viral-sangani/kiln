@@ -27,5 +27,7 @@
 - Drawer: the panel no longer sits about 44 px off its edge once focus moves into it.
 - ExpandableTabs, MorphingTabs, PreviewRail and BloomMenu: a caller's `ref` now reaches the root element; before it was dropped.
 - UserMenu: the highlight in the status and theme switches slides the right way right to left.
+- MorphingTabs: the open tab and its panel are one shape, without a double edge between them in Liquid Glass or square corners behind the rounded ones.
+- Select: the list stays inside the screen, or the `LayerContainer` it opens in, when its options are wider than that.
 - Tabs: keeping the selected tab in view no longer throws where `scrollBy` is missing.
 - Popover: `entrance="reveal"` draws no arrow with reduced motion either, so it looks the same both ways.

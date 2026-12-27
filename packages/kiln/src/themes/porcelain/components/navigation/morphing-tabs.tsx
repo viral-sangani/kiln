@@ -88,7 +88,10 @@ interface Geometry {
   panelRadius: number;
 }
 
-/** The surface: the panel's top edge rising into the active tab with soft fillets either side. */
+/** Far below any panel: the outline shapes the top only, and the panel's own radius rounds its bottom corners. */
+const FAR = 9999;
+
+/** The surface's outline: the panel's top edge rising into the active tab with soft fillets either side. */
 export function morphingTabsPath(tabLeft: number, { width, tab, tabRadius, panelRadius }: Geometry): string {
   const panelLeft = INSET;
   const panelRight = width - INSET;
@@ -104,7 +107,7 @@ export function morphingTabsPath(tabLeft: number, { width, tab, tabRadius, panel
   const leftPanel = Math.min(panelRadius, leftJoin - panelLeft);
   const rightPanel = Math.min(panelRadius, panelRight - rightJoin);
   return [
-    `M${panelLeft} ${bottom + panelRadius}`,
+    `M${panelLeft} ${FAR}`,
     `V${bottom + leftPanel}`,
     `Q${panelLeft} ${bottom} ${panelLeft + leftPanel} ${bottom}`,
     `H${leftJoin}`,
@@ -117,7 +120,7 @@ export function morphingTabsPath(tabLeft: number, { width, tab, tabRadius, panel
     `C${right} ${bottom - rightDepth * 0.45} ${rightJoin - rightDepth * 0.55} ${bottom} ${rightJoin} ${bottom}`,
     `H${panelRight - rightPanel}`,
     `Q${panelRight} ${bottom} ${panelRight} ${bottom + rightPanel}`,
-    `V${bottom + panelRadius}`,
+    `V${FAR}`,
     "Z",
   ].join(" ");
 }
@@ -325,18 +328,7 @@ export function MorphingTabs({
 
   return (
     <div {...rest} ref={rootRef} className={`relative isolate min-w-0 overflow-hidden rounded-panel-lg bg-inset shadow-[inset_0_0_0_1px_var(--kiln-line-soft)] ${className}`}>
-      {geometry.width > INSET * 2 && active && (
-        <svg
-          aria-hidden="true"
-          focusable="false"
-          viewBox={`0 0 ${geometry.width} ${RAIL + geometry.panelRadius}`}
-          preserveAspectRatio="none"
-          className={`pointer-events-none absolute inset-x-0 top-0 w-full fill-panel ${draggingId === activeId ? "z-20" : "z-0"}`}
-          style={{ height: RAIL + geometry.panelRadius }}
-        >
-          <SurfacePath key={driverKind} left={driver} shape={shape} />
-        </svg>
-      )}
+      {active && <Surface key={driverKind} left={driver} shape={shape} lifted={draggingId === activeId} />}
       <div role="tablist" aria-label={label} aria-orientation="horizontal" className="relative z-30" style={{ height: RAIL }}>
         {ordered.map((item, index) => {
           const on = item.id === activeId;
@@ -420,7 +412,7 @@ export function MorphingTabs({
         id={`${uid}-panel`}
         role="tabpanel"
         aria-labelledby={active ? `${uid}-tab-${order.indexOf(active.id)}` : undefined}
-        className="relative z-20 mx-3 mb-3 min-h-40 overflow-hidden rounded-b-panel bg-panel text-ink"
+        className="relative z-20 mx-3 mb-3 min-h-40 overflow-hidden rounded-b-panel text-ink"
       >
         <AnimatePresence mode="popLayout" initial={false}>
           {active && (
@@ -441,9 +433,18 @@ export function MorphingTabs({
   );
 }
 
-function SurfacePath({ left, shape }: { left: MotionValue<number>; shape: Geometry }) {
-  const d = useTransform(left, (value) => morphingTabsPath(value, shape));
-  return <motion.path d={d} />;
+/**
+ * The open tab and the panel as one piece of the panel colour, cut to shape. One piece, not a shape laid over a box, so
+ * a see-through panel (Liquid Glass) is the same all over. Until the rail is measured, on the server too, it is the panel alone.
+ */
+function Surface({ left, shape, lifted }: { left: MotionValue<number>; shape: Geometry; lifted: boolean }) {
+  const measured = shape.width > INSET * 2;
+  const clipPath = useTransform(left, (value) => (measured ? `path("${morphingTabsPath(value, shape)}")` : "none"));
+  return (
+    <motion.div aria-hidden className={`pointer-events-none absolute inset-x-0 bottom-3 ${lifted ? "z-20" : "z-0"}`} style={{ clipPath, top: measured ? 0 : RAIL }}>
+      <div className="absolute inset-x-3 inset-y-0 rounded-b-panel bg-panel" />
+    </motion.div>
+  );
 }
 
 interface SpringTabProps {

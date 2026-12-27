@@ -14,6 +14,7 @@
   --kiln-page: oklch(0.992 0.002 75); /* app background */
   --kiln-backdrop: oklch(0.968 0.004 75); /* area behind a group of panels */
   --kiln-panel: oklch(1 0 0); /* cards, fields, sheets */
+  --kiln-sheet: oklch(1 0 0); /* a card lying on other cards */
   --kiln-float: oklch(1 0 0); /* menus and popovers that sit over a panel */
   --kiln-inset: oklch(0.972 0.004 75); /* sunken area inside a panel */
   --kiln-tint: oklch(0.945 0.005 75); /* neutral control fill, hover wells */
@@ -118,6 +119,7 @@
   --kiln-page: oklch(0.2 0.004 70);
   --kiln-backdrop: oklch(0.2 0.004 70);
   --kiln-panel: oklch(0.255 0.005 70);
+  --kiln-sheet: oklch(0.295 0.005 70);
   --kiln-float: oklch(0.295 0.005 70);
   --kiln-inset: oklch(0.225 0.004 70);
   --kiln-tint: oklch(0.97 0.004 75 / 0.055); /* a translucent wash, so a hover well shows on panel and float alike */

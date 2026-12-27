@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from beUI (MIT)
 One reaction button that opens a tray of choices and flies the picked one back into the button, Facebook style.
 
 ```tsx
-import { ReactionPickerGlyph, ReactionPickerTray, ReactionPicker, REACTION_PICKER_OPTIONS } from "@kiln/ui/glass";
+import { ReactionPickerGlyph, ReactionPickerTray, ReactionPicker } from "@kiln/ui/glass";
 ```
 
 Search words: like button, react, emoji picker, facebook reactions, reaction tray, love haha, social.

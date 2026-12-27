@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from beUI (MIT)
 A horizontal timeline of event cards around a fixed playhead that you drag, flick, swipe or step through with the arrow keys.
 
 ```tsx
-import { TimelineScrubber, timelineScrubberGeometry, timelineScrubberX, timelineScrubberScale, timelineScrubberYears } from "@kiln/ui/glass";
+import { TimelineScrubber } from "@kiln/ui/glass";
 ```
 
 Search words: timeline, history, release history, scrubber, carousel timeline, milestones, changelog.

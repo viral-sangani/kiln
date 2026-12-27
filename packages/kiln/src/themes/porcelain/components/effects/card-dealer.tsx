@@ -217,7 +217,7 @@ export function CardDealer<T extends CardDealerCard>({
             animate={{ rotateY: pose.faceDown ? 180 : 0 }}
             transition={reduce ? { duration: 0 } : FLIGHT}
           >
-            <span className="absolute inset-0 overflow-hidden rounded-nested bg-panel text-ink shadow-[0_0_0_1px_var(--kiln-line-soft),0_6px_16px_-8px_color-mix(in_oklab,var(--kiln-shade)_35%,transparent)] [backface-visibility:hidden] dark:bg-float">
+            <span className="absolute inset-0 overflow-hidden rounded-nested bg-sheet text-ink shadow-[0_0_0_1px_var(--kiln-line-soft),0_6px_16px_-8px_color-mix(in_oklab,var(--kiln-shade)_35%,transparent)] [backface-visibility:hidden]">
               {renderFace(card)}
             </span>
             <span className="absolute inset-0 overflow-hidden rounded-nested [backface-visibility:hidden] [transform:rotateY(180deg)]">

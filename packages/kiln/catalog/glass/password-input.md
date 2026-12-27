@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 A password field with an animated show toggle, a four-step strength meter and rules that tick off as you type.
 
 ```tsx
-import { PasswordInput, DEFAULT_PASSWORD_RULES } from "@kiln/ui/glass";
+import { PasswordInput } from "@kiln/ui/glass";
 ```
 
 Search words: password, show password, strength meter, sign up, password rules, password strength, password reveal, eye toggle.

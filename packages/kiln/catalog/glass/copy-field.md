@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
 
 ```tsx
-import { CopyField, maskSecret } from "@kiln/ui/glass";
+import { CopyField } from "@kiln/ui/glass";
 ```
 
 Search words: API key, secret, share link, read-only input, copy field, reveal.

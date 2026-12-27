@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from Arc (MIT)
 A table of records to read, sort and select a page at a time, with a sticky header, columns that drop out on narrow screens, and loading, empty and error states.
 
 ```tsx
-import { DataTable, dataTableValue, dataTableCellText, sortDataTableRows } from "@kiln/ui/glass";
+import { DataTable, sortDataTableRows } from "@kiln/ui/glass";
 ```
 
 Search words: table, data grid, datagrid, sortable table, TanStack table, records, rows, select rows.

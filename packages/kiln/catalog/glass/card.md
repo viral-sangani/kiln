@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from beUI (MIT)
 A panel for one item, made of media, header, content and footer parts, that can lift as one target or open a quick look that grows out of it.
 
 ```tsx
-import { Card, CardMedia, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, CardStatus, CARD_TARGET_CLASS } from "@kiln/ui/glass";
+import { Card, CardMedia, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, CardStatus } from "@kiln/ui/glass";
 ```
 
 Search words: card, tile, panel, quick look, preview card, shadcn card, project card, clickable card.

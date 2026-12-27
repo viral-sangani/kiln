@@ -86,6 +86,8 @@ interface CardContextValue {
   size: CardSize;
   /** Where the parts render: the card itself, or its quick look. */
   side: "card" | "panel";
+  /** A theme's material is drawn as the card's first child, so the first part is the second. */
+  skinned: boolean;
   hovered: boolean;
   interactive: boolean;
   reduce: boolean;
@@ -98,7 +100,7 @@ interface CardContextValue {
   };
 }
 
-const CardContext = createContext<CardContextValue>({ size: "md", side: "card", hovered: false, interactive: false, reduce: false, quickLook: null });
+const CardContext = createContext<CardContextValue>({ size: "md", side: "card", skinned: false, hovered: false, interactive: false, reduce: false, quickLook: null });
 
 const VARIANTS: Record<CardVariant, { rest: string; lift: string }> = {
   raised: { rest: "bg-panel shadow-resting", lift: "data-[hover]:shadow-floating" },
@@ -110,6 +112,7 @@ const ROOT_SIZE: Record<CardSize, string> = { md: "gap-4 py-5", sm: "gap-3 py-4"
 const INSET: Record<CardSize, string> = { md: "px-5", sm: "px-4" };
 // Media runs edge to edge: it cancels the card's padding when it is the first or last part.
 const BLEED: Record<CardSize, string> = { md: "first:-mt-5 last:-mb-5", sm: "first:-mt-4 last:-mb-4" };
+const BLEED_SKINNED: Record<CardSize, string> = { md: "nth-2:-mt-5 last:-mb-5", sm: "nth-2:-mt-4 last:-mb-4" };
 
 const focusWithin =
   "has-[.kiln-card-target:focus-visible]:ring-2 has-[.kiln-card-target:focus-visible]:ring-signal has-[.kiln-card-target:focus-visible]:ring-offset-2 has-[.kiln-card-target:focus-visible]:ring-offset-page";
@@ -225,10 +228,10 @@ export function Card({
         titleRef,
       }
     : null;
-  const context: CardContextValue = { size, side: "card", hovered, interactive, reduce, quickLook };
-  const v = VARIANTS[variant];
   // A theme that draws its material (Liquid Glass) puts it here, under the content.
   const skin = useSkin("card", variant);
+  const context: CardContextValue = { size, side: "card", skinned: Boolean(skin?.layer), hovered, interactive, reduce, quickLook };
+  const v = VARIANTS[variant];
   const Root = motion[as] as typeof motion.div;
 
   return (
@@ -378,7 +381,7 @@ function CardQuickLook({ id, titleId, descriptionId, dark, size, reduce, card, r
     pressedBackdrop.current = false;
   };
 
-  const context: CardContextValue = { size, side: "panel", hovered: false, interactive: false, reduce, quickLook: { open: true, dialogId: id, titleId, show: () => {}, titleRef: { current: null } } };
+  const context: CardContextValue = { size, side: "panel", skinned: false, hovered: false, interactive: false, reduce, quickLook: { open: true, dialogId: id, titleId, show: () => {}, titleRef: { current: null } } };
 
   return (
     <dialog
@@ -427,10 +430,10 @@ export interface CardMediaProps extends ComponentProps<"div"> {
 
 /** An edge-to-edge strip for a photo or an illustration, at the top (or bottom) of the card. In an interactive card it zooms in slowly under the pointer. */
 export function CardMedia({ className = "", children, ...rest }: CardMediaProps) {
-  const { size, hovered, reduce } = useContext(CardContext);
+  const { size, skinned, hovered, reduce } = useContext(CardContext);
   const zoom = hovered && !reduce;
   return (
-    <div {...rest} data-slot="card-media" className={`relative overflow-hidden bg-inset ${BLEED[size]} ${className}`}>
+    <div {...rest} data-slot="card-media" className={`relative overflow-hidden bg-inset ${(skinned ? BLEED_SKINNED : BLEED)[size]} ${className}`}>
       <motion.div
         className="grid size-full min-h-28 place-items-center *:size-full"
         initial={false}

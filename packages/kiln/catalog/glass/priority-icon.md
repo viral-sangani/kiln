@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from UI Stacks (MIT)
 A compact glyph for an issue's priority whose bars rise and fall as the level changes.
 
 ```tsx
-import { PriorityIcon, PRIORITIES, PRIORITY_LABELS } from "@kiln/ui/glass";
+import { PriorityIcon } from "@kiln/ui/glass";
 ```
 
 Search words: priority, urgency, issue priority, signal bars, triage.

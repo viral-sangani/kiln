@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from UI Stacks (MIT)
 A compact glyph for an issue's priority whose bars rise and fall as the level changes.
 
 ```tsx
-import { PriorityIcon, PRIORITIES, PRIORITY_LABELS } from "@kiln/ui/porcelain";
+import { PriorityIcon } from "@kiln/ui/porcelain";
 ```
 
 Search words: priority, urgency, issue priority, signal bars, triage.

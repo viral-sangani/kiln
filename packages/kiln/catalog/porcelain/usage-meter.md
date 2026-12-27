@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 Shows how much of a fixed allowance, such as storage, seats or bench space, each category takes, what is left and how far over the limit it has gone.
 
 ```tsx
-import { UsageMeter, usageMeterStatus } from "@kiln/ui/porcelain";
+import { UsageMeter } from "@kiln/ui/porcelain";
 ```
 
 Search words: quota, storage bar, plan usage, stacked progress, capacity, limit, billing usage.

@@ -205,6 +205,8 @@ export function RadioGroup({
           // inside cards the message carries the error and the cards keep their look
           const red = invalid && !cards;
           const description = off && o.disabledReason ? o.disabledReason : o.description;
+          // Disabled dims everything but the description: that is where the reason stands.
+          const dim = off ? "opacity-50" : "";
           return (
             <button
               key={o.value}
@@ -221,7 +223,7 @@ export function RadioGroup({
               onClick={() => select(i)}
               onKeyDown={(e) => onKeyDown(e, i)}
               data-glide-item={gliding ? "" : undefined}
-              className={`group text-left disabled:cursor-not-allowed disabled:opacity-50 ${
+              className={`group text-start disabled:cursor-not-allowed ${
                 cards
                   ? `${tiles ? "grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1" : "flex items-center gap-3"} rounded-menu transition-[background-color,box-shadow] duration-150 ${md ? "p-4" : "p-3"} ${orientation === "horizontal" ? "min-w-0 flex-1" : "w-full"} ${
                       on
@@ -231,7 +233,7 @@ export function RadioGroup({
                   : "flex items-start gap-2 outline-none"
               }`}
             >
-              <span className={`flex h-5 shrink-0 items-center ${tiles ? "col-start-2 row-start-1" : ""}`}>
+              <span className={`flex h-5 shrink-0 items-center ${tiles ? "col-start-2 row-start-1" : ""} ${dim}`}>
                 <span
                   aria-hidden
                   className={`grid aspect-square shrink-0 place-items-center rounded-full transition-[background-color,box-shadow] duration-150 ${md ? "size-[18px]" : "size-4"} ${
@@ -266,7 +268,7 @@ export function RadioGroup({
               </span>
 
               <span className={`flex min-w-0 flex-1 flex-col gap-0.5 ${tiles ? "col-start-1 row-start-1" : ""}`}>
-                <span id={`${id}-${i}-label`} className={`text-ink ${cards ? "font-medium" : ""} ${md ? "text-body leading-5" : "text-label leading-5"} ${o.icon && cards ? "flex items-center gap-2" : ""}`}>
+                <span id={`${id}-${i}-label`} className={`text-ink ${cards ? "font-medium" : ""} ${md ? "text-body leading-5" : "text-label leading-5"} ${o.icon && cards ? "flex items-center gap-2" : ""} ${dim}`}>
                   {o.icon && cards && <span className={`flex shrink-0 [&_svg]:size-4 ${on ? "text-ink" : "text-ink-muted"}`}>{o.icon}</span>}
                   {o.label}
                 </span>
@@ -280,7 +282,7 @@ export function RadioGroup({
               {o.meta && (
                 <span
                   id={`${id}-${i}-meta`}
-                  className={`shrink-0 font-medium tabular-nums text-ink ${
+                  className={`shrink-0 font-medium tabular-nums text-ink ${dim} ${
                     tiles ? `col-span-2 row-start-2 mt-2 ${md ? "text-title-sm leading-6" : "text-body-lg leading-[22px]"}` : md ? "text-body leading-5" : "text-label leading-5"
                   }`}
                 >

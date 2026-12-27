@@ -5,7 +5,7 @@ Porcelain theme · Marketing · component · ported from Arc (MIT)
 A countdown to a date with rolling digits, in large type, as a compact pill, or inline in a sentence, that says when it reaches zero.
 
 ```tsx
-import { Countdown, countdownToEpoch, countdownParts, countdownSpoken } from "@kiln/ui/porcelain";
+import { Countdown } from "@kiln/ui/porcelain";
 ```
 
 Search words: countdown timer, launch timer, time remaining, sale ends, clock, deadline, flip clock.

@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from Arc (MIT)
 A comment box where @ suggests people and # suggests channels, turning picks into tokens with a structured value.
 
 ```tsx
-import { MentionInput, mentionInputSerialize, mentionInputParse } from "@kiln/ui/glass";
+import { MentionInput, mentionInputSerialize } from "@kiln/ui/glass";
 ```
 
 Search words: @mention, tag people, autocomplete textarea, comment composer, hashtag, user picker.

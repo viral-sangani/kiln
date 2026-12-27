@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
 
 ```tsx
-import { CurrencyInput, CURRENCIES } from "@kiln/ui/glass";
+import { CurrencyInput } from "@kiln/ui/glass";
 ```
 
 Search words: money input, price, amount, currency, payments, formatted number.

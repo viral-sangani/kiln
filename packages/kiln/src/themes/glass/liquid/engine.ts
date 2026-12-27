@@ -934,13 +934,26 @@ export const rgbCss = (c: Rgb) => `rgb(${Math.round(c[0] * 255)} ${Math.round(c[
 
 const isVisibleColor = (c: string) => !!c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c) && !/\/\s*0\)$/.test(c)
 
-/** The colour an element sits on: the first ancestor with a painted background. */
-export function surfaceColorOf(el: Element | null): string {
-  for (let a = el; a; a = a.parentElement) {
-    const c = getComputedStyle(a).backgroundColor
-    if (isVisibleColor(c)) return c
+/**
+ * The colour an element sits on. Kiln: in place of `surfaceColorOf`, which took the first painted background. Kiln's
+ * wells and panels are a few per cent of ink or white, so that one says nothing on its own: a 6% ink well on a white
+ * page is near white, not near black. Each background is laid over the ones behind it until together they cover.
+ */
+export function surfaceUnder(el: Element | null, resolve: (css: string) => Rgba): Rgb {
+  const sum: Rgb = [0, 0, 0]
+  let left = 1
+  const under = ([r, g, b, a]: Rgba) => {
+    sum[0] += r * a * left
+    sum[1] += g * a * left
+    sum[2] += b * a * left
+    left *= 1 - a
   }
-  return getComputedStyle(document.documentElement).colorScheme.includes('dark') ? 'black' : 'white'
+  for (let a = el; a && left > 0.01; a = a.parentElement) {
+    const c = getComputedStyle(a).backgroundColor
+    if (isVisibleColor(c)) under(resolve(c))
+  }
+  if (left > 0.01) under(getComputedStyle(document.documentElement).colorScheme.includes('dark') ? [0, 0, 0, 1] : [1, 1, 1, 1])
+  return sum
 }
 
 /** The lens is designed 120 units tall; every optic below is in those units. */

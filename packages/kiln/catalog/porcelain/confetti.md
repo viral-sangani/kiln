@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from UI Stacks (MIT)
 Throws confetti from a button or the corners of its box; use it once, for a real milestone such as a booking or a first sale.
 
 ```tsx
-import { Confetti, useConfetti, fireConfetti, clearConfetti, CONFETTI_COLORS } from "@kiln/ui/porcelain";
+import { Confetti, useConfetti } from "@kiln/ui/porcelain";
 ```
 
 Search words: celebration, confetti, success animation, party, delight, fireworks.

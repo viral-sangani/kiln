@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from Arc (MIT)
 The account menu behind a person's photo, with their status, theme switch, shortcuts and sign out.
 
 ```tsx
-import { UserMenu, USER_MENU_STATUSES } from "@kiln/ui/porcelain";
+import { UserMenu } from "@kiln/ui/porcelain";
 ```
 
 Search words: account menu, profile menu, avatar dropdown, user dropdown, sign out, presence status, top bar.

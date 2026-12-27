@@ -264,15 +264,17 @@ export function ChipInput({
   const red = Boolean(error) || invalidCount > 0;
   const pop = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.8 };
 
+  // Disabled dims the field and its label, not the message under it.
+  const dim = disabled ? "opacity-50" : "";
   return (
-    <div className={`relative flex w-full flex-col ${disabled ? "opacity-50" : ""} ${className}`}>
+    <div className={`relative flex w-full flex-col ${className}`}>
       {label && (
-        <label htmlFor={inputId} className="mb-1.5 w-fit text-body font-medium leading-5 text-ink">
+        <label htmlFor={inputId} className={`mb-1.5 w-fit text-body font-medium leading-5 text-ink ${dim}`}>
           {label}
         </label>
       )}
 
-      <div className="relative">
+      <div className={`relative ${dim}`}>
         <div
           onMouseDown={(e) => {
             // a press on the padding focuses the text

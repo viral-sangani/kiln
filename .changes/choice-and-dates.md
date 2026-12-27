@@ -25,6 +25,7 @@
 
 ## Fixed
 
+- Checkbox, Switch, RadioGroup, TaskCheck, ChipInput, MentionInput and ShortcutRecorder: when disabled, the description or hint stays readable instead of fading with the control, since that is where the reason stands.
 - Date ranges and times are written with plain spaces, so a DateRangePicker or TimePicker with a value no longer fails hydration when the page is built on a server. New helpers `sameSpaces`, `formatDate` and `formatRangeWith` in `core/dates` do the same for your own formats.
 - Checkbox and TaskCheck show what react-hook-form's `register` writes, and a form reset. TaskCheck's `ref` reaches its checkbox.
 - Switch posts its `name`.

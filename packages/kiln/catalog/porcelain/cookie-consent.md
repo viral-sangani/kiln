@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from Arc (MIT)
 A cookie banner that opens into a preferences panel and folds into a small button that reopens it, with refusing as easy as accepting and an optional server action for each choice.
 
 ```tsx
-import { CookieConsent, cookieConsentRead, cookieConsentClear, COOKIE_CONSENT_CATEGORIES } from "@kiln/ui/porcelain";
+import { CookieConsent } from "@kiln/ui/porcelain";
 ```
 
 Search words: cookie banner, gdpr, consent manager, privacy preferences, cmp, onetrust, tracking consent.

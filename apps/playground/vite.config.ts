@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
-import { onPhoto, ownImports, scopeCss, stageScope } from "./src/styles/scope-css.ts";
+import { ownImports, scopeCss, stageScope } from "./src/styles/scope-css.ts";
 
 // By default the playground runs on the package source for instant reloads. KILN_FROM=dist builds it
 // against the compiled package instead, the way an app installs it.
@@ -22,7 +22,7 @@ const NOTICE_FILES = [
   "src/originals/arc/NOTICE.md",
   "src/originals/beui/LICENSE-beui.txt",
   "src/originals/panelo/bundle/LICENSES.txt", // the packages compiled into Panelo's bundle, which is imported raw
-  "src/styles/backdrop/README.md", // the photograph behind Liquid Glass previews (CC0)
+  "src/styles/backdrop/README.md", // the photographs behind Liquid Glass previews (CC0)
 ];
 const LICENSE_FILE = /^(licen[cs]e|notice|copying)(\.|-|$)/i;
 
@@ -82,10 +82,7 @@ const kilnStages = (): Plugin => ({
     const stylesPath = styles.id.split("?")[0];
     const files = ownImports(readFileSync(stylesPath, "utf8")).map((file) => join(dirname(stylesPath), file));
     files.forEach((file) => this.addWatchFile(file));
-    const css = files.map((file) => readFileSync(file, "utf8"));
-    const tokens = files.findIndex((file) => file.endsWith("tokens.css"));
-    // Last, so the Light rules of a preview on a photo follow the token blocks they adjust.
-    return [...css.map((text) => scopeCss(text, stageScope(theme))), tokens < 0 ? "" : onPhoto(theme, css[tokens])].join("\n");
+    return files.map((file) => scopeCss(readFileSync(file, "utf8"), stageScope(theme))).join("\n");
   },
 });
 

@@ -59,6 +59,7 @@ Use with any colour utility: `bg-*`, `text-*`, `border-*`, `divide-*`, `ring-*`,
 | `page` | app background |
 | `backdrop` | area behind a group of panels |
 | `panel` | cards, fields and sheets |
+| `sheet` | a card lying on other cards: opaque in every theme, so none of them shows through |
 | `float` | menus and popovers over a panel |
 | `inset` | sunken area inside a panel |
 | `tint` | neutral control fill, hover wells |
@@ -185,22 +186,22 @@ Buttons and other things you press to make something happen.
 Fields people type or drop into: text, numbers, money, codes, tags, phone numbers, search, mentions, rich text, shortcuts, signatures, files.
 
 - [Chip input](chip-input.md) (ChipInput): Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
-- [Copy field](copy-field.md) (CopyField, maskSecret): A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
-- [Currency input](currency-input.md) (CurrencyInput, CURRENCIES): An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
+- [Copy field](copy-field.md) (CopyField): A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
+- [Currency input](currency-input.md) (CurrencyInput): An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
 - [Inline edit](inline-edit.md) (InlineEdit): Text that becomes an input when clicked and saves on Enter or blur, with Saving and Saved feedback.
 - [Input](input.md) (Input): A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states; shown in a small booking form that checks, posts and clears.
 - [Number input](number-input.md) (NumberInput): A number field with steppers, limits and a unit that reads numbers in the locale's own way; its pill look is a cart line's quantity.
 - [OTP input](otp-input.md) (OtpInput): One cell per character for a one-time code, with paste support, a split layout and a shake when it is wrong.
-- [Password input](password-input.md) (PasswordInput, DEFAULT_PASSWORD_RULES): A password field with an animated show toggle, a four-step strength meter and rules that tick off as you type.
-- [Phone input](phone-input.md) (PhoneInput, flagOf, PHONE_COUNTRIES): A phone field that formats the number for the chosen country and reports it in E.164 form.
+- [Password input](password-input.md) (PasswordInput): A password field with an animated show toggle, a four-step strength meter and rules that tick off as you type.
+- [Phone input](phone-input.md) (PhoneInput): A phone field that formats the number for the chosen country and reports it in E.164 form.
 - [Search input](search-input.md) (SearchInput): A search field with a ⌘K shortcut, a spinner, a result count and recent searches, or a round button that opens into one.
 - [Textarea](textarea.md) (Textarea): A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
 - [File dropzone](file-dropzone.md) (FileDropzone): Drag files in or browse for them, then watch each one's upload progress, errors and thumbnails in a list you can retry or remove from.
-- [Scrub input](scrub-input.md) (ScrubInput, scrubInputEvaluate): A number field you change by dragging its label, as in design tools, that still takes typing, sums and arrow keys.
-- [Mention input](mention-input.md) (MentionInput, mentionInputSerialize, mentionInputParse): A comment box where @ suggests people and # suggests channels, turning picks into tokens with a structured value.
-- [Shortcut recorder](shortcut-recorder.md) (ShortcutRecorder, shortcutRecorderNormalize, shortcutRecorderFromEvent, shortcutRecorderMatches, shortcutRecorderKeys, shortcutRecorderFormat, shortcutRecorderPlatform, shortcutRecorderReserved): Records a key combination for a settings page, shows it as key caps and warns about clashes and reserved keys.
-- [Signature pad](signature-pad.md) (SignaturePad, signaturePadIsEmpty, signaturePadToPath, signaturePadToSvg, signaturePadToDataUrl, signaturePadSize): Sign with a mouse, pen or finger in smooth ink, or type your name instead, with undo, clear and PNG or SVG export.
-- [Rich text editor](rich-text-editor.md) (RichTextEditor, richTextEditorNormalizeUrl, richTextEditorFromMarkdown, richTextEditorToMarkdown, richTextEditorSanitize): A small WYSIWYG editor with a formatting toolbar, Markdown shortcuts and clean HTML or Markdown output.
+- [Scrub input](scrub-input.md) (ScrubInput): A number field you change by dragging its label, as in design tools, that still takes typing, sums and arrow keys.
+- [Mention input](mention-input.md) (MentionInput, mentionInputSerialize): A comment box where @ suggests people and # suggests channels, turning picks into tokens with a structured value.
+- [Shortcut recorder](shortcut-recorder.md) (ShortcutRecorder): Records a key combination for a settings page, shows it as key caps and warns about clashes and reserved keys.
+- [Signature pad](signature-pad.md) (SignaturePad, signaturePadIsEmpty, signaturePadToSvg): Sign with a mouse, pen or finger in smooth ink, or type your name instead, with undo, clear and PNG or SVG export.
+- [Rich text editor](rich-text-editor.md) (RichTextEditor): A small WYSIWYG editor with a formatting toolbar, Markdown shortcuts and clean HTML or Markdown output.
 - [Morphing search](morphing-search.md) (MorphingSearch): A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.
 
 ### Choice
@@ -220,7 +221,7 @@ Picking from options: checkboxes, radios, selects and multi-selects, switches, s
 - [Slider](slider.md) (Slider): Picks a number or a range by dragging along a track, with marks, a value bubble, a histogram for range filters, an elastic feel, and inset, fluid and wave looks.
 - [Select](select.md) (Select): A field that opens a list of options and shows the one picked, with groups, descriptions and form support; it can also grow into its own list in place, with search for long lists.
 - [Multi-select](multi-select.md) (MultiSelect): A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.
-- [Color picker](color-picker.md) (ColorPicker, colorPickerToHex, colorPickerFormat, colorPickerParse): Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
+- [Color picker](color-picker.md) (ColorPicker): Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
 - [Poll](poll.md) (Poll): A question with options to vote on that turns into result bars with percentages once you vote.
 - [Task check](task-check.md) (TaskCheck): A round to-do checkbox whose label is struck through with a drawn line when the task is done.
 - [Ruler slider](ruler-slider.md) (RulerSlider): Picks a precise number on a tape measure that slides under a fixed needle, with momentum, a rolling readout and a unit.
@@ -234,8 +235,8 @@ Picking from options: checkboxes, radios, selects and multi-selects, switches, s
 Calendars, date and date-range pickers, and time pickers.
 
 - [Calendar](calendar.md) (Calendar): A month grid for picking one day, several days or a range, with unavailable days, locales and full keyboard support.
-- [Date picker](date-picker.md) (DatePickerField, DatePicker, datePickerPanelMotion): A form field that opens a calendar to pick one day, with limits, days that can't be picked, a hint and a clear button.
-- [Date range picker](date-range-picker.md) (DateRangePicker, dateRangePickerPresets): A field for a start and end date, such as a trip or a report period: two months side by side, optional presets, then Apply.
+- [Date picker](date-picker.md) (DatePickerField, DatePicker): A form field that opens a calendar to pick one day, with limits, days that can't be picked, a hint and a clear button.
+- [Date range picker](date-range-picker.md) (DateRangePicker): A field for a start and end date, such as a trip or a report period: two months side by side, optional presets, then Apply.
 - [Time picker](time-picker.md) (TimePicker): A field for one time of day: pick it from a list or hour and minute columns, or type it into hour and minute boxes, with a step, limits and times that are taken.
 
 ### Navigation
@@ -247,12 +248,12 @@ Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
 - [Breadcrumbs](breadcrumbs.md) (Breadcrumbs): The trail from the root to the current page, folding its middle into a menu when it runs long.
 - [Tabs](tabs.md) (Tabs): Switches between sibling views in one spot, with a sliding indicator and optional counts.
 - [Pagination](pagination.md) (Pagination): Steps through a long list a page at a time, with a rows-per-page picker and the visible range.
-- [User menu](user-menu.md) (UserMenu, USER_MENU_STATUSES): The account menu behind a person's photo, with their status, theme switch, shortcuts and sign out.
+- [User menu](user-menu.md) (UserMenu): The account menu behind a person's photo, with their status, theme switch, shortcuts and sign out.
 - [Scroll-to button](scroll-to-button.md) (ScrollToButton): A button that glides the page or a panel to a section, such as Jump to pricing, and moves keyboard focus there.
 - [Collapsible](collapsible.md) (Collapsible, CollapsibleTrigger, CollapsibleContent, CollapsibleIndicator, useCollapsible): One trigger that shows and hides a section with a smooth height animation, for advanced options or extra detail.
 - [Resizable panels](resizable-panels.md) (ResizablePanel, ResizablePanels): Side-by-side panes with draggable, keyboard-operable dividers, minimum widths and panes that snap closed.
 - [Expandable tabs](expandable-tabs.md) (ExpandableTabs): A bottom tab bar whose tabs open a panel that grows out of the bar, as on a phone.
-- [Morphing tabs](morphing-tabs.md) (MorphingTabs, morphingTabsPath): Tabs that join their panel in one liquid shape, and can be dragged to reorder or closed like browser tabs.
+- [Morphing tabs](morphing-tabs.md) (MorphingTabs): Tabs that join their panel in one liquid shape, and can be dragged to reorder or closed like browser tabs.
 - [Dock](dock.md) (Dock, DockItem, DockSeparator): A floating bar of tool or app icons with tooltips, a gliding highlight on the open one, and optional magnification, for switching between a few main tools.
 - [Preview rail](preview-rail.md) (PreviewRail): A rail of thin ticks for jumping between sections, which previews each section in a card as you point at it.
 - [Bounce nav](bounce-nav.md) (BounceNav): A short vertical list of sections whose small dot hops along an arc to the current one, for a sidebar with a handful of places.
@@ -282,23 +283,23 @@ Status and system state: alerts, toasts, badges, progress, skeletons, empty stat
 
 - [Alert banner](alert-banner.md) (AlertBanner): A full-width notice that can carry an action, switch tone as things resolve, and fold away when dismissed.
 - [Badge](badge.md) (Badge): A small label for a status, count or plan, with tone icons, a loading spinner, a live pulse and a mode that announces when its text changes.
-- [Date chip](date-chip.md) (DateChip, getDateChipState): A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
+- [Date chip](date-chip.md) (DateChip): A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
 - [Empty state](empty-state.md) (EmptyState): Explains why a view is empty and offers the next step, for a first visit, a search with no hits or a failed load.
-- [Priority icon](priority-icon.md) (PriorityIcon, PRIORITIES, PRIORITY_LABELS): A compact glyph for an issue's priority whose bars rise and fall as the level changes.
+- [Priority icon](priority-icon.md) (PriorityIcon): A compact glyph for an issue's priority whose bars rise and fall as the level changes.
 - [Progress](progress.md) (Progress): Shows how far a task has got, as a bar, a row of steps or a ring, with an indeterminate mode for unknown lengths.
 - [Skeleton](skeleton.md) (Skeleton, SkeletonGroup, SkeletonLayout): Placeholder shapes that hold the layout while content loads and tell screen readers it is on its way.
-- [Status icon](status-icon.md) (StatusIcon, WORKFLOW_STATUSES, STATUS_LABELS, STATUS_ICON_SYNC_STATUSES, STATUS_ICON_SYNC_LABELS): A distinct shape for each step of an issue workflow, plus sync states that morph from a spinning arc into done, warning or failed, so status reads without relying on colour.
+- [Status icon](status-icon.md) (StatusIcon): A distinct shape for each step of an issue workflow, plus sync states that morph from a spinning arc into done, warning or failed, so status reads without relying on colour.
 - [Toast](toast.md) (Toaster, toast): Short, non-blocking messages about what just happened, stacked in a corner, with an action such as Undo and a promise mode for work in progress.
 - [Reactions](reactions.md) (Reactions): A row of reaction pills with counts under a post or comment, plus a button that opens a picker to add one.
-- [Reaction picker](reaction-picker.md) (ReactionPickerGlyph, ReactionPickerTray, ReactionPicker, REACTION_PICKER_OPTIONS): One reaction button that opens a tray of choices and flies the picked one back into the button, Facebook style.
+- [Reaction picker](reaction-picker.md) (ReactionPickerGlyph, ReactionPickerTray, ReactionPicker): One reaction button that opens a tray of choices and flies the picked one back into the button, Facebook style.
 - [Notification stack](notification-stack.md) (NotificationStack): Recent notifications stacked like cards that fan out into a list on hover or tap, with an optional View all link.
 - [Notification center](notification-center.md) (NotificationCenterPanel, NotificationCenter): A bell with an unread count that opens an inbox of updates with All and Unread views, mark read and dismiss.
 - [Spinner](spinner.md) (Spinner): A loading indicator in five styles: a ring, dots, bars, a dot matrix, or the braille glyphs of a command line, announced as a status.
 - [Pull to refresh](pull-to-refresh.md) (PullToRefresh): A scroll area that reloads its content when pulled down from the top, with a Refresh button for keyboards.
 - [Dynamic island](dynamic-island.md) (DynamicIsland, DynamicIslandView): A dark pill that springs open into the live activity that is running, such as a call, a timer or a download.
 - [Feedback widget](feedback-widget.md) (FeedbackWidget): A corner button that grows into a short feedback form that posts like a real form, shows the server's error, and thanks the person before closing.
-- [Cookie consent](cookie-consent.md) (CookieConsent, cookieConsentRead, cookieConsentClear, COOKIE_CONSENT_CATEGORIES): A cookie banner that opens into a preferences panel and folds into a small button that reopens it, with refusing as easy as accepting and an optional server action for each choice.
-- [Onboarding checklist](onboarding-checklist.md) (OnboardingChecklist, onboardingChecklistNext): A getting-started checklist with a progress ring, steps that strike through and fold into a completed group, and step actions that can fail.
+- [Cookie consent](cookie-consent.md) (CookieConsent): A cookie banner that opens into a preferences panel and folds into a small button that reopens it, with refusing as easy as accepting and an optional server action for each choice.
+- [Onboarding checklist](onboarding-checklist.md) (OnboardingChecklist): A getting-started checklist with a progress ring, steps that strike through and fold into a completed group, and step actions that can fail.
 
 ### Data display
 
@@ -306,25 +307,25 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 
 - [Audio player](audio-player.md) (AudioPlayer): Plays recordings like talks, calls and voice notes, with a waveform you can click or drag to seek.
 - [Avatar](avatar.md) (Avatar, AvatarGroup): A person's photo or initial, or a workspace logo, with a presence dot, and AvatarGroup for overlapping faces with name tags and a count for the rest.
-- [Code block](code-block.md) (CodeBlock, tokenize): Displays code with light syntax colour, line numbers, highlighted lines, language tabs and a copy button.
+- [Code block](code-block.md) (CodeBlock): Displays code with light syntax colour, line numbers, highlighted lines, language tabs and a copy button.
 - [Kbd](kbd.md) (Kbd, KbdCombo): Draws keys and shortcuts, and can show a key held down as the person presses it.
-- [Brand mark](brand-mark.md) (BrandLogoProvider, BrandMark, useBrandLogo, brandKey): Shows a company or tool's logo from your own set, and a neutral letter tile when you haven't added one.
+- [Brand mark](brand-mark.md) (BrandLogoProvider, BrandMark, useBrandLogo): Shows a company or tool's logo from your own set, and a neutral letter tile when you haven't added one.
 - [Stat card](stat-card.md) (StatCard): One headline number with its change and a small trend line you can scrub point by point.
 - [Rolling number](rolling-number.md) (RollingNumber): A figure that counts or rolls its digits to a new value, counts up in view, can hide behind dots, and shows the change in a chip.
 - [Leaderboard](leaderboard.md) (Leaderboard): Ranks people by score for a chosen period, shows who moved, and keeps your own row in sight.
-- [Usage meter](usage-meter.md) (UsageMeter, usageMeterStatus): Shows how much of a fixed allowance, such as storage, seats or bench space, each category takes, what is left and how far over the limit it has gone.
+- [Usage meter](usage-meter.md) (UsageMeter): Shows how much of a fixed allowance, such as storage, seats or bench space, each category takes, what is left and how far over the limit it has gone.
 - [Sortable list](sortable-list.md) (SortableList): A list people can put in their own order by dragging or with the keyboard, and remove rows from.
 - [Timeline](timeline.md) (Timeline): A record's history as dated events, grouped by day, with attachments and a fold for older entries.
-- [Data table](data-table.md) (DataTable, dataTableValue, dataTableCellText, sortDataTableRows): A table of records to read, sort and select a page at a time, with a sticky header, columns that drop out on narrow screens, and loading, empty and error states.
-- [Filter toolbar](filter-toolbar.md) (FilterToolbar, filterToolbarSummary): The bar above a list or table with search, filter chips, an add-filter menu, sort and view controls and a result count.
+- [Data table](data-table.md) (DataTable, sortDataTableRows): A table of records to read, sort and select a page at a time, with a sticky header, columns that drop out on narrow screens, and loading, empty and error states.
+- [Filter toolbar](filter-toolbar.md) (FilterToolbar): The bar above a list or table with search, filter chips, an add-filter menu, sort and view controls and a result count.
 - [Tree table](tree-table.md) (TreeTable): A table whose rows nest, with expand and collapse, indentation guides, sorting within each level and selection that cascades.
-- [JSON viewer](json-viewer.md) (JsonViewer, jsonViewerPath, jsonViewerBranches): A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.
+- [JSON viewer](json-viewer.md) (JsonViewer): A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.
 - [Expandable text](expandable-text.md) (ExpandableText): Long text clamped to a few lines with a soft fade, and a Read more toggle that opens it smoothly to its full height.
 - [Swipe actions](swipe-actions.md) (SwipeActions, SwipeActionsRow): A list whose rows slide sideways to reveal actions such as archive and delete, with a menu for keyboards.
 - [Comment thread](comment-thread.md) (CommentThread): A threaded discussion with nested replies, reactions, mentions, edit and delete, that folds away when resolved.
 - [Expandable card](expandable-card.md) (ExpandableCard): A compact summary card that springs open in width and height to show its details, and closes on Escape.
 - [Aspect ratio](aspect-ratio.md) (AspectRatio, AspectRatioImage): A frame that holds its content to a width-to-height ratio and glides when the ratio changes.
-- [Card](card.md) (Card, CardMedia, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, CardStatus, CARD_TARGET_CLASS): A panel for one item, made of media, header, content and footer parts, that can lift as one target or open a quick look that grows out of it.
+- [Card](card.md) (Card, CardMedia, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, CardStatus): A panel for one item, made of media, header, content and footer parts, that can lift as one target or open a quick look that grows out of it.
 - [Scroll area](scroll-area.md) (ScrollArea): A scrolling box with soft faded edges and a thin overlay scrollbar that appears while you scroll.
 - [QR code](qr-code.md) (QrCode): A scannable QR code drawn on a canvas that can build itself piece by piece in one of four styles.
 - [Carousel](carousel.md) (Carousel): A slideshow you can swipe, flick or step through, as a row of slides or a turning 3D cylinder, with dots and optional autoplay.
@@ -334,7 +335,7 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 - [Project folder](project-folder.md) (ProjectFolder): A folder whose files fan out on hover and fly into an overlay showing them all when pressed.
 - [Card folder](card-folder.md) (CardFolder): A payment card in a sleeve that lifts out when pressed, with an eye button to show the full number and code.
 - [Masonry](masonry.md) (Masonry): A feed of cards in columns that loads more as you near the end, with loading, error and empty states.
-- [Timeline scrubber](timeline-scrubber.md) (TimelineScrubber, timelineScrubberGeometry, timelineScrubberX, timelineScrubberScale, timelineScrubberYears): A horizontal timeline of event cards around a fixed playhead that you drag, flick, swipe or step through with the arrow keys.
+- [Timeline scrubber](timeline-scrubber.md) (TimelineScrubber): A horizontal timeline of event cards around a fixed playhead that you drag, flick, swipe or step through with the arrow keys.
 - [Data grid](data-grid.md) (DataGrid): A spreadsheet-like table that draws only the rows in view and loads more as you scroll, with editable cells, renamable, resizable and reorderable columns, and row and column menus; Data table is lighter for a page of records.
 - [Bracket](bracket.md) (Bracket): A knockout tournament as columns of match cards you page through, or as a wheel around the final.
 - [Seat map](seat-map.md) (SeatMap): A 3D aircraft cabin for choosing a seat for each passenger on a booking, with prices, taken seats and a total.
@@ -350,7 +351,7 @@ Charts for dashboards and reports: lines, bars, sparklines, donuts, gauges, funn
 - [Gauge](gauge.md) (Gauge): A reading on a half or three-quarter arc, with status bands, a target tick and a label.
 - [Ring stats](ring-stats.md) (RingStats): Progress towards two or three goals as nested rings, with a check once a goal is met.
 - [Compare bars](compare-bars.md) (CompareBars): Daily bars for one period at a time, with the period before drawn as dashed outlines to compare against.
-- [Status bar](status-bar.md) (StatusBar, STATUS_BAR_STATUSES): One bar per day coloured by status, like an uptime history on a status page, with a legend and incident notes.
+- [Status bar](status-bar.md) (StatusBar): One bar per day coloured by status, like an uptime history on a status page, with a legend and incident notes.
 - [Contribution chart](contribution-chart.md) (ContributionChart): A year of daily counts as a calendar grid, or 3D towers, with active days, the busiest day and streaks.
 - [Hour heatmap](hour-heatmap.md) (HourHeatmap): Counts per hour of each day as a grid, by day, week, month or year, with a forecast for hours still to come and a table view.
 - [Treemap](treemap.md) (Treemap): Nested values as tiles sized by their share, with detail on hover and focus and zooming into a branch.
@@ -379,7 +380,7 @@ Pieces of AI chat and generation screens: the prompt box, messages, streaming te
 - [Citations](citations.md) (CitationsFavicon, CitationsMarker, CitationsStack, Citations): Numbered source markers for an AI answer that preview their source, with the list of sources underneath.
 - [Context meter](context-meter.md) (ContextMeter): Shows how full an AI chat's context window is, what fills it, and warns with an offer to compact near the limit.
 - [Voice orb](voice-orb.md) (VoiceOrb): An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
-- [Message status](message-status.md) (MessageStatus, MESSAGE_STATUS_LABELS): The ticks under a chat message that go from sending to sent, delivered and read, with an optional word.
+- [Message status](message-status.md) (MessageStatus): The ticks under a chat message that go from sending to sent, delivered and read, with an optional word.
 - [Image generation](image-generation.md) (ImageGeneration): A placeholder for an image a model is making, with a moving dot field, a status line and the prompt.
 - [Voice note](voice-note.md) (VoiceNote): A mic button that springs open into a recording bar with a timer, a live waveform, discard and send, and folds back into the mic when you finish.
 
@@ -408,14 +409,14 @@ Landing page sections and parts: announcement pills, CTAs, signups, stats, testi
 - [Sticky signup](sticky-signup.md) (StickySignup): A floating email signup that slides up once the hero has scrolled away, tucks back near the footer, and posts like a form.
 - [Testimonial wall](testimonial-wall.md) (TestimonialWall): Columns of short quotes from real customers drifting at their own pace, held while pointed at, with a pause button.
 - [Waitlist form](waitlist-form.md) (WaitlistForm): A waitlist signup that posts like a form and then shows the place in line, with an optional share link to copy.
-- [Announcement bar](announcement-bar.md) (AnnouncementBar, announcementBarClearDismissal): A slim band across the top of a page that rotates short announcements, with a call to action, an optional countdown and a dismissal it can remember.
-- [Countdown](countdown.md) (Countdown, countdownToEpoch, countdownParts, countdownSpoken): A countdown to a date with rolling digits, in large type, as a compact pill, or inline in a sentence, that says when it reaches zero.
+- [Announcement bar](announcement-bar.md) (AnnouncementBar): A slim band across the top of a page that rotates short announcements, with a call to action, an optional countdown and a dismissal it can remember.
+- [Countdown](countdown.md) (Countdown): A countdown to a date with rolling digits, in large type, as a compact pill, or inline in a sentence, that says when it reaches zero.
 
 ### Effects
 
 Moments of motion: confetti, reveal effects.
 
-- [Confetti](confetti.md) (Confetti, useConfetti, fireConfetti, clearConfetti, CONFETTI_COLORS): Throws confetti from a button or the corners of its box; use it once, for a real milestone such as a booking or a first sale.
+- [Confetti](confetti.md) (Confetti, useConfetti): Throws confetti from a button or the corners of its box; use it once, for a real milestone such as a booking or a first sale.
 - [Content resolve](content-resolve.md) (ContentResolve): Holds generated content as skeleton bars in its real layout, then wipes each piece in; use it when an AI writes or refreshes a section.
 - [Icon morph](icon-morph.md) (IconMorph): Turns one icon into another, such as menu into close or play into pause; use it on toggle buttons so the change reads as one control.
 - [Magnetic](magnetic.md) (Magnetic): Pulls a button a little toward the pointer and springs it back; use it on the one call to action of a landing page.
@@ -455,7 +456,7 @@ Whole page sections built from components: an app shell and sidebar, dashboard p
 - [Appearance settings](appearance-settings.md) (AppearanceSettings): A settings section for logo, brand colour, theme and density, with layout toggles and Save and Reset that follow unsaved changes.
 - [Workspace sidebar](workspace-sidebar.md) (WorkspaceSidebar): An app sidebar with a workspace switcher, a search that filters every item (press /), folding groups and badges, that collapses to an icon rail.
 - [Planner calendar](planner-calendar.md) (PlannerCalendar): An event calendar with day, week and month views, a now-line, a next-up card, event cards and a to-do sidebar.
-- [Records table](records-table.md) (RecordsTable, recordsTableMatches, recordsTableCsv): A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
+- [Records table](records-table.md) (RecordsTable): A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
 - [Dual sidebar](dual-sidebar.md) (DualSidebar): An icon rail of spaces beside a resizable panel of pages, a More menu and collections, which hides with [ and floats over the page on a narrow screen.
 - [Task table](task-table.md) (TaskTable): A project tracker section with search (⌘K), filters, sort and Overview, List and Table views of tasks grouped by label, assignee, status, parent or priority, each group paged.
 - [Revenue card](revenue-card.md) (RevenueCard): A period's revenue total and change over a daily line drawn against the period before, with a 7, 14 or 28 day switch.
@@ -483,7 +484,7 @@ Whole page sections built from components: an app shell and sidebar, dashboard p
 - [Sign up](sign-up.md) (SignUp): A one-card registration form with name, email and password checks, a terms box and a welcome state once the account exists.
 - [Empty scenes](empty-scenes.md) (EmptyScenes): One animated drawing for four empty states, no results, offline, caught up and not found, whose shapes morph as the scene or its action changes.
 - [Not found](not-found.md) (NotFound): A 404 page with the code drawn five ways, scrambling, magnetic, spotlight, a fanned deck or a terminal, plus a title and ways back.
-- [Analytics dashboard](analytics-dashboard.md) (AnalyticsDashboard, analyticsDashboardFigures): A reporting page from your daily numbers: a folding sidebar, a range control, metrics that pick what the chart draws against the period before, and a table of your rows with filters and search.
+- [Analytics dashboard](analytics-dashboard.md) (AnalyticsDashboard): A reporting page from your daily numbers: a folding sidebar, a range control, metrics that pick what the chart draws against the period before, and a table of your rows with filters and search.
 
 ## Sources
 

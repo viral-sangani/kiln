@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from Arc (MIT)
 A getting-started checklist with a progress ring, steps that strike through and fold into a completed group, and step actions that can fail.
 
 ```tsx
-import { OnboardingChecklist, onboardingChecklistNext } from "@kiln/ui/glass";
+import { OnboardingChecklist } from "@kiln/ui/glass";
 ```
 
 Search words: setup checklist, getting started, todo list, progress tracker, first run, product tour, activation.
