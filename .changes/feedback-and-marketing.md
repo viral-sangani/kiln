@@ -28,5 +28,3 @@
 - `CookieConsent`, `FeedbackWidget`, `NotificationStack`, `OnboardingChecklist`, `PullToRefresh` and `ReactionPicker` pass your `ref` to their root and keep working, instead of dropping it.
 - A toast with one very long word wraps it instead of overflowing the card.
 - Right-to-left pages: padding, close buttons, arrows, progress fills and arrow keys in the feedback and marketing components follow the writing direction.
-- A sign-up form with no destination never falls back to a GET that would put the address in the URL.
-- `Countdown` and `DateChip` render the same HTML on the server whatever its clock says, then start in the browser.
