@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, motion, useSpring, useTransform } from "motion/react";
 import { ChevronDown, CircleAlert, Copy, Check, RotateCw } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -16,7 +16,7 @@ import { springs } from "../../../../core/motion.js";
 
 export type GenerationStatus = "queued" | "generating" | "done" | "failed" | "canceled";
 
-export interface GenerationProgressProps {
+export interface GenerationProgressProps extends Omit<ComponentProps<"section">, "children" | "title" | "onCopy" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd"> {
   /** What is being made, e.g. "Writing release notes". */
   title: string;
   /** The title once it is done, e.g. "Release notes ready". Defaults to `title`. */
@@ -65,7 +65,7 @@ const violetText = "text-ai-ink";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-export interface AiSparkleProps {
+export interface AiSparkleProps extends Omit<ComponentProps<"svg">, "children"> {
   /** Width and height in px, e.g. 16 inside a 28 px avatar. Default 20. */
   size?: number;
   /** A text colour class for the mark, e.g. "text-ai-ink" on an `ai-wash` tile. Default "text-ai". */
@@ -75,9 +75,9 @@ export interface AiSparkleProps {
 
 /** The AI mark: an outlined 4-point star, a small filled star and a dot, in violet. It is decorative (aria-hidden), so
  *  say in text what it marks. */
-export function AiSparkle({ size = 20, className = "", tone = "text-ai" }: AiSparkleProps) {
+export function AiSparkle({ size = 20, className = "", tone = "text-ai", ...rest }: AiSparkleProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden className={`shrink-0 ${tone} ${className}`}>
+    <svg {...rest} width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden className={`shrink-0 ${tone} ${className}`}>
       <path
         d="M8.88033 4.82409C9.43217 8.42571 11.509 10.5025 15.1106 11.0544C11.509 11.6062 9.43217 13.683 8.88033 17.2846C8.32849 13.683 6.25168 11.6062 2.65007 11.0544C6.25168 10.5025 8.32849 8.42571 8.88033 4.82409Z"
         stroke="currentColor"
@@ -266,6 +266,7 @@ export function GenerationProgress({
   onRetry,
   onCopy,
   className = "",
+  ...rest
 }: GenerationProgressProps) {
   const reduce = useReduceMotion();
   const id = useId();
@@ -331,6 +332,7 @@ export function GenerationProgress({
 
   return (
     <motion.section
+      {...rest}
       layout={!reduce}
       transition={spring}
       aria-labelledby={`${id}-t`}

@@ -7,7 +7,7 @@
  */
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CircleAlert, Landmark, ShieldCheck, Timer, TriangleAlert } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -15,7 +15,7 @@ import { springs } from "../../../../core/motion.js";
 
 export type ApprovalStatus = "pending" | "approved" | "always" | "denied";
 
-export interface ApprovalRequestProps {
+export interface ApprovalRequestProps extends Omit<ComponentProps<"div">, "children" | "title" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd"> {
   /** The agent and the app, above the title. */
   overline?: string;
   title: string;
@@ -79,6 +79,7 @@ export function ApprovalRequest({
   onApprove,
   onDeny,
   className = "",
+  ...rest
 }: ApprovalRequestProps) {
   const [inner, setInner] = useState<ApprovalStatus>(defaultStatus);
   const status = statusProp ?? inner;
@@ -117,6 +118,7 @@ export function ApprovalRequest({
 
   return (
     <motion.div
+      {...rest}
       layout={!reduce}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}

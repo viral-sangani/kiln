@@ -3,11 +3,25 @@
 // opened state.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import { useState, type ReactNode } from "react";
+import { createRef, useState, type ReactNode, type RefObject } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Archive, Bell, Copy, Link, Trash2, X } from "lucide-react";
 import {
   ActionButton,
+  AddToCart,
+  ClapButton,
+  CopyButton,
+  DownloadButton,
+  FollowButton,
+  IconButton,
+  IconToggle,
+  LikeButton,
+  OverflowActions,
+  RefreshButton,
+  ResendButton,
+  SendButton,
+  ShareButton,
+  UpvoteButton,
   ActionSwap,
   ArrowButton,
   Button,
@@ -344,6 +358,42 @@ describe("Toolbar", () => {
     one.focus();
     fireEvent.keyDown(one, { key: "ArrowRight" });
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Two" }));
+  });
+});
+
+describe("Every action hands a caller's ref its element", () => {
+  // A ref the component replaced or dropped leaves `current` empty, or pointing at something else.
+  const cases: [string, (ref: RefObject<never>) => ReactNode][] = [
+    ["Button", (ref) => <Button ref={ref}>Save recipe</Button>],
+    ["IconButton", (ref) => <IconButton ref={ref} aria-label="Edit"><X /></IconButton>],
+    ["IconToggle", (ref) => <IconToggle ref={ref} icon="bookmark" />],
+    ["Toolbar", (ref) => <Toolbar ref={ref} aria-label="Recipe" items={[{ id: "a", label: "Print" }]} />],
+    ["ButtonGroup", (ref) => <ButtonGroup ref={ref} aria-label="Recipe" items={[{ id: "a", label: "Print" }]} />],
+    ["ActionButton", (ref) => <ActionButton ref={ref} label="Save" />],
+    ["ActionSwap", (ref) => <ActionSwap ref={ref} states={[{ id: "a", label: "Follow" }, { id: "b", label: "Following" }]} />],
+    ["ArrowButton", (ref) => <ArrowButton ref={ref}>Start cooking</ArrowButton>],
+    ["ConfirmButton", (ref) => <ConfirmButton ref={ref} label="Delete recipe" />],
+    ["HoldToConfirm", (ref) => <HoldToConfirm ref={ref} label="Hold to delete" />],
+    ["SlideToConfirm", (ref) => <SlideToConfirm ref={ref} label="Slide to order" />],
+    ["CopyButton", (ref) => <CopyButton ref={ref} value="https://example.com/r/lemon-tart" />],
+    ["ExpandableControl", (ref) => <ExpandableControl ref={ref} icon={<X />} label="Vegetarian" />],
+    ["LikeButton", (ref) => <LikeButton ref={ref} />],
+    ["UpvoteButton", (ref) => <UpvoteButton ref={ref} count={12} />],
+    ["ClapButton", (ref) => <ClapButton ref={ref} />],
+    ["FollowButton", (ref) => <FollowButton ref={ref} />],
+    ["SendButton", (ref) => <SendButton ref={ref} />],
+    ["DownloadButton", (ref) => <DownloadButton ref={ref} />],
+    ["RefreshButton", (ref) => <RefreshButton ref={ref} />],
+    ["ResendButton", (ref) => <ResendButton ref={ref} />],
+    ["AddToCart", (ref) => <AddToCart ref={ref} />],
+    ["ShareButton", (ref) => <ShareButton ref={ref} />],
+    ["OverflowActions", (ref) => <OverflowActions ref={ref} primaryActions={[{ id: "a", label: "Edit" }]} overflowActions={[{ id: "b", label: "Print" }]} />],
+  ];
+  it.each(cases)("%s", (_, ui) => {
+    const ref = createRef<HTMLElement>();
+    const { container } = still(ui(ref as RefObject<never>));
+    expect(ref.current).toBeInstanceOf(HTMLElement);
+    expect(container.contains(ref.current)).toBe(true);
   });
 });
 

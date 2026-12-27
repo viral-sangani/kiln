@@ -2,10 +2,22 @@
 // the mount test never reaches (expanded calls, opened previews, decided diffs).
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import type { ReactNode } from "react";
+import { createRef, type ReactNode, type RefObject } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
   AgentActivity,
+  AiSidebar,
+  ApprovalRequest,
+  GenerationProgress,
+  ImageGeneration,
+  Message,
+  MessageList,
+  MessageStatus,
+  PromptInput,
+  PromptInputModelPicker,
+  Reasoning,
+  StreamingResponse,
+  VoiceNote,
   Citations,
   CitationsMarker,
   ContextMeter,
@@ -386,5 +398,36 @@ describe("Voice orb", () => {
       await settle();
       expect(container.querySelector('[data-part="body"]')?.getAttribute("d")).toMatch(/^M[\d.]+ [\d.]+C/);
     }
+  });
+});
+
+describe("Every AI piece hands a caller's ref its element", () => {
+  // A ref the component replaced or dropped leaves `current` empty; VoiceNote used to swap its own for the caller's.
+  const cases: [string, (ref: RefObject<never>) => ReactNode][] = [
+    ["AgentActivity", (ref) => <AgentActivity ref={ref} steps={[{ id: "a", label: "Read catalogue.ts", status: "done" }]} />],
+    ["AiSidebar", (ref) => <AiSidebar ref={ref} />],
+    ["ApprovalRequest", (ref) => <ApprovalRequest ref={ref} title="Run the migration?" />],
+    ["FileDiff", (ref) => <FileDiff ref={ref} file="src/loans.ts" diff={"@@ -1,1 +1,1 @@\n-a\n+b"} />],
+    ["TodoList", (ref) => <TodoList ref={ref} items={[{ id: "a", title: "Add overdue fines" }]} />],
+    ["ToolCall", (ref) => <ToolCall ref={ref} name="search_catalogue" />],
+    ["Citations", (ref) => <Citations ref={ref} sources={[{ id: "a", title: "Honey bee navigation" }]} />],
+    ["ContextMeter", (ref) => <ContextMeter ref={ref} segments={[{ key: "chat", label: "Chat", tokens: 1200 }]} limit={200000} />],
+    ["GenerationProgress", (ref) => <GenerationProgress ref={ref} title="Drafting the summary" status="generating" />],
+    ["ImageGeneration", (ref) => <ImageGeneration ref={ref} />],
+    ["Message", (ref) => <Message ref={ref} from="assistant">Bees see ultraviolet light.</Message>],
+    ["MessageList", (ref) => <MessageList ref={ref} />],
+    ["MessageStatus", (ref) => <MessageStatus ref={ref} status="sent" />],
+    ["PromptInput", (ref) => <PromptInput ref={ref} />],
+    ["PromptInputModelPicker", (ref) => <PromptInputModelPicker ref={ref} models={[{ value: "a", label: "Fast" }]} />],
+    ["Reasoning", (ref) => <Reasoning ref={ref} />],
+    ["StreamingResponse", (ref) => <StreamingResponse ref={ref} text="Worker bees" />],
+    ["VoiceNote", (ref) => <VoiceNote ref={ref} />],
+    ["VoiceOrb", (ref) => <VoiceOrb ref={ref} />],
+  ];
+  it.each(cases)("%s", (_, ui) => {
+    const ref = createRef<HTMLElement>();
+    const { container } = render(still(ui(ref as RefObject<never>)));
+    expect(ref.current).toBeInstanceOf(HTMLElement);
+    expect(container.contains(ref.current)).toBe(true);
   });
 });
