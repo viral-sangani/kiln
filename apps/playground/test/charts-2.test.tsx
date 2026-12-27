@@ -402,3 +402,15 @@ describe("Funnel chart", () => {
     expect(await violations(container)).toEqual([]);
   });
 });
+
+describe("Slope chart's own words come from labels", () => {
+  it("names each item's change in the summary, and each rank change in the table", () => {
+    const series = [
+      { name: "E-Mail", values: [5.8, 5.2] },
+      { name: "Suche", values: [3.1, 6.4] },
+    ];
+    still(<SlopeChart label="Konversion" categories={["Q2", "Q3"]} series={series} ranks labels={{ itemRange: "{item}: {from} → {to}", rankRange: "Platz {from} → {to}" }} />);
+    expect(screen.getByRole("img").getAttribute("aria-label")).toContain("Suche: 3.1 → 6.4");
+    expect(screen.getByRole("table").textContent).toContain("Platz 2 → 1");
+  });
+});
