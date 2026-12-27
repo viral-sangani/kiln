@@ -5,7 +5,7 @@ export default [
     slug: "audio-player",
     name: "Audio player",
     origin: "ported",
-    summary: "Plays short recordings like calls and voice notes, with a waveform you can click or drag to seek.",
+    summary: "Plays recordings like talks, calls and voice notes, with a waveform you can click or drag to seek.",
     keywords: ["audio", "waveform", "voice note", "call recording", "media player", "playback", "seek"],
   },
   {

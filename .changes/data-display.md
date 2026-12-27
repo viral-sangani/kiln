@@ -5,14 +5,15 @@
 
 - AvatarStack is merged into AvatarGroup (from the Avatar module). Write `<AvatarGroup size="xs">` for `<AvatarStack size={24}>` (`sm` 32, `md` 40); `people`, `max`, `spread`, `onPersonClick` and `onMoreClick` are the same.
 - AudioPlayer and SortableList: `ref` now reaches the root element like every other component; their play/seek and lift/move handles moved to `handleRef`. Write `handleRef={player}` for `ref={player}`.
+- AudioPlayer: `transcriptLabel` moved into `labels`. Write `labels={{ transcript: "…" }}`.
 - StatCard: the per-point names are `pointLabels` (was `labels`), and `labels` now replaces the card's own words, as elsewhere.
 
 ## Added
 
 - AvatarGroup: name tags on hover and focus with a second line (`meta`), faces and the +N chip as buttons (`onPersonClick`, `onMoreClick`), arrow keys between faces, and `labels`.
 - AudioPlayer, BrandMark, CodeBlock, Leaderboard, RollingNumber, SortableList, StatCard and Timeline take `className`, `style`, `id`, `data-*`, `aria-*` and event handlers on their root.
-- JsonViewer, Leaderboard, RollingNumber, StatCard and TimelineScrubber take `locale` (RollingNumber also `currency`) for the numbers and dates they format.
-- DataTable, JsonViewer, Leaderboard, SortableList, StatCard and TreeTable take `labels`, so every word they show or announce can be translated.
+- FilterToolbar's counts, JsonViewer, Leaderboard, RollingNumber, StatCard, TimelineScrubber and UsageMeter take `locale` (RollingNumber also `currency`) for the numbers and dates they format.
+- AudioPlayer, CardFolder, Carousel, CodeBlock, DataTable, FilterToolbar, JsonViewer, Leaderboard, SortableList, StatCard, SwipeActionsRow, TreeTable and UsageMeter take `labels`, so every word they show or announce can be translated.
 
 ## Fixed
 
@@ -22,4 +23,4 @@
 - CommentThread no longer lets a caller's `ref` replace its own, which stopped it moving focus after Resolve, Edit and Delete.
 - Bookshelf, ExpandableText, RollingNumber, StatCard, SwipeActionsRow and TimelineScrubber pass a caller's `ref` on instead of dropping it.
 - TimelineScrubber keeps a caller's `aria-describedby` next to its own hint; CommentThread keeps a caller's `aria-label`.
-- DataTable, JsonViewer, Leaderboard, Timeline, TimelineScrubber and TreeTable mirror in right-to-left layouts, arrow keys included.
+- DataTable, FilterToolbar, JsonViewer, Leaderboard, Timeline, TimelineScrubber and TreeTable mirror in right-to-left layouts, arrow keys included.

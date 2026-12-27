@@ -20,6 +20,14 @@ import { IconButton } from "../actions/icon-button.js";
 
 type NativeDiv = Omit<ComponentProps<"div">, "children" | "title">;
 
+/** The folder's own words, in English. */
+export const cardFolderLabels = {
+  show: "Show card details",
+  hide: "Hide card details",
+  number: "Card number {number}",
+  numberEnding: "Card number ending in {last}",
+};
+
 export interface CardFolderProps extends NativeDiv {
   /** The card's name, on the sleeve and in its label, e.g. "Travel card". */
   title: string;
@@ -46,6 +54,8 @@ export interface CardFolderProps extends NativeDiv {
   /** A control over the card's top-right corner that rises with it, e.g. a menu button. Style it for your card face. */
   action?: ReactNode;
   /** Names the card button, e.g. "Travel card, ending in 4242". Defaults to the title, last four and expiry. */
+  /** The eye button's and the spoken number's words; `{number}` and `{last}` are filled in. */
+  labels?: Partial<typeof cardFolderLabels>;
   label?: string;
   /** Blocks lifting the card and revealing its details, and dims it. */
   disabled?: boolean;
@@ -77,11 +87,13 @@ export function CardFolder({
   onDetailsVisibleChange,
   action,
   label,
+  labels,
   disabled = false,
   cardClassName = "",
   className = "",
   ...rest
 }: CardFolderProps) {
+  const text = { ...cardFolderLabels, ...labels };
   const reduce = useReduceMotion();
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
   const [shown, setShown] = useControllableState(detailsVisible, defaultDetailsVisible, onDetailsVisibleChange);
@@ -167,7 +179,7 @@ export function CardFolder({
         <div className="absolute inset-x-[5%] inset-y-0 z-10 flex min-w-0 flex-col justify-between py-3">
           <div className="flex items-start justify-between pr-2">
             <IconButton
-              aria-label={shown ? "Hide card details" : "Show card details"}
+              aria-label={shown ? text.hide : text.show}
               aria-pressed={shown}
               variant="ghost"
               shape="circle"
@@ -206,7 +218,7 @@ export function CardFolder({
             <span className="truncate text-title-sm font-medium leading-tight text-ink">{title}</span>
             <CardFolderGlyphs
               value={shown ? grouped : `•••• •••• •••• ${lastFour}`}
-              spoken={shown ? `Card number ${grouped}` : `Card number ending in ${lastFour}`}
+              spoken={shown ? text.number.replace("{number}", grouped) : text.numberEnding.replace("{last}", lastFour)}
               turn={shown ? "revealed" : "masked"}
               up={shown}
               reduce={reduce}

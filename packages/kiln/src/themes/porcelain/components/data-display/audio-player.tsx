@@ -61,14 +61,36 @@ export interface AudioPlayerProps extends Omit<ComponentProps<"div">, "children"
   onRetry?: () => void;
   /** Card: adds the transcript row at the bottom. */
   onTranscript?: () => void;
-  /** The transcript row's label (default "View transcript"). */
-  transcriptLabel?: string;
+  /** Every word the player writes; `{time}`, `{total}`, `{speed}` and `{seconds}` are filled in. */
+  labels?: Partial<typeof audioPlayerLabels>;
   disabled?: boolean;
   /** Play, pause, toggle and seek from your own code, e.g. `const player = useRef<AudioPlayerHandle>(null)`. */
   handleRef?: Ref<AudioPlayerHandle>;
   /** The player's name for assistive tech. Defaults to the title when it is text. */
   "aria-label"?: string;
 }
+
+/** The player's own words, in English. */
+export const audioPlayerLabels = {
+  play: "Play",
+  pause: "Pause",
+  retry: "Retry loading the audio",
+  retryButton: "Retry",
+  seek: "Seek",
+  position: "{time} of {total}",
+  speed: "Playback speed {speed}×",
+  speedChanged: "Speed {speed}×",
+  back: "Back {seconds} seconds",
+  forward: "Forward {seconds} seconds",
+  transcript: "View transcript",
+  playing: "Playing",
+  paused: "Paused",
+  finished: "Finished",
+  loading: "Loading audio",
+  failed: "Couldn’t load audio",
+};
+
+const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
 const MINUS = "−";
 const spring = springs.snap;
@@ -143,13 +165,14 @@ export function AudioPlayer({
   error,
   onRetry,
   onTranscript,
-  transcriptLabel = "View transcript",
+  labels,
   disabled = false,
   handleRef,
   "aria-label": ariaLabel,
   className = "",
   ...rest
 }: AudioPlayerProps) {
+  const text = { ...audioPlayerLabels, ...labels };
   const uid = useId().replace(/[^\w-]/g, "");
   const reduce = useReduceMotion();
   const card = layout === "card";
@@ -174,7 +197,7 @@ export function AudioPlayer({
   }
   const failed = Boolean(error) || fileFailed;
   const busy = !failed && (loading || buffering);
-  const message = typeof error === "string" ? error : "Couldn’t load audio";
+  const message = typeof error === "string" ? error : text.failed;
   const off = disabled || busy || failed;
 
   // Time lives in a motion value (the waveform fill follows it every frame); the labels follow whole seconds.
@@ -211,7 +234,7 @@ export function AudioPlayer({
     if (playingProp === undefined) setOwnPlaying(next);
     if (next !== playing) {
       onPlayingChange?.(next);
-      if (say) setSaid(next ? "Playing" : "Paused");
+      if (say) setSaid(next ? text.playing : text.paused);
     }
   };
 
@@ -268,7 +291,7 @@ export function AudioPlayer({
         if (next >= total) {
           time.set(total);
           setPlaying(false, false);
-          setSaid("Finished");
+          setSaid(text.finished);
           return;
         }
         time.set(next);
@@ -291,7 +314,7 @@ export function AudioPlayer({
   if (prevState.busy !== busy || prevState.failed !== failed) {
     setPrevState({ busy, failed });
     if (failed && !prevState.failed) setSaid(message);
-    else if (busy && !prevState.busy) setSaid("Loading audio");
+    else if (busy && !prevState.busy) setSaid(text.loading);
   }
 
   // After the inline Retry (which unmounts once the error clears), focus lands on the play button.
@@ -314,7 +337,7 @@ export function AudioPlayer({
     const next = speeds[(i + 1) % speeds.length] ?? 1;
     if (speedProp === undefined) setOwnSpeed(next);
     onSpeedChange?.(next);
-    setSaid(`Speed ${next}×`);
+    setSaid(fill(text.speedChanged, { speed: next }));
   };
 
   // Bars: as many 2 px bars on a 4 px pitch as the width holds.
@@ -383,11 +406,11 @@ export function AudioPlayer({
       ref={wave}
       role="slider"
       tabIndex={disabled ? -1 : 0}
-      aria-label="Seek"
+      aria-label={text.seek}
       aria-valuemin={0}
       aria-valuemax={Math.round(total)}
       aria-valuenow={Math.min(sec, Math.round(total))}
-      aria-valuetext={`${clock(sec)} of ${clock(total)}`}
+      aria-valuetext={fill(text.position, { time: clock(sec), total: clock(total) })}
       aria-disabled={off || undefined}
       onPointerDown={onWaveDown}
       onPointerMove={onWaveMove}
@@ -429,7 +452,7 @@ export function AudioPlayer({
       type="button"
       onClick={failed ? retry : toggle}
       disabled={disabled}
-      aria-label={failed ? "Retry loading the audio" : playing ? "Pause" : "Play"}
+      aria-label={failed ? text.retry : playing ? text.pause : text.play}
       aria-busy={busy || undefined}
       whileTap={disabled || reduce ? undefined : { scale: 0.94 }}
       className={`relative grid shrink-0 place-items-center rounded-full transition-[background-color,box-shadow,color] duration-200 disabled:opacity-50 ${card ? "size-10" : "size-9"} ${
@@ -461,7 +484,7 @@ export function AudioPlayer({
       // aria-disabled, not disabled: buffering after a seek must not drop focus off the chip.
       onClick={() => !off && cycleSpeed()}
       aria-disabled={off || undefined}
-      aria-label={`Playback speed ${speed}×`}
+      aria-label={fill(text.speed, { speed })}
       className={`relative inline-flex h-6 min-w-8 shrink-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-full px-2 text-caption font-medium leading-4 text-ink tabular-nums transition-[background-color,opacity,box-shadow] duration-200 aria-disabled:cursor-default ${
         card
           ? "bg-tint hover:bg-rail aria-disabled:opacity-40 aria-disabled:hover:bg-tint"
@@ -500,7 +523,7 @@ export function AudioPlayer({
       }}
       onEnded={() => {
         setPlaying(false, false);
-        setSaid("Finished");
+        setSaid(text.finished);
       }}
       className="hidden"
     />
@@ -517,7 +540,7 @@ export function AudioPlayer({
           retry();
         }}
         className={`shrink-0 rounded-mini font-medium underline decoration-[color-mix(in_srgb,var(--kiln-critical-ink)_45%,transparent)] underline-offset-2 hover:decoration-current ${ring}`}>
-        Retry
+        {text.retryButton}
       </button>
     </p>
   );
@@ -603,7 +626,7 @@ export function AudioPlayer({
             type="button"
             onClick={() => !off && !atStart && seek(time.get() - skip)}
             aria-disabled={off || atStart || undefined}
-            aria-label={`Back ${skip} seconds`}
+            aria-label={fill(text.back, { seconds: skip })}
             className={`grid size-10 shrink-0 place-items-center rounded-full text-ink-muted transition-[background-color,color,opacity] duration-150 hover:bg-tint hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:hover:text-ink-muted ${ring}`}
           >
             <SkipGlyph forward={false} seconds={skip} />
@@ -613,7 +636,7 @@ export function AudioPlayer({
             type="button"
             onClick={() => !off && !atEnd && seek(time.get() + skip)}
             aria-disabled={off || atEnd || undefined}
-            aria-label={`Forward ${skip} seconds`}
+            aria-label={fill(text.forward, { seconds: skip })}
             className={`grid size-10 shrink-0 place-items-center rounded-full text-ink-muted transition-[background-color,color,opacity] duration-150 hover:bg-tint hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:hover:text-ink-muted ${ring}`}
           >
             <SkipGlyph forward seconds={skip} />
@@ -631,7 +654,7 @@ export function AudioPlayer({
             className={`group -mx-2 flex w-[calc(100%+16px)] min-w-0 items-center gap-2 rounded-control-xs px-2 py-1 text-left transition-colors duration-150 hover:bg-inset ${ring}`}
           >
             <FileText size={16} strokeWidth={1.5} aria-hidden className="shrink-0 text-ink-muted" />
-            <span className="min-w-0 flex-1 truncate text-label font-medium leading-5 tracking-[-0.003em] text-ink">{transcriptLabel}</span>
+            <span className="min-w-0 flex-1 truncate text-label font-medium leading-5 tracking-[-0.003em] text-ink">{text.transcript}</span>
             <ChevronRight size={16} strokeWidth={1.5} aria-hidden className="shrink-0 text-ink-faint transition-[translate,color] duration-200 group-hover:translate-x-0.5 group-hover:text-ink" />
           </button>
           {/* Outside the button: the length is its description, not part of its name. */}

@@ -149,4 +149,34 @@ describe("data display roots", () => {
     fireEvent.keyDown(root!, { key: "x" });
     expect(onKeyDown).toHaveBeenCalled();
   });
+  const still = (node: ReactElement) => render(<MotionConfig reducedMotion="always">{node}</MotionConfig>);
+
+  it("takes every word it writes from labels, and formats numbers in its locale", () => {
+    still(
+      <>
+        <Carousel label="Serres" labels={{ previous: "Précédente", next: "Suivante", chooseSlide: "Choisir", slide: "{index} sur {count}" }}>
+          {[<div key="a">A</div>, <div key="b">B</div>]}
+        </Carousel>
+        <AudioPlayer src="/tour.mp3" title="Visite" labels={{ play: "Lire", seek: "Avancer" }} />
+        <CodeBlock code="pnpm add @kiln/ui" language="bash" labels={{ language: "Langage" }} />
+        <CardFolder title="Carte" cardNumber="4242 4242 4242 4242" expiry="09/29" cvv="123" card={<span>Carte</span>} labels={{ show: "Afficher les détails" }} />
+        <SwipeActions aria-label="Commandes">
+          <SwipeActionsRow label="Commande 18" trailing={[{ id: "archive", label: "Archiver", icon: <Plus />, onSelect: () => {} }]} labels={{ more: "Plus d’actions pour {label}" }}>
+            Commande 18
+          </SwipeActionsRow>
+        </SwipeActions>
+        <FilterToolbar label="Filtres" fields={[{ id: "kind", label: "Type", options: [{ value: "seed", label: "Graines" }] }]} labels={{ filter: "Filtrer", count: "{count} {noun}" }} resultCount={1200} itemLabel={{ one: "plant", other: "plants" }} locale="de-DE" />
+        <UsageMeter label="Serre" unit="m²" segments={[{ id: "trays", label: "Plateaux", value: 1234.5 }]} limit={2000} locale="de-DE" labels={{ badgeFree: "{amount} libres" }} />
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Précédente" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "2 sur 2" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Lire" })).toBeTruthy();
+    expect(screen.getByRole("slider", { name: "Avancer" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Afficher les détails" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Plus d’actions pour Commande 18" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Filtrer/ })).toBeTruthy();
+    expect(screen.getByText("1.200 plants")).toBeTruthy();
+    expect(screen.getByText("765,5 m² libres")).toBeTruthy();
+  });
 });

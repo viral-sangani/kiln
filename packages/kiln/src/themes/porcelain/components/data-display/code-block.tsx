@@ -24,6 +24,12 @@ export interface CodeBlockTab {
   highlight?: number[];
 }
 
+/** The block's own words, in English. */
+export const codeBlockLabels = {
+  language: "Language",
+  copyFailed: "Couldn't copy. Select the code to copy it.",
+};
+
 export interface CodeBlockProps extends Omit<ComponentProps<"div">, "children" | "onCopy"> {
   /** Language or file tabs. With one tab (or `code`), the header shows its label instead. */
   tabs?: CodeBlockTab[];
@@ -44,9 +50,14 @@ export interface CodeBlockProps extends Omit<ComponentProps<"div">, "children" |
   wrap?: boolean;
   /** Scroll the code past this height, in px. */
   maxHeight?: number;
+  /** The copy button's name, e.g. "Copy command". */
   copyLabel?: string;
+  /** What the copy button says once it has copied. */
   copiedLabel?: string;
+  /** Called with the code after it is copied. */
   onCopy?: (code: string) => void;
+  /** The block's other words: the language switcher's name and the message when copying fails. */
+  labels?: Partial<typeof codeBlockLabels>;
   className?: string;
 }
 
@@ -163,10 +174,12 @@ export function CodeBlock({
   maxHeight,
   copyLabel = "Copy code",
   copiedLabel = "Copied",
+  labels,
   onCopy,
   className = "",
   ...rest
 }: CodeBlockProps) {
+  const text = { ...codeBlockLabels, ...labels };
   const reduce = useReduceMotion();
   const id = useId();
   const tabs = useMemo<CodeBlockTab[]>(() => (tabsProp?.length ? tabsProp : [{ id: "code", label: title ?? "", language, code, highlight }]), [tabsProp, title, language, code, highlight]);
@@ -253,7 +266,7 @@ export function CodeBlock({
         {multi ? (
           <div
             role="tablist"
-            aria-label="Language"
+            aria-label={text.language}
             className="isolate flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-full bg-[color-mix(in_srgb,var(--kiln-ink)_6%,transparent)] p-0.5 dark:bg-inset"
           >
             {tabs.map((t, i) => {
@@ -325,7 +338,7 @@ export function CodeBlock({
           </span>
         </motion.button>
         <span role="status" aria-live="polite" className="sr-only">
-          {copied ? copiedLabel : copyFailed ? "Couldn't copy. Select the code to copy it." : ""}
+          {copied ? copiedLabel : copyFailed ? text.copyFailed : ""}
         </span>
       </div>
 

@@ -70,6 +70,8 @@ export interface CarouselProps extends NativeSection {
   autoplay?: boolean;
   /** The row of tabs and arrows under the slides. Keys, drags and swipes still work without it. */
   controls?: boolean;
+  /** Every word the carousel writes; `slide` fills in `{index}` and `{count}` unless `slideLabel` is given. */
+  labels?: Partial<typeof carouselLabels>;
   /** The <section>. */
   ref?: Ref<HTMLElement>;
 }
@@ -111,7 +113,16 @@ const MIN_SCALE = 0.55;
 /** Position springs settle well below a pixel. */
 const GLIDE = { ...springs.glide, restDelta: 0.0005, restSpeed: 0.01 };
 
-const defaultSlideLabel = (index: number, count: number) => `${index + 1} of ${count}`;
+/** The carousel's own words, in English. */
+export const carouselLabels = {
+  slides: "Slides",
+  slide: "{index} of {count}",
+  chooseSlide: "Choose a slide",
+  previous: "Previous slide",
+  next: "Next slide",
+  start: "Start slide rotation",
+  pause: "Pause slide rotation",
+};
 
 interface Cylinder {
   size: number;
@@ -167,7 +178,8 @@ export function Carousel({
   itemSize = 180,
   visibleSlides = 5,
   curve = "concave",
-  slideLabel = defaultSlideLabel,
+  slideLabel: slideLabelProp,
+  labels,
   interval,
   autoplay = false,
   controls = true,
@@ -181,6 +193,8 @@ export function Carousel({
 }: CarouselProps) {
   const slides = Children.toArray(children);
   const count = slides.length;
+  const text = { ...carouselLabels, ...labels };
+  const slideLabel = slideLabelProp ?? ((i: number, n: number) => text.slide.replace("{index}", String(i + 1)).replace("{count}", String(n)));
   const last = Math.max(0, count - 1);
   const cylinder = layout === "cylinder";
   const id = useId();
@@ -565,7 +579,7 @@ export function Carousel({
       <div
         ref={viewportRef}
         role="group"
-        aria-label="Slides"
+        aria-label={text.slides}
         tabIndex={0}
         data-dragging={dragging || undefined}
         onPointerDown={onPointerDown}
@@ -614,7 +628,7 @@ export function Carousel({
       {tabs && (
         <div className={`flex min-w-0 items-center gap-2 @max-[340px]:gap-1 ${cylinder ? "justify-center" : edgePad}`}>
           {canRotate && (
-            <IconButton ref={playRef} variant="outline" size="sm" aria-label={playing ? "Pause slide rotation" : "Start slide rotation"} onClick={toggleRotation}>
+            <IconButton ref={playRef} variant="outline" size="sm" aria-label={playing ? text.pause : text.start} onClick={toggleRotation}>
               <span className="grid size-4 place-items-center [&_svg]:!size-[15px]">
                 <AnimatePresence initial={false}>
                   <motion.span
@@ -631,7 +645,7 @@ export function Carousel({
               </span>
             </IconButton>
           )}
-          <div role="tablist" aria-label="Choose a slide" className="flex min-w-0 flex-wrap items-center">
+          <div role="tablist" aria-label={text.chooseSlide} className="flex min-w-0 flex-wrap items-center">
             {slides.map((_, i) => (
               <CarouselDot
                 key={i}
@@ -654,7 +668,7 @@ export function Carousel({
             <IconButton
               variant="outline"
               size="sm"
-              aria-label="Previous slide"
+              aria-label={text.previous}
               aria-disabled={!cylinder && index === 0 ? true : undefined}
               onClick={() => (cylinder ? land(target.current - 1) : target.current > 0 && goTo(target.current - 1))}
               className="aria-disabled:cursor-default aria-disabled:opacity-45"
@@ -664,7 +678,7 @@ export function Carousel({
             <IconButton
               variant="outline"
               size="sm"
-              aria-label="Next slide"
+              aria-label={text.next}
               aria-disabled={!cylinder && index === last ? true : undefined}
               onClick={() => (cylinder ? land(target.current + 1) : target.current < last && goTo(target.current + 1))}
               className="aria-disabled:cursor-default aria-disabled:opacity-45"
