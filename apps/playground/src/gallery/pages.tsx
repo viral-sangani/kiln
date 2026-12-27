@@ -16,6 +16,7 @@ type PageProps = { theme: ThemeDemos } & Record<string, unknown>;
 const LOADERS = {
   overview: () => import("./Overview").then((m) => m.Overview),
   category: () => import("./CategoryPage").then((m) => m.CategoryPage),
+  blocks: () => import("./BlocksPage").then((m) => m.BlocksPage),
   component: () => import("./ComponentPage").then((m) => m.ComponentPage),
   tokens: () => import("./Tokens").then((m) => m.TokensPage),
   all: () => import("./AllPage").then((m) => m.AllPage),
@@ -53,6 +54,7 @@ function pageOf(load: () => Promise<unknown>) {
 }
 const Overview = pageOf(LOADERS.overview);
 const CategoryPage = pageOf(LOADERS.category);
+const BlocksPage = pageOf(LOADERS.blocks);
 const ComponentPage = pageOf(LOADERS.component);
 const TokensPage = pageOf(LOADERS.tokens);
 const AllPage = pageOf(LOADERS.all);
@@ -69,7 +71,7 @@ function loaderOf(route: Route, theme: ThemeDemos) {
     case "tokens":
       return LOADERS.tokens;
     case "category":
-      return LOADERS.category;
+      return route.category === "blocks" ? LOADERS.blocks : LOADERS.category;
     case "component":
       return theme.demos.some((d) => d.category === route.category && d.slug === route.slug) ? LOADERS.component : LOADERS.notFound;
     case "not-found":
@@ -134,7 +136,7 @@ export function Page({ route, theme }: { route: Route; theme: ThemeDemos }) {
     case "tokens":
       return <TokensPage theme={theme} />;
     case "category":
-      return <CategoryPage theme={theme} category={route.category} />;
+      return route.category === "blocks" ? <BlocksPage theme={theme} /> : <CategoryPage theme={theme} category={route.category} />;
     case "component": {
       const demo = theme.demos.find((d) => d.category === route.category && d.slug === route.slug);
       return demo ? <ComponentPage theme={theme} demo={demo} /> : <NotFoundPage theme={theme} />;

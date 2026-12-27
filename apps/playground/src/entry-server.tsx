@@ -37,6 +37,7 @@ const MODULES: Record<string, string> = {
   home: "src/gallery/Overview.tsx",
   components: "src/gallery/Overview.tsx",
   category: "src/gallery/CategoryPage.tsx",
+  blocks: "src/gallery/BlocksPage.tsx",
   component: "src/gallery/ComponentPage.tsx",
   tokens: "src/gallery/Tokens.tsx",
   all: "src/gallery/AllPage.tsx",
@@ -59,7 +60,7 @@ export function pages(own: string[]): BuiltPage[] {
         : route.page === "category"
           ? theme.demos.filter((d) => d.category === route.category).map((d) => fileOf(theme.id, d.category, d.slug, files))
           : [];
-    return { path: hrefOf(route, theme), theme: theme.id, kind: route.page, module: MODULES[route.page]!, demos, head: headOf(route, theme) };
+    return { path: hrefOf(route, theme), theme: theme.id, kind: route.page, module: MODULES[route.page === "category" && route.category === "blocks" ? "blocks" : route.page]!, demos, head: headOf(route, theme) };
   });
   // Answers every address that names nothing (404.html); built for the first theme, and moved to the address's own once live.
   const notFound = addressOf("/404");
