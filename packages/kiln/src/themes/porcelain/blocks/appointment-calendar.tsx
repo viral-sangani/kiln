@@ -13,7 +13,7 @@
  */
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type SubmitEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type SubmitEvent } from "react";
 import { motion } from "motion/react";
 import { FloatingFocusManager, FloatingPortal, autoUpdate, flip, offset, shift, useFloating, useInteractions, useRole } from "@floating-ui/react";
 import {
@@ -967,31 +967,37 @@ interface Column {
   items: AppointmentCalendarAppointment[];
 }
 
-/** The viewer's offset from GMT, e.g. "+1" or "+5:30". The zone is only known after mount. */
+const noSubscribe = () => () => {};
+
+/** The viewer's offset from GMT, e.g. "+1" or "+5:30". */
 function zoneOffset(now: Date) {
   const m = -now.getTimezoneOffset();
   return `${m >= 0 ? "+" : "−"}${Math.floor(Math.abs(m) / 60)}${m % 60 ? `:${String(Math.abs(m) % 60).padStart(2, "0")}` : ""}`;
 }
 
+/** `zoneOffset`, or null on a server and in the first render in the browser: a server doesn't know the viewer's zone. */
+function useZoneOffset(now: Date | null) {
+  return useSyncExternalStore(noSubscribe, () => (now ? zoneOffset(now) : null), () => null);
+}
+
 function TimeGrid({ ctx, columns, minColumn }: { ctx: GridCtx; columns: Column[]; minColumn: number }) {
   const { hourHeight: H, now } = ctx;
   const showNow = now ? columns.some((c) => sameDay(c.day, now)) : false;
+  const zone = useZoneOffset(now);
   return (
     <div style={{ minWidth: GUTTER + columns.length * minColumn }}>
       <div className="sticky top-0 z-20 flex h-[52px] border-b border-line-soft bg-panel">
         <div className="sticky left-0 z-10 flex shrink-0 items-center justify-end bg-inset pe-2 text-caption leading-4 text-ink-muted tabular-nums" style={{ width: GUTTER }}>
           {/* Long offsets ("+5:30") go on a second line so they fit the gutter. */}
-          {now ? (
-            zoneOffset(now).length > 2 ? (
-              <span className="text-end leading-4">
-                GMT
-                <br />
-                {zoneOffset(now)}
-              </span>
-            ) : (
-              `GMT${zoneOffset(now)}`
-            )
-          ) : null}
+          {zone && zone.length > 2 ? (
+            <span className="text-end leading-4">
+              GMT
+              <br />
+              {zone}
+            </span>
+          ) : (
+            zone && `GMT${zone}`
+          )}
         </div>
         {columns.map((c) => {
           const closed = !c.staffId && ctx.isClosed(c.day);
