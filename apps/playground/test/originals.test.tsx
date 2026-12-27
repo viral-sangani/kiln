@@ -123,7 +123,7 @@ const SHOWS: Record<Source, (view: HTMLElement, slug: string, dark: boolean) => 
       return found!;
     });
     const html = /<html [^>]*>/.exec(frame.getAttribute("srcdoc") ?? "")?.[0];
-    expect(html).toContain(`data-slug="${slug}"`);
+    expect(html).toContain(`data-slug="${bundleSlug(slug)}"`);
     // A mounted frame keeps its first document and is told of a mode change by message.
     if (!frame.dataset.seen) expect(/class="[^"]*\bdark\b/.test(html!)).toBe(dark);
     frame.dataset.seen = "true";
@@ -139,6 +139,9 @@ const sources = await Promise.all(
   })),
 );
 const previewsOf = (name: Source) => sources.find((s) => s.name === name)!.previews;
+// Blocks renamed since the Panelo bundle was built keep the bundle's name for their page.
+const { BUNDLE_SLUGS } = await vi.importActual<{ BUNDLE_SLUGS: Record<string, string> }>("../src/originals/panelo.tsx");
+const bundleSlug = (slug: string) => BUNDLE_SLUGS[slug] ?? slug;
 
 describe("the original sources", () => {
   it("are all there", () => {
@@ -153,7 +156,7 @@ describe("the original sources", () => {
 
   it("have a page in the Panelo bundle for every Panelo slug", () => {
     const bundle = readFileSync(join(import.meta.dirname, "../src/originals/panelo/bundle/app.js"), "utf8");
-    const missing = Object.keys(previewsOf("panelo")).filter((slug) => !new RegExp(`(["'\`]${slug}["'\`]|[{,]${slug}):`).test(bundle));
+    const missing = Object.keys(previewsOf("panelo")).map(bundleSlug).filter((slug) => !new RegExp(`(["'\`]${slug}["'\`]|[{,]${slug}):`).test(bundle));
     expect(missing).toEqual([]);
   });
 });

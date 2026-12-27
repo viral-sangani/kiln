@@ -4,15 +4,14 @@
  * photos were swapped for invented ones by vendor.mjs. The FAQ takes Kiln's own copy instead, because Arc's sample
  * answers describe Arc itself.
  */
+import { CtaSectionBlock } from "../vendor/registry/blocks/cta-section/cta-section";
 import { BlogGridBlock } from "../vendor/registry/blocks/blog-grid/blog-grid";
 import { ChangelogFeed } from "../vendor/registry/blocks/changelog-feed/changelog-feed";
 import { ComparisonTableBlock } from "../vendor/registry/blocks/comparison-table/comparison-table";
 import { ContactSectionBlock } from "../vendor/registry/blocks/contact-section/contact-section";
-import { CtaSectionBlock } from "../vendor/registry/blocks/cta-section/cta-section";
 import { EmptyStates } from "../vendor/registry/blocks/empty-states/empty-states";
 import { FaqSection } from "../vendor/registry/blocks/faq-section/faq-section";
 import { HeroSectionBlock } from "../vendor/registry/blocks/hero-section/hero-section";
-import { LoginCentered } from "../vendor/registry/blocks/login-centered/login-centered";
 import { LogoMarquee } from "../vendor/registry/blocks/logo-marquee/logo-marquee";
 import { NewsletterSignupBlock } from "../vendor/registry/blocks/newsletter-signup/newsletter-signup";
 import { PageHeader } from "../vendor/registry/blocks/page-header/page-header";
@@ -40,7 +39,7 @@ export const blockPreviews = {
   "changelog-feed": () => <ChangelogFeed />,
   "comparison-table": ComparisonTableBlock,
   "contact-section": () => <ContactSectionBlock />,
-  "cta-section": CtaSectionBlock,
+  "cta-banner": CtaSectionBlock,
   "empty-scenes": EmptyStates,
   "faq-section": FaqPreview,
   "hero-section": () => <HeroSectionBlock />,
@@ -48,9 +47,8 @@ export const blockPreviews = {
   "newsletter-signup": NewsletterSignupBlock,
   "page-header": PageHeader,
   "plan-comparison": PlanComparison,
-  "sign-in-steps": () => <SignIn />,
-  "passkey-login": () => <LoginCentered />,
-  "sign-up-card": () => <SignupForm />,
+  "passwordless-sign-in": () => <SignIn />,
+  "sign-up": () => <SignupForm />,
   "site-footer": () => <SiteFooterBlock />,
   "site-header": () => <SiteHeaderBlock />,
   "stats-band": () => <div style={{ width: "100%" }}><StatsBandBlock /></div>,

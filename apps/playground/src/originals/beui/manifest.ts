@@ -133,7 +133,6 @@ export const manifest: Record<string, BeuiEntry> = {
   "share-button": { key: "micro-interactions/share-button", load: () => import("./upstream/components/previews/micro-interactions/share-button.preview").then((m) => m.ShareButtonPreview) },
   "sidebar": { key: "motion/animated-sidebar", load: () => import("./upstream/components/previews/motion/animated-sidebar.preview").then((m) => m.AnimatedSidebarPreview) },
   "sign-up": { key: "blocks/signup-form", load: () => import("./upstream/components/previews/blocks/signup-form.preview").then((m) => m.SignUpFormPreview) },
-  "sign-up-card": { key: "blocks/signup-form", load: () => import("./upstream/components/previews/blocks/signup-form.preview").then((m) => m.SignUpFormPreview) },
   "slide-to-confirm": { key: "motion/slide-action-button", load: () => import("./upstream/components/previews/motion/slide-action-button.preview").then((m) => m.SlideActionButtonPreview) },
   "slider": { key: "motion/range-slider", load: () => import("./upstream/components/previews/motion/range-slider.preview").then((m) => m.RangeSliderPreview) },
   "slot-text": { key: "motion/text-cascade", load: () => import("./upstream/components/previews/motion/text-cascade.preview").then((m) => m.TextCascadePreview) },

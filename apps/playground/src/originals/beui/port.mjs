@@ -132,7 +132,6 @@ export const MAP = {
   "send-button": "micro-interactions/send-button",
   "share-button": "micro-interactions/share-button",
   sidebar: "motion/animated-sidebar",
-  "sign-up-card": "blocks/signup-form",
   "slide-to-confirm": "motion/slide-action-button",
   slider: "motion/range-slider",
   "slot-text": "motion/text-cascade",
