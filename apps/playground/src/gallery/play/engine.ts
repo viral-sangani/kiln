@@ -292,7 +292,8 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
     }
   };
 
-  const move = async (to: Target | Spot, opts: MoveOptions = {}) => {
+  // `held` is a drag: it runs straight, since a curve would start out mostly up or down and read as a scroll.
+  const move = async (to: Target | Spot, opts: MoveOptions = {}, held = false) => {
     const el = await find(targetOf(to));
     const end = spotOf(to, el);
     if (instant || !at) {
@@ -315,7 +316,7 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
       const t = Math.min(1, (performance.now() - t0) / duration);
       // A slight arc, as a hand moves, rather than a ruler-straight line.
       const k = ease(t);
-      const lift = Math.sin(Math.PI * t) * Math.min(24, distance * 0.08);
+      const lift = held ? 0 : Math.sin(Math.PI * t) * Math.min(24, distance * 0.08);
       // Re-read the target each frame: it may move (a magnetic button, a card that lifts).
       const live = spotOf(to, el.isConnected ? el : await find(targetOf(to)));
       steady(() => place_(start.x + (live.x - start.x) * k, start.y + (live.y - start.y) * k - lift, el));
@@ -384,7 +385,7 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
     });
     try {
       await wait(120);
-      await move(to, { duration: opts?.duration ?? 700 });
+      await move(to, { duration: opts?.duration ?? 700 }, true);
       await wait(80);
     } finally {
       if (down) letGo();
