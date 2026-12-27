@@ -10,7 +10,7 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -78,7 +78,7 @@ function up(from, test) {
 }
 
 const projectDir = flags.dir ? resolve(flags.dir) : up(process.cwd(), (d) => existsSync(join(d, "package.json")));
-const insideRepo = REPO !== null && projectDir !== null && (projectDir + "/").startsWith(REPO + "/");
+const insideRepo = REPO !== null && projectDir !== null && (projectDir + sep).startsWith(REPO + sep);
 const projectPkg = projectDir && !insideRepo ? readJson(join(projectDir, "package.json")) : null;
 
 function installedKiln() {
@@ -515,7 +515,9 @@ function needRepo(what) {
 function run(cmd, args, cwd) {
   note(`$ ${cmd} ${args.join(" ")}${cwd === process.cwd() ? "" : `   (in ${cwd})`}`);
   try {
-    execFileSync(cmd, args, { cwd, stdio: ["ignore", process.stderr, process.stderr] });
+    // On Windows npm, pnpm and Yarn are .cmd files, which only run through a shell; its arguments need quoting.
+    const shell = process.platform === "win32" && cmd !== process.execPath;
+    execFileSync(cmd, shell ? args.map((arg) => `"${arg}"`) : args, { cwd, shell, stdio: ["ignore", process.stderr, process.stderr] });
   } catch (error) {
     die(error.code === "ENOENT" ? `${cmd} is not installed or not on PATH` : `${cmd} ${args[0]} failed (exit ${error.status ?? "?"}); its output is above`);
   }
@@ -593,7 +595,8 @@ function fitsCaret(version, range) {
   const parts = (text) => /(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(text)?.slice(1).map((n) => Number(n ?? 0));
   const have = parts(version);
   const need = parts(range);
-  return !have || (have[0] === need[0] && (have[1] - need[1] || have[2] - need[2]) >= 0);
+  // Below 1.0 a caret stays within the minor version.
+  return !have || (have[0] === need[0] && (need[0] > 0 || have[1] === need[1]) && (have[1] - need[1] || have[2] - need[2]) >= 0);
 }
 
 /** The major version a project has of a dependency: installed if it can tell, else from the declared range. */
@@ -609,12 +612,13 @@ function tailwindEntries(dir) {
   const skip = new Set(["node_modules", "dist", "build", ".next", ".git", "vendor", "out", ".vercel", ".turbo", "coverage"]);
   const visit = (d, depth) => {
     if (depth > 6) return;
-    for (const name of readdirSync(d)) {
+    for (const entry of readdirSync(d, { withFileTypes: true })) {
+      const { name } = entry;
       if (skip.has(name) || name.startsWith(".")) continue;
       const path = join(d, name);
-      const stat = statSync(path);
-      if (stat.isDirectory()) visit(path, depth + 1);
-      else if (name.endsWith(".css") && /@import\s+["']tailwindcss["']/.test(readFileSync(path, "utf8"))) found.push(path);
+      // Links are neither: one may be broken, or lead to a file outside the project.
+      if (entry.isDirectory()) visit(path, depth + 1);
+      else if (entry.isFile() && name.endsWith(".css") && /@import\s+["']tailwindcss["']/.test(readFileSync(path, "utf8"))) found.push(path);
     }
   };
   visit(dir, 0);
@@ -648,12 +652,15 @@ function tailwindPlan(dir, deps) {
     const css = viteStylesheet(dir);
     if (!config || !css) return null;
     const source = readFileSync(config, "utf8");
-    const plugins = source.match(/plugins\s*:\s*\[/g);
-    const lastImport = [...source.matchAll(/^import .*$/gm)].at(-1);
-    if (plugins?.length !== 1 || !lastImport) return null;
-    const at = lastImport.index + lastImport[0].length;
-    const withImport = `${source.slice(0, at)}\nimport tailwindcss from "@tailwindcss/vite";${source.slice(at)}`;
-    const text = withImport.replace(/plugins\s*:\s*\[/, (m) => `${m}tailwindcss(), `);
+    // Comments are blanked out, not removed, so every position is the source's own.
+    const code = source.replace(/(["'`])(?:\\[\s\S]|(?!\1)[^\\])*\1|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (m, quote) => (quote ? m : m.replace(/[^\n]/g, " ")));
+    const plugins = [...code.matchAll(/\bplugins\s*:\s*\[/g)];
+    // A whole import, however many lines it spans.
+    const lastImport = [...code.matchAll(/^import\b(?:[^'"]*?\bfrom)?\s*["'][^"'\n]+["'](?:\s*with\s*\{[^}]*\})?;?/gm)].at(-1);
+    if (plugins.length !== 1 || !lastImport) return null;
+    const after = (match) => match.index + match[0].length;
+    if (after(lastImport) > plugins[0].index) return null;
+    const text = `${source.slice(0, after(lastImport))}\nimport tailwindcss from "@tailwindcss/vite";${source.slice(after(lastImport), after(plugins[0]))}tailwindcss(), ${source.slice(after(plugins[0]))}`;
     return { packages: ["tailwindcss@^4", "@tailwindcss/vite@^4"], edits: [{ file: config, text }, prepend(css)] };
   }
   if (deps.next) {
@@ -692,6 +699,8 @@ function cmdInstall() {
     die(`Kiln needs Tailwind CSS 4, and this project has none. Add it first (https://tailwindcss.com/docs/installation): tailwindcss with @tailwindcss/vite in a Vite app, or @tailwindcss/postcss elsewhere, and @import "tailwindcss"; at the top of the root stylesheet.${deps.vite || deps.next ? " (kiln install sets this up itself in a Vite or Next.js app of the usual shape, but this one's config or stylesheet is not where it expects.)" : ""}`);
   }
 
+  note(`Adding Kiln to ${projectDir}`);
+
   // Kiln itself, and what the project's own code imports alongside it.
   let spec;
   if (ORIGIN === "repo") {
@@ -712,8 +721,11 @@ function cmdInstall() {
   if (missing.length) done.push(`added ${missing.map(([name]) => name).join(" and ")}, which your code imports alongside Kiln`);
   if (plan) {
     run(pm, [...ADD[pm], DEV[pm], ...plan.packages], projectDir);
-    for (const edit of plan.edits) writeFileSync(edit.file, edit.text);
-    done.push(`set up Tailwind CSS 4: ${plan.packages.map((p) => p.replace(/@\^4$/, "")).join(" and ")}, in ${plan.edits.map((e) => relative(projectDir, e.file)).join(" and ")}`);
+    const files = plan.edits.map((e) => relative(projectDir, e.file)).join(" and ");
+    if (flags.write) {
+      for (const edit of plan.edits) writeFileSync(edit.file, edit.text);
+      done.push(`set up Tailwind CSS 4: ${plan.packages.map((p) => p.replace(/@\^4$/, "")).join(" and ")}, in ${files}`);
+    } else warnings.push(`Tailwind CSS 4 is installed but not set up, as --no-write asks: that takes a change to ${files} (https://tailwindcss.com/docs/installation)`);
   }
   if (existsSync(join(projectDir, ".pnp.cjs"))) {
     warnings.push("Yarn Plug'n'Play keeps packages in zip files, where Tailwind can't read Kiln's classes: add `nodeLinker: node-modules` to .yarnrc.yml and run yarn install");
@@ -729,6 +741,7 @@ function cmdInstall() {
   const t = loadCatalog(SELF).themes.find((x) => x.id === theme) ?? die(`theme "${theme}" is not in the catalog`);
   if (flags.write) {
     const fresh = readJson(join(projectDir, "package.json"));
+    const indent = /^([ \t]+)"/m.exec(readFileSync(join(projectDir, "package.json"), "utf8"))?.[1] ?? "  ";
     const previous = fresh.kiln?.theme;
     if (previous && previous !== theme) {
       const dropped = loadCatalog(SELF).themes.find((x) => x.id === previous)?.wrapper;
@@ -736,7 +749,7 @@ function cmdInstall() {
     }
     if (previous !== theme) {
       fresh.kiln = { ...fresh.kiln, theme };
-      writeFileSync(join(projectDir, "package.json"), `${JSON.stringify(fresh, null, 2)}\n`);
+      writeFileSync(join(projectDir, "package.json"), `${JSON.stringify(fresh, null, indent)}\n`);
       done.push(`package.json: "kiln": { "theme": "${theme}" }`);
     }
 

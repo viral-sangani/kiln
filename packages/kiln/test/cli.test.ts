@@ -509,6 +509,35 @@ describe("kiln CLI", () => {
       expect(pms.added()).toEqual([]);
     });
 
+    it("edits a Vite config whose imports span lines and whose comments mention plugins, and passes by broken links", () => {
+      const vite = () => {
+        const dir = project({ name: "vite-app", dependencies: { react: "^19.2.0", "react-dom": "^19.2.0" }, devDependencies: { vite: "^8.0.0" } });
+        mkdirSync(join(dir, "src"));
+        writeFileSync(join(dir, "index.html"), '<script type="module" src="/src/main.tsx"></script>');
+        writeFileSync(join(dir, "src/main.tsx"), "import './index.css'\n");
+        writeFileSync(join(dir, "src/index.css"), ":root {}\n");
+        symlinkSync(join(dir, "nowhere"), join(dir, "src/broken-link"));
+        const config = 'import {\n  defineConfig,\n  loadEnv,\n} from "vite";\n/*\nimport old from "old";\n*/\n// plugins: [old()],\nexport default defineConfig({ plugins: [] });\n';
+        writeFileSync(join(dir, "vite.config.ts"), config);
+        return { dir, config };
+      };
+      const { run } = releaseCopy();
+      const { dir } = vite();
+      const result = run(dir, ["install", "porcelain"]);
+      expect(result.code, result.err).toBe(0);
+      expect(readFileSync(join(dir, "vite.config.ts"), "utf8")).toBe(
+        'import {\n  defineConfig,\n  loadEnv,\n} from "vite";\nimport tailwindcss from "@tailwindcss/vite";\n/*\nimport old from "old";\n*/\n// plugins: [old()],\nexport default defineConfig({ plugins: [tailwindcss(), ] });\n',
+      );
+      expect(readFileSync(join(dir, "src/index.css"), "utf8")).toContain("@kiln/ui/porcelain/styles.css");
+      // --no-write leaves both alone and says what is left to do.
+      const kept = vite();
+      const quiet = run(kept.dir, ["install", "porcelain", "--no-write"]);
+      expect(quiet.code, quiet.err).toBe(0);
+      expect(readFileSync(join(kept.dir, "vite.config.ts"), "utf8")).toBe(kept.config);
+      expect(readFileSync(join(kept.dir, "src/index.css"), "utf8")).toBe(":root {}\n");
+      expect(quiet.out).toContain("vite.config.ts and src/index.css");
+    });
+
     it("sets up Tailwind in a new Next.js app that has none", () => {
       const { run, pms } = releaseCopy();
       const dir = project({ name: "next-app", dependencies: { next: "^16.0.0", react: "^19.2.0", "react-dom": "^19.2.0" } });

@@ -244,11 +244,8 @@ function blockToMarkdown(node: Node): string {
 }
 
 function parseHtml(html: string) {
-  const template = document.createElement("template");
-  template.innerHTML = html;
-  const root = document.createElement("div");
-  root.appendChild(template.content);
-  return root;
+  // A document of its own, where nothing loads and no handler runs: the string may come from anywhere.
+  return new DOMParser().parseFromString(html, "text/html").body;
 }
 
 /** The editor's HTML (or an element holding it) as Markdown. */

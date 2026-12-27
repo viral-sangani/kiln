@@ -65,6 +65,11 @@ import { Tabs } from "../components/navigation/tabs.js";
 import type { HeadingLevel } from "./parts.js";
 import { useMergedRefs } from "../../../core/refs.js";
 
+/** Opens a meeting link in a new tab. Calendar data often comes from other people, so only web addresses open. */
+function openMeeting(url?: string) {
+  if (url && /^https?:\/\//i.test(url.trim())) window.open(url.trim(), "_blank", "noopener");
+}
+
 export type PlannerView = "day" | "week" | "month";
 /** An event's colour, from the theme's hues: the accent, green, amber, red or plum. */
 export type PlannerEventColor = "accent" | "green" | "amber" | "red" | "plum";
@@ -1287,7 +1292,7 @@ function EventCard({
               </div>
 
               {e.meetingUrl && (
-                <Button size="sm" shape="rounded" leadingIcon={<Video strokeWidth={1.75} />} className="ms-6" onClick={() => (onJoin ? onJoin(e) : window.open(e.meetingUrl, "_blank", "noopener"))}>
+                <Button size="sm" shape="rounded" leadingIcon={<Video strokeWidth={1.75} />} className="ms-6" onClick={() => (onJoin ? onJoin(e) : openMeeting(e.meetingUrl))}>
                   {t.joinMeeting}
                 </Button>
               )}
@@ -1412,7 +1417,7 @@ function NextUp({
         <span className="block text-label leading-5 text-ink-muted">{when}</span>
       </button>
       {e.meetingUrl && (
-        <Button size="xs" shape="rounded" onClick={() => (onJoin ? onJoin(e) : window.open(e.meetingUrl, "_blank", "noopener"))} aria-label={fillLabel(w.t.joinName, { title: e.title })}>
+        <Button size="xs" shape="rounded" onClick={() => (onJoin ? onJoin(e) : openMeeting(e.meetingUrl))} aria-label={fillLabel(w.t.joinName, { title: e.title })}>
           {w.t.join}
         </Button>
       )}

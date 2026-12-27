@@ -106,7 +106,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" out/kiln-ui.tgz --verify-tag --title "Kiln ${TAG#v}" --notes-file out/notes.md
+        # A tag like v0.3.0-rc.1 must not become "latest": that is what new installs download.
+        run: |
+          pre=(); case "$TAG" in *-*) pre=(--prerelease);; esac
+          gh release create "$TAG" out/kiln-ui.tgz "${pre[@]}" --verify-tag --title "Kiln ${TAG#v}" --notes-file out/notes.md
 
   npm:
     name: npm

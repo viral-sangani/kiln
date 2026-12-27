@@ -84,6 +84,8 @@ Fields work inside a plain `<form>`: give them a `name` and they post their valu
 
 Every component module starts with `"use client"`, so a page that is a Next.js Server Component can render Kiln components directly; they are rendered on the server and come alive in the browser.
 
+Under a strict Content Security Policy, allow inline styles (`style-src 'unsafe-inline'`): animated components set them. No component needs inline scripts.
+
 ## Find components
 
 Run the project's own copy of the CLI: `pnpm exec kiln`, `npx --no -- kiln` with npm, `yarn kiln`, or `bun run kiln`. Never a bare `npx kiln`: if the project's copy is missing, npx downloads whatever package is called `kiln` on npm and runs it.

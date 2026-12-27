@@ -7,6 +7,8 @@
 
 ## Fixed
 
-- The package is 2.2 MB instead of 4.7 MB: it no longer ships its TypeScript sources or source maps. Imports stay the same.
+- The package is 2.4 MB instead of 4.7 MB: it no longer ships its TypeScript sources or source maps. Imports stay the same.
 - `LICENSE` is the plain MIT text, so GitHub and package tools read it as MIT; the other projects' notices stay in `THIRD_PARTY_NOTICES.md`.
 - Names and values with `$$` or `$&` in them, such as a file called "Cash $$.pdf", are read out and shown as written in every label.
+- `kiln install` handles a Vite config whose imports span several lines, steps over broken links and never writes outside the project; `--no-write` leaves every file alone; package.json keeps its indentation. On Windows, npm, pnpm and Yarn now start.
+- `richTextEditorToMarkdown` reads an HTML string without loading or running anything in it, and Planner calendar's Join button opens web addresses only.
