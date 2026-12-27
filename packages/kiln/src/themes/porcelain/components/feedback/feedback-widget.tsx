@@ -8,7 +8,8 @@
  * grown, to Try again on an error and back to the corner button on close; the field shows a focus ring; dismissing by
  * Escape or an outside press keeps the draft, and Cancel clears it; the motion tokens. Kept from beUI: a corner button
  * that grows into a short form, a sending state, a thank-you with a burst of sprinkles that closes itself, and an
- * error that keeps the message for another try.
+ * error that keeps the message for another try. Also: it is a real form that can post to a URL or a React action, and a
+ * server's message comes back through `error`.
  */
 "use client";
 
@@ -19,6 +20,8 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { useGuidanceObserveSize, useGuidanceSize } from "../../../../core/guidance.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { useSignup, type SignupAction, type SignupStatus } from "../../../../core/signup.js";
 import { Button } from "../actions/button.js";
 import { IconButton } from "../actions/icon-button.js";
 
@@ -41,8 +44,21 @@ export interface FeedbackWidgetLabels {
 }
 
 export interface FeedbackWidgetProps extends Omit<ComponentProps<"div">, "children" | "title" | "onSubmit"> {
-  /** Sends the message. May return a promise: the form shows a sending state until it settles, and an error if it rejects. */
+  /** Sends the message on the client. May return a promise: the form shows a sending state until it settles, and an error if it rejects. */
   onSubmit?: (data: FeedbackWidgetData) => void | Promise<void>;
+  /** Where the form posts without `onSubmit`: a URL the browser posts to, or a React form action that gets the FormData.
+   *  A thrown error shows the error state. */
+  action?: SignupAction;
+  /** How a URL `action` is sent (default "post"). */
+  method?: "post" | "get";
+  /** The field's name in the posted form (default "message"). */
+  name?: string;
+  /** A message from the server, e.g. from your action's state: the error state shows it. */
+  error?: ReactNode;
+  /** Idle (the form), sending or done (the thank-you), when you track it yourself. */
+  status?: SignupStatus;
+  /** Called when the status changes. */
+  onStatusChange?: (status: SignupStatus) => void;
   /** The corner it sits in and grows from. */
   position?: "bottom-right" | "bottom-left";
   /** Fixed pins it to the viewport; Absolute sits in the nearest positioned ancestor, for previews. */
@@ -94,6 +110,12 @@ const SPRINKLES = Array.from({ length: 8 }, (_, i) => {
  */
 export function FeedbackWidget({
   onSubmit,
+  action,
+  method = "post",
+  name = "message",
+  error: serverError,
+  status: statusProp,
+  onStatusChange,
   position = "bottom-right",
   strategy = "fixed",
   title = "Help us improve",
@@ -104,27 +126,51 @@ export function FeedbackWidget({
   onOpenChange,
   labels: overrides,
   className = "",
+  ref,
+  onKeyDown: onKeyDownProp,
   ...rest
 }: FeedbackWidgetProps) {
   const labels = { ...LABELS, ...overrides };
   const reduce = useReduceMotion();
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
-  const [phase, setPhase] = useState<Phase>("form");
   const [message, setMessage] = useState("");
   const titleId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const setRoot = useMergedRefs(rootRef, ref);
+  const formRef = useRef<HTMLFormElement>(null);
+  const retrying = useRef(false);
+  const signup = useSignup({
+    form: formRef,
+    name,
+    status: statusProp,
+    onStatusChange,
+    action,
+    handler: onSubmit ? (value: string) => onSubmit({ message: value }) : undefined,
+    validate: (value) => (value ? null : labels.errorDescription),
+    error: serverError,
+    failMessage: labels.errorDescription,
+    onReset: () => setMessage(""),
+  });
+  const phase: Phase = signup.status === "sending" ? "sending" : signup.status === "done" ? "sent" : signup.error ? "error" : "form";
   const panelRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef(false);
   const busy = phase === "sending";
 
-  // Every open starts at the form (a leaving thank-you keeps showing while the shell closes).
-  const [wasOpen, setWasOpen] = useState(open);
-  if (wasOpen !== open) {
-    setWasOpen(open);
-    if (open && phase !== "form") setPhase("form");
-  }
+  // Every open starts at the form (a leaving thank-you keeps showing while the shell closes). Before paint, so the old
+  // phase never shows.
+  const { restart, clearError } = signup;
+  const opened = useRef(open);
+  useLayoutEffect(() => {
+    const was = opened.current;
+    opened.current = open;
+    if (!open || was) return;
+    restart();
+    clearError();
+    // Only on opening: `restart` and `clearError` are new functions each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const close = (clear: boolean) => {
     const node = rootRef.current;
@@ -155,6 +201,12 @@ export function FeedbackWidget({
   // at the form; a send that begins first cancels it, so focus never lands in a form that is leaving.
   useEffect(() => {
     if (!open || phase !== "form") return;
+    // Try again sends the kept message as soon as the form is back.
+    if (retrying.current) {
+      retrying.current = false;
+      formRef.current?.requestSubmit();
+      return;
+    }
     const timer = window.setTimeout(() => fieldRef.current?.focus({ preventScroll: true }), reduce ? 0 : 320);
     return () => window.clearTimeout(timer);
   }, [open, phase, reduce]);
@@ -192,22 +244,11 @@ export function FeedbackWidget({
   }, [open, busy]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDownProp?.(event);
     if (event.key !== "Escape" || event.defaultPrevented || !open || busy) return;
     // Claimed, so a modal around the page leaves this key to the form.
     event.preventDefault();
     close(false);
-  };
-
-  const submit = async () => {
-    if (busy || message.trim().length === 0) return;
-    setPhase("sending");
-    try {
-      await onSubmit?.({ message });
-      setPhase("sent");
-    } catch {
-      // The message stays, so a failed send can be tried again.
-      setPhase("error");
-    }
   };
 
   const left = position === "bottom-left";
@@ -225,7 +266,7 @@ export function FeedbackWidget({
   const card = "rounded-nested bg-tint";
 
   return (
-    <div {...rest} ref={rootRef} onKeyDown={onKeyDown} className={`pointer-events-none bottom-4 z-30 ${strategy === "absolute" ? "absolute" : "fixed"} ${left ? "left-4" : "right-4"} ${className}`}>
+    <div {...rest} ref={setRoot} onKeyDown={onKeyDown} className={`pointer-events-none bottom-4 z-30 ${strategy === "absolute" ? "absolute" : "fixed"} ${left ? "left-4" : "right-4"} ${className}`}>
       {/* One shell grows out of the corner button; the contents keep their own size and slide in from that corner. */}
       <motion.div
         style={{ width: size.width, height: size.height, borderRadius }}
@@ -295,14 +336,15 @@ export function FeedbackWidget({
                         <AlertCircle className="size-5" />
                       </div>
                       <p className="m-0 mt-3 text-body font-medium leading-5 text-ink">{labels.errorTitle}</p>
-                      <p className="m-0 mt-1 text-caption leading-4 text-ink-muted">{labels.errorDescription}</p>
+                      <p className="m-0 mt-1 text-caption leading-4 text-ink-muted">{signup.error}</p>
                       <Button
                         size="sm"
                         data-retry=""
                         onClick={() => {
                           // The button leaves with the error, so focus waits on the panel while the message sends again.
                           panelRef.current?.focus({ preventScroll: true });
-                          void submit();
+                          retrying.current = true;
+                          signup.clearError();
                         }}
                         className="mt-4"
                       >
@@ -311,18 +353,19 @@ export function FeedbackWidget({
                     </div>
                   </motion.div>
                 ) : (
-                  <motion.div key="form" {...view}>
+                  <motion.form key="form" ref={formRef} noValidate method={typeof action === "string" ? method : undefined} action={signup.action} onSubmit={signup.onSubmit} {...view}>
                     <div className={`${card} min-h-[150px] px-4 pb-3 pt-3 has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-signal`}>
                       <div className="flex items-center justify-between gap-3">
                         <h3 id={titleId} className="m-0 text-body font-medium leading-5 text-ink">
                           {title}
                         </h3>
-                        <IconButton aria-label={labels.close} variant="ghost" shape="circle" size="xs" className="-mr-1.5" disabled={busy} onClick={() => close(false)}>
+                        <IconButton aria-label={labels.close} variant="ghost" shape="circle" size="xs" className="-me-1.5" disabled={busy} onClick={() => close(false)}>
                           <X strokeWidth={1.75} />
                         </IconButton>
                       </div>
                       <textarea
                         ref={fieldRef}
+                        name={name}
                         aria-labelledby={titleId}
                         value={message}
                         onChange={(event) => setMessage(event.target.value)}
@@ -336,11 +379,11 @@ export function FeedbackWidget({
                       <Button variant="secondary" disabled={busy} onClick={() => close(true)} className="flex-1">
                         {labels.cancel}
                       </Button>
-                      <Button loading={busy} disabled={!busy && message.trim().length === 0} onClick={() => void submit()} className="flex-1">
+                      <Button type="submit" loading={busy} disabled={!busy && message.trim().length === 0} className="flex-1">
                         {labels.submit}
                       </Button>
                     </div>
-                  </motion.div>
+                  </motion.form>
                 )}
               </AnimatePresence>
             </motion.div>

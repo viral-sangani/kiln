@@ -18,6 +18,7 @@ import { Cookie, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { guidanceStorageGet, guidanceStorageSet, useGuidanceHydrated } from "../../../../core/guidance.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { Button } from "../actions/button.js";
 import { IconButton } from "../actions/icon-button.js";
 import { Switch } from "../choice/switch.js";
@@ -69,6 +70,8 @@ export interface CookieConsentLabels {
   alwaysOn: string;
   /** The spoken name of the panel's close button. */
   close: string;
+  /** Read with Save, e.g. "2 of 3 optional categories allowed". `{allowed}` and `{total}` are filled in. */
+  allowed: string;
 }
 
 export interface CookieConsentProps extends Omit<ComponentProps<"div">, "children" | "defaultValue" | "onChange"> {
@@ -124,6 +127,7 @@ const LABELS: CookieConsentLabels = {
   reopen: "Cookie preferences",
   alwaysOn: "Always on",
   close: "Close preferences",
+  allowed: "{allowed} of {total} optional categories allowed",
 };
 
 const CLEARED = "kiln-cookie-consent-clear";
@@ -232,6 +236,7 @@ export function CookieConsent({
   reopenSide,
   labels: overrides,
   className = "",
+  ref,
   ...rest
 }: CookieConsentProps) {
   const labels = { ...LABELS, ...overrides };
@@ -326,6 +331,7 @@ export function CookieConsent({
 
   // Geometry: the layer is measured, each face gets an explicit width and reports its height, and the surface springs to it.
   const layerRef = useRef<HTMLDivElement>(null);
+  const setLayer = useMergedRefs(layerRef, ref);
   const [layerWidth, setLayerWidth] = useState(0);
   // The room above the layer's bottom edge: the viewport, or the positioned box it fills, less the 16 px margins.
   const [room, setRoom] = useState<number>();
@@ -423,7 +429,7 @@ export function CookieConsent({
   return (
     <div
       {...rest}
-      ref={layerRef}
+      ref={setLayer}
       data-position={position}
       // The layer spans the bottom edge and lets clicks through; only the surface takes pointer input.
       className={`pointer-events-none inset-x-4 bottom-4 h-0 ${strategy === "absolute" ? "absolute z-10" : "fixed z-50"} ${className}`}
@@ -451,7 +457,7 @@ export function CookieConsent({
                   role="region"
                   aria-label={labels.bar}
                   aria-describedby={messageId}
-                  className={`@container py-2.5 pl-[18px] ${stack ? "pr-[18px] pt-4" : "pr-2.5"}`}
+                  className={`@container py-2.5 ps-[18px] ${stack ? "pe-[18px] pt-4" : "pe-2.5"}`}
                 >
                   <div className={stack ? "grid gap-3" : "flex items-center gap-4"}>
                     <p id={messageId} className="m-0 min-w-0 flex-auto text-body leading-5 text-ink-muted text-pretty">
@@ -495,7 +501,7 @@ export function CookieConsent({
                     <h2 id={titleId} tabIndex={-1} data-autofocus="" className="m-0 rounded-micro text-body-lg font-medium leading-6 outline-none focus-visible:ring-2 focus-visible:ring-signal">
                       {labels.preferencesTitle}
                     </h2>
-                    <IconButton aria-label={labels.close} variant="ghost" shape="circle" size="sm" className="-mr-2" onClick={closePanel}>
+                    <IconButton aria-label={labels.close} variant="ghost" shape="circle" size="sm" className="-me-2" onClick={closePanel}>
                       <X strokeWidth={1.75} />
                     </IconButton>
                   </div>
@@ -546,7 +552,7 @@ export function CookieConsent({
                     <Button size="sm" variant="primary" aria-describedby={countId} className="col-span-2 @[340px]:col-span-1" onClick={() => choose("save")}>
                       {labels.save}
                     </Button>
-                    <span id={countId} className="sr-only">{`${allowed} of ${optional.length} optional categories allowed`}</span>
+                    <span id={countId} className="sr-only">{labels.allowed.replace("{allowed}", String(allowed)).replace("{total}", String(optional.length))}</span>
                   </div>
                 </Face>
               )}

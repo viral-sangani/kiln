@@ -3,27 +3,60 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/sticky-signup.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: it posts as a real form, to a URL or a React action, through the shared signup hook; every word in `labels`;
+ * no pretend success without a handler.
  */
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from "react";
-import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "motion/react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from "react";
+import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { Check, Loader2, X } from "lucide-react";
 import { springs } from "../../../../core/motion.js";
+import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { signupEmailProblem, useSignup, type SignupAction, type SignupStatus } from "../../../../core/signup.js";
 
-export interface StickySignupProps {
-  /** Bold line on the left (hidden when the pill is narrow). */
-  title?: string;
-  /** Line under the title. */
-  description?: string;
-  placeholder?: string;
-  buttonLabel?: string;
+/** Every word the pill writes itself. */
+export const stickySignupLabels = {
+  /** The field's spoken name. */
+  email: "Email address",
+  placeholder: "you@example.com",
+  submit: "Join",
+  sending: "Joining",
+  missing: "Enter your email address.",
+  invalid: "That address looks incomplete.",
+  failed: "We couldn't add you. Try again in a moment.",
   /** The joined state's heading and line. */
-  joinedTitle?: string;
-  joinedDescription?: string;
-  /** Called with the address once it passes the format check. The button waits on whatever promise this returns;
-   *  a rejection shows its message. Without it the pill waits a moment and succeeds (handy for previews). */
+  joined: "You're on the list",
+  joinedText: "We'll be in touch.",
+  /** The joined state's close button. */
+  close: "Close",
+};
+
+export type StickySignupLabels = typeof stickySignupLabels;
+
+export interface StickySignupProps extends Omit<ComponentProps<"div">, "title" | "children" | "onSubmit" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd"> {
+  /** Bold line on the left, hidden when the pill is narrow, e.g. "Hear when we bake rye". */
+  title?: string;
+  /** Line under the title, e.g. "One email on Thursday mornings." */
+  description?: string;
+  /** Runs on the client with the address once it passes the check. The button waits on the promise; a rejection shows
+   *  its message. */
   onJoin?: (email: string) => Promise<unknown> | void;
+  /** Where the form posts without `onJoin`: a URL the browser posts to, or a React form action that gets the FormData. */
+  action?: SignupAction;
+  /** How a URL `action` is sent (default "post"). */
+  method?: "post" | "get";
+  /** The field's name in the posted form (default "email"). */
+  name?: string;
+  /** A message from the server, shown until the field is edited. */
+  error?: ReactNode;
+  /** Idle, sending or done, when you track it yourself. */
+  status?: SignupStatus;
+  /** Where it starts, e.g. "done" on the page a URL `action` answers with. */
+  defaultStatus?: SignupStatus;
+  /** Called when the status changes. */
+  onStatusChange?: (status: SignupStatus) => void;
   /** The pill slides up once this element (your hero form) has scrolled out above the top. Without it the pill
    *  shows from the start. */
   showAfter?: RefObject<Element | null>;
@@ -37,19 +70,17 @@ export interface StickySignupProps {
   open?: boolean;
   /** How long the joined state stays before the pill tucks away for good, in ms. Default 4000. */
   joinedFor?: number;
-  className?: string;
+  /** Replace any built-in word, e.g. for another language. */
+  labels?: Partial<StickySignupLabels>;
 }
 
-type Status = "idle" | "sending" | "joined" | "dismissed";
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // A little overshoot on the way up, then it settles (the owner's "bouncy" feel).
 const slide = { type: "spring", stiffness: 380, damping: 24, mass: 0.9 } as const;
 const swap = springs.snap;
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
 const btn =
   "relative isolate inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-5 text-body-lg font-medium leading-5 transition-transform active:scale-[0.97] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-full before:opacity-0 before:transition-opacity";
-const primary = `${btn} bg-[image:var(--kiln-button-primary-fill)] text-on-contrast shadow-button-primary before:bg-on-contrast hover:before:opacity-[0.08] active:before:opacity-[0.14] disabled:cursor-default ${focusRing}`;
+const primary = `${btn} bg-[image:var(--kiln-button-primary-fill)] text-on-contrast shadow-button-primary before:bg-on-contrast hover:before:opacity-[0.08] active:before:opacity-[0.14] aria-busy:cursor-default ${focusRing}`;
 
 /**
  * A floating email pill pinned to the bottom of the page. It slides up on a spring once the hero form has scrolled
@@ -57,31 +88,60 @@ const primary = `${btn} bg-[image:var(--kiln-button-primary-fill)] text-on-contr
  * Join checks the address, shows a busy state, then a joined state that tucks the pill away for good.
  */
 export function StickySignup({
-  title = "Get early access",
-  description = "Just one email, the day your spot opens.",
-  placeholder = "you@company.com",
-  buttonLabel = "Join",
-  joinedTitle = "You're on the list",
-  joinedDescription = "We'll email you when your invite is ready.",
+  title,
+  description,
   onJoin,
+  action,
+  method = "post",
+  name = "email",
+  error: serverError,
+  status: statusProp,
+  defaultStatus,
+  onStatusChange,
   showAfter,
   hideNear,
   root,
   position = "fixed",
   open,
   joinedFor = 4000,
+  labels,
   className = "",
+  ref,
+  onFocus,
+  onBlur,
+  ...rest
 }: StickySignupProps) {
-  const reduce = useReducedMotion();
+  const text = { ...stickySignupLabels, ...labels };
+  const reduce = useReduceMotion();
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
+  const setBox = useMergedRefs(box, ref);
   const input = useRef<HTMLInputElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const shake = useAnimationControls();
   const [email, setEmail] = useState("");
-  const [error, setError] = useState("");
-  const [status, setStatus] = useState<Status>("idle");
+  const [dismissed, setDismissed] = useState(false);
   const [inView, setInView] = useState(!showAfter);
   const [hasFocus, setHasFocus] = useState(false);
+  const signup = useSignup({
+    form,
+    name,
+    status: statusProp,
+    defaultStatus,
+    onStatusChange,
+    action,
+    handler: onJoin,
+    validate: (value) => signupEmailProblem(value, text),
+    error: serverError,
+    failMessage: text.failed,
+    onDone: () => requestAnimationFrame(() => box.current?.querySelector<HTMLElement>("[data-joined]")?.focus({ preventScroll: true })),
+    onFail: () => {
+      input.current?.focus();
+      if (!reduce) shake.start({ x: [0, -7, 6, -4, 2, 0], transition: { duration: 0.38, ease: "easeOut" } });
+    },
+    onReset: () => setEmail(""),
+  });
+  const { status, error } = signup;
 
   // Scroll logic: past the hero form and not yet near the end.
   useEffect(() => {
@@ -106,56 +166,38 @@ export function StickySignup({
 
   // The joined state stays a moment, then the pill tucks away for good.
   useEffect(() => {
-    if (status !== "joined") return;
-    const t = window.setTimeout(() => setStatus("dismissed"), joinedFor);
+    if (status !== "done" || dismissed) return;
+    const t = window.setTimeout(() => setDismissed(true), joinedFor);
     return () => window.clearTimeout(t);
-  }, [status, joinedFor]);
+  }, [status, dismissed, joinedFor]);
 
-  const wanted = status === "dismissed" ? false : status === "joined" ? true : (open ?? inView);
+  const wanted = dismissed ? false : status === "done" ? true : (open ?? inView);
   // Never pull the field away from someone typing in it.
-  const shown = wanted || (hasFocus && status !== "dismissed");
-
-  const fail = (text: string) => {
-    setError(text);
-    input.current?.focus();
-    if (!reduce) shake.start({ x: [0, -7, 6, -4, 2, 0], transition: { duration: 0.38, ease: "easeOut" } });
-  };
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (status === "sending") return;
-    const value = email.trim();
-    if (!value) return fail("Enter your email address.");
-    if (!EMAIL.test(value)) return fail("That address looks incomplete.");
-    setError("");
-    setStatus("sending");
-    try {
-      await (onJoin ? onJoin(value) : new Promise((r) => setTimeout(r, 1000)));
-      setStatus("joined");
-      requestAnimationFrame(() => box.current?.querySelector<HTMLElement>("[data-joined]")?.focus({ preventScroll: true }));
-    } catch (err) {
-      setStatus("idle");
-      fail(err instanceof Error && err.message ? err.message : "We couldn't add you. Try again in a moment.");
-    }
-  };
+  const shown = wanted || (hasFocus && !dismissed);
+  const sending = status === "sending";
 
   return (
     <motion.div
-      ref={box}
+      {...rest}
+      ref={setBox}
       initial={false}
       animate={reduce ? { opacity: shown ? 1 : 0 } : { y: shown ? 0 : "calc(100% + 32px)", opacity: shown ? 1 : 0 }}
       transition={reduce ? { duration: 0.2 } : { y: slide, opacity: { duration: 0.25 } }}
       aria-hidden={!shown}
       inert={!shown}
-      onFocus={() => setHasFocus(true)}
+      onFocus={(e) => {
+        onFocus?.(e);
+        setHasFocus(true);
+      }}
       onBlur={(e) => {
+        onBlur?.(e);
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHasFocus(false);
       }}
       className={`${position === "fixed" ? "fixed" : "absolute"} inset-x-0 bottom-4 z-40 flex justify-center px-3 @container sm:bottom-6 pointer-events-none ${className}`}
     >
       <div className={`relative w-full max-w-[720px] ${shown ? "pointer-events-auto" : ""}`}>
         <AnimatePresence>
-          {error && status === "idle" && (
+          {error && status === "idle" && !dismissed && (
             <motion.p
               id={`${id}-error`}
               role="alert"
@@ -163,7 +205,7 @@ export function StickySignup({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.98 }}
               transition={swap}
-              className="absolute bottom-full right-4 mb-2 rounded-full bg-panel px-3 py-1.5 text-label leading-[18px] text-critical shadow-resting"
+              className="absolute bottom-full end-4 mb-2 rounded-full bg-panel px-3 py-1.5 text-label leading-[18px] text-critical-ink shadow-resting"
             >
               {error}
             </motion.p>
@@ -171,14 +213,14 @@ export function StickySignup({
         </AnimatePresence>
         <div className="rounded-full bg-[color-mix(in_srgb,var(--kiln-float)_88%,transparent)] p-2 shadow-[var(--kiln-shadow-resting),0_12px_32px_-12px_color-mix(in_srgb,var(--kiln-shade)_16%,transparent),0_32px_64px_-24px_color-mix(in_srgb,var(--kiln-shade)_14%,transparent)] backdrop-blur-xl">
           <AnimatePresence mode="popLayout" initial={false}>
-            {status === "joined" || status === "dismissed" ? (
+            {status === "done" ? (
               <motion.div
                 key="joined"
                 initial={reduce ? { opacity: 0 } : { opacity: 0, y: 12, filter: "blur(4px)" }}
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 exit={{ opacity: 0 }}
                 transition={swap}
-                className="flex min-h-11 items-center gap-3 pl-2"
+                className="flex min-h-11 items-center gap-3 ps-2"
               >
                 <motion.span
                   aria-hidden
@@ -190,13 +232,13 @@ export function StickySignup({
                   <Check size={16} strokeWidth={2} />
                 </motion.span>
                 <div data-joined tabIndex={-1} className="min-w-0 flex-1 outline-none">
-                  <p className="truncate text-body-lg font-medium leading-5 text-ink">{joinedTitle}</p>
-                  <p className="truncate text-label leading-[18px] text-ink-muted">{joinedDescription}</p>
+                  <p className="truncate text-body-lg font-medium leading-5 text-ink">{text.joined}</p>
+                  {text.joinedText && <p className="truncate text-label leading-[18px] text-ink-muted">{text.joinedText}</p>}
                 </div>
                 <motion.button
                   type="button"
-                  aria-label="Close"
-                  onClick={() => setStatus("dismissed")}
+                  aria-label={text.close}
+                  onClick={() => setDismissed(true)}
                   whileTap={reduce ? undefined : { scale: 0.9 }}
                   className={`relative isolate grid size-11 shrink-0 place-items-center rounded-full bg-panel text-ink shadow-button dark:bg-float after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-full before:bg-ink before:opacity-0 before:transition-opacity hover:before:opacity-[0.04] active:before:opacity-[0.08] ${focusRing}`}
                 >
@@ -206,42 +248,48 @@ export function StickySignup({
             ) : (
               <motion.form
                 key="join"
+                ref={form}
                 noValidate
-                onSubmit={submit}
+                method={typeof action === "string" ? method : undefined}
+                action={signup.action}
+                onSubmit={signup.onSubmit}
                 exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10, filter: "blur(4px)" }}
                 transition={swap}
-                className="flex items-center gap-3 @[560px]:pl-3"
+                className="flex items-center gap-3 @[560px]:ps-3"
               >
-                <div className="hidden min-w-0 flex-1 @[560px]:block">
-                  <p className="truncate text-body-lg font-medium leading-5 text-ink">{title}</p>
-                  <p className="truncate text-label leading-[18px] text-ink-muted">{description}</p>
-                </div>
-                <motion.div animate={shake} className="flex min-w-0 flex-1 items-center gap-2 @[560px]:max-w-[380px]">
+                {(title || description) && (
+                  <div className="hidden min-w-0 flex-1 @[560px]:block">
+                    {title && <p className="truncate text-body-lg font-medium leading-5 text-ink">{title}</p>}
+                    {description && <p className="truncate text-label leading-[18px] text-ink-muted">{description}</p>}
+                  </div>
+                )}
+                <motion.div animate={shake} className={`flex min-w-0 flex-1 items-center gap-2 ${title || description ? "@[560px]:max-w-[380px]" : ""}`}>
                   <label htmlFor={`${id}-email`} className="sr-only">
-                    Email address
+                    {text.email}
                   </label>
                   <input
                     ref={input}
                     id={`${id}-email`}
+                    name={name}
                     type="email"
                     autoComplete="email"
                     inputMode="email"
-                    placeholder={placeholder}
+                    placeholder={text.placeholder}
                     value={email}
-                    disabled={status === "sending"}
+                    readOnly={sending}
                     aria-invalid={error ? true : undefined}
                     aria-describedby={error ? `${id}-error` : undefined}
                     onChange={(e) => {
                       setEmail(e.target.value);
-                      if (error) setError("");
+                      if (error) signup.clearError();
                     }}
-                    className={`h-11 min-w-0 flex-1 rounded-full bg-inset px-4 text-body-lg leading-5 text-ink placeholder:text-ink-faint disabled:opacity-60 ${
+                    className={`h-11 min-w-0 flex-1 rounded-full bg-inset px-4 text-body-lg leading-5 text-ink placeholder:text-ink-faint read-only:opacity-60 ${
                       error ? "shadow-[inset_0_0_0_1px_var(--kiln-critical)]" : "shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_8%,transparent)]"
                     } ${focusRing}`}
                   />
-                  <motion.button type="submit" disabled={status === "sending"} aria-busy={status === "sending"} whileTap={reduce ? undefined : { scale: 0.94 }} transition={{ type: "spring", stiffness: 600, damping: 26 }} className={primary}>
-                    {status === "sending" ? <Loader2 aria-hidden size={16} strokeWidth={2} className="animate-spin" /> : null}
-                    {status === "sending" ? "Joining" : buttonLabel}
+                  <motion.button type="submit" aria-busy={sending || undefined} whileTap={reduce ? undefined : { scale: 0.94 }} transition={{ type: "spring", stiffness: 600, damping: 26 }} className={primary}>
+                    {sending ? <Loader2 aria-hidden size={16} strokeWidth={2} className={reduce ? "" : "animate-spin"} /> : null}
+                    {sending ? text.sending : text.submit}
                   </motion.button>
                 </motion.div>
               </motion.form>
@@ -250,7 +298,7 @@ export function StickySignup({
         </div>
       </div>
       <p aria-live="polite" className="sr-only">
-        {status === "joined" ? `${joinedTitle}. ${joinedDescription}` : ""}
+        {status === "done" && !dismissed ? [text.joined, text.joinedText].filter(Boolean).join(". ") : ""}
       </p>
     </motion.div>
   );

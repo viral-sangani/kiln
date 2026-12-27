@@ -15,6 +15,7 @@ import { RefreshCw } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { resistPull } from "../../../../core/gestures.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 
 export type PullToRefreshStatus = "idle" | "pulling" | "ready" | "refreshing";
 
@@ -35,21 +36,29 @@ export interface PullToRefreshProps extends NativeSection {
   maxPull?: number;
   /** How far the content stays down while refreshing, in px. Default 56. */
   holdDistance?: number;
-  /** Text under the ring while pulling short of the threshold. Default "Pull to refresh". */
-  pullingLabel?: string;
-  /** Text once past the threshold. Default "Release to refresh". */
-  releaseLabel?: string;
-  /** Text while refreshing, also announced to screen readers. Default "Refreshing". */
-  refreshingLabel?: string;
-  /** Announced when a refresh ends. Default "Up to date". */
-  doneLabel?: string;
-  /** The keyboard button's text, shown when it has focus. Default "Refresh". */
-  refreshLabel?: string;
-  /** Names the scrolling region. Default "Refreshable content". */
-  "aria-label"?: string;
+  /** Replace any built-in word, e.g. `{ pulling: "Zum Aktualisieren ziehen" }`. */
+  labels?: Partial<PullToRefreshLabels>;
   /** Called as the gesture moves through idle, pulling, ready and refreshing, e.g. to vibrate on "ready". */
   onStatusChange?: (status: PullToRefreshStatus) => void;
 }
+
+/** Every word the area shows or reads out. */
+export const pullToRefreshLabels = {
+  /** Under the ring while pulling short of the threshold. */
+  pulling: "Pull to refresh",
+  /** Once past the threshold. */
+  release: "Release to refresh",
+  /** While refreshing, also read out. */
+  refreshing: "Refreshing",
+  /** Read out when a refresh ends. */
+  done: "Up to date",
+  /** The keyboard button, shown when it has focus. */
+  refresh: "Refresh",
+  /** Names the scrolling region, unless `aria-label` does. */
+  region: "Refreshable content",
+};
+
+export type PullToRefreshLabels = typeof pullToRefreshLabels;
 
 interface Gesture {
   startX: number;
@@ -72,18 +81,22 @@ export function PullToRefresh({
   threshold = 72,
   maxPull = 128,
   holdDistance = 56,
-  pullingLabel = "Pull to refresh",
-  releaseLabel = "Release to refresh",
-  refreshingLabel = "Refreshing",
-  doneLabel = "Up to date",
-  refreshLabel = "Refresh",
-  "aria-label": label = "Refreshable content",
+  labels,
+  "aria-label": ariaLabel,
   onStatusChange,
   className = "",
+  ref,
+  onPointerDown: onPointerDownProp,
+  onPointerMove: onPointerMoveProp,
+  onPointerUp,
+  onPointerCancel,
   ...rest
 }: PullToRefreshProps) {
+  const words = { ...pullToRefreshLabels, ...labels };
+  const { refreshing: refreshingLabel, done: doneLabel } = words;
   const reduce = useReduceMotion();
   const root = useRef<HTMLElement>(null);
+  const setRoot = useMergedRefs(root, ref);
   const gesture = useRef<Gesture | null>(null);
   const settling = useRef<AnimationPlaybackControls | null>(null);
   const [status, setStatusState] = useState<PullToRefreshStatus>("idle");
@@ -225,12 +238,15 @@ export function PullToRefresh({
 
   // A mouse or a pen: a pen fires no touch events, so this is its only way in.
   const onPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
+    onPointerDownProp?.(event);
+    if (event.defaultPrevented) return;
     if (event.pointerType === "touch" || event.button !== 0 || event.currentTarget.scrollTop > 0 || disabled || busy) return;
     if ((event.target as Element).closest("button, a, input, textarea, select, [contenteditable]")) return;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     gesture.current = { startX: event.clientX, startY: event.clientY, pointer: event.pointerId };
   };
   const onPointerMove = (event: ReactPointerEvent<HTMLElement>) => {
+    onPointerMoveProp?.(event);
     const g = gesture.current;
     if (!g || g.pointer !== event.pointerId) return;
     const dx = event.clientX - g.startX;
@@ -243,21 +259,27 @@ export function PullToRefresh({
     if (gesture.current?.pointer === event.pointerId) finish();
   };
 
-  const text = status === "refreshing" ? refreshingLabel : status === "ready" ? releaseLabel : pullingLabel;
+  const text = status === "refreshing" ? words.refreshing : status === "ready" ? words.release : words.pulling;
   const pulling = status === "pulling" || status === "ready";
 
   return (
     <section
       {...rest}
-      ref={root}
-      aria-label={label}
+      ref={setRoot}
+      aria-label={ariaLabel ?? words.region}
       aria-busy={busy || undefined}
       data-state={status}
       data-disabled={disabled || undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
-      onPointerUp={onPointerEnd}
-      onPointerCancel={onPointerEnd}
+      onPointerUp={(event) => {
+        onPointerUp?.(event);
+        onPointerEnd(event);
+      }}
+      onPointerCancel={(event) => {
+        onPointerCancel?.(event);
+        onPointerEnd(event);
+      }}
       // No touch-none: this is the scroller, and the pull only takes over at the top. The callout is off from the
       // first frame, since iOS decides on it while the finger rests.
       className={`relative w-full overflow-y-auto overscroll-contain bg-panel [-webkit-touch-callout:none] ${pulling ? "cursor-grabbing select-none" : disabled || busy ? "" : "pointer-fine:cursor-grab"} ${className}`}
@@ -270,7 +292,7 @@ export function PullToRefresh({
         className={`sr-only left-1/2 top-2 z-30 -translate-x-1/2 items-center gap-1.5 rounded-full bg-float px-3 text-label font-medium text-ink shadow-floating focus-visible:not-sr-only focus-visible:absolute focus-visible:inline-flex focus-visible:h-8 ${ring}`}
       >
         <RefreshCw aria-hidden className="size-4" />
-        {refreshLabel}
+        {words.refresh}
       </button>
       <motion.div
         aria-hidden

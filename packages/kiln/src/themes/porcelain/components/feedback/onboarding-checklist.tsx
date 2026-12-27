@@ -16,6 +16,7 @@ import { ArrowRight, ChevronUp } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { MicroActionsRoll } from "../../../../core/micro-actions.js";
 import { GuidanceSwap } from "../../../../core/guidance.js";
 import { Button } from "../actions/button.js";
@@ -54,6 +55,41 @@ export interface OnboardingChecklistProps extends Omit<ComponentProps<"section">
   onHiddenChange?: (hidden: boolean) => void;
   /** The title's heading level, to fit the page's outline, e.g. 2. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /** Replace any built-in word, e.g. for another language. */
+  labels?: Partial<OnboardingChecklistLabels>;
+}
+
+/** Every word the checklist shows or reads out. `{done}`, `{total}`, `{count}` and `{step}` are filled in. */
+export const onboardingChecklistLabels = {
+  /** Names the ring. */
+  progress: "Setup progress",
+  progressValue: "{done} of {total} steps done",
+  /** Under the title. */
+  count: "{done} of {total} done",
+  show: "Show",
+  hide: "Hide",
+  showChecklist: "Show checklist",
+  hideChecklist: "Hide checklist",
+  todo: "Steps to do",
+  /** The completed group's button. */
+  completed: "{count} completed",
+  completedList: "Completed steps",
+  /** Read out as steps are checked and unchecked. */
+  stepDone: "{step} done. {done} of {total} complete.",
+  allDone: "All {total} steps done.",
+  stepUndone: "{step} marked as not done. {done} of {total} complete.",
+  /** Shown when a step's action fails without a message. */
+  failed: "That didn’t work. Try again.",
+};
+
+export type OnboardingChecklistLabels = typeof onboardingChecklistLabels;
+
+const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all));
+
+/** A template with one live number in it, e.g. "{done} of {total} done": the text around it, split at the number. */
+function around(text: string, key: string, values: Record<string, string | number>): [string, string] {
+  const [before = "", after = ""] = text.split(`{${key}}`);
+  return [fill(before, values), fill(after, values)];
 }
 
 /** How long a checked step stays in place, struck through, before it folds into the completed group. */
@@ -130,17 +166,17 @@ const iconSwap = (reduce: boolean) =>
       };
 
 /** The arc fills on a spring as steps are checked; once every step is done a tick draws in its centre. */
-function ProgressRing({ done, total, reduce }: { done: number; total: number; reduce: boolean }) {
+function ProgressRing({ done, total, reduce, label, valueText }: { done: number; total: number; reduce: boolean; label: string; valueText: string }) {
   const ratio = total ? done / total : 0;
   const complete = total > 0 && done === total;
   return (
     <span
       role="progressbar"
-      aria-label="Setup progress"
+      aria-label={label}
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={done}
-      aria-valuetext={`${done} of ${total} steps done`}
+      aria-valuetext={valueText}
       className="relative grid size-10 text-signal [&>*]:[grid-area:1/1]"
     >
       <svg viewBox="0 0 40 40" fill="none" aria-hidden className="size-10">
@@ -291,7 +327,7 @@ function StepItem({ step, baseId, done, expanded, pending, error, reduce, onTogg
             aria-expanded={expanded}
             aria-controls={panelId}
             onClick={onExpand}
-            className="flex min-h-10 w-full items-center rounded-control-sm text-left text-body font-medium leading-5 text-ink outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-signal"
+            className="flex min-h-10 w-full items-center rounded-control-sm text-start text-body font-medium leading-5 text-ink outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-signal"
           >
             <span id={titleId} className={`${STRIKE} ${strikeMotion(reduce)}`}>
               {step.title}
@@ -367,9 +403,12 @@ export function OnboardingChecklist({
   defaultHidden = false,
   onHiddenChange,
   headingLevel = 3,
+  labels,
   className = "",
+  ref,
   ...rest
 }: OnboardingChecklistProps) {
+  const text = { ...onboardingChecklistLabels, ...labels };
   const baseId = useId();
   const reduce = useReduceMotion();
   const order = steps.map((step) => step.id);
@@ -378,6 +417,7 @@ export function OnboardingChecklist({
   const done = ordered(completedRaw, order);
   const [state, dispatch] = useReducer(reducer, null, () => ({ settled: done, expanded: steps.find((step) => !done.includes(step.id))?.id ?? null, pending: [], errors: {}, groupOpen: false, message: "" }));
   const root = useRef<HTMLElement>(null);
+  const setRoot = useMergedRefs(root, ref);
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const focusRequest = useRef<"next" | { id: string } | null>(null);
   const latest = useRef({ order, done });
@@ -431,14 +471,15 @@ export function OnboardingChecklist({
     target?.focus({ preventScroll: true });
   });
 
-  const titleOf = (id: string) => steps.find((step) => step.id === id)?.title ?? "Step";
+  const titleOf = (id: string) => steps.find((step) => step.id === id)?.title ?? id;
+  const doneMessage = (id: string, count: number) => (count === total ? fill(text.allDone, { total }) : fill(text.stepDone, { step: titleOf(id), done: count, total }));
   const total = steps.length;
 
   function check(id: string) {
     if (done.includes(id)) return;
     const next = ordered([...done, id], order);
     setCompleted(next);
-    dispatch({ type: "succeed", id, message: next.length === total ? `All ${total} steps done.` : `${titleOf(id)} done. ${next.length} of ${total} complete.` });
+    dispatch({ type: "succeed", id, message: doneMessage(id, next.length) });
   }
 
   function uncheck(id: string, fromGroup: boolean) {
@@ -446,7 +487,7 @@ export function OnboardingChecklist({
     const next = done.filter((item) => item !== id);
     if (fromGroup) focusRequest.current = { id };
     setCompleted(next);
-    dispatch({ type: "unsettle", id, message: `${titleOf(id)} marked as not done. ${next.length} of ${total} complete.` });
+    dispatch({ type: "unsettle", id, message: fill(text.stepUndone, { step: titleOf(id), done: next.length, total }) });
   }
 
   async function run(step: OnboardingChecklistStep) {
@@ -459,9 +500,9 @@ export function OnboardingChecklist({
       if (now.includes(step.id)) return;
       const next = ordered([...now, step.id], latest.current.order);
       setCompleted(next);
-      dispatch({ type: "succeed", id: step.id, message: next.length === total ? `All ${total} steps done.` : `${titleOf(step.id)} done. ${next.length} of ${total} complete.` });
+      dispatch({ type: "succeed", id: step.id, message: doneMessage(step.id, next.length) });
     } catch (error) {
-      dispatch({ type: "fail", id: step.id, message: error instanceof Error && error.message ? error.message : "That didn’t work. Try again." });
+      dispatch({ type: "fail", id: step.id, message: error instanceof Error && error.message ? error.message : text.failed });
     }
   }
 
@@ -484,6 +525,8 @@ export function OnboardingChecklist({
   const bodyId = `${baseId}-body`;
   const groupId = `${baseId}-completed`;
   const Heading = `h${headingLevel}` as "h3";
+  const countParts = around(text.count, "done", { total });
+  const completedParts = around(text.completed, "count", {});
   const bodyTransition: Transition = reduce
     ? { duration: 0 }
     : hidden
@@ -493,28 +536,27 @@ export function OnboardingChecklist({
 
   return (
     <section
-      {...rest}
-      ref={root}
       aria-labelledby={titleId}
+      {...rest}
+      ref={setRoot}
       data-complete={allDone || undefined}
       data-hidden={hidden || undefined}
       className={`@container w-full min-w-0 rounded-panel-lg bg-panel text-ink shadow-resting dark:bg-float ${className}`}
     >
       {/* The card has no padding of its own: the header pads itself, so a hidden body leaves an evenly padded bar. */}
       <div className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3 p-5">
-        <ProgressRing done={doneCount} total={total} reduce={reduce} />
+        <ProgressRing done={doneCount} total={total} reduce={reduce} label={text.progress} valueText={fill(text.progressValue, { done: doneCount, total })} />
         <div className="grid min-w-0 gap-px">
           <Heading id={titleId} className="m-0 text-body-lg font-medium leading-6 text-ink">
             <span className="sr-only">{allDone ? doneTitle : title}</span>
             <GuidanceSwap text={allDone ? doneTitle : title} sizers={[title, doneTitle]} reduce={reduce} />
           </Heading>
           <p className="m-0 text-label leading-5 text-ink-muted">
-            <span className="sr-only">
-              {doneCount} of {total} done
-            </span>
-            <span aria-hidden className="inline-flex items-baseline tabular-nums">
+            <span className="sr-only">{fill(text.count, { done: doneCount, total })}</span>
+            <span aria-hidden className="inline-flex items-baseline whitespace-pre tabular-nums">
+              {countParts[0]}
               <MicroActionsRoll text={String(doneCount)} align="end" reduce={reduce} />
-              &nbsp;of {total} done
+              {countParts[1]}
             </span>
           </p>
         </div>
@@ -524,12 +566,12 @@ export function OnboardingChecklist({
           aria-expanded={!hidden}
           aria-controls={bodyId}
           onClick={() => setHidden(!hidden)}
-          className="inline-flex h-8 items-center justify-center gap-1 rounded-control-sm pl-3 pr-2 text-label font-medium text-ink-muted outline-none transition-colors duration-150 [-webkit-tap-highlight-color:transparent] hover:bg-tint hover:text-ink focus-visible:ring-2 focus-visible:ring-signal @max-[380px]:w-8 @max-[380px]:p-0"
+          className="inline-flex h-8 items-center justify-center gap-1 rounded-control-sm ps-3 pe-2 text-label font-medium text-ink-muted outline-none transition-colors duration-150 [-webkit-tap-highlight-color:transparent] hover:bg-tint hover:text-ink focus-visible:ring-2 focus-visible:ring-signal @max-[380px]:w-8 @max-[380px]:p-0"
         >
           <span className="@max-[380px]:hidden">
-            <GuidanceSwap text={hidden ? "Show" : "Hide"} sizers={["Hide", "Show"]} reduce={reduce} />
+            <GuidanceSwap text={hidden ? text.show : text.hide} sizers={[text.hide, text.show]} reduce={reduce} />
           </span>
-          <span className="sr-only">{hidden ? "Show" : "Hide"} checklist</span>
+          <span className="sr-only">{hidden ? text.showChecklist : text.hideChecklist}</span>
           <motion.span aria-hidden className="grid place-items-center" initial={false} animate={{ rotate: hidden ? 180 : 0 }} transition={chevron}>
             <ChevronUp size={16} strokeWidth={1.75} />
           </motion.span>
@@ -537,7 +579,7 @@ export function OnboardingChecklist({
       </div>
       <motion.div id={bodyId} className="overflow-hidden" initial={false} animate={hidden ? { height: 0, opacity: 0 } : { height: "auto", opacity: 1 }} transition={bodyTransition} inert={hidden}>
         <div className="border-t border-line-soft p-2">
-          <ul aria-label="Steps to do" aria-hidden={open.length ? undefined : true} onKeyDown={navigate} className="m-0 list-none p-0">
+          <ul aria-label={text.todo} aria-hidden={open.length ? undefined : true} onKeyDown={navigate} className="m-0 list-none p-0">
             <AnimatePresence initial={false}>
               {open.map((step) => (
                 <StepItem
@@ -565,12 +607,13 @@ export function OnboardingChecklist({
                   aria-expanded={state.groupOpen}
                   aria-controls={groupId}
                   onClick={() => dispatch({ type: "group" })}
-                  className="mt-0.5 grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-panel pl-16 pr-3 text-left text-label font-medium text-ink-muted outline-none transition-colors duration-150 [-webkit-tap-highlight-color:transparent] hover:bg-tint/60 hover:text-ink focus-visible:ring-2 focus-visible:ring-signal"
+                  className="mt-0.5 grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-panel ps-16 pe-3 text-start text-label font-medium text-ink-muted outline-none transition-colors duration-150 [-webkit-tap-highlight-color:transparent] hover:bg-tint/60 hover:text-ink focus-visible:ring-2 focus-visible:ring-signal"
                 >
-                  <span className="sr-only">{finished.length} completed</span>
-                  <span aria-hidden className="inline-flex items-baseline tabular-nums">
+                  <span className="sr-only">{fill(text.completed, { count: finished.length })}</span>
+                  <span aria-hidden className="inline-flex items-baseline whitespace-pre tabular-nums">
+                    {completedParts[0]}
                     <MicroActionsRoll text={String(finished.length)} align="end" reduce={reduce} />
-                    &nbsp;completed
+                    {completedParts[1]}
                   </span>
                   <motion.span aria-hidden className="grid place-items-center" initial={false} animate={{ rotate: state.groupOpen ? 0 : 180 }} transition={chevron}>
                     <ChevronUp size={16} strokeWidth={1.75} />
@@ -579,7 +622,7 @@ export function OnboardingChecklist({
                 <AnimatePresence initial={false}>
                   {state.groupOpen && (
                     <motion.div key="list" id={groupId} className="overflow-hidden" {...collapse(reduce)}>
-                      <ul aria-label="Completed steps" className="m-0 list-none p-0">
+                      <ul aria-label={text.completedList} className="m-0 list-none p-0">
                         <AnimatePresence initial={false}>
                           {finished.map((step) => (
                             <CompletedItem key={step.id} step={step} baseId={baseId} reduce={reduce} onToggle={() => uncheck(step.id, true)} />
