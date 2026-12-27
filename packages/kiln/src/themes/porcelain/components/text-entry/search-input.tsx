@@ -34,8 +34,32 @@ export type SearchInputSize = "sm" | "md" | "lg";
 export type SearchInputVariant = "outline" | "filled" | "ghost";
 
 /** Every word the search shows or says. `{name}` is filled in. */
-export const searchInputLabels = {
-  /** Names the field when there is no `aria-label`. */
+export interface SearchInputLabels {
+  /** "Search": names the field when there is no `aria-label`. */
+  search: string;
+  /** "Search": the field's placeholder. */
+  placeholder: string;
+  /** "Clear search" */
+  clear: string;
+  /** "Close search" */
+  close: string;
+  /** "Recent": the recent searches' heading. */
+  recent: string;
+  /** "Removed {name} from recent searches": announced. */
+  removed: string;
+  /** "Remove {name}": a recent search's remove button. */
+  removeTitle: string;
+  /** "Use the arrow keys to move, Enter to search, and Delete to remove a search." */
+  instructions: string;
+  /** "Escape closes the search." */
+  escapeHint: string;
+  /** "No results", "1 result", "12 results": the result count, in the field and read out once typing pauses. */
+  results: (count: number, format: (n: number) => string) => string;
+  /** "Ctrl": the shortcut's key cap away from Apple devices. */
+  keyControl: string;
+}
+
+export const searchInputLabels: SearchInputLabels = {
   search: "Search",
   placeholder: "Search",
   clear: "Clear search",
@@ -45,11 +69,9 @@ export const searchInputLabels = {
   removeTitle: "Remove {name}",
   instructions: "Use the arrow keys to move, Enter to search, and Delete to remove a search.",
   escapeHint: "Escape closes the search.",
-  /** The result count, in the field and read out once typing pauses. */
-  results: (count: number, format: (n: number) => string) => (count === 0 ? "No results" : `${format(count)} ${count === 1 ? "result" : "results"}`),
+  results: (count, format) => (count === 0 ? "No results" : `${format(count)} ${count === 1 ? "result" : "results"}`),
+  keyControl: "Ctrl",
 };
-
-export type SearchInputLabels = typeof searchInputLabels;
 
 export interface SearchInputProps extends Omit<ComponentProps<"input">, "size" | "value" | "defaultValue" | "type" | "prefix"> {
   /** The query, when you control it. Without it the field is the browser's own, as a plain input is. */
@@ -500,7 +522,7 @@ export function SearchInput({
                 transition={spring}
                 className={`pointer-events-none inline-flex shrink-0 items-center gap-0.5 rounded-chip bg-tint px-1.5 font-sans font-medium leading-4 text-ink-muted ${s.kbd}`}
               >
-                {mac ? <span className="text-label leading-4">⌘</span> : <span>Ctrl</span>}
+                {mac ? <span className="text-label leading-4">⌘</span> : <span>{text.keyControl}</span>}
                 <span>{keyName}</span>
               </motion.kbd>
             ) : null}

@@ -9,7 +9,7 @@
  */
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type Ref } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { RotateCcw, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -18,6 +18,7 @@ import { Kbd } from "../data-display/kbd.js";
 import { IconButton } from "../actions/icon-button.js";
 import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 import { useMergedRefs } from "../../../../core/refs.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 /* A shortcut is a string such as "mod+shift+k". `mod` is ⌘ on Apple platforms and Ctrl elsewhere, so one binding reads
    right everywhere. Keys come from the physical key where it matters, so ⌥K records as "alt+k", not "˚". */
@@ -62,7 +63,7 @@ function keyId({ code, key }: KeyFields): string | null {
   if (/^Numpad\d$/.test(code)) return code.slice(6);
   if (CODE_KEYS[code]) return CODE_KEYS[code];
   if (/^F\d{1,2}$/.test(key)) return key.toLowerCase();
-  if (["CapsLock", "Fn", "Dead", "Unidentified", "Process"].includes(key)) return null;
+  if (/^(CapsLock|Fn|Dead|Unidentified|Process)$/.test(key)) return null;
   return key.length === 1 ? key.toLowerCase() : null;
 }
 
@@ -99,38 +100,199 @@ export function shortcutRecorderMatches(event: ChordFields, shortcut: string, pl
   return !!pressed && pressed === shortcutRecorderNormalize(shortcut, platform);
 }
 
-const MAC_KEYS: Record<string, [string, string]> = { enter: ["↵", "Return"], backspace: ["⌫", "Delete"], delete: ["⌦", "Forward delete"], tab: ["⇥", "Tab"], escape: ["esc", "Escape"] };
-const SHARED_KEYS: Record<string, [string, string]> = {
-  space: ["Space", "Space"], enter: ["Enter", "Enter"], escape: ["Esc", "Escape"], backspace: ["Backspace", "Backspace"], delete: ["Del", "Delete"], tab: ["Tab", "Tab"],
-  up: ["↑", "Up arrow"], down: ["↓", "Down arrow"], left: ["←", "Left arrow"], right: ["→", "Right arrow"], home: ["Home", "Home"], end: ["End", "End"], pageup: ["PgUp", "Page up"], pagedown: ["PgDn", "Page down"],
-  ",": [",", "Comma"], ".": [".", "Period"], "/": ["/", "Slash"], ";": [";", "Semicolon"], "'": ["'", "Quote"], "[": ["[", "Left bracket"], "]": ["]", "Right bracket"], "\\": ["\\", "Backslash"], "-": ["-", "Minus"], "=": ["=", "Equals"], "`": ["`", "Backtick"],
+/** The names of keys: what a cap shows where it is a word (`cap…`), and what screen readers say. */
+export interface ShortcutRecorderKeyLabels {
+  // Spoken
+  /** "Control" */
+  control: string;
+  /** "Option": ⌥ on a Mac. */
+  option: string;
+  /** "Shift" */
+  shift: string;
+  /** "Command" */
+  command: string;
+  /** "Alt" */
+  alt: string;
+  /** "Windows": the Windows key. */
+  windows: string;
+  /** "Return": ↵ on a Mac. */
+  return: string;
+  /** "Delete": ⌫ on a Mac, and Del elsewhere. */
+  delete: string;
+  /** "Forward delete": ⌦ on a Mac. */
+  forwardDelete: string;
+  /** "Tab" */
+  tab: string;
+  /** "Escape" */
+  escape: string;
+  /** "Space" */
+  space: string;
+  /** "Enter" */
+  enter: string;
+  /** "Backspace" */
+  backspace: string;
+  /** "Up arrow" */
+  up: string;
+  /** "Down arrow" */
+  down: string;
+  /** "Left arrow" */
+  left: string;
+  /** "Right arrow" */
+  right: string;
+  /** "Home" */
+  home: string;
+  /** "End" */
+  end: string;
+  /** "Page up" */
+  pageUp: string;
+  /** "Page down" */
+  pageDown: string;
+  /** "Comma" */
+  comma: string;
+  /** "Period" */
+  period: string;
+  /** "Slash" */
+  slash: string;
+  /** "Semicolon" */
+  semicolon: string;
+  /** "Quote" */
+  quote: string;
+  /** "Left bracket" */
+  leftBracket: string;
+  /** "Right bracket" */
+  rightBracket: string;
+  /** "Backslash" */
+  backslash: string;
+  /** "Minus" */
+  minus: string;
+  /** "Equals" */
+  equals: string;
+  /** "Backtick" */
+  backtick: string;
+
+  // Shown on caps, away from a Mac unless noted
+  /** "Ctrl" */
+  capControl: string;
+  /** "Alt" */
+  capAlt: string;
+  /** "Shift" */
+  capShift: string;
+  /** "Win" */
+  capWindows: string;
+  /** "Space" */
+  capSpace: string;
+  /** "Enter" */
+  capEnter: string;
+  /** "Esc" */
+  capEscape: string;
+  /** "esc": Escape's cap on a Mac. */
+  capEscapeMac: string;
+  /** "Backspace" */
+  capBackspace: string;
+  /** "Del" */
+  capDelete: string;
+  /** "Tab" */
+  capTab: string;
+  /** "Home" */
+  capHome: string;
+  /** "End" */
+  capEnd: string;
+  /** "PgUp" */
+  capPageUp: string;
+  /** "PgDn" */
+  capPageDown: string;
+}
+
+const DEFAULT_KEY_LABELS: ShortcutRecorderKeyLabels = {
+  control: "Control",
+  option: "Option",
+  shift: "Shift",
+  command: "Command",
+  alt: "Alt",
+  windows: "Windows",
+  return: "Return",
+  delete: "Delete",
+  forwardDelete: "Forward delete",
+  tab: "Tab",
+  escape: "Escape",
+  space: "Space",
+  enter: "Enter",
+  backspace: "Backspace",
+  up: "Up arrow",
+  down: "Down arrow",
+  left: "Left arrow",
+  right: "Right arrow",
+  home: "Home",
+  end: "End",
+  pageUp: "Page up",
+  pageDown: "Page down",
+  comma: "Comma",
+  period: "Period",
+  slash: "Slash",
+  semicolon: "Semicolon",
+  quote: "Quote",
+  leftBracket: "Left bracket",
+  rightBracket: "Right bracket",
+  backslash: "Backslash",
+  minus: "Minus",
+  equals: "Equals",
+  backtick: "Backtick",
+  capControl: "Ctrl",
+  capAlt: "Alt",
+  capShift: "Shift",
+  capWindows: "Win",
+  capSpace: "Space",
+  capEnter: "Enter",
+  capEscape: "Esc",
+  capEscapeMac: "esc",
+  capBackspace: "Backspace",
+  capDelete: "Del",
+  capTab: "Tab",
+  capHome: "Home",
+  capEnd: "End",
+  capPageUp: "PgUp",
+  capPageDown: "PgDn",
 };
 
-/** Key caps for a shortcut in platform order: ⌃ ⌥ ⇧ ⌘ on a Mac, Ctrl Alt Shift Win elsewhere. */
-export function shortcutRecorderKeys(shortcut: string, platform: ShortcutRecorderPlatform): ShortcutRecorderKey[] {
+const macKeys = (n: ShortcutRecorderKeyLabels): Record<string, [string, string]> => ({
+  enter: ["↵", n.return],
+  backspace: ["⌫", n.delete],
+  delete: ["⌦", n.forwardDelete],
+  tab: ["⇥", n.tab],
+  escape: [n.capEscapeMac, n.escape],
+});
+const sharedKeys = (n: ShortcutRecorderKeyLabels): Record<string, [string, string]> => ({
+  space: [n.capSpace, n.space], enter: [n.capEnter, n.enter], escape: [n.capEscape, n.escape], backspace: [n.capBackspace, n.backspace], delete: [n.capDelete, n.delete], tab: [n.capTab, n.tab],
+  up: ["↑", n.up], down: ["↓", n.down], left: ["←", n.left], right: ["→", n.right], home: [n.capHome, n.home], end: [n.capEnd, n.end], pageup: [n.capPageUp, n.pageUp], pagedown: [n.capPageDown, n.pageDown],
+  ",": [",", n.comma], ".": [".", n.period], "/": ["/", n.slash], ";": [";", n.semicolon], "'": ["'", n.quote], "[": ["[", n.leftBracket], "]": ["]", n.rightBracket], "\\": ["\\", n.backslash], "-": ["-", n.minus], "=": ["=", n.equals], "`": ["`", n.backtick],
+});
+
+/** Key caps for a shortcut in platform order: ⌃ ⌥ ⇧ ⌘ on a Mac, Ctrl Alt Shift Win elsewhere. `labels` replaces the keys' names. */
+export function shortcutRecorderKeys(shortcut: string, platform: ShortcutRecorderPlatform, labels?: Partial<ShortcutRecorderKeyLabels>): ShortcutRecorderKey[] {
+  const n = { ...DEFAULT_KEY_LABELS, ...labels };
   const { mods, key } = splitShortcut(shortcutRecorderNormalize(shortcut, platform));
   const keys: ShortcutRecorderKey[] = [];
   if (platform === "mac") {
-    if (mods.has("ctrl")) keys.push({ label: "⌃", id: "ctrl", spoken: "Control" });
-    if (mods.has("alt")) keys.push({ label: "⌥", id: "alt", spoken: "Option" });
-    if (mods.has("shift")) keys.push({ label: "⇧", id: "shift", spoken: "Shift" });
-    if (mods.has("mod") || mods.has("meta")) keys.push({ label: "⌘", id: "meta", spoken: "Command" });
+    if (mods.has("ctrl")) keys.push({ label: "⌃", id: "ctrl", spoken: n.control });
+    if (mods.has("alt")) keys.push({ label: "⌥", id: "alt", spoken: n.option });
+    if (mods.has("shift")) keys.push({ label: "⇧", id: "shift", spoken: n.shift });
+    if (mods.has("mod") || mods.has("meta")) keys.push({ label: "⌘", id: "meta", spoken: n.command });
   } else {
-    if (mods.has("mod") || mods.has("ctrl")) keys.push({ label: "Ctrl", id: "ctrl", spoken: "Control" });
-    if (mods.has("alt")) keys.push({ label: "Alt", id: "alt", spoken: "Alt" });
-    if (mods.has("shift")) keys.push({ label: "Shift", id: "shift", spoken: "Shift" });
-    if (mods.has("meta")) keys.push({ label: "Win", id: "meta", spoken: "Windows" });
+    if (mods.has("mod") || mods.has("ctrl")) keys.push({ label: n.capControl, id: "ctrl", spoken: n.control });
+    if (mods.has("alt")) keys.push({ label: n.capAlt, id: "alt", spoken: n.alt });
+    if (mods.has("shift")) keys.push({ label: n.capShift, id: "shift", spoken: n.shift });
+    if (mods.has("meta")) keys.push({ label: n.capWindows, id: "meta", spoken: n.windows });
   }
   if (key) {
-    const named = (platform === "mac" ? MAC_KEYS[key] : undefined) ?? SHARED_KEYS[key];
+    const named = (platform === "mac" ? macKeys(n)[key] : undefined) ?? sharedKeys(n)[key];
     keys.push(named ? { label: named[0], id: key, spoken: named[1] } : { label: key.toUpperCase(), id: key, spoken: key.toUpperCase() });
   }
   return keys;
 }
 
-/** "⌘⇧K" on a Mac and "Ctrl+Shift+K" elsewhere, plus a spoken form ("Command Shift K") for screen readers. */
-export function shortcutRecorderFormat(shortcut: string, platform: ShortcutRecorderPlatform) {
-  const keys = shortcutRecorderKeys(shortcut, platform);
+/** "⌘⇧K" on a Mac and "Ctrl+Shift+K" elsewhere, plus a spoken form ("Command Shift K") for screen readers. `labels` replaces the keys' names. */
+export function shortcutRecorderFormat(shortcut: string, platform: ShortcutRecorderPlatform, labels?: Partial<ShortcutRecorderKeyLabels>) {
+  const keys = shortcutRecorderKeys(shortcut, platform, labels);
   return { text: keys.map((k) => k.label).join(platform === "mac" ? "" : "+"), spoken: keys.map((k) => k.spoken).join(" ") };
 }
 
@@ -156,6 +318,88 @@ export const shortcutRecorderReserved: ShortcutRecorderBinding[] = [
   { shortcut: "mod+z", label: "Undo" },
   { shortcut: "mod+a", label: "Select all" },
 ];
+
+/** Every word ShortcutRecorder writes itself, the keys' names included. `{shortcut}` and `{name}` are filled in. */
+export interface ShortcutRecorderLabels extends ShortcutRecorderKeyLabels {
+  // The field
+  /** "Recording": the field's spoken value while it records. */
+  recording: string;
+  /** "Press keys": shown while it records, before a key is down. */
+  pressKeys: string;
+  /** "Esc to cancel, Backspace to clear": the hint while it records. */
+  recordingHint: string;
+  /** "Reset to {shortcut}": the reset button. */
+  resetTo: string;
+  /** "none": `{shortcut}` in `resetTo` when it resets to no shortcut. */
+  none: string;
+  /** "Clear shortcut": the clear button. */
+  clear: string;
+
+  // Refused and taken shortcuts
+  /** "Include ⌘, ⌃ or ⌥": shown on a Mac when a shortcut has no modifier. */
+  includeModifierMac: string;
+  /** "Include Command, Control or Option": the same, as screen readers hear it. */
+  includeModifierMacSpoken: string;
+  /** "Include Ctrl or Alt": shown and said elsewhere. */
+  includeModifier: string;
+  /** "{shortcut} is reserved for {name}. Try another.": shown and said for a reserved shortcut; `{name}` is bold. */
+  reserved: string;
+  /** "Already used by {name}": shown for a shortcut in `bindings`; `{name}` is bold. */
+  alreadyUsed: string;
+  /** "{shortcut} is used by {name}. Use it anyway, or cancel.": said for the same. */
+  usedBy: string;
+  /** "Use anyway" */
+  useAnyway: string;
+  /** "Cancel" */
+  cancel: string;
+
+  // Announcements
+  /** "Recording. Press the new shortcut, or Escape to cancel." */
+  recordingStarted: string;
+  /** "Recording canceled" */
+  recordingCanceled: string;
+  /** "Shortcut set to {shortcut}" */
+  shortcutSet: string;
+  /** "Shortcut cleared" */
+  shortcutCleared: string;
+  /** "Kept the previous shortcut": after Cancel. */
+  keptPrevious: string;
+}
+
+const DEFAULT_LABELS: ShortcutRecorderLabels = {
+  ...DEFAULT_KEY_LABELS,
+  recording: "Recording",
+  pressKeys: "Press keys",
+  recordingHint: "Esc to cancel, Backspace to clear",
+  resetTo: "Reset to {shortcut}",
+  none: "none",
+  clear: "Clear shortcut",
+  includeModifierMac: "Include ⌘, ⌃ or ⌥",
+  includeModifierMacSpoken: "Include Command, Control or Option",
+  includeModifier: "Include Ctrl or Alt",
+  reserved: "{shortcut} is reserved for {name}. Try another.",
+  alreadyUsed: "Already used by {name}",
+  usedBy: "{shortcut} is used by {name}. Use it anyway, or cancel.",
+  useAnyway: "Use anyway",
+  cancel: "Cancel",
+  recordingStarted: "Recording. Press the new shortcut, or Escape to cancel.",
+  recordingCanceled: "Recording canceled",
+  shortcutSet: "Shortcut set to {shortcut}",
+  shortcutCleared: "Shortcut cleared",
+  keptPrevious: "Kept the previous shortcut",
+};
+
+/** A label with `{name}` drawn bold, and its other slots filled in. */
+function withName(template: string, name: ReactNode, values: Record<string, string>, className: string): ReactNode {
+  const [before, ...after] = template.split("{name}");
+  return (
+    <>
+      {fillLabel(before ?? "", values)}
+      {after.length > 0 && <strong className={className}>{name}</strong>}
+      {fillLabel(after.join("{name}"), values)}
+    </>
+  );
+}
 
 export interface ShortcutRecorderProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children" | "ref" | "id"> {
   /** The visible label, e.g. "Open command menu". It also names the recorder. */
@@ -192,6 +436,8 @@ export interface ShortcutRecorderProps extends Omit<ComponentProps<"div">, "defa
   form?: string;
   /** Stops the form from being sent while there is no shortcut. */
   required?: boolean;
+  /** Every word the recorder writes itself, the keys' names included, e.g. `{ pressKeys: "Appuyez sur des touches", command: "Commande" }`. */
+  labels?: Partial<ShortcutRecorderLabels>;
   /** The recorder button. */
   ref?: Ref<HTMLButtonElement>;
 }
@@ -221,10 +467,12 @@ export function ShortcutRecorder({
   name,
   form,
   required,
+  labels,
   ref,
   className = "",
   ...rest
 }: ShortcutRecorderProps) {
+  const text = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const detected = useSyncExternalStore(noSubscribe, shortcutRecorderPlatform, () => "mac" as ShortcutRecorderPlatform);
   const platform = platformProp ?? detected;
@@ -248,20 +496,17 @@ export function ShortcutRecorder({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const buttonRefs = useMergedRefs(buttonRef, ref);
 
-  const spoken = (shortcut: string) => shortcutRecorderFormat(shortcut, platform).spoken;
+  const spoken = (shortcut: string) => shortcutRecorderFormat(shortcut, platform, text).spoken;
 
-  const commit = useCallback(
-    (next: string | null, replaced?: ShortcutRecorderBinding) => {
-      setPending(null);
-      setRefused(null);
-      setNudge(null);
-      if (value === undefined) setInner(next);
-      onValueChange?.(next, { replaced });
-      setSettled((n) => n + 1);
-      setAnnouncement(next ? `Shortcut set to ${shortcutRecorderFormat(next, platform).spoken}` : "Shortcut cleared");
-    },
-    [onValueChange, platform, value],
-  );
+  const commit = (next: string | null, replaced?: ShortcutRecorderBinding) => {
+    setPending(null);
+    setRefused(null);
+    setNudge(null);
+    if (value === undefined) setInner(next);
+    onValueChange?.(next, { replaced });
+    setSettled((n) => n + 1);
+    setAnnouncement(next ? fillLabel(text.shortcutSet, { shortcut: shortcutRecorderFormat(next, platform, text).spoken }) : text.shortcutCleared);
+  };
 
   // A form reset puts the starting shortcut back, when it keeps its own.
   useFormReset(
@@ -283,7 +528,7 @@ export function ShortcutRecorder({
     setNudge(null);
     setLive([]);
     setRecording(true);
-    setAnnouncement("Recording. Press the new shortcut, or Escape to cancel.");
+    setAnnouncement(text.recordingStarted);
   };
   const stop = () => {
     setRecording(false);
@@ -292,7 +537,7 @@ export function ShortcutRecorder({
   const cancel = () => {
     stop();
     setNudge(null);
-    setAnnouncement("Recording canceled");
+    setAnnouncement(text.recordingCanceled);
   };
 
   const same = (a: string, b: string) => shortcutRecorderNormalize(a, platform) === shortcutRecorderNormalize(b, platform);
@@ -341,9 +586,9 @@ export function ShortcutRecorder({
     const { mods, key } = splitShortcut(shortcut);
     const strong = mods.has("mod") || mods.has("ctrl") || mods.has("alt") || mods.has("meta");
     if (requireModifier && !strong && !/^f\d+$/.test(key)) {
-      const words = platform === "mac" ? "Include ⌘, ⌃ or ⌥" : "Include Ctrl or Alt";
+      const words = platform === "mac" ? text.includeModifierMac : text.includeModifier;
       setNudge(words);
-      setAnnouncement(platform === "mac" ? "Include Command, Control or Option" : words);
+      setAnnouncement(platform === "mac" ? text.includeModifierMacSpoken : words);
       setLive(heldMods(event));
       return;
     }
@@ -355,13 +600,13 @@ export function ShortcutRecorder({
     const blocked = reserved.find((b) => same(b.shortcut, shortcut));
     if (blocked) {
       setRefused({ shortcut, conflict: blocked });
-      setAnnouncement(`${spoken(shortcut)} is reserved for ${blocked.label}. Try another.`);
+      setAnnouncement(fillLabel(text.reserved, { shortcut: spoken(shortcut), name: blocked.label }));
       return;
     }
     const taken = bindings.find((b) => same(b.shortcut, shortcut));
     if (taken) {
       setPending({ shortcut, conflict: taken });
-      setAnnouncement(`${spoken(shortcut)} is used by ${taken.label}. Use it anyway, or cancel.`);
+      setAnnouncement(fillLabel(text.usedBy, { shortcut: spoken(shortcut), name: taken.label }));
       return;
     }
     commit(shortcut);
@@ -378,7 +623,7 @@ export function ShortcutRecorder({
   }, [settled]);
 
   const shown = pending?.shortcut ?? current;
-  const keys = recording ? shortcutRecorderKeys(live.join("+"), platform) : shown ? shortcutRecorderKeys(shown, platform) : [];
+  const keys = recording ? shortcutRecorderKeys(live.join("+"), platform, text) : shown ? shortcutRecorderKeys(shown, platform, text) : [];
   const state = recording ? "recording" : pending ? "conflict" : refused ? "refused" : "idle";
   const canReset = !recording && (pending !== null || (current ?? null) !== (restoreTo ?? null));
   const canClear = !recording && !!current && !pending;
@@ -387,26 +632,18 @@ export function ShortcutRecorder({
     ? {
         tone: "warning",
         key: `c-${pending.shortcut}`,
-        body: (
-          <>
-            Already used by <strong className="font-medium text-ink">{pending.conflict.label}</strong>
-          </>
-        ),
+        body: withName(text.alreadyUsed, pending.conflict.label, {}, "font-medium text-ink"),
       }
     : refused
       ? {
           tone: "error",
           key: `r-${refused.shortcut}`,
-          body: (
-            <>
-              {shortcutRecorderFormat(refused.shortcut, platform).text} is reserved for <strong className="font-medium">{refused.conflict.label}</strong>. Try another.
-            </>
-          ),
+          body: withName(text.reserved, refused.conflict.label, { shortcut: shortcutRecorderFormat(refused.shortcut, platform, text).text }, "font-medium"),
         }
       : nudge
         ? { tone: "hint", key: `n-${nudge}`, body: nudge }
         : recording
-          ? { tone: "hint", key: "rec", body: "Esc to cancel, Backspace to clear" }
+          ? { tone: "hint", key: "rec", body: text.recordingHint }
           : hint
             ? { tone: "hint", key: "hint", body: hint }
             : null;
@@ -421,6 +658,8 @@ export function ShortcutRecorder({
           : "shadow-control";
   const pop = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 };
   const quick = { duration: durations.instant };
+  // The caps' tooltips name symbol keys in the same words.
+  const kbdLabels = { command: text.command, shift: text.shift, option: text.option, control: text.control, enter: text.enter, backspace: text.backspace, tab: text.tab, escape: text.escape, up: text.up, down: text.down, left: text.left, right: text.right };
 
   // Disabled dims the field and its label, not the message under it.
   const dim = disabled ? "opacity-50" : "";
@@ -459,7 +698,7 @@ export function ShortcutRecorder({
           }}
           className="flex h-full min-w-0 flex-1 cursor-pointer items-center rounded-control ps-2 pe-1.5 text-start outline-none disabled:cursor-not-allowed"
         >
-          <span className="sr-only">{recording ? "Recording" : shown ? spoken(shown) : placeholder}</span>
+          <span className="sr-only">{recording ? text.recording : shown ? spoken(shown) : placeholder}</span>
           <span aria-hidden className="flex min-w-0 items-center gap-1">
             {recording && (
               <motion.span
@@ -479,7 +718,7 @@ export function ShortcutRecorder({
                   transition={reduce ? { duration: 0 } : { ...springs.snap, delay: recording ? 0 : i * 0.035 }}
                   className="inline-flex"
                 >
-                  <Kbd size="md" pressed={recording || (settled > 0 && !pending)}>
+                  <Kbd size="md" pressed={recording || (settled > 0 && !pending)} labels={kbdLabels}>
                     {k.label}
                   </Kbd>
                 </motion.span>
@@ -493,7 +732,7 @@ export function ShortcutRecorder({
                   transition={reduce ? quick : { duration: durations.fast }}
                   className={`truncate ps-1 text-body leading-5 ${recording ? "text-ink-muted" : "text-ink-faint"}`}
                 >
-                  {recording ? "Press keys" : placeholder}
+                  {recording ? text.pressKeys : placeholder}
                 </motion.span>
               )}
             </AnimatePresence>
@@ -506,7 +745,7 @@ export function ShortcutRecorder({
               <motion.span key="reset" initial={pop} animate={{ opacity: 1, scale: 1 }} exit={{ ...pop, transition: quick }} transition={reduce ? { duration: 0 } : springs.snap} className="inline-flex">
                 <IconButton
                   size="xs"
-                  aria-label={`Reset to ${restoreTo ? spoken(restoreTo) : "none"}`}
+                  aria-label={fillLabel(text.resetTo, { shortcut: restoreTo ? spoken(restoreTo) : text.none })}
                   onClick={() => {
                     commit(restoreTo ?? null);
                     buttonRef.current?.focus();
@@ -520,7 +759,7 @@ export function ShortcutRecorder({
               <motion.span key="clear" initial={pop} animate={{ opacity: 1, scale: 1 }} exit={{ ...pop, transition: quick }} transition={reduce ? { duration: 0 } : springs.snap} className="inline-flex">
                 <IconButton
                   size="xs"
-                  aria-label="Clear shortcut"
+                  aria-label={text.clear}
                   onClick={() => {
                     commit(null);
                     buttonRef.current?.focus();
@@ -565,18 +804,18 @@ export function ShortcutRecorder({
                       buttonRef.current?.focus();
                     }}
                   >
-                    Use anyway
+                    {text.useAnyway}
                   </button>
                   <button
                     type="button"
                     className={`${linkButton} text-ink-muted hover:text-ink`}
                     onClick={() => {
                       setPending(null);
-                      setAnnouncement("Kept the previous shortcut");
+                      setAnnouncement(text.keptPrevious);
                       buttonRef.current?.focus();
                     }}
                   >
-                    Cancel
+                    {text.cancel}
                   </button>
                 </span>
               )}
