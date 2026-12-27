@@ -188,7 +188,7 @@ describe("kiln CLI", () => {
     });
 
     it("says what the dashboard's table search looks at", () => {
-      expect(kiln(["show", "analytics-dashboard", "--theme", theme]).out).toContain("searches by name, channel, owner and status");
+      expect(kiln(["show", "analytics-dashboard", "--theme", theme]).out).toContain("metrics that pick what the chart draws");
     });
   });
 

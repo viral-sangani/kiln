@@ -1,0 +1,8 @@
+## Breaking
+
+- AnalyticsDashboard takes your daily numbers instead of finished figures: pass `dates` and give each metric `values` (with `aggregate`, `change`, `format`); the figure, its change against the range before and the chart are worked out from them. Metrics without `values` still take a fixed `value` and `delta`. `trend` and `deltaUnit` are gone (use `detail`, and `change: "points"`); `series` and `points` are gone (a metric's `values` is its series).
+- AnalyticsDashboard's table takes your own rows: `rows` with `columns` (Data table columns), `rowKey`, `filters` for the tabs and `searchText`. The built-in campaign columns and the `AnalyticsDashboardRow`, `AnalyticsDashboardStatus` and `AnalyticsDashboardColumn` types are gone; `defaultHiddenColumns` takes column keys.
+
+## Added
+
+- AnalyticsDashboard: metrics pick what the chart draws (`metric`, `defaultMetric`, `onMetricChange`), and the chart dashes the period before underneath; `loading`, `error` with `onRetry`, an empty table state, `labels` for every word it writes, `ref` and the native props of its root.

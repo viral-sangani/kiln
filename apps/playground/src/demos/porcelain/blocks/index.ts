@@ -405,8 +405,8 @@ export default [
     slug: "analytics-dashboard",
     name: "Analytics dashboard",
     origin: "original",
-    summary: "A full analytics page with a collapsible sidebar, headline metric cards, a traffic chart with a time range control and a sortable campaigns table that searches by name, channel, owner and status.",
-    keywords: ["admin dashboard", "dashboard-01", "SaaS dashboard", "KPI cards", "area chart", "data table", "sidebar layout", "analytics page", "reporting"],
+    summary: "A reporting page from your daily numbers: a folding sidebar, a range control, metrics that pick what the chart draws against the period before, and a table of your rows with filters and search.",
+    keywords: ["admin dashboard", "SaaS dashboard", "KPI cards", "metrics overview", "compare periods", "reporting page", "sidebar layout", "newsletter stats", "data table"],
     span: "full",
   },
 ] satisfies DemoEntry[];
