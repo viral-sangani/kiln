@@ -180,10 +180,6 @@ const PENDING = new Set([
   // 3: calendars
   "blocks/appointment-calendar.tsx",
   "blocks/planner-calendar.tsx",
-  // 4: boards and tables
-  "blocks/dispatch-board.tsx",
-  "blocks/week-dashboard.tsx",
-  "blocks/task-table.tsx",
   // 5: records and profiles
   "blocks/contact-record.tsx",
   "blocks/company-record.tsx",
