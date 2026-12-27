@@ -85,7 +85,7 @@ export interface WaitlistFormProps extends Omit<ComponentProps<"section">, "titl
   /** The base of everyone's share link, e.g. "https://bakery.example/waitlist". Without it, and without a `link` from
    *  `onJoin`, there is no share link. */
   shareUrl?: string;
-  /** One more line under the place number, e.g. "Bring a friend and you both move up five places." */
+  /** One more line under the place number, e.g. "We write about two weeks before each class." */
   joinedNote?: ReactNode;
   /** Formats the numbers, e.g. "de-DE" for 1.283 (default "en-US"). */
   locale?: string;

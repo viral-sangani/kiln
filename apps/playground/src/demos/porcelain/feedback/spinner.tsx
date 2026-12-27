@@ -18,7 +18,7 @@ export default function SpinnerDemo() {
       </ul>
       <div className="flex items-center gap-3 text-body text-ink-muted">
         <Spinner size="sm" tone="accent" label="" />
-        Syncing 24 files…
+        Sending your order…
       </div>
     </div>
   );

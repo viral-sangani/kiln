@@ -3,7 +3,6 @@
 import { CtaBanner, SegmentedControl } from "@kiln/ui/porcelain";
 import { useState } from "react";
 
-// ─── CTA banner ─────────────────────────────────────────────────────────────────────────────────
 const CTA_ALIGNS = [
   { value: "start", label: "Start" },
   { value: "center", label: "Center" },
@@ -17,12 +16,12 @@ export default function CtaBannerDemo() {
       <SegmentedControl className="self-start" aria-label="Banner alignment" size="sm" options={CTA_ALIGNS} value={align} onValueChange={(next) => setAlign(next as "start" | "center")} />
       <CtaBanner
         align={align}
-        eyebrow="Kiln for teams"
-        title="Ship your next screen in an afternoon"
-        description="Every component in Light and Dark, wired to one set of tokens."
-        primary={{ label: "Start free trial", onClick: () => setNote("Workspace created. Your 14-day team trial has started.") }}
-        secondary={{ label: "Book a demo", onClick: () => setNote("Thanks. We'll email you a time within one working day.") }}
-        note={align === "center" ? "No credit card required" : undefined}
+        eyebrow="Baked on Saturday morning"
+        title="Order by Friday, collect it warm"
+        description="Sourdough, rye and cinnamon knots, waiting at the shop with your name on the bag."
+        primary={{ label: "Order for Saturday", onClick: () => setNote("Your basket is open. Orders close on Friday at 6 pm.") }}
+        secondary={{ label: "See this week's bread", onClick: () => setNote("This week: white sourdough, dark rye, spelt and seeds.") }}
+        note={align === "center" ? "Collection from 8 am at the shop on Mill Lane" : undefined}
       />
       <p role="status" className="min-h-5 px-1 text-label leading-5 text-ink-muted">
         {note}

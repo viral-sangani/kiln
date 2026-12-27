@@ -4,19 +4,19 @@ import { useState } from "react";
 import { Avatar } from "@kiln/ui/porcelain";
 import { PullToRefresh } from "@kiln/ui/porcelain";
 
-/* Pull to refresh: a feed in a fixed-height scroller. Pull down from the top, or use the Refresh button. */
+/* Pull to refresh: the bakery's order feed on a phone. Pull down from the top, or use the Refresh button. */
 const FEED = [
-  { id: "f1", who: "Maya Chen", what: "published Release notes 4.2", when: "2 min ago" },
-  { id: "f2", who: "Tom Alvarez", what: "commented on Pricing page copy", when: "18 min ago" },
-  { id: "f3", who: "Sara Kim", what: "closed 6 issues in Mobile", when: "1 h ago" },
-  { id: "f4", who: "Dev Patel", what: "invited 2 people to Design", when: "3 h ago" },
-  { id: "f5", who: "Noor Haddad", what: "uploaded Brand kit v3", when: "Yesterday" },
+  { id: "f1", who: "Ruth Abbott", what: "ordered two dark rye for Saturday", when: "2 min ago" },
+  { id: "f2", who: "Owen Pritchard", what: "paused his weekly loaf", when: "18 min ago" },
+  { id: "f3", who: "The Corner Café", what: "added twelve sourdough for Monday", when: "1 h ago" },
+  { id: "f4", who: "Priya Sharma", what: "asked about the spelt loaf", when: "3 h ago" },
+  { id: "f5", who: "Frank Elliott", what: "left a phone order: one white, well done", when: "Yesterday" },
 ];
 
 const INCOMING = [
-  { who: "Ines Duarte", what: "merged Faster image uploads" },
-  { who: "Leo Brandt", what: "started a poll in General" },
-  { who: "Hana Sato", what: "shared Q1 roadmap" },
+  { who: "Aisha Khan", what: "ordered a birthday cake for Friday" },
+  { who: "Joe Marsh", what: "paid for six cinnamon knots" },
+  { who: "Miriam Tate", what: "added a dark rye to her order" },
 ];
 
 export default function PullToRefreshDemo() {
@@ -31,7 +31,7 @@ export default function PullToRefreshDemo() {
   };
 
   return (
-    <PullToRefresh onRefresh={refresh} aria-label="Team activity" className="h-80 w-full max-w-sm rounded-panel shadow-resting">
+    <PullToRefresh onRefresh={refresh} aria-label="Latest orders" className="h-80 w-full max-w-sm rounded-panel shadow-resting">
       <ul className="divide-y divide-line-soft">
         {items.map((item) => (
           <li key={item.id} className="flex items-center gap-3 px-4 py-3">

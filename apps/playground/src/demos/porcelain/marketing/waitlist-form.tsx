@@ -2,19 +2,20 @@
 
 import { WaitlistForm } from "@kiln/ui/porcelain";
 
-/** Stands in for a network call: resolves after `ms`. Nothing is sent anywhere. */
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+/** Stands in for your server: waits a moment, then says where the address landed. Nothing is sent anywhere. */
+async function join(): Promise<{ position: number }> {
+  await new Promise((resolve) => setTimeout(resolve, 900));
+  return { position: 39 };
+}
 
 export default function WaitlistFormExample() {
   return (
     <WaitlistForm
-      title="Get early access to Kiln Studio"
-      description="We open the visual token editor to small groups each week. Leave your email and we'll write when your turn comes."
-      count={2417}
-      people={["Odile Brandt", "Kenji Varga", "Sela Moreau"]}
-      shareUrl="https://kiln.example/studio"
-      joinedNote="Every friend who joins with your link moves you up five places."
-      onJoin={() => wait(900)}
+      title="Sourdough class, Sunday mornings"
+      description="Six places a month at the big table in the bakehouse. You go home with a starter and two loaves you shaped yourself."
+      count={38}
+      joinedNote="We write about two weeks before each class, and you have three days to take the place."
+      onJoin={join}
     />
   );
 }
