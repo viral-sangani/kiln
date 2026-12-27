@@ -1,8 +1,8 @@
-import { CustomerSummary } from "@kiln/ui/porcelain/blocks";
+import { TopCustomers } from "@kiln/ui/porcelain/blocks";
 
-export default function CustomerSummaryExample() {
+export default function TopCustomersExample() {
   return (
-    <CustomerSummary
+    <TopCustomers
       headingLevel={3}
       description="Last 30 days, vs the 30 before"
       customers={1_284}

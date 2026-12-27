@@ -1,5 +1,5 @@
 /*!
- * Kiln · Porcelain · Sign in steps
+ * Kiln · Porcelain · Passwordless sign in
  * Ported from Arc (https://github.com/kuratlielia/uiarc), registry/blocks/sign-in/sign-in.tsx @ 8302b52.
  * Copyright (c) 2026 Elia Kuratli. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: tokens and utilities instead of the CSS module; built on Kiln's Input, Otp input, Button and
@@ -35,11 +35,11 @@ import { Input } from "../components/text-entry/input.js";
 import { OtpInput } from "../components/text-entry/otp-input.js";
 import type { HeadingLevel } from "./parts.js";
 
-export type SignInStepsStep = "email" | "code" | "done";
+export type PasswordlessSignInStep = "email" | "code" | "done";
 /** How someone signed in: "email" (a code), "passkey", or a provider's id. */
-export type SignInStepsMethod = "email" | "passkey" | (string & {});
+export type PasswordlessSignInMethod = "email" | "passkey" | (string & {});
 
-export interface SignInStepsAccount {
+export interface PasswordlessSignInAccount {
   /** e.g. "mira.chen@example.com". */
   email: string;
   /** e.g. "Mira Chen". Without it the greeting guesses a name from the address. */
@@ -48,7 +48,7 @@ export interface SignInStepsAccount {
   avatar?: string;
 }
 
-export interface SignInStepsProvider {
+export interface PasswordlessSignInProvider {
   /** Passed back to `onProviderSelect`, e.g. "google". */
   id: string;
   /** Shown on the button, e.g. "Google". Its accessible name is "Continue with Google". */
@@ -57,7 +57,7 @@ export interface SignInStepsProvider {
   icon?: ReactNode;
 }
 
-export interface SignInStepsDetail {
+export interface PasswordlessSignInDetail {
   /** e.g. "This browser". */
   label: ReactNode;
   /** e.g. "Remembered for 30 days". */
@@ -65,9 +65,9 @@ export interface SignInStepsDetail {
 }
 
 /** A handler's result: nothing, or the account it signed in to (or found), now or once a promise settles. */
-type AccountResult = void | SignInStepsAccount | PromiseLike<void | SignInStepsAccount>;
+type AccountResult = void | PasswordlessSignInAccount | PromiseLike<void | PasswordlessSignInAccount>;
 
-export interface SignInStepsProps extends Omit<ComponentProps<"section">, "title" | "children"> {
+export interface PasswordlessSignInProps extends Omit<ComponentProps<"section">, "title" | "children"> {
   /** The first step's heading, e.g. "Sign in to Fieldnote". */
   title?: ReactNode;
   /** A line under it (default "Enter your email and we'll send you a 6-digit code."). */
@@ -79,11 +79,11 @@ export interface SignInStepsProps extends Omit<ComponentProps<"section">, "title
   /** Your mark and name at the top left of the first step, e.g. `<><Logo /> Fieldnote</>`. */
   brand?: ReactNode;
   /** The current step, when you control it. */
-  step?: SignInStepsStep;
+  step?: PasswordlessSignInStep;
   /** The step to start on (default "email"). */
-  defaultStep?: SignInStepsStep;
+  defaultStep?: PasswordlessSignInStep;
   /** Called when the step changes. */
-  onStepChange?: (step: SignInStepsStep) => void;
+  onStepChange?: (step: PasswordlessSignInStep) => void;
   /** Fills the email field, e.g. from the last sign-in. */
   defaultEmail?: string;
   /**
@@ -100,13 +100,13 @@ export interface SignInStepsProps extends Omit<ComponentProps<"section">, "title
   /** Sends a new code, e.g. `(email) => api.sendCode(email)`. A rejection's message shows under the cells. */
   onResend?: (email: string) => void | PromiseLike<unknown>;
   /** Offers "Sign in with a passkey", e.g. `() => passkeys.signIn()`. Resolve to the account to sign in. */
-  onPasskey?: () => SignInStepsAccount | PromiseLike<SignInStepsAccount>;
+  onPasskey?: () => PasswordlessSignInAccount | PromiseLike<PasswordlessSignInAccount>;
   /** Sign-in providers under the email form, e.g. `[{ id: "google", name: "Google", icon: <GoogleLogo /> }]`. */
-  providers?: SignInStepsProvider[];
+  providers?: PasswordlessSignInProvider[];
   /** Called when someone picks a provider. Return a promise to show it pending; resolve to the account to sign in here. */
-  onProviderSelect?: (provider: SignInStepsProvider) => AccountResult;
+  onProviderSelect?: (provider: PasswordlessSignInProvider) => AccountResult;
   /** Called once someone is signed in, with the account and how, e.g. to route to the app. */
-  onSignIn?: (account: SignInStepsAccount, method: SignInStepsMethod) => void;
+  onSignIn?: (account: PasswordlessSignInAccount, method: PasswordlessSignInMethod) => void;
   /** Digits in the code (default 6). */
   codeLength?: number;
   /** Seconds before a new code can be sent (default 30). */
@@ -116,7 +116,7 @@ export interface SignInStepsProps extends Omit<ComponentProps<"section">, "title
   /** Suggests a fix for a common domain typo, like gmial.com (default true). */
   suggestFixes?: boolean;
   /** Rows on the signed-in step under "Signed in with", e.g. `[{ label: "This browser", value: "Remembered for 30 days" }]`. */
-  details?: SignInStepsDetail[];
+  details?: PasswordlessSignInDetail[];
   /** The signed-in step's main button, e.g. "Go to your inbox" (default "Continue"). Shows with an href or a handler. */
   continueLabel?: string;
   /** Where the signed-in step's main button goes, e.g. "/app". */
@@ -169,7 +169,7 @@ const textButton = `rounded-chip font-medium text-ink underline decoration-rail-
  * signed-in step greets the person with their avatar. A passkey and providers can skip the code. Every step's work
  * comes in as a handler, so the block owns only the UI.
  */
-export function SignInSteps({
+export function PasswordlessSignIn({
   title = "Sign in",
   description,
   action,
@@ -198,7 +198,7 @@ export function SignInSteps({
   footer,
   className = "",
   ...rest
-}: SignInStepsProps) {
+}: PasswordlessSignInProps) {
   const Heading = `h${headingLevel}` as const;
   const id = useId();
   const reduce = useReduceMotion();
@@ -210,8 +210,8 @@ export function SignInSteps({
   const [emailProblem, setEmailProblem] = useState("");
   const [code, setCode] = useState("");
   const [codeProblem, setCodeProblem] = useState("");
-  const [account, setAccount] = useState<SignInStepsAccount>({ email: defaultEmail });
-  const [method, setMethod] = useState<SignInStepsMethod>("email");
+  const [account, setAccount] = useState<PasswordlessSignInAccount>({ email: defaultEmail });
+  const [method, setMethod] = useState<PasswordlessSignInMethod>("email");
   const [status, setStatus] = useState("");
   const task = useAuthTask<Busy>();
   const [resendIn, restartResend] = useAuthCountdown(resendAfter, step === "code");
@@ -238,14 +238,14 @@ export function SignInSteps({
     if (target === "done") doneRef.current?.focus();
   }, [step]);
 
-  const go = (next: SignInStepsStep, towards: number, focus: "email" | "done" | null = null) => {
+  const go = (next: PasswordlessSignInStep, towards: number, focus: "email" | "done" | null = null) => {
     focusNext.current = focus;
     setDirection(towards);
     setStep(next);
   };
   const focusCode = () => codeBox.current?.querySelector("input")?.focus();
 
-  const complete = (next: SignInStepsAccount, how: SignInStepsMethod) => {
+  const complete = (next: PasswordlessSignInAccount, how: PasswordlessSignInMethod) => {
     setAccount(next);
     setMethod(how);
     go("done", 1, "done");
@@ -348,7 +348,7 @@ export function SignInSteps({
     );
   };
 
-  const signInWith = (provider: SignInStepsProvider) => {
+  const signInWith = (provider: PasswordlessSignInProvider) => {
     if (busy) return;
     setStatus(`Opening ${provider.name}`);
     task.start(
@@ -371,7 +371,7 @@ export function SignInSteps({
     onSignOut?.();
   };
 
-  const heading = (key: SignInStepsStep, text: ReactNode, line: ReactNode, ref?: typeof doneRef) => (
+  const heading = (key: PasswordlessSignInStep, text: ReactNode, line: ReactNode, ref?: typeof doneRef) => (
     <div className="mb-6 grid gap-1.5">
       <Heading
         ref={ref}

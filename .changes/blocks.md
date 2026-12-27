@@ -2,6 +2,10 @@
 
 - AnalyticsDashboard takes your daily numbers instead of finished figures: pass `dates` and give each metric `values` (with `aggregate`, `change`, `format`); the figure, its change against the range before and the chart are worked out from them. Metrics without `values` still take a fixed `value` and `delta`. `trend` and `deltaUnit` are gone (use `detail`, and `change: "points"`); `series` and `points` are gone (a metric's `values` is its series).
 - AnalyticsDashboard's table takes your own rows: `rows` with `columns` (Data table columns), `rowKey`, `filters` for the tabs and `searchText`. The built-in campaign columns and the `AnalyticsDashboardRow`, `AnalyticsDashboardStatus` and `AnalyticsDashboardColumn` types are gone; `defaultHiddenColumns` takes column keys.
+- Fewer blocks, named for what they are for (each listed in renamed.json):
+  - removed SocialOverview (use SocialDashboard), WorkforceShowcase (use CommandHero), PasskeyLogin (use PasswordlessSignIn), PaintedLogin (use SignIn with your own `art`), SalesToday (use RevenueCard), CtaSection (use CtaBanner with `align="center"`), and the exported block parts Panel, Delta and Sparkline (use Card, StatCard and the Sparkline chart);
+  - renamed WorkforceCommand to CommandHero, SignInSteps to PasswordlessSignIn, ResourceSidebar to DualSidebar, SalesKpiRow to KpiRow and CustomerSummary to TopCustomers, with the same props;
+  - the three-step SignUp is now WorkspaceSignUp, and SignUp is the one-card form that was SignUpCard.
 
 ## Added
 

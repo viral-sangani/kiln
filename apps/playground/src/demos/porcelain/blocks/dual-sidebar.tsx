@@ -2,9 +2,9 @@
 
 import { Avatar, IconButton } from "@kiln/ui/porcelain";
 import {
-  ResourceSidebar,
-  type ResourceSidebarRailItem,
-  type ResourceSidebarSection,
+  DualSidebar,
+  type DualSidebarRailItem,
+  type DualSidebarSection,
 } from "@kiln/ui/porcelain/blocks";
 import {
   Archive,
@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-const RESOURCE_RAIL: ResourceSidebarRailItem[][] = [
+const RESOURCE_RAIL: DualSidebarRailItem[][] = [
   [
     { id: "home", label: "Home", icon: <House /> },
     { id: "inbox", label: "Inbox", icon: <Inbox />, dot: true },
@@ -36,7 +36,7 @@ const RESOURCE_RAIL: ResourceSidebarRailItem[][] = [
   [{ id: "new", label: "New", icon: <Plus />, action: true }],
 ];
 
-const RESOURCE_SECTIONS: ResourceSidebarSection[] = [
+const RESOURCE_SECTIONS: DualSidebarSection[] = [
   {
     id: "collections",
     label: "Collections",
@@ -57,12 +57,12 @@ const RESOURCE_SECTIONS: ResourceSidebarSection[] = [
   },
 ];
 
-export default function ResourceSidebarDemo() {
+export default function DualSidebarDemo() {
   const [sections, setSections] = useState(RESOURCE_SECTIONS);
   const [active, setActive] = useState("everything");
   return (
     <div className="flex h-[560px] gap-3 rounded-nested bg-page p-2 ring-1 ring-line-soft">
-      <ResourceSidebar
+      <DualSidebar
         headingLevel={3}
         rail={RESOURCE_RAIL}
         railFooter={[{ id: "settings", label: "Settings", icon: <Settings /> }]}

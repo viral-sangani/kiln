@@ -1,4 +1,4 @@
-import { SalesKpiRow, type SalesKpi } from "@kiln/ui/porcelain/blocks";
+import { KpiRow, type SalesKpi } from "@kiln/ui/porcelain/blocks";
 
 // Sample data is invented for the playground. Blocks take everything through props.
 const usd = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
@@ -52,6 +52,6 @@ const KPIS: SalesKpi[] = [
   },
 ];
 
-export default function SalesKpiRowExample() {
-  return <SalesKpiRow title="Sales" description="Last 14 days" headingLevel={3} metrics={KPIS} />;
+export default function KpiRowExample() {
+  return <KpiRow title="Sales" description="Last 14 days" headingLevel={3} metrics={KPIS} />;
 }

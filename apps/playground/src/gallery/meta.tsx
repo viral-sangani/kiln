@@ -54,7 +54,7 @@ const COVERS: Record<CategoryId, { slug: string; scale: number }> = {
   "ai-agents": { slug: "tool-call", scale: 0.52 },
   marketing: { slug: "stats-band", scale: 0.45 },
   effects: { slug: "content-resolve", scale: 0.55 },
-  blocks: { slug: "sales-kpi-row", scale: 0.4 },
+  blocks: { slug: "kpi-row", scale: 0.4 },
 };
 
 export function coverOf(theme: ThemeDemos, category: CategoryId): { demo: Demo; scale: number } | null {

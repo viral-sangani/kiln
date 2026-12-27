@@ -1,1 +1,15 @@
-[]
+[
+  { "from": "blocks/social-overview", "name": "SocialOverview", "to": "blocks/social-dashboard", "how": "Use <SocialDashboard>: one social media page, with the audience, growth, busiest hours and upcoming posts." },
+  { "from": "blocks/workforce-showcase", "name": "WorkforceShowcase", "to": "blocks/command-hero", "how": "Use <CommandHero> for a landing section about AI agents, or a Card per agent." },
+  { "from": "blocks/workforce-command", "name": "WorkforceCommand", "to": "blocks/command-hero", "how": "Renamed <CommandHero>; its props are the same." },
+  { "from": "blocks/sign-in-steps", "name": "SignInSteps", "to": "blocks/passwordless-sign-in", "how": "Renamed <PasswordlessSignIn>; its props are the same." },
+  { "from": "blocks/passkey-login", "name": "PasskeyLogin", "to": "blocks/passwordless-sign-in", "how": "Use <PasswordlessSignIn> with onPasskey, onEmailSubmit and onCodeSubmit; it leads with the email and offers the passkey beside it." },
+  { "from": "blocks/painted-login", "name": "PaintedLogin", "to": "blocks/sign-in", "how": "Use <SignIn> and pass your own picture as art." },
+  { "from": "blocks/sign-up-card", "name": "SignUpCard", "to": "blocks/sign-up", "how": "Renamed <SignUp>; its props are the same. The three-step sign-up that was called SignUp is now <WorkspaceSignUp>." },
+  { "from": "blocks/resource-sidebar", "name": "ResourceSidebar", "to": "blocks/dual-sidebar", "how": "Renamed <DualSidebar>; its props are the same." },
+  { "from": "blocks/sales-kpi-row", "name": "SalesKpiRow", "to": "blocks/kpi-row", "how": "Renamed <KpiRow>; its props are the same." },
+  { "from": "blocks/sales-today", "name": "SalesToday", "to": "blocks/revenue-card", "how": "Use <RevenueCard>: it compares a period with the one before; pass hours as the points for a day against the day before." },
+  { "from": "blocks/customer-summary", "name": "CustomerSummary", "to": "blocks/top-customers", "how": "Renamed <TopCustomers>; its props are the same." },
+  { "from": "blocks/cta-section", "name": "CtaSection", "to": "marketing/cta-banner", "how": "Use <CtaBanner align=\"center\"> for a closing call to action, and <AnnouncementBar> for a dismissible banner." },
+  { "from": "blocks/parts", "name": "Panel, Delta, Sparkline", "to": "data-display/card", "how": "Use <Card> for a titled panel, <StatCard> for a figure with its change, and the Sparkline chart." }
+]

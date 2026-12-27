@@ -1,39 +1,67 @@
 "use client";
 
-import { SignUp, type SignUpPlan } from "@kiln/ui/porcelain/blocks";
-import { Feather } from "lucide-react";
+import { SignUp, type SignUpProvider } from "@kiln/ui/porcelain/blocks";
+import { Anchor, Building2 } from "lucide-react";
 
-const authPause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+// Stands in for a network call in these examples. A signal lets a cancelled passkey prompt stop waiting.
+const wait = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        reject(new Error("Cancelled"));
+      },
+      { once: true },
+    );
+  });
 
-function FieldnoteBrand() {
+const linkClass =
+  "rounded-chip font-medium text-ink underline underline-offset-4 decoration-rail-strong hover:decoration-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal";
+
+function HarborBrand() {
   return (
     <>
       <span aria-hidden className="grid size-7 place-items-center rounded-chip bg-contrast text-on-contrast">
-        <Feather size={15} strokeWidth={2} />
+        <Anchor size={15} strokeWidth={2} />
       </span>
-      Fieldnote
+      Harbor
     </>
   );
 }
 
-const SIGN_UP_PLANS: SignUpPlan[] = [
-  { value: "free", label: "Free", description: "Up to 3 projects and 5 members", price: "$0" },
-  { value: "team", label: "Team", description: "Unlimited projects and shared views", price: "$12 / seat" },
-  { value: "business", label: "Business", description: "SSO, audit log and priority support", price: "$24 / seat" },
-];
+const SSO_PROVIDER = { id: "sso", name: "SSO", icon: <Building2 size={16} strokeWidth={1.75} /> };
+
+// ─── Sign up ───────────────────────────────────────────────────────────────────────────────
+const SIGN_UP_PROVIDERS: SignUpProvider[] = [SSO_PROVIDER];
 
 export default function SignUpDemo() {
   return (
-    <SignUp
-      headingLevel={3}
-      title="Create your Fieldnote account"
-      brand={<FieldnoteBrand />}
-      domain="fieldnote.app"
-      plans={SIGN_UP_PLANS}
-      defaultValues={{ plan: "team" }}
-      onStepSubmit={(step) => (step === "account" ? authPause(700) : undefined)}
-      onComplete={() => authPause(900)}
-      continueHref="#workspace"
-    />
+    <div className="grid w-full place-items-center">
+      <SignUp
+        brand={<HarborBrand />}
+        description="Free for teams of up to five. No card needed."
+        providers={SIGN_UP_PROVIDERS}
+        termsLabel="I agree to the Terms of Service and Privacy Policy"
+        continueHref="#workspace"
+        onProviderSelect={async () => {
+          await wait(900);
+          return { name: "Mira Chen", email: "mira.chen@harbor.dev" };
+        }}
+        onSubmit={async (values) => {
+          await wait(900);
+          if (values.email.toLowerCase() === "taken@harbor.dev") throw new Error("An account with that email already exists. Sign in instead.");
+        }}
+        footer={
+          <>
+            Already have an account?{" "}
+            <a href="#sign-in" className={linkClass}>
+              Sign in
+            </a>
+          </>
+        }
+      />
+    </div>
   );
 }

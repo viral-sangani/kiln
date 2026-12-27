@@ -1,7 +1,7 @@
 "use client";
 
 /*
- * Kiln blocks · Customer summary. Original Kiln work (not ported).
+ * Kiln blocks · Top customers. Original Kiln work (not ported).
  * Three figures (customers, repeat rate, average order) over a ranked list of the customers who spent
  * the most, each with a bar for their share of the top spend.
  */
@@ -21,7 +21,7 @@ export interface TopCustomer {
   spend: number;
 }
 
-export interface CustomerSummaryProps {
+export interface TopCustomersProps {
   /** Customers who ordered in the period. */
   customers: number;
   /** Change against the last period in percent, e.g. 8.2. */
@@ -48,7 +48,7 @@ export interface CustomerSummaryProps {
   className?: string;
 }
 
-export function CustomerSummary({
+export function TopCustomers({
   customers,
   customersDelta,
   repeatRate,
@@ -64,7 +64,7 @@ export function CustomerSummary({
   action,
   headingLevel = 2,
   className = "",
-}: CustomerSummaryProps) {
+}: TopCustomersProps) {
   const ranked = [...top].sort((a, b) => b.spend - a.spend).slice(0, limit);
   const highest = ranked[0]?.spend || 1;
   const SubHeading = `h${Math.min(headingLevel + 1, 6) as 3 | 4 | 5}` as const;

@@ -1,538 +1,528 @@
 /*!
  * Kiln · Porcelain · Sign up
- * Ported from Panelo UI (https://github.com/raycanvas-ai/paneloui), components/panelo/blocks/login-pages/two/index.tsx @ e619cf0.
- * Copyright (c) 2026 Raycanvas. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
- * Changed for Kiln: rebuilt on Kiln's Input, Password input, Radio group, Chip input and Button with Porcelain tokens;
- * the third step invites teammates and picks a plan; the progress rail on the spotlight band also sums up each finished
- * step, and becomes a header with a step bar in a narrow column; every option list and handler is a prop, and a
- * handler that returns a promise shows the pending state and its rejection as the step's error; steps slide with
- * Motion, or swap at once with reduced motion; focus moves to each new step's heading; no third-party logos.
+ * Ported from Arc (https://github.com/kuratlielia/uiarc), registry/blocks/signup-form/signup-form.tsx @ 8302b52.
+ * Copyright (c) 2026 Elia Kuratli. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
+ * Also from beUI (https://github.com/starc007/ui-components), components/motion/signup-form.tsx @ 76c1804. Copyright (c) 2026 Saurabh Chauhan.
+ * Changed for Kiln: one card from both: Arc's providers, password meter, product updates and welcome step, with beUI's
+ * controlled values, extra rules, confirm password and required terms; tokens and utilities instead of the CSS module
+ * and beUI's palette classes; built on Kiln's Input, Password input, Checkbox and Button; messages show once a field is
+ * left or the form is sent and clear as each is fixed, and the first field to fix takes focus; a handler that returns
+ * a promise shows the pending state and its rejection as the form's error; no third-party logos; the shared step glide
+ * and drawn check; container queries.
  */
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode, type SubmitEvent } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, Check, CircleAlert } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode, type SubmitEvent } from "react";
+import { AnimatePresence, motion, type Transition, type Variants } from "motion/react";
+import { CircleAlert, Mail, User } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
-import { springs } from "../../../core/motion.js";
-import { looksLikeEmail, slugify } from "../../../core/panelo-blocks.js";
+import { durations, easings, springs } from "../../../core/motion.js";
 import { useControllableState } from "../../../core/state.js";
+import { AuthSuccessMark, authEmailError, authErrorMessage, authFirstName, useAuthStepHeight, useAuthTask } from "../../../core/auth-states.js";
 import { Button } from "../components/actions/button.js";
-import { RadioGroup } from "../components/choice/radio-group.js";
+import { Checkbox } from "../components/choice/checkbox.js";
 import { BrandMark } from "../components/data-display/brand-mark.js";
-import { ChipInput } from "../components/text-entry/chip-input.js";
 import { Input } from "../components/text-entry/input.js";
 import { PasswordInput, type PasswordRule } from "../components/text-entry/password-input.js";
 import type { HeadingLevel } from "./parts.js";
 
-export type SignUpStep = "account" | "workspace" | "team";
-
-export interface SignUpAccount {
-  name: string;
-  email: string;
-  password: string;
-}
-
-export interface SignUpWorkspace {
-  name: string;
-  /** The URL part, e.g. "northwind" for northwind.fieldnote.app. */
-  slug: string;
-  /** One of `teamSizes`. */
-  size: string;
-}
+export type SignUpStep = "form" | "done";
 
 export interface SignUpValues {
-  account: SignUpAccount;
-  workspace: SignUpWorkspace;
-  /** The chosen plan's value, when `plans` are given. */
-  plan?: string;
-  /** Teammates' email addresses to invite. */
-  invites: string[];
+  /** e.g. "Mira Chen". */
+  name: string;
+  /** e.g. "mira@northwind.example". */
+  email: string;
+  password: string;
+  /** The repeat, when `confirmPassword` is on. */
+  confirmPassword: string;
+  /** Whether "Email me product updates" is ticked. */
+  updates: boolean;
+  /** Whether the terms box is ticked, when `termsLabel` is set. */
+  terms: boolean;
 }
 
-export interface SignUpPlan {
-  /** e.g. "team". */
-  value: string;
-  /** e.g. "Team". */
-  label: string;
-  /** e.g. "Unlimited projects and shared views". */
-  description?: ReactNode;
-  /** Right side of the card, e.g. "$12 / seat". */
-  price?: ReactNode;
-}
+export type SignUpField = "name" | "email" | "password" | "confirmPassword" | "terms";
+export type SignUpErrors = Partial<Record<SignUpField, string>>;
 
 export interface SignUpProvider {
   /** Passed back to `onProviderSelect`, e.g. "github". */
   id: string;
-  /** Shown on the button, e.g. "GitHub". */
+  /** Shown on the button, e.g. "GitHub". Its accessible name is "Sign up with GitHub". */
   name: string;
   /** Your logo for it. Kiln ships no brand logos: without one it shows a letter tile. */
   icon?: ReactNode;
 }
 
-export interface SignUpProps {
-  /** The heading, e.g. "Create your Fieldnote account". */
+export interface SignUpProps extends Omit<ComponentProps<"section">, "title" | "children" | "onSubmit"> {
+  /** The heading (default "Create your account"). */
   title?: ReactNode;
-  /** A line under the heading, e.g. "Three short steps and your workspace is ready." */
+  /** A line under it (default "Start with your work email. You can invite your team after."). */
   description?: ReactNode;
-  /** One control at the top right of the form, e.g. a "Sign in" link. */
+  /** One control at the top right, e.g. a Help link. */
   action?: ReactNode;
-  /** Heading level for the title; each step's heading is one level below (default 2). */
+  /** Heading level for the heading (default 2). */
   headingLevel?: HeadingLevel;
-  /** Your mark and name in the rail, e.g. `<><Logo /> Fieldnote</>`. */
+  /** Your mark and name at the top left, e.g. `<><Logo /> Fieldnote</>`. */
   brand?: ReactNode;
-  /** The domain workspace URLs end in, e.g. "fieldnote.app" (northwind.fieldnote.app). */
-  domain?: string;
-  /** Team sizes to pick from, e.g. ["Just me", "2–10", "11–50", "51+"]. */
-  teamSizes?: string[];
-  /** Plans for the last step. Leave out to only invite people there. */
-  plans?: SignUpPlan[];
-  /** Sign-up providers on the first step, e.g. `[{ id: "github", name: "GitHub", icon: <GitHubLogo /> }]`. */
-  providers?: SignUpProvider[];
-  /** Called when someone picks a provider. */
-  onProviderSelect?: (provider: SignUpProvider) => void;
-  /** Rules the password must meet, shown live under it. Defaults to 8+ characters with a number or symbol. */
+  /** The field values, when you control them. */
+  values?: SignUpValues;
+  /** Values to start from when uncontrolled, e.g. `{ email: "mira@northwind.example" }` from an invite link. */
+  defaultValues?: Partial<SignUpValues>;
+  /** Called with every value whenever one changes. */
+  onValuesChange?: (values: SignUpValues) => void;
+  /** Your own rules on top of the built-in ones, e.g. `(v) => v.email.endsWith("@gmail.com") ? { email: "Use your work email." } : {}`. */
+  validate?: (values: SignUpValues) => SignUpErrors;
+  /** Rules the password must meet, ticked off live under it. Defaults to 8+ characters with a number or symbol. */
   passwordRules?: PasswordRule[];
-  /** Values to start from, e.g. an email from an invite link. */
-  defaultValues?: Partial<{ account: Partial<SignUpAccount>; workspace: Partial<SignUpWorkspace>; plan: string; invites: string[] }>;
+  /** Adds a Confirm password field that must match. */
+  confirmPassword?: boolean;
+  /** The product updates box (default "Email me product updates"); null leaves it out. */
+  updatesLabel?: string | null;
+  /** Adds a terms box that must be ticked, e.g. "I agree to the Terms and Privacy policy". */
+  termsLabel?: string;
+  /** A line under the button, e.g. `<>By signing up you agree to our <a href="/terms">Terms</a>.</>`. */
+  legal?: ReactNode;
+  /** Sign-up providers above the form, e.g. `[{ id: "github", name: "GitHub", icon: <GitHubLogo /> }]`. */
+  providers?: SignUpProvider[];
+  /** Called when someone picks a provider. Return a promise to show it pending; resolve to their name and email to finish here. */
+  onProviderSelect?: (provider: SignUpProvider) => void | Partial<Pick<SignUpValues, "name" | "email">> | PromiseLike<void | Partial<Pick<SignUpValues, "name" | "email">>>;
+  /**
+   * Called with the values once every rule passes, e.g. `(values) => api.signUp(values)`. Return a promise to show the
+   * pending state; a rejection's message shows above the button, e.g. "That email already has an account."
+   */
+  onSubmit?: (values: SignUpValues) => void | PromiseLike<unknown>;
+  /** A message for the whole form from your server, e.g. "Sign-ups are paused for maintenance." */
+  error?: ReactNode;
+  /** The submit button (default "Create account"). */
+  submitLabel?: string;
   /** The current step, when you control it. */
   step?: SignUpStep;
-  /** The step to start on (default "account"). */
+  /** The step to start on (default "form"). */
   defaultStep?: SignUpStep;
   /** Called when the step changes. */
   onStepChange?: (step: SignUpStep) => void;
-  /**
-   * Called when a valid step is finished, before moving on, e.g. to check the email is free. Return a promise to show
-   * the pending state; if it rejects, its message shows on the step and the step stays.
-   */
-  onStepSubmit?: (step: SignUpStep, values: SignUpValues) => void | Promise<unknown>;
-  /** Called with everything on the last step. Return a promise to show the pending state; a rejection shows its message. */
-  onComplete?: (values: SignUpValues) => void | Promise<unknown>;
-  /** The finished state's button, e.g. "Go to your workspace". */
+  /** The welcome step's button (default "Get started"). Shows with an href or a handler. */
   continueLabel?: string;
-  /** Where the finished state's button goes, e.g. "/app". */
+  /** Where the welcome step's button goes, e.g. "/onboarding". */
   continueHref?: string;
-  /** Called by the finished state's button when there is no href. */
+  /** Called by the welcome step's button when there is no href. */
   onContinue?: () => void;
+  /** A bar under the card, beside the status line, e.g. "Have an account? Sign in". */
+  footer?: ReactNode;
   className?: string;
 }
 
-const STEPS: { id: SignUpStep; label: string; title: string; body: string }[] = [
-  { id: "account", label: "Create your account", title: "Your account", body: "Your name, your work email and a password." },
-  { id: "workspace", label: "Set up your workspace", title: "Your workspace", body: "Name it after your team or company. You can change it later." },
-  { id: "team", label: "Invite your team", title: "Your team", body: "Bring people in now, or skip this and do it later." },
-];
+const EMPTY: SignUpValues = { name: "", email: "", password: "", confirmPassword: "", updates: false, terms: false };
 
 const DEFAULT_RULES: PasswordRule[] = [
   { label: "At least 8 characters", test: (v) => v.length >= 8 },
   { label: "One number or symbol", test: (v) => /[\d\W_]/.test(v) },
 ];
 
-const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2";
+const FIELDS: SignUpField[] = ["name", "email", "password", "confirmPassword", "terms"];
 
+type StepCustom = { direction: number; reduce: boolean };
+
+/** Steps cross sideways out of a small blur; going back, they return from the other side. */
+const stepMotion: Variants = {
+  enter: ({ direction, reduce }: StepCustom) => (reduce ? { opacity: 0 } : { opacity: 0, x: direction * 24, filter: "blur(4px)" }),
+  center: ({ reduce }: StepCustom) => ({
+    opacity: 1,
+    x: 0,
+    filter: "blur(0px)",
+    transition: reduce
+      ? { duration: durations.instant }
+      : { x: springs.glide, opacity: { duration: durations.base, ease: easings.out, delay: 0.05 }, filter: { duration: durations.base, ease: easings.out } },
+  }),
+  exit: ({ direction, reduce }: StepCustom) =>
+    reduce
+      ? { opacity: 0, transition: { duration: 0 } }
+      : { opacity: 0, x: direction * -16, filter: "blur(4px)", transition: { x: springs.glide, opacity: { duration: durations.fast }, filter: { duration: durations.fast } } },
+};
+
+const swap = (reduce: boolean) => ({
+  initial: reduce ? { opacity: 0 } : { opacity: 0, y: 6, filter: "blur(4px)" },
+  animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+  exit: reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -4, filter: "blur(2px)", transition: { duration: durations.fast } },
+  transition: (reduce ? { duration: durations.instant } : { duration: durations.base, ease: easings.out }) as Transition,
+});
+
+const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
+const primaryLink =
+  "relative isolate inline-flex h-10 items-center justify-center rounded-control bg-[image:var(--kiln-button-primary-fill)] px-4 text-body-lg font-medium leading-5 text-on-contrast shadow-button-primary before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-on-contrast before:opacity-0 before:transition-opacity hover:before:opacity-[0.08]";
+
+/** The built-in checks, then the caller's own; a built-in message wins for the same field. */
+function errorsOf(values: SignUpValues, rules: PasswordRule[], confirm: boolean, terms: boolean, validate?: (values: SignUpValues) => SignUpErrors): SignUpErrors {
+  const own: SignUpErrors = {};
+  if (values.name.trim().length < 2) own.name = values.name.trim() ? "Enter your full name." : "Enter your name.";
+  const email = authEmailError(values.email);
+  if (email) own.email = email;
+  const failed = rules.find((rule) => !rule.test(values.password));
+  if (!values.password) own.password = "Choose a password.";
+  else if (failed) own.password = `Your password needs ${failed.label.charAt(0).toLowerCase()}${failed.label.slice(1)}.`;
+  if (confirm) {
+    if (!values.confirmPassword) own.confirmPassword = "Confirm your password.";
+    else if (values.confirmPassword !== values.password) own.confirmPassword = "Passwords don't match.";
+  }
+  if (terms && !values.terms) own.terms = "Accept the terms to continue.";
+  const extra = validate?.(values) ?? {};
+  const merged: SignUpErrors = {};
+  for (const field of FIELDS) {
+    const message = own[field] || extra[field];
+    if (message) merged[field] = message;
+  }
+  return merged;
+}
+
+/**
+ * A sign-up card: providers first, then name, work email and a password with a live strength meter, an optional
+ * confirm field, product updates and terms boxes, and a welcome step once the account exists.
+ */
 export function SignUp({
   title = "Create your account",
-  description = "Three short steps and your workspace is ready.",
+  description = "Start with your work email. You can invite your team after.",
   action,
   headingLevel = 2,
   brand,
-  domain = "example.app",
-  teamSizes = ["Just me", "2–10", "11–50", "51+"],
-  plans = [],
+  values: valuesProp,
+  defaultValues,
+  onValuesChange,
+  validate,
+  passwordRules = DEFAULT_RULES,
+  confirmPassword = false,
+  updatesLabel = "Email me product updates",
+  termsLabel,
+  legal,
   providers = [],
   onProviderSelect,
-  passwordRules = DEFAULT_RULES,
-  defaultValues,
+  onSubmit,
+  error: errorProp,
+  submitLabel = "Create account",
   step: stepProp,
-  defaultStep = "account",
+  defaultStep = "form",
   onStepChange,
-  onStepSubmit,
-  onComplete,
-  continueLabel = "Go to your workspace",
+  continueLabel = "Get started",
   continueHref,
   onContinue,
+  footer,
   className = "",
+  ...rest
 }: SignUpProps) {
   const Heading = `h${headingLevel}` as const;
-  const StepHeading = `h${Math.min(headingLevel + 1, 6)}` as "h3" | "h4" | "h5";
   const id = useId();
   const reduce = useReduceMotion();
+  const [values, setValues] = useControllableState(valuesProp, () => ({ ...EMPTY, ...defaultValues }), onValuesChange);
   const [step, setStep] = useControllableState(stepProp, defaultStep, onStepChange);
-  const [account, setAccount] = useState<SignUpAccount>({ name: "", email: "", password: "", ...defaultValues?.account });
-  const [workspace, setWorkspace] = useState<SignUpWorkspace>({ name: "", slug: "", size: teamSizes[1] ?? teamSizes[0] ?? "", ...defaultValues?.workspace });
-  const [plan, setPlan] = useState(defaultValues?.plan ?? plans[0]?.value);
-  const [invites, setInvites] = useState<string[]>(defaultValues?.invites ?? []);
-  // The URL follows the name until someone edits it by hand.
-  const [slugTouched, setSlugTouched] = useState(Boolean(defaultValues?.workspace?.slug));
-  // Messages show once a step has been submitted, then clear as each field is fixed.
-  const [tried, setTried] = useState<Record<SignUpStep, boolean>>({ account: false, workspace: false, team: false });
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-  // How far someone has got: finished steps can be revisited from the rail.
-  const [reached, setReached] = useState(STEPS.findIndex((s) => s.id === step));
-  const mounted = useRef(true);
+  const [direction, setDirection] = useState(1);
+  const [touched, setTouched] = useState<Partial<Record<SignUpField, boolean>>>({});
+  const [formError, setFormError] = useState("");
+  const [method, setMethod] = useState("Email");
+  const [status, setStatus] = useState("");
+  const task = useAuthTask<string>();
+  const { track, height } = useAuthStepHeight(step, reduce);
+  const refs = {
+    name: useRef<HTMLInputElement>(null),
+    email: useRef<HTMLInputElement>(null),
+    password: useRef<HTMLInputElement>(null),
+    confirmPassword: useRef<HTMLInputElement>(null),
+    terms: useRef<HTMLInputElement>(null),
+  };
+  const doneRef = useRef<HTMLHeadingElement>(null);
+  const focusDone = useRef(false);
+  const busy = task.busy;
+
+  const errors = errorsOf(values, passwordRules, confirmPassword, Boolean(termsLabel), validate);
+  const shown = (field: SignUpField) => (touched[field] ? errors[field] : undefined);
+  const shownFormError = formError || errorProp;
+  const custom: StepCustom = { direction, reduce };
+
   useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
+    if (step === "done" && focusDone.current) doneRef.current?.focus();
+    focusDone.current = false;
+  }, [step]);
 
-  const index = STEPS.findIndex((s) => s.id === step);
-  const current = STEPS[Math.max(0, index)];
-  const values: SignUpValues = { account, workspace, plan: plans.length ? plan : undefined, invites };
-  const domainSuffix = `.${domain}`;
-
-  const errors = {
-    name: account.name.trim() ? "" : "Enter your name.",
-    email: !account.email.trim() ? "Enter your work email." : looksLikeEmail(account.email) ? "" : "Enter a valid email address, like name@company.com.",
-    password: passwordRules.every((r) => r.test(account.password)) ? "" : account.password ? "Meet every rule under the field." : "Create a password.",
-    workspace: workspace.name.trim() ? "" : "Name your workspace.",
-    slug: workspace.slug.length >= 3 ? "" : "Use at least 3 letters or numbers.",
-    invites: invites.every(looksLikeEmail) ? "" : "Remove or fix the addresses marked in red.",
+  const set = <K extends keyof SignUpValues>(key: K, value: SignUpValues[K]) => {
+    setValues({ ...values, [key]: value });
+    if (formError) setFormError("");
   };
-  const stepErrors: Record<SignUpStep, string[]> = {
-    account: [errors.name, errors.email, errors.password],
-    workspace: [errors.workspace, errors.slug],
-    team: [errors.invites],
-  };
-  const show = (key: keyof typeof errors, at: SignUpStep) => (tried[at] && errors[key] ? errors[key] : undefined);
+  const touch = (field: SignUpField) => setTouched((now) => (now[field] ? now : { ...now, [field]: true }));
 
-  // After a move, focus the new step's heading as it mounts (once the old step has slid out), so keyboard and screen
-  // reader users land on it. Not on first render.
-  const moved = useRef(false);
-  const heading = useCallback((el: HTMLHeadingElement | null) => {
-    if (el && moved.current) el.focus({ preventScroll: true });
-  }, []);
-
-  const go = (to: SignUpStep) => {
-    moved.current = true;
-    setError(null);
-    setStep(to);
-  };
-
-  const run = async (work: void | Promise<unknown>, then: () => void) => {
-    if (!work || typeof (work as Promise<unknown>).then !== "function") return then();
-    setPending(true);
-    try {
-      await work;
-      if (mounted.current) then();
-    } catch (reason) {
-      if (mounted.current) setError(reason instanceof Error && reason.message ? reason.message : "Something went wrong. Try again.");
-    } finally {
-      if (mounted.current) setPending(false);
-    }
+  const finish = (how: string, filled?: Partial<Pick<SignUpValues, "name" | "email">>) => {
+    if (filled && (filled.name || filled.email)) setValues({ ...values, name: filled.name || values.name, email: filled.email || values.email });
+    setMethod(how);
+    focusDone.current = true;
+    setDirection(1);
+    setStep("done");
+    setStatus(`Account created with ${how === "Email" ? "your email" : how}`);
   };
 
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (pending) return;
-    setTried((t) => ({ ...t, [current.id]: true }));
-    setError(null);
-    if (stepErrors[current.id].some(Boolean)) {
-      // After the messages render, focus the first field that has one.
-      const form = event.currentTarget;
-      requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+    if (busy) return;
+    setTouched({ name: true, email: true, password: true, confirmPassword: true, terms: true });
+    setFormError("");
+    const first = FIELDS.find((field) => errors[field]);
+    if (first) {
+      refs[first].current?.focus();
       return;
     }
-    const last = index === STEPS.length - 1;
-    void run(onStepSubmit?.(current.id, values), () => {
-      if (!last) {
-        const next = STEPS[index + 1].id;
-        setReached((r) => Math.max(r, index + 1));
-        go(next);
-        return;
-      }
-      void run(onComplete?.(values), () => {
-        moved.current = true;
-        setDone(true);
-      });
-    });
+    const sent = { ...values, name: values.name.trim(), email: values.email.trim() };
+    setStatus("Creating your account");
+    task.start(
+      "form",
+      () => onSubmit?.(sent),
+      () => finish("Email"),
+      (reason) => {
+        setFormError(authErrorMessage(reason, "We couldn't create your account. Try again."));
+        setStatus("Account not created");
+      },
+    );
   };
 
-  const summaries: Record<SignUpStep, string> = {
-    account: [account.name.trim(), account.email.trim()].filter(Boolean).join(" · "),
-    workspace: workspace.slug ? `${workspace.slug}${domainSuffix}` : workspace.name.trim(),
-    team: [plans.find((p) => p.value === plan)?.label, invites.length ? `${invites.length} invite${invites.length === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · "),
+  const continueWith = (provider: SignUpProvider) => {
+    if (busy) return;
+    setStatus(`Opening ${provider.name}`);
+    task.start(
+      `provider:${provider.id}`,
+      () => onProviderSelect?.(provider),
+      (filled) => {
+        if (filled) finish(provider.name, filled);
+      },
+      (reason) => setStatus(authErrorMessage(reason, `${provider.name} didn't finish`)),
+    );
   };
 
-  const slide = reduce
-    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0 } } }
-    : { initial: { opacity: 0, x: 16 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -16, transition: { duration: 0.12 } } };
+  const firstName = authFirstName(values.name) || "there";
 
   return (
-    <section aria-labelledby={`${id}-title`} className={`@container w-full ${className}`}>
-      <div className="grid w-full overflow-hidden rounded-panel-lg bg-panel text-ink shadow-resting @3xl:min-h-[620px] @3xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-        {/* The rail: brand, heading and progress on the dark spotlight band. A header with a step bar when narrow. */}
-        <div className="m-2.5 mb-0 flex flex-col rounded-panel bg-spotlight ring-1 ring-inset ring-on-spotlight/10 px-5 py-5 text-on-spotlight @3xl:mb-2.5 @3xl:px-8 @3xl:py-9">
-          {brand && <div className="flex min-w-0 items-center gap-2 text-body font-semibold leading-5">{brand}</div>}
-          <Heading id={`${id}-title`} className={`text-title font-semibold leading-7 tracking-[-0.01em] @3xl:text-heading @3xl:leading-8 ${brand ? "mt-4 @3xl:mt-10" : ""}`}>
-            {title}
-          </Heading>
-          {description && <p className="mt-1.5 max-w-[340px] text-body leading-5 text-on-spotlight/75">{description}</p>}
-
-          {/* Narrow: "Step 2 of 3" and a three-part bar. */}
-          <div className="mt-4 @3xl:hidden">
-            <p className="text-label leading-5 text-on-spotlight/75">
-              {done ? "All steps done" : `Step ${index + 1} of ${STEPS.length}: ${current.label}`}
-            </p>
-            <div aria-hidden className="mt-2 grid grid-cols-3 gap-1.5">
-              {STEPS.map((s, i) => (
-                <span key={s.id} className={`h-1 rounded-full transition-colors ${done || i <= index ? "bg-on-spotlight" : "bg-on-spotlight/20"}`} />
-              ))}
-            </div>
-          </div>
-
-          {/* Wide: the steps, each finished one with what was entered. Finished steps can be revisited. */}
-          <ol aria-label="Progress" className="mt-10 hidden flex-col gap-2 @3xl:flex">
-            {STEPS.map((s, i) => {
-              const state = done || i < index ? "done" : i === index ? "current" : "upcoming";
-              const canVisit = !done && !pending && i !== index && i <= reached;
-              const inner = (
-                <>
-                  <span
-                    aria-hidden
-                    className={`grid size-6 shrink-0 place-items-center rounded-full text-caption font-semibold tabular-nums ${
-                      state === "current" ? "bg-spotlight text-on-spotlight" : state === "done" ? "bg-on-spotlight text-spotlight" : "bg-on-spotlight/15"
-                    }`}
-                  >
-                    {state === "done" ? <Check size={14} strokeWidth={2.5} /> : i + 1}
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-body font-medium leading-5">{s.label}</span>
-                    {state === "done" && summaries[s.id] && (
-                      <span className={`truncate text-label leading-5 ${state === "done" ? "text-on-spotlight/70" : ""}`}>{summaries[s.id]}</span>
-                    )}
-                  </span>
-                  <span className="sr-only">{state === "done" ? ", done" : state === "current" ? ", current step" : ", not started"}</span>
-                </>
-              );
-              const look = `flex min-h-14 w-full items-center gap-3 rounded-control px-3.5 py-2.5 text-left transition-colors ${
-                state === "current" ? "bg-on-spotlight text-spotlight" : state === "done" ? "bg-on-spotlight/10" : "bg-on-spotlight/5 text-on-spotlight/70"
-              }`;
-              return (
-                <li key={s.id}>
-                  {canVisit ? (
-                    <button type="button" onClick={() => go(s.id)} className={`${look} hover:bg-on-spotlight/15 ${focusRing} focus-visible:ring-offset-spotlight`}>
-                      {inner}
-                    </button>
-                  ) : (
-                    <div aria-current={state === "current" ? "step" : undefined} className={look}>
-                      {inner}
+    <section aria-labelledby={`${id}-${step}`} className={`@container w-full ${className}`} {...rest}>
+      <div className="mx-auto w-full max-w-[432px] overflow-hidden rounded-panel-lg bg-panel text-ink shadow-resting">
+        <motion.div className="overflow-hidden" style={{ height }}>
+          <div ref={track} className="relative">
+            <AnimatePresence mode="popLayout" initial={false} custom={custom}>
+              {step === "form" ? (
+                <motion.div key="form" className="grid min-w-0 p-6 @sm:p-8" custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
+                  {(brand || action) && (
+                    <div className="mb-6 flex min-h-8 items-center justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-2 text-body font-semibold leading-5 text-ink">{brand}</div>
+                      {action && <div className="flex shrink-0 items-center gap-2 text-label leading-5 text-ink-muted">{action}</div>}
                     </div>
                   )}
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+                  <div className="mb-6 grid gap-1.5">
+                    <Heading id={`${id}-form`} className="text-balance text-title font-semibold leading-7 tracking-[-0.01em] text-ink @sm:text-heading @sm:leading-8">
+                      {title}
+                    </Heading>
+                    {description && <p className="text-pretty text-body leading-5 text-ink-muted">{description}</p>}
+                  </div>
 
-        {/* The form for the current step. */}
-        <div className="flex min-w-0 flex-col px-5 pb-6 pt-6 @md:px-10 @3xl:py-9">
-          {action && <div className="mb-6 flex justify-end text-label leading-5 text-ink-muted">{action}</div>}
-          <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col @3xl:justify-center">
-            <AnimatePresence mode="wait" initial={false}>
-              {done ? (
-                <motion.div key="done" {...slide} transition={springs.glide} className="flex flex-col">
-                  <span className="mb-5 grid size-12 place-items-center rounded-full bg-positive-wash text-positive-ink">
-                    <Check aria-hidden size={22} strokeWidth={2.25} />
-                  </span>
-                  <StepHeading ref={heading} tabIndex={-1} className="rounded-chip text-title font-semibold leading-7 tracking-[-0.01em] outline-none">
-                    {account.name.trim() ? `You're all set, ${account.name.trim().split(/\s+/)[0]}` : "You're all set"}
-                  </StepHeading>
-                  <p className="mt-1.5 text-body leading-5 text-ink-muted">Your account and workspace are ready.</p>
-                  <dl className="mt-6 divide-y divide-line-faint rounded-nested bg-inset px-4">
-                    <Summary label="Account" value={summaries.account} />
-                    <Summary label="Workspace" value={`${workspace.name.trim()} · ${workspace.slug}${domainSuffix}`} />
-                    <Summary label="Team size" value={workspace.size} />
-                    {plans.length > 0 && <Summary label="Plan" value={plans.find((p) => p.value === plan)?.label ?? "None"} />}
-                    <Summary label="Invites" value={invites.length ? invites.join(", ") : "None yet"} />
-                  </dl>
-                  {continueHref ? (
-                    <a
-                      href={continueHref}
-                      className={`mt-6 inline-flex h-10 w-full items-center justify-center rounded-control bg-[image:var(--kiln-button-primary-fill)] px-4 text-body-lg font-medium leading-5 text-on-contrast shadow-button-primary ${focusRing} focus-visible:ring-offset-panel`}
-                    >
-                      {continueLabel}
-                    </a>
-                  ) : (
-                    <Button size="lg" shape="rounded" className="mt-6 w-full" onClick={onContinue}>
-                      {continueLabel}
-                    </Button>
-                  )}
-                </motion.div>
-              ) : (
-                <motion.div key={current.id} {...slide} transition={springs.glide} className="flex flex-col">
-                  <StepHeading ref={heading} tabIndex={-1} className="rounded-chip text-title font-semibold leading-7 tracking-[-0.01em] outline-none">
-                    {current.title}
-                  </StepHeading>
-                  <p className="mt-1 text-body leading-5 text-ink-muted">{current.body}</p>
-
-                  {current.id === "account" && providers.length > 0 && (
+                  {providers.length > 0 && (
                     <>
-                      <ul className="mt-6 grid grid-cols-1 gap-2.5 @sm:auto-cols-fr @sm:grid-flow-col">
-                        {providers.map((provider) => (
-                          <li key={provider.id} className="min-w-0">
-                            <Button
-                              variant="secondary"
-                              shape="rounded"
-                              aria-label={`Sign up with ${provider.name}`}
-                              leadingIcon={provider.icon ?? <BrandMark name={provider.name} size={18} />}
-                              onClick={() => onProviderSelect?.(provider)}
-                              disabled={pending}
-                              className="w-full"
-                            >
-                              {provider.name}
-                            </Button>
-                          </li>
-                        ))}
+                      <ul aria-label="Sign up with" className="grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2">
+                        {providers.map((provider) => {
+                          const key = `provider:${provider.id}`;
+                          return (
+                            <li key={provider.id} className="min-w-0">
+                              <Button
+                                variant="secondary"
+                                shape="rounded"
+                                aria-label={`Sign up with ${provider.name}`}
+                                leadingIcon={provider.icon ?? <BrandMark name={provider.name} size={16} />}
+                                loading={busy === key}
+                                disabled={!!busy && busy !== key}
+                                onClick={() => continueWith(provider)}
+                                className="w-full min-w-0 px-2.5"
+                              >
+                                <span className="truncate">{provider.name}</span>
+                              </Button>
+                            </li>
+                          );
+                        })}
                       </ul>
-                      <div className="mt-6 flex items-center gap-3 text-caption leading-4 text-ink-muted">
+                      <div className="my-5 flex items-center gap-3 text-caption leading-4 text-ink-muted">
                         <span aria-hidden className="h-px flex-1 bg-line" />
-                        Or use your email
+                        or
                         <span aria-hidden className="h-px flex-1 bg-line" />
                       </div>
                     </>
                   )}
 
-                  <form noValidate onSubmit={submit} aria-describedby={error ? `${id}-error` : undefined} className="mt-6 flex flex-col gap-4">
-                    {current.id === "account" && (
-                      <>
-                        <Input label="Full name" name="name" autoComplete="name" placeholder="Ada Okafor" value={account.name} onValueChange={(name) => setAccount({ ...account, name })} error={show("name", "account")} />
-                        <Input
-                          label="Work email"
-                          type="email"
-                          name="email"
-                          autoComplete="email"
-                          inputMode="email"
-                          placeholder="name@company.com"
-                          value={account.email}
-                          onValueChange={(email) => setAccount({ ...account, email })}
-                          error={show("email", "account")}
-                        />
-                        <PasswordInput
-                          label="Password"
-                          name="new-password"
-                          rules={passwordRules}
-                          value={account.password}
-                          onValueChange={(password) => setAccount({ ...account, password })}
-                          error={show("password", "account")}
-                        />
-                      </>
+                  <form noValidate onSubmit={submit} aria-describedby={shownFormError ? `${id}-error` : undefined} className="grid gap-4">
+                    <Input
+                      ref={refs.name}
+                      label="Full name"
+                      name="name"
+                      autoComplete="name"
+                      placeholder="Mira Chen"
+                      leadingIcon={<User strokeWidth={1.5} />}
+                      value={values.name}
+                      readOnly={!!busy}
+                      error={shown("name")}
+                      onValueChange={(value) => set("name", value)}
+                      onBlur={() => {
+                        if (values.name) touch("name");
+                      }}
+                    />
+                    <Input
+                      ref={refs.email}
+                      label="Work email"
+                      type="email"
+                      name="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      placeholder="name@example.com"
+                      leadingIcon={<Mail strokeWidth={1.5} />}
+                      value={values.email}
+                      readOnly={!!busy}
+                      error={shown("email")}
+                      onValueChange={(value) => set("email", value)}
+                      onBlur={() => {
+                        if (values.email) touch("email");
+                      }}
+                    />
+                    <PasswordInput
+                      ref={refs.password}
+                      label="Password"
+                      name="password"
+                      autoComplete="new-password"
+                      placeholder="Choose a password"
+                      rules={passwordRules}
+                      value={values.password}
+                      readOnly={!!busy}
+                      error={shown("password")}
+                      onValueChange={(value) => set("password", value)}
+                      onBlur={() => {
+                        if (values.password) touch("password");
+                      }}
+                    />
+                    {confirmPassword && (
+                      <PasswordInput
+                        ref={refs.confirmPassword}
+                        label="Confirm password"
+                        name="confirm-password"
+                        autoComplete="new-password"
+                        placeholder="Type it again"
+                        meter={false}
+                        value={values.confirmPassword}
+                        readOnly={!!busy}
+                        error={shown("confirmPassword")}
+                        onValueChange={(value) => set("confirmPassword", value)}
+                        onBlur={() => {
+                          if (values.confirmPassword) touch("confirmPassword");
+                        }}
+                      />
                     )}
-
-                    {current.id === "workspace" && (
-                      <>
-                        <Input
-                          label="Workspace name"
-                          name="workspace"
-                          autoComplete="organization"
-                          placeholder="Northwind"
-                          value={workspace.name}
-                          onValueChange={(name) => setWorkspace({ ...workspace, name, slug: slugTouched ? workspace.slug : slugify(name) })}
-                          error={show("workspace", "workspace")}
-                        />
-                        <Input
-                          label="Workspace URL"
-                          name="slug"
-                          placeholder="northwind"
-                          spellCheck={false}
-                          autoCapitalize="off"
-                          suffix={domainSuffix}
-                          value={workspace.slug}
-                          onValueChange={(slug) => {
-                            setSlugTouched(true);
-                            setWorkspace({ ...workspace, slug: slugify(slug) });
-                          }}
-                          hint={show("slug", "workspace") ? undefined : "Lowercase letters, numbers and dashes."}
-                          error={show("slug", "workspace")}
-                        />
-                        {teamSizes.length > 0 && (
-                          <RadioGroup
-                            label="Team size"
+                    {(updatesLabel || termsLabel) && (
+                      <div className="grid gap-2.5">
+                        {updatesLabel && <Checkbox size="sm" name="updates" label={updatesLabel} checked={values.updates} disabled={!!busy} onCheckedChange={(checked) => set("updates", checked)} />}
+                        {termsLabel && (
+                          <Checkbox
+                            ref={refs.terms}
                             size="sm"
-                            orientation="horizontal"
-                            name="team-size"
-                            options={teamSizes.map((s) => ({ value: s, label: s }))}
-                            value={workspace.size}
-                            onValueChange={(size) => setWorkspace({ ...workspace, size })}
+                            name="terms"
+                            label={termsLabel}
+                            checked={values.terms}
+                            disabled={!!busy}
+                            error={shown("terms")}
+                            onCheckedChange={(checked) => {
+                              set("terms", checked);
+                              touch("terms");
+                            }}
                           />
                         )}
-                      </>
+                      </div>
                     )}
-
-                    {current.id === "team" && (
-                      <>
-                        {plans.length > 0 && (
-                          <RadioGroup
-                            label="Plan"
-                            layout="cards"
-                            size="sm"
-                            name="plan"
-                            options={plans.map((p) => ({ value: p.value, label: p.label, description: p.description, meta: p.price }))}
-                            value={plan}
-                            onValueChange={setPlan}
-                          />
-                        )}
-                        <ChipInput
-                          label="Invite teammates"
-                          placeholder="name@company.com"
-                          value={invites}
-                          onValueChange={setInvites}
-                          hint="Optional. Paste several addresses at once; each gets an email invite."
-                          error={show("invites", "team")}
-                        />
-                      </>
-                    )}
-
                     <AnimatePresence initial={false}>
-                      {error && (
+                      {shownFormError && (
                         <motion.div
                           key="error"
+                          className="overflow-hidden"
                           initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: "auto" }}
                           exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, height: 0 }}
                           transition={springs.glide}
-                          className="overflow-hidden"
                         >
                           <p id={`${id}-error`} role="alert" className="flex items-start gap-2 rounded-control bg-critical-wash px-3 py-2.5 text-label leading-5 text-critical-ink">
                             <CircleAlert aria-hidden size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" />
-                            <span className="min-w-0">{error}</span>
+                            <span className="min-w-0">{shownFormError}</span>
                           </p>
                         </motion.div>
                       )}
                     </AnimatePresence>
-
-                    <div className="mt-2 flex gap-3">
-                      {index > 0 && (
-                        <Button type="button" variant="secondary" size="lg" shape="rounded" leadingIcon={<ArrowLeft strokeWidth={1.75} />} disabled={pending} onClick={() => go(STEPS[index - 1].id)}>
-                          Back
-                        </Button>
-                      )}
-                      <Button type="submit" size="lg" shape="rounded" loading={pending} className="flex-1">
-                        {index === STEPS.length - 1 ? (invites.length ? "Send invites and finish" : "Finish") : "Next"}
-                      </Button>
-                    </div>
-                    <span role="status" className="sr-only">
-                      {pending ? "Saving…" : ""}
-                    </span>
+                    <Button type="submit" size="lg" shape="rounded" className="mt-1 w-full" loading={busy === "form"} disabled={!!busy && busy !== "form"}>
+                      {submitLabel}
+                    </Button>
                   </form>
+                  {legal && <p className="mt-4 text-pretty text-caption leading-4 text-ink-muted">{legal}</p>}
+                </motion.div>
+              ) : (
+                <motion.div key="done" className="grid min-w-0 p-6 @sm:p-8" custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
+                  <span className="mb-6 text-positive">
+                    <AuthSuccessMark reduce={reduce} />
+                  </span>
+                  <div className="mb-6 grid gap-1.5">
+                    <Heading
+                      ref={doneRef}
+                      id={`${id}-done`}
+                      tabIndex={-1}
+                      className="text-balance text-title font-semibold leading-7 tracking-[-0.01em] text-ink outline-none @sm:text-heading @sm:leading-8"
+                    >
+                      Welcome, {firstName}
+                    </Heading>
+                    <p className="text-pretty text-body leading-5 text-ink-muted">
+                      Your account is ready.
+                      {values.email.trim() && (
+                        <>
+                          {" "}
+                          We sent a confirmation to <span className="text-ink [overflow-wrap:anywhere]">{values.email.trim()}</span>.
+                        </>
+                      )}
+                    </p>
+                  </div>
+                  <dl className="mb-6 grid border-t border-line">
+                    <div className="flex justify-between gap-4 border-b border-line py-3 text-label leading-5">
+                      <dt className="text-ink-muted">Signed up with</dt>
+                      <dd className="text-right text-ink">{method}</dd>
+                    </div>
+                    {updatesLabel && (
+                      <div className="flex justify-between gap-4 border-b border-line py-3 text-label leading-5">
+                        <dt className="text-ink-muted">Product updates</dt>
+                        <dd className="text-right text-ink">{values.updates ? "On" : "Off"}</dd>
+                      </div>
+                    )}
+                  </dl>
+                  {continueHref ? (
+                    <a href={continueHref} className={`${primaryLink} ${focusRing}`}>
+                      {continueLabel}
+                    </a>
+                  ) : onContinue ? (
+                    <Button size="lg" shape="rounded" className="w-full" onClick={onContinue}>
+                      {continueLabel}
+                    </Button>
+                  ) : null}
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
-        </div>
+        </motion.div>
+
+        <p role="status" className="sr-only">
+          {status}
+        </p>
+        {footer && (
+          <footer className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-6 py-3 text-caption leading-4 text-ink-muted @sm:px-8">
+            <span aria-hidden className="relative block min-w-0 flex-[1_1_10rem]">
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span key={status} className="block truncate" {...swap(reduce)}>
+                  {status}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+            <span className="whitespace-nowrap">{footer}</span>
+          </footer>
+        )}
       </div>
     </section>
-  );
-}
-
-function Summary({ label, value }: { label: string; value: ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-4 py-2.5">
-      <dt className="shrink-0 text-label leading-5 text-ink-muted">{label}</dt>
-      <dd className="min-w-0 truncate text-right text-label font-medium leading-5 text-ink">{value}</dd>
-    </div>
   );
 }

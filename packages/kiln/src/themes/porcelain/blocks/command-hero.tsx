@@ -1,5 +1,5 @@
 /*!
- * Kiln · Porcelain · Workforce command
+ * Kiln · Porcelain · Command hero
  * Ported from Panelo UI (https://github.com/raycanvas-ai/paneloui), components/panelo/blocks/elements/two/index.tsx @ e619cf0.
  * Copyright (c) 2026 Raycanvas. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: Porcelain tokens, Kiln's Button and Kbd; the groups, the run and the online count come in as props,
@@ -18,7 +18,7 @@ import { Kbd } from "../components/data-display/kbd.js";
 import type { HeadingLevel } from "./parts.js";
 
 /** A task or an agent the palette can hand work to. */
-export interface WorkforceCommandItem {
+export interface CommandHeroItem {
   /** Unique across all groups, e.g. "triage". */
   id: string;
   /** e.g. "Triage new support tickets". The search matches it. */
@@ -32,17 +32,17 @@ export interface WorkforceCommandItem {
 }
 
 /** A heading and its rows, e.g. Agents or Actions. */
-export interface WorkforceCommandGroup {
+export interface CommandHeroGroup {
   id: string;
   label: string;
-  items: WorkforceCommandItem[];
+  items: CommandHeroItem[];
 }
 
-export interface WorkforceCommandProps extends Omit<ComponentProps<"section">, "title" | "children"> {
+export interface CommandHeroProps extends Omit<ComponentProps<"section">, "title" | "children"> {
   /** The rows, under their headings. */
-  groups: WorkforceCommandGroup[];
+  groups: CommandHeroGroup[];
   /** Runs a row picked with Enter or a click. Return a promise to show “Sending” until it settles. */
-  onRun?: (item: WorkforceCommandItem) => void | Promise<unknown>;
+  onRun?: (item: CommandHeroItem) => void | Promise<unknown>;
   /** Agents ready to take work, shown in the status bar, e.g. 3. */
   onlineCount?: number;
   /** The search field's hint, which also names it (default "Ask an agent or run a task…"). */
@@ -62,7 +62,7 @@ export interface WorkforceCommandProps extends Omit<ComponentProps<"section">, "
   className?: string;
 }
 
-type Run = { item: WorkforceCommandItem; status: "sending" | "done" | "failed" };
+type Run = { item: CommandHeroItem; status: "sending" | "done" | "failed" };
 
 const noSubscribe = () => () => {};
 const appleKeyboard = () => /mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent);
@@ -72,7 +72,7 @@ const appleKeyboard = () => /mac|iphone|ipad|ipod/i.test(navigator.platform || n
  * Enter or a click, and watch the status bar say who has the work. ⌘K (or Ctrl+K) focuses the search from anywhere,
  * as does the button under the heading.
  */
-export function WorkforceCommand({
+export function CommandHero({
   groups,
   onRun,
   onlineCount,
@@ -85,7 +85,7 @@ export function WorkforceCommand({
   headingLevel = 2,
   className = "",
   ...rest
-}: WorkforceCommandProps) {
+}: CommandHeroProps) {
   const Heading = `h${headingLevel}` as const;
   const id = useId();
   const reduce = useReduceMotion();
@@ -99,7 +99,7 @@ export function WorkforceCommand({
   const shown = filterCommandGroups(groups, query);
   const visible = shown.flatMap((g) => g.items);
   const active = visible.find((i) => i.id === activeId) ?? visible[0];
-  const optionId = (item: WorkforceCommandItem) => `${id}-option-${item.id}`;
+  const optionId = (item: CommandHeroItem) => `${id}-option-${item.id}`;
   // Apple keyboards show ⌘, others Ctrl. The server renders ⌘ and the client corrects it after hydration.
   const isMac = useSyncExternalStore(noSubscribe, appleKeyboard, () => true);
   const keys = shortcut ? [isMac ? "⌘" : "Ctrl", shortcut.toUpperCase()] : undefined;
@@ -124,7 +124,7 @@ export function WorkforceCommand({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active?.id]);
 
-  const start = (item: WorkforceCommandItem) => {
+  const start = (item: CommandHeroItem) => {
     const token = ++runCount.current;
     let result: void | Promise<unknown>;
     try {

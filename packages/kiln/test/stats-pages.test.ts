@@ -1,16 +1,13 @@
-// The pure helpers behind the stats and workforce blocks (Social overview, Social dashboard, Workforce command).
+// The pure helpers behind the stats and workforce blocks (Social dashboard, Command hero).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   WORLD_GRID,
   WORLD_ROWS,
-  downloadText,
   filterCommandGroups,
   gaugeBand,
   gaugeSegments,
-  groupByTime,
   heatLevel,
   peakCell,
-  signedCount,
   weekDays,
   worldDotsPath,
   worldPlace,
@@ -21,15 +18,6 @@ afterEach(() => {
 });
 
 describe("numbers and dates", () => {
-  it("signs counts with a true minus and leaves zero bare", () => {
-    expect(signedCount(6148)).toBe("+6,148");
-    expect(signedCount(-1942)).toBe("−1,942");
-    expect(signedCount(0)).toBe("0");
-    expect(signedCount(0.4)).toBe("0");
-    expect(signedCount(12.6, "de-DE")).toBe("+13");
-    expect(signedCount(-12_345, "de-DE")).toBe("−12.345");
-  });
-
   it("lists the seven days of the week that holds a day, from Monday or Sunday", () => {
     const sunday = new Date(2026, 11, 13, 15);
     const fromMonday = weekDays(sunday);
@@ -41,43 +29,6 @@ describe("numbers and dates", () => {
     expect(fromSunday[6]).toEqual(new Date(2026, 11, 19));
     // Across a month and a year.
     expect(weekDays(new Date(2027, 0, 1))[0]).toEqual(new Date(2026, 11, 28));
-  });
-
-  it("groups items that share a start time, in time order", () => {
-    const at = (h: number) => new Date(2026, 11, 13, h);
-    const groups = groupByTime([
-      { id: "c", at: at(14) },
-      { id: "a", at: at(10) },
-      { id: "b", at: at(10) },
-    ]);
-    expect(groups.map((g) => [g.at.getHours(), g.items.map((i) => i.id)])).toEqual([
-      [10, ["a", "b"]],
-      [14, ["c"]],
-    ]);
-    expect(groupByTime([])).toEqual([]);
-  });
-
-  it("downloads text through a temporary link, with a byte order mark for CSV", () => {
-    const blobs: Blob[] = [];
-    const create = vi.fn((blob: Blob) => (blobs.push(blob), "blob:kiln"));
-    vi.stubGlobal("URL", Object.assign(function () {}, { createObjectURL: create, revokeObjectURL: vi.fn() }));
-    const click = vi.fn();
-    const link = { href: "", download: "", rel: "", click, remove: vi.fn() };
-    // These tests run in Node, so the document is a stand-in too.
-    const createElement = vi.fn(() => link);
-    const append = vi.fn();
-    vi.stubGlobal("document", { createElement, body: { append } });
-    downloadText("a,b\n1,2", "export.csv");
-    expect(createElement).toHaveBeenCalledWith("a");
-    expect(append).toHaveBeenCalled();
-    expect(link.download).toBe("export.csv");
-    expect(link.href).toBe("blob:kiln");
-    expect(click).toHaveBeenCalled();
-    expect(blobs[0]!.type).toBe("text/csv;charset=utf-8");
-    expect(blobs[0]!.size).toBe(3 + 7); // the BOM is three bytes in UTF-8
-    downloadText("{}", "data.json", "application/json");
-    expect(blobs[1]!.size).toBe(2);
-    vi.unstubAllGlobals();
   });
 });
 

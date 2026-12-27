@@ -1,13 +1,12 @@
-// The site blocks ported from Arc: Site header, Site footer, Hero section, Page header, CTA section and Contact section.
-// Each one's behaviour (panels and keys, tabs, condensing, dismissing, forms, channels), with axe on the states the
+// The site blocks ported from Arc: Site header, Site footer, Hero section, Page header and Contact section.
+// Each one's behaviour (panels and keys, tabs, condensing, forms, channels), with axe on the states the
 // demos never reach.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import { useState, type MouseEvent, type ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ContactSection,
-  CtaSection,
   HeroSection,
   HeroSectionWindow,
   PageHeader,
@@ -397,62 +396,6 @@ describe("Page header", () => {
     expect(await violations(container)).toEqual([]);
     await click(within(menu).getByRole("menuitem", { name: "Follow" }));
     expect(onFollow).toHaveBeenCalledTimes(1);
-  });
-});
-
-/* CTA section ------------------------------------------------------------------------------------ */
-
-describe("CTA section", () => {
-  it("centred, it is the CTA banner with its fine print", async () => {
-    const { container } = mount(<CtaSection title="Start planning in minutes" primaryAction={{ label: "Start free trial" }} note="No credit card required" />);
-    expect(screen.getByRole("heading", { level: 2, name: "Start planning in minutes" })).toBeTruthy();
-    expect(screen.getByText("No credit card required")).toBeTruthy();
-    expect(await violations(container)).toEqual([]);
-  });
-
-  it("the banner dismisses itself when uncontrolled", async () => {
-    const onOpenChange = vi.fn();
-    mount(<CtaSection variant="banner" dismissible title="Automations are here" primaryAction={{ label: "See how it works" }} onOpenChange={onOpenChange} />);
-    await click(screen.getByRole("button", { name: "Dismiss" }));
-    await settle();
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-    expect(screen.queryByRole("heading", { name: "Automations are here" })).toBeNull();
-  });
-
-  it("the banner asks to close when controlled, and comes back when reopened", async () => {
-    function Controlled() {
-      const [open, setOpen] = useState(true);
-      return (
-        <>
-          <CtaSection variant="banner" dismissible dismissLabel="Hide the announcement" open={open} onOpenChange={setOpen} title="Automations are here" primaryAction={{ label: "See how it works" }} />
-          <button type="button" onClick={() => setOpen(true)}>
-            Show it again
-          </button>
-        </>
-      );
-    }
-    const { container } = mount(<Controlled />);
-    expect(await violations(container)).toEqual([]);
-    await click(screen.getByRole("button", { name: "Hide the announcement" }));
-    await settle();
-    expect(screen.queryByRole("heading", { name: "Automations are here" })).toBeNull();
-    await click(screen.getByRole("button", { name: "Show it again" }));
-    await settle();
-    expect(screen.getByRole("heading", { name: "Automations are here" })).toBeTruthy();
-
-    // Held open by its owner, the dismiss button only asks.
-    const onOpenChange = vi.fn();
-    mount(<CtaSection variant="banner" dismissible open onOpenChange={onOpenChange} title="Held open" primaryAction={{ label: "Go" }} />);
-    await click(screen.getAllByRole("button", { name: "Dismiss" })[0]!);
-    await settle();
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-    expect(screen.getByRole("heading", { name: "Held open" })).toBeTruthy();
-  });
-
-  it("split, it lists its points and stays axe clean", async () => {
-    const { container } = mount(<CtaSection variant="split" title="Your team, set up before lunch" points={["Import in one step", "Cancel anytime"]} primaryAction={{ label: "Start free trial" }} secondaryAction={{ label: "Talk to sales" }} />);
-    expect(within(screen.getByRole("list")).getAllByRole("listitem")).toHaveLength(2);
-    expect(await violations(container)).toEqual([]);
   });
 });
 

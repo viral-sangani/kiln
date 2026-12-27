@@ -1,7 +1,7 @@
 "use client";
 
 /*
- * Kiln blocks · Sales KPI row. Original Kiln work (not ported).
+ * Kiln blocks · KPI row. Original Kiln work (not ported).
  * Headline numbers, each with its trend line and its change against the last period. Four across when
  * there is room, two at mid widths, one on a phone; the breakpoints follow the row's own width.
  */
@@ -14,7 +14,7 @@ export interface SalesKpi extends Omit<StatCardProps, "className"> {
   id: string;
 }
 
-export interface SalesKpiRowProps {
+export interface KpiRowProps {
   /** Usually four. Each one is a StatCard. */
   metrics: SalesKpi[];
   /** A heading over the row. Without one, pass `aria-label` to name the row. */
@@ -28,7 +28,7 @@ export interface SalesKpiRowProps {
   className?: string;
 }
 
-export function SalesKpiRow({ metrics, title, description, action, "aria-label": ariaLabel, headingLevel = 2, className = "" }: SalesKpiRowProps) {
+export function KpiRow({ metrics, title, description, action, "aria-label": ariaLabel, headingLevel = 2, className = "" }: KpiRowProps) {
   const headingId = useId();
   const Heading = `h${headingLevel}` as const;
   return (

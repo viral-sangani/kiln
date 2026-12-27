@@ -1,5 +1,5 @@
 /*!
- * Kiln · Porcelain · Resource sidebar
+ * Kiln · Porcelain · Dual sidebar
  * Ported from Panelo UI (https://github.com/raycanvas-ai/paneloui), components/panelo/blocks/sidebars/one/sidebar.tsx @ e619cf0.
  * Copyright (c) 2026 Raycanvas. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: rebuilt on Kiln's Tooltip, Icon button and Dropdown menu with Porcelain tokens; lucide icons in
@@ -22,7 +22,7 @@ import { DropdownMenu, type DropdownMenuEntry } from "../components/overlays/dro
 import type { HeadingLevel } from "./parts.js";
 
 /** An icon on the rail: a space of the app, or an action such as "New". */
-export interface ResourceSidebarRailItem {
+export interface DualSidebarRailItem {
   /** Unique key, e.g. "inbox". */
   id: string;
   /** Names the button and its tooltip, e.g. "Inbox". */
@@ -36,7 +36,7 @@ export interface ResourceSidebarRailItem {
 }
 
 /** A page in the panel, or in the "More" menu. */
-export interface ResourceSidebarNavItem {
+export interface DualSidebarNavItem {
   /** Unique key, e.g. "everything". */
   id: string;
   /** e.g. "Everything". */
@@ -48,7 +48,7 @@ export interface ResourceSidebarNavItem {
 }
 
 /** An entry in a section. */
-export interface ResourceSidebarEntry {
+export interface DualSidebarEntry {
   /** Unique key, e.g. "col-research". */
   id: string;
   /** e.g. "Research notes". */
@@ -62,20 +62,20 @@ export interface ResourceSidebarEntry {
 }
 
 /** A titled list of entries under the pages. */
-export interface ResourceSidebarSection {
+export interface DualSidebarSection {
   /** Unique key, e.g. "collections". */
   id: string;
   /** The section's heading, e.g. "Collections". */
   label: string;
   /** Its entries. */
-  items: ResourceSidebarEntry[];
+  items: DualSidebarEntry[];
   /** Names the add button (default "Add to <label>"). */
   addLabel?: string;
 }
 
-export type ResourceSidebarPanel = "open" | "hidden";
+export type DualSidebarPanel = "open" | "hidden";
 
-export interface ResourceSidebarProps extends Omit<ComponentProps<"aside">, "title"> {
+export interface DualSidebarProps extends Omit<ComponentProps<"aside">, "title"> {
   /** The panel's heading, e.g. "Resources" (default "Resources"). It also names the navigation. */
   title?: string;
   /** Controls in the panel header, before the hide button, e.g. a search icon button. */
@@ -83,9 +83,9 @@ export interface ResourceSidebarProps extends Omit<ComponentProps<"aside">, "tit
   /** Heading level for the title; section headings are one level below (default 2). */
   headingLevel?: HeadingLevel;
   /** Rail icons in groups, with a gap between groups. Without a rail, the panel always shows. */
-  rail?: ResourceSidebarRailItem[][];
+  rail?: DualSidebarRailItem[][];
   /** Rail icons pinned to the bottom, above the account. */
-  railFooter?: ResourceSidebarRailItem[];
+  railFooter?: DualSidebarRailItem[];
   /** Names the rail's navigation (default "Spaces"). */
   railLabel?: string;
   /** Called with the id of a rail item marked `action`, e.g. "new". */
@@ -95,25 +95,25 @@ export interface ResourceSidebarProps extends Omit<ComponentProps<"aside">, "tit
   /** The account control at the foot of the rail, e.g. an Avatar in a menu. */
   account?: ReactNode;
   /** The panel's main pages. */
-  nav?: ResourceSidebarNavItem[];
+  nav?: DualSidebarNavItem[];
   /** Pages behind "More", in groups split by a line. */
-  more?: ResourceSidebarNavItem[][];
+  more?: DualSidebarNavItem[][];
   /** The "More" row's label (default "More"). */
   moreLabel?: string;
   /** Scrolling sections under the pages. */
-  sections?: ResourceSidebarSection[];
+  sections?: DualSidebarSection[];
   /** Adds a "+" to each section header; called with the section's id, e.g. to create a collection. */
   onSectionAdd?: (sectionId: string) => void;
   /** A pinned row at the foot of the panel, e.g. { id: "import", label: "Import", icon: <Upload /> }. */
-  footer?: ResourceSidebarNavItem;
+  footer?: DualSidebarNavItem;
   /** Called when the footer row is pressed. */
   onFooter?: () => void;
   /** Whether the panel shows, when you control it. */
-  panel?: ResourceSidebarPanel;
+  panel?: DualSidebarPanel;
   /** Whether it shows at first, uncontrolled (default "open"); a panel that floats over the page starts hidden. */
-  defaultPanel?: ResourceSidebarPanel;
+  defaultPanel?: DualSidebarPanel;
   /** Called when it is shown or hidden. */
-  onPanelChange?: (panel: ResourceSidebarPanel) => void;
+  onPanelChange?: (panel: DualSidebarPanel) => void;
   /** Shows the header's hide button (default true with a rail). */
   collapsible?: boolean;
   /** The chosen rail space, when you control it. */
@@ -163,7 +163,7 @@ const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
  * the rest), scrolling sections of entries and a footer action. The panel hides and comes back from the rail, resizes
  * from its edge, and floats over the page on a narrow screen.
  */
-export function ResourceSidebar({
+export function DualSidebar({
   title = "Resources",
   action,
   headingLevel = 2,
@@ -205,7 +205,7 @@ export function ResourceSidebar({
   className = "",
   style,
   ...rest
-}: ResourceSidebarProps) {
+}: DualSidebarProps) {
   const reduce = useReduceMotion();
   const id = useId();
 
@@ -319,7 +319,7 @@ export function ResourceSidebar({
   ]);
   const rowHeight = density === "compact" ? "h-7" : "h-8";
   const rowLook = `flex ${rowHeight} w-full min-w-0 items-center gap-2 rounded-control-sm ps-1.5 pe-2 text-start text-body font-medium leading-5 tracking-[-0.006em] text-ink transition-colors ${focusRing}`;
-  const railChoose = (item: ResourceSidebarRailItem) => {
+  const railChoose = (item: DualSidebarRailItem) => {
     if (item.action) return onRailAction?.(item.id);
     setSpace(item.id);
     // Choosing a space always shows its panel.
@@ -349,7 +349,7 @@ export function ResourceSidebar({
               <ul className="flex flex-col">
                 {nav.map((item) => (
                   <li key={item.id}>
-                    <ResourceSidebarRow look={rowLook} icon={item.icon} label={item.label} count={item.count} current={active === item.id} onSelect={() => choose(item.id)} />
+                    <DualSidebarRow look={rowLook} icon={item.icon} label={item.label} count={item.count} current={active === item.id} onSelect={() => choose(item.id)} />
                   </li>
                 ))}
                 {more.length > 0 && (
@@ -366,7 +366,7 @@ export function ResourceSidebar({
                           aria-current={moreActive ? "page" : undefined}
                           className={`${rowLook} data-[state=open]:bg-tint ${moreActive ? "bg-tint" : "hover:bg-tint/60"}`}
                         >
-                          <ResourceSidebarGlyph>{moreActive ? moreActive.icon : <MoreHorizontal />}</ResourceSidebarGlyph>
+                          <DualSidebarGlyph>{moreActive ? moreActive.icon : <MoreHorizontal />}</DualSidebarGlyph>
                           <span className="truncate">{moreActive ? moreActive.label : moreLabel}</span>
                         </button>
                       }
@@ -396,7 +396,7 @@ export function ResourceSidebar({
                 <ul className="flex flex-col">
                   {section.items.map((item) => (
                     <li key={item.id} id={`${id}-${item.id}`}>
-                      <ResourceSidebarRow
+                      <DualSidebarRow
                         look={rowLook}
                         icon={item.icon ?? (item.emoji ? <span className="text-caption leading-none">{item.emoji}</span> : <span className="size-1.5 rounded-full bg-ink-faint" />)}
                         label={item.label}
@@ -416,7 +416,7 @@ export function ResourceSidebar({
       {footer && (
         <div className="shrink-0 px-3 pb-2">
           <button type="button" onClick={onFooter} className={`${rowLook} text-ink-muted hover:bg-tint/60 hover:text-ink`}>
-            <ResourceSidebarGlyph>{footer.icon}</ResourceSidebarGlyph>
+            <DualSidebarGlyph>{footer.icon}</DualSidebarGlyph>
             <span className="truncate">{footer.label}</span>
           </button>
         </div>
@@ -472,7 +472,7 @@ export function ResourceSidebar({
               <ul key={i} className="flex flex-col items-center gap-0.5">
                 {group.map((item) => (
                   <li key={item.id}>
-                    <ResourceSidebarRailButton item={item} current={!item.action && space === item.id} onSelect={() => railChoose(item)} />
+                    <DualSidebarRailButton item={item} current={!item.action && space === item.id} onSelect={() => railChoose(item)} />
                   </li>
                 ))}
               </ul>
@@ -481,7 +481,7 @@ export function ResourceSidebar({
           <ul className="mt-auto flex flex-col items-center gap-0.5 pb-1">
             {railFooter.map((item) => (
               <li key={item.id}>
-                <ResourceSidebarRailButton item={item} current={!item.action && space === item.id} onSelect={() => railChoose(item)} />
+                <DualSidebarRailButton item={item} current={!item.action && space === item.id} onSelect={() => railChoose(item)} />
               </li>
             ))}
             {account && <li className="grid size-10 place-items-center">{account}</li>}
@@ -516,7 +516,7 @@ export function ResourceSidebar({
 }
 
 /** The 18 px slot a row's icon or emoji sits in, so labels line up whatever the glyph. */
-function ResourceSidebarGlyph({ children }: { children: ReactNode }) {
+function DualSidebarGlyph({ children }: { children: ReactNode }) {
   return (
     <span aria-hidden className="grid size-[18px] shrink-0 place-items-center text-ink-muted [&_svg]:size-4 [&_svg]:stroke-[1.75]">
       {children}
@@ -524,17 +524,17 @@ function ResourceSidebarGlyph({ children }: { children: ReactNode }) {
   );
 }
 
-function ResourceSidebarRow({ look, icon, label, count, current, onSelect }: { look: string; icon: ReactNode; label: string; count?: number; current: boolean; onSelect: () => void }) {
+function DualSidebarRow({ look, icon, label, count, current, onSelect }: { look: string; icon: ReactNode; label: string; count?: number; current: boolean; onSelect: () => void }) {
   return (
     <button type="button" aria-current={current ? "page" : undefined} onClick={onSelect} className={`${look} ${current ? "bg-tint" : "hover:bg-tint/60"}`}>
-      <ResourceSidebarGlyph>{icon}</ResourceSidebarGlyph>
+      <DualSidebarGlyph>{icon}</DualSidebarGlyph>
       <span className="flex-1 truncate">{label}</span>
       {count !== undefined && <span className="text-caption tabular-nums text-ink-muted">{count}</span>}
     </button>
   );
 }
 
-function ResourceSidebarRailButton({ item, current, onSelect }: { item: ResourceSidebarRailItem; current: boolean; onSelect: () => void }) {
+function DualSidebarRailButton({ item, current, onSelect }: { item: DualSidebarRailItem; current: boolean; onSelect: () => void }) {
   return (
     <Tooltip content={item.label} placement="right">
       <button

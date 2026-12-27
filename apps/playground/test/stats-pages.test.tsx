@@ -1,15 +1,13 @@
-// The stats and workforce blocks ported from Panelo UI: Social overview, Social dashboard, Workforce showcase and
-// Workforce command. Each one's behaviour (ranges, channel focus, the week strip, post menus, search, the gauge, the
-// heat grid, the command list), controlled and uncontrolled, with axe on the opened states the demos never reach.
+// The stats and landing blocks ported from Panelo UI: Social dashboard and Command hero. Each one's behaviour (the
+// gauge, the heat grid, the command list), controlled and uncontrolled, with axe on the opened states the demos never
+// reach.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SocialDashboard,
-  SocialOverview,
-  WorkforceCommand,
-  WorkforceShowcase,
+  CommandHero,
   type SocialDashboardActivity,
   type SocialDashboardAgeGroup,
   type SocialDashboardChannel,
@@ -17,11 +15,7 @@ import {
   type SocialDashboardGoal,
   type SocialDashboardPeriod,
   type SocialDashboardTrend,
-  type SocialOverviewChannel,
-  type SocialOverviewPost,
-  type SocialOverviewProps,
-  type WorkforceCommandGroup,
-  type WorkforceShowcaseAgent,
+  type CommandHeroGroup,
 } from "@kiln/ui/porcelain/blocks";
 import { violations } from "./axe";
 
@@ -69,270 +63,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/* Social overview -------------------------------------------------------------------------------- */
-
 // Wednesday 9 December 2026, 1 PM.
 const NOW = new Date(2026, 11, 9, 13);
-const at = (day: number, h: number, m = 0) => new Date(2026, 11, day, h, m);
-const series = (values: number[], change = 4.2) => ({ categories: values.map((_, i) => `Day ${i + 1}`), values, change });
-
-const CHANNELS: SocialOverviewChannel[] = [
-  {
-    id: "yt",
-    name: "YouTube",
-    audienceLabel: "Subscribers",
-    audience: 120_000,
-    growth: { "7": 2_000, "30": 8_000, "90": 20_000 },
-    revenue: { "7": series([100, 200, 300]), "30": series([1_000, 2_000]) },
-    breakdowns: {
-      location: [
-        { label: "Peru", value: 30_000 },
-        { label: "Chile", value: 60_000 },
-      ],
-      age: [{ label: "18–24", value: 70_000 }],
-    },
-  },
-  {
-    id: "ig",
-    name: "Instagram",
-    audience: 50_000,
-    growth: { "7": -500, "30": 1_000, "90": 4_000 },
-    revenue: { "7": series([50, 50]) },
-    breakdowns: { location: [{ label: "Brazil", value: 25_000 }] },
-  },
-];
-
-const INSIGHTS: SocialOverviewPost["insights"] = {
-  metrics: [
-    { label: "Accounts reached", value: 12_400, average: 30, change: 12 },
-    { label: "Followers", value: 210, signed: true, average: 40, change: -3 },
-  ],
-  devices: [
-    { label: "Desktop", share: 30, change: 1 },
-    { label: "Mobile", share: 70, change: -1 },
-  ],
-};
-
-const POSTS: SocialOverviewPost[] = [
-  { id: "p1", channel: "ig", at: at(9, 10), text: "Harbour at dawn", insights: INSIGHTS },
-  { id: "p2", channel: "yt", at: at(9, 10), text: "Road trip film" },
-  { id: "p3", channel: "yt", at: at(9, 18), text: "Live questions tonight" },
-  { id: "p4", channel: "ig", at: at(14, 9), text: "Mountain hut weekend" },
-];
-
-/** Owns the posts, as an app would: publishing moves a post to now, deleting drops it. */
-function Overview({ onPublish, onDelete, ...props }: Partial<SocialOverviewProps> & { onPublish?: (post: SocialOverviewPost) => void; onDelete?: (post: SocialOverviewPost) => void }) {
-  const [posts, setPosts] = useState(POSTS);
-  return (
-    <SocialOverview
-      headingLevel={2}
-      channels={CHANNELS}
-      now={NOW}
-      posts={posts}
-      onPostPublish={(post) => {
-        onPublish?.(post);
-        setPosts((list) => list.map((p) => (p.id === post.id ? { ...p, at: NOW } : p)));
-      }}
-      onPostDelete={(post) => {
-        onDelete?.(post);
-        setPosts((list) => list.filter((p) => p.id !== post.id));
-      }}
-      {...props}
-    />
-  );
-}
-
-const checkedDay = () => within(screen.getByRole("radiogroup", { name: "Day" })).getByRole("radio", { checked: true });
-const insights = () => screen.getByRole("heading", { name: "Post insights" }).closest("section") ?? document.body;
-
-describe("Social overview", () => {
-  it("follows the range in every card and points the charts at a channel", async () => {
-    const onRangeChange = vi.fn();
-    const { container } = mount(<Overview onRangeChange={onRangeChange} />);
-    const youtube = screen.getByRole("article", { name: "YouTube" });
-    expect(youtube.textContent).toContain("+2,000 vs previous 7 days");
-    expect(screen.getByRole("article", { name: "Instagram" }).textContent).toContain("−500 vs previous 7 days");
-    expect(screen.getByText(/^\$600(\.00)?$/)).toBeTruthy();
-
-    await choose("Date range", "Last 30 days");
-    expect(onRangeChange).toHaveBeenCalledWith("30");
-    expect(youtube.textContent).toContain("+8,000 vs previous 30 days");
-    expect(screen.getByText(/^\$3,000(\.00)?$/)).toBeTruthy();
-
-    // The card's arrow points both charts at its channel.
-    expect(screen.getByRole("heading", { name: "Subscribers" })).toBeTruthy();
-    expect(screen.getByText("Chile")).toBeTruthy();
-    await click(screen.getByRole("button", { name: "Show Instagram in the charts" }));
-    expect(screen.getByRole("combobox", { name: "Revenue channel" }).textContent).toContain("Instagram");
-    expect(screen.getByRole("combobox", { name: "Audience channel" }).textContent).toContain("Instagram");
-    expect(screen.getByRole("heading", { name: "Followers" })).toBeTruthy();
-    expect(screen.getByText("Brazil")).toBeTruthy();
-    expect(screen.queryByText("Chile")).toBeNull();
-
-    // A breakdown the channel has no rows for says so.
-    await click(screen.getByRole("tab", { name: "Age ranges" }));
-    expect(screen.getByText("No breakdown for this channel yet.")).toBeTruthy();
-    // Bars are ordered by size, largest first, and give their share to screen readers.
-    await choose("Audience channel", /YouTube/);
-    expect(screen.getByText(/58% of the audience/)).toBeTruthy();
-    await click(screen.getByRole("tab", { name: "Top locations" }));
-    const rows = screen.getAllByText(/^(Chile|Peru)$/).map((n) => n.textContent);
-    expect(rows).toEqual(["Chile", "Peru"]);
-    expect(await violations(container)).toEqual([]);
-  });
-
-  it("only asks for a new range when it is controlled, and exports the range as CSV", async () => {
-    const onRangeChange = vi.fn();
-    const onExport = vi.fn();
-    mount(<Overview range="30" onRangeChange={onRangeChange} exportable onExport={onExport} />);
-    await choose("Date range", "Last 7 days");
-    expect(onRangeChange).toHaveBeenCalledWith("7");
-    // The parent did not change it, so it stays on 30 days.
-    expect(screen.getByRole("combobox", { name: "Date range" }).textContent).toContain("Last 30 days");
-    await click(screen.getByRole("button", { name: "Download" }));
-    const [csv, range] = onExport.mock.calls[0]!;
-    expect(range).toBe("30");
-    expect(csv.split(/\r?\n/).slice(0, 3)).toEqual(["Channel,Audience,Audience change (Last 30 days),Revenue (Last 30 days)", "YouTube,120000,8000,3000", "Instagram,50000,1000,0"]);
-  });
-
-  it("walks the week with the arrow keys, and the week buttons move by seven days", async () => {
-    const { container } = mount(<Overview />);
-    expect(checkedDay().getAttribute("aria-label")).toBe("Wednesday, December 9, today, 3 posts");
-    expect(screen.getByRole("radio", { name: "Thursday, December 10, 0 posts" }).getAttribute("tabindex")).toBe("-1");
-    checkedDay().focus();
-
-    await press(checkedDay(), "ArrowRight");
-    await settle();
-    expect(checkedDay().getAttribute("aria-label")).toBe("Thursday, December 10, 0 posts");
-    expect(document.activeElement).toBe(checkedDay());
-    expect(screen.getByRole("heading", { name: "Nothing planned for Thursday" })).toBeTruthy();
-
-    await press(checkedDay(), "ArrowDown");
-    await settle();
-    expect(checkedDay().getAttribute("aria-label")).toBe("Thursday, December 17, 0 posts");
-    await press(checkedDay(), "Home");
-    await settle();
-    expect(checkedDay().getAttribute("aria-label")).toBe("Monday, December 14, 1 post");
-    expect(screen.getByRole("button", { name: "Instagram post, 9:00 AM, scheduled: Mountain hut weekend" })).toBeTruthy();
-    await press(checkedDay(), "End");
-    await settle();
-    expect(checkedDay().getAttribute("aria-label")).toBe("Sunday, December 20, 0 posts");
-    await press(checkedDay(), "ArrowUp");
-    await settle();
-    expect(checkedDay().getAttribute("aria-label")).toBe("Sunday, December 13, 0 posts");
-
-    await click(screen.getByRole("button", { name: "Previous week" }));
-    expect(checkedDay().getAttribute("aria-label")).toBe("Sunday, December 6, 0 posts");
-    await click(screen.getByRole("button", { name: "Next week" }));
-    await click(screen.getByRole("radio", { name: "Wednesday, December 9, today, 3 posts" }));
-    expect(screen.getAllByRole("button", { pressed: false }).length).toBeGreaterThan(0);
-    expect(await violations(container)).toEqual([]);
-  });
-
-  it("starts the week on Sunday when asked", () => {
-    mount(<Overview weekStartsOn={0} />);
-    const days = within(screen.getByRole("radiogroup", { name: "Day" })).getAllByRole("radio");
-    expect(days[0]!.getAttribute("aria-label")).toBe("Sunday, December 6, 0 posts");
-  });
-
-  it("shows the chosen post's insights, and publishes or deletes from its menu", async () => {
-    const onPublish = vi.fn();
-    const onDelete = vi.fn();
-    const { baseElement } = mount(<Overview onPublish={onPublish} onDelete={onDelete} />);
-    // The first post that is live is chosen at first.
-    const harbour = screen.getByRole("button", { name: "Instagram post, 10:00 AM, published: Harbour at dawn" });
-    expect(harbour.getAttribute("aria-pressed")).toBe("true");
-    expect(insights().textContent).toContain("Published Dec 9, 2026, 10:00 AM");
-    expect(within(insights()).getByText("12,400")).toBeTruthy();
-    expect(within(insights()).getByText("+210")).toBeTruthy();
-    expect(within(within(insights()).getByRole("list", { name: "Devices" })).getAllByRole("listitem")).toHaveLength(2);
-
-    await click(screen.getByRole("button", { name: "YouTube post, 10:00 AM, published: Road trip film" }));
-    expect(harbour.getAttribute("aria-pressed")).toBe("false");
-    expect(within(insights()).getByRole("heading", { name: "No insights yet" })).toBeTruthy();
-
-    await click(screen.getByRole("button", { name: "YouTube post, 6:00 PM, scheduled: Live questions tonight" }));
-    expect(insights().textContent).toContain("Scheduled for Dec 9, 2026, 6:00 PM");
-    expect(within(insights()).getByRole("heading", { name: "Not live yet" })).toBeTruthy();
-
-    // The scheduled post's menu can publish it.
-    await click(screen.getByRole("button", { name: "More for the YouTube post at 6:00 PM" }));
-    const menu = screen.getByRole("menu");
-    expect(within(menu).getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["View insights", "Publish now", "Delete post"]);
-    expect(await violations(baseElement as HTMLElement)).toEqual([]);
-    await click(within(menu).getByRole("menuitem", { name: "Publish now" }));
-    await settle();
-    expect(onPublish).toHaveBeenCalledWith(expect.objectContaining({ id: "p3" }));
-    // It went out now and stays chosen.
-    expect(screen.getByRole("button", { name: "YouTube post, 1:00 PM, published: Live questions tonight" }).getAttribute("aria-pressed")).toBe("true");
-    expect(insights().textContent).toContain("Published Dec 9, 2026, 1:00 PM");
-
-    // A published post's menu has no Publish now; Delete removes it.
-    await click(screen.getByRole("button", { name: "More for the YouTube post at 10:00 AM" }));
-    expect(screen.queryByRole("menuitem", { name: "Publish now" })).toBeNull();
-    await click(screen.getByRole("menuitem", { name: "Delete post" }));
-    await settle();
-    expect(onDelete).toHaveBeenCalledWith(expect.objectContaining({ id: "p2" }));
-    expect(screen.queryByText("Road trip film")).toBeNull();
-    expect(checkedDay().getAttribute("aria-label")).toBe("Wednesday, December 9, today, 2 posts");
-
-    // View insights picks the post.
-    await click(screen.getByRole("button", { name: "More for the Instagram post at 10:00 AM" }));
-    await click(screen.getByRole("menuitem", { name: "View insights" }));
-    await settle();
-    expect(harbour.getAttribute("aria-pressed")).toBe("true");
-  });
-
-  it("publishes a scheduled post from its insights, and hides the menu actions it was not given", async () => {
-    mount(<SocialOverview headingLevel={3} channels={CHANNELS} now={NOW} posts={POSTS} />);
-    // No onPostPublish or onPostDelete: the menu only views insights, and insights offer no Publish now.
-    await click(screen.getByRole("button", { name: "YouTube post, 6:00 PM, scheduled: Live questions tonight" }));
-    expect(within(insights()).queryByRole("button", { name: "Publish now" })).toBeNull();
-    await click(screen.getByRole("button", { name: "More for the YouTube post at 6:00 PM" }));
-    expect(screen.getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["View insights"]);
-  });
-
-  it("publishes from the insights card's empty state", async () => {
-    const onPublish = vi.fn();
-    mount(<Overview onPublish={onPublish} />);
-    await click(screen.getByRole("button", { name: "YouTube post, 6:00 PM, scheduled: Live questions tonight" }));
-    await click(within(insights()).getByRole("button", { name: "Publish now" }));
-    expect(onPublish).toHaveBeenCalledWith(expect.objectContaining({ id: "p3" }));
-  });
-
-  it("finds a post in another week with search, and Enter opens the first match", async () => {
-    const { baseElement } = mount(<Overview />);
-    await click(screen.getByRole("button", { name: "Search posts" }));
-    const dialog = screen.getByRole("dialog", { name: "Search posts" });
-    const field = within(dialog).getByRole("searchbox", { name: "Search posts" });
-    expect(dialog.textContent).toContain("Enter opens the first match");
-
-    fireEvent.change(field, { target: { value: "zzz" } });
-    expect(within(dialog).getAllByRole("status").map((s) => s.textContent)).toContain("No posts match “zzz”.");
-
-    // The channel's name matches too.
-    fireEvent.change(field, { target: { value: "youtube" } });
-    expect(within(within(dialog).getByRole("list", { name: "Matching posts" })).getAllByRole("button")).toHaveLength(2);
-    fireEvent.change(field, { target: { value: "hut" } });
-    expect(within(dialog).getByRole("button", { name: /Mountain hut weekend/ })).toBeTruthy();
-    expect(await violations(baseElement as HTMLElement)).toEqual([]);
-
-    await press(field, "Enter");
-    await settle();
-    expect(screen.queryByRole("dialog", { name: "Search posts" })).toBeNull();
-    expect(checkedDay().getAttribute("aria-label")).toBe("Monday, December 14, 1 post");
-    expect(screen.getByRole("button", { name: "Instagram post, 9:00 AM, scheduled: Mountain hut weekend" }).getAttribute("aria-pressed")).toBe("true");
-
-    // Opening again starts with an empty search; a click on a result opens it too.
-    await click(screen.getByRole("button", { name: "Search posts" }));
-    const again = within(screen.getByRole("dialog", { name: "Search posts" })).getByRole("searchbox", { name: "Search posts" }) as HTMLInputElement;
-    expect(again.value).toBe("");
-    fireEvent.change(again, { target: { value: "harbour" } });
-    await click(screen.getByRole("button", { name: /Harbour at dawn/ }));
-    await settle();
-    expect(checkedDay().getAttribute("aria-label")).toBe("Wednesday, December 9, today, 3 posts");
-  });
-});
 
 /* Social dashboard ------------------------------------------------------------------------------- */
 
@@ -516,9 +248,9 @@ describe("Social dashboard", () => {
   });
 });
 
-/* Workforce command ------------------------------------------------------------------------------ */
+/* Command hero ----------------------------------------------------------------------------------- */
 
-const GROUPS: WorkforceCommandGroup[] = [
+const GROUPS: CommandHeroGroup[] = [
   {
     id: "agents",
     label: "Agents",
@@ -540,11 +272,11 @@ const GROUPS: WorkforceCommandGroup[] = [
 const combobox = () => screen.getByRole("combobox", { name: "Ask an agent or run a task" }) as HTMLInputElement;
 const status = () => screen.getAllByRole("status").find((s) => /Workforce ready|Sending|Handed|Couldn't/.test(s.textContent ?? ""))!;
 
-describe("Workforce command", () => {
+describe("Command hero", () => {
   it("moves through the rows with the arrows, wrapping, and runs one with Enter", async () => {
     const run = deferred();
     const onRun = vi.fn(() => run.promise);
-    const { container } = mount(<WorkforceCommand headingLevel={2} groups={GROUPS} onRun={onRun} onlineCount={2} />);
+    const { container } = mount(<CommandHero headingLevel={2} groups={GROUPS} onRun={onRun} onlineCount={2} />);
     const input = combobox();
     const list = screen.getByRole("listbox", { name: "Agents and actions" });
     expect(input.getAttribute("aria-expanded")).toBe("true");
@@ -576,7 +308,7 @@ describe("Workforce command", () => {
   });
 
   it("filters by every word, says when nothing matches, and Escape clears the search", async () => {
-    const { container } = mount(<WorkforceCommand headingLevel={2} groups={GROUPS} />);
+    const { container } = mount(<CommandHero headingLevel={2} groups={GROUPS} />);
     const input = combobox();
     fireEvent.change(input, { target: { value: "report otto" } });
     expect(within(screen.getByRole("listbox")).getAllByRole("option").map((o) => o.textContent)).toEqual([expect.stringContaining("Otto · Finance")]);
@@ -606,7 +338,7 @@ describe("Workforce command", () => {
     const first = deferred();
     const second = deferred();
     const onRun = vi.fn().mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise).mockImplementationOnce(() => Promise.reject(new Error("offline")));
-    mount(<WorkforceCommand headingLevel={2} groups={GROUPS} onRun={onRun} />);
+    mount(<CommandHero headingLevel={2} groups={GROUPS} onRun={onRun} />);
     const options = screen.getAllByRole("option");
     await click(options[0]!);
     await click(options[2]!);
@@ -629,7 +361,7 @@ describe("Workforce command", () => {
 
   it("runs without a promise, and a click on a row runs it", async () => {
     const onRun = vi.fn();
-    mount(<WorkforceCommand headingLevel={2} groups={GROUPS} onRun={onRun} />);
+    mount(<CommandHero headingLevel={2} groups={GROUPS} onRun={onRun} />);
     await click(screen.getByRole("option", { name: /Triage new tickets/ }));
     expect(onRun).toHaveBeenCalledWith(GROUPS[1]!.items[0]);
     expect(status().textContent).toBe("Handed to Iris: Triage new tickets");
@@ -637,7 +369,7 @@ describe("Workforce command", () => {
   });
 
   it("jumps into the search with ⌘K or Ctrl+K and with its button, unless the shortcut is off", async () => {
-    const { unmount } = mount(<WorkforceCommand headingLevel={2} groups={GROUPS} action={<button type="button">Docs</button>} />);
+    const { unmount } = mount(<CommandHero headingLevel={2} groups={GROUPS} action={<button type="button">Docs</button>} />);
     const docs = screen.getByRole("button", { name: "Docs" });
     docs.focus();
     await press(window as unknown as Element, "k", { metaKey: true });
@@ -650,45 +382,10 @@ describe("Workforce command", () => {
     expect(document.activeElement).toBe(combobox());
     unmount();
 
-    mount(<WorkforceCommand headingLevel={2} groups={GROUPS} shortcut={false} openLabel="Search agents" />);
+    mount(<CommandHero headingLevel={2} groups={GROUPS} shortcut={false} openLabel="Search agents" />);
     const button = screen.getByRole("button", { name: "Search agents" });
     button.focus();
     await press(window as unknown as Element, "k", { metaKey: true });
     expect(document.activeElement).toBe(button);
-  });
-});
-
-/* Workforce showcase ----------------------------------------------------------------------------- */
-
-const AGENTS: WorkforceShowcaseAgent[] = [
-  { id: "iris", name: "Iris", role: "Support agent", description: "Answers questions.", lastActive: "5 minutes ago" },
-  { id: "otto", name: "Otto", role: "Finance analyst", description: "Reconciles invoices every night and flags what does not add up.", lastActive: "1 hour ago" },
-];
-
-describe("Workforce showcase", () => {
-  it("features the last agent with its actions, and hides the faded neighbour from everyone", async () => {
-    const onAgentCall = vi.fn();
-    const onAgentConfigure = vi.fn();
-    const { container } = mount(<WorkforceShowcase headingLevel={2} agents={AGENTS} onAgentCall={onAgentCall} onAgentConfigure={onAgentConfigure} action={<button type="button">Add agent</button>} />);
-    expect(screen.getByRole("heading", { level: 2, name: "Build your AI workforce" })).toBeTruthy();
-    const featured = screen.getByRole("article", { name: "Otto, Finance analyst" });
-    expect(featured.textContent).toContain("Last active 1 hour ago");
-    // The neighbour and the empty slot are decoration.
-    expect(screen.queryByRole("article", { name: "Iris, Support agent" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Call Iris" })).toBeNull();
-    await click(within(featured).getByRole("button", { name: "Call Otto" }));
-    await click(within(featured).getByRole("button", { name: "Configure Otto" }));
-    expect(onAgentCall).toHaveBeenCalledWith(AGENTS[1]);
-    expect(onAgentConfigure).toHaveBeenCalledWith(AGENTS[1]);
-    expect(screen.getByRole("button", { name: "Add agent" })).toBeTruthy();
-    expect(await violations(container)).toEqual([]);
-  });
-
-  it("features the agent it is told to, and shows only the actions it is given", () => {
-    mount(<WorkforceShowcase headingLevel={3} agents={AGENTS} featured="iris" onAgentCall={() => {}} title="Meet the team" />);
-    expect(screen.getByRole("heading", { level: 3, name: "Meet the team" })).toBeTruthy();
-    const featured = screen.getByRole("article", { name: "Iris, Support agent" });
-    expect(within(featured).getByRole("button", { name: "Call Iris" })).toBeTruthy();
-    expect(within(featured).queryByRole("button", { name: "Configure Iris" })).toBeNull();
   });
 });

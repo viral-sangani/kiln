@@ -25,14 +25,10 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
     slugs: [
       "analytics-dashboard",
       "social-dashboard",
-      "social-overview",
       "week-dashboard",
-      "workforce-command",
-      "workforce-showcase",
       "dispatch-board",
-      "sales-kpi-row",
-      "sales-today",
-      "customer-summary",
+      "kpi-row",
+      "top-customers",
       "profit-and-loss",
       "revenue-card",
       "trends-card",
@@ -43,13 +39,13 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
       "data-tests",
     ],
   },
-  { id: "sidebar", label: "Sidebar", slugs: ["app-shell", "workspace-sidebar", "resource-sidebar", "analytics-dashboard"] },
-  { id: "login", label: "Login", slugs: ["sign-in", "sign-in-steps", "passkey-login", "painted-login"] },
-  { id: "signup", label: "Signup", slugs: ["sign-up", "sign-up-card"] },
+  { id: "sidebar", label: "Sidebar", slugs: ["app-shell", "workspace-sidebar", "dual-sidebar", "analytics-dashboard"] },
+  { id: "login", label: "Sign in", slugs: ["sign-in", "passwordless-sign-in"] },
+  { id: "signup", label: "Sign up", slugs: ["sign-up", "workspace-sign-up"] },
   {
     id: "marketing",
     label: "Marketing",
-    slugs: ["hero-section", "site-header", "page-header", "cta-section", "contact-section", "faq-section", "plan-comparison", "comparison-table", "blog-grid", "changelog-feed", "site-footer"],
+    slugs: ["hero-section", "command-hero", "site-header", "page-header", "contact-section", "faq-section", "plan-comparison", "comparison-table", "blog-grid", "changelog-feed", "site-footer"],
   },
   {
     id: "records",
@@ -57,7 +53,7 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
     slugs: ["records-table", "task-table", "company-record", "contact-record", "designer-profile", "approval-with-history"],
   },
   { id: "calendars", label: "Calendars", slugs: ["planner-calendar", "appointment-calendar"] },
-  { id: "app", label: "App screens", slugs: ["chat-panel", "appearance-settings", "empty-scenes", "not-found", "parts"] },
+  { id: "app", label: "App screens", slugs: ["chat-panel", "appearance-settings", "empty-scenes", "not-found"] },
   { id: "all", label: "All", slugs: [] },
 ];
 

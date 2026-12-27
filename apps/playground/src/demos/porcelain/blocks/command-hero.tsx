@@ -1,11 +1,11 @@
 import {
-  WorkforceCommand,
-  type WorkforceCommandGroup,
-  type WorkforceCommandItem,
+  CommandHero,
+  type CommandHeroGroup,
+  type CommandHeroItem,
 } from "@kiln/ui/porcelain/blocks";
 import { ChartNoAxesColumn, FileText, Inbox, LifeBuoy, MessagesSquare, Scale } from "lucide-react";
 
-const WC_GROUPS: WorkforceCommandGroup[] = [
+const WC_GROUPS: CommandHeroGroup[] = [
   {
     id: "agents",
     label: "Agents",
@@ -27,11 +27,11 @@ const WC_GROUPS: WorkforceCommandGroup[] = [
 ];
 
 /** Stands in for your agent API: the hand-off takes a moment. */
-const wcHandOff = (_item: WorkforceCommandItem) => new Promise((resolve) => setTimeout(resolve, 1200));
+const wcHandOff = (_item: CommandHeroItem) => new Promise((resolve) => setTimeout(resolve, 1200));
 
-export default function WorkforceCommandDemo() {
+export default function CommandHeroDemo() {
   return (
-    <WorkforceCommand
+    <CommandHero
       headingLevel={3}
       groups={WC_GROUPS}
       onRun={wcHandOff}

@@ -1,6 +1,6 @@
 "use client";
 
-import { SignInSteps, type SignInStepsDetail, type SignInStepsProvider } from "@kiln/ui/porcelain/blocks";
+import { PasswordlessSignIn, type PasswordlessSignInDetail, type PasswordlessSignInProvider } from "@kiln/ui/porcelain/blocks";
 import { Anchor, Building2 } from "lucide-react";
 
 // Stands in for a network call in these examples. A signal lets a cancelled passkey prompt stop waiting.
@@ -32,18 +32,18 @@ function HarborBrand() {
 
 const SSO_PROVIDER = { id: "sso", name: "SSO", icon: <Building2 size={16} strokeWidth={1.75} /> };
 
-// ─── Sign in steps ──────────────────────────────────────────────────────────────────────────────
-const SIGN_IN_PROVIDERS: SignInStepsProvider[] = [SSO_PROVIDER];
+// ─── Passwordless sign in ──────────────────────────────────────────────────────────────────────────────
+const SIGN_IN_PROVIDERS: PasswordlessSignInProvider[] = [SSO_PROVIDER];
 
-const SIGN_IN_DETAILS: SignInStepsDetail[] = [
+const SIGN_IN_DETAILS: PasswordlessSignInDetail[] = [
   { label: "Workspace", value: "Harbor Studio" },
   { label: "Role", value: "Editor" },
 ];
 
-export default function SignInStepsDemo() {
+export default function PasswordlessSignInDemo() {
   return (
     <div className="grid w-full place-items-center">
-      <SignInSteps
+      <PasswordlessSignIn
         brand={<HarborBrand />}
         title="Sign in to Harbor"
         description="Enter your work email and we'll send you a code."

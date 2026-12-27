@@ -409,7 +409,7 @@ function themeMarkdown(theme, categories, items, tokens) {
     out.push(fence("tsx", `${wrapperImport(theme)}\n\n<${theme.wrapper}>\n  <App />\n</${theme.wrapper}>`), "");
   }
   out.push(
-    fence("tsx", `import { Button } from "${theme.imports.components}";\nimport { Panel } from "${theme.imports.blocks}";\nimport { springs, useReduceMotion } from "@kiln/ui";`),
+    fence("tsx", `import { Button } from "${theme.imports.components}";\nimport { AppShell } from "${theme.imports.blocks}";\nimport { springs, useReduceMotion } from "@kiln/ui";`),
     "",
   );
   out.push(`Modes: ${theme.modes.join(", ")}. Dark mode: put the \`dark\` class on \`<html>\` (or any ancestor).`, "");

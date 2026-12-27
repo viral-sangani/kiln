@@ -18,29 +18,22 @@ export default [
     span: "full",
   },
   {
-    slug: "sales-kpi-row",
-    name: "Sales KPI row",
+    slug: "kpi-row",
+    name: "KPI row",
     origin: "original",
-    summary: "Four headline numbers, each with a trend line and its change against the last period. Four, two or one across by the row's width.",
+    summary: "A row of headline numbers, each with a trend line and its change against the last period. Four, two or one across by the row's width.",
     keywords: ["KPIs", "metrics", "stat cards", "dashboard header", "sales numbers", "trends", "revenue"],
     span: "full",
   },
   {
-    slug: "customer-summary",
-    name: "Customer summary",
+    slug: "top-customers",
+    name: "Top customers",
     origin: "original",
     summary: "Customers, repeat rate and average order over the top customers ranked by spend.",
     keywords: ["customers", "top customers", "repeat rate", "average order value", "ecommerce analytics", "ranking"],
     span: "normal",
   },
-  {
-    slug: "sales-today",
-    name: "Sales today",
-    origin: "original",
-    summary: "Today's running total and change so far, over hourly sales drawn inside yesterday's.",
-    keywords: ["today's sales", "hourly chart", "intraday", "compare to yesterday", "live sales", "revenue"],
-    span: "normal",
-  },
+
   {
     slug: "profit-and-loss",
     name: "Profit and loss",
@@ -81,14 +74,7 @@ export default [
     keywords: ["data quality", "dbt tests", "failing tests", "data pipeline", "warehouse checks", "data observability"],
     span: "normal",
   },
-  {
-    slug: "parts",
-    name: "Block parts",
-    origin: "original",
-    summary: "The pieces every block is built from, for making your own: Panel (a titled card), Delta (a signed change) and Sparkline (a small trend line).",
-    keywords: ["card", "panel", "section card", "delta", "trend", "sparkline", "KPI tile", "dashboard card"],
-    span: "normal",
-  },
+
   {
     slug: "chat-panel",
     name: "Chat panel",
@@ -106,11 +92,11 @@ export default [
     span: "full",
   },
   {
-    slug: "sign-up",
-    name: "Sign up",
+    slug: "workspace-sign-up",
+    name: "Workspace sign up",
     origin: "ported",
     summary: "A three-step sign-up: the account, the workspace and its URL, then a plan and teammate invites, with a progress rail and a summary.",
-    keywords: ["register", "registration", "onboarding", "create account", "signup wizard", "multi-step form", "stepper"],
+    keywords: ["register", "team signup", "onboarding", "create workspace", "signup wizard", "multi-step form", "stepper", "invite teammates"],
     span: "full",
   },
   {
@@ -146,8 +132,8 @@ export default [
     span: "full",
   },
   {
-    slug: "resource-sidebar",
-    name: "Resource sidebar",
+    slug: "dual-sidebar",
+    name: "Dual sidebar",
     origin: "ported",
     summary: "An icon rail of spaces beside a resizable panel of pages, a More menu and collections, which hides with [ and floats over the page on a narrow screen.",
     keywords: ["sidebar", "dual sidebar", "icon rail", "navigation rail", "collections sidebar", "library sidebar", "resizable sidebar", "side panel"],
@@ -233,14 +219,7 @@ export default [
     keywords: ["booking calendar", "salon scheduler", "staff schedule", "appointments", "reservation calendar", "calendly", "waitlist", "resource calendar"],
     span: "full",
   },
-  {
-    slug: "social-overview",
-    name: "Social overview",
-    origin: "ported",
-    summary: "A social media page with a card per channel, revenue over time, the audience breakdown, a week of scheduled posts and each post's insights.",
-    keywords: ["social media dashboard", "creator analytics", "content calendar", "post scheduler", "audience insights", "followers", "channel stats", "marketing dashboard"],
-    span: "full",
-  },
+
   {
     slug: "social-dashboard",
     name: "Social dashboard",
@@ -249,20 +228,13 @@ export default [
     keywords: ["analytics dashboard", "social analytics", "engagement chart", "heatmap", "world map", "audience demographics", "KPI dashboard", "admin overview"],
     span: "full",
   },
+
   {
-    slug: "workforce-showcase",
-    name: "Workforce showcase",
-    origin: "ported",
-    summary: "A landing section that introduces AI agents with a featured agent card between a faded neighbour and an empty slot, over a heading and a call to action.",
-    keywords: ["AI agents", "agent cards", "team section", "hero section", "AI workforce", "feature section", "landing page"],
-    span: "full",
-  },
-  {
-    slug: "workforce-command",
-    name: "Workforce command",
+    slug: "command-hero",
+    name: "Command hero",
     origin: "ported",
     summary: "A landing section with a command palette in the page that searches AI agents and tasks, runs one with Enter and reports the hand-off.",
-    keywords: ["command menu", "cmdk", "spotlight search", "AI agents", "inline command palette", "launcher", "hero section"],
+    keywords: ["command menu", "cmdk", "spotlight search", "AI agents", "inline command palette", "launcher", "hero section", "landing page"],
     span: "full",
   },
   {
@@ -297,14 +269,7 @@ export default [
     keywords: ["page title", "app header", "project header", "toolbar", "sticky page header", "section tabs", "breadcrumb header", "overflow menu"],
     span: "full",
   },
-  {
-    slug: "cta-section",
-    name: "CTA section",
-    origin: "ported",
-    summary: "A call to action as a centered closing card, a split layout beside a setup visual, or a dismissible banner.",
-    keywords: ["call to action", "CTA", "conversion section", "signup prompt", "announcement banner", "closing section", "dismissible banner"],
-    span: "full",
-  },
+
   {
     slug: "contact-section",
     name: "Contact section",
@@ -354,37 +319,23 @@ export default [
     span: "wide",
   },
   {
-    slug: "sign-in-steps",
-    name: "Sign in steps",
+    slug: "passwordless-sign-in",
+    name: "Passwordless sign in",
     origin: "ported",
-    summary: "A passwordless sign-in card that asks for an email, then a one-time code, then welcomes the person back, with passkey and SSO shortcuts.",
-    keywords: ["login", "magic code", "otp", "passwordless", "email code", "two-step sign in", "verify email", "auth"],
+    summary: "Sign in without a password: an email, then a one-time code, or a passkey or SSO straight away, then a welcome back.",
+    keywords: ["login", "magic code", "otp", "passwordless", "passkey", "webauthn", "face id", "email code", "verify email", "auth"],
     span: "wide",
   },
+
   {
-    slug: "passkey-login",
-    name: "Passkey login",
-    origin: "ported",
-    summary: "A centred login page that leads with a passkey, falls back to an emailed code or SSO, and switches between sign in and sign up.",
-    keywords: ["webauthn", "face id", "touch id", "passwordless", "login page", "biometric", "auth", "sign up"],
-    span: "full",
-  },
-  {
-    slug: "sign-up-card",
-    name: "Sign up card",
+    slug: "sign-up",
+    name: "Sign up",
     origin: "ported",
     summary: "A one-card registration form with name, email and password checks, a terms box and a welcome state once the account exists.",
     keywords: ["register", "create account", "signup form", "registration", "onboarding", "password strength", "auth"],
     span: "wide",
   },
-  {
-    slug: "painted-login",
-    name: "Painted login",
-    origin: "ported",
-    summary: "An editorial login card over a generated painting, with a large serif headline, two quiet fields and an arrow that appears once both are filled.",
-    keywords: ["login page", "sign in", "editorial", "artistic", "split login", "hero login", "auth"],
-    span: "full",
-  },
+
   {
     slug: "empty-scenes",
     name: "Empty scenes",

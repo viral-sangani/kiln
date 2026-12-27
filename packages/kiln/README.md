@@ -41,7 +41,7 @@ Kiln needs React 19 and `react-dom` 19, Motion 14 (`motion`), and Tailwind CSS 4
 
 ```tsx
 import { Button, Combobox } from "@kiln/ui/porcelain";   // components, tree-shaken
-import { AppShell, Panel } from "@kiln/ui/porcelain/blocks";   // page sections
+import { AppShell } from "@kiln/ui/porcelain/blocks";          // page sections
 import { springs, useReduceMotion } from "@kiln/ui";           // shared motion helpers
 ```
 
