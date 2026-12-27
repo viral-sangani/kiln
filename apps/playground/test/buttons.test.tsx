@@ -8,6 +8,10 @@ import { describe, expect, it, vi } from "vitest";
 import { Archive, Bell, Copy, Link, Trash2, X } from "lucide-react";
 import {
   ActionButton,
+  BellButton,
+  SplitButton,
+  type BellButtonHandle,
+  type SplitButtonHandle,
   AddToCart,
   ClapButton,
   CopyButton,
@@ -387,6 +391,8 @@ describe("Every action hands a caller's ref its element", () => {
     ["ResendButton", (ref) => <ResendButton ref={ref} />],
     ["AddToCart", (ref) => <AddToCart ref={ref} />],
     ["ShareButton", (ref) => <ShareButton ref={ref} />],
+    ["BellButton", (ref) => <BellButton ref={ref} count={3} />],
+    ["SplitButton", (ref) => <SplitButton ref={ref} actions={[{ id: "pdf", label: "Save as PDF" }]}>Print recipe</SplitButton>],
     ["OverflowActions", (ref) => <OverflowActions ref={ref} primaryActions={[{ id: "a", label: "Edit" }]} overflowActions={[{ id: "b", label: "Print" }]} />],
   ];
   it.each(cases)("%s", (_, ui) => {
@@ -394,6 +400,32 @@ describe("Every action hands a caller's ref its element", () => {
     const { container } = still(ui(ref as RefObject<never>));
     expect(ref.current).toBeInstanceOf(HTMLElement);
     expect(container.contains(ref.current)).toBe(true);
+  });
+});
+
+describe("Bell and split buttons", () => {
+  it("Bell button: actionsRef drives it, labels name the badge, and a caller can cancel the press", async () => {
+    const actions = createRef<BellButtonHandle>();
+    const onClear = vi.fn();
+    still(<BellButton actionsRef={actions} count={4} labels={{ unread: "{count} neue" }} onClick={(e) => e.preventDefault()} onClear={onClear} data-testid="bell" />);
+    const bell = screen.getByRole("button", { name: "Notifications, 4 neue" });
+    expect(bell.getAttribute("data-testid")).toBe("bell");
+    expect(typeof actions.current?.ring).toBe("function");
+    fireEvent.click(bell);
+    expect(onClear).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Notifications, 4 neue" })).toBeTruthy();
+  });
+
+  it("Split button: actionsRef opens the menu, and native props reach the wrapper", async () => {
+    const actions = createRef<SplitButtonHandle>();
+    still(
+      <SplitButton actionsRef={actions} id="print" actions={[{ id: "pdf", label: "Save as PDF" }]}>
+        Print recipe
+      </SplitButton>,
+    );
+    expect(document.getElementById("print")?.contains(screen.getByRole("button", { name: "Print recipe" }))).toBe(true);
+    act(() => actions.current?.open());
+    expect(await screen.findByRole("menuitem", { name: "Save as PDF" })).toBeTruthy();
   });
 });
 

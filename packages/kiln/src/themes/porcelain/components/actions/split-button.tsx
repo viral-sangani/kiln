@@ -6,11 +6,12 @@
  */
 "use client";
 
-import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 
 /** One row in the menu behind the chevron. */
 export interface SplitButtonAction {
@@ -39,7 +40,8 @@ export interface SplitButtonHandle {
 export type SplitButtonVariant = "primary" | "secondary";
 export type SplitButtonSize = "sm" | "md" | "lg";
 
-export interface SplitButtonProps {
+/** Native props (`ref`, `id`, `data-*`, handlers) go to the wrapper around both buttons; `onClick` is the main action. */
+export interface SplitButtonProps extends Omit<ComponentProps<"div">, "children" | "onClick" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd"> {
   /** The main action's label. */
   children: ReactNode;
   /** An icon before the label: 16 px at sm, 20 px from md. */
@@ -50,12 +52,17 @@ export interface SplitButtonProps {
   actions: SplitButtonAction[];
   /** Called with the id of the row that was picked, after its own onSelect. */
   onAction?: (id: string) => void;
+  /** Primary fills with the contrast colour; Secondary is a raised white pill. */
   variant?: SplitButtonVariant;
   /** 32, 36 or 40 px tall. */
   size?: SplitButtonSize;
+  /** Dims both buttons and ignores presses. */
   disabled?: boolean;
+  /** Whether the menu is open (controlled). */
   open?: boolean;
+  /** Whether the menu starts open (uncontrolled). */
   defaultOpen?: boolean;
+  /** Called when the menu opens or closes. */
   onOpenChange?: (open: boolean) => void;
   /** Which edge of the button the menu lines up with. */
   align?: "start" | "end";
@@ -67,7 +74,8 @@ export interface SplitButtonProps {
   menuLabel?: string;
   /** Menu width in px. */
   menuWidth?: number;
-  ref?: Ref<SplitButtonHandle>;
+  /** Drives the menu from code: `open()`, `close()` and `highlight(id)`. */
+  actionsRef?: Ref<SplitButtonHandle>;
   className?: string;
 }
 
@@ -127,8 +135,10 @@ export function SplitButton({
   flip = true,
   menuLabel = "More options",
   menuWidth = 248,
+  actionsRef,
   ref,
   className = "",
+  ...rest
 }: SplitButtonProps) {
   const uid = useId();
   const chevronId = `${uid}-chevron`;
@@ -146,6 +156,7 @@ export function SplitButton({
   const [placed, setPlaced] = useState(side);
 
   const root = useRef<HTMLDivElement>(null);
+  const rootRef = useMergedRefs(root, ref);
   const chevron = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   // Whether opening should move focus into the menu (a click or a key), or leave it where it is (code).
@@ -187,7 +198,7 @@ export function SplitButton({
     onAction?.(action.id);
   };
 
-  useImperativeHandle(ref, () => ({
+  useImperativeHandle(actionsRef, () => ({
     open: () => show("none", false),
     close: () => setOpen(false),
     highlight: (id) => setActive(id === null ? -1 : actions.findIndex((a) => a.id === id)),
@@ -304,7 +315,7 @@ export function SplitButton({
   const origin = `${align === "end" ? "right" : "left"} ${up ? "bottom" : "top"}`;
 
   return (
-    <div ref={root} className={`relative inline-flex shrink-0 ${className}`}>
+    <div {...rest} ref={rootRef} className={`relative inline-flex shrink-0 ${className}`}>
       <motion.div
         // whileTap would add tabindex="0" here; -1 keeps Tab on the two buttons only.
         tabIndex={-1}

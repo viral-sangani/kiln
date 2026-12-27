@@ -58,6 +58,8 @@ export interface ConfirmButtonProps extends Omit<ComponentProps<"div">, "childre
   countdown?: number;
   /** Text before the seconds in countdown mode, e.g. "Deleting in". The pending label and "in" by default. */
   countdownLabel?: string;
+  /** Replaces the words it announces itself, e.g. `{ cancelled: "Abgebrochen" }`. `{action}`, `{seconds}`, `{done}` and `{undo}` are filled in. */
+  labels?: Partial<ConfirmButtonLabels>;
   /** Runs on confirm, e.g. () => deleteProject(id). Return a promise to show the pending face; a rejection shows the error. */
   onConfirm?: () => unknown;
   /** Adds Undo to the result, e.g. () => restore(id). A promise shows a pending face while it runs. */
@@ -81,6 +83,27 @@ export interface ConfirmButtonProps extends Omit<ComponentProps<"div">, "childre
   /** Ignores presses at rest. */
   disabled?: boolean;
 }
+
+
+/** The words a ConfirmButton announces itself, beyond its own button labels. */
+const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
+export const confirmButtonLabels = {
+  /** After Undo ran. */
+  undone: "Undone",
+  /** After the question was backed out of. */
+  cancelled: "Cancelled",
+  /** After it finished, when Undo is offered. */
+  undoAvailable: "{done}. {undo} is available.",
+  /** When a hold was let go early; `{action}` is the confirm label in lower case. */
+  keepHolding: "Keep holding to {action}",
+  /** When the countdown starts; `{action}` is `countdownLabel`, or the pending label and "in". */
+  countdown: "{action} {seconds} seconds",
+  /** Joins the pending label and the seconds when there is no `countdownLabel`. */
+  pendingIn: "{pending} in",
+};
+
+export type ConfirmButtonLabels = typeof confirmButtonLabels;
 
 /** A press this soon after the question appears is the tail of the press that opened it, not an answer. */
 const ARM_MS = 280;
@@ -222,6 +245,7 @@ export function ConfirmButton({
   holdDuration = 1000,
   countdown = 3,
   countdownLabel,
+  labels,
   onConfirm,
   onUndo,
   onCancel,
@@ -241,6 +265,7 @@ export function ConfirmButton({
   ...rest
 }: ConfirmButtonProps) {
   const reduce = useReduceMotion();
+  const words = { ...confirmButtonLabels, ...labels };
   const uid = useId();
   const promptId = `${uid}-prompt`;
   const holdHintId = `${uid}-hold`;
@@ -323,11 +348,11 @@ export function ConfirmButton({
       }
       if (kind === "undo") {
         go("idle");
-        setAnnouncement("Undone");
+        setAnnouncement(words.undone);
         return;
       }
       go("done");
-      setAnnouncement(onUndo ? `${doneLabel}. ${undoLabel} is available.` : doneLabel);
+      setAnnouncement(onUndo ? fill(words.undoAvailable, { done: doneLabel, undo: undoLabel }) : doneLabel);
     },
     [doneLabel, errorLabel, go, onConfirm, onUndo, pendingLabel, undoLabel, undoingLabel],
   );
@@ -335,7 +360,7 @@ export function ConfirmButton({
   const cancel = useCallback(() => {
     onCancel?.();
     toIdle();
-    setAnnouncement("Cancelled");
+    setAnnouncement(words.cancelled);
   }, [onCancel, toIdle]);
   const expire = useRef(() => {});
   useLayoutEffect(() => {
@@ -430,7 +455,7 @@ export function ConfirmButton({
     reduced: reduce,
     onComplete: () => void perform("confirm"),
     onHoldChange: (holding) => {
-      if (!holding && hold.progress.get() < 1) setAnnouncement(`Keep holding to ${confirmLabel.toLowerCase()}`);
+      if (!holding && hold.progress.get() < 1) setAnnouncement(fill(words.keepHolding, { action: confirmLabel.toLowerCase() }));
     },
   });
   const fillClip = useTransform(hold.progress, (value) => `inset(0 ${(1 - value) * 100}% 0 0 round 999px)`);
@@ -443,7 +468,7 @@ export function ConfirmButton({
     if (confirmMode === "countdown") {
       keepFocus();
       setCounting(true);
-      setAnnouncement(`${countdownLabel ?? `${pendingLabel} in`} ${countdown} seconds`);
+      setAnnouncement(fill(words.countdown, { action: countdownLabel ?? fill(words.pendingIn, { pending: pendingLabel }), seconds: countdown }));
       return;
     }
     void perform("confirm");
@@ -472,7 +497,7 @@ export function ConfirmButton({
   }, [faceKey]);
 
   const shownPrompt = prompt ?? `${label}?`;
-  const shownCountdown = countdownLabel ?? `${pendingLabel} in`;
+  const shownCountdown = countdownLabel ?? fill(words.pendingIn, { pending: pendingLabel });
   const cancelFirst = tone === "danger";
   const answerBase = `${pill} ${compact ? "w-7" : "px-3"} overflow-clip ${t.answer}`;
 
