@@ -108,10 +108,10 @@ function Block({ block, young, tail }: { block: ChatTextBlock; young: number[]; 
       return (
         <List
           start={block.ordered && block.start !== 1 ? block.start : undefined}
-          className={`${gap} flex flex-col gap-1 pl-5 ${block.ordered ? "list-decimal marker:text-ink-muted" : "list-disc marker:text-ink-faint"}`}
+          className={`${gap} flex flex-col gap-1 ps-5 ${block.ordered ? "list-decimal marker:text-ink-muted" : "list-disc marker:text-ink-faint"}`}
         >
           {block.items.map((item, i) => (
-            <li key={item[0]?.[0]?.start ?? `item-${i}`} className="pl-1">
+            <li key={item[0]?.[0]?.start ?? `item-${i}`} className="ps-1">
               <Lines lines={item} young={young} tail={i === block.items.length - 1 ? tail : undefined} />
             </li>
           ))}
@@ -182,7 +182,7 @@ export function StreamingResponse({
   const caret = streaming ? (
     <span
       aria-hidden
-      className="ml-0.5 inline-block h-[1.15em] w-0.5 translate-y-[0.2em] rounded-full bg-ai"
+      className="ms-0.5 inline-block h-[1.15em] w-0.5 translate-y-[0.2em] rounded-full bg-ai"
       style={reduce ? undefined : { animation: "kiln-stream-caret 1s steps(1, end) infinite" }}
     />
   ) : null;

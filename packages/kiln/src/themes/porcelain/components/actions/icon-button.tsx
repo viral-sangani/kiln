@@ -38,10 +38,10 @@ const spring = springs.glide;
 const POSITIONED = /(?:^|\s)(?:absolute|fixed|sticky)(?=\s|$)/;
 
 const SIZES: Record<IconButtonSize, { box: string; round: string; dot: string }> = {
-  xs: { box: "size-7 [&_svg]:size-4", round: "rounded-control-xs", dot: "right-0.5 top-0.5 size-[7px]" },
-  sm: { box: "size-8 [&_svg]:size-5", round: "rounded-control-sm", dot: "right-0.5 top-0.5 size-2" },
-  md: { box: "size-9 [&_svg]:size-5", round: "rounded-control", dot: "right-[3px] top-[3px] size-2" },
-  lg: { box: "size-10 [&_svg]:size-5", round: "rounded-control", dot: "right-[3px] top-[3px] size-2.5" },
+  xs: { box: "size-7 [&_svg]:size-4", round: "rounded-control-xs", dot: "end-0.5 top-0.5 size-[7px]" },
+  sm: { box: "size-8 [&_svg]:size-5", round: "rounded-control-sm", dot: "end-0.5 top-0.5 size-2" },
+  md: { box: "size-9 [&_svg]:size-5", round: "rounded-control", dot: "end-[3px] top-[3px] size-2" },
+  lg: { box: "size-10 [&_svg]:size-5", round: "rounded-control", dot: "end-[3px] top-[3px] size-2.5" },
 };
 
 // Hover and press tint a ::before layer under the glyph, so each fill keeps its colour.

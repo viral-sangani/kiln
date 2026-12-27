@@ -179,7 +179,7 @@ export function SendButton({
             )}
           </AnimatePresence>
         </span>
-        <MicroActionsRoll text={idle ? label : phase === "busy" ? sendingLabel : sentLabel} reduce={reduce} speak />
+        <MicroActionsRoll text={idle ? label : phase === "busy" ? sendingLabel : sentLabel} reserve={[label, sendingLabel, sentLabel]} reduce={reduce} speak />
       </motion.button>
       <span className="sr-only" role="status" aria-live="polite">
         {said}

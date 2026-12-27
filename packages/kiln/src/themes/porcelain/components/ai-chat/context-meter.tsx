@@ -40,8 +40,10 @@ export interface ContextMeterProps extends Omit<ComponentProps<"button">, "child
   warnAt?: number;
   /** Share of the window (0 to 1) where it turns critical, e.g. 0.95. */
   dangerAt?: number;
-  /** Formats a token count. Default: compact, e.g. "42.1k". */
+  /** Formats a token count. Default: compact in `locale`, e.g. "42.1k". */
   formatTokens?: (tokens: number) => string;
+  /** The locale token counts are written in, e.g. "de-DE". Default "en-US", so a page built on a server matches. */
+  locale?: string;
   /** Which side the breakdown prefers; it flips when there is no room. */
   placement?: "top" | "bottom";
   /** The breakdown's heading and the start of the meter's name, e.g. "Context". */
@@ -60,8 +62,7 @@ export interface ContextMeterProps extends Omit<ComponentProps<"button">, "child
   freeLabel?: string;
 }
 
-const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
-const defaultFormat = (tokens: number) => compact.format(tokens).toLowerCase();
+const compactIn = (locale: string) => (tokens: number) => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(tokens).toLowerCase();
 
 // Kiln's data colours in their fixed order; a sixth segment onward reuses the last.
 const SHADES = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-3)", "var(--kiln-viz-4)", "var(--kiln-viz-5)"];
@@ -83,7 +84,8 @@ export function ContextMeter({
   variant = "ring",
   warnAt = 0.8,
   dangerAt = 0.95,
-  formatTokens = defaultFormat,
+  locale = "en-US",
+  formatTokens = compactIn(locale),
   placement = "top",
   title = "Context window",
   onCompact,
@@ -151,7 +153,7 @@ export function ContextMeter({
         ref={merged}
         aria-label={name}
         data-level={level}
-        className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-panel pl-2 pr-2.5 text-caption font-medium leading-4 shadow-control transition-colors hover:bg-inset ${LEVEL_TONE[level]} ${ring}`}
+        className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-panel ps-2 pe-2.5 text-caption font-medium leading-4 shadow-control transition-colors hover:bg-inset ${LEVEL_TONE[level]} ${ring}`}
       >
         {variant === "ring" ? (
           <svg aria-hidden width={16} height={16} viewBox="0 0 16 16" className="shrink-0 -rotate-90">
@@ -160,12 +162,12 @@ export function ContextMeter({
           </svg>
         ) : (
           <span aria-hidden className="relative h-1.5 w-12 shrink-0 overflow-hidden rounded-full bg-rail">
-            <motion.span className="absolute inset-y-0 left-0 rounded-full bg-current" style={{ width: barWidth }} />
+            <motion.span className="absolute inset-y-0 start-0 rounded-full bg-current" style={{ width: barWidth }} />
           </span>
         )}
         {level !== "normal" && <TriangleAlert aria-hidden size={14} strokeWidth={1.75} className="shrink-0" />}
         {/* A fixed width, so 9% and 100% take the same room. */}
-        <span aria-hidden className="w-[4ch] text-right tabular-nums">
+        <span aria-hidden className="w-[4ch] text-end tabular-nums">
           {percent}%
         </span>
       </button>
@@ -175,7 +177,7 @@ export function ContextMeter({
         </Button>
       )}
 
-      <AgentPreview preview={preview} reduce={reduce} className="w-[288px] max-w-[calc(100vw-16px)] rounded-menu bg-float p-3.5 text-left shadow-floating">
+      <AgentPreview preview={preview} reduce={reduce} className="w-[288px] max-w-[calc(100vw-16px)] rounded-menu bg-float p-3.5 text-start shadow-floating">
         <span className="flex items-baseline justify-between gap-3">
           <span className="text-label font-medium leading-5 text-ink">{title}</span>
           <span className={`text-label font-medium leading-5 tabular-nums ${LEVEL_TONE[level]}`}>{percent}%</span>
@@ -202,14 +204,14 @@ export function ContextMeter({
               <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ backgroundColor: shade(i) }} />
               <span className="min-w-0 flex-1 truncate text-ink">{s.label}</span>
               <span className="tabular-nums text-ink-muted">{formatTokens(Math.max(0, s.tokens))}</span>
-              <span className="w-[4ch] text-right tabular-nums text-ink-muted">{limit > 0 ? Math.round((Math.max(0, s.tokens) / limit) * 100) : 0}%</span>
+              <span className="w-[4ch] text-end tabular-nums text-ink-muted">{limit > 0 ? Math.round((Math.max(0, s.tokens) / limit) * 100) : 0}%</span>
             </span>
           ))}
           <span className="flex items-center gap-2 text-ink-muted">
             <span aria-hidden className="size-2 shrink-0 rounded-full shadow-[inset_0_0_0_1px_var(--kiln-rail-strong)]" />
             <span className="min-w-0 flex-1 truncate">{freeLabel}</span>
             <span className="tabular-nums">{formatTokens(Math.max(0, limit - used))}</span>
-            <span className="w-[4ch] text-right tabular-nums">{100 - percent}%</span>
+            <span className="w-[4ch] text-end tabular-nums">{100 - percent}%</span>
           </span>
         </span>
         {level !== "normal" && (

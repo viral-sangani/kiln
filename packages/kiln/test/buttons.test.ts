@@ -43,6 +43,11 @@ describe("holdSeconds", () => {
     expect(holdSeconds(2000)).toBe("2 seconds");
     expect(holdSeconds(1640)).toBe("1.6 seconds");
   });
+
+  it("writes the number in the caller's locale, with the caller's words", () => {
+    expect(holdSeconds(1200, "de-DE", "Sekunde", "Sekunden")).toBe("1,2 Sekunden");
+    expect(holdSeconds(1000, "de-DE", "Sekunde", "Sekunden")).toBe("1 Sekunde");
+  });
 });
 
 describe("isThenable", () => {

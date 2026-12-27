@@ -75,9 +75,9 @@ const spring = springs.glide;
 const snappy = springs.snap;
 
 const SIZES: Record<SplitButtonSize, { h: string; main: string; chevron: string; divider: string }> = {
-  sm: { h: "h-8", main: "gap-1.5 pl-3 pr-2.5 text-label leading-[18px]", chevron: "w-8", divider: "my-2" },
-  md: { h: "h-9", main: "gap-2 pl-3.5 pr-3 text-body leading-5", chevron: "w-9", divider: "my-2" },
-  lg: { h: "h-10", main: "gap-2 pl-4 pr-3.5 text-body-lg leading-5", chevron: "w-10", divider: "my-2.5" },
+  sm: { h: "h-8", main: "gap-1.5 ps-3 pe-2.5 text-label leading-[18px]", chevron: "w-8", divider: "my-2" },
+  md: { h: "h-9", main: "gap-2 ps-3.5 pe-3 text-body leading-5", chevron: "w-9", divider: "my-2" },
+  lg: { h: "h-10", main: "gap-2 ps-4 pe-3.5 text-body-lg leading-5", chevron: "w-10", divider: "my-2.5" },
 };
 
 // One fill and shadow for the whole pill; each half tints its own ::before layer on hover and press.
@@ -312,7 +312,7 @@ export function SplitButton({
         transition={spring}
         className={`inline-flex items-stretch rounded-full ${s.h} ${v.pill} ${disabled ? "opacity-[0.45]" : ""}`}
       >
-        <button type="button" disabled={disabled} onClick={onClick} onKeyDown={onMainKey} className={`${half} ${v.half} rounded-l-full ${s.main}`}>
+        <button type="button" disabled={disabled} onClick={onClick} onKeyDown={onMainKey} className={`${half} ${v.half} rounded-s-full ${s.main}`}>
           {icon && <span className="flex shrink-0">{icon}</span>}
           <span>{children}</span>
         </button>
@@ -328,7 +328,7 @@ export function SplitButton({
           aria-controls={open ? menuId : undefined}
           onClick={(e) => (open ? close(false) : show(e.detail === 0 ? "first" : "none"))}
           onKeyDown={onChevronKey}
-          className={`${half} ${v.half} rounded-r-full ${s.chevron} ${open ? "before:opacity-[0.08]" : ""}`}
+          className={`${half} ${v.half} rounded-e-full ${s.chevron} ${open ? "before:opacity-[0.08]" : ""}`}
         >
           <motion.span aria-hidden initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring} className="flex">
             <ChevronDown size={16} strokeWidth={1.75} />
@@ -356,7 +356,7 @@ export function SplitButton({
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: up ? 4 : -4, transition: { duration: 0.12 } }}
             transition={{ ...snappy, opacity: { duration: 0.12 } }}
             style={{ width: menuWidth, transformOrigin: origin }}
-            className={`absolute z-50 flex max-h-[320px] flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-menu bg-panel p-1.5 text-left shadow-floating outline-none dark:bg-float ${
+            className={`absolute z-50 flex max-h-[320px] flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-menu bg-panel p-1.5 text-start shadow-floating outline-none dark:bg-float ${
               up ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]"
             } ${align === "end" ? "right-0" : "left-0"}`}
           >
@@ -385,7 +385,7 @@ export function SplitButton({
                       <span className={`truncate text-body leading-5 ${a.destructive ? "text-critical-ink" : "text-ink"}`}>{a.label}</span>
                       {a.description && <span className="truncate text-label leading-[18px] text-ink-muted">{a.description}</span>}
                     </span>
-                    {a.shortcut && <span className="shrink-0 pl-2 text-caption leading-4 tracking-[0.04em] text-ink-faint">{a.shortcut}</span>}
+                    {a.shortcut && <span className="shrink-0 ps-2 text-caption leading-4 tracking-[0.04em] text-ink-faint">{a.shortcut}</span>}
                   </div>
                 </div>
               );

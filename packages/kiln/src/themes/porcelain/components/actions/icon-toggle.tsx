@@ -382,7 +382,7 @@ export function IconToggle({
       <span aria-hidden className={`relative inline-flex shrink-0 ${s.icon}`}>
         {Glyph ? <Glyph on={on} reduce={reduce} turnedOff={turnedOff} /> : <SwapGlyph on={on} reduce={reduce} turnedOff={turnedOff} icons={icon as IconToggleIcons} />}
       </span>
-      {showLabel && <MicroActionsRoll text={on ? onWord : offWord} reduce={reduce} />}
+      {showLabel && <MicroActionsRoll text={on ? onWord : offWord} reserve={[offWord, onWord]} reduce={reduce} />}
     </motion.button>
   );
 

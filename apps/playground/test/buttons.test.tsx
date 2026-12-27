@@ -457,6 +457,19 @@ describe("Hold to confirm", () => {
     expect(onHoldChange).toHaveBeenLastCalledWith(false);
   });
 
+  it("says how to hold in the caller's words and locale", () => {
+    still(
+      <HoldToConfirm
+        label="Rezept löschen"
+        duration={1500}
+        locale="de-DE"
+        labels={{ hint: "{seconds} lang gedrückt halten.", second: "Sekunde", seconds: "Sekunden" }}
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Rezept löschen" });
+    expect(document.getElementById(button.getAttribute("aria-describedby")!)!.textContent).toBe("1,5 Sekunden lang gedrückt halten.");
+  });
+
   it("resets when a controlled confirmed turns false", () => {
     const { rerender } = still(<HoldToConfirm label="Hold to delete" confirmedLabel="Deleted" confirmed />);
     expect(screen.getByRole("button", { name: "Deleted" })).toBeTruthy();
@@ -466,6 +479,19 @@ describe("Hold to confirm", () => {
       </MotionConfig>,
     );
     expect(screen.getByRole("button", { name: "Hold to delete" })).toBeTruthy();
+  });
+});
+
+describe("Copy button", () => {
+  it("takes its words from labels, runs the caller's click first, and copies nothing when the caller prevents it", async () => {
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    const onCopy = vi.fn();
+    still(<CopyButton value="2 lemons, 120 g sugar" labels={{ copy: "Kopieren" }} onClick={(e) => e.preventDefault()} onCopy={onCopy} />);
+    fireEvent.click(screen.getByRole("button", { name: "Kopieren" }));
+    await pause(20);
+    expect(writeText).not.toHaveBeenCalled();
+    expect(onCopy).not.toHaveBeenCalled();
+    writeText.mockRestore();
   });
 });
 

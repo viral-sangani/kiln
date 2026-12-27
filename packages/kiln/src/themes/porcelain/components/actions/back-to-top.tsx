@@ -32,7 +32,7 @@ export interface BackToTopProps extends NativeButton {
   tooltip?: TooltipPlacement | false;
   /** 32, 36 or 40 px across. */
   size?: BackToTopSize;
-  /** Places it: the classes go on the wrapper around the button and its tooltip, e.g. "fixed right-6 bottom-6". */
+  /** Places it: the classes go on the wrapper around the button and its tooltip, e.g. "fixed end-6 bottom-6". */
   className?: string;
 }
 
@@ -61,7 +61,7 @@ const RADIUS = 19;
  * A round back-to-top button whose ring fills as the page, or a scroll box, is read. It rises in once the reader is
  * `threshold` px down and sinks away above that. Pressing it launches the arrow up and scrolls smoothly to the top; at
  * the very end the ring closes and the arrow turns to the accent and hops. It is not fixed: place it with `className`,
- * which goes on a wrapper around the button, e.g. `fixed right-6 bottom-6`.
+ * which goes on a wrapper around the button, e.g. `fixed end-6 bottom-6`.
  */
 export function BackToTop({ target, threshold = 300, className = "", ...rest }: BackToTopProps) {
   const { scrollY, scrollYProgress } = useScroll(target ? { container: target } : undefined);

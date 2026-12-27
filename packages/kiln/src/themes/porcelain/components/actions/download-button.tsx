@@ -174,10 +174,10 @@ export function DownloadButton({
         </motion.g>
       </svg>
       <span className="inline-flex items-center gap-1">
-        <MicroActionsRoll text={word} reduce={reduce} speak={!onFill} />
+        <MicroActionsRoll text={word} reserve={[label, downloadingLabel, downloadedLabel]} reduce={reduce} speak={!onFill} />
         {busy && (
           // A fixed slot, so the label never shifts as the number grows.
-          <span aria-hidden className="inline-block w-[4ch] text-left tabular-nums">
+          <span aria-hidden className="inline-block w-[4ch] text-start tabular-nums">
             {percent}%
           </span>
         )}

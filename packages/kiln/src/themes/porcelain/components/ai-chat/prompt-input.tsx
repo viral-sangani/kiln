@@ -371,7 +371,7 @@ export function PromptInput({
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ ...pop, transition: reduce ? { duration: 0 } : { duration: durations.fast, ease: easings.out } }}
                     transition={reduce ? { duration: 0 } : springs.snap}
-                    className="flex h-9 max-w-full min-w-0 items-center gap-2 rounded-control-sm bg-inset pl-1.5 pr-0.5 shadow-hairline"
+                    className="flex h-9 max-w-full min-w-0 items-center gap-2 rounded-control-sm bg-inset ps-1.5 pe-0.5 shadow-hairline"
                   >
                     {isImageType(f.type) && f.url ? (
                       <img src={f.url} alt="" draggable={false} className="size-6 shrink-0 rounded-mini object-cover" />
@@ -438,11 +438,11 @@ export function PromptInput({
           )}
           {toolbar && <div className="flex min-w-0 items-center gap-1">{toolbar}</div>}
           {showHint && (
-            <span id={hintId} className="ml-auto truncate pl-2 text-caption leading-4 tabular-nums text-ink-muted">
+            <span id={hintId} className="ms-auto truncate ps-2 text-caption leading-4 tabular-nums text-ink-muted">
               {hintNode ?? counter}
             </span>
           )}
-          <span className={`relative grid size-8 shrink-0 place-items-center ${showHint ? "ml-1" : "ml-auto"}`}>
+          <span className={`relative grid size-8 shrink-0 place-items-center ${showHint ? "ms-1" : "ms-auto"}`}>
             <button
               type={busy ? "button" : "submit"}
               aria-label={busy ? stopLabel : sendLabel}

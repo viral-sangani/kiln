@@ -185,7 +185,7 @@ export function ApprovalRequest({
             <motion.div key="pending" className="flex w-full flex-wrap items-center justify-end gap-1.5 motion-reduce:transform-none!" initial={from} animate={to} exit={out} transition={move}>
               <button
                 type="button"
-                className={`${secondary} mr-auto`}
+                className={`${secondary} me-auto`}
                 onClick={() => {
                   decided.current = true;
                   setInner("denied");

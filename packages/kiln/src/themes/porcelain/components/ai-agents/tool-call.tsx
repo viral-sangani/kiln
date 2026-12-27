@@ -257,7 +257,7 @@ export function ToolCall({
         aria-expanded={isOpen}
         aria-controls={contentId}
         onClick={() => setOpen(!isOpen)}
-        className={`group flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-ink/[0.02] ${isOpen ? "rounded-t-panel" : "rounded-panel"} ${ring}`}
+        className={`group flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-start transition-colors hover:bg-ink/[0.02] ${isOpen ? "rounded-t-panel" : "rounded-panel"} ${ring}`}
       >
         <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-control-sm bg-inset text-ink-muted [&_svg]:size-4 [&_svg]:stroke-[1.5]">
           {icon ?? KIND_ICON[kind]}
@@ -300,7 +300,7 @@ export function ToolCall({
           {(hasResult || running || showActions) && (
             <div className="flex flex-col gap-1.5">
               <div className="flex min-h-7 items-center gap-1">
-                <p className="mr-auto text-caption font-medium leading-4 text-ink-muted">{resultLabel}</p>
+                <p className="me-auto text-caption font-medium leading-4 text-ink-muted">{resultLabel}</p>
                 {copyable && hasResult && <CopyButton value={resultText} aria-label={copyLabel} size="sm" />}
                 {onRetry && finished && (
                   <IconButton aria-label={retryLabel} size="xs" onClick={onRetry}>

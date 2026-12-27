@@ -204,7 +204,7 @@ export function RefreshButton({
             )}
           </AnimatePresence>
         </span>
-        <MicroActionsRoll text={word} reduce={reduce} speak />
+        <MicroActionsRoll text={word} reserve={[label, refreshingLabel, updatedLabel]} reduce={reduce} speak />
       </motion.button>
       <span className="sr-only" role="status" aria-live="polite">
         {said}

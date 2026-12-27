@@ -49,6 +49,8 @@ export interface GenerationProgressProps extends Omit<ComponentProps<"section">,
   onRetry?: () => void;
   /** Replace the built-in clipboard copy of the output. */
   onCopy?: (output: string) => void;
+  /** The locale counts are written in, e.g. "de-DE". Default "en-US", so a page built on a server matches. */
+  locale?: string;
   className?: string;
 }
 
@@ -95,9 +97,9 @@ export function AiSparkle({ size = 20, className = "", tone = "text-ai", ...rest
 }
 
 /** A number that rolls to its new value. */
-function Roll({ value, reduce, suffix = "" }: { value: number; reduce: boolean; suffix?: string }) {
+function Roll({ value, reduce, suffix = "", locale }: { value: number; reduce: boolean; suffix?: string; locale: string }) {
   const s = useSpring(value, { stiffness: 180, damping: 26 });
-  const text = useTransform(s, (v) => `${Math.round(v).toLocaleString("en-US")}${suffix}`);
+  const text = useTransform(s, (v) => `${Math.round(v).toLocaleString(locale)}${suffix}`);
   useEffect(() => {
     if (reduce) s.jump(value);
     else s.set(value);
@@ -265,6 +267,7 @@ export function GenerationProgress({
   onCancel,
   onRetry,
   onCopy,
+  locale = "en-US",
   className = "",
   ...rest
 }: GenerationProgressProps) {
@@ -378,7 +381,7 @@ export function GenerationProgress({
                 {tokens !== undefined && (
                   <>
                     {" · "}
-                    <Roll value={tokens} reduce={reduce} suffix=" tokens" />
+                    <Roll locale={locale} value={tokens} reduce={reduce} suffix=" tokens" />
                   </>
                 )}
               </span>
@@ -468,8 +471,8 @@ export function GenerationProgress({
                     </motion.span>
                   )}
                 </div>
-                <span className="w-10 shrink-0 text-right text-label font-medium text-ink">
-                  {status === "queued" ? <span className="text-ink-faint">0%</span> : <Roll value={Math.round(pct * 100)} reduce={reduce} suffix="%" />}
+                <span className="w-10 shrink-0 text-end text-label font-medium text-ink">
+                  {status === "queued" ? <span className="text-ink-faint">0%</span> : <Roll locale={locale} value={Math.round(pct * 100)} reduce={reduce} suffix="%" />}
                 </span>
               </div>
               {status === "failed" && error && (
@@ -498,11 +501,11 @@ export function GenerationProgress({
                   {/* Narrow cards move the clock down here. */}
                   <span className="tabular-nums @[400px]:hidden">{clock(elapsed)}</span>
                   <span aria-hidden className="@[400px]:hidden">·</span>
-                  <Roll value={tokens} reduce={reduce} suffix=" tokens" />
+                  <Roll locale={locale} value={tokens} reduce={reduce} suffix=" tokens" />
                   {elapsed > 0 && status === "generating" && (
                     <>
                       <span aria-hidden>·</span>
-                      <Roll value={Math.round(tokens / Math.max(1, elapsed))} reduce={reduce} suffix=" tokens/s" />
+                      <Roll locale={locale} value={Math.round(tokens / Math.max(1, elapsed))} reduce={reduce} suffix=" tokens/s" />
                     </>
                   )}
                 </p>

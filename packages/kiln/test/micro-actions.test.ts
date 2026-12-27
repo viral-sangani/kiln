@@ -72,6 +72,10 @@ describe("microActionsFormatCountdown and microActionsFormatCount", () => {
     expect(microActionsFormatCount(1284)).toBe("1,284");
     expect(microActionsFormatCount(42)).toBe("42");
   });
+
+  it("groups thousands the caller's way", () => {
+    expect(microActionsFormatCount(1284, "de-DE")).toBe("1.284");
+  });
 });
 
 describe("microActionsBurst", () => {

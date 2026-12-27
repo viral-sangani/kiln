@@ -279,7 +279,7 @@ function AttachmentTile({ attachment: a }: { attachment: MessageAttachment }) {
       </span>
     </>
   );
-  const tile = "flex h-12 max-w-64 min-w-0 items-center gap-2.5 rounded-nested bg-panel py-2 pl-2 pr-3.5 shadow-control";
+  const tile = "flex h-12 max-w-64 min-w-0 items-center gap-2.5 rounded-nested bg-panel py-2 ps-2 pe-3.5 shadow-control";
   return a.url ? (
     <a
       href={a.url}

@@ -146,7 +146,7 @@ export function CitationsMarker({
       >
         {index}
       </a>
-      <AgentPreview preview={preview} reduce={reduce} className="w-[300px] max-w-[calc(100vw-16px)] rounded-menu bg-float p-3 text-left shadow-floating">
+      <AgentPreview preview={preview} reduce={reduce} className="w-[300px] max-w-[calc(100vw-16px)] rounded-menu bg-float p-3 text-start shadow-floating">
         <span className="flex items-center gap-2">
           <CitationsFavicon source={source} />
           <span className="min-w-0 flex-1 truncate text-caption leading-4 text-ink-muted">{domain ?? `Source ${index}`}</span>
@@ -227,7 +227,7 @@ export function Citations({
         aria-expanded={isOpen}
         aria-controls={listId}
         onClick={() => setOpen(!isOpen)}
-        className={`-ml-1.5 flex min-h-8 items-center gap-2 rounded-full py-1 pl-1.5 pr-2 text-left text-label font-medium leading-5 text-ink-muted transition-colors hover:text-ink ${ring}`}
+        className={`-ms-1.5 flex min-h-8 items-center gap-2 rounded-full py-1 ps-1.5 pe-2 text-start text-label font-medium leading-5 text-ink-muted transition-colors hover:text-ink ${ring}`}
       >
         <BookOpenText aria-hidden size={16} strokeWidth={1.5} className="shrink-0" />
         <span>{title}</span>
@@ -235,7 +235,7 @@ export function Citations({
           <span aria-hidden>{sources.length}</span>
           <span className="sr-only">, {sources.length}</span>
         </span>
-        {!isOpen && <CitationsStack sources={sources} className="ml-0.5" />}
+        {!isOpen && <CitationsStack sources={sources} className="ms-0.5" />}
         <motion.span aria-hidden className="flex shrink-0" animate={{ rotate: isOpen ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring}>
           <ChevronDown size={16} strokeWidth={1.5} />
         </motion.span>

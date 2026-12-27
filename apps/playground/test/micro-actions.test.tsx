@@ -86,6 +86,11 @@ describe("Toggles keep their name and report aria-pressed", () => {
     expect(like.textContent).toContain("42");
   });
 
+  it("Like button: writes its count in the caller's locale", () => {
+    still(<LikeButton count={1284} locale="de-DE" />);
+    expect(button("Like").textContent).toContain("1.284");
+  });
+
   it("Like button: controlled, it reports the change and waits for the new value", async () => {
     const onLikedChange = vi.fn();
     const { rerender } = still(<LikeButton liked={false} onLikedChange={onLikedChange} aria-label="Like comment" />);
@@ -327,6 +332,13 @@ describe("Buttons that run a task", () => {
     await waitFor(() => expect(status()).toContain("Sent"), { timeout: 2500 });
     expect(send.textContent).toContain("Sent");
     await waitFor(() => expect(send.hasAttribute("aria-busy")).toBe(false));
+  });
+
+  it("Send button: keeps room for its widest word, hidden from screen readers, so the row never shifts", () => {
+    still(<SendButton label="Send recipe" sendingLabel="Sending" sentLabel="Sent to Ana" />);
+    const send = button("Send recipe");
+    const sizers = [...send.querySelectorAll<HTMLElement>("[aria-hidden]")].filter((el) => el.style.visibility === "hidden");
+    expect(sizers.map((el) => el.textContent)).toEqual(expect.arrayContaining(["Send recipe", "Sending", "Sent to Ana"]));
   });
 
   it("Send button: a failed send goes back to Send without saying Sent", async () => {

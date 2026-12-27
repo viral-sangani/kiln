@@ -402,7 +402,7 @@ export function BellButton({
               [top ? "bottom" : "top"]: `calc(100% + ${sideOffset}px)`,
               transformOrigin: `${pos.origin}px ${top ? "100%" : "0%"}`,
             }}
-            className="absolute z-50 rounded-menu bg-panel text-left text-body leading-5 text-ink shadow-floating outline-none dark:bg-float"
+            className="absolute z-50 rounded-menu bg-panel text-start text-body leading-5 text-ink shadow-floating outline-none dark:bg-float"
           >
             {typeof panel === "function" ? panel({ close: () => close(true) }) : panel}
           </motion.div>

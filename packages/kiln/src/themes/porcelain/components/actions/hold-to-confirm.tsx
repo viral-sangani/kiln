@@ -50,7 +50,20 @@ export interface HoldToConfirmProps extends Native {
   onConfirmedChange?: (confirmed: boolean) => void;
   /** Called when a hold starts and ends, e.g. to show a hint beside it. */
   onHoldChange?: (holding: boolean) => void;
+  /** Replaces the words it tells screen readers, e.g. `{ hint: "Halten Sie {seconds} lang gedrückt." }`. */
+  labels?: Partial<HoldToConfirmLabels>;
+  /** The locale the hold's length is written in, e.g. "de-DE". Default "en-US". */
+  locale?: string;
 }
+
+/** What it tells screen readers about the hold. `{seconds}` is filled in, e.g. "1.2 seconds". */
+export const holdToConfirmLabels = {
+  hint: "Press and hold for {seconds} to confirm. With a keyboard, hold Space or Enter.",
+  second: "second",
+  seconds: "seconds",
+};
+
+export type HoldToConfirmLabels = typeof holdToConfirmLabels;
 
 // The surface carries the tone's ink; the fill is a second copy of the face in the fill's colours, revealed by a clip.
 const TONES: Record<HoldToConfirmTone, { surface: string; fill: string }> = {
@@ -129,8 +142,11 @@ export function HoldToConfirm({
   onKeyUp,
   onBlur,
   onContextMenu,
+  labels,
+  locale = "en-US",
   ...rest
 }: HoldToConfirmProps) {
+  const words = { ...holdToConfirmLabels, ...labels };
   const reduce = useReduceMotion();
   const hintId = useId();
   const own = useRef<HTMLButtonElement | null>(null);
@@ -231,7 +247,7 @@ export function HoldToConfirm({
         </motion.span>
       </motion.button>
       <span id={hintId} className="sr-only">
-        {`Press and hold for ${holdSeconds(duration)} to confirm. With a keyboard, hold Space or Enter.`}
+        {words.hint.replace("{seconds}", holdSeconds(duration, locale, words.second, words.seconds))}
       </span>
       <span className="sr-only" role="status">
         {done ? confirmedLabel : ""}

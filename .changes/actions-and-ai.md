@@ -9,3 +9,8 @@
 - Button takes `variant="danger"`; `"destructive"` still works.
 - Button takes `href` (with `target`, `rel` and `download`) and renders a link that looks like a button; while disabled or loading it has no address.
 - Toolbar items can confirm in place with `doneLabel`, which is spoken, and every Toolbar mode takes separators, badges, shortcuts, pressed toggles, a vertical orientation and a caller's `ref`.
+- LikeButton, UpvoteButton, ClapButton, ContextMeter and GenerationProgress take `locale` for the numbers they write (default "en-US").
+- HoldToConfirm takes `labels` and `locale` for the hint it gives screen readers; CopyButton takes `labels` for the words it says itself.
+- CopyButton, ApprovalRequest, GenerationProgress and AiSparkle take native props and a caller's `ref`; CopyButton runs a caller's `onClick` first and copies nothing if it calls `preventDefault()`.
+- SendButton, RefreshButton, DownloadButton, ActionButton and IconToggle keep the width of their longest label, so nothing beside them moves when the label changes.
+- Actions and AI pieces mirror in right-to-left pages.

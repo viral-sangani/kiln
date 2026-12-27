@@ -201,6 +201,9 @@ export interface MicroActionsRollProps {
   reduce: boolean;
   /** Also render the text for screen readers (off when the control is named another way). */
   speak?: boolean;
+  /** Every other text it will show, e.g. ["Sending", "Sent"]: it keeps the widest one's width, centred, so the
+   *  control around it never changes size. */
+  reserve?: readonly string[];
 }
 
 const rollSlotStyle: CSSProperties = { position: "relative", display: "inline-block", overflow: "hidden", whiteSpace: "pre", verticalAlign: "bottom" };
@@ -211,7 +214,24 @@ const rollCharStyle: CSSProperties = { display: "inline-block", whiteSpace: "pre
  * slot, new ones grow in and old ones fold away, so the control around it resizes smoothly. It is drawn for the eye
  * only; with `speak` a hidden copy carries the text for screen readers.
  */
-export function MicroActionsRoll({ text, direction = "up", align = "start", reduce, speak = false }: MicroActionsRollProps) {
+export function MicroActionsRoll({ reserve, ...props }: MicroActionsRollProps) {
+  if (!reserve?.length) return <Roll {...props} />;
+  // The texts share one grid cell: the cell is as wide as the widest, and the visible one sits in its middle.
+  return (
+    <span style={{ display: "inline-grid", justifyItems: "center", alignItems: "center" }}>
+      {[...new Set([props.text, ...reserve])].map((s) => (
+        <span key={s} aria-hidden style={{ gridArea: "1 / 1", visibility: "hidden", whiteSpace: "pre" }}>
+          {s}
+        </span>
+      ))}
+      <span style={{ gridArea: "1 / 1", display: "inline-flex" }}>
+        <Roll {...props} />
+      </span>
+    </span>
+  );
+}
+
+function Roll({ text, direction = "up", align = "start", reduce, speak = false }: Omit<MicroActionsRollProps, "reserve">) {
   const mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
@@ -266,7 +286,7 @@ export function MicroActionsRoll({ text, direction = "up", align = "start", redu
 }
 
 /** A count as people read it: 1,284. */
-export const microActionsFormatCount = (count: number) => new Intl.NumberFormat("en-US").format(count);
+export const microActionsFormatCount = (count: number, locale = "en-US") => new Intl.NumberFormat(locale).format(count);
 
 /* Pure geometry and time ---------------------------------------------------------------------------------------- */
 

@@ -31,6 +31,8 @@ export interface UpvoteButtonProps extends NativeButton {
   count: number;
   /** Vertical stacks the arrow over the count, as on a launch list; horizontal is a 36 px pill for a row. */
   orientation?: UpvoteButtonOrientation;
+  /** The locale numbers are written in, e.g. "de-DE". Default "en-US", so a page built on a server matches. */
+  locale?: string;
   /** Turns the count into text, e.g. `(n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))`. Default: 1,284. */
   formatCount?: (count: number) => string;
   /** Reads the count to screen readers as the button's description, e.g. `(n) => `${n} votes``. */
@@ -66,8 +68,9 @@ export function UpvoteButton({
   onVotedChange,
   count,
   orientation = "vertical",
-  formatCount = microActionsFormatCount,
-  describeCount = (n) => `${microActionsFormatCount(n)} ${n === 1 ? "vote" : "votes"}`,
+  locale = "en-US",
+  formatCount = (n: number) => microActionsFormatCount(n, locale),
+  describeCount = (n) => `${microActionsFormatCount(n, locale)} ${n === 1 ? "vote" : "votes"}`,
   "aria-label": ariaLabel = "Upvote",
   "aria-describedby": describedBy,
   type = "button",
@@ -116,7 +119,7 @@ export function UpvoteButton({
           if (!event.defaultPrevented) toggle();
         }}
         className={`relative isolate inline-flex shrink-0 select-none items-center justify-center overflow-hidden font-medium tabular-nums transition-[box-shadow,color,opacity] duration-200 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-ink before:opacity-0 before:transition-opacity before:duration-150 disabled:pointer-events-none disabled:opacity-[0.45] ${focusRing} ${
-          vertical ? "min-w-12 flex-col gap-0.5 rounded-control-lg px-2.5 py-2 text-label leading-[18px]" : "h-9 gap-1.5 rounded-full pl-3 pr-3.5 text-body leading-5"
+          vertical ? "min-w-12 flex-col gap-0.5 rounded-control-lg px-2.5 py-2 text-label leading-[18px]" : "h-9 gap-1.5 rounded-full ps-3 pe-3.5 text-body leading-5"
         } ${
           on
             ? "text-on-contrast shadow-[0_0_0_1px_var(--kiln-signal-ink)]"

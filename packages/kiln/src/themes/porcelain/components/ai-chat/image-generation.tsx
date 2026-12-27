@@ -127,11 +127,11 @@ export function ImageGeneration({
               </motion.div>
             )}
           </AnimatePresence>
-          {resolution && <span className="absolute right-2 top-2 z-10 rounded-chip bg-panel px-2 py-0.5 font-mono text-caption tabular-nums text-ink-muted shadow-hairline dark:bg-float">{resolution}</span>}
+          {resolution && <span className="absolute end-2 top-2 z-10 rounded-chip bg-panel px-2 py-0.5 font-mono text-caption tabular-nums text-ink-muted shadow-hairline dark:bg-float">{resolution}</span>}
         </div>
 
         {(showStatus || prompt) && (
-          <div className="mt-3 text-left">
+          <div className="mt-3 text-start">
             {showStatus && (
               <div aria-live="polite" className={`flex min-h-5 items-center gap-2 text-body font-medium ${status === "error" ? "text-critical-ink" : "text-ink"} ${statusClassName}`}>
                 <AnimatePresence mode="popLayout" initial={false}>
