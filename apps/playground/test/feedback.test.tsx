@@ -438,3 +438,27 @@ describe("Every word replaceable, every root open to native props", () => {
     expect(screen.getByRole("tab", { name: "B" }).getAttribute("aria-selected")).toBe("true");
   });
 });
+
+describe("Cookie consent", () => {
+  it("sends each choice to the server first, keeps the bar open with its error, and says when it is saved", async () => {
+    let fail = true;
+    const sent: [string, string[]][] = [];
+    const action = vi.fn(async (data: FormData) => {
+      sent.push([String(data.get("choice")), data.getAll("consent").map(String)]);
+      if (fail) throw new Error("The shop is offline. Try again in a minute.");
+    });
+    const onValueChange = vi.fn();
+    still(<CookieConsent strategy="absolute" action={action} onValueChange={onValueChange} />);
+    const bar = await screen.findByRole("region", { name: "Cookie consent" });
+    fireEvent.click(within(bar).getByRole("button", { name: "Reject all" }));
+    expect(await within(bar).findByRole("alert")).toHaveProperty("textContent", "The shop is offline. Try again in a minute.");
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(sent[0]).toEqual(["reject-all", ["necessary"]]);
+    fail = false;
+    fireEvent.click(within(bar).getByRole("button", { name: "Accept all" }));
+    await waitFor(() => expect(onValueChange).toHaveBeenCalledTimes(1));
+    expect(sent[1]).toEqual(["accept-all", ["necessary", "preferences", "analytics", "marketing"]]);
+    expect(screen.getByRole("status").textContent).toBe("Cookie choices saved");
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Cookie consent" })).toBeNull());
+  });
+});
