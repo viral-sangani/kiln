@@ -173,7 +173,6 @@ export const MAP = {
   "contribution-chart": "charts/heat-calendar",
   "copy-button": "micro-interactions/copy-button",
   "data-table": "motion/table",
-  "donut-chart": "charts/donut-chart",
   drawer: "motion/drawer",
   "file-dropzone": "blocks/file-upload",
   input: "motion/input",

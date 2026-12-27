@@ -81,6 +81,14 @@ export function useClearOnTapAway(ref: RefObject<Element | null>, on: boolean, c
   }, [on, ref]);
 }
 
+/**
+ * A chart's own words with their blanks filled: `chartText("{name}: slices", { name: "Rain" })` is "Rain: slices".
+ * A blank with no value stays as it is, so a missing one shows up instead of vanishing.
+ */
+export function chartText(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
+}
+
 /** Two letters for a name with no picture: "Harbour City" → "HC". Spread, so an emoji or astral letter stays whole. */
 export function flowInitials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);

@@ -57,7 +57,6 @@ export * from "./charts/bump-chart.js";
 export * from "./charts/compare-bars.js";
 export * from "./charts/composition-chart.js";
 export * from "./charts/contribution-chart.js";
-export * from "./charts/donut-chart.js";
 export * from "./charts/funnel-chart.js";
 export * from "./charts/gauge.js";
 export * from "./charts/hour-heatmap.js";

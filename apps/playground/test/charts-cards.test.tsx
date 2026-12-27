@@ -1,7 +1,7 @@
 // Interaction and opened-state tests for the charts-cards track: Pixel chart, Contribution chart, Link graph, Pie chart,
 // Hour heatmap, and the Revenue, Trends and Balance cards. Each one is driven by keyboard, checked for names and state,
 // controlled and uncontrolled, and run through axe.
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -219,6 +219,18 @@ describe("Pie chart", () => {
     expect(screen.getAllByRole("img")[0].getAttribute("aria-label")).toBe("Traffic: Search 50, 50%; Direct 30, 30%; Email 20, 20%.");
     const list = screen.getByRole("list", { name: "Traffic: slices" });
     expect(within(list).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Search: 50, 50%", "Direct: 30, 30%", "Email: 20, 20%"]);
+  });
+
+  it("as a donut, shows the total in the middle, or the slice in focus", async () => {
+    const { container } = still(<PieChart variant="donut" label="Rain" slices={slices} format={(v) => `${v} mm`} labels={{ total: "All rain" }} />);
+    expect(screen.getByRole("img").getAttribute("aria-label")).toBe("Rain: all rain 100 mm. Search 50 mm, 50%; Direct 30 mm, 30%; Email 20 mm, 20%.");
+    expect(screen.getByText("All rain")).toBeTruthy();
+    expect(screen.getByText("100 mm")).toBeTruthy();
+    const buttons = within(screen.getByRole("list", { name: "Rain: slices" })).getAllByRole("button");
+    await focus(buttons[2]);
+    expect(screen.getAllByText("Email").length).toBe(2); // the legend row and the middle
+    await waitFor(() => expect(screen.getAllByText("20 mm").length).toBe(2)); // the number counts to the slice
+    expect(await violations(container)).toEqual([]);
   });
 
   it("moves through the legend by keyboard, pins with a click and clears with Escape", async () => {

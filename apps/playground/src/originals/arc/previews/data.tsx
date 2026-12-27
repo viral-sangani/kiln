@@ -17,7 +17,6 @@ import { ChatComposer, ChatThread } from "../vendor/registry/components/chat-thr
 import { CodeBlock } from "../vendor/registry/components/code-block/code-block";
 import { CommentThread } from "../vendor/registry/components/comment-thread/comment-thread";
 import { Countdown } from "../vendor/registry/components/countdown/countdown";
-import { DonutChart } from "../vendor/registry/components/donut-chart/donut-chart";
 import { ExpandableCard } from "../vendor/registry/components/expandable-card/expandable-card";
 import { ExpandableText } from "../vendor/registry/components/expandable-text/expandable-text";
 import { ExpandingSearch } from "../vendor/registry/components/expanding-search/expanding-search";
@@ -457,10 +456,6 @@ function SparklinePreview() {
   return <Sparkline label="Weekly revenue" value="$48.2k" change="+12%" data={Array.from({ length: 16 }, (_, i) => wave(i, 30, 6) + i)} tone="success" />;
 }
 
-function DonutChartPreview() {
-  return <div style={{ width: "100%", maxWidth: 420 }}><DonutChart label="Traffic sources" unit="visits" data={[{ key: "search", label: "Search", value: 4200 }, { key: "direct", label: "Direct", value: 2600 }, { key: "social", label: "Social", value: 1500 }, { key: "email", label: "Email", value: 900 }]} /></div>;
-}
-
 function GaugePreview() {
   return <Gauge label="Uptime budget" value={72} detail="28% of this month's error budget left" thresholds={[{ from: 0, tone: "danger", label: "Critical" }, { from: 40, tone: "warning", label: "Low" }, { from: 65, tone: "success", label: "Healthy" }]} />;
 }
@@ -543,7 +538,6 @@ export const dataPreviews = {
   "line-chart": LineChartPreview,
   "bar-chart": BarChartPreview,
   sparkline: SparklinePreview,
-  "donut-chart": DonutChartPreview,
   gauge: GaugePreview,
   "stat-card": StatCardPreview,
   "brush-chart": BrushChartPreview,

@@ -10,5 +10,11 @@
     "name": "ActivityHeatmap",
     "to": "charts/contribution-chart",
     "how": "Use <ContributionChart views={[\"calendar\"]} stats={false}> with the same days, weeks, end and unit."
+  },
+  {
+    "from": "charts/donut-chart",
+    "name": "DonutChart",
+    "to": "charts/pie-chart",
+    "how": "Use <PieChart variant=\"donut\">; totalLabel is now labels={{ total: \"\u2026\" }}."
   }
 ]

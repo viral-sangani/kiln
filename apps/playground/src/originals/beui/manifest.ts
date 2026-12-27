@@ -62,7 +62,6 @@ export const manifest: Record<string, BeuiEntry> = {
   "data-table": { key: "motion/table", load: () => import("./upstream/components/previews/motion/table.preview").then((m) => m.TablePreview) },
   "date-range-picker": { key: "motion/date-range-picker", load: () => import("./upstream/components/previews/motion/date-range-picker.preview").then((m) => m.DateRangePickerPreview) },
   "dock": { key: "motion/dock", load: () => import("./upstream/components/previews/motion/dock.preview").then((m) => m.DockPreview) },
-  "donut-chart": { key: "charts/donut-chart", load: () => import("./upstream/components/previews/charts/donut-chart.preview").then((m) => m.DonutChartPreview) },
   "download-button": { key: "micro-interactions/download-button", load: () => import("./upstream/components/previews/micro-interactions/download-button.preview").then((m) => m.DownloadButtonPreview) },
   "drawer": { key: "motion/drawer", load: () => import("./upstream/components/previews/motion/drawer.preview").then((m) => m.DrawerPreview) },
   "dropdown-menu": { key: "motion/dropdown-menu", load: () => import("./upstream/components/previews/motion/dropdown-menu.preview").then((m) => m.DropdownMenuPreview) },

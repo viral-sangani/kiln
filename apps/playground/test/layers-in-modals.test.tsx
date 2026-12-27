@@ -17,13 +17,13 @@ import {
   ContextMeter,
   DatePicker,
   Dialog,
-  DonutChart,
   Drawer,
   DropdownMenu,
   FunnelChart,
   HoverCard,
   MentionInput,
   MultiSelect,
+  PieChart,
   Popover,
   PromptInputModelPicker,
   Select,
@@ -326,7 +326,7 @@ const CHARTS: Record<string, ReactNode> = {
   "Funnel chart": <FunnelChart title="Checkout" stages={[{ label: "Visited", value: 1000 }, { label: "Added to cart", value: 400 }, { label: "Paid", value: 120 }]} />,
   "Slope chart": <SlopeChart label="Conversion" categories={["Q2", "Q3"]} series={[{ name: "Email", values: [5.8, 5.2] }, { name: "Social", values: [1.2, 1.9] }]} />,
   Streamgraph: <Streamgraph label="Tickets" categories={MONTHS} series={[{ name: "Billing", values: [3, 4, 5, 4] }, { name: "Login", values: [2, 2, 3, 1] }]} />,
-  "Donut chart": <DonutChart title="Electricity" slices={SHARES} />,
+  "Donut chart": <PieChart variant="donut" title="Electricity" slices={SHARES} />,
   "Waffle chart": <WaffleChart label="Electricity" slices={SHARES} />,
 };
 

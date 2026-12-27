@@ -10,13 +10,7 @@ export default [
     span: "wide",
   },
 
-  {
-    slug: "donut-chart",
-    name: "Donut chart",
-    origin: "ported",
-    summary: "Shares of a whole as a ring; point at or pin a slice to read it in the centre.",
-    keywords: ["pie chart", "donut", "ring chart", "share of total", "breakdown", "proportions"],
-  },
+
   {
     slug: "ring-stats",
     name: "Ring stats",

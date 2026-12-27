@@ -19,7 +19,7 @@ import { formatDayRange } from "../../../core/dates.js";
 import { addDays, startOfDay, useNow } from "../../../core/panelo-blocks.js";
 import { WORLD_GRID, WORLD_ROWS, gaugeBand, gaugeSegments, heatLevel, peakCell, worldDotsPath, worldPlace } from "../../../core/stats-pages.js";
 import { Button } from "../components/actions/button.js";
-import { DonutChart } from "../components/charts/donut-chart.js";
+import { PieChart } from "../components/charts/pie-chart.js";
 import { LineChart } from "../components/charts/line-chart.js";
 import { FilterChips } from "../components/choice/filter-chips.js";
 import { Select } from "../components/choice/select.js";
@@ -668,12 +668,14 @@ function AgeCard({ ages, description, locale, level }: { ages: SocialDashboardAg
   return (
     <Panel title="Audience by age" level={level} description={description} action={<CardPick label="Age breakdown" value={group?.id ?? ""} options={ages} onChange={setGroupId} />}>
       {group && group.bands.length > 0 ? (
-        <DonutChart
+        <PieChart
           key={group.id}
-          className="mt-4 rounded-none! bg-transparent! p-0! shadow-none!"
+          variant="donut"
+          className="mt-4"
           slices={group.bands.map((b) => ({ label: b.label, value: b.value }))}
           format={(v) => compact(v, locale)}
-          totalLabel={group.label}
+          labels={{ total: group.label }}
+          locale={locale}
           size={176}
         />
       ) : (
