@@ -7,6 +7,7 @@ function shape(blocks: ChatTextBlock[]) {
   const line = (runs: { kind: string; text: string }[]) => runs.map((r) => (r.kind === "text" ? r.text : `<${r.kind}>${r.text}</${r.kind}>`)).join("");
   return blocks.map((b) => {
     if (b.kind === "code") return { code: b.text, lang: b.lang };
+    if (b.kind === "table") return { table: [b.head, ...b.rows].map((row) => row.map(line)), align: b.align };
     if (b.kind === "list") return { [b.ordered ? "ol" : "ul"]: b.items.map((item) => item.map(line).join(" / ")), start: b.start };
     return { [b.kind]: b.lines.map(line).join(" / ") };
   });
@@ -71,6 +72,35 @@ describe("parseChatText", () => {
       ["Hi ", 0],
       ["there", 5],
     ]);
+  });
+});
+
+describe("parseChatText tables", () => {
+  const TABLE = ["Species | Workers", "", "| Species | Colony | Workers |", "|:--|:-:|--:|", "| *Apis mellifera* | perennial | 50,000 |", "| *Bombus terrestris* | annual | 350 |", "", "Done."].join("\n");
+
+  it("reads a pipe table with its alignment, and leaves a pipe line without a rule as text", () => {
+    expect(shape(parseChatText(TABLE))).toEqual([
+      { paragraph: "Species | Workers" },
+      {
+        table: [
+          ["Species", "Colony", "Workers"],
+          ["<em>Apis mellifera</em>", "perennial", "50,000"],
+          ["<em>Bombus terrestris</em>", "annual", "350"],
+        ],
+        align: ["start", "center", "end"],
+      },
+      { paragraph: "Done." },
+    ]);
+  });
+
+  it("while streaming, waits for the rule before showing a table, then grows it a row at a time", () => {
+    expect(shape(parseChatText("Here:\n\n| Species | Workers |", true))).toEqual([{ paragraph: "Here:" }]);
+    expect(shape(parseChatText("Here:\n\n| Species | Workers |\n|--", true))).toEqual([{ paragraph: "Here:" }]);
+    expect(shape(parseChatText("| Species | Workers |\n|---|---|\n| Apis | 50,0", true))).toEqual([{ table: [["Species", "Workers"], ["Apis", "50,0"]], align: ["start", "start"] }]);
+  });
+
+  it("is read row by row as plain text", () => {
+    expect(chatPlainText(parseChatText("| Bee | Stings |\n|---|---|\n| Honey bee | once |"))).toBe("Bee, Stings\nHoney bee, once");
   });
 });
 

@@ -18,13 +18,21 @@ export type ChatTextBlock =
   | { kind: "paragraph"; lines: ChatTextLine[] }
   | { kind: "heading"; lines: ChatTextLine[] }
   | { kind: "list"; ordered: boolean; start: number; items: ChatTextLine[][] }
-  | { kind: "code"; lang: string; text: string; start: number };
+  | { kind: "code"; lang: string; text: string; start: number }
+  | { kind: "table"; align: ChatTableAlign[]; head: ChatTextLine[]; rows: ChatTextLine[][]; start: number };
+
+/** How a table column lines up, from its delimiter row: `:--` start, `:-:` centre, `--:` end. */
+export type ChatTableAlign = "start" | "center" | "end";
 
 const FENCE_OPEN = /^\s*(`{3,}|~{3,})\s*([\w+#.-]*)\s*$/;
 const FENCE_CLOSE = /^\s*(`{3,}|~{3,})\s*$/;
 const ITEM = /^(\s*)([-*+]|(\d{1,9})[.)])\s+(.*)$/;
 const HEADING = /^(#{1,6})\s+(.*)$/;
 /** A last line that may turn into markup with the next characters: "-", "1.", "*", "#", "`", "``", "```py". */
+const TABLE_ROW = /^\s*\|/;
+const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
+/** A delimiter row still being written: pipes, dashes, colons and spaces only. */
+const TABLE_RULE_PENDING = /^\s*\|[\s|:-]*$/;
 const PENDING = /^\s*([-*+]|\d{1,9}[.)]?|#{1,6}|`{1,2}|`{3,}[\w+#.-]*|~{3,}[\w+#.-]*)$/;
 
 const WORD = /[\p{L}\p{N}]/u;
@@ -82,9 +90,32 @@ function runs(text: string, base: number, tail: boolean): ChatTextRun[] {
   return out;
 }
 
+/** The cells of a `| a | b |` row, each with its offset in the source. */
+function tableCells(text: string, base: number): { text: string; start: number }[] {
+  let from = text.indexOf("|") + 1;
+  let to = text.trimEnd().length;
+  if (text[to - 1] === "|" && to - 1 >= from) to -= 1;
+  const out: { text: string; start: number }[] = [];
+  while (from <= to) {
+    let end = text.indexOf("|", from);
+    if (end === -1 || end > to) end = to;
+    const raw = text.slice(from, end);
+    const lead = raw.length - raw.trimStart().length;
+    out.push({ text: raw.trim(), start: base + from + lead });
+    from = end + 1;
+    if (end === to) break;
+  }
+  return out;
+}
+
+const alignOf = (cell: string): ChatTableAlign => {
+  const c = cell.trim();
+  return c.startsWith(":") && c.endsWith(":") ? "center" : c.endsWith(":") ? "end" : "start";
+};
+
 /**
  * Reads model text into blocks: paragraphs (a single line break stays a break), `-`, `*`, `+` and `1.` lists,
- * `#` headings, fenced code, `inline code`, **bold** and *emphasis*. With `partial`, the text is still streaming: markup that has
+ * `#` headings, fenced code, `| pipe | tables |`, `inline code`, **bold** and *emphasis*. With `partial`, the text is still streaming: markup that has
  * opened but not closed takes effect at once, and a last line that may become markup ("-", "1.", "```") waits for
  * its next characters, so nothing flickers from plain text into a list or a code block.
  */
@@ -131,6 +162,26 @@ export function parseChatText(source: string, partial = false): ChatTextBlock[] 
       blocks.push({ kind: "code", lang: fence[2] ?? "", text: source.slice(start, end), start });
       i = j;
       continue;
+    }
+
+    if (TABLE_ROW.test(line.text)) {
+      const rule = lines[i + 1];
+      // A header row, or a delimiter row, still arriving: wait, so it never shows as text first.
+      // A rule still being typed counts once it has a cell for every heading.
+      const ruleShort = partial && rule?.last && tableCells(rule.text, 0).length < tableCells(line.text, 0).length;
+      if (tail || (partial && rule?.last && TABLE_RULE_PENDING.test(rule.text) && (ruleShort || !TABLE_RULE.test(rule.text)))) break;
+      if (rule && TABLE_RULE.test(rule.text)) {
+        open = null;
+        const cells = (l: (typeof lines)[number]) => tableCells(l.text, l.start).map((c) => runs(c.text, c.start, partial && l.last));
+        const head = cells(line);
+        const align = tableCells(rule.text, rule.start).map((c) => alignOf(c.text));
+        const rows: ChatTextLine[][] = [];
+        let j = i + 2;
+        for (; j < lines.length && TABLE_ROW.test(lines[j].text); j++) rows.push(cells(lines[j]));
+        blocks.push({ kind: "table", align, head, rows, start: line.start });
+        i = j - 1;
+        continue;
+      }
     }
 
     const heading = HEADING.exec(line.text);
@@ -180,7 +231,11 @@ export function chatPlainText(blocks: ChatTextBlock[]): string {
   const line = (l: ChatTextLine) => l.map((r) => r.text).join("");
   return blocks
     .map((b) =>
-      b.kind === "code" ? b.text : b.kind === "list" ? b.items.map((item) => item.map(line).join(" ")).join("\n") : b.lines.map(line).join("\n"),
+      b.kind === "code"
+        ? b.text
+        : b.kind === "table"
+          ? [b.head, ...b.rows].map((row) => row.map(line).join(", ")).join("\n")
+          : b.kind === "list" ? b.items.map((item) => item.map(line).join(" ")).join("\n") : b.lines.map(line).join("\n"),
     )
     .join("\n\n");
 }

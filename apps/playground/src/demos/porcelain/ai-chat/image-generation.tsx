@@ -44,8 +44,8 @@ export default function ImageGenerationDemo() {
   }, [run]);
   return (
     <div className="flex w-full flex-col items-center gap-3">
-      <ImageGeneration status={status} prompt="A harbour at dusk, soft watercolour" resolution="1024 × 1024">
-        <img src={landscape(20, 220, 1024, 1024)} alt="A harbour at dusk in soft watercolour tones" />
+      <ImageGeneration status={status} prompt="A wildflower meadow at dusk, soft watercolour" resolution="1024 × 1024">
+        <img src={landscape(20, 220, 1024, 1024)} alt="Rolling meadow hills at dusk in soft watercolour tones" />
       </ImageGeneration>
       <Button size="sm" variant="secondary" disabled={status !== "complete"} onClick={() => setRun((n) => n + 1)}>
         Generate again

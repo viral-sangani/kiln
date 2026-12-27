@@ -1,20 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import {
-  PromptInput,
-  PromptInputModelPicker,
-  type PromptInputModel,
-  type PromptInputStatus,
-} from "@kiln/ui/porcelain";
-import { useEffect, useRef } from "react";
+import { PromptInput, PromptInputModelPicker, type PromptInputModel, type PromptInputStatus } from "@kiln/ui/porcelain";
+import { useEffect, useRef, useState } from "react";
 
-/* Prompt input: send something (Enter), attach a file (paperclip, paste or drop), pick a model. Sending starts a pretend
-   reply for three seconds, so Send turns into Stop. */
+/* A research assistant's prompt: ask about bees (Enter), attach a file (paperclip, paste or drop), pick a model.
+   Sending starts a pretend reply for three seconds, so Send turns into Stop. */
 const MODELS: PromptInputModel[] = [
   { value: "swift", label: "Swift", description: "Fast answers for everyday questions" },
   { value: "deep", label: "Deep", description: "Slower; reasons through hard problems" },
-  { value: "vision", label: "Vision", description: "Reads screenshots and scanned files", disabled: true },
+  { value: "vision", label: "Vision", description: "Reads photos of frames and specimens", disabled: true },
 ];
 
 export default function PromptInputDemo() {
@@ -26,10 +20,10 @@ export default function PromptInputDemo() {
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       <PromptInput
-        placeholder="Ask about your workspace…"
+        placeholder="Ask about bees, your hive log or a paper…"
         status={status}
         accept="image/*,.pdf,.csv,.txt"
-        defaultAttachments={[{ id: "brief", name: "launch-brief.pdf", size: 248_000, type: "application/pdf" }]}
+        defaultAttachments={[{ id: "counts", name: "transect-counts-2026.csv", size: 61_400, type: "text/csv" }]}
         hint={(text) => (text ? `≈ ${Math.ceil(text.length / 4)} tokens` : null)}
         toolbar={<PromptInputModelPicker models={MODELS} value={model} onValueChange={setModel} />}
         onSubmit={(text, files) => {

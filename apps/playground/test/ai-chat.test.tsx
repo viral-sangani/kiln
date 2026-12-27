@@ -398,6 +398,19 @@ describe("Streaming response", () => {
   });
 });
 
+describe("Streaming response tables", () => {
+  it("draws a model's pipe table as a table with column headers, and waits for its rule while streaming", () => {
+    const table = "| Bee | Flies from |\n|:--|--:|\n| *Bombus terrestris* | 6 °C |";
+    const { rerender } = render(still(<StreamingResponse text={"Here:\n\n| Bee | Flies from |"} status="streaming" />));
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByText(/\| Bee/)).toBeNull();
+    rerender(still(<StreamingResponse text={table} status="done" />));
+    const grid = screen.getByRole("table");
+    expect(within(grid).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Bee", "Flies from"]);
+    expect(within(grid).getByRole("cell", { name: "6 °C" }).className).toContain("text-end");
+  });
+});
+
 describe("Reasoning", () => {
   it("opens and closes, and says how long it thought", async () => {
     const onOpenChange = vi.fn();
