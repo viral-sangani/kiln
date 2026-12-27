@@ -31,6 +31,7 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useModal, useModalState, type ModalTrigger } from "../../../../core/modal.js";
 import { Kbd } from "../data-display/kbd.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export interface CommandPaletteItem {
   /** Unique across the palette, nested pages included. Recent stores it. */
@@ -106,6 +107,23 @@ export interface CommandPaletteLabels {
   searchIn: (page: string) => string;
   /** Read out as the matches change, e.g. (n) => `${n} results`. */
   results: (count: number) => string;
+  /** The heading when nothing matches the search; `{message}` is `emptyMessage`: "{message} for “{query}”". */
+  noMatchesFor: string;
+  /** Under that heading: "Try a different word, or clear the search." */
+  tryAgain: string;
+  /** The close button's key hint, where there is a keyboard: "Esc". */
+  escape: string;
+  // The key hints along the bottom
+  /** After the arrow keys: "to move". */
+  hintMove: string;
+  /** After Return: "to choose". */
+  hintChoose: string;
+  /** After Backspace, inside a page: "to go back". */
+  hintBack: string;
+  /** The Escape key: "esc". */
+  hintEscape: string;
+  /** After Escape: "to close". */
+  hintClose: string;
 }
 
 const LABELS: CommandPaletteLabels = {
@@ -114,6 +132,14 @@ const LABELS: CommandPaletteLabels = {
   commands: "Commands",
   searchIn: (page) => `Search ${page}`,
   results: (count) => `${count} ${count === 1 ? "result" : "results"}`,
+  noMatchesFor: "{message} for “{query}”",
+  tryAgain: "Try a different word, or clear the search.",
+  escape: "Esc",
+  hintMove: "to move",
+  hintChoose: "to choose",
+  hintBack: "to go back",
+  hintEscape: "esc",
+  hintClose: "to close",
 };
 
 /* Search ranking, from Arc ----------------------------------------------------------------------------- */
@@ -551,9 +577,9 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
               className="grid h-7 min-w-7 shrink-0 place-items-center rounded-chip px-1.5 font-medium outline-none transition-colors hover:bg-tint hover:text-ink focus-visible:ring-2 focus-visible:ring-signal max-sm:-me-1.5 max-sm:text-body max-sm:text-ink sm:border sm:border-line-soft sm:text-caption sm:text-ink-muted"
             >
               <span aria-hidden className="max-sm:hidden">
-                Esc
+                {labels.escape}
               </span>
-              <span className="sm:hidden">Close</span>
+              <span className="sm:hidden">{labels.close}</span>
             </button>
           </div>
           <motion.div className="min-h-0 overflow-hidden" initial={false} animate={{ height: listHeight }} transition={reduce ? { duration: 0 } : springs.glide}>
@@ -612,8 +638,8 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
             {flat.length === 0 && (
               <div className="grid justify-items-center gap-1 px-4 pb-8 pt-7 text-center">
                 <Search aria-hidden size={20} className="mb-1.5 text-ink-faint" />
-                <p className="max-w-full truncate text-body font-medium text-ink">{trimmed ? `${emptyMessage} for “${trimmed}”` : emptyMessage}</p>
-                {trimmed && <p className="text-caption text-ink-muted">Try a different word, or clear the search.</p>}
+                <p className="max-w-full truncate text-body font-medium text-ink">{trimmed ? fillLabel(labels.noMatchesFor, { message: emptyMessage, query: trimmed }) : emptyMessage}</p>
+                {trimmed && <p className="text-caption text-ink-muted">{labels.tryAgain}</p>}
               </div>
             )}
             </div>
@@ -622,21 +648,21 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
             <span className="inline-flex items-center gap-1.5">
               <Kbd>↑</Kbd>
               <Kbd>↓</Kbd>
-              to move
+              {labels.hintMove}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Kbd>↵</Kbd>
-              to choose
+              {labels.hintChoose}
             </span>
             {pages.length > 0 && (
               <span className="inline-flex items-center gap-1.5">
                 <Kbd>⌫</Kbd>
-                to go back
+                {labels.hintBack}
               </span>
             )}
             <span className="ms-auto inline-flex items-center gap-1.5">
-              <Kbd>esc</Kbd>
-              to close
+              <Kbd>{labels.hintEscape}</Kbd>
+              {labels.hintClose}
             </span>
           </div>
           <span role="status" aria-live="polite" className="sr-only">

@@ -216,7 +216,19 @@ export interface DropdownMenuProps extends NativeDiv {
   ref?: Ref<HTMLDivElement>;
   /** Classes for the menu panel. */
   className?: string;
+  /** The words it writes itself, to translate them, e.g. `{ menu: "Menü" }`. */
+  labels?: Partial<DropdownMenuLabels>;
 }
+
+/** Every word Dropdown menu writes itself. */
+export interface DropdownMenuLabels {
+  /** Names a menu opened at an `anchor` with no `aria-label`: "Menu". */
+  menu: string;
+}
+
+const DEFAULT_LABELS: DropdownMenuLabels = {
+  menu: "Menu",
+};
 
 /* Shared state ------------------------------------------------------------------------------------------------ */
 
@@ -690,6 +702,7 @@ function MenuRoot({
   width,
   disabled,
   "aria-label": ariaLabel,
+  labels,
   className,
   native,
 }: Required<Pick<DropdownMenuProps, "side" | "align" | "defaultOpen" | "loop" | "disabled" | "className">> & DropdownMenuProps & { native?: SurfaceProps["native"] }) {
@@ -826,7 +839,7 @@ function MenuRoot({
         if (e.pointerType !== "touch") setKeyboard(false);
       },
     }),
-    ...(ariaLabel || anchor ? { "aria-label": ariaLabel ?? "Menu", "aria-labelledby": undefined } : null),
+    ...(ariaLabel || anchor ? { "aria-label": ariaLabel ?? { ...DEFAULT_LABELS, ...labels }.menu, "aria-labelledby": undefined } : null),
   };
 
   return (
@@ -872,6 +885,7 @@ export function DropdownMenu({
   width,
   disabled = false,
   "aria-label": ariaLabel,
+  labels,
   className = "",
   ...native
 }: DropdownMenuProps) {
@@ -893,6 +907,7 @@ export function DropdownMenu({
           width={width}
           disabled={disabled}
           aria-label={ariaLabel}
+          labels={labels}
           className={className}
           native={native}
         />

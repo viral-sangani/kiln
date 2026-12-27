@@ -29,17 +29,21 @@ import { BottomSheet } from "../overlays/bottom-sheet.js";
 export type UserMenuStatus = "available" | "busy" | "away";
 export type UserMenuTheme = "light" | "dark" | "system";
 
+/** The presence names in English, as `labels.statuses` has them by default. */
+const DEFAULT_STATUS_LABELS: Record<UserMenuStatus, string> = { available: "Available", busy: "Busy", away: "Away" };
+
 /** Statuses in menu order, with the Avatar dot each one shows. */
 export const USER_MENU_STATUSES: { value: UserMenuStatus; label: string; dot: AvatarStatus }[] = [
-  { value: "available", label: "Available", dot: "online" },
-  { value: "busy", label: "Busy", dot: "busy" },
-  { value: "away", label: "Away", dot: "away" },
+  { value: "available", label: DEFAULT_STATUS_LABELS.available, dot: "online" },
+  { value: "busy", label: DEFAULT_STATUS_LABELS.busy, dot: "busy" },
+  { value: "away", label: DEFAULT_STATUS_LABELS.away, dot: "away" },
 ];
 
-const THEMES: { value: UserMenuTheme; label: string; icon: ReactNode }[] = [
-  { value: "light", label: "Light", icon: <Sun /> },
-  { value: "dark", label: "Dark", icon: <Moon /> },
-  { value: "system", label: "System", icon: <Monitor /> },
+// Their names come from `labels.themes`.
+const THEMES: { value: UserMenuTheme; icon: ReactNode }[] = [
+  { value: "light", icon: <Sun /> },
+  { value: "dark", icon: <Moon /> },
+  { value: "system", icon: <Monitor /> },
 ];
 
 export interface UserMenuUser {
@@ -124,7 +128,7 @@ export interface UserMenuLabels {
 const LABELS: UserMenuLabels = {
   status: "Status",
   theme: "Theme",
-  statuses: { available: "Available", busy: "Busy", away: "Away" },
+  statuses: DEFAULT_STATUS_LABELS,
   themes: { light: "Light", dark: "Dark", system: "System" },
   signOut: "Sign out",
   signingOut: "Signing out",

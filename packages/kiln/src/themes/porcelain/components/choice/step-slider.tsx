@@ -13,6 +13,7 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 import { springs } from "../../../../core/motion.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export interface StepSliderLevel {
   value: string;
@@ -48,7 +49,25 @@ export interface StepSliderProps extends Omit<ComponentProps<"div">, "defaultVal
   form?: string;
   /** Class for the root. */
   className?: string;
+  /** The words it writes itself, to translate them, e.g. `{ level: "Stufe", moreInfo: "Mehr dazu" }`. */
+  labels?: Partial<StepSliderLabels>;
 }
+
+/** Every word Step slider writes itself, besides `recommendedLabel`. */
+export interface StepSliderLabels {
+  /** Names the slider with no label or `aria-label`: "Level". */
+  level: string;
+  /** The value read out at the recommended level; `{recommended}` is `recommendedLabel` in lower case: "{level}, {recommended}". */
+  recommendedValue: string;
+  /** Names the help icon after the label: "More info". */
+  moreInfo: string;
+}
+
+const DEFAULT_LABELS: StepSliderLabels = {
+  level: "Level",
+  recommendedValue: "{level}, {recommended}",
+  moreInfo: "More info",
+};
 
 const spring = springs.snap;
 const quick = { duration: 0.18, ease: [0.22, 1, 0.36, 1] } as const;
@@ -72,9 +91,11 @@ export function StepSlider({
   form,
   className = "",
   "aria-label": ariaLabel,
+  labels,
   ref,
   ...rest
 }: StepSliderProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const id = useId();
   const reduce = useReduceMotion();
   const items = levels.map((l) => (typeof l === "string" ? { value: l, label: l } : l));
@@ -196,11 +217,11 @@ export function StepSlider({
               {label}
             </span>
           )}
-          {help && <Help text={help} reduce={reduce} faded={disabled} />}
+          {help && <Help text={help} reduce={reduce} faded={disabled} label={t.moreInfo} />}
         </div>
         {/* The readout repeats the slider's value text, so screen readers skip it. When the row is short it gives up
             space first: the tag wraps onto a second line that the 20 px box hides, so the label keeps its words. */}
-        <div aria-hidden className={`ml-auto flex h-5 min-w-0 shrink-[1000] flex-wrap content-start items-center justify-end overflow-hidden ${fade}`}>
+        <div aria-hidden className={`ms-auto flex h-5 min-w-0 shrink-[1000] flex-wrap content-start items-center justify-end overflow-hidden ${fade}`}>
           <span className="inline-grid justify-items-end">
             <AnimatePresence initial={false} custom={dir}>
               <motion.span
@@ -228,7 +249,7 @@ export function StepSlider({
                 transition={quick}
                 className="flex overflow-hidden"
               >
-                <span className="whitespace-nowrap pl-2 text-micro font-medium uppercase leading-4 tracking-[0.04em] text-ink-faint">{recommendedLabel}</span>
+                <span className="whitespace-nowrap ps-2 text-micro font-medium uppercase leading-4 tracking-[0.04em] text-ink-faint">{recommendedLabel}</span>
               </motion.span>
             )}
           </AnimatePresence>
@@ -288,11 +309,11 @@ export function StepSlider({
               aria-valuemin={1}
               aria-valuemax={n}
               aria-valuenow={index + 1}
-              aria-valuetext={onRec ? `${level?.label}, ${recommendedLabel.toLowerCase()}` : level?.label}
+              aria-valuetext={onRec ? fillLabel(t.recommendedValue, { level: level?.label ?? "", recommended: recommendedLabel.toLowerCase() }) : level?.label}
               aria-orientation="horizontal"
               aria-disabled={disabled || undefined}
               aria-labelledby={label ? labelId : undefined}
-              aria-label={label ? undefined : (ariaLabel ?? "Level")}
+              aria-label={label ? undefined : (ariaLabel ?? t.level)}
               aria-describedby={hasEnds ? endsId : undefined}
               onKeyDown={onKeyDown}
               style={{ left }}
@@ -326,7 +347,7 @@ export function StepSlider({
 }
 
 /* The help icon after the label: its text shows on hover or focus and is always in the DOM for aria-describedby. */
-function Help({ text, reduce, faded }: { text: ReactNode; reduce: boolean; faded: boolean }) {
+function Help({ text, reduce, faded, label }: { text: ReactNode; reduce: boolean; faded: boolean; label: string }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   // Leaving the icon closes after a beat, so the pointer can cross the gap onto the tooltip and keep it open.
@@ -345,7 +366,7 @@ function Help({ text, reduce, faded }: { text: ReactNode; reduce: boolean; faded
     <>
       <button
         type="button"
-        aria-label="More info"
+        aria-label={label}
         aria-describedby={`${id}-tip`}
         onPointerEnter={enter}
         onPointerLeave={leave}
@@ -374,7 +395,7 @@ function Help({ text, reduce, faded }: { text: ReactNode; reduce: boolean; faded
             transition={spring}
             onPointerEnter={enter}
             onPointerLeave={leave}
-            className="absolute bottom-full left-0 z-20 mb-1.5 w-max max-w-[240px] origin-bottom-left rounded-control-sm bg-contrast px-2.5 py-1.5 text-caption leading-4 text-on-contrast shadow-resting"
+            className="absolute bottom-full start-0 z-20 mb-1.5 w-max max-w-[240px] origin-bottom-left rounded-control-sm rtl:origin-bottom-right bg-contrast px-2.5 py-1.5 text-caption leading-4 text-on-contrast shadow-resting"
           >
             {text}
           </motion.span>

@@ -17,7 +17,7 @@ import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { guidanceStorageGet, guidanceStorageSet, guidanceWrap, useGuidanceObserveSize, useGuidancePageVisible, useGuidanceSize } from "../../../../core/guidance.js";
-import { Countdown } from "./countdown.js";
+import { Countdown, type CountdownLabels } from "./countdown.js";
 
 export interface AnnouncementBarAction {
   /** The link's words, e.g. "See what's new". */
@@ -56,6 +56,12 @@ export const announcementBarLabels = {
   timeLeft: "Time left",
   /** What a countdown says once it reaches zero. */
   ended: "Ended",
+  /** What screen readers call each message when there are several. */
+  slideRole: "slide",
+  /** What screen readers call the bar when it has several messages. */
+  carouselRole: "carousel",
+  /** The countdowns' own words (units, spoken time), as Countdown's `labels`, e.g. `{ daysShort: "T" }`. */
+  countdown: {} as Partial<CountdownLabels>,
 };
 
 export type AnnouncementBarLabels = typeof announcementBarLabels;
@@ -178,7 +184,7 @@ function Face({
       exit={gone}
       transition={reduce ? { duration: durations.base } : { y: springs.glide, opacity: { duration: durations.base, ease: easings.out }, filter: { duration: durations.base } }}
       role={total > 1 ? "group" : undefined}
-      aria-roledescription={total > 1 ? "slide" : undefined}
+      aria-roledescription={total > 1 ? words.slideRole : undefined}
       aria-label={total > 1 ? fillLabel(words.slide, { position, total }) : undefined}
       inert={!present}
       className="absolute inset-x-0 top-0 flex min-h-8 items-center justify-center @max-[35rem]:justify-start"
@@ -194,6 +200,7 @@ function Face({
               timeZone={countdown.timeZone}
               label={countdown.label ?? words.timeLeft}
               completeLabel={words.ended}
+              labels={words.countdown}
               locale={locale}
               onComplete={() => onCountdownEnd?.(message)}
             />
@@ -333,7 +340,7 @@ export function AnnouncementBar({
           key="bar"
           {...rest}
           aria-label={label}
-          aria-roledescription={total > 1 ? "carousel" : undefined}
+          aria-roledescription={total > 1 ? words.carouselRole : undefined}
           initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
           animate={{ height: "auto", opacity: 1 }}
           exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0, transition: { height: springs.glide, opacity: { duration: durations.fast, ease: easings.out } } }}

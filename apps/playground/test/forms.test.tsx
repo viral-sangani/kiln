@@ -454,3 +454,33 @@ describe("Theme toggle folds", () => {
     }
   });
 });
+
+describe("Billing, theme and filter words come from labels", () => {
+  it("Billing toggle price: the price's name and the earlier price, word order and all", async () => {
+    const price = (amount: number) => (
+      <MotionConfig reducedMotion="always">
+        <BillingTogglePrice amount={amount} was={30} period="pro Monat" labels={{ pricePer: "Preis {period}", was: "{price} vorher" }} />
+      </MotionConfig>
+    );
+    const { container, rerender } = render(price(24));
+    expect(container.querySelector("del")?.textContent).toBe("$30 vorher");
+    rerender(price(20));
+    expect(await screen.findByText(/^Preis pro Monat/)).toBeTruthy();
+    expect(container.textContent).not.toContain("Price");
+  });
+
+  it("Theme toggle: the group's name, and the button's name made from the dark label", () => {
+    const { unmount } = still(<ThemeToggle lightLabel="Hell" darkLabel="Dunkel" labels={{ theme: "Design" }} />);
+    expect(screen.getByRole("radiogroup", { name: "Design" })).toBeTruthy();
+    unmount();
+    still(<ThemeToggle variant="button" darkLabel="Dunkel" labels={{ darkMode: "{dark}-Modus" }} />);
+    expect(screen.getByRole("button", { name: "Dunkel-Modus" })).toBeTruthy();
+  });
+
+  it("Filter chips: the All chip and the clear link's full name", async () => {
+    still(<FilterChips options={[{ value: "open", label: "Offen" }]} defaultValue={["open"]} clearLabel="Löschen" labels={{ all: "Alle", clearName: "Filter {clear}" }} />);
+    expect(screen.getByRole("button", { name: /^Alle/ })).toBeTruthy();
+    const clear = screen.getByRole("button", { name: "Filter Löschen" });
+    expect(clear.textContent).toBe("Löschen");
+  });
+});

@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { BrushChart, FunnelChart, Ridgeline, SlopeChart, Streamgraph, WaffleChart } from "@kiln/ui/porcelain";
+import { BrushChart, FunnelChart, Ridgeline, SlopeChart, type SlopeChartSeries, Streamgraph, WaffleChart } from "@kiln/ui/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -405,7 +405,7 @@ describe("Funnel chart", () => {
 
 describe("Slope chart's own words come from labels", () => {
   it("names each item's change in the summary, and each rank change in the table", () => {
-    const series = [
+    const series: SlopeChartSeries[] = [
       { name: "E-Mail", values: [5.8, 5.2] },
       { name: "Suche", values: [3.1, 6.4] },
     ];

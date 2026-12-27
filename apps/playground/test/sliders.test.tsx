@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { ArcPicker, ColorSwatches, RulerSlider, Slider, WheelPicker } from "@kiln/ui/porcelain";
+import { ArcPicker, ColorSwatches, RulerSlider, Slider, StepSlider, WheelPicker } from "@kiln/ui/porcelain";
 import { violations } from "./axe";
 
 const still = (children: ReactNode) => <MotionConfig reducedMotion="always">{children}</MotionConfig>;
@@ -316,5 +316,50 @@ describe("Color swatches", () => {
   it("disables every swatch when the group is disabled", () => {
     render(still(<ColorSwatches aria-label="Finish" disabled swatches={FINISHES} defaultValue="chalk" />));
     expect(screen.getByRole("group", { name: "Finish" })).toHaveProperty("disabled", true);
+  });
+});
+
+describe("Sliders' own words come from labels", () => {
+  const describedBy = (el: HTMLElement) =>
+    (el.getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .map((id) => document.getElementById(id)?.textContent ?? "")
+      .join(" ");
+
+  it("Arc picker: the gesture hint", () => {
+    render(still(<ArcPicker aria-label="Gäste" options={GUESTS} defaultValue="2" labels={{ hintHorizontal: "Seitwärts ziehen, um zu wählen.", hintVertical: "Ziehen oder scrollen, um zu wählen." }} />));
+    expect(describedBy(screen.getByRole("radiogroup", { name: "Gäste" }))).toContain("Ziehen oder scrollen, um zu wählen.");
+  });
+
+  it("Ruler slider: the fallback name and the value with its unit", () => {
+    render(still(<RulerSlider unit="kg" defaultValue={8} labels={{ value: "Wert", withUnit: "{value} ({unit})" }} />));
+    const slider = screen.getByRole("slider", { name: "Wert" });
+    expect(slider.getAttribute("aria-valuetext")).toBe("8 (kg)");
+  });
+
+  it("Wheel picker: the fallback name", () => {
+    render(still(<WheelPicker options={["1", "2", "3"]} labels={{ options: "Optionen" }} />));
+    expect(screen.getByRole("listbox", { name: "Optionen" })).toBeTruthy();
+  });
+
+  it("Step slider: the fallback name, the recommended value and the help icon", () => {
+    render(still(<StepSlider levels={["Kurz", "Normal", "Lang"]} defaultValue="Normal" recommended="Normal" recommendedLabel="Empfohlen" help="Wie ausführlich" labels={{ level: "Stufe", recommendedValue: "{level} ({recommended})", moreInfo: "Mehr dazu" }} />));
+    const slider = screen.getByRole("slider", { name: "Stufe" });
+    expect(slider.getAttribute("aria-valuetext")).toBe("Normal (empfohlen)");
+    expect(screen.getByRole("button", { name: "Mehr dazu" })).toBeTruthy();
+  });
+
+  it("Slider: the fallback names of one thumb and of a range's two", () => {
+    render(
+      still(
+        <>
+          <Slider defaultValue={40} labels={{ value: "Wert" }} />
+          <Slider defaultValue={[20, 60]} labels={{ range: "Bereich", minimum: "{name}: Minimum", maximum: "{name}: Maximum" }} />
+        </>,
+      ),
+    );
+    expect(screen.getByRole("slider", { name: "Wert" })).toBeTruthy();
+    expect(screen.getByRole("slider", { name: "Bereich: Minimum" })).toBeTruthy();
+    expect(screen.getByRole("slider", { name: "Bereich: Maximum" })).toBeTruthy();
   });
 });

@@ -459,3 +459,10 @@ describe("Multi-select", () => {
     expect(picked.map((o) => o.textContent)).toEqual(["Ridge walk", "Summit day"]);
   });
 });
+
+describe("Switch's own words come from labels", () => {
+  it("names a switch that has no label", () => {
+    still(<Switch labels={{ toggle: "Umschalten" }} />);
+    expect(screen.getByRole("switch", { name: "Umschalten" })).toBeTruthy();
+  });
+});

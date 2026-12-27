@@ -14,6 +14,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { SegmentedControl } from "./segmented-control.js";
 import { RollingNumber } from "../data-display/rolling-number.js";
 import { ActionSwapText } from "../actions/action-swap.js";
@@ -136,7 +137,25 @@ export interface BillingTogglePriceProps extends Omit<ComponentProps<"span">, "c
   was?: number;
   /** Reads the new price out once it lands, in a polite live region. */
   announce?: boolean;
+  /** The words it writes itself, to translate them, e.g. `{ price: "Preis", was: "Früher {price}" }`. */
+  labels?: Partial<BillingTogglePriceLabels>;
 }
+
+/** Every word Billing toggle price writes itself. */
+export interface BillingTogglePriceLabels {
+  /** Names the price for screen readers without a `period`: "Price". */
+  price: string;
+  /** Names the price with a `period`: "Price {period}". */
+  pricePer: string;
+  /** Reads the struck-through earlier price; `{price}` is the amount: "Was {price}". */
+  was: string;
+}
+
+const DEFAULT_PRICE_LABELS: BillingTogglePriceLabels = {
+  price: "Price",
+  pricePer: "Price {period}",
+  was: "Was {price}",
+};
 
 /**
  * A plan price that counts to its new amount when the billing period changes. The struck-through earlier price and
@@ -150,16 +169,19 @@ export function BillingTogglePrice({
   period,
   was,
   announce = true,
+  labels,
   className = "",
   ...rest
 }: BillingTogglePriceProps) {
+  const t = { ...DEFAULT_PRICE_LABELS, ...labels };
   const reduce = useReduceMotion();
   const money = new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: decimals, maximumFractionDigits: decimals });
   const showWas = was !== undefined && was > amount;
+  const [wasBefore = "", wasAfter = ""] = t.was.split("{price}");
 
   return (
     <span {...rest} className={`inline-flex min-w-0 flex-wrap items-end gap-x-2.5 gap-y-1 ${className}`}>
-      <RollingNumber value={amount} format={(n) => money.format(n)} size="lg" delta={false} announce={announce} label={period ? `Price ${period}` : "Price"} />
+      <RollingNumber value={amount} format={(n) => money.format(n)} size="lg" delta={false} announce={announce} label={period ? fillLabel(t.pricePer, { period }) : t.price} />
       <span className="inline-flex items-baseline whitespace-nowrap pb-1.5 text-body leading-5 text-ink-muted">
         <AnimatePresence initial={false}>
           {showWas && (
@@ -171,9 +193,11 @@ export function BillingTogglePrice({
               transition={reduce ? { duration: durations.fast } : { ...springs.glide, opacity: { duration: durations.base, ease: easings.out } }}
               className="inline-block overflow-x-clip"
             >
-              <del className="inline-block pr-1.5 tabular-nums">
-                <span className="sr-only">Was </span>
+              <del className="inline-block pe-1.5 tabular-nums">
+                {/* The words around the amount are for screen readers; the amount itself shows. */}
+                {wasBefore && <span className="sr-only">{wasBefore}</span>}
                 {money.format(was)}
+                {wasAfter && <span className="sr-only">{wasAfter}</span>}
               </del>
             </motion.span>
           )}

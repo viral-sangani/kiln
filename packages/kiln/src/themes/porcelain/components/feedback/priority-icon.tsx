@@ -10,6 +10,7 @@ import { type ComponentProps } from "react";
 import { motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export type Priority = "none" | "low" | "medium" | "high" | "urgent";
 export type PriorityIconSize = 14 | 16;
@@ -34,7 +35,27 @@ export interface PriorityIconProps extends Omit<ComponentProps<"svg">, "children
    * visible label already says it; the glyph is then hidden from assistive tech.
    */
   label?: string | null;
+  /** The words it writes itself, to translate them, e.g. `{ high: "Hoch", name: "Priorität: {priority}" }`. */
+  labels?: Partial<PriorityIconLabels>;
 }
+
+/** Every word Priority icon writes itself. */
+export interface PriorityIconLabels {
+  /** The urgent level: "Urgent". */
+  urgent: string;
+  /** The high level: "High". */
+  high: string;
+  /** The medium level: "Medium". */
+  medium: string;
+  /** The low level: "Low". */
+  low: string;
+  /** The name with no priority: "No priority". */
+  none: string;
+  /** The name for a level; `{priority}` is the level's word: "Priority: {priority}". */
+  name: string;
+}
+
+const DEFAULT_LABELS: PriorityIconLabels = { ...PRIORITY_LABELS, name: "Priority: {priority}" };
 
 // The kit's two grids (Figma UI / Priority icon). Three slots: dashes on the midline for None, bars that rise to the
 // right for Low to High, and a red disc with "!" for Urgent. Sizes are drawn for their grid, not scaled.
@@ -60,14 +81,15 @@ function rounded(x: number, y: number, w: number, h: number, r: number) {
   ].join("");
 }
 
-export function PriorityIcon({ priority = "none", size = 16, label, className = "", ...rest }: PriorityIconProps) {
+export function PriorityIcon({ priority = "none", size = 16, label, labels, className = "", ...rest }: PriorityIconProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const g = GRID[size];
   const urgent = priority === "urgent";
   const level = LEVEL[priority];
   // None and Urgent keep the three slots as dashes: Urgent folds its bars to the midline as the disc pops in.
   const bars = level > 0;
-  const name = label === undefined ? (priority === "none" ? PRIORITY_LABELS.none : `Priority: ${PRIORITY_LABELS[priority]}`) : label;
+  const name = label === undefined ? (priority === "none" ? t.none : fillLabel(t.name, { priority: t[priority] })) : label;
 
   return (
     <svg

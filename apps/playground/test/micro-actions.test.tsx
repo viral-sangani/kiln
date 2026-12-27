@@ -612,7 +612,7 @@ describe("Micro-actions' words come from labels", () => {
     still(
       <>
         <IconToggle icon="bookmark" showLabel labels={{ save: "Merken", saved: "Gemerkt" }} />
-        <IconToggle icon={<Archive />} labels={{ toggle: "Umschalten" }} />
+        <IconToggle icon={{ off: <Archive />, on: <Archive /> }} labels={{ toggle: "Umschalten" }} />
       </>,
     );
     const save = button("Merken");

@@ -55,6 +55,16 @@ export interface ArcPickerProps extends Omit<ComponentProps<"div">, "children" |
   instructions?: string;
   /** Shown when there are no options (default "No options"). */
   emptyLabel?: string;
+  /** The words it writes itself, to translate them, e.g. `{ hintVertical: "Ziehen oder scrollen, um zu wählen." }`. `instructions` wins. */
+  labels?: Partial<ArcPickerLabels>;
+}
+
+/** Every word Arc picker writes itself, besides `emptyLabel` and the name. */
+export interface ArcPickerLabels {
+  /** The gesture hint when the arc runs across: "Drag sideways or scroll to choose. Arrow keys move, Home and End jump to the ends." */
+  hintHorizontal: string;
+  /** The gesture hint when the arc runs up and down: "Drag up or down or scroll to choose. Arrow keys move, Home and End jump to the ends." */
+  hintVertical: string;
 }
 
 /** A short projection of the release speed, so a flick coasts through a few detents before the spring settles it. */
@@ -67,9 +77,9 @@ const BRACKET_EXPANSION = 6;
 const settleSpring = springs.glide;
 const frameSpring = { stiffness: springs.glide.stiffness, damping: springs.glide.damping };
 const activitySpring = { stiffness: springs.snap.stiffness, damping: springs.snap.damping };
-const HINTS = {
-  horizontal: "Drag sideways or scroll to choose. Arrow keys move, Home and End jump to the ends.",
-  vertical: "Drag up or down or scroll to choose. Arrow keys move, Home and End jump to the ends.",
+const DEFAULT_LABELS: ArcPickerLabels = {
+  hintHorizontal: "Drag sideways or scroll to choose. Arrow keys move, Home and End jump to the ends.",
+  hintVertical: "Drag up or down or scroll to choose. Arrow keys move, Home and End jump to the ends.",
 };
 
 interface ArcOptionProps {
@@ -176,6 +186,7 @@ export function ArcPicker({
   form,
   instructions,
   emptyLabel = "No options",
+  labels,
   className = "",
   style,
   onKeyDown,
@@ -192,6 +203,7 @@ export function ArcPicker({
   ref,
   ...rest
 }: ArcPickerProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const horizontal = side === "top" || side === "bottom";
   const instructionsId = useId();
@@ -582,7 +594,7 @@ export function ArcPicker({
       }}
     >
       <span id={instructionsId} className="sr-only">
-        {instructions ?? (horizontal ? HINTS.horizontal : HINTS.vertical)}
+        {instructions ?? (horizontal ? t.hintHorizontal : t.hintVertical)}
       </span>
       <FormValue name={name} value={selectedValue ?? null} form={form} disabled={disabled} />
       {options.map((option, index) => (

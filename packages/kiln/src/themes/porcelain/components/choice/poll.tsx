@@ -16,6 +16,7 @@ import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { socialPollShares } from "../../../../core/social.js";
 import { microActionsFormatCount, microActionsTap } from "../../../../core/micro-actions.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export interface PollOption {
   /** Unique key, passed to `onValueChange` on a vote, e.g. "dark-mode". */
@@ -45,7 +46,33 @@ export interface PollProps extends Omit<ComponentProps<"fieldset">, "defaultValu
   formatTotal?: (total: number) => string;
   /** Names the group when there is no `question`, e.g. "Feature poll". */
   "aria-label"?: string;
+  /** The locale numbers are written in, e.g. "de-DE". Default "en-US", so a page built on a server matches. */
+  locale?: string;
+  /** The words it writes itself, to translate them, e.g. `{ voted: "Deine Stimme: {option}" }`. */
+  labels?: Partial<PollLabels>;
 }
+
+/** Every word Poll writes itself. `{percent}` comes written in `locale`, e.g. "42%". */
+export interface PollLabels {
+  /** Names the group when there is no `question` or `aria-label`: "Poll". */
+  poll: string;
+  /** The total under the choices, without `formatTotal`; gets the count and how it is written: "1,284 votes". */
+  votes: (count: number, countText: string) => string;
+  /** Names a choice once the shares show: "{option}, {percent}". */
+  share: string;
+  /** Names the viewer's choice in a closed poll: "{option}, {percent}, your vote". */
+  yourShare: string;
+  /** Announced when the viewer votes: "You voted for {option}". */
+  voted: string;
+}
+
+const DEFAULT_LABELS: PollLabels = {
+  poll: "Poll",
+  votes: (count, countText) => `${countText} ${count === 1 ? "vote" : "votes"}`,
+  share: "{option}, {percent}",
+  yourShare: "{option}, {percent}, your vote",
+  voted: "You voted for {option}",
+};
 
 // After a first vote your bar fills first and the rest follow a beat apart.
 const STAGGER = 0.06;
@@ -94,11 +121,16 @@ export function Poll({
   question,
   caption,
   closed = false,
-  formatTotal = (n) => `${microActionsFormatCount(n)} ${n === 1 ? "vote" : "votes"}`,
+  formatTotal: formatTotalProp,
   "aria-label": ariaLabel,
+  locale = "en-US",
+  labels,
   className = "",
   ...rest
 }: PollProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
+  const formatTotal = formatTotalProp ?? ((n: number) => t.votes(n, microActionsFormatCount(n, locale)));
+  const percentText = (n: number) => (n / 100).toLocaleString(locale, { style: "percent", maximumFractionDigits: 0 });
   const reduce = useReduceMotion();
   const legendId = useId();
   const [current, setCurrent] = useControllableState<string | null>(value, defaultValue, (next) => {
@@ -125,7 +157,7 @@ export function Poll({
   return (
     <fieldset
       {...rest}
-      aria-label={question ? undefined : (ariaLabel ?? "Poll")}
+      aria-label={question ? undefined : (ariaLabel ?? t.poll)}
       aria-labelledby={question ? legendId : undefined}
       className={`m-0 flex w-full min-w-0 flex-col gap-2 border-0 p-0 ${className}`}
     >
@@ -145,7 +177,7 @@ export function Poll({
             {/* The bar: a full-width layer scaled from the left to its share. */}
             <motion.span
               aria-hidden
-              className={`absolute inset-0 -z-10 origin-left transition-colors duration-200 ${mine ? "bg-signal-wash" : "bg-tint"}`}
+              className={`absolute inset-0 -z-10 origin-left transition-colors rtl:origin-right duration-200 ${mine ? "bg-signal-wash" : "bg-tint"}`}
               initial={false}
               animate={{ scaleX: percent / 100 }}
               transition={reduce ? { duration: 0 } : showing ? { ...springs.glide, delay } : DRAIN}
@@ -162,16 +194,16 @@ export function Poll({
               animate={{ opacity: showing ? 1 : 0, x: showing || reduce ? 0 : 6 }}
               transition={showing ? { duration: durations.base, ease: easings.out, delay } : { duration: 0.14 }}
             >
-              <Count value={percent} delay={delay} reduce={reduce} format={(n) => `${n}%`} />
+              <Count value={percent} delay={delay} reduce={reduce} format={percentText} />
             </motion.span>
           </>
         );
-        const row = `relative isolate flex h-10 items-center justify-between gap-3 overflow-hidden rounded-full px-3 text-left text-body leading-5 text-ink transition-[box-shadow,background-color] duration-200 ${
+        const row = `relative isolate flex h-10 items-center justify-between gap-3 overflow-hidden rounded-full px-3 text-start text-body leading-5 text-ink transition-[box-shadow,background-color] duration-200 ${
           mine ? "font-medium ring-1 ring-inset ring-signal/45" : "shadow-[inset_0_0_0_1px_var(--kiln-line-soft)] dark:shadow-[inset_0_0_0_1px_var(--kiln-line)]"
         }`;
         if (closed) {
           return (
-            <div key={option.id} className={row} role="group" aria-label={`${option.label}, ${percent}%${mine ? ", your vote" : ""}`}>
+            <div key={option.id} className={row} role="group" aria-label={fillLabel(mine ? t.yourShare : t.share, { option: option.label, percent: percentText(percent) })}>
               {body}
             </div>
           );
@@ -181,7 +213,7 @@ export function Poll({
             key={option.id}
             type="button"
             aria-pressed={mine}
-            aria-label={showing ? `${option.label}, ${percent}%` : option.label}
+            aria-label={showing ? fillLabel(t.share, { option: option.label, percent: percentText(percent) }) : option.label}
             whileTap={microActionsTap(reduce, mine)}
             transition={springs.snap}
             onClick={() => setCurrent(option.id)}
@@ -201,7 +233,7 @@ export function Poll({
         )}
       </p>
       <span className="sr-only" aria-live="polite">
-        {chosen && !closed ? `You voted for ${chosen.label}` : ""}
+        {chosen && !closed ? fillLabel(t.voted, { option: chosen.label }) : ""}
       </span>
     </fieldset>
   );

@@ -31,6 +31,7 @@ import { IconButton } from "../actions/icon-button.js";
 import { Popover } from "../overlays/popover.js";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export type ColorPickerFormat = "hex" | "rgb" | "hsl" | "oklch";
 /** Hue in degrees (0 to 360); saturation, value (brightness) and alpha from 0 to 1. */
@@ -357,7 +358,111 @@ function ChannelField({ name, short, value, max, disabled, onChange }: { name: s
 }
 
 const FORMATS: FieldFormat[] = ["hex", "rgb", "hsl"];
-const FORMAT_NAMES: Record<FieldFormat, string> = { hex: "Hex", rgb: "RGB", hsl: "HSL" };
+
+/** Every word Color picker writes itself, besides `label`. `{label}` is the picker's label. */
+export interface ColorPickerLabels {
+  // The header
+  /** Names the eyedropper button: "Pick a color from the screen". */
+  pickFromScreen: string;
+  /** Names the button that closes the panel: "Done". */
+  done: string;
+  /** Names the panel behind the trigger: "{label} picker". */
+  picker: string;
+  // The square and the sliders
+  /** Names the saturation and brightness square: "{label} saturation and brightness". */
+  area: string;
+  /** What screen readers call the square: "2D slider". */
+  areaRole: string;
+  /** The square's value; `{saturation}` and `{brightness}` are percents: "Saturation {saturation}%, brightness {brightness}%". */
+  areaValue: string;
+  /** Names the hue slider: "{label} hue". */
+  hue: string;
+  /** The hue slider's value: "{degrees} degrees". */
+  hueValue: string;
+  /** Names the opacity slider: "{label} opacity". */
+  opacity: string;
+  /** The opacity slider's value: "{percent}%". */
+  opacityValue: string;
+  // The fields
+  /** Names the button that switches the fields; `{format}` is the current one: "Format: {format}. Switch format". */
+  format: string;
+  /** The hex format: "Hex". */
+  formatHex: string;
+  /** The RGB format: "RGB". */
+  formatRgb: string;
+  /** The HSL format: "HSL". */
+  formatHsl: string;
+  /** Names the hex field: "{label} value". */
+  value: string;
+  /** Names the red field: "{label} red". */
+  red: string;
+  /** Names the green field: "{label} green". */
+  green: string;
+  /** Names the blue field: "{label} blue". */
+  blue: string;
+  /** Names the hue field: "{label} hue". */
+  hueField: string;
+  /** Names the saturation field: "{label} saturation". */
+  saturation: string;
+  /** Names the lightness field: "{label} lightness". */
+  lightness: string;
+  /** Names the opacity field: "{label} opacity percent". */
+  opacityField: string;
+  /** The letter under the red field: "R". */
+  redShort: string;
+  /** The letter under the green field: "G". */
+  greenShort: string;
+  /** The letter under the blue field: "B". */
+  blueShort: string;
+  /** The letter under the hue field: "H". */
+  hueShort: string;
+  /** The letter under the saturation field: "S". */
+  saturationShort: string;
+  /** The letter under the lightness field: "L". */
+  lightnessShort: string;
+  /** The letter under the opacity field: "A". */
+  opacityShort: string;
+  /** Shown when the typed colour can't be read: "Enter a hex, RGB, HSL or OKLCH color". */
+  invalid: string;
+  /** Names the preset colours: "Swatches". */
+  swatches: string;
+}
+
+const DEFAULT_LABELS: ColorPickerLabels = {
+  pickFromScreen: "Pick a color from the screen",
+  done: "Done",
+  picker: "{label} picker",
+  area: "{label} saturation and brightness",
+  areaRole: "2D slider",
+  areaValue: "Saturation {saturation}%, brightness {brightness}%",
+  hue: "{label} hue",
+  hueValue: "{degrees} degrees",
+  opacity: "{label} opacity",
+  opacityValue: "{percent}%",
+  format: "Format: {format}. Switch format",
+  formatHex: "Hex",
+  formatRgb: "RGB",
+  formatHsl: "HSL",
+  value: "{label} value",
+  red: "{label} red",
+  green: "{label} green",
+  blue: "{label} blue",
+  hueField: "{label} hue",
+  saturation: "{label} saturation",
+  lightness: "{label} lightness",
+  opacityField: "{label} opacity percent",
+  redShort: "R",
+  greenShort: "G",
+  blueShort: "B",
+  hueShort: "H",
+  saturationShort: "S",
+  lightnessShort: "L",
+  opacityShort: "A",
+  invalid: "Enter a hex, RGB, HSL or OKLCH color",
+  swatches: "Swatches",
+};
+
+const FORMAT_KEYS = { hex: "formatHex", rgb: "formatRgb", hsl: "formatHsl" } as const satisfies Record<FieldFormat, keyof ColorPickerLabels>;
 
 /* ---- The component ---- */
 
@@ -392,6 +497,8 @@ export interface ColorPickerProps extends NativeDiv {
   name?: string;
   /** The id of the form to post with, when the picker sits outside it. */
   form?: string;
+  /** The words it writes itself, to translate them, e.g. `{ done: "Fertig", hue: "{label}: Farbton" }`. */
+  labels?: Partial<ColorPickerLabels>;
   /** Classes for the wrapper. */
   className?: string;
 }
@@ -411,10 +518,13 @@ export function ColorPicker({
   disabled = false,
   name,
   form,
+  labels,
   className = "",
   ref,
   ...rest
 }: ColorPickerProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
+  const named = (template: string) => fillLabel(template, { label });
   const reduce = useReduceMotion();
   const uid = useId();
   const canPick = useSyncExternalStore(noSubscribe, hasEyeDropper, () => false);
@@ -517,16 +627,16 @@ export function ColorPicker({
   const channels =
     format === "rgb"
       ? [
-          { key: "r", short: "R", name: "Red", max: 255, value: byte(rgb.r), set: (n: number) => fromRgb({ r: n }) },
-          { key: "g", short: "G", name: "Green", max: 255, value: byte(rgb.g), set: (n: number) => fromRgb({ g: n }) },
-          { key: "b", short: "B", name: "Blue", max: 255, value: byte(rgb.b), set: (n: number) => fromRgb({ b: n }) },
+          { key: "r", short: t.redShort, name: named(t.red), max: 255, value: byte(rgb.r), set: (n: number) => fromRgb({ r: n }) },
+          { key: "g", short: t.greenShort, name: named(t.green), max: 255, value: byte(rgb.g), set: (n: number) => fromRgb({ g: n }) },
+          { key: "b", short: t.blueShort, name: named(t.blue), max: 255, value: byte(rgb.b), set: (n: number) => fromRgb({ b: n }) },
         ]
       : [
-          { key: "h", short: "H", name: "Hue", max: 360, value: hsl.h, set: (n: number) => fromHsl({ h: n }) },
-          { key: "s", short: "S", name: "Saturation", max: 100, value: hsl.s * 100, set: (n: number) => fromHsl({ s: n }) },
-          { key: "l", short: "L", name: "Lightness", max: 100, value: hsl.l * 100, set: (n: number) => fromHsl({ l: n }) },
+          { key: "h", short: t.hueShort, name: named(t.hueField), max: 360, value: hsl.h, set: (n: number) => fromHsl({ h: n }) },
+          { key: "s", short: t.saturationShort, name: named(t.saturation), max: 100, value: hsl.s * 100, set: (n: number) => fromHsl({ s: n }) },
+          { key: "l", short: t.lightnessShort, name: named(t.lightness), max: 100, value: hsl.l * 100, set: (n: number) => fromHsl({ l: n }) },
         ];
-  if (alpha) channels.push({ key: "a", short: "A", name: "Opacity percent", max: 100, value: hsva.a * 100, set: (n: number) => commit({ ...hsva, a: n / 100 }) });
+  if (alpha) channels.push({ key: "a", short: t.opacityShort, name: named(t.opacityField), max: 100, value: hsva.a * 100, set: (n: number) => commit({ ...hsva, a: n / 100 }) });
 
   const presets = (swatches ?? []).map((entry) => (typeof entry === "string" ? { value: entry } : entry));
   const errorId = `${uid}-error`;
@@ -541,12 +651,12 @@ export function ColorPicker({
           <span className="text-label font-medium tabular-nums text-ink">{hex}</span>
         </span>
         {canPick && (
-          <IconButton size="sm" aria-label="Pick a color from the screen" disabled={disabled} onClick={pickFromScreen}>
+          <IconButton size="sm" aria-label={t.pickFromScreen} disabled={disabled} onClick={pickFromScreen}>
             <Pipette strokeWidth={1.75} />
           </IconButton>
         )}
         {done && (
-          <IconButton size="sm" aria-label="Done" onClick={done}>
+          <IconButton size="sm" aria-label={t.done} onClick={done}>
             <Check strokeWidth={1.75} />
           </IconButton>
         )}
@@ -562,12 +672,12 @@ export function ColorPicker({
           ref={areaThumbRef}
           role="slider"
           tabIndex={disabled ? -1 : 0}
-          aria-label={`${label} saturation and brightness`}
-          aria-roledescription="2D slider"
+          aria-label={named(t.area)}
+          aria-roledescription={t.areaRole}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={sat}
-          aria-valuetext={`Saturation ${sat}%, brightness ${bright}%`}
+          aria-valuetext={fillLabel(t.areaValue, { saturation: sat, brightness: bright })}
           aria-disabled={disabled || undefined}
           animate={{ scale: areaActive && !reduce ? 1.15 : 1 }}
           transition={reduce ? { duration: 0 } : springs.snap}
@@ -590,10 +700,10 @@ export function ColorPicker({
 
       <div className="grid gap-1">
         <Slider
-          label={`${label} hue`}
+          label={named(t.hue)}
           value={hsva.h}
           max={360}
-          valueText={`${Math.round(hsva.h)} degrees`}
+          valueText={fillLabel(t.hueValue, { degrees: Math.round(hsva.h) })}
           track={`linear-gradient(to right, ${hueStops})`}
           fill={pure}
           reduce={reduce}
@@ -602,10 +712,10 @@ export function ColorPicker({
         />
         {alpha && (
           <Slider
-            label={`${label} opacity`}
+            label={named(t.opacity)}
             value={hsva.a * 100}
             max={100}
-            valueText={`${Math.round(hsva.a * 100)}%`}
+            valueText={fillLabel(t.opacityValue, { percent: Math.round(hsva.a * 100) })}
             track={`linear-gradient(to right, transparent ${TRAVEL}px, ${opaque} calc(100% - ${TRAVEL}px)), ${CHECKER}`}
             fill={css}
             reduce={reduce}
@@ -620,7 +730,7 @@ export function ColorPicker({
           <button
             type="button"
             disabled={disabled}
-            aria-label={`Format: ${FORMAT_NAMES[format]}. Switch format`}
+            aria-label={fillLabel(t.format, { format: t[FORMAT_KEYS[format]] })}
             onClick={() => {
               setFormat(FORMATS[(FORMATS.indexOf(format) + 1) % FORMATS.length]!);
               setDraft(null);
@@ -628,7 +738,7 @@ export function ColorPicker({
             }}
             className={`h-8 min-w-12 shrink-0 rounded-control-sm bg-tint px-2 text-caption font-medium text-ink transition-colors hover:bg-rail dark:bg-rail dark:hover:bg-rail-strong disabled:cursor-not-allowed ${ring}`}
           >
-            {FORMAT_NAMES[format]}
+            {t[FORMAT_KEYS[format]]}
           </button>
           {format === "hex" ? (
             <input
@@ -636,7 +746,7 @@ export function ColorPicker({
               spellCheck={false}
               autoComplete="off"
               disabled={disabled}
-              aria-label={`${label} value`}
+              aria-label={named(t.value)}
               aria-invalid={invalid || undefined}
               aria-describedby={invalid ? errorId : undefined}
               value={draft ?? (alpha ? hex : hex.slice(0, 7))}
@@ -669,7 +779,7 @@ export function ColorPicker({
               {channels.map((channel) => (
                 <ChannelField
                   key={`${format}-${channel.key}`}
-                  name={channel.key === "a" ? `${label} opacity percent` : `${label} ${channel.name.toLowerCase()}`}
+                  name={channel.name}
                   short={channel.short}
                   value={channel.value}
                   max={channel.max}
@@ -681,12 +791,12 @@ export function ColorPicker({
           )}
         </motion.div>
         <p id={errorId} aria-live="polite" className="text-caption leading-4 text-critical-ink empty:hidden">
-          {invalid ? "Enter a hex, RGB, HSL or OKLCH color" : ""}
+          {invalid ? t.invalid : ""}
         </p>
       </div>
 
       {presets.length > 0 && (
-        <div role="group" aria-label="Swatches" className="flex flex-wrap gap-1">
+        <div role="group" aria-label={t.swatches} className="flex flex-wrap gap-1">
           {presets.map((swatch) => {
             const parsed = colorPickerParse(swatch.value, hsva.h);
             const swatchHex = parsed ? colorPickerToHex(parsed) : swatch.value;
@@ -734,7 +844,7 @@ export function ColorPicker({
         portal
         align="start"
         width={280}
-        aria-label={`${label} picker`}
+        aria-label={named(t.picker)}
         open={open}
         onOpenChange={setOpen}
         initialFocus={areaThumbRef}

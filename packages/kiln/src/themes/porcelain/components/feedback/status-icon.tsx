@@ -15,6 +15,7 @@ import { useEffect, useRef, type ComponentProps } from "react";
 import { AnimatePresence, animate, motion, useAnimationFrame, useMotionValue, useMotionValueEvent, type AnimationPlaybackControls, type Variants } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export type WorkflowStatus = "backlog" | "todo" | "in-progress" | "in-review" | "ready" | "done" | "canceled" | "blocked";
 export type StatusIconSize = 14 | 16;
@@ -60,7 +61,43 @@ export interface StatusIconProps extends Omit<ComponentProps<"svg">, "children">
    * says it; the glyph is then hidden from assistive tech.
    */
   label?: string | null;
+  /** The words it writes itself, to translate them, e.g. `{ "in-review": "In Prüfung", name: "Status: {status}" }`. */
+  labels?: Partial<StatusIconLabels>;
 }
+
+/** Every word Status icon writes itself: each state's word, and the name made from it. */
+export interface StatusIconLabels {
+  /** "Backlog". */
+  backlog: string;
+  /** "Todo". */
+  todo: string;
+  /** "In progress". */
+  "in-progress": string;
+  /** "In review". */
+  "in-review": string;
+  /** "Ready". */
+  ready: string;
+  /** "Done". */
+  done: string;
+  /** "Canceled". */
+  canceled: string;
+  /** "Blocked". */
+  blocked: string;
+  /** The idle sync state: "Idle". */
+  idle: string;
+  /** The syncing state: "Syncing". */
+  syncing: string;
+  /** The success sync state: "Done". */
+  success: string;
+  /** The warning sync state: "Needs attention". */
+  warning: string;
+  /** The error sync state: "Failed". */
+  error: string;
+  /** The name; `{status}` is the state's word: "Status: {status}". */
+  name: string;
+}
+
+const DEFAULT_LABELS: StatusIconLabels = { ...STATUS_LABELS, ...STATUS_ICON_SYNC_LABELS, name: "Status: {status}" };
 
 // The kit's glyphs on their own grids (Figma UI / Status icon): every state has its own shape (dashed, empty, quarter,
 // arrow in, dashed check, check, cross, bar), so it reads without colour.
@@ -308,10 +345,11 @@ function SyncGlyph({ status, size, still }: { status: StatusIconSyncStatus; size
   );
 }
 
-export function StatusIcon({ status = "backlog", size = 16, label, className = "", ...rest }: StatusIconProps) {
+export function StatusIcon({ status = "backlog", size = 16, label, labels, className = "", ...rest }: StatusIconProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const g = GRID[size];
-  const name = label === undefined ? `Status: ${isSync(status) ? STATUS_ICON_SYNC_LABELS[status] : STATUS_LABELS[status]}` : label;
+  const name = label === undefined ? fillLabel(t.name, { status: t[status] }) : label;
 
   return (
     <svg

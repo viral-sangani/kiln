@@ -861,3 +861,23 @@ describe("Status icon (folded from the sync status icon)", () => {
     expect(screen.queryByRole("img")).toBeNull();
   });
 });
+
+describe("Poll's own words come from labels", () => {
+  it("names the group, the shares in its locale and your vote, and announces it", async () => {
+    const labels = {
+      poll: "Umfrage",
+      votes: (count: number, text: string) => `${text} Stimmen`,
+      share: "{option}: {percent}",
+      voted: "Du hast für {option} gestimmt",
+    };
+    still(<Poll options={[{ id: "dark", label: "Dunkel", votes: 1999 }, { id: "csv", label: "CSV", votes: 1 }]} locale="de-DE" labels={labels} />);
+    const group = screen.getByRole("group", { name: "Umfrage" });
+    expect(group.textContent).toContain("2.000 Stimmen");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "CSV" }));
+    });
+    await flush();
+    expect(screen.getByRole("button", { name: /^CSV: 0\s%$/ })).toBeTruthy();
+    expect(group.textContent).toContain("Du hast für CSV gestimmt");
+  });
+});
