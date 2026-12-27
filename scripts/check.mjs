@@ -62,12 +62,20 @@ if (process.argv.includes("--groups")) {
 }
 
 const words = process.argv.slice(2);
-const waiting = PARTS.filter((part) => words.length === 0 || words.some((word) => part.name.includes(word)));
+/** Whether `word` asks for `part`: a part's whole name asks for that one alone, a piece of a name for every part with it. */
+const asksFor = (word, part) => (PARTS.some((p) => p.name === word) ? part.name === word : part.name.includes(word));
+const waiting = PARTS.filter((part) => words.length === 0 || words.some((word) => asksFor(word, part)));
 if (waiting.length === 0) {
   console.error(`check: no part matches "${words.join(" ")}". The parts: ${PARTS.map((part) => part.name).join(", ")}`);
   process.exit(1);
 }
 const picked = new Set(waiting.map((part) => part.name));
+/** What `part` waits for: the nearest picked part up its chain, so one that was left out hands the wait on. */
+function firstOf(part) {
+  let name = part.after;
+  while (name && !picked.has(name)) name = PARTS.find((p) => p.name === name).after;
+  return name;
+}
 const results = new Map();
 const started = Date.now();
 const seconds = (since) => `${Math.round((Date.now() - since) / 1000)}s`;
@@ -94,15 +102,15 @@ function run(part) {
 /** Takes parts until none is left that can still run. */
 async function work(running) {
   while (waiting.length > 0) {
-    const at = waiting.findIndex((part) => !part.after || !picked.has(part.after) || results.has(part.after));
+    const at = waiting.findIndex((part) => !firstOf(part) || results.has(firstOf(part)));
     if (at < 0) {
       await Promise.race(running);
       continue;
     }
     const [part] = waiting.splice(at, 1);
-    if (part.after && results.get(part.after) === false) {
+    if (results.get(firstOf(part)) === false) {
       results.set(part.name, false);
-      console.log(`- ${part.name}: not run, as ${part.after} failed`);
+      console.log(`- ${part.name}: not run, as ${firstOf(part)} failed`);
       continue;
     }
     const job = run(part).then(() => running.delete(job));
