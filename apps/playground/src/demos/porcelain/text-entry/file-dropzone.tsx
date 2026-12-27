@@ -5,14 +5,19 @@ import { FileDropzone, type FileDropzoneFile } from "@kiln/ui/porcelain";
 
 const MB = 1024 * 1024;
 
-// Receipts sent earlier: one uploaded, one that failed and can be retried.
-const EARLIER_RECEIPTS: FileDropzoneFile[] = [
-  { id: "hotel-lisbon", name: "Hotel invoice, Lisbon.pdf", size: 248_120, type: "application/pdf", status: "uploaded", progress: 100 },
-  { id: "taxi-airport", name: "Taxi to the airport.jpg", size: 1_840_300, type: "image/jpeg", status: "failed", error: "Network connection lost" },
+// A sketch of the damage, so the uploaded photo has a thumbnail that opens larger.
+const DROPOUT = `data:image/svg+xml,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'><rect width='160' height='120' fill='oklch(0.9 0.01 250)'/><path d='M20 96 L80 40 L140 96' fill='none' stroke='oklch(0.35 0.02 250)' stroke-width='10' stroke-linecap='round'/><circle cx='80' cy='40' r='12' fill='oklch(0.35 0.02 250)'/><path d='M96 58 l10 8 -6 4 10 9' fill='none' stroke='oklch(0.6 0.18 30)' stroke-width='3'/></svg>",
+)}`;
+
+// A warranty claim started at the counter: one photo uploaded, one that dropped and can be retried.
+const CLAIM_FILES: FileDropzoneFile[] = [
+  { id: "dropout", name: "Rear dropout, close up.jpg", size: 1_204_300, type: "image/jpeg", preview: DROPOUT, status: "uploaded", progress: 100 },
+  { id: "receipt", name: "Purchase receipt, March.pdf", size: 96_480, type: "application/pdf", status: "failed", error: "Network connection lost" },
 ];
 
 export default function FileDropzoneDemo() {
-  const [files, setFiles] = useState<FileDropzoneFile[]>(EARLIER_RECEIPTS);
+  const [files, setFiles] = useState<FileDropzoneFile[]>(CLAIM_FILES);
   const uploads = useRef(new Map<string, number>());
   const added = useRef(0);
   useEffect(() => {
@@ -47,8 +52,8 @@ export default function FileDropzoneDemo() {
   return (
     <div className="w-full max-w-md">
       <FileDropzone
-        label="Upload receipts"
-        description="Drop receipts here or browse your device"
+        label="Add photos of the damage"
+        description="Drop photos or the receipt here, or browse"
         accept="image/*,.pdf"
         maxSize={10 * MB}
         maxFiles={6}

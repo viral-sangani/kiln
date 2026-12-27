@@ -6,6 +6,9 @@
 - NumberInput can be emptied: `value`, `defaultValue` and `onValueChange` take `number | null`. Write `onValueChange={(n) => setCount(n ?? 0)}` where you need a number.
 - NumberInput's `md` is 36 px tall, as Input's; the old 40 px is `size="lg"`.
 - In a percent NumberInput (`formatOptions={{ style: "percent" }}`), the default `step` is 0.01 (one percent).
+- AttachmentUpload is gone: write `<FileDropzone>`, which now previews images in a dialog and locks at `maxFiles`. Link and voice-clip rows are not uploads and were dropped.
+- PhoneInput's `ref` is now the number input instead of a handle; `PhoneInputHandle` is gone.
+- CopyField's and InlineEdit's `ref` is now the element (CopyField's input, InlineEdit's root); their handles moved to `actionsRef`. CopyField's `copyLabel` and `copiedLabel` moved to `labels.copy` and `labels.copied`.
 
 ## Added
 
@@ -14,6 +17,9 @@
 - `labels` on SearchInput, NumberInput, CurrencyInput, OtpInput and ChipInput, for every word they show or say; `locale` on SearchInput for the result count.
 - SearchInput shows a result count (`results`), and has `variant` (`outline`, `filled`, `ghost`).
 - NumberInput, OtpInput and ChipInput take native props and a `ref`.
+- `name`, `form` and `required` on FileDropzone (it posts the files themselves), RichTextEditor (it posts the HTML), SignaturePad (it posts the signature as SVG) and ShortcutRecorder; `name` and `form` on InlineEdit; `form` on CopyField, PhoneInput and MorphingSearch. Each goes back to its default on a form reset, also when it sits outside its form and is tied to it by `form`.
+- `labels` on PhoneInput, FileDropzone, MorphingSearch, CopyField and InlineEdit; `lg` on CopyField and PhoneInput.
+- MorphingSearch, SignaturePad, ShortcutRecorder, CopyField and InlineEdit take native props and a `ref`.
 
 ## Fixed
 
@@ -21,5 +27,5 @@
 - A caller's `ref` no longer breaks CurrencyInput, which kept losing digits.
 - CurrencyInput keeps a minus sign, and posts a plain number (1234.50) instead of the formatted text.
 - NumberInput reads typed numbers in the locale's own marks (2,75 in German), and typing 60 in a percent field gives 60%, not 6,000%.
-- NumberInput, OtpInput, CurrencyInput and ChipInput post nothing while disabled, and go back to their default on a form reset, including after a React form action.
+- NumberInput, OtpInput, CurrencyInput, ChipInput, PhoneInput, MorphingSearch and CopyField post nothing while disabled, and go back to their default on a form reset, including after a React form action.
 - ChipInput adds what was typed on Enter, not the first suggestion, unless one was picked with the arrow keys; its remove buttons catch the pointer over 24 px.

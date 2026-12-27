@@ -307,7 +307,7 @@ export function CurrencyInput({
     if (currencyProp === undefined) setOwnCurrency(defaultCurrency ?? currencies[0].code);
     const start = currencies.find((c) => c.code === (currencyProp ?? defaultCurrency ?? currencies[0].code)) ?? currencies[0];
     setText(defaultValue === null ? "" : full(defaultValue, start.decimals ?? 2));
-  });
+  }, form);
   const amount = parse(shown);
 
   // --- currency menu ---

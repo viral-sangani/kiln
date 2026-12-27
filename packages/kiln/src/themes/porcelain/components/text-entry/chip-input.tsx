@@ -193,7 +193,7 @@ export function ChipInput({
     if (value === undefined) setOwn(defaultValue ?? []);
     setText("");
     setSelected(null);
-  });
+  }, form);
 
   const remove = (i: number) => {
     const v = chips[i];

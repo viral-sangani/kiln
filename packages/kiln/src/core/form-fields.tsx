@@ -11,8 +11,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
  * Calls `reset` when the form around `field` is reset: by a reset button, by `form.reset()`, or by React after a form
  * action. Put what the component keeps itself back to its default there, and leave a value the caller owns alone, as
  * React does. It runs just before the browser puts its own controls back, so set from the default, not from the DOM.
+ * Pass the field's `form` prop as `formId` when it can sit outside its form.
  */
-export function useFormReset(field: RefObject<Element | null>, reset: () => void): void {
+export function useFormReset(field: RefObject<Element | null>, reset: () => void, formId?: string): void {
   const latest = useRef(reset);
   useLayoutEffect(() => {
     latest.current = reset;
@@ -20,13 +21,17 @@ export function useFormReset(field: RefObject<Element | null>, reset: () => void
   useEffect(() => {
     const onReset = (event: Event) => {
       const element = field.current;
-      const form = element && "form" in element ? element.form : element?.closest("form");
+      const form = formId
+        ? element?.ownerDocument.getElementById(formId)
+        : element && "form" in element
+          ? element.form
+          : element?.closest("form");
       if (form && event.target === form && !event.defaultPrevented) latest.current();
     };
     // On the document, so it hears the event after the form's own listeners, which may cancel the reset.
     document.addEventListener("reset", onReset);
     return () => document.removeEventListener("reset", onReset);
-  }, [field]);
+  }, [field, formId]);
 }
 
 export interface FormValueProps {

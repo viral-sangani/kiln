@@ -31,6 +31,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Bold, Check, Code, Heading1, Heading2, Italic, Link, List, ListOrdered, Quote, Strikethrough, Unlink } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings } from "../../../../core/motion.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 import { Tooltip } from "../overlays/tooltip.js";
 
 /* ------------------------------------------------------------------------------------------------
@@ -794,6 +795,12 @@ export interface RichTextEditorProps extends NativeDiv {
   minRows?: number;
   /** Imperative actions: focus, undo, redo, setMarkdown and clear. */
   actionsRef?: Ref<RichTextEditorActions>;
+  /** The name the clean HTML posts under, e.g. "notes". */
+  name?: string;
+  /** The id of the form it posts with, when it sits outside it. */
+  form?: string;
+  /** Stops the form from sending while the editor is empty. */
+  required?: boolean;
   /** Classes for the wrapper. */
   className?: string;
 }
@@ -852,6 +859,9 @@ export function RichTextEditor({
   readOnly = false,
   minRows = 6,
   actionsRef,
+  name,
+  form,
+  required,
   className = "",
   id,
   "aria-label": ariaLabel,
@@ -880,6 +890,8 @@ export function RichTextEditor({
   }, [onValueChange]);
 
   const [empty, setEmpty] = useState(true);
+  // What posts with a form: the clean HTML, or nothing while the editor is empty.
+  const [posted, setPosted] = useState("");
   const [formats, setFormats] = useState<Formats>({ bold: false, italic: false, strike: false, code: false, link: null, block: "p" });
   const [face, setFace] = useState<"format" | "link">("format");
   const [linkDraft, setLinkDraft] = useState("");
@@ -895,6 +907,7 @@ export function RichTextEditor({
     const text = plainOutput(clone);
     const isEmpty = !text && !clone.querySelector("hr");
     setEmpty(isEmpty);
+    setPosted(isEmpty ? "" : html);
     if (html === lastEmitted.current) return;
     const first = lastEmitted.current === null;
     lastEmitted.current = html;
@@ -1024,6 +1037,15 @@ export function RichTextEditor({
     history.current = { stack: [{ html: editor.innerHTML, selection: null, kind: "command", at: 0 }], index: 0 };
     emit();
   }, [emit, load]);
+
+  // A form reset puts the starting content back, as one more step to undo. A controlled value stays with its owner.
+  useFormReset(editorRef, () => {
+    if (value !== undefined) return;
+    const start = initial.current;
+    load(start.defaultValue ?? (start.defaultMarkdown !== undefined ? richTextEditorFromMarkdown(start.defaultMarkdown) : "<p><br></p>"));
+    record("command");
+    emit();
+  }, form);
 
   useEffect(() => {
     if (value === undefined || value === lastEmitted.current) return;
@@ -1682,7 +1704,7 @@ export function RichTextEditor({
   }, [toolbar]);
 
   return (
-    <div {...rest} className={`flex w-full min-w-0 flex-col ${className}`}>
+    <div {...rest} className={`relative flex w-full min-w-0 flex-col ${className}`}>
       {label && (
         <span id={labelId} className="mb-1.5 w-fit text-body font-medium leading-5 text-ink">
           {label}
@@ -1800,6 +1822,7 @@ export function RichTextEditor({
           aria-labelledby={label ? labelId : undefined}
           aria-describedby={described}
           aria-readonly={readOnly || undefined}
+          aria-required={required || undefined}
           data-empty={empty || undefined}
           data-placeholder={placeholder}
           spellCheck
@@ -1824,6 +1847,7 @@ export function RichTextEditor({
       <span className="sr-only" aria-live="polite">
         {announce}
       </span>
+      <FormValue name={name} form={form} value={posted} required={required} onMissing={() => editorRef.current?.focus()} />
     </div>
   );
 }

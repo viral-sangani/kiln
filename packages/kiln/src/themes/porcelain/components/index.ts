@@ -219,7 +219,6 @@ export * from "./overlays/morph-dialog.js";
 export * from "./overlays/morph-popover.js";
 export * from "./overlays/popover.js";
 export * from "./overlays/tooltip.js";
-export * from "./text-entry/attachment-upload.js";
 export * from "./text-entry/chip-input.js";
 export * from "./text-entry/copy-field.js";
 export * from "./text-entry/currency-input.js";

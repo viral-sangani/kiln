@@ -6,7 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 import { MotionConfig } from "motion/react";
 import { Controller, useForm } from "react-hook-form";
 import type { ReactNode } from "react";
-import { ChipInput, CurrencyInput, Input, NumberInput, OtpInput, PasswordInput, SearchInput, Textarea } from "@kiln/ui/porcelain";
+import { ChipInput, CopyField, CurrencyInput, InlineEdit, Input, NumberInput, OtpInput, PasswordInput, SearchInput, ShortcutRecorder, SignaturePad, Textarea } from "@kiln/ui/porcelain";
+import type { CopyFieldHandle } from "@kiln/ui/porcelain";
 import { FormValue, useFormReset } from "../../../packages/kiln/src/core/form-fields";
 import { violations } from "./axe";
 
@@ -376,5 +377,100 @@ describe("Formatted and gathered fields in a form", () => {
     act(() => form.setValue("q", "cassette"));
     expect(field.value).toBe("cassette");
     expect(screen.getByRole("button", { name: "Clear search" })).toBeTruthy();
+  });
+});
+
+describe("Fields that keep their own value, in a form", () => {
+  it("a field outside its form, tied by `form`, still goes back on that form's reset", () => {
+    render(
+      still(
+        <>
+          <form id="ticket" aria-label="Ticket" />
+          <ChipInput label="Parts" name="parts" form="ticket" defaultValue={["chain"]} />
+        </>,
+      ),
+    );
+    const field = screen.getByLabelText("Parts");
+    fireEvent.change(field, { target: { value: "cassette" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    const form = screen.getByRole<HTMLFormElement>("form");
+    expect(posted(form)).toEqual(["parts=chain", "parts=cassette"]);
+    act(() => form.reset());
+    expect(posted(form)).toEqual(["parts=chain"]);
+  });
+
+  it("Copy field posts its value, nothing while disabled, gives its input to `ref` and its actions to `actionsRef`", () => {
+    const input = { current: null as HTMLInputElement | null };
+    const actions = { current: null as CopyFieldHandle | null };
+    render(
+      still(
+        <form aria-label="Share">
+          <CopyField label="Tracking link" name="link" value="https://shop.example/t/4821" ref={input} actionsRef={actions} />
+          <CopyField label="Old link" name="old" value="https://shop.example/t/1" disabled />
+        </form>,
+      ),
+    );
+    expect(posted(screen.getByRole("form"))).toEqual(["link=https://shop.example/t/4821"]);
+    expect(input.current).toBe(screen.getByRole("textbox", { name: "Tracking link" }));
+    act(() => actions.current!.flash());
+    expect(screen.getAllByText("Copied").length).toBeGreaterThan(0);
+  });
+
+  it("Inline edit posts the saved text, its ref is the element, and a reset puts the start back", async () => {
+    const root = { current: null as HTMLDivElement | null };
+    render(
+      still(
+        <form aria-label="Customer">
+          <InlineEdit label="Name" name="name" defaultValue="Ines Duarte" ref={root} data-testid="edit" />
+          <InlineEdit label="Old" name="old" defaultValue="x" disabled />
+        </form>,
+      ),
+    );
+    const form = screen.getByRole<HTMLFormElement>("form");
+    expect(root.current).toBe(screen.getByTestId("edit"));
+    expect(posted(form)).toEqual(["name=Ines Duarte"]);
+    fireEvent.click(screen.getByRole("button", { name: "Name: Ines Duarte. Edit" }));
+    const field = screen.getByRole("textbox", { name: "Name" });
+    fireEvent.change(field, { target: { value: "Inês Duarte" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(posted(form)).toEqual(["name=Inês Duarte"]);
+    act(() => form.reset());
+    expect(posted(form)).toEqual(["name=Ines Duarte"]);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Name: Ines Duarte. Edit" })).toBeTruthy());
+  });
+
+  it("Shortcut recorder posts the shortcut, nothing while disabled, and stops the form while required and empty", () => {
+    render(
+      still(
+        <form aria-label="Keys">
+          <ShortcutRecorder label="New ticket" name="new" defaultValue="mod+shift+n" />
+          <ShortcutRecorder label="Old" name="old" defaultValue="mod+o" disabled />
+          <ShortcutRecorder label="Search" name="search" required />
+        </form>,
+      ),
+    );
+    const form = screen.getByRole<HTMLFormElement>("form");
+    expect(posted(form)).toEqual(["new=mod+shift+n", "search="]);
+    expect(form.checkValidity()).toBe(false);
+  });
+
+  it("Signature pad posts the signature as SVG, stops the form while required and unsigned, and a reset clears it", () => {
+    render(
+      still(
+        <form aria-label="Work order">
+          <SignaturePad label="Customer signature" name="signature" required />
+        </form>,
+      ),
+    );
+    const form = screen.getByRole<HTMLFormElement>("form");
+    expect(posted(form)).toEqual(["signature="]);
+    expect(form.checkValidity()).toBe(false);
+    fireEvent.click(screen.getByRole("tab", { name: "Type" }));
+    fireEvent.change(screen.getByLabelText("Type your full name"), { target: { value: "Ines Duarte" } });
+    const [entry] = posted(form);
+    expect(entry).toMatch(/^signature=<svg [^]*Ines Duarte<\/text><\/svg>$/);
+    expect(form.checkValidity()).toBe(true);
+    act(() => form.reset());
+    expect(posted(form)).toEqual(["signature="]);
   });
 });

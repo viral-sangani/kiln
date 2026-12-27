@@ -90,7 +90,7 @@ export default [
     name: "File dropzone",
     origin: "ported",
     summary: "Drag files in or browse for them, then watch each one's upload progress, errors and thumbnails in a list you can retry or remove from.",
-    keywords: ["file upload", "dropzone", "drag and drop", "attachments", "file picker", "upload progress", "image upload"],
+    keywords: ["file upload", "dropzone", "drag and drop", "attachments", "attachment upload", "file picker", "upload progress", "image upload", "uploader"],
   },
   {
     slug: "scrub-input",
@@ -136,14 +136,6 @@ export default [
     origin: "ported",
     summary: "A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.",
     keywords: ["search bar", "autocomplete", "combobox", "filter chips", "quick switcher", "recent searches", "typeahead"],
-    span: "wide",
-  },
-  {
-    slug: "attachment-upload",
-    name: "Attachment upload",
-    origin: "ported",
-    summary: "A dropzone over a list of mixed attachments, with files, image previews, links and voice clips that play, and upload progress, retry and remove on each row.",
-    keywords: ["file upload", "attachments", "dropzone", "drag and drop upload", "image upload", "upload list", "media attachments", "uploader"],
     span: "wide",
   },
 ] satisfies DemoEntry[];

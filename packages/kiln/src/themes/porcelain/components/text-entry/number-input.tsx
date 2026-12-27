@@ -180,7 +180,7 @@ export function NumberInput({
       latest.current = back;
       setOwn(back);
     }
-  });
+  }, form);
 
   /** A small sideways nudge when a value hits the limit. */
   const bump = () => {

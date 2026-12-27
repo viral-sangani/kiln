@@ -7,6 +7,11 @@
  * each file's status and progress back in (controlled or uncontrolled list, add, remove, retry and reject callbacks);
  * files over `maxSize` are refused with a message instead of listed as failed; Kiln's Progress bar in the rows;
  * status changes are announced; the shared reduced-motion hook, motion tokens and helpers.
+ * Also from beUI (https://github.com/starc007/ui-components), components/motion/attachment-upload.tsx @ 76c1804
+ * (Attachment upload, folded in here): an image row's thumbnail opens a larger preview, and the zone says when the
+ * list is full. Copyright (c) 2026 Saurabh Chauhan. MIT License.
+ * Also: the picked files post under `name` as a file input's would, `required`, and a form reset puts the list back;
+ * every word is in `labels`.
  */
 "use client";
 
@@ -28,6 +33,8 @@ import { durations, easings, springs } from "../../../../core/motion.js";
 import { clamp } from "../../../../core/controls.js";
 import { acceptsFile, formatBytes } from "../../../../core/files.js";
 import { Progress } from "../feedback/progress.js";
+import { Dialog } from "../overlays/dialog.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 
 export type FileDropzoneStatus = "queued" | "uploading" | "uploaded" | "failed";
 
@@ -62,6 +69,47 @@ export interface FileDropzoneRejection {
   message: string;
 }
 
+/** Every word the dropzone shows or says. `{name}`, `{count}`, `{max}`, `{size}` and `{progress}` are filled in. */
+export const fileDropzoneLabels = {
+  title: "Add files",
+  description: "Drop files here or browse your device",
+  dropMany: "Drop to add files",
+  dropOne: "Drop to add the file",
+  /** The zone's title once `maxFiles` are listed. */
+  full: "File limit reached",
+  fullDescription: "{count} of {max} files added",
+  noteSize: "up to {size} each",
+  noteCount: (max: number) => `${max} ${max === 1 ? "file" : "files"} at most`,
+  /** How an accepted type reads in the note: "image/*" reads "image files". */
+  noteKind: "{kind} files",
+  files: "Files",
+  waiting: "Waiting",
+  uploading: "Uploading {progress}%",
+  uploadingName: "Uploading {name}",
+  uploaded: "Uploaded",
+  uploadFailed: "Upload failed",
+  failedPrefix: "Failed: ",
+  retry: "Retry",
+  retryName: "Retry {name}",
+  remove: "Remove",
+  removeName: "Remove {name}",
+  preview: "Preview {name}",
+  rejectType: "{name} isn't an accepted file type.",
+  rejectSize: "{name} is larger than {size}.",
+  rejectCount: (max: number) => `You can add up to ${max} ${max === 1 ? "file" : "files"}.`,
+  rejectOne: "Only one file can be added.",
+  rejectMore: (count: number) => `${count} more ${count === 1 ? "file wasn't" : "files weren't"} added.`,
+  added: (count: number) => `${count} ${count === 1 ? "file" : "files"} added.`,
+  removed: "{name} removed.",
+  retrying: "Retrying {name}.",
+  completed: "{name} uploaded.",
+  failed: "{name} failed.",
+};
+
+export type FileDropzoneLabels = typeof fileDropzoneLabels;
+
+const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
 export interface FileDropzoneProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children" | "onDrop"> {
   /** The listed files, when you control them; pass status, progress and error here while you upload. */
   value?: FileDropzoneFile[];
@@ -95,6 +143,15 @@ export interface FileDropzoneProps extends Omit<ComponentProps<"div">, "defaultV
   note?: ReactNode;
   /** The title while files hover over the zone. Default "Drop to add files". */
   dropLabel?: string;
+  /** The name the picked files post under, as a file input's would, e.g. "photos". The form needs
+   *  `encType="multipart/form-data"`. Rows from an earlier session have no File, so they don't post. */
+  name?: string;
+  /** The id of the form it posts with, when it sits outside it. */
+  form?: string;
+  /** Stops the form from sending while no file is listed. */
+  required?: boolean;
+  /** Replace any word, e.g. for another language. */
+  labels?: Partial<FileDropzoneLabels>;
 }
 
 const out = [...easings.out] as [number, number, number, number];
@@ -154,7 +211,8 @@ function DrawnCheck({ reduce }: { reduce: boolean }) {
   );
 }
 
-function Thumb({ file }: { file: FileDropzoneFile }) {
+/** A type icon, or the image itself; an image opens a larger preview. */
+function Thumb({ file, label, onPreview }: { file: FileDropzoneFile; label: string; onPreview: () => void }) {
   const [broken, setBroken] = useState(false);
   if (!file.preview || broken)
     return (
@@ -163,14 +221,16 @@ function Thumb({ file }: { file: FileDropzoneFile }) {
       </span>
     );
   return (
-    <span className="block size-10 overflow-hidden rounded-control-sm bg-inset shadow-hairline">
+    <button type="button" aria-label={label} onClick={onPreview} className={`block size-10 overflow-hidden rounded-control-sm bg-inset shadow-hairline transition-[scale] active:scale-[0.94] ${ring}`}>
       <img src={file.preview} alt="" width={40} height={40} decoding="async" onError={() => setBroken(true)} className="block size-full object-cover" />
-    </span>
+    </button>
   );
 }
 
 interface RowProps {
   file: FileDropzoneFile;
+  text: FileDropzoneLabels;
+  onPreview: () => void;
   reduce: boolean;
   delay: number;
   canRetry: boolean;
@@ -179,7 +239,7 @@ interface RowProps {
   removeRef: (node: HTMLButtonElement | null) => void;
 }
 
-function FileRow({ file, reduce, delay, canRetry, onRemove, onRetry, removeRef }: RowProps) {
+function FileRow({ file, text, onPreview, reduce, delay, canRetry, onRemove, onRetry, removeRef }: RowProps) {
   const { status } = file;
   const present = useIsPresent();
   const rowRef = useRef<HTMLDivElement>(null);
@@ -194,7 +254,15 @@ function FileRow({ file, reduce, delay, canRetry, onRemove, onRetry, removeRef }
   const failed = status === "failed";
   const progress = clamp(file.progress ?? 0, 0, 100);
   const statusText =
-    status === "queued" ? "Waiting" : status === "uploading" ? `Uploading ${Math.round(progress)}%` : status === "uploaded" ? "Uploaded" : status === "failed" ? (file.error || "Upload failed") : "";
+    status === "queued"
+      ? text.waiting
+      : status === "uploading"
+        ? fill(text.uploading, { progress: Math.round(progress) })
+        : status === "uploaded"
+          ? text.uploaded
+          : status === "failed"
+            ? file.error || text.uploadFailed
+            : "";
 
   return (
     <motion.li
@@ -219,7 +287,7 @@ function FileRow({ file, reduce, delay, canRetry, onRemove, onRetry, removeRef }
         }`}
       >
         <span className="@max-[300px]/files:hidden">
-          <Thumb file={file} />
+          <Thumb file={file} label={fill(text.preview, { name: file.name })} onPreview={onPreview} />
         </span>
         <span className="grid min-w-0">
           <span className="truncate text-body font-medium leading-5 text-ink" title={file.name}>
@@ -245,7 +313,7 @@ function FileRow({ file, reduce, delay, canRetry, onRemove, onRetry, removeRef }
                       {status === "uploaded" && <DrawnCheck reduce={reduce} />}
                       {failed && <CircleAlert size={14} strokeWidth={2.25} aria-hidden className="shrink-0" />}
                       <span className="min-w-0 truncate" title={failed ? statusText : undefined}>
-                        {failed && <span className="sr-only">Failed: </span>}
+                        {failed && <span className="sr-only">{text.failedPrefix}</span>}
                         {statusText}
                       </span>
                     </Swap>
@@ -270,7 +338,7 @@ function FileRow({ file, reduce, delay, canRetry, onRemove, onRetry, removeRef }
                   size="sm"
                   tone="accent"
                   showValue={false}
-                  aria-label={`Uploading ${file.name}`}
+                  aria-label={fill(text.uploadingName, { name: file.name })}
                   className="pb-0.5 pt-1.5"
                 />
               </motion.span>
@@ -293,12 +361,12 @@ function FileRow({ file, reduce, delay, canRetry, onRemove, onRetry, removeRef }
                   <button
                     type="button"
                     onClick={onRetry}
-                    aria-label={`Retry ${file.name}`}
-                    title="Retry"
+                    aria-label={fill(text.retryName, { name: file.name })}
+                    title={text.retry}
                     className={`inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full bg-panel px-2.5 text-caption font-medium text-ink shadow-button transition-[scale] active:scale-[0.97] dark:bg-float @max-[440px]/files:w-7 @max-[440px]/files:justify-center @max-[440px]/files:px-0 ${ring}`}
                   >
                     <RotateCw size={14} strokeWidth={2} aria-hidden />
-                    <span className="@max-[440px]/files:hidden">Retry</span>
+                    <span className="@max-[440px]/files:hidden">{text.retry}</span>
                   </button>
                 </span>
               </motion.span>
@@ -309,8 +377,8 @@ function FileRow({ file, reduce, delay, canRetry, onRemove, onRetry, removeRef }
             type="button"
             data-remove=""
             onClick={onRemove}
-            aria-label={`Remove ${file.name}`}
-            title="Remove"
+            aria-label={fill(text.removeName, { name: file.name })}
+            title={text.remove}
             className={`grid size-8 shrink-0 place-items-center rounded-full text-ink-muted transition-[background-color,color,scale] hover:bg-tint hover:text-ink active:scale-[0.94] ${ring}`}
           >
             <X size={16} strokeWidth={1.75} aria-hidden />
@@ -342,10 +410,14 @@ export function FileDropzone({
   maxFiles,
   multiple = true,
   disabled = false,
-  label = "Add files",
-  description = "Drop files here or browse your device",
+  label,
+  description,
   note,
   dropLabel,
+  name,
+  form,
+  required,
+  labels,
   className = "",
   onPointerEnter,
   onPointerLeave,
@@ -353,10 +425,16 @@ export function FileDropzone({
   onBlur,
   ...rest
 }: FileDropzoneProps) {
+  const text = { ...fileDropzoneLabels, ...labels };
   const reduce = useReduceMotion();
   const id = useId();
   const [own, setOwn] = useState<FileDropzoneFile[]>(() => defaultValue ?? []);
   const files = value ?? own;
+  const full = multiple && maxFiles !== undefined && files.length >= maxFiles;
+  const off = disabled || full;
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const postRef = useRef<HTMLInputElement>(null);
+  const previewing = files.find((f) => f.id === previewId && f.preview);
   const [dragging, setDragging] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
@@ -381,6 +459,8 @@ export function FileDropzone({
     return () => previews.forEach((url) => URL.revokeObjectURL?.(url));
   }, []);
 
+  const words = useRef(text);
+  words.current = text;
   // Status changes that arrive through `value` are read out: "invoice.pdf uploaded", "scan.png failed. Too blurry".
   const statuses = useRef(new Map(files.map((f) => [f.id, f.status])));
   useEffect(() => {
@@ -389,8 +469,8 @@ export function FileDropzone({
     for (const f of files) {
       const was = seen.get(f.id);
       if (seen.has(f.id) && was !== f.status) {
-        if (f.status === "uploaded") lines.push(`${f.name} uploaded.`);
-        if (f.status === "failed") lines.push(`${f.name} failed. ${f.error ?? ""}`.trim());
+        if (f.status === "uploaded") lines.push(fill(words.current.completed, { name: f.name }));
+        if (f.status === "failed") lines.push(`${fill(words.current.failed, { name: f.name })} ${f.error ?? ""}`.trim());
       }
     }
     statuses.current = new Map(files.map((f) => [f.id, f.status]));
@@ -441,6 +521,25 @@ export function FileDropzone({
     return () => observer?.disconnect();
   }, []);
 
+  // The file input that posts with `name` holds the listed files that have a File.
+  useLayoutEffect(() => {
+    const input = postRef.current;
+    if (!input || typeof DataTransfer === "undefined") return;
+    const transfer = new DataTransfer();
+    for (const f of files) if (f.file) transfer.items.add(f.file);
+    input.files = transfer.files;
+  }, [files, name]);
+
+  // A form reset puts the starting list back and clears a refusal.
+  useFormReset(zoneRef, () => {
+    setError(null);
+    if (value !== undefined) return;
+    const start = defaultValue ?? [];
+    latest.current.filter((f) => !start.some((s) => s.id === f.id)).forEach((f) => release(f, true));
+    latest.current = start;
+    setOwn(start);
+  }, form);
+
   const commit = (next: FileDropzoneFile[]) => {
     latest.current = next;
     if (value === undefined) setOwn(next);
@@ -452,7 +551,7 @@ export function FileDropzone({
   };
 
   function addFiles(incoming: FileList | File[]) {
-    if (disabled) return;
+    if (off) return;
     const list = Array.from(incoming);
     if (!list.length) return;
     const current = latest.current;
@@ -460,8 +559,8 @@ export function FileDropzone({
     const rejections: FileDropzoneRejection[] = [];
     const fresh: File[] = [];
     for (const file of list) {
-      if (!acceptsFile(file, accept)) rejections.push({ file, reason: "type", message: `${file.name} isn't an accepted file type.` });
-      else if (maxSize !== undefined && file.size > maxSize) rejections.push({ file, reason: "size", message: `${file.name} is larger than ${formatBytes(maxSize)}.` });
+      if (!acceptsFile(file, accept)) rejections.push({ file, reason: "type", message: fill(text.rejectType, { name: file.name }) });
+      else if (maxSize !== undefined && file.size > maxSize) rejections.push({ file, reason: "size", message: fill(text.rejectSize, { name: file.name, size: formatBytes(maxSize) }) });
       // A file already in the list (or twice in one drop) is skipped quietly.
       else if (!fresh.some((f) => same(f, file)) && !kept.some((item) => item.file && same(item.file, file))) fresh.push(file);
     }
@@ -471,14 +570,14 @@ export function FileDropzone({
       rejections.push({
         file,
         reason: "count",
-        message: multiple ? `You can add up to ${maxFiles} ${maxFiles === 1 ? "file" : "files"}.` : "Only one file can be added.",
+        message: multiple ? text.rejectCount(maxFiles ?? 0) : text.rejectOne,
       });
 
     if (rejections.length) {
       const counted = rejections.filter((r) => r.reason === "count");
       const others = rejections.filter((r) => r.reason !== "count").map((r) => r.message);
       // Every type or size refusal gets its sentence; a count refusal says the limit once.
-      const lines = [...others.slice(0, 3), ...(others.length > 3 ? [`${others.length - 3} more files weren't added.`] : []), ...(counted.length ? [counted[0]!.message] : [])];
+      const lines = [...others.slice(0, 3), ...(others.length > 3 ? [text.rejectMore(others.length - 3)] : []), ...(counted.length ? [counted[0]!.message] : [])];
       setError((was) => ({ text: lines.join(" "), key: (was?.key ?? 0) + 1 }));
       shake();
       onReject?.(rejections);
@@ -496,7 +595,7 @@ export function FileDropzone({
     setBatchStart(kept.length);
     commit([...kept, ...added]);
     onFilesAdd?.(added);
-    setAnnouncement(`${added.length} ${added.length === 1 ? "file" : "files"} added.`);
+    setAnnouncement(text.added(added.length));
   }
 
   /** Lets go of a row's thumbnail once it has closed, and tells the caller to abort its upload. */
@@ -518,13 +617,13 @@ export function FileDropzone({
     release(target);
     commit(current.filter((f) => f.id !== target.id));
     setError(null);
-    setAnnouncement(`${target.name} removed.`);
+    setAnnouncement(fill(text.removed, { name: target.name }));
     requestAnimationFrame(() => (neighbour ? removeRefs.current.get(neighbour.id) : triggerRef.current)?.focus());
   }
 
   // Retry leaves with the failure, so focus moves to the row's Remove.
   function retry(target: FileDropzoneFile) {
-    setAnnouncement(`Retrying ${target.name}.`);
+    setAnnouncement(fill(text.retrying, { name: target.name }));
     onFileRetry?.(target);
     requestAnimationFrame(() => removeRefs.current.get(target.id)?.focus());
   }
@@ -549,7 +648,7 @@ export function FileDropzone({
   }
 
   // Paste works while the pointer is over the dropzone or focus is in it, so a screenshot is one keystroke away.
-  const pasteArmed = (hovered || focusWithin) && !disabled;
+  const pasteArmed = (hovered || focusWithin) && !off;
   const addRef = useRef(addFiles);
   useLayoutEffect(() => {
     addRef.current = addFiles;
@@ -568,16 +667,18 @@ export function FileDropzone({
   }, [pasteArmed]);
 
   const carriesFiles = (event: DragEvent) => Array.from(event.dataTransfer?.types ?? []).includes("Files");
-  const dropCopy = dropLabel ?? (multiple ? "Drop to add files" : "Drop to add the file");
+  const dropCopy = dropLabel ?? (multiple ? text.dropMany : text.dropOne);
+  const title = full ? text.full : (label ?? text.title);
+  const subtitle = full ? fill(text.fullDescription, { count: files.length, max: maxFiles ?? 0 }) : (description ?? text.description);
   const types = accept
     ?.split(",")
     .map((t) => t.trim())
     .filter(Boolean)
-    .map((t) => (t.startsWith(".") ? t.slice(1).toUpperCase() : t.endsWith("/*") ? `${t.slice(0, -2)} files` : t))
+    .map((t) => (t.startsWith(".") ? t.slice(1).toUpperCase() : t.endsWith("/*") ? fill(text.noteKind, { kind: t.slice(0, -2) }) : t))
     .join(", ");
   const noteCopy =
     note ??
-    ([types, maxSize !== undefined ? `up to ${formatBytes(maxSize)} each` : "", maxFiles !== undefined && multiple ? `${maxFiles} ${maxFiles === 1 ? "file" : "files"} at most` : ""]
+    ([types, maxSize !== undefined ? fill(text.noteSize, { size: formatBytes(maxSize) }) : "", maxFiles !== undefined && multiple ? text.noteCount(maxFiles) : ""]
       .filter(Boolean)
       .join(" · ")
       .replace(/^./, (c) => c.toUpperCase()) ||
@@ -586,7 +687,7 @@ export function FileDropzone({
   const descriptionId = `${id}-description`;
   const noteId = `${id}-note`;
   const errorId = `${id}-error`;
-  const sheets = dragging ? SHEETS.drag : hovered && !disabled ? SHEETS.hover : SHEETS.rest;
+  const sheets = dragging ? SHEETS.drag : hovered && !off ? SHEETS.hover : SHEETS.rest;
   const sheetMove = reduce ? { duration: 0 } : springs.snap;
 
   return (
@@ -613,33 +714,33 @@ export function FileDropzone({
       <div
         ref={zoneRef}
         onDragEnter={(e) => {
-          if (disabled || !carriesFiles(e)) return;
+          if (off || !carriesFiles(e)) return;
           e.preventDefault();
           if (!dragDepth.current) track(e);
           dragDepth.current += 1;
           setDragging(true);
         }}
         onDragOver={(e) => {
-          if (disabled || !carriesFiles(e)) return;
+          if (off || !carriesFiles(e)) return;
           e.preventDefault();
           e.dataTransfer.dropEffect = "copy";
           track(e);
         }}
         onDragLeave={(e) => {
-          if (disabled || !carriesFiles(e)) return;
+          if (off || !carriesFiles(e)) return;
           dragDepth.current = Math.max(0, dragDepth.current - 1);
           if (!dragDepth.current) setDragging(false);
         }}
         onDrop={(e) => {
-          if (disabled) return;
+          if (off) return;
           e.preventDefault();
           dragDepth.current = 0;
           setDragging(false);
           if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
         }}
         className={`group/zone relative grid min-w-0 rounded-panel transition-colors duration-200 ${
-          dragging ? "bg-signal-wash/60" : disabled ? "bg-panel" : "bg-panel hover:bg-inset"
-        } ${disabled ? "opacity-50" : ""}`}
+          dragging ? "bg-signal-wash/60" : off ? "bg-panel" : "bg-panel hover:bg-inset"
+        } ${off ? "opacity-50" : ""}`}
       >
         <motion.span aria-hidden className={`pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-200 ${dragging ? "opacity-100" : "opacity-0"}`} style={{ backgroundImage: washLight }} />
         <svg aria-hidden className="pointer-events-none absolute left-px top-px h-[calc(100%-1px)] w-[calc(100%-1px)] overflow-visible">
@@ -650,7 +751,7 @@ export function FileDropzone({
             rx={17.5}
             pathLength={1358}
             className={`fill-none ${reduce ? "" : "transition-[stroke,stroke-dasharray] duration-200"} ${
-              dragging ? "stroke-signal [stroke-dasharray:7_0]" : `[stroke-dasharray:3.5_3.5] ${disabled ? "stroke-rail-strong" : "stroke-rail-strong group-hover/zone:stroke-ink-faint"}`
+              dragging ? "stroke-signal [stroke-dasharray:7_0]" : `[stroke-dasharray:3.5_3.5] ${off ? "stroke-rail-strong" : "stroke-rail-strong group-hover/zone:stroke-ink-faint"}`
             }`}
           />
         </svg>
@@ -667,7 +768,7 @@ export function FileDropzone({
         <button
           ref={triggerRef}
           type="button"
-          disabled={disabled}
+          disabled={off}
           onClick={() => inputRef.current?.click()}
           // Named by its label alone; the description, the limits and any refusal are read after it.
           aria-labelledby={labelId}
@@ -690,10 +791,10 @@ export function FileDropzone({
             ))}
           </span>
           <span id={labelId} className="relative block text-body font-medium leading-5 text-ink">
-            <TextSwap text={dragging ? dropCopy : label} reduce={reduce} className="inline-block max-w-full truncate align-top" />
+            <TextSwap text={dragging ? dropCopy : title} reduce={reduce} className="inline-block max-w-full truncate align-top" />
           </span>
           <span id={descriptionId} className="mt-1 text-label leading-5 text-ink-muted">
-            {description}
+            {subtitle}
           </span>
           {noteCopy && (
             <span id={noteId} className="mt-1.5 text-caption leading-4 text-ink-faint">
@@ -707,7 +808,7 @@ export function FileDropzone({
         type="file"
         accept={accept}
         multiple={multiple}
-        disabled={disabled}
+        disabled={off}
         tabIndex={-1}
         aria-hidden
         className="sr-only"
@@ -735,12 +836,14 @@ export function FileDropzone({
         )}
       </AnimatePresence>
       {/* The list stays mounted, so the last row can fold away too. */}
-      <ul aria-label="Files" aria-hidden={files.length ? undefined : true} onKeyDown={onListKeyDown} className={`m-0 grid min-w-0 list-none p-0 ${files.length ? "pt-1" : ""}`}>
+      <ul aria-label={text.files} aria-hidden={files.length ? undefined : true} onKeyDown={onListKeyDown} className={`m-0 grid min-w-0 list-none p-0 ${files.length ? "pt-1" : ""}`}>
         <AnimatePresence initial={false}>
           {files.map((file, index) => (
             <FileRow
               key={file.id}
               file={file}
+              text={text}
+              onPreview={() => setPreviewId(file.id)}
               reduce={reduce}
               delay={reduce ? 0 : Math.min(Math.max(0, index - batchStart), 7) * 0.056}
               canRetry={Boolean(onFileRetry)}
@@ -757,6 +860,12 @@ export function FileDropzone({
       <span role="status" aria-live="polite" className="sr-only">
         {announcement}
       </span>
+      {/* The picked files post as a file input's would; the input is filled from the list. */}
+      {name && <input ref={postRef} type="file" name={name} form={form} multiple={multiple} disabled={disabled} tabIndex={-1} aria-hidden hidden />}
+      <FormValue form={form} value={files.length ? "listed" : null} disabled={disabled} required={required} onMissing={() => triggerRef.current?.focus()} />
+      <Dialog open={Boolean(previewing)} onOpenChange={(open) => !open && setPreviewId(null)} title={previewing?.name ?? ""} size="lg">
+        {previewing?.preview && <img src={previewing.preview} alt={fill(text.preview, { name: previewing.name })} className="max-h-[70vh] w-full rounded-nested bg-inset object-contain" />}
+      </Dialog>
     </div>
   );
 }

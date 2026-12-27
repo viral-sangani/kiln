@@ -3,14 +3,18 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/text-entry/phone-input.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: `ref` is the number field; it posts through the shared form value (nothing while disabled) and goes back on a
+ * form reset; sizes on Input's scale; every word in `labels`.
  */
 "use client";
 
-import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown, CircleCheck, Search } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 
 export interface PhoneCountry {
   /** ISO 3166 code, e.g. "US". It also draws the flag emoji. */
@@ -33,15 +37,22 @@ export interface PhoneDetails {
   valid: boolean;
 }
 
-export interface PhoneInputHandle {
-  focus: () => void;
-  /** Opens or closes the country list without moving focus (handy for demos and tours). */
-  setOpen: (open: boolean) => void;
-  /** Types into the country search. */
-  setQuery: (query: string) => void;
-}
+export type PhoneInputSize = "sm" | "md" | "lg";
 
-export type PhoneInputSize = "sm" | "md";
+/** Every word the field shows or says. `{country}`, `{dial}`, `{query}`, `{count}` and `{digits}` are filled in. */
+export const phoneInputLabels = {
+  /** Names the number field when there is no label or `aria-label`. */
+  number: "Phone number",
+  country: "Country: {country}, +{dial}",
+  search: "Search countries",
+  countries: "Countries",
+  noMatch: "No country matches “{query}”.",
+  matches: (count: number) => `${count} ${count === 1 ? "country" : "countries"}`,
+  /** Shown after leaving a number that is too short or long, e.g. "Ireland numbers have 9 digits." */
+  length: "{country} numbers have {digits} digits.",
+};
+
+export type PhoneInputLabels = typeof phoneInputLabels;
 
 export interface PhoneInputProps {
   /** The number in E.164 form ("+14155550132"), or "" when empty. */
@@ -54,6 +65,7 @@ export interface PhoneInputProps {
   onCountryChange?: (country: string) => void;
   /** The countries in the list, in this order. Defaults to a short built-in list. */
   countries?: PhoneCountry[];
+  /** 32, 36 or 40 px tall, as Input. */
   size?: PhoneInputSize;
   label?: ReactNode;
   /** Helper text under the field. An error takes its place. */
@@ -62,12 +74,17 @@ export interface PhoneInputProps {
   error?: ReactNode;
   disabled?: boolean;
   required?: boolean;
-  /** Adds a hidden input so the E.164 number posts with a form. */
+  /** The name the E.164 number posts under, e.g. "phone". Nothing posts while disabled. */
   name?: string;
+  /** The id of the form it posts with, when it sits outside it. */
+  form?: string;
   id?: string;
   /** Names the number field when there is no label. */
   "aria-label"?: string;
-  ref?: Ref<PhoneInputHandle>;
+  /** The number field. */
+  ref?: Ref<HTMLInputElement>;
+  /** Replace any word, e.g. for another language. */
+  labels?: Partial<PhoneInputLabels>;
   className?: string;
 }
 
@@ -100,6 +117,7 @@ const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-
 const SIZES: Record<PhoneInputSize, { box: string; text: string; trigger: string }> = {
   sm: { box: "h-8 rounded-control-sm pl-1 pr-2.5", text: "text-label leading-5", trigger: "h-6 rounded-chip px-1.5" },
   md: { box: "h-9 rounded-control pl-1 pr-3", text: "text-body leading-5", trigger: "h-7 rounded-control-xs px-2" },
+  lg: { box: "h-10 rounded-control pl-1 pr-3", text: "text-body-lg leading-[22px]", trigger: "h-8 rounded-control-xs px-2" },
 };
 
 /** "US" → 🇺🇸 (two regional indicator letters). */
@@ -162,11 +180,14 @@ export function PhoneInput({
   disabled = false,
   required,
   name,
+  form,
   id,
-  "aria-label": ariaLabel = "Phone number",
+  "aria-label": ariaLabel,
   ref,
+  labels,
   className = "",
 }: PhoneInputProps) {
+  const words = { ...phoneInputLabels, ...labels };
   const uid = useId();
   const inputId = id ?? `${uid}-input`;
   const listId = `${uid}-list`;
@@ -194,6 +215,7 @@ export function PhoneInput({
   const [active, setActive] = useState(0);
 
   const input = useRef<HTMLInputElement>(null);
+  const refs = useMergedRefs(input, ref);
   const trigger = useRef<HTMLButtonElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -313,14 +335,13 @@ export function PhoneInput({
     if (refocus) trigger.current?.focus();
   };
 
-  useImperativeHandle(ref, () => ({
-    focus: () => input.current?.focus(),
-    setOpen: (next: boolean) => setOpen(next, false),
-    setQuery: (next: string) => {
-      setQuery(next);
-      setActive(0);
-    },
-  }));
+  // A form reset puts the starting number and country back.
+  useFormReset(input, () => {
+    setDraft(null);
+    setTouched(false);
+    if (value === undefined) setOwnValue(defaultValue);
+    if (countryProp === undefined) setOwnCountry(defaultCountry);
+  }, form);
 
   // An outside press closes the list.
   useEffect(() => {
@@ -380,7 +401,7 @@ export function PhoneInput({
   };
 
   const showLength = touched && !valid && digits.length > 0;
-  const lengthNote = `${country.name} numbers have ${lengths.length > 1 ? `${Math.min(...lengths)}–${Math.max(...lengths)}` : lengths[0]} digits.`;
+  const lengthNote = words.length.replace("{country}", country.name).replace("{digits}", lengths.length > 1 ? `${Math.min(...lengths)}–${Math.max(...lengths)}` : String(lengths[0]));
   const message = error || (showLength ? lengthNote : hint);
   const invalid = Boolean(error) || showLength;
   const edge = invalid ? "shadow-[0_0_0_1px_var(--kiln-critical)]" : "shadow-control";
@@ -415,7 +436,7 @@ export function PhoneInput({
             aria-haspopup="listbox"
             aria-expanded={open}
             aria-controls={open ? listId : undefined}
-            aria-label={`Country: ${country.name}, +${country.dial}`}
+            aria-label={words.country.replace("{country}", country.name).replace("{dial}", country.dial)}
             onClick={() => (open ? close(false) : setOpen(true))}
             onKeyDown={onTriggerKey}
             className={`flex shrink-0 items-center gap-1.5 transition-colors hover:bg-tint disabled:cursor-not-allowed ${s.trigger} ${s.text} ${ring} ${open ? "bg-tint" : ""}`}
@@ -442,7 +463,7 @@ export function PhoneInput({
           </button>
           <span aria-hidden className="h-5 w-px shrink-0 bg-line" />
           <input
-            ref={input}
+            ref={refs}
             id={inputId}
             type="tel"
             inputMode="tel"
@@ -451,7 +472,7 @@ export function PhoneInput({
             disabled={disabled}
             required={required}
             placeholder={placeholder}
-            aria-label={label ? undefined : ariaLabel}
+            aria-label={label ? undefined : (ariaLabel ?? words.number)}
             aria-invalid={invalid || undefined}
             aria-describedby={message ? msgId : undefined}
             value={text}
@@ -497,12 +518,12 @@ export function PhoneInput({
                   role="combobox"
                   autoComplete="off"
                   spellCheck={false}
-                  aria-label="Search countries"
+                  aria-label={words.search}
                   aria-autocomplete="list"
                   aria-expanded
                   aria-controls={listId}
                   aria-activedescendant={activeCountry ? optionId(activeCountry) : undefined}
-                  placeholder="Search countries"
+                  placeholder={words.search}
                   value={query}
                   onChange={(e) => {
                     setQuery(e.target.value);
@@ -513,7 +534,7 @@ export function PhoneInput({
                 />
               </label>
               {/* Scrolls inside its own padding, so the highlight is never cut. */}
-              <div ref={list} role="listbox" id={listId} aria-label="Countries" className="-mx-1.5 -mb-1.5 flex max-h-[232px] flex-col gap-0.5 overflow-y-auto overscroll-contain px-1.5 pb-1.5">
+              <div ref={list} role="listbox" id={listId} aria-label={words.countries} className="-mx-1.5 -mb-1.5 flex max-h-[232px] flex-col gap-0.5 overflow-y-auto overscroll-contain px-1.5 pb-1.5">
                 {shown.map((c) => {
                   const on = c.code === country.code;
                   const hot = c === activeCountry;
@@ -540,16 +561,16 @@ export function PhoneInput({
                     </div>
                   );
                 })}
-                {shown.length === 0 && <div className="px-2.5 py-6 text-center text-label leading-5 text-ink-muted">No country matches “{query.trim()}”.</div>}
+                {shown.length === 0 && <div className="px-2.5 py-6 text-center text-label leading-5 text-ink-muted">{words.noMatch.replace("{query}", query.trim())}</div>}
               </div>
               <span className="sr-only" aria-live="polite">
-                {q ? `${shown.length} ${shown.length === 1 ? "country" : "countries"}` : ""}
+                {q ? words.matches(shown.length) : ""}
               </span>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
-      {name && <input type="hidden" name={name} value={digits ? `+${country.dial}${digits}` : ""} />}
+      <FormValue name={name} form={form} value={digits ? `+${country.dial}${digits}` : ""} disabled={disabled} />
       <AnimatePresence initial={false}>
         {message && (
           <motion.div

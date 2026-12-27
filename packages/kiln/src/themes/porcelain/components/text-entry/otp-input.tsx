@@ -122,7 +122,7 @@ export function OtpInput({
   useFormReset(scope, () => {
     latest.current = defaultValue.slice(0, length);
     if (value === undefined) setOwn(defaultValue);
-  });
+  }, form);
 
   // Shake once each time the field turns invalid.
   useEffect(() => {
