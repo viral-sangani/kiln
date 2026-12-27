@@ -37,39 +37,89 @@ afterAll(() => {
 });
 
 /**
- * A stand-in for the Kiln repo and for pnpm, so `kiln install` runs for real without building, packing or touching
- * the network. Its pnpm writes an empty tarball for `pack` and records what `add` was asked for.
+ * A stand-in for a package manager, written as `pnpm`, `npm`, `yarn` and `bun` into a folder for PATH. It records each
+ * `add`/`install` in a log and writes the specs into package.json as the real ones do, so a second `kiln install` sees
+ * what the first added; `pack` writes an empty tarball.
+ */
+function fakePackageManagers(root: string) {
+  const bin = join(root, "path");
+  mkdirSync(bin, { recursive: true });
+  const log = join(root, "added.log");
+  const script = `#!/usr/bin/env node
+const fs = require("node:fs");
+const [command, ...args] = process.argv.slice(2);
+if (command === "pack") fs.writeFileSync(args[1] + "/kiln.tgz", "");
+if (command === "add" || command === "install") {
+  fs.appendFileSync(${JSON.stringify(log)}, args.join(" ") + "\\n");
+  const dev = args.some((a) => a === "--save-dev" || a === "--dev");
+  const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+  const field = dev ? "devDependencies" : "dependencies";
+  for (const spec of args.filter((a) => !a.startsWith("--"))) {
+    const at = spec.indexOf("@", 1);
+    pkg[field] = { ...pkg[field], [spec.slice(0, at)]: spec.slice(at + 1) };
+  }
+  fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\\n");
+}
+`;
+  for (const pm of ["pnpm", "npm", "yarn", "bun"]) {
+    writeFileSync(join(bin, pm), script);
+    chmodSync(join(bin, pm), 0o755);
+  }
+  return {
+    env: { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}` },
+    /** Each add since the last call, without Kiln's own spec; then forgets them. */
+    added() {
+      const lines = existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : [];
+      rmSync(log, { force: true });
+      return lines.map((line) => line.split(" ").filter((a) => !a.startsWith("@kiln/ui@")).join(" ")).filter(Boolean);
+    },
+    /** Kiln's own specs since the last call to added(). */
+    kilnSpecs: () => (existsSync(log) ? readFileSync(log, "utf8").split(/\s+/).filter((a) => a.startsWith("@kiln/ui@")) : []),
+  };
+}
+
+/**
+ * A stand-in for the Kiln repo, so `kiln install` runs for real without building, packing or touching the network.
  */
 function fakeRepo() {
   const root = project({ name: "fake-kiln" });
   const pkg = join(root, "packages/kiln");
   for (const dir of ["bin", "catalog", "src"]) mkdirSync(join(pkg, dir), { recursive: true });
   mkdirSync(join(root, "scripts"));
-  mkdirSync(join(root, "path"));
   writeFileSync(join(root, "pnpm-workspace.yaml"), "");
   writeFileSync(join(root, "scripts/catalog.mjs"), "");
   for (const file of ["bin/kiln.mjs", "catalog/catalog.json", "package.json"]) copyFileSync(join(PKG, file), join(pkg, file));
-  const log = join(root, "added.log");
-  writeFileSync(
-    join(root, "path/pnpm"),
-    `#!/usr/bin/env node
-const fs = require("node:fs");
-const args = process.argv.slice(2);
-if (args[0] === "pack") fs.writeFileSync(args[2] + "/kiln.tgz", "");
-if (args[0] === "add") fs.appendFileSync(${JSON.stringify(log)}, args.slice(1).join(" ") + "\\n");
-`,
-  );
-  chmodSync(join(root, "path/pnpm"), 0o755);
+  const pms = fakePackageManagers(root);
 
-  /** Runs `kiln install` in an app. Returns the output and what it added besides Kiln's own tarball. */
+  /** Runs `kiln install` in an app. Returns the output and what it added besides Kiln itself. */
   return function install(app: string, theme = "porcelain") {
-    rmSync(log, { force: true });
-    const env = { ...process.env, PATH: `${join(root, "path")}${delimiter}${process.env.PATH}` };
-    const result = spawnSync(process.execPath, [join(pkg, "bin/kiln.mjs"), "install", theme], { cwd: app, env, encoding: "utf8" });
+    const result = spawnSync(process.execPath, [join(pkg, "bin/kiln.mjs"), "install", theme], { cwd: app, env: pms.env, encoding: "utf8" });
     expect(result.status, result.stderr).toBe(0);
-    const added = readFileSync(log, "utf8").trim().split("\n").filter((line) => !line.startsWith("./vendor/"));
-    return { out: result.stdout, added };
+    return { out: result.stdout, added: pms.added() };
   };
+}
+
+/**
+ * A copy of the CLI as a release tarball unpacks it: no repo around it. Its installs go to a stand-in package manager,
+ * and its release address to KILN_RELEASES.
+ */
+function releaseCopy() {
+  const root = project({ name: "unpacked" });
+  const pkg = join(root, "node_modules/@kiln/ui");
+  for (const dir of ["bin", "catalog"]) mkdirSync(join(pkg, dir), { recursive: true });
+  for (const file of ["bin/kiln.mjs", "catalog/catalog.json", "package.json"]) copyFileSync(join(PKG, file), join(pkg, file));
+  const pms = fakePackageManagers(root);
+  const env = { ...pms.env, KILN_RELEASES: "http://127.0.0.1:9/releases", npm_config_user_agent: "" };
+  const run = (app: string, args: string[], more: Record<string, string> = {}) => {
+    const result = spawnSync(process.execPath, [join(pkg, "bin/kiln.mjs"), ...args], { cwd: app, env: { ...env, ...more }, encoding: "utf8" });
+    return { code: result.status, out: result.stdout, err: result.stderr };
+  };
+  return { run, pms };
+}
+
+/** An app with what Kiln stands on: React 19 and Tailwind CSS 4. */
+function app(extra: { dependencies?: Record<string, string>; devDependencies?: Record<string, string>; kiln?: object } = {}) {
+  return project({ name: "app", ...extra, dependencies: { react: "^19.2.0", "react-dom": "^19.2.0", tailwindcss: "^4.1.0", ...extra.dependencies } });
 }
 
 function installedPackage(app: string, name: string, version: string) {
@@ -296,6 +346,7 @@ describe("kiln CLI", () => {
         `${cli} search "<what you need>"`,
         `${cli} show <name>`,
         `${cli} tokens`,
+        `${cli} show <old name>`,
       ]);
       expect(out).toContain("not as a bare `npx kiln`");
     }
@@ -320,24 +371,24 @@ describe("kiln CLI", () => {
     const motion = `motion@${own.peerDependencies.motion}`;
     const lucide = `lucide-react@${own.dependencies["lucide-react"]}`;
     const install = fakeRepo();
-    const fresh = install(project({ name: "app" }));
+    const fresh = install(app());
     expect(fresh.added).toEqual([`${motion} ${lucide}`]);
     expect(fresh.out).toContain("added motion and lucide-react");
     // Only the missing one, wherever the project declares the other.
-    expect(install(project({ name: "app", devDependencies: { motion: "^14.20.0" } })).added).toEqual([lucide]);
-    expect(install(project({ name: "app", dependencies: { "lucide-react": "^1.90.0" } })).added).toEqual([motion]);
+    expect(install(app({ devDependencies: { motion: "^14.20.0" } })).added).toEqual([lucide]);
+    expect(install(app({ dependencies: { "lucide-react": "^1.90.0" } })).added).toEqual([motion]);
   });
 
   it("keeps the versions a project already declares, and warns only about ones Kiln cannot use", () => {
     const install = fakeRepo();
-    const compatible = project({ name: "app", dependencies: { motion: "^14.20.0", "lucide-react": "^1.0.0" } });
+    const compatible = app({ dependencies: { motion: "^14.20.0", "lucide-react": "^1.0.0" } });
     installedPackage(compatible, "motion", "14.20.1");
     installedPackage(compatible, "lucide-react", "1.90.0");
     const kept = install(compatible);
     expect(kept.added).toEqual([]);
     expect(kept.out).not.toMatch(/left as it is/);
 
-    const old = project({ name: "app", dependencies: { motion: "^14.0.0", "lucide-react": "^0.460.0" } });
+    const old = app({ dependencies: { motion: "^14.0.0", "lucide-react": "^0.460.0" } });
     installedPackage(old, "motion", "14.0.3");
     const warned = install(old);
     expect(warned.added).toEqual([]);
@@ -356,7 +407,7 @@ describe("kiln CLI", () => {
       expect(setup).toContain(line);
       expect(setup).toContain("<GlassSurfaces>{children}</GlassSurfaces>");
       expect(setup).toContain("bg-page text-ink min-h-dvh");
-      expect(setup).toContain("all of this except step 3");
+      expect(setup).toContain("all of this except step 4");
       expect(setup.split("<!-- kiln:start -->")[1]).toContain(line);
       expect(kiln(["themes"]).out.match(/Render <GlassSurfaces> once/g)).toHaveLength(1);
       for (const name of ["button", "app-shell"]) {
@@ -368,16 +419,138 @@ describe("kiln CLI", () => {
 
     it("is asked for after install, and its removal after a switch back", () => {
       const install = fakeRepo();
-      const app = project({ name: "app" });
-      const agents = () => readFileSync(join(app, "AGENTS.md"), "utf8");
+      const dir = app();
+      const agents = () => readFileSync(join(dir, "AGENTS.md"), "utf8");
 
-      expect(install(app, "glass").out).toContain(line);
+      expect(install(dir, "glass").out).toContain(line);
       expect(agents()).toContain(line);
 
-      const back = install(app, "porcelain").out;
+      const back = install(dir, "porcelain").out;
       expect(back).toContain("remove <GlassSurfaces> from its root");
       expect(back).not.toContain(line);
       expect(agents()).not.toContain("GlassSurfaces");
+    });
+  });
+
+  describe("installing from a release", () => {
+    const RELEASE = "@kiln/ui@http://127.0.0.1:9/releases/download/v";
+
+    it("adds the release's own versioned address, so the lockfile pins it and nothing large is committed", () => {
+      const { run, pms } = releaseCopy();
+      const dir = app();
+      writeFileSync(join(dir, "package-lock.json"), "{}");
+      mkdirSync(join(dir, "src"));
+      writeFileSync(join(dir, "src/index.css"), '@import "tailwindcss";\n');
+      const first = run(dir, ["install", "porcelain"]);
+      expect(first.code, first.err).toBe(0);
+      const version = (JSON.parse(readFileSync(join(PKG, "package.json"), "utf8")) as { version: string }).version;
+      expect(pms.kilnSpecs()).toEqual([`${RELEASE}${version}/kiln-ui.tgz`]);
+      expect(first.err).toContain("$ npm install @kiln/ui@http://127.0.0.1:9/");
+      expect(existsSync(join(dir, "vendor"))).toBe(false);
+      expect(readFileSync(join(dir, "AGENTS.md"), "utf8")).toContain("npx -y http://127.0.0.1:9/releases/latest/download/kiln-ui.tgz install porcelain");
+      pms.added();
+
+      // Twice is the same as once.
+      const files = () => ["package.json", "src/index.css", "AGENTS.md"].map((f) => readFileSync(join(dir, f), "utf8"));
+      const before = files();
+      expect(run(dir, ["install", "porcelain"]).code).toBe(0);
+      expect(files()).toEqual(before);
+      expect(pms.added()).toEqual([]);
+      expect(before[1].match(/@kiln\/ui\/porcelain\/styles\.css/g)).toHaveLength(1);
+    });
+
+    it("uses the package manager that ran it when the project has no lockfile yet", () => {
+      const { run } = releaseCopy();
+      expect(run(app(), ["install", "porcelain", "--no-write"]).err).toContain("$ npm install @kiln/ui@");
+      const viaPnpm = run(app(), ["install", "porcelain", "--no-write"], { npm_config_user_agent: "pnpm/10.25.0 npm/? node/v24.18.0 darwin arm64" });
+      expect(viaPnpm.err).toContain("$ pnpm add @kiln/ui@");
+      expect(run(app({ kiln: {} }), ["install", "porcelain", "--no-write"], { npm_config_user_agent: "bun/1.3.5" }).err).toContain("$ bun add @kiln/ui@");
+    });
+
+    it("explains what is missing, and changes nothing, without React 19 or Tailwind CSS 4", () => {
+      const { run, pms } = releaseCopy();
+      const cases: [object, RegExp][] = [
+        [{ name: "app" }, /React 19 kit, and this project has no react/],
+        [{ name: "app", dependencies: { react: "^18.3.1", tailwindcss: "^4.1.0" } }, /needs React 19; this project has react \^18\.3\.1/],
+        [{ name: "app", dependencies: { react: "^19.2.0", tailwindcss: "^3.4.0" } }, /needs Tailwind CSS 4; this project has tailwindcss \^3\.4\.0/],
+        [{ name: "app", dependencies: { react: "^19.2.0" } }, /needs Tailwind CSS 4, and this project has none/],
+      ];
+      for (const [pkg, message] of cases) {
+        const dir = project(pkg);
+        const result = run(dir, ["install", "porcelain"]);
+        expect(result.code).toBe(1);
+        expect(result.err).toMatch(message);
+        expect(JSON.parse(readFileSync(join(dir, "package.json"), "utf8"))).toEqual(pkg);
+        expect(existsSync(join(dir, "AGENTS.md"))).toBe(false);
+      }
+      expect(pms.added()).toEqual([]);
+    });
+
+    it("sets up Tailwind in a new Vite app that has none", () => {
+      const { run, pms } = releaseCopy();
+      const dir = project({ name: "vite-app", dependencies: { react: "^19.2.0", "react-dom": "^19.2.0" }, devDependencies: { vite: "^8.0.0" } });
+      mkdirSync(join(dir, "src"));
+      writeFileSync(join(dir, "index.html"), '<div id="root"></div><script type="module" src="/src/main.tsx"></script>');
+      writeFileSync(join(dir, "src/main.tsx"), "import { createRoot } from 'react-dom/client'\nimport './index.css'\n");
+      writeFileSync(join(dir, "src/index.css"), ":root { color-scheme: light dark; }\n");
+      const config = "import { defineConfig } from 'vite'\nimport react from '@vitejs/plugin-react'\n\nexport default defineConfig({\n  plugins: [react()],\n})\n";
+      writeFileSync(join(dir, "vite.config.ts"), config);
+      const result = run(dir, ["install", "glass"]);
+      expect(result.code, result.err).toBe(0);
+      expect(pms.added()).toEqual([expect.stringMatching(/^motion@\S+ lucide-react@\S+$/), "--save-dev tailwindcss@^4 @tailwindcss/vite@^4"]);
+      expect(readFileSync(join(dir, "vite.config.ts"), "utf8")).toBe(
+        "import { defineConfig } from 'vite'\nimport react from '@vitejs/plugin-react'\nimport tailwindcss from \"@tailwindcss/vite\";\n\nexport default defineConfig({\n  plugins: [tailwindcss(), react()],\n})\n",
+      );
+      expect(readFileSync(join(dir, "src/index.css"), "utf8")).toBe('@import "tailwindcss";\n@import "@kiln/ui/glass/styles.css";\n:root { color-scheme: light dark; }\n');
+      expect(result.out).toContain("set up Tailwind CSS 4");
+      // Again: Tailwind is there now, so nothing is added or edited twice.
+      expect(run(dir, ["install", "glass"]).code).toBe(0);
+      expect(readFileSync(join(dir, "vite.config.ts"), "utf8").match(/tailwindcss\(\)/g)).toHaveLength(1);
+      expect(pms.added()).toEqual([]);
+    });
+
+    it("sets up Tailwind in a new Next.js app that has none", () => {
+      const { run, pms } = releaseCopy();
+      const dir = project({ name: "next-app", dependencies: { next: "^16.0.0", react: "^19.2.0", "react-dom": "^19.2.0" } });
+      mkdirSync(join(dir, "app"));
+      writeFileSync(join(dir, "app/globals.css"), "body { margin: 0; }\n");
+      const result = run(dir, ["install", "porcelain"]);
+      expect(result.code, result.err).toBe(0);
+      expect(pms.added()[1]).toBe("--save-dev tailwindcss@^4 @tailwindcss/postcss@^4");
+      expect(readFileSync(join(dir, "postcss.config.mjs"), "utf8")).toContain('"@tailwindcss/postcss": {}');
+      expect(readFileSync(join(dir, "app/globals.css"), "utf8")).toBe('@import "tailwindcss";\n@import "@kiln/ui/porcelain/styles.css";\nbody { margin: 0; }\n');
+    });
+  });
+
+  describe("components that are gone", () => {
+    function withRenamed() {
+      const dir = app({ kiln: { theme: "porcelain" } });
+      const copy = join(dir, "node_modules/@kiln/ui");
+      mkdirSync(join(copy, "catalog/porcelain"), { recursive: true });
+      copyFileSync(join(PKG, "catalog/catalog.json"), join(copy, "catalog/catalog.json"));
+      writeFileSync(join(copy, "catalog/porcelain/button.md"), "# Button\n");
+      const entry = { from: "actions/old-button", name: "OldButton", to: "actions/button", how: 'Use <Button variant="primary">.' };
+      writeFileSync(join(copy, "renamed.json"), JSON.stringify([entry]));
+      return dir;
+    }
+
+    it("says what replaced one, by its old slug or export, and shows the replacement", () => {
+      const dir = withRenamed();
+      for (const name of ["old-button", "OldButton", "actions/old-button"]) {
+        const shown = kiln(["show", name], dir);
+        expect(shown.code, name).toBe(0);
+        expect(shown.out).toBe('old-button (OldButton) is no longer in Kiln: it became button. Use <Button variant="primary">.\n\n# Button\n');
+      }
+      const json = kilnJson<{ renamed: { to: string }; replacement: { slug: string } }>(["show", "old-button"], dir);
+      expect(json.renamed.to).toBe("actions/button");
+      expect(json.replacement.slug).toBe("button");
+      expect(kiln(["search", "old button"], dir).out).toContain("old-button is no longer in Kiln: it became button.");
+    });
+
+    it("ships its list of renamed components", () => {
+      const pkg = JSON.parse(readFileSync(join(PKG, "package.json"), "utf8")) as { files: string[] };
+      expect(pkg.files).toContain("renamed.json");
+      expect(Array.isArray(JSON.parse(readFileSync(join(PKG, "renamed.json"), "utf8")))).toBe(true);
     });
   });
 
