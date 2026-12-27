@@ -102,7 +102,8 @@ export interface SelectProps extends NativeButton {
   /**
    * How the list opens. "popover" (default): a list drops below the field, over the page, for forms. "morph": the
    * field itself grows into the list, in place, and the picked label settles back into it; for toolbars and compact
-   * settings, sized to its value instead of its row. It grows over what follows, so leave it room.
+   * settings, sized to its value instead of its row. It grows over what follows, so leave it room; inside a dialog,
+   * drawer or any box that scrolls or clips, use "popover", as the growing field can't leave its box.
    */
   opening?: "popover" | "morph";
   /** Text above the field that names it, e.g. "Region". Without one, pass aria-label. */

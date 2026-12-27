@@ -3,15 +3,15 @@
 import { Calendar } from "@kiln/ui/porcelain";
 import { useState } from "react";
 
-/* Calendar: a night at a mountain hut. It opens 18 June; struck-out nights are already full. */
-const OPENS = new Date(2027, 5, 18);
+/* Calendar: a night at a mountain hut, open from mid-June to mid-September; struck-out nights are already full. */
+const OPENS = new Date(2027, 5, 14);
 const CLOSES = new Date(2027, 8, 19);
-const FULL_NIGHTS = ["2027-06-19", "2027-06-25", "2027-06-26", "2027-07-02", "2027-07-03"];
+const FULL_NIGHTS = ["2027-07-02", "2027-07-03", "2027-07-09", "2027-07-10", "2027-07-16", "2027-07-17", "2027-07-24"];
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const longDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
 export default function CalendarDemo() {
-  const [night, setNight] = useState<Date | null>(new Date(2027, 5, 22));
+  const [night, setNight] = useState<Date | null>(new Date(2027, 6, 13));
   return (
     <div className="flex flex-col items-center gap-3">
       <Calendar

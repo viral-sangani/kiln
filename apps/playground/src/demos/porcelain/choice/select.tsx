@@ -69,7 +69,7 @@ export default function SelectDemo() {
   const price = new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: 0 }).format(PRICES[currency] ?? 0);
   return (
     <form
-      className="flex min-h-[30rem] w-full max-w-sm flex-col gap-4"
+      className="flex min-h-[27rem] w-full max-w-sm flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         setTried(true);
@@ -97,6 +97,7 @@ export default function SelectDemo() {
           value={currency}
           onValueChange={setCurrency}
           searchPlaceholder="Search currencies"
+          listMaxHeight={224}
         />
       </div>
       <div className="flex items-center justify-between gap-3">
