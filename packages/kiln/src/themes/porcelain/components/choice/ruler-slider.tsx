@@ -45,6 +45,8 @@ export interface RulerSliderProps extends Omit<ComponentProps<"div">, "defaultVa
   format?: (value: number) => string;
   /** Turns a labelled tick's value into its label (default: the number, with only the decimals the labels need). */
   formatTick?: (value: number) => string;
+  /** BCP 47 locale for the readout and the tick labels, e.g. "de-DE" for 2,5. Default "en-US". Ignored with `format`. */
+  locale?: string;
   /** The unit after the readout, also spoken with the value, e.g. "kg" or "cm". */
   unit?: string;
   /** Posts the value under this name. A disabled ruler posts nothing. */
@@ -92,6 +94,7 @@ export function RulerSlider({
   spacing = 10,
   format,
   formatTick,
+  locale = "en-US",
   unit,
   name,
   form,
@@ -114,7 +117,7 @@ export function RulerSlider({
   const setRoot = useMergedRefs(rootRef, ref);
   useFormReset(rootRef, () => setInternal(snap(defaultValue ?? min)));
   const current = value === undefined ? internal : snap(value);
-  const formatValue = format ?? ((input: number) => input.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
+  const formatValue = format ?? ((input: number) => input.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
   const large = largeStep ?? step * majorEvery;
 
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -278,7 +281,7 @@ export function RulerSlider({
   const majorStep = step * majorEvery;
   const majorPx = spacing * majorEvery;
   // Tick labels carry only the decimals their own spacing needs, so a half-kilo scale reads 30, 35, 40.
-  const tickFormat = formatTick ?? ((input: number) => input.toLocaleString("en-US", { maximumFractionDigits: decimalsOf(Number(majorStep.toFixed(decimals))) }));
+  const tickFormat = formatTick ?? ((input: number) => input.toLocaleString(locale, { maximumFractionDigits: decimalsOf(Number(majorStep.toFixed(decimals))) }));
   const steps = Number(((top - min) / step).toFixed(6));
   const majors = Array.from({ length: Math.floor(steps / majorEvery + 1e-9) + 1 }, (_, index) => Number((min + index * majorStep).toFixed(6)));
   // When the step does not divide the range, the maximum sits past the last whole tick, with a tick and label of its own.

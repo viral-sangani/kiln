@@ -446,6 +446,32 @@ function TextStyle(props: { onValueChange?: (value: string[]) => void }) {
 }
 
 describe("Toggle group", () => {
+  it("keeps its tab stop when the caller holds a ref, and its arrows follow a right-to-left layout", () => {
+    const ref = { current: null as HTMLDivElement | null };
+    render(
+      still(
+        <div dir="rtl">
+          <ToggleGroup ref={ref} aria-label="Terrain" type="multiple" defaultValue={["forest"]}>
+            <ToggleGroupItem value="forest" label="Forest" />
+            <ToggleGroupItem value="ridge" label="Ridge" />
+            <ToggleGroupItem value="coast" label="Coast" />
+          </ToggleGroup>
+        </div>,
+      ),
+    );
+    const group = screen.getByRole("group", { name: "Terrain" });
+    expect(ref.current).toBe(group);
+    const button = (name: string) => within(group).getByRole("button", { name });
+    // The tab stop is worked out from the items the group finds through its own node.
+    expect(button("Forest").tabIndex).toBe(0);
+    act(() => button("Forest").focus());
+    // In a right-to-left page the next item is on the left.
+    fireEvent.keyDown(button("Forest"), { key: "ArrowLeft" });
+    expect(document.activeElement).toBe(button("Ridge"));
+    fireEvent.keyDown(button("Ridge"), { key: "ArrowRight" });
+    expect(document.activeElement).toBe(button("Forest"));
+  });
+
   it("multiple: each button toggles on its own, and arrows only move focus", async () => {
     const onValueChange = vi.fn();
     const { container } = render(still(<TextStyle onValueChange={onValueChange} />));

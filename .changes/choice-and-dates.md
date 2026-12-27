@@ -6,6 +6,8 @@
 - TimeInput is gone: use `<TimePicker typeable>`, which has the same hour and minute boxes and opens the picker's list or columns as suggestions.
 - Checkbox without `checked` no longer keeps React state: the native box holds it, as a plain check box does. Read it in `onCheckedChange` or from the form.
 
+- ToggleGroup and FilterChips are 32, 36 and 40 px tall at sm, md and lg, as Button is (they were 36 and 40, and 28 and 32); ColorSwatches' sm and lg swatches are 32 and 40 px.
+
 ## Added
 
 - Combobox takes `size` (sm, md, lg, xl, as Input and Select), `required`, `form`, `labels` and the native props of its text field, which also gets the `ref`.
@@ -17,6 +19,8 @@
 - Select takes `opening="morph"` (the field grows into its list in place, with search for long lists), `hideLabel` and `labels`; options take `meta` and `keywords` for it.
 - TimePicker takes `typeable`: hour and minute boxes to type the time into, with the list beside them, and a message when the typed time is outside `min` and `max`.
 - Calendar, DatePicker, DateRangePicker and TimePicker take `labels` for every word they write or read out; month, weekday and AM/PM names come from `locale`.
+- ToggleGroup and FilterChips take `size="lg"`; RulerSlider takes `locale`.
+- FilterChips takes a `ref` and the native props of its root.
 - RadioGroup, Rating and StepSlider take a `ref` and the native props of their root.
 
 ## Fixed
@@ -31,4 +35,5 @@
 - Switch, and Checkbox without a label, have 24 px targets.
 - Calendar keeps its arrow keys when the caller passes a `ref`.
 - Calendar's month arrows and range highlight point the right way in a right-to-left layout.
-- SegmentedControl's and Rating's arrow keys follow a right-to-left layout.
+- SegmentedControl's, Rating's and ToggleGroup's arrow keys follow a right-to-left layout, and ToggleGroup's joined fills sit the right way round in one.
+- ToggleGroup keeps its keyboard when the caller passes a `ref`.

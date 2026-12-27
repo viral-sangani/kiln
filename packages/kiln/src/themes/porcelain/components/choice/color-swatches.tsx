@@ -44,7 +44,7 @@ export interface ColorSwatchesProps extends Omit<ComponentProps<"fieldset">, "on
   label?: ReactNode;
   /** Shows the chosen colour's name after the label, e.g. "Colour · Sage". Default true. */
   showValue?: boolean;
-  /** sm: 28 px swatches, md: 36 px (default), lg: 44 px. */
+  /** sm: 32 px swatches, md: 36 px (default), lg: 40 px, matching Button. */
   size?: ColorSwatchesSize;
   /** Round swatches (default) or rounded squares. */
   shape?: ColorSwatchesShape;
@@ -64,9 +64,9 @@ export interface ColorSwatchesProps extends Omit<ComponentProps<"fieldset">, "on
 // row of eight. A negative strength bows it above the row in both directions.
 const hop: Transition = { ...springs.glide, layout: { ...springs.glide, path: arc({ strength: -0.2 }) } };
 const SIZES: Record<ColorSwatchesSize, { well: string; dot: string; gap: string }> = {
-  sm: { well: "size-7", dot: "size-4", gap: "gap-2" },
+  sm: { well: "size-8", dot: "size-4", gap: "gap-2" },
   md: { well: "size-9", dot: "size-5", gap: "gap-2.5" },
-  lg: { well: "size-11", dot: "size-6", gap: "gap-3" },
+  lg: { well: "size-10", dot: "size-6", gap: "gap-3" },
 };
 const SHAPES: Record<ColorSwatchesShape, { well: string; dot: string }> = {
   circle: { well: "rounded-full", dot: "rounded-full" },

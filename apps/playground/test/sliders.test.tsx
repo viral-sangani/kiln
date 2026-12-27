@@ -63,6 +63,11 @@ describe("Slider looks", () => {
 });
 
 describe("Ruler slider", () => {
+  it("writes its numbers in the given locale", () => {
+    render(still(<RulerSlider label="Pack weight" unit="kg" min={0} max={20} step={0.5} defaultValue={8.5} locale="de-DE" />));
+    expect(screen.getByRole("slider", { name: "Pack weight" }).getAttribute("aria-valuetext")).toBe("8,5 kg");
+  });
+
   it("steps, takes large steps, goes to the ends and reads its unit", async () => {
     const onValueChange = vi.fn();
     const onValueCommit = vi.fn();

@@ -169,6 +169,28 @@ const STAGES = [
   { value: "summit", label: "Summit day" },
 ];
 
+describe("Filter chips' root", () => {
+  it("takes a ref and native props on its outermost element, folded or not", () => {
+    const flat = { current: null as HTMLDivElement | null };
+    const folded = { current: null as HTMLDivElement | null };
+    const TRAILS = [
+      { value: "loop", label: "Loops", count: 14 },
+      { value: "summit", label: "Summits", count: 6 },
+      { value: "coast", label: "Coastal", count: 9 },
+    ];
+    render(
+      <>
+        <FilterChips ref={flat} aria-label="Trail type" data-testid="flat" options={TRAILS} />
+        <FilterChips ref={folded} aria-label="Trail type, folded" data-testid="folded" options={TRAILS} maxVisible={1} />
+      </>,
+    );
+    expect(flat.current).toBe(screen.getByTestId("flat"));
+    expect(screen.getByTestId("flat").getAttribute("role")).toBe("group");
+    expect(folded.current).toBe(screen.getByTestId("folded"));
+    expect(within(folded.current!).getByRole("group", { name: "Trail type, folded" })).toBeTruthy();
+  });
+});
+
 describe("Choice fields in a form", () => {
   it("Checkbox leaves its state to the browser, so a form library's value and a reset both show", async () => {
     // What react-hook-form's `register` does: it writes the default straight onto the element through the ref.
