@@ -9,9 +9,12 @@ import {
   ContactRecord,
   DesignerProfile,
   type CompanyRecordGroup,
+  type CompanyRecordLabels,
   type ContactRecordContact,
+  type ContactRecordLabels,
   type ContactRecordTask,
   type DesignerProfileCaseStudy,
+  type DesignerProfileLabels,
   type DesignerProfileProps,
 } from "@kiln/ui/porcelain/blocks";
 import { violations } from "./axe";
@@ -53,6 +56,70 @@ const live = (root: HTMLElement) => root.querySelector("[aria-live=polite]")?.te
 afterEach(() => {
   vi.restoreAllMocks();
 });
+
+const COMPANY_X: CompanyRecordLabels = {
+  activity: "Ⓧ Activity",
+  emails: "Ⓧ Emails",
+  files: "Ⓧ Files",
+  notes: "Ⓧ Notes",
+  notesAndComments: "Ⓧ Notes and comments",
+  team: "Ⓧ Team",
+  tasks: "Ⓧ Tasks",
+  meetings: "Ⓧ Meetings",
+  recordChanges: "Ⓧ Record changes",
+  filters: "Ⓧ Filters",
+  filtersNarrowed: "Ⓧ Filters, {shown} of {total} kinds shown",
+  filterMenu: "Ⓧ Show these kinds of activity",
+  showEverything: "Ⓧ Show everything",
+  items: (count, n) => `Ⓧ ${n} ${count === 1 ? "item" : "items"}`,
+  people: (count, n) => `Ⓧ ${n} ${count === 1 ? "person" : "people"}`,
+  noMatches: "Ⓧ Nothing matches these filters",
+  noMatchesHint: "Ⓧ Turn a kind back on, or show everything on the record.",
+  noActivity: "Ⓧ No activity yet",
+  noActivityHint: "Ⓧ Meetings, emails, notes and tasks show here as they happen.",
+  emptyTab: (label) => `Ⓧ No ${label.toLowerCase()} yet`,
+  emptyTabHint: (label, company) => `Ⓧ ${label} logged against ${company} show here.`,
+  invited: (count) => `Ⓧ {guests} ${count === 1 ? "is" : "are"} invited to a meeting`,
+  met: "Ⓧ {guests} met",
+  completedTask: "Ⓧ {actor} completed a task {task}",
+  hasTask: "Ⓧ {actor} has a task {task}",
+  done: "Ⓧ , done",
+  addedFile: "Ⓧ {actor} added {file} to {files}",
+  addedToList: "Ⓧ {actor} added {company} to {list}",
+  leftComment: "Ⓧ {actor} left a comment",
+  addedNote: "Ⓧ {actor} added a note",
+  sentEmail: "Ⓧ {actor} sent an email",
+  movedDeal: "Ⓧ {actor} moved {deal} from {from} {to}",
+  to: "Ⓧ to",
+  scheduled: "Ⓧ Scheduled",
+  completed: "Ⓧ Completed",
+  messagesInThread: (count, n) => `Ⓧ ${n} ${count === 1 ? "message" : "messages"} in thread`,
+  showUpcoming: (count, n) => `Ⓧ Show ${n} upcoming ${count === 1 ? "activity" : "activities"}`,
+  hideUpcoming: (count, n) => `Ⓧ Hide ${n} upcoming ${count === 1 ? "activity" : "activities"}`,
+  going: "Ⓧ Going",
+  maybe: "Ⓧ Maybe",
+  awaiting: "Ⓧ Awaiting",
+  goingCount: "Ⓧ {count} going",
+  maybeCount: "Ⓧ {count} maybe",
+  awaitingCount: "Ⓧ {count} awaiting",
+  weak: "Ⓧ Weak",
+  good: "Ⓧ Good",
+  strong: "Ⓧ Strong",
+  veryStrong: "Ⓧ Very strong",
+  strengthWith: "Ⓧ {strength} with {name}",
+  recordDetails: "Ⓧ Record details",
+  connection: "Ⓧ Connection",
+  connectionWith: "Ⓧ With {name}",
+  about: "Ⓧ About",
+  deal: "Ⓧ Deal",
+  lists: "Ⓧ Lists",
+  star: "Ⓧ Star {name}",
+  backTo: "Ⓧ Back to {page}",
+  record: "Ⓧ {name} record",
+  lastEmail: "Ⓧ Last email from {name}, {when}",
+  close: "Ⓧ Close",
+  moreCrumbs: (count) => `Ⓧ Show ${count} more`,
+};
 
 /* Company record --------------------------------------------------------------------------------- */
 
@@ -190,7 +257,174 @@ describe("Company record", () => {
     expect(screen.getByRole("heading", { name: "Northwind", level: 3 })).toBeTruthy();
     expect(await violations(container)).toEqual([]);
   });
+
+  it("writes every word from its labels, with counts in its locale", async () => {
+    const view = mount(company({ labels: COMPANY_X, locale: "ar-EG" }));
+    expect(screen.getByRole("tablist", { name: "Ⓧ Northwind record" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: /Ⓧ Activity/ }).getAttribute("aria-selected")).toBe("true");
+    expect(view.container.textContent).toMatch(/Ⓧ .*Omar Haddad added a note/);
+    expect(view.container.textContent).toContain("Ⓧ Scheduled");
+    expect(screen.getByRole("button", { name: "This week, Ⓧ ٢ items" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ⓧ Star Northwind" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ⓧ Last email from Maya Ortiz, 3 days ago" })).toBeTruthy();
+    const details = screen.getByRole("complementary", { name: "Ⓧ Record details" });
+    expect(within(details).getByRole("heading", { name: "Ⓧ About" })).toBeTruthy();
+    expect(within(details).getByText("Ⓧ Connection")).toBeTruthy();
+    expect(view.container.textContent).toContain("Ⓧ Ⓧ Strong with Lena Park");
+
+    await press(screen.getAllByRole("button", { name: /Ⓧ ٢ people/ })[0]!);
+    expect(within(screen.getByRole("dialog", { name: "Rollout planning" })).getByText("Ⓧ ١ going · Ⓧ ١ maybe")).toBeTruthy();
+    await keyDown(document.activeElement!, "Escape");
+
+    await press(screen.getByRole("button", { name: "Ⓧ Filters" }));
+    const menu = screen.getByRole("menu", { name: "Ⓧ Show these kinds of activity" });
+    const emails = within(menu).getByRole("menuitemcheckbox", { name: /Ⓧ Emails/ });
+    expect(emails.textContent).toContain("Ⓧ ١ item");
+    await press(emails);
+    expect(screen.getByRole("button", { name: "Ⓧ Filters, ٥ of ٦ kinds shown" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Ⓧ Show everything" })).toBeTruthy();
+    view.unmount();
+
+    mount(company({ labels: COMPANY_X, filters: ["files"] }));
+    expect(screen.getByText("Ⓧ Nothing matches these filters")).toBeTruthy();
+    expect(screen.getByText("Ⓧ Turn a kind back on, or show everything on the record.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ⓧ Show everything" })).toBeTruthy();
+    await press(screen.getByRole("tab", { name: /Ⓧ Files/ }));
+    expect(screen.getByText("Ⓧ Ⓧ Files logged against Northwind show here.")).toBeTruthy();
+  });
 });
+
+const CONTACT_X: ContactRecordLabels = {
+  call: "Ⓧ Call",
+  meeting: "Ⓧ Meeting",
+  note: "Ⓧ Note",
+  followUp: "Ⓧ Follow-up",
+  todo: "Ⓧ To do",
+  inProgress: "Ⓧ In progress",
+  done: "Ⓧ Done",
+  high: "Ⓧ High",
+  medium: "Ⓧ Medium",
+  low: "Ⓧ Low",
+  outgoingCall: "Ⓧ Outgoing call",
+  incomingCall: "Ⓧ Incoming call",
+  missedCall: "Ⓧ Missed call",
+  contactInformation: "Ⓧ Contact information",
+  about: "Ⓧ About",
+  companyInformation: "Ⓧ Company information",
+  movePanel: "Ⓧ Move {panel}",
+  moveHint: "Ⓧ Drag to move, or use the arrow keys: up and down reorder, left and right switch column.",
+  dropHere: "Ⓧ Drop a section here",
+  movedFirst: "Ⓧ {panel} moved to the first column, position {position} of {total}.",
+  movedLast: "Ⓧ {panel} moved to the last column, position {position} of {total}.",
+  emailField: "Ⓧ Email",
+  phone: "Ⓧ Phone",
+  address: "Ⓧ Address",
+  localTime: "Ⓧ Local time",
+  unknownTimeZone: "Ⓧ Unknown time zone",
+  description: "Ⓧ Description",
+  industry: "Ⓧ Industry",
+  keywords: "Ⓧ Keywords",
+  links: "Ⓧ Links",
+  showMore: "Ⓧ Show more",
+  showLess: "Ⓧ Show less",
+  moreKeywords: "Ⓧ {count} more",
+  showFewer: "Ⓧ Show fewer",
+  copyLink: "Ⓧ Copy link",
+  copied: "Ⓧ Copied",
+  openCompany: "Ⓧ Open {name}",
+  linkToCopied: "Ⓧ Link to {name} copied",
+  copyLinkFailed: "Ⓧ Couldn’t copy the link.",
+  history: "Ⓧ {name}’s history",
+  activity: "Ⓧ Activity",
+  tasks: "Ⓧ Tasks",
+  calls: "Ⓧ Calls",
+  deals: "Ⓧ Deals",
+  email: "Ⓧ Email",
+  entries: (count, n) => `Ⓧ ${n} ${count === 1 ? "entry" : "entries"}`,
+  nothingLogged: "Ⓧ Nothing logged yet.",
+  taskCount: (count, n) => `Ⓧ ${n} ${count === 1 ? "task" : "tasks"}`,
+  tasksTotal: "Ⓧ {tasks} · {open} open",
+  noTasks: "Ⓧ No tasks on this contact yet.",
+  statusIs: "Ⓧ Status: {status}",
+  statusOf: "Ⓧ Status of {task}",
+  changeStatus: "Ⓧ Status: {status}. Change the status of {task}",
+  status: "Ⓧ Status",
+  priorityIs: "Ⓧ Priority: {priority}",
+  minutesTalked: "Ⓧ {count} min talked",
+  minutes: "Ⓧ {count} min",
+  noCalls: "Ⓧ No calls yet.",
+  openValue: "Ⓧ {value} open",
+  closes: "Ⓧ closes {date}",
+  dealStage: "Ⓧ {deal} stage",
+  stageOf: "Ⓧ {stage}, stage {position} of {total}",
+  noDeals: "Ⓧ No deals yet.",
+  unread: "Ⓧ {count} unread",
+  threads: (count, n) => `Ⓧ ${n} ${count === 1 ? "thread" : "threads"}`,
+  unreadSubject: "Ⓧ {subject}, unread",
+  fromYou: "Ⓧ You · {when}",
+  noEmail: "Ⓧ No email yet.",
+  backTo: "Ⓧ Back to {page}",
+  create: "Ⓧ Create",
+  addToContact: "Ⓧ Add to this contact",
+  composeTask: "Ⓧ Task",
+  composeCall: "Ⓧ Call log",
+  archivedBadge: "Ⓧ Archived",
+  roleAt: "Ⓧ {role} at {company}",
+  emailPerson: "Ⓧ Email {name}",
+  callPerson: "Ⓧ Call {name}",
+  scheduleMeeting: "Ⓧ Schedule a meeting",
+  meetingWith: "Ⓧ Meeting with {name}",
+  createTask: "Ⓧ Create task",
+  addToList: "Ⓧ Add to list",
+  onLists: (count, n) => `Ⓧ on ${n} ${count === 1 ? "list" : "lists"}`,
+  lists: "Ⓧ Lists",
+  addedTo: "Ⓧ Added to {list}",
+  removedFrom: "Ⓧ Removed from {list}",
+  edit: "Ⓧ Edit",
+  moreActions: "Ⓧ More actions",
+  copyEmail: "Ⓧ Copy email",
+  emailCopied: "Ⓧ Email copied",
+  copyContactLink: "Ⓧ Copy link to contact",
+  linkCopied: "Ⓧ Link copied",
+  copyFailed: "Ⓧ Couldn’t copy. Select the text and copy it instead.",
+  restoreContact: "Ⓧ Restore contact",
+  archiveContact: "Ⓧ Archive contact",
+  restored: "Ⓧ {name} restored",
+  archived: "Ⓧ {name} archived",
+  taskAdded: "Ⓧ Task added for {name}",
+  logged: "Ⓧ {kind} logged",
+  contactSaved: "Ⓧ Contact saved",
+  logTitle: (label) => `Ⓧ Log a ${label.toLowerCase()}`,
+  taskHint: "Ⓧ It lands on {name}’s tasks as to do.",
+  logHint: "Ⓧ It is added to {name}’s activity, dated now.",
+  logIt: "Ⓧ Log it",
+  cancel: "Ⓧ Cancel",
+  save: "Ⓧ Save",
+  typeOfWork: "Ⓧ Type of work",
+  whatHappened: "Ⓧ What happened",
+  titleField: "Ⓧ Title",
+  titlePlaceholder: "Ⓧ What needs doing?",
+  details: "Ⓧ Details",
+  summary: "Ⓧ Summary",
+  optional: "Ⓧ Optional.",
+  logShortcut: "Ⓧ Ctrl or Cmd+Enter logs it.",
+  summaryPlaceholder: "Ⓧ What was said or decided?",
+  priority: "Ⓧ Priority",
+  due: "Ⓧ Due",
+  titleError: "Ⓧ Give the task a title.",
+  dueError: "Ⓧ Pick when it is due.",
+  textError: "Ⓧ Say what happened.",
+  editContact: "Ⓧ Edit contact",
+  editHint: "Ⓧ Changes show on the record straight away.",
+  name: "Ⓧ Name",
+  role: "Ⓧ Role",
+  company: "Ⓧ Company",
+  city: "Ⓧ City",
+  nameError: "Ⓧ Enter a name.",
+  emailError: "Ⓧ Enter an email like name@company.com.",
+  close: "Ⓧ Close",
+  moreCrumbs: (count) => `Ⓧ Show ${count} more`,
+};
 
 /* Contact record --------------------------------------------------------------------------------- */
 
@@ -404,7 +638,139 @@ describe("Contact record", () => {
     expect(screen.getByText("Re: Quote, unread")).toBeTruthy();
     expect(await violations(container)).toEqual([]);
   });
+
+  it("writes every word from its labels, in its menus, dialogs and announcements too", async () => {
+    const { container } = mount(contact({ labels: CONTACT_X }));
+    expect(screen.getByRole("tablist", { name: "Ⓧ Ana’s history" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Ⓧ Contact information" })).toBeTruthy();
+    expect(screen.getByText("Ⓧ 1 entry")).toBeTruthy();
+    expect(screen.getByText("Ⓧ Ⓧ 2 tasks · 1 open")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ⓧ Status: Ⓧ To do. Change the status of Send the quote" })).toBeTruthy();
+    expect(screen.getByText("Ⓧ Priority: Ⓧ High")).toBeTruthy();
+    expect(screen.getByText("Ⓧ Local time")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ⓧ 2 more" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ⓧ Show more" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ⓧ Copy link" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Ⓧ Open Lumen Labs" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Ⓧ Email Ana" })).toBeTruthy();
+    expect(screen.getByText("Ⓧ Back to Contacts")).toBeTruthy();
+
+    await keyDown(screen.getByRole("button", { name: "Ⓧ Move Ⓧ About" }), "ArrowUp");
+    expect(live(container)).toBe("Ⓧ Ⓧ About moved to the first column, position 1 of 2.");
+
+    await press(screen.getByRole("button", { name: "Ⓧ Create" }));
+    await press(screen.getByRole("menuitem", { name: "Ⓧ Call log" }));
+    const log = screen.getByRole("dialog", { name: /^Ⓧ Log a/ });
+    await press(within(log).getByRole("button", { name: "Ⓧ Log it" }));
+    expect(within(log).getAllByText("Ⓧ Say what happened.").length).toBeGreaterThan(0);
+    expect(within(log).getByRole("radiogroup", { name: "Ⓧ What happened" })).toBeTruthy();
+    await press(within(log).getByRole("button", { name: "Ⓧ Close" }));
+
+    await press(screen.getByRole("button", { name: "Ⓧ Add to list, Ⓧ on 1 list" }));
+    await press(screen.getByRole("menuitemcheckbox", { name: "Champions" }));
+    expect(live(container)).toBe("Ⓧ Added to Champions");
+
+    await press(screen.getByRole("button", { name: "Ⓧ Edit" }));
+    const edit = screen.getByRole("dialog", { name: "Ⓧ Edit contact" });
+    await type(within(edit).getByRole("textbox", { name: /Ⓧ Name/ }), " ");
+    await press(within(edit).getByRole("button", { name: "Ⓧ Save" }));
+    expect(within(edit).getAllByText("Ⓧ Enter a name.").length).toBeGreaterThan(0);
+    await press(within(edit).getByRole("button", { name: "Ⓧ Cancel" }));
+
+    await press(screen.getByRole("button", { name: "Ⓧ More actions" }));
+    await press(screen.getByRole("menuitem", { name: "Ⓧ Archive contact" }));
+    expect(screen.getByText("Ⓧ Archived")).toBeTruthy();
+    expect(live(container)).toBe("Ⓧ Ana archived");
+
+    await press(screen.getByRole("tab", { name: /Ⓧ Calls/ }));
+    expect(screen.getByText("Ⓧ Missed call")).toBeTruthy();
+    expect(screen.getByText("Ⓧ 0 min talked")).toBeTruthy();
+    await press(screen.getByRole("tab", { name: /Ⓧ Deals/ }));
+    expect(screen.getByRole("meter", { name: "Ⓧ Billing platform stage" }).getAttribute("aria-valuetext")).toBe("Ⓧ Proposal, stage 3 of 5");
+    expect(screen.getByText("Ⓧ $96,000 open")).toBeTruthy();
+    await press(screen.getByRole("tab", { name: /Ⓧ Email/ }));
+    expect(screen.getByText("Ⓧ Re: Quote, unread")).toBeTruthy();
+    expect(screen.getByText("Ⓧ 1 unread")).toBeTruthy();
+  });
 });
+
+const PROFILE_X: DesignerProfileLabels = {
+  verified: "Ⓧ Verified designer",
+  onlineNow: "Ⓧ Online now",
+  moreOptions: "Ⓧ More options",
+  hireMe: "Ⓧ Hire me",
+  follow: "Ⓧ Follow",
+  following: "Ⓧ Following",
+  followed: "Ⓧ You’re following {name}",
+  unfollowed: "Ⓧ You unfollowed {name}",
+  copyProfileLink: "Ⓧ Copy profile link",
+  shareProfile: "Ⓧ Share profile",
+  muteUpdates: "Ⓧ Mute updates",
+  reportProfile: "Ⓧ Report profile",
+  profileLinkCopied: "Ⓧ Profile link copied",
+  copyFailed: "Ⓧ Couldn’t copy the link.",
+  mutedNotice: "Ⓧ Updates from {name} muted",
+  unmutedNotice: "Ⓧ Updates from {name} back on",
+  reported: "Ⓧ Thanks. We’ll review this profile.",
+  experience: "Ⓧ Experience",
+  aboutMe: "Ⓧ About me",
+  featured: "Ⓧ My work has been featured on {links}.",
+  readMore: "Ⓧ Read more",
+  readLess: "Ⓧ Read less",
+  details: "Ⓧ Details",
+  skills: "Ⓧ Skills",
+  filterBySkill: "Ⓧ Filter case studies by skill",
+  all: "Ⓧ All",
+  location: "Ⓧ Location",
+  website: "Ⓧ Website",
+  email: "Ⓧ Email",
+  opensInNewTab: "Ⓧ , opens in a new tab",
+  addToList: "Ⓧ Add to list",
+  inList: "Ⓧ In {list}",
+  inLists: (_, n) => `Ⓧ In ${n} lists`,
+  saveTo: "Ⓧ Save {name} to",
+  newListName: "Ⓧ New list name",
+  newListPlaceholder: "Ⓧ New list, then Enter",
+  savedTo: "Ⓧ Saved to {list}",
+  removedFrom: "Ⓧ Removed from {list}",
+  message: "Ⓧ Message",
+  caseStudies: "Ⓧ Case studies",
+  caseStudiesRegion: (count, n) => `Ⓧ Case studies, ${n} ${count === 1 ? "project" : "projects"}`,
+  clearSkill: "Ⓧ Clear the {skill} filter",
+  previous: "Ⓧ Previous case studies",
+  next: "Ⓧ Next case studies",
+  viewAll: "Ⓧ View all {count}",
+  showFewer: "Ⓧ Show fewer",
+  noStudies: "Ⓧ No case studies tagged {skill} yet.",
+  visitSite: "Ⓧ Visit site",
+  askAboutThis: "Ⓧ Ask about this",
+  askDraft: "Ⓧ About “{title}”: ",
+  hireTitle: "Ⓧ Hire {name}",
+  hireHint: "Ⓧ Share the basics and {name} will reply with availability and a quote.",
+  requestSent: "Ⓧ Request sent to {name}",
+  requestSentHint: (name, replies) => `Ⓧ ${replies ? `${name} ${replies.charAt(0).toLowerCase()}${replies.slice(1)}. ` : ""}The reply lands in your inbox.`,
+  done: "Ⓧ Done",
+  cancel: "Ⓧ Cancel",
+  sendRequest: "Ⓧ Send request",
+  projectType: "Ⓧ Project type",
+  budget: "Ⓧ Budget",
+  start: "Ⓧ Start",
+  projectDetails: "Ⓧ Project details",
+  detailsPlaceholder: "Ⓧ What are you building, and where could {name} help?",
+  detailsHint: "Ⓧ A sentence or two is plenty.",
+  detailsError: "Ⓧ Add a sentence or two so {name} can quote.",
+  requestFailed: "Ⓧ The request didn’t go through. Try again.",
+  messageHint: "Ⓧ Send {name} a message.",
+  conversation: "Ⓧ Conversation with {name}",
+  you: "Ⓧ You",
+  messageMeta: "Ⓧ {name} · {at}",
+  emptyThread: "Ⓧ Say hello, or ask {name} about a project. Messages stay in your inbox.",
+  messageTo: "Ⓧ Message {name}",
+  messagePlaceholder: "Ⓧ Message {name}…",
+  send: "Ⓧ Send",
+  messageSent: "Ⓧ Message sent",
+  close: "Ⓧ Close",
+};
 
 /* Designer profile ------------------------------------------------------------------------------- */
 
@@ -603,6 +969,52 @@ describe("Designer profile", () => {
     expect(screen.getByRole("link", { name: "nadia.example, opens in a new tab" }).getAttribute("target")).toBe("_blank");
     expect(screen.getByRole("link", { name: "nadia@nadia.example" }).getAttribute("href")).toBe("mailto:nadia@nadia.example");
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("writes every word from its labels, in its menus and dialogs too", async () => {
+    const { container } = mount(profile({ labels: PROFILE_X }));
+    expect(screen.getByRole("img", { name: "Ⓧ Verified designer" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Ⓧ Online now" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Ⓧ Experience" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Ⓧ About me" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Ⓧ Case studies" })).toBeTruthy();
+    expect(container.textContent).toContain("Ⓧ My work has been featured on Interface Almanac.");
+    expect(screen.getByRole("link", { name: /nadia\.exampleⓍ , opens in a new tab/ })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Ⓧ Case studies, 3 projects" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ⓧ Read more" })).toBeTruthy();
+
+    await press(screen.getByRole("button", { name: "Ⓧ Follow" }));
+    expect(said(container)).toBe("Ⓧ You’re following Nadia");
+    expect(screen.getByRole("button", { name: "Ⓧ Following" })).toBeTruthy();
+
+    const chips = screen.getByRole("radiogroup", { name: "Ⓧ Filter case studies by skill" });
+    expect(within(chips).getByRole("radio", { name: /^Ⓧ All/ })).toBeTruthy();
+    await press(within(chips).getByRole("radio", { name: "Branding 0" }));
+    expect(screen.getByText("Ⓧ No case studies tagged Branding yet.")).toBeTruthy();
+    await press(screen.getByRole("button", { name: "Ⓧ Clear the Branding filter" }));
+
+    await press(screen.getByRole("button", { name: "Ⓧ More options" }));
+    await press(screen.getByRole("menuitem", { name: "Ⓧ Report profile" }));
+    expect(said(container)).toBe("Ⓧ Thanks. We’ll review this profile.");
+
+    await press(screen.getByRole("button", { name: "Ⓧ Add to list" }));
+    const lists = screen.getByRole("dialog", { name: "Ⓧ Save Nadia to" });
+    expect(within(lists).getByRole("textbox", { name: "Ⓧ New list name" }).getAttribute("placeholder")).toBe("Ⓧ New list, then Enter");
+    await keyDown(document.activeElement!, "Escape");
+
+    await press(screen.getByRole("button", { name: "Ⓧ Hire me" }));
+    const hire = screen.getByRole("dialog", { name: "Ⓧ Hire Nadia" });
+    expect(within(hire).getByText("Ⓧ Share the basics and Nadia will reply with availability and a quote.")).toBeTruthy();
+    await press(within(hire).getByRole("button", { name: "Ⓧ Send request" }));
+    expect(within(hire).getAllByText("Ⓧ Add a sentence or two so Nadia can quote.").length).toBeGreaterThan(0);
+    await press(within(hire).getByRole("button", { name: "Ⓧ Close" }));
+
+    await press(screen.getByRole("button", { name: "Ⓧ Message" }));
+    const chat = screen.getByRole("dialog", { name: "Nadia Brandt" });
+    expect(within(chat).getByRole("list", { name: "Ⓧ Conversation with Nadia" })).toBeTruthy();
+    expect(within(chat).getByText("Ⓧ Say hello, or ask Nadia about a project. Messages stay in your inbox.")).toBeTruthy();
+    expect(within(chat).getByRole("textbox", { name: "Ⓧ Message Nadia" }).getAttribute("placeholder")).toBe("Ⓧ Message Nadia…");
+    expect(within(chat).getByRole("button", { name: "Ⓧ Send" })).toBeTruthy();
   });
 
   it("leaves out Hire me and Message without their callbacks", () => {

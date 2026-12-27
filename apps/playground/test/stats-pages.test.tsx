@@ -13,6 +13,7 @@ import {
   type SocialDashboardChannel,
   type SocialDashboardCountry,
   type SocialDashboardGoal,
+  type SocialDashboardLabels,
   type SocialDashboardPeriod,
   type SocialDashboardTrend,
   type CommandHeroGroup,
@@ -120,11 +121,83 @@ const PERIODS: SocialDashboardPeriod[] = [
   { id: "30", label: "Last 30 days", days: 30 },
 ];
 
+const SOCIAL_X: SocialDashboardLabels = {
+  period: "Ⓧ Period",
+  periodIs: "Ⓧ Period: {period}",
+  periodWithDates: "Ⓧ Period: {period}, {dates}",
+  postSchedule: "Ⓧ Post schedule",
+  upNext: "Ⓧ Up next",
+  nothingScheduled: "Ⓧ Nothing scheduled.",
+  close: "Ⓧ Close",
+  overview: "Ⓧ Overview",
+  overviewMeasure: "Ⓧ Overview measure",
+  gaugeSummary: "Ⓧ {total} of {goal} {noun} today: {channels}.",
+  channelValue: "Ⓧ {name} {value}",
+  noGoal: "Ⓧ No goal",
+  fromChannel: "Ⓧ from {name}",
+  ofGoal: "Ⓧ of {goal} {noun}",
+  yourPlatforms: "Ⓧ Your social platforms",
+  channelSummary: "Ⓧ {name}: {followers} followers, {value} {noun} today",
+  followers: "Ⓧ Followers",
+  comments: "Ⓧ Comments",
+  likes: "Ⓧ Likes",
+  shares: "Ⓧ Shares",
+  mostActive: "Ⓧ Most active time",
+  peak: "Ⓧ Peak: {day}, {slot}",
+  activityMeasure: "Ⓧ Activity measure",
+  channels: "Ⓧ Channels",
+  byDayAndTime: "Ⓧ {measure} by day and time",
+  activity: "Ⓧ Activity",
+  gridHint: "Ⓧ {label}. Use the arrow keys to read each slot.",
+  slotValue: "Ⓧ {day}, {slot}: {value} {noun}",
+  noActivity: "Ⓧ No activity yet",
+  growth: "Ⓧ Audience growth and engagement",
+  granularity: "Ⓧ Granularity",
+  totalFollowers: "Ⓧ Total followers",
+  ofFollowers: "Ⓧ {share} of followers",
+  engagementChart: (granularity) => `Ⓧ Engagement per channel, ${granularity.toLowerCase()}`,
+  chartCategory: (trend) => `Ⓧ ${trend.label}`,
+  chartPeriod: "Ⓧ Period",
+  audienceByAge: "Ⓧ Audience by age",
+  ageBreakdown: "Ⓧ Age breakdown",
+  noAgeData: "Ⓧ No age data yet",
+  growthByCountry: "Ⓧ Growth by country",
+  countryMeasure: "Ⓧ Country measure",
+  topCountries: "Ⓧ Top countries",
+  countrySummary: "Ⓧ {measure} by country: {countries}.",
+  countryValue: "Ⓧ {name} {share}",
+  share: "Ⓧ Share",
+  countryShare: "Ⓧ {name}: {share}",
+};
+
 function dashboard(props: Partial<Parameters<typeof SocialDashboard>[0]> = {}) {
   return mount(<SocialDashboard headingLevel={2} channels={D_CHANNELS} goals={GOALS} trends={TRENDS} activity={ACTIVITY} ages={AGES} countries={COUNTRIES} now={NOW} {...props} />);
 }
 
 describe("Social dashboard", () => {
+  it("writes every word from its labels, in its popover and readouts too", async () => {
+    const { container } = dashboard({ labels: SOCIAL_X, periods: PERIODS, upcoming: [] });
+    expect(screen.getByRole("img", { name: /Ⓧ .*new followers today/ }).getAttribute("aria-label")).toBe("Ⓧ 300 of 500 new followers today: Ⓧ Instagram 200, Ⓧ TikTok 100.");
+    expect(screen.getByRole("button", { name: "Ⓧ Instagram: 9,000 followers, 200 new followers today" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Ⓧ Overview" })).toBeTruthy();
+    expect(container.textContent).toContain("Ⓧ Your social platforms");
+    expect(screen.getByRole("heading", { name: "Ⓧ Most active time" }).closest("section")!.textContent).toContain("Ⓧ Peak: Wed, 6 PM to 9 PM");
+    const grid = screen.getByRole("group", { name: "Ⓧ Ⓧ Engagement by day and time. Use the arrow keys to read each slot." });
+    await act(async () => grid.focus());
+    expect(document.getElementById(grid.getAttribute("aria-describedby")!)!.textContent).toMatch(/^Ⓧ /);
+    expect(screen.getByRole("group", { name: "Ⓧ Channels" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Ⓧ Audience growth and engagement" })).toBeTruthy();
+    expect(container.textContent).toContain("Ⓧ Total followers");
+    expect(screen.getAllByText(/^Ⓧ \d+% of followers$/).length).toBe(D_CHANNELS.length);
+    expect(screen.getByRole("list", { name: "Ⓧ Top countries" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: /^Ⓧ Followers by country/ }).getAttribute("aria-label")).toBe("Ⓧ Followers by country: Ⓧ United States 40%, Ⓧ United Kingdom 25%, Ⓧ Japan 10%.");
+    expect(screen.getByRole("button", { name: /^Ⓧ United States: 40%/ })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Ⓧ Granularity" })).toBeTruthy();
+
+    expect(screen.getByRole("button", { name: /^Ⓧ Period: Last 7 days, / })).toBeTruthy();
+    await click(screen.getByRole("button", { name: "Ⓧ Post schedule" }));
+    expect(within(screen.getByRole("dialog", { name: "Ⓧ Up next" })).getByText("Ⓧ Nothing scheduled.")).toBeTruthy();
+  });
   it("tallies today on the gauge, and a channel button pins its share", async () => {
     const { container } = dashboard();
     const gauge = screen.getByRole("img", { name: /new followers today/ });
