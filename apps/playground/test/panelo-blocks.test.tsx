@@ -12,6 +12,7 @@ import {
   WorkspaceSidebar,
   type AppearanceSettingsLabels,
   type AppearanceSettingsValue,
+  type PlannerCalendarLabels,
   type PlannerEvent,
   type SignInLabels,
   type WorkspaceSidebarLabels,
@@ -591,6 +592,105 @@ describe("Planner calendar", () => {
     expect(screen.queryByRole("complementary", { name: /To-dos/ })).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "To-dos" }));
   });
+
+  it("takes every word it writes from labels, and writes dates and times in its locale", async () => {
+    const events: PlannerEvent[] = [...EVENTS, { id: "sync", title: "Sync", start: at(10, 15), end: at(10, 15, 30) }, { id: "call", title: "Call", start: at(10, 16), end: at(10, 16, 30) }];
+    const todos = [
+      { id: "t1", label: "Send the Q1 deck", done: false },
+      { id: "t2", label: "Book the room", done: true, group: "done" },
+    ];
+    const groups = [
+      { id: "done", label: "Today" },
+      { id: "later", label: "Later" },
+    ];
+    const { container } = mount(
+      <PlannerCalendar
+        headingLevel={2}
+        locale="de-DE"
+        labels={PLANNER_LABELS}
+        events={events}
+        now={at(10, 10, 30)}
+        defaultDate={NOW}
+        todos={todos}
+        todoGroups={groups}
+        onTodoCreate={() => {}}
+        onEventEdit={() => {}}
+        onEventDelete={() => {}}
+        onRsvp={() => {}}
+      />,
+    );
+    expect(screen.getByRole("heading", { name: "Dezember 2026" })).toBeTruthy();
+    expect(screen.getByText("«weekNumber 50»")).toBeTruthy();
+    expect(screen.getByRole("tablist", { name: "«view»" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "«previousWeek»" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "«nextWeek»" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "«today»" })).toBeTruthy();
+    // The week: a 24-hour clock, as German writes it.
+    const week = screen.getByRole("group", { name: "«weekSpoken 50 7. Dezember 13. Dezember 2026»" });
+    expect(within(week).getByText("«gridHint»")).toBeTruthy();
+    expect(within(week).getByRole("button", { name: "«dayHeading Donnerstag, 10. Dezember 4 true»" })).toBeTruthy();
+    const thursday = within(week).getByRole("list", { name: "«dayEvents Donnerstag, 10. Dezember»" });
+    expect(within(thursday).getByRole("button", { name: "«eventNameAt Design review «timeRange 11:00 12:00» Studio, room 2»" })).toBeTruthy();
+    expect(within(thursday).getByRole("button", { name: "«eventName Stand-up «timeRange 09:30 09:45»»" })).toBeTruthy();
+    expect(screen.getByText("10:30")).toBeTruthy();
+    expect(screen.getAllByText("12:00").length).toBeGreaterThan(0);
+    // Next up.
+    const next = screen.getByRole("region", { name: "«nextUp»" });
+    expect(within(next).getByText("«startsIn 30»")).toBeTruthy();
+    expect(within(next).getByRole("button", { name: "«joinName Design review»" }).textContent).toBe("«join»");
+    expect(within(next).getByRole("button", { name: "«dismiss»" })).toBeTruthy();
+    // The to-dos.
+    const sidebar = screen.getByRole("complementary", { name: "«todos» «left 1»" });
+    expect(within(sidebar).getByRole("button", { name: /«otherTodos»/ })).toBeTruthy();
+    expect(within(sidebar).getByText("«nothingYet»")).toBeTruthy();
+    fireEvent.click(within(sidebar).getByRole("button", { name: "«hideCompleted»" }));
+    expect(within(sidebar).getAllByText("«allDone»")).toHaveLength(2);
+    fireEvent.click(within(sidebar).getAllByRole("button", { name: "«addTodo»" })[0]);
+    expect(within(sidebar).getByRole("textbox", { name: "«newTodoIn Today»" }).getAttribute("placeholder")).toBe("«newTodo»");
+    expect(await violations(container)).toEqual([]);
+
+    // The event card.
+    fireEvent.click(within(thursday).getByRole("button", { name: /^«eventNameAt Design review/ }));
+    await settle();
+    const card = screen.getByRole("dialog", { name: "Design review" });
+    expect(within(card).getByText("Donnerstag, 10. Dezember")).toBeTruthy();
+    expect(within(card).getByText(/«timeRange 11:00 12:00».*«duration 1 0»/)).toBeTruthy();
+    expect(within(card).getByText("«detail «location»»")).toBeTruthy();
+    expect(within(card).getByText("«detail «guests»»")).toBeTruthy();
+    expect(within(card).getByText("«guestCount 2»")).toBeTruthy();
+    expect(within(card).getByText("«guestReplies 1 1 0 0»")).toBeTruthy();
+    expect(within(card).getByText("«organiser»")).toBeTruthy();
+    expect(within(card).getByText("«going»")).toBeTruthy();
+    expect(within(card).getByText("«maybe»")).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "«joinMeeting»" })).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "«editEvent»" })).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "«deleteEvent»" })).toBeTruthy();
+    expect(within(card).getByRole("radiogroup", { name: "«rsvp»" })).toBeTruthy();
+    expect(within(card).getByRole("radio", { name: "«rsvpMaybe»" })).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+    fireEvent.click(within(card).getByRole("button", { name: "«close»" }));
+    await settle();
+
+    // The month.
+    fireEvent.click(screen.getByRole("tab", { name: "«viewMonth»" }));
+    const grid = screen.getByRole("grid", { name: "Dezember 2026" });
+    expect(within(grid).getAllByRole("columnheader")[0].textContent).toBe("Mo");
+    expect(within(grid).getByRole("gridcell", { selected: true }).textContent).toContain("«monthDay Donnerstag, 10. Dezember 4 true»");
+    expect(within(grid).getByText("«more 1»")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "«nextMonth»" })).toBeTruthy();
+  });
+
+  it("takes its words from labels in a narrow container too", async () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ width: 420, height: 700, top: 0, left: 0, right: 420, bottom: 700, x: 0, y: 0, toJSON: () => ({}) });
+    mount(<PlannerCalendar locale="de-DE" labels={PLANNER_LABELS} events={EVENTS} now={NOW} defaultDate={NOW} todos={[{ id: "t1", label: "Send the Q1 deck", done: false }]} />);
+    await settle();
+    expect(screen.getByRole("heading", { name: "«agendaToday Do., 10. Dez.»" })).toBeTruthy();
+    expect(screen.getAllByText("«nothingPlanned»").length).toBeGreaterThan(0);
+    expect(screen.getByText("«timeRange 09:30 09:45»")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "«todos»" }));
+    await settle();
+    expect(screen.getByRole("button", { name: "«closeTodos»" })).toBeTruthy();
+  });
 });
 
 /* Every word through labels ------------------------------------------------------------------------ */
@@ -905,3 +1005,21 @@ describe("every word through labels", () => {
     expect(await violations(container)).toEqual([]);
   });
 });
+
+/** Every word replaced by its key, with its values, so a test can tell where each one went. */
+const PLANNER_LABELS: PlannerCalendarLabels = {
+  view: "«view»", viewDay: "«viewDay»", viewWeek: "«viewWeek»", viewMonth: "«viewMonth»", today: "«today»",
+  previousDay: "«previousDay»", previousWeek: "«previousWeek»", previousMonth: "«previousMonth»", nextDay: "«nextDay»", nextWeek: "«nextWeek»", nextMonth: "«nextMonth»",
+  weekNumber: "«weekNumber {week}»", weekSpoken: "«weekSpoken {week} {from} {to}»", todos: "«todos»", gridHint: "«gridHint»",
+  dayHeading: (day, count, today) => `«dayHeading ${day} ${count} ${today}»`, dayEvents: "«dayEvents {day}»",
+  eventName: "«eventName {title} {time}»", eventNameAt: "«eventNameAt {title} {time} {location}»", timeRange: "«timeRange {start} {end}»", noon: "«noon»",
+  agendaToday: "«agendaToday {day}»", nothingPlanned: "«nothingPlanned»", monthDay: (day, count, today) => `«monthDay ${day} ${count} ${today}»`, more: "«more {count}»",
+  editEvent: "«editEvent»", deleteEvent: "«deleteEvent»", close: "«close»", joinMeeting: "«joinMeeting»",
+  location: "«location»", guests: "«guests»", notes: "«notes»", detail: "«detail {label}»",
+  guestCount: (count) => `«guestCount ${count}»`, guestReplies: (going, maybe, declined, awaiting) => `«guestReplies ${going} ${maybe} ${declined} ${awaiting}»`,
+  organiser: "«organiser»", going: "«going»", declined: "«declined»", maybe: "«maybe»", awaiting: "«awaiting»",
+  rsvp: "«rsvp»", yes: "«yes»", no: "«no»", rsvpMaybe: "«rsvpMaybe»", duration: (hours, minutes) => `«duration ${hours} ${minutes}»`,
+  nextUp: "«nextUp»", startsIn: (minutes) => `«startsIn ${minutes}»`, minutesLeft: (minutes) => `«minutesLeft ${minutes}»`, join: "«join»", joinName: "«joinName {title}»", dismiss: "«dismiss»",
+  left: (count) => `«left ${count}»`, hideCompleted: "«hideCompleted»", closeTodos: "«closeTodos»", otherTodos: "«otherTodos»",
+  allDone: "«allDone»", nothingYet: "«nothingYet»", newTodoIn: "«newTodoIn {group}»", newTodo: "«newTodo»", addTodo: "«addTodo»",
+};

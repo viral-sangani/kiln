@@ -17,6 +17,7 @@ import {
   type WeekDashboardLabels,
 } from "@kiln/ui/porcelain/blocks";
 import { violations } from "./axe";
+import type { AppointmentCalendarLabels } from "@kiln/ui/porcelain/blocks";
 
 function mount(ui: ReactNode) {
   return render(
@@ -932,4 +933,149 @@ describe("Appointment calendar", () => {
     // Controlled: the list does not change until the parent passes a new one.
     expect(within(screen.getByRole("dialog", { name: "Facial" })).getByText("Booked")).toBeTruthy();
   });
+
+  it("takes every word it writes from labels, in the opened states too", async () => {
+    const { container } = mount(calendar({ locale: "de-DE", labels: APPOINTMENT_LABELS, defaultAppointments: APPOINTMENTS, defaultWaitlist: WAITLIST, stats: STATS }));
+    expect(screen.getByRole("button", { name: "«today»" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "«previousWeek»" })).toBeTruthy();
+    expect(screen.getByRole("radiogroup", { name: "«view»" })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "«viewStaff»" })).toBeTruthy();
+    expect(screen.getByText("«weekOf 7. Dezember 2026»")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "«waitlist» 1" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "«newAppointment»" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "«hideStats»" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "«bookedTodayTotal 140 $»" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "«about Total appointments»" })).toBeTruthy();
+    expect(screen.getAllByText("«lastSevenDays»")).toHaveLength(2);
+    expect(screen.getAllByText("«versusLastPeriod»")).toHaveLength(2);
+    // The grid: columns, bookings and the hours, in German dates and on a 24-hour clock.
+    const thursday = screen.getByRole("group", { name: "Donnerstag, 10. Dezember" });
+    expect(within(thursday).getByRole("button", { name: "«bookingName Callum Ashby Haircut Donnerstag «timeRange 10:00 10:45» «confirmed»»" })).toBeTruthy();
+    expect(within(thursday).getByText("«shortTimeRange 10:00 10:45»")).toBeTruthy();
+    expect(screen.getByRole("group", { name: "«closedDay Sonntag, 13. Dezember»" })).toBeTruthy();
+    expect(screen.getAllByText("«appointments 2»").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("«closed»").length).toBeGreaterThan(0);
+    expect(screen.getByText("14:00")).toBeTruthy();
+    expect(screen.getByText(/^«timeZone /)).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+
+    // The status menu.
+    await click(screen.getByRole("button", { name: "«statusFilter «allStatuses»»" }));
+    expect(screen.getByRole("menu", { name: "«statusMenu»" })).toBeTruthy();
+    await click(screen.getByRole("menuitemcheckbox", { name: "«noShow»" }));
+    await click(screen.getByRole("menuitemcheckbox", { name: "«cancelled»" }));
+    expect(screen.getByRole("menuitem", { name: "«showAllStatuses»" })).toBeTruthy();
+    await press("Escape");
+    expect(screen.getByRole("button", { name: "«statusFilter «someStatuses 2»»" })).toBeTruthy();
+    await click(screen.getByRole("button", { name: "«statusFilter «someStatuses 2»»" }));
+    await click(screen.getByRole("menuitem", { name: "«showAllStatuses»" }));
+
+    // A booking's card, and the cancel bar.
+    await click(screen.getByRole("button", { name: /^«bookingName Callum Ashby/ }));
+    const card = screen.getByRole("dialog", { name: "Haircut" });
+    expect(within(card).getByText("«confirmed»")).toBeTruthy();
+    expect(within(card).getByText("«customerPrefix»")).toBeTruthy();
+    expect(within(card).getByText("«notesPrefix»")).toBeTruthy();
+    expect(within(card).getByText("Donnerstag, 10. Dez.")).toBeTruthy();
+    expect(card.querySelector('svg[aria-label="«to»"]')).toBeTruthy();
+    expect(within(card).getByText("· «duration 0 45»")).toBeTruthy();
+    expect(within(card).getByText("«withStaff Juno Achterberg»")).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "«markNoShow»" })).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "«checkOut»" })).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "«close»" })).toBeTruthy();
+    await click(within(card).getByRole("button", { name: "«cancelAppointment»" }));
+    expect(screen.getAllByRole("status").some((status) => status.textContent?.includes("«appointmentCancelled»"))).toBe(true);
+    expect(screen.getByRole("button", { name: "«dismiss»" })).toBeTruthy();
+    await click(screen.getByRole("button", { name: "«undo»" }));
+
+    // Search.
+    await click(screen.getByRole("button", { name: "«find»" }));
+    expect(screen.getByText("«searchHint»")).toBeTruthy();
+    const box = screen.getByRole("searchbox", { name: "«searchField»" });
+    fireEvent.change(box, { target: { value: "zzz" } });
+    expect(screen.getByText("«noMatches zzz»")).toBeTruthy();
+    fireEvent.change(box, { target: { value: "ezra" } });
+    expect(within(screen.getByRole("list", { name: "«matches»" })).getByRole("button", { name: /Mi\., 9\. Dez\., 14:00/ })).toBeTruthy();
+    await press("Escape", box);
+
+    // The waitlist.
+    await click(screen.getByRole("button", { name: "«waitlist» 1" }));
+    const panel = screen.getByRole("complementary", { name: "«waitlist» 1" });
+    expect(within(panel).getByText("«waited 180»")).toBeTruthy();
+    expect(within(panel).getByRole("button", { name: "«closeWaitlist»" })).toBeTruthy();
+    expect(within(panel).getByRole("button", { name: "«bookName Ezra Whitlock»" }).textContent).toBe("«book»");
+    expect(within(panel).getByRole("button", { name: /«autoFill»/ })).toBeTruthy();
+    await click(within(panel).getByRole("button", { name: "«remove Ezra Whitlock»" }));
+    expect(screen.getByText("«removed Ezra»")).toBeTruthy();
+    expect(within(panel).getByText("«nobodyWaiting»")).toBeTruthy();
+    await click(within(panel).getByRole("button", { name: "«closeWaitlist»" }));
+
+    // The booking dialog, with what it asks for.
+    await click(screen.getByRole("button", { name: "«newAppointment»" }));
+    const dialog = screen.getByRole("dialog", { name: "«newAppointment»" });
+    expect(within(dialog).getByText("«newDescription»")).toBeTruthy();
+    expect(within(dialog).getByRole("combobox", { name: "«withField»" })).toBeTruthy();
+    expect(within(dialog).getByRole("checkbox", { name: /«repeat»/ })).toBeTruthy();
+    expect(within(dialog).getByText("«repeatHint»")).toBeTruthy();
+    expect(within(dialog).getByRole("textbox", { name: "«notesField»" }).getAttribute("placeholder")).toBe("«notesPlaceholder»");
+    expect(within(dialog).getByRole("button", { name: "«close»" })).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "«discard»" })).toBeTruthy();
+    await click(within(dialog).getByRole("button", { name: "«bookAppointment»" }));
+    expect(within(dialog).getAllByText("«customerError»").length).toBeGreaterThan(0);
+    expect(within(dialog).getAllByText("«serviceError»").length).toBeGreaterThan(0);
+    await click(within(dialog).getByRole("combobox", { name: "«serviceField»" }));
+    expect(screen.getByRole("option", { name: /«serviceMinutes 45»/ })).toBeTruthy();
+    await press("Escape");
+    await click(within(dialog).getByRole("button", { name: "«discard»" }));
+
+    // The month: a day reads its own sentence.
+    await click(screen.getByRole("radio", { name: "«viewMonth»" }));
+    const grid = screen.getByRole("grid", { name: "Dezember 2026" });
+    expect(within(grid).getByRole("gridcell", { selected: true }).textContent).toContain("«monthDay Donnerstag, 10. Dezember 2 true false»");
+    expect(screen.getByRole("button", { name: "«nextMonth»" })).toBeTruthy();
+  });
+
+  it("starts its week on its locale's first day, or on Monday without a locale", () => {
+    const firstColumn = () => within(screen.getByRole("grid")).getAllByRole("columnheader")[0].textContent;
+    const { unmount } = mount(calendar({ defaultView: "month" }));
+    expect(firstColumn()).toBe("Mon");
+    unmount();
+    const again = mount(calendar({ defaultView: "month", locale: "en-US" }));
+    expect(firstColumn()).toBe("Sun");
+    again.unmount();
+    mount(calendar({ defaultView: "month", locale: "en-US", weekStartsOn: 6 }));
+    expect(firstColumn()).toBe("Sat");
+  });
 });
+
+/** Every word replaced by its key, with its values, so a test can tell where each one went. */
+const APPOINTMENT_LABELS: AppointmentCalendarLabels = {
+  booked: "«booked»", confirmed: "«confirmed»", completed: "«completed»", noShow: "«noShow»", cancelled: "«cancelled»",
+  view: "«view»", viewDay: "«viewDay»", viewWeek: "«viewWeek»", viewMonth: "«viewMonth»", viewStaff: "«viewStaff»", today: "«today»",
+  previousDay: "«previousDay»", previousWeek: "«previousWeek»", previousMonth: "«previousMonth»", nextDay: "«nextDay»", nextWeek: "«nextWeek»", nextMonth: "«nextMonth»",
+  weekOf: "«weekOf {date}»",
+  statusMenu: "«statusMenu»", statusFilter: "«statusFilter {value}»", allStatuses: "«allStatuses»", someStatuses: (count) => `«someStatuses ${count}»`, showAllStatuses: "«showAllStatuses»",
+  staffMenu: "«staffMenu»", staffFilter: "«staffFilter {value}»", allStaff: "«allStaff»", someStaff: (count) => `«someStaff ${count}»`, showAllStaff: "«showAllStaff»",
+  waitlist: "«waitlist»", newAppointment: "«newAppointment»", hideStats: "«hideStats»", showStats: "«showStats»",
+  bookedToday: "«bookedToday»", bookedTodayTotal: "«bookedTodayTotal {total}»", nothingBookedToday: "«nothingBookedToday»",
+  find: "«find»", searchField: "«searchField»", matches: "«matches»", noMatches: "«noMatches {query}»", searchHint: "«searchHint»",
+  about: "«about {title}»", lastSevenDays: "«lastSevenDays»", versusLastPeriod: "«versusLastPeriod»",
+  timeZone: "«timeZone {offset}»", closed: "«closed»", appointments: (count) => `«appointments ${count}»`, closedDay: "«closedDay {day}»", staffColumn: "«staffColumn {name} {day}»",
+  bookingName: "«bookingName {customer} {service} {weekday} {time} {status}»", bookingNameNoService: "«bookingNameNoService {customer} {weekday} {time} {status}»",
+  timeRange: "«timeRange {start} {end}»", shortTimeRange: "«shortTimeRange {start} {end}»", unknownCustomer: "«unknownCustomer»", unknown: "«unknown»",
+  monthDay: (day, count, today, closed) => `«monthDay ${day} ${count} ${today} ${closed}»`, more: "«more {count}»",
+  confirm: "«confirm»", checkOut: "«checkOut»", restore: "«restore»", markNoShow: "«markNoShow»", appointment: "«appointment»",
+  editAppointment: "«editAppointment»", cancelAppointment: "«cancelAppointment»", close: "«close»", customerPrefix: "«customerPrefix»", notesPrefix: "«notesPrefix»",
+  to: "«to»", withStaff: "«withStaff {name}»", duration: (hours, minutes) => `«duration ${hours} ${minutes}»`,
+  newDescription: "«newDescription»", editDescription: "«editDescription {customer} {date}»", unnamedBooking: "«unnamedBooking»",
+  discard: "«discard»", cancel: "«cancel»", bookAppointment: "«bookAppointment»", saveChanges: "«saveChanges»",
+  customerField: "«customerField»", customerPlaceholder: "«customerPlaceholder»", customerError: "«customerError»",
+  serviceField: "«serviceField»", servicePlaceholder: "«servicePlaceholder»", serviceError: "«serviceError»", serviceMinutes: "«serviceMinutes {minutes}»",
+  withField: "«withField»", dayField: "«dayField»", dayError: "«dayError»", startsField: "«startsField»", endsField: "«endsField»", endError: "«endError»",
+  clash: "«clash {staff} {customer} {time}»", they: "«they»", someone: "«someone»", repeat: "«repeat»", repeatHint: "«repeatHint»",
+  notesField: "«notesField»", notesPlaceholder: "«notesPlaceholder»",
+  autoFill: "«autoFill»", closeWaitlist: "«closeWaitlist»", waited: (minutes) => `«waited ${minutes}»`, book: "«book»", bookName: "«bookName {name}»",
+  remove: "«remove {name}»", them: "«them»", nobodyWaiting: "«nobodyWaiting»",
+  bookedWeekly: (count) => `«bookedWeekly ${count}»`, appointmentCancelled: "«appointmentCancelled»", noFreeSlot: "«noFreeSlot»", nothingToFill: "«nothingToFill»",
+  bookedFromWaitlist: (count) => `«bookedFromWaitlist ${count}»`, removed: "«removed {name}»", undo: "«undo»", dismiss: "«dismiss»",
+};
