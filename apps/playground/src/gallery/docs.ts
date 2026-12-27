@@ -149,6 +149,20 @@ function defaultsOf(line: string): Record<string, string> {
   return found;
 }
 
+/** The exported types that are a plain list of choices, by name: ButtonSize is `"xs" | "sm" | "md"`. */
+function choicesOf(types: string): Map<string, string> {
+  const found = new Map<string, string>();
+  for (const [, name, list] of types.matchAll(/^export type (\w+) =((?:\s*\|?\s*(?:"[^"]*"|-?[\d.]+|true|false|null))+);/gm))
+    found.set(name!, list!.trim().replace(/^\|\s*/, "").replace(/\s*\|\s*/g, " | "));
+  return found;
+}
+
+/** A prop's type with such names replaced by their choices, alone or beside others (`ButtonSize | null`). */
+function spellOut(type: string, choices: Map<string, string>): string {
+  const parts = type.split(" | ");
+  return parts.some((part) => choices.has(part)) ? parts.map((part) => choices.get(part) ?? part).join(" | ") : type;
+}
+
 export function readDoc(markdown: string): ComponentDoc {
   const doc: ComponentDoc = { importLine: "", origin: "", example: "", api: [] };
   let section = "";
@@ -193,6 +207,9 @@ export function readDoc(markdown: string): ComponentDoc {
       } else entry.code = block.text;
     }
   }
+  // A type that is only a list of choices says more as the list: `"sm" | "md"` rather than ButtonSize.
+  const choices = choicesOf(doc.types ?? "");
+  for (const { props } of doc.api) for (const prop of props) prop.type = spellOut(prop.type, choices);
   return doc;
 }
 
