@@ -22,6 +22,7 @@ const NOTICE_FILES = [
   "src/originals/arc/NOTICE.md",
   "src/originals/beui/LICENSE-beui.txt",
   "src/originals/panelo/bundle/LICENSES.txt", // the packages compiled into Panelo's bundle, which is imported raw
+  "src/styles/backdrop/README.md", // the photograph behind Liquid Glass previews (CC0)
 ];
 const LICENSE_FILE = /^(licen[cs]e|notice|copying)(\.|-|$)/i;
 

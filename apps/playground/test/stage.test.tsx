@@ -1,6 +1,6 @@
 // Preview stages: the shell stays Porcelain in every theme, and a theme's own look (Liquid Glass) applies only inside
 // the previews and the layers they open. See src/gallery/stage.ts and src/styles/scope-css.ts.
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -88,7 +88,7 @@ describe("scopeCss", () => {
     document.body.innerHTML = "";
   });
 
-  it("paints no gradient behind Liquid Glass: a flat page, black in Dark, and a black preview", () => {
+  it("paints no gradient behind Liquid Glass: a flat page, black in Dark, and a photograph behind its previews", () => {
     const tokens = read("tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
     expect([...tokens.matchAll(/--kiln-glass-ambient:\s*([^;]+);/g)].map((m) => m[1])).toEqual(["none"]);
     const dark = tokens.slice(tokens.indexOf("\n.dark {"));
@@ -96,8 +96,14 @@ describe("scopeCss", () => {
     expect(dark).toContain("--kiln-backdrop: oklch(0 0 0);");
 
     const stage = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../src/styles/glass.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(stage).toMatch(/\[data-kiln-stage="glass"\]:not\(\[data-kiln-stage-mode\]\) \{\s*background-color: #000;\s*background-image: none;/);
+    // A small photograph, with a tiny inline copy under it so the stage is never blank while it loads.
+    expect(stage).toMatch(/\[data-kiln-stage="glass"\]:not\(\[data-kiln-stage-mode\]\) \{\s*background-color: #[0-9a-f]{6};\s*background-image: url\("\.\/backdrop\/brofjorden\.webp"\), url\("data:image\/webp;base64,/);
     expect(stage).not.toContain("gradient(");
+    const backdrop = join(dirname(fileURLToPath(import.meta.url)), "../src/styles/backdrop");
+    expect(statSync(join(backdrop, "brofjorden.webp")).size).toBeLessThan(60_000);
+    // Its source, author and licence travel with it, and into the site's notices.
+    expect(readFileSync(join(backdrop, "README.md"), "utf8")).toMatch(/commons\.wikimedia\.org[\s\S]*W\.carter[\s\S]*CC0/);
+    expect(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../vite.config.ts"), "utf8")).toContain('"src/styles/backdrop/README.md"');
     // Dark utilities follow the page's mode inside a preview, as everywhere else.
     expect(stage).not.toContain("@custom-variant dark");
     // Light's WebGL glass is tinted white on the black, not read as a dark page.

@@ -4,16 +4,21 @@
    components re-export Porcelain's, so every utility they use is in site.css already. */
 
 /*
- * A Glass preview stands on solid black in Light and in Dark: no washes, gradients or patterns behind the demo. Its
- * tokens still follow the Light and Dark switch, so the two modes compare honestly: Light keeps light glass, panels,
- * menus and dialogs with dark ink, Dark keeps smoked glass with light ink.
+ * A Glass preview stands on a photograph in Light and in Dark: a fjord at night under a half moon (backdrop/README.md),
+ * so the glass has something to bend. No washes, gradients or patterns. The photo's tones are compressed so no spot is
+ * lighter than OKLCH L 0.45, the darkest backdrop Glass's Dark values are checked against, so text and controls stay AA
+ * wherever they land on it. Its tokens still follow the Light and Dark switch, so the two modes compare honestly: Light
+ * keeps light glass, panels, menus and dialogs with dark ink, Dark keeps smoked glass with light ink.
  *
- * Black is darker than the backdrops Light is checked over (tokens.css: L >= 0.70), so in Light a preview adjusts what
- * sits straight on the black (scope-css.ts writes it from tokens.css, see `onBlack`): text, lines, tints and washes take
+ * The photo is darker than the backdrops Light is checked over (tokens.css: L >= 0.70), so in Light a preview adjusts
+ * what sits straight on it (scope-css.ts writes it from tokens.css, see `onBlack`): text, lines, tints and washes take
  * Dark's values there, and take Light's back on any light surface inside (a panel, a menu, a page, light glass). Light's
- * panels are denser here, so their faint ink stays AA over black, and the WebGL glass is tinted white (--glass-tint)
- * instead of reading the black as a dark page. The Tokens page's stage is a reference, not a preview
+ * panels are denser here, so their faint ink stays AA over the photo, and the WebGL glass is tinted white (--glass-tint)
+ * instead of reading the dark photo as a dark page. The Tokens page's stage is a reference, not a preview
  * (data-kiln-stage-mode="follow"): it keeps the theme's own backdrop.
+ *
+ * The photo is 18 KB; until it arrives, a 32 px copy inlined below stands in, so the stage is never blank and nothing
+ * moves when it lands. The WebGL glass paints the stage's background into its picture of the page, photo included.
  */
 
 /* Text that only inherits its colour takes the stage's ink, not the shell's. */
@@ -27,8 +32,12 @@
 }
 
 [data-kiln-stage="glass"]:not([data-kiln-stage-mode]) {
-  background-color: #000;
-  background-image: none;
+  background-color: #17202c;
+  background-image: url("./backdrop/brofjorden.webp"), url("data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAACQBACdASogABQAPu1qrVCppaQiqAqpMB2JYwC7ABEdGh5Owt9sZ1wRVGi8fSAA/uLapSWgW2tuY7wbgjh2wrh85i6ToZCO9HU+viOyqQmAD7YUEqnp1aVImf21BNiGAAA=");
+  background-size: cover;
+  /* The calm water and the moon's path sit behind most previews; the shoreline and the sky show on taller ones. */
+  background-position: center 62%;
+  background-repeat: no-repeat;
 }
 
 [data-kiln-stage="glass"]:not([data-kiln-stage-mode]):not(.dark *) {
