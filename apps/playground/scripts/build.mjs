@@ -6,8 +6,8 @@
  *   1. The browser's code (vite build), with a manifest of which file holds which module.
  *   2. The same app for Node (vite build --ssr src/entry-server.tsx), into node_modules/.cache.
  *   3. Every address rendered to HTML (entry-server.tsx lists them), written as dist/<path>.html, plus dist/404.html.
- *      Each page's <head> gets its title, description, canonical address and share card, its theme's stylesheet, and
- *      preloads for its own code, so nothing waits for a script to ask for it.
+ *      Each page's <head> gets its title, description, canonical address and share card, the styles it paints with
+ *      (page-css.mjs), and preloads for its own code, so nothing waits for a script to ask for it.
  *   4. What the host and machines read: _headers (caching and security, with the content security policy's hashes),
  *      _redirects (renamed components), sitemap.xml, robots.txt, llms.txt and the catalog's pages as Markdown.
  *   5. Size limits for the first load of a few pages, compressed (BUDGETS): a page over its limit fails the build.
@@ -21,6 +21,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { brotliCompressSync, constants } from "node:zlib";
 import { build } from "vite";
+import { pageCss } from "./page-css.mjs";
 
 // The pages must not depend on the computer that builds them; this makes a slip show up the same everywhere.
 process.env.TZ = "UTC";
@@ -43,10 +44,10 @@ log("server code built");
 
 const manifest = JSON.parse(readFileSync(join(DIST, ".vite/manifest.json"), "utf8"));
 rmSync(join(DIST, ".vite"), { recursive: true, force: true }); // Not for the public.
-// The stylesheets Vite wrote into index.html move up, ahead of the scripts and their preloads: on a slow phone the
-// page paints as soon as its styles arrive, and the browser requests files in the order it finds them.
+// The stylesheets Vite wrote into index.html move to the end of each page, which carries the rules it paints with itself
+// (documentOf): on a slow phone the first paint then waits for the page alone.
 const built = readFileSync(join(DIST, "index.html"), "utf8");
-const siteStyles = [...built.matchAll(/^[ \t]*(<link rel="stylesheet"[^>]*>)\n/gm)];
+const siteStyles = [...built.matchAll(/^[ \t]*(<link rel="stylesheet"[^>]*href="\/([^"]+)"[^>]*>)\n/gm)];
 const template = siteStyles.reduce((html, [line]) => html.replace(line, ""), built);
 const serverEntry = readdirSync(SERVER).find((file) => /^entry-server\.m?js$/.test(file));
 const server = await import(pathToFileURL(join(SERVER, serverEntry)).href);
@@ -93,6 +94,13 @@ function themeParts(theme) {
 /** How many of a category's previews to preload: what a first screen shows. The rest load as they near it. */
 const CATEGORY_PRELOADS = 2;
 
+const sheets = new Map();
+/** The part of a stylesheet (a file in dist/) that `html` can use. */
+function usedCss(file, html) {
+  if (!sheets.has(file)) sheets.set(file, pageCss(readFileSync(join(DIST, file), "utf8")));
+  return sheets.get(file).for(html);
+}
+
 const escape = (text) => text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 function documentOf(page, body) {
@@ -118,14 +126,16 @@ function documentOf(page, body) {
     ...[...preload].map((file) => `<link rel="modulepreload" crossorigin href="/${file}" />`),
   ];
   // The page's own styles after the site's, so a theme's stage rules come later in the cascade, as when they load by script.
-  const stylesheets = [...siteStyles.map((match) => match[1]), ...[...styles].map((file) => `<link rel="stylesheet" crossorigin href="/${file}" />`)];
+  const files = [...siteStyles.map((match) => match[2]), ...styles];
+  const stylesheets = files.map((file) => `<link rel="stylesheet" crossorigin href="/${file}" />`).join("\n    ");
+  const paint = `<style>${files.map((file) => usedCss(file, template + body)).join("")}</style>`;
   const replaced = template
-    .replace(/(<link rel="icon"[^>]*>)/, (icon) => [icon, ...stylesheets].join("\n    "))
+    .replace(/(<link rel="icon"[^>]*>)/, (icon) => `${icon}\n    ${paint}`)
     .replace(/<title>[^<]*<\/title>/, `<title>${escape(head.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${escape(head.description)}" />`)
     .replace("</head>", `  ${tags.join("\n    ")}\n  </head>`)
-    .replace('<div id="root"></div>', () => `<div id="root" data-path="${escape(page.path)}">${body}</div>`);
-  if (!replaced.includes(`data-path="${escape(page.path)}"`) || !replaced.includes(`<title>${escape(head.title)}</title>`) || !siteStyles.length || !replaced.includes(stylesheets[0]))
+    .replace('<div id="root"></div>', () => `<div id="root" data-path="${escape(page.path)}">${body}</div>\n    ${stylesheets}`);
+  if (!replaced.includes(`data-path="${escape(page.path)}"`) || !replaced.includes(`<title>${escape(head.title)}</title>`) || !siteStyles.length || !replaced.includes(paint))
     throw new Error("build: index.html no longer has the <title>, description, icon link, stylesheet and <div id=\"root\"></div> the pages are written into.");
   return replaced;
 }
@@ -260,14 +270,15 @@ log(`headers, ${redirects.length} redirects, a sitemap of ${indexed.length} page
 /* 5. Size limits ------------------------------------------------------------------------------------------------ */
 
 /**
- * The most a first visit may download before the page is usable, compressed the way the host sends it: the HTML, the
- * scripts it loads and preloads, and its stylesheets. Raise one only for a reason, and say it in the commit.
+ * The most a first visit may download before the page is usable, compressed the way the host sends it: the HTML with the
+ * styles it paints with, the scripts it loads and preloads, and its stylesheets. The HTML alone decides how soon a phone
+ * shows the page. Raise one only for a reason, and say it in the commit.
  */
 const BUDGETS = [
-  { name: "the home page", path: "/", html: 25, scripts: 200, styles: 45 },
-  { name: "a component page", path: "/actions/button", html: 15, scripts: 235, styles: 45 },
+  { name: "the home page", path: "/", html: 38, scripts: 200, styles: 45 },
+  { name: "a component page", path: "/actions/button", html: 22, scripts: 235, styles: 45 },
   { name: "a category page", path: "/charts", html: 70, scripts: 245, styles: 45 },
-  { name: "a Liquid Glass component page", path: "/glass/actions/button", html: 15, scripts: 275, styles: 50 },
+  { name: "a Liquid Glass component page", path: "/glass/actions/button", html: 25, scripts: 275, styles: 50 },
   { name: "a Liquid Glass category page", path: "/glass/charts", html: 75, scripts: 285, styles: 50 },
 ];
 const br = (file) => brotliCompressSync(readFileSync(file), { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }).length;

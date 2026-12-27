@@ -10,6 +10,9 @@
  * language far from the build's (UTC, English), so a page that renders differently there shows up. Each page is
  * scrolled to the bottom, so the previews that wait until they are near the screen (gallery/near.ts) come to life too.
  *
+ * It also checks what a page looks like in its first moment. A page paints with the styles it carries (page-css.mjs)
+ * before the site's stylesheets arrive; when they do, nothing may move or change its look.
+ *
  * KNOWN lists what is being fixed elsewhere, by page and a piece of the message: those are reported, not failed.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -144,6 +147,74 @@ async function check(browser, origin, path) {
   return problems;
 }
 
+/* Its first paint --------------------------------------------------------------------------------------------------- */
+
+/** What an element looks like, besides its place and size. */
+const LOOK = ["display", "visibility", "opacity", "color", "background-color", "background-image", "border-top-width", "border-top-color", "border-top-left-radius", "box-shadow", "font-size", "font-weight", "line-height", "transform"];
+
+/** Opens a page with its scripts and stylesheets blocked, then lets the stylesheets in, and compares every element. */
+async function checkPaint(browser, origin, path, mode) {
+  const { browserContextId } = await browser.send("Target.createBrowserContext");
+  const { targetId } = await browser.send("Target.createTarget", { url: "about:blank", browserContextId });
+  const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
+  const send = (method, params) => browser.send(method, params, sessionId);
+  let arrived;
+  const loaded = new Promise((done) => (arrived = done));
+  const off = browser.on((message) => message.sessionId === sessionId && message.method === "Page.loadEventFired" && arrived());
+  try {
+    await Promise.all([send("Page.enable"), send("Runtime.enable"), send("Network.enable")]);
+    await send("Emulation.setDeviceMetricsOverride", { width: WIDTH, height: 844, deviceScaleFactor: 1, mobile: true });
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: mode }] });
+    await send("Network.setBlockedURLs", { urls: ["*.js", "*.css"] });
+    await send("Page.navigate", { url: `${origin}${path}` });
+    await loaded;
+    await send("Network.setBlockedURLs", { urls: ["*.js"] });
+    const { result, exceptionDetails } = await send("Runtime.evaluate", {
+      awaitPromise: true,
+      returnByValue: true,
+      expression: `(async () => {
+        const names = ${JSON.stringify(LOOK)};
+        const read = () => {
+          // Animations at rest and transitions at their end, or a change would hide in one.
+          for (const animation of document.getAnimations()) animation instanceof CSSTransition ? animation.finish() : animation.cancel();
+          return [...document.querySelectorAll("body *")].map((el) => {
+            const box = el.getBoundingClientRect();
+            const style = getComputedStyle(el);
+            return [el, [box.x + scrollX, box.y + scrollY, box.width, box.height].map(Math.round).join(" "), ...names.map((name) => style.getPropertyValue(name))];
+          });
+        };
+        const links = [...document.querySelectorAll('link[rel="stylesheet"]')];
+        if (!links.length) return "has no stylesheet to wait for";
+        const before = read();
+        await Promise.all(links.map((link) => new Promise((done, fail) => {
+          const again = link.cloneNode();
+          again.onload = done;
+          again.onerror = () => fail(new Error("a stylesheet did not load"));
+          link.replaceWith(again);
+        })));
+        await new Promise((done) => setTimeout(done, 50));
+        const after = new Map(read().map((row) => [row[0], row]));
+        for (const row of before) {
+          const now = after.get(row[0]);
+          const at = now ? row.findIndex((value, i) => value !== now[i]) : -1;
+          if (at < 1) continue;
+          const el = row[0];
+          const where = el.closest("[id]")?.id;
+          return \`changes once the site's stylesheets arrive (\${${JSON.stringify(mode)}}): \${at === 1 ? "place and size" : names[at - 2]} of <\${el.localName} class="\${String(el.className?.baseVal ?? el.className).slice(0, 80)}">\${where ? \` in #\${where}\` : ""} goes from \${row[at]} to \${now[at]}\`;
+        }
+        return "";
+      })()`,
+    });
+    if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+    return result.value ? [result.value] : [];
+  } catch (error) {
+    return [`paint check failed: ${error.message}`];
+  } finally {
+    off();
+    await browser.send("Target.disposeBrowserContext", { browserContextId }).catch(() => {});
+  }
+}
+
 /* All of them ------------------------------------------------------------------------------------------------------ */
 
 const started = Date.now();
@@ -155,6 +226,12 @@ const addresses = [
   "/glass/no-such-page",
 ].filter((path) => !ONLY || path === ONLY || path.startsWith(`${ONLY}/`));
 
+/** The first paint is checked on the pages people land on: home, every category, a component, and an unknown address. */
+const paints = addresses
+  .filter((path) => path.replace(/^\/glass(?=\/|$)/, "").split("/").length <= 2 || path.endsWith("/actions/button"))
+  .filter((path) => !path.endsWith("/all"))
+  .flatMap((path) => [{ path, mode: "light" }, { path, mode: "dark" }]);
+
 const server = await serve({ dir: DIST });
 const origin = `http://localhost:${server.port}`;
 const browser = await chrome();
@@ -162,11 +239,16 @@ const found = new Map();
 let next = 0;
 let done = 0;
 await Promise.all(
-  Array.from({ length: Math.min(JOBS, addresses.length) }, async () => {
+  Array.from({ length: JOBS }, async () => {
+    while (paints.length) {
+      const { path, mode } = paints.shift();
+      const problems = await checkPaint(browser, origin, path, mode);
+      if (problems.length) found.set(path, [...(found.get(path) ?? []), ...problems]);
+    }
     while (next < addresses.length) {
       const path = addresses[next++];
       const problems = await check(browser, origin, path);
-      if (problems.length) found.set(path, [...new Set(problems)]);
+      if (problems.length) found.set(path, [...new Set([...(found.get(path) ?? []), ...problems])]);
       if (++done % 50 === 0) console.log(`check-pages: ${done} of ${addresses.length} (${Math.round((Date.now() - started) / 1000)}s)`);
     }
   }),
