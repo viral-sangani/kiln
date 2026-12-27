@@ -1,9 +1,13 @@
 // jsdom lacks a few browser APIs the components touch. These stand-ins are inert: they let the
 // components mount and update, not measure.
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach } from "vitest";
 
 afterEach(() => cleanup());
+
+// Only to end a wait for something that never comes, as with the test timeouts in vitest.config.ts: on a busy computer
+// a demo or an example's code can take seconds to load. A test about how long something takes gives its own timeout.
+configure({ asyncUtilTimeout: 15_000 });
 
 if (!window.matchMedia) {
   window.matchMedia = (query: string) =>

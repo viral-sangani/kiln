@@ -3,6 +3,7 @@
 import { act } from "@testing-library/react";
 import { StrictMode } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
+import { prerender } from "react-dom/static";
 import { afterEach, describe, expect, it } from "vitest";
 import { App } from "../src/App";
 import { pages, render } from "../src/entry-server";
@@ -20,6 +21,9 @@ afterEach(() => {
 /** Renders `path` as the build does, puts the HTML on the page and hydrates it as main.tsx does. */
 async function hydrate(path: string, address = path) {
   const html = await render(path);
+  // React's server leaves the context of the last thing it rendered in place, and here the browser's side runs in the
+  // same process: without this it would take over a Liquid Glass page with glass switched on outside the previews too.
+  await prerender(<i />);
   const container = document.createElement("div");
   container.id = "root";
   container.innerHTML = html;
