@@ -63,7 +63,7 @@ export interface AudioPlayerProps extends Omit<ComponentProps<"div">, "children"
   /** Card: adds the transcript row at the bottom. */
   onTranscript?: () => void;
   /** Every word the player writes; `{time}`, `{total}`, `{speed}` and `{seconds}` are filled in. */
-  labels?: Partial<typeof audioPlayerLabels>;
+  labels?: Partial<AudioPlayerLabels>;
   disabled?: boolean;
   /** Play, pause, toggle and seek from your own code, e.g. `const player = useRef<AudioPlayerActions>(null)`. */
   actionsRef?: Ref<AudioPlayerActions>;
@@ -71,8 +71,48 @@ export interface AudioPlayerProps extends Omit<ComponentProps<"div">, "children"
   "aria-label"?: string;
 }
 
+/** Every word AudioPlayer writes itself. `{time}`, `{total}`, `{speed}` and `{seconds}` are filled in. */
+export interface AudioPlayerLabels {
+  /** "Play" */
+  play: string;
+  /** "Pause" */
+  pause: string;
+  /** "Retry loading the audio": the retry button's name. */
+  retry: string;
+  /** "Retry": the retry button's text. */
+  retryButton: string;
+  /** "Seek": the waveform slider's name. */
+  seek: string;
+  /** "{time} of {total}": the slider's spoken value. */
+  position: string;
+  /** "Playback speed {speed}×" */
+  speed: string;
+  /** "Speed {speed}×": announced when the speed changes. */
+  speedChanged: string;
+  /** "Back {seconds} seconds" */
+  back: string;
+  /** "Forward {seconds} seconds" */
+  forward: string;
+  /** "View transcript" */
+  transcript: string;
+  /** "Playing": announced. */
+  playing: string;
+  /** "Paused": announced. */
+  paused: string;
+  /** "Finished": announced. */
+  finished: string;
+  /** "Loading audio" */
+  loading: string;
+  /** "Couldn’t load audio" */
+  failed: string;
+  /** "Audio player": the player's name when it has no `aria-label` and its title is not text. */
+  player: string;
+  /** "Recording length {time}": the transcript row's description. */
+  length: string;
+}
+
 /** The player's own words, in English. */
-export const audioPlayerLabels = {
+export const audioPlayerLabels: AudioPlayerLabels = {
   play: "Play",
   pause: "Pause",
   retry: "Retry loading the audio",
@@ -89,6 +129,8 @@ export const audioPlayerLabels = {
   finished: "Finished",
   loading: "Loading audio",
   failed: "Couldn’t load audio",
+  player: "Audio player",
+  length: "Recording length {time}",
 };
 
 const MINUS = "−";
@@ -397,7 +439,7 @@ export function AudioPlayer({
     seek(to);
   };
 
-  const label = ariaLabel ?? (typeof title === "string" ? title : "Audio player");
+  const label = ariaLabel ?? (typeof title === "string" ? title : text.player);
   const barTone = busy || failed ? "bg-rail" : "bg-rail-strong";
 
   const waveform = (
@@ -550,7 +592,7 @@ export function AudioPlayer({
         role="group"
         aria-label={label}
         {...rest}
-        className={`flex h-12 w-full min-w-0 items-center gap-3 rounded-full bg-tint py-1.5 pl-1.5 pr-3.5 shadow-control ${className}`}
+        className={`flex h-12 w-full min-w-0 items-center gap-3 rounded-full bg-tint py-1.5 ps-1.5 pe-3.5 shadow-control ${className}`}
       >
         {mainButton}
         {failed ? (
@@ -650,7 +692,7 @@ export function AudioPlayer({
             type="button"
             onClick={onTranscript}
             aria-describedby={`${uid}-len`}
-            className={`group -mx-2 flex w-[calc(100%+16px)] min-w-0 items-center gap-2 rounded-control-xs px-2 py-1 text-left transition-colors duration-150 hover:bg-inset ${ring}`}
+            className={`group -mx-2 flex w-[calc(100%+16px)] min-w-0 items-center gap-2 rounded-control-xs px-2 py-1 text-start transition-colors duration-150 hover:bg-inset ${ring}`}
           >
             <FileText size={16} strokeWidth={1.5} aria-hidden className="shrink-0 text-ink-muted" />
             <span className="min-w-0 flex-1 truncate text-label font-medium leading-5 tracking-[-0.003em] text-ink">{text.transcript}</span>
@@ -658,7 +700,7 @@ export function AudioPlayer({
           </button>
           {/* Outside the button: the length is its description, not part of its name. */}
           <span id={`${uid}-len`} className="sr-only">
-            Recording length {clock(total)}
+            {fillLabel(text.length, { time: clock(total) })}
           </span>
         </div>
       )}

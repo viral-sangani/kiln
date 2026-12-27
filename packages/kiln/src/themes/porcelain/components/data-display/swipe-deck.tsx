@@ -15,6 +15,7 @@ import { Check, RotateCcw, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { clamp, pushSample, releaseVelocity, type PointerSample } from "../../../../core/media.js";
 import { Button } from "../actions/button.js";
 
@@ -36,6 +37,55 @@ export interface SwipeDeckDecision {
 
 type NativeDiv = Omit<ComponentProps<"div">, "children" | "onChange" | "defaultValue">;
 
+/** Every word SwipeDeck writes itself. `{name}` slots are filled in. */
+export interface SwipeDeckLabels {
+  /** "Pass": the left action, on its button and the stamp that shows while dragging. */
+  left: string;
+  /** "Keep": the right action. */
+  right: string;
+  /** "Undo": the button that brings the last card back. */
+  undo: string;
+  /** "All cards reviewed": the empty deck's heading. */
+  allReviewed: string;
+  /** "Start over": the empty deck's button. */
+  startOver: string;
+  /** "card deck": what screen readers call the deck. */
+  deck: string;
+  /** "{card}, {index} of {count}": a card's name. */
+  card: string;
+  /** "Drag the top card, or use the left and right arrow keys, to pass or keep it. Backspace undoes the last decision." */
+  hint: (actions: { left: string; right: string }) => string;
+  /** "{card}: {action}.": announced after a decision, when there are no `outcomes`. */
+  decided: string;
+  /** "{card} {outcome}.": announced after a decision, with `outcomes`. */
+  decidedOutcome: string;
+  /** "3 left.": announced after `decided`. */
+  remaining: (count: number) => string;
+  /** "All cards reviewed.": announced after `decided` for the last card. */
+  noneLeft: string;
+  /** "{card} restored.": announced after an undo. */
+  restored: string;
+  /** "All cards are back in the deck.": announced after Start over. */
+  dealtBack: string;
+}
+
+const DEFAULT_LABELS: SwipeDeckLabels = {
+  left: "Pass",
+  right: "Keep",
+  undo: "Undo",
+  allReviewed: "All cards reviewed",
+  startOver: "Start over",
+  deck: "card deck",
+  card: "{card}, {index} of {count}",
+  hint: ({ left, right }) => `Drag the top card, or use the left and right arrow keys, to ${left.toLowerCase()} or ${right.toLowerCase()} it. Backspace undoes the last decision.`,
+  decided: "{card}: {action}.",
+  decidedOutcome: "{card} {outcome}.",
+  remaining: (count) => `${count} left.`,
+  noneLeft: "All cards reviewed.",
+  restored: "{card} restored.",
+  dealtBack: "All cards are back in the deck.",
+};
+
 export interface SwipeDeckProps<T extends SwipeDeckItem> extends NativeDiv {
   /** Every card, top of the deck first. Decided cards stay in the list and are skipped. */
   items: T[];
@@ -53,8 +103,8 @@ export interface SwipeDeckProps<T extends SwipeDeckItem> extends NativeDiv {
   onUndo?: (item: T, direction: SwipeDeckDirection) => void;
   /** Called when Start over deals every card back. */
   onReset?: () => void;
-  /** The action on each side, on the buttons and the stamps that show while dragging, e.g. `{ left: "Skip", right: "Shortlist" }`. */
-  labels?: { left: string; right: string };
+  /** The action on each side, on the buttons and the stamps that show while dragging, e.g. `{ left: "Skip", right: "Shortlist" }`, and every other word the deck writes itself. */
+  labels?: Partial<SwipeDeckLabels>;
   /** Past tense of each action for announcements, e.g. `{ left: "skipped", right: "shortlisted" }`. */
   outcomes?: { left: string; right: string };
   /** Names the deck for screen readers, e.g. "Destinations to review". */
@@ -333,7 +383,7 @@ export function SwipeDeck<T extends SwipeDeckItem>({
   onSwipe,
   onUndo,
   onReset,
-  labels = { left: "Pass", right: "Keep" },
+  labels: labelsProp,
   outcomes,
   label = "Cards",
   threshold = 120,
@@ -346,6 +396,7 @@ export function SwipeDeck<T extends SwipeDeckItem>({
   className = "",
   ...rest
 }: SwipeDeckProps<T>) {
+  const labels = { ...DEFAULT_LABELS, ...labelsProp };
   const reduce = useReduceMotion();
   const hintId = useId();
   const visible = Math.max(1, Math.round(visibleProp));
@@ -377,7 +428,8 @@ export function SwipeDeck<T extends SwipeDeckItem>({
     setReturning({});
     setDecisions([...decisions, { id: top.id, direction }]);
     const left = remaining.length - 1;
-    setMessage(`${top.label}${outcomes ? ` ${outcomes[direction]}` : `: ${labels[direction]}`}. ${left ? `${left} left.` : "All cards reviewed."}`);
+    const said = outcomes ? fillLabel(labels.decidedOutcome, { card: top.label, outcome: outcomes[direction] }) : fillLabel(labels.decided, { card: top.label, action: labels[direction] });
+    setMessage(`${said} ${left ? labels.remaining(left) : labels.noneLeft}`);
     onSwipe?.(top, direction);
   }
 
@@ -387,7 +439,7 @@ export function SwipeDeck<T extends SwipeDeckItem>({
     const exit = exits.current[lastDecision.id];
     setDecisions(decisions.slice(0, -1));
     setReturning(exit ? { [lastDecision.id]: { ...exit, delay: 0 } } : {});
-    setMessage(`${item.label} restored.`);
+    setMessage(fillLabel(labels.restored, { card: item.label }));
     onUndo?.(item, lastDecision.direction);
   }
 
@@ -402,7 +454,7 @@ export function SwipeDeck<T extends SwipeDeckItem>({
     });
     setDecisions([]);
     setReturning(back);
-    setMessage("All cards are back in the deck.");
+    setMessage(labels.dealtBack);
     onReset?.();
   }
 
@@ -439,7 +491,7 @@ export function SwipeDeck<T extends SwipeDeckItem>({
     <div {...rest} className={`grid w-full justify-items-center gap-5 ${className}`}>
       <div
         role="group"
-        aria-roledescription="card deck"
+        aria-roledescription={labels.deck}
         aria-label={label}
         aria-describedby={hintId}
         tabIndex={0}
@@ -463,7 +515,7 @@ export function SwipeDeck<T extends SwipeDeckItem>({
               returnFrom={returning[item.id]}
               interactive={!decision && depth === 0}
               zIndex={decision ? 20 + flying.indexOf(item.id) : visible + 1 - depth}
-              label={`${item.label}, ${index + 1} of ${total}`}
+              label={fillLabel(labels.card, { card: item.label, index: index + 1, count: total })}
               labels={labels}
               threshold={threshold}
               lift={lift}
@@ -500,9 +552,9 @@ export function SwipeDeck<T extends SwipeDeckItem>({
                 empty
               ) : (
                 <>
-                  <p className="text-body-lg font-medium leading-6 text-ink">All cards reviewed</p>
+                  <p className="text-body-lg font-medium leading-6 text-ink">{labels.allReviewed}</p>
                   <Button variant="secondary" size="sm" leadingIcon={<RotateCcw strokeWidth={1.75} />} onClick={reset}>
-                    Start over
+                    {labels.startOver}
                   </Button>
                 </>
               )}
@@ -517,7 +569,7 @@ export function SwipeDeck<T extends SwipeDeckItem>({
             {labels.left}
           </Button>
           <Button variant="ghost" leadingIcon={<RotateCcw strokeWidth={1.75} />} aria-disabled={!lastDecision || undefined} onClick={undo} className="text-ink-muted aria-disabled:cursor-default aria-disabled:opacity-45">
-            Undo
+            {labels.undo}
           </Button>
           <Button variant="primary" leadingIcon={rightIcon ?? <Check strokeWidth={1.75} />} aria-disabled={!top || undefined} onClick={() => top && decide("right")} className="aria-disabled:cursor-default aria-disabled:opacity-45">
             {labels.right}
@@ -525,7 +577,7 @@ export function SwipeDeck<T extends SwipeDeckItem>({
         </div>
       )}
       <p id={hintId} className="sr-only">
-        Drag the top card, or use the left and right arrow keys, to {labels.left.toLowerCase()} or {labels.right.toLowerCase()} it. Backspace undoes the last decision.
+        {labels.hint({ left: labels.left, right: labels.right })}
       </p>
       <p className="sr-only" role="status" aria-live="polite">
         {message}

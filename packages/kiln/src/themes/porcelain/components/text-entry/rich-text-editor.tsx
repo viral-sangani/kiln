@@ -32,6 +32,7 @@ import { ArrowLeft, Bold, Check, Code, Heading1, Heading2, Italic, Link, List, L
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings } from "../../../../core/motion.js";
 import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { Tooltip } from "../overlays/tooltip.js";
 
 /* ------------------------------------------------------------------------------------------------
@@ -772,6 +773,109 @@ export interface RichTextEditorActions {
 
 type NativeDiv = Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children" | "contentEditable" | "onPaste" | "onInput">;
 
+/** Every word RichTextEditor writes itself. `{tool}` is filled in. */
+export interface RichTextEditorLabels {
+  // Toolbar buttons, by tool
+  /** "Bold" */
+  bold: string;
+  /** "Italic" */
+  italic: string;
+  /** "Strikethrough" */
+  strike: string;
+  /** "Inline code" */
+  code: string;
+  /** "Link" */
+  link: string;
+  /** "Heading 1" */
+  h1: string;
+  /** "Heading 2" */
+  h2: string;
+  /** "Bulleted list" */
+  ul: string;
+  /** "Numbered list" */
+  ol: string;
+  /** "Quote" */
+  blockquote: string;
+  /** "Edit link": the link button while the selection is in a link. */
+  editLink: string;
+  /** "Formatting": the toolbar's name. */
+  formatting: string;
+  /** "Ctrl": the key cap for Control in shortcuts, away from Apple devices. */
+  keyControl: string;
+  /** "Shift": the key cap for Shift, away from Apple devices. */
+  keyShift: string;
+  /** "Alt": the key cap for Alt, away from Apple devices. */
+  keyAlt: string;
+
+  // The link form
+  /** "Back to formatting" */
+  backToFormatting: string;
+  /** "Paste or type a link": the address field's placeholder. */
+  linkPlaceholder: string;
+  /** "Link address": the address field's name. */
+  linkAddress: string;
+  /** "Remove link" */
+  removeLink: string;
+  /** "Apply link" */
+  applyLink: string;
+
+  /** "Editor": the editing area's name without a `label` or `aria-label`. */
+  editor: string;
+
+  // Announcements
+  /** "Undone" */
+  undone: string;
+  /** "Redone" */
+  redone: string;
+  /** "{tool} on": after a block tool is turned on, e.g. "Quote on". */
+  toolOn: string;
+  /** "{tool} off" */
+  toolOff: string;
+  /** "Select text to link": the link button with nothing selected. */
+  selectToLink: string;
+  /** "Link added" */
+  linkAdded: string;
+  /** "Link removed" */
+  linkRemoved: string;
+  /** "That address can't be linked" */
+  linkRefused: string;
+  /** "Formatted": after a Markdown shortcut turns into formatting. */
+  formatted: string;
+}
+
+const DEFAULT_LABELS: RichTextEditorLabels = {
+  bold: "Bold",
+  italic: "Italic",
+  strike: "Strikethrough",
+  code: "Inline code",
+  link: "Link",
+  h1: "Heading 1",
+  h2: "Heading 2",
+  ul: "Bulleted list",
+  ol: "Numbered list",
+  blockquote: "Quote",
+  editLink: "Edit link",
+  formatting: "Formatting",
+  keyControl: "Ctrl",
+  keyShift: "Shift",
+  keyAlt: "Alt",
+  backToFormatting: "Back to formatting",
+  linkPlaceholder: "Paste or type a link",
+  linkAddress: "Link address",
+  removeLink: "Remove link",
+  applyLink: "Apply link",
+  editor: "Editor",
+  undone: "Undone",
+  redone: "Redone",
+  toolOn: "{tool} on",
+  toolOff: "{tool} off",
+  selectToLink: "Select text to link",
+  linkAdded: "Link added",
+  linkRemoved: "Link removed",
+  linkRefused: "That address can't be linked",
+  formatted: "Formatted",
+};
+
 export interface RichTextEditorProps extends NativeDiv {
   /** The visible label, e.g. "Release notes". Without one, pass `aria-label`. */
   label?: ReactNode;
@@ -799,6 +903,8 @@ export interface RichTextEditorProps extends NativeDiv {
   name?: string;
   /** The id of the form it posts with, when it sits outside it. */
   form?: string;
+  /** Every word the editor writes itself, e.g. `{ bold: "Gras", formatting: "Mise en forme" }`. */
+  labels?: Partial<RichTextEditorLabels>;
   /** Stops the form from sending while the editor is empty. */
   required?: boolean;
   /** Classes for the wrapper. */
@@ -813,24 +919,26 @@ const MARK_TAG: Record<RichTextEditorMark, string> = { bold: "strong", italic: "
 const MARK_MATCH: Record<RichTextEditorMark, string> = { bold: "strong, b", italic: "em, i", strike: "s, strike, del", code: "code" };
 const MARK_COMMAND: Record<Exclude<RichTextEditorMark, "code">, string> = { bold: "bold", italic: "italic", strike: "strikeThrough" };
 
-type ToolSpec = { label: string; icon: ReactNode; keys: string[]; aria: string; group: "mark" | "block" };
+// `mod` is Command on Apple devices and Control elsewhere.
+type ToolSpec = { icon: ReactNode; keys: string[]; aria: string; group: "mark" | "block" };
 const glyph = { strokeWidth: 1.75 } as const;
 const TOOLS: Record<RichTextEditorTool, ToolSpec> = {
-  bold: { label: "Bold", icon: <Bold {...glyph} />, keys: ["Mod", "B"], aria: "Control+B Meta+B", group: "mark" },
-  italic: { label: "Italic", icon: <Italic {...glyph} />, keys: ["Mod", "I"], aria: "Control+I Meta+I", group: "mark" },
-  strike: { label: "Strikethrough", icon: <Strikethrough {...glyph} />, keys: ["Mod", "Shift", "X"], aria: "Control+Shift+X Meta+Shift+X", group: "mark" },
-  code: { label: "Inline code", icon: <Code {...glyph} />, keys: ["Mod", "E"], aria: "Control+E Meta+E", group: "mark" },
-  link: { label: "Link", icon: <Link {...glyph} />, keys: ["Mod", "K"], aria: "Control+K Meta+K", group: "mark" },
-  h1: { label: "Heading 1", icon: <Heading1 {...glyph} />, keys: ["Mod", "Alt", "1"], aria: "Control+Alt+1 Meta+Alt+1", group: "block" },
-  h2: { label: "Heading 2", icon: <Heading2 {...glyph} />, keys: ["Mod", "Alt", "2"], aria: "Control+Alt+2 Meta+Alt+2", group: "block" },
-  ul: { label: "Bulleted list", icon: <List {...glyph} />, keys: ["Mod", "Shift", "8"], aria: "Control+Shift+8 Meta+Shift+8", group: "block" },
-  ol: { label: "Numbered list", icon: <ListOrdered {...glyph} />, keys: ["Mod", "Shift", "7"], aria: "Control+Shift+7 Meta+Shift+7", group: "block" },
-  blockquote: { label: "Quote", icon: <Quote {...glyph} />, keys: ["Mod", "Shift", "9"], aria: "Control+Shift+9 Meta+Shift+9", group: "block" },
+  bold: { icon: <Bold {...glyph} />, keys: ["mod", "B"], aria: "Control+B Meta+B", group: "mark" },
+  italic: { icon: <Italic {...glyph} />, keys: ["mod", "I"], aria: "Control+I Meta+I", group: "mark" },
+  strike: { icon: <Strikethrough {...glyph} />, keys: ["mod", "Shift", "X"], aria: "Control+Shift+X Meta+Shift+X", group: "mark" },
+  code: { icon: <Code {...glyph} />, keys: ["mod", "E"], aria: "Control+E Meta+E", group: "mark" },
+  link: { icon: <Link {...glyph} />, keys: ["mod", "K"], aria: "Control+K Meta+K", group: "mark" },
+  h1: { icon: <Heading1 {...glyph} />, keys: ["mod", "Alt", "1"], aria: "Control+Alt+1 Meta+Alt+1", group: "block" },
+  h2: { icon: <Heading2 {...glyph} />, keys: ["mod", "Alt", "2"], aria: "Control+Alt+2 Meta+Alt+2", group: "block" },
+  ul: { icon: <List {...glyph} />, keys: ["mod", "Shift", "8"], aria: "Control+Shift+8 Meta+Shift+8", group: "block" },
+  ol: { icon: <ListOrdered {...glyph} />, keys: ["mod", "Shift", "7"], aria: "Control+Shift+7 Meta+Shift+7", group: "block" },
+  blockquote: { icon: <Quote {...glyph} />, keys: ["mod", "Shift", "9"], aria: "Control+Shift+9 Meta+Shift+9", group: "block" },
 };
 
 const noSubscribe = () => () => {};
 const isMac = () => typeof navigator !== "undefined" && /mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent);
-const keyLabel = (key: string, mac: boolean) => (key === "Mod" ? (mac ? "⌘" : "Ctrl") : key === "Shift" ? (mac ? "⇧" : "Shift") : key === "Alt" ? (mac ? "⌥" : "Alt") : key);
+const keyLabel = (key: string, mac: boolean, text: RichTextEditorLabels) =>
+  key === "mod" ? (mac ? "⌘" : text.keyControl) : key === "Shift" ? (mac ? "⇧" : text.keyShift) : key === "Alt" ? (mac ? "⌥" : text.keyAlt) : key;
 
 const toolButton =
   "relative inline-grid size-7 shrink-0 place-items-center rounded-control-xs text-ink-muted outline-none transition-colors hover:bg-ink/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel aria-pressed:bg-ink/8 aria-pressed:text-ink [&_svg]:size-4";
@@ -862,12 +970,14 @@ export function RichTextEditor({
   name,
   form,
   required,
+  labels,
   className = "",
   id,
   "aria-label": ariaLabel,
   "aria-describedby": describedBy,
   ...rest
 }: RichTextEditorProps) {
+  const text = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const uid = useId();
   const editorId = id ?? `${uid}-editor`;
@@ -951,15 +1061,15 @@ export function RichTextEditor({
     if (state.index <= 0) return;
     state.index -= 1;
     restore(state.stack[state.index]!);
-    setAnnounce("Undone");
-  }, [restore]);
+    setAnnounce(text.undone);
+  }, [restore, text.undone]);
   const redo = useCallback(() => {
     const state = history.current;
     if (state.index >= state.stack.length - 1) return;
     state.index += 1;
     restore(state.stack[state.index]!);
-    setAnnounce("Redone");
-  }, [restore]);
+    setAnnounce(text.redone);
+  }, [restore, text.redone]);
 
   /* The toolbar's pressed states follow the selection. */
   const sync = useCallback(() => {
@@ -1125,7 +1235,7 @@ export function RichTextEditor({
       });
       writeOffsets(editor, offsets);
     });
-    setAnnounce(`${TOOLS[type].label} ${formats.block === type ? "off" : "on"}`);
+    setAnnounce(fillLabel(formats.block === type ? text.toolOff : text.toolOn, { tool: text[type] }));
   };
 
   const openLink = () => {
@@ -1141,7 +1251,7 @@ export function RichTextEditor({
       select(range);
     }
     if (range.collapsed) {
-      setAnnounce("Select text to link");
+      setAnnounce(text.selectToLink);
       return;
     }
     savedRange.current = range.cloneRange();
@@ -1200,7 +1310,7 @@ export function RichTextEditor({
       select(after);
     });
     setFace("format");
-    setAnnounce(remove || !url ? "Link removed" : safeUrl(url) ? "Link added" : "That address can't be linked");
+    setAnnounce(remove || !url ? text.linkRemoved : safeUrl(url) ? text.linkAdded : text.linkRefused);
   };
 
   const press = (tool: RichTextEditorTool) => {
@@ -1470,7 +1580,7 @@ export function RichTextEditor({
     if (converted) {
       tidy(editor);
       record("command");
-      setAnnounce("Formatted");
+      setAnnounce(text.formatted);
     } else record("type", native.data === " " || native.inputType !== lastInput.current);
     lastInput.current = native.inputType;
     emit();
@@ -1716,7 +1826,7 @@ export function RichTextEditor({
             <div
               ref={toolbarRef}
               role="toolbar"
-              aria-label="Formatting"
+              aria-label={text.formatting}
               aria-controls={editorId}
               onKeyDown={onToolbarKey}
               className="flex min-h-10 items-center gap-0.5 overflow-x-auto overscroll-x-contain scroll-px-6 px-1.5 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [--fade-end:0px] [--fade-start:0px] data-more:[--fade-end:1.5rem] data-scrolled:[--fade-start:1.5rem] [mask-image:linear-gradient(to_right,transparent,#000_var(--fade-start),#000_calc(100%_-_var(--fade-end)),transparent)]"
@@ -1738,10 +1848,10 @@ export function RichTextEditor({
                       return (
                         <span key={tool} className="flex items-center gap-0.5">
                           {divider && <span aria-hidden className="mx-1 h-5 w-px bg-line-soft" />}
-                          <Tooltip content={tool === "link" && formats.link ? "Edit link" : spec.label} shortcut={spec.keys.map((k) => keyLabel(k, mac))} side="top">
+                          <Tooltip content={tool === "link" && formats.link ? text.editLink : text[tool]} shortcut={spec.keys.map((k) => keyLabel(k, mac, text))} side="top">
                             <button
                               type="button"
-                              aria-label={tool === "link" && formats.link ? "Edit link" : spec.label}
+                              aria-label={tool === "link" && formats.link ? text.editLink : text[tool]}
                               aria-pressed={pressed}
                               aria-keyshortcuts={spec.aria}
                               tabIndex={index === Math.min(roving, shown.length - 1) ? 0 : -1}
@@ -1774,7 +1884,7 @@ export function RichTextEditor({
                     }}
                     className="flex min-w-0 flex-1 items-center gap-1"
                   >
-                    <button type="button" aria-label="Back to formatting" onClick={() => closeLink()} className={toolButton}>
+                    <button type="button" aria-label={text.backToFormatting} onClick={() => closeLink()} className={toolButton}>
                       <ArrowLeft strokeWidth={1.75} />
                     </button>
                     <input
@@ -1788,19 +1898,19 @@ export function RichTextEditor({
                           closeLink();
                         }
                       }}
-                      placeholder="Paste or type a link"
-                      aria-label="Link address"
+                      placeholder={text.linkPlaceholder}
+                      aria-label={text.linkAddress}
                       inputMode="url"
                       autoComplete="off"
                       spellCheck={false}
                       className="h-7 min-w-0 flex-1 rounded-control-xs bg-inset px-2 text-label leading-5 text-ink outline-none placeholder:text-ink-faint focus-visible:ring-2 focus-visible:ring-signal"
                     />
                     {formats.link && (
-                      <button type="button" aria-label="Remove link" onClick={() => applyLink(true)} className={toolButton}>
+                      <button type="button" aria-label={text.removeLink} onClick={() => applyLink(true)} className={toolButton}>
                         <Unlink strokeWidth={1.75} />
                       </button>
                     )}
-                    <button type="submit" aria-label="Apply link" className={`${toolButton} text-ink`}>
+                    <button type="submit" aria-label={text.applyLink} className={`${toolButton} text-ink`}>
                       <Check strokeWidth={2} />
                     </button>
                   </motion.form>
@@ -1818,7 +1928,7 @@ export function RichTextEditor({
           tabIndex={0}
           role="textbox"
           aria-multiline="true"
-          aria-label={label ? undefined : (ariaLabel ?? "Editor")}
+          aria-label={label ? undefined : (ariaLabel ?? text.editor)}
           aria-labelledby={label ? labelId : undefined}
           aria-describedby={described}
           aria-readonly={readOnly || undefined}
@@ -1836,7 +1946,7 @@ export function RichTextEditor({
             emit();
           }}
           style={{ minHeight: minRows * 24 + 20 }}
-          className="relative cursor-text [overflow-wrap:anywhere] px-3 py-2.5 text-body leading-6 text-ink outline-none data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-ink-faint data-empty:before:content-[attr(data-placeholder)] [&_a]:text-signal-ink [&_a]:underline [&_a]:underline-offset-2 [&_blockquote]:border-l-2 [&_blockquote]:border-line [&_blockquote]:pl-3 [&_blockquote]:text-ink-muted [&_code]:rounded-mini [&_code]:bg-tint [&_code]:px-1 [&_code]:py-px [&_code]:font-mono [&_code]:text-label [&_h1]:text-title [&_h1]:font-semibold [&_h1]:leading-7 [&_h2]:text-title-sm [&_h2]:font-semibold [&_h2]:leading-7 [&_h3]:text-body-lg [&_h3]:font-semibold [&_hr]:my-3 [&_hr]:border-line-soft [&_li]:pl-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:overflow-x-auto [&_pre]:rounded-control-sm [&_pre]:bg-inset [&_pre]:px-3 [&_pre]:py-2 [&_pre]:font-mono [&_pre]:text-label [&_pre]:whitespace-pre [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_ul]:list-disc [&_ul]:pl-5 [&>*+*]:mt-2"
+          className="relative cursor-text [overflow-wrap:anywhere] px-3 py-2.5 text-body leading-6 text-ink outline-none data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-ink-faint data-empty:before:content-[attr(data-placeholder)] [&_a]:text-signal-ink [&_a]:underline [&_a]:underline-offset-2 [&_blockquote]:border-s-2 [&_blockquote]:border-line [&_blockquote]:ps-3 [&_blockquote]:text-ink-muted [&_code]:rounded-mini [&_code]:bg-tint [&_code]:px-1 [&_code]:py-px [&_code]:font-mono [&_code]:text-label [&_h1]:text-title [&_h1]:font-semibold [&_h1]:leading-7 [&_h2]:text-title-sm [&_h2]:font-semibold [&_h2]:leading-7 [&_h3]:text-body-lg [&_h3]:font-semibold [&_hr]:my-3 [&_hr]:border-line-soft [&_li]:ps-1 [&_ol]:list-decimal [&_ol]:ps-5 [&_pre]:overflow-x-auto [&_pre]:rounded-control-sm [&_pre]:bg-inset [&_pre]:px-3 [&_pre]:py-2 [&_pre]:font-mono [&_pre]:text-label [&_pre]:whitespace-pre [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_ul]:list-disc [&_ul]:ps-5 [&>*+*]:mt-2"
         />
       </div>
       {hint && (

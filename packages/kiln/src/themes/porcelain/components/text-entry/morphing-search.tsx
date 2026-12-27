@@ -42,7 +42,42 @@ export interface MorphingSearchResult {
 type NativeDiv = Omit<ComponentProps<"div">, "children" | "onSelect" | "defaultValue" | "results">;
 
 /** Every word the search shows or says. `{value}` and `{max}` are filled in. */
-export const morphingSearchLabels = {
+export interface MorphingSearchLabels {
+  /** "Search": the field's placeholder. */
+  placeholder: string;
+  /** "No results": shown when picking finds nothing. */
+  empty: string;
+  /** "Results": the results list and its heading. */
+  results: string;
+  /** "Suggestions": the suggestions list and its heading. */
+  suggestions: string;
+  /** "Recent": the recent searches' heading. */
+  recent: string;
+  /** "Clear": clears the recent searches. */
+  clear: string;
+  /** "Cleared recent searches": announced. */
+  cleared: string;
+  /** "Arrow keys move through the results; Enter opens one.": the field's description when picking results. */
+  hintResults: string;
+  /** "Enter adds a filter. Backspace at the start of the field selects the last filter, and again removes it. Delete removes the highlighted recent search." */
+  hintFilters: string;
+  /** "Up to {max} filters": shown when no more filters fit. */
+  full: string;
+  /** "Added filter {value}": announced. */
+  added: string;
+  /** "Removed filter {value}": announced. */
+  removed: string;
+  /** "Remove filter {value}": a chip's remove button. */
+  removeChip: string;
+  /** "Removed {value} from recent searches": announced. */
+  removedRecent: string;
+  /** "Recent searches": the list of recent searches. */
+  recentSearches: string;
+  /** "Searching…": shown while results load. */
+  searching: string;
+}
+
+export const morphingSearchLabels: MorphingSearchLabels = {
   placeholder: "Search",
   empty: "No results",
   results: "Results",
@@ -57,9 +92,9 @@ export const morphingSearchLabels = {
   removed: "Removed filter {value}",
   removeChip: "Remove filter {value}",
   removedRecent: "Removed {value} from recent searches",
+  recentSearches: "Recent searches",
+  searching: "Searching…",
 };
-
-export type MorphingSearchLabels = typeof morphingSearchLabels;
 
 export interface MorphingSearchProps extends NativeDiv {
   /** Results to pick from, like a quick switcher: picking one calls `onSelect`. Leave out to build filter chips from `suggestions`. */
@@ -481,7 +516,7 @@ export function MorphingSearch({
                 )}
               </div>
               {hasList && (
-                <div id={listId} role="listbox" aria-label={picking ? "Results" : trimmed ? "Suggestions" : "Recent searches"} aria-busy={loading || undefined} className="max-h-[min(20rem,45vh)] overflow-y-auto overscroll-contain">
+                <div id={listId} role="listbox" aria-label={picking ? words.results : trimmed ? words.suggestions : words.recentSearches} aria-busy={loading || undefined} className="max-h-[min(20rem,45vh)] overflow-y-auto overscroll-contain">
                   {rows.map((row, index) => {
                     const selected = index === activeIndex;
                     const result = row.kind === "result" ? row.result : null;
@@ -527,7 +562,7 @@ export function MorphingSearch({
               {loading && (
                 <div className="flex h-10 items-center gap-3 px-3 text-body text-ink-muted">
                   <LoaderCircle aria-hidden className="size-4 motion-safe:animate-spin" />
-                  Searching…
+                  {words.searching}
                 </div>
               )}
             </motion.div>

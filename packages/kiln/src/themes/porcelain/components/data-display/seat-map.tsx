@@ -19,6 +19,7 @@ import { X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { flowInitials, seatCabin, seatStep, type SeatCabinSeat, type SeatKind } from "../../../../core/charts-flow.js";
 import { IconButton } from "../actions/icon-button.js";
 import { Avatar } from "./avatar.js";
@@ -60,6 +61,126 @@ export interface SeatMapPassenger {
 /** Passenger id to seat id (such as "12A"), or null for a passenger without a seat. */
 export type SeatMapSelection = Record<string, string | null>;
 
+/** What a seat is as screen readers hear it, for `SeatMapLabels.seat`. */
+export interface SeatMapSeatWords {
+  /** The seat's id, e.g. "12A". */
+  seat: string;
+  /** Its position, from `labels.window`, `labels.middle` or `labels.aisle`. */
+  position: string;
+  /** Its type, from `labels.standard`, `labels.extraLegroom` or `labels.premium`. */
+  type: string;
+  /** Its price, or `labels.included`. */
+  price: string;
+  /** Who has it, from `labels.statusTaken`, `labels.statusSelected` or `labels.statusAvailable`. */
+  status: string;
+}
+
+/** Every word SeatMap writes itself. `{name}` slots are filled in. */
+export interface SeatMapLabels {
+  // Seat types and positions
+  /** "Standard" */
+  standard: string;
+  /** "Extra legroom" */
+  extraLegroom: string;
+  /** "Premium" */
+  premium: string;
+  /** "Window" */
+  window: string;
+  /** "Middle" */
+  middle: string;
+  /** "Aisle": a seat by the aisle. */
+  aisle: string;
+  /** "Included": the price of a seat included in the fare. */
+  included: string;
+
+  // The grid
+  /** "Seat {seat}, {position}, {type}, {price}, {status}", with the words in lower case: a seat's name. */
+  seat: (seat: SeatMapSeatWords) => string;
+  /** "taken": a seat sold to someone else, in its name. */
+  statusTaken: string;
+  /** "selected for {name}": a seat held on this booking, in its name. */
+  statusSelected: string;
+  /** "available": a free seat, in its name. */
+  statusAvailable: string;
+  /** "Row": the header over the column of row numbers. */
+  rowColumn: string;
+  /** "Aisle": the header over the other aisles. */
+  aisleColumn: string;
+
+  // Under the cabin
+  /** "Seat {seat}": the detail line for the seat pointed at or focused. */
+  seatDetail: string;
+  /** "{position} · {type}": the same line's kind of seat. */
+  seatKind: string;
+  /** "Pick a seat for {name}": the detail line with nothing pointed at; `{name}` is the first name. */
+  pickFor: string;
+  /** "Seat types": the legend. */
+  seatTypes: string;
+  /** "Selected": in the legend. */
+  selected: string;
+  /** "Taken": in the legend and the detail line. */
+  taken: string;
+  /** "Exit row": in the legend. */
+  exitRow: string;
+
+  // Passengers
+  /** "Passengers": the passenger list. */
+  passengers: string;
+  /** "Window, standard": a passenger's seat, with the type in lower case. */
+  passengerSeat: (seat: { position: string; type: string }) => string;
+  /** "Choosing a seat": the passenger being seated. */
+  choosing: string;
+  /** "No seat yet" */
+  noSeat: string;
+  /** "Remove seat for {name}" */
+  removeSeat: string;
+  /** "Total": under the passengers. */
+  total: string;
+
+  // Announcements
+  /** "Seat {seat} is taken" */
+  seatTaken: string;
+  /** "Seating {name}": announced when picking someone else's seat switches to them. */
+  seating: string;
+  /** "Seat removed for {name}" */
+  seatRemoved: string;
+  /** "Seat {seat} selected for {name}" */
+  seatSelected: string;
+}
+
+const DEFAULT_LABELS: SeatMapLabels = {
+  standard: "Standard",
+  extraLegroom: "Extra legroom",
+  premium: "Premium",
+  window: "Window",
+  middle: "Middle",
+  aisle: "Aisle",
+  included: "Included",
+  seat: ({ seat, position, type, price, status }) => `Seat ${seat}, ${position.toLowerCase()}, ${type.toLowerCase()}, ${price.toLowerCase()}, ${status}`,
+  statusTaken: "taken",
+  statusSelected: "selected for {name}",
+  statusAvailable: "available",
+  rowColumn: "Row",
+  aisleColumn: "Aisle",
+  seatDetail: "Seat {seat}",
+  seatKind: "{position} · {type}",
+  pickFor: "Pick a seat for {name}",
+  seatTypes: "Seat types",
+  selected: "Selected",
+  taken: "Taken",
+  exitRow: "Exit row",
+  passengers: "Passengers",
+  passengerSeat: ({ position, type }) => `${position}, ${type.toLowerCase()}`,
+  choosing: "Choosing a seat",
+  noSeat: "No seat yet",
+  removeSeat: "Remove seat for {name}",
+  total: "Total",
+  seatTaken: "Seat {seat} is taken",
+  seating: "Seating {name}",
+  seatRemoved: "Seat removed for {name}",
+  seatSelected: "Seat {seat} selected for {name}",
+};
+
 export interface SeatMapProps extends Omit<ComponentProps<"div">, "children" | "defaultValue" | "onChange"> {
   /** The cabin: seat columns and aisles, sections, exit rows and skipped rows. */
   layout: SeatMapLayout;
@@ -87,6 +208,8 @@ export interface SeatMapProps extends Omit<ComponentProps<"div">, "children" | "
   tilt?: number;
   /** Names the seat grid for screen readers, e.g. "Flight KL 482 seats" (default "Seat map"). */
   label?: string;
+  /** Every word the map writes itself, e.g. `{ taken: "Occupé", total: "Total" }`. */
+  labels?: Partial<SeatMapLabels>;
 }
 
 /* Geometry (px). The cabin is laid out flat, then tipped back in 3D. */
@@ -116,8 +239,7 @@ const FABRIC: Record<SeatMapSeatType | "taken" | "picked" | "ours", string> = {
   /** A seat held by someone else on the same booking: the accent, softened. */
   ours: mix("var(--kiln-signal)", 50),
 };
-const TYPE_NAME: Record<SeatMapSeatType, string> = { standard: "Standard", "extra-legroom": "Extra legroom", premium: "Premium" };
-const POSITION_NAME: Record<SeatCabinSeat["position"], string> = { window: "Window", middle: "Middle", aisle: "Aisle" };
+const TYPE_KEY: Record<SeatMapSeatType, "standard" | "extraLegroom" | "premium"> = { standard: "standard", "extra-legroom": "extraLegroom", premium: "premium" };
 const NAV = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
 const NONE: SeatMapSelection = {};
 const NO_TAKEN: string[] = [];
@@ -143,10 +265,14 @@ export function SeatMap({
   locale = "en-US",
   tilt = 42,
   label = "Seat map",
+  labels,
   className = "",
   style,
   ...rest
 }: SeatMapProps) {
+  const text = { ...DEFAULT_LABELS, ...labels };
+  const TYPE_NAME = (type: SeatMapSeatType) => text[TYPE_KEY[type]];
+  const POSITION_NAME = (position: SeatCabinSeat["position"]) => text[position];
   const reduce = useReduceMotion();
   const [selection, setSelection] = useControllableState<SeatMapSelection>(value, defaultValue, onValueChange);
   const [chosen, setChosen] = useControllableState<string | undefined>(passengerProp, defaultPassenger, (id) => id && onPassengerChange?.(id));
@@ -156,7 +282,7 @@ export function SeatMap({
     const format = new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 });
     return (price: number) => format.format(price);
   }, [locale, currency]);
-  const price = (p: number) => (p > 0 ? money(p) : "Included");
+  const price = (p: number) => (p > 0 ? money(p) : text.included);
 
   // Seat id to the passenger sitting there.
   const occupant = useMemo(() => {
@@ -230,23 +356,23 @@ export function SeatMap({
   const pick = (seat: SeatCabinSeat) => {
     if (!active) return;
     if (takenSet.has(seat.id)) {
-      setSaid(`Seat ${seat.id} is taken`);
+      setSaid(fillLabel(text.seatTaken, { seat: seat.id }));
       return;
     }
     const holder = occupant.get(seat.id);
     if (holder && holder.id !== active.id) {
       choose(holder.id);
-      setSaid(`Seating ${holder.name}`);
+      setSaid(fillLabel(text.seating, { name: holder.name }));
       return;
     }
     if (holder) {
       setSelection({ ...selection, [active.id]: null });
-      setSaid(`Seat removed for ${active.name}`);
+      setSaid(fillLabel(text.seatRemoved, { name: active.name }));
       return;
     }
     const next = { ...selection, [active.id]: seat.id };
     setSelection(next);
-    setSaid(`Seat ${seat.id} selected for ${active.name}`);
+    setSaid(fillLabel(text.seatSelected, { seat: seat.id, name: active.name }));
     // Move on to the next passenger still waiting for a seat; with everyone seated, stay with this one.
     const at = passengers.findIndex((p) => p.id === active.id);
     const waiting = [...passengers.slice(at + 1), ...passengers.slice(0, at)].find((p) => !next[p.id]);
@@ -256,7 +382,7 @@ export function SeatMap({
   const clear = (p: SeatMapPassenger) => {
     setSelection({ ...selection, [p.id]: null });
     choose(p.id);
-    setSaid(`Seat removed for ${p.name}`);
+    setSaid(fillLabel(text.seatRemoved, { name: p.name }));
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, seat: SeatCabinSeat) => {
@@ -276,8 +402,8 @@ export function SeatMap({
   };
   const seatLabel = (seat: SeatCabinSeat) => {
     const holder = occupant.get(seat.id);
-    const status = takenSet.has(seat.id) ? "taken" : holder ? `selected for ${holder.name}` : "available";
-    return `Seat ${seat.id}, ${POSITION_NAME[seat.position].toLowerCase()}, ${TYPE_NAME[seat.type].toLowerCase()}, ${price(seat.price).toLowerCase()}, ${status}`;
+    const status = takenSet.has(seat.id) ? text.statusTaken : holder ? fillLabel(text.statusSelected, { name: holder.name }) : text.statusAvailable;
+    return text.seat({ seat: seat.id, position: POSITION_NAME(seat.position), type: TYPE_NAME(seat.type), price: price(seat.price), status });
   };
 
   const shown = cabin.seats.get(pointed ?? focused ?? "");
@@ -333,7 +459,7 @@ export function SeatMap({
                         className="flex shrink-0 items-end justify-center font-medium leading-4 text-ink-muted"
                         style={{ width: letter ? SEAT_W : AISLE_W, fontSize: markSize }}
                       >
-                        {letter || <span className="sr-only">{i === firstAisle ? "Row" : "Aisle"}</span>}
+                        {letter || <span className="sr-only">{i === firstAisle ? text.rowColumn : text.aisleColumn}</span>}
                       </span>
                     ))}
                   </div>
@@ -405,36 +531,34 @@ export function SeatMap({
           <p aria-hidden className="flex min-h-5 flex-wrap items-baseline justify-center gap-x-2 text-center text-label leading-5 text-ink-muted">
             {shown ? (
               <>
-                <span className="font-medium text-ink">Seat {shown.id}</span>
-                <span>
-                  {POSITION_NAME[shown.position]} · {TYPE_NAME[shown.type]}
-                </span>
-                <span className="tabular-nums">· {takenSet.has(shown.id) ? "Taken" : occupant.get(shown.id) ? occupant.get(shown.id)?.name : price(shown.price)}</span>
+                <span className="font-medium text-ink">{fillLabel(text.seatDetail, { seat: shown.id })}</span>
+                <span>{fillLabel(text.seatKind, { position: POSITION_NAME(shown.position), type: TYPE_NAME(shown.type) })}</span>
+                <span className="tabular-nums">· {takenSet.has(shown.id) ? text.taken : occupant.get(shown.id) ? occupant.get(shown.id)?.name : price(shown.price)}</span>
               </>
             ) : active ? (
-              `Pick a seat for ${active.name.split(" ")[0] || active.name}`
+              fillLabel(text.pickFor, { name: active.name.split(" ")[0] || active.name })
             ) : null}
           </p>
 
-          <ul aria-label="Seat types" className="flex flex-wrap justify-center gap-x-3 gap-y-1.5 text-caption leading-4 text-ink-muted">
+          <ul aria-label={text.seatTypes} className="flex flex-wrap justify-center gap-x-3 gap-y-1.5 text-caption leading-4 text-ink-muted">
             {types.map((type) => (
               <li key={type} className="flex items-center gap-1.5">
                 <span aria-hidden className="size-3 rounded-mini" style={{ background: FABRIC[type] }} />
-                {TYPE_NAME[type]}
+                {TYPE_NAME(type)}
               </li>
             ))}
             <li className="flex items-center gap-1.5">
               <span aria-hidden className="size-3 rounded-mini bg-signal" />
-              Selected
+              {text.selected}
             </li>
             <li className="flex items-center gap-1.5">
               <span aria-hidden className="size-3 rounded-mini border border-line" style={{ background: FABRIC.taken }} />
-              Taken
+              {text.taken}
             </li>
             {cabin.rows.some((r) => r.exit) && (
               <li className="flex items-center gap-1.5">
                 <span aria-hidden className="h-3 w-1.5 rounded-full bg-positive" />
-                Exit row
+                {text.exitRow}
               </li>
             )}
           </ul>
@@ -442,7 +566,7 @@ export function SeatMap({
 
         <div className="min-w-0 @3xl:sticky @3xl:top-4 @3xl:col-start-2 @3xl:row-start-1">
           <div className="overflow-hidden rounded-panel bg-panel shadow-resting">
-            <ul aria-label="Passengers" className="divide-y divide-line-soft">
+            <ul aria-label={text.passengers} className="divide-y divide-line-soft">
               {passengers.map((p) => {
                 const id = selection[p.id];
                 const seat = id ? cabin.seats.get(id) : undefined;
@@ -453,7 +577,7 @@ export function SeatMap({
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-body font-medium leading-5 text-ink">{p.name}</span>
                       <span className="block truncate text-caption leading-4 text-ink-muted">
-                        {seat ? `${POSITION_NAME[seat.position]}, ${TYPE_NAME[seat.type].toLowerCase()}` : isActive && switcher ? "Choosing a seat" : "No seat yet"}
+                        {seat ? text.passengerSeat({ position: POSITION_NAME(seat.position), type: TYPE_NAME(seat.type) }) : isActive && switcher ? text.choosing : text.noSeat}
                       </span>
                     </span>
                     <AnimatePresence initial={false} mode="popLayout">
@@ -464,7 +588,7 @@ export function SeatMap({
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: reduce ? 0 : -6, transition: { duration: reduce ? 0 : durations.fast, ease: easings.out } }}
                           transition={{ duration: reduce ? 0 : durations.base, ease: easings.out }}
-                          className="shrink-0 text-right"
+                          className="shrink-0 text-end"
                         >
                           <span className="block text-body font-medium leading-5 tabular-nums text-ink">{seat.id}</span>
                           <span className="block text-caption leading-4 tabular-nums text-ink-muted">{price(seat.price)}</span>
@@ -474,22 +598,22 @@ export function SeatMap({
                   </>
                 );
                 return (
-                  <li key={p.id} className={`relative flex h-15 items-center gap-1 pr-2 transition-colors duration-200 ${isActive && switcher ? "bg-tint" : ""}`}>
-                    {isActive && switcher && <span aria-hidden className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-signal" />}
+                  <li key={p.id} className={`relative flex h-15 items-center gap-1 pe-2 transition-colors duration-200 ${isActive && switcher ? "bg-tint" : ""}`}>
+                    {isActive && switcher && <span aria-hidden className="absolute inset-y-2 start-0 w-0.5 rounded-full bg-signal" />}
                     {switcher ? (
                       <button
                         type="button"
                         aria-pressed={isActive}
                         onClick={() => choose(p.id)}
-                        className="flex min-w-0 flex-1 items-center gap-2.5 self-stretch pl-3 pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
+                        className="flex min-w-0 flex-1 items-center gap-2.5 self-stretch ps-3 pe-1 text-start outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
                       >
                         {body}
                       </button>
                     ) : (
-                      <span className="flex min-w-0 flex-1 items-center gap-2.5 pl-3 pr-1">{body}</span>
+                      <span className="flex min-w-0 flex-1 items-center gap-2.5 ps-3 pe-1">{body}</span>
                     )}
                     {seat && (
-                      <IconButton aria-label={`Remove seat for ${p.name}`} size="xs" onClick={() => clear(p)}>
+                      <IconButton aria-label={fillLabel(text.removeSeat, { name: p.name })} size="xs" onClick={() => clear(p)}>
                         <X />
                       </IconButton>
                     )}
@@ -498,7 +622,7 @@ export function SeatMap({
               })}
             </ul>
             <div className="flex items-center justify-between border-t border-line-soft px-3 py-2.5 text-body leading-5">
-              <span className="text-ink-muted">Total</span>
+              <span className="text-ink-muted">{text.total}</span>
               <span className="font-medium tabular-nums text-ink">{money(total)}</span>
             </div>
           </div>

@@ -16,6 +16,49 @@ export type KbdSize = "sm" | "md";
 
 type NativeKbd = Omit<ComponentProps<"kbd">, "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd">;
 
+/** The names screen readers and the tooltip give symbol keys. */
+export interface KbdLabels {
+  /** "Command": ⌘ */
+  command: string;
+  /** "Shift": ⇧ */
+  shift: string;
+  /** "Option": ⌥ */
+  option: string;
+  /** "Control": ⌃ */
+  control: string;
+  /** "Enter": ↵ */
+  enter: string;
+  /** "Backspace": ⌫ */
+  backspace: string;
+  /** "Tab": ⇥ */
+  tab: string;
+  /** "Escape": ⎋ */
+  escape: string;
+  /** "Up arrow": ↑ */
+  up: string;
+  /** "Down arrow": ↓ */
+  down: string;
+  /** "Left arrow": ← */
+  left: string;
+  /** "Right arrow": → */
+  right: string;
+}
+
+const DEFAULT_LABELS: KbdLabels = {
+  command: "Command",
+  shift: "Shift",
+  option: "Option",
+  control: "Control",
+  enter: "Enter",
+  backspace: "Backspace",
+  tab: "Tab",
+  escape: "Escape",
+  up: "Up arrow",
+  down: "Down arrow",
+  left: "Left arrow",
+  right: "Right arrow",
+};
+
 export interface KbdProps extends NativeKbd {
   /** The Figma "Style" axis. Inverse sits on dark fills: a Primary button, a tooltip. */
   variant?: KbdVariant;
@@ -23,6 +66,8 @@ export interface KbdProps extends NativeKbd {
   size?: KbdSize;
   /** Draws the key held down: it sinks 1 px and darkens. Wire it to real key presses. */
   pressed?: boolean;
+  /** The names of symbol keys, e.g. `{ command: "Commande", option: "Option" }`. */
+  labels?: Partial<KbdLabels>;
 }
 
 export interface KbdComboProps extends Omit<ComponentProps<"kbd">, "children"> {
@@ -34,22 +79,24 @@ export interface KbdComboProps extends Omit<ComponentProps<"kbd">, "children"> {
   separator?: ReactNode;
   /** Labels of the keys to draw held down, e.g. ["⌘"]. */
   pressed?: string[];
+  /** The names of symbol keys, passed to each key, e.g. `{ command: "Commande" }`. */
+  labels?: Partial<KbdLabels>;
 }
 
 // Symbol keys get a readable name as a tooltip.
-const NAMES: Record<string, string> = {
-  "⌘": "Command",
-  "⇧": "Shift",
-  "⌥": "Option",
-  "⌃": "Control",
-  "↵": "Enter",
-  "⌫": "Backspace",
-  "⇥": "Tab",
-  "⎋": "Escape",
-  "↑": "Up arrow",
-  "↓": "Down arrow",
-  "←": "Left arrow",
-  "→": "Right arrow",
+const NAMES: Record<string, keyof KbdLabels> = {
+  "⌘": "command",
+  "⇧": "shift",
+  "⌥": "option",
+  "⌃": "control",
+  "↵": "enter",
+  "⌫": "backspace",
+  "⇥": "tab",
+  "⎋": "escape",
+  "↑": "up",
+  "↓": "down",
+  "←": "left",
+  "→": "right",
 };
 
 const VARIANTS: Record<KbdVariant, { up: string; down: string }> = {
@@ -69,10 +116,11 @@ const SIZES: Record<KbdSize, string> = {
   md: "h-[22px] min-w-[22px] px-1.5 [&_svg]:size-4",
 };
 
-export function Kbd({ variant = "outline", size = "sm", pressed = false, title, children, className = "", ...rest }: KbdProps) {
+export function Kbd({ variant = "outline", size = "sm", pressed = false, labels, title, children, className = "", ...rest }: KbdProps) {
   const reduce = useReduceMotion();
   const v = VARIANTS[variant];
-  const name = typeof children === "string" ? NAMES[children] : undefined;
+  const key = typeof children === "string" ? NAMES[children] : undefined;
+  const name = key ? (labels?.[key] ?? DEFAULT_LABELS[key]) : undefined;
   return (
     <motion.kbd
       {...rest}
@@ -95,7 +143,7 @@ export function Kbd({ variant = "outline", size = "sm", pressed = false, title, 
   );
 }
 
-export function KbdCombo({ keys, variant = "outline", size = "sm", separator, pressed = [], className = "", ...rest }: KbdComboProps) {
+export function KbdCombo({ keys, variant = "outline", size = "sm", separator, pressed = [], labels, className = "", ...rest }: KbdComboProps) {
   return (
     <kbd {...rest} className={`inline-flex items-center gap-1 font-sans ${className}`}>
       {keys.map((k, i) => (
@@ -103,7 +151,7 @@ export function KbdCombo({ keys, variant = "outline", size = "sm", separator, pr
           {i > 0 && separator != null && (
             <span className={`px-0.5 text-caption font-normal ${variant === "inverse" ? "text-[color:color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparent)]" : "text-ink-muted"}`}>{separator}</span>
           )}
-          <Kbd variant={variant} size={size} pressed={pressed.includes(k)}>
+          <Kbd variant={variant} size={size} pressed={pressed.includes(k)} labels={labels}>
             {k}
           </Kbd>
         </Fragment>

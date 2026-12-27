@@ -24,6 +24,28 @@ export type MasonryKey = string | number;
 
 type NativeDiv = Omit<ComponentProps<"div">, "children" | "onLoad">;
 
+/** Every word Masonry writes itself. */
+export interface MasonryLabels {
+  /** "Nothing here yet": the empty state's title. */
+  emptyTitle: string;
+  /** "New cards will show up here as they're added.": the empty state's description. */
+  emptyDescription: string;
+  /** "Couldn't load more": the error note, also announced. */
+  loadFailed: string;
+  /** "Try again": the error note's button. */
+  retry: string;
+  /** "Loading more": announced while a page loads. */
+  loadingMore: string;
+}
+
+const DEFAULT_LABELS: MasonryLabels = {
+  emptyTitle: "Nothing here yet",
+  emptyDescription: "New cards will show up here as they're added.",
+  loadFailed: "Couldn't load more",
+  retry: "Try again",
+  loadingMore: "Loading more",
+};
+
 export interface MasonryProps<T> extends NativeDiv {
   /** The cards loaded so far, in feed order. */
   items: readonly T[];
@@ -61,6 +83,8 @@ export interface MasonryProps<T> extends NativeDiv {
   animateItems?: boolean;
   /** Names the feed, e.g. "Inspiration board". */
   label?: string;
+  /** Every word the feed writes itself, e.g. `{ retry: "Réessayer", loadingMore: "Chargement" }`. */
+  labels?: Partial<MasonryLabels>;
   /** The scrolling <div>. Give it a height, e.g. `className="h-[32rem]"`, to scroll inside it; without one the page scrolls. */
   ref?: Ref<HTMLDivElement>;
 }
@@ -91,10 +115,12 @@ export function Masonry<T>({
   prefetch = 480,
   animateItems = true,
   label = "Feed",
+  labels,
   className = "",
   ref,
   ...rest
 }: MasonryProps<T>) {
+  const text = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -233,7 +259,7 @@ export function Masonry<T>({
       className={`w-full overflow-y-auto overscroll-contain rounded-panel-lg border border-line-soft bg-inset p-3 [overflow-anchor:none] ${className}`}
     >
       {isEmpty ? (
-        (empty ?? <EmptyState title="Nothing here yet" description="New cards will show up here as they're added." size="sm" headingAs="h3" />)
+        (empty ?? <EmptyState title={text.emptyTitle} description={text.emptyDescription} size="sm" headingAs="h3" />)
       ) : (
         <>
           <div
@@ -287,12 +313,12 @@ export function Masonry<T>({
             <div className="mt-3 flex flex-col items-start gap-2 rounded-panel bg-critical-wash p-4 text-critical-ink">
               <p className="flex items-center gap-2 text-body font-medium">
                 <AlertCircle aria-hidden className="size-4" strokeWidth={1.75} />
-                Couldn't load more
+                {text.loadFailed}
               </p>
               <div className="text-caption leading-5">{error}</div>
               {onRetry && (
                 <Button variant="secondary" size="sm" onClick={onRetry} className="mt-1">
-                  Try again
+                  {text.retry}
                 </Button>
               )}
             </div>
@@ -301,7 +327,7 @@ export function Masonry<T>({
         </>
       )}
       <span className="sr-only" aria-live="polite">
-        {loading ? "Loading more" : hasError ? "Couldn't load more" : ""}
+        {loading ? text.loadingMore : hasError ? text.loadFailed : ""}
       </span>
     </div>
   );

@@ -30,6 +30,8 @@ import { Hash } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
 import { useLayerHost } from "../../../../core/layer.js";
+import { fillLabel } from "../../../../core/controls.js";
+import { formatNumber } from "../../../../core/dates.js";
 import { Avatar } from "../data-display/avatar.js";
 
 export type MentionInputKind = "person" | "channel";
@@ -75,6 +77,34 @@ export interface MentionInputActions {
   clear: () => void;
 }
 
+/** Every word MentionInput writes itself. `{query}` is filled in. */
+export interface MentionInputLabels {
+  /** "People": the list of people. */
+  people: string;
+  /** "Channels": the list of channels. */
+  channels: string;
+  /** "3 people. Up and down to choose, Enter to insert.": announced while people are suggested. */
+  peopleFound: (count: number) => string;
+  /** "3 channels. Up and down to choose, Enter to insert.": announced while channels are suggested. */
+  channelsFound: (count: number) => string;
+  /** "No matches": announced when nothing matches. */
+  noMatches: string;
+  /** "No people match “{query}”": shown when no person matches. */
+  noPeople: string;
+  /** "No channels match “{query}”": shown when no channel matches. */
+  noChannels: string;
+}
+
+const DEFAULT_LABELS: MentionInputLabels = {
+  people: "People",
+  channels: "Channels",
+  peopleFound: (n) => `${n} ${n === 1 ? "person" : "people"}. Up and down to choose, Enter to insert.`,
+  channelsFound: (n) => `${n} ${n === 1 ? "channel" : "channels"}. Up and down to choose, Enter to insert.`,
+  noMatches: "No matches",
+  noPeople: "No people match “{query}”",
+  noChannels: "No channels match “{query}”",
+};
+
 type NativeTextarea = Omit<ComponentProps<"textarea">, "value" | "defaultValue" | "onChange" | "rows" | "children" | "onSubmit">;
 
 export interface MentionInputProps extends NativeTextarea {
@@ -108,6 +138,10 @@ export interface MentionInputProps extends NativeTextarea {
   maxSuggestions?: number;
   /** Imperative actions: focus, insert, openSuggestions and clear, e.g. for an "@" button in a toolbar. */
   actionsRef?: Ref<MentionInputActions>;
+  /** Every word the field writes itself, e.g. `{ people: "Personnes", noMatches: "Aucun résultat" }`. */
+  labels?: Partial<MentionInputLabels>;
+  /** The language channel member counts are written in, e.g. "ar-EG" (default "en-US"). */
+  locale?: string;
   /** Classes for the wrapper. */
   className?: string;
 }
@@ -233,6 +267,8 @@ export function MentionInput({
   disabled,
   id,
   actionsRef,
+  labels,
+  locale = "en-US",
   ref,
   className = "",
   "aria-describedby": describedBy,
@@ -241,6 +277,7 @@ export function MentionInput({
   onKeyDown: onKeyDownProp,
   ...rest
 }: MentionInputProps) {
+  const text = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const uid = useId();
   const areaId = id ?? `${uid}-field`;
@@ -515,8 +552,7 @@ export function MentionInput({
   }, [open, trigger, value.mentions, value.text]);
 
   const optionId = (index: number) => `${uid}-option-${index}`;
-  const noun = (n: number) => (trigger?.kind === "person" ? (n === 1 ? "person" : "people") : n === 1 ? "channel" : "channels");
-  const countLabel = open ? (suggestions.length ? `${suggestions.length} ${noun(suggestions.length)}. Up and down to choose, Enter to insert.` : "No matches") : "";
+  const countLabel = open ? (suggestions.length ? (trigger?.kind === "person" ? text.peopleFound : text.channelsFound)(suggestions.length) : text.noMatches) : "";
   const popIn = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: above ? 4 : -4 };
   const glide = reduce ? { duration: 0 } : springs.glide;
   const described = [hint ? hintId : null, describedBy].filter(Boolean).join(" ") || undefined;
@@ -596,7 +632,7 @@ export function MentionInput({
                   className="overflow-hidden rounded-menu bg-panel p-1.5 text-ink shadow-floating dark:bg-float"
                 >
                   {suggestions.length ? (
-                    <ul id={listId} role="listbox" aria-label={trigger?.kind === "person" ? "People" : "Channels"} className="m-0 grid list-none gap-0.5 p-0">
+                    <ul id={listId} role="listbox" aria-label={trigger?.kind === "person" ? text.people : text.channels} className="m-0 grid list-none gap-0.5 p-0">
                       {suggestions.map((suggestion, index) => {
                         const on = index === activeIndex;
                         return (
@@ -632,7 +668,7 @@ export function MentionInput({
                               )}
                             </span>
                             {suggestion.kind === "channel" && suggestion.item.members !== undefined && (
-                              <span className="relative shrink-0 text-caption tabular-nums text-ink-muted">{suggestion.item.members}</span>
+                              <span className="relative shrink-0 text-caption tabular-nums text-ink-muted">{formatNumber(suggestion.item.members, locale)}</span>
                             )}
                           </li>
                         );
@@ -640,7 +676,7 @@ export function MentionInput({
                     </ul>
                   ) : (
                     <p className="m-0 px-2.5 py-2 text-body leading-5 text-ink-muted">
-                      No {trigger?.kind === "person" ? "people" : "channels"} match “{trigger?.query}”
+                      {fillLabel(trigger?.kind === "person" ? text.noPeople : text.noChannels, { query: trigger?.query ?? "" })}
                     </p>
                   )}
                 </motion.div>
