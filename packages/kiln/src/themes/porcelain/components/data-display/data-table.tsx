@@ -66,6 +66,24 @@ export interface DataTableColumn<T, C = DataTableCellContext> {
   hideBelow?: number;
 }
 
+/** Every string the table shows or announces. `{column}`, `{count}` and the rest are filled in. */
+export const dataTableLabels = {
+  selectAll: "Select all rows",
+  selectRow: "Select {row}",
+  sorted: "Sorted by {column}, {direction}",
+  ascending: "ascending",
+  descending: "descending",
+  unsorted: "Sort cleared",
+  selected: "{count} of {total} selected",
+  cleared: "Selection cleared",
+  loading: "Loading {label}",
+  empty: "No rows to show",
+};
+
+export type DataTableLabels = typeof dataTableLabels;
+
+const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
 export interface DataTableProps<T> extends Omit<ComponentProps<"div">, "children"> {
   /** The rows, in their natural order. */
   rows: T[];
@@ -110,10 +128,12 @@ export interface DataTableProps<T> extends Omit<ComponentProps<"div">, "children
   footer?: ReactNode;
   /** BCP 47 locale for numbers the table formats itself, e.g. "de-DE". */
   locale?: string;
+  /** Replace any built-in string, e.g. for another language. */
+  labels?: Partial<DataTableLabels>;
   className?: string;
 }
 
-const ALIGN: Record<DataTableAlign, string> = { start: "text-left", center: "text-center", end: "text-right" };
+const ALIGN: Record<DataTableAlign, string> = { start: "text-start", center: "text-center", end: "text-end" };
 const JUSTIFY: Record<DataTableAlign, string> = { start: "justify-start", center: "justify-center", end: "justify-end" };
 const DENSITY: Record<DataTableDensity, { row: string; head: string }> = {
   comfortable: { row: "h-12", head: "h-10" },
@@ -185,10 +205,12 @@ export function DataTable<T>({
   empty,
   footer,
   locale = "en-US",
+  labels,
   className = "",
   ref,
   ...rest
 }: DataTableProps<T>) {
+  const text = { ...dataTableLabels, ...labels };
   const uid = useId();
   const captionId = `${uid}-caption`;
   const reduce = useReduceMotion();
@@ -253,7 +275,7 @@ export function DataTable<T>({
   const sortBy = (column: DataTableColumn<T>) => {
     const next = nextSort(sort, column.key);
     setSort(next);
-    say(next ? `Sorted by ${column.header}, ${sortWord(next.direction)}` : `Sort cleared`);
+    say(next ? fill(text.sorted, { column: column.header, direction: next.direction === "asc" ? text.ascending : text.descending }) : text.unsorted);
   };
 
   // Rows on other pages keep their selection; this page's rows follow `on`.
@@ -261,7 +283,7 @@ export function DataTable<T>({
     const next = [...selectedList.filter((k) => !keySet.has(k)), ...keys.filter((k) => on.has(k))];
     setSelectedList(next);
     const count = keys.filter((k) => on.has(k)).length;
-    say(count ? `${nf.format(count)} of ${nf.format(keys.length)} selected` : "Selection cleared");
+    say(count ? fill(text.selected, { count: nf.format(count), total: nf.format(keys.length) }) : text.cleared);
   };
   const toggleRow = (key: string, extend: boolean) => {
     const on = new Set(selection);
@@ -302,9 +324,10 @@ export function DataTable<T>({
     const items = list(nav);
     const at = items.indexOf(target);
     let next: HTMLElement | undefined;
+    // Right to left, the row runs the other way and so do the horizontal arrows.
+    const forward = getComputedStyle(e.currentTarget).direction === "rtl" ? "ArrowLeft" : "ArrowRight";
     if (nav === "head") {
-      if (e.key === "ArrowRight") next = items[at + 1];
-      else if (e.key === "ArrowLeft") next = items[at - 1];
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") next = items[at + (e.key === forward ? 1 : -1)];
       else if (e.key === "Home") next = items[0];
       else if (e.key === "End") next = items[items.length - 1];
       else if (e.key === "ArrowDown") next = list(target.dataset.below ?? "")[0];
@@ -316,7 +339,7 @@ export function DataTable<T>({
       else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         const row = target.closest("tr");
         const inRow = Array.from(row?.querySelectorAll<HTMLElement>("[data-nav]") ?? []);
-        next = inRow[inRow.indexOf(target) + (e.key === "ArrowRight" ? 1 : -1)];
+        next = inRow[inRow.indexOf(target) + (e.key === forward ? 1 : -1)];
       }
     }
     if (!next) return;
@@ -331,7 +354,7 @@ export function DataTable<T>({
   // The scroll region and its edge fades share the card's top corners (all four without a footer).
   const round = variant === "card" ? (footer ? "rounded-t-panel" : "rounded-panel") : "";
   const ringOffset = "focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
-  const cellPad = (i: number) => (i === 0 && selectable ? "pl-2 pr-4" : "px-4");
+  const cellPad = (i: number) => (i === 0 && selectable ? "ps-2 pe-4" : "px-4");
   const firstSortable = shown.findIndex((c) => c.sortable);
 
   const renderValue = (column: DataTableColumn<T>, row: T, index: number, isSelected: boolean): ReactNode => {
@@ -364,7 +387,7 @@ export function DataTable<T>({
           style={{ maxHeight }}
           className={`relative overflow-auto overscroll-x-contain outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal ${round}`}
         >
-          <table aria-busy={loading || undefined} style={{ minWidth }} className="w-full border-separate border-spacing-0 text-left text-label leading-5">
+          <table aria-busy={loading || undefined} style={{ minWidth }} className="w-full border-separate border-spacing-0 text-start text-label leading-5">
             <caption id={captionId} className="sr-only">
               {label}
             </caption>
@@ -377,10 +400,10 @@ export function DataTable<T>({
             <thead>
               <tr>
                 {selectable && (
-                  <th scope="col" className={`sticky top-0 z-10 border-b border-line bg-panel pl-4 ${d.head}`}>
+                  <th scope="col" className={`sticky top-0 z-10 border-b border-line bg-panel ps-4 ${d.head}`}>
                     <Checkbox
                       size="sm"
-                      aria-label="Select all rows"
+                      aria-label={text.selectAll}
                       data-nav="head"
                       data-below="select"
                       checked={allOn ? true : onPage > 0 ? "mixed" : false}
@@ -399,7 +422,7 @@ export function DataTable<T>({
                       scope="col"
                       aria-sort={active ? sortWord(active) : undefined}
                       className={`sticky top-0 z-10 whitespace-nowrap border-b border-line bg-panel text-caption font-medium leading-4 ${active ? "text-ink" : "text-ink-muted"} ${ALIGN[align]} ${d.head} ${
-                        c.sortable ? (i === 0 && selectable ? "pl-0 pr-2" : "px-2") : cellPad(i)
+                        c.sortable ? (i === 0 && selectable ? "ps-0 pe-2" : "px-2") : cellPad(i)
                       }`}
                     >
                       {c.sortable ? (
@@ -427,10 +450,10 @@ export function DataTable<T>({
               {loading ? (
                 Array.from({ length: Math.max(1, loadingRows) }, (_, r) => (
                   <tr key={`loading-${r}`} aria-hidden>
-                    {selectable && <td className={`border-b border-line pl-4 ${d.row}`} />}
+                    {selectable && <td className={`border-b border-line ps-4 ${d.row}`} />}
                     {shown.map((c, i) => (
                       <td key={c.key} className={`border-b border-line ${cellPad(i)} ${d.row}`}>
-                        <Skeleton width={alignOf(c) === "end" ? "48%" : BARS[(r + i) % BARS.length]} height={10} delay={r * 0.08} className={alignOf(c) === "end" ? "ml-auto" : ""} />
+                        <Skeleton width={alignOf(c) === "end" ? "48%" : BARS[(r + i) % BARS.length]} height={10} delay={r * 0.08} className={alignOf(c) === "end" ? "ms-auto" : ""} />
                       </td>
                     ))}
                   </tr>
@@ -438,7 +461,7 @@ export function DataTable<T>({
               ) : sorted.length === 0 ? (
                 <tr>
                   <td colSpan={span} className="px-4 py-10">
-                    <div className="flex justify-center">{empty ?? <EmptyState variant="no-results" size="sm" title="No rows to show" />}</div>
+                    <div className="flex justify-center">{empty ?? <EmptyState variant="no-results" size="sm" title={text.empty} />}</div>
                   </td>
                 </tr>
               ) : (
@@ -463,10 +486,10 @@ export function DataTable<T>({
                       className={`transition-colors ${isSelected ? "bg-signal-wash" : `bg-panel ${clickable ? "hover:bg-inset" : ""}`} ${clickable ? "cursor-pointer" : ""}`}
                     >
                       {selectable && (
-                        <td className={`${line} pl-4 ${d.row}`}>
+                        <td className={`${line} ps-4 ${d.row}`}>
                           <Checkbox
                             size="sm"
-                            aria-label={`Select ${dataTableCellText(columns[0], row) || key}`}
+                            aria-label={fill(text.selectRow, { row: dataTableCellText(columns[0], row) || key })}
                             data-nav="select"
                             checked={isSelected}
                             onClick={(e) => {
@@ -494,7 +517,7 @@ export function DataTable<T>({
                                 type="button"
                                 data-nav="open"
                                 onClick={() => onRowActivate(row)}
-                                className={`-mx-1.5 inline-flex max-w-[calc(100%+12px)] items-center gap-2 rounded-control-xs px-1.5 py-1 text-left font-medium outline-none focus-visible:ring-2 focus-visible:ring-signal ${ringOffset} ${JUSTIFY[align]}`}
+                                className={`-mx-1.5 inline-flex max-w-[calc(100%+12px)] items-center gap-2 rounded-control-xs px-1.5 py-1 text-start font-medium outline-none focus-visible:ring-2 focus-visible:ring-signal ${ringOffset} ${JUSTIFY[align]}`}
                               >
                                 {content}
                               </button>
@@ -522,7 +545,7 @@ export function DataTable<T>({
       </div>
       {footer && <div className="border-t border-line px-4 py-3">{footer}</div>}
       <span role="status" aria-live="polite" className="sr-only">
-        {loading ? `Loading ${label}` : said}
+        {loading ? fill(text.loading, { label }) : said}
       </span>
     </div>
   );

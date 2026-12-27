@@ -46,6 +46,28 @@ export interface TreeTableCellContext<T> {
 /** Data table's column model, with the tree's cell context. The first column holds the tree. */
 export type TreeTableColumn<T> = DataTableColumn<T, TreeTableCellContext<T>>;
 
+/** Every string the tree shows or announces. `{row}`, `{count}` and the rest are filled in. */
+export const treeTableLabels = {
+  selectAll: "Select all rows",
+  selectRow: "Select {row}",
+  selected: "{count} selected",
+  allSelected: "All rows selected",
+  cleared: "Selection cleared",
+  expandAll: "Expand all rows",
+  collapseAll: "Collapse all rows",
+  expandedAll: "Expanded all rows",
+  collapsedAll: "Collapsed all rows",
+  sorted: "Sorted by {column}, {direction}",
+  ascending: "ascending",
+  descending: "descending",
+  unsorted: "Sort cleared",
+  empty: "Nothing to show",
+};
+
+export type TreeTableLabels = typeof treeTableLabels;
+
+const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
 export interface TreeTableProps<T> extends Omit<ComponentProps<"div">, "children"> {
   /** The top-level rows; each may nest more under `children`. */
   rows: TreeTableRow<T>[];
@@ -83,6 +105,8 @@ export interface TreeTableProps<T> extends Omit<ComponentProps<"div">, "children
   empty?: ReactNode;
   /** BCP 47 locale for numbers the table formats itself. */
   locale?: string;
+  /** Replace any built-in string, e.g. for another language. */
+  labels?: Partial<TreeTableLabels>;
   className?: string;
 }
 
@@ -100,7 +124,7 @@ type Line<T> = {
 const INDENT = 20;
 const CHEVRON = 24;
 const HEIGHT: Record<DataTableDensity, number> = { comfortable: 44, compact: 36 };
-const JUSTIFY: Record<DataTableAlign, string> = { start: "justify-start text-left", center: "justify-center text-center", end: "justify-end text-right" };
+const JUSTIFY: Record<DataTableAlign, string> = { start: "justify-start text-start", center: "justify-center text-center", end: "justify-end text-end" };
 
 const track = (width: number | string | undefined) => (width === undefined ? "minmax(0, 1fr)" : typeof width === "number" ? `${width}px` : width);
 
@@ -126,10 +150,12 @@ export function TreeTable<T>({
   guides = true,
   empty,
   locale = "en-US",
+  labels,
   className = "",
   ref,
   ...rest
 }: TreeTableProps<T>) {
+  const text = { ...treeTableLabels, ...labels };
   const uid = useId();
   const labelId = `${uid}-label`;
   const reduce = useReduceMotion();
@@ -235,13 +261,13 @@ export function TreeTable<T>({
     }
     const list = [...normalize(next)];
     setSelectedList(list);
-    say(list.length ? `${nf.format(list.length)} selected` : "Selection cleared");
+    say(list.length ? fill(text.selected, { count: nf.format(list.length) }) : text.cleared);
   };
   const allOn = rows.length > 0 && rows.every((row) => selected.has(row.id));
   const someOn = !allOn && index.all.some((id) => selected.has(id));
   const toggleAll = () => {
     setSelectedList(allOn ? [] : [...normalize(new Set(index.all))]);
-    say(allOn ? "Selection cleared" : "All rows selected");
+    say(allOn ? text.cleared : text.allSelected);
   };
 
   const setOpen = (id: string, to: boolean) => {
@@ -252,12 +278,12 @@ export function TreeTable<T>({
   const everyOpen = expandable.length > 0 && expandable.every((id) => open.has(id));
   const toggleEverything = () => {
     setExpandedList(everyOpen ? [] : [...new Set([...expandedList, ...expandable])]);
-    say(everyOpen ? "Collapsed all rows" : "Expanded all rows");
+    say(everyOpen ? text.collapsedAll : text.expandedAll);
   };
   const sortBy = (column: TreeTableColumn<T>) => {
     const next = nextSort(sort, column.key);
     setSort(next);
-    say(next ? `Sorted by ${column.header}, ${sortWord(next.direction)}` : "Sort cleared");
+    say(next ? fill(text.sorted, { column: column.header, direction: next.direction === "asc" ? text.ascending : text.descending }) : text.unsorted);
   };
 
   // One row is in the Tab order: the last focused, else the nearest open ancestor of it, else the first.
@@ -303,7 +329,10 @@ export function TreeTable<T>({
       return;
     }
     if (e.metaKey || e.ctrlKey) return;
-    switch (e.key) {
+    // Right to left, the tree opens towards the left arrow.
+    const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+    const key = rtl && e.key === "ArrowRight" ? "ArrowLeft" : rtl && e.key === "ArrowLeft" ? "ArrowRight" : e.key;
+    switch (key) {
       case "ArrowDown":
         return go(at + 1);
       case "ArrowUp":
@@ -369,11 +398,11 @@ export function TreeTable<T>({
         key={c.key}
         role="columnheader"
         aria-sort={active ? sortWord(active) : undefined}
-        className={`flex h-10 min-w-0 items-center gap-1 text-caption font-medium leading-4 ${active ? "text-ink" : "text-ink-muted"} ${JUSTIFY[align]} ${i === 0 ? "pl-2 pr-3" : "px-2"}`}
+        className={`flex h-10 min-w-0 items-center gap-1 text-caption font-medium leading-4 ${active ? "text-ink" : "text-ink-muted"} ${JUSTIFY[align]} ${i === 0 ? "ps-2 pe-3" : "px-2"}`}
       >
         {i === 0 &&
           (expandable.length > 0 ? (
-            <IconButton size="xs" shape="square" aria-label={everyOpen ? "Collapse all rows" : "Expand all rows"} onClick={toggleEverything} className="-my-1 shrink-0">
+            <IconButton size="xs" shape="square" aria-label={everyOpen ? text.collapseAll : text.expandAll} onClick={toggleEverything} className="-my-1 shrink-0">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
                   key={everyOpen ? "in" : "out"}
@@ -448,8 +477,8 @@ export function TreeTable<T>({
         >
           <div role="row" className="sticky top-0 z-10 grid items-center border-b border-line bg-panel [grid-template-columns:var(--tree-columns)]">
             {selectable && (
-              <div role="columnheader" className="flex h-10 items-center pl-4">
-                <Checkbox size="sm" aria-label="Select all rows" checked={allOn ? true : someOn ? "mixed" : false} disabled={rows.length === 0} onCheckedChange={toggleAll} />
+              <div role="columnheader" className="flex h-10 items-center ps-4">
+                <Checkbox size="sm" aria-label={text.selectAll} checked={allOn ? true : someOn ? "mixed" : false} disabled={rows.length === 0} onCheckedChange={toggleAll} />
               </div>
             )}
             {shown.map(header)}
@@ -458,7 +487,7 @@ export function TreeTable<T>({
           {lines.length === 0 && (
             <div role="row" className="grid">
               <div role="gridcell" className="flex justify-center px-4 py-10">
-                {empty ?? <EmptyState variant="no-results" size="sm" title="Nothing to show" />}
+                {empty ?? <EmptyState variant="no-results" size="sm" title={text.empty} />}
               </div>
             </div>
           )}
@@ -505,19 +534,19 @@ export function TreeTable<T>({
                   } ${line.expandable || onRowActivate ? "cursor-pointer" : "cursor-default"}`}
                 >
                   {selectable && (
-                    <div role="gridcell" className="flex h-full items-center pl-4" onClick={(e) => e.stopPropagation()}>
-                      <Checkbox size="sm" tabIndex={-1} aria-label={`Select ${name}`} checked={checked} onCheckedChange={() => toggleSelect(id)} />
+                    <div role="gridcell" className="flex h-full items-center ps-4" onClick={(e) => e.stopPropagation()}>
+                      <Checkbox size="sm" tabIndex={-1} aria-label={fill(text.selectRow, { row: name })} checked={checked} onCheckedChange={() => toggleSelect(id)} />
                     </div>
                   )}
                   {treeColumn && (
-                    <div role="gridcell" className={`relative flex h-full min-w-0 items-center gap-1 pr-3 font-medium ${JUSTIFY[alignOf(treeColumn)]}`} style={{ paddingLeft: 8 + (line.depth - 1) * INDENT }}>
+                    <div role="gridcell" className={`relative flex h-full min-w-0 items-center gap-1 pe-3 font-medium ${JUSTIFY[alignOf(treeColumn)]}`} style={{ paddingInlineStart: 8 + (line.depth - 1) * INDENT }}>
                       {guides &&
                         line.ancestors.map((a, level) => (
                           <span
                             key={a}
                             aria-hidden
                             className={`pointer-events-none absolute inset-y-0 w-px transition-colors ${a === litBranch ? "bg-ink-faint" : "bg-line"}`}
-                            style={{ left: 8 + level * INDENT + CHEVRON / 2 }}
+                            style={{ insetInlineStart: 8 + level * INDENT + CHEVRON / 2 }}
                           />
                         ))}
                       {line.expandable ? (
@@ -528,7 +557,7 @@ export function TreeTable<T>({
                             setFocusId(id);
                             setOpen(id, !line.expanded);
                           }}
-                          className={`grid size-6 shrink-0 place-items-center rounded-control-xs transition-colors hover:bg-tint ${line.expanded ? "text-ink" : "text-ink-muted"}`}
+                          className={`grid size-6 shrink-0 place-items-center rounded-control-xs transition-colors hover:bg-tint rtl:-scale-x-100 ${line.expanded ? "text-ink" : "text-ink-muted"}`}
                         >
                           <motion.span className="grid place-items-center" initial={false} animate={{ rotate: line.expanded ? 90 : 0 }} transition={reduce ? { duration: 0 } : springs.snap}>
                             <ChevronRight size={16} strokeWidth={1.75} />

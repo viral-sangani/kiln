@@ -228,6 +228,22 @@ describe("Tree table", () => {
     await flush();
   });
 
+  it("mirrors its arrows right to left, and names everything from labels", () => {
+    const onExpandedChange = vi.fn();
+    still(
+      <div style={{ direction: "rtl" }}>
+        <TreeTable label="Budget" rows={TREE} columns={TREE_COLUMNS} selectable onExpandedChange={onExpandedChange} labels={{ selectAll: "Tout sélectionner", expandAll: "Tout déplier" }} />
+      </div>,
+    );
+    expect(screen.getByRole("checkbox", { name: "Tout sélectionner" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tout déplier" })).toBeTruthy();
+    row("Product").focus();
+    fireEvent.keyDown(row("Product"), { key: "ArrowRight" });
+    expect(onExpandedChange).not.toHaveBeenCalled();
+    fireEvent.keyDown(row("Product"), { key: "ArrowLeft" });
+    expect(onExpandedChange).toHaveBeenLastCalledWith(["product"]);
+  });
+
   it("cascades selection: Space on a parent selects its children, and one child makes the parent mixed", async () => {
     const onSelectedChange = vi.fn();
     const { container } = still(<TreeTable label="Budget" rows={TREE} columns={TREE_COLUMNS} selectable defaultExpanded={["product"]} onSelectedChange={onSelectedChange} />);
@@ -342,6 +358,33 @@ describe("JSON viewer", () => {
     fireEvent.change(screen.getByRole("searchbox", { name: "Search JSON" }), { target: { value: "zzz" } });
     expect(screen.getByText("No matches")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Next match" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("writes counts in its locale, takes its words from labels, and mirrors its arrows right to left", () => {
+    const big = { lines: Array.from({ length: 1200 }, (_, i) => i) };
+    still(
+      <div style={{ direction: "rtl" }}>
+        <JsonViewer
+          data={big}
+          rootName="graines"
+          locale="de-DE"
+          defaultExpanded={["graines", "graines.lines"]}
+          labels={{ items: "{count} Einträge", key: "{count} Schlüssel", expandAll: "Alles öffnen", showMore: "{count} weitere", hidden: "{count} verborgen" }}
+        />
+      </div>,
+    );
+    expect(item(/^lines, array, 1\.200 Einträge/)).toBeTruthy();
+    expect(item(/^50 weitere, 1\.150 verborgen/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Alles öffnen" })).toBeTruthy();
+    item(/^graines, object/).focus();
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(item(/^lines, array/));
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
+    expect(item(/^lines, array/).getAttribute("aria-expanded")).toBe("false");
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft" });
+    expect(item(/^lines, array/).getAttribute("aria-expanded")).toBe("true");
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft" });
+    expect(document.activeElement).toBe(item(/^0: 0$/));
   });
 });
 
