@@ -1,5 +1,5 @@
 import { CATEGORIES, type ThemeDemos } from "../demos";
-import { DemoTile } from "./DemoTile";
+import { TileGrid } from "./DemoTile";
 import { demosIn } from "./meta";
 import { TokenCards } from "./Tokens";
 
@@ -28,11 +28,7 @@ export function AllPage({ theme }: { theme: ThemeDemos }) {
             <h2 id={`${category.id}-title`} className="mb-4 text-heading font-semibold leading-8 tracking-[-0.015em] text-ink">
               {category.label}
             </h2>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
-              {demos.map((demo) => (
-                <DemoTile key={demo.slug} theme={theme} demo={demo} />
-              ))}
-            </div>
+            <TileGrid theme={theme} demos={demos} />
           </section>
         );
       })}
