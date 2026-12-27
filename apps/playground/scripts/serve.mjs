@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Serves the built site (dist/) the way its host does (wrangler.jsonc: Cloudflare static assets, html_handling
+ * Serves the built site (dist/) the way its host does (cloudflare.config.ts: Cloudflare static assets, html_handling
  * "auto-trailing-slash", not_found_handling "404-page"), so what is checked here is what the public gets:
  *
  *   /charts            dist/charts.html               /charts.html and /charts/ redirect to /charts

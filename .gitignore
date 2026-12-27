@@ -13,5 +13,8 @@ test-results
 # Scratch output (scripts/catalog.mjs typechecks the examples in apps/playground/.cache)
 .cache/
 
+# What Cloudflare's CLI writes when it deploys
+.cloudflare/
+
 # Notes kept out of the public repository, such as inventories of paid libraries' patterns
 docs/local/

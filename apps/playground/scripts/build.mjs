@@ -13,7 +13,7 @@
  *   5. Size limits for the first load of a few pages, compressed (BUDGETS): a page over its limit fails the build.
  *   6. scripts/verify-css.mjs.
  *
- * KILN_FROM=dist builds against the compiled package (vite.config.ts). The host's settings are in wrangler.jsonc.
+ * KILN_FROM=dist builds against the compiled package (vite.config.ts). The host's settings are in cloudflare.config.ts.
  */
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
