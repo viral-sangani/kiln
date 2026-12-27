@@ -51,7 +51,6 @@ export * from "./ai-chat/reasoning.js";
 export * from "./ai-chat/streaming-response.js";
 export * from "./ai-chat/voice-note.js";
 export * from "./ai-chat/voice-orb.js";
-export * from "./charts/activity-heatmap.js";
 export * from "./charts/bar-chart.js";
 export * from "./charts/brush-chart.js";
 export * from "./charts/bump-chart.js";

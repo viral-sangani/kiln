@@ -1,11 +1,11 @@
-// Line chart, Bar chart, Sparkline chart, Gauge, Activity heatmap and Treemap: the hidden text that stands in for the
-// picture, the keyboard paths through points, bars, days and tiles (with the tooltip each one shows), legends and empty
+// Line chart, Bar chart, Sparkline chart, Gauge and Treemap: the hidden text that stands in for the
+// picture, the keyboard paths through points, bars and tiles (with the tooltip each one shows), legends and empty
 // data, with axe on every state reached. Motion is reduced so states settle at once.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
-import { ActivityHeatmap, BarChart, Gauge, LineChart, SparklineChart, Treemap, type TreemapItem } from "@kiln/ui/porcelain";
+import { BarChart, Gauge, LineChart, SparklineChart, Treemap, type TreemapItem } from "@kiln/ui/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -258,51 +258,6 @@ describe("Gauge", () => {
   it("formats its own range on the three-quarter arc", async () => {
     const { container } = still(<Gauge label="Storage" value={1.42} max={2} variant="three-quarter" format={(v) => `${v} TB`} />);
     expect(screen.getByRole("meter", { name: "Storage" }).getAttribute("aria-valuetext")).toBe("1.42 TB");
-    expect(await violations(container)).toEqual([]);
-  });
-});
-
-describe("Activity heatmap", () => {
-  // Ten days ending on Thursday, December 10, 2026; nothing on the 5th.
-  const days = Array.from({ length: 10 }, (_, i) => ({ date: `2026-12-${String(i + 1).padStart(2, "0")}`, count: i === 4 ? 0 : i + 1 }));
-  const props = { title: "Commits", days, weeks: 3, end: "2026-12-10", unit: { one: "commit", other: "commits" } };
-
-  it("sums up the period for screen readers and keeps the legend", async () => {
-    const { container } = still(<ActivityHeatmap {...props} />);
-    const grid = screen.getByRole("grid", { name: "Commits" });
-    const described = (grid.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id)?.textContent ?? "");
-    expect(described[0]).toContain("50 commits");
-    expect(described[0]).toContain("on 9 of");
-    expect(described[0]).toContain("December 10, 2026");
-    expect(screen.getByText("Less")).toBeTruthy();
-    expect(screen.getByText("More")).toBeTruthy();
-    expect(await violations(container)).toEqual([]);
-  });
-
-  it("moves by day and week from the keyboard and shows the day in the tooltip", async () => {
-    const { container } = still(<ActivityHeatmap {...props} />);
-    const stop = screen.getAllByRole("gridcell").filter((c) => c.getAttribute("tabindex") === "0");
-    expect(stop).toHaveLength(1);
-    expect(stop[0].getAttribute("aria-label")).toBe("10 commits, Thursday, December 10, 2026");
-    await focus(stop[0]);
-    await press(stop[0], "ArrowUp");
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("9 commits, Wednesday, December 9, 2026");
-    await press(document.activeElement!, "ArrowLeft");
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("2 commits, Wednesday, December 2, 2026");
-    expect(screen.getByText("2 commits")).toBeTruthy(); // the tooltip
-    expect(await violations(container)).toEqual([]);
-    await press(document.activeElement!, "End", { ctrlKey: true });
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("10 commits, Thursday, December 10, 2026");
-    await press(document.activeElement!, "ArrowRight"); // past the last day: stays put
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("10 commits, Thursday, December 10, 2026");
-    await press(document.activeElement!, "Escape");
-    expect(screen.queryByText("10 commits")).toBeNull();
-  });
-
-  it("says when there is no activity", async () => {
-    const { container } = still(<ActivityHeatmap title="Commits" days={[]} weeks={3} end="2026-12-10" />);
-    expect(screen.getByRole("status").textContent).toBe("No activity yet");
-    expect(screen.queryByRole("grid")).toBeNull();
     expect(await violations(container)).toEqual([]);
   });
 });

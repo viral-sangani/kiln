@@ -2,12 +2,15 @@
  * Kiln · Porcelain · Contribution chart
  * Ported from Panelo UI (https://github.com/raycanvas-ai/paneloui), components/panelo/blocks/charts/contribution-chart.tsx @ e619cf0.
  * Copyright (c) 2026 Raycanvas. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
+ * Also from Arc (https://github.com/kuratlielia/uiarc), registry/components/activity-heatmap/activity-heatmap.tsx @ 8302b52, by
+ * way of Kiln's Activity heatmap. Copyright (c) 2026 Elia Kuratli.
  * Changed for Kiln: tokens and utilities; Activity heatmap's data (YYYY-MM-DD days, any range, weeks starting Sunday or
  * Monday, your own nouns and levels) and its signal ramp; the view as a value you can control, switched with Segmented
  * control; the four stats in a row above the board in both views instead of floating over it; side faces shaded with
  * the theme's shade colour; one pointer listener for the board; the arrow keys move by day and week, Home and End jump
  * to the ends, Escape lets go; a summary and the hovered day read out politely; the morph eases through the shared hook
- * and jumps straight to its end with reduced motion.
+ * and jumps straight to its end with reduced motion. Activity heatmap folded in: a description, and a calendar on
+ * its own when `views` has one view.
  */
 "use client";
 
@@ -17,6 +20,7 @@ import { useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { CHART_DAY, chartClamp, chartEase, chartLerp, contributionIso, contributionModel, useChartMorph } from "../../../../core/charts-cards.js";
+import { formatRangeWith, sameSpaces } from "../../../../core/dates.js";
 import { SegmentedControl } from "../choice/segmented-control.js";
 
 export interface ContributionChartDay {
@@ -48,13 +52,17 @@ export interface ContributionChartProps extends Omit<ComponentProps<"div">, "chi
   defaultView?: ContributionChartView;
   /** Called with the new view when someone switches. */
   onViewChange?: (view: ContributionChartView) => void;
+  /** The views offered (default both). With one, e.g. `["calendar"]`, there is no switch. */
+  views?: ContributionChartView[];
   /** Heading above the board. Defaults to the total and `period`, e.g. "1,284 contributions in the last year". */
   title?: string;
+  /** Under the heading, e.g. "Severn at Gloucester · readings per day". */
+  description?: string;
   /** Finishes the default title, e.g. "in 2026" (default "in the last year"). */
   period?: string;
   /** Names the board for screen readers, e.g. "Commits to kiln, 2026". Defaults to the title. */
   label?: string;
-  /** Shows the total, busiest day and streaks above the board (default true). */
+  /** Shows the active days, busiest day and streaks above the board (default true). */
   stats?: boolean;
   /** Shown instead of the board when there are no days (default "No activity yet"). */
   emptyLabel?: string;
@@ -108,7 +116,9 @@ export function ContributionChart({
   view: viewProp,
   defaultView = "calendar",
   onViewChange,
+  views = ["calendar", "3d"],
   title,
+  description,
   period = "in the last year",
   label,
   stats = true,
@@ -120,23 +130,29 @@ export function ContributionChart({
   const uid = useId();
   const reduce = useReduceMotion();
   const model = useMemo(() => contributionModel(days, { weeks, end, weekStartsOn, thresholds }), [days, weeks, end, weekStartsOn, thresholds]);
-  const [view, setView] = useControllableState<ContributionChartView>(viewProp, defaultView, onViewChange);
+  const [chosen, setView] = useControllableState<ContributionChartView>(viewProp, defaultView, onViewChange);
+  const view = views.length && !views.includes(chosen) ? views[0] : chosen;
   const [t] = useChartMorph(view === "3d", reduce);
   const [active, setActive] = useState<number | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   useClearOnTapAway(scroller, active !== null, () => setActive(null));
   const [stageRef, stageWidth] = useWidth(720);
-  const formats = useMemo(
-    () => ({
-      long: new Intl.DateTimeFormat(locale, { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
-      day: new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }),
-      dayYear: new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
-      month: new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }),
-      weekday: new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }),
-      number: new Intl.NumberFormat(locale),
-    }),
-    [locale],
-  );
+  // Days are read in UTC and every text goes through sameSpaces, so a page built on a server matches the browser's.
+  const formats = useMemo(() => {
+    const date = (o: Intl.DateTimeFormatOptions) => {
+      const raw = new Intl.DateTimeFormat(locale, { ...o, timeZone: "UTC" });
+      return { raw, format: (d: Date) => sameSpaces(raw.format(d)) };
+    };
+    const number = new Intl.NumberFormat(locale);
+    return {
+      long: date({ weekday: "short", month: "short", day: "numeric", year: "numeric" }),
+      day: date({ month: "short", day: "numeric" }),
+      dayYear: date({ month: "short", day: "numeric", year: "numeric" }),
+      month: date({ month: "short" }),
+      weekday: date({ weekday: "short" }),
+      number: { format: (n: number) => sameSpaces(number.format(n)) },
+    };
+  }, [locale]);
   const noun = (n: number) => (n === 1 ? unit.one : unit.other);
   const length = model?.counts.length ?? 0;
   const lead = model?.lead ?? 0;
@@ -180,6 +196,7 @@ export function ContributionChart({
     return (
       <div className={`flex w-full min-w-0 flex-col gap-4 ${className}`} {...rest}>
         {title && <p className="truncate text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>}
+        {description && <p className="-mt-3.5 text-label leading-5 text-ink-muted">{description}</p>}
         <p role="status" className="grid min-h-32 place-items-center rounded-nested bg-inset px-4 text-label leading-5 text-ink-muted">
           {emptyLabel}
         </p>
@@ -191,15 +208,15 @@ export function ContributionChart({
   const max = Math.max(1, ...model.counts);
   const heading = title ?? `${formats.number.format(model.total)} ${noun(model.total)} ${period}`;
   const name = label ?? heading;
-  const range = (from: number, to: number, year = false) => (from === to ? (year ? formats.dayYear : formats.day).format(dateOf(from)) : `${(year ? formats.dayYear : formats.day).format(dateOf(from))} – ${(year ? formats.dayYear : formats.day).format(dateOf(to))}`);
+  const range = (from: number, to: number) => (from === to ? formats.day.format(dateOf(from)) : formatRangeWith(formats.day.raw, dateOf(from), dateOf(to)));
+  const activeDays = model.counts.filter((c) => c > 0).length;
   const statItems = [
-    { label: "Total", value: formats.number.format(model.total), unit: noun(model.total), detail: range(0, length - 1, true) },
+    { label: "Active days", value: formats.number.format(activeDays), unit: activeDays === 1 ? "day" : "days", detail: `of ${formats.number.format(length)}` },
     { label: "Busiest day", value: formats.number.format(model.counts[model.busiest]), unit: noun(model.counts[model.busiest]), detail: model.counts[model.busiest] ? formats.day.format(dateOf(model.busiest)) : "None yet" },
     { label: "Longest streak", value: formats.number.format(model.longest.length), unit: model.longest.length === 1 ? "day" : "days", detail: model.longest.length ? range(model.longest.from, model.longest.to) : "None yet" },
     { label: "Current streak", value: formats.number.format(model.current.length), unit: model.current.length === 1 ? "day" : "days", detail: model.current.length ? range(model.current.from, model.current.to) : "None today" },
   ];
   const dayText = (i: number) => `${model.counts[i] ? formats.number.format(model.counts[i]) : "No"} ${noun(model.counts[i])} on ${formats.long.format(dateOf(i))}`;
-  const activeDays = model.counts.filter((c) => c > 0).length;
   const summary = `${heading}, on ${formats.number.format(activeDays)} of ${formats.number.format(length)} days. Busiest day ${formats.long.format(dateOf(model.busiest))}, ${formats.number.format(model.counts[model.busiest])}. Longest streak ${model.longest.length} ${model.longest.length === 1 ? "day" : "days"}; current streak ${model.current.length}.`;
 
   const prisms = model.counts
@@ -244,17 +261,22 @@ export function ContributionChart({
   return (
     <div className={`@container flex w-full min-w-0 flex-col gap-4 ${className}`} {...rest}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="min-w-0 text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{heading}</p>
-        <SegmentedControl
-          aria-label="View"
-          size="sm"
-          options={[
-            { value: "calendar", label: "Calendar", icon: <Grid3x3 /> },
-            { value: "3d", label: "3D", icon: <Box /> },
-          ]}
-          value={view}
-          onValueChange={(v) => setView(v as ContributionChartView)}
-        />
+        <div className="min-w-0">
+          <p className="text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{heading}</p>
+          {description && <p className="mt-0.5 text-label leading-5 text-ink-muted">{description}</p>}
+        </div>
+        {views.length > 1 && (
+          <SegmentedControl
+            aria-label="View"
+            size="sm"
+            options={[
+              { value: "calendar", label: "Calendar", icon: <Grid3x3 /> },
+              { value: "3d", label: "3D", icon: <Box /> },
+            ].filter((o) => views.includes(o.value as ContributionChartView))}
+            value={view}
+            onValueChange={(v) => setView(v as ContributionChartView)}
+          />
+        )}
       </div>
 
       {stats && (

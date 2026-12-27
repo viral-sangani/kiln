@@ -13,7 +13,6 @@ export const manifest: Record<string, BeuiEntry> = {
   "action-bar": { key: "blocks/expandable-action-bar", load: () => import("./upstream/components/previews/blocks/expandable-action-bar.preview").then((m) => m.ExpandableActionBarPreview) },
   "action-button": { key: "motion/button-stateful", load: () => import("./upstream/components/previews/motion/button-stateful.preview").then((m) => m.ButtonStatefulPreview) },
   "action-swap": { key: "motion/action-swap", load: () => import("./upstream/components/previews/motion/action-swap.preview").then((m) => m.ActionSwapPreview) },
-  "activity-heatmap": { key: "charts/heat-calendar", load: () => import("./upstream/components/previews/charts/heat-calendar.preview").then((m) => m.HeatCalendarPreview) },
   "add-to-cart": { key: "micro-interactions/add-to-cart", load: () => import("./upstream/components/previews/micro-interactions/add-to-cart.preview").then((m) => m.AddToCartPreview) },
   "agent-activity": { key: "agents/agent-activity-mixed", load: () => import("./upstream/components/previews/agents/agent-activity.preview").then((m) => m.AgentActivityMixedPreview) },
   "ai-sidebar": { key: "agents/ai-sidebar", load: () => import("./upstream/components/previews/agents/ai-sidebar.preview").then((m) => m.AISidebarPreview) },

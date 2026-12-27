@@ -115,6 +115,24 @@ describe("Contribution chart", () => {
     expect(screen.getByRole("radio", { name: "Calendar" }).getAttribute("aria-checked")).toBe("true");
   });
 
+  it("counts active days, and summarises the period for screen readers", () => {
+    still(<ContributionChart days={days} unit={unit} />);
+    expect(screen.getByText("Active days").closest("div")!.textContent).toContain("4days");
+    const board = screen.getByRole("group", { name: /calendar view$/ });
+    const summary = document.getElementById((board.getAttribute("aria-describedby") ?? "").split(" ")[0])?.textContent ?? "";
+    expect(summary).toContain("11 commits in the last year, on 4 of 12 days");
+    expect(summary).toContain("Fri, Dec 11, 2026");
+  });
+
+  it("can be a calendar on its own, with a description and no switch or stats", async () => {
+    const { container } = still(<ContributionChart days={days} unit={unit} views={["calendar"]} defaultView="3d" stats={false} title="Train delays" description="Severn Tunnel, minutes per day" />);
+    expect(screen.queryByRole("radiogroup")).toBeNull();
+    expect(screen.queryByText("Busiest day")).toBeNull();
+    expect(screen.getByText("Severn Tunnel, minutes per day")).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Train delays, calendar view" })).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("says when there are no days", () => {
     still(<ContributionChart days={[]} emptyLabel="No commits yet" />);
     expect(screen.getByRole("status").textContent).toBe("No commits yet");

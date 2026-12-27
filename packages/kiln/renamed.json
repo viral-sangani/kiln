@@ -4,5 +4,11 @@
     "name": "GroupedBar",
     "to": "charts/bar-chart",
     "how": "Use <BarChart>: without `stacked` it draws the series side by side, with the same props."
+  },
+  {
+    "from": "charts/activity-heatmap",
+    "name": "ActivityHeatmap",
+    "to": "charts/contribution-chart",
+    "how": "Use <ContributionChart views={[\"calendar\"]} stats={false}> with the same days, weeks, end and unit."
   }
 ]

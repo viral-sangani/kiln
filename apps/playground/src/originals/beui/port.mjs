@@ -38,7 +38,6 @@ export const MAP = {
   "action-bar": "blocks/expandable-action-bar",
   "action-button": "motion/button-stateful",
   "action-swap": "motion/action-swap",
-  "activity-heatmap": "charts/heat-calendar",
   "add-to-cart": "micro-interactions/add-to-cart",
   "agent-activity": "agents/agent-activity-mixed",
   "ai-sidebar": "agents/ai-sidebar",

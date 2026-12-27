@@ -4,7 +4,6 @@
  */
 import { useEffect, useState } from "react";
 import { Archive, Bookmark, FileText, Folder, Search, Trash2, Users } from "lucide-react";
-import { ActivityHeatmap } from "../vendor/registry/components/activity-heatmap/activity-heatmap";
 import { AnimatedCounter } from "../vendor/registry/components/animated-counter/animated-counter";
 import { Avatar } from "../vendor/registry/components/avatar/avatar";
 import { AvatarGroup } from "../vendor/registry/components/avatar-group/avatar-group";
@@ -470,12 +469,6 @@ function StatCardPreview() {
   return <div style={{ width: "100%", maxWidth: 320 }}><MetricCard label="Monthly revenue" value={48200} suffix="USD" context="vs. last month" change="+12.4%" /></div>;
 }
 
-function ActivityHeatmapPreview() {
-  const start = Date.UTC(2026, 0, 1);
-  const days = Array.from({ length: 344 }, (_, i) => ({ date: new Date(start + i * 86_400_000).toISOString().slice(0, 10), count: Math.max(0, Math.round(3 + 4 * Math.sin(i / 9) + ((i * 7) % 5) - 2)) }));
-  return <div style={{ width: "100%" }}><ActivityHeatmap label="Contributions" period="2026" days={days} /></div>;
-}
-
 function BrushChartPreview() {
   const start = Date.UTC(2026, 0, 1);
   const data = Array.from({ length: 180 }, (_, i) => ({ date: start + i * 86_400_000, value: 800 + wave(i, 200, 120) + i * 4 }));
@@ -553,7 +546,6 @@ export const dataPreviews = {
   "donut-chart": DonutChartPreview,
   gauge: GaugePreview,
   "stat-card": StatCardPreview,
-  "activity-heatmap": ActivityHeatmapPreview,
   "brush-chart": BrushChartPreview,
   ridgeline: RidgelinePreview,
   "slope-chart": SlopeChartPreview,

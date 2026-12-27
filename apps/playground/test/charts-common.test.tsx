@@ -12,7 +12,6 @@ const months = ["Jan", "Feb", "Mar", "Apr"];
 
 /** Every chart with data that draws something. */
 export const CHARTS: Record<string, Record<string, unknown>> = {
-  ActivityHeatmap: { days, end: "2026-11-21", weeks: 4 },
   BarChart: { categories: months, series: [{ name: "Rain", values: [52, 40, 61, 38] }] },
   BrushChart: { categories: months, series: [{ name: "Level", values: [2.1, 2.4, 1.9, 2.8] }] },
   BumpChart: { periods: months, series: [{ name: "Avon", ranks: [1, 2, 1, 1] }, { name: "Severn", ranks: [2, 1, 2, 2] }] },

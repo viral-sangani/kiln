@@ -101,14 +101,7 @@ export default [
     summary: "A reading on a half or three-quarter arc, with status bands, a target tick and a label.",
     keywords: ["meter", "dial", "speedometer", "radial gauge", "progress arc", "KPI gauge", "threshold"],
   },
-  {
-    slug: "activity-heatmap",
-    name: "Activity heatmap",
-    origin: "ported",
-    summary: "A year of daily counts as a calendar grid, with month and weekday labels, a tooltip and a legend.",
-    keywords: ["contribution graph", "calendar heatmap", "github contributions", "streaks", "daily activity", "heat calendar"],
-    span: "full",
-  },
+
   {
     slug: "treemap",
     name: "Treemap",
