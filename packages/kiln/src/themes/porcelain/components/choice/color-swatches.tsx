@@ -9,9 +9,12 @@
  */
 "use client";
 
-import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { LayoutGroup, arc, motion, type Transition } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { useFormReset } from "../../../../core/form-fields.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { springs } from "../../../../core/motion.js";
 
 export interface ColorSwatchesSwatch {
@@ -53,6 +56,8 @@ export interface ColorSwatchesProps extends Omit<ComponentProps<"fieldset">, "on
   disabled?: boolean;
   /** Names the group when there is no visible label, e.g. "Label colour". */
   "aria-label"?: string;
+  /** What a screen reader hears for a swatch that can't be picked; `{label}` is its name. Default "{label}, unavailable". */
+  unavailableLabel?: string;
 }
 
 // The ring hops to the next swatch over a low arc instead of sliding: about 6 px to a neighbour, under 40 px across a
@@ -86,12 +91,17 @@ export function ColorSwatches({
   disabled = false,
   form,
   "aria-label": ariaLabel,
+  unavailableLabel = "{label}, unavailable",
   className = "",
+  ref,
   ...rest
 }: ColorSwatchesProps) {
   const reduce = useReduceMotion();
   const id = useId();
   const [internal, setInternal] = useState(defaultValue);
+  const root = useRef<HTMLFieldSetElement>(null);
+  const setRoot = useMergedRefs(root, ref);
+  useFormReset(root, () => setInternal(defaultValue));
   const current = value ?? internal;
   const chosen = swatches.find((swatch) => swatch.value === current);
   const s = SIZES[size];
@@ -103,7 +113,7 @@ export function ColorSwatches({
   };
 
   return (
-    <fieldset {...rest} form={form} disabled={disabled} aria-label={label ? undefined : ariaLabel} className={`m-0 min-w-0 border-0 p-0 ${className}`}>
+    <fieldset {...rest} ref={setRoot} form={form} disabled={disabled} aria-label={label ? undefined : ariaLabel} className={`m-0 min-w-0 border-0 p-0 ${className}`}>
       {label && (
         <legend className="mb-2.5 p-0 text-label font-medium leading-5 text-ink">
           {label}
@@ -137,7 +147,7 @@ export function ColorSwatches({
                   disabled={unavailable}
                   required={required}
                   form={form}
-                  aria-label={swatch.disabled ? `${swatch.label}, unavailable` : swatch.label}
+                  aria-label={swatch.disabled ? fillLabel(unavailableLabel, { label: swatch.label }) : swatch.label}
                   onChange={() => select(swatch.value)}
                   className="peer sr-only"
                 />

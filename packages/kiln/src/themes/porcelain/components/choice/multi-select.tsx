@@ -6,7 +6,8 @@
  * Changed for Kiln: tokens and utilities instead of a CSS module, Floating UI for placement and dismissal, and Kiln's
  * field look (Input's sizes, label, hint and error). From Arc: the picks as chips with a "+N" for the rest, the clear
  * button and the check on each option. From beUI: a remove button on each chip and a search field. Added: select all,
- * clear, a maximum count with a spoken note when it is reached, groups, and a hidden input per value for forms.
+ * clear, a maximum count with a spoken note when it is reached, groups, and the shared form helpers (posting, reset,
+ * required). Without a search field the list itself takes focus and the arrow keys. Every word is in `labels`.
  */
 "use client";
 
@@ -29,6 +30,9 @@ import {
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { claimEscape, useLayerHost } from "../../../../core/layer.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { flattenOptions, isOptionGroup, sectionOptions } from "../../../../core/menus.js";
 import { useControllableState } from "../../../../core/state.js";
 import { Button } from "../actions/button.js";
@@ -58,6 +62,25 @@ export interface MultiSelectGroup {
   options: MultiSelectOption[];
 }
 
+/** Every word Multi-select writes itself. `{count}`, `{max}`, `{label}`, `{labels}` and `{query}` are filled in. */
+export const multiSelectLabels = {
+  placeholder: "Choose…",
+  search: "Search…",
+  noMatches: "No matches for “{query}”",
+  summary: "{count} selected: {labels}",
+  remove: "Remove {label}",
+  clearAll: "Clear all",
+  selectAll: "Select all",
+  clear: "Clear",
+  countOfMax: "{count} of {max}",
+  count: "{count} selected",
+  limit: "Limit reached: you can pick up to {max}.",
+  oneResult: "{count} result",
+  results: "{count} results",
+};
+
+export type MultiSelectLabels = typeof multiSelectLabels;
+
 type NativeButton = Omit<ComponentProps<"button">, "value" | "defaultValue" | "onChange" | "children" | "type">;
 
 export interface MultiSelectProps extends NativeButton {
@@ -81,7 +104,7 @@ export interface MultiSelectProps extends NativeButton {
   hint?: ReactNode;
   /** Error message under the field, e.g. "Pick at least one team". Setting it turns the field red. */
   error?: ReactNode;
-  /** Shown while nothing is picked, e.g. "Choose teams". */
+  /** Shown while nothing is picked, e.g. "Choose teams". Default `labels.placeholder`. */
   placeholder?: string;
   /** Height and text size, matching Input. */
   size?: MultiSelectSize;
@@ -91,16 +114,18 @@ export interface MultiSelectProps extends NativeButton {
   maxChips?: number;
   /** A search field at the top of the panel. */
   searchable?: boolean;
-  /** The search field's placeholder, which also names it. */
+  /** The search field's placeholder, which also names it. Default `labels.search`. */
   searchPlaceholder?: string;
-  /** Shown when the search matches nothing; gets the typed text. */
+  /** Shown when the search matches nothing; gets the typed text. Default `labels.noMatches`. */
   emptyText?: (query: string) => ReactNode;
   /** "Select all" and "Clear" at the bottom of the panel. */
   bulkActions?: boolean;
-  /** Adds a hidden input per pick so the values post with a form, e.g. "teams". */
+  /** Posts every pick under this name, e.g. "teams". A disabled field posts nothing. */
   name?: string;
-  /** Marks the field as required for screen readers. Check the value yourself before submitting. */
+  /** Stops the form from being sent until something is picked. */
   required?: boolean;
+  /** Words to replace, e.g. `{ selectAll: "Alle auswählen" }`. */
+  labels?: Partial<MultiSelectLabels>;
   /** The list's height in px before it scrolls. */
   listMaxHeight?: number;
   /** Class for the wrapper that holds the label, the field and the message. */
@@ -108,10 +133,10 @@ export interface MultiSelectProps extends NativeButton {
 }
 
 const SIZES: Record<MultiSelectSize, { field: string; text: string; chip: string }> = {
-  sm: { field: "min-h-8 gap-1.5 rounded-control-sm pl-1 pr-1", text: "text-label leading-5", chip: "h-6" },
-  md: { field: "min-h-9 gap-1.5 rounded-control pl-1.5 pr-1", text: "text-body leading-5", chip: "h-6" },
-  lg: { field: "min-h-10 gap-2 rounded-control pl-2 pr-1.5", text: "text-body-lg leading-[22px]", chip: "h-7" },
-  xl: { field: "min-h-12 gap-2 rounded-control pl-2.5 pr-2", text: "text-lead leading-6", chip: "h-8" },
+  sm: { field: "min-h-8 gap-1.5 rounded-control-sm ps-1 pe-1", text: "text-label leading-5", chip: "h-6" },
+  md: { field: "min-h-9 gap-1.5 rounded-control ps-1.5 pe-1", text: "text-body leading-5", chip: "h-6" },
+  lg: { field: "min-h-10 gap-2 rounded-control ps-2 pe-1.5", text: "text-body-lg leading-[22px]", chip: "h-7" },
+  xl: { field: "min-h-12 gap-2 rounded-control ps-2.5 pe-2", text: "text-lead leading-6", chip: "h-8" },
 };
 
 const matches = (o: MultiSelectOption, q: string) => [o.label, o.description, ...(o.keywords ?? [])].some((t) => t?.toLowerCase().includes(q));
@@ -149,16 +174,18 @@ export function MultiSelect({
   label,
   hint,
   error,
-  placeholder = "Choose…",
+  placeholder,
   size = "md",
   max,
   maxChips = 2,
   searchable = true,
-  searchPlaceholder = "Search…",
-  emptyText = (q) => `No matches for “${q}”`,
+  searchPlaceholder,
+  emptyText,
   bulkActions = true,
   name,
+  form,
   required = false,
+  labels,
   listMaxHeight = 280,
   disabled = false,
   id,
@@ -177,8 +204,11 @@ export function MultiSelect({
   const msgId = `${uid}-message`;
   const optionId = (i: number) => `${uid}-option-${i}`;
   const reduce = useReduceMotion();
+  const text = { ...multiSelectLabels, ...labels };
+  const placeholderText = placeholder ?? text.placeholder;
+  const searchText = searchPlaceholder ?? text.search;
 
-  const [picks, setPicks] = useControllableState(value, defaultValue, onValueChange);
+  const [picks, setPicks, setOwnPicks] = useControllableState(value, defaultValue, onValueChange);
   const [isOpen, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const open = !disabled && isOpen;
   const [query, setQuery] = useState("");
@@ -187,7 +217,9 @@ export function MultiSelect({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
   const host = useLayerHost(triggerRef, open);
+  useFormReset(triggerRef, () => setOwnPicks(defaultValue));
 
   const all = flattenOptions(options);
   const labelOf = (v: string) => all.find((o) => o.value === v)?.label ?? v;
@@ -244,7 +276,7 @@ export function MultiSelect({
 
   const commit = (next: string[]) => {
     setPicks(next);
-    if (max !== undefined && next.length >= max && next.length > picks.length) setNotice(`Limit reached: you can pick up to ${max}.`);
+    if (max !== undefined && next.length >= max && next.length > picks.length) setNotice(fillLabel(text.limit, { max }));
     else setNotice("");
   };
   const toggle = (o: MultiSelectOption) => {
@@ -267,15 +299,21 @@ export function MultiSelect({
     for (let i = from + dir; i >= 0 && i < flat.length; i += dir) if (!flat[i].disabled) return i;
     return from;
   };
-  const onSearchKey = (e: KeyboardEvent<HTMLInputElement>) => {
+  // The keys of the list, read from the search field or, without one, from the list itself. Home and End and Space
+  // belong to the text in a search field.
+  const onListKeys = (e: KeyboardEvent<HTMLElement>, inList: boolean) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       setActive((a) => (a < 0 ? step(e.key === "ArrowDown" ? -1 : flat.length, e.key === "ArrowDown" ? 1 : -1) : step(a, e.key === "ArrowDown" ? 1 : -1)));
-    } else if (e.key === "Enter") {
+    } else if (inList && (e.key === "Home" || e.key === "End")) {
       e.preventDefault();
-      if (active >= 0 && flat[active]) toggle(flat[active]);
+      setActive(e.key === "Home" ? step(-1, 1) : step(flat.length, -1));
+    } else if (e.key === "Enter" || (inList && e.key === " ")) {
+      e.preventDefault();
+      if (active >= 0 && flat[active] && !blocked(flat[active])) toggle(flat[active]);
     }
   };
+  const onSearchKey = (e: KeyboardEvent<HTMLInputElement>) => onListKeys(e, false);
   // Tab leaves the panel as if it sat right after the field: forward from its last stop moves on from the field, back
   // from its first stop lands on the field. Either way it closes.
   const onPanelKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -299,15 +337,10 @@ export function MultiSelect({
   const ring = invalid ? "focus-visible:ring-critical" : "focus-visible:ring-signal";
   const shown = picks.slice(0, maxChips);
   const more = picks.length - shown.length;
-  const summary = picks.length === 0 ? placeholder : `${picks.length} selected: ${picks.map(labelOf).join(", ")}`;
+  const summary = picks.length === 0 ? placeholderText : fillLabel(text.summary, { count: picks.length, labels: picks.map(labelOf).join(", ") });
   const activeId = open && active >= 0 && flat[active] ? optionId(active) : undefined;
 
-  const setTriggerRef = (node: HTMLButtonElement | null) => {
-    triggerRef.current = node;
-    refs.setReference(node);
-    if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
-  };
+  const setTriggerRef = useMergedRefs(triggerRef, refs.setReference, ref);
 
   return (
     <div className={`flex w-full flex-col ${className}`}>
@@ -333,6 +366,7 @@ export function MultiSelect({
           aria-required={required || undefined}
           aria-describedby={[label ? undefined : valueId, describedBy, message ? msgId : undefined].filter(Boolean).join(" ") || undefined}
           disabled={disabled}
+          form={form}
           data-state={open ? "open" : "closed"}
           className={`absolute inset-0 rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-page ${ring} ${disabled ? "cursor-not-allowed" : "cursor-pointer"}`}
         >
@@ -342,7 +376,7 @@ export function MultiSelect({
         </button>
 
         <div className="pointer-events-none relative flex min-w-0 flex-1 items-center gap-1 overflow-hidden py-1">
-          {picks.length === 0 && <span className={`truncate px-1.5 text-ink-faint ${s.text}`}>{placeholder}</span>}
+          {picks.length === 0 && <span className={`truncate px-1.5 text-ink-faint ${s.text}`}>{placeholderText}</span>}
           <AnimatePresence initial={false} mode="popLayout">
             {shown.map((v) => (
               <motion.span
@@ -352,7 +386,7 @@ export function MultiSelect({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.85, transition: { duration: 0.12 } }}
                 transition={springs.snap}
-                className={`inline-flex min-w-0 max-w-40 shrink items-center gap-0.5 rounded-chip bg-tint pl-2 pr-0.5 text-label leading-5 text-ink ${s.chip}`}
+                className={`inline-flex min-w-0 max-w-40 shrink items-center gap-0.5 rounded-chip bg-tint ps-2 pe-0.5 text-label leading-5 text-ink ${s.chip}`}
               >
                 <span className="truncate" aria-hidden>
                   {labelOf(v)}
@@ -360,7 +394,7 @@ export function MultiSelect({
                 {!disabled && (
                   <button
                     type="button"
-                    aria-label={`Remove ${labelOf(v)}`}
+                    aria-label={fillLabel(text.remove, { label: labelOf(v) })}
                     onClick={() => remove(v)}
                     // A 28 px target around a 20 px mark.
                     className="pointer-events-auto relative grid size-5 shrink-0 place-items-center rounded-full text-ink-muted outline-none transition-colors after:absolute after:-inset-1 hover:bg-ink/[0.08] hover:text-ink focus-visible:ring-2 focus-visible:ring-signal dark:focus-visible:ring-signal-ink"
@@ -395,7 +429,7 @@ export function MultiSelect({
         </AnimatePresence>
         {picks.length > 0 && !disabled && (
           <IconButton
-            aria-label="Clear all"
+            aria-label={text.clearAll}
             size="xs"
             onClick={() => {
               commit([]);
@@ -406,7 +440,7 @@ export function MultiSelect({
             <X />
           </IconButton>
         )}
-        <motion.span aria-hidden initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : springs.snap} className="pointer-events-none relative flex shrink-0 pr-1.5 text-ink-faint">
+        <motion.span aria-hidden initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : springs.snap} className="pointer-events-none relative flex shrink-0 pe-1.5 text-ink-faint">
           <ChevronDown size={size === "sm" ? 16 : 18} strokeWidth={1.5} />
         </motion.span>
       </div>
@@ -414,7 +448,7 @@ export function MultiSelect({
       <AnimatePresence>
         {open && (
           <FloatingPortal key="panel" root={host.root} preserveTabOrder={false}>
-            <FloatingFocusManager context={context} modal={false} guards={false} initialFocus={searchable ? searchRef : 0} returnFocus>
+            <FloatingFocusManager context={context} modal={false} guards={false} initialFocus={searchable ? searchRef : listRef} returnFocus>
               <div ref={refs.setFloating} style={floatingStyles} {...getFloatingProps()} className={`z-50 flex ${host.dark ? "dark" : ""}`}>
                 <motion.div
                   ref={panelRef}
@@ -436,14 +470,14 @@ export function MultiSelect({
                         ref={searchRef}
                         type="text"
                         role="combobox"
-                        aria-label={searchPlaceholder.replace(/…$/, "")}
+                        aria-label={searchText.replace(/…$/, "")}
                         aria-autocomplete="list"
                         aria-expanded
                         aria-controls={listId}
                         aria-activedescendant={activeId}
                         autoComplete="off"
                         spellCheck={false}
-                        placeholder={searchPlaceholder}
+                        placeholder={searchText}
                         value={query}
                         onChange={(e) => {
                           setQuery(e.target.value);
@@ -455,15 +489,21 @@ export function MultiSelect({
                     </div>
                   )}
                   <div
+                    ref={listRef}
                     id={listId}
                     role="listbox"
                     aria-multiselectable="true"
+                    // Without a search field the list holds focus and the keys, with the highlighted option named.
+                    tabIndex={searchable ? undefined : 0}
+                    aria-activedescendant={searchable ? undefined : activeId}
+                    onKeyDown={searchable ? undefined : (e) => onListKeys(e, true)}
+                    onFocus={searchable ? undefined : () => active < 0 && setActive(step(-1, 1))}
                     aria-labelledby={label ? labelId : undefined}
                     aria-label={label ? undefined : ariaLabel}
                     // The pointer picks without taking focus from the search field.
                     onMouseDown={(e) => e.preventDefault()}
                     style={{ maxHeight: listMaxHeight }}
-                    className={`flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain p-1.5 ${flat.length === 0 ? "hidden" : ""}`}
+                    className={`flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain p-1.5 outline-none ${searchable ? "" : "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"} ${flat.length === 0 ? "hidden" : ""}`}
                   >
                     {sections.map((section, si) => {
                       const rows = section.options.map(({ option, index }) => {
@@ -503,17 +543,17 @@ export function MultiSelect({
                     })}
                   </div>
                   {/* Outside the listbox, which may only hold options and groups. */}
-                  {flat.length === 0 && <div className="px-3 py-6 text-center text-label leading-5 text-ink-muted">{emptyText(query)}</div>}
+                  {flat.length === 0 && <div className="px-3 py-6 text-center text-label leading-5 text-ink-muted">{emptyText ? emptyText(query) : fillLabel(text.noMatches, { query })}</div>}
                   {bulkActions && (
                     <div className="flex shrink-0 items-center gap-1 border-t border-line px-1.5 py-1.5">
                       <Button size="xs" variant="ghost" onClick={selectAll} disabled={full || flat.every((o) => o.disabled || picked.has(o.value))}>
-                        Select all
+                        {text.selectAll}
                       </Button>
                       <Button size="xs" variant="ghost" onClick={clearAll} disabled={picks.length === 0}>
-                        Clear
+                        {text.clear}
                       </Button>
-                      <span className="ml-auto pr-1.5 text-caption leading-4 tabular-nums text-ink-muted">
-                        {max !== undefined ? `${picks.length} of ${max}` : `${picks.length} selected`}
+                      <span className="ms-auto pe-1.5 text-caption leading-4 tabular-nums text-ink-muted">
+                        {max !== undefined ? fillLabel(text.countOfMax, { count: picks.length, max }) : fillLabel(text.count, { count: picks.length })}
                       </span>
                     </div>
                   )}
@@ -525,10 +565,12 @@ export function MultiSelect({
       </AnimatePresence>
       {/* Always mounted, so the first message after a change is read out. */}
       <span className="sr-only" role="status" aria-live="polite">
-        {notice || (open && q ? `${flat.length} ${flat.length === 1 ? "result" : "results"}` : "")}
+        {notice || (open && q ? fillLabel(flat.length === 1 ? text.oneResult : text.results, { count: flat.length }) : "")}
       </span>
 
-      {name && picks.map((v) => <input key={v} type="hidden" name={name} value={v} disabled={disabled} />)}
+      <div className="relative">
+        <FormValue name={name} value={picks} form={form} disabled={disabled} required={required} onMissing={() => triggerRef.current?.focus()} />
+      </div>
 
       <AnimatePresence initial={false}>
         {message && (

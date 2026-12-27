@@ -29,6 +29,8 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { IconButton } from "../actions/icon-button.js";
 import { Popover } from "../overlays/popover.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 
 export type ColorPickerFormat = "hex" | "rgb" | "hsl" | "oklch";
 /** Hue in degrees (0 to 360); saturation, value (brightness) and alpha from 0 to 1. */
@@ -384,7 +386,12 @@ export interface ColorPickerProps extends NativeDiv {
   onOpenChange?: (open: boolean) => void;
   /** The fields shown first: hex, RGB channels or HSL channels. Hex by default. */
   defaultFormat?: FieldFormat;
+  /** Turns the picker off; a disabled picker posts nothing. */
   disabled?: boolean;
+  /** Posts the colour under this name, as hex: "#2F6BFF", or "#2F6BFF80" when it is not opaque. */
+  name?: string;
+  /** The id of the form to post with, when the picker sits outside it. */
+  form?: string;
   /** Classes for the wrapper. */
   className?: string;
 }
@@ -402,7 +409,10 @@ export function ColorPicker({
   onOpenChange,
   defaultFormat = "hex",
   disabled = false,
+  name,
+  form,
   className = "",
+  ref,
   ...rest
 }: ColorPickerProps) {
   const reduce = useReduceMotion();
@@ -435,6 +445,15 @@ export function ColorPicker({
   };
 
   const areaThumbRef = useRef<HTMLDivElement | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const setRoot = useMergedRefs(rootRef, ref);
+  useFormReset(rootRef, () => {
+    if (value !== undefined) return;
+    const start = colorPickerParse(defaultValue);
+    if (start) setHsva(start);
+    setDraft(null);
+    setInvalid(false);
+  });
   const shakeX = useMotionValue(0);
 
   const hex = colorPickerToHex(hsva);
@@ -697,17 +716,20 @@ export function ColorPicker({
     return (
       <div
         {...rest}
+        ref={setRoot}
         role="group"
         aria-label={rest["aria-label"] ?? label}
         className={`w-full max-w-80 rounded-panel bg-panel p-3 text-ink shadow-resting ${className}`}
       >
         {renderBody()}
+        <FormValue name={name} value={hex} form={form} disabled={disabled} />
       </div>
     );
   }
 
   return (
-    <div {...rest} className={`inline-flex ${className}`}>
+    <div {...rest} ref={setRoot} className={`inline-flex ${className}`}>
+      <FormValue name={name} value={hex} form={form} disabled={disabled} />
       <Popover
         portal
         align="start"
@@ -721,7 +743,7 @@ export function ColorPicker({
           <button
             type="button"
             disabled={disabled}
-            className={`inline-flex h-10 items-center gap-2.5 rounded-control bg-panel py-1 pl-1.5 pr-3.5 text-left shadow-control transition-colors hover:bg-inset disabled:cursor-not-allowed disabled:opacity-50 ${ringBase} focus-visible:ring-offset-2 focus-visible:ring-offset-page`}
+            className={`inline-flex h-10 items-center gap-2.5 rounded-control bg-panel py-1 ps-1.5 pe-3.5 text-start shadow-control transition-colors hover:bg-inset disabled:cursor-not-allowed disabled:opacity-50 ${ringBase} focus-visible:ring-offset-2 focus-visible:ring-offset-page`}
           >
             <Chip color={css} className="size-7" />
             <span className="grid leading-tight">

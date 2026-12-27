@@ -1,3 +1,26 @@
+## Breaking
+
+- Rating: the words per star moved from `labels` to `levels`; `labels` now holds the words Rating writes itself, and `countLabel="reviews"` is `labels={{ count: "{count} reviews" }}`. A rating of 0 posts "" instead of "0".
+- Checkbox without `checked` no longer keeps React state: the native box holds it, as a plain check box does. Read it in `onCheckedChange` or from the form.
+
+## Added
+
+- Combobox takes `size` (sm, md, lg, xl, as Input and Select), `required`, `form`, `labels` and the native props of its text field, which also gets the `ref`.
+- DatePicker, DateRangePicker and TimePicker take `size="lg"` and `size="xl"`, `required` and `form`.
+- Every choice and date field that posts (Switch, RadioGroup, Select, Combobox, MultiSelect, SegmentedControl, Rating, WheelPicker, Slider, RulerSlider, StepSlider, ArcPicker, ColorPicker and the date and time fields) takes `form` and goes back to its default when its form is reset. Those without a value of their own (RadioGroup, Select, Combobox, MultiSelect, Rating, Switch, the date and time fields) take `required`, which stops the form with the browser's message at the field.
+- ColorPicker takes `name` and posts the colour as hex.
+- Switch takes `name`, `value` (default "on") and `required`, and posts like a check box.
+- MultiSelect, Rating and Combobox take `labels`; ColorSwatches takes `unavailableLabel`; Slider takes `locale`.
+- RadioGroup, Rating and StepSlider take a `ref` and the native props of their root.
+
 ## Fixed
 
 - Date ranges and times are written with plain spaces, so a DateRangePicker or TimePicker with a value no longer fails hydration when the page is built on a server. New helpers `sameSpaces`, `formatDate` and `formatRangeWith` in `core/dates` do the same for your own formats.
+- Checkbox shows what react-hook-form's `register` writes, and a form reset.
+- Switch posts its `name`.
+- RadioGroup, Combobox and the date and time fields post nothing while disabled.
+- Combobox inside a Dialog shows its list: it is portalled and placed like Select's.
+- MultiSelect with `searchable={false}` moves through its options with the arrow keys, Home and End; Enter and Space pick the highlighted one instead of pressing "Select all".
+- Slider with `defaultValue={40}` is typed as a number, not as `40`, and the positions it writes into the page are rounded.
+- Switch, and Checkbox without a label, have 24 px targets.
+- SegmentedControl's and Rating's arrow keys follow a right-to-left layout.

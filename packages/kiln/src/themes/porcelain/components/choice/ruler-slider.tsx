@@ -14,6 +14,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProp
 import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { clamp, decimalsOf, rubberBand } from "../../../../core/controls.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 import { RollingDigits, physicalSpring, releaseVelocity, snapToStep, stepFrom, type SliderSample } from "../../../../core/sliders.js";
 
 export interface RulerSliderProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
@@ -45,8 +47,10 @@ export interface RulerSliderProps extends Omit<ComponentProps<"div">, "defaultVa
   formatTick?: (value: number) => string;
   /** The unit after the readout, also spoken with the value, e.g. "kg" or "cm". */
   unit?: string;
-  /** Posts the value with a form through a hidden input. */
+  /** Posts the value under this name. A disabled ruler posts nothing. */
   name?: string;
+  /** The id of the form to post with, when the ruler sits outside it. */
+  form?: string;
   /** Greys the ruler out and ignores input. */
   disabled?: boolean;
   /** Names the ruler when there is no visible label, e.g. "Height". */
@@ -90,9 +94,11 @@ export function RulerSlider({
   formatTick,
   unit,
   name,
+  form,
   disabled = false,
   "aria-label": ariaLabel,
   className = "",
+  ref,
   ...rest
 }: RulerSliderProps) {
   const reduce = useReduceMotion();
@@ -104,6 +110,9 @@ export function RulerSlider({
   const perUnit = spacing / step;
   const snap = (input: number) => snapToStep(input, min, top, step);
   const [internal, setInternal] = useState(() => snap(defaultValue ?? min));
+  const rootRef = useRef<HTMLDivElement>(null);
+  const setRoot = useMergedRefs(rootRef, ref);
+  useFormReset(rootRef, () => setInternal(snap(defaultValue ?? min)));
   const current = value === undefined ? internal : snap(value);
   const formatValue = format ?? ((input: number) => input.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
   const large = largeStep ?? step * majorEvery;
@@ -279,9 +288,10 @@ export function RulerSlider({
   return (
     <div
       {...rest}
+      ref={setRoot}
       data-disabled={disabled || undefined}
       data-dragging={dragging || undefined}
-      className={`grid w-full min-w-0 select-none justify-items-center gap-1 ${disabled ? "opacity-50" : ""} ${className}`}
+      className={`relative grid w-full min-w-0 select-none justify-items-center gap-1 ${disabled ? "opacity-50" : ""} ${className}`}
     >
       {label && (
         <span id={labelId} className="text-label leading-5 text-ink-muted">
@@ -335,7 +345,7 @@ export function RulerSlider({
         </div>
         <span aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-9 w-0.5 -translate-x-1/2 rounded-b-full bg-signal" />
       </div>
-      {name && <input type="hidden" name={name} value={current} disabled={disabled} />}
+      <FormValue name={name} value={String(current)} form={form} disabled={disabled} />
     </div>
   );
 }

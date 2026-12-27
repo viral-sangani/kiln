@@ -460,3 +460,41 @@ describe("Time picker", () => {
     expect(screen.getByRole("button", { name: "Shift start 09:00" })).toBeTruthy();
   });
 });
+
+describe("Date and time fields in a form", () => {
+  const posted = (form: HTMLElement) => [...new FormData(form as HTMLFormElement).entries()].map(([name, value]) => `${name}=${String(value)}`);
+
+  it("post the local day, range and time as native inputs do, nothing while disabled, and go back on reset", () => {
+    render(
+      still(
+        <form aria-label="Walk">
+          <DatePicker label="Set off" name="start" defaultValue={day(2026, 5, 9)} />
+          <DateRangePicker label="Huts" name="huts" defaultValue={{ from: day(2026, 5, 9), to: day(2026, 5, 12) }} />
+          <TimePicker label="Bus" name="bus" defaultValue="07:45" />
+          <TimePicker label="Ferry" name="ferry" defaultValue="16:10" disabled />
+        </form>,
+      ),
+    );
+    const form = screen.getByRole<HTMLFormElement>("form", { name: "Walk" });
+    expect(posted(form)).toEqual(["start=2026-05-09", "huts=2026-05-09/2026-05-12", "bus=07:45"]);
+    fireEvent.click(screen.getAllByRole("button", { name: /^Clear/ })[0]!);
+    // With no day it posts nothing.
+    expect(posted(form)).toEqual(["huts=2026-05-09/2026-05-12", "bus=07:45"]);
+    act(() => form.reset());
+    expect(posted(form)).toEqual(["start=2026-05-09", "huts=2026-05-09/2026-05-12", "bus=07:45"]);
+  });
+
+  it("can be required: the form waits for a value and points at the field", () => {
+    render(
+      still(
+        <form aria-label="Booking">
+          <DatePicker label="Arrival" name="arrival" required />
+        </form>,
+      ),
+    );
+    const form = screen.getByRole<HTMLFormElement>("form", { name: "Booking" });
+    expect(form.checkValidity()).toBe(false);
+    act(() => form.querySelector<HTMLInputElement>("input[required]")!.focus());
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: /Arrival/ }));
+  });
+});

@@ -17,6 +17,8 @@ import { FloatingFocusManager, FloatingPortal } from "@floating-ui/react";
 import { Check, Clock3 } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { usePickerLayer } from "../../../../core/date-time.js";
+import { useControllableState } from "../../../../core/state.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 import { dayPeriodNames, formatTimeOfDay, localeHourCycle, minutesOfDay, timeOfDay, timeSlots } from "../../../../core/dates.js";
 import { Button } from "../actions/button.js";
 import { DatePickerField, datePickerPanelMotion, type DatePickerSize } from "./date-picker.js";
@@ -32,8 +34,9 @@ export interface TimePickerProps extends Omit<ComponentProps<"div">, "children" 
   hint?: ReactNode;
   /** Error message under the field. Setting it turns the edge red and is announced. */
   error?: ReactNode;
-  /** 32 or 36 px tall. */
+  /** 32, 36, 40 or 48 px tall, matching Input. */
   size?: DatePickerSize;
+  /** Turns the field off; a disabled field posts nothing. */
   disabled?: boolean;
   /** The trigger's id, which the label points at. */
   id?: string;
@@ -41,6 +44,7 @@ export interface TimePickerProps extends Omit<ComponentProps<"div">, "children" 
   "aria-label"?: string;
   /** The picked time as 24-hour "HH:MM", e.g. "14:30", or null for none. */
   value?: string | null;
+  /** Starting time when uncontrolled; a form reset goes back to it. */
   defaultValue?: string | null;
   /** Called with the picked time as "HH:MM", or null when it is cleared. */
   onValueChange?: (value: string | null) => void;
@@ -66,8 +70,12 @@ export interface TimePickerProps extends Omit<ComponentProps<"div">, "children" 
   locale?: string;
   /** Show a clear button while a time is picked. Default true. */
   clearable?: boolean;
-  /** Adds a hidden input so the time posts with a form, as "14:30". */
+  /** Posts the time under this name, as "14:30", the way `<input type="time">` does. */
   name?: string;
+  /** The id of the form to post with, when the field sits outside it. */
+  form?: string;
+  /** Stops the form from being sent until a time is picked. */
+  required?: boolean;
 }
 
 /** Scrolls `list` so its option `[data-key="<key>"]` shows: centred the first time, then only as far as needed. */
@@ -388,6 +396,8 @@ export function TimePicker({
   clearable = true,
   disabled = false,
   name,
+  form,
+  required,
   id,
   "aria-label": ariaLabel,
   className = "",
@@ -400,12 +410,12 @@ export function TimePicker({
   const every = Math.max(1, Math.round(step));
   const lo = minutesOfDay(min) ?? 0;
   const hi = minutesOfDay(max) ?? 1439;
-  const [own, setOwn] = useState<string | null>(defaultValue);
-  const current = value !== undefined ? value : own;
+  const [current, emit, setOwn] = useControllableState<string | null>(value, defaultValue, onValueChange);
   const minutes = minutesOfDay(current);
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = !disabled && (openProp ?? ownOpen);
   const trigger = useRef<HTMLButtonElement>(null);
+  useFormReset(trigger, () => setOwn(defaultValue));
 
   const setOpen = (next: boolean) => {
     if (next === open) return;
@@ -418,10 +428,6 @@ export function TimePicker({
   };
   const layer = usePickerLayer({ open, onOpenChange: setOpen, trigger, matchWidth: view === "list" });
 
-  const emit = (next: string | null) => {
-    if (value === undefined) setOwn(next);
-    onValueChange?.(next);
-  };
   const pick = (t: number) => {
     emit(timeOfDay(t));
     close(true);
@@ -474,7 +480,7 @@ export function TimePicker({
       aria-label={ariaLabel}
       className={className}
     >
-      {name && <input type="hidden" name={name} value={current ?? ""} />}
+      <FormValue name={name} value={current ?? null} form={form} disabled={disabled} required={required} onMissing={() => trigger.current?.focus()} />
       {layer.host.root && (
         <FloatingPortal root={layer.host.root}>
           <AnimatePresence>

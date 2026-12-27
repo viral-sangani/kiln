@@ -18,6 +18,8 @@ import { CalendarRange as CalendarRangeIcon } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { usePickerLayer, useToday } from "../../../../core/date-time.js";
+import { useControllableState } from "../../../../core/state.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 import {
   addDays,
   addMonths,
@@ -65,8 +67,9 @@ export interface DateRangePickerProps extends Omit<ComponentProps<"div">, "child
   hint?: ReactNode;
   /** Error message under the field. Setting it turns the edge red and is announced. */
   error?: ReactNode;
-  /** 32 or 36 px tall. */
+  /** 32, 36, 40 or 48 px tall, matching Input. */
   size?: DatePickerSize;
+  /** Turns the field off; a disabled field posts nothing. */
   disabled?: boolean;
   /** The trigger's id, which the label points at. */
   id?: string;
@@ -74,6 +77,7 @@ export interface DateRangePickerProps extends Omit<ComponentProps<"div">, "child
   "aria-label"?: string;
   /** The applied range, or null for none. */
   value?: DateRangePickerValue | null;
+  /** Starting range when uncontrolled; a form reset goes back to it. */
   defaultValue?: DateRangePickerValue | null;
   /** Called with the range once it is applied (or picked, with `confirm={false}`), and with null when cleared. */
   onValueChange?: (value: DateRangePickerValue | null) => void;
@@ -105,8 +109,12 @@ export interface DateRangePickerProps extends Omit<ComponentProps<"div">, "child
   today?: Date;
   /** Show a clear button while a range is applied. Default true. */
   clearable?: boolean;
-  /** Adds a hidden input so the range posts with a form, as an ISO 8601 interval: "2026-03-03/2026-03-09". */
+  /** Posts the range under this name, as an ISO 8601 interval: "2026-03-03/2026-03-09". */
   name?: string;
+  /** The id of the form to post with, when the field sits outside it. */
+  form?: string;
+  /** Stops the form from being sent until a range is applied. */
+  required?: boolean;
 }
 
 const DEFAULT_FORMAT: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" };
@@ -148,6 +156,8 @@ export function DateRangePicker({
   clearable = true,
   disabled = false,
   name,
+  form,
+  required,
   id,
   "aria-label": ariaLabel,
   className = "",
@@ -160,11 +170,11 @@ export function DateRangePicker({
   const wide = useWide(numberOfMonths === "auto");
   const count = numberOfMonths === "auto" ? (wide ? 2 : 1) : numberOfMonths;
 
-  const [own, setOwn] = useState<DateRangePickerValue | null>(defaultValue);
-  const committed = value !== undefined ? value : own;
+  const [committed, emit, setOwn] = useControllableState<DateRangePickerValue | null>(value, defaultValue, onValueChange);
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = !disabled && (openProp ?? ownOpen);
   const trigger = useRef<HTMLButtonElement>(null);
+  useFormReset(trigger, () => setOwn(defaultValue));
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -201,10 +211,6 @@ export function DateRangePicker({
   };
   const layer = usePickerLayer({ open, onOpenChange: setOpen, trigger });
 
-  const emit = (next: DateRangePickerValue | null) => {
-    if (value === undefined) setOwn(next);
-    onValueChange?.(next);
-  };
   const apply = (range: CalendarRange | null, delay = false) => {
     if (!range?.to) return;
     emit({ from: range.from, to: range.to });
@@ -293,7 +299,14 @@ export function DateRangePicker({
       aria-label={ariaLabel}
       className={className}
     >
-      {name && <input type="hidden" name={name} value={committed ? `${toISODate(committed.from)}/${toISODate(committed.to)}` : ""} />}
+      <FormValue
+        name={name}
+        value={committed ? `${toISODate(committed.from)}/${toISODate(committed.to)}` : null}
+        form={form}
+        disabled={disabled}
+        required={required}
+        onMissing={() => trigger.current?.focus()}
+      />
       {layer.host.root && (
         <FloatingPortal root={layer.host.root}>
           <AnimatePresence>

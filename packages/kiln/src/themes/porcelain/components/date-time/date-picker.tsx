@@ -17,9 +17,11 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { usePickerLayer, type PickerLayer } from "../../../../core/date-time.js";
 import { formatDate, toISODate } from "../../../../core/dates.js";
+import { useControllableState } from "../../../../core/state.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 import { Calendar, type CalendarWeekday } from "./calendar.js";
 
-export type DatePickerSize = "sm" | "md";
+export type DatePickerSize = "sm" | "md" | "lg" | "xl";
 
 export interface DatePickerFieldProps extends Omit<ComponentProps<"div">, "children" | "defaultValue" | "onChange" | "id" | "aria-label" | "placeholder"> {
   /** The anchored panel from `usePickerLayer` (core/date-time.ts), which this field lines up. */
@@ -47,9 +49,11 @@ export interface DatePickerFieldProps extends Omit<ComponentProps<"div">, "child
   hint?: ReactNode;
   /** Error message under the field. Setting it turns the edge red and is announced. */
   error?: ReactNode;
-  /** 32 or 36 px tall. */
+  /** 32, 36, 40 or 48 px tall, matching Input. */
   size?: DatePickerSize;
   disabled?: boolean;
+  /** Read out after the label when there is no value. Default "none". */
+  emptyLabel?: string;
   /** Called by the clear button, which shows while there is a value. Leave it out for no clear button. */
   onClear?: () => void;
   /** Names the clear button, e.g. "Clear date". */
@@ -65,6 +69,8 @@ export interface DatePickerFieldProps extends Omit<ComponentProps<"div">, "child
 const SIZES: Record<DatePickerSize, { field: string; text: string; label: string; message: string }> = {
   sm: { field: "h-8 rounded-control-sm", text: "text-label leading-5", label: "text-label leading-5", message: "text-caption leading-4" },
   md: { field: "h-9 rounded-control", text: "text-body leading-5", label: "text-body leading-5", message: "text-label leading-5" },
+  lg: { field: "h-10 rounded-control", text: "text-body-lg leading-[22px]", label: "text-body leading-5", message: "text-label leading-5" },
+  xl: { field: "h-12 rounded-control", text: "text-lead leading-6", label: "text-body leading-5", message: "text-label leading-5" },
 };
 
 /**
@@ -87,6 +93,7 @@ export function DatePickerField({
   error,
   size = "md",
   disabled = false,
+  emptyLabel = "none",
   onClear,
   clearLabel = "Clear",
   id,
@@ -128,11 +135,11 @@ export function DatePickerField({
           aria-expanded={open}
           aria-controls={open ? panelId : undefined}
           aria-labelledby={label ? `${labelId} ${valueId}` : undefined}
-          aria-label={label ? undefined : `${ariaLabel ?? placeholder}, ${text || "none"}`}
-          aria-describedby={message ? msgId : undefined}
+          aria-label={label ? undefined : `${ariaLabel ?? placeholder}, ${text || emptyLabel}`}
+          aria-describedby={[rest["aria-describedby"], message ? msgId : undefined].filter(Boolean).join(" ") || undefined}
           onClick={onToggle}
           onKeyDown={onTriggerKeyDown}
-          className={`flex h-full w-full min-w-0 items-center gap-2 rounded-[inherit] pl-3 pr-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed ${
+          className={`flex h-full w-full min-w-0 items-center gap-2 rounded-[inherit] ps-3 pe-2.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed ${
             error ? "focus-visible:ring-critical" : "focus-visible:ring-signal"
           } ${s.text}`}
         >
@@ -172,7 +179,7 @@ export function DatePickerField({
               animate={{ opacity: 1, scale: 1 }}
               exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.6 }}
               transition={springs.snap}
-              className="absolute right-8 top-1/2 -mt-3 grid size-6 place-items-center rounded-full text-ink-faint outline-none transition-colors hover:bg-tint hover:text-ink focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+              className="absolute end-8 top-1/2 -mt-3 grid size-6 place-items-center rounded-full text-ink-faint outline-none transition-colors hover:bg-tint hover:text-ink focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page"
             >
               <X size={16} strokeWidth={1.5} />
             </motion.button>
@@ -199,7 +206,8 @@ export function DatePickerField({
       <span className="sr-only" role="status" aria-live="polite">
         {error || null}
       </span>
-      {children}
+      {/* Hidden form inputs sit just under the field, so the browser's "fill this in" points at it. */}
+      <div className="relative">{children}</div>
     </div>
   );
 }
@@ -218,6 +226,7 @@ export function datePickerPanelMotion(reduce: boolean, placement: string) {
 export interface DatePickerProps extends Omit<ComponentProps<"div">, "children" | "defaultValue" | "onChange" | "id" | "aria-label" | "placeholder"> {
   /** The picked day (local midnight), or null for none. */
   value?: Date | null;
+  /** Starting day when uncontrolled; a form reset goes back to it. */
   defaultValue?: Date | null;
   /** Called with the day someone picks, or null when they clear it. */
   onValueChange?: (value: Date | null) => void;
@@ -232,7 +241,7 @@ export interface DatePickerProps extends Omit<ComponentProps<"div">, "children" 
   error?: ReactNode;
   /** Shown while no day is picked. Default "Pick a date". */
   placeholder?: string;
-  /** 32 or 36 px tall. */
+  /** 32, 36, 40 or 48 px tall, matching Input. */
   size?: DatePickerSize;
   /** How the field writes the day, e.g. `{ dateStyle: "full" }`. Default `{ month: "short", day: "numeric", year: "numeric" }` ("Mar 9, 2026"). */
   format?: Intl.DateTimeFormatOptions;
@@ -256,9 +265,14 @@ export interface DatePickerProps extends Omit<ComponentProps<"div">, "children" 
   clearable?: boolean;
   /** Close the calendar once a day is picked. Default true. */
   closeOnSelect?: boolean;
+  /** Turns the field off; a disabled field posts nothing. */
   disabled?: boolean;
-  /** Adds a hidden input so the day posts with a form, as "2026-03-09". */
+  /** Posts the day under this name, as "2026-03-09", the way `<input type="date">` does. */
   name?: string;
+  /** The id of the form to post with, when the field sits outside it. */
+  form?: string;
+  /** Stops the form from being sent until a day is picked. */
+  required?: boolean;
   /** The trigger's id, which the label points at. */
   id?: string;
   /** Names the field when there is no label. */
@@ -292,6 +306,8 @@ export function DatePicker({
   closeOnSelect = true,
   disabled = false,
   name,
+  form,
+  required,
   id,
   "aria-label": ariaLabel,
   className = "",
@@ -300,11 +316,11 @@ export function DatePicker({
   const uid = useId();
   const panelId = `${uid}-panel`;
   const reduce = useReduceMotion();
-  const [own, setOwn] = useState<Date | null>(defaultValue);
-  const current = value !== undefined ? value : own;
+  const [current, emit, setOwn] = useControllableState<Date | null>(value, defaultValue, onValueChange);
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = !disabled && (openProp ?? ownOpen);
   const trigger = useRef<HTMLButtonElement>(null);
+  useFormReset(trigger, () => setOwn(defaultValue));
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -320,10 +336,6 @@ export function DatePicker({
   };
   const layer = usePickerLayer({ open, onOpenChange: setOpen, trigger });
 
-  const emit = (next: Date | null) => {
-    if (value === undefined) setOwn(next);
-    onValueChange?.(next);
-  };
   const pick = (next: Date | null) => {
     emit(next);
     if (!closeOnSelect || !next) return;
@@ -377,7 +389,7 @@ export function DatePicker({
       aria-label={ariaLabel}
       className={className}
     >
-      {name && <input type="hidden" name={name} value={current ? toISODate(current) : ""} />}
+      <FormValue name={name} value={current ? toISODate(current) : null} form={form} disabled={disabled} required={required} onMissing={() => trigger.current?.focus()} />
       {layer.host.root && (
         <FloatingPortal root={layer.host.root}>
           <AnimatePresence>

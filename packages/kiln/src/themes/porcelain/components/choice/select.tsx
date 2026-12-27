@@ -7,7 +7,7 @@
  * instead of Radix. Focus never leaves the button (the list uses aria-activedescendant), so nothing hands focus back
  * after the list closes: a field clicked right after picking keeps its focus (fixes Arc issue #34). Options take an
  * icon, a description and a disabled state, and come in groups, with Kiln's check on the chosen one. The field
- * matches Input: sizes, label, hint, error, and a hidden input for forms.
+ * matches Input: sizes, label, hint, error, and the shared form helpers (posting, reset, required).
  */
 "use client";
 
@@ -32,6 +32,8 @@ import { springs } from "../../../../core/motion.js";
 import { claimEscape, useLayerHost } from "../../../../core/layer.js";
 import { flattenOptions, sectionOptions } from "../../../../core/menus.js";
 import { useControllableState } from "../../../../core/state.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 
 export type SelectSize = "sm" | "md" | "lg" | "xl";
 
@@ -78,13 +80,13 @@ export interface SelectProps extends NativeButton {
   hint?: ReactNode;
   /** Error message under the field, e.g. "Pick a region". Setting it turns the field red. */
   error?: ReactNode;
-  /** Shown while nothing is picked, e.g. "Choose a region". */
+  /** Shown while nothing is picked, e.g. "Choose a region". Default "Choose…". */
   placeholder?: string;
   /** Height and text size, matching Input. */
   size?: SelectSize;
-  /** Adds a hidden input so the value posts with a form, e.g. "region". */
+  /** Posts the picked value under this name, e.g. "region". A disabled field posts nothing. */
   name?: string;
-  /** Marks the field as required for screen readers. Check the value yourself before submitting. */
+  /** Stops the form from being sent until something is picked. */
   required?: boolean;
   /** The list's height in px before it scrolls. */
   listMaxHeight?: number;
@@ -93,10 +95,10 @@ export interface SelectProps extends NativeButton {
 }
 
 const SIZES: Record<SelectSize, { field: string; text: string }> = {
-  sm: { field: "h-8 gap-2 rounded-control-sm pl-2.5 pr-2", text: "text-label leading-5" },
-  md: { field: "h-9 gap-2 rounded-control pl-3 pr-2.5", text: "text-body leading-5" },
-  lg: { field: "h-10 gap-2 rounded-control pl-3 pr-2.5", text: "text-body-lg leading-[22px]" },
-  xl: { field: "h-12 gap-2.5 rounded-control pl-3.5 pr-3", text: "text-lead leading-6" },
+  sm: { field: "h-8 gap-2 rounded-control-sm ps-2.5 pe-2", text: "text-label leading-5" },
+  md: { field: "h-9 gap-2 rounded-control ps-3 pe-2.5", text: "text-body leading-5" },
+  lg: { field: "h-10 gap-2 rounded-control ps-3 pe-2.5", text: "text-body-lg leading-[22px]" },
+  xl: { field: "h-12 gap-2.5 rounded-control ps-3.5 pe-3", text: "text-lead leading-6" },
 };
 
 function Check({ reduce }: { reduce: boolean }) {
@@ -127,6 +129,7 @@ export function Select({
   placeholder = "Choose…",
   size = "md",
   name,
+  form,
   required = false,
   listMaxHeight = 300,
   disabled = false,
@@ -149,7 +152,7 @@ export function Select({
   const optionId = (i: number) => `${uid}-option-${i}`;
   const reduce = useReduceMotion();
 
-  const [current, setCurrent] = useControllableState(value, defaultValue, onValueChange);
+  const [current, setCurrent, setOwn] = useControllableState(value, defaultValue, onValueChange);
   const [isOpen, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const open = !disabled && isOpen;
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -168,6 +171,7 @@ export function Select({
   labelsRef.current = flat.map((o) => (o.disabled ? null : o.label));
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const host = useLayerHost(triggerRef, open);
+  useFormReset(triggerRef, () => setOwn(defaultValue));
   /** A click that follows a press we already handled (mouse down, Enter, Space) must not toggle the list again. */
   const skipClick = useRef(false);
   /** A name is being typed, so Space belongs to it ("New Y…"). */
@@ -244,12 +248,7 @@ export function Select({
   const ring = invalid ? "focus-visible:ring-critical" : "focus-visible:ring-signal";
   const activeId = open && activeIndex !== null && flat[activeIndex] ? optionId(activeIndex) : undefined;
 
-  const setTriggerRef = (node: HTMLButtonElement | null) => {
-    triggerRef.current = node;
-    refs.setReference(node);
-    if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
-  };
+  const setTriggerRef = useMergedRefs(triggerRef, refs.setReference, ref);
 
   return (
     <div className={`flex w-full flex-col ${className}`}>
@@ -340,8 +339,9 @@ export function Select({
         aria-required={required || undefined}
         aria-describedby={[describedBy, message ? msgId : undefined].filter(Boolean).join(" ") || undefined}
         disabled={disabled}
+        form={form}
         data-state={open ? "open" : "closed"}
-        className={`flex w-full items-center bg-panel text-left outline-none transition-[background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-page ${s.field} ${edge} ${ring} ${
+        className={`flex w-full items-center bg-panel text-start outline-none transition-[background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-page ${s.field} ${edge} ${ring} ${
           disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-inset"
         }`}
       >
@@ -436,7 +436,9 @@ export function Select({
         )}
       </AnimatePresence>
 
-      {name && <input type="hidden" name={name} value={current} disabled={disabled} />}
+      <div className="relative">
+        <FormValue name={name} value={current} form={form} disabled={disabled} required={required} onMissing={() => triggerRef.current?.focus()} />
+      </div>
 
       <AnimatePresence initial={false}>
         {message && (
