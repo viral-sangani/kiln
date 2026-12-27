@@ -85,6 +85,40 @@ describe("Line chart", () => {
     expect(screen.getAllByText("Previous")).toHaveLength(1);
   });
 
+  it("keeps a touched point after the finger lifts, until the next tap elsewhere", async () => {
+    still(<LineChart {...props} />);
+    const slider = screen.getByRole("slider");
+    await act(async () => {
+      fireEvent.pointerDown(slider, { pointerType: "touch", clientX: 0 });
+    });
+    expect(screen.getAllByText("No data")).toHaveLength(1); // only the table: Mon has a value
+    expect(screen.getAllByText("Mon").length).toBeGreaterThan(1);
+    const tip = () => document.querySelector(".pointer-events-none.absolute.z-10");
+    expect(tip()).not.toBeNull();
+    await act(async () => {
+      fireEvent.pointerUp(slider, { pointerType: "touch" });
+      fireEvent.pointerLeave(slider, { pointerType: "touch" });
+    });
+    expect(tip()).not.toBeNull();
+    await act(async () => {
+      fireEvent.pointerDown(document.body, { pointerType: "touch" });
+    });
+    expect(tip()).toBeNull();
+  });
+
+  it("hides the tooltip when a mouse leaves", async () => {
+    still(<LineChart {...props} />);
+    const slider = screen.getByRole("slider");
+    await act(async () => {
+      fireEvent.pointerMove(slider, { pointerType: "mouse", clientX: 0 });
+    });
+    expect(document.querySelector(".pointer-events-none.absolute.z-10")).not.toBeNull();
+    await act(async () => {
+      fireEvent.pointerLeave(slider, { pointerType: "mouse" });
+    });
+    expect(document.querySelector(".pointer-events-none.absolute.z-10")).toBeNull();
+  });
+
   it("says when there is nothing to draw", async () => {
     const { container } = still(<LineChart title="Signups" categories={["Mon", "Tue"]} series={[{ name: "Signups", values: [null, null] }]} />);
     expect(screen.getByText("No data yet")).toBeTruthy();

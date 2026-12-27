@@ -11,6 +11,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
+import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 
@@ -66,8 +67,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 
 type Cell = { id: number; slice: number | null; slot: number };
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 /** Whole cells per slice by largest remainder, so the counts always add up to the grid. */
 function allocate(values: number[], cells: number): number[] {
@@ -217,6 +217,7 @@ export function WaffleChart({
     onActiveChange?.(i);
   };
   const [pointer, setPointer] = useState<{ slice: number; slot: number } | null>(null);
+  useClearOnTapAway(gridRef, pointer !== null, () => setPointer(null));
   const [preview, setPreview] = useState<{ slice: number; keyboard: boolean } | null>(null);
   const focusSlice = pointer?.slice ?? preview?.slice ?? pinned;
   const active = focusSlice !== null && focusSlice < slices.length && counts[focusSlice] > 0 ? focusSlice : null;
@@ -301,10 +302,7 @@ export function WaffleChart({
               onPointerDown={(e) => {
                 if (e.pointerType !== "mouse") setPointer(slotAt(e));
               }}
-              onPointerUp={(e) => {
-                if (e.pointerType !== "mouse") setPointer(null);
-              }}
-              onPointerLeave={() => setPointer(null)}
+              onPointerLeave={(e) => e.pointerType === "mouse" && setPointer(null)}
               onPointerCancel={() => setPointer(null)}
             >
               {size > 0 &&

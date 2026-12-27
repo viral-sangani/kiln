@@ -16,6 +16,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type 
 import { AnimatePresence, motion } from "motion/react";
 import { Table2 } from "lucide-react";
 import { useMergedRefs } from "../../../../core/refs.js";
+import { useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { CHART_DAY, chartClamp, chartUtcTime, hourHeatmapData, hourHeatmapMatrix, hourHeatmapRanges, type HourHeatmapCell, type HourHeatmapPeriod } from "../../../../core/charts-cards.js";
@@ -169,6 +170,7 @@ export function HourHeatmap({
   const rootRef = useMergedRefs(boxRef, forwarded);
   const [focusAt, setFocusAt] = useState<[number, number] | null>(null);
   const [tip, setTip] = useState<{ r: number; c: number; x: number; y: number } | null>(null);
+  useClearOnTapAway(boxRef, tip !== null, () => setTip(null));
   useEffect(() => {
     setTip(null);
     setFocusAt(null);
@@ -279,7 +281,8 @@ export function HourHeatmap({
     const hit = cellOf(e.target);
     if (hit) place(hit.r, hit.c, hit.el);
   };
-  const onPointerLeave = () => {
+  const onPointerLeave = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
     const focused = cellOf(document.activeElement);
     if (focused && focused.el.matches(":focus-visible")) place(focused.r, focused.c, focused.el);
     else setTip(null);

@@ -13,6 +13,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
+import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
 
@@ -139,8 +140,7 @@ function Marker({ color }: { color: string }) {
   );
 }
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 const muted = "text-[color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparent)]";
 
@@ -174,6 +174,7 @@ export function BarChart({
   const inView = useInView(boxRef, { once: true, amount: 0.3 });
   const grown = inView || reduce;
   const [activeAt, setActive] = useState<number | null>(null);
+  useClearOnTapAway(boxRef, activeAt !== null, () => setActive(null));
   const [focusIndex, setFocusIndex] = useState(0);
   const [keyboard, setKeyboard] = useState(false);
   const refs = useRef<(SVGGElement | null)[]>([]);
@@ -358,7 +359,7 @@ export function BarChart({
           ))}
         </div>
       )}
-      <div ref={boxRef} className="relative [contain:inline-size]" style={{ height: total }} onPointerLeave={() => !keyboard && setActive(null)}>
+      <div ref={boxRef} className="relative [contain:inline-size]" style={{ height: total }} onPointerLeave={(e) => e.pointerType === "mouse" && !keyboard && setActive(null)}>
         <svg width={width} height={total} className="block overflow-visible" role={empty ? "img" : "list"} aria-label={empty ? summary : name} aria-describedby={empty ? undefined : `${uid}-summary`}>
           {/* Gridlines and value labels; the zero line is stronger when the axis runs below zero. */}
           {scale.ticks.map((t, i) => {

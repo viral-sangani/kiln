@@ -9,6 +9,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
+import { chartKey } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 
 export interface GroupedBarSeries {
@@ -116,8 +117,7 @@ function Tip({ title, rows, style, boxRef }: { title: string; rows: { color: str
   );
 }
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 export function GroupedBar({
   categories,

@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentProps, type Rea
 import { animate, motion, useInView } from "motion/react";
 import { Check } from "lucide-react";
 import { useMergedRefs } from "../../../../core/refs.js";
+import { chartKey } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 
 export interface RingStat {
@@ -65,8 +66,7 @@ function Rolling({ value, run, format, reduce }: { value: number; run: boolean; 
   return <>{format(shown)}</>;
 }
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 export function RingStats({ rings, title, description, center, size = 148, thickness = 12, gap = 4, locale = "en-US", className = "", ref: forwarded, ...rest }: RingStatsProps) {
   const plain = useCallback((v: number) => Math.round(v).toLocaleString(locale), [locale]);

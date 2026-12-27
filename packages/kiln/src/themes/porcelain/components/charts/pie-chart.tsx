@@ -13,6 +13,7 @@
 import { useId, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { motion, useInView } from "motion/react";
 import { useMergedRefs } from "../../../../core/refs.js";
+import { chartKey } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -55,8 +56,7 @@ export interface PieChartProps extends Omit<ComponentProps<"div">, "children" | 
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
 const pct = (v: number) => `${v >= 10 || v === 0 ? Math.round(v) : v.toFixed(1)}%`;
 const shade = (mix: number) => `color-mix(in oklab, var(--kiln-ink) ${mix}%, var(--kiln-panel))`;
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 export function PieChart({
   slices,

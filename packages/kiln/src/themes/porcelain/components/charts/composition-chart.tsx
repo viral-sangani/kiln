@@ -18,7 +18,7 @@ import { AnimatePresence, motion, useInView } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { compositionArea, compositionColumns, flowKeys, useFlowWidth } from "../../../../core/charts-flow.js";
+import { compositionArea, compositionColumns, flowKeys, useFlowWidth, useClearOnTapAway } from "../../../../core/charts-flow.js";
 
 export interface CompositionChartSeries {
   /** The part's name, in the legend, the tooltip and the table, e.g. "Mobile". */
@@ -123,6 +123,7 @@ export function CompositionChart({
   const [rawActive, setActiveRaw] = useControllableState<number | null>(activeProp, defaultActive, onActiveChange);
   const active = !empty && rawActive !== null && rawActive >= 0 && rawActive < n ? rawActive : null;
   const setActive = (i: number | null) => setActiveRaw(i);
+  useClearOnTapAway(boxRef, rawActive !== null, () => setActive(null));
   const [rawHighlight, setHighlight] = useControllableState<string | null>(highlightProp, defaultHighlight, onHighlightChange);
   const pinned = series.some((s) => s.name === rawHighlight) ? rawHighlight : null;
   const [hovered, setHovered] = useState<string | null>(null);
@@ -304,6 +305,7 @@ export function CompositionChart({
                 if (e.pointerType === "mouse" || e.buttons) setActive(indexAt(e));
               }}
               onPointerLeave={(e) => {
+                if (e.pointerType !== "mouse") return;
                 if (e.currentTarget !== document.activeElement || !e.currentTarget.matches(":focus-visible")) setActive(null);
               }}
               onKeyDown={onKeyDown}

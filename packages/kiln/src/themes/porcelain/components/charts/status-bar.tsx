@@ -17,7 +17,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { useFlowWidth } from "../../../../core/charts-flow.js";
+import { useFlowWidth, useClearOnTapAway } from "../../../../core/charts-flow.js";
 
 /** The colour a status takes: Kiln's status tones, the accent, or a neutral grey for no data. */
 export type StatusBarTone = "positive" | "caution" | "critical" | "accent" | "neutral";
@@ -123,6 +123,7 @@ export function StatusBar({
   const colorOf = (s: StatusBarStatus) => s.color ?? TONES[s.tone ?? "neutral"];
 
   const [raw, setActive] = useControllableState<number | null>(activeProp, defaultActive, onActiveChange);
+  useClearOnTapAway(boxRef, raw !== null, () => setActive(null));
   const active = raw !== null && raw >= 0 && raw < n ? raw : null;
 
   const reading = (i: number) => [rows[i].d.label, rows[i].status.label, rows[i].d.description].filter(Boolean).join(". ");
@@ -226,6 +227,7 @@ export function StatusBar({
                 if (e.pointerType === "mouse" || e.buttons) setActive(indexAt(e));
               }}
               onPointerLeave={(e) => {
+                if (e.pointerType !== "mouse") return;
                 if (e.currentTarget !== document.activeElement || !e.currentTarget.matches(":focus-visible")) setActive(null);
               }}
               onKeyDown={onKeyDown}

@@ -9,6 +9,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { animate, motion, useInView } from "motion/react";
+import { chartKey } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 
@@ -70,8 +71,7 @@ function Rolling({ value, run, format, reduce }: { value: number; run: boolean; 
   return <>{format(shown)}</>;
 }
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 export function DonutChart({
   slices,

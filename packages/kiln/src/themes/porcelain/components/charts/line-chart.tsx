@@ -10,8 +10,9 @@
  */
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
+import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
 
@@ -210,8 +211,7 @@ function Swatch({ color, dashed }: { color: string; dashed?: boolean }) {
   );
 }
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 const muted = "text-[color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparent)]";
 
@@ -267,6 +267,7 @@ export function LineChart({
     if (activeProp === undefined) setOwn(i);
     onActiveChange?.(i);
   };
+  useClearOnTapAway(boxRef, active !== null, () => setActive(null));
 
   const scale = scaleFor([...known, ...references.map((r) => r.value)], ticks, min, max);
   const plotW = Math.max(width - AXIS - RIGHT, 1);
@@ -282,6 +283,16 @@ export function LineChart({
     return v === null ? null : { x: x(i), y: y(clamp(v, scale.lo, scale.hi)) };
   });
   const base = y(clamp(0, scale.lo, scale.hi));
+  // The paths depend on the data and the size only, so moving the crosshair over thousands of points redraws none.
+  const paths = useMemo(
+    () =>
+      series.map((s) => {
+        const points = pointsOf(s);
+        return { line: linePath(points, curve), area: (s.area ?? area) ? areaPath(points, base, curve) : "" };
+      }),
+    // x, y and base follow from these alone.
+    [series, categories, curve, area, width, height, scale.lo, scale.hi],
+  );
 
   // Category labels that fit: at most one per 64 px, counted back from the latest so the newest always shows.
   const room = Math.max(2, Math.floor(plotW / 64));
@@ -415,12 +426,11 @@ export function LineChart({
           {!empty && (
             <g clipPath={drawn ? undefined : `url(#${uid}-draw)`}>
               {series.map((s, i) => {
-                const points = pointsOf(s);
                 return (
                   <g key={keyAt(series.map((x) => x.name), i)}>
-                    {(s.area ?? area) && <path d={areaPath(points, base, curve)} fill={`url(#${uid}-fill-${i})`} />}
+                    {paths[i].area && <path d={paths[i].area} fill={`url(#${uid}-fill-${i})`} />}
                     <path
-                      d={linePath(points, curve)}
+                      d={paths[i].line}
                       fill="none"
                       stroke={colors[i]}
                       strokeWidth={s.dashed ? 1.75 : 2}
@@ -483,6 +493,8 @@ export function LineChart({
                 if (e.pointerType === "mouse" || e.buttons) setActive(indexAt(e));
               }}
               onPointerLeave={(e) => {
+                // A finger lifting ends the touch too: the point it chose stays until the next tap, or until focus leaves.
+                if (e.pointerType !== "mouse") return;
                 if (e.currentTarget !== document.activeElement || !e.currentTarget.matches(":focus-visible")) setActive(null);
               }}
               onKeyDown={onKeyDown}

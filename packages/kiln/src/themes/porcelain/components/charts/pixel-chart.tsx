@@ -15,6 +15,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
+import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -98,8 +99,7 @@ function useWidth(fallback: number) {
   return [ref, width] as const;
 }
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 const muted = "text-[color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparent)]";
 
@@ -148,6 +148,7 @@ export function PixelChart({
   const showLegend = legend ?? series.length > 1;
 
   const [raw, setActive] = useControllableState<number | null>(activeProp, defaultActive, onActiveChange);
+  useClearOnTapAway(boxRef, raw !== null, () => setActive(null));
   const active = !empty && raw !== null && raw >= 0 && raw < n ? raw : null;
 
   // The value axis: round numbers, and rows that divide evenly between its gridlines.

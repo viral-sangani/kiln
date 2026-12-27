@@ -11,6 +11,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
+import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 
@@ -67,8 +68,7 @@ const NEUTRAL = "color-mix(in srgb, var(--kiln-ink) 36%, var(--kiln-panel))";
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 /** Moves labels apart just enough to stop overlaps: touching labels form a group centred on where its members want to be. */
 function spread(wanted: number[], gap: number, low: number, high: number): number[] {
@@ -213,6 +213,7 @@ export function SlopeChart({
     if (active === undefined) setOwn(next);
     onActiveChange?.(next);
   };
+  useClearOnTapAway(stageRef, activeRow !== null, () => setActive(null));
   const [focusAt, setFocusAt] = useState(0);
   const [keyboard, setKeyboard] = useState(false);
   const items = useRef<(HTMLSpanElement | null)[]>([]);

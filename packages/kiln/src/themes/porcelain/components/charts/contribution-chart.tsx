@@ -13,6 +13,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { Box, Grid3x3 } from "lucide-react";
+import { useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { CHART_DAY, chartClamp, chartEase, chartLerp, contributionIso, contributionModel, useChartMorph } from "../../../../core/charts-cards.js";
@@ -120,6 +121,7 @@ export function ContributionChart({
   const [t] = useChartMorph(view === "3d", reduce);
   const [active, setActive] = useState<number | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  useClearOnTapAway(scroller, active !== null, () => setActive(null));
   const [stageRef, stageWidth] = useWidth(720);
   const formats = useMemo(
     () => ({
@@ -280,6 +282,7 @@ export function ContributionChart({
           onKeyDown={onKey}
           onBlur={() => setActive(null)}
           onPointerLeave={(e) => {
+            if (e.pointerType !== "mouse") return;
             if (e.currentTarget !== document.activeElement || !e.currentTarget.matches(":focus-visible")) setActive(null);
           }}
           className={`relative rounded-control-xs ${ring}`}

@@ -13,6 +13,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type RefObject } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
+import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings } from "../../../../core/motion.js";
 
@@ -58,8 +59,7 @@ const tipMuted = "text-[color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparen
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 /** Keeps the stage order and leaves out counts that are negative or not numbers. */
 function buildFunnel(stages: FunnelChartStage[]) {
@@ -145,6 +145,7 @@ export function FunnelChart({
   const grown = inView || reduce;
 
   const [activeAt, setActive] = useState<number | null>(null);
+  useClearOnTapAway(boxRef, activeAt !== null, () => setActive(null));
   const active = activeAt !== null && activeAt < n ? activeAt : null;
   const [focusAt, setFocusAt] = useState(0);
   const [keyboard, setKeyboard] = useState(false);
@@ -262,7 +263,7 @@ export function FunnelChart({
           <p className="grid min-h-40 place-items-center text-label text-ink-muted">{emptyLabel}</p>
         ) : horizontal ? (
           <div className="-mx-1 overflow-x-auto px-1 pb-1">
-            <div className="relative" style={{ width: alongSize }} onPointerLeave={() => !keyboard && setActive(null)}>
+            <div className="relative" style={{ width: alongSize }} onPointerLeave={(e) => e.pointerType === "mouse" && !keyboard && setActive(null)}>
               <div className="pointer-events-none absolute left-0" style={{ top: 44 }}>
                 {shape}
               </div>
@@ -307,7 +308,7 @@ export function FunnelChart({
             </div>
           </div>
         ) : (
-          <div className="relative" style={{ height: n * rowH }} onPointerLeave={() => !keyboard && setActive(null)}>
+          <div className="relative" style={{ height: n * rowH }} onPointerLeave={(e) => e.pointerType === "mouse" && !keyboard && setActive(null)}>
             <div className="pointer-events-none absolute top-0" style={{ left: labelW + 12 }}>
               {shape}
             </div>

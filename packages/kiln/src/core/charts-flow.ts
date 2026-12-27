@@ -14,7 +14,7 @@
 // The pure helpers behind Porcelain's Sankey chart, Bump chart, Composition chart, Status bar, Bracket and Seat map.
 // Tested in packages/kiln/test/charts-flow.test.ts.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* Shared                                                                                                             */
@@ -45,6 +45,40 @@ export function flowKeys(names: readonly string[]): string[] {
     seen.set(name, count + 1);
     return count ? `${name}\u0000${count}` : name;
   });
+}
+
+const keyCache = new WeakMap<readonly string[], string[]>();
+
+/**
+ * The React key for entry `i` of `ids`, unique when names repeat. The keys of a list are worked out once and kept for
+ * as long as the list is, so a chart with thousands of points stays linear however often it renders.
+ */
+export function chartKey(ids: readonly string[], i: number): string {
+  let keys = keyCache.get(ids);
+  if (!keys || keys.length !== ids.length) {
+    keys = flowKeys(ids);
+    keyCache.set(ids, keys);
+  }
+  return keys[i];
+}
+
+/**
+ * Keeps what a finger picked: a touch has no hover to end, so a chart leaves its tooltip up after the finger lifts and
+ * clears it on the next press outside `ref`. While `on`, a press anywhere else on the page calls `clear`.
+ */
+export function useClearOnTapAway(ref: RefObject<Element | null>, on: boolean, clear: () => void) {
+  const latest = useRef(clear);
+  useEffect(() => {
+    latest.current = clear;
+  });
+  useEffect(() => {
+    if (!on || typeof document === "undefined") return;
+    const down = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node | null)) latest.current();
+    };
+    document.addEventListener("pointerdown", down, true);
+    return () => document.removeEventListener("pointerdown", down, true);
+  }, [on, ref]);
 }
 
 /** Two letters for a name with no picture: "Harbour City" → "HC". Spread, so an emoji or astral letter stays whole. */

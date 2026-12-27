@@ -10,6 +10,7 @@
 
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
+import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 
@@ -86,8 +87,7 @@ function TileFoot({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 export function CompareBars({
   title,
@@ -122,6 +122,7 @@ export function CompareBars({
   const inView = useInView(plotRef, { once: true, amount: 0.4 });
   const grown = inView || reduce;
   const [active, setActive] = useState<number | null>(null);
+  useClearOnTapAway(plotRef, active !== null, () => setActive(null));
   const [focusIndex, setFocusIndex] = useState(0);
   const bars = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -248,7 +249,7 @@ export function CompareBars({
         </span>
 
         {/* A little room above the bars; the tallest bar's tooltip floats over the lines above (nothing clips it). */}
-        <div ref={plotRef} role="list" aria-label={`${title}, ${period.label}`} className="relative mt-2 grid gap-2" style={{ gridTemplateColumns: `repeat(${labels.length}, minmax(0, 1fr))` }} onPointerLeave={() => setActive(null)}>
+        <div ref={plotRef} role="list" aria-label={`${title}, ${period.label}`} className="relative mt-2 grid gap-2" style={{ gridTemplateColumns: `repeat(${labels.length}, minmax(0, 1fr))` }} onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}>
           {labels.map((name, i) => {
             const v = values[i] ?? null;
             const isPeak = i === peak;

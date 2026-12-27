@@ -11,6 +11,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
+import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 
@@ -74,8 +75,7 @@ const tipMuted = "text-[color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparen
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 /** Resamples values onto the shared grid with monotone cubic tangents, so curves never swing past the data or below zero. */
 function resample(raw: number[]): number[] {
@@ -289,6 +289,7 @@ export function Streamgraph({
 
   // Reading: a time point from the pointer or the keyboard, and the layer under the pointer or a legend entry.
   const [hover, setHover] = useState<{ index: number; layer: number | null } | null>(null);
+  useClearOnTapAway(boxRef, hover !== null, () => setHover(null));
   const [legendLayer, setLegendLayer] = useState<number | null>(null);
   const [focusIndex, setFocusIndex] = useState(Math.max(0, last));
   const [keyboard, setKeyboard] = useState(false);
@@ -423,9 +424,6 @@ export function Streamgraph({
           }}
           onPointerLeave={(e) => {
             if (e.pointerType === "mouse" && !keyboard) setHover(null);
-          }}
-          onPointerUp={(e) => {
-            if (e.pointerType !== "mouse") setHover(null);
           }}
         >
           <svg role="img" aria-label={summary} width={plotW} height={height} className="block overflow-visible">
