@@ -184,16 +184,6 @@ const PENDING = new Set([
   "blocks/dispatch-board.tsx",
   "blocks/week-dashboard.tsx",
   "blocks/task-table.tsx",
-  // 6: sign-in, settings, shells
-  "blocks/sign-in.tsx",
-  "blocks/sign-up.tsx",
-  "blocks/workspace-sign-up.tsx",
-  "blocks/passwordless-sign-in.tsx",
-  "blocks/appearance-settings.tsx",
-  "blocks/contact-section.tsx",
-  "blocks/app-shell.tsx",
-  "blocks/workspace-sidebar.tsx",
-  "blocks/dual-sidebar.tsx",
 ]);
 
 describe("the words a component writes itself", () => {

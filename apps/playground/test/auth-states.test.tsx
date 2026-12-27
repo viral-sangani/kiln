@@ -10,6 +10,8 @@ import {
   SignUp,
   type EmptyScenesScene,
   type NotFoundVariant,
+  type PasswordlessSignInLabels,
+  type SignUpLabels,
 } from "@kiln/ui/porcelain/blocks";
 import { violations } from "./axe";
 
@@ -218,6 +220,231 @@ describe("Sign up", () => {
   });
 });
 
+
+/* Every word through labels ---------------------------------------------------------------------------- */
+
+describe("every word through labels", () => {
+  it("Passwordless sign in: each step, its messages and what it announces", async () => {
+    const labels: PasswordlessSignInLabels = {
+      intro: "Wir senden Ihnen einen {length}-stelligen Code.",
+      email: "E-Mail",
+      emailPlaceholder: "name@beispiel.de",
+      emailRequired: "Geben Sie Ihre E-Mail ein.",
+      emailInvalid: "Geben Sie eine ganze Adresse ein.",
+      didYouMean: "Meinten Sie {email}?",
+      useEmail: "{email} verwenden",
+      emailChanged: "E-Mail geändert zu {email}",
+      continue: "Weiter",
+      or: "oder",
+      passkey: "Mit Passkey anmelden",
+      providerList: "Einmalanmeldung",
+      continueWith: "Weiter mit {provider}",
+      checkEmail: "Prüfen Sie Ihre E-Mail",
+      enterCode: "Geben Sie den {length}-stelligen Code ein.",
+      change: "Ändern",
+      changeEmail: "E-Mail ändern",
+      code: "Bestätigungscode",
+      verify: "Bestätigen",
+      codeIncomplete: "Geben Sie alle {length} Ziffern ein.",
+      resend: "Code erneut senden",
+      resendIn: "Erneut senden in {time}",
+      resendAvailableIn: "Code erneut senden, möglich in {seconds} Sekunden",
+      resending: "Neuer Code wird gesendet…",
+      sendFailed: "Code nicht gesendet. Erneut versuchen.",
+      codeFailed: "Der Code passt nicht.",
+      resendFailed: "Neuer Code nicht gesendet.",
+      passkeyFailed: "Passkey abgebrochen",
+      providerFailed: "{provider} nicht abgeschlossen",
+      sending: "Code wird gesendet",
+      sent: "Code gesendet an {email}",
+      notSent: "Code nicht gesendet",
+      checking: "Code wird geprüft",
+      noMatch: "Code passt nicht",
+      resent: "Neuer Code gesendet",
+      notResent: "Neuer Code nicht gesendet",
+      editEmail: "E-Mail bearbeiten",
+      waitingForPasskey: "Warte auf Passkey",
+      opening: "{provider} wird geöffnet",
+      signedIn: "Angemeldet mit {method}",
+      withEmailCode: "einem E-Mail-Code",
+      withPasskey: "einem Passkey",
+      signedOut: "Abgemeldet",
+      welcomeBack: (firstName) => (firstName ? `Willkommen zurück, ${firstName}` : "Willkommen zurück"),
+      signedInWith: "Angemeldet mit",
+      emailCodeMethod: "E-Mail-Code",
+      passkeyMethod: "Passkey",
+      signOut: "Abmelden",
+      otpInput: { cell: "Ziffer {index} von {length}" },
+    };
+    const send = deferred();
+    const onCodeSubmit = vi.fn((code: string) => (code === "123456" ? MIRA : Promise.reject(new Error(""))));
+    const { container } = mount(
+      <PasswordlessSignIn
+        providers={[{ id: "sso", name: "SSO" }]}
+        onPasskey={() => Promise.reject(new Error(""))}
+        onEmailSubmit={() => send.promise}
+        onCodeSubmit={onCodeSubmit}
+        onSignOut={() => {}}
+        labels={labels}
+      />,
+    );
+    expect(shows("Wir senden Ihnen einen 6-stelligen Code.")).toBe(true);
+    const email = screen.getByLabelText("E-Mail");
+    expect(email.getAttribute("placeholder")).toBe("name@beispiel.de");
+    expect(shows("oder")).toBe(true);
+    expect(within(screen.getByRole("list", { name: "Einmalanmeldung" })).getByRole("button", { name: "Weiter mit SSO" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Mit Passkey anmelden" }));
+    expect(shows("Warte auf Passkey")).toBe(true);
+    await settle();
+    expect(shows("Passkey abgebrochen")).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Weiter" }));
+    expect(shows("Geben Sie Ihre E-Mail ein.")).toBe(true);
+    fireEvent.change(email, { target: { value: "mira@" } });
+    expect(shows("Geben Sie eine ganze Adresse ein.")).toBe(true);
+    fireEvent.change(email, { target: { value: "mira@gmial.com" } });
+    fireEvent.blur(email);
+    expect(screen.getByRole("button", { name: "mira@gmail.com verwenden" }).parentElement?.textContent).toBe("Meinten Sie mira@gmail.com?");
+    fireEvent.click(screen.getByRole("button", { name: "mira@gmail.com verwenden" }));
+    expect(shows("E-Mail geändert zu mira@gmail.com")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Weiter" }));
+    expect(shows("Code wird gesendet")).toBe(true);
+    await act(async () => {
+      send.resolve();
+      await send.promise;
+    });
+    await settle();
+
+    expect(shows("Code gesendet an mira@gmail.com")).toBe(true);
+    expect(screen.getByRole("heading", { name: "Prüfen Sie Ihre E-Mail" })).toBeTruthy();
+    expect(shows("Geben Sie den 6-stelligen Code ein.")).toBe(true);
+    expect(screen.getByRole("button", { name: "E-Mail ändern" }).textContent).toBe("Ändern");
+    expect(screen.getByRole("group", { name: "Bestätigungscode" })).toBeTruthy();
+    const resend = screen.getByRole("button", { name: "Code erneut senden, möglich in 30 Sekunden" });
+    expect(resend.textContent).toMatch(/^Erneut senden in/);
+    fireEvent.click(screen.getByRole("button", { name: "Bestätigen" }));
+    expect(shows("Geben Sie alle 6 Ziffern ein.")).toBe(true);
+    fireEvent.change(screen.getByLabelText("Ziffer 1 von 6"), { target: { value: "111111" } });
+    await settle();
+    expect(shows("Der Code passt nicht.")).toBe(true);
+    expect(shows("Code passt nicht")).toBe(true);
+    expect(await violations(container)).toEqual([]);
+
+    fireEvent.change(screen.getByLabelText("Ziffer 1 von 6"), { target: { value: "123456" } });
+    await settle();
+    expect(screen.getByRole("heading", { name: "Willkommen zurück, Mira" })).toBeTruthy();
+    expect(shows("Angemeldet mit einem E-Mail-Code")).toBe(true);
+    const rows = within(container.querySelector("dl")!);
+    expect(rows.getByText("Angemeldet mit")).toBeTruthy();
+    expect(rows.getByText("E-Mail-Code")).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Abmelden" }));
+    await settle();
+    expect(shows("Abgemeldet")).toBe(true);
+  });
+
+  it("Sign up: fields, every message, providers and the welcome step", async () => {
+    const labels: SignUpLabels = {
+      name: "Vollständiger Name",
+      namePlaceholder: "Erika Muster",
+      email: "Arbeits-E-Mail",
+      emailPlaceholder: "name@beispiel.de",
+      password: "Passwort",
+      passwordPlaceholder: "Passwort wählen",
+      confirmPassword: "Passwort bestätigen",
+      confirmPasswordPlaceholder: "Noch einmal eingeben",
+      nameRequired: "Geben Sie Ihren Namen ein.",
+      nameTooShort: "Geben Sie den vollen Namen ein.",
+      emailRequired: "Geben Sie Ihre E-Mail ein.",
+      emailInvalid: "Geben Sie eine ganze Adresse ein.",
+      passwordRequired: "Wählen Sie ein Passwort.",
+      passwordNeeds: (rule) => `Dem Passwort fehlt: ${rule}.`,
+      confirmRequired: "Bestätigen Sie das Passwort.",
+      passwordsDiffer: "Die Passwörter weichen ab.",
+      termsRequired: "Stimmen Sie den Bedingungen zu.",
+      submitFailed: "Konto nicht angelegt. Erneut versuchen.",
+      providerList: "Registrieren mit",
+      signUpWith: "Registrieren mit {provider}",
+      or: "oder",
+      opening: "{provider} wird geöffnet",
+      providerFailed: "{provider} nicht abgeschlossen",
+      creating: "Konto wird angelegt",
+      notCreated: "Konto nicht angelegt",
+      created: "Konto angelegt mit {method}",
+      yourEmail: "Ihrer E-Mail",
+      welcome: (firstName) => `Willkommen, ${firstName || "du"}`,
+      ready: "Ihr Konto ist bereit.",
+      confirmationSent: "Wir haben eine Bestätigung an {email} gesendet.",
+      signedUpWith: "Registriert mit",
+      emailMethod: "E-Mail",
+      productUpdates: "Neuigkeiten",
+      on: "An",
+      off: "Aus",
+      passwordInput: { show: "Passwort zeigen" },
+    };
+    const request = deferred();
+    const onSubmit = vi.fn().mockRejectedValueOnce(new Error("")).mockReturnValue(request.promise);
+    const { container } = mount(
+      <SignUp
+        providers={[{ id: "sso", name: "SSO" }]}
+        onProviderSelect={() => Promise.reject(new Error(""))}
+        confirmPassword
+        termsLabel="Ich stimme zu"
+        updatesLabel="Neuigkeiten per E-Mail"
+        submitLabel="Konto anlegen"
+        onSubmit={onSubmit}
+        labels={labels}
+      />,
+    );
+    const list = screen.getByRole("list", { name: "Registrieren mit" });
+    fireEvent.click(within(list).getByRole("button", { name: "Registrieren mit SSO" }));
+    expect(shows("SSO wird geöffnet")).toBe(true);
+    await settle();
+    expect(shows("SSO nicht abgeschlossen")).toBe(true);
+    expect(shows("oder")).toBe(true);
+    expect(screen.getByLabelText("Vollständiger Name").getAttribute("placeholder")).toBe("Erika Muster");
+    expect(screen.getByLabelText("Arbeits-E-Mail").getAttribute("placeholder")).toBe("name@beispiel.de");
+    expect(screen.getByLabelText("Passwort").getAttribute("placeholder")).toBe("Passwort wählen");
+    expect(screen.getByLabelText("Passwort bestätigen").getAttribute("placeholder")).toBe("Noch einmal eingeben");
+    expect(screen.getAllByRole("button", { name: "Passwort zeigen" })).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "Konto anlegen" }));
+    for (const message of ["Geben Sie Ihren Namen ein.", "Geben Sie Ihre E-Mail ein.", "Wählen Sie ein Passwort.", "Bestätigen Sie das Passwort.", "Stimmen Sie den Bedingungen zu."])
+      expect(shows(message)).toBe(true);
+    fireEvent.change(screen.getByLabelText("Vollständiger Name"), { target: { value: "M" } });
+    fireEvent.change(screen.getByLabelText("Arbeits-E-Mail"), { target: { value: "mira@" } });
+    fireEvent.change(screen.getByLabelText("Passwort"), { target: { value: "harbor" } });
+    fireEvent.change(screen.getByLabelText("Passwort bestätigen"), { target: { value: "harbour" } });
+    expect(shows("Geben Sie den vollen Namen ein.")).toBe(true);
+    expect(shows("Geben Sie eine ganze Adresse ein.")).toBe(true);
+    expect(shows("Dem Passwort fehlt: At least 8 characters.")).toBe(true);
+    expect(shows("Die Passwörter weichen ab.")).toBe(true);
+
+    fireEvent.change(screen.getByLabelText("Vollständiger Name"), { target: { value: "Mira Chen" } });
+    fireEvent.change(screen.getByLabelText("Arbeits-E-Mail"), { target: { value: "mira.chen@harbor.dev" } });
+    fireEvent.change(screen.getByLabelText("Passwort"), { target: { value: "harbor-2026" } });
+    fireEvent.change(screen.getByLabelText("Passwort bestätigen"), { target: { value: "harbor-2026" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Ich stimme zu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Konto anlegen" }));
+    expect(shows("Konto wird angelegt")).toBe(true);
+    await settle();
+    expect(screen.getByRole("alert").textContent).toContain("Konto nicht angelegt. Erneut versuchen.");
+    expect(shows("Konto nicht angelegt")).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Konto anlegen" }));
+    await act(async () => {
+      request.resolve();
+      await request.promise;
+    });
+    await settle();
+    expect(screen.getByRole("heading", { name: "Willkommen, Mira" })).toBeTruthy();
+    expect(shows("Konto angelegt mit Ihrer E-Mail")).toBe(true);
+    expect(container.textContent).toContain("Ihr Konto ist bereit. Wir haben eine Bestätigung an mira.chen@harbor.dev gesendet.");
+    const rows = within(container.querySelector("dl")!);
+    for (const word of ["Registriert mit", "E-Mail", "Neuigkeiten", "Aus"]) expect(rows.getByText(word)).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+  });
+});
 
 /* Empty scenes ----------------------------------------------------------------------------------- */
 

@@ -25,7 +25,7 @@ import {
   type DataGridColumn,
   type SidebarProviderProps,
 } from "@kiln/ui/porcelain";
-import { DualSidebar, TaskTable, type DualSidebarRailItem, type TaskTablePerson, type TaskTableProject } from "@kiln/ui/porcelain/blocks";
+import { DualSidebar, TaskTable, type DualSidebarLabels, type DualSidebarRailItem, type TaskTablePerson, type TaskTableProject } from "@kiln/ui/porcelain/blocks";
 import { violations } from "./axe";
 
 function mount(ui: ReactNode) {
@@ -655,6 +655,28 @@ describe("Dual sidebar", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Add to Collections" }));
     expect(onSectionAdd).toHaveBeenCalledWith("collections");
+  });
+
+  it("takes every word through labels", async () => {
+    const labels: DualSidebarLabels = {
+      navigation: "Navigation: {title}",
+      hidePanel: "Bereich ausblenden",
+      showPanel: "Bereich einblenden",
+      resizePanel: "Bereichsbreite ändern",
+      moreSelected: "{more}, gewählt: {page}",
+      addTo: "Zu {section} hinzufügen",
+      unread: "{label}, ungelesen",
+    };
+    const { container } = mount(resourceSidebar({ resizable: true, moreLabel: "Mehr", onSectionAdd: () => {}, defaultActive: "archive", labels }));
+    expect(screen.getByRole("complementary", { name: "Navigation: Library" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Inbox, ungelesen" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Mehr, gewählt: Archive" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Zu Collections hinzufügen" })).toBeTruthy();
+    expect(screen.getByRole("separator", { name: "Bereichsbreite ändern" })).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Bereich ausblenden" }));
+    await settle();
+    expect(screen.getByRole("button", { name: "Bereich einblenden" })).toBeTruthy();
   });
 
   it("resizes from its edge with the arrow keys, controlled", () => {

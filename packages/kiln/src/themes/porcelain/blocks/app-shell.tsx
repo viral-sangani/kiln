@@ -12,8 +12,8 @@ import { Menu, X } from "lucide-react";
 import { ESCAPE_LAYER } from "../../../core/layer.js";
 import { IconButton } from "../components/actions/icon-button.js";
 import { Avatar } from "../components/data-display/avatar.js";
-import { Breadcrumbs, type BreadcrumbItem } from "../components/navigation/breadcrumbs.js";
-import { SearchInput } from "../components/text-entry/search-input.js";
+import { Breadcrumbs, type BreadcrumbItem, type BreadcrumbsLabels } from "../components/navigation/breadcrumbs.js";
+import { SearchInput, type SearchInputLabels } from "../components/text-entry/search-input.js";
 
 export interface AppShellNavItem {
   id: string;
@@ -47,6 +47,28 @@ export interface AppShellSearch {
   shortcut?: string | false;
 }
 
+/** Every word App shell writes itself, for translation. */
+export interface AppShellLabels {
+  /** The narrow layout's button that opens the sidebar: "Open menu". */
+  openMenu: string;
+  /** The button that closes it: "Close menu". */
+  closeMenu: string;
+  /** The search field's placeholder when `search.placeholder` is not set: "Search". */
+  search: string;
+  /** The search field's own words: its clear button and what it announces. */
+  searchInput: Partial<SearchInputLabels>;
+  /** The breadcrumbs' own words: the “…” button's name. */
+  breadcrumbs: Partial<BreadcrumbsLabels>;
+}
+
+const DEFAULT_LABELS: AppShellLabels = {
+  openMenu: "Open menu",
+  closeMenu: "Close menu",
+  search: "Search",
+  searchInput: {},
+  breadcrumbs: {},
+};
+
 export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
   /** The product mark and name at the top of the sidebar. */
   brand?: ReactNode;
@@ -67,6 +89,8 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
   navLabel?: string;
   /** Renders the content area as a plain div instead of <main>, for a preview inside another page. */
   embedded?: boolean;
+  /** The words it writes itself, e.g. `{ openMenu: "Menü öffnen", closeMenu: "Menü schließen" }`. See `AppShellLabels`. */
+  labels?: Partial<AppShellLabels>;
   children?: ReactNode;
 }
 
@@ -85,10 +109,12 @@ export function AppShell({
   actions,
   navLabel = "Main",
   embedded = false,
+  labels,
   children,
   className = "",
   ...rest
 }: AppShellProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const [open, setOpen] = useState(false);
   const sidebarId = useId();
   const menuRef = useRef<HTMLButtonElement>(null);
@@ -125,17 +151,17 @@ export function AppShell({
       <div
         id={sidebarId}
         {...(open && { [ESCAPE_LAYER]: "" })}
-        className={`${open ? "flex" : "hidden"} absolute inset-y-0 left-0 z-20 w-64 max-w-[85%] flex-col gap-3 bg-float p-3 shadow-floating @3xl/shell:static @3xl/shell:z-auto @3xl/shell:flex @3xl/shell:w-60 @3xl/shell:max-w-none @3xl/shell:bg-transparent @3xl/shell:shadow-none`}
+        className={`${open ? "flex" : "hidden"} absolute inset-y-0 start-0 z-20 w-64 max-w-[85%] flex-col gap-3 bg-float p-3 shadow-floating @3xl/shell:static @3xl/shell:z-auto @3xl/shell:flex @3xl/shell:w-60 @3xl/shell:max-w-none @3xl/shell:bg-transparent @3xl/shell:shadow-none`}
       >
         <div className="flex h-9 shrink-0 items-center justify-between gap-2 px-1">
           <div className="flex min-w-0 items-center gap-2 text-body font-semibold">{brand}</div>
-          <IconButton ref={closeRef} aria-label="Close menu" variant="ghost" size="sm" className="@3xl/shell:hidden" onClick={() => close(true)}>
+          <IconButton ref={closeRef} aria-label={t.closeMenu} variant="ghost" size="sm" className="@3xl/shell:hidden" onClick={() => close(true)}>
             <X strokeWidth={1.5} />
           </IconButton>
         </div>
 
         {search && (
-          <SearchInput size="sm" placeholder={search.placeholder ?? "Search"} onSearch={search.onSearch} shortcut={search.shortcut ?? false} />
+          <SearchInput size="sm" placeholder={search.placeholder ?? t.search} onSearch={search.onSearch} shortcut={search.shortcut ?? false} labels={t.searchInput} />
         )}
 
         <nav aria-label={navLabel} className="-mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1 pb-1">
@@ -168,7 +194,7 @@ export function AppShell({
         <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line-faint px-3 @3xl/shell:px-5">
           <IconButton
             ref={menuRef}
-            aria-label="Open menu"
+            aria-label={t.openMenu}
             aria-expanded={open}
             aria-controls={sidebarId}
             variant="ghost"
@@ -178,7 +204,7 @@ export function AppShell({
           >
             <Menu strokeWidth={1.5} />
           </IconButton>
-          <div className="min-w-0 flex-1">{breadcrumbs && breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} size="sm" />}</div>
+          <div className="min-w-0 flex-1">{breadcrumbs && breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} size="sm" labels={t.breadcrumbs} />}</div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </header>
         <Content className="min-h-0 flex-1 overflow-y-auto p-4 @3xl/shell:p-6">{children}</Content>

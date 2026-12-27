@@ -13,6 +13,7 @@ import {
   SiteFooter,
   SiteHeader,
   type ContactSectionChannel,
+  type ContactSectionLabels,
   type SiteFooterColumn,
   type SiteHeaderItem,
 } from "@kiln/ui/porcelain/blocks";
@@ -546,6 +547,88 @@ describe("Contact section", () => {
     expect(tokyo!.textContent).toContain("Closed now");
     expect(screen.getByRole("button", { name: "Copy the Tokyo address" })).toBeTruthy();
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("takes every word through labels: the form, its messages, the thanks and the offices", async () => {
+    const labels: ContactSectionLabels = {
+      form: "Kontaktformular",
+      name: "Ihr Name",
+      email: "Ihre E-Mail",
+      topic: "Thema",
+      message: "Nachricht",
+      send: "Nachricht senden",
+      nameRequired: "Geben Sie Ihren Namen ein",
+      emailRequired: "Geben Sie Ihre E-Mail ein",
+      emailInvalid: "Eine Adresse wie name@beispiel.de",
+      messageRequired: "Wie können wir helfen?",
+      messageTooShort: "Etwas mehr bitte, mindestens {count} Zeichen",
+      sendFailed: "Nicht gesendet. Prüfen Sie die Verbindung.",
+      thanks: "Danke, {name}",
+      onItsWay: "Unterwegs. Wir antworten an {email}.",
+      sendAnother: "Noch eine Nachricht",
+      copyDetail: "{label} kopieren",
+      localTime: "Ortszeit",
+      checkingHours: "Öffnungszeiten werden geprüft",
+      openUntil: (time) => `Geöffnet bis ${time}`,
+      closedNow: "Jetzt geschlossen",
+      copyAddress: "Adresse kopieren",
+      copyOfficeAddress: "Adresse in {city} kopieren",
+      copyButton: { copy: "Kopieren" },
+      textarea: { used: "Zeichen belegt" },
+    };
+    const onSubmit = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue(undefined);
+    const { container, unmount } = mount(
+      <ContactSection title="Schreiben Sie uns" topics={["Vertrieb", "Hilfe"]} details={[{ label: "hallo@fieldnote.example", copyValue: "hallo@fieldnote.example" }]} onSubmit={onSubmit} labels={labels} />,
+    );
+    expect(screen.getByRole("form", { name: "Kontaktformular" })).toBeTruthy();
+    expect(screen.getByRole("radiogroup", { name: "Thema" })).toBeTruthy();
+    expect(shows("Thema")).toBe(true);
+    expect(screen.getByRole("button", { name: "hallo@fieldnote.example kopieren" })).toBeTruthy();
+    expect(container.textContent).toContain("Zeichen belegt");
+    await click(screen.getByRole("button", { name: "Nachricht senden" }));
+    for (const message of ["Geben Sie Ihren Namen ein", "Geben Sie Ihre E-Mail ein", "Wie können wir helfen?"]) expect(shows(message)).toBe(true);
+    await act(async () => {
+      fireEvent.change(screen.getByRole("textbox", { name: "Ihr Name" }), { target: { value: "Ada Park" } });
+      fireEvent.change(screen.getByRole("textbox", { name: "Ihre E-Mail" }), { target: { value: "ada@" } });
+      fireEvent.change(screen.getByRole("textbox", { name: "Nachricht" }), { target: { value: "Zu kurz" } });
+    });
+    expect(shows("Eine Adresse wie name@beispiel.de")).toBe(true);
+    expect(shows("Etwas mehr bitte, mindestens 20 Zeichen")).toBe(true);
+    await act(async () => {
+      fireEvent.change(screen.getByRole("textbox", { name: "Ihre E-Mail" }), { target: { value: "ada@example.com" } });
+      fireEvent.change(screen.getByRole("textbox", { name: "Nachricht" }), { target: { value: "Der Kalender synchronisiert seit Freitag nicht." } });
+    });
+    await click(screen.getByRole("button", { name: "Nachricht senden" }));
+    await settle();
+    expect(screen.getByRole("alert").textContent).toBe("Nicht gesendet. Prüfen Sie die Verbindung.");
+    await click(screen.getByRole("button", { name: "Nachricht senden" }));
+    await settle();
+    expect(screen.getByRole("heading", { name: "Danke, Ada" })).toBeTruthy();
+    expect(screen.getByText("Unterwegs. Wir antworten an ada@example.com.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Noch eine Nachricht" })).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+    unmount();
+
+    const offices = mount(
+      <ContactSection
+        variant="offices"
+        title="Besuchen Sie uns"
+        locale="de-DE"
+        now={new Date("2026-12-14T17:30:00Z")}
+        offices={[
+          { city: "Portland", timeZone: "America/Los_Angeles", address: ["410 Alder Street"] },
+          { city: "Tokio", timeZone: "Asia/Tokyo", address: ["1-2-3 Jingumae"] },
+        ]}
+        labels={labels}
+      />,
+    );
+    await settle();
+    const [portland, tokyo] = screen.getAllByRole("listitem");
+    expect(portland!.textContent).toContain("Ortszeit");
+    expect(portland!.textContent).toContain("Geöffnet bis 18 Uhr");
+    expect(tokyo!.textContent).toContain("Jetzt geschlossen");
+    expect(within(tokyo!).getByRole("button", { name: "Adresse in Tokio kopieren" }).textContent).toContain("Adresse kopieren");
+    expect(await violations(offices.container)).toEqual([]);
   });
 });
 
