@@ -33,7 +33,7 @@ import { AnimatePresence, animate, motion, useMotionValue, usePresence, useTrans
 import { X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
-import { useModal, useModalState, useScrollEdges, type ModalTrigger } from "../../../../core/modal.js";
+import { useCloseRequest, useModal, useModalState, useScrollEdges, type ModalTrigger } from "../../../../core/modal.js";
 import { IconButton } from "../actions/icon-button.js";
 
 export interface BottomSheetApi {
@@ -399,6 +399,9 @@ function SheetFrame({
     [y],
   );
 
+  // A parent that keeps `open` true after a fling gets the sheet back at its snap point.
+  const asked = useCloseRequest(isPresent, () => go(detentRef.current));
+
   const endDrag = useCallback(
     (time: number) => {
       const state = drag.current;
@@ -423,11 +426,12 @@ function SheetFrame({
       if (target === "closed") {
         if (!reduced) go("closed", velocity);
         close();
+        asked();
         return;
       }
       settleAt(target, velocity);
     },
-    [close, go, offset, reduced, settleAt, stops, topStop, y],
+    [asked, close, go, offset, reduced, settleAt, stops, topStop, y],
   );
 
   // Touch drags on the content move the sheet until it is fully open; once open, the content scrolls and a pull down

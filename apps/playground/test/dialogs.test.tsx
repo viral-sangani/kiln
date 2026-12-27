@@ -357,6 +357,41 @@ describe("Drawer", () => {
     await click(screen.getByRole("button", { name: "Apply" }));
     await gone("dialog", "Filters");
   });
+
+  it("springs back when a drag asks to close and the parent keeps it open", async () => {
+    function Kept() {
+      const [asks, setAsks] = useState(0);
+      return (
+        <>
+          <output>{asks}</output>
+          <Drawer open onOpenChange={() => setAsks((n) => n + 1)} side="right" title="Box 14">
+            <p>Glass plates, 1908 to 1915.</p>
+          </Drawer>
+        </>
+      );
+    }
+    render(<Kept />); // with motion: the drag is a Motion pan
+    await act(() => new Promise<void>((r) => setTimeout(r, 500)));
+    const header = screen.getByRole("heading", { name: "Box 14" }).parentElement!;
+    const pointer = (type: string, x: number, target: EventTarget) =>
+      fireEvent(target, new PointerEvent(type, { bubbles: true, clientX: x, clientY: 10, pointerId: 1, isPrimary: true, button: 0, buttons: type === "pointerup" ? 0 : 1, pointerType: "mouse" }));
+    await act(async () => {
+      pointer("pointerdown", 100, header);
+    });
+    for (let i = 1; i <= 10; i++) {
+      await act(async () => {
+        pointer("pointermove", 100 + i * 40, window);
+        await new Promise((r) => setTimeout(r, 16));
+      });
+    }
+    await act(async () => {
+      pointer("pointerup", 500, window);
+    });
+    await waitFor(() => expect(document.querySelector("output")?.textContent).toBe("1"), { timeout: 5000 });
+    // Without the spring back it would stay 400 px out, gone, over a page that is still inert.
+    await waitFor(() => expect(header.parentElement!.style.transform).toMatch(/^(none|translateX\(0px\))$/), { timeout: 3000 });
+    expect(screen.getByRole("dialog", { name: "Box 14" })).toBeTruthy();
+  });
 });
 
 describe("Bottom sheet", () => {

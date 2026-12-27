@@ -5,5 +5,6 @@
 
 ## Fixed
 
+- Drawer and BottomSheet: a drag that asks to close springs back when the parent keeps `open` true, instead of leaving the panel gone over a page that stays blocked.
 - Popover: a date picker, time picker, multi-select, select, menu or dialog opened inside it no longer closes it. Escape closes the innermost layer first.
 - Drawer: the panel no longer sits about 44 px off its edge once focus moves into it.

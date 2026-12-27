@@ -15,7 +15,7 @@ import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, type Pa
 import { X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
-import { useModal, useModalState, useScrollEdges, type ModalTrigger } from "../../../../core/modal.js";
+import { useCloseRequest, useModal, useModalState, useScrollEdges, type ModalTrigger } from "../../../../core/modal.js";
 import { IconButton } from "../actions/icon-button.js";
 
 export type DrawerSide = "right" | "left" | "top" | "bottom";
@@ -204,6 +204,11 @@ function DrawerFrame({
   const pan = useRef<number | null>(null);
   const draggable = !reduce && dismissOnDrag !== false;
   const panelSize = () => (axis === "x" ? panel.current?.offsetWidth : panel.current?.offsetHeight) || 480;
+  // A parent that keeps `open` true after a fling gets the panel back where it was.
+  const asked = useCloseRequest(present, () => {
+    setFlung(false);
+    animate(offset, 0, springs.snap);
+  });
 
   // The header is the grab handle. It follows the pointer toward the edge and rubber-bands the other way.
   const panStart = (e: PointerEvent) => {
@@ -227,6 +232,7 @@ function DrawerFrame({
     if (toward > panelSize() / 3 || (toward > 0 && info.velocity[axis] * sign > 500)) {
       setFlung(true);
       close();
+      asked();
     } else animate(offset, 0, springs.snap);
   };
 
