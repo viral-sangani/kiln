@@ -345,30 +345,27 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 
 Charts for dashboards and reports: lines, bars, sparklines, donuts, gauges, funnels, heatmaps, treemaps, streamgraphs and more.
 
-- [Compare bars](compare-bars.md) (CompareBars): Daily bars for one period at a time, with last week's figures drawn as dashed outlines to beat.
-- [Grouped bar](grouped-bar.md) (GroupedBar): Side-by-side bars for a few series across categories, with a tooltip per group.
-- [Donut chart](donut-chart.md) (DonutChart): Shares of a whole as a ring; point at or pin a slice to read it in the centre.
+- [Compare bars](compare-bars.md) (CompareBars): Daily bars for one period at a time, with the period before drawn as dashed outlines to compare against.
 - [Ring stats](ring-stats.md) (RingStats): Progress towards two or three goals as nested rings, with a check once a goal is met.
 - [Streamgraph](streamgraph.md) (Streamgraph): Stacked areas flowing around a centre line, showing how the mix of several parts changes over time.
 - [Brush chart](brush-chart.md) (BrushChart): A detail line chart over an overview of the whole series, with a window you drag or resize to zoom.
 - [Ridgeline](ridgeline.md) (Ridgeline): Overlapping distribution curves, one per category, to compare the shape of many groups at a glance.
 - [Waffle chart](waffle-chart.md) (WaffleChart): A 10 × 10 grid of cells where each part of a whole fills its share, one cell per percent.
 - [Slope chart](slope-chart.md) (SlopeChart): Before and after values for several items joined by lines, showing who rose, who fell and how ranks changed.
-- [Funnel chart](funnel-chart.md) (FunnelChart): Conversion stages narrowing from first visit to purchase, with each stage's count and the rate between stages.
+- [Funnel chart](funnel-chart.md) (FunnelChart): Stages that narrow from the first to the last, with each stage's count and the share that carries on to the next.
 - [Line chart](line-chart.md) (LineChart): One or more series over time, with a crosshair and tooltip, gaps for missing values and reference lines.
-- [Bar chart](bar-chart.md) (BarChart): Bars for one or more series, side by side or stacked, vertical or horizontal, with negative values below zero.
+- [Bar chart](bar-chart.md) (BarChart): Bars for one or more series, side by side or stacked, vertical or horizontal, for comparing amounts across categories.
 - [Sparkline chart](sparkline.md) (SparklineChart): A tiny inline trend as a line, an area or bars, with a dot on the latest point and a text alternative.
 - [Gauge](gauge.md) (Gauge): A reading on a half or three-quarter arc, with status bands, a target tick and a label.
-- [Activity heatmap](activity-heatmap.md) (ActivityHeatmap): A year of daily counts as a calendar grid, with month and weekday labels, a tooltip and a legend.
 - [Treemap](treemap.md) (Treemap): Nested values as tiles sized by their share, with detail on hover and focus and zooming into a branch.
-- [Sankey chart](sankey-chart.md) (SankeyChart): Weighted flows between stages, such as signups from each source through trial to paid, with each node's in and out.
+- [Sankey chart](sankey-chart.md) (SankeyChart): Weighted flows from sources through stages to outcomes, such as rain through soil and river to the sea, with each node's in and out.
 - [Bump chart](bump-chart.md) (BumpChart): How items rank against each other over time, one line per item, with rank changes and a pinnable highlight.
 - [Composition chart](composition-chart.md) (CompositionChart): Each part's share of a whole over time, as 100% stacked bars or areas, with a crosshair and a share legend.
 - [Status bar](status-bar.md) (StatusBar, STATUS_BAR_STATUSES): One bar per day coloured by status, like an uptime history on a status page, with a legend and incident notes.
 - [Pixel chart](pixel-chart.md) (PixelChart): Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
-- [Contribution chart](contribution-chart.md) (ContributionChart): A year of daily counts as a calendar grid that turns into 3D towers, with totals, the busiest day and streaks.
-- [Link graph](link-graph.md) (LinkGraph): A network of pages or sites around a few hubs, with zoom, a 3D orbit view, search, type filters and a selection card.
-- [Pie chart](pie-chart.md) (PieChart): A filled pie with rounded slices in shades of one colour, labels inside the slices and a legend that pins one.
+- [Contribution chart](contribution-chart.md) (ContributionChart): A year of daily counts as a calendar grid, or 3D towers, with active days, the busiest day and streaks.
+- [Link graph](link-graph.md) (LinkGraph): A network of nodes around a few hubs, such as stations on a rail map, with zoom, a 3D view, search, filters and a selection card.
+- [Pie chart](pie-chart.md) (PieChart): Shares of a whole as a pie, or a donut with the total in the middle, with a legend that lifts and pins a slice.
 - [Hour heatmap](hour-heatmap.md) (HourHeatmap): Counts per hour of each day as a grid, by day, week, month or year, with a forecast for hours still to come and a table view.
 
 ### AI chat

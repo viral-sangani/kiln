@@ -17,7 +17,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { useFlowWidth } from "../../../../core/charts-flow.js";
+import { chartText, useFlowWidth, useClearOnTapAway } from "../../../../core/charts-flow.js";
 
 /** The colour a status takes: Kiln's status tones, the accent, or a neutral grey for no data. */
 export type StatusBarTone = "positive" | "caution" | "critical" | "accent" | "neutral";
@@ -41,6 +41,28 @@ export interface StatusBarDatum {
   /** An extra line under the status, e.g. "Elevated error rates in eu-west for 18 minutes". */
   description?: string;
 }
+
+/** Every word Status bar writes or reads out. `{name}`, `{from}` and the rest are filled in. */
+export const statusBarLabels = {
+  /** The bar's name when it has no `title` or `label`. */
+  chart: "Status history",
+  /** Shown in place of the bar when there is no data. */
+  empty: "No status data yet",
+  /** Opens the summary read by screen readers. */
+  range: "{name}, {from} to {to}:",
+  /** Ends the summary. */
+  latest: "Latest: {status}.",
+  /** Names the bar, which screen readers announce as a slider. */
+  points: "{name}, period by period",
+  /** Read once the bar has focus. */
+  hint: "Use the arrow keys to read each period.",
+  /** Heads the data table's columns. */
+  period: "Period",
+  status: "Status",
+  details: "Details",
+};
+
+export type StatusBarLabels = typeof statusBarLabels;
 
 export interface StatusBarProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** One entry per period, oldest first. The bar never fills in or merges periods. */
@@ -67,8 +89,10 @@ export interface StatusBarProps extends Omit<ComponentProps<"div">, "children" |
   title?: string;
   /** Line under the title, e.g. "99.92% uptime · Last 90 days". */
   description?: string;
-  /** Shown in place of the bar when there is no data (default "No status data yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the bar writes, e.g. `{ empty: "No gauge readings yet" }`. The statuses' own names come from `statuses`. */
+  labels?: Partial<StatusBarLabels>;
+  /** Locale for the counts, e.g. "ar-EG" (default "en-US"). The bar keeps time running left to right on a right-to-left page. */
+  locale?: string;
 }
 
 /** The statuses a status bar uses unless you pass your own. */
@@ -106,14 +130,17 @@ export function StatusBar({
   label,
   title,
   description,
-  emptyLabel = "No status data yet",
+  labels,
+  locale = "en-US",
   className = "",
   ...rest
 }: StatusBarProps) {
   const uid = useId();
   const reduce = useReduceMotion();
   const [boxRef, width] = useFlowWidth(480);
-  const name = label ?? title ?? "Status history";
+  const text = { ...statusBarLabels, ...labels };
+  const num = (v: number) => v.toLocaleString(locale);
+  const name = label ?? title ?? text.chart;
   const n = data.length;
   const last = n - 1;
   const empty = n === 0;
@@ -123,16 +150,17 @@ export function StatusBar({
   const colorOf = (s: StatusBarStatus) => s.color ?? TONES[s.tone ?? "neutral"];
 
   const [raw, setActive] = useControllableState<number | null>(activeProp, defaultActive, onActiveChange);
+  useClearOnTapAway(boxRef, raw !== null, () => setActive(null));
   const active = raw !== null && raw >= 0 && raw < n ? raw : null;
 
   const reading = (i: number) => [rows[i].d.label, rows[i].status.label, rows[i].d.description].filter(Boolean).join(". ");
   const tally = statuses.map((s) => ({ s, count: rows.filter((r) => r.status.id === s.id).length }));
   const summary = empty
-    ? `${name}. ${emptyLabel}.`
-    : `${name}, ${rows[0].d.label} to ${rows[last].d.label}: ${tally
+    ? `${name}. ${text.empty}.`
+    : `${chartText(text.range, { name, from: rows[0].d.label, to: rows[last].d.label })} ${tally
         .filter((t) => t.count)
-        .map((t) => `${t.s.label} ${t.count}`)
-        .join(", ")}. Latest: ${rows[last].status.label}.`;
+        .map((t) => `${t.s.label} ${num(t.count)}`)
+        .join(", ")}. ${chartText(text.latest, { status: rows[last].status.label })}`;
 
   const indexAt = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -179,11 +207,11 @@ export function StatusBar({
       <div ref={boxRef} className="relative min-w-0 [contain:inline-size]">
         {empty ? (
           <p role="img" aria-label={summary} className="py-2 text-label leading-5 text-ink-muted">
-            <span aria-hidden>{emptyLabel}</span>
+            <span aria-hidden>{text.empty}</span>
           </p>
         ) : (
           <>
-            <div role="img" aria-label={summary} className="flex items-stretch" style={{ height, gap }}>
+            <div role="img" aria-label={summary} dir="ltr" className="flex items-stretch" style={{ height, gap }}>
               {rows.map((r, i) => (
                 <motion.span
                   key={i}
@@ -214,7 +242,7 @@ export function StatusBar({
             <div
               role="slider"
               tabIndex={0}
-              aria-label={`${name}, period by period`}
+              aria-label={chartText(text.points, { name })}
               aria-orientation="horizontal"
               aria-valuemin={1}
               aria-valuemax={n}
@@ -226,6 +254,7 @@ export function StatusBar({
                 if (e.pointerType === "mouse" || e.buttons) setActive(indexAt(e));
               }}
               onPointerLeave={(e) => {
+                if (e.pointerType !== "mouse") return;
                 if (e.currentTarget !== document.activeElement || !e.currentTarget.matches(":focus-visible")) setActive(null);
               }}
               onKeyDown={onKeyDown}
@@ -237,12 +266,12 @@ export function StatusBar({
               style={{ height: height + 8 }}
             />
             <span id={`${uid}-hint`} className="sr-only">
-              Use the arrow keys to read each period.
+              {text.hint}
             </span>
             {endLabels && (
-              <div aria-hidden className="mt-1.5 flex justify-between gap-4 text-caption leading-4 text-ink-muted">
+              <div aria-hidden dir="ltr" className="mt-1.5 flex justify-between gap-4 text-caption leading-4 text-ink-muted">
                 <span className="truncate">{rows[0].d.label}</span>
-                <span className="truncate">{rows[last].d.label}</span>
+                {last > 0 && <span className="truncate">{rows[last].d.label}</span>}
               </div>
             )}
             <AnimatePresence>
@@ -277,7 +306,7 @@ export function StatusBar({
             <li key={s.id} className="flex items-center gap-1.5">
               <span aria-hidden className="h-3 w-1.5 rounded-full" style={{ background: colorOf(s) }} />
               <span>{s.label}</span>
-              {counts && <span className="tabular-nums">({count})</span>}
+              {counts && <span className="tabular-nums">({num(count)})</span>}
             </li>
           ))}
         </ul>
@@ -289,9 +318,9 @@ export function StatusBar({
             <caption>{name}</caption>
             <thead>
               <tr>
-                <th scope="col">Period</th>
-                <th scope="col">Status</th>
-                <th scope="col">Details</th>
+                <th scope="col">{text.period}</th>
+                <th scope="col">{text.status}</th>
+                <th scope="col">{text.details}</th>
               </tr>
             </thead>
             <tbody>

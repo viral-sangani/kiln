@@ -2,7 +2,7 @@
 
 Porcelain theme · Charts · component · ported from UI Stacks (MIT)
 
-Daily bars for one period at a time, with last week's figures drawn as dashed outlines to beat.
+Daily bars for one period at a time, with the period before drawn as dashed outlines to compare against.
 
 ```tsx
 import { CompareBars } from "@kiln/ui/porcelain";
@@ -17,29 +17,32 @@ Search words: bar chart, period comparison, week over week, daily bars, target o
 
 import { CompareBars } from "@kiln/ui/porcelain";
 
-// Today is Thu, Dec 10 2026: this week has four days in, last week is complete.
+// Compare bars: is this week wetter than last at Cardiff? Thursday's front has already brought more than all of last
+// week's rain by the same day. Today is Thu, Dec 10 2026, so the rest of the week is still to come.
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-export default function CompareBarsExample() {
+export default function WeeklyRain() {
   return (
     <CompareBars
-      title="Card spending"
-      labels={WEEKDAYS}
+      title="Rain in Cardiff"
+      categories={WEEKDAYS}
       compare
-      describe={({ count, length, complete }) => (complete ? `spent · ${length} days` : `spent so far · ${count} of ${length} days`)}
+      format={(v) => `${v.toFixed(1)} mm`}
+      describe={({ count, length, complete }) => (complete ? `fell · ${length} days` : `fallen so far · ${count} of ${length} days`)}
+      labels={{ biggest: "Wettest day" }}
       periods={[
         {
           id: "this-week",
           label: "This week",
           range: "Dec 7 – 13",
-          values: [84.2, 126.75, 48.1, 212.4, null, null, null],
+          values: [2.4, 0.6, 5.8, 18.2, null, null, null],
           days: ["Mon, Dec 7", "Tue, Dec 8", "Wed, Dec 9", "Thu, Dec 10", "Fri, Dec 11", "Sat, Dec 12", "Sun, Dec 13"],
         },
         {
           id: "last-week",
           label: "Last week",
           range: "Nov 30 – Dec 6",
-          values: [92.35, 64.8, 151.2, 73.95, 188.6, 240.15, 57.3],
+          values: [0.2, 4.1, 3.6, 1.8, 9.4, 12.7, 0.8],
           days: ["Mon, Nov 30", "Tue, Dec 1", "Wed, Dec 2", "Thu, Dec 3", "Fri, Dec 4", "Sat, Dec 5", "Sun, Dec 6"],
         },
       ]}
@@ -52,34 +55,43 @@ export default function CompareBarsExample() {
 
 ### CompareBars
 
-`CompareBars(props: CompareBarsProps)`. Defaults: `format = (v) => v.toLocaleString("en-US", { style: "currency", currency: "USD" })`, `` describe = ({ count, length, complete }) => (complete ? `in total · ${length} days` : `so far · ${count} of ${length} days`) ``, `stats = true`, `statLabels = ["Biggest day", "Daily average"]`, `compare = false`, `height = 120`, `className = ""`.
+`CompareBars(props: CompareBarsProps)`. Defaults: `stats = true`, `compare = false`, `height = 120`, `locale = "en-US"`, `className = ""`.
 
 ```ts
-export interface CompareBarsProps {
+export interface CompareBarsProps extends Omit<ComponentProps<"div">, "children" | "title" | "defaultValue"> {
   /** Card title, e.g. "Spending". */
   title: string;
   /** Short axis names, one per slot, e.g. Mon … Sun. */
-  labels: string[];
+  categories: string[];
   /** Two (or more) periods to flip between. */
   periods: CompareBarsPeriod[];
   /** The period shown (controlled). */
   value?: string;
   defaultValue?: string;
   onValueChange?: (id: string) => void;
+  /** Formats the total, the bars' values and the tiles, e.g. (v) => `${v} mm`. Default: the locale's number. */
   format?: (value: number) => string;
   /** The line under the total, e.g. "spent so far · 4 of 7 days". Gets the counts and whether the period is complete. */
   describe?: (info: { count: number; length: number; complete: boolean }) => string;
   /** Biggest day and Daily average tiles next to the card (default true). */
   stats?: boolean;
-  /** Tile titles (default "Biggest day", "Daily average"). */
-  statLabels?: [string, string];
   /** Compare with the next (earlier) period in `periods`: a change line by the total over the same days, dashed outlines
    *  over every day (to-come days too), and the other period's figure at the foot of each tile. Default false. */
   compare?: boolean;
   /** Bar area height in px (default 120); 16 px of tooltip room is added above it (the tooltip may float over the header). */
   height?: number;
-  className?: string;
+  /** Replaces any of the words the card writes, e.g. `{ biggest: "Wettest day" }`. */
+  labels?: Partial<CompareBarsLabels>;
+  /** Locale for the default number format, e.g. "de-DE" (default "en-US"). The days keep running left to right on a right-to-left page. */
+  locale?: string;
 }
+```
+
+### Also exported
+
+```ts
+/** Every word Compare bars writes or reads out. `{title}`, `{count}` and the rest are filled in. */
+const compareBarsLabels // 13 keys
 ```
 
 ### Types
@@ -97,6 +109,8 @@ export interface CompareBarsPeriod {
   /** Long names per slot for the tooltip and the Biggest day tile, e.g. "Tue, Nov 3". */
   days?: string[];
 }
+
+export type CompareBarsLabels = typeof compareBarsLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/charts/compare-bars. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/compare-bars.tsx`.

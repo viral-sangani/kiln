@@ -6,9 +6,11 @@
  */
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { animate, motion, useInView } from "motion/react";
 import { Check } from "lucide-react";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { chartKey, chartText } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 
 export interface RingStat {
@@ -23,7 +25,19 @@ export interface RingStat {
   color?: string;
 }
 
-export interface RingStatsProps {
+/** Every word Ring stats writes or reads out. `{value}` and `{goal}` are filled in. */
+export const ringStatsLabels = {
+  /** Read beside a ring that reached its goal. */
+  met: "Goal met",
+  /** One ring in the summary read by screen readers. */
+  progress: "{value} of {goal}",
+  /** In the middle, and read by screen readers, when there are no rings. */
+  empty: "No data yet",
+};
+
+export type RingStatsLabels = typeof ringStatsLabels;
+
+export interface RingStatsProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** Two or three rings, outermost first. */
   rings: RingStat[];
   /** Card title, e.g. "Weekly goals". */
@@ -37,9 +51,10 @@ export interface RingStatsProps {
   /** Ring width in px (default 12) and the space between rings (default 4). */
   thickness?: number;
   gap?: number;
-  /** BCP 47 locale for rings without their own `format`, e.g. "id-ID" for 1.250. Default "en-US". */
+  /** Replaces any of the words the card writes, e.g. `{ met: "Reached" }`. */
+  labels?: Partial<RingStatsLabels>;
+  /** BCP 47 locale for the percentage and for rings without their own `format`, e.g. "id-ID" for 1.250. Default "en-US". */
   locale?: string;
-  className?: string;
 }
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -65,11 +80,12 @@ function Rolling({ value, run, format, reduce }: { value: number; run: boolean; 
   return <>{format(shown)}</>;
 }
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
-export function RingStats({ rings, title, description, center, size = 148, thickness = 12, gap = 4, locale = "en-US", className = "" }: RingStatsProps) {
+export function RingStats({ rings, title, description, center, size = 148, thickness = 12, gap = 4, labels, locale = "en-US", className = "", ref: forwarded, ...rest }: RingStatsProps) {
   const plain = useCallback((v: number) => Math.round(v).toLocaleString(locale), [locale]);
+  const percent = useCallback((v: number) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(Math.round(v) / 100), [locale]);
+  const text = { ...ringStatsLabels, ...labels };
   const reduce = useReduceMotion();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
@@ -78,10 +94,10 @@ export function RingStats({ rings, title, description, center, size = 148, thick
   const c = size / 2;
   const share = (r: RingStat) => (r.goal > 0 ? r.value / r.goal : 0);
   const first = rings[0];
-  const summary = rings.map((r) => `${r.label}: ${(r.format ?? plain)(r.value)} of ${(r.format ?? plain)(r.goal)}`).join(", ");
+  const summary = rings.length === 0 ? text.empty : rings.map((r) => `${r.label}: ${chartText(text.progress, { value: (r.format ?? plain)(r.value), goal: (r.format ?? plain)(r.goal) })}`).join(", ");
 
   return (
-    <div ref={ref} className={`w-full min-w-0 rounded-panel bg-panel p-5 shadow-resting ${className}`}>
+    <div ref={useMergedRefs(ref, forwarded)} {...rest} className={`w-full min-w-0 rounded-panel bg-panel p-5 shadow-resting ${className}`}>
       {(title || description) && (
         <div className="mb-4 min-w-0">
           {title && <p className="truncate text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>}
@@ -120,14 +136,16 @@ export function RingStats({ rings, title, description, center, size = 148, thick
             })}
           </svg>
           <div aria-hidden className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-            {center ?? (
+            {center ?? (!first ? (
+              <span className="text-caption leading-4 text-ink-muted">{text.empty}</span>
+            ) : (
               <>
                 <span className="text-title font-medium leading-6 tracking-[-0.02em] text-ink tabular-nums">
-                  <Rolling value={Math.round(share(first) * 100)} run={run} format={(v) => `${Math.round(v)}%`} reduce={reduce} />
+                  <Rolling value={Math.round(share(first) * 100)} run={run} format={percent} reduce={reduce} />
                 </span>
                 <span className="max-w-[72px] truncate text-caption leading-4 text-ink-muted">{first.label}</span>
               </>
-            )}
+            ))}
           </div>
         </div>
 
@@ -149,11 +167,11 @@ export function RingStats({ rings, title, description, center, size = 148, thick
                   {met && (
                     <span className="grid size-4 shrink-0 place-items-center rounded-full bg-signal-wash text-signal-ink">
                       <Check size={12} strokeWidth={2} aria-hidden />
-                      <span className="sr-only">Goal met</span>
+                      <span className="sr-only">{text.met}</span>
                     </span>
                   )}
                 </span>
-                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap pl-4 tabular-nums">
+                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap ps-4 tabular-nums">
                   <span className="text-title-sm font-medium leading-6 tracking-[-0.01em] text-ink">
                     <Rolling value={r.value} run={run} format={f} reduce={reduce} />
                   </span>

@@ -12,10 +12,26 @@
 
 import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { chartText } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 
 export type SparklineChartTone = "accent" | "neutral" | "success" | "warning" | "danger";
+
+/** Every word Sparkline shows or reads out. `{label}`, `{first}` and the rest are filled in. */
+export const sparklineChartLabels = {
+  /** In place of a value that is missing, and the summary when there are none. */
+  missing: "No data",
+  /** The summary read by screen readers. */
+  summary: "{label}: {first} to {latest}, high {high} ({highAt}), low {low} ({lowAt})",
+  /** A point with no name in `categories`. */
+  point: "Point {index} of {count}",
+  /** Names the readout, which screen readers announce as a slider. */
+  points: "{label}, point by point",
+};
+
+export type SparklineChartLabels = typeof sparklineChartLabels;
 
 export interface SparklineChartProps extends Omit<ComponentProps<"div">, "children"> {
   /** The points, oldest first. `null` marks a missing value: the line breaks there. */
@@ -23,7 +39,7 @@ export interface SparklineChartProps extends Omit<ComponentProps<"div">, "childr
   /** Names the trend for screen readers, e.g. "Revenue, last 30 days"; the high, low and latest values are added. */
   label: string;
   /** One name per point for the readout and the summary, e.g. "Dec 8". */
-  labels?: string[];
+  categories?: string[];
   /** A line (default), a line over a soft fill, or bars (negative values hang below zero). */
   variant?: "line" | "area" | "bars";
   /** The colour: accent (default), neutral, or a status colour when the trend itself is good or bad news. */
@@ -42,7 +58,9 @@ export interface SparklineChartProps extends Omit<ComponentProps<"div">, "childr
   interactive?: boolean;
   /** Formats values in the readout and the summary, e.g. "$1.2k". */
   format?: (value: number) => string;
-  /** Locale for the default number format, e.g. "de-DE" (default "en-US"). */
+  /** Replaces any of the words the chart reads out, e.g. `{ missing: "No reading" }`. */
+  labels?: Partial<SparklineChartLabels>;
+  /** Locale for the default number format, e.g. "de-DE" (default "en-US"). The line keeps time running left to right on a right-to-left page. */
   locale?: string;
 }
 
@@ -123,6 +141,7 @@ function useWidth(fallback: number, measure: boolean) {
 export function SparklineChart({
   values,
   label,
+  categories,
   labels,
   variant = "line",
   tone = "accent",
@@ -136,6 +155,7 @@ export function SparklineChart({
   locale = "en-US",
   className = "",
   style,
+  ref: forwarded,
   ...rest
 }: SparklineChartProps) {
   const uid = useId();
@@ -188,15 +208,16 @@ export function SparklineChart({
   const latest = known[known.length - 1];
   const high = empty ? null : known.reduce((a, b) => (b.v > a.v ? b : a));
   const low = empty ? null : known.reduce((a, b) => (b.v < a.v ? b : a));
-  const name = (i: number) => labels?.[i] ?? `point ${i + 1}`;
+  const text = { ...sparklineChartLabels, ...labels };
+  const name = (i: number) => categories?.[i] ?? chartText(text.point, { index: i + 1, count: n });
 
   // The text alternative: where it started and ended, and its high and low.
   const first = known[0];
   const summary = empty
-    ? `${label}: no data`
+    ? `${label}: ${text.missing}`
     : known.length === 1
       ? `${label}: ${fmt(first.v)}`
-      : `${label}: ${fmt(first.v)} to ${fmt(latest.v)}, high ${fmt(high!.v)} (${name(high!.i)}), low ${fmt(low!.v)} (${name(low!.i)})`;
+      : chartText(text.summary, { label, first: fmt(first.v), latest: fmt(latest.v), high: fmt(high!.v), highAt: name(high!.i), low: fmt(low!.v), lowAt: name(low!.i) });
 
   const setActive = (i: number | null) => setActiveAt((was) => (was === i ? was : i));
   const indexAt = (e: PointerEvent<HTMLDivElement>) => {
@@ -215,7 +236,7 @@ export function SparklineChart({
       setActive(null);
     }
   };
-  const pointText = (i: number) => `${labels?.[i] ?? `Point ${i + 1} of ${n}`}: ${valueAt(i) === null ? "no data" : fmt(valueAt(i)!)}`;
+  const pointText = (i: number) => `${name(i)}: ${valueAt(i) === null ? text.missing : fmt(valueAt(i)!)}`;
 
   const growth = reduce ? { duration: 0 } : { duration: 0.6, ease: easings.out };
   const zero = y(clamp(0, lo, hi));
@@ -224,7 +245,7 @@ export function SparklineChart({
   const activeValue = active === null ? null : valueAt(active);
 
   return (
-    <div ref={boxRef} className={`relative align-middle ${fixed === undefined ? "block w-full min-w-0" : "inline-block shrink-0"} ${className}`} style={box} {...rest}>
+    <div ref={useMergedRefs(boxRef, forwarded)} className={`relative align-middle ${fixed === undefined ? "block w-full min-w-0" : "inline-block shrink-0"} ${className}`} style={box} {...rest}>
       <svg role="img" aria-label={summary} width={width} height={height} className="block overflow-visible">
         {empty ? (
           <line x1={PAD.left} x2={width - PAD.right} y1={height / 2} y2={height / 2} stroke="var(--kiln-rail-strong)" strokeDasharray="3 3" />
@@ -320,7 +341,7 @@ export function SparklineChart({
         <div
           role="slider"
           tabIndex={0}
-          aria-label={`${label}, point by point`}
+          aria-label={chartText(text.points, { label })}
           aria-orientation="horizontal"
           aria-valuemin={1}
           aria-valuemax={n}
@@ -352,8 +373,8 @@ export function SparklineChart({
             className="pointer-events-none absolute bottom-full z-10 mb-2 w-max -translate-x-1/2 rounded-control-xs bg-contrast px-2 py-1 text-caption leading-4 whitespace-nowrap shadow-floating"
             style={{ left: clamp(x(active), 24, Math.max(24, width - 24)) }}
           >
-            {labels?.[active] && <span className="text-[color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparent)]">{labels[active]} · </span>}
-            <span className="font-medium tabular-nums text-on-contrast">{activeValue === null ? "No data" : fmt(activeValue)}</span>
+            {categories?.[active] && <span className="text-[color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparent)]">{categories[active]} · </span>}
+            <span className="font-medium tabular-nums text-on-contrast">{activeValue === null ? text.missing : fmt(activeValue)}</span>
           </motion.div>
         )}
       </AnimatePresence>

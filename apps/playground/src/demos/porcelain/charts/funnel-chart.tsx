@@ -1,14 +1,14 @@
 import { FunnelChart } from "@kiln/ui/porcelain";
 
-// Funnel chart: the online store's checkout, November 2026.
-const FUNNEL_STAGES = [
-  { label: "Visited the store", value: 48210 },
-  { label: "Viewed a product", value: 21940 },
-  { label: "Added to cart", value: 6830 },
-  { label: "Started checkout", value: 3410 },
-  { label: "Paid", value: 1920 },
+// Funnel chart: when the Ouse flooded York in February, how many homes in the flood zone heard the warning in time to act?
+// Most of the loss is at the first step: people who never signed up for warnings.
+const WARNING_STAGES = [
+  { label: "Homes in the flood zone", value: 4820 },
+  { label: "Signed up for warnings", value: 2910 },
+  { label: "Warning reached them", value: 2640 },
+  { label: "Moved things upstairs", value: 1710 },
 ];
 
-export default function FunnelChartExample() {
-  return <FunnelChart title="Checkout funnel" description="Online store · November 2026" stages={FUNNEL_STAGES} unit="visitors" />;
+export default function FloodWarningReach() {
+  return <FunnelChart title="Who heard the flood warning" description="River Ouse, York · February 2026" stages={WARNING_STAGES} unit="homes" labels={{ overall: "Acted on it" }} />;
 }

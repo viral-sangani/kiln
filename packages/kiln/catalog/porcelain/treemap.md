@@ -17,51 +17,56 @@ Search words: tree map, hierarchy chart, nested rectangles, part to whole, break
 
 import { Treemap, type TreemapItem } from "@kiln/ui/porcelain";
 
-const usdShort = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
-
-// Treemap: revenue by region and country for the year.
-const REVENUE_BY_REGION: TreemapItem[] = [
+// Treemap: where does the Severn's water come from? Average flow from each tributary, grouped by where it rises, in
+// cubic metres a second. The Welsh hills give the most, though they cover the least ground.
+const TRIBUTARIES: TreemapItem[] = [
   {
-    label: "Americas",
+    label: "Welsh hills",
     children: [
-      { label: "United States", value: 1_842_000 },
-      { label: "Canada", value: 412_000 },
-      { label: "Brazil", value: 236_000 },
-      { label: "Mexico", value: 158_000 },
+      { label: "Upper Severn", value: 21.4 },
+      { label: "Vyrnwy", value: 18.6 },
+      { label: "Tanat", value: 7.9 },
+      { label: "Clywedog", value: 4.1 },
     ],
   },
   {
-    label: "Europe",
+    label: "Shropshire and the Marches",
     children: [
-      { label: "Germany", value: 624_000 },
-      { label: "United Kingdom", value: 581_000 },
-      { label: "France", value: 347_000 },
-      { label: "Netherlands", value: 214_000 },
-      { label: "Spain", value: 129_000 },
+      { label: "Teme", value: 18.2 },
+      { label: "Tern", value: 6.4 },
+      { label: "Perry", value: 2.3 },
+      { label: "Rea Brook", value: 1.6 },
     ],
   },
   {
-    label: "Asia Pacific",
+    label: "Midlands",
     children: [
-      { label: "Japan", value: 498_000 },
-      { label: "Australia", value: 302_000 },
-      { label: "Singapore", value: 176_000 },
-      { label: "India", value: 141_000 },
+      { label: "Warwickshire Avon", value: 15.8 },
+      { label: "Stour", value: 4.7 },
+      { label: "Salwarpe", value: 2.1 },
     ],
   },
   {
-    label: "Middle East and Africa",
+    label: "Cotswolds and the Vale",
     children: [
-      { label: "United Arab Emirates", value: 118_000 },
-      { label: "South Africa", value: 74_000 },
+      { label: "Leadon", value: 2.6 },
+      { label: "Frome", value: 1.9 },
+      { label: "Cam", value: 0.8 },
     ],
   },
 ];
 
-export default function TreemapExample() {
+export default function SevernSources() {
   return (
     <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
-      <Treemap title="Revenue by region" description="Fiscal year 2026" rootLabel="All regions" items={REVENUE_BY_REGION} format={(v) => usdShort.format(v)} height={300} />
+      <Treemap
+        title="Where the Severn's water comes from"
+        description="Average flow by tributary · m³/s"
+        labels={{ root: "Whole river" }}
+        items={TRIBUTARIES}
+        format={(v) => `${v.toFixed(1)} m³/s`}
+        height={300}
+      />
     </div>
   );
 }
@@ -71,7 +76,7 @@ export default function TreemapExample() {
 
 ### Treemap
 
-`Treemap(props: TreemapProps)`. Defaults: `rootLabel = "All"`, `height = 320`, `drill = true`, `defaultZoom = []`, `emptyLabel = "No data yet"`, `locale = "en-US"`, `className = ""`.
+`Treemap(props: TreemapProps)`. Defaults: `height = 320`, `drill = true`, `defaultZoom = []`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface TreemapProps extends Omit<ComponentProps<"div">, "children" | "title"> {
@@ -83,8 +88,6 @@ export interface TreemapProps extends Omit<ComponentProps<"div">, "children" | "
   title?: string;
   /** Under the title, e.g. "Fiscal year 2026". */
   description?: string;
-  /** The first breadcrumb, naming the whole (default "All"). */
-  rootLabel?: string;
   /** Formats sizes, e.g. "$1.2M". */
   format?: (value: number) => string;
   /** Tile area height in px (default 320). The width follows the container. */
@@ -95,11 +98,18 @@ export interface TreemapProps extends Omit<ComponentProps<"div">, "children" | "
   zoom?: string[];
   defaultZoom?: string[];
   onZoomChange?: (path: string[]) => void;
-  /** Shown when there is nothing to draw (default "No data yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ root: "All rivers" }`. */
+  labels?: Partial<TreemapLabels>;
   /** Locale for the default number and percent formats, e.g. "de-DE" (default "en-US"). */
   locale?: string;
 }
+```
+
+### Also exported
+
+```ts
+/** Every word Treemap writes or reads out. `{percent}`, `{count}` and the rest are filled in. */
+const treemapLabels // 13 keys
 ```
 
 ### Types
@@ -115,6 +125,8 @@ export interface TreemapItem {
   /** Nested items, drawn inside this tile when there is room. */
   children?: TreemapItem[];
 }
+
+export type TreemapLabels = typeof treemapLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/charts/treemap. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/treemap.tsx`.

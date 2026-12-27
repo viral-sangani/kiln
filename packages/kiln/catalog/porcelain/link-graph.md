@@ -2,7 +2,7 @@
 
 Porcelain theme · Charts · component · ported from Panelo UI (MIT)
 
-A network of pages or sites around a few hubs, with zoom, a 3D orbit view, search, type filters and a selection card.
+A network of nodes around a few hubs, such as stations on a rail map, with zoom, a 3D view, search, filters and a selection card.
 
 ```tsx
 import { LinkGraph } from "@kiln/ui/porcelain";
@@ -15,47 +15,65 @@ Search words: network graph, force graph, node link diagram, site map, backlinks
 ```tsx
 import { LinkGraph, type LinkGraphLink, type LinkGraphNode } from "@kiln/ui/porcelain";
 
-/* Link graph: how the pages of a product's help centre link to each other. */
-const PAGES: LinkGraphNode[] = [
-  { id: "home", label: "Help centre", group: "Hub", hub: true },
-  { id: "start", label: "Getting started", group: "Hub", hub: true },
-  { id: "api", label: "API reference", group: "Hub", hub: true },
-  { id: "guides", label: "Guides", group: "Hub", hub: true },
-  { id: "billing", label: "Billing", group: "Hub", hub: true },
-  { id: "install", label: "Install the app", group: "Tutorial" },
-  { id: "first", label: "Your first project", group: "Tutorial" },
-  { id: "import", label: "Import a spreadsheet", group: "Tutorial" },
-  { id: "config", label: "Settings file", group: "Reference" },
-  { id: "auth", label: "API keys", group: "Reference" },
-  { id: "errors", label: "Error codes", group: "Reference" },
-  { id: "webhooks", label: "Webhooks", group: "Reference" },
-  { id: "limits", label: "Rate limits", group: "Reference" },
-  { id: "deploy", label: "Share a project", group: "Guide" },
-  { id: "migrate", label: "Move from version 2", group: "Guide" },
-  { id: "team", label: "Invite your team", group: "Guide" },
-  { id: "sso", label: "Single sign-on", group: "Guide" },
-  { id: "plans", label: "Plans and prices", group: "Guide" },
-  { id: "invoices", label: "Invoices", group: "Reference" },
-  { id: "tax", label: "Sales tax", group: "Reference" },
-  { id: "changes", label: "What's new", group: "Guide" },
-  { id: "glossary", label: "Glossary", group: "Reference" },
+/* Link graph: the railway lines that fan out from Cardiff into the valleys and along the coast. The junctions are hubs;
+   each station links to its neighbours on the line. */
+const STATIONS: LinkGraphNode[] = [
+  { id: "central", label: "Cardiff Central", group: "Junction", hub: true },
+  { id: "queen", label: "Cardiff Queen Street", group: "Junction", hub: true },
+  { id: "radyr", label: "Radyr", group: "Junction", hub: true },
+  { id: "pontypridd", label: "Pontypridd", group: "Junction", hub: true },
+  { id: "abercynon", label: "Abercynon", group: "Junction", hub: true },
+  { id: "treherbert", label: "Treherbert", group: "Valley line" },
+  { id: "porth", label: "Porth", group: "Valley line" },
+  { id: "aberdare", label: "Aberdare", group: "Valley line" },
+  { id: "mountain", label: "Mountain Ash", group: "Valley line" },
+  { id: "merthyr", label: "Merthyr Tydfil", group: "Valley line" },
+  { id: "caerphilly", label: "Caerphilly", group: "Valley line" },
+  { id: "rhymney", label: "Rhymney", group: "Valley line" },
+  { id: "coryton", label: "Coryton", group: "Valley line" },
+  { id: "penarth", label: "Penarth", group: "Coast line" },
+  { id: "barry", label: "Barry", group: "Coast line" },
+  { id: "island", label: "Barry Island", group: "Coast line" },
+  { id: "rhoose", label: "Rhoose Cardiff Airport", group: "Coast line" },
+  { id: "bridgend", label: "Bridgend", group: "Main line" },
+  { id: "newport", label: "Newport", group: "Main line" },
+  { id: "ebbw", label: "Ebbw Vale Town", group: "Valley line" },
+];
+const TRACKS: LinkGraphLink[] = [
+  { source: "central", target: "queen" },
+  { source: "queen", target: "radyr" },
+  { source: "radyr", target: "pontypridd" },
+  { source: "pontypridd", target: "porth" },
+  { source: "porth", target: "treherbert" },
+  { source: "pontypridd", target: "abercynon" },
+  { source: "abercynon", target: "mountain" },
+  { source: "mountain", target: "aberdare" },
+  { source: "abercynon", target: "merthyr" },
+  { source: "queen", target: "caerphilly" },
+  { source: "caerphilly", target: "rhymney" },
+  { source: "queen", target: "coryton" },
+  { source: "central", target: "penarth" },
+  { source: "central", target: "barry" },
+  { source: "barry", target: "island" },
+  { source: "barry", target: "rhoose" },
+  { source: "rhoose", target: "bridgend" },
+  { source: "central", target: "bridgend" },
+  { source: "central", target: "newport" },
+  { source: "newport", target: "ebbw" },
 ];
 
-const PAGE_LINKS: LinkGraphLink[] = [
-  ...["start", "api", "guides", "billing", "changes"].map((target) => ({ source: "home", target })),
-  ...["install", "first", "import", "config"].map((target) => ({ source: "start", target })),
-  ...["config", "auth", "errors", "webhooks", "limits"].map((target) => ({ source: "api", target })),
-  ...["deploy", "migrate", "team", "sso", "webhooks"].map((target) => ({ source: "guides", target })),
-  ...["plans", "invoices", "tax", "team"].map((target) => ({ source: "billing", target })),
-  { source: "sso", target: "auth" },
-  { source: "first", target: "deploy" },
-  { source: "migrate", target: "changes" },
-];
-
-export default function LinkGraphExample() {
+export default function ValleyLines() {
   return (
     <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
-      <LinkGraph title="Help centre links" description="Which pages link to which" nodes={PAGES} links={PAGE_LINKS} noun={{ one: "page", other: "pages" }} />
+      <LinkGraph
+        title="Cardiff's railway lines"
+        description="Into the valleys and along the coast"
+        nodes={STATIONS}
+        links={TRACKS}
+        center="central"
+        unit={{ one: "station", other: "stations" }}
+        labels={{ filter: "Filter by line", placeholder: "Name of a station" }}
+      />
     </div>
   );
 }
@@ -65,7 +83,7 @@ export default function LinkGraphExample() {
 
 ### LinkGraph
 
-`LinkGraph(props: LinkGraphProps)`. Defaults: `defaultSelected = null`, `defaultView = "map"`, `noun = { one: "site", other: "sites" }`, `groupLabel = "Filter by type"`, `emptyLabel = "Nothing to map yet"`, `className = ""`.
+`LinkGraph(props: LinkGraphProps)`. Defaults: `defaultSelected = null`, `defaultView = "map"`, `unit = { one: "site", other: "sites" }`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface LinkGraphProps extends Omit<ComponentProps<"div">, "children" | "title"> {
@@ -96,13 +114,20 @@ export interface LinkGraphProps extends Omit<ComponentProps<"div">, "children" |
   defaultView?: LinkGraphView;
   /** Called with the new view when someone switches. */
   onViewChange?: (view: LinkGraphView) => void;
-  /** Nouns for a node (default site, sites). */
-  noun?: { one: string; other: string };
-  /** The panel's filter heading (default "Filter by type"). */
-  groupLabel?: string;
-  /** Shown instead of the map when there are no nodes (default "Nothing to map yet"). */
-  emptyLabel?: string;
+  /** What a node is, for one and for several (default site, sites). */
+  unit?: { one: string; other: string };
+  /** Replaces any of the words the map writes, e.g. `{ filter: "Filter by line" }`. */
+  labels?: Partial<LinkGraphLabels>;
+  /** Locale for the counts, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
 }
+```
+
+### Also exported
+
+```ts
+/** Every word Link graph writes or reads out. `{unit}` is `unit.one`, `{units}` is `unit.other`; `{count}` and the rest are filled in. */
+const linkGraphLabels // 42 keys
 ```
 
 ### Types
@@ -151,6 +176,8 @@ export interface LinkGraphSeries {
 
 /** Flat map you pan, or a 3D cloud you orbit. */
 export type LinkGraphView = "map" | "3d";
+
+export type LinkGraphLabels = typeof linkGraphLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/charts/link-graph. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/link-graph.tsx`.

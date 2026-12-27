@@ -2,26 +2,28 @@
 
 import { SlopeChart } from "@kiln/ui/porcelain";
 
-// Slope chart: checkout conversion by channel, Q2 to Q3 2026 (percent).
-const SLOPE_CHANNELS: { name: string; values: [number, number] }[] = [
-  { name: "Paid search", values: [3.1, 4.4] },
-  { name: "Email", values: [5.8, 5.2] },
-  { name: "Organic search", values: [2.4, 2.9] },
-  { name: "Social", values: [1.2, 1.9] },
-  { name: "Referral", values: [3.6, 3.3] },
-  { name: "Direct", values: [4.5, 4.7] },
+// Slope chart: which Scottish lines got more punctual this year? Trains within a minute of the timetable, 2025 to 2026.
+// The Far North line rose most after its passing loops opened.
+const LINES: { name: string; values: [number, number] }[] = [
+  { name: "Far North", values: [71.2, 80.4] },
+  { name: "Oban", values: [78.5, 79.1] },
+  { name: "Inverness", values: [74.8, 72.6] },
+  { name: "Borders", values: [82.3, 85.0] },
+  { name: "Ayrshire", values: [86.1, 84.2] },
+  { name: "Fife Circle", values: [80.6, 83.7] },
 ];
 
-export default function SlopeChartExample() {
+export default function OnTimeByLine() {
   return (
     <SlopeChart
-      title="Checkout conversion by channel"
-      description="Q2 to Q3 2026"
-      categories={["Q2", "Q3"]}
-      series={SLOPE_CHANNELS}
-      highlight="Paid search"
+      title="Trains on time, by line"
+      description="Within a minute of the timetable · 2025 to 2026"
+      categories={["2025", "2026"]}
+      series={LINES}
+      highlight="Far North"
       format={(v) => `${v.toFixed(1)}%`}
       formatChange={(d) => `${d >= 0 ? "+" : "\u2212"}${Math.abs(d).toFixed(1)} pts`}
+      ranks
     />
   );
 }

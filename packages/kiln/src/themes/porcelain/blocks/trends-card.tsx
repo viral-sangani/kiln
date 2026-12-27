@@ -155,8 +155,8 @@ export function TrendsCard({
         ticks={4}
         format={format}
         formatAxis={(v) => `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(v)}%`}
-        groupLabel={(c, i) => dateLabel(c, from + i)}
-        categoryName="Day"
+        categoryLabel={(c, i) => dateLabel(c, from + i)}
+        labels={{ category: "Day" }}
         height={180}
         legend={false}
         onActiveChange={setActive}

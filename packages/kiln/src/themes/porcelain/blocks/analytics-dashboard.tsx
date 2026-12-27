@@ -653,9 +653,9 @@ export function AnalyticsDashboard<T>({
                         <LineChart
                           className="mt-3"
                           label={`${chartMetric.label}${windowLabel ? `, ${windowLabel}` : ""}`}
-                          categoryName={t.day}
+                          labels={{ category: t.day }}
                           categories={shownDates.map(shortDate)}
-                          groupLabel={(_, i) => (shownDates[i] ? longDate(shownDates[i]) : "")}
+                          categoryLabel={(_, i) => (shownDates[i] ? longDate(shownDates[i]) : "")}
                           series={[
                             { name: chartMetric.label, values: chart.values, area: true },
                             ...(chart.before ? [{ name: t.previous, values: chart.before, dashed: true, color: "var(--kiln-ink-faint)" }] : []),

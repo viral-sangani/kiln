@@ -15,15 +15,16 @@ Search words: activity rings, radial progress, goals, concentric rings, progress
 ```tsx
 import { RingStats } from "@kiln/ui/porcelain";
 
-export default function RingStatsExample() {
+// Ring stats: is the Tyne and Wear Metro meeting this period's targets? Engineering work is already done.
+export default function PeriodTargets() {
   return (
     <RingStats
-      title="Weekly goals"
-      description="Dec 7 – 13 · Sales team"
+      title="Tyne and Wear Metro"
+      description="Period 9 targets · Nov 8 – Dec 5"
       rings={[
-        { label: "Calls", value: 142, goal: 180 },
-        { label: "Demos booked", value: 19, goal: 15 },
-        { label: "Revenue closed", value: 36400, goal: 50000, format: (v) => `$${Math.round(v / 100) / 10}K` },
+        { label: "Trains run", value: 9804, goal: 9900 },
+        { label: "On time", value: 88.6, goal: 92, format: (v) => `${v.toFixed(1)}%` },
+        { label: "Track jobs done", value: 14, goal: 12 },
       ]}
     />
   );
@@ -37,7 +38,7 @@ export default function RingStatsExample() {
 `RingStats(props: RingStatsProps)`. Defaults: `size = 148`, `thickness = 12`, `gap = 4`, `locale = "en-US"`, `className = ""`.
 
 ```ts
-export interface RingStatsProps {
+export interface RingStatsProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** Two or three rings, outermost first. */
   rings: RingStat[];
   /** Card title, e.g. "Weekly goals". */
@@ -51,9 +52,24 @@ export interface RingStatsProps {
   /** Ring width in px (default 12) and the space between rings (default 4). */
   thickness?: number;
   gap?: number;
-  /** BCP 47 locale for rings without their own `format`, e.g. "id-ID" for 1.250. Default "en-US". */
+  /** Replaces any of the words the card writes, e.g. `{ met: "Reached" }`. */
+  labels?: Partial<RingStatsLabels>;
+  /** BCP 47 locale for the percentage and for rings without their own `format`, e.g. "id-ID" for 1.250. Default "en-US". */
   locale?: string;
-  className?: string;
+}
+```
+
+### Also exported
+
+```ts
+/** Every word Ring stats writes or reads out. `{value}` and `{goal}` are filled in. */
+const ringStatsLabels = {
+  /** Read beside a ring that reached its goal. */
+  met: "Goal met",
+  /** One ring in the summary read by screen readers. */
+  progress: "{value} of {goal}",
+  /** In the middle, and read by screen readers, when there are no rings. */
+  empty: "No data yet",
 }
 ```
 
@@ -71,6 +87,8 @@ export interface RingStat {
   /** Any CSS colour or var(); by default the first ring takes the accent and the rest step down in mono. */
   color?: string;
 }
+
+export type RingStatsLabels = typeof ringStatsLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/charts/ring-stats. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/ring-stats.tsx`.

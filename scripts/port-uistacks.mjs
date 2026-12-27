@@ -30,6 +30,8 @@
  *
  * Components Kiln has since rewritten are listed in REWRITTEN. The port skips them: it neither regenerates nor deletes
  * them, keeps their line in the barrel, and lists them in the report with the reason.
+ *
+ * Components Kiln has folded into another are listed in REMOVED. The port skips them too, so they don't come back.
  */
 
 import { execFileSync } from "node:child_process";
@@ -138,6 +140,9 @@ const REWRITTEN = {
     "rebuilt on Floating UI in a layer that mounts where useLayerHost says, so a parent's overflow or stacking context can't clip it and it works inside a modal dialog; the tip follows the side it lands on.",
   "data-display/rolling-number.tsx":
     "beUI's and Arc's number effects folded in: a digit roll on the reels Slot text uses (core/text-effects), a count-up the first time it scrolls into view, and masked digits that roll in when revealed.",
+  "charts/compare-bars.tsx":
+    "the charts' shared props (`categories`, `labels` for its own words, `locale`), native props and a ref, and a tooltip a finger keeps.",
+  "charts/ring-stats.tsx": "the charts' shared props (`labels`, `locale`), native props and a ref.",
   "feedback/alert-banner.tsx":
     "native props and a ref on the root; logical padding for right-to-left pages.",
   "feedback/date-chip.tsx":
@@ -173,6 +178,8 @@ const REWRITTEN = {
 /** Components Kiln folded into another one: the port leaves them out, and packages/kiln/renamed.json points to the new one. */
 const REMOVED = {
   "marketing/metric-strip.tsx": 'folded into Stats band as variant="strip".',
+  "charts/grouped-bar.tsx": "folded into Bar chart, which draws side-by-side bars by default.",
+  "charts/donut-chart.tsx": 'folded into Pie chart, as `variant="donut"`.',
 };
 
 /** Per-file edits: colours that are not tokens upstream, upstream names in sample text, and fixes. Each `from` must
@@ -538,13 +545,6 @@ const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([ty
   ],
   "data-display/brand-mark.tsx": [["UI Stacks ships no brand logo files", "Kiln ships no brand logo files"]],
   "data-display/leaderboard.tsx": [['"Deals closed · Stacks CRM"', '"Deals closed · this quarter"']],
-  "charts/donut-chart.tsx": [
-    ['"Stacks Shop · October"', '"Online store · October"'],
-    // Escape fix: Escape clears the highlight only when there is one, and then cancels the key's default. Inside an
-    // open modal dialog, an uncancelled Escape is the browser's close request, so the dialog would close too
-    // (apps/playground/test/layers-in-modals.test.tsx).
-    ['} else if (e.key === "Escape") {\n      setPin(null);', '} else if (e.key === "Escape" && (active !== null || pinned !== null)) {\n      e.preventDefault();\n      setPin(null);'],
-  ],
   "charts/ring-stats.tsx": [['"Nov 9 – 15 · Stacks CRM"', '"Nov 9 – 15 · Sales team"']],
   // Accessibility fix: a focusable button inside role="option" is nested-interactive (axe, WCAG 4.1.2). The remove
   // control becomes a pointer-only target; keyboard users already remove a highlighted search with Delete.
@@ -632,16 +632,6 @@ const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([ty
   "feedback/empty-state.tsx": [
     ['<stop stopColor="#8C59FF" />', '<stop style={{ stopColor: "var(--kiln-ai)" }} />'],
     ['<stop offset="1" stopColor="#5DB7E1" />', '<stop offset="1" style={{ stopColor: "var(--kiln-signal)" }} />'],
-  ],
-  "charts/grouped-bar.tsx": [
-    [
-      'const PALETTE = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-3)", "var(--kiln-ink-faint)", "var(--kiln-rail-strong)"];',
-      'const PALETTE = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-3)", "var(--kiln-viz-4)", "var(--kiln-viz-5)"];',
-    ],
-    ["Defaults to the kit's series order: series-1, series-3, series-4.", "Defaults to Kiln's data colours, viz-1 to viz-5, in order."],
-    ["// The kit's chart series: color/series-1, series-3, series-4, then neutrals.", "// Kiln's data colours in a fixed order: the signal colour, then four muted hues (--kiln-viz-1 to --kiln-viz-5)."],
-    // Escape fix (as in donut-chart).
-    ['} else if (e.key === "Escape") {\n      setActive(null);', '} else if (e.key === "Escape" && active !== null) {\n      e.preventDefault();\n      setActive(null);'],
   ],
   // The split variant, folded in from beUI's bouncy accordion (named in the header through ALSO_FROM): rows joined in
   // one card; an open item springs out (springs.wobble on the height) and stands apart, and its neighbours round their
@@ -873,8 +863,6 @@ const NOTES = {
   "marketing/stats-band.tsx":
     "a stat's `visual` draws a small chart under its number (a trend, an uptime strip, a histogram or a dotted world) once it starts counting, tinted with the data colour on hover.",
   "ai-chat/generation-progress.tsx": "with reduced motion the header's buttons leave at once, like the output panel (accessibility fix: no stale aria-controls). `AiSparkle`, the AI mark, is exported.",
-  "charts/donut-chart.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
-  "charts/grouped-bar.tsx": "Escape clears a highlight and is then used up, so a dialog around the chart stays open.",
   "navigation/accordion.tsx": "a \"split\" variant: rows joined in one card, where an open item springs out into a card of its own.",
   "text-entry/password-input.tsx": "the show toggle keeps one name and says with aria-pressed whether the password shows (accessibility fix); `eye` picks a slash that draws across it or lids that shut; dots and letters resolve into each other on a toggle; a new error shakes the field once; a rule can count what it still needs (`remaining`); the strength word morphs.",
   "choice/theme-toggle.tsx": "a \"button\" variant, one icon button that turns between Sun and Moon; `transition` repaints the page with a reveal, eclipse, split or rise on the View Transitions API, and applies the change at once without it or with reduced motion.",
@@ -1282,6 +1270,14 @@ their line in the barrel. Each keeps its attribution header ("Based on UI Stacks
 
 ${Object.entries(REWRITTEN)
   .map(([rel, why]) => `- \`${rel}\`: ${why}`)
+  .join("\n")}
+
+## Folded into another component
+
+The port skips these upstream components: Kiln folded them into another.
+
+${Object.entries(REMOVED)
+  .map(([rel, into]) => `- \`${rel}\`: ${into}`)
   .join("\n")}
 `;
 writeFileSync(REPORT, md);

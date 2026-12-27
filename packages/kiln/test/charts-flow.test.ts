@@ -12,6 +12,7 @@ import {
   compositionArea,
   compositionColumns,
   flowInitials,
+  chartKey,
   flowKeys,
   flowLinkId,
   sankeyClean,
@@ -32,6 +33,23 @@ describe("shared", () => {
     expect(flowInitials("  ashford   united  fc ")).toBe("AF");
     expect(flowInitials("Northgate")).toBe("NO");
     expect(flowInitials("")).toBe("");
+  });
+});
+
+describe("chart keys", () => {
+  it("stay unique when names repeat", () => {
+    const ids = ["Mon", "Tue", "Mon"];
+    expect(new Set(ids.map((_, i) => chartKey(ids, i))).size).toBe(3);
+  });
+
+  it("are worked out once per list, so thousands of points stay quick", () => {
+    const ids = Array.from({ length: 20_000 }, (_, i) => `Day ${i % 365}`);
+    const start = performance.now();
+    for (let i = 0; i < ids.length; i++) chartKey(ids, i);
+    expect(performance.now() - start).toBeLessThan(200);
+    // A list that grows gets new keys.
+    ids.push("Day 0");
+    expect(chartKey(ids, ids.length - 1)).not.toBe(chartKey(ids, 0));
   });
 });
 

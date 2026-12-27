@@ -2,51 +2,56 @@
 
 import { Treemap, type TreemapItem } from "@kiln/ui/porcelain";
 
-const usdShort = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
-
-// Treemap: revenue by region and country for the year.
-const REVENUE_BY_REGION: TreemapItem[] = [
+// Treemap: where does the Severn's water come from? Average flow from each tributary, grouped by where it rises, in
+// cubic metres a second. The Welsh hills give the most, though they cover the least ground.
+const TRIBUTARIES: TreemapItem[] = [
   {
-    label: "Americas",
+    label: "Welsh hills",
     children: [
-      { label: "United States", value: 1_842_000 },
-      { label: "Canada", value: 412_000 },
-      { label: "Brazil", value: 236_000 },
-      { label: "Mexico", value: 158_000 },
+      { label: "Upper Severn", value: 21.4 },
+      { label: "Vyrnwy", value: 18.6 },
+      { label: "Tanat", value: 7.9 },
+      { label: "Clywedog", value: 4.1 },
     ],
   },
   {
-    label: "Europe",
+    label: "Shropshire and the Marches",
     children: [
-      { label: "Germany", value: 624_000 },
-      { label: "United Kingdom", value: 581_000 },
-      { label: "France", value: 347_000 },
-      { label: "Netherlands", value: 214_000 },
-      { label: "Spain", value: 129_000 },
+      { label: "Teme", value: 18.2 },
+      { label: "Tern", value: 6.4 },
+      { label: "Perry", value: 2.3 },
+      { label: "Rea Brook", value: 1.6 },
     ],
   },
   {
-    label: "Asia Pacific",
+    label: "Midlands",
     children: [
-      { label: "Japan", value: 498_000 },
-      { label: "Australia", value: 302_000 },
-      { label: "Singapore", value: 176_000 },
-      { label: "India", value: 141_000 },
+      { label: "Warwickshire Avon", value: 15.8 },
+      { label: "Stour", value: 4.7 },
+      { label: "Salwarpe", value: 2.1 },
     ],
   },
   {
-    label: "Middle East and Africa",
+    label: "Cotswolds and the Vale",
     children: [
-      { label: "United Arab Emirates", value: 118_000 },
-      { label: "South Africa", value: 74_000 },
+      { label: "Leadon", value: 2.6 },
+      { label: "Frome", value: 1.9 },
+      { label: "Cam", value: 0.8 },
     ],
   },
 ];
 
-export default function TreemapExample() {
+export default function SevernSources() {
   return (
     <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
-      <Treemap title="Revenue by region" description="Fiscal year 2026" rootLabel="All regions" items={REVENUE_BY_REGION} format={(v) => usdShort.format(v)} height={300} />
+      <Treemap
+        title="Where the Severn's water comes from"
+        description="Average flow by tributary · m³/s"
+        labels={{ root: "Whole river" }}
+        items={TRIBUTARIES}
+        format={(v) => `${v.toFixed(1)} m³/s`}
+        height={300}
+      />
     </div>
   );
 }

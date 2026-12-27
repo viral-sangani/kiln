@@ -4,7 +4,7 @@
  * Copyright (c) 2026 Elia Kuratli. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Also from beUI (https://github.com/starc007/ui-components), components/charts/bar-chart/plot.tsx @ 76c1804. Copyright (c) 2026 Saurabh Chauhan.
  * Changed for Kiln: tokens and utilities instead of CSS modules; Grouped bar's API (categories and series, format,
- * formatAxis, groupLabel, ticks, legend) so it is the general bar chart: one series, several side by side, or stacked,
+ * formatAxis, categoryLabel, ticks, legend) so it is the general bar chart: one series, several side by side, or stacked,
  * vertical or horizontal, with negative values below or left of a zero line; reference lines in place of the average;
  * bars that grow from zero and round only their outer end; a tooltip per category with every series and the total;
  * categories reached with the arrow keys, with a visible focus ring; the shared reduced-motion hook.
@@ -13,6 +13,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
+import { axisLabels, chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
 
@@ -31,6 +32,26 @@ export interface BarChartReference {
   /** Shown at the line's end and read out in the summary, e.g. "Average". */
   label: string;
 }
+
+/** Every word Bar chart shows or reads out. `{high}`, `{highAt}` and the rest are filled in. */
+export const barChartLabels = {
+  /** The chart's name when it has no `title` or `label`. */
+  chart: "Bar chart",
+  /** Shown in the plot when there is nothing to draw. */
+  empty: "No data yet",
+  /** In place of a value that is missing. */
+  missing: "No data",
+  /** The stack's sum in the tooltip and in what screen readers hear. */
+  total: "Total",
+  /** Opens the summary of a stacked chart; `{series}` lists them, e.g. "Rain and Snow". */
+  stacked: "{series} stacked.",
+  /** The summary read by screen readers. */
+  extremes: "Highest {highAt}, {high}. Lowest {lowAt}, {low}.",
+  /** The summary of a stacked chart. */
+  stackExtremes: "Highest total {highAt}, {high}. Lowest total {lowAt}, {low}.",
+};
+
+export type BarChartLabels = typeof barChartLabels;
 
 export interface BarChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** The groups along the axis, e.g. months or regions. */
@@ -52,7 +73,7 @@ export interface BarChartProps extends Omit<ComponentProps<"div">, "children" | 
   /** Value-axis labels, e.g. "$20k". */
   formatAxis?: (value: number) => string;
   /** The tooltip heading for a group, e.g. "Aug 2026". Defaults to the category. */
-  groupLabel?: (category: string, index: number) => string;
+  categoryLabel?: (category: string, index: number) => string;
   /** Plot height in px (default 200 vertical; horizontal grows with the categories). */
   height?: number;
   /** Dashed lines for targets, limits or averages, named in the legend, e.g. `[{ value: 25000, label: "Average" }]`. */
@@ -63,11 +84,11 @@ export interface BarChartProps extends Omit<ComponentProps<"div">, "children" | 
   title?: string;
   /** Under the title, e.g. "By channel · last 6 months". */
   description?: string;
-  /** The series key above the plot. Default: shown when there is more than one series. */
+  /** The key above the plot, naming the series and the reference lines. Default: shown when there is more than one series or any reference. */
   legend?: boolean;
-  /** Shown in the plot when there is nothing to draw (default "No data yet"). */
-  emptyLabel?: string;
-  /** Locale for the default number formats, e.g. "de-DE" (default "en-US"). */
+  /** Replaces any of the words the chart writes, e.g. `{ empty: "No trains ran" }`. */
+  labels?: Partial<BarChartLabels>;
+  /** Locale for numbers, e.g. "de-DE" (default "en-US"). On a right-to-left page the heading, legend and tooltip follow the page; the plot keeps its axes as drawn. */
   locale?: string;
 }
 
@@ -139,8 +160,7 @@ function Marker({ color }: { color: string }) {
   );
 }
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 const muted = "text-[color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparent)]";
 
@@ -156,14 +176,14 @@ export function BarChart({
   ticks = 3,
   format,
   formatAxis,
-  groupLabel = (c) => c,
+  categoryLabel = (c) => c,
   height,
   references = [],
   label,
   title,
   description,
   legend,
-  emptyLabel = "No data yet",
+  labels,
   locale = "en-US",
   className = "",
   ...rest
@@ -174,13 +194,15 @@ export function BarChart({
   const inView = useInView(boxRef, { once: true, amount: 0.3 });
   const grown = inView || reduce;
   const [activeAt, setActive] = useState<number | null>(null);
+  useClearOnTapAway(boxRef, activeAt !== null, () => setActive(null));
   const [focusIndex, setFocusIndex] = useState(0);
   const [keyboard, setKeyboard] = useState(false);
   const refs = useRef<(SVGGElement | null)[]>([]);
 
   const fmt = format ?? ((v: number) => v.toLocaleString(locale));
   const fmtAxis = formatAxis ?? ((v: number) => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(v));
-  const name = label ?? title ?? "Bar chart";
+  const text = { ...barChartLabels, ...labels };
+  const name = label ?? title ?? text.chart;
   const horizontal = orientation === "horizontal";
   const n = categories.length;
   const k = series.length;
@@ -192,7 +214,8 @@ export function BarChart({
   const known = series.flatMap((_, j) => categories.map((_, i) => valueAt(j, i))).filter((v): v is number => v !== null);
   const empty = n === 0 || known.length === 0;
   const active = !empty && activeAt !== null && activeAt < n ? activeAt : null;
-  const showLegend = legend ?? k > 1;
+  // References are named in the legend, so their labels never sit on the bars; it shows for them too.
+  const showLegend = legend ?? (k > 1 || references.length > 0);
 
   // Stacks grow both ways from zero: positive values up (or right), negative values down (or left).
   const sums = categories.map((_, i) => {
@@ -270,22 +293,23 @@ export function BarChart({
   };
 
   const groupText = (i: number) => {
-    const parts = series.map((s, j) => `${s.name} ${valueAt(j, i) === null ? "no data" : fmt(valueAt(j, i)!)}`);
-    if (stacked && k > 1) parts.push(`total ${fmt(sums[i].up + sums[i].down)}`);
-    return `${groupLabel(categories[i], i)}: ${parts.join(", ")}`;
+    const parts = series.map((s, j) => `${s.name} ${valueAt(j, i) === null ? text.missing : fmt(valueAt(j, i)!)}`);
+    if (stacked && k > 1) parts.push(`${text.total} ${fmt(sums[i].up + sums[i].down)}`);
+    return `${categoryLabel(categories[i], i)}: ${parts.join(", ")}`;
   };
   const totals = categories.map((_, i) => (stacked ? sums[i].up + sums[i].down : null));
   const summary = (() => {
-    if (empty) return `${name}: ${emptyLabel}.`;
+    if (empty) return `${name}: ${text.empty}.`;
     const pick = (list: { i: number; v: number }[], better: (a: number, b: number) => boolean) => list.reduce((a, b) => (better(b.v, a.v) ? b : a));
     const items = stacked
       ? categories.map((_, i) => ({ i, v: totals[i]! }))
       : categories.flatMap((_, i) => series.map((_, j) => ({ i, v: valueAt(j, i) })).filter((p): p is { i: number; v: number } => p.v !== null));
     const hi = pick(items, (a, b) => a > b);
     const lo = pick(items, (a, b) => a < b);
-    const what = stacked && k > 1 ? "total" : "";
     const refs = references.length ? ` ${references.map((r) => `${r.label} ${fmt(r.value)}`).join(". ")}.` : "";
-    return `${categories.length} ${categories.length === 1 ? "group" : "groups"}${k > 1 ? `, ${k} series${stacked ? " stacked" : ""}` : ""}. Highest ${what} ${groupLabel(categories[hi.i], hi.i)}, ${fmt(hi.v)}. Lowest ${what} ${groupLabel(categories[lo.i], lo.i)}, ${fmt(lo.v)}.${refs}`.replace(/ {2}/g, " ");
+    const values = { high: fmt(hi.v), highAt: categoryLabel(categories[hi.i], hi.i), low: fmt(lo.v), lowAt: categoryLabel(categories[lo.i], lo.i) };
+    const stack = stacked && k > 1 ? `${chartText(text.stacked, { series: new Intl.ListFormat(locale).format(series.map((s) => s.name)) })} ` : "";
+    return `${stack}${chartText(stacked && k > 1 ? text.stackExtremes : text.extremes, values)}${refs}`;
   })();
 
   const move = (to: number) => {
@@ -304,8 +328,10 @@ export function BarChart({
     }
   };
 
-  // Category labels that fit along a vertical axis: at most one per 40 px, counted back from the latest.
-  const stride = horizontal ? 1 : Math.max(1, Math.ceil(n / Math.max(2, Math.floor(plotW / 40))));
+  // Category labels that fit under vertical bars: at least 40 px each, wider for long ones, counted back from the latest;
+  // a label too long for its slot is shortened. Beside horizontal bars every label shows.
+  const axis = axisLabels(categories, plotW, 40);
+  const stride = horizontal ? 1 : axis.stride;
   const labelled = (i: number) => (n - 1 - i) % stride === 0;
 
   // Tooltip next to the active group, flipped when it would leave the chart; measured after each render.
@@ -358,7 +384,7 @@ export function BarChart({
           ))}
         </div>
       )}
-      <div ref={boxRef} className="relative [contain:inline-size]" style={{ height: total }} onPointerLeave={() => !keyboard && setActive(null)}>
+      <div ref={boxRef} className="relative [contain:inline-size]" style={{ height: total }} onPointerLeave={(e) => e.pointerType === "mouse" && !keyboard && setActive(null)}>
         <svg width={width} height={total} className="block overflow-visible" role={empty ? "img" : "list"} aria-label={empty ? summary : name} aria-describedby={empty ? undefined : `${uid}-summary`}>
           {/* Gridlines and value labels; the zero line is stronger when the axis runs below zero. */}
           {scale.ticks.map((t, i) => {
@@ -445,7 +471,7 @@ export function BarChart({
                       textAnchor={horizontal ? "end" : "middle"}
                       className={`text-caption transition-colors ${active === i ? "fill-ink" : "fill-ink-muted"}`}
                     >
-                      {c}
+                      {horizontal ? c : axis.fit(c)}
                     </text>
                   )}
                 </g>
@@ -484,7 +510,7 @@ export function BarChart({
 
         {empty && (
           <p className="absolute grid place-items-center text-label leading-5 text-ink-muted" style={horizontal ? { left: x0, top: y0, width: plotW, height: plotH } : { left: x0, top: y0, width: plotW, height: plotH }}>
-            {emptyLabel}
+            {text.empty}
           </p>
         )}
         {!empty && (
@@ -506,7 +532,7 @@ export function BarChart({
               style={tipStyle}
               className="pointer-events-none absolute z-10 w-max min-w-[168px] rounded-control-sm bg-contrast p-3 shadow-floating"
             >
-              <p className={`text-caption font-medium leading-4 ${muted}`}>{groupLabel(categories[active], active)}</p>
+              <p className={`text-caption font-medium leading-4 ${muted}`}>{categoryLabel(categories[active], active)}</p>
               <div className="mt-2 flex flex-col gap-1.5">
                 {series.map((s, j) => {
                   const v = valueAt(j, active);
@@ -514,15 +540,15 @@ export function BarChart({
                     <div key={keyAt(series.map((x) => x.name), j)} className="flex items-center gap-2 text-label leading-5">
                       <Marker color={colors[j]} />
                       <span className={`flex-1 ${muted}`}>{s.name}</span>
-                      <span className={`pl-2 font-medium tabular-nums ${v === null ? muted : "text-on-contrast"}`}>{v === null ? "No data" : fmt(v)}</span>
+                      <span className={`ps-2 font-medium tabular-nums ${v === null ? muted : "text-on-contrast"}`}>{v === null ? text.missing : fmt(v)}</span>
                     </div>
                   );
                 })}
                 {stacked && k > 1 && (
                   <div className="mt-0.5 flex items-center gap-2 border-t border-[color-mix(in_srgb,var(--kiln-on-contrast)_16%,transparent)] pt-1.5 text-label leading-5">
                     <span className="size-3 shrink-0" />
-                    <span className={`flex-1 ${muted}`}>Total</span>
-                    <span className="pl-2 font-medium tabular-nums text-on-contrast">{fmt(totals[active]!)}</span>
+                    <span className={`flex-1 ${muted}`}>{text.total}</span>
+                    <span className="ps-2 font-medium tabular-nums text-on-contrast">{fmt(totals[active]!)}</span>
                   </div>
                 )}
               </div>

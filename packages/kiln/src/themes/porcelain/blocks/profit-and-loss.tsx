@@ -7,7 +7,7 @@
  */
 
 import type { ReactNode, ComponentProps } from "react";
-import { GroupedBar } from "../components/charts/grouped-bar.js";
+import { BarChart } from "../components/charts/bar-chart.js";
 import { Delta, Panel, Sparkline, money, moneyCompact, percent, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
 export interface ProfitAndLossProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
@@ -84,7 +84,7 @@ export function ProfitAndLoss({
         ))}
       </dl>
 
-      <GroupedBar
+      <BarChart
         className="mt-5"
         categories={months.slice(0, n)}
         series={[

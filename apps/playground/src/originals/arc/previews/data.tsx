@@ -4,7 +4,6 @@
  */
 import { useEffect, useState } from "react";
 import { Archive, Bookmark, Trash2 } from "lucide-react";
-import { ActivityHeatmap } from "../vendor/registry/components/activity-heatmap/activity-heatmap";
 import { AnimatedCounter } from "../vendor/registry/components/animated-counter/animated-counter";
 import { Avatar } from "../vendor/registry/components/avatar/avatar";
 import { AvatarGroup } from "../vendor/registry/components/avatar-group/avatar-group";
@@ -18,7 +17,6 @@ import { ChatComposer, ChatThread } from "../vendor/registry/components/chat-thr
 import { CodeBlock } from "../vendor/registry/components/code-block/code-block";
 import { CommentThread } from "../vendor/registry/components/comment-thread/comment-thread";
 import { Countdown } from "../vendor/registry/components/countdown/countdown";
-import { DonutChart } from "../vendor/registry/components/donut-chart/donut-chart";
 import { ExpandableCard } from "../vendor/registry/components/expandable-card/expandable-card";
 import { ExpandableText } from "../vendor/registry/components/expandable-text/expandable-text";
 import { FilterToolbar, type FilterChip } from "../vendor/registry/components/filter-toolbar/filter-toolbar";
@@ -435,22 +433,12 @@ function SparklinePreview() {
   return <Sparkline label="Weekly revenue" value="$48.2k" change="+12%" data={Array.from({ length: 16 }, (_, i) => wave(i, 30, 6) + i)} tone="success" />;
 }
 
-function DonutChartPreview() {
-  return <div style={{ width: "100%", maxWidth: 420 }}><DonutChart label="Traffic sources" unit="visits" data={[{ key: "search", label: "Search", value: 4200 }, { key: "direct", label: "Direct", value: 2600 }, { key: "social", label: "Social", value: 1500 }, { key: "email", label: "Email", value: 900 }]} /></div>;
-}
-
 function GaugePreview() {
   return <Gauge label="Uptime budget" value={72} detail="28% of this month's error budget left" thresholds={[{ from: 0, tone: "danger", label: "Critical" }, { from: 40, tone: "warning", label: "Low" }, { from: 65, tone: "success", label: "Healthy" }]} />;
 }
 
 function StatCardPreview() {
   return <div style={{ width: "100%", maxWidth: 320 }}><MetricCard label="Monthly revenue" value={48200} suffix="USD" context="vs. last month" change="+12.4%" /></div>;
-}
-
-function ActivityHeatmapPreview() {
-  const start = Date.UTC(2026, 0, 1);
-  const days = Array.from({ length: 344 }, (_, i) => ({ date: new Date(start + i * 86_400_000).toISOString().slice(0, 10), count: Math.max(0, Math.round(3 + 4 * Math.sin(i / 9) + ((i * 7) % 5) - 2)) }));
-  return <div style={{ width: "100%" }}><ActivityHeatmap label="Contributions" period="2026" days={days} /></div>;
 }
 
 function BrushChartPreview() {
@@ -525,10 +513,8 @@ export const dataPreviews = {
   "line-chart": LineChartPreview,
   "bar-chart": BarChartPreview,
   sparkline: SparklinePreview,
-  "donut-chart": DonutChartPreview,
   gauge: GaugePreview,
   "stat-card": StatCardPreview,
-  "activity-heatmap": ActivityHeatmapPreview,
   "brush-chart": BrushChartPreview,
   ridgeline: RidgelinePreview,
   "slope-chart": SlopeChartPreview,

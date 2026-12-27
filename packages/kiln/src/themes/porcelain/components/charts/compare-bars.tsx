@@ -8,8 +8,9 @@
  */
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
+import { chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 
@@ -26,30 +27,64 @@ export interface CompareBarsPeriod {
   days?: string[];
 }
 
-export interface CompareBarsProps {
+/** Every word Compare bars writes or reads out. `{title}`, `{count}` and the rest are filled in. */
+export const compareBarsLabels = {
+  /** The first tile's title. */
+  biggest: "Biggest day",
+  /** The second tile's title. */
+  average: "Daily average",
+  /** Under the total once every day has a value. */
+  complete: "in total · {length} days",
+  /** Under the total while days are still to come. */
+  partial: "so far · {count} of {length} days",
+  /** Under the average. */
+  over: "over {count} days",
+  /** Under the average while days are still to come. */
+  overSoFar: "over {count} days so far",
+  /** Under the first tile before any day has a value. */
+  noDays: "No days yet",
+  /** A day still to come, as screen readers hear it. */
+  notYet: "not yet",
+  /** Read after the biggest day's value. */
+  peak: "biggest day",
+  /** The change against the earlier period. */
+  versus: "{change} vs {period}",
+  /** The change against the same days of the earlier period, read out after a switch. */
+  versusSame: "{change} vs the same {count} days {period}",
+  /** The dashed outline's key when the earlier period has no label. */
+  earlier: "Earlier",
+  /** Names the period switch. */
+  periods: "{title} period",
+};
+
+export type CompareBarsLabels = typeof compareBarsLabels;
+
+export interface CompareBarsProps extends Omit<ComponentProps<"div">, "children" | "title" | "defaultValue"> {
   /** Card title, e.g. "Spending". */
   title: string;
   /** Short axis names, one per slot, e.g. Mon … Sun. */
-  labels: string[];
+  categories: string[];
   /** Two (or more) periods to flip between. */
   periods: CompareBarsPeriod[];
   /** The period shown (controlled). */
   value?: string;
   defaultValue?: string;
   onValueChange?: (id: string) => void;
+  /** Formats the total, the bars' values and the tiles, e.g. (v) => `${v} mm`. Default: the locale's number. */
   format?: (value: number) => string;
   /** The line under the total, e.g. "spent so far · 4 of 7 days". Gets the counts and whether the period is complete. */
   describe?: (info: { count: number; length: number; complete: boolean }) => string;
   /** Biggest day and Daily average tiles next to the card (default true). */
   stats?: boolean;
-  /** Tile titles (default "Biggest day", "Daily average"). */
-  statLabels?: [string, string];
   /** Compare with the next (earlier) period in `periods`: a change line by the total over the same days, dashed outlines
    *  over every day (to-come days too), and the other period's figure at the foot of each tile. Default false. */
   compare?: boolean;
   /** Bar area height in px (default 120); 16 px of tooltip room is added above it (the tooltip may float over the header). */
   height?: number;
-  className?: string;
+  /** Replaces any of the words the card writes, e.g. `{ biggest: "Wettest day" }`. */
+  labels?: Partial<CompareBarsLabels>;
+  /** Locale for the default number format, e.g. "de-DE" (default "en-US"). The days keep running left to right on a right-to-left page. */
+  locale?: string;
 }
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -87,26 +122,31 @@ function TileFoot({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** A key that stays unique when two entries share a name. */
-const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+const keyAt = chartKey;
 
 export function CompareBars({
   title,
-  labels,
+  categories: labels,
   periods,
   value: valueProp,
   defaultValue,
   onValueChange,
-  format = (v) => v.toLocaleString("en-US", { style: "currency", currency: "USD" }),
-  describe = ({ count, length, complete }) => (complete ? `in total · ${length} days` : `so far · ${count} of ${length} days`),
+  format: formatProp,
+  describe: describeProp,
   stats = true,
-  statLabels = ["Biggest day", "Daily average"],
   compare = false,
   height = 120,
+  labels: words,
+  locale = "en-US",
   className = "",
+  ...rest
 }: CompareBarsProps) {
   const uid = useId();
   const reduce = useReduceMotion();
+  const text = { ...compareBarsLabels, ...words };
+  const format = formatProp ?? ((v: number) => v.toLocaleString(locale, { maximumFractionDigits: 2 }));
+  const describe =
+    describeProp ?? (({ count, length, complete }: { count: number; length: number; complete: boolean }) => chartText(complete ? text.complete : text.partial, { count, length }));
   const [own, setOwn] = useState(defaultValue ?? periods[0]?.id);
   const current = valueProp ?? own;
   const period = periods.find((p) => p.id === current) ?? periods[0];
@@ -122,6 +162,7 @@ export function CompareBars({
   const inView = useInView(plotRef, { once: true, amount: 0.4 });
   const grown = inView || reduce;
   const [active, setActive] = useState<number | null>(null);
+  useClearOnTapAway(plotRef, active !== null, () => setActive(null));
   const [focusIndex, setFocusIndex] = useState(0);
   const bars = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -146,9 +187,11 @@ export function CompareBars({
   // The change line compares the same days: as many as this period has so far.
   const delta = earlier ? total - sum(earlier.values.slice(0, known.length)) : null;
   const sign = (v: number) => (v >= 0 ? "+" : "−");
-  const deltaShort = delta === null ? "" : `${sign(delta)}${format(Math.abs(delta))} vs ${lower(earlier!.label)}`;
+  const deltaShort = delta === null ? "" : chartText(text.versus, { change: `${sign(delta)}${format(Math.abs(delta))}`, period: lower(earlier!.label) });
   const deltaText =
-    delta === null ? "" : `${sign(delta)}${format(Math.abs(delta))} vs ${complete ? lower(earlier!.label) : `the same ${known.length} days ${lower(earlier!.label)}`}`;
+    delta === null
+      ? ""
+      : chartText(complete ? text.versus : text.versusSame, { change: `${sign(delta)}${format(Math.abs(delta))}`, count: known.length, period: lower(earlier!.label) });
   const describeText = describe({ count: known.length, length: values.length, complete });
 
   const move = (to: number) => {
@@ -167,7 +210,9 @@ export function CompareBars({
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();
     const i = periods.findIndex((p) => p.id === period.id);
-    const next = periods[(i + (e.key === "ArrowRight" ? 1 : periods.length - 1)) % periods.length];
+    // The switch follows the writing direction: on a right-to-left page the left arrow moves on.
+    const forward = (e.key === "ArrowRight") !== (e.currentTarget.closest("[dir]")?.getAttribute("dir") === "rtl");
+    const next = periods[(i + (forward ? 1 : periods.length - 1)) % periods.length];
     select(next.id);
     (e.currentTarget.parentElement?.querySelector(`[data-id="${CSS.escape(next.id)}"]`) as HTMLElement | null)?.focus();
   };
@@ -175,7 +220,7 @@ export function CompareBars({
   const swap = reduce ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : { initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -6 } };
 
   return (
-    <div className={`flex w-full min-w-0 flex-wrap items-stretch gap-4 ${className}`}>
+    <div {...rest} className={`flex w-full min-w-0 flex-wrap items-stretch gap-4 ${className}`}>
       <div className={`${card} flex min-w-[min(280px,100%)] flex-[2_1_360px] flex-col`}>
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
           <div className="min-w-0">
@@ -188,7 +233,7 @@ export function CompareBars({
               </AnimatePresence>
             </div>
           </div>
-          <div role="radiogroup" aria-label={`${title} period`} className="flex h-8 shrink-0 items-center rounded-full bg-[color-mix(in_srgb,var(--kiln-ink)_6%,transparent)] p-0.5 dark:bg-black/25">
+          <div role="radiogroup" aria-label={chartText(text.periods, { title })} className="flex h-8 min-w-0 max-w-full items-center rounded-full bg-[color-mix(in_srgb,var(--kiln-ink)_6%,transparent)] p-0.5 dark:bg-black/25">
             {periods.map((p) => {
               const on = p.id === period.id;
               return (
@@ -201,7 +246,7 @@ export function CompareBars({
                   data-id={p.id}
                   onClick={() => select(p.id)}
                   onKeyDown={onSegKey}
-                  className={`relative h-7 rounded-full px-3 text-label font-medium leading-5 transition-colors duration-150 ${ring} ${on ? "text-ink" : "text-ink-muted hover:text-ink"}`}
+                  className={`relative h-7 min-w-0 max-w-full truncate rounded-full px-3 text-label font-medium leading-5 transition-colors duration-150 ${ring} ${on ? "text-ink" : "text-ink-muted hover:text-ink"}`}
                 >
                   {on && (
                     <motion.span
@@ -248,7 +293,7 @@ export function CompareBars({
         </span>
 
         {/* A little room above the bars; the tallest bar's tooltip floats over the lines above (nothing clips it). */}
-        <div ref={plotRef} role="list" aria-label={`${title}, ${period.label}`} className="relative mt-2 grid gap-2" style={{ gridTemplateColumns: `repeat(${labels.length}, minmax(0, 1fr))` }} onPointerLeave={() => setActive(null)}>
+        <div ref={plotRef} dir="ltr" role="list" aria-label={`${title}, ${period.label}`} className="relative mt-2 grid gap-2" style={{ gridTemplateColumns: `repeat(${labels.length}, minmax(0, 1fr))` }} onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}>
           {labels.map((name, i) => {
             const v = values[i] ?? null;
             const isPeak = i === peak;
@@ -263,7 +308,7 @@ export function CompareBars({
                 }}
                 role="listitem"
                 tabIndex={i === Math.min(focusIndex, labels.length - 1) ? 0 : -1}
-                aria-label={`${dayName(i)}: ${v === null ? "not yet" : format(v)}${isPeak ? ", biggest day" : ""}`}
+                aria-label={`${dayName(i)}: ${v === null ? text.notYet : format(v)}${isPeak ? `, ${text.peak}` : ""}`}
                 onPointerEnter={() => setActive(i)}
                 onFocus={() => {
                   setFocusIndex(i);
@@ -315,7 +360,7 @@ export function CompareBars({
                     )}
                   </AnimatePresence>
                 </div>
-                <span aria-hidden className={`text-caption leading-4 transition-colors ${active === i ? "text-ink" : "text-ink-muted"}`}>
+                <span aria-hidden className={`max-w-full truncate text-caption leading-4 transition-colors ${active === i ? "text-ink" : "text-ink-muted"}`}>
                   {name}
                 </span>
               </div>
@@ -335,7 +380,7 @@ export function CompareBars({
             </span>
             <span className="flex items-center gap-1.5">
               <span className="h-3 w-2 rounded-micro border border-dashed border-[color-mix(in_srgb,var(--kiln-ink)_40%,transparent)]" />
-              {earlier?.label ?? "Earlier"}
+              {earlier?.label ?? text.earlier}
             </span>
           </div>
         )}
@@ -346,7 +391,7 @@ export function CompareBars({
           <div className={`${card} flex flex-1 flex-col`}>
             <p className="flex items-center gap-2 text-label leading-5 text-ink-muted">
               <span aria-hidden className="size-2 rounded-full bg-viz-1" />
-              {statLabels[0]}
+              {text.biggest}
             </p>
             <div className="mt-3">
               <p className="text-heading font-medium leading-8 tracking-[-0.02em] text-ink tabular-nums">
@@ -355,7 +400,7 @@ export function CompareBars({
               <div className="relative h-5 overflow-hidden">
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.p key={`${period.id}-peak`} {...swap} transition={spring} className="text-label leading-5 text-ink-muted">
-                    {peak >= 0 ? dayName(peak) : "No days yet"}
+                    {peak >= 0 ? dayName(peak) : text.noDays}
                   </motion.p>
                 </AnimatePresence>
               </div>
@@ -363,7 +408,7 @@ export function CompareBars({
             {other && otherPeak !== null && <TileFoot label={other.label} value={format(otherPeak)} />}
           </div>
           <div className={`${card} flex flex-1 flex-col`}>
-            <p className="text-label leading-5 text-ink-muted">{statLabels[1]}</p>
+            <p className="text-label leading-5 text-ink-muted">{text.average}</p>
             <div className="mt-3">
               <p className="text-heading font-medium leading-8 tracking-[-0.02em] text-ink tabular-nums">
                 <Rolling value={average} format={format} reduce={reduce} />
@@ -371,7 +416,7 @@ export function CompareBars({
               <div className="relative h-5 overflow-hidden">
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.p key={`${period.id}-avg`} {...swap} transition={spring} className="text-label leading-5 text-ink-muted">
-                    {complete ? `over ${known.length} days` : `over ${known.length} days so far`}
+                    {chartText(complete ? text.over : text.overSoFar, { count: known.length })}
                   </motion.p>
                 </AnimatePresence>
               </div>

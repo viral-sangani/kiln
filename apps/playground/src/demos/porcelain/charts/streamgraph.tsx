@@ -2,24 +2,26 @@
 
 import { Streamgraph } from "@kiln/ui/porcelain";
 
-// Streamgraph: weekly support tickets by topic, Aug 23 to Dec 6, 2026.
-const STREAM_WEEKS = ["Aug 23", "Aug 30", "Sep 6", "Sep 13", "Sep 20", "Sep 27", "Oct 4", "Oct 11", "Oct 18", "Oct 25", "Nov 1", "Nov 8", "Nov 15", "Nov 22", "Nov 29", "Dec 6"];
+// Streamgraph: weekly journeys on Cornwall's railways, April to October 2026. The branch lines to the beaches swell
+// through the school holidays, while the main line barely moves.
+const WEEKS = ["Apr 5", "Apr 19", "May 3", "May 17", "May 31", "Jun 14", "Jun 28", "Jul 12", "Jul 26", "Aug 9", "Aug 23", "Sep 6", "Sep 20", "Oct 4", "Oct 18"];
 
-const STREAM_TOPICS = [
-  { name: "Billing", values: [142, 151, 168, 160, 174, 190, 186, 172, 165, 170, 182, 205, 231, 262, 248, 236] },
-  { name: "Shipping", values: [96, 102, 99, 110, 118, 112, 104, 98, 101, 115, 140, 176, 214, 268, 290, 255] },
-  { name: "Returns", values: [58, 54, 61, 66, 63, 59, 55, 60, 64, 71, 78, 84, 96, 121, 152, 176] },
-  { name: "Account access", values: [74, 70, 66, 82, 120, 134, 98, 80, 72, 69, 66, 64, 70, 73, 68, 71] },
-  { name: "Product questions", values: [40, 44, 47, 52, 49, 55, 61, 66, 72, 78, 74, 80, 92, 104, 98, 90] },
+const LINES = [
+  { name: "Main line", values: [61, 62, 64, 63, 66, 67, 68, 71, 73, 74, 72, 66, 64, 63, 62] },
+  { name: "St Ives Bay", values: [8, 11, 12, 13, 16, 19, 24, 33, 41, 44, 38, 21, 14, 11, 9] },
+  { name: "Atlantic Coast", values: [6, 8, 8, 9, 11, 13, 16, 22, 27, 29, 25, 14, 9, 7, 6] },
+  { name: "Looe Valley", values: [4, 5, 5, 6, 7, 8, 10, 13, 16, 17, 15, 8, 6, 5, 4] },
+  { name: "Tamar Valley", values: [5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 8, 7, 6, 6, 5] },
 ];
 
-export default function StreamgraphExample() {
+export default function SummerLines() {
   return (
     <Streamgraph
-      title="Support tickets by topic"
-      description="Weekly · Aug 23 – Dec 6, 2026"
-      categories={STREAM_WEEKS}
-      series={STREAM_TOPICS}
+      title="Journeys by line"
+      description="Cornwall · thousands a week, Apr–Oct 2026"
+      categories={WEEKS}
+      series={LINES}
+      format={(v) => `${v}k journeys`}
       categoryLabel={(week) => `Week of ${week}`}
     />
   );

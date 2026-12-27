@@ -16,8 +16,8 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 228 components and 44 blocks. Rules and tokens: catalog/porcelain/README.md.
-- `glass` Liquid Glass: Translucent, light-bending product UI: buttons, cards, menus, popovers and dialogs of real WebGL glass that bend, frost and tint the backdrop at their rounded rims and swell on springs under the pointer, over frosted panels, lit edges and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 228 components and 44 blocks. Rules and tokens: catalog/glass/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 225 components and 44 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `glass` Liquid Glass: Translucent, light-bending product UI: buttons, cards, menus, popovers and dialogs of real WebGL glass that bend, frost and tint the backdrop at their rounded rims and swell on springs under the pointer, over frosted panels, lit edges and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 225 components and 44 blocks. Rules and tokens: catalog/glass/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -202,30 +202,27 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### Charts
 
-- compare-bars (CompareBars): Daily bars for one period at a time, with last week's figures drawn as dashed outlines to beat.
-- grouped-bar (GroupedBar): Side-by-side bars for a few series across categories, with a tooltip per group.
-- donut-chart (DonutChart): Shares of a whole as a ring; point at or pin a slice to read it in the centre.
+- compare-bars (CompareBars): Daily bars for one period at a time, with the period before drawn as dashed outlines to compare against.
 - ring-stats (RingStats): Progress towards two or three goals as nested rings, with a check once a goal is met.
 - streamgraph (Streamgraph): Stacked areas flowing around a centre line, showing how the mix of several parts changes over time.
 - brush-chart (BrushChart): A detail line chart over an overview of the whole series, with a window you drag or resize to zoom.
 - ridgeline (Ridgeline): Overlapping distribution curves, one per category, to compare the shape of many groups at a glance.
 - waffle-chart (WaffleChart): A 10 × 10 grid of cells where each part of a whole fills its share, one cell per percent.
 - slope-chart (SlopeChart): Before and after values for several items joined by lines, showing who rose, who fell and how ranks changed.
-- funnel-chart (FunnelChart): Conversion stages narrowing from first visit to purchase, with each stage's count and the rate between stages.
+- funnel-chart (FunnelChart): Stages that narrow from the first to the last, with each stage's count and the share that carries on to the next.
 - line-chart (LineChart): One or more series over time, with a crosshair and tooltip, gaps for missing values and reference lines.
-- bar-chart (BarChart): Bars for one or more series, side by side or stacked, vertical or horizontal, with negative values below zero.
+- bar-chart (BarChart): Bars for one or more series, side by side or stacked, vertical or horizontal, for comparing amounts across categories.
 - sparkline (SparklineChart): A tiny inline trend as a line, an area or bars, with a dot on the latest point and a text alternative.
 - gauge (Gauge): A reading on a half or three-quarter arc, with status bands, a target tick and a label.
-- activity-heatmap (ActivityHeatmap): A year of daily counts as a calendar grid, with month and weekday labels, a tooltip and a legend.
 - treemap (Treemap): Nested values as tiles sized by their share, with detail on hover and focus and zooming into a branch.
-- sankey-chart (SankeyChart): Weighted flows between stages, such as signups from each source through trial to paid, with each node's in and out.
+- sankey-chart (SankeyChart): Weighted flows from sources through stages to outcomes, such as rain through soil and river to the sea, with each node's in and out.
 - bump-chart (BumpChart): How items rank against each other over time, one line per item, with rank changes and a pinnable highlight.
 - composition-chart (CompositionChart): Each part's share of a whole over time, as 100% stacked bars or areas, with a crosshair and a share legend.
 - status-bar (StatusBar, STATUS_BAR_STATUSES): One bar per day coloured by status, like an uptime history on a status page, with a legend and incident notes.
 - pixel-chart (PixelChart): Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
-- contribution-chart (ContributionChart): A year of daily counts as a calendar grid that turns into 3D towers, with totals, the busiest day and streaks.
-- link-graph (LinkGraph): A network of pages or sites around a few hubs, with zoom, a 3D orbit view, search, type filters and a selection card.
-- pie-chart (PieChart): A filled pie with rounded slices in shades of one colour, labels inside the slices and a legend that pins one.
+- contribution-chart (ContributionChart): A year of daily counts as a calendar grid, or 3D towers, with active days, the busiest day and streaks.
+- link-graph (LinkGraph): A network of nodes around a few hubs, such as stations on a rail map, with zoom, a 3D view, search, filters and a selection card.
+- pie-chart (PieChart): Shares of a whole as a pie, or a donut with the total in the middle, with a legend that lifts and pins a slice.
 - hour-heatmap (HourHeatmap): Counts per hour of each day as a grid, by day, week, month or year, with a forecast for hours still to come and a table view.
 
 ### AI chat
@@ -339,7 +336,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ## Liquid Glass: `@kiln/ui/glass`
 
-272 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
+269 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
 
 ## Core: `@kiln/ui`
 

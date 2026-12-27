@@ -1,14 +1,15 @@
 import { RingStats } from "@kiln/ui/porcelain";
 
-export default function RingStatsExample() {
+// Ring stats: is the Tyne and Wear Metro meeting this period's targets? Engineering work is already done.
+export default function PeriodTargets() {
   return (
     <RingStats
-      title="Weekly goals"
-      description="Dec 7 – 13 · Sales team"
+      title="Tyne and Wear Metro"
+      description="Period 9 targets · Nov 8 – Dec 5"
       rings={[
-        { label: "Calls", value: 142, goal: 180 },
-        { label: "Demos booked", value: 19, goal: 15 },
-        { label: "Revenue closed", value: 36400, goal: 50000, format: (v) => `$${Math.round(v / 100) / 10}K` },
+        { label: "Trains run", value: 9804, goal: 9900 },
+        { label: "On time", value: 88.6, goal: 92, format: (v) => `${v.toFixed(1)}%` },
+        { label: "Track jobs done", value: 14, goal: 12 },
       ]}
     />
   );

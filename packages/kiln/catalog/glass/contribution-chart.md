@@ -2,13 +2,13 @@
 
 Liquid Glass theme · Charts · component · ported from Panelo UI (MIT)
 
-A year of daily counts as a calendar grid that turns into 3D towers, with totals, the busiest day and streaks.
+A year of daily counts as a calendar grid, or 3D towers, with active days, the busiest day and streaks.
 
 ```tsx
 import { ContributionChart } from "@kiln/ui/glass";
 ```
 
-Search words: github contributions, commit calendar, calendar heatmap, isometric heatmap, 3d contribution graph, streak tracker, activity graph.
+Search words: activity heatmap, calendar heatmap, github contributions, year in pixels, isometric heatmap, streak tracker, habit tracker.
 
 ## Example
 
@@ -16,19 +16,27 @@ Search words: github contributions, commit calendar, calendar heatmap, isometric
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 import { ContributionChart, type ContributionChartDay } from "@kiln/ui/glass";
 
-/* Contribution chart: a year of commits to one repository, ending Saturday, December 12, 2026. */
-const COMMITS: ContributionChartDay[] = Array.from({ length: 371 }, (_, i) => {
-  const day = new Date(Date.UTC(2025, 11, 7 + i));
-  const weekend = day.getUTCDay() === 0 || day.getUTCDay() === 6;
-  const wave = Math.sin(i / 9) + Math.sin(i / 31);
-  const count = Math.max(0, Math.round((weekend ? 0.6 : 3) + wave * 2.2 + ((i * 7919) % 7) - 3));
-  return { date: day.toISOString().slice(0, 10), count };
+/* Contribution chart: rain each day at Seathwaite, England's wettest village, in the year to December 12, 2026 (mm).
+   Wet Atlantic weeks come in runs; July had a three-week dry spell. */
+const RAIN: ContributionChartDay[] = Array.from({ length: 365 }, (_, i) => {
+  const day = new Date(Date.UTC(2025, 11, 13 + i));
+  const winter = 1 + Math.cos(((day.getUTCMonth() + 0.5) / 12) * 2 * Math.PI); // 0 in high summer, 2 in midwinter
+  const front = Math.sin(i / 4.3) + Math.sin(i / 11.7) + 0.6 * Math.sin(i * 1.618); // fronts arrive every few days
+  const dry = i >= 200 && i <= 220; // July 1 to 21
+  const mm = dry ? 0 : Math.max(0, Math.round((front + 0.4) * (6 + winter * 9)));
+  return { date: day.toISOString().slice(0, 10), count: mm };
 });
 
-export default function ContributionChartExample() {
+export default function RainDays() {
   return (
     <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
-      <ContributionChart days={COMMITS} end="2026-12-12" unit={{ one: "commit", other: "commits" }} />
+      <ContributionChart
+        days={RAIN}
+        end="2026-12-12"
+        unit={{ one: "mm of rain", other: "mm of rain" }}
+        description="Seathwaite, Borrowdale · rain gauge, daily"
+        labels={{ active: "Days with rain", busiest: "Wettest day", longest: "Longest wet spell", current: "Current wet spell" }}
+      />
     </div>
   );
 }
@@ -38,7 +46,7 @@ export default function ContributionChartExample() {
 
 ### ContributionChart
 
-`ContributionChart(props: ContributionChartProps)`. Defaults: `weekStartsOn = 0`, `unit = { one: "contribution", other: "contributions" }`, `defaultView = "calendar"`, `period = "in the last year"`, `stats = true`, `emptyLabel = "No activity yet"`, `locale = "en-US"`, `className = ""`.
+`ContributionChart(props: ContributionChartProps)`. Defaults: `weekStartsOn = 0`, `unit = { one: "contribution", other: "contributions" }`, `defaultView = "calendar"`, `views = ["calendar", "3d"]`, `period = "in the last year"`, `stats = true`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface ContributionChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
@@ -60,19 +68,30 @@ export interface ContributionChartProps extends Omit<ComponentProps<"div">, "chi
   defaultView?: ContributionChartView;
   /** Called with the new view when someone switches. */
   onViewChange?: (view: ContributionChartView) => void;
+  /** The views offered (default both). With one, e.g. `["calendar"]`, there is no switch. */
+  views?: ContributionChartView[];
   /** Heading above the board. Defaults to the total and `period`, e.g. "1,284 contributions in the last year". */
   title?: string;
+  /** Under the heading, e.g. "Severn at Gloucester · readings per day". */
+  description?: string;
   /** Finishes the default title, e.g. "in 2026" (default "in the last year"). */
   period?: string;
   /** Names the board for screen readers, e.g. "Commits to kiln, 2026". Defaults to the title. */
   label?: string;
-  /** Shows the total, busiest day and streaks above the board (default true). */
+  /** Shows the active days, busiest day and streaks above the board (default true). */
   stats?: boolean;
-  /** Shown instead of the board when there are no days (default "No activity yet"). */
-  emptyLabel?: string;
-  /** Locale for month, weekday and number names, e.g. "de-DE" (default "en-US"). */
+  /** Replaces any of the words the chart writes, e.g. `{ active: "Days with rain" }`. */
+  labels?: Partial<ContributionChartLabels>;
+  /** Locale for month, weekday and number names, e.g. "de-DE" (default "en-US"). Weeks keep running left to right on a right-to-left page. */
   locale?: string;
 }
+```
+
+### Also exported
+
+```ts
+/** Every word Contribution chart writes or reads out. `{units}` is `unit.other`; `{count}` and the rest are filled in. */
+const contributionChartLabels // 22 keys
 ```
 
 ### Types
@@ -87,6 +106,8 @@ export interface ContributionChartDay {
 
 /** Flat week-by-weekday calendar, or the same days risen into isometric bars. */
 export type ContributionChartView = "calendar" | "3d";
+
+export type ContributionChartLabels = typeof contributionChartLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/charts/contribution-chart. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/contribution-chart.tsx`.

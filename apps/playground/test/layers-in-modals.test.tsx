@@ -17,14 +17,13 @@ import {
   ContextMeter,
   DatePicker,
   Dialog,
-  DonutChart,
   Drawer,
   DropdownMenu,
   FunnelChart,
-  GroupedBar,
   HoverCard,
   MentionInput,
   MultiSelect,
+  PieChart,
   Popover,
   PromptInputModelPicker,
   Select,
@@ -325,12 +324,11 @@ const SHARES = [
 ];
 const CHARTS: Record<string, ReactNode> = {
   "Bar chart": <BarChart title="Revenue" categories={MONTHS} series={[{ name: "Revenue", values: [40, 45, 50, 48] }]} />,
-  "Grouped bar": <GroupedBar categories={MONTHS} series={[{ name: "Plan", values: [4, 5, 6, 5] }, { name: "Actual", values: [3, 6, 5, 7] }]} />,
   "Brush chart": <BrushChart label="Sign-ups" categories={MONTHS} series={[{ name: "Sign-ups", values: [3, 5, 4, 6] }]} />,
   "Funnel chart": <FunnelChart title="Checkout" stages={[{ label: "Visited", value: 1000 }, { label: "Added to cart", value: 400 }, { label: "Paid", value: 120 }]} />,
   "Slope chart": <SlopeChart label="Conversion" categories={["Q2", "Q3"]} series={[{ name: "Email", values: [5.8, 5.2] }, { name: "Social", values: [1.2, 1.9] }]} />,
   Streamgraph: <Streamgraph label="Tickets" categories={MONTHS} series={[{ name: "Billing", values: [3, 4, 5, 4] }, { name: "Login", values: [2, 2, 3, 1] }]} />,
-  "Donut chart": <DonutChart title="Electricity" slices={SHARES} />,
+  "Donut chart": <PieChart variant="donut" title="Electricity" slices={SHARES} />,
   "Waffle chart": <WaffleChart label="Electricity" slices={SHARES} />,
 };
 

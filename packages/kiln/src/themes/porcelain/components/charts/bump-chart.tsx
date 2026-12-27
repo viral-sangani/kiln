@@ -4,12 +4,12 @@
  * Copyright (c) 2026 Saurabh Chauhan. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Also from beUI (https://github.com/starc007/ui-components), components/charts/bump-chart/series.tsx, point.tsx,
  * legend.tsx, context.tsx and model.ts @ 76c1804. Copyright (c) 2026 Saurabh Chauhan.
- * Changed for Kiln: tokens and utilities instead of the hard-coded palette; Kiln's chart API (periods and series by
+ * Changed for Kiln: tokens and utilities instead of the hard-coded palette; Kiln's chart API (categories and series by
  * name, active / defaultActive / onActiveChange for the pinned series, title, legend) in one component instead of the
  * context parts; drawn at the measured width instead of a scaled viewBox, scrolling sideways when periods would crowd;
  * the rank points are one tab stop you walk with the arrow keys (along a line, and up or down the ranks) instead of a
  * tab stop each; end labels in ink beside a swatch, since series colours are too light for text; one positioned tooltip
- * instead of one per point; a role="img" summary and a hidden table; the shared reduced-motion hook and motion tokens.
+ * instead of one per point; a role="img" summary and a hidden table; every word replaceable; the shared reduced-motion hook and motion tokens.
  */
 "use client";
 
@@ -19,7 +19,7 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { bumpChange, bumpPath, bumpRanks, flowKeys, useFlowWidth } from "../../../../core/charts-flow.js";
+import { axisLabels, bumpChange, bumpPath, bumpRanks, chartText, flowKeys, useFlowWidth } from "../../../../core/charts-flow.js";
 
 export interface BumpChartSeries {
   /** The series' name: its identity, its end label and its legend entry, e.g. "Northwind". */
@@ -30,9 +30,51 @@ export interface BumpChartSeries {
   color?: string;
 }
 
+/** Every word Bump chart shows or reads out. `{name}`, `{rank}` and the rest are filled in. */
+export const bumpChartLabels = {
+  /** The chart's name when it has no `title` or `label`. */
+  chart: "Bump chart",
+  /** Shown in place of the chart when there are no ranks. */
+  empty: "No rankings yet",
+  /** Opens the summary read by screen readers. */
+  range: "{name}, {from} to {to}.",
+  /** A rank as screen readers hear it. */
+  rank: "rank {rank}",
+  /** A series' first and latest rank in the summary. */
+  ranFrom: "from rank {from} to rank {to}",
+  /** A period without a rank. */
+  noRank: "No rank",
+  /** A series with no ranks at all, in the summary. */
+  noRanks: "no ranks",
+  /** A climb or a fall since the period before; `{places}` is `place` or `places`. */
+  up: "up {places}",
+  down: "down {places}",
+  /** A number of places moved: one, then several. */
+  place: "{count} place",
+  places: "{count} places",
+  /** The same rank as the period before. */
+  same: "no change",
+  /** The first rank a series has. */
+  first: "no earlier rank",
+  /** A legend entry's movement since the series' first rank. */
+  since: "{change} since {category}",
+  /** The tooltip's last line. */
+  previously: "Previously #{rank} in {category}",
+  /** Names the group of rank points. */
+  points: "{name}: ranks by period",
+  /** Names the legend. */
+  series: "{name}: series",
+  /** Heads the series column in the data table. */
+  seriesColumn: "Series",
+  /** The data table's caption. */
+  table: "{name}: ranks",
+};
+
+export type BumpChartLabels = typeof bumpChartLabels;
+
 export interface BumpChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** The periods in order, e.g. ["Week 1", "Week 2", "Week 3"]. */
-  periods: string[];
+  categories: string[];
   /** One line per competitor, team or product. Repeated names keep the first. */
   series: BumpChartSeries[];
   /** The pinned series, by name (controlled). The others fade while one is pinned. */
@@ -46,15 +88,17 @@ export interface BumpChartProps extends Omit<ComponentProps<"div">, "children" |
   /** Height in px between two ranks (default 40). Long tables compress to fit 12 rows. */
   rowHeight?: number;
   /** A period as the tooltip and screen readers say it, e.g. (p) => `Week of ${p}`. */
-  periodLabel?: (period: string, index: number) => string;
+  categoryLabel?: (category: string, index: number) => string;
   /** Names the chart for screen readers, e.g. "App store rank by week". Defaults to the title. */
   label?: string;
   /** Heading above the chart, e.g. "Top grossing apps". */
   title?: string;
   /** Line under the title, e.g. "Weekly rank · Finance category". */
   description?: string;
-  /** Shown in place of the chart when there are no ranks (default "No rankings yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ empty: "No league table yet" }`. */
+  labels?: Partial<BumpChartLabels>;
+  /** Locale for how many places a series moved, e.g. "de-DE" (default "en-US"). Periods keep running left to right on a right-to-left page. */
+  locale?: string;
 }
 
 type Row = { name: string; key: string; color: string; ranks: (number | null)[]; index: number };
@@ -65,28 +109,37 @@ const LEFT = 18;
 const TOP = 18;
 const BOTTOM = 32;
 const MIN_PERIOD = 56;
+const NARROW_PERIOD = 40;
 const MAX_ROWS = 12;
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
 const tipMuted = "text-[color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparent)]";
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-const moved = (change: number | null) =>
-  change === null ? "no earlier rank" : change === 0 ? "no change" : `${change > 0 ? "up" : "down"} ${Math.abs(change)} ${Math.abs(change) === 1 ? "place" : "places"}`;
+const moved = (text: BumpChartLabels, plural: Intl.PluralRules, change: number | null) => {
+  if (change === null) return text.first;
+  if (change === 0) return text.same;
+  const count = Math.abs(change);
+  return chartText(change > 0 ? text.up : text.down, { places: chartText(plural.select(count) === "one" ? text.place : text.places, { count }) });
+};
 
 /** Ranks over time, one line per competitor, showing who climbed and who slipped from period to period. */
+/** Rounded to 0.01 px, so a page built on a server writes the same numbers as the browser. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 export function BumpChart({
-  periods,
+  categories: periods,
   series,
   active: activeProp,
   defaultActive = null,
   onActiveChange,
   legend = true,
   rowHeight = 40,
-  periodLabel = (p) => p,
+  categoryLabel: periodLabel = (p) => p,
   label,
   title,
   description,
-  emptyLabel = "No rankings yet",
+  labels,
+  locale = "en-US",
   className = "",
   ...rest
 }: BumpChartProps) {
@@ -95,7 +148,9 @@ export function BumpChart({
   const [boxRef, width] = useFlowWidth(560);
   const inView = useInView(boxRef, { once: true, amount: 0.3 });
   const shown = reduce || inView;
-  const name = label ?? title ?? "Bump chart";
+  const text = { ...bumpChartLabels, ...labels };
+  const plural = useMemo(() => new Intl.PluralRules(locale), [locale]);
+  const name = label ?? title ?? text.chart;
   const n = periods.length;
 
   const rows: Row[] = useMemo(() => {
@@ -117,14 +172,19 @@ export function BumpChart({
   const lit = (hovered && rows.some((r) => r.name === hovered) ? hovered : null) ?? focusRow ?? pinned;
   const toggle = (who: string) => setPinned(pinned === who ? null : who);
 
-  // Geometry: a label column on the right, periods spread across the rest, scrolling when they would crowd.
-  const right = clamp(Math.round(width * 0.24), 88, 148);
-  const plotW = Math.max(width, LEFT + right + n * MIN_PERIOD);
+  // Geometry: a label column on the right, periods spread across the rest, scrolling when they would crowd. When the
+  // legend names every series and the box is too narrow, the end labels go and periods sit closer, so a phone sees it all.
+  const labelW = clamp(Math.round(width * 0.24), 88, 148);
+  const endLabels = !legend || LEFT + labelW + n * MIN_PERIOD <= width;
+  const right = endLabels ? labelW : LEFT;
+  const plotW = Math.max(width, LEFT + right + n * (endLabels ? MIN_PERIOD : NARROW_PERIOD));
   const span = plotW - LEFT - right;
+  // Period labels share the room between points; long ones are shortened, and skipped when even that would crowd.
+  const axis = axisLabels(periods, n > 1 ? ((span - 28) * n) / (n - 1) : span, 40);
   const plotH = (Math.min(maxRank, MAX_ROWS) - 1) * rowHeight;
   const total = TOP + Math.max(plotH, 0) + BOTTOM;
-  const x = (i: number) => LEFT + 14 + (n > 1 ? (i / (n - 1)) * (span - 28) : (span - 28) / 2);
-  const y = (rank: number) => TOP + (maxRank > 1 ? ((rank - 1) / (maxRank - 1)) * plotH : plotH / 2);
+  const x = (i: number) => r2(LEFT + 14 + (n > 1 ? (i / (n - 1)) * (span - 28) : (span - 28) / 2));
+  const y = (rank: number) => r2(TOP + (maxRank > 1 ? ((rank - 1) / (maxRank - 1)) * plotH : plotH / 2));
   const pointsOf = (r: Row) => r.ranks.map((rank, i) => (rank === null ? null : { x: x(i), y: y(rank) }));
   const lastAt = (r: Row) => {
     for (let i = n - 1; i >= 0; i--) if (r.ranks[i] !== null) return i;
@@ -182,17 +242,17 @@ export function BumpChart({
 
   const pointName = (r: Row, p: number) => {
     const rank = r.ranks[p]!;
-    return `${r.name}, ${periodLabel(periods[p], p)}: rank ${rank}, ${moved(bumpChange(r.ranks[p - 1], rank))}`;
+    return `${r.name}, ${periodLabel(periods[p], p)}: ${chartText(text.rank, { rank })}, ${moved(text, plural, bumpChange(r.ranks[p - 1], rank))}`;
   };
   const summary = empty
-    ? `${name}. ${emptyLabel}.`
-    : `${name}, ${periodLabel(periods[0], 0)} to ${periodLabel(periods[n - 1], n - 1)}. ${rows
+    ? `${name}. ${text.empty}.`
+    : `${chartText(text.range, { name, from: periodLabel(periods[0], 0), to: periodLabel(periods[n - 1], n - 1) })} ${rows
         .map((r) => {
           const known = r.ranks.map((v, p) => ({ v, p })).filter((e) => e.v !== null);
-          if (!known.length) return `${r.name}: no ranks`;
+          if (!known.length) return `${r.name}: ${text.noRanks}`;
           const a = known[0];
           const b = known[known.length - 1];
-          return a.p === b.p ? `${r.name}: rank ${a.v}` : `${r.name}: from rank ${a.v} to rank ${b.v}`;
+          return `${r.name}: ${a.p === b.p ? chartText(text.rank, { rank: a.v! }) : chartText(text.ranFrom, { from: a.v!, to: b.v! })}`;
         })
         .join("; ")}.`;
 
@@ -229,7 +289,7 @@ export function BumpChart({
       <div ref={boxRef} className="min-w-0 [contain:inline-size]">
         {empty ? (
           <p role="img" aria-label={summary} className="grid min-h-40 place-items-center text-label text-ink-muted">
-            <span aria-hidden>{emptyLabel}</span>
+            <span aria-hidden>{text.empty}</span>
           </p>
         ) : (
           <div className="-m-2 overflow-x-auto overflow-y-hidden p-2">
@@ -250,11 +310,19 @@ export function BumpChart({
                 {ranks.map((rank) => (
                   <line key={rank} x1={LEFT} x2={LEFT + span} y1={y(rank)} y2={y(rank)} stroke="var(--kiln-line)" strokeDasharray="2 5" />
                 ))}
-                {periods.map((p, i) => (
-                  <text key={`${p}-${i}`} x={x(i)} y={total - 10} textAnchor="middle" className="fill-ink-muted text-caption">
-                    {p}
-                  </text>
-                ))}
+                {periods.map((p, i) =>
+                  (n - 1 - i) % axis.stride === 0 ? (
+                    <text
+                      key={`${p}-${i}`}
+                      x={x(i)}
+                      y={total - 10}
+                      textAnchor={n > 1 && axis.stride > 1 && i === n - 1 ? "end" : n > 1 && axis.stride > 1 && i === 0 ? "start" : "middle"}
+                      className="fill-ink-muted text-caption"
+                    >
+                      {axis.fit(p)}
+                    </text>
+                  ) : null,
+                )}
                 <g clipPath={`url(#${uid}-clip)`} fill="none">
                   {rows.map((r) => (
                     <motion.g key={r.key} initial={false} animate={{ opacity: fade(r.name) }} transition={fadeT} onPointerEnter={() => setHovered(r.name)}>
@@ -263,7 +331,7 @@ export function BumpChart({
                     </motion.g>
                   ))}
                 </g>
-                {rows.map((r) => {
+                {endLabels && rows.map((r) => {
                   const p = lastAt(r);
                   if (p < 0) return null;
                   const room = right - 22;
@@ -279,7 +347,7 @@ export function BumpChart({
                 })}
               </svg>
 
-              <div role="group" aria-label={`${name}: ranks by period`} className="pointer-events-none absolute inset-0">
+              <div role="group" aria-label={chartText(text.points, { name })} className="pointer-events-none absolute inset-0">
                 {rows.map((r, row) =>
                   r.ranks.map((rank, p) => {
                     if (rank === null) return null;
@@ -342,7 +410,7 @@ export function BumpChart({
                     style={{ left: tipLeft, top: tipTop }}
                     className="pointer-events-none absolute z-10 w-max min-w-[160px] max-w-[240px] rounded-control-sm bg-contrast p-3 shadow-floating"
                   >
-                    <BumpChartTip row={rows[tipShown.row]} period={tipShown.period} periods={periods} periodLabel={periodLabel} />
+                    <BumpChartTip row={rows[tipShown.row]} period={tipShown.period} periods={periods} periodLabel={periodLabel} text={text} plural={plural} />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -352,7 +420,7 @@ export function BumpChart({
       </div>
 
       {legend && !empty && (
-        <div role="group" aria-label={`${name}: series`} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,168px),1fr))] gap-x-3 gap-y-1">
+        <div role="group" aria-label={chartText(text.series, { name })} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,168px),1fr))] gap-x-3 gap-y-1">
           {rows.map((r) => {
             const p = lastAt(r);
             let first = -1;
@@ -363,7 +431,7 @@ export function BumpChart({
                 key={r.key}
                 type="button"
                 aria-pressed={pinned === r.name}
-                aria-label={`${r.name}: ${p >= 0 ? `rank ${r.ranks[p]}` : "no rank"}${gain !== null ? `, ${moved(gain)} since ${periods[first]}` : ""}`}
+                aria-label={`${r.name}: ${p >= 0 ? chartText(text.rank, { rank: r.ranks[p]! }) : text.noRank}${gain !== null ? `, ${chartText(text.since, { change: moved(text, plural, gain), category: periodLabel(periods[first], first) })}` : ""}`}
                 onClick={() => toggle(r.name)}
                 onPointerEnter={() => setHovered(r.name)}
                 onPointerLeave={() => setHovered(null)}
@@ -373,7 +441,7 @@ export function BumpChart({
                     setPinned(null);
                   }
                 }}
-                className={`flex min-h-8 min-w-0 items-center gap-2 rounded-control-sm px-2.5 text-left text-label leading-5 transition-[opacity,background-color] duration-150 ${pinned === r.name ? "bg-tint" : "hover:bg-tint"} ${lit !== null && lit !== r.name ? "opacity-50" : ""} ${ring}`}
+                className={`flex min-h-8 min-w-0 items-center gap-2 rounded-control-sm px-2.5 text-start text-label leading-5 transition-[opacity,background-color] duration-150 ${pinned === r.name ? "bg-tint" : "hover:bg-tint"} ${lit !== null && lit !== r.name ? "opacity-50" : ""} ${ring}`}
               >
                 <span aria-hidden className="h-0.5 w-3 shrink-0 rounded-full" style={{ background: r.color, boxShadow: `0 0 0 1px ${r.color}` }} />
                 <span className="min-w-0 flex-1 truncate text-ink">{r.name}</span>
@@ -397,10 +465,10 @@ export function BumpChart({
       {!empty && (
         <div className="sr-only">
           <table>
-            <caption>{name}: ranks</caption>
+            <caption>{chartText(text.table, { name })}</caption>
             <thead>
               <tr>
-                <th scope="col">Series</th>
+                <th scope="col">{text.seriesColumn}</th>
                 {periods.map((p, i) => (
                   <th key={`${p}-${i}`} scope="col">
                     {periodLabel(p, i)}
@@ -413,7 +481,7 @@ export function BumpChart({
                 <tr key={r.key}>
                   <th scope="row">{r.name}</th>
                   {r.ranks.map((rank, i) => (
-                    <td key={i}>{rank ?? "No rank"}</td>
+                    <td key={i}>{rank ?? text.noRank}</td>
                   ))}
                 </tr>
               ))}
@@ -425,7 +493,7 @@ export function BumpChart({
   );
 }
 
-function BumpChartTip({ row, period, periods, periodLabel }: { row: Row; period: number; periods: string[]; periodLabel: (p: string, i: number) => string }) {
+function BumpChartTip({ row, period, periods, periodLabel, text, plural }: { row: Row; period: number; periods: string[]; periodLabel: (p: string, i: number) => string; text: BumpChartLabels; plural: Intl.PluralRules }) {
   const rank = row.ranks[period]!;
   const before = row.ranks[period - 1];
   const change = bumpChange(before, rank);
@@ -437,11 +505,11 @@ function BumpChartTip({ row, period, periods, periodLabel }: { row: Row; period:
       </p>
       <p className="mt-1.5 flex items-baseline justify-between gap-4">
         <span className="text-title-sm font-medium leading-6 tabular-nums text-on-contrast">#{rank}</span>
-        <span className="text-caption leading-4 text-on-contrast">{moved(change).replace(/^./, (c) => c.toUpperCase())}</span>
+        <span className="text-caption leading-4 text-on-contrast">{moved(text, plural, change).replace(/^./, (c) => c.toUpperCase())}</span>
       </p>
       {before != null && (
         <p className={`mt-0.5 text-caption leading-4 ${tipMuted}`}>
-          Previously #{before} in {periodLabel(periods[period - 1], period - 1)}
+          {chartText(text.previously, { rank: before, category: periodLabel(periods[period - 1], period - 1) })}
         </p>
       )}
     </>

@@ -2,20 +2,25 @@
  * Kiln · Porcelain · Contribution chart
  * Ported from Panelo UI (https://github.com/raycanvas-ai/paneloui), components/panelo/blocks/charts/contribution-chart.tsx @ e619cf0.
  * Copyright (c) 2026 Raycanvas. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
+ * Also from Arc (https://github.com/kuratlielia/uiarc), registry/components/activity-heatmap/activity-heatmap.tsx @ 8302b52, by
+ * way of Kiln's Activity heatmap. Copyright (c) 2026 Elia Kuratli.
  * Changed for Kiln: tokens and utilities; Activity heatmap's data (YYYY-MM-DD days, any range, weeks starting Sunday or
  * Monday, your own nouns and levels) and its signal ramp; the view as a value you can control, switched with Segmented
  * control; the four stats in a row above the board in both views instead of floating over it; side faces shaded with
  * the theme's shade colour; one pointer listener for the board; the arrow keys move by day and week, Home and End jump
  * to the ends, Escape lets go; a summary and the hovered day read out politely; the morph eases through the shared hook
- * and jumps straight to its end with reduced motion.
+ * and jumps straight to its end with reduced motion. Activity heatmap folded in: a description, and a calendar on
+ * its own when `views` has one view.
  */
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { Box, Grid3x3 } from "lucide-react";
+import { chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { CHART_DAY, chartClamp, chartEase, chartLerp, contributionIso, contributionModel, useChartMorph } from "../../../../core/charts-cards.js";
+import { formatRangeWith, sameSpaces } from "../../../../core/dates.js";
 import { SegmentedControl } from "../choice/segmented-control.js";
 
 export interface ContributionChartDay {
@@ -27,6 +32,46 @@ export interface ContributionChartDay {
 
 /** Flat week-by-weekday calendar, or the same days risen into isometric bars. */
 export type ContributionChartView = "calendar" | "3d";
+
+/** Every word Contribution chart writes or reads out. `{units}` is `unit.other`; `{count}` and the rest are filled in. */
+export const contributionChartLabels = {
+  /** Shown instead of the board when there are no days. */
+  empty: "No activity yet",
+  /** A count of days: one, then several. */
+  day: "day",
+  days: "days",
+  /** The stats' titles. */
+  active: "Active days",
+  busiest: "Busiest day",
+  longest: "Longest streak",
+  current: "Current streak",
+  /** Under the active days. */
+  of: "of {count}",
+  /** Under a stat with nothing to show yet. */
+  noneYet: "None yet",
+  noneToday: "None today",
+  /** One day as screen readers hear it; `{count}` is "No" for a quiet day. */
+  dayText: "{count} {unit} on {date}",
+  none: "No",
+  /** The summary read by screen readers. */
+  summary: "{heading}, on {active} of {length} days. Busiest day {date}, {count}. Longest streak {longest}; current streak {current}.",
+  /** The view switch and its options. */
+  view: "View",
+  calendar: "Calendar",
+  threeD: "3D",
+  /** Names the board; `{view}` is `calendarView` or `threeD`. */
+  board: "{name}, {view} view",
+  calendarView: "calendar",
+  /** What screen readers call the board. */
+  role: "contribution chart",
+  /** The ends of the colour key. */
+  less: "Less",
+  more: "More",
+  /** Read once the board has focus. */
+  hint: "Darker means more {units}. Arrow keys move by day and week, Home and End go to the first and last day.",
+};
+
+export type ContributionChartLabels = typeof contributionChartLabels;
 
 export interface ContributionChartProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** One entry per day; days missing inside the range count as zero, and repeated days add up. */
@@ -47,17 +92,21 @@ export interface ContributionChartProps extends Omit<ComponentProps<"div">, "chi
   defaultView?: ContributionChartView;
   /** Called with the new view when someone switches. */
   onViewChange?: (view: ContributionChartView) => void;
+  /** The views offered (default both). With one, e.g. `["calendar"]`, there is no switch. */
+  views?: ContributionChartView[];
   /** Heading above the board. Defaults to the total and `period`, e.g. "1,284 contributions in the last year". */
   title?: string;
+  /** Under the heading, e.g. "Severn at Gloucester · readings per day". */
+  description?: string;
   /** Finishes the default title, e.g. "in 2026" (default "in the last year"). */
   period?: string;
   /** Names the board for screen readers, e.g. "Commits to kiln, 2026". Defaults to the title. */
   label?: string;
-  /** Shows the total, busiest day and streaks above the board (default true). */
+  /** Shows the active days, busiest day and streaks above the board (default true). */
   stats?: boolean;
-  /** Shown instead of the board when there are no days (default "No activity yet"). */
-  emptyLabel?: string;
-  /** Locale for month, weekday and number names, e.g. "de-DE" (default "en-US"). */
+  /** Replaces any of the words the chart writes, e.g. `{ active: "Days with rain" }`. */
+  labels?: Partial<ContributionChartLabels>;
+  /** Locale for month, weekday and number names, e.g. "de-DE" (default "en-US"). Weeks keep running left to right on a right-to-left page. */
   locale?: string;
 }
 
@@ -94,6 +143,9 @@ function useWidth(fallback: number) {
   return [ref, width] as const;
 }
 
+/** Rounded to 0.01, so a page built on a server writes the same numbers as the browser. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 export function ContributionChart({
   days,
   weeks,
@@ -104,11 +156,13 @@ export function ContributionChart({
   view: viewProp,
   defaultView = "calendar",
   onViewChange,
+  views = ["calendar", "3d"],
   title,
+  description,
   period = "in the last year",
   label,
   stats = true,
-  emptyLabel = "No activity yet",
+  labels,
   locale = "en-US",
   className = "",
   ...rest
@@ -116,23 +170,33 @@ export function ContributionChart({
   const uid = useId();
   const reduce = useReduceMotion();
   const model = useMemo(() => contributionModel(days, { weeks, end, weekStartsOn, thresholds }), [days, weeks, end, weekStartsOn, thresholds]);
-  const [view, setView] = useControllableState<ContributionChartView>(viewProp, defaultView, onViewChange);
+  const [chosen, setView] = useControllableState<ContributionChartView>(viewProp, defaultView, onViewChange);
+  const view = views.length && !views.includes(chosen) ? views[0] : chosen;
   const [t] = useChartMorph(view === "3d", reduce);
   const [active, setActive] = useState<number | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  useClearOnTapAway(scroller, active !== null, () => setActive(null));
   const [stageRef, stageWidth] = useWidth(720);
-  const formats = useMemo(
-    () => ({
-      long: new Intl.DateTimeFormat(locale, { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
-      day: new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }),
-      dayYear: new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
-      month: new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }),
-      weekday: new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }),
-      number: new Intl.NumberFormat(locale),
-    }),
-    [locale],
-  );
-  const noun = (n: number) => (n === 1 ? unit.one : unit.other);
+  // Days are read in UTC and every text goes through sameSpaces, so a page built on a server matches the browser's.
+  const formats = useMemo(() => {
+    const date = (o: Intl.DateTimeFormatOptions) => {
+      const raw = new Intl.DateTimeFormat(locale, { ...o, timeZone: "UTC" });
+      return { raw, format: (d: Date) => sameSpaces(raw.format(d)) };
+    };
+    const number = new Intl.NumberFormat(locale);
+    return {
+      long: date({ weekday: "short", month: "short", day: "numeric", year: "numeric" }),
+      day: date({ month: "short", day: "numeric" }),
+      dayYear: date({ month: "short", day: "numeric", year: "numeric" }),
+      month: date({ month: "short" }),
+      weekday: date({ weekday: "short" }),
+      number: { format: (n: number) => sameSpaces(number.format(n)) },
+    };
+  }, [locale]);
+  const text = { ...contributionChartLabels, ...labels };
+  const plural = useMemo(() => new Intl.PluralRules(locale), [locale]);
+  const noun = (n: number) => (plural.select(n) === "one" ? unit.one : unit.other);
+  const dayWord = (n: number) => (plural.select(n) === "one" ? text.day : text.days);
   const length = model?.counts.length ?? 0;
   const lead = model?.lead ?? 0;
   const cols = model?.weeks ?? 1;
@@ -147,14 +211,14 @@ export function ContributionChart({
     const isoTop = Math.min(...corners.map(([gx, gy]) => contributionIso(gx, gy, TALLEST + PLATE, S)[1])) - 10;
     const isoBottom = Math.max(...corners.map(([gx, gy]) => contributionIso(gx + 1, gy + 1, 0, S)[1])) + 8;
     const gutter = 2.6 * S;
-    return { minX, vbW, isoTop, isoH: isoBottom - isoTop, gutter, pitch: (vbW - gutter - 4) / cols };
+    return { minX: r2(minX), vbW: r2(vbW), isoTop: r2(isoTop), isoH: r2(isoBottom - isoTop), gutter: r2(gutter), pitch: r2((vbW - gutter - 4) / cols) };
   }, [length, lead, cols]);
 
   const layout = chartEase(chartClamp(t / 0.62)); // tiles slide into the plane…
   const rise = chartEase(chartClamp((t - 0.38) / 0.62)); // …then bars grow
   const monthBand = 1.5 * S;
   const flatH = monthBand + 7 * frame.pitch + 6;
-  const vbH = chartLerp(flatH, frame.isoH, layout);
+  const vbH = r2(chartLerp(flatH, frame.isoH, layout));
   const top = frame.isoTop;
   const origin = { x: frame.minX + frame.gutter, y: top + monthBand };
   const point = (x: number, y: number, z: number) => {
@@ -175,8 +239,9 @@ export function ContributionChart({
     return (
       <div className={`flex w-full min-w-0 flex-col gap-4 ${className}`} {...rest}>
         {title && <p className="truncate text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>}
+        {description && <p className="-mt-3.5 text-label leading-5 text-ink-muted">{description}</p>}
         <p role="status" className="grid min-h-32 place-items-center rounded-nested bg-inset px-4 text-label leading-5 text-ink-muted">
-          {emptyLabel}
+          {text.empty}
         </p>
       </div>
     );
@@ -186,16 +251,25 @@ export function ContributionChart({
   const max = Math.max(1, ...model.counts);
   const heading = title ?? `${formats.number.format(model.total)} ${noun(model.total)} ${period}`;
   const name = label ?? heading;
-  const range = (from: number, to: number, year = false) => (from === to ? (year ? formats.dayYear : formats.day).format(dateOf(from)) : `${(year ? formats.dayYear : formats.day).format(dateOf(from))} – ${(year ? formats.dayYear : formats.day).format(dateOf(to))}`);
-  const statItems = [
-    { label: "Total", value: formats.number.format(model.total), unit: noun(model.total), detail: range(0, length - 1, true) },
-    { label: "Busiest day", value: formats.number.format(model.counts[model.busiest]), unit: noun(model.counts[model.busiest]), detail: model.counts[model.busiest] ? formats.day.format(dateOf(model.busiest)) : "None yet" },
-    { label: "Longest streak", value: formats.number.format(model.longest.length), unit: model.longest.length === 1 ? "day" : "days", detail: model.longest.length ? range(model.longest.from, model.longest.to) : "None yet" },
-    { label: "Current streak", value: formats.number.format(model.current.length), unit: model.current.length === 1 ? "day" : "days", detail: model.current.length ? range(model.current.from, model.current.to) : "None today" },
-  ];
-  const dayText = (i: number) => `${model.counts[i] ? formats.number.format(model.counts[i]) : "No"} ${noun(model.counts[i])} on ${formats.long.format(dateOf(i))}`;
+  const range = (from: number, to: number) => (from === to ? formats.day.format(dateOf(from)) : formatRangeWith(formats.day.raw, dateOf(from), dateOf(to)));
   const activeDays = model.counts.filter((c) => c > 0).length;
-  const summary = `${heading}, on ${formats.number.format(activeDays)} of ${formats.number.format(length)} days. Busiest day ${formats.long.format(dateOf(model.busiest))}, ${formats.number.format(model.counts[model.busiest])}. Longest streak ${model.longest.length} ${model.longest.length === 1 ? "day" : "days"}; current streak ${model.current.length}.`;
+  const statItems = [
+    { label: text.active, value: formats.number.format(activeDays), unit: dayWord(activeDays), detail: chartText(text.of, { count: formats.number.format(length) }) },
+    { label: text.busiest, value: formats.number.format(model.counts[model.busiest]), unit: noun(model.counts[model.busiest]), detail: model.counts[model.busiest] ? formats.day.format(dateOf(model.busiest)) : text.noneYet },
+    { label: text.longest, value: formats.number.format(model.longest.length), unit: dayWord(model.longest.length), detail: model.longest.length ? range(model.longest.from, model.longest.to) : text.noneYet },
+    { label: text.current, value: formats.number.format(model.current.length), unit: dayWord(model.current.length), detail: model.current.length ? range(model.current.from, model.current.to) : text.noneToday },
+  ];
+  const dayText = (i: number) =>
+    chartText(text.dayText, { count: model.counts[i] ? formats.number.format(model.counts[i]) : text.none, unit: noun(model.counts[i]), date: formats.long.format(dateOf(i)) });
+  const summary = chartText(text.summary, {
+    heading,
+    active: formats.number.format(activeDays),
+    length: formats.number.format(length),
+    date: formats.long.format(dateOf(model.busiest)),
+    count: formats.number.format(model.counts[model.busiest]),
+    longest: `${formats.number.format(model.longest.length)} ${dayWord(model.longest.length)}`,
+    current: `${formats.number.format(model.current.length)} ${dayWord(model.current.length)}`,
+  });
 
   const prisms = model.counts
     .map((count, i) => {
@@ -234,22 +308,27 @@ export function ContributionChart({
   };
   const tipX = anchor ? (anchor[0] - frame.minX) / frame.vbW : 0;
   // Labels stay 12 px on screen, whatever the board's scale.
-  const labelSize = (12 * frame.vbW) / Math.max(stageWidth, 1);
+  const labelSize = r2((12 * frame.vbW) / Math.max(stageWidth, 1));
 
   return (
     <div className={`@container flex w-full min-w-0 flex-col gap-4 ${className}`} {...rest}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="min-w-0 text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{heading}</p>
-        <SegmentedControl
-          aria-label="View"
-          size="sm"
-          options={[
-            { value: "calendar", label: "Calendar", icon: <Grid3x3 /> },
-            { value: "3d", label: "3D", icon: <Box /> },
-          ]}
-          value={view}
-          onValueChange={(v) => setView(v as ContributionChartView)}
-        />
+        <div className="min-w-0">
+          <p className="text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{heading}</p>
+          {description && <p className="mt-0.5 text-label leading-5 text-ink-muted">{description}</p>}
+        </div>
+        {views.length > 1 && (
+          <SegmentedControl
+            aria-label={text.view}
+            size="sm"
+            options={[
+              { value: "calendar", label: text.calendar, icon: <Grid3x3 /> },
+              { value: "3d", label: text.threeD, icon: <Box /> },
+            ].filter((o) => views.includes(o.value as ContributionChartView))}
+            value={view}
+            onValueChange={(v) => setView(v as ContributionChartView)}
+          />
+        )}
       </div>
 
       {stats && (
@@ -274,12 +353,13 @@ export function ContributionChart({
           ref={stageRef}
           tabIndex={0}
           role="group"
-          aria-roledescription="contribution chart"
-          aria-label={`${name}, ${view === "3d" ? "3D" : "calendar"} view`}
+          aria-roledescription={text.role}
+          aria-label={chartText(text.board, { name, view: view === "3d" ? text.threeD : text.calendarView })}
           aria-describedby={`${uid}-summary ${uid}-hint`}
           onKeyDown={onKey}
           onBlur={() => setActive(null)}
           onPointerLeave={(e) => {
+            if (e.pointerType !== "mouse") return;
             if (e.currentTarget !== document.activeElement || !e.currentTarget.matches(":focus-visible")) setActive(null);
           }}
           className={`relative rounded-control-xs ${ring}`}
@@ -291,12 +371,12 @@ export function ContributionChart({
             {/* Calendar labels fade as the tiles leave the plane. */}
             <g opacity={1 - layout} className="fill-ink-muted" style={{ fontSize: labelSize }}>
               {months.map((m) => (
-                <text key={`${m.week}-${m.label}`} x={origin.x + m.week * frame.pitch} y={origin.y - 5}>
+                <text key={`${m.week}-${m.label}`} x={r2(origin.x + m.week * frame.pitch)} y={r2(origin.y - 5)}>
                   {m.label}
                 </text>
               ))}
               {weekdayRows.map((w) => (
-                <text key={w.row} x={frame.minX} y={origin.y + (w.row + 0.5) * frame.pitch} dominantBaseline="central">
+                <text key={w.row} x={frame.minX} y={r2(origin.y + (w.row + 0.5) * frame.pitch)} dominantBaseline="central">
                   {w.text}
                 </text>
               ))}
@@ -342,18 +422,18 @@ export function ContributionChart({
 
       <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2 text-caption leading-4 text-ink-muted">
         <div aria-hidden className="flex items-center gap-1.5">
-          <span>Less</span>
+          <span>{text.less}</span>
           {LEVELS.map((color, level) => (
             <span key={level} className="size-2.5 rounded-micro" style={{ background: color }} />
           ))}
-          <span>More</span>
+          <span>{text.more}</span>
         </div>
       </div>
       <p id={`${uid}-summary`} className="sr-only">
         {summary}
       </p>
       <p id={`${uid}-hint`} className="sr-only">
-        Darker means more {unit.other}. Arrow keys move by day and week, Home and End go to the first and last day.
+        {chartText(text.hint, { units: unit.other })}
       </p>
       <p aria-live="polite" className="sr-only">
         {active !== null ? dayText(active) : ""}

@@ -36,9 +36,7 @@ const WIDTH = 390;
  * Problems their owners are fixing, so they don't fail every check meanwhile: [address pattern, message pattern, why].
  * Remove a line once its fix has landed; a line that no longer matches anything is reported.
  */
-const KNOWN = [
-  ["^(/glass)?/charts/hour-heatmap$", "did not match", "Hour heatmap's date range: Node and Chrome put different spaces around the dash"],
-];
+const KNOWN = [];
 
 if (!existsSync(join(DIST, "index.html")) || !existsSync(join(DIST, "sitemap.xml"))) {
   console.error("check-pages: no built site in apps/playground/dist. Run pnpm --filter @kiln/playground build first.");

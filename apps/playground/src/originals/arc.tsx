@@ -48,7 +48,7 @@ const GROUPS: [Group, string[]][] = [
       "tree-table", "filter-toolbar", "scroll-area", "resizable-panels", "timeline", "sortable-list",
       "swipe-actions", "swipe-deck", "carousel", "image-compare", "icon-morph", "countdown", "comment-thread",
       "message-list", "prompt-input", "text-morph", "text-reveal", "text-shimmer", "scroll-reveal", "slot-text",
-      "rolling-number", "line-chart", "bar-chart", "sparkline", "donut-chart", "gauge", "stat-card", "activity-heatmap",
+      "rolling-number", "line-chart", "bar-chart", "sparkline", "gauge", "stat-card",
       "brush-chart", "ridgeline", "slope-chart", "streamgraph", "treemap", "waffle-chart",
     ],
   ],

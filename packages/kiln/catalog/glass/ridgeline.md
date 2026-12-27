@@ -18,31 +18,32 @@ Search words: joy plot, joyplot, distribution chart, density plot, kde, histogra
 
 import { Ridgeline } from "@kiln/ui/glass";
 
-// Ridgeline: daily highs at a coastal weather station, 2026, made up but repeatable.
-const RIDGE_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-const ridgeNoise = (i: number) => {
-  const x = Math.sin(i * 78.233 + 1.7) * 24634.6345;
-  return x - Math.floor(x);
+// Ridgeline: how warm does each month get in Lisbon? Every day's high in 2026, made up but repeatable. Summer months
+// spread wider: a heat spell from the interior can add ten degrees in a day.
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const noise = (i: number) => {
+  let t = (i * 2654435761 + 0x6d2b79f5) | 0;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
-
-const RIDGE_HIGHS = RIDGE_MONTHS.map((month, m) => {
+const DAILY_HIGHS = MONTHS.map((month, m) => {
   const mean = 21.5 - 6.5 * Math.cos((2 * Math.PI * (m - 0.5)) / 12);
   const spread = m >= 5 && m <= 7 ? 2.8 : 2.2;
   const values = Array.from({ length: 30 }, (_, d) => {
     const k = m * 31 + d;
-    const bell = (ridgeNoise(k) + ridgeNoise(k + 400) + ridgeNoise(k + 800) - 1.5) * 2;
+    const bell = (noise(k) + noise(k + 400) + noise(k + 800) - 1.5) * 2;
     return Math.round((mean + bell * spread) * 10) / 10;
   });
   return { name: month, values };
 });
 
-export default function RidgelineExample() {
+export default function LisbonHighs() {
   return (
     <Ridgeline
       title="Daily highs by month"
-      description="Harbour weather station · 2026"
-      series={RIDGE_HIGHS}
+      description="Lisbon · every day of 2026"
+      series={DAILY_HIGHS}
       format={(v) => `${v.toFixed(1).replace("-", "\u2212")}°C`}
       formatAxis={(v) => `${v}°`}
     />
@@ -56,7 +57,7 @@ export default function RidgelineExample() {
 
 Overlapping distributions, one ridge per category (a joy plot), to compare the shape of many groups at once.
 
-`Ridgeline(props: RidgelineProps)`. Defaults: `overlap = 2`, `rowHeight = 28`, `tint = true`, `defaultActive = null`, `locale = "en-US"`, `emptyLabel = "No data yet"`, `className = ""`.
+`Ridgeline(props: RidgelineProps)`. Defaults: `overlap = 2`, `rowHeight = 28`, `tint = true`, `defaultActive = null`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface RidgelineProps extends Omit<ComponentProps<"div">, "children" | "title"> {
@@ -64,10 +65,12 @@ export interface RidgelineProps extends Omit<ComponentProps<"div">, "children" |
   series: RidgelineSeries[];
   /** Tooltip, table and spoken values, e.g. (v) => `${v.toFixed(1)}°C`. */
   format?: (value: number) => string;
-  /** Axis labels, e.g. (v) => `${v}°`. Defaults to `format`. */
+  /** Axis labels, e.g. (v) => `${v}°`. Defaults to `format`, or to short numbers such as "1.2M" when there is no `format`. */
   formatAxis?: (value: number) => string;
-  /** The value range along the axis, e.g. [-10, 35]. Defaults to the data with a little room on each side. */
-  domain?: [number, number];
+  /** Start of the value axis, e.g. -10. Defaults to the data with a little room, rounded down. */
+  min?: number;
+  /** End of the value axis, e.g. 35. Defaults to the data with a little room, rounded up. */
+  max?: number;
   /** How far the tallest ridge rises into the rows above, in row heights, e.g. 2.4 (default 2). */
   overlap?: number;
   /** Height of one row in px, e.g. 32 (default 28). */
@@ -90,11 +93,18 @@ export interface RidgelineProps extends Omit<ComponentProps<"div">, "children" |
   title?: string;
   /** Line under the title, e.g. "Lisbon · 2026". */
   description?: string;
-  /** Locale for the default number format, e.g. "pt-PT" (default "en-US"). */
+  /** Locale for the default number and percent formats, e.g. "pt-PT" (default "en-US"). The value axis keeps low values on the left on a right-to-left page. */
   locale?: string;
-  /** Shown in place of the chart when there are no values (default "No data yet"). */
-  emptyLabel?: string;
+  /** Replaces any of the words the chart writes, e.g. `{ median: "Typical" }`. */
+  labels?: Partial<RidgelineLabels>;
 }
+```
+
+### Also exported
+
+```ts
+/** Every word Ridgeline writes or reads out. `{name}`, `{median}` and the rest are filled in. */
+const ridgelineLabels // 19 keys
 ```
 
 ### Types
@@ -108,6 +118,8 @@ export interface RidgelineSeries {
   /** Any CSS color, e.g. "var(--kiln-viz-2)". Overrides the tint for this ridge. */
   color?: string;
 }
+
+export type RidgelineLabels = typeof ridgelineLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/charts/ridgeline. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/ridgeline.tsx`.
