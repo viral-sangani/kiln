@@ -31,7 +31,7 @@ const ROOM: Record<string, number> = {
   "overlays/hover-card": 240,
   "overlays/tooltip": 160,
   "choice/select": 300,
-  "choice/combobox": 320,
+  "choice/combobox": 380,
   "choice/multi-select": 320,
   "choice/morph-select": 300,
   "choice/color-picker": 340,

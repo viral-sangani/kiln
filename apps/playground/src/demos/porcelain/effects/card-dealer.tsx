@@ -37,7 +37,7 @@ export default function CardDealerDemo() {
         cards={cards}
         cardWidth={96}
         cardHeight={132}
-        zoneLabels={{ deck: "to deal", hand: "in hand", pile: "found" }}
+        labels={{ deck: "to deal", hand: "in hand", pile: "found" }}
         onCardSelect={(id) => setCards((all) => [...all.filter((c) => c.id !== id), { ...all.find((c) => c.id === id)!, zone: "pile" }])}
         renderFace={(card) => (
           <div className="flex size-full flex-col justify-between p-2.5">
