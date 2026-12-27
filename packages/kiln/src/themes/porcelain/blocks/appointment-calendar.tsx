@@ -1347,7 +1347,7 @@ function StatCard({ w, stat: s, Sub }: { w: Words; stat: AppointmentCalendarStat
         </p>
         {s.change !== undefined ? (
           <span className="mb-1 ms-auto flex items-center gap-2 whitespace-nowrap text-caption text-ink-muted">
-            <span className={`rounded-mini px-1.5 py-0.5 font-semibold leading-4 tabular-nums ${good === false ? "bg-critical-wash text-critical-ink" : good ? "bg-positive-wash text-positive-ink" : "bg-panel text-ink-muted"}`}>
+            <span dir="ltr" className={`rounded-mini px-1.5 py-0.5 font-semibold leading-4 tabular-nums ${good === false ? "bg-critical-wash text-critical-ink" : good ? "bg-positive-wash text-positive-ink" : "bg-panel text-ink-muted"}`}>
               {change > 0 ? "+" : change < 0 ? "−" : ""}
               {formatNumber(Math.abs(change), w.locale)}%
             </span>

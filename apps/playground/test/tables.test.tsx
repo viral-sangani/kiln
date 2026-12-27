@@ -380,7 +380,7 @@ describe("JSON viewer", () => {
     expect((screen.getByRole("button", { name: "Next match" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("writes counts in its locale, takes its words from labels, and mirrors its arrows right to left", () => {
+  it("writes counts in its locale, takes its words from labels, and stays left to right on a right-to-left page", () => {
     const big = { lines: Array.from({ length: 1200 }, (_, i) => i) };
     still(
       <div style={{ direction: "rtl" }}>
@@ -399,11 +399,11 @@ describe("JSON viewer", () => {
     item(/^graines, object/).focus();
     fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
     expect(document.activeElement).toBe(item(/^lines, array/));
-    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft" });
     expect(item(/^lines, array/).getAttribute("aria-expanded")).toBe("false");
-    fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft" });
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
     expect(item(/^lines, array/).getAttribute("aria-expanded")).toBe("true");
-    fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft" });
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
     expect(document.activeElement).toBe(item(/^0: 0$/));
   });
 });

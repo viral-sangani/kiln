@@ -181,7 +181,7 @@ export function TrendsCard({
             <li key={keyAt(keys, i)} className="flex items-center gap-2">
               <span aria-hidden className="size-2 rounded-full" style={{ background: colors[i] }} />
               <span className="text-ink-muted">{s.name}</span>
-              <span className="min-w-12 font-semibold tabular-nums text-ink">{v === null || v === undefined || !Number.isFinite(v) ? "—" : format(v)}</span>
+              <span className="min-w-12 font-semibold tabular-nums text-ink">{v === null || v === undefined || !Number.isFinite(v) ? "—" : <bdi dir="ltr">{format(v)}</bdi>}</span>
             </li>
           );
         })}

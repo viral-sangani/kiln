@@ -320,7 +320,7 @@ function DeltaPill({ value, goodDirection = "up", unit, locale }: { value: numbe
   const icon = shown > 0 ? <ArrowUpRight aria-hidden /> : shown < 0 ? <ArrowDownRight aria-hidden /> : <Minus aria-hidden />;
   return (
     <Badge variant="outline" tone={better === null ? "neutral" : better ? "success" : "danger"} icon={icon} className="tabular-nums">
-      {text}
+      <span dir="ltr">{text}</span>
     </Badge>
   );
 }

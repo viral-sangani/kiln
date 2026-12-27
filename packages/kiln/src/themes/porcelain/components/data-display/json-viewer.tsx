@@ -640,7 +640,7 @@ export function JsonViewer({
                       </span>
                     ) : (
                       <>
-                        <span className={`grid size-3.5 shrink-0 place-items-center rtl:-scale-x-100 ${isActive ? "text-ink" : "text-ink-muted"}`}>
+                        <span className={`grid size-3.5 shrink-0 place-items-center ${isActive ? "text-ink" : "text-ink-muted"}`}>
                           {branch && (
                             <motion.span className="grid place-items-center" initial={false} animate={{ rotate: row.open ? 90 : 0 }} transition={reduce ? { duration: 0 } : springs.snap}>
                               <ChevronRight size={14} strokeWidth={1.75} />

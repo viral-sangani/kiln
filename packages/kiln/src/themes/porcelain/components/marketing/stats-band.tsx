@@ -122,7 +122,7 @@ function Delta({ s, locale }: { s: BandStat; locale: string }) {
       <span className={`inline-flex items-center gap-0.5 font-medium ${good === null ? "text-ink-muted" : good ? "text-positive-ink" : "text-critical-ink"}`}>
         {delta > 0 && <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden className="shrink-0" />}
         {delta < 0 && <ArrowDownRight size={14} strokeWidth={1.5} aria-hidden className="shrink-0" />}
-        {text}
+        <span dir="ltr">{text}</span>
       </span>
       {s.comparison && <span className="text-ink-muted">{s.comparison}</span>}
     </span>

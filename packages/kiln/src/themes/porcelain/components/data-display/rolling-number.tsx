@@ -252,7 +252,7 @@ export function RollingNumber({
             transition={reduce ? { duration: 0.15 } : { duration: 0.28, delay: 0.08 }}
             className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full font-medium tabular-nums ${s.chip} ${tone}`}
           >
-            {deltaText}
+            <span dir="ltr">{deltaText}</span>
           </motion.span>
         )}
       </AnimatePresence>

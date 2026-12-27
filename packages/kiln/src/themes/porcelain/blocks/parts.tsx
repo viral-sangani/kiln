@@ -117,7 +117,7 @@ export function Delta({ value, goodDirection = "up", unit = "%", comparison, loc
     <span className={`inline-flex items-center gap-1 text-label leading-5 ${className}`}>
       <span className={`inline-flex items-center gap-0.5 font-medium tabular-nums ${tone}`}>
         {!flat && (shown > 0 ? <ArrowUpRight aria-hidden size={14} strokeWidth={2} /> : <ArrowDownRight aria-hidden size={14} strokeWidth={2} />)}
-        {text}
+        <span dir="ltr">{text}</span>
       </span>
       {comparison && <span className="text-ink-muted">{comparison}</span>}
     </span>
