@@ -1,6 +1,6 @@
 "use client";
 
-import { SignUp, type SignUpProvider } from "@kiln/ui/porcelain/blocks";
+import { SignUp, type SignUpProvider } from "@kilnui/react/porcelain/blocks";
 import { Anchor, Building2 } from "lucide-react";
 
 // Stands in for a network call in these examples. A signal lets a cancelled passkey prompt stop waiting.

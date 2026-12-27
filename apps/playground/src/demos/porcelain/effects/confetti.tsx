@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Confetti } from "@kiln/ui/porcelain";
+import { Button, Confetti } from "@kilnui/react/porcelain";
 import { Check, Ticket } from "lucide-react";
 import { useState } from "react";
 

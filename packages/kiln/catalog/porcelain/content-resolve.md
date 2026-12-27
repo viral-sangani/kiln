@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from UI Stacks (MIT)
 Holds generated content as skeleton bars in its real layout, then wipes each piece in; use it when an AI writes or refreshes a section.
 
 ```tsx
-import { ContentResolve } from "@kiln/ui/porcelain";
+import { ContentResolve } from "@kilnui/react/porcelain";
 ```
 
 Search words: loading reveal, skeleton, AI generating, shimmer, content placeholder, streaming reveal.
@@ -15,7 +15,7 @@ Search words: loading reveal, skeleton, AI generating, shimmer, content placehol
 ```tsx
 "use client";
 
-import { Button, ContentResolve } from "@kiln/ui/porcelain";
+import { Button, ContentResolve } from "@kilnui/react/porcelain";
 import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 

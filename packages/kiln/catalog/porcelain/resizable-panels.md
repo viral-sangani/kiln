@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from Arc (MIT)
 Side-by-side panes with draggable, keyboard-operable dividers, minimum widths and panes that snap closed.
 
 ```tsx
-import { ResizablePanel, ResizablePanels } from "@kiln/ui/porcelain";
+import { ResizablePanel, ResizablePanels } from "@kilnui/react/porcelain";
 ```
 
 Search words: split pane, resizable, splitter, panel group, divider, react-resizable-panels, sidebar resize.
@@ -13,7 +13,7 @@ Search words: split pane, resizable, splitter, panel group, divider, react-resiz
 ## Example
 
 ```tsx
-import { ResizablePanel, ResizablePanels } from "@kiln/ui/porcelain";
+import { ResizablePanel, ResizablePanels } from "@kilnui/react/porcelain";
 import { Archive, Inbox, Send } from "lucide-react";
 
 /* Resizable panels: a mail layout with folders, a list and a reading pane that can collapse. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { CommentThread, type CommentThreadAuthor, type CommentThreadComment } from "@kiln/ui/porcelain";
+import { CommentThread, type CommentThreadAuthor, type CommentThreadComment } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // ─── Comment thread: notes on a plant label before it goes to print ────────────────────────────

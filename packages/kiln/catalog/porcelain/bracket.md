@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from beUI (MIT)
 A knockout tournament as columns of match cards you page through, or as a wheel around the final.
 
 ```tsx
-import { Bracket } from "@kiln/ui/porcelain";
+import { Bracket } from "@kilnui/react/porcelain";
 ```
 
 Search words: tournament bracket, knockout bracket, playoff bracket, elimination tree, cup draw, radial bracket.
@@ -15,7 +15,7 @@ Search words: tournament bracket, knockout bracket, playoff bracket, elimination
 ```tsx
 "use client";
 
-import { Bracket, SegmentedControl, type BracketMatch, type BracketRound } from "@kiln/ui/porcelain";
+import { Bracket, SegmentedControl, type BracketMatch, type BracketRound } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Bracket: a 16-team club cup, every result in. */

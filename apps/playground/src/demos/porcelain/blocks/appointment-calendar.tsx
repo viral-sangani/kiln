@@ -10,7 +10,7 @@ import {
   type AppointmentCalendarStat,
   type AppointmentCalendarStatus,
   type AppointmentCalendarWaitlistEntry,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 
 const BOOKING_STAFF: AppointmentCalendarStaff[] = [
   { id: "juno", name: "Juno Achterberg" },

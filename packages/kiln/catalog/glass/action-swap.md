@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from Arc (MIT)
 Steps through states you name, like Follow then Following, each press moving to the next, with a morph, blur, roll or cascade.
 
 ```tsx
-import { ActionSwapText, ActionSwap } from "@kiln/ui/glass";
+import { ActionSwapText, ActionSwap } from "@kilnui/react/glass";
 ```
 
 Search words: toggle button, follow button, label morph, text swap, stateful button, subscribe button, copy button, animated label.
@@ -13,10 +13,10 @@ Search words: toggle button, follow button, label morph, text swap, stateful but
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ActionSwap, type ActionSwapState } from "@kiln/ui/glass";
+import { ActionSwap, type ActionSwapState } from "@kilnui/react/glass";
 import { CalendarCheck, CalendarPlus, Check, Link, UserCheck, UserPlus } from "lucide-react";
 import { useState } from "react";
 

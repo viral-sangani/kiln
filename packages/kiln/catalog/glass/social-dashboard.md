@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A social channels dashboard: today's tally on a goal gauge, audience growth with engagement lines, the busiest hours, and the audience by age and country.
 
 ```tsx
-import { SocialDashboard } from "@kiln/ui/glass/blocks";
+import { SocialDashboard } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: analytics dashboard, social analytics, engagement chart, heatmap, world map, audience demographics, KPI dashboard, admin overview.
@@ -13,10 +13,10 @@ Search words: analytics dashboard, social analytics, engagement chart, heatmap, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, DropdownMenu, toast } from "@kiln/ui/glass";
+import { Button, DropdownMenu, toast } from "@kilnui/react/glass";
 import {
   SocialDashboard,
   type SocialDashboardActivity,
@@ -27,7 +27,7 @@ import {
   type SocialDashboardPeriod,
   type SocialDashboardTrend,
   type SocialDashboardUpcoming,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 

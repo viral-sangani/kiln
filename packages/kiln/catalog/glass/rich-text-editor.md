@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from Arc (MIT)
 A small WYSIWYG editor with a formatting toolbar, Markdown shortcuts and clean HTML or Markdown output.
 
 ```tsx
-import { RichTextEditor } from "@kiln/ui/glass";
+import { RichTextEditor } from "@kilnui/react/glass";
 ```
 
 Search words: WYSIWYG, text editor, contenteditable, formatting toolbar, markdown editor, rich text.
@@ -13,11 +13,11 @@ Search words: WYSIWYG, text editor, contenteditable, formatting toolbar, markdow
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { RichTextEditor } from "@kiln/ui/glass";
+import { RichTextEditor } from "@kilnui/react/glass";
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 

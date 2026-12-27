@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, EmptyState, type EmptyStateProps, type EmptyStateVariant } from "@kiln/ui/porcelain";
+import { Button, EmptyState, type EmptyStateProps, type EmptyStateVariant } from "@kilnui/react/porcelain";
 import { Link, Plus, RotateCw } from "lucide-react";
 import { useEffect, useState } from "react";
 

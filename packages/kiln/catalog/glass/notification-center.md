@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from Arc (MIT)
 A bell with an unread count that opens an inbox of updates with All and Unread views, mark read and dismiss.
 
 ```tsx
-import { NotificationCenterPanel, NotificationCenter } from "@kiln/ui/glass";
+import { NotificationCenterPanel, NotificationCenter } from "@kilnui/react/glass";
 ```
 
 Search words: inbox, notifications panel, bell menu, activity feed, unread, mark all read, alerts.
@@ -13,10 +13,10 @@ Search words: inbox, notifications panel, bell menu, activity feed, unread, mark
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { NotificationCenter, type NotificationCenterItem } from "@kiln/ui/glass";
+import { NotificationCenter, type NotificationCenterItem } from "@kilnui/react/glass";
 import { useState } from "react";
 
 // The bakery's own inbox for the online shop.

@@ -1,4 +1,4 @@
-import { TopCustomers } from "@kiln/ui/porcelain/blocks";
+import { TopCustomers } from "@kilnui/react/porcelain/blocks";
 
 export default function TopCustomersExample() {
   return (

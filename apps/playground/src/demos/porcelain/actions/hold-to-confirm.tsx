@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, HoldToConfirm } from "@kiln/ui/porcelain";
+import { Button, HoldToConfirm } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 export default function HoldToConfirmDemo() {

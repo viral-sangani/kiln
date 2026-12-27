@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from Arc (MIT)
 A stack of cards you swipe left or right, or decide with buttons and arrow keys, with undo.
 
 ```tsx
-import { SwipeDeck } from "@kiln/ui/glass";
+import { SwipeDeck } from "@kilnui/react/glass";
 ```
 
 Search words: tinder cards, card stack, swipe cards, triage, like or pass, flashcards.
@@ -13,10 +13,10 @@ Search words: tinder cards, card stack, swipe cards, triage, like or pass, flash
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { SwipeDeck, type SwipeDeckDecision } from "@kiln/ui/glass";
+import { SwipeDeck, type SwipeDeckDecision } from "@kilnui/react/glass";
 import { Heart, X } from "lucide-react";
 import { useState } from "react";
 

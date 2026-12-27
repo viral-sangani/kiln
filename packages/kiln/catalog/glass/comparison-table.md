@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 A table that compares your product with alternatives feature by feature, with a sticky header, grouped rows and a switch to show only the differences.
 
 ```tsx
-import { ComparisonTable } from "@kiln/ui/glass/blocks";
+import { ComparisonTable } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: feature comparison, us vs them, competitor table, versus page, feature matrix, checkmark table, alternatives.
@@ -13,13 +13,13 @@ Search words: feature comparison, us vs them, competitor table, versus page, fea
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { Button } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { Button } from "@kilnui/react/glass";
 import {
   ComparisonTable,
   type ComparisonTableColumn,
   type ComparisonTableSection,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 
 const CT_COLUMNS: ComparisonTableColumn[] = [
   { id: "folio", name: "Folio", caption: "Free for five people", highlight: true },

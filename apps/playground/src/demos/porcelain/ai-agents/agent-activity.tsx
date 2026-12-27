@@ -1,6 +1,6 @@
 "use client";
 
-import { AgentActivity, Button, type AgentActivityStep } from "@kiln/ui/porcelain";
+import { AgentActivity, Button, type AgentActivityStep } from "@kilnui/react/porcelain";
 import { Play } from "lucide-react";
 import { useEffect, useState } from "react";
 

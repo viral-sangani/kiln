@@ -1,6 +1,6 @@
 "use client";
 
-import { Switch } from "@kiln/ui/porcelain";
+import { Switch } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Switch: notification settings rows, one locked on by an admin. */

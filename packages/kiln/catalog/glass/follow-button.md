@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from beUI (MIT)
 A follow toggle that confirms with a check, reads Following, and offers Unfollow on hover.
 
 ```tsx
-import { FollowButton } from "@kiln/ui/glass";
+import { FollowButton } from "@kilnui/react/glass";
 ```
 
 Search words: subscribe button, follow toggle, connect, add friend, unfollow, social profile.
@@ -13,10 +13,10 @@ Search words: subscribe button, follow toggle, connect, add friend, unfollow, so
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Avatar, FollowButton } from "@kiln/ui/glass";
+import { Avatar, FollowButton } from "@kilnui/react/glass";
 import { useState } from "react";
 
 const PEOPLE = [

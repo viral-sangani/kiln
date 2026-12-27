@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from Arc (MIT)
 Turns one icon into another, such as menu into close or play into pause; use it on toggle buttons so the change reads as one control.
 
 ```tsx
-import { IconMorph } from "@kiln/ui/porcelain";
+import { IconMorph } from "@kilnui/react/porcelain";
 ```
 
 Search words: animated icon, hamburger to close, play pause, icon transition, like animation, theme toggle icon.
@@ -15,7 +15,7 @@ Search words: animated icon, hamburger to close, play pause, icon transition, li
 ```tsx
 "use client";
 
-import { IconButton, IconMorph, type IconMorphName } from "@kiln/ui/porcelain";
+import { IconButton, IconMorph, type IconMorphName } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Icon morph: the controls of the dome camera's night time-lapse. Each icon turns into its other state. */

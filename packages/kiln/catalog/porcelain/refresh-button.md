@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from beUI (MIT)
 Reloads data on demand: the arrows spin while it loads and it says Updated.
 
 ```tsx
-import { RefreshButton } from "@kiln/ui/porcelain";
+import { RefreshButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: reload button, sync button, refetch, spinner button, update data, retry.
@@ -15,7 +15,7 @@ Search words: reload button, sync button, refetch, spinner button, update data, 
 ```tsx
 "use client";
 
-import { RefreshButton } from "@kiln/ui/porcelain";
+import { RefreshButton } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // Stands in for a network call in these examples.

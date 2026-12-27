@@ -81,12 +81,18 @@ const projectDir = flags.dir ? resolve(flags.dir) : up(process.cwd(), (d) => exi
 const insideRepo = REPO !== null && projectDir !== null && (projectDir + sep).startsWith(REPO + sep);
 const projectPkg = projectDir && !insideRepo ? readJson(join(projectDir, "package.json")) : null;
 
+/** What the package was called before it had a name of its own on npm. `kiln install` moves a project off it. */
+const OLD_NAME = "@kiln/ui";
+
 function installedKiln() {
   if (!projectDir || insideRepo) return null;
-  const dir = up(projectDir, (d) => existsSync(join(d, "node_modules/@kiln/ui/catalog/catalog.json")));
-  if (!dir) return null;
-  const copy = realpathSync(join(dir, "node_modules/@kiln/ui"));
-  return copy === SELF ? null : copy;
+  for (const name of [OWN.name, OLD_NAME]) {
+    const dir = up(projectDir, (d) => existsSync(join(d, "node_modules", name, "catalog/catalog.json")));
+    if (!dir) continue;
+    const copy = realpathSync(join(dir, "node_modules", name));
+    return copy === SELF ? null : copy;
+  }
+  return null;
 }
 
 /**
@@ -240,7 +246,7 @@ function resolveItems(name, theme) {
 
 /* Commands ------------------------------------------------------------------------------------------ */
 
-const HELP = `kiln: find and use Kiln components (@kiln/ui ${catalog.version}${installed ? ", this project's copy" : ""})
+const HELP = `kiln: find and use Kiln components (@kilnui/react ${catalog.version}${installed ? ", this project's copy" : ""})
 
 Finding things
   kiln search <words...>        ranked matches for what you need: kiln search "date picker"
@@ -573,6 +579,7 @@ function packageManager(dir) {
 }
 
 const ADD = { pnpm: ["add"], bun: ["add"], yarn: ["add"], npm: ["install"] };
+const REMOVE = { pnpm: "remove", bun: "remove", yarn: "remove", npm: "uninstall" };
 const DEV = { pnpm: "--save-dev", bun: "--dev", yarn: "--dev", npm: "--save-dev" };
 
 /**
@@ -703,16 +710,26 @@ function cmdInstall() {
 
   // Kiln itself, and what the project's own code imports alongside it.
   let spec;
+  let dropOldTarballs = () => {};
   if (ORIGIN === "repo") {
     const vendor = join(projectDir, "vendor");
     mkdirSync(vendor, { recursive: true });
     const tarball = pack(vendor);
-    for (const old of readdirSync(vendor).filter((f) => /^kiln-ui-.*\.tgz$/.test(f) && f !== basename(tarball))) rmSync(join(vendor, old));
+    // Once nothing points at them: until then the lockfile may.
+    dropOldTarballs = () => {
+      for (const old of readdirSync(vendor).filter((f) => /^kiln-ui-.*\.tgz$/.test(f) && f !== basename(tarball))) rmSync(join(vendor, old));
+    };
     spec = `${OWN.name}@file:./vendor/${basename(tarball)}`;
   } else spec = kilnSpec();
   const wanted = Object.entries(companions());
   const missing = wanted.filter(([name]) => !deps[name]);
   run(pm, [...ADD[pm], spec, ...missing.map(([name, range]) => `${name}@${range}`)], projectDir);
+  if (deps[OLD_NAME]) {
+    run(pm, [REMOVE[pm], OLD_NAME], projectDir);
+    done.push(`removed ${OLD_NAME}, Kiln's old name`);
+    warnings.push(`Kiln is now called ${OWN.name}: change imports of "${OLD_NAME}" in this project's code to "${OWN.name}"; the rest of each path stays the same`);
+  }
+  dropOldTarballs();
   done.push(
     ORIGIN === "repo"
       ? `installed ${OWN.name} from ${spec.slice(OWN.name.length + 1)} with ${pm} (commit vendor/: deploys install from it)`
@@ -760,7 +777,7 @@ function cmdInstall() {
       const where = relative(projectDir, entries[0]);
       if (css.includes(line)) done.push(`${where} already imports ${t.imports.styles}`);
       else {
-        const other = new RegExp(`@import\\s+["']${OWN.name.replace("/", "\\/")}\\/[\\w-]+\\/styles\\.css["'];?`).exec(css);
+        const other = new RegExp(`@import\\s+["'](?:${OWN.name}|${OLD_NAME})\\/[\\w-]+\\/styles\\.css["'];?`).exec(css);
         const next = other ? css.replace(other[0], line) : css.replace(/(@import\s+["']tailwindcss["'][^;\n]*;?)/, `$1\n${line}`);
         writeFileSync(entries[0], next);
         done.push(`${where}: ${other ? "switched the Kiln theme import to" : "imports"} ${t.imports.styles} after Tailwind`);

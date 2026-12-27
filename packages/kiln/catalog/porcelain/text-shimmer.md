@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from Arc (MIT)
 Sweeps a soft light across a status line while work goes on, then settles to plain text; use it for thinking and generating steps.
 
 ```tsx
-import { TextShimmer } from "@kiln/ui/porcelain";
+import { TextShimmer } from "@kilnui/react/porcelain";
 ```
 
 Search words: shimmer text, loading text, shiny text, thinking, AI status, gradient sweep, skeleton text.
@@ -15,7 +15,7 @@ Search words: shimmer text, loading text, shiny text, thinking, AI status, gradi
 ```tsx
 "use client";
 
-import { Button, TextShimmer } from "@kiln/ui/porcelain";
+import { Button, TextShimmer } from "@kilnui/react/porcelain";
 import { Check, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 

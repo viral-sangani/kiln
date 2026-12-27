@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from beUI (MIT)
 A question with options to vote on that turns into result bars with percentages once you vote.
 
 ```tsx
-import { Poll } from "@kiln/ui/porcelain";
+import { Poll } from "@kilnui/react/porcelain";
 ```
 
 Search words: vote, survey, poll results, quick poll, voting, twitter poll, social.
@@ -15,7 +15,7 @@ Search words: vote, survey, poll results, quick poll, voting, twitter poll, soci
 ```tsx
 "use client";
 
-import { Poll, type PollOption } from "@kiln/ui/porcelain";
+import { Poll, type PollOption } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // ─── Poll ───────────────────────────────────────────────────────────────────────────────────────

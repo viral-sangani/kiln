@@ -1,6 +1,6 @@
 "use client";
 
-import { AudioPlayer, type AudioPlayerActions } from "@kiln/ui/porcelain";
+import { AudioPlayer, type AudioPlayerActions } from "@kilnui/react/porcelain";
 import { Sprout } from "lucide-react";
 import { useRef, useState } from "react";
 

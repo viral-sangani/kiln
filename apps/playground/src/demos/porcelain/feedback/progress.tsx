@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Progress } from "@kiln/ui/porcelain";
+import { Button, Progress } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

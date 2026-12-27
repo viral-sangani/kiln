@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { Calendar, DatePicker, DateRangePicker, TimePicker } from "@kiln/ui/porcelain";
+import { Calendar, DatePicker, DateRangePicker, TimePicker } from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (node: ReactNode) => <MotionConfig reducedMotion="always">{node}</MotionConfig>;

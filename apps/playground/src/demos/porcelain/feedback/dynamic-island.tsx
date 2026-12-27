@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Avatar, Button, DynamicIsland, DynamicIslandView } from "@kiln/ui/porcelain";
+import { Avatar, Button, DynamicIsland, DynamicIslandView } from "@kilnui/react/porcelain";
 import { Download, Mic, Phone, Timer } from "lucide-react";
 
 /* Dynamic island: a pill at the top of a screen that grows into whichever live activity is running. */

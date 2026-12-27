@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 A blog index with a featured post, category filters with counts and a paged grid of cards, where a card opens into a reader in place.
 
 ```tsx
-import { BlogGrid } from "@kiln/ui/glass/blocks";
+import { BlogGrid } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: blog index, articles, posts grid, news page, journal, magazine layout, category filter.
@@ -13,9 +13,9 @@ Search words: blog index, articles, posts grid, news page, journal, magazine lay
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { Button } from "@kiln/ui/glass";
-import { BlogGrid, type BlogGridPost } from "@kiln/ui/glass/blocks";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { Button } from "@kilnui/react/glass";
+import { BlogGrid, type BlogGridPost } from "@kilnui/react/glass/blocks";
 import { Compass, Layers, PenLine, Rss, Ruler, Sparkles, Timer, Users, type LucideIcon } from "lucide-react";
 
 /** Cover art made from theme surfaces, standing in for a photo. */

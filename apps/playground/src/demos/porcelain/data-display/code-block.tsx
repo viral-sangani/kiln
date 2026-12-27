@@ -1,6 +1,6 @@
 "use client";
 
-import { CodeBlock, type CodeBlockTab } from "@kiln/ui/porcelain";
+import { CodeBlock, type CodeBlockTab } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // ─── Code block ─────────────────────────────────────────────────────────────────────────────────

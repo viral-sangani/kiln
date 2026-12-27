@@ -1,12 +1,12 @@
 "use client";
 
-import { Badge, DropdownMenu, IconButton } from "@kiln/ui/porcelain";
+import { Badge, DropdownMenu, IconButton } from "@kilnui/react/porcelain";
 import {
   CompanyRecord,
   type CompanyRecordFact,
   type CompanyRecordGroup,
   type CompanyRecordTeamMember,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import {
   Building2,
   CalendarDays,

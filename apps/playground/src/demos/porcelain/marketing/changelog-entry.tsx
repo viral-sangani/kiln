@@ -1,4 +1,4 @@
-import { ChangelogEntry } from "@kiln/ui/porcelain";
+import { ChangelogEntry } from "@kilnui/react/porcelain";
 
 export default function ChangelogEntryExample() {
   return (

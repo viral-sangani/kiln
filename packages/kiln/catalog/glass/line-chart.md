@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from Arc (MIT)
 One or more series over time, with a crosshair and tooltip, gaps for missing values and reference lines.
 
 ```tsx
-import { LineChart } from "@kiln/ui/glass";
+import { LineChart } from "@kilnui/react/glass";
 ```
 
 Search words: line graph, time series, trend chart, area chart, multi-line chart, recharts LineChart, crosshair.
@@ -13,10 +13,10 @@ Search words: line graph, time series, trend chart, area chart, multi-line chart
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { LineChart } from "@kiln/ui/glass";
+import { LineChart } from "@kilnui/react/glass";
 import { useState } from "react";
 
 // Line chart: did the Severn at Worcester go over its flood alert level this January? The gauge was offline on the 17th.

@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from UI Stacks (MIT)
 A slider that snaps to a few named levels, with a recommended stop and labelled ends.
 
 ```tsx
-import { StepSlider } from "@kiln/ui/glass";
+import { StepSlider } from "@kilnui/react/glass";
 ```
 
 Search words: slider, range, discrete slider, levels, snap points, setting strength.
@@ -13,10 +13,10 @@ Search words: slider, range, discrete slider, levels, snap points, setting stren
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { StepSlider, type StepSliderLevel } from "@kiln/ui/glass";
+import { StepSlider, type StepSliderLevel } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Step slider: how long AI meeting summaries run, with a preview of the chosen level. */

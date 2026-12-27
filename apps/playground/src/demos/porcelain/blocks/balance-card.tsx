@@ -1,6 +1,6 @@
 "use client";
 
-import { BalanceCard, type BalanceCardCategory } from "@kiln/ui/porcelain/blocks";
+import { BalanceCard, type BalanceCardCategory } from "@kilnui/react/porcelain/blocks";
 
 /* Balance card: a household's money across three kinds of account, month by month through 2026. */
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

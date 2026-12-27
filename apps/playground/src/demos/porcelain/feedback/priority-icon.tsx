@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, PRIORITIES, PRIORITY_LABELS, PriorityIcon, type Priority } from "@kiln/ui/porcelain";
+import { Button, PRIORITIES, PRIORITY_LABELS, PriorityIcon, type Priority } from "@kilnui/react/porcelain";
 import { useId, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

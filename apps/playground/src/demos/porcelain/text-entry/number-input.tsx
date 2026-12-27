@@ -1,6 +1,6 @@
 "use client";
 
-import { NumberInput } from "@kiln/ui/porcelain";
+import { NumberInput } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const eur = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });

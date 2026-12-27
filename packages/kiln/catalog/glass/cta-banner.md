@@ -5,7 +5,7 @@ Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
 The closing call to action of a page, on a card with a soft light travelling around its edge, aligned to the start or centred.
 
 ```tsx
-import { CtaBanner } from "@kiln/ui/glass";
+import { CtaBanner } from "@kilnui/react/glass";
 ```
 
 Search words: call to action, CTA, signup section, footer CTA, conversion, banner, centered CTA, closing section.
@@ -13,10 +13,10 @@ Search words: call to action, CTA, signup section, footer CTA, conversion, banne
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { CtaBanner, SegmentedControl } from "@kiln/ui/glass";
+import { CtaBanner, SegmentedControl } from "@kilnui/react/glass";
 import { useState } from "react";
 
 const CTA_ALIGNS = [

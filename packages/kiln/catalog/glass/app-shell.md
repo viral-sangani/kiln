@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · original Kiln work
 Sidebar with search, sections of links and the signed-in person; a breadcrumb header with actions; a content area that scrolls.
 
 ```tsx
-import { AppShell } from "@kiln/ui/glass/blocks";
+import { AppShell } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: layout, sidebar, navigation, dashboard shell, app frame, breadcrumbs, responsive drawer, admin layout.
@@ -13,11 +13,11 @@ Search words: layout, sidebar, navigation, dashboard shell, app frame, breadcrum
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, IconButton } from "@kiln/ui/glass";
-import { AppShell, type AppShellNavSection } from "@kiln/ui/glass/blocks";
+import { Button, IconButton } from "@kilnui/react/glass";
+import { AppShell, type AppShellNavSection } from "@kilnui/react/glass/blocks";
 import { ChartColumn, Ellipsis, FolderKanban, House, Inbox, Settings, Share2, Users } from "lucide-react";
 import { useState } from "react";
 

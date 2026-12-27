@@ -1,6 +1,6 @@
 "use client";
 
-import { FeedbackWidget, Switch } from "@kiln/ui/porcelain";
+import { FeedbackWidget, Switch } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Feedback widget: in the corner of the shop page. It sends after a short wait, or fails, to show the error. */

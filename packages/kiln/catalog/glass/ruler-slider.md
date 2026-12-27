@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from Arc (MIT)
 Picks a precise number on a tape measure that slides under a fixed needle, with momentum, a rolling readout and a unit.
 
 ```tsx
-import { RulerSlider } from "@kiln/ui/glass";
+import { RulerSlider } from "@kilnui/react/glass";
 ```
 
 Search words: ruler, tape measure, scale picker, weight picker, height picker, number dial, measure slider, momentum slider.
@@ -13,11 +13,11 @@ Search words: ruler, tape measure, scale picker, weight picker, height picker, n
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { RulerSlider } from "@kiln/ui/glass";
+import { RulerSlider } from "@kilnui/react/glass";
 
 /* Ruler slider: logging today's weight on a tape measure, against last week's. */
 const LAST_WEEK_KG = 73.4;

@@ -5,7 +5,7 @@ Porcelain theme · AI agents · component · ported from beUI (MIT)
 An agent's plan as a checklist whose tasks move from to do to in progress to done, with a running count.
 
 ```tsx
-import { TodoList } from "@kiln/ui/porcelain";
+import { TodoList } from "@kilnui/react/porcelain";
 ```
 
 Search words: task list, agent plan, checklist, progress steps, plan of action, to-do, task tracker.
@@ -15,7 +15,7 @@ Search words: task list, agent plan, checklist, progress steps, plan of action, 
 ```tsx
 "use client";
 
-import { Button, TodoList, type TodoListItem } from "@kiln/ui/porcelain";
+import { Button, TodoList, type TodoListItem } from "@kilnui/react/porcelain";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { useState } from "react";
 

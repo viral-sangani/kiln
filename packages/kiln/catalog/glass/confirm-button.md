@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from Arc (MIT)
 Asks a yes-or-no question in place before a destructive action, then shows the result with Undo; no dialog needed.
 
 ```tsx
-import { ConfirmButton } from "@kiln/ui/glass";
+import { ConfirmButton } from "@kilnui/react/glass";
 ```
 
 Search words: delete button, inline confirmation, are you sure, confirm morph, undo, destructive action, two-step delete.
@@ -13,10 +13,10 @@ Search words: delete button, inline confirmation, are you sure, confirm morph, u
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ConfirmButton } from "@kiln/ui/glass";
+import { ConfirmButton } from "@kilnui/react/glass";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 

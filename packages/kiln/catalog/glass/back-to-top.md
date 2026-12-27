@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from beUI (MIT)
 A round scroll-to-top button with a progress ring that shows once the reader is partway down.
 
 ```tsx
-import { BackToTop } from "@kiln/ui/glass";
+import { BackToTop } from "@kilnui/react/glass";
 ```
 
 Search words: scroll to top, go to top, scroll progress, reading progress, jump to top, floating button.
@@ -13,10 +13,10 @@ Search words: scroll to top, go to top, scroll progress, reading progress, jump 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { BackToTop } from "@kiln/ui/glass";
+import { BackToTop } from "@kilnui/react/glass";
 import { useRef } from "react";
 
 const STEPS = [

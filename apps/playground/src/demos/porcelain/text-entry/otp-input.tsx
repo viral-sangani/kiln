@@ -1,6 +1,6 @@
 "use client";
 
-import { OtpInput } from "@kiln/ui/porcelain";
+import { OtpInput } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const DEMO_CODE = "428193";

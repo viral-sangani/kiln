@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { JsonViewer, type JsonViewerCopyDetail } from "@kiln/ui/porcelain";
+import { JsonViewer, type JsonViewerCopyDetail } from "@kilnui/react/porcelain";
 
 // ─── JSON viewer: the seed library's record for one seed lot ───────────────────────────────────
 const LOAN_EVENTS = ["reserved", "lent", "reminded", "returned"];

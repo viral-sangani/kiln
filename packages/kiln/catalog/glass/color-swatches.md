@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from beUI (MIT)
 Picks one colour from a small palette of swatches, such as a product's finishes, with a ring that hops to the choice.
 
 ```tsx
-import { ColorSwatches } from "@kiln/ui/glass";
+import { ColorSwatches } from "@kilnui/react/glass";
 ```
 
 Search words: colour swatches, color selector, swatch picker, product color, variant picker, palette, label colour.
@@ -13,11 +13,11 @@ Search words: colour swatches, color selector, swatch picker, product color, var
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { ColorSwatches, type ColorSwatchesSwatch } from "@kiln/ui/glass";
+import { ColorSwatches, type ColorSwatchesSwatch } from "@kilnui/react/glass";
 
 /* Color swatches: a lamp's finishes, one sold out, and a smaller square palette for a calendar's colour. */
 const FINISHES: ColorSwatchesSwatch[] = [

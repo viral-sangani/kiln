@@ -1,6 +1,6 @@
 "use client";
 
-import { SlideToConfirm } from "@kiln/ui/porcelain";
+import { SlideToConfirm } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const BASKET = [

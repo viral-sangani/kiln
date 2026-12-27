@@ -49,13 +49,13 @@ function fixture(app: Record<string, string>) {
     "themes/porcelain/blocks/index.js": node(["themes/porcelain/blocks/app-shell.js"], [], [{ from: "themes/porcelain/blocks/app-shell.js", names: null }]),
     "themes/porcelain/blocks/app-shell.js": node(["themes/porcelain/components/actions/button.js"], ["AppShell"]),
   };
-  const kiln = join(dir, "node_modules/@kiln/ui");
+  const kiln = join(dir, "node_modules/@kilnui/react");
   write(kiln, {
-    "package.json": JSON.stringify({ name: "@kiln/ui", exports: EXPORTS }),
+    "package.json": JSON.stringify({ name: "@kilnui/react", exports: EXPORTS }),
     "dist/sources.json": JSON.stringify({ version: 1, modules }),
     "dist/themes/porcelain/sources.mjs": "",
   });
-  write(dir, { "package.json": JSON.stringify({ name: "app", dependencies: { "@kiln/ui": "1" } }), ...app });
+  write(dir, { "package.json": JSON.stringify({ name: "app", dependencies: { "@kilnui/react": "1" } }), ...app });
   const pick = () => usedFiles({ root: join(kiln, "dist"), pkgRoot: kiln, cwd: dir, within: ["themes/porcelain"] });
   return { dir, kiln, pick };
 }
@@ -66,7 +66,7 @@ const CARD = "themes/porcelain/components/surfaces/card.js";
 
 describe("which theme files a project uses", () => {
   it("follows a named import from the theme entry to its module and that module's own imports", () => {
-    const { pick } = fixture({ "src/main.tsx": `import { Button } from "@kiln/ui/porcelain";\nexport const x = <Button />;` });
+    const { pick } = fixture({ "src/main.tsx": `import { Button } from "@kilnui/react/porcelain";\nexport const x = <Button />;` });
     const result = pick();
     expect(result.files).toEqual([BUTTON, SPINNER]);
     expect(result.files && "unused" in result ? result.unused : []).toContain(CARD);
@@ -74,20 +74,20 @@ describe("which theme files a project uses", () => {
 
   it("takes a component's own path, a named re-export, blocks and type-only imports as they are", () => {
     const { pick } = fixture({
-      "src/a.tsx": `import { Card as Panel, type CardProps } from "@kiln/ui/porcelain";`,
-      "src/b.tsx": `import { Spinner } from "@kiln/ui/porcelain/components/feedback/spinner";`,
-      "src/c.ts": `import type { ButtonProps } from "@kiln/ui/porcelain";`,
-      "src/d.tsx": `export { AppShell } from "@kiln/ui/porcelain/blocks";`,
+      "src/a.tsx": `import { Card as Panel, type CardProps } from "@kilnui/react/porcelain";`,
+      "src/b.tsx": `import { Spinner } from "@kilnui/react/porcelain/components/feedback/spinner";`,
+      "src/c.ts": `import type { ButtonProps } from "@kilnui/react/porcelain";`,
+      "src/d.tsx": `export { AppShell } from "@kilnui/react/porcelain/blocks";`,
     });
     expect(pick().files).toEqual(["themes/porcelain/blocks/app-shell.js", BUTTON, SPINNER, CARD]);
   });
 
   it("includes everything an entry reaches for `import *`, a default import, a dynamic import or a name it can't trace", () => {
     for (const code of [
-      `import * as K from "@kiln/ui/porcelain";`,
-      `const K = await import("@kiln/ui/porcelain");`,
-      `import { NotAThing } from "@kiln/ui/porcelain";`,
-      `vi.mock("@kiln/ui/porcelain");`,
+      `import * as K from "@kilnui/react/porcelain";`,
+      `const K = await import("@kilnui/react/porcelain");`,
+      `import { NotAThing } from "@kilnui/react/porcelain";`,
+      `vi.mock("@kilnui/react/porcelain");`,
     ]) {
       expect(fixture({ "src/x.ts": code }).pick().files, code).toEqual([BUTTON, SPINNER, CARD, "themes/porcelain/components/index.js", "themes/porcelain/index.js"].sort());
     }
@@ -104,14 +104,14 @@ describe("which theme files a project uses", () => {
     write(dir, {
       "pnpm-workspace.yaml": "packages: [apps/*, packages/*]",
       "package.json": JSON.stringify({ name: "root", private: true }),
-      "packages/ui/src/card.tsx": `export { Card } from "@kiln/ui/porcelain";`,
-      "apps/web/dist/old.js": `import { AppShell } from "@kiln/ui/porcelain/blocks";`,
-      "apps/web/.next/x.js": `import { AppShell } from "@kiln/ui/porcelain/blocks";`,
+      "packages/ui/src/card.tsx": `export { Card } from "@kilnui/react/porcelain";`,
+      "apps/web/dist/old.js": `import { AppShell } from "@kilnui/react/porcelain/blocks";`,
+      "apps/web/.next/x.js": `import { AppShell } from "@kilnui/react/porcelain/blocks";`,
     });
     const { kiln } = fixture({});
     const result = usedFiles({ root: join(kiln, "dist"), pkgRoot: kiln, cwd: dir, within: ["themes/porcelain"] });
     expect(result.files).toEqual([CARD]); // not AppShell: dist and .next are build output
-    write(dir, { "apps/web/package.json": JSON.stringify({ name: "web" }), "apps/web/src/page.tsx": `import { Button } from "@kiln/ui/porcelain";` });
+    write(dir, { "apps/web/package.json": JSON.stringify({ name: "web" }), "apps/web/src/page.tsx": `import { Button } from "@kilnui/react/porcelain";` });
     const fromApp = usedFiles({ root: join(kiln, "dist"), pkgRoot: kiln, cwd: join(dir, "apps/web"), within: ["themes/porcelain"] });
     expect(fromApp.files).toEqual([BUTTON, SPINNER, CARD]);
   });
@@ -124,7 +124,7 @@ describe("the Tailwind config a theme's stylesheet loads", () => {
   });
 
   it("scans the whole theme unless it is a production build", () => {
-    const { kiln, dir } = fixture({ "src/main.tsx": `import { Button } from "@kiln/ui/porcelain";` });
+    const { kiln, dir } = fixture({ "src/main.tsx": `import { Button } from "@kilnui/react/porcelain";` });
     const url = pathToFileURL(join(kiln, "dist/themes/porcelain/sources.mjs")).href;
     const cwd = process.cwd();
     process.chdir(dir);
@@ -154,15 +154,15 @@ describe("the Tailwind config a theme's stylesheet loads", () => {
 describe("reading imports", () => {
   it("finds named, namespace, side-effect, dynamic and re-export forms", () => {
     const code = `
-      import { Button, Card as C, type CardProps } from "@kiln/ui/porcelain";
-      import type { DialogProps } from "@kiln/ui/porcelain";
-      import Default from "@kiln/ui/porcelain/blocks";
-      export * from "@kiln/ui/glass";
-      const lazy = () => import('@kiln/ui/porcelain/components/charts/line-chart');
-      import "@kiln/ui/porcelain/styles.css";
-      import { other } from "@kiln/uikit";
+      import { Button, Card as C, type CardProps } from "@kilnui/react/porcelain";
+      import type { DialogProps } from "@kilnui/react/porcelain";
+      import Default from "@kilnui/react/porcelain/blocks";
+      export * from "@kilnui/react/glass";
+      const lazy = () => import('@kilnui/react/porcelain/components/charts/line-chart');
+      import "@kilnui/react/porcelain/styles.css";
+      import { other } from "@kilnui/reactor";
     `;
-    expect(importsOf(code, "@kiln/ui")).toEqual([
+    expect(importsOf(code, "@kilnui/react")).toEqual([
       { subpath: "/porcelain", names: ["Button", "Card"] },
       { subpath: "/porcelain/blocks", names: "*" },
       { subpath: "/glass", names: "*" },

@@ -5,7 +5,7 @@ Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
 Columns of short quotes from real customers drifting at their own pace, held while pointed at, with a pause button.
 
 ```tsx
-import { TestimonialWall } from "@kiln/ui/glass";
+import { TestimonialWall } from "@kilnui/react/glass";
 ```
 
 Search words: testimonials, reviews, social proof, quotes, marquee, customer love.
@@ -13,10 +13,10 @@ Search words: testimonials, reviews, social proof, quotes, marquee, customer lov
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { TestimonialWall, type WallQuote } from "@kiln/ui/glass";
+import { TestimonialWall, type WallQuote } from "@kilnui/react/glass";
 
 // What neighbours and regulars say about the village bakery, in their own words.
 const QUOTES: WallQuote[] = [

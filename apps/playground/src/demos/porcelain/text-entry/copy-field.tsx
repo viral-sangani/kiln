@@ -1,6 +1,6 @@
 "use client";
 
-import { CopyField } from "@kiln/ui/porcelain";
+import { CopyField } from "@kilnui/react/porcelain";
 import { useId, useState } from "react";
 
 export default function CopyFieldDemo() {

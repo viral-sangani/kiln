@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, FileDiff, fileDiffLines, type FileDiffDecision } from "@kiln/ui/porcelain";
+import { Button, FileDiff, fileDiffLines, type FileDiffDecision } from "@kilnui/react/porcelain";
 import { RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 

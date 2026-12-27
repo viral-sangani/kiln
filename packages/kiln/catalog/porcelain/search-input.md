@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
 A search field with a ⌘K shortcut, a spinner, a result count and recent searches, or a round button that opens into one.
 
 ```tsx
-import { SearchInput } from "@kiln/ui/porcelain";
+import { SearchInput } from "@kilnui/react/porcelain";
 ```
 
 Search words: search, command K, search bar, recent searches, find, expanding search, collapsible search, toolbar search.
@@ -15,7 +15,7 @@ Search words: search, command K, search bar, recent searches, find, expanding se
 ```tsx
 "use client";
 
-import { SearchInput } from "@kiln/ui/porcelain";
+import { SearchInput } from "@kilnui/react/porcelain";
 import { useEffect, useRef, useState } from "react";
 
 const PARTS = [

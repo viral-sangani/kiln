@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from UI Stacks (MIT)
 A notification bell that rings when the unread count goes up and opens a panel of recent activity.
 
 ```tsx
-import { BellButton } from "@kiln/ui/porcelain";
+import { BellButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: notifications, bell, inbox, unread count, activity feed, notification center.
@@ -15,7 +15,7 @@ Search words: notifications, bell, inbox, unread count, activity feed, notificat
 ```tsx
 "use client";
 
-import { BellButton, Button } from "@kiln/ui/porcelain";
+import { BellButton, Button } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 interface Activity {

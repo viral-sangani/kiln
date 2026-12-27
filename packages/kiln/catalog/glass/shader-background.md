@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · original Kiln work
 Draws a quiet animated WebGL background of colour, ribbons or dots from the theme; use it behind a hero or a banner, with a way to pause it.
 
 ```tsx
-import { ShaderBackground } from "@kiln/ui/glass";
+import { ShaderBackground } from "@kilnui/react/glass";
 ```
 
 Search words: shader, WebGL background, mesh gradient, animated gradient, hero background, aurora.
@@ -13,10 +13,10 @@ Search words: shader, WebGL background, mesh gradient, animated gradient, hero b
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, IconButton, SegmentedControl, ShaderBackground, type ShaderBackgroundVariant } from "@kiln/ui/glass";
+import { Button, IconButton, SegmentedControl, ShaderBackground, type ShaderBackgroundVariant } from "@kilnui/react/glass";
 import { Pause, Play } from "lucide-react";
 import { useState } from "react";
 

@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from beUI (MIT)
 One reaction button that opens a tray of choices and flies the picked one back into the button, Facebook style.
 
 ```tsx
-import { ReactionPickerGlyph, ReactionPickerTray, ReactionPicker } from "@kiln/ui/porcelain";
+import { ReactionPickerGlyph, ReactionPickerTray, ReactionPicker } from "@kilnui/react/porcelain";
 ```
 
 Search words: like button, react, emoji picker, facebook reactions, reaction tray, love haha, social.
@@ -15,7 +15,7 @@ Search words: like button, react, emoji picker, facebook reactions, reaction tra
 ```tsx
 "use client";
 
-import { ReactionPicker } from "@kiln/ui/porcelain";
+import { ReactionPicker } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 export default function ReactionPickerDemo() {

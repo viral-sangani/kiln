@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Button, Dialog, FileDropzone, Input, SegmentedControl, Slider, ToggleGroup, ToggleGroupItem, Toaster, toast, type FileDropzoneFile } from "@kiln/ui/porcelain";
+import { Button, Dialog, FileDropzone, Input, SegmentedControl, Slider, ToggleGroup, ToggleGroupItem, Toaster, toast, type FileDropzoneFile } from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (children: ReactNode) => <MotionConfig reducedMotion="always">{children}</MotionConfig>;

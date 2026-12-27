@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from UI Stacks (MIT)
 On or off choices, with a dash on a parent box when only some of its items are on.
 
 ```tsx
-import { Checkbox } from "@kiln/ui/porcelain";
+import { Checkbox } from "@kilnui/react/porcelain";
 ```
 
 Search words: checkbox, tick box, indeterminate, select all, multi-select, options list.
@@ -15,7 +15,7 @@ Search words: checkbox, tick box, indeterminate, select all, multi-select, optio
 ```tsx
 "use client";
 
-import { Checkbox, type CheckedState } from "@kiln/ui/porcelain";
+import { Checkbox, type CheckedState } from "@kilnui/react/porcelain";
 import { useId, useState } from "react";
 
 /* Checkbox: extras on a walking holiday booking; the parent box goes mixed when only some of them are on. */

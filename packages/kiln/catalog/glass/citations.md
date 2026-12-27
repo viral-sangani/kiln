@@ -5,7 +5,7 @@ Liquid Glass theme · AI chat · component · ported from beUI (MIT)
 Numbered source markers for an AI answer that preview their source, with the list of sources underneath.
 
 ```tsx
-import { CitationsFavicon, CitationsMarker, CitationsStack, Citations } from "@kiln/ui/glass";
+import { CitationsFavicon, CitationsMarker, CitationsStack, Citations } from "@kilnui/react/glass";
 ```
 
 Search words: sources, references, footnotes, inline citation, grounding, attribution, link preview, RAG.
@@ -13,10 +13,10 @@ Search words: sources, references, footnotes, inline citation, grounding, attrib
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Citations, CitationsMarker, type CitationsSource } from "@kiln/ui/glass";
+import { Citations, CitationsMarker, type CitationsSource } from "@kilnui/react/glass";
 import { useId } from "react";
 
 /* A research assistant's answer about bees with numbered sources. Hover or focus a marker to preview its source;

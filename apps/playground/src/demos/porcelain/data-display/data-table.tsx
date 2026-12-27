@@ -9,7 +9,7 @@ import {
   sortDataTableRows,
   type DataTableColumn,
   type DataTableSort,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 
 // ─── Data table: the seed library's loans ───────────────────────────────────────────────────────
 interface Loan {

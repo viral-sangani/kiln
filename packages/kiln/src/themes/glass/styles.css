@@ -2,7 +2,7 @@
  * Kiln · Liquid Glass theme stylesheet. Import it once, right after Tailwind:
  *
  *   @import "tailwindcss";
- *   @import "@kiln/ui/glass/styles.css";
+ *   @import "@kilnui/react/glass/styles.css";
  *
  * It brings Kiln's shared Tailwind mapping and dark variant (core/theme.css), Liquid Glass's token values
  * (tokens.css) and its material layer (material.css: the translucent, blurred surfaces), and tells Tailwind which

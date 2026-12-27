@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from beUI (MIT)
 A scannable QR code drawn on a canvas that can build itself piece by piece in one of four styles.
 
 ```tsx
-import { QrCode } from "@kiln/ui/porcelain";
+import { QrCode } from "@kilnui/react/porcelain";
 ```
 
 Search words: QR code, qrcode, barcode, scan to join, invite code, share link.
@@ -21,7 +21,7 @@ import {
   SegmentedControl,
   type QrCodeVariant,
   type SegmentedControlOption,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* QR code: an invite code that can replay its build in any style. */

@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A booking calendar with day, week, month and staff views, stat cards, a details card, a booking form that warns about clashes and a waitlist that books the next free slot.
 
 ```tsx
-import { AppointmentCalendar } from "@kiln/ui/glass/blocks";
+import { AppointmentCalendar } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: booking calendar, salon scheduler, staff schedule, appointments, reservation calendar, calendly, waitlist, resource calendar.
@@ -13,7 +13,7 @@ Search words: booking calendar, salon scheduler, staff schedule, appointments, r
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
@@ -26,7 +26,7 @@ import {
   type AppointmentCalendarStat,
   type AppointmentCalendarStatus,
   type AppointmentCalendarWaitlistEntry,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 
 const BOOKING_STAFF: AppointmentCalendarStaff[] = [
   { id: "juno", name: "Juno Achterberg" },

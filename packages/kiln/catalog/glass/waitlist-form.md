@@ -5,7 +5,7 @@ Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
 A waitlist signup that posts like a form and then shows the place in line, with an optional share link to copy.
 
 ```tsx
-import { WaitlistForm } from "@kiln/ui/glass";
+import { WaitlistForm } from "@kilnui/react/glass";
 ```
 
 Search words: waitlist, early access, class signup, beta signup, referral, share link, position in line.
@@ -13,10 +13,10 @@ Search words: waitlist, early access, class signup, beta signup, referral, share
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { WaitlistForm } from "@kiln/ui/glass";
+import { WaitlistForm } from "@kilnui/react/glass";
 
 /** Stands in for your server: waits a moment, then says where the address landed. Nothing is sent anywhere. */
 async function join(): Promise<{ position: number }> {

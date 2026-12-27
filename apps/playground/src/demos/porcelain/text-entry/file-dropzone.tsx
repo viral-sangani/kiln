@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FileDropzone, type FileDropzoneFile } from "@kiln/ui/porcelain";
+import { FileDropzone, type FileDropzoneFile } from "@kilnui/react/porcelain";
 
 const MB = 1024 * 1024;
 

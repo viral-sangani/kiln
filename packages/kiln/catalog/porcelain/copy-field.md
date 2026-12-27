@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
 A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
 
 ```tsx
-import { CopyField } from "@kiln/ui/porcelain";
+import { CopyField } from "@kilnui/react/porcelain";
 ```
 
 Search words: API key, secret, share link, read-only input, copy field, reveal.
@@ -15,7 +15,7 @@ Search words: API key, secret, share link, read-only input, copy field, reveal.
 ```tsx
 "use client";
 
-import { CopyField } from "@kiln/ui/porcelain";
+import { CopyField } from "@kilnui/react/porcelain";
 import { useId, useState } from "react";
 
 export default function CopyFieldDemo() {

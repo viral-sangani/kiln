@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from Arc (MIT)
 Sign with a mouse, pen or finger in smooth ink, or type your name instead, with undo, clear and PNG or SVG export.
 
 ```tsx
-import { SignaturePad, signaturePadIsEmpty, signaturePadToSvg } from "@kiln/ui/glass";
+import { SignaturePad, signaturePadIsEmpty, signaturePadToSvg } from "@kilnui/react/glass";
 ```
 
 Search words: e-signature, draw signature, sign here, canvas drawing, autograph, consent.
@@ -13,10 +13,10 @@ Search words: e-signature, draw signature, sign here, canvas drawing, autograph,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, SignaturePad, signaturePadIsEmpty, signaturePadToSvg, type SignaturePadValue } from "@kiln/ui/glass";
+import { Button, SignaturePad, signaturePadIsEmpty, signaturePadToSvg, type SignaturePadValue } from "@kilnui/react/glass";
 import { useState } from "react";
 
 export default function SignaturePadDemo() {

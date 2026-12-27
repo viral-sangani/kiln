@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 Long text clamped to a few lines with a soft fade, and a Read more toggle that opens it smoothly to its full height.
 
 ```tsx
-import { ExpandableText } from "@kiln/ui/porcelain";
+import { ExpandableText } from "@kilnui/react/porcelain";
 ```
 
 Search words: read more, show more, line clamp, truncate text, collapsible text, see more, clamp.
@@ -13,7 +13,7 @@ Search words: read more, show more, line clamp, truncate text, collapsible text,
 ## Example
 
 ```tsx
-import { ExpandableText } from "@kiln/ui/porcelain";
+import { ExpandableText } from "@kilnui/react/porcelain";
 
 const tile = "w-full rounded-panel bg-panel p-5 shadow-resting";
 

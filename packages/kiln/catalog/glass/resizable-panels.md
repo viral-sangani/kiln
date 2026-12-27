@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from Arc (MIT)
 Side-by-side panes with draggable, keyboard-operable dividers, minimum widths and panes that snap closed.
 
 ```tsx
-import { ResizablePanel, ResizablePanels } from "@kiln/ui/glass";
+import { ResizablePanel, ResizablePanels } from "@kilnui/react/glass";
 ```
 
 Search words: split pane, resizable, splitter, panel group, divider, react-resizable-panels, sidebar resize.
@@ -13,8 +13,8 @@ Search words: split pane, resizable, splitter, panel group, divider, react-resiz
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { ResizablePanel, ResizablePanels } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { ResizablePanel, ResizablePanels } from "@kilnui/react/glass";
 import { Archive, Inbox, Send } from "lucide-react";
 
 /* Resizable panels: a mail layout with folders, a list and a reading pane that can collapse. */

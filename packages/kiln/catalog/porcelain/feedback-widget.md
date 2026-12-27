@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from beUI (MIT)
 A corner button that grows into a short feedback form that posts like a real form, shows the server's error, and thanks the person before closing.
 
 ```tsx
-import { FeedbackWidget } from "@kiln/ui/porcelain";
+import { FeedbackWidget } from "@kilnui/react/porcelain";
 ```
 
 Search words: feedback form, send feedback, bug report, suggestion box, floating button, intercom, canny.
@@ -15,7 +15,7 @@ Search words: feedback form, send feedback, bug report, suggestion box, floating
 ```tsx
 "use client";
 
-import { FeedbackWidget, Switch } from "@kiln/ui/porcelain";
+import { FeedbackWidget, Switch } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Feedback widget: in the corner of the shop page. It sends after a short wait, or fails, to show the error. */

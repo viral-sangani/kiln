@@ -1,6 +1,6 @@
 "use client";
 
-import { InlineEdit } from "@kiln/ui/porcelain";
+import { InlineEdit } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i;

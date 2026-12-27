@@ -30,7 +30,7 @@ import {
   type CitationsSource,
   type ContextMeterSegment,
   type TodoListItem,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (node: ReactNode) => <MotionConfig reducedMotion="always">{node}</MotionConfig>;

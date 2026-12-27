@@ -1,6 +1,6 @@
 "use client";
 
-import { TextReveal } from "@kiln/ui/porcelain";
+import { TextReveal } from "@kilnui/react/porcelain";
 
 /* Text reveal: an observatory's landing headline that rises in word by word when it scrolls into view. */
 export default function TextRevealDemo() {

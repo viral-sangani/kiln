@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from Arc (MIT)
 Turns one icon into another, such as menu into close or play into pause; use it on toggle buttons so the change reads as one control.
 
 ```tsx
-import { IconMorph } from "@kiln/ui/glass";
+import { IconMorph } from "@kilnui/react/glass";
 ```
 
 Search words: animated icon, hamburger to close, play pause, icon transition, like animation, theme toggle icon.
@@ -13,10 +13,10 @@ Search words: animated icon, hamburger to close, play pause, icon transition, li
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { IconButton, IconMorph, type IconMorphName } from "@kiln/ui/glass";
+import { IconButton, IconMorph, type IconMorphName } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Icon morph: the controls of the dome camera's night time-lapse. Each icon turns into its other state. */

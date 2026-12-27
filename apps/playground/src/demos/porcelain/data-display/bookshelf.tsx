@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookshelf, type BookshelfBook } from "@kiln/ui/porcelain";
+import { Bookshelf, type BookshelfBook } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Bookshelf: a reading list. Pick a spine to pull the book out and see its cover. */

@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · original Kiln work
 A complete AI chat: a header with the model and New chat, suggested prompts when empty, the streaming conversation and the message box, as a sidebar or a full pane.
 
 ```tsx
-import { ChatPanel } from "@kiln/ui/porcelain/blocks";
+import { ChatPanel } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: AI chat, chatbot, assistant panel, copilot sidebar, chat UI, conversation, ChatGPT style, AI sidebar, chat app.
@@ -16,8 +16,8 @@ Search words: AI chat, chatbot, assistant panel, copilot sidebar, chat UI, conve
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { MessageFeedback, PromptInputModel, PromptInputStatus } from "@kiln/ui/porcelain";
-import { ChatPanel, type ChatPanelMessage, type ChatPanelSuggestion } from "@kiln/ui/porcelain/blocks";
+import type { MessageFeedback, PromptInputModel, PromptInputStatus } from "@kilnui/react/porcelain";
+import { ChatPanel, type ChatPanelMessage, type ChatPanelSuggestion } from "@kilnui/react/porcelain/blocks";
 import { CalendarClock, ChartLine, Mail } from "lucide-react";
 
 // A scripted assistant stands in for a model: it thinks for a moment, then streams a canned reply. In an app, the

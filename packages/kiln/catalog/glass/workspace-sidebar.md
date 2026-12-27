@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 An app sidebar with a workspace switcher, a search that filters every item (press /), folding groups and badges, that collapses to an icon rail.
 
 ```tsx
-import { WorkspaceSidebar } from "@kiln/ui/glass/blocks";
+import { WorkspaceSidebar } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: sidebar, side nav, navigation, nav menu, team switcher, collapsible sidebar, tree nav.
@@ -13,17 +13,17 @@ Search words: sidebar, side nav, navigation, nav menu, team switcher, collapsibl
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { IconButton } from "@kiln/ui/glass";
+import { IconButton } from "@kilnui/react/glass";
 import { CircleDot, Code, FolderKanban, GitPullRequest, House, Inbox, Palette, Receipt, Settings, Smartphone } from "lucide-react";
 import { useState } from "react";
 import {
   WorkspaceSidebar,
   type WorkspaceSidebarSection,
   type WorkspaceSidebarWorkspace,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 
 const WORKSPACES: WorkspaceSidebarWorkspace[] = [
   { id: "copperline", name: "Copperline Studio", detail: "Team plan · 12 members" },

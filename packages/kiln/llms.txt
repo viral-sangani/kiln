@@ -1,16 +1,16 @@
 # Kiln
 
-> Kiln (`@kiln/ui`) is an open source (MIT) React component kit: ready-made components and page blocks, grouped in themes, built on React 19, Tailwind CSS v4 and Motion. A project uses one theme. Every theme files its components under the same categories and styles them with the same token vocabulary.
+> Kiln (`@kilnui/react`) is an open source (MIT) React component kit: ready-made components and page blocks, grouped in themes, built on React 19, Tailwind CSS v4 and Motion. A project uses one theme. Every theme files its components under the same categories and styles them with the same token vocabulary.
 
 Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by hand.
 
 ## Using it in a project
 
 - Add it: run `npx -y https://github.com/viral-sangani/kiln/releases/latest/download/kiln-ui.tgz install <theme>` in the project's root. It installs Kiln with the project's package manager, pinned to that release, sets up Tailwind CSS 4 in a Vite or Next.js app without it, records the theme in package.json and wires the stylesheet. Run it again to update. Kiln needs React 19, Tailwind CSS 4 and `motion`.
-- Styles, once, in the root stylesheet right after Tailwind: `@import "tailwindcss";` then `@import "@kiln/ui/<theme>/styles.css";`.
-- Components: `import { Button } from "@kiln/ui/<theme>";`. Blocks: `@kiln/ui/<theme>/blocks`. Motion springs and `useReduceMotion`: `@kiln/ui`.
+- Styles, once, in the root stylesheet right after Tailwind: `@import "tailwindcss";` then `@import "@kilnui/react/<theme>/styles.css";`.
+- Components: `import { Button } from "@kilnui/react/<theme>";`. Blocks: `@kilnui/react/<theme>/blocks`. Motion springs and `useReduceMotion`: `@kilnui/react`.
 - Dark mode: the `dark` class on `<html>`.
-- Liquid Glass only: render `<GlassSurfaces>` (`import { GlassSurfaces } from "@kiln/ui/glass";`) once at the app root, around everything, and put `bg-page text-ink min-h-dvh` on `<body>`. Without it there is no WebGL glass, only the CSS look.
+- Liquid Glass only: render `<GlassSurfaces>` (`import { GlassSurfaces } from "@kilnui/react/glass";`) once at the app root, around everything, and put `bg-page text-ink min-h-dvh` on `<body>`. Without it there is no WebGL glass, only the CSS look.
 - Before writing any UI, look for it here. `kiln search "<what you need>"` ranks matches; `kiln show <name>` prints one item's props, defaults and a working example (also in `catalog/<theme>/<slug>.md`). `kiln tokens` lists the utilities for your own markup.
 - Style your own markup only with token utilities (`bg-panel`, `text-ink-muted`, `border-line`, `rounded-panel`, `shadow-resting`, `text-body`...), never raw colours, and follow the theme's rules in `catalog/<theme>/README.md`.
 
@@ -19,7 +19,7 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 - `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 223 components and 44 blocks. Rules and tokens: catalog/porcelain/README.md.
 - `glass` Liquid Glass: Translucent, light-bending product UI: buttons, cards, menus, popovers and dialogs of real WebGL glass that bend, frost and tint the backdrop at their rounded rims and swell on springs under the pointer, over frosted panels, lit edges and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 223 components and 44 blocks. Rules and tokens: catalog/glass/README.md.
 
-## Porcelain: `@kiln/ui/porcelain`
+## Porcelain: `@kilnui/react/porcelain`
 
 Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
@@ -285,7 +285,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - shader-background (ShaderBackground): Draws a quiet animated WebGL background of colour, ribbons or dots from the theme; use it behind a hero or a banner, with a way to pause it.
 - card-dealer (CardDealer): Deals cards between a deck, a fanned hand and a pile with arcing moves; use it for flashcards, card games or picking from a set.
 
-### Blocks (`@kiln/ui/porcelain/blocks`)
+### Blocks (`@kilnui/react/porcelain/blocks`)
 
 - app-shell (AppShell): Sidebar with search, sections of links and the signed-in person; a breadcrumb header with actions; a content area that scrolls.
 - approval-with-history (ApprovalWithHistory): An agent's request for permission next to the steps its run took. The decision is written into the history.
@@ -332,11 +332,11 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - not-found (NotFound): A 404 page with the code drawn five ways, scrambling, magnetic, spotlight, a fanned deck or a terminal, plus a title and ways back.
 - analytics-dashboard (AnalyticsDashboard): A reporting page from your daily numbers: a folding sidebar, a range control, metrics that pick what the chart draws against the period before, and a table of your rows with filters and search.
 
-## Liquid Glass: `@kiln/ui/glass`
+## Liquid Glass: `@kilnui/react/glass`
 
-267 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
+267 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kilnui/react/glass` or `@kilnui/react/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
 
-## Core: `@kiln/ui`
+## Core: `@kilnui/react`
 
 Shared by every theme.
 

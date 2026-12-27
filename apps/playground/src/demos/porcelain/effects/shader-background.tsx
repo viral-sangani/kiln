@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, IconButton, SegmentedControl, ShaderBackground, type ShaderBackgroundVariant } from "@kiln/ui/porcelain";
+import { Button, IconButton, SegmentedControl, ShaderBackground, type ShaderBackgroundVariant } from "@kilnui/react/porcelain";
 import { Pause, Play } from "lucide-react";
 import { useState } from "react";
 

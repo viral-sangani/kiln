@@ -35,7 +35,7 @@ So porting the 72 free components into your own library is allowed, including re
 
 ## Copies in the playground
 
-Since 2026-12-13 `apps/playground/src/originals/uistacks/` holds upstream code so a component page can show the original beside Kiln's version. It is not part of `@kiln/ui`.
+Since 2026-12-13 `apps/playground/src/originals/uistacks/` holds upstream code so a component page can show the original beside Kiln's version. It is not part of `@kilnui/react`.
 
 - `components/`: 72 free component files at commit `71248f2`. Each is byte-identical to upstream below an added header naming the source path, commit and copyright. No free blocks or Pro code.
 - `tokens.upstream.css` (upstream `styles/tokens.css`) and `LICENSE` (the full MIT text) are unchanged copies. `uistacks.css` restates the token values under `.uistacks-original`.

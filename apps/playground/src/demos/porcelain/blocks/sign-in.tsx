@@ -1,8 +1,8 @@
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
+import { Button } from "@kilnui/react/porcelain";
 import { useState } from "react";
-import { SignIn, type SignInProvider } from "@kiln/ui/porcelain/blocks";
+import { SignIn, type SignInProvider } from "@kilnui/react/porcelain/blocks";
 import { Building2, Feather, Fingerprint } from "lucide-react";
 
 const authPause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

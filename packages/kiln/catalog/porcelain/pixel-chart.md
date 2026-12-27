@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from Panelo UI (MIT)
 Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
 
 ```tsx
-import { PixelChart } from "@kiln/ui/porcelain";
+import { PixelChart } from "@kilnui/react/porcelain";
 ```
 
 Search words: dot matrix chart, pixel bar chart, led bar chart, stacked column chart, sales trend, waffle columns.
@@ -15,7 +15,7 @@ Search words: dot matrix chart, pixel bar chart, led bar chart, stacked column c
 ```tsx
 "use client";
 
-import { PixelChart, type PixelChartSeries } from "@kiln/ui/porcelain";
+import { PixelChart, type PixelChartSeries } from "@kilnui/react/porcelain";
 
 /* Pixel chart: trains along the sea wall at Dawlish each day of one week. On Saturday waves came over the wall and the
    line closed after the morning, so only a handful ran. */

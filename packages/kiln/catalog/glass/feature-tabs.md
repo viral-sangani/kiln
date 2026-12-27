@@ -5,7 +5,7 @@ Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
 A list of features beside a large preview that moves on by itself until someone picks a tab.
 
 ```tsx
-import { FeatureTabs } from "@kiln/ui/glass";
+import { FeatureTabs } from "@kilnui/react/glass";
 ```
 
 Search words: features section, product tour, feature showcase, tabs with preview, landing page.
@@ -13,10 +13,10 @@ Search words: features section, product tour, feature showcase, tabs with previe
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { FeatureTabs } from "@kiln/ui/glass";
+import { FeatureTabs } from "@kilnui/react/glass";
 import { CalendarClock, MapPin, Wheat } from "lucide-react";
 
 // What the bakery's online shop does, each with a small picture of it.

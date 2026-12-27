@@ -1,6 +1,6 @@
 "use client";
 
-import { SendButton, Textarea } from "@kiln/ui/porcelain";
+import { SendButton, Textarea } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // Stands in for a network call in these examples.

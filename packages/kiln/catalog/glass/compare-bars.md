@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from UI Stacks (MIT)
 Daily bars for one period at a time, with the period before drawn as dashed outlines to compare against.
 
 ```tsx
-import { CompareBars } from "@kiln/ui/glass";
+import { CompareBars } from "@kilnui/react/glass";
 ```
 
 Search words: bar chart, period comparison, week over week, daily bars, target outline, column chart.
@@ -13,10 +13,10 @@ Search words: bar chart, period comparison, week over week, daily bars, target o
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { CompareBars } from "@kiln/ui/glass";
+import { CompareBars } from "@kilnui/react/glass";
 
 // Compare bars: is this week wetter than last at Cardiff? Thursday's front has already brought more than all of last
 // week's rain by the same day. Today is Thu, Dec 10 2026, so the rest of the week is still to come.

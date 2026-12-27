@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ScrubInput } from "@kiln/ui/porcelain";
+import { ScrubInput } from "@kilnui/react/porcelain";
 import { Blend, RotateCw } from "lucide-react";
 
 const SIZE_UNITS = ["px", "%"] as const;

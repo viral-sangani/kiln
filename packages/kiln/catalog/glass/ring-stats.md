@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from UI Stacks (MIT)
 Progress towards two or three goals as nested rings, with a check once a goal is met.
 
 ```tsx
-import { RingStats } from "@kiln/ui/glass";
+import { RingStats } from "@kilnui/react/glass";
 ```
 
 Search words: activity rings, radial progress, goals, concentric rings, progress rings.
@@ -13,8 +13,8 @@ Search words: activity rings, radial progress, goals, concentric rings, progress
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { RingStats } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { RingStats } from "@kilnui/react/glass";
 
 // Ring stats: is the Tyne and Wear Metro meeting this period's targets? Engineering work is already done.
 export default function PeriodTargets() {

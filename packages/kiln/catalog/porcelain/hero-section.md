@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Arc (MIT)
 A landing page hero with a headline, actions, an install line and a product shot that settles from a tilt.
 
 ```tsx
-import { HeroSectionWindow, HeroSection } from "@kiln/ui/porcelain/blocks";
+import { HeroSectionWindow, HeroSection } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: hero, landing page, above the fold, headline, jumbotron, product screenshot, marketing hero, logo cloud.
@@ -15,13 +15,13 @@ Search words: hero, landing page, above the fold, headline, jumbotron, product s
 ```tsx
 "use client";
 
-import { AnnouncementPill, Badge, SegmentedControl } from "@kiln/ui/porcelain";
+import { AnnouncementPill, Badge, SegmentedControl } from "@kilnui/react/porcelain";
 import {
   HeroSection,
   HeroSectionWindow,
   type HeroSectionLogo,
   type HeroSectionVariant,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { CalendarDays, FileText, Inbox, Sparkles } from "lucide-react";
 import { useState } from "react";
 

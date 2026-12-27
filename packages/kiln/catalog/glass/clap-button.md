@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from beUI (MIT)
 Applause one reader can give many times, by pressing or holding, up to a cap, with a running total.
 
 ```tsx
-import { ClapButton } from "@kiln/ui/glass";
+import { ClapButton } from "@kilnui/react/glass";
 ```
 
 Search words: applause, clap, kudos, medium style claps, reaction counter, hold to repeat.
@@ -13,10 +13,10 @@ Search words: applause, clap, kudos, medium style claps, reaction counter, hold 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ClapButton } from "@kiln/ui/glass";
+import { ClapButton } from "@kilnui/react/glass";
 import { useState } from "react";
 
 export default function ClapButtonDemo() {

@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from UI Stacks (MIT)
 Stars that show an average score or let someone leave their own, with a word for each level.
 
 ```tsx
-import { Rating } from "@kiln/ui/porcelain";
+import { Rating } from "@kilnui/react/porcelain";
 ```
 
 Search words: star rating, review, stars, feedback score, average rating.
@@ -15,7 +15,7 @@ Search words: star rating, review, stars, feedback score, average rating.
 ```tsx
 "use client";
 
-import { Rating } from "@kiln/ui/porcelain";
+import { Rating } from "@kilnui/react/porcelain";
 import { useId, useState } from "react";
 
 /* Rating: a read-only average, a compact chip, and a guest leaving their own score. */

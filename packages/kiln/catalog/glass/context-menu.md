@@ -5,7 +5,7 @@ Liquid Glass theme · Overlays · component · ported from Arc (MIT)
 A menu that opens where you right-click or long-press an item, or on Shift+F10, with the same rows as Dropdown menu.
 
 ```tsx
-import { ContextMenu } from "@kiln/ui/glass";
+import { ContextMenu } from "@kilnui/react/glass";
 ```
 
 Search words: context menu, right-click menu, long press menu, secondary click, shortcut menu, radix context menu.
@@ -13,10 +13,10 @@ Search words: context menu, right-click menu, long press menu, secondary click, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ContextMenu, DropdownMenu, IconButton, type DropdownMenuEntry } from "@kiln/ui/glass";
+import { ContextMenu, DropdownMenu, IconButton, type DropdownMenuEntry } from "@kilnui/react/glass";
 import { Apple, Link2, MoreHorizontal, Mountain, Sailboat, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
 

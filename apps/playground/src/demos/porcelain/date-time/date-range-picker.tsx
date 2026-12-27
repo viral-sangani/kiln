@@ -1,6 +1,6 @@
 "use client";
 
-import { DateRangePicker, type DateRangePickerValue } from "@kiln/ui/porcelain";
+import { DateRangePicker, type DateRangePickerValue } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Date range picker: the dates of a self-guided trek, inside the season the huts are open. */

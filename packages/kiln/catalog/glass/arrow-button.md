@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from beUI (MIT)
 A large pill call to action whose knob of chevrons stretches across it on hover or focus.
 
 ```tsx
-import { ArrowButton } from "@kiln/ui/glass";
+import { ArrowButton } from "@kilnui/react/glass";
 ```
 
 Search words: CTA, hero button, get started, expanding arrow, animated button, landing page button.
@@ -13,10 +13,10 @@ Search words: CTA, hero button, get started, expanding arrow, animated button, l
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ArrowButton } from "@kiln/ui/glass";
+import { ArrowButton } from "@kilnui/react/glass";
 
 export default function ArrowButtonDemo() {
   return (

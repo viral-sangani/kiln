@@ -5,7 +5,7 @@ Liquid Glass theme · Marketing · component · ported from Arc (MIT)
 A slim band across the top of a page that rotates short announcements, with a call to action, an optional countdown and a dismissal it can remember.
 
 ```tsx
-import { AnnouncementBar } from "@kiln/ui/glass";
+import { AnnouncementBar } from "@kilnui/react/glass";
 ```
 
 Search words: top banner, promo bar, site-wide notice, hello bar, sale banner, notification bar, ticker.
@@ -13,10 +13,10 @@ Search words: top banner, promo bar, site-wide notice, hello bar, sale banner, n
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { AnnouncementBar, Button, SegmentedControl, type AnnouncementBarMessage } from "@kiln/ui/glass";
+import { AnnouncementBar, Button, SegmentedControl, type AnnouncementBarMessage } from "@kilnui/react/glass";
 import { useEffect, useState } from "react";
 
 /* Announcement bar: two notices from the bakery, one counting down to when Easter orders close. */

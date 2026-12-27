@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from Arc (MIT)
 A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.
 
 ```tsx
-import { MultiSelect } from "@kiln/ui/porcelain";
+import { MultiSelect } from "@kilnui/react/porcelain";
 ```
 
 Search words: multi select, multiselect, tags select, chips select, checkbox list, multiple choice dropdown, token picker, assignee picker, people picker, user picker, pick multiple people.
@@ -16,7 +16,7 @@ Search words: multi select, multiselect, tags select, chips select, checkbox lis
 "use client";
 
 import { useState } from "react";
-import { MultiSelect, type MultiSelectGroup } from "@kiln/ui/porcelain";
+import { MultiSelect, type MultiSelectGroup } from "@kilnui/react/porcelain";
 
 /* Multi-select: which teams can comment on a document, capped at four. */
 const SHARE_TEAMS: MultiSelectGroup[] = [

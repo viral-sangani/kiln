@@ -5,7 +5,7 @@ Liquid Glass theme · AI chat · component · ported from beUI (MIT)
 The ticks under a chat message that go from sending to sent, delivered and read, with an optional word.
 
 ```tsx
-import { MessageStatus } from "@kiln/ui/glass";
+import { MessageStatus } from "@kilnui/react/glass";
 ```
 
 Search words: read receipt, delivery status, double tick, seen, message ticks, whatsapp ticks, chat.
@@ -13,10 +13,10 @@ Search words: read receipt, delivery status, double tick, seen, message ticks, w
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, MessageStatus, type MessageStatusValue } from "@kiln/ui/glass";
+import { Button, MessageStatus, type MessageStatusValue } from "@kilnui/react/glass";
 import { useEffect, useState } from "react";
 
 // ─── Message status ─────────────────────────────────────────────────────────────────────────────

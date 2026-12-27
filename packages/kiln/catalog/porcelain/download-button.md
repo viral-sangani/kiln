@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from beUI (MIT)
 A download button that fills with real progress and its percentage, then settles on Downloaded.
 
 ```tsx
-import { DownloadButton } from "@kiln/ui/porcelain";
+import { DownloadButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: progress button, file download, export button, loading button, percentage, save file.
@@ -15,7 +15,7 @@ Search words: progress button, file download, export button, loading button, per
 ```tsx
 "use client";
 
-import { DownloadButton } from "@kiln/ui/porcelain";
+import { DownloadButton } from "@kilnui/react/porcelain";
 
 // Stands in for a network call in these examples.
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

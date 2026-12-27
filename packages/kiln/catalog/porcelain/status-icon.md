@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from UI Stacks (MIT)
 A distinct shape for each step of an issue workflow, plus sync states that morph from a spinning arc into done, warning or failed, so status reads without relying on colour.
 
 ```tsx
-import { StatusIcon } from "@kiln/ui/porcelain";
+import { StatusIcon } from "@kilnui/react/porcelain";
 ```
 
 Search words: issue status, workflow state, todo in progress done, status glyph, kanban status, sync status, saving indicator, autosave.
@@ -22,7 +22,7 @@ import {
   WORKFLOW_STATUSES,
   type StatusIconSyncStatus,
   type WorkflowStatus,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { useEffect, useId, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

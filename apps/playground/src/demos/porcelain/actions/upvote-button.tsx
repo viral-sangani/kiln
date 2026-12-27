@@ -1,6 +1,6 @@
 "use client";
 
-import { UpvoteButton } from "@kiln/ui/porcelain";
+import { UpvoteButton } from "@kilnui/react/porcelain";
 
 const REQUESTS = [
   { id: "r1", name: "A dairy-free gratin", detail: "Asked by 3 readers this week", votes: 412 },

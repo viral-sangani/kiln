@@ -1,6 +1,6 @@
 "use client";
 
-import { Masonry } from "@kiln/ui/porcelain";
+import { Masonry } from "@kilnui/react/porcelain";
 import { useEffect, useRef, useState } from "react";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */

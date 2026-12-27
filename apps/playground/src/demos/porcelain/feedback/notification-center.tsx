@@ -1,6 +1,6 @@
 "use client";
 
-import { NotificationCenter, type NotificationCenterItem } from "@kiln/ui/porcelain";
+import { NotificationCenter, type NotificationCenterItem } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // The bakery's own inbox for the online shop.

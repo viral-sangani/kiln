@@ -5,7 +5,7 @@ Liquid Glass theme · AI chat · component · ported from beUI (MIT)
 The scrolling conversation: it follows a streaming reply, lets go when you scroll up, offers Jump to latest with a count, and holds its place when older messages load.
 
 ```tsx
-import { MessageList } from "@kiln/ui/glass";
+import { MessageList } from "@kilnui/react/glass";
 ```
 
 Search words: chat scroll, stick to bottom, auto scroll, conversation log, message scroller, jump to latest, infinite scroll, chat thread.
@@ -13,10 +13,10 @@ Search words: chat scroll, stick to bottom, auto scroll, conversation log, messa
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, Message, MessageList, StreamingResponse, type MessageFrom, type StreamingResponseStatus } from "@kiln/ui/glass";
+import { Button, Message, MessageList, StreamingResponse, type MessageFrom, type StreamingResponseStatus } from "@kilnui/react/glass";
 import { MessageSquarePlus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 

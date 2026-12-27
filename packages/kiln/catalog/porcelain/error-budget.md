@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · original Kiln work
 A 30-day SLO's budget: what's left, what went before today and today, and the burn rate over a few windows.
 
 ```tsx
-import { ErrorBudget } from "@kiln/ui/porcelain/blocks";
+import { ErrorBudget } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: SLO, SRE, reliability, uptime, burn rate, error budget, observability.
@@ -13,7 +13,7 @@ Search words: SLO, SRE, reliability, uptime, burn rate, error budget, observabil
 ## Example
 
 ```tsx
-import { ErrorBudget } from "@kiln/ui/porcelain/blocks";
+import { ErrorBudget } from "@kilnui/react/porcelain/blocks";
 
 export default function ErrorBudgetExample() {
   return (

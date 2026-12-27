@@ -5,7 +5,7 @@ Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
 A small tagged line above a hero that links to the news; change its text and the new line rolls in as the pill resizes.
 
 ```tsx
-import { AnnouncementPill } from "@kiln/ui/glass";
+import { AnnouncementPill } from "@kilnui/react/glass";
 ```
 
 Search words: announcement, hero badge, what's new, release pill, eyebrow, launch.
@@ -13,10 +13,10 @@ Search words: announcement, hero badge, what's new, release pill, eyebrow, launc
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { AnnouncementPill } from "@kiln/ui/glass";
+import { AnnouncementPill } from "@kilnui/react/glass";
 import { useState } from "react";
 
 // Press the first pill to roll to the next notice.

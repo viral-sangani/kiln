@@ -1,6 +1,6 @@
 "use client";
 
-import { ShareButton, type ShareButtonAction } from "@kiln/ui/porcelain";
+import { ShareButton, type ShareButtonAction } from "@kilnui/react/porcelain";
 import { AtSign, Link, Mail } from "lucide-react";
 
 // Stands in for a network call in these examples.

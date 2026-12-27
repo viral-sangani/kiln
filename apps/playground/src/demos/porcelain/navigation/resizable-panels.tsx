@@ -1,4 +1,4 @@
-import { ResizablePanel, ResizablePanels } from "@kiln/ui/porcelain";
+import { ResizablePanel, ResizablePanels } from "@kilnui/react/porcelain";
 import { Archive, Inbox, Send } from "lucide-react";
 
 /* Resizable panels: a mail layout with folders, a list and a reading pane that can collapse. */

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Avatar, Button, SwipeActions, SwipeActionsRow, type SwipeActionsAction } from "@kiln/ui/porcelain";
+import { Avatar, Button, SwipeActions, SwipeActionsRow, type SwipeActionsAction } from "@kilnui/react/porcelain";
 import { Archive, Mail, MailOpen, Trash2 } from "lucide-react";
 
 /* Swipe actions: the nursery's inbox. Swipe a row left to archive or delete it, right to mark it read; keys use its menu. */

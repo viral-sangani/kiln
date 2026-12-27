@@ -2,7 +2,7 @@
  * Kiln · Porcelain theme stylesheet. Import it once, right after Tailwind:
  *
  *   @import "tailwindcss";
- *   @import "@kiln/ui/porcelain/styles.css";
+ *   @import "@kilnui/react/porcelain/styles.css";
  *
  * It brings Kiln's shared Tailwind mapping and dark variant (core/theme.css) and Porcelain's token values
  * (tokens.css), and tells Tailwind which of this theme's files to scan for classes (sources.mjs): in a production

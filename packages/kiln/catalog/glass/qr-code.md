@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from beUI (MIT)
 A scannable QR code drawn on a canvas that can build itself piece by piece in one of four styles.
 
 ```tsx
-import { QrCode } from "@kiln/ui/glass";
+import { QrCode } from "@kilnui/react/glass";
 ```
 
 Search words: QR code, qrcode, barcode, scan to join, invite code, share link.
@@ -13,7 +13,7 @@ Search words: QR code, qrcode, barcode, scan to join, invite code, share link.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import {
@@ -22,7 +22,7 @@ import {
   SegmentedControl,
   type QrCodeVariant,
   type SegmentedControlOption,
-} from "@kiln/ui/glass";
+} from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* QR code: an invite code that can replay its build in any style. */

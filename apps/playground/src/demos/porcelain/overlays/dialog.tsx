@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Dialog, Input, RadioGroup } from "@kiln/ui/porcelain";
+import { Button, Dialog, Input, RadioGroup } from "@kilnui/react/porcelain";
 import { Check, Printer } from "lucide-react";
 import { useRef, useState } from "react";
 

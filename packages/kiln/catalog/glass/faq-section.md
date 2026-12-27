@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 A frequently asked questions section as an accordion, a list split into topics, or a searchable list that highlights matches.
 
 ```tsx
-import { FaqSection } from "@kiln/ui/glass/blocks";
+import { FaqSection } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: FAQ, frequently asked questions, help center, questions and answers, accordion, support page, knowledge base.
@@ -13,11 +13,11 @@ Search words: FAQ, frequently asked questions, help center, questions and answer
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { SegmentedControl } from "@kiln/ui/glass";
-import { FaqSection, type FaqSectionItem, type FaqSectionVariant } from "@kiln/ui/glass/blocks";
+import { SegmentedControl } from "@kilnui/react/glass";
+import { FaqSection, type FaqSectionItem, type FaqSectionVariant } from "@kilnui/react/glass/blocks";
 import { useState } from "react";
 
 const FAQ_ITEMS: FaqSectionItem[] = [

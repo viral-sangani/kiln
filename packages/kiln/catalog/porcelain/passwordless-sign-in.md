@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Arc (MIT)
 Sign in without a password: an email, then a one-time code, or a passkey or SSO straight away, then a welcome back.
 
 ```tsx
-import { PasswordlessSignIn } from "@kiln/ui/porcelain/blocks";
+import { PasswordlessSignIn } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: login, magic code, otp, passwordless, passkey, webauthn, face id, email code, verify email, auth.
@@ -15,7 +15,7 @@ Search words: login, magic code, otp, passwordless, passkey, webauthn, face id, 
 ```tsx
 "use client";
 
-import { PasswordlessSignIn, type PasswordlessSignInDetail, type PasswordlessSignInProvider } from "@kiln/ui/porcelain/blocks";
+import { PasswordlessSignIn, type PasswordlessSignInDetail, type PasswordlessSignInProvider } from "@kilnui/react/porcelain/blocks";
 import { Anchor, Building2 } from "lucide-react";
 
 // Stands in for a network call in these examples. A signal lets a cancelled passkey prompt stop waiting.

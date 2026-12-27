@@ -1,6 +1,6 @@
 "use client";
 
-import { SearchInput } from "@kiln/ui/porcelain";
+import { SearchInput } from "@kilnui/react/porcelain";
 import { useEffect, useRef, useState } from "react";
 
 const PARTS = [

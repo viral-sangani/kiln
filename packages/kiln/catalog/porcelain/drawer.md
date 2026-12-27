@@ -5,7 +5,7 @@ Porcelain theme · Overlays · component · ported from Arc (MIT)
 A panel that slides in from the side or top of the screen, for details or settings beside the page.
 
 ```tsx
-import { Drawer } from "@kiln/ui/porcelain";
+import { Drawer } from "@kilnui/react/porcelain";
 ```
 
 Search words: side sheet, sheet, slide-over, side panel, offcanvas, flyout panel.
@@ -15,7 +15,7 @@ Search words: side sheet, sheet, slide-over, side panel, offcanvas, flyout panel
 ```tsx
 "use client";
 
-import { Badge, Button, Drawer } from "@kiln/ui/porcelain";
+import { Badge, Button, Drawer } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Drawer: a queue of photographs to check. One controlled drawer shows the record you pick, sliding in from the

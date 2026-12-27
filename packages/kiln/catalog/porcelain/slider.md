@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from Arc (MIT)
 Picks a number or a range by dragging along a track, with marks, a value bubble, a histogram for range filters, an elastic feel, and inset, fluid and wave looks.
 
 ```tsx
-import { Slider } from "@kiln/ui/porcelain";
+import { Slider } from "@kilnui/react/porcelain";
 ```
 
 Search words: slider, range slider, range input, price filter, histogram slider, volume, dual thumb, elastic slider, rubber band, detents, inline slider, fluid slider, wave slider, equalizer, brightness.
@@ -16,7 +16,7 @@ Search words: slider, range slider, range input, price filter, histogram slider,
 "use client";
 
 import { useState } from "react";
-import { Slider } from "@kiln/ui/porcelain";
+import { Slider } from "@kilnui/react/porcelain";
 
 /* Slider: a stay search's filters, a price range over a histogram of the listings and an elastic distance limit whose
    labelled marks are detents, beside a player's sound settings in the other looks: a fluid pill, an inset well and a

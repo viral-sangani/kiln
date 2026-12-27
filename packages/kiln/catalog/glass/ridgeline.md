@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from Arc (MIT)
 Overlapping distribution curves, one per category, to compare the shape of many groups at a glance.
 
 ```tsx
-import { Ridgeline } from "@kiln/ui/glass";
+import { Ridgeline } from "@kilnui/react/glass";
 ```
 
 Search words: joy plot, joyplot, distribution chart, density plot, kde, histogram by group.
@@ -13,10 +13,10 @@ Search words: joy plot, joyplot, distribution chart, density plot, kde, histogra
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Ridgeline } from "@kiln/ui/glass";
+import { Ridgeline } from "@kilnui/react/glass";
 
 // Ridgeline: how warm does each month get in Lisbon? Every day's high in 2026, made up but repeatable. Summer months
 // spread wider: a heat spell from the interior can add ten degrees in a day.

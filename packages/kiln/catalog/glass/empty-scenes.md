@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 One animated drawing for four empty states, no results, offline, caught up and not found, whose shapes morph as the scene or its action changes.
 
 ```tsx
-import { EmptyScenes } from "@kiln/ui/glass/blocks";
+import { EmptyScenes } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: empty state, zero state, no results, offline, inbox zero, illustration, blank slate, morph.
@@ -13,8 +13,8 @@ Search words: empty state, zero state, no results, offline, inbox zero, illustra
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { EmptyScenes, type EmptyScenesScene } from "@kiln/ui/glass/blocks";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { EmptyScenes, type EmptyScenesScene } from "@kilnui/react/glass/blocks";
 
 // Stands in for a network call in these examples. A signal lets a cancelled passkey prompt stop waiting.
 const wait = (ms: number, signal?: AbortSignal) =>

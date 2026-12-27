@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from Arc (MIT)
 One or more series over time, with a crosshair and tooltip, gaps for missing values and reference lines.
 
 ```tsx
-import { LineChart } from "@kiln/ui/porcelain";
+import { LineChart } from "@kilnui/react/porcelain";
 ```
 
 Search words: line graph, time series, trend chart, area chart, multi-line chart, recharts LineChart, crosshair.
@@ -15,7 +15,7 @@ Search words: line graph, time series, trend chart, area chart, multi-line chart
 ```tsx
 "use client";
 
-import { LineChart } from "@kiln/ui/porcelain";
+import { LineChart } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // Line chart: did the Severn at Worcester go over its flood alert level this January? The gauge was offline on the 17th.

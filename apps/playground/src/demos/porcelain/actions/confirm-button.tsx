@@ -1,6 +1,6 @@
 "use client";
 
-import { ConfirmButton } from "@kiln/ui/porcelain";
+import { ConfirmButton } from "@kilnui/react/porcelain";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 

@@ -1,7 +1,7 @@
 "use client";
 
-import { SegmentedControl } from "@kiln/ui/porcelain";
-import { SiteHeader, type SiteHeaderItem, type SiteHeaderVariant } from "@kiln/ui/porcelain/blocks";
+import { SegmentedControl } from "@kilnui/react/porcelain";
+import { SiteHeader, type SiteHeaderItem, type SiteHeaderVariant } from "@kilnui/react/porcelain/blocks";
 import {
   BookOpen,
   CalendarRange,

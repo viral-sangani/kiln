@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, DropdownMenu, IconButton, type DropdownMenuEntry } from "@kiln/ui/porcelain";
+import { Button, DropdownMenu, IconButton, type DropdownMenuEntry } from "@kilnui/react/porcelain";
 import { useState } from "react";
 import { ArrowDownUp, Copy, FileText, Folder, Link2, Mail, MoreHorizontal, Pencil, Share2, Trash2 } from "lucide-react";
 

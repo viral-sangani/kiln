@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from Panelo UI (MIT)
 Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
 
 ```tsx
-import { PixelChart } from "@kiln/ui/glass";
+import { PixelChart } from "@kilnui/react/glass";
 ```
 
 Search words: dot matrix chart, pixel bar chart, led bar chart, stacked column chart, sales trend, waffle columns.
@@ -13,10 +13,10 @@ Search words: dot matrix chart, pixel bar chart, led bar chart, stacked column c
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { PixelChart, type PixelChartSeries } from "@kiln/ui/glass";
+import { PixelChart, type PixelChartSeries } from "@kilnui/react/glass";
 
 /* Pixel chart: trains along the sea wall at Dawlish each day of one week. On Saturday waves came over the wall and the
    line closed after the morning, so only a handful ran. */

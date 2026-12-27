@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from beUI (MIT)
 Reloads data on demand: the arrows spin while it loads and it says Updated.
 
 ```tsx
-import { RefreshButton } from "@kiln/ui/glass";
+import { RefreshButton } from "@kilnui/react/glass";
 ```
 
 Search words: reload button, sync button, refetch, spinner button, update data, retry.
@@ -13,10 +13,10 @@ Search words: reload button, sync button, refetch, spinner button, update data, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { RefreshButton } from "@kiln/ui/glass";
+import { RefreshButton } from "@kilnui/react/glass";
 import { useState } from "react";
 
 // Stands in for a network call in these examples.

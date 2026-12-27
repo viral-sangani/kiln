@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from Arc (MIT)
 Before and after values for several items joined by lines, showing who rose, who fell and how ranks changed.
 
 ```tsx
-import { SlopeChart } from "@kiln/ui/porcelain";
+import { SlopeChart } from "@kilnui/react/porcelain";
 ```
 
 Search words: slopegraph, before and after, change between two periods, rank change, dumbbell alternative, comparison chart.
@@ -15,7 +15,7 @@ Search words: slopegraph, before and after, change between two periods, rank cha
 ```tsx
 "use client";
 
-import { SlopeChart } from "@kiln/ui/porcelain";
+import { SlopeChart } from "@kilnui/react/porcelain";
 
 // Slope chart: which Scottish lines got more punctual this year? Trains within a minute of the timetable, 2025 to 2026.
 // The Far North line rose most after its passing loops opened.

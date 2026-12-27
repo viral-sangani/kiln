@@ -7,7 +7,7 @@ import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createRef } from "react";
-import type { DataTableColumn } from "@kiln/ui/porcelain";
+import type { DataTableColumn } from "@kilnui/react/porcelain";
 import {
   AnalyticsDashboard,
   analyticsDashboardFigures,
@@ -15,8 +15,8 @@ import {
   type AnalyticsDashboardMetric,
   type AnalyticsDashboardNavSection,
   type AnalyticsDashboardProps,
-} from "@kiln/ui/porcelain/blocks";
-import { AnalyticsDashboard as GlassAnalyticsDashboard } from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/porcelain/blocks";
+import { AnalyticsDashboard as GlassAnalyticsDashboard } from "@kilnui/react/glass/blocks";
 import { violations } from "./axe";
 
 function mount(ui: ReactNode) {

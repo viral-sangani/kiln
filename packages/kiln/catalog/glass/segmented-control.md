@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from Arc (MIT)
 One choice from a few options side by side, with a thumb that slides under the chosen one, for views, periods and modes.
 
 ```tsx
-import { SegmentedControl } from "@kiln/ui/glass";
+import { SegmentedControl } from "@kilnui/react/glass";
 ```
 
 Search words: segmented control, segmented button, button group, view switcher, tabs toggle, radio buttons, pill switch.
@@ -13,11 +13,11 @@ Search words: segmented control, segmented button, button group, view switcher, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { SegmentedControl, type SegmentedControlOption } from "@kiln/ui/glass";
+import { SegmentedControl, type SegmentedControlOption } from "@kilnui/react/glass";
 import { Columns3, LayoutList } from "lucide-react";
 
 /* Segmented control: a calendar header's view switch (Year is on a higher plan) and a layout switch, plus a

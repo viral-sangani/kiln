@@ -1,6 +1,6 @@
 "use client";
 
-import { SegmentedControl, UsageMeter, type UsageMeterSegment } from "@kiln/ui/porcelain";
+import { SegmentedControl, UsageMeter, type UsageMeterSegment } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Usage meter: bench space in the propagation house as spring fills it. */

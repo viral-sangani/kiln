@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 A phone field that formats the number for the chosen country and reports it in E.164 form.
 
 ```tsx
-import { PhoneInput } from "@kiln/ui/glass";
+import { PhoneInput } from "@kilnui/react/glass";
 ```
 
 Search words: phone number, telephone, country code, E.164, mobile number.
@@ -13,10 +13,10 @@ Search words: phone number, telephone, country code, E.164, mobile number.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, PhoneInput } from "@kiln/ui/glass";
+import { Button, PhoneInput } from "@kilnui/react/glass";
 import { useState } from "react";
 
 export default function PhoneInputDemo() {

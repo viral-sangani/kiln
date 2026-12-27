@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from Arc (MIT)
 Sign with a mouse, pen or finger in smooth ink, or type your name instead, with undo, clear and PNG or SVG export.
 
 ```tsx
-import { SignaturePad, signaturePadIsEmpty, signaturePadToSvg } from "@kiln/ui/porcelain";
+import { SignaturePad, signaturePadIsEmpty, signaturePadToSvg } from "@kilnui/react/porcelain";
 ```
 
 Search words: e-signature, draw signature, sign here, canvas drawing, autograph, consent.
@@ -15,7 +15,7 @@ Search words: e-signature, draw signature, sign here, canvas drawing, autograph,
 ```tsx
 "use client";
 
-import { Button, SignaturePad, signaturePadIsEmpty, signaturePadToSvg, type SignaturePadValue } from "@kiln/ui/porcelain";
+import { Button, SignaturePad, signaturePadIsEmpty, signaturePadToSvg, type SignaturePadValue } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 export default function SignaturePadDemo() {

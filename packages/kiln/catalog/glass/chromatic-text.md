@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from beUI (MIT)
 Cycles the last word of a headline through several words behind an edge of colour; use it for a hero that names several audiences or uses.
 
 ```tsx
-import { ChromaticText } from "@kiln/ui/glass";
+import { ChromaticText } from "@kilnui/react/glass";
 ```
 
 Search words: rotating words, gradient text, rainbow text, word rotator, typewriter alternative, hero headline, color sweep.
@@ -13,10 +13,10 @@ Search words: rotating words, gradient text, rainbow text, word rotator, typewri
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ChromaticText } from "@kiln/ui/glass";
+import { ChromaticText } from "@kilnui/react/glass";
 
 /* Chromatic text: a headline whose last word is swept in by an edge of colour, one sight after another, resting on the last. */
 export default function ChromaticTextDemo() {

@@ -49,6 +49,11 @@ function fakePackageManagers(root: string) {
 const fs = require("node:fs");
 const [command, ...args] = process.argv.slice(2);
 if (command === "pack") fs.writeFileSync(args[1] + "/kiln.tgz", "");
+if (command === "remove" || command === "uninstall") {
+  const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+  for (const name of args) delete pkg.dependencies[name];
+  fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\\n");
+}
 if (command === "add" || command === "install") {
   fs.appendFileSync(${JSON.stringify(log)}, args.join(" ") + "\\n");
   const dev = args.some((a) => a === "--save-dev" || a === "--dev");
@@ -71,10 +76,10 @@ if (command === "add" || command === "install") {
     added() {
       const lines = existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : [];
       rmSync(log, { force: true });
-      return lines.map((line) => line.split(" ").filter((a) => !a.startsWith("@kiln/ui@")).join(" ")).filter(Boolean);
+      return lines.map((line) => line.split(" ").filter((a) => !a.startsWith("@kilnui/react@")).join(" ")).filter(Boolean);
     },
     /** Kiln's own specs since the last call to added(). */
-    kilnSpecs: () => (existsSync(log) ? readFileSync(log, "utf8").split(/\s+/).filter((a) => a.startsWith("@kiln/ui@")) : []),
+    kilnSpecs: () => (existsSync(log) ? readFileSync(log, "utf8").split(/\s+/).filter((a) => a.startsWith("@kilnui/react@")) : []),
   };
 }
 
@@ -105,7 +110,7 @@ function fakeRepo() {
  */
 function releaseCopy() {
   const root = project({ name: "unpacked" });
-  const pkg = join(root, "node_modules/@kiln/ui");
+  const pkg = join(root, "node_modules/@kilnui/react");
   for (const dir of ["bin", "catalog"]) mkdirSync(join(pkg, dir), { recursive: true });
   for (const file of ["bin/kiln.mjs", "catalog/catalog.json", "package.json"]) copyFileSync(join(PKG, file), join(pkg, file));
   const pms = fakePackageManagers(root);
@@ -167,12 +172,12 @@ describe("kiln CLI", () => {
     const app = project({ name: "app", kiln: { theme: "glass" } });
     const shown = kiln(["show", "SplitButtonAction"], app);
     expect(shown.code).toBe(0);
-    expect(shown.out).toMatch(/import \{ SplitButton \} from "@kiln\/ui\/glass";/);
-    expect(shown.out).not.toContain("@kiln/ui/porcelain");
-    expect(kiln(["show", "app-shell"], app).out).toContain('from "@kiln/ui/glass/blocks";');
+    expect(shown.out).toMatch(/import \{ SplitButton \} from "@kilnui\/react\/glass";/);
+    expect(shown.out).not.toContain("@kilnui/react/porcelain");
+    expect(kiln(["show", "app-shell"], app).out).toContain('from "@kilnui/react/glass/blocks";');
     expect(kiln(["show", "glass/button"]).out).toContain("Liquid Glass theme");
     const setup = kiln(["setup", "glass"]).out;
-    expect(setup).toContain('@import "@kiln/ui/glass/styles.css";');
+    expect(setup).toContain('@import "@kilnui/react/glass/styles.css";');
     expect(setup).toContain("theme **Liquid Glass**");
     expect(kilnJson<{ theme: string }>(["tokens", "--theme", "glass"]).theme).toBe("glass");
   });
@@ -183,13 +188,13 @@ describe("kiln CLI", () => {
     const shape = (i: Item) => ({ slug: i.slug, category: i.category, exports: i.exports });
     expect(of("glass").map(shape)).toEqual(of("porcelain").map(shape));
     expect(of("glass").every((i) => i.shares === `porcelain/${i.slug}`)).toBe(true);
-    expect(of("glass").filter((i) => readFileSync(join(PKG, i.doc), "utf8").includes("@kiln/ui/porcelain"))).toEqual([]);
+    expect(of("glass").filter((i) => readFileSync(join(PKG, i.doc), "utf8").includes("@kilnui/react/porcelain"))).toEqual([]);
   });
 
   it("keeps llms.txt to one line per shared component", () => {
     const index = readFileSync(join(PKG, "llms.txt"), "utf8");
     expect(index.match(/^- split-button \(/gm)).toHaveLength(1);
-    expect(index).toContain("## Liquid Glass: `@kiln/ui/glass`");
+    expect(index).toContain("## Liquid Glass: `@kilnui/react/glass`");
   });
 
   it("flags loose matches", () => {
@@ -248,7 +253,7 @@ describe("kiln CLI", () => {
       expect(shown.code).toBe(0);
       expect(shown.out).toMatch(/^# Split button/);
       expect(shown.out).toMatch(/## Example/);
-      expect(shown.out).toMatch(/import \{ SplitButton \} from "@kiln\/ui\/porcelain";/);
+      expect(shown.out).toMatch(/import \{ SplitButton \} from "@kilnui\/react\/porcelain";/);
     }
     const json = kilnJson<Item & { markdown: string }>(["show", "combobox"]);
     expect(json.exports.types).toContain("ComboboxOption");
@@ -277,7 +282,7 @@ describe("kiln CLI", () => {
 
   it("prints setup steps with the stylesheet and a note for AGENTS.md", () => {
     const out = kiln(["setup", "porcelain"]).out;
-    expect(out).toContain('@import "@kiln/ui/porcelain/styles.css";');
+    expect(out).toContain('@import "@kilnui/react/porcelain/styles.css";');
     expect(out).toContain("<!-- kiln:start -->");
     expect(out).toMatch(/pnpm add "motion@\^14[\d.]*" "lucide-react@\^1[\d.]*"/);
   });
@@ -293,7 +298,7 @@ describe("kiln CLI", () => {
     const repo = JSON.parse(readFileSync(join(PKG, "catalog/catalog.json"), "utf8")) as { sourceHash: string; items: Item[] };
     const app = project({ name: "app", kiln: { theme: "porcelain" } });
     // An older install: a different source hash, and without the first item.
-    const installed = join(app, "node_modules/@kiln/ui/catalog");
+    const installed = join(app, "node_modules/@kilnui/react/catalog");
     mkdirSync(installed, { recursive: true });
     writeFileSync(join(installed, "catalog.json"), JSON.stringify({ ...repo, sourceHash: "older", items: repo.items.slice(1) }));
     const result = kiln(["search", "dropdown", "--json"], app);
@@ -307,10 +312,10 @@ describe("kiln CLI", () => {
     const app = project({ name: "app", kiln: { theme: "porcelain" } });
     writeFileSync(join(app, "secret.txt"), "TOP SECRET");
     // Linked in from a store folder, the way pnpm installs it.
-    const store = join(app, "node_modules/.pnpm/@kiln+ui/node_modules/@kiln/ui");
+    const store = join(app, "node_modules/.pnpm/@kilnui+react/node_modules/@kilnui/react");
     mkdirSync(join(store, "catalog/porcelain"), { recursive: true });
-    mkdirSync(join(app, "node_modules/@kiln"), { recursive: true });
-    symlinkSync(store, join(app, "node_modules/@kiln/ui"));
+    mkdirSync(join(app, "node_modules/@kilnui"), { recursive: true });
+    symlinkSync(store, join(app, "node_modules/@kilnui/react"));
     writeFileSync(join(store, "catalog/porcelain/button.md"), "# Button, from the installed copy\n");
     // A tampered catalog: one page path climbs out of the package, and one page is a link to a file outside it.
     const items = repo.items.map((i) => (i.slug === "combobox" ? { ...i, doc: "../../../../../../secret.txt" } : i));
@@ -328,8 +333,8 @@ describe("kiln CLI", () => {
 
   it("rejects an installed catalog that is not one", () => {
     const app = project({ name: "app" });
-    mkdirSync(join(app, "node_modules/@kiln/ui/catalog"), { recursive: true });
-    writeFileSync(join(app, "node_modules/@kiln/ui/catalog/catalog.json"), JSON.stringify({ items: "nope" }));
+    mkdirSync(join(app, "node_modules/@kilnui/react/catalog"), { recursive: true });
+    writeFileSync(join(app, "node_modules/@kilnui/react/catalog/catalog.json"), JSON.stringify({ items: "nope" }));
     const result = kiln(["search", "button"], app);
     expect(result.code).toBe(1);
     expect(result.err).toMatch(/is not a Kiln catalog/);
@@ -355,10 +360,10 @@ describe("kiln CLI", () => {
   it("installs from the repo's themes, not the project's current copy", () => {
     const repo = JSON.parse(readFileSync(join(PKG, "catalog/catalog.json"), "utf8")) as { themes: { id: string }[] };
     const app = project({ name: "app" });
-    mkdirSync(join(app, "node_modules/@kiln/ui/catalog"), { recursive: true });
+    mkdirSync(join(app, "node_modules/@kilnui/react/catalog"), { recursive: true });
     // An old copy whose only theme the repo no longer has.
     const old = { ...repo, sourceHash: "older", themes: [{ ...repo.themes[0], id: "retired" }], items: [] };
-    writeFileSync(join(app, "node_modules/@kiln/ui/catalog/catalog.json"), JSON.stringify(old));
+    writeFileSync(join(app, "node_modules/@kilnui/react/catalog/catalog.json"), JSON.stringify(old));
     expect(kiln(["setup", "porcelain"], app).code).toBe(0);
     const install = kiln(["install", "nope"], app);
     expect(install.code).toBe(1);
@@ -400,7 +405,7 @@ describe("kiln CLI", () => {
   });
 
   describe("Liquid Glass's root wrapper", () => {
-    const line = 'import { GlassSurfaces } from "@kiln/ui/glass";';
+    const line = 'import { GlassSurfaces } from "@kilnui/react/glass";';
 
     it("is in the setup steps, the agent note, the themes and every example, and only Liquid Glass's", () => {
       const setup = kiln(["setup", "glass"]).out;
@@ -433,7 +438,7 @@ describe("kiln CLI", () => {
   });
 
   describe("installing from a release", () => {
-    const RELEASE = "@kiln/ui@http://127.0.0.1:9/releases/download/v";
+    const RELEASE = "@kilnui/react@http://127.0.0.1:9/releases/download/v";
 
     it("adds the release's own versioned address, so the lockfile pins it and nothing large is committed", () => {
       const { run, pms } = releaseCopy();
@@ -445,7 +450,7 @@ describe("kiln CLI", () => {
       expect(first.code, first.err).toBe(0);
       const version = (JSON.parse(readFileSync(join(PKG, "package.json"), "utf8")) as { version: string }).version;
       expect(pms.kilnSpecs()).toEqual([`${RELEASE}${version}/kiln-ui.tgz`]);
-      expect(first.err).toContain("$ npm install @kiln/ui@http://127.0.0.1:9/");
+      expect(first.err).toContain("$ npm install @kilnui/react@http://127.0.0.1:9/");
       expect(existsSync(join(dir, "vendor"))).toBe(false);
       expect(readFileSync(join(dir, "AGENTS.md"), "utf8")).toContain("npx -y http://127.0.0.1:9/releases/latest/download/kiln-ui.tgz install porcelain");
       pms.added();
@@ -456,15 +461,15 @@ describe("kiln CLI", () => {
       expect(run(dir, ["install", "porcelain"]).code).toBe(0);
       expect(files()).toEqual(before);
       expect(pms.added()).toEqual([]);
-      expect(before[1].match(/@kiln\/ui\/porcelain\/styles\.css/g)).toHaveLength(1);
+      expect(before[1].match(/@kilnui\/react\/porcelain\/styles\.css/g)).toHaveLength(1);
     });
 
     it("uses the package manager that ran it when the project has no lockfile yet", () => {
       const { run } = releaseCopy();
-      expect(run(app(), ["install", "porcelain", "--no-write"]).err).toContain("$ npm install @kiln/ui@");
+      expect(run(app(), ["install", "porcelain", "--no-write"]).err).toContain("$ npm install @kilnui/react@");
       const viaPnpm = run(app(), ["install", "porcelain", "--no-write"], { npm_config_user_agent: "pnpm/10.25.0 npm/? node/v24.18.0 darwin arm64" });
-      expect(viaPnpm.err).toContain("$ pnpm add @kiln/ui@");
-      expect(run(app({ kiln: {} }), ["install", "porcelain", "--no-write"], { npm_config_user_agent: "bun/1.3.5" }).err).toContain("$ bun add @kiln/ui@");
+      expect(viaPnpm.err).toContain("$ pnpm add @kilnui/react@");
+      expect(run(app({ kiln: {} }), ["install", "porcelain", "--no-write"], { npm_config_user_agent: "bun/1.3.5" }).err).toContain("$ bun add @kilnui/react@");
     });
 
     it("explains what is missing, and changes nothing, without React 19 or Tailwind CSS 4", () => {
@@ -486,6 +491,22 @@ describe("kiln CLI", () => {
       expect(pms.added()).toEqual([]);
     });
 
+    it("moves a project off the package's old name", () => {
+      const { run } = releaseCopy();
+      const dir = project({ name: "app", dependencies: { react: "^19.2.0", "react-dom": "^19.2.0", tailwindcss: "^4.0.0", "@kiln/ui": "file:vendor/kiln-ui-0.1.0-73678417.tgz" }, kiln: { theme: "porcelain" } });
+      writeFileSync(join(dir, "app.css"), '@import "tailwindcss";\n@import "@kiln/ui/porcelain/styles.css";\n');
+      const old = join(dir, "node_modules/@kiln/ui/catalog");
+      mkdirSync(old, { recursive: true });
+      copyFileSync(join(PKG, "catalog/catalog.json"), join(old, "catalog.json"));
+      const result = run(dir, ["install", "porcelain"]);
+      expect(result.code, result.err).toBe(0);
+      const { dependencies } = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+      expect(Object.keys(dependencies)).toContain("@kilnui/react");
+      expect(Object.keys(dependencies)).not.toContain("@kiln/ui");
+      expect(readFileSync(join(dir, "app.css"), "utf8")).toBe('@import "tailwindcss";\n@import "@kilnui/react/porcelain/styles.css";\n');
+      expect(result.out).toContain('change imports of "@kiln/ui" in this project\'s code to "@kilnui/react"');
+    });
+
     it("sets up Tailwind in a new Vite app that has none", () => {
       const { run, pms } = releaseCopy();
       const dir = project({ name: "vite-app", dependencies: { react: "^19.2.0", "react-dom": "^19.2.0" }, devDependencies: { vite: "^8.0.0" } });
@@ -501,7 +522,7 @@ describe("kiln CLI", () => {
       expect(readFileSync(join(dir, "vite.config.ts"), "utf8")).toBe(
         "import { defineConfig } from 'vite'\nimport react from '@vitejs/plugin-react'\nimport tailwindcss from \"@tailwindcss/vite\";\n\nexport default defineConfig({\n  plugins: [tailwindcss(), react()],\n})\n",
       );
-      expect(readFileSync(join(dir, "src/index.css"), "utf8")).toBe('@import "tailwindcss";\n@import "@kiln/ui/glass/styles.css";\n:root { color-scheme: light dark; }\n');
+      expect(readFileSync(join(dir, "src/index.css"), "utf8")).toBe('@import "tailwindcss";\n@import "@kilnui/react/glass/styles.css";\n:root { color-scheme: light dark; }\n');
       expect(result.out).toContain("set up Tailwind CSS 4");
       // Again: Tailwind is there now, so nothing is added or edited twice.
       expect(run(dir, ["install", "glass"]).code).toBe(0);
@@ -528,7 +549,7 @@ describe("kiln CLI", () => {
       expect(readFileSync(join(dir, "vite.config.ts"), "utf8")).toBe(
         'import {\n  defineConfig,\n  loadEnv,\n} from "vite";\nimport tailwindcss from "@tailwindcss/vite";\n/*\nimport old from "old";\n*/\n// plugins: [old()],\nexport default defineConfig({ plugins: [tailwindcss(), ] });\n',
       );
-      expect(readFileSync(join(dir, "src/index.css"), "utf8")).toContain("@kiln/ui/porcelain/styles.css");
+      expect(readFileSync(join(dir, "src/index.css"), "utf8")).toContain("@kilnui/react/porcelain/styles.css");
       // --no-write leaves both alone and says what is left to do.
       const kept = vite();
       const quiet = run(kept.dir, ["install", "porcelain", "--no-write"]);
@@ -547,14 +568,14 @@ describe("kiln CLI", () => {
       expect(result.code, result.err).toBe(0);
       expect(pms.added()[1]).toBe("--save-dev tailwindcss@^4 @tailwindcss/postcss@^4");
       expect(readFileSync(join(dir, "postcss.config.mjs"), "utf8")).toContain('"@tailwindcss/postcss": {}');
-      expect(readFileSync(join(dir, "app/globals.css"), "utf8")).toBe('@import "tailwindcss";\n@import "@kiln/ui/porcelain/styles.css";\nbody { margin: 0; }\n');
+      expect(readFileSync(join(dir, "app/globals.css"), "utf8")).toBe('@import "tailwindcss";\n@import "@kilnui/react/porcelain/styles.css";\nbody { margin: 0; }\n');
     });
   });
 
   describe("components that are gone", () => {
     function withRenamed() {
       const dir = app({ kiln: { theme: "porcelain" } });
-      const copy = join(dir, "node_modules/@kiln/ui");
+      const copy = join(dir, "node_modules/@kilnui/react");
       mkdirSync(join(copy, "catalog/porcelain"), { recursive: true });
       copyFileSync(join(PKG, "catalog/catalog.json"), join(copy, "catalog/catalog.json"));
       writeFileSync(join(copy, "catalog/porcelain/button.md"), "# Button\n");

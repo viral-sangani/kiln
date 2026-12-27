@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, StreamingResponse, type StreamingResponseStatus } from "@kiln/ui/porcelain";
+import { Button, StreamingResponse, type StreamingResponseStatus } from "@kilnui/react/porcelain";
 import { Play, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 

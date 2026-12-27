@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Dock, DockItem, DockSeparator } from "@kiln/ui/porcelain";
+import { Dock, DockItem, DockSeparator } from "@kilnui/react/porcelain";
 import { BookImage, CalendarDays, Images, Landmark, ScanLine, Settings, Trash2 } from "lucide-react";
 
 /* Dock: a cataloguer's tools, with tooltips and a highlight that glides to the open one. Hover it slowly to see it

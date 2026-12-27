@@ -45,7 +45,7 @@ describe("the HTML a server builds", () => {
     const main = finished(page, page.getElementById("content")!);
     const demo = THEMES[0]!.demos.find((d) => d.slug === "button")!;
     expect(main.textContent).toContain(demo.summary);
-    expect(main.textContent).toContain('import { Button } from "@kiln/ui/porcelain";');
+    expect(main.textContent).toContain('import { Button } from "@kilnui/react/porcelain";');
     const table = main.querySelector("table")!;
     expect(table.textContent).toContain("What it does");
     expect(table.querySelectorAll("tbody tr").length).toBeGreaterThan(3);

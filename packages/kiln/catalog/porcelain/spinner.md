@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from beUI (MIT)
 A loading indicator in five styles: a ring, dots, bars, a dot matrix, or the braille glyphs of a command line, announced as a status.
 
 ```tsx
-import { Spinner } from "@kiln/ui/porcelain";
+import { Spinner } from "@kilnui/react/porcelain";
 ```
 
 Search words: loader, loading indicator, busy, activity indicator, progress circle, loading dots, braille.
@@ -13,7 +13,7 @@ Search words: loader, loading indicator, busy, activity indicator, progress circ
 ## Example
 
 ```tsx
-import { Spinner, type SpinnerVariant } from "@kiln/ui/porcelain";
+import { Spinner, type SpinnerVariant } from "@kilnui/react/porcelain";
 
 /* Spinner: every style, each with its own label. */
 const SPINNERS: SpinnerVariant[] = ["ring", "dots", "bars", "dot-matrix", "glyphs"];

@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from beUI (MIT)
 A spreadsheet-like table that draws only the rows in view and loads more as you scroll, with editable cells, renamable, resizable and reorderable columns, and row and column menus; Data table is lighter for a page of records.
 
 ```tsx
-import { DataGrid } from "@kiln/ui/glass";
+import { DataGrid } from "@kilnui/react/glass";
 ```
 
 Search words: virtualized table, spreadsheet, editable table, infinite scroll table, virtual list, ag grid, tanstack table, inline edit grid, resize columns, reorder columns.
@@ -13,10 +13,10 @@ Search words: virtualized table, spreadsheet, editable table, infinite scroll ta
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Badge, DataGrid, type DataGridColumn, type DataGridInsertPosition } from "@kiln/ui/glass";
+import { Badge, DataGrid, type DataGridColumn, type DataGridInsertPosition } from "@kilnui/react/glass";
 import { useRef, useState } from "react";
 
 interface Plant {

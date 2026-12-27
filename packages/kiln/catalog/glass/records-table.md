@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
 
 ```tsx
-import { RecordsTable } from "@kiln/ui/glass/blocks";
+import { RecordsTable } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: records, CRM table, admin table, saved views, bulk actions, export CSV, data table page, list view.
@@ -13,17 +13,17 @@ Search words: records, CRM table, admin table, saved views, bulk actions, export
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Badge, Button } from "@kiln/ui/glass";
+import { Badge, Button } from "@kilnui/react/glass";
 import { useState } from "react";
 import {
   RecordsTable,
   type RecordsTableBulkAction,
   type RecordsTableColumn,
   type RecordsTableView,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 import { Archive, Plus, Trophy } from "lucide-react";
 
 // Sample data is invented for the playground. Blocks take everything through props.

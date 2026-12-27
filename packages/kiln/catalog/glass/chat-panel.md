@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · original Kiln work
 A complete AI chat: a header with the model and New chat, suggested prompts when empty, the streaming conversation and the message box, as a sidebar or a full pane.
 
 ```tsx
-import { ChatPanel } from "@kiln/ui/glass/blocks";
+import { ChatPanel } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: AI chat, chatbot, assistant panel, copilot sidebar, chat UI, conversation, ChatGPT style, AI sidebar, chat app.
@@ -13,12 +13,12 @@ Search words: AI chat, chatbot, assistant panel, copilot sidebar, chat UI, conve
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { MessageFeedback, PromptInputModel, PromptInputStatus } from "@kiln/ui/glass";
-import { ChatPanel, type ChatPanelMessage, type ChatPanelSuggestion } from "@kiln/ui/glass/blocks";
+import type { MessageFeedback, PromptInputModel, PromptInputStatus } from "@kilnui/react/glass";
+import { ChatPanel, type ChatPanelMessage, type ChatPanelSuggestion } from "@kilnui/react/glass/blocks";
 import { CalendarClock, ChartLine, Mail } from "lucide-react";
 
 // A scripted assistant stands in for a model: it thinks for a moment, then streams a canned reply. In an app, the

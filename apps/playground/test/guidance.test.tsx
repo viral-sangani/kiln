@@ -20,7 +20,7 @@ import {
   UsageMeter,
   type CookieConsentValue,
   type OnboardingChecklistStep,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (node: ReactNode) => render(<MotionConfig reducedMotion="always">{node}</MotionConfig>);

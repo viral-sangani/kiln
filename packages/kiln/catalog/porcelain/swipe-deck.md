@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 A stack of cards you swipe left or right, or decide with buttons and arrow keys, with undo.
 
 ```tsx
-import { SwipeDeck } from "@kiln/ui/porcelain";
+import { SwipeDeck } from "@kilnui/react/porcelain";
 ```
 
 Search words: tinder cards, card stack, swipe cards, triage, like or pass, flashcards.
@@ -15,7 +15,7 @@ Search words: tinder cards, card stack, swipe cards, triage, like or pass, flash
 ```tsx
 "use client";
 
-import { SwipeDeck, type SwipeDeckDecision } from "@kiln/ui/porcelain";
+import { SwipeDeck, type SwipeDeckDecision } from "@kilnui/react/porcelain";
 import { Heart, X } from "lucide-react";
 import { useState } from "react";
 

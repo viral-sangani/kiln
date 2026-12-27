@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A day timeline of visits by person or by client, with travel links, a coverage row, a week summary, a visit card and a new visit form that avoids clashes.
 
 ```tsx
-import { DispatchBoard } from "@kiln/ui/glass/blocks";
+import { DispatchBoard } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: dispatch board, field service schedule, caregiver schedule, gantt, timeline, shift scheduler, resource scheduler, home care.
@@ -13,7 +13,7 @@ Search words: dispatch board, field service schedule, caregiver schedule, gantt,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
@@ -23,7 +23,7 @@ import {
   type DispatchBoardPerson,
   type DispatchBoardStatus,
   type DispatchBoardVisit,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 
 const DISPATCH_AREAS = ["Riverside", "Old Town", "Hillcrest", "Lakeview"];
 

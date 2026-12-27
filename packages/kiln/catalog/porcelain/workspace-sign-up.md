@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A three-step sign-up: the account, the workspace and its URL, then a plan and teammate invites, with a progress rail and a summary.
 
 ```tsx
-import { WorkspaceSignUp } from "@kiln/ui/porcelain/blocks";
+import { WorkspaceSignUp } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: register, team signup, onboarding, create workspace, signup wizard, multi-step form, stepper, invite teammates.
@@ -15,7 +15,7 @@ Search words: register, team signup, onboarding, create workspace, signup wizard
 ```tsx
 "use client";
 
-import { WorkspaceSignUp, type WorkspaceSignUpPlan } from "@kiln/ui/porcelain/blocks";
+import { WorkspaceSignUp, type WorkspaceSignUpPlan } from "@kilnui/react/porcelain/blocks";
 import { Feather } from "lucide-react";
 
 const authPause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

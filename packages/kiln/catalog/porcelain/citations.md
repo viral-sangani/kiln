@@ -5,7 +5,7 @@ Porcelain theme · AI chat · component · ported from beUI (MIT)
 Numbered source markers for an AI answer that preview their source, with the list of sources underneath.
 
 ```tsx
-import { CitationsFavicon, CitationsMarker, CitationsStack, Citations } from "@kiln/ui/porcelain";
+import { CitationsFavicon, CitationsMarker, CitationsStack, Citations } from "@kilnui/react/porcelain";
 ```
 
 Search words: sources, references, footnotes, inline citation, grounding, attribution, link preview, RAG.
@@ -15,7 +15,7 @@ Search words: sources, references, footnotes, inline citation, grounding, attrib
 ```tsx
 "use client";
 
-import { Citations, CitationsMarker, type CitationsSource } from "@kiln/ui/porcelain";
+import { Citations, CitationsMarker, type CitationsSource } from "@kilnui/react/porcelain";
 import { useId } from "react";
 
 /* A research assistant's answer about bees with numbered sources. Hover or focus a marker to preview its source;

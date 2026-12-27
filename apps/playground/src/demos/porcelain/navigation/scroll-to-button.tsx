@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef } from "react";
-import { ScrollToButton } from "@kiln/ui/porcelain";
+import { ScrollToButton } from "@kilnui/react/porcelain";
 import { ArrowDown, ArrowUp } from "lucide-react";
 
 const scrollBox = "relative h-72 overflow-y-auto rounded-panel bg-panel shadow-resting outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";

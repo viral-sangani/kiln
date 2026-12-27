@@ -2,7 +2,7 @@ import {
   CommandHero,
   type CommandHeroGroup,
   type CommandHeroItem,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { ChartNoAxesColumn, FileText, Inbox, LifeBuoy, MessagesSquare, Scale } from "lucide-react";
 
 const WC_GROUPS: CommandHeroGroup[] = [

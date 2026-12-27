@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from UI Stacks (MIT)
 Switches between sibling views in one spot, with a sliding indicator and optional counts.
 
 ```tsx
-import { Tabs } from "@kiln/ui/porcelain";
+import { Tabs } from "@kilnui/react/porcelain";
 ```
 
 Search words: tabs, tab bar, segmented navigation, views, tab list.
@@ -13,7 +13,7 @@ Search words: tabs, tab bar, segmented navigation, views, tab list.
 ## Example
 
 ```tsx
-import { Tabs, type TabItem } from "@kiln/ui/porcelain";
+import { Tabs, type TabItem } from "@kilnui/react/porcelain";
 import { Circle, CircleCheck, FileText } from "lucide-react";
 
 /* Tabs: the sections of a project page, each with its own panel. */

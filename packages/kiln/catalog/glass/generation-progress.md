@@ -5,7 +5,7 @@ Liquid Glass theme · AI chat · component · ported from UI Stacks (MIT)
 A status card for a long AI job: its place in the queue, the stages, live output, then the result.
 
 ```tsx
-import { AiSparkle, GenerationProgress } from "@kiln/ui/glass";
+import { AiSparkle, GenerationProgress } from "@kilnui/react/glass";
 ```
 
 Search words: AI job status, streaming output, progress, queue position, stages, LLM generation, long-running task.
@@ -13,10 +13,10 @@ Search words: AI job status, streaming output, progress, queue position, stages,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, GenerationProgress, type GenerationStatus } from "@kiln/ui/glass";
+import { Button, GenerationProgress, type GenerationStatus } from "@kilnui/react/glass";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { useState } from "react";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { ButtonGroup, type ButtonGroupItem } from "@kiln/ui/porcelain";
+import { ButtonGroup, type ButtonGroupItem } from "@kilnui/react/porcelain";
 import { Archive, Check, Copy, Link, Minus, Plus, Printer, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 

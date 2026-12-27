@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from UI Stacks (MIT)
 A person's photo or initial, or a workspace logo, with a presence dot, and AvatarGroup for overlapping faces with name tags and a count for the rest.
 
 ```tsx
-import { Avatar, AvatarGroup } from "@kiln/ui/porcelain";
+import { Avatar, AvatarGroup } from "@kilnui/react/porcelain";
 ```
 
 Search words: avatar, profile picture, user image, initials, presence, online status, avatar group, avatar stack, facepile, collaborators, members.
@@ -15,7 +15,7 @@ Search words: avatar, profile picture, user image, initials, presence, online st
 ```tsx
 "use client";
 
-import { Avatar, AvatarGroup, Button, type AvatarGroupPerson, type AvatarStatus } from "@kiln/ui/porcelain";
+import { Avatar, AvatarGroup, Button, type AvatarGroupPerson, type AvatarStatus } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const PRESENCE: { status: AvatarStatus; label: string }[] = [

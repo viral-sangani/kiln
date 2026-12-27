@@ -1,4 +1,4 @@
-import { LinkGraph, type LinkGraphLink, type LinkGraphNode } from "@kiln/ui/porcelain";
+import { LinkGraph, type LinkGraphLink, type LinkGraphNode } from "@kilnui/react/porcelain";
 
 /* Link graph: the railway lines that fan out from Cardiff into the valleys and along the coast. The junctions are hubs;
    each station links to its neighbours on the line. */

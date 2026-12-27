@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from beUI (MIT)
 A share button that fans out a few round options, like copy link or email, and confirms the one you pick.
 
 ```tsx
-import { ShareButton } from "@kiln/ui/porcelain";
+import { ShareButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: share menu, share sheet, copy link, radial menu, fan menu, speed dial, social share.
@@ -15,7 +15,7 @@ Search words: share menu, share sheet, copy link, radial menu, fan menu, speed d
 ```tsx
 "use client";
 
-import { ShareButton, type ShareButtonAction } from "@kiln/ui/porcelain";
+import { ShareButton, type ShareButtonAction } from "@kilnui/react/porcelain";
 import { AtSign, Link, Mail } from "lucide-react";
 
 // Stands in for a network call in these examples.

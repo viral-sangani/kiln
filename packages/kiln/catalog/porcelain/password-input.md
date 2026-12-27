@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
 A password field with an animated show toggle, a four-step strength meter and rules that tick off as you type.
 
 ```tsx
-import { PasswordInput } from "@kiln/ui/porcelain";
+import { PasswordInput } from "@kilnui/react/porcelain";
 ```
 
 Search words: password, show password, strength meter, sign up, password rules, password strength, password reveal, eye toggle.
@@ -21,7 +21,7 @@ import {
   DEFAULT_PASSWORD_RULES,
   type PasswordRule,
   type PasswordStrength,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* The default rules, with a count of the characters still missing beside the length rule. */

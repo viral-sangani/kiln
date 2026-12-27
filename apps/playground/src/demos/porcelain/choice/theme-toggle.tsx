@@ -1,6 +1,6 @@
 "use client";
 
-import { SegmentedControl, ThemeToggle, type SegmentedControlOption, type ThemeMode, type ThemeToggleTransition } from "@kiln/ui/porcelain";
+import { SegmentedControl, ThemeToggle, type SegmentedControlOption, type ThemeMode, type ThemeToggleTransition } from "@kilnui/react/porcelain";
 import { useId, useState } from "react";
 
 /* Theme toggle: the icon version in a header, the labelled version in a settings row, and the one-button version in

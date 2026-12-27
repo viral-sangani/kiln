@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Arc (MIT)
 A table that compares your product with alternatives feature by feature, with a sticky header, grouped rows and a switch to show only the differences.
 
 ```tsx
-import { ComparisonTable } from "@kiln/ui/porcelain/blocks";
+import { ComparisonTable } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: feature comparison, us vs them, competitor table, versus page, feature matrix, checkmark table, alternatives.
@@ -13,12 +13,12 @@ Search words: feature comparison, us vs them, competitor table, versus page, fea
 ## Example
 
 ```tsx
-import { Button } from "@kiln/ui/porcelain";
+import { Button } from "@kilnui/react/porcelain";
 import {
   ComparisonTable,
   type ComparisonTableColumn,
   type ComparisonTableSection,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 
 const CT_COLUMNS: ComparisonTableColumn[] = [
   { id: "folio", name: "Folio", caption: "Free for five people", highlight: true },

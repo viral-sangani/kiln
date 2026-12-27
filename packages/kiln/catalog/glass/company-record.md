@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A CRM company page: the company with how close you are, tabs over a filterable activity timeline with meeting guests, the team, and its facts, deal and lists.
 
 ```tsx
-import { CompanyRecord } from "@kiln/ui/glass/blocks";
+import { CompanyRecord } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: CRM, company page, account page, record page, activity feed, account timeline, attio, hubspot company, salesforce account.
@@ -13,16 +13,16 @@ Search words: CRM, company page, account page, record page, activity feed, accou
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Badge, DropdownMenu, IconButton } from "@kiln/ui/glass";
+import { Badge, DropdownMenu, IconButton } from "@kilnui/react/glass";
 import {
   CompanyRecord,
   type CompanyRecordFact,
   type CompanyRecordGroup,
   type CompanyRecordTeamMember,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 import {
   Building2,
   CalendarDays,

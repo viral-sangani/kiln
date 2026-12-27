@@ -1,6 +1,6 @@
 "use client";
 
-import { NewsletterSignup } from "@kiln/ui/porcelain";
+import { NewsletterSignup } from "@kilnui/react/porcelain";
 import { CalendarDays, Croissant, Flame, Leaf, Sprout, Sun, Wheat } from "lucide-react";
 
 /** Stands in for your server: waits a moment as a real request would. Nothing is sent anywhere. */

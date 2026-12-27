@@ -158,7 +158,7 @@ describe("the Blocks page", () => {
     await press(within(view).getByRole("radio", { name: "Code" }));
     expect(stage().hidden).toBe(true);
     await waitFor(() => expect(screen.getByText("sign-in.tsx")).toBeTruthy());
-    expect(document.body.textContent).toContain("@kiln/ui/porcelain");
+    expect(document.body.textContent).toContain("@kilnui/react/porcelain");
     expect(screen.getByRole("button", { name: "Copy code" })).toBeTruthy();
     await press(within(view).getByRole("radio", { name: "Preview" }));
     expect((within(stage()).getAllByRole("textbox")[0] as HTMLInputElement).value).toBe("ada@example.com");
@@ -274,8 +274,8 @@ describe("the Blocks page", () => {
     expect(screen.getByText(`${blocksOf(glass).length} blocks · ${glass.meta.name}`)).toBeTruthy();
     await press(within(screen.getByRole("radiogroup", { name: "View" })).getByRole("radio", { name: "Code" }));
     await waitFor(() => expect(screen.getByText("sign-up.tsx")).toBeTruthy());
-    expect(document.body.textContent).toContain("@kiln/ui/glass");
-    expect(document.body.textContent).not.toContain("@kiln/ui/porcelain");
+    expect(document.body.textContent).toContain("@kilnui/react/glass");
+    expect(document.body.textContent).not.toContain("@kilnui/react/porcelain");
   });
 
   it("passes axe, in Light and Dark, on a phone frame and full screen", async () => {

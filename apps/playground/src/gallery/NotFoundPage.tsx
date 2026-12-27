@@ -1,4 +1,4 @@
-import { Button } from "@kiln/ui/porcelain";
+import { Button } from "@kilnui/react/porcelain";
 import { ArrowRight, Search } from "lucide-react";
 import { useContext } from "react";
 import renamed from "../../../../packages/kiln/renamed.json";

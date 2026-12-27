@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from beUI (MIT)
 A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.
 
 ```tsx
-import { MorphingSearch } from "@kiln/ui/porcelain";
+import { MorphingSearch } from "@kilnui/react/porcelain";
 ```
 
 Search words: search bar, autocomplete, combobox, filter chips, quick switcher, recent searches, typeahead.
@@ -16,7 +16,7 @@ Search words: search bar, autocomplete, combobox, filter chips, quick switcher, 
 "use client";
 
 import { useState } from "react";
-import { MorphingSearch, type MorphingSearchResult } from "@kiln/ui/porcelain";
+import { MorphingSearch, type MorphingSearchResult } from "@kilnui/react/porcelain";
 import { Calendar, LayoutDashboard, Package, Users, Wrench } from "lucide-react";
 
 /* Morphing search: one bar, two modes. With `results` it is a quick switcher; without, Enter turns terms into filter chips. */

@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · original Kiln work
 This month's net savings from prompt caching, the requests and input tokens it served, and the reads and writes behind it.
 
 ```tsx
-import { PromptCache } from "@kiln/ui/glass/blocks";
+import { PromptCache } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: LLM costs, token usage, prompt caching, AI spend, savings, cache hit rate.
@@ -13,8 +13,8 @@ Search words: LLM costs, token usage, prompt caching, AI spend, savings, cache h
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { PromptCache } from "@kiln/ui/glass/blocks";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { PromptCache } from "@kilnui/react/glass/blocks";
 
 export default function PromptCacheExample() {
   return (

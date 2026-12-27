@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ShortcutRecorder, type ShortcutRecorderBinding } from "@kiln/ui/porcelain";
+import { ShortcutRecorder, type ShortcutRecorderBinding } from "@kilnui/react/porcelain";
 
 const APP_SHORTCUTS: ShortcutRecorderBinding[] = [
   { shortcut: "mod+f", label: "Search parts" },

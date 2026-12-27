@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from beUI (MIT)
 Glides one soft pill between the items of a list or nav under the pointer and keyboard focus; use it for menus and side navs.
 
 ```tsx
-import { HoverHighlight } from "@kiln/ui/porcelain";
+import { HoverHighlight } from "@kilnui/react/porcelain";
 ```
 
 Search words: hover background, shared layout, sliding highlight, magic hover, nav hover, animated menu.
@@ -15,7 +15,7 @@ Search words: hover background, shared layout, sliding highlight, magic hover, n
 ```tsx
 "use client";
 
-import { HoverHighlight } from "@kiln/ui/porcelain";
+import { HoverHighlight } from "@kilnui/react/porcelain";
 import { Accessibility, CalendarDays, MapPin, Telescope, Ticket } from "lucide-react";
 import { useState } from "react";
 

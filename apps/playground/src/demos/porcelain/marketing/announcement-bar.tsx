@@ -1,6 +1,6 @@
 "use client";
 
-import { AnnouncementBar, Button, SegmentedControl, type AnnouncementBarMessage } from "@kiln/ui/porcelain";
+import { AnnouncementBar, Button, SegmentedControl, type AnnouncementBarMessage } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 /* Announcement bar: two notices from the bakery, one counting down to when Easter orders close. */

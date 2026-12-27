@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from beUI (MIT)
 A share button that fans out a few round options, like copy link or email, and confirms the one you pick.
 
 ```tsx
-import { ShareButton } from "@kiln/ui/glass";
+import { ShareButton } from "@kilnui/react/glass";
 ```
 
 Search words: share menu, share sheet, copy link, radial menu, fan menu, speed dial, social share.
@@ -13,10 +13,10 @@ Search words: share menu, share sheet, copy link, radial menu, fan menu, speed d
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ShareButton, type ShareButtonAction } from "@kiln/ui/glass";
+import { ShareButton, type ShareButtonAction } from "@kilnui/react/glass";
 import { AtSign, Link, Mail } from "lucide-react";
 
 // Stands in for a network call in these examples.

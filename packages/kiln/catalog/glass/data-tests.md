@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · original Kiln work
 Last night's data tests: how many failed of how many ran, and each failing test with its model and failed rows.
 
 ```tsx
-import { DataTests } from "@kiln/ui/glass/blocks";
+import { DataTests } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: data quality, dbt tests, failing tests, data pipeline, warehouse checks, data observability.
@@ -13,8 +13,8 @@ Search words: data quality, dbt tests, failing tests, data pipeline, warehouse c
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { DataTests } from "@kiln/ui/glass/blocks";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { DataTests } from "@kilnui/react/glass/blocks";
 
 export default function DataTestsExample() {
   return (

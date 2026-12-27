@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from beUI (MIT)
 A bottom tab bar whose tabs open a panel that grows out of the bar, as on a phone.
 
 ```tsx
-import { ExpandableTabs } from "@kiln/ui/porcelain";
+import { ExpandableTabs } from "@kilnui/react/porcelain";
 ```
 
 Search words: tab bar, bottom navigation, morphing tabs panel, expanding tabs, mobile nav, popover tabs.
@@ -13,7 +13,7 @@ Search words: tab bar, bottom navigation, morphing tabs panel, expanding tabs, m
 ## Example
 
 ```tsx
-import { Avatar, ExpandableTabs, type ExpandableTabsItem } from "@kiln/ui/porcelain";
+import { Avatar, ExpandableTabs, type ExpandableTabsItem } from "@kilnui/react/porcelain";
 import { Bell, Home, Search, User } from "lucide-react";
 
 /* Expandable tabs: a bottom bar whose tab opens a panel above it, morphing out of the bar. */

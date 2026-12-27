@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { Button, ContextMenu, DropdownMenu, HoverCard, HoverCardProfile, MultiSelect, Select, type DropdownMenuEntry } from "@kiln/ui/porcelain";
+import { Button, ContextMenu, DropdownMenu, HoverCard, HoverCardProfile, MultiSelect, Select, type DropdownMenuEntry } from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => <MotionConfig reducedMotion="always">{ui}</MotionConfig>;

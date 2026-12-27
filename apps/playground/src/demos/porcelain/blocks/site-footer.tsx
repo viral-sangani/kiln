@@ -1,12 +1,12 @@
 "use client";
 
-import { SegmentedControl } from "@kiln/ui/porcelain";
+import { SegmentedControl } from "@kilnui/react/porcelain";
 import {
   SiteFooter,
   type SiteFooterColumn,
   type SiteFooterLink,
   type SiteFooterVariant,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { NotebookPen, Rss } from "lucide-react";
 import { useState } from "react";
 

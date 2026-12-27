@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from Arc (MIT)
 Before and after values for several items joined by lines, showing who rose, who fell and how ranks changed.
 
 ```tsx
-import { SlopeChart } from "@kiln/ui/glass";
+import { SlopeChart } from "@kilnui/react/glass";
 ```
 
 Search words: slopegraph, before and after, change between two periods, rank change, dumbbell alternative, comparison chart.
@@ -13,10 +13,10 @@ Search words: slopegraph, before and after, change between two periods, rank cha
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { SlopeChart } from "@kiln/ui/glass";
+import { SlopeChart } from "@kilnui/react/glass";
 
 // Slope chart: which Scottish lines got more punctual this year? Trains within a minute of the timetable, 2025 to 2026.
 // The Far North line rose most after its passing loops opened.

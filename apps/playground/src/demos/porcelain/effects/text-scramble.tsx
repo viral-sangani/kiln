@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, TextScramble } from "@kiln/ui/porcelain";
+import { Button, TextScramble } from "@kilnui/react/porcelain";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 

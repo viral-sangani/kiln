@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from beUI (MIT)
 A 404 page with the code drawn five ways, scrambling, magnetic, spotlight, a fanned deck or a terminal, plus a title and ways back.
 
 ```tsx
-import { NotFound } from "@kiln/ui/porcelain/blocks";
+import { NotFound } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: 404, page not found, error page, missing page, broken link, glitch, terminal.
@@ -15,8 +15,8 @@ Search words: 404, page not found, error page, missing page, broken link, glitch
 ```tsx
 "use client";
 
-import { NotFound, type NotFoundVariant } from "@kiln/ui/porcelain/blocks";
-import { SegmentedControl } from "@kiln/ui/porcelain";
+import { NotFound, type NotFoundVariant } from "@kilnui/react/porcelain/blocks";
+import { SegmentedControl } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // ─── Not found ──────────────────────────────────────────────────────────────────────────────────

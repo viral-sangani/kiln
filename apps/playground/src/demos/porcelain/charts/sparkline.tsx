@@ -1,4 +1,4 @@
-import { SparklineChart } from "@kiln/ui/porcelain";
+import { SparklineChart } from "@kilnui/react/porcelain";
 
 // Sparkline chart: three gauges on the upper Severn as they sit in a flood dashboard, each over the last 14 days.
 // The Teme is still rising after the weekend's rain, so its line is drawn in the warning colour.

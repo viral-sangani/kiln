@@ -1,6 +1,6 @@
 "use client";
 
-import { CurrencyInput } from "@kiln/ui/porcelain";
+import { CurrencyInput } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const PARTS = 86.4;

@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A CRM contact page: the person with quick actions, contact, about and company panels you can rearrange, and a tabbed history of activity, tasks, calls, deals and email.
 
 ```tsx
-import { ContactRecord } from "@kiln/ui/glass/blocks";
+import { ContactRecord } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: CRM, contact page, person record, lead profile, customer profile, people page, hubspot contact, salesforce contact, attio person.
@@ -13,10 +13,10 @@ Search words: CRM, contact page, person record, lead profile, customer profile, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Badge } from "@kiln/ui/glass";
+import { Badge } from "@kilnui/react/glass";
 import {
   ContactRecord,
   type ContactRecordActivity,
@@ -28,7 +28,7 @@ import {
   type ContactRecordFact,
   type ContactRecordLayout,
   type ContactRecordTask,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 import { Users } from "lucide-react";
 import { useRef, useState } from "react";
 

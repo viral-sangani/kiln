@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A settings section for logo, brand colour, theme and density, with layout toggles and Save and Reset that follow unsaved changes.
 
 ```tsx
-import { AppearanceSettings } from "@kiln/ui/porcelain/blocks";
+import { AppearanceSettings } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: settings page, preferences, theme picker, dark mode setting, branding, customization, color picker.
@@ -20,7 +20,7 @@ import {
   type AppearanceSettingsValue,
   type AppearanceSwatch,
   type AppearanceToggle,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 
 const authPause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 

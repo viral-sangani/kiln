@@ -5,8 +5,8 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { CompareBars, ContributionChart, HourHeatmap, LinkGraph, PieChart, PixelChart, type HourHeatmapPoint } from "@kiln/ui/porcelain";
-import { BalanceCard, RevenueCard, TrendsCard } from "@kiln/ui/porcelain/blocks";
+import { CompareBars, ContributionChart, HourHeatmap, LinkGraph, PieChart, PixelChart, type HourHeatmapPoint } from "@kilnui/react/porcelain";
+import { BalanceCard, RevenueCard, TrendsCard } from "@kilnui/react/porcelain/blocks";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);

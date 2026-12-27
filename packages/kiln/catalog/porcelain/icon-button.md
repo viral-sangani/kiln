@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from UI Stacks (MIT)
 A glyph-only button in four styles, round or square, that can act as a toggle or carry an unread dot.
 
 ```tsx
-import { IconButton } from "@kiln/ui/porcelain";
+import { IconButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: icon button, toolbar button, toggle button, glyph, unread dot, square button, round button.
@@ -15,7 +15,7 @@ Search words: icon button, toolbar button, toggle button, glyph, unread dot, squ
 ```tsx
 "use client";
 
-import { IconButton } from "@kiln/ui/porcelain";
+import { IconButton } from "@kilnui/react/porcelain";
 import { Bell, Bold, Ellipsis, Italic, List, ListPlus, Minus, Plus, Share2, Star } from "lucide-react";
 import { useState, type ReactNode } from "react";
 

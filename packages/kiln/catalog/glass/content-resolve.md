@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from UI Stacks (MIT)
 Holds generated content as skeleton bars in its real layout, then wipes each piece in; use it when an AI writes or refreshes a section.
 
 ```tsx
-import { ContentResolve } from "@kiln/ui/glass";
+import { ContentResolve } from "@kilnui/react/glass";
 ```
 
 Search words: loading reveal, skeleton, AI generating, shimmer, content placeholder, streaming reveal.
@@ -13,10 +13,10 @@ Search words: loading reveal, skeleton, AI generating, shimmer, content placehol
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, ContentResolve } from "@kiln/ui/glass";
+import { Button, ContentResolve } from "@kilnui/react/glass";
 import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 

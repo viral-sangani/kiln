@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A period's revenue total and change over a daily line drawn against the period before, with a 7, 14 or 28 day switch.
 
 ```tsx
-import { RevenueCard } from "@kiln/ui/glass/blocks";
+import { RevenueCard } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: revenue chart, sales over time, compare periods, this month vs last month, income card, dashboard revenue.
@@ -13,10 +13,10 @@ Search words: revenue chart, sales over time, compare periods, this month vs las
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { RevenueCard } from "@kiln/ui/glass/blocks";
+import { RevenueCard } from "@kilnui/react/glass/blocks";
 
 /* Revenue card: an online shop's last 28 days against the 28 before. */
 const SALES_START = Date.UTC(2026, 10, 15);

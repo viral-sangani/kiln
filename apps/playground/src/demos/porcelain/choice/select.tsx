@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Select, type SelectGroup, type SelectOption } from "@kiln/ui/porcelain";
+import { Button, Select, type SelectGroup, type SelectOption } from "@kilnui/react/porcelain";
 import { Footprints, Mountain, Snail, Waves } from "lucide-react";
 import { useState } from "react";
 

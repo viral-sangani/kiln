@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Arc (MIT)
 Two or three plans side by side with a billing switch whose prices roll, a feature list that can hide shared rows, and a button to choose a plan.
 
 ```tsx
-import { PlanComparison } from "@kiln/ui/porcelain/blocks";
+import { PlanComparison } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: pricing table, plan picker, compare plans, pricing comparison, monthly yearly toggle, upgrade, subscription tiers.
@@ -17,7 +17,7 @@ import {
   PlanComparison,
   type PlanComparisonFeature,
   type PlanComparisonPlan,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 
 // Plans for Slotted, a booking app for studios and clinics. Prices and limits are made up.
 const PC_PLANS: PlanComparisonPlan[] = [

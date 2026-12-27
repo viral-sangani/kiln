@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Message, MessageList, StreamingResponse, type MessageFrom, type StreamingResponseStatus } from "@kiln/ui/porcelain";
+import { Button, Message, MessageList, StreamingResponse, type MessageFrom, type StreamingResponseStatus } from "@kilnui/react/porcelain";
 import { MessageSquarePlus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 

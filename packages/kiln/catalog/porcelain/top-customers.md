@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · original Kiln work
 Customers, repeat rate and average order over the top customers ranked by spend.
 
 ```tsx
-import { TopCustomers } from "@kiln/ui/porcelain/blocks";
+import { TopCustomers } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: customers, top customers, repeat rate, average order value, ecommerce analytics, ranking.
@@ -13,7 +13,7 @@ Search words: customers, top customers, repeat rate, average order value, ecomme
 ## Example
 
 ```tsx
-import { TopCustomers } from "@kiln/ui/porcelain/blocks";
+import { TopCustomers } from "@kilnui/react/porcelain/blocks";
 
 export default function TopCustomersExample() {
   return (

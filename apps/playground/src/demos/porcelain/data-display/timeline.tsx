@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, Timeline, type TimelineEvent } from "@kiln/ui/porcelain";
+import { Badge, Button, Timeline, type TimelineEvent } from "@kilnui/react/porcelain";
 import { Archive, BookOpen, HandHeart, Package, Sprout, StickyNote, Wind } from "lucide-react";
 import { useRef, useState } from "react";
 

@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from UI Stacks (MIT)
 Steps through a long list a page at a time, with a rows-per-page picker and the visible range.
 
 ```tsx
-import { Pagination } from "@kiln/ui/glass";
+import { Pagination } from "@kilnui/react/glass";
 ```
 
 Search words: pagination, pager, page numbers, rows per page, table footer, next and previous.
@@ -13,10 +13,10 @@ Search words: pagination, pager, page numbers, rows per page, table footer, next
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Pagination } from "@kiln/ui/glass";
+import { Pagination } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Pagination: search results in a photo archive, with the compact pager beside the heading and the full one under

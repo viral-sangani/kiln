@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from beUI (MIT)
 A feed of cards in columns that loads more as you near the end, with loading, error and empty states.
 
 ```tsx
-import { Masonry } from "@kiln/ui/glass";
+import { Masonry } from "@kilnui/react/glass";
 ```
 
 Search words: pinterest grid, infinite scroll, waterfall, feed, masonry grid, load more.
@@ -13,10 +13,10 @@ Search words: pinterest grid, infinite scroll, waterfall, feed, masonry grid, lo
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Masonry } from "@kiln/ui/glass";
+import { Masonry } from "@kilnui/react/glass";
 import { useEffect, useRef, useState } from "react";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */

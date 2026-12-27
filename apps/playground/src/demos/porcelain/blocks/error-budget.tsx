@@ -1,4 +1,4 @@
-import { ErrorBudget } from "@kiln/ui/porcelain/blocks";
+import { ErrorBudget } from "@kilnui/react/porcelain/blocks";
 
 export default function ErrorBudgetExample() {
   return (

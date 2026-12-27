@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from Arc (MIT)
 A 10 × 10 grid of cells where each part of a whole fills its share, one cell per percent.
 
 ```tsx
-import { WaffleChart } from "@kiln/ui/glass";
+import { WaffleChart } from "@kilnui/react/glass";
 ```
 
 Search words: unit chart, square pie, grid chart, share of total, parts of a whole, percentage grid.
@@ -13,10 +13,10 @@ Search words: unit chart, square pie, grid chart, share of total, parts of a who
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { WaffleChart } from "@kiln/ui/glass";
+import { WaffleChart } from "@kilnui/react/glass";
 
 // Waffle chart: of every 100 drops of rain that fall on the Severn's catchment in a year, where does each one go?
 const DROPS = [

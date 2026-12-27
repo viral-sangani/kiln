@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from UI Stacks (MIT)
 The everyday button: primary, secondary, outline, ghost, danger or metallic, in five sizes, with icons, a loading state, or as a link.
 
 ```tsx
-import { Button } from "@kiln/ui/glass";
+import { Button } from "@kilnui/react/glass";
 ```
 
 Search words: button, CTA, primary action, submit, loading button, keyboard shortcut, variants, ripple, material ripple, press feedback.
@@ -13,10 +13,10 @@ Search words: button, CTA, primary action, submit, loading button, keyboard shor
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button } from "@kiln/ui/glass";
+import { Button } from "@kilnui/react/glass";
 import { CalendarPlus, ChefHat, ExternalLink, Printer } from "lucide-react";
 import { useState } from "react";
 

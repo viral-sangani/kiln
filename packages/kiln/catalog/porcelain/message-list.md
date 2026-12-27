@@ -5,7 +5,7 @@ Porcelain theme · AI chat · component · ported from beUI (MIT)
 The scrolling conversation: it follows a streaming reply, lets go when you scroll up, offers Jump to latest with a count, and holds its place when older messages load.
 
 ```tsx
-import { MessageList } from "@kiln/ui/porcelain";
+import { MessageList } from "@kilnui/react/porcelain";
 ```
 
 Search words: chat scroll, stick to bottom, auto scroll, conversation log, message scroller, jump to latest, infinite scroll, chat thread.
@@ -15,7 +15,7 @@ Search words: chat scroll, stick to bottom, auto scroll, conversation log, messa
 ```tsx
 "use client";
 
-import { Button, Message, MessageList, StreamingResponse, type MessageFrom, type StreamingResponseStatus } from "@kiln/ui/porcelain";
+import { Button, Message, MessageList, StreamingResponse, type MessageFrom, type StreamingResponseStatus } from "@kilnui/react/porcelain";
 import { MessageSquarePlus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 

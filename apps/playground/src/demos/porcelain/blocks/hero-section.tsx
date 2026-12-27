@@ -1,12 +1,12 @@
 "use client";
 
-import { AnnouncementPill, Badge, SegmentedControl } from "@kiln/ui/porcelain";
+import { AnnouncementPill, Badge, SegmentedControl } from "@kilnui/react/porcelain";
 import {
   HeroSection,
   HeroSectionWindow,
   type HeroSectionLogo,
   type HeroSectionVariant,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { CalendarDays, FileText, Inbox, Sparkles } from "lucide-react";
 import { useState } from "react";
 

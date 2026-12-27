@@ -5,7 +5,7 @@ Porcelain theme · Marketing · component · based on UI Stacks (MIT)
 Big numbers that count up once in view, as a wide band beside a heading or a compact strip, each with an optional change line and small chart.
 
 ```tsx
-import { StatsBand } from "@kiln/ui/porcelain";
+import { StatsBand } from "@kilnui/react/porcelain";
 ```
 
 Search words: stats section, numbers band, metric strip, metrics row, KPI row, count up, delta, landing page, about section, sparkline, uptime bars, world map.
@@ -15,7 +15,7 @@ Search words: stats section, numbers band, metric strip, metrics row, KPI row, c
 ```tsx
 "use client";
 
-import { StatsBand } from "@kiln/ui/porcelain";
+import { StatsBand } from "@kilnui/react/porcelain";
 
 // ─── Stats band ─────────────────────────────────────────────────────────────────────────────────
 /** Where the starter kits went, as [longitude, latitude]. */

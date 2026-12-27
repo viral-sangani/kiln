@@ -1,6 +1,6 @@
 "use client";
 
-import { VoiceNote } from "@kiln/ui/porcelain";
+import { VoiceNote } from "@kilnui/react/porcelain";
 import { Sparkles } from "lucide-react";
 import { useState } from "react";
 

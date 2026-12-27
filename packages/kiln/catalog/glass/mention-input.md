@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from Arc (MIT)
 A comment box where @ suggests people and # suggests channels, turning picks into tokens with a structured value.
 
 ```tsx
-import { MentionInput, mentionInputSerialize } from "@kiln/ui/glass";
+import { MentionInput, mentionInputSerialize } from "@kilnui/react/glass";
 ```
 
 Search words: @mention, tag people, autocomplete textarea, comment composer, hashtag, user picker.
@@ -13,10 +13,10 @@ Search words: @mention, tag people, autocomplete textarea, comment composer, has
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { IconButton, MentionInput, mentionInputSerialize, type MentionInputActions, type MentionInputChannel, type MentionInputPerson, type MentionInputValue } from "@kiln/ui/glass";
+import { IconButton, MentionInput, mentionInputSerialize, type MentionInputActions, type MentionInputChannel, type MentionInputPerson, type MentionInputValue } from "@kilnui/react/glass";
 import { useRef, useState } from "react";
 import { AtSign } from "lucide-react";
 

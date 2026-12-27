@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from Arc (MIT)
 Changes a short label into the next in place, keeping the letters they share; use it for buttons and statuses that change as work goes on.
 
 ```tsx
-import { TextMorph } from "@kiln/ui/glass";
+import { TextMorph } from "@kilnui/react/glass";
 ```
 
 Search words: morphing text, animated label, text transition, status text, magic move, letter animation.
@@ -13,10 +13,10 @@ Search words: morphing text, animated label, text transition, status text, magic
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, TextMorph } from "@kiln/ui/glass";
+import { Button, TextMorph } from "@kilnui/react/glass";
 import { useEffect, useState } from "react";
 
 /* Text morph: the dome control's label and status morph from one word to the next as the roof opens. */

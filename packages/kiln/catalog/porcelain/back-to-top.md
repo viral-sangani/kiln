@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from beUI (MIT)
 A round scroll-to-top button with a progress ring that shows once the reader is partway down.
 
 ```tsx
-import { BackToTop } from "@kiln/ui/porcelain";
+import { BackToTop } from "@kilnui/react/porcelain";
 ```
 
 Search words: scroll to top, go to top, scroll progress, reading progress, jump to top, floating button.
@@ -15,7 +15,7 @@ Search words: scroll to top, go to top, scroll progress, reading progress, jump 
 ```tsx
 "use client";
 
-import { BackToTop } from "@kiln/ui/porcelain";
+import { BackToTop } from "@kilnui/react/porcelain";
 import { useRef } from "react";
 
 const STEPS = [

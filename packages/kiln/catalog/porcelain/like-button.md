@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from beUI (MIT)
 A heart that says you like something: on or off, one per person, with an optional count.
 
 ```tsx
-import { LikeButton } from "@kiln/ui/porcelain";
+import { LikeButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: heart button, favorite, favourite, reaction, like toggle, love button, social action.
@@ -15,7 +15,7 @@ Search words: heart button, favorite, favourite, reaction, like toggle, love but
 ```tsx
 "use client";
 
-import { LikeButton } from "@kiln/ui/porcelain";
+import { LikeButton } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 export default function LikeButtonDemo() {

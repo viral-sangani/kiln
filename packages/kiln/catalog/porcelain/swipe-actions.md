@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 A list whose rows slide sideways to reveal actions such as archive and delete, with a menu for keyboards.
 
 ```tsx
-import { SwipeActions, SwipeActionsRow } from "@kiln/ui/porcelain";
+import { SwipeActions, SwipeActionsRow } from "@kilnui/react/porcelain";
 ```
 
 Search words: swipeable list, swipe to delete, swipe row, inbox actions, leading trailing actions, mail list.
@@ -16,7 +16,7 @@ Search words: swipeable list, swipe to delete, swipe row, inbox actions, leading
 "use client";
 
 import { useState } from "react";
-import { Avatar, Button, SwipeActions, SwipeActionsRow, type SwipeActionsAction } from "@kiln/ui/porcelain";
+import { Avatar, Button, SwipeActions, SwipeActionsRow, type SwipeActionsAction } from "@kilnui/react/porcelain";
 import { Archive, Mail, MailOpen, Trash2 } from "lucide-react";
 
 /* Swipe actions: the nursery's inbox. Swipe a row left to archive or delete it, right to mark it read; keys use its menu. */

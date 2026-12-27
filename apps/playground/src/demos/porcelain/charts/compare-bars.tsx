@@ -1,6 +1,6 @@
 "use client";
 
-import { CompareBars } from "@kiln/ui/porcelain";
+import { CompareBars } from "@kilnui/react/porcelain";
 
 // Compare bars: is this week wetter than last at Cardiff? Thursday's front has already brought more than all of last
 // week's rain by the same day. Today is Thu, Dec 10 2026, so the rest of the week is still to come.

@@ -1,6 +1,6 @@
 "use client";
 
-import { IconButton, MentionInput, mentionInputSerialize, type MentionInputActions, type MentionInputChannel, type MentionInputPerson, type MentionInputValue } from "@kiln/ui/porcelain";
+import { IconButton, MentionInput, mentionInputSerialize, type MentionInputActions, type MentionInputChannel, type MentionInputPerson, type MentionInputValue } from "@kilnui/react/porcelain";
 import { useRef, useState } from "react";
 import { AtSign } from "lucide-react";
 

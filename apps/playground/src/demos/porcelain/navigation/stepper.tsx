@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Stepper, type StepperStep } from "@kiln/ui/porcelain";
+import { Button, Stepper, type StepperStep } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Stepper: a four-step checkout, with Back and Next; finished steps can be revisited. */

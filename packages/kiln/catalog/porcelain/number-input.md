@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
 A number field with steppers, limits and a unit that reads numbers in the locale's own way; its pill look is a cart line's quantity.
 
 ```tsx
-import { NumberInput } from "@kiln/ui/porcelain";
+import { NumberInput } from "@kilnui/react/porcelain";
 ```
 
 Search words: number field, stepper, numeric input, spin button, increment, quantity stepper, cart quantity, plus minus, percent input.
@@ -15,7 +15,7 @@ Search words: number field, stepper, numeric input, spin button, increment, quan
 ```tsx
 "use client";
 
-import { NumberInput } from "@kiln/ui/porcelain";
+import { NumberInput } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const eur = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });

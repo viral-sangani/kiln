@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from Arc (MIT)
 A list whose rows slide sideways to reveal actions such as archive and delete, with a menu for keyboards.
 
 ```tsx
-import { SwipeActions, SwipeActionsRow } from "@kiln/ui/glass";
+import { SwipeActions, SwipeActionsRow } from "@kilnui/react/glass";
 ```
 
 Search words: swipeable list, swipe to delete, swipe row, inbox actions, leading trailing actions, mail list.
@@ -13,11 +13,11 @@ Search words: swipeable list, swipe to delete, swipe row, inbox actions, leading
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { Avatar, Button, SwipeActions, SwipeActionsRow, type SwipeActionsAction } from "@kiln/ui/glass";
+import { Avatar, Button, SwipeActions, SwipeActionsRow, type SwipeActionsAction } from "@kilnui/react/glass";
 import { Archive, Mail, MailOpen, Trash2 } from "lucide-react";
 
 /* Swipe actions: the nursery's inbox. Swipe a row left to archive or delete it, right to mark it read; keys use its menu. */

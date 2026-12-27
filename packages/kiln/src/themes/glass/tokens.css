@@ -13,7 +13,7 @@
  * one. A photo or brand colour outside it belongs behind bg-page, or turn on reduced transparency.
  *
  * Light is the default; a `dark` class on any ancestor (usually <html>) switches the subtree. Override any token
- * after importing @kiln/ui/glass/styles.css. Tokens named --kiln-glass-* are this theme's material dials: they are
+ * after importing @kilnui/react/glass/styles.css. Tokens named --kiln-glass-* are this theme's material dials: they are
  * read only by material.css, not mapped to utilities.
  */
 
@@ -115,7 +115,7 @@
   --kiln-radius-panel: calc(24px * var(--kiln-roundness));
   --kiln-radius-panel-lg: calc(30px * var(--kiln-roundness));
 
-  /* Motion (CSS side; the Motion springs live in @kiln/ui). A long, liquid settle. */
+  /* Motion (CSS side; the Motion springs live in @kilnui/react). A long, liquid settle. */
   --kiln-duration-instant: 100ms;
   --kiln-duration-fast: 150ms;
   --kiln-duration-base: 220ms;

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, SortableList, type SortableListItem } from "@kiln/ui/porcelain";
+import { Button, SortableList, type SortableListItem } from "@kilnui/react/porcelain";
 import { Flame, Flower2, Leaf, Scissors, Sprout } from "lucide-react";
 import { useState } from "react";
 

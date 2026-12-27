@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from Arc (MIT)
 A getting-started checklist with a progress ring, steps that strike through and fold into a completed group, and step actions that can fail.
 
 ```tsx
-import { OnboardingChecklist } from "@kiln/ui/glass";
+import { OnboardingChecklist } from "@kilnui/react/glass";
 ```
 
 Search words: setup checklist, getting started, todo list, progress tracker, first run, product tour, activation.
@@ -13,8 +13,8 @@ Search words: setup checklist, getting started, todo list, progress tracker, fir
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { OnboardingChecklist, type OnboardingChecklistStep } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { OnboardingChecklist, type OnboardingChecklistStep } from "@kilnui/react/glass";
 
 /* Onboarding checklist: the bakery setting up its online shop. One step fails once, to show the error. */
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

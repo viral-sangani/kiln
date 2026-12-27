@@ -1,13 +1,13 @@
 "use client";
 
-import { Badge, Button } from "@kiln/ui/porcelain";
+import { Badge, Button } from "@kilnui/react/porcelain";
 import { useState } from "react";
 import {
   RecordsTable,
   type RecordsTableBulkAction,
   type RecordsTableColumn,
   type RecordsTableView,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { Archive, Plus, Trophy } from "lucide-react";
 
 // Sample data is invented for the playground. Blocks take everything through props.

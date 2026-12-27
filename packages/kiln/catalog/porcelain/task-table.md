@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A project tracker section with search (⌘K), filters, sort and Overview, List and Table views of tasks grouped by label, assignee, status, parent or priority, each group paged.
 
 ```tsx
-import { TaskTable } from "@kiln/ui/porcelain/blocks";
+import { TaskTable } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: task list, project tracker, issue tracker, todo table, linear issues, asana list, kanban list view, work items.
@@ -15,7 +15,7 @@ Search words: task list, project tracker, issue tracker, todo table, linear issu
 ```tsx
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
+import { Button } from "@kilnui/react/porcelain";
 import {
   TaskTable,
   type TaskTableLabel,
@@ -23,7 +23,7 @@ import {
   type TaskTableProject,
   type TaskTableRow,
   type TaskTableTask,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { Share2 } from "lucide-react";
 import { useState } from "react";
 

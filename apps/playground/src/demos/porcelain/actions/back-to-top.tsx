@@ -1,6 +1,6 @@
 "use client";
 
-import { BackToTop } from "@kiln/ui/porcelain";
+import { BackToTop } from "@kilnui/react/porcelain";
 import { useRef } from "react";
 
 const STEPS = [

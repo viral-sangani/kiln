@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from Arc (MIT)
 Records a key combination for a settings page, shows it as key caps and warns about clashes and reserved keys.
 
 ```tsx
-import { ShortcutRecorder } from "@kiln/ui/glass";
+import { ShortcutRecorder } from "@kilnui/react/glass";
 ```
 
 Search words: hotkey input, keyboard shortcut, keybinding, key combo, accelerator, hotkey recorder.
@@ -13,11 +13,11 @@ Search words: hotkey input, keyboard shortcut, keybinding, key combo, accelerato
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { ShortcutRecorder, type ShortcutRecorderBinding } from "@kiln/ui/glass";
+import { ShortcutRecorder, type ShortcutRecorderBinding } from "@kilnui/react/glass";
 
 const APP_SHORTCUTS: ShortcutRecorderBinding[] = [
   { shortcut: "mod+f", label: "Search parts" },

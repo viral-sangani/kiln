@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · original Kiln work
 Last night's data tests: how many failed of how many ran, and each failing test with its model and failed rows.
 
 ```tsx
-import { DataTests } from "@kiln/ui/porcelain/blocks";
+import { DataTests } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: data quality, dbt tests, failing tests, data pipeline, warehouse checks, data observability.
@@ -13,7 +13,7 @@ Search words: data quality, dbt tests, failing tests, data pipeline, warehouse c
 ## Example
 
 ```tsx
-import { DataTests } from "@kiln/ui/porcelain/blocks";
+import { DataTests } from "@kilnui/react/porcelain/blocks";
 
 export default function DataTestsExample() {
   return (

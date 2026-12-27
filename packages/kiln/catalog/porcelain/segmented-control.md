@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from Arc (MIT)
 One choice from a few options side by side, with a thumb that slides under the chosen one, for views, periods and modes.
 
 ```tsx
-import { SegmentedControl } from "@kiln/ui/porcelain";
+import { SegmentedControl } from "@kilnui/react/porcelain";
 ```
 
 Search words: segmented control, segmented button, button group, view switcher, tabs toggle, radio buttons, pill switch.
@@ -16,7 +16,7 @@ Search words: segmented control, segmented button, button group, view switcher, 
 "use client";
 
 import { useState } from "react";
-import { SegmentedControl, type SegmentedControlOption } from "@kiln/ui/porcelain";
+import { SegmentedControl, type SegmentedControlOption } from "@kilnui/react/porcelain";
 import { Columns3, LayoutList } from "lucide-react";
 
 /* Segmented control: a calendar header's view switch (Year is on a higher plan) and a layout switch, plus a

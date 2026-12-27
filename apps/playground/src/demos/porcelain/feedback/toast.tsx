@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Toaster, toast } from "@kiln/ui/porcelain";
+import { Button, Toaster, toast } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Toast: the bakery's shop admin, where each action reports back. */

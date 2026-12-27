@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · original Kiln work
 Sidebar with search, sections of links and the signed-in person; a breadcrumb header with actions; a content area that scrolls.
 
 ```tsx
-import { AppShell } from "@kiln/ui/porcelain/blocks";
+import { AppShell } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: layout, sidebar, navigation, dashboard shell, app frame, breadcrumbs, responsive drawer, admin layout.
@@ -15,8 +15,8 @@ Search words: layout, sidebar, navigation, dashboard shell, app frame, breadcrum
 ```tsx
 "use client";
 
-import { Button, IconButton } from "@kiln/ui/porcelain";
-import { AppShell, type AppShellNavSection } from "@kiln/ui/porcelain/blocks";
+import { Button, IconButton } from "@kilnui/react/porcelain";
+import { AppShell, type AppShellNavSection } from "@kilnui/react/porcelain/blocks";
 import { ChartColumn, Ellipsis, FolderKanban, House, Inbox, Settings, Share2, Users } from "lucide-react";
 import { useState } from "react";
 

@@ -3,7 +3,7 @@
  *
  * Every value a component reads lives here as a --kiln-* custom property. Light is the default;
  * a `dark` class on any ancestor (usually <html>) switches the subtree. Override any token in your
- * own CSS after importing @kiln/ui/porcelain/styles.css, or on any element to retheme only that subtree.
+ * own CSS after importing @kilnui/react/porcelain/styles.css, or on any element to retheme only that subtree.
  *
  * Colours are OKLCH so a hue or lightness can be nudged in one place. Every text/background pair
  * the components use has been checked against WCAG 2.2 AA (see docs/design-system.md).
@@ -106,7 +106,7 @@
   --kiln-radius-panel: calc(18px * var(--kiln-roundness));
   --kiln-radius-panel-lg: calc(22px * var(--kiln-roundness));
 
-  /* Motion (CSS side; the Motion springs live in @kiln/ui) */
+  /* Motion (CSS side; the Motion springs live in @kilnui/react) */
   --kiln-duration-instant: 100ms;
   --kiln-duration-fast: 150ms;
   --kiln-duration-base: 200ms;

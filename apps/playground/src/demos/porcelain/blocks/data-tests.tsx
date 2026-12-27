@@ -1,4 +1,4 @@
-import { DataTests } from "@kiln/ui/porcelain/blocks";
+import { DataTests } from "@kilnui/react/porcelain/blocks";
 
 export default function DataTestsExample() {
   return (

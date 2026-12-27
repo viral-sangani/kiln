@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from Arc (MIT)
 A row of reaction pills with counts under a post or comment, plus a button that opens a picker to add one.
 
 ```tsx
-import { Reactions } from "@kiln/ui/glass";
+import { Reactions } from "@kilnui/react/glass";
 ```
 
 Search words: emoji reactions, reaction bar, slack reactions, github reactions, likes, react to message, social.
@@ -13,10 +13,10 @@ Search words: emoji reactions, reaction bar, slack reactions, github reactions, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Reactions, type ReactionsEntry } from "@kiln/ui/glass";
+import { Reactions, type ReactionsEntry } from "@kilnui/react/glass";
 import { useState } from "react";
 
 const START: ReactionsEntry[] = [

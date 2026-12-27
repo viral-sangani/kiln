@@ -7,7 +7,7 @@ import {
   type FilterToolbarFilters,
   type FilterToolbarSort,
   type FilterToolbarView,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { LayoutGrid, List, Truck, UserRound } from "lucide-react";
 
 /** The card most of these demos sit on, the way they would in an app. */

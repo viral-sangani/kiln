@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, VoiceOrb, type VoiceOrbState } from "@kiln/ui/porcelain";
+import { Button, VoiceOrb, type VoiceOrbState } from "@kilnui/react/porcelain";
 import { useState } from "react";
 import { useAnimationFrame, useMotionValue } from "motion/react";
 

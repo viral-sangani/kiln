@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from Arc (MIT)
 Long text clamped to a few lines with a soft fade, and a Read more toggle that opens it smoothly to its full height.
 
 ```tsx
-import { ExpandableText } from "@kiln/ui/glass";
+import { ExpandableText } from "@kilnui/react/glass";
 ```
 
 Search words: read more, show more, line clamp, truncate text, collapsible text, see more, clamp.
@@ -13,8 +13,8 @@ Search words: read more, show more, line clamp, truncate text, collapsible text,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { ExpandableText } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { ExpandableText } from "@kilnui/react/glass";
 
 const tile = "w-full rounded-panel bg-panel p-5 shadow-resting";
 

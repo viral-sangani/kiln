@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
 A figure that counts or rolls its digits to a new value, counts up in view, can hide behind dots, and shows the change in a chip.
 
 ```tsx
-import { RollingNumber } from "@kiln/ui/glass";
+import { RollingNumber } from "@kilnui/react/glass";
 ```
 
 Search words: animated number, counter, odometer, number ticker, count up, delta chip, digit roll, animated counter, hide balance, masked number.
@@ -13,10 +13,10 @@ Search words: animated number, counter, odometer, number ticker, count up, delta
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, IconButton, RollingNumber } from "@kiln/ui/glass";
+import { Button, IconButton, RollingNumber } from "@kilnui/react/glass";
 import { ArrowDownLeft, ArrowUpRight, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 

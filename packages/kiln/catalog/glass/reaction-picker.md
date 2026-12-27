@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from beUI (MIT)
 One reaction button that opens a tray of choices and flies the picked one back into the button, Facebook style.
 
 ```tsx
-import { ReactionPickerGlyph, ReactionPickerTray, ReactionPicker } from "@kiln/ui/glass";
+import { ReactionPickerGlyph, ReactionPickerTray, ReactionPicker } from "@kilnui/react/glass";
 ```
 
 Search words: like button, react, emoji picker, facebook reactions, reaction tray, love haha, social.
@@ -13,10 +13,10 @@ Search words: like button, react, emoji picker, facebook reactions, reaction tra
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ReactionPicker } from "@kiln/ui/glass";
+import { ReactionPicker } from "@kilnui/react/glass";
 import { useState } from "react";
 
 export default function ReactionPickerDemo() {

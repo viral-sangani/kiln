@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from beUI (MIT)
 A loading indicator in five styles: a ring, dots, bars, a dot matrix, or the braille glyphs of a command line, announced as a status.
 
 ```tsx
-import { Spinner } from "@kiln/ui/glass";
+import { Spinner } from "@kilnui/react/glass";
 ```
 
 Search words: loader, loading indicator, busy, activity indicator, progress circle, loading dots, braille.
@@ -13,8 +13,8 @@ Search words: loader, loading indicator, busy, activity indicator, progress circ
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { Spinner, type SpinnerVariant } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { Spinner, type SpinnerVariant } from "@kilnui/react/glass";
 
 /* Spinner: every style, each with its own label. */
 const SPINNERS: SpinnerVariant[] = ["ring", "dots", "bars", "dot-matrix", "glyphs"];

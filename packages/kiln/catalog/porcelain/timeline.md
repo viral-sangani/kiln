@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from UI Stacks (MIT)
 A record's history as dated events, grouped by day, with attachments and a fold for older entries.
 
 ```tsx
-import { Timeline } from "@kiln/ui/porcelain";
+import { Timeline } from "@kilnui/react/porcelain";
 ```
 
 Search words: activity feed, history, audit log, events, changelog, feed.
@@ -15,7 +15,7 @@ Search words: activity feed, history, audit log, events, changelog, feed.
 ```tsx
 "use client";
 
-import { Badge, Button, Timeline, type TimelineEvent } from "@kiln/ui/porcelain";
+import { Badge, Button, Timeline, type TimelineEvent } from "@kilnui/react/porcelain";
 import { Archive, BookOpen, HandHeart, Package, Sprout, StickyNote, Wind } from "lucide-react";
 import { useRef, useState } from "react";
 

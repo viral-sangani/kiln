@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from UI Stacks (MIT)
 A searchable select that filters grouped options as you type, matching details and keywords too.
 
 ```tsx
-import { Combobox } from "@kiln/ui/porcelain";
+import { Combobox } from "@kilnui/react/porcelain";
 ```
 
 Search words: select, dropdown, autocomplete, typeahead, searchable select, picker, listbox.
@@ -15,7 +15,7 @@ Search words: select, dropdown, autocomplete, typeahead, searchable select, pick
 ```tsx
 "use client";
 
-import { Combobox, type ComboboxGroup } from "@kiln/ui/porcelain";
+import { Combobox, type ComboboxGroup } from "@kilnui/react/porcelain";
 import { Globe } from "lucide-react";
 import { useState } from "react";
 

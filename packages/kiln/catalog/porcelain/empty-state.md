@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · based on UI Stacks (MIT)
 Explains why a view is empty and offers the next step, for a first visit, a search with no hits or a failed load.
 
 ```tsx
-import { EmptyState } from "@kiln/ui/porcelain";
+import { EmptyState } from "@kilnui/react/porcelain";
 ```
 
 Search words: empty state, no results, zero state, error state, blank slate, first run.
@@ -15,7 +15,7 @@ Search words: empty state, no results, zero state, error state, blank slate, fir
 ```tsx
 "use client";
 
-import { Button, EmptyState, type EmptyStateProps, type EmptyStateVariant } from "@kiln/ui/porcelain";
+import { Button, EmptyState, type EmptyStateProps, type EmptyStateVariant } from "@kilnui/react/porcelain";
 import { Link, Plus, RotateCw } from "lucide-react";
 import { useEffect, useState } from "react";
 

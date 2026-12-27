@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { RichTextEditor } from "@kiln/ui/porcelain";
+import { RichTextEditor } from "@kilnui/react/porcelain";
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 

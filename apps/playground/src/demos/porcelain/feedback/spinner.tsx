@@ -1,4 +1,4 @@
-import { Spinner, type SpinnerVariant } from "@kiln/ui/porcelain";
+import { Spinner, type SpinnerVariant } from "@kilnui/react/porcelain";
 
 /* Spinner: every style, each with its own label. */
 const SPINNERS: SpinnerVariant[] = ["ring", "dots", "bars", "dot-matrix", "glyphs"];

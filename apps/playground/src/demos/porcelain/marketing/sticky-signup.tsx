@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, StickySignup } from "@kiln/ui/porcelain";
+import { Button, StickySignup } from "@kilnui/react/porcelain";
 import { useRef, useState } from "react";
 
 /** Stands in for your server: waits a moment as a real request would. Nothing is sent anywhere. */

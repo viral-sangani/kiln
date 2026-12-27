@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A personal work page with sprint hours, delivery against a goal, the latest activity and tabs for issues on you, opened by you and watched.
 
 ```tsx
-import { WeekDashboard } from "@kiln/ui/porcelain/blocks";
+import { WeekDashboard } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: my work, personal dashboard, issues assigned to me, my issues, sprint hours, activity feed, home dashboard, linear my issues.
@@ -16,14 +16,14 @@ Search words: my work, personal dashboard, issues assigned to me, my issues, spr
 "use client";
 
 import { useState } from "react";
-import { Avatar, Badge, Button } from "@kiln/ui/porcelain";
+import { Avatar, Badge, Button } from "@kilnui/react/porcelain";
 import {
   WeekDashboard,
   type WeekDashboardActivity,
   type WeekDashboardCycle,
   type WeekDashboardDeliveryGroup,
   type WeekDashboardIssue,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { MessageCircle } from "lucide-react";
 
 // The sample is one Wednesday afternoon in March. Leave `now` out in an app: the block then follows the clock.

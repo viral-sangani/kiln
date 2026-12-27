@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
+import { Button } from "@kilnui/react/porcelain";
 import {
   TaskTable,
   type TaskTableLabel,
@@ -8,7 +8,7 @@ import {
   type TaskTableProject,
   type TaskTableRow,
   type TaskTableTask,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { Share2 } from "lucide-react";
 import { useState } from "react";
 

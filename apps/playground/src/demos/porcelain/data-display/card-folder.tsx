@@ -1,4 +1,4 @@
-import { CardFolder, IconButton } from "@kiln/ui/porcelain";
+import { CardFolder, IconButton } from "@kilnui/react/porcelain";
 import { EllipsisVertical } from "lucide-react";
 
 /* Card folder: a payment card in its sleeve. Press it to lift the card out; the eye shows the number. */

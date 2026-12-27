@@ -1,6 +1,6 @@
 "use client";
 
-import { BellButton, Button } from "@kiln/ui/porcelain";
+import { BellButton, Button } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 interface Activity {

@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from Panelo UI (MIT)
 Shares of a whole as a pie, or a donut with the total in the middle, with a legend that lifts and pins a slice.
 
 ```tsx
-import { PieChart } from "@kiln/ui/glass";
+import { PieChart } from "@kilnui/react/glass";
 ```
 
 Search words: donut chart, doughnut chart, ring chart, share of total, proportion chart, recharts pie.
@@ -13,10 +13,10 @@ Search words: donut chart, doughnut chart, ring chart, share of total, proportio
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { PieChart, type PieChartSlice } from "@kiln/ui/glass";
+import { PieChart, type PieChartSlice } from "@kilnui/react/glass";
 
 // Pie chart: what made trains late on the Hope Valley line in November? Leaf fall puts the rails' grip first.
 // The donut answers another question on the same line: how people reach a village station in the Peak District.

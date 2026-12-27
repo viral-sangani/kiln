@@ -18,7 +18,7 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const LOGS = join(ROOT, "node_modules/.cache/kiln-check");
 const JOBS = Math.max(1, Number(process.env.KILN_JOBS) || 3);
 
-const ui = (...args) => ["--filter", "@kiln/ui", ...args];
+const ui = (...args) => ["--filter", "@kilnui/react", ...args];
 const site = (...args) => ["--filter", "@kiln/playground", ...args];
 const vitest = ["exec", "vitest", "run", "--maxWorkers=2"];
 // The test files that take longest, each a part of its own. Every demo is mounted and checked in demos.test.tsx, in

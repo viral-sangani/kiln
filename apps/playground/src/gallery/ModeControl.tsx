@@ -1,4 +1,4 @@
-import { SegmentedControl } from "@kiln/ui/porcelain";
+import { SegmentedControl } from "@kilnui/react/porcelain";
 import { Moon, Sun } from "lucide-react";
 import { useHydrated } from "./hydrated";
 import { setMode, useMode, type Mode } from "./mode";

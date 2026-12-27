@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from UI Stacks (MIT)
 Nested folders and files that open, close and select by pointer or keyboard, with status badges.
 
 ```tsx
-import { TreeView } from "@kiln/ui/porcelain";
+import { TreeView } from "@kilnui/react/porcelain";
 ```
 
 Search words: tree, file tree, folders, hierarchy, nested list, file explorer.
@@ -15,7 +15,7 @@ Search words: tree, file tree, folders, hierarchy, nested list, file explorer.
 ```tsx
 "use client";
 
-import { TreeView, type TreeNode } from "@kiln/ui/porcelain";
+import { TreeView, type TreeNode } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Tree view: the changed files of a branch, with status badges; the row you pick shows below. */

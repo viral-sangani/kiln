@@ -1,6 +1,6 @@
 "use client";
 
-import { Checkbox, type CheckedState } from "@kiln/ui/porcelain";
+import { Checkbox, type CheckedState } from "@kilnui/react/porcelain";
 import { useId, useState } from "react";
 
 /* Checkbox: extras on a walking holiday booking; the parent box goes mixed when only some of them are on. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, DataGrid, type DataGridColumn, type DataGridInsertPosition } from "@kiln/ui/porcelain";
+import { Badge, DataGrid, type DataGridColumn, type DataGridInsertPosition } from "@kilnui/react/porcelain";
 import { useRef, useState } from "react";
 
 interface Plant {

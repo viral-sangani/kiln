@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from beUI (MIT)
 A row of book spines where picking one slides it off the shelf and turns it to show its cover.
 
 ```tsx
-import { Bookshelf } from "@kiln/ui/glass";
+import { Bookshelf } from "@kilnui/react/glass";
 ```
 
 Search words: books, reading list, library, spines, 3d, covers.
@@ -13,10 +13,10 @@ Search words: books, reading list, library, spines, 3d, covers.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Bookshelf, type BookshelfBook } from "@kiln/ui/glass";
+import { Bookshelf, type BookshelfBook } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Bookshelf: a reading list. Pick a spine to pull the book out and see its cover. */

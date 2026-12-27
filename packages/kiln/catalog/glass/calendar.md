@@ -5,7 +5,7 @@ Liquid Glass theme · Date and time · component · ported from Arc (MIT)
 A month grid for picking one day, several days or a range, with unavailable days, locales and full keyboard support.
 
 ```tsx
-import { Calendar } from "@kiln/ui/glass";
+import { Calendar } from "@kilnui/react/glass";
 ```
 
 Search words: calendar, month view, date grid, day picker, react-day-picker, booking calendar, range calendar, availability.
@@ -13,10 +13,10 @@ Search words: calendar, month view, date grid, day picker, react-day-picker, boo
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Calendar } from "@kiln/ui/glass";
+import { Calendar } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Calendar: a night at a mountain hut, open from mid-June to mid-September; struck-out nights are already full. */

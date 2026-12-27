@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from beUI (MIT)
 Applause one reader can give many times, by pressing or holding, up to a cap, with a running total.
 
 ```tsx
-import { ClapButton } from "@kiln/ui/porcelain";
+import { ClapButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: applause, clap, kudos, medium style claps, reaction counter, hold to repeat.
@@ -15,7 +15,7 @@ Search words: applause, clap, kudos, medium style claps, reaction counter, hold 
 ```tsx
 "use client";
 
-import { ClapButton } from "@kiln/ui/porcelain";
+import { ClapButton } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 export default function ClapButtonDemo() {

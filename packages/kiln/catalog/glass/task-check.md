@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from beUI (MIT)
 A round to-do checkbox whose label is struck through with a drawn line when the task is done.
 
 ```tsx
-import { TaskCheck } from "@kiln/ui/glass";
+import { TaskCheck } from "@kilnui/react/glass";
 ```
 
 Search words: todo, to-do item, checklist, task list, strikethrough, complete task, checkbox.
@@ -13,10 +13,10 @@ Search words: todo, to-do item, checklist, task list, strikethrough, complete ta
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { TaskCheck } from "@kiln/ui/glass";
+import { TaskCheck } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Task check: the week before a hut-to-hut walk, ticked off one by one. */

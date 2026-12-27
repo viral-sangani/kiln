@@ -1,6 +1,6 @@
 "use client";
 
-import { SlopeChart } from "@kiln/ui/porcelain";
+import { SlopeChart } from "@kilnui/react/porcelain";
 
 // Slope chart: which Scottish lines got more punctual this year? Trains within a minute of the timetable, 2025 to 2026.
 // The Far North line rose most after its passing loops opened.

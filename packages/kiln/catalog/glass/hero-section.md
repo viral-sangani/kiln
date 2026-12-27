@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 A landing page hero with a headline, actions, an install line and a product shot that settles from a tilt.
 
 ```tsx
-import { HeroSectionWindow, HeroSection } from "@kiln/ui/glass/blocks";
+import { HeroSectionWindow, HeroSection } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: hero, landing page, above the fold, headline, jumbotron, product screenshot, marketing hero, logo cloud.
@@ -13,16 +13,16 @@ Search words: hero, landing page, above the fold, headline, jumbotron, product s
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { AnnouncementPill, Badge, SegmentedControl } from "@kiln/ui/glass";
+import { AnnouncementPill, Badge, SegmentedControl } from "@kilnui/react/glass";
 import {
   HeroSection,
   HeroSectionWindow,
   type HeroSectionLogo,
   type HeroSectionVariant,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 import { CalendarDays, FileText, Inbox, Sparkles } from "lucide-react";
 import { useState } from "react";
 

@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from UI Stacks (MIT)
 A distinct shape for each step of an issue workflow, plus sync states that morph from a spinning arc into done, warning or failed, so status reads without relying on colour.
 
 ```tsx
-import { StatusIcon } from "@kiln/ui/glass";
+import { StatusIcon } from "@kilnui/react/glass";
 ```
 
 Search words: issue status, workflow state, todo in progress done, status glyph, kanban status, sync status, saving indicator, autosave.
@@ -13,7 +13,7 @@ Search words: issue status, workflow state, todo in progress done, status glyph,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import {
@@ -23,7 +23,7 @@ import {
   WORKFLOW_STATUSES,
   type StatusIconSyncStatus,
   type WorkflowStatus,
-} from "@kiln/ui/glass";
+} from "@kilnui/react/glass";
 import { useEffect, useId, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

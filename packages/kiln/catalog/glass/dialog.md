@@ -5,7 +5,7 @@ Liquid Glass theme · Overlays · component · ported from Arc (MIT)
 A modal window with a title, a scrolling body and footer actions, for a focused task such as a short form or a few steps in one panel.
 
 ```tsx
-import { Dialog } from "@kiln/ui/glass";
+import { Dialog } from "@kilnui/react/glass";
 ```
 
 Search words: modal, dialog, popup window, form dialog, radix dialog, showModal, multi-step modal, wizard, morph dialog.
@@ -13,10 +13,10 @@ Search words: modal, dialog, popup window, form dialog, radix dialog, showModal,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, Dialog, Input, RadioGroup } from "@kiln/ui/glass";
+import { Button, Dialog, Input, RadioGroup } from "@kilnui/react/glass";
 import { Check, Printer } from "lucide-react";
 import { useRef, useState } from "react";
 

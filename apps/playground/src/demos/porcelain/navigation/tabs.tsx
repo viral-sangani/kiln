@@ -1,4 +1,4 @@
-import { Tabs, type TabItem } from "@kiln/ui/porcelain";
+import { Tabs, type TabItem } from "@kilnui/react/porcelain";
 import { Circle, CircleCheck, FileText } from "lucide-react";
 
 /* Tabs: the sections of a project page, each with its own panel. */

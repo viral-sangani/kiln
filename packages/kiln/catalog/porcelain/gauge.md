@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from Arc (MIT)
 A reading on a half or three-quarter arc, with status bands, a target tick and a label.
 
 ```tsx
-import { Gauge } from "@kiln/ui/porcelain";
+import { Gauge } from "@kilnui/react/porcelain";
 ```
 
 Search words: meter, dial, speedometer, radial gauge, progress arc, KPI gauge, threshold.
@@ -15,7 +15,7 @@ Search words: meter, dial, speedometer, radial gauge, progress arc, KPI gauge, t
 ```tsx
 "use client";
 
-import { Gauge } from "@kiln/ui/porcelain";
+import { Gauge } from "@kilnui/react/porcelain";
 
 // Gauge: is the Wye about to flood? The river reading beside the bands the flood service uses, and the reservoir upstream.
 export default function FloodWatch() {

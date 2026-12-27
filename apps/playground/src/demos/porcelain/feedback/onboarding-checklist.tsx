@@ -1,4 +1,4 @@
-import { OnboardingChecklist, type OnboardingChecklistStep } from "@kiln/ui/porcelain";
+import { OnboardingChecklist, type OnboardingChecklistStep } from "@kilnui/react/porcelain";
 
 /* Onboarding checklist: the bakery setting up its online shop. One step fails once, to show the error. */
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

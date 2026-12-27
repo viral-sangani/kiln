@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from beUI (MIT)
 Tabs that join their panel in one liquid shape, and can be dragged to reorder or closed like browser tabs.
 
 ```tsx
-import { MorphingTabs } from "@kiln/ui/porcelain";
+import { MorphingTabs } from "@kilnui/react/porcelain";
 ```
 
 Search words: browser tabs, closable tabs, reorderable tabs, draggable tabs, liquid tabs, document tabs.
@@ -16,7 +16,7 @@ Search words: browser tabs, closable tabs, reorderable tabs, draggable tabs, liq
 "use client";
 
 import { useState } from "react";
-import { Button, MorphingTabs, type MorphingTabsItem } from "@kiln/ui/porcelain";
+import { Button, MorphingTabs, type MorphingTabsItem } from "@kilnui/react/porcelain";
 import { BookImage, FileText, Image, Mail } from "lucide-react";
 
 /* Morphing tabs: the records a cataloguer has open, as document tabs joined to their panel. Drag or Alt+arrow to

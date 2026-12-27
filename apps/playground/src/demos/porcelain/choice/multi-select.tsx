@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MultiSelect, type MultiSelectGroup } from "@kiln/ui/porcelain";
+import { MultiSelect, type MultiSelectGroup } from "@kilnui/react/porcelain";
 
 /* Multi-select: which teams can comment on a document, capped at four. */
 const SHARE_TEAMS: MultiSelectGroup[] = [

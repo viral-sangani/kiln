@@ -1,6 +1,6 @@
 "use client";
 
-import { IconButton, IconMorph, type IconMorphName } from "@kiln/ui/porcelain";
+import { IconButton, IconMorph, type IconMorphName } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Icon morph: the controls of the dome camera's night time-lapse. Each icon turns into its other state. */

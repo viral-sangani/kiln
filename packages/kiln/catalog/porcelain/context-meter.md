@@ -5,7 +5,7 @@ Porcelain theme · AI chat · component · ported from beUI (MIT)
 Shows how full an AI chat's context window is, what fills it, and warns with an offer to compact near the limit.
 
 ```tsx
-import { ContextMeter } from "@kiln/ui/porcelain";
+import { ContextMeter } from "@kilnui/react/porcelain";
 ```
 
 Search words: token usage, context window, token counter, usage ring, context limit, compact conversation, LLM tokens.
@@ -15,7 +15,7 @@ Search words: token usage, context window, token counter, usage ring, context li
 ```tsx
 "use client";
 
-import { Button, ContextMeter, type ContextMeterSegment, type ContextMeterVariant } from "@kiln/ui/porcelain";
+import { Button, ContextMeter, type ContextMeterSegment, type ContextMeterVariant } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 import { MessageSquarePlus } from "lucide-react";
 

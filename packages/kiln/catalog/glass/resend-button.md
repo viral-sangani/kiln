@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from beUI (MIT)
 Resend code: waits out a cooldown before it can send again, as on a sign-in screen.
 
 ```tsx
-import { ResendButton } from "@kiln/ui/glass";
+import { ResendButton } from "@kilnui/react/glass";
 ```
 
 Search words: resend code, resend email, cooldown button, countdown, verification code, otp resend, rate limit.
@@ -13,10 +13,10 @@ Search words: resend code, resend email, cooldown button, countdown, verificatio
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ResendButton } from "@kiln/ui/glass";
+import { ResendButton } from "@kilnui/react/glass";
 
 // Stands in for a network call in these examples.
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

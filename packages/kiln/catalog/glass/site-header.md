@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 A website header that sticks and turns solid on scroll, with mega menu panels and a menu sheet on narrow screens.
 
 ```tsx
-import { SiteHeader } from "@kiln/ui/glass/blocks";
+import { SiteHeader } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: navbar, top navigation, mega menu, marketing header, website nav, hamburger menu, sticky header, navigation menu.
@@ -13,11 +13,11 @@ Search words: navbar, top navigation, mega menu, marketing header, website nav, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { SegmentedControl } from "@kiln/ui/glass";
-import { SiteHeader, type SiteHeaderItem, type SiteHeaderVariant } from "@kiln/ui/glass/blocks";
+import { SegmentedControl } from "@kilnui/react/glass";
+import { SiteHeader, type SiteHeaderItem, type SiteHeaderVariant } from "@kilnui/react/glass/blocks";
 import {
   BookOpen,
   CalendarRange,

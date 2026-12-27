@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from beUI (MIT)
 Scrolls a strip of logos or short items without end, with a pause button; use it for a logo wall or a live ticker.
 
 ```tsx
-import { Marquee } from "@kiln/ui/glass";
+import { Marquee } from "@kilnui/react/glass";
 ```
 
 Search words: marquee, logo cloud, ticker, infinite scroll, carousel strip, logo wall, scrolling banner.
@@ -13,8 +13,8 @@ Search words: marquee, logo cloud, ticker, infinite scroll, carousel strip, logo
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { Marquee } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { Marquee } from "@kilnui/react/glass";
 import { CloudMoon, Eye, Moon, Orbit, Satellite, Sunset, Wind } from "lucide-react";
 
 /* Marquee: tonight's conditions on a strip that scrolls by itself and pauses on hover, on focus or with its button. */

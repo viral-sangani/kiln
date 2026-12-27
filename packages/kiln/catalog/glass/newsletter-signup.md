@@ -5,7 +5,7 @@ Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
 An email signup that posts like a real form, checks the address, shows server errors and settles into Check your inbox, optionally under a stack of past issues.
 
 ```tsx
-import { NewsletterSignup } from "@kiln/ui/glass";
+import { NewsletterSignup } from "@kilnui/react/glass";
 ```
 
 Search words: newsletter, email capture, subscribe, mailing list, signup form, issue stack, past issues, server action.
@@ -13,10 +13,10 @@ Search words: newsletter, email capture, subscribe, mailing list, signup form, i
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { NewsletterSignup } from "@kiln/ui/glass";
+import { NewsletterSignup } from "@kilnui/react/glass";
 import { CalendarDays, Croissant, Flame, Leaf, Sprout, Sun, Wheat } from "lucide-react";
 
 /** Stands in for your server: waits a moment as a real request would. Nothing is sent anywhere. */

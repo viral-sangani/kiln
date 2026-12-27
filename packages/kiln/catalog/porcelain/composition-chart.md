@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from beUI (MIT)
 Each part's share of a whole over time, as 100% stacked bars or areas, with a crosshair and a share legend.
 
 ```tsx
-import { CompositionChart } from "@kiln/ui/porcelain";
+import { CompositionChart } from "@kilnui/react/porcelain";
 ```
 
 Search words: 100% stacked bar chart, percent stacked area, share over time, market share chart, mix chart, proportion chart.
@@ -15,7 +15,7 @@ Search words: 100% stacked bar chart, percent stacked area, share over time, mar
 ```tsx
 "use client";
 
-import { CompositionChart, SegmentedControl, type CompositionChartSeries } from "@kiln/ui/porcelain";
+import { CompositionChart, SegmentedControl, type CompositionChartSeries } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Composition chart: how the Southern's trains arrived each month of 2026. November's leaf fall and storms push the

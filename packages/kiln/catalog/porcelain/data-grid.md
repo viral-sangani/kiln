@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from beUI (MIT)
 A spreadsheet-like table that draws only the rows in view and loads more as you scroll, with editable cells, renamable, resizable and reorderable columns, and row and column menus; Data table is lighter for a page of records.
 
 ```tsx
-import { DataGrid } from "@kiln/ui/porcelain";
+import { DataGrid } from "@kilnui/react/porcelain";
 ```
 
 Search words: virtualized table, spreadsheet, editable table, infinite scroll table, virtual list, ag grid, tanstack table, inline edit grid, resize columns, reorder columns.
@@ -15,7 +15,7 @@ Search words: virtualized table, spreadsheet, editable table, infinite scroll ta
 ```tsx
 "use client";
 
-import { Badge, DataGrid, type DataGridColumn, type DataGridInsertPosition } from "@kiln/ui/porcelain";
+import { Badge, DataGrid, type DataGridColumn, type DataGridInsertPosition } from "@kilnui/react/porcelain";
 import { useRef, useState } from "react";
 
 interface Plant {

@@ -5,7 +5,7 @@ Liquid Glass theme · Overlays · component · ported from Arc (MIT)
 A mobile sheet that rises from the bottom, rests at snap points and closes with a flick down.
 
 ```tsx
-import { BottomSheet } from "@kiln/ui/glass";
+import { BottomSheet } from "@kilnui/react/glass";
 ```
 
 Search words: action sheet, mobile drawer, bottom drawer, vaul, swipe up panel, snap points, detents.
@@ -13,10 +13,10 @@ Search words: action sheet, mobile drawer, bottom drawer, vaul, swipe up panel, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { BottomSheet, Button, Checkbox, FilterChips } from "@kiln/ui/glass";
+import { BottomSheet, Button, Checkbox, FilterChips } from "@kilnui/react/glass";
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 

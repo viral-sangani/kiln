@@ -1,6 +1,6 @@
 "use client";
 
-import { ChromaticText } from "@kiln/ui/porcelain";
+import { ChromaticText } from "@kilnui/react/porcelain";
 
 /* Chromatic text: a headline whose last word is swept in by an edge of colour, one sight after another, resting on the last. */
 export default function ChromaticTextDemo() {

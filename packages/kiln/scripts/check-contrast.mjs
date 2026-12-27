@@ -1,9 +1,9 @@
 // Check Kiln's colour tokens against WCAG 2.2 contrast minimums, in Light and in Dark, for every theme.
 // It reads each theme's tokens (src/themes/<theme>/tokens.css), so run it after any retheme:
-//   pnpm --filter @kiln/ui check:contrast                 every theme
-//   pnpm --filter @kiln/ui check:contrast --theme glass   one theme
+//   pnpm --filter @kilnui/react check:contrast                 every theme
+//   pnpm --filter @kilnui/react check:contrast --theme glass   one theme
 // The Badge and Avatar pairs below mirror the shared component formulas (Glass re-exports Porcelain's components).
-// Trying another signal hue (the --kiln-signal-hue dial)?  pnpm --filter @kiln/ui check:contrast --hue 160
+// Trying another signal hue (the --kiln-signal-hue dial)?  pnpm --filter @kilnui/react check:contrast --hue 160
 //
 // Translucent themes. A theme listed in BACKDROPS has glass surfaces: its page is opaque, but panel, float, contrast
 // and the washes carry alpha and show whatever is behind them. Each pair is then checked over every backdrop in the

@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from UI Stacks (MIT)
 A compact glyph for an issue's priority whose bars rise and fall as the level changes.
 
 ```tsx
-import { PriorityIcon } from "@kiln/ui/glass";
+import { PriorityIcon } from "@kilnui/react/glass";
 ```
 
 Search words: priority, urgency, issue priority, signal bars, triage.
@@ -13,10 +13,10 @@ Search words: priority, urgency, issue priority, signal bars, triage.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, PRIORITIES, PRIORITY_LABELS, PriorityIcon, type Priority } from "@kiln/ui/glass";
+import { Button, PRIORITIES, PRIORITY_LABELS, PriorityIcon, type Priority } from "@kilnui/react/glass";
 import { useId, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

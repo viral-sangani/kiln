@@ -14,7 +14,7 @@ import {
   Stepper,
   Tabs,
   UserMenu,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { isRtl, logicalKey } from "../../../packages/kiln/src/core/controls";
 
 const still = (node: ReactNode) => <MotionConfig reducedMotion="always">{node}</MotionConfig>;

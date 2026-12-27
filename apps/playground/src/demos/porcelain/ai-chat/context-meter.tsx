@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, ContextMeter, type ContextMeterSegment, type ContextMeterVariant } from "@kiln/ui/porcelain";
+import { Button, ContextMeter, type ContextMeterSegment, type ContextMeterVariant } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 import { MessageSquarePlus } from "lucide-react";
 

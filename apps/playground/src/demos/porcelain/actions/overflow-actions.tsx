@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { OverflowActions, type OverflowActionsItem } from "@kiln/ui/porcelain";
+import { OverflowActions, type OverflowActionsItem } from "@kilnui/react/porcelain";
 import { CalendarPlus, Copy, FolderInput, Pencil, Printer } from "lucide-react";
 
 /* Two actions always show; the rest slide out of the More button. */

@@ -1,4 +1,4 @@
-import { BuildHealth } from "@kiln/ui/porcelain/blocks";
+import { BuildHealth } from "@kilnui/react/porcelain/blocks";
 
 export default function BuildHealthExample() {
   return (

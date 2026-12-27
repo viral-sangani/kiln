@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from UI Stacks (MIT)
 A small label for a status, count or plan, with tone icons, a loading spinner, a live pulse and a mode that announces when its text changes.
 
 ```tsx
-import { Badge } from "@kiln/ui/porcelain";
+import { Badge } from "@kilnui/react/porcelain";
 ```
 
 Search words: badge, tag, label, status pill, chip, count, status badge, loading badge, live indicator, pulse.
@@ -15,7 +15,7 @@ Search words: badge, tag, label, status pill, chip, count, status badge, loading
 ```tsx
 "use client";
 
-import { Badge, Button, type BadgeTone } from "@kiln/ui/porcelain";
+import { Badge, Button, type BadgeTone } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

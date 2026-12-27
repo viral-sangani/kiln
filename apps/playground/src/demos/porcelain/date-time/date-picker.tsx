@@ -1,6 +1,6 @@
 "use client";
 
-import { DatePicker } from "@kiln/ui/porcelain";
+import { DatePicker } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Date picker: the start of a guided week, which only sets off on Saturdays in summer. */

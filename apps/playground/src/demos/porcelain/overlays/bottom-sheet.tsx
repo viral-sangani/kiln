@@ -1,6 +1,6 @@
 "use client";
 
-import { BottomSheet, Button, Checkbox, FilterChips } from "@kiln/ui/porcelain";
+import { BottomSheet, Button, Checkbox, FilterChips } from "@kilnui/react/porcelain";
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 

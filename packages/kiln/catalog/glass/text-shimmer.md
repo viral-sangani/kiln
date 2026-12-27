@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from Arc (MIT)
 Sweeps a soft light across a status line while work goes on, then settles to plain text; use it for thinking and generating steps.
 
 ```tsx
-import { TextShimmer } from "@kiln/ui/glass";
+import { TextShimmer } from "@kilnui/react/glass";
 ```
 
 Search words: shimmer text, loading text, shiny text, thinking, AI status, gradient sweep, skeleton text.
@@ -13,10 +13,10 @@ Search words: shimmer text, loading text, shiny text, thinking, AI status, gradi
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, TextShimmer } from "@kiln/ui/glass";
+import { Button, TextShimmer } from "@kilnui/react/glass";
 import { Check, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 

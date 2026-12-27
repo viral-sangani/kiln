@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A CRM contact page: the person with quick actions, contact, about and company panels you can rearrange, and a tabbed history of activity, tasks, calls, deals and email.
 
 ```tsx
-import { ContactRecord } from "@kiln/ui/porcelain/blocks";
+import { ContactRecord } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: CRM, contact page, person record, lead profile, customer profile, people page, hubspot contact, salesforce contact, attio person.
@@ -15,7 +15,7 @@ Search words: CRM, contact page, person record, lead profile, customer profile, 
 ```tsx
 "use client";
 
-import { Badge } from "@kiln/ui/porcelain";
+import { Badge } from "@kilnui/react/porcelain";
 import {
   ContactRecord,
   type ContactRecordActivity,
@@ -27,7 +27,7 @@ import {
   type ContactRecordFact,
   type ContactRecordLayout,
   type ContactRecordTask,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { Users } from "lucide-react";
 import { useRef, useState } from "react";
 

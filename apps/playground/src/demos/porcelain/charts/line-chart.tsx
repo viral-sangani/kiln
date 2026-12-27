@@ -1,6 +1,6 @@
 "use client";
 
-import { LineChart } from "@kiln/ui/porcelain";
+import { LineChart } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // Line chart: did the Severn at Worcester go over its flood alert level this January? The gauge was offline on the 17th.

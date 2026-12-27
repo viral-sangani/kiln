@@ -1,6 +1,6 @@
 "use client";
 
-import { Leaderboard, type LeaderboardPeriod } from "@kiln/ui/porcelain";
+import { Leaderboard, type LeaderboardPeriod } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const count = new Intl.NumberFormat("en-US");

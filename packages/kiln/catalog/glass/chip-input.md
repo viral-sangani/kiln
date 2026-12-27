@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
 
 ```tsx
-import { ChipInput } from "@kiln/ui/glass";
+import { ChipInput } from "@kilnui/react/glass";
 ```
 
 Search words: tags input, multiple emails, recipients, token input, invite people, chips.
@@ -13,10 +13,10 @@ Search words: tags input, multiple emails, recipients, token input, invite peopl
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, ChipInput, type ChipInputSuggestion } from "@kiln/ui/glass";
+import { Button, ChipInput, type ChipInputSuggestion } from "@kilnui/react/glass";
 import { useState } from "react";
 
 const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i;

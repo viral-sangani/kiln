@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from UI Stacks (MIT)
 Exactly one pick from a short list, as plain radios, as cards with a price, or as icon tiles with a gliding ring.
 
 ```tsx
-import { RadioGroup } from "@kiln/ui/porcelain";
+import { RadioGroup } from "@kilnui/react/porcelain";
 ```
 
 Search words: radio buttons, single choice, option cards, plan picker, shipping options, radio cards, radio grid, theme picker, radio tiles, selectable cards.
@@ -15,7 +15,7 @@ Search words: radio buttons, single choice, option cards, plan picker, shipping 
 ```tsx
 "use client";
 
-import { RadioGroup, type RadioOption } from "@kiln/ui/porcelain";
+import { RadioGroup, type RadioOption } from "@kilnui/react/porcelain";
 import { Gift, Leaf, Package } from "lucide-react";
 import { useState } from "react";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, MorphingTabs, type MorphingTabsItem } from "@kiln/ui/porcelain";
+import { Button, MorphingTabs, type MorphingTabsItem } from "@kilnui/react/porcelain";
 import { BookImage, FileText, Image, Mail } from "lucide-react";
 
 /* Morphing tabs: the records a cataloguer has open, as document tabs joined to their panel. Drag or Alt+arrow to

@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from UI Stacks (MIT)
 Plays recordings like talks, calls and voice notes, with a waveform you can click or drag to seek.
 
 ```tsx
-import { AudioPlayer } from "@kiln/ui/porcelain";
+import { AudioPlayer } from "@kilnui/react/porcelain";
 ```
 
 Search words: audio, waveform, voice note, call recording, media player, playback, seek.
@@ -15,7 +15,7 @@ Search words: audio, waveform, voice note, call recording, media player, playbac
 ```tsx
 "use client";
 
-import { AudioPlayer, type AudioPlayerActions } from "@kiln/ui/porcelain";
+import { AudioPlayer, type AudioPlayerActions } from "@kilnui/react/porcelain";
 import { Sprout } from "lucide-react";
 import { useRef, useState } from "react";
 

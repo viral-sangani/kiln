@@ -37,7 +37,7 @@ The free tier has no further restrictions, so it is fine in a public repository.
 
 The playground can show beUI's own preview beside Kiln's on a component page (`apps/playground/src/originals/beui.tsx`). Checked 2026-12-13.
 
-- **What runs:** beUI's free previews at commit `76c1804`, and the files they import. `beui/port.mjs` vendors them into `beui/upstream`, and the MIT notice is in `beui/LICENSE-beui.txt`. This is playground-only and never ships in `@kiln/ui`. No Pro code is included, and nothing comes from `pro.beui.dev`.
+- **What runs:** beUI's free previews at commit `76c1804`, and the files they import. `beui/port.mjs` vendors them into `beui/upstream`, and the MIT notice is in `beui/LICENSE-beui.txt`. This is playground-only and never ships in `@kilnui/react`. No Pro code is included, and nothing comes from `pro.beui.dev`.
 - **Coverage:** 157 Kiln slugs. A slug gets a preview only when Kiln ported that beUI component, or beUI's free tier has a component that does the same job. `port.mjs` `MAP` keeps the two groups apart.
 - **Sample content:** kept as upstream wrote it. Some previews hotlink free photos (Unsplash, picsum.photos), flags (flagcdn.com) and site favicons, so those previews load images from those hosts.
 - **Packages:** `react`, `motion`, `lucide-react`, `@floating-ui/dom` (MIT) and `uqr` (MIT) are playground dependencies. The two MIT packages are pinned to the versions Kiln already resolves. clsx, tailwind-merge, @tanstack/react-virtual, lenis, next-themes and shiki are replaced by small stand-ins in `beui/shims`. Each stand-in says what it drops.
@@ -55,7 +55,7 @@ beUI's shader background, and the slides of its cylinder carousel, draw with `@p
 - **Where it loads:** only in the chunks of those two previews, which load when someone picks beUI on the Carousel or Shader background page. `beui/shims/paper-shaders.tsx` passes the real components through. Where WebGL 2 is missing (jsdom, some locked-down browsers), it draws a still gradient labelled "Still stand-in: WebGL 2 is unavailable". Paper would otherwise throw from an effect, and no error boundary can catch that.
 - **Notices:** the build's `third-party-notices.txt` (`apps/playground/vite.config.ts`) carries the LICENSE and NOTICE files of every npm package in the bundle, found from the module graph: Paper's LICENSE and NOTICE from both packages, every `@floating-ui` package, `uqr`, and the rest. A bundled package without a licence file fails the build.
 - **Shader code:** each shipped file is headed only "Paper Shaders, https://github.com/paper-design/shaders" and carries no third-party copyright. Three shaders name an "Original algorithm" in their type declarations, which are not shipped: Perlin noise (shadertoy.com/view/NlSGDz), Voronoi (shadertoy.com/view/ldl3W8) and Neuro noise (an x.com post by @zozuar). Paper licenses the code as Apache-2.0 and credits these as sources of the technique, not as copied code under another license. This review takes Paper's license at its word. The Shadertoy pages were not checked. If one of those authors objects, drop that variant from the previews.
-- **Not in `@kiln/ui`:** Kiln's own Shader background draws its own WebGL shader and does not use Paper.
+- **Not in `@kilnui/react`:** Kiln's own Shader background draws its own WebGL shader and does not use Paper.
 
 ## Sources
 

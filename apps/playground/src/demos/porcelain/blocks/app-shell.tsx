@@ -1,7 +1,7 @@
 "use client";
 
-import { Button, IconButton } from "@kiln/ui/porcelain";
-import { AppShell, type AppShellNavSection } from "@kiln/ui/porcelain/blocks";
+import { Button, IconButton } from "@kilnui/react/porcelain";
+import { AppShell, type AppShellNavSection } from "@kilnui/react/porcelain/blocks";
 import { ChartColumn, Ellipsis, FolderKanban, House, Inbox, Settings, Share2, Users } from "lucide-react";
 import { useState } from "react";
 

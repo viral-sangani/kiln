@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowButton } from "@kiln/ui/porcelain";
+import { ArrowButton } from "@kilnui/react/porcelain";
 
 export default function ArrowButtonDemo() {
   return (

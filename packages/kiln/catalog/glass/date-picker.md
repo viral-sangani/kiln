@@ -5,7 +5,7 @@ Liquid Glass theme · Date and time · component · ported from Arc (MIT)
 A form field that opens a calendar to pick one day, with limits, days that can't be picked, a hint and a clear button.
 
 ```tsx
-import { DatePickerField, DatePicker } from "@kiln/ui/glass";
+import { DatePickerField, DatePicker } from "@kilnui/react/glass";
 ```
 
 Search words: date picker, datepicker, date input, date field, calendar popover, birthday, due date.
@@ -13,10 +13,10 @@ Search words: date picker, datepicker, date input, date field, calendar popover,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { DatePicker } from "@kiln/ui/glass";
+import { DatePicker } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Date picker: the start of a guided week, which only sets off on Saturdays in summer. */

@@ -6,8 +6,8 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DataGrid, DataTable, FilterToolbar, JsonViewer, TreeTable, type DataTableColumn, type FilterToolbarField, type TreeTableColumn, type TreeTableRow } from "@kiln/ui/porcelain";
-import { RecordsTable, type RecordsTableColumn, type RecordsTableView } from "@kiln/ui/porcelain/blocks";
+import { DataGrid, DataTable, FilterToolbar, JsonViewer, TreeTable, type DataTableColumn, type FilterToolbarField, type TreeTableColumn, type TreeTableRow } from "@kilnui/react/porcelain";
+import { RecordsTable, type RecordsTableColumn, type RecordsTableView } from "@kilnui/react/porcelain/blocks";
 import { violations } from "./axe";
 
 const still = (node: ReactNode) => render(<MotionConfig reducedMotion="always">{node}</MotionConfig>);

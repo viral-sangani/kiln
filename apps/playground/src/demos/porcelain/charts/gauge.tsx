@@ -1,6 +1,6 @@
 "use client";
 
-import { Gauge } from "@kiln/ui/porcelain";
+import { Gauge } from "@kilnui/react/porcelain";
 
 // Gauge: is the Wye about to flood? The river reading beside the bands the flood service uses, and the reservoir upstream.
 export default function FloodWatch() {

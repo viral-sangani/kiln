@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, TextMorph } from "@kiln/ui/porcelain";
+import { Button, TextMorph } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 /* Text morph: the dome control's label and status morph from one word to the next as the roof opens. */

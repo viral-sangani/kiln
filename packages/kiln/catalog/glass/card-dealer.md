@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from beUI (MIT)
 Deals cards between a deck, a fanned hand and a pile with arcing moves; use it for flashcards, card games or picking from a set.
 
 ```tsx
-import { CardDealer } from "@kiln/ui/glass";
+import { CardDealer } from "@kilnui/react/glass";
 ```
 
 Search words: cards, deal, fan, hand of cards, flashcards, deck.
@@ -13,10 +13,10 @@ Search words: cards, deal, fan, hand of cards, flashcards, deck.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, CardDealer, type CardDealerCard } from "@kiln/ui/glass";
+import { Button, CardDealer, type CardDealerCard } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Card dealer: constellation flashcards for a visitors' quiz. Deal a hand, then play the ones you can find in the sky. */

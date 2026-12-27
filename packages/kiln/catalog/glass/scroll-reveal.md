@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from Arc (MIT)
 Lifts sections and their titles into place as they scroll into view; use it on long pages so content arrives as the reader gets there.
 
 ```tsx
-import { ScrollReveal, ScrollRevealTitle } from "@kiln/ui/glass";
+import { ScrollReveal, ScrollRevealTitle } from "@kilnui/react/glass";
 ```
 
 Search words: reveal on scroll, animate on scroll, AOS, in view, fade in, scroll animation, intersection observer, section title.
@@ -13,10 +13,10 @@ Search words: reveal on scroll, animate on scroll, AOS, in view, fade in, scroll
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ScrollReveal, ScrollRevealTitle } from "@kiln/ui/glass";
+import { ScrollReveal, ScrollRevealTitle } from "@kilnui/react/glass";
 import { Accessibility, Moon, Thermometer } from "lucide-react";
 import { useRef } from "react";
 

@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from beUI (MIT)
 A row of book spines where picking one slides it off the shelf and turns it to show its cover.
 
 ```tsx
-import { Bookshelf } from "@kiln/ui/porcelain";
+import { Bookshelf } from "@kilnui/react/porcelain";
 ```
 
 Search words: books, reading list, library, spines, 3d, covers.
@@ -15,7 +15,7 @@ Search words: books, reading list, library, spines, 3d, covers.
 ```tsx
 "use client";
 
-import { Bookshelf, type BookshelfBook } from "@kiln/ui/porcelain";
+import { Bookshelf, type BookshelfBook } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Bookshelf: a reading list. Pick a spine to pull the book out and see its cover. */

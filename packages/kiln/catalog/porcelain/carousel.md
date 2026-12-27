@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 A slideshow you can swipe, flick or step through, as a row of slides or a turning 3D cylinder, with dots and optional autoplay.
 
 ```tsx
-import { Carousel } from "@kiln/ui/porcelain";
+import { Carousel } from "@kilnui/react/porcelain";
 ```
 
 Search words: slider, slideshow, gallery, cover flow, cylinder, embla, swiper, image carousel.
@@ -15,7 +15,7 @@ Search words: slider, slideshow, gallery, cover flow, cylinder, embla, swiper, i
 ```tsx
 "use client";
 
-import { Carousel, SegmentedControl, type CarouselLayout } from "@kiln/ui/porcelain";
+import { Carousel, SegmentedControl, type CarouselLayout } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */

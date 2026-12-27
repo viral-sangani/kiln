@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from UI Stacks (MIT)
 Displays code with light syntax colour, line numbers, highlighted lines, language tabs and a copy button.
 
 ```tsx
-import { CodeBlock } from "@kiln/ui/porcelain";
+import { CodeBlock } from "@kilnui/react/porcelain";
 ```
 
 Search words: code, syntax highlighting, snippet, pre, line numbers, copy code, language tabs.
@@ -15,7 +15,7 @@ Search words: code, syntax highlighting, snippet, pre, line numbers, copy code, 
 ```tsx
 "use client";
 
-import { CodeBlock, type CodeBlockTab } from "@kiln/ui/porcelain";
+import { CodeBlock, type CodeBlockTab } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // ─── Code block ─────────────────────────────────────────────────────────────────────────────────

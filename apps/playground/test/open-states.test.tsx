@@ -3,8 +3,8 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { describe, expect, it } from "vitest";
-import { Combobox, GenerationProgress, SearchInput } from "@kiln/ui/porcelain";
-import { AppShell, type AppShellLabels } from "@kiln/ui/porcelain/blocks";
+import { Combobox, GenerationProgress, SearchInput } from "@kilnui/react/porcelain";
+import { AppShell, type AppShellLabels } from "@kilnui/react/porcelain/blocks";
 import { violations } from "./axe";
 
 describe("opened states pass axe", () => {

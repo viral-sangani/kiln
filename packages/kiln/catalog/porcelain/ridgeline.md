@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from Arc (MIT)
 Overlapping distribution curves, one per category, to compare the shape of many groups at a glance.
 
 ```tsx
-import { Ridgeline } from "@kiln/ui/porcelain";
+import { Ridgeline } from "@kilnui/react/porcelain";
 ```
 
 Search words: joy plot, joyplot, distribution chart, density plot, kde, histogram by group.
@@ -15,7 +15,7 @@ Search words: joy plot, joyplot, distribution chart, density plot, kde, histogra
 ```tsx
 "use client";
 
-import { Ridgeline } from "@kiln/ui/porcelain";
+import { Ridgeline } from "@kilnui/react/porcelain";
 
 // Ridgeline: how warm does each month get in Lisbon? Every day's high in 2026, made up but repeatable. Summer months
 // spread wider: a heat spell from the interior can add ten degrees in a day.

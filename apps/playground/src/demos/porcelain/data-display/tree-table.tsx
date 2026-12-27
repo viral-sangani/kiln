@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TreeTable, type TreeTableColumn, type TreeTableRow } from "@kiln/ui/porcelain";
+import { TreeTable, type TreeTableColumn, type TreeTableRow } from "@kilnui/react/porcelain";
 
 // ─── Tree table: the seed library's collection, by family and crop ─────────────────────────────
 interface Holding {

@@ -53,7 +53,7 @@ describe.each(THEMES.map((t) => [t.meta.name, t] as const))("the %s prompt", (_,
       const args = command.match(/"[^"]*"|\S+/g)!.map((arg) => arg.replaceAll('"', ""));
       const output = execFileSync(process.execPath, [cli, ...args], { encoding: "utf8" });
       expect(output.toLowerCase(), command).toContain("combobox");
-      expect(output, command).toContain(`@kiln/ui/${theme.id}`);
+      expect(output, command).toContain(`@kilnui/react/${theme.id}`);
     }
   });
 });
@@ -69,7 +69,7 @@ it("installs and searches from the newest release, never from a registry, and ne
 it("asks for the root wrapper in Liquid Glass's prompt alone, with its import", () => {
   for (const theme of THEMES) {
     const prompt = kilnPrompt(theme);
-    expect(prompt.includes('`import { GlassSurfaces } from "@kiln/ui/glass";`'), theme.id).toBe(theme.id === "glass");
+    expect(prompt.includes('`import { GlassSurfaces } from "@kilnui/react/glass";`'), theme.id).toBe(theme.id === "glass");
     expect(prompt.includes("GlassSurfaces"), theme.id).toBe(theme.id === "glass");
   }
 });

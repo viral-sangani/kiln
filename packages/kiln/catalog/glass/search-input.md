@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 A search field with a ⌘K shortcut, a spinner, a result count and recent searches, or a round button that opens into one.
 
 ```tsx
-import { SearchInput } from "@kiln/ui/glass";
+import { SearchInput } from "@kilnui/react/glass";
 ```
 
 Search words: search, command K, search bar, recent searches, find, expanding search, collapsible search, toolbar search.
@@ -13,10 +13,10 @@ Search words: search, command K, search bar, recent searches, find, expanding se
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { SearchInput } from "@kiln/ui/glass";
+import { SearchInput } from "@kilnui/react/glass";
 import { useEffect, useRef, useState } from "react";
 
 const PARTS = [

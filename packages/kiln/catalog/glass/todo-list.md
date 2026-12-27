@@ -5,7 +5,7 @@ Liquid Glass theme · AI agents · component · ported from beUI (MIT)
 An agent's plan as a checklist whose tasks move from to do to in progress to done, with a running count.
 
 ```tsx
-import { TodoList } from "@kiln/ui/glass";
+import { TodoList } from "@kilnui/react/glass";
 ```
 
 Search words: task list, agent plan, checklist, progress steps, plan of action, to-do, task tracker.
@@ -13,10 +13,10 @@ Search words: task list, agent plan, checklist, progress steps, plan of action, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, TodoList, type TodoListItem } from "@kiln/ui/glass";
+import { Button, TodoList, type TodoListItem } from "@kilnui/react/glass";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { useState } from "react";
 

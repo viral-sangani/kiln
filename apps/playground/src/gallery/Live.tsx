@@ -1,4 +1,4 @@
-import { LayerContainer } from "@kiln/ui";
+import { LayerContainer } from "@kilnui/react";
 import { Component, memo, Suspense, type CSSProperties, type ReactNode } from "react";
 import { Example, isExampleLoaded, type Demo, type ThemeDemos } from "../demos";
 import { NearContent, useNearGate } from "./near";

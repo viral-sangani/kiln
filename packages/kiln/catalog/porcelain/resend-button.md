@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from beUI (MIT)
 Resend code: waits out a cooldown before it can send again, as on a sign-in screen.
 
 ```tsx
-import { ResendButton } from "@kiln/ui/porcelain";
+import { ResendButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: resend code, resend email, cooldown button, countdown, verification code, otp resend, rate limit.
@@ -15,7 +15,7 @@ Search words: resend code, resend email, cooldown button, countdown, verificatio
 ```tsx
 "use client";
 
-import { ResendButton } from "@kiln/ui/porcelain";
+import { ResendButton } from "@kilnui/react/porcelain";
 
 // Stands in for a network call in these examples.
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

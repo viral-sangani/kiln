@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PreviewRail, type PreviewRailItem } from "@kiln/ui/porcelain";
+import { PreviewRail, type PreviewRailItem } from "@kilnui/react/porcelain";
 
 /* Preview rail: ticks beside a long exhibition catalogue. Point at or tab to a tick to preview its section; pick it
    to go there. */

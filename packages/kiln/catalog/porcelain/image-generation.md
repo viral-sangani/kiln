@@ -5,7 +5,7 @@ Porcelain theme · AI chat · component · ported from beUI (MIT)
 A placeholder for an image a model is making, with a moving dot field, a status line and the prompt.
 
 ```tsx
-import { ImageGeneration } from "@kiln/ui/porcelain";
+import { ImageGeneration } from "@kilnui/react/porcelain";
 ```
 
 Search words: ai image, generating, text to image, loading image, diffusion, placeholder.
@@ -15,7 +15,7 @@ Search words: ai image, generating, text to image, loading image, diffusion, pla
 ```tsx
 "use client";
 
-import { Button, ImageGeneration, type ImageGenerationStatus } from "@kiln/ui/porcelain";
+import { Button, ImageGeneration, type ImageGenerationStatus } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */

@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from beUI (MIT)
 Commits when its handle is dragged to the end, a deliberate gesture for touch screens, like paying.
 
 ```tsx
-import { SlideToConfirm } from "@kiln/ui/glass";
+import { SlideToConfirm } from "@kilnui/react/glass";
 ```
 
 Search words: slide to unlock, swipe button, swipe to confirm, drag to pay, slider button, gesture confirm.
@@ -13,10 +13,10 @@ Search words: slide to unlock, swipe button, swipe to confirm, drag to pay, slid
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { SlideToConfirm } from "@kiln/ui/glass";
+import { SlideToConfirm } from "@kilnui/react/glass";
 import { useState } from "react";
 
 const BASKET = [

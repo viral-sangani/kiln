@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from beUI (MIT)
 An on/off button whose glyph moves between its states, ready-made for save, pin, lock and mute, or with your own pair of icons.
 
 ```tsx
-import { IconToggle } from "@kiln/ui/porcelain";
+import { IconToggle } from "@kilnui/react/porcelain";
 ```
 
 Search words: bookmark button, save button, pin button, lock toggle, mute toggle, toggle button, favourite, pressed state.
@@ -16,7 +16,7 @@ Search words: bookmark button, save button, pin button, lock toggle, mute toggle
 "use client";
 
 import { useState } from "react";
-import { IconToggle } from "@kiln/ui/porcelain";
+import { IconToggle } from "@kilnui/react/porcelain";
 import { Circle, CircleCheck } from "lucide-react";
 
 const SHOPPING = [

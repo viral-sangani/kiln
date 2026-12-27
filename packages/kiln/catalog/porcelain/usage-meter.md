@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 Shows how much of a fixed allowance, such as storage, seats or bench space, each category takes, what is left and how far over the limit it has gone.
 
 ```tsx
-import { UsageMeter } from "@kiln/ui/porcelain";
+import { UsageMeter } from "@kilnui/react/porcelain";
 ```
 
 Search words: quota, storage bar, plan usage, stacked progress, capacity, limit, billing usage.
@@ -15,7 +15,7 @@ Search words: quota, storage bar, plan usage, stacked progress, capacity, limit,
 ```tsx
 "use client";
 
-import { SegmentedControl, UsageMeter, type UsageMeterSegment } from "@kiln/ui/porcelain";
+import { SegmentedControl, UsageMeter, type UsageMeterSegment } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Usage meter: bench space in the propagation house as spring fills it. */

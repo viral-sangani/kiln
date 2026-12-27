@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from beUI (MIT)
 A filter chip that grows to show its label while on, like Vegetarian, and a chip that reveals remove.
 
 ```tsx
-import { ExpandableControl, ExpandableControlChip } from "@kiln/ui/porcelain";
+import { ExpandableControl, ExpandableControlChip } from "@kilnui/react/porcelain";
 ```
 
 Search words: expanding button, removable chip, tag chip, icon toggle, reveal label, dismissible tag.
@@ -15,7 +15,7 @@ Search words: expanding button, removable chip, tag chip, icon toggle, reveal la
 ```tsx
 "use client";
 
-import { Button, ExpandableControl, ExpandableControlChip } from "@kiln/ui/porcelain";
+import { Button, ExpandableControl, ExpandableControlChip } from "@kilnui/react/porcelain";
 import { Clock, Leaf, Wheat, X } from "lucide-react";
 import { useState } from "react";
 

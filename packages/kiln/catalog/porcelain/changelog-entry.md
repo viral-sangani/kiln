@@ -5,7 +5,7 @@ Porcelain theme · Marketing · component · based on UI Stacks (MIT)
 One release with its version, date, tagged changes and longer notes behind Read more.
 
 ```tsx
-import { ChangelogEntry } from "@kiln/ui/porcelain";
+import { ChangelogEntry } from "@kilnui/react/porcelain";
 ```
 
 Search words: changelog, release notes, what's new, version history, updates.
@@ -13,7 +13,7 @@ Search words: changelog, release notes, what's new, version history, updates.
 ## Example
 
 ```tsx
-import { ChangelogEntry } from "@kiln/ui/porcelain";
+import { ChangelogEntry } from "@kilnui/react/porcelain";
 
 export default function ChangelogEntryExample() {
   return (

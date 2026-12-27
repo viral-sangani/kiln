@@ -1,6 +1,6 @@
 "use client";
 
-import { TreeView, type TreeNode } from "@kiln/ui/porcelain";
+import { TreeView, type TreeNode } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Tree view: the changed files of a branch, with status badges; the row you pick shows below. */

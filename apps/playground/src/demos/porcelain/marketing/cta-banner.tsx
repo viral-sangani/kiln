@@ -1,6 +1,6 @@
 "use client";
 
-import { CtaBanner, SegmentedControl } from "@kiln/ui/porcelain";
+import { CtaBanner, SegmentedControl } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const CTA_ALIGNS = [

@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from Arc (MIT)
 Changes a short label into the next in place, keeping the letters they share; use it for buttons and statuses that change as work goes on.
 
 ```tsx
-import { TextMorph } from "@kiln/ui/porcelain";
+import { TextMorph } from "@kilnui/react/porcelain";
 ```
 
 Search words: morphing text, animated label, text transition, status text, magic move, letter animation.
@@ -15,7 +15,7 @@ Search words: morphing text, animated label, text transition, status text, magic
 ```tsx
 "use client";
 
-import { Button, TextMorph } from "@kiln/ui/porcelain";
+import { Button, TextMorph } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 /* Text morph: the dome control's label and status morph from one word to the next as the roof opens. */

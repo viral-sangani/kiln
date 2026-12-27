@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A landing section with a command palette in the page that searches AI agents and tasks, runs one with Enter and reports the hand-off.
 
 ```tsx
-import { CommandHero } from "@kiln/ui/glass/blocks";
+import { CommandHero } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: command menu, cmdk, spotlight search, AI agents, inline command palette, launcher, hero section, landing page.
@@ -13,12 +13,12 @@ Search words: command menu, cmdk, spotlight search, AI agents, inline command pa
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 import {
   CommandHero,
   type CommandHeroGroup,
   type CommandHeroItem,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 import { ChartNoAxesColumn, FileText, Inbox, LifeBuoy, MessagesSquare, Scale } from "lucide-react";
 
 const WC_GROUPS: CommandHeroGroup[] = [

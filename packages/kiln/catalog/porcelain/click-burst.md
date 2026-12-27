@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from beUI (MIT)
 Pops a small burst of sparks from a control as it is clicked; use it for small wins like ticking off a task or liking a post.
 
 ```tsx
-import { ClickBurst } from "@kiln/ui/porcelain";
+import { ClickBurst } from "@kilnui/react/porcelain";
 ```
 
 Search words: sparkle, particle burst, celebration, delight, pop effect, click effect, confetti pop.
@@ -15,7 +15,7 @@ Search words: sparkle, particle burst, celebration, delight, pop effect, click e
 ```tsx
 "use client";
 
-import { Checkbox, ClickBurst } from "@kiln/ui/porcelain";
+import { Checkbox, ClickBurst } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Click burst: tonight's observing list, where ticking off an object you have seen gives a small burst. */

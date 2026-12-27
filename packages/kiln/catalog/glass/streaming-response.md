@@ -5,7 +5,7 @@ Liquid Glass theme · AI chat · component · ported from beUI (MIT)
 An AI reply that streams in behind a caret, reading paragraphs, lists and inline code safely while they are half written.
 
 ```tsx
-import { StreamingResponse } from "@kiln/ui/glass";
+import { StreamingResponse } from "@kilnui/react/glass";
 ```
 
 Search words: streaming text, typewriter, LLM output, markdown response, assistant answer, token stream, caret, stop generating.
@@ -13,10 +13,10 @@ Search words: streaming text, typewriter, LLM output, markdown response, assista
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, StreamingResponse, type StreamingResponseStatus } from "@kiln/ui/glass";
+import { Button, StreamingResponse, type StreamingResponseStatus } from "@kilnui/react/glass";
 import { Play, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 

@@ -1,4 +1,4 @@
-import { Kbd } from "@kiln/ui/porcelain";
+import { Kbd } from "@kilnui/react/porcelain";
 import { Search } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import type { ThemeDemos } from "../demos";

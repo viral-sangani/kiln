@@ -5,7 +5,7 @@ Liquid Glass theme · Overlays · component · original Kiln work
 A confirmation that interrupts before a destructive or important action, with a spinner while it runs.
 
 ```tsx
-import { AlertDialog } from "@kiln/ui/glass";
+import { AlertDialog } from "@kilnui/react/glass";
 ```
 
 Search words: confirm dialog, are you sure, destructive confirmation, delete confirmation, alertdialog, confirm modal.
@@ -13,10 +13,10 @@ Search words: confirm dialog, are you sure, destructive confirmation, delete con
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { AlertDialog, Badge, Button } from "@kiln/ui/glass";
+import { AlertDialog, Badge, Button } from "@kilnui/react/glass";
 import { useState } from "react";
 import { LogOut, Monitor, Smartphone } from "lucide-react";
 

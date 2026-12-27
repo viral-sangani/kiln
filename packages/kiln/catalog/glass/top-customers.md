@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · original Kiln work
 Customers, repeat rate and average order over the top customers ranked by spend.
 
 ```tsx
-import { TopCustomers } from "@kiln/ui/glass/blocks";
+import { TopCustomers } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: customers, top customers, repeat rate, average order value, ecommerce analytics, ranking.
@@ -13,8 +13,8 @@ Search words: customers, top customers, repeat rate, average order value, ecomme
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { TopCustomers } from "@kiln/ui/glass/blocks";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { TopCustomers } from "@kilnui/react/glass/blocks";
 
 export default function TopCustomersExample() {
   return (

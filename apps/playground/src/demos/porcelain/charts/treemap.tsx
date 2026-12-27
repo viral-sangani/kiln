@@ -1,6 +1,6 @@
 "use client";
 
-import { Treemap, type TreemapItem } from "@kiln/ui/porcelain";
+import { Treemap, type TreemapItem } from "@kilnui/react/porcelain";
 
 // Treemap: where does the Severn's water come from? Average flow from each tributary, grouped by where it rises, in
 // cubic metres a second. The Welsh hills give the most, though they cover the least ground.

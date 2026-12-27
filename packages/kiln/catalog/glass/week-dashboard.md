@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A personal work page with sprint hours, delivery against a goal, the latest activity and tabs for issues on you, opened by you and watched.
 
 ```tsx
-import { WeekDashboard } from "@kiln/ui/glass/blocks";
+import { WeekDashboard } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: my work, personal dashboard, issues assigned to me, my issues, sprint hours, activity feed, home dashboard, linear my issues.
@@ -13,18 +13,18 @@ Search words: my work, personal dashboard, issues assigned to me, my issues, spr
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { Avatar, Badge, Button } from "@kiln/ui/glass";
+import { Avatar, Badge, Button } from "@kilnui/react/glass";
 import {
   WeekDashboard,
   type WeekDashboardActivity,
   type WeekDashboardCycle,
   type WeekDashboardDeliveryGroup,
   type WeekDashboardIssue,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 import { MessageCircle } from "lucide-react";
 
 // The sample is one Wednesday afternoon in March. Leave `now` out in an app: the block then follows the clock.

@@ -5,7 +5,7 @@ Porcelain theme · Marketing · component · based on UI Stacks (MIT)
 An email signup that posts like a real form, checks the address, shows server errors and settles into Check your inbox, optionally under a stack of past issues.
 
 ```tsx
-import { NewsletterSignup } from "@kiln/ui/porcelain";
+import { NewsletterSignup } from "@kilnui/react/porcelain";
 ```
 
 Search words: newsletter, email capture, subscribe, mailing list, signup form, issue stack, past issues, server action.
@@ -15,7 +15,7 @@ Search words: newsletter, email capture, subscribe, mailing list, signup form, i
 ```tsx
 "use client";
 
-import { NewsletterSignup } from "@kiln/ui/porcelain";
+import { NewsletterSignup } from "@kilnui/react/porcelain";
 import { CalendarDays, Croissant, Flame, Leaf, Sprout, Sun, Wheat } from "lucide-react";
 
 /** Stands in for your server: waits a moment as a real request would. Nothing is sent anywhere. */

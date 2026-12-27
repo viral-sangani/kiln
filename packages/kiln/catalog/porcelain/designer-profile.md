@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A creative’s public profile: cover and avatar with follow, hire and message, an about card that expands, details with skills that filter the case studies, and a case-study carousel.
 
 ```tsx
-import { DesignerProfile } from "@kiln/ui/porcelain/blocks";
+import { DesignerProfile } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: portfolio, profile page, freelancer profile, creator page, case studies, hire me, user profile, dribbble profile, contra profile.
@@ -20,7 +20,7 @@ import {
   type DesignerProfileCaseStudy,
   type DesignerProfileMessage,
   type DesignerProfilePerson,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { useRef, useState } from "react";
 
 const ROSA: DesignerProfilePerson = {

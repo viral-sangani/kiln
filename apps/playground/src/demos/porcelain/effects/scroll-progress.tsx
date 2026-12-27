@@ -1,6 +1,6 @@
 "use client";
 
-import { ScrollProgress } from "@kiln/ui/porcelain";
+import { ScrollProgress } from "@kilnui/react/porcelain";
 import { useRef } from "react";
 
 /* Scroll progress: how far a visitor is through an observing guide, as a bar along the top and a ring in its header. */

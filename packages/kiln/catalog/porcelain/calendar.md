@@ -5,7 +5,7 @@ Porcelain theme · Date and time · component · ported from Arc (MIT)
 A month grid for picking one day, several days or a range, with unavailable days, locales and full keyboard support.
 
 ```tsx
-import { Calendar } from "@kiln/ui/porcelain";
+import { Calendar } from "@kilnui/react/porcelain";
 ```
 
 Search words: calendar, month view, date grid, day picker, react-day-picker, booking calendar, range calendar, availability.
@@ -15,7 +15,7 @@ Search words: calendar, month view, date grid, day picker, react-day-picker, boo
 ```tsx
 "use client";
 
-import { Calendar } from "@kiln/ui/porcelain";
+import { Calendar } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Calendar: a night at a mountain hut, open from mid-June to mid-September; struck-out nights are already full. */

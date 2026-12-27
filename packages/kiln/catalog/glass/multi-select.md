@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from Arc (MIT)
 A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.
 
 ```tsx
-import { MultiSelect } from "@kiln/ui/glass";
+import { MultiSelect } from "@kilnui/react/glass";
 ```
 
 Search words: multi select, multiselect, tags select, chips select, checkbox list, multiple choice dropdown, token picker, assignee picker, people picker, user picker, pick multiple people.
@@ -13,11 +13,11 @@ Search words: multi select, multiselect, tags select, chips select, checkbox lis
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { MultiSelect, type MultiSelectGroup } from "@kiln/ui/glass";
+import { MultiSelect, type MultiSelectGroup } from "@kilnui/react/glass";
 
 /* Multi-select: which teams can comment on a document, capped at four. */
 const SHARE_TEAMS: MultiSelectGroup[] = [

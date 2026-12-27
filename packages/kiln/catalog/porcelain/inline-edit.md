@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
 Text that becomes an input when clicked and saves on Enter or blur, with Saving and Saved feedback.
 
 ```tsx
-import { InlineEdit } from "@kiln/ui/porcelain";
+import { InlineEdit } from "@kilnui/react/porcelain";
 ```
 
 Search words: editable text, click to edit, rename, in-place editing, contenteditable.
@@ -15,7 +15,7 @@ Search words: editable text, click to edit, rename, in-place editing, contentedi
 ```tsx
 "use client";
 
-import { InlineEdit } from "@kiln/ui/porcelain";
+import { InlineEdit } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i;

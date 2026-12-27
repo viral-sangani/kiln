@@ -1,6 +1,6 @@
 "use client";
 
-import { Checkbox, ClickBurst } from "@kiln/ui/porcelain";
+import { Checkbox, ClickBurst } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Click burst: tonight's observing list, where ticking off an object you have seen gives a small burst. */

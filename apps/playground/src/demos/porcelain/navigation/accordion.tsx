@@ -7,7 +7,7 @@ import {
   type AccordionItem,
   type AccordionVariant,
   type SegmentedControlOption,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Accordion: a billing FAQ where several answers can stay open, with expand and collapse all, as one contained card

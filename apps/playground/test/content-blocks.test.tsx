@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { NewsletterSignup, StatsBand, type BandStat, type NewsletterSignupPublication } from "@kiln/ui/porcelain";
+import { NewsletterSignup, StatsBand, type BandStat, type NewsletterSignupPublication } from "@kilnui/react/porcelain";
 import {
   BlogGrid,
   ChangelogFeed,
@@ -19,7 +19,7 @@ import {
   type FaqSectionItem,
   type PlanComparisonFeature,
   type PlanComparisonPlan,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { violations } from "./axe";
 
 function mount(ui: ReactNode) {

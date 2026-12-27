@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from Arc (MIT)
 Numbered steps joined by a line that fills as you go, for a checkout or setup flow, with finished steps you can go back to.
 
 ```tsx
-import { Stepper } from "@kiln/ui/glass";
+import { Stepper } from "@kilnui/react/glass";
 ```
 
 Search words: steps, progress steps, wizard, multi-step form, checkout progress, step indicator, breadcrumb steps.
@@ -13,10 +13,10 @@ Search words: steps, progress steps, wizard, multi-step form, checkout progress,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, Stepper, type StepperStep } from "@kiln/ui/glass";
+import { Button, Stepper, type StepperStep } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Stepper: a four-step checkout, with Back and Next; finished steps can be revisited. */

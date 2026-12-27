@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A creative’s public profile: cover and avatar with follow, hire and message, an about card that expands, details with skills that filter the case studies, and a case-study carousel.
 
 ```tsx
-import { DesignerProfile } from "@kiln/ui/glass/blocks";
+import { DesignerProfile } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: portfolio, profile page, freelancer profile, creator page, case studies, hire me, user profile, dribbble profile, contra profile.
@@ -13,7 +13,7 @@ Search words: portfolio, profile page, freelancer profile, creator page, case st
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import {
@@ -21,7 +21,7 @@ import {
   type DesignerProfileCaseStudy,
   type DesignerProfileMessage,
   type DesignerProfilePerson,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 import { useRef, useState } from "react";
 
 const ROSA: DesignerProfilePerson = {

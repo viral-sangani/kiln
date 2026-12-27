@@ -1,4 +1,4 @@
-import { Button, CodeBlock, IconButton, SegmentedControl, Skeleton } from "@kiln/ui/porcelain";
+import { Button, CodeBlock, IconButton, SegmentedControl, Skeleton } from "@kilnui/react/porcelain";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Code, Eye, Maximize2, Minimize2, Monitor, RotateCcw, Smartphone, Tablet } from "lucide-react";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Demo, ThemeDemos } from "../demos";

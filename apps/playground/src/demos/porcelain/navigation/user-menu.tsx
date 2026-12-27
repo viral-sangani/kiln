@@ -1,6 +1,6 @@
 "use client";
 
-import { UserMenu, type UserMenuItem } from "@kiln/ui/porcelain";
+import { UserMenu, type UserMenuItem } from "@kilnui/react/porcelain";
 import { Keyboard, Settings, UserRound } from "lucide-react";
 import { useState } from "react";
 

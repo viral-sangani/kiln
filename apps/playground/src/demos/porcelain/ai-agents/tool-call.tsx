@@ -1,6 +1,6 @@
 "use client";
 
-import { ToolCall, type ToolCallStatus } from "@kiln/ui/porcelain";
+import { ToolCall, type ToolCallStatus } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 /* Three calls from a coding agent fixing the holds queue in a library catalogue. The test run fails first; run it again

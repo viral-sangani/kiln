@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { ArcPicker, ColorSwatches, RulerSlider, Slider, StepSlider, WheelPicker } from "@kiln/ui/porcelain";
+import { ArcPicker, ColorSwatches, RulerSlider, Slider, StepSlider, WheelPicker } from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (children: ReactNode) => <MotionConfig reducedMotion="always">{children}</MotionConfig>;

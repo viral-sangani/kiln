@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from beUI (MIT)
 A 3D aircraft cabin for choosing a seat for each passenger on a booking, with prices, taken seats and a total.
 
 ```tsx
-import { SeatMap } from "@kiln/ui/porcelain";
+import { SeatMap } from "@kilnui/react/porcelain";
 ```
 
 Search words: seat picker, seat selection, flight seats, cabin map, seating chart, venue seats, booking seats.
@@ -20,7 +20,7 @@ import {
   type SeatMapLayout,
   type SeatMapPassenger,
   type SeatMapSelection,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Seat map: two travellers choosing seats on a short flight; one already has a seat. */

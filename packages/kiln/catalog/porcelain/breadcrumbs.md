@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from UI Stacks (MIT)
 The trail from the root to the current page, folding its middle into a menu when it runs long.
 
 ```tsx
-import { Breadcrumbs } from "@kiln/ui/porcelain";
+import { Breadcrumbs } from "@kilnui/react/porcelain";
 ```
 
 Search words: breadcrumbs, path, location trail, hierarchy navigation, back navigation.
@@ -15,7 +15,7 @@ Search words: breadcrumbs, path, location trail, hierarchy navigation, back navi
 ```tsx
 "use client";
 
-import { Breadcrumbs, Button, type BreadcrumbItem } from "@kiln/ui/porcelain";
+import { Breadcrumbs, Button, type BreadcrumbItem } from "@kilnui/react/porcelain";
 import { Folder, HardDrive } from "lucide-react";
 import { useState } from "react";
 

@@ -5,7 +5,7 @@ Porcelain theme · AI chat · component · ported from beUI (MIT)
 The ticks under a chat message that go from sending to sent, delivered and read, with an optional word.
 
 ```tsx
-import { MessageStatus } from "@kiln/ui/porcelain";
+import { MessageStatus } from "@kilnui/react/porcelain";
 ```
 
 Search words: read receipt, delivery status, double tick, seen, message ticks, whatsapp ticks, chat.
@@ -15,7 +15,7 @@ Search words: read receipt, delivery status, double tick, seen, message ticks, w
 ```tsx
 "use client";
 
-import { Button, MessageStatus, type MessageStatusValue } from "@kiln/ui/porcelain";
+import { Button, MessageStatus, type MessageStatusValue } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 // ─── Message status ─────────────────────────────────────────────────────────────────────────────

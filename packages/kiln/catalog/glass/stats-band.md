@@ -5,7 +5,7 @@ Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
 Big numbers that count up once in view, as a wide band beside a heading or a compact strip, each with an optional change line and small chart.
 
 ```tsx
-import { StatsBand } from "@kiln/ui/glass";
+import { StatsBand } from "@kilnui/react/glass";
 ```
 
 Search words: stats section, numbers band, metric strip, metrics row, KPI row, count up, delta, landing page, about section, sparkline, uptime bars, world map.
@@ -13,10 +13,10 @@ Search words: stats section, numbers band, metric strip, metrics row, KPI row, c
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { StatsBand } from "@kiln/ui/glass";
+import { StatsBand } from "@kilnui/react/glass";
 
 // ─── Stats band ─────────────────────────────────────────────────────────────────────────────────
 /** Where the starter kits went, as [longitude, latitude]. */

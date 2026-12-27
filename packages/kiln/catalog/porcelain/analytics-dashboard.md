@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · original Kiln work
 A reporting page from your daily numbers: a folding sidebar, a range control, metrics that pick what the chart draws against the period before, and a table of your rows with filters and search.
 
 ```tsx
-import { AnalyticsDashboard } from "@kiln/ui/porcelain/blocks";
+import { AnalyticsDashboard } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: admin dashboard, SaaS dashboard, KPI cards, metrics overview, compare periods, reporting page, sidebar layout, newsletter stats, data table.
@@ -15,14 +15,14 @@ Search words: admin dashboard, SaaS dashboard, KPI cards, metrics overview, comp
 ```tsx
 "use client";
 
-import { Badge, Button, toast, type DataTableColumn } from "@kiln/ui/porcelain";
+import { Badge, Button, toast, type DataTableColumn } from "@kilnui/react/porcelain";
 import {
   AnalyticsDashboard,
   type AnalyticsDashboardFilter,
   type AnalyticsDashboardMetric,
   type AnalyticsDashboardNavItem,
   type AnalyticsDashboardNavSection,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { CircleHelp, Globe, LayoutDashboard, Mail, PenLine, Settings, Share2, TrendingUp, Users, Wallet } from "lucide-react";
 import { useState } from "react";
 

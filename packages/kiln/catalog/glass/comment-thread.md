@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from Arc (MIT)
 A threaded discussion with nested replies, reactions, mentions, edit and delete, that folds away when resolved.
 
 ```tsx
-import { CommentThread } from "@kiln/ui/glass";
+import { CommentThread } from "@kilnui/react/glass";
 ```
 
 Search words: comments, discussion, replies, review thread, figma comments, mentions, conversation, social.
@@ -13,10 +13,10 @@ Search words: comments, discussion, replies, review thread, figma comments, ment
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { CommentThread, type CommentThreadAuthor, type CommentThreadComment } from "@kiln/ui/glass";
+import { CommentThread, type CommentThreadAuthor, type CommentThreadComment } from "@kilnui/react/glass";
 import { useState } from "react";
 
 // ─── Comment thread: notes on a plant label before it goes to print ────────────────────────────

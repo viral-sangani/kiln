@@ -5,7 +5,7 @@ Liquid Glass theme · AI agents · component · ported from beUI (MIT)
 One call an AI agent makes to a tool, with its status and timing, and its arguments and result folded underneath.
 
 ```tsx
-import { ToolCall } from "@kiln/ui/glass";
+import { ToolCall } from "@kilnui/react/glass";
 ```
 
 Search words: function call, tool result, tool use, MCP call, terminal output, agent step, collapsible log.
@@ -13,10 +13,10 @@ Search words: function call, tool result, tool use, MCP call, terminal output, a
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ToolCall, type ToolCallStatus } from "@kiln/ui/glass";
+import { ToolCall, type ToolCallStatus } from "@kilnui/react/glass";
 import { useEffect, useState } from "react";
 
 /* Three calls from a coding agent fixing the holds queue in a library catalogue. The test run fails first; run it again

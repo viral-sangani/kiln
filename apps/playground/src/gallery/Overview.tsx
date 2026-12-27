@@ -1,4 +1,4 @@
-import { Button, Card, CopyButton, SegmentedControl, Switch } from "@kiln/ui/porcelain";
+import { Button, Card, CopyButton, SegmentedControl, Switch } from "@kilnui/react/porcelain";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { Suspense } from "react";
 import { CATEGORIES, THEMES, type Demo, type ThemeDemos } from "../demos";

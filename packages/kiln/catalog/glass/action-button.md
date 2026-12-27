@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from Arc (MIT)
 Runs one async task, like Save or Publish, and reports it in place: working, then done or failed, then back to rest.
 
 ```tsx
-import { ActionButton } from "@kiln/ui/glass";
+import { ActionButton } from "@kilnui/react/glass";
 ```
 
 Search words: async button, stateful button, submit button, save button, loading state, success state, status button, mutation button.
@@ -13,10 +13,10 @@ Search words: async button, stateful button, submit button, save button, loading
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ActionButton } from "@kiln/ui/glass";
+import { ActionButton } from "@kilnui/react/glass";
 import { BookmarkPlus, Link2 } from "lucide-react";
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

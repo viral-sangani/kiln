@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from Arc (MIT)
 A reading on a half or three-quarter arc, with status bands, a target tick and a label.
 
 ```tsx
-import { Gauge } from "@kiln/ui/glass";
+import { Gauge } from "@kilnui/react/glass";
 ```
 
 Search words: meter, dial, speedometer, radial gauge, progress arc, KPI gauge, threshold.
@@ -13,10 +13,10 @@ Search words: meter, dial, speedometer, radial gauge, progress arc, KPI gauge, t
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Gauge } from "@kiln/ui/glass";
+import { Gauge } from "@kilnui/react/glass";
 
 // Gauge: is the Wye about to flood? The river reading beside the bands the flood service uses, and the reservoir upstream.
 export default function FloodWatch() {

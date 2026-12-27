@@ -1,4 +1,4 @@
-import { ExpandableCard } from "@kiln/ui/porcelain";
+import { ExpandableCard } from "@kilnui/react/porcelain";
 import { HardDrive } from "lucide-react";
 
 /* Expandable card: a storage summary that opens into its breakdown. */

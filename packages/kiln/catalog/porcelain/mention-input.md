@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from Arc (MIT)
 A comment box where @ suggests people and # suggests channels, turning picks into tokens with a structured value.
 
 ```tsx
-import { MentionInput, mentionInputSerialize } from "@kiln/ui/porcelain";
+import { MentionInput, mentionInputSerialize } from "@kilnui/react/porcelain";
 ```
 
 Search words: @mention, tag people, autocomplete textarea, comment composer, hashtag, user picker.
@@ -15,7 +15,7 @@ Search words: @mention, tag people, autocomplete textarea, comment composer, has
 ```tsx
 "use client";
 
-import { IconButton, MentionInput, mentionInputSerialize, type MentionInputActions, type MentionInputChannel, type MentionInputPerson, type MentionInputValue } from "@kiln/ui/porcelain";
+import { IconButton, MentionInput, mentionInputSerialize, type MentionInputActions, type MentionInputChannel, type MentionInputPerson, type MentionInputValue } from "@kilnui/react/porcelain";
 import { useRef, useState } from "react";
 import { AtSign } from "lucide-react";
 

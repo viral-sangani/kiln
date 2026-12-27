@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from beUI (MIT)
 A payment card in a sleeve that lifts out when pressed, with an eye button to show the full number and code.
 
 ```tsx
-import { CardFolder } from "@kiln/ui/porcelain";
+import { CardFolder } from "@kilnui/react/porcelain";
 ```
 
 Search words: credit card, wallet, payment card, card details, reveal, debit card.
@@ -13,7 +13,7 @@ Search words: credit card, wallet, payment card, card details, reveal, debit car
 ## Example
 
 ```tsx
-import { CardFolder, IconButton } from "@kiln/ui/porcelain";
+import { CardFolder, IconButton } from "@kilnui/react/porcelain";
 import { EllipsisVertical } from "lucide-react";
 
 /* Card folder: a payment card in its sleeve. Press it to lift the card out; the eye shows the number. */

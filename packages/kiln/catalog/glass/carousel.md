@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from Arc (MIT)
 A slideshow you can swipe, flick or step through, as a row of slides or a turning 3D cylinder, with dots and optional autoplay.
 
 ```tsx
-import { Carousel } from "@kiln/ui/glass";
+import { Carousel } from "@kilnui/react/glass";
 ```
 
 Search words: slider, slideshow, gallery, cover flow, cylinder, embla, swiper, image carousel.
@@ -13,10 +13,10 @@ Search words: slider, slideshow, gallery, cover flow, cylinder, embla, swiper, i
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Carousel, SegmentedControl, type CarouselLayout } from "@kiln/ui/glass";
+import { Carousel, SegmentedControl, type CarouselLayout } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */

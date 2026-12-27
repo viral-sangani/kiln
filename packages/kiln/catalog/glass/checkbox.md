@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from UI Stacks (MIT)
 On or off choices, with a dash on a parent box when only some of its items are on.
 
 ```tsx
-import { Checkbox } from "@kiln/ui/glass";
+import { Checkbox } from "@kilnui/react/glass";
 ```
 
 Search words: checkbox, tick box, indeterminate, select all, multi-select, options list.
@@ -13,10 +13,10 @@ Search words: checkbox, tick box, indeterminate, select all, multi-select, optio
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Checkbox, type CheckedState } from "@kiln/ui/glass";
+import { Checkbox, type CheckedState } from "@kilnui/react/glass";
 import { useId, useState } from "react";
 
 /* Checkbox: extras on a walking holiday booking; the parent box goes mixed when only some of them are on. */

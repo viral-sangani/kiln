@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from Arc (MIT)
 Stacked areas flowing around a centre line, showing how the mix of several parts changes over time.
 
 ```tsx
-import { Streamgraph } from "@kiln/ui/glass";
+import { Streamgraph } from "@kilnui/react/glass";
 ```
 
 Search words: stream graph, stacked area chart, theme river, flow chart over time, composition over time, wiggle.
@@ -13,10 +13,10 @@ Search words: stream graph, stacked area chart, theme river, flow chart over tim
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Streamgraph } from "@kiln/ui/glass";
+import { Streamgraph } from "@kilnui/react/glass";
 
 // Streamgraph: weekly journeys on Cornwall's railways, April to October 2026. The branch lines to the beaches swell
 // through the school holidays, while the main line barely moves.

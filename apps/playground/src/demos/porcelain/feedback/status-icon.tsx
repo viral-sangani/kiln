@@ -7,7 +7,7 @@ import {
   WORKFLOW_STATUSES,
   type StatusIconSyncStatus,
   type WorkflowStatus,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { useEffect, useId, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

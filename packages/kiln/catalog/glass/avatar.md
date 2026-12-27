@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
 A person's photo or initial, or a workspace logo, with a presence dot, and AvatarGroup for overlapping faces with name tags and a count for the rest.
 
 ```tsx
-import { Avatar, AvatarGroup } from "@kiln/ui/glass";
+import { Avatar, AvatarGroup } from "@kilnui/react/glass";
 ```
 
 Search words: avatar, profile picture, user image, initials, presence, online status, avatar group, avatar stack, facepile, collaborators, members.
@@ -13,10 +13,10 @@ Search words: avatar, profile picture, user image, initials, presence, online st
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Avatar, AvatarGroup, Button, type AvatarGroupPerson, type AvatarStatus } from "@kiln/ui/glass";
+import { Avatar, AvatarGroup, Button, type AvatarGroupPerson, type AvatarStatus } from "@kilnui/react/glass";
 import { useState } from "react";
 
 const PRESENCE: { status: AvatarStatus; label: string }[] = [

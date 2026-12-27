@@ -1,6 +1,6 @@
 "use client";
 
-import { BrushChart } from "@kiln/ui/porcelain";
+import { BrushChart } from "@kilnui/react/porcelain";
 
 // Brush chart: the day's highest tide at Avonmouth, January 1 to December 10, 2026, predicted and as it came in.
 // Spring tides peak twice a month and highest around the equinoxes; a storm on October 24 pushed the sea 0.7 m above

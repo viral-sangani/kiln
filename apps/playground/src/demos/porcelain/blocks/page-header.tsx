@@ -1,7 +1,7 @@
 "use client";
 
-import { AvatarGroup, Badge } from "@kiln/ui/porcelain";
-import { PageHeader, type PageHeaderTab } from "@kiln/ui/porcelain/blocks";
+import { AvatarGroup, Badge } from "@kilnui/react/porcelain";
+import { PageHeader, type PageHeaderTab } from "@kilnui/react/porcelain/blocks";
 import { Archive, Bell, BellRing, CalendarDays, FileText, Link2, Megaphone, Plus } from "lucide-react";
 import { useState } from "react";
 

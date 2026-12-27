@@ -1,4 +1,4 @@
-import { ScrollArea } from "@kiln/ui/porcelain";
+import { ScrollArea } from "@kilnui/react/porcelain";
 
 /* Scroll area: a long activity feed in a short box, with soft edges and a thin overlay scrollbar. */
 const ACTIVITY = [

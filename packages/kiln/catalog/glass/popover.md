@@ -5,7 +5,7 @@ Liquid Glass theme · Overlays · component · ported from UI Stacks (MIT)
 A small panel anchored to a button, for a quick choice or a short form, that pops in from its arrow or is revealed from the corner nearest the button, and hands focus back when it closes.
 
 ```tsx
-import { Popover } from "@kiln/ui/glass";
+import { Popover } from "@kilnui/react/glass";
 ```
 
 Search words: popover, dropdown panel, floating panel, quick form, flyout, share menu, popup, morph popover.
@@ -13,10 +13,10 @@ Search words: popover, dropdown panel, floating panel, quick form, flyout, share
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, Input, Popover, Switch } from "@kiln/ui/glass";
+import { Button, Input, Popover, Switch } from "@kilnui/react/glass";
 import { Check, ChevronDown, Link2 } from "lucide-react";
 import { useState } from "react";
 

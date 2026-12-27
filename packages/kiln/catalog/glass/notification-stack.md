@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from beUI (MIT)
 Recent notifications stacked like cards that fan out into a list on hover or tap, with an optional View all link.
 
 ```tsx
-import { NotificationStack } from "@kiln/ui/glass";
+import { NotificationStack } from "@kilnui/react/glass";
 ```
 
 Search words: stacked notifications, notification cards, ios notifications, activity stack, alerts, inbox preview.
@@ -13,8 +13,8 @@ Search words: stacked notifications, notification cards, ios notifications, acti
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { NotificationStack, type NotificationStackItem } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { NotificationStack, type NotificationStackItem } from "@kilnui/react/glass";
 import { MessageSquare, PackageCheck, ShoppingBag, Wheat } from "lucide-react";
 
 // What the bakery's phone shows on a Friday afternoon.

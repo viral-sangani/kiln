@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from beUI (MIT)
 Tabs that join their panel in one liquid shape, and can be dragged to reorder or closed like browser tabs.
 
 ```tsx
-import { MorphingTabs } from "@kiln/ui/glass";
+import { MorphingTabs } from "@kilnui/react/glass";
 ```
 
 Search words: browser tabs, closable tabs, reorderable tabs, draggable tabs, liquid tabs, document tabs.
@@ -13,11 +13,11 @@ Search words: browser tabs, closable tabs, reorderable tabs, draggable tabs, liq
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { Button, MorphingTabs, type MorphingTabsItem } from "@kiln/ui/glass";
+import { Button, MorphingTabs, type MorphingTabsItem } from "@kilnui/react/glass";
 import { BookImage, FileText, Image, Mail } from "lucide-react";
 
 /* Morphing tabs: the records a cataloguer has open, as document tabs joined to their panel. Drag or Alt+arrow to

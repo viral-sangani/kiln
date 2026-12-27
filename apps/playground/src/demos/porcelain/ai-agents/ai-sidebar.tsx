@@ -1,6 +1,6 @@
 "use client";
 
-import { AiSidebar, type AiSidebarItem } from "@kiln/ui/porcelain";
+import { AiSidebar, type AiSidebarItem } from "@kilnui/react/porcelain";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 

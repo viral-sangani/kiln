@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, WaveReveal } from "@kiln/ui/porcelain";
+import { Button, WaveReveal } from "@kilnui/react/porcelain";
 import { Check, CreditCard } from "lucide-react";
 import { useState } from "react";
 

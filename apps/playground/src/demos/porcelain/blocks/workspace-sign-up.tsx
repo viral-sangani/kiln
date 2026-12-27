@@ -1,6 +1,6 @@
 "use client";
 
-import { WorkspaceSignUp, type WorkspaceSignUpPlan } from "@kiln/ui/porcelain/blocks";
+import { WorkspaceSignUp, type WorkspaceSignUpPlan } from "@kilnui/react/porcelain/blocks";
 import { Feather } from "lucide-react";
 
 const authPause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

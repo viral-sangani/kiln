@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
 Ranks people by score for a chosen period, shows who moved, and keeps your own row in sight.
 
 ```tsx
-import { Leaderboard } from "@kiln/ui/glass";
+import { Leaderboard } from "@kilnui/react/glass";
 ```
 
 Search words: ranking, top performers, scoreboard, standings, sales leaderboard, gamification.
@@ -13,10 +13,10 @@ Search words: ranking, top performers, scoreboard, standings, sales leaderboard,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Leaderboard, type LeaderboardPeriod } from "@kiln/ui/glass";
+import { Leaderboard, type LeaderboardPeriod } from "@kilnui/react/glass";
 import { useState } from "react";
 
 const count = new Intl.NumberFormat("en-US");

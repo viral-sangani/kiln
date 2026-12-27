@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
 A list people can put in their own order by dragging or with the keyboard, and remove rows from.
 
 ```tsx
-import { SortableList } from "@kiln/ui/glass";
+import { SortableList } from "@kilnui/react/glass";
 ```
 
 Search words: drag and drop, reorder, sortable, draggable list, priority list, dnd.
@@ -13,10 +13,10 @@ Search words: drag and drop, reorder, sortable, draggable list, priority list, d
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, SortableList, type SortableListItem } from "@kiln/ui/glass";
+import { Button, SortableList, type SortableListItem } from "@kilnui/react/glass";
 import { Flame, Flower2, Leaf, Scissors, Sprout } from "lucide-react";
 import { useState } from "react";
 

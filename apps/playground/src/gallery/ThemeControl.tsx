@@ -1,4 +1,4 @@
-import { SegmentedControl } from "@kiln/ui/porcelain";
+import { SegmentedControl } from "@kilnui/react/porcelain";
 import { THEMES, themeOf, type ThemeDemos } from "../demos";
 import { navigate } from "./navigate";
 import { hrefOf, type Route } from "./route";

@@ -81,7 +81,7 @@ describe("the registry", () => {
     expect((await screen.findByText(/UI Stacks stand-in/)).textContent).toBe("UI Stacks stand-in, light");
     expect(screen.getByText("UI Stacks’s original")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Show code" }));
-    await waitFor(() => expect(document.getElementById("example-code")!.textContent).toContain('from "@kiln/ui/porcelain"'));
+    await waitFor(() => expect(document.getElementById("example-code")!.textContent).toContain('from "@kilnui/react/porcelain"'));
     fireEvent.click(screen.getByRole("button", { name: `Back to ${THEMES[0]!.meta.name}` }));
     expect(screen.queryByText(/UI Stacks stand-in/)).toBeNull();
     history.replaceState(null, "", "/");

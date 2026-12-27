@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from beUI (MIT)
 A heart that says you like something: on or off, one per person, with an optional count.
 
 ```tsx
-import { LikeButton } from "@kiln/ui/glass";
+import { LikeButton } from "@kilnui/react/glass";
 ```
 
 Search words: heart button, favorite, favourite, reaction, like toggle, love button, social action.
@@ -13,10 +13,10 @@ Search words: heart button, favorite, favourite, reaction, like toggle, love but
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { LikeButton } from "@kiln/ui/glass";
+import { LikeButton } from "@kilnui/react/glass";
 import { useState } from "react";
 
 export default function LikeButtonDemo() {

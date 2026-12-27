@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from beUI (MIT)
 A follow toggle that confirms with a check, reads Following, and offers Unfollow on hover.
 
 ```tsx
-import { FollowButton } from "@kiln/ui/porcelain";
+import { FollowButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: subscribe button, follow toggle, connect, add friend, unfollow, social profile.
@@ -15,7 +15,7 @@ Search words: subscribe button, follow toggle, connect, add friend, unfollow, so
 ```tsx
 "use client";
 
-import { Avatar, FollowButton } from "@kiln/ui/porcelain";
+import { Avatar, FollowButton } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const PEOPLE = [

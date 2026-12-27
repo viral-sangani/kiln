@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from UI Stacks (MIT)
 Nested folders and files that open, close and select by pointer or keyboard, with status badges.
 
 ```tsx
-import { TreeView } from "@kiln/ui/glass";
+import { TreeView } from "@kilnui/react/glass";
 ```
 
 Search words: tree, file tree, folders, hierarchy, nested list, file explorer.
@@ -13,10 +13,10 @@ Search words: tree, file tree, folders, hierarchy, nested list, file explorer.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { TreeView, type TreeNode } from "@kiln/ui/glass";
+import { TreeView, type TreeNode } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Tree view: the changed files of a branch, with status badges; the row you pick shows below. */

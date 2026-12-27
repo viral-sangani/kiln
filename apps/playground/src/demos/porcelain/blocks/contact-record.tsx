@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge } from "@kiln/ui/porcelain";
+import { Badge } from "@kilnui/react/porcelain";
 import {
   ContactRecord,
   type ContactRecordActivity,
@@ -12,7 +12,7 @@ import {
   type ContactRecordFact,
   type ContactRecordLayout,
   type ContactRecordTask,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { Users } from "lucide-react";
 import { useRef, useState } from "react";
 

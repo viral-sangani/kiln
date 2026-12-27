@@ -1,6 +1,6 @@
 "use client";
 
-import { Pagination } from "@kiln/ui/porcelain";
+import { Pagination } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Pagination: search results in a photo archive, with the compact pager beside the heading and the full one under

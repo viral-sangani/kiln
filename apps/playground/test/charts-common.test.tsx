@@ -5,7 +5,7 @@ import { renderToString } from "react-dom/server";
 import { MotionConfig } from "motion/react";
 import { createRef, type ComponentType, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import * as kiln from "@kiln/ui/porcelain";
+import * as kiln from "@kilnui/react/porcelain";
 
 const days = Array.from({ length: 21 }, (_, i) => ({ date: `2026-11-${String(i + 1).padStart(2, "0")}`, count: (i * 7) % 5 }));
 const months = ["Jan", "Feb", "Mar", "Apr"];

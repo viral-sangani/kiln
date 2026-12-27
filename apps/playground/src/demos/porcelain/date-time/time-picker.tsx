@@ -1,6 +1,6 @@
 "use client";
 
-import { TimePicker } from "@kiln/ui/porcelain";
+import { TimePicker } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Time picker: a ferry from the timetable, and a start time typed straight in. */

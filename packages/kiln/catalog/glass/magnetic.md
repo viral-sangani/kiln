@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from beUI (MIT)
 Pulls a button a little toward the pointer and springs it back; use it on the one call to action of a landing page.
 
 ```tsx
-import { Magnetic } from "@kiln/ui/glass";
+import { Magnetic } from "@kilnui/react/glass";
 ```
 
 Search words: magnetic button, cursor follow, hover attraction, playful CTA, pointer pull.
@@ -13,10 +13,10 @@ Search words: magnetic button, cursor follow, hover attraction, playful CTA, poi
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, Magnetic } from "@kiln/ui/glass";
+import { Button, Magnetic } from "@kilnui/react/glass";
 import { ArrowRight } from "lucide-react";
 
 /* Magnetic: the one call to action of an observatory's home page leans toward the pointer. */

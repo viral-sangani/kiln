@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Arc (MIT)
 A frequently asked questions section as an accordion, a list split into topics, or a searchable list that highlights matches.
 
 ```tsx
-import { FaqSection } from "@kiln/ui/porcelain/blocks";
+import { FaqSection } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: FAQ, frequently asked questions, help center, questions and answers, accordion, support page, knowledge base.
@@ -15,8 +15,8 @@ Search words: FAQ, frequently asked questions, help center, questions and answer
 ```tsx
 "use client";
 
-import { SegmentedControl } from "@kiln/ui/porcelain";
-import { FaqSection, type FaqSectionItem, type FaqSectionVariant } from "@kiln/ui/porcelain/blocks";
+import { SegmentedControl } from "@kilnui/react/porcelain";
+import { FaqSection, type FaqSectionItem, type FaqSectionVariant } from "@kilnui/react/porcelain/blocks";
 import { useState } from "react";
 
 const FAQ_ITEMS: FaqSectionItem[] = [

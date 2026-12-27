@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from beUI (MIT)
 A scroll area that reloads its content when pulled down from the top, with a Refresh button for keyboards.
 
 ```tsx
-import { PullToRefresh } from "@kiln/ui/porcelain";
+import { PullToRefresh } from "@kilnui/react/porcelain";
 ```
 
 Search words: pull down refresh, reload feed, refresh control, overscroll, mobile refresh, spinner.
@@ -16,7 +16,7 @@ Search words: pull down refresh, reload feed, refresh control, overscroll, mobil
 "use client";
 
 import { useState } from "react";
-import { Avatar, PullToRefresh } from "@kiln/ui/porcelain";
+import { Avatar, PullToRefresh } from "@kilnui/react/porcelain";
 
 /* Pull to refresh: the bakery's order feed on a phone. Pull down from the top, or use the Refresh button. */
 const FEED = [

@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A landing section with a command palette in the page that searches AI agents and tasks, runs one with Enter and reports the hand-off.
 
 ```tsx
-import { CommandHero } from "@kiln/ui/porcelain/blocks";
+import { CommandHero } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: command menu, cmdk, spotlight search, AI agents, inline command palette, launcher, hero section, landing page.
@@ -17,7 +17,7 @@ import {
   CommandHero,
   type CommandHeroGroup,
   type CommandHeroItem,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { ChartNoAxesColumn, FileText, Inbox, LifeBuoy, MessagesSquare, Scale } from "lucide-react";
 
 const WC_GROUPS: CommandHeroGroup[] = [

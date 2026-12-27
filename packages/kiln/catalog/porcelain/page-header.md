@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Arc (MIT)
 The top of an app page with breadcrumbs, title, status, actions and tabs that condenses as the body scrolls.
 
 ```tsx
-import { PageHeader } from "@kiln/ui/porcelain/blocks";
+import { PageHeader } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: page title, app header, project header, toolbar, sticky page header, section tabs, breadcrumb header, overflow menu.
@@ -15,8 +15,8 @@ Search words: page title, app header, project header, toolbar, sticky page heade
 ```tsx
 "use client";
 
-import { AvatarGroup, Badge } from "@kiln/ui/porcelain";
-import { PageHeader, type PageHeaderTab } from "@kiln/ui/porcelain/blocks";
+import { AvatarGroup, Badge } from "@kilnui/react/porcelain";
+import { PageHeader, type PageHeaderTab } from "@kilnui/react/porcelain/blocks";
 import { Archive, Bell, BellRing, CalendarDays, FileText, Link2, Megaphone, Plus } from "lucide-react";
 import { useState } from "react";
 

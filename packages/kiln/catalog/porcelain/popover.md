@@ -5,7 +5,7 @@ Porcelain theme · Overlays · component · ported from UI Stacks (MIT)
 A small panel anchored to a button, for a quick choice or a short form, that pops in from its arrow or is revealed from the corner nearest the button, and hands focus back when it closes.
 
 ```tsx
-import { Popover } from "@kiln/ui/porcelain";
+import { Popover } from "@kilnui/react/porcelain";
 ```
 
 Search words: popover, dropdown panel, floating panel, quick form, flyout, share menu, popup, morph popover.
@@ -15,7 +15,7 @@ Search words: popover, dropdown panel, floating panel, quick form, flyout, share
 ```tsx
 "use client";
 
-import { Button, Input, Popover, Switch } from "@kiln/ui/porcelain";
+import { Button, Input, Popover, Switch } from "@kilnui/react/porcelain";
 import { Check, ChevronDown, Link2 } from "lucide-react";
 import { useState } from "react";
 

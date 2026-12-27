@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from beUI (MIT)
 Picks one option from a short list laid along a curve that you drag or scroll like a dial, with brackets around the choice.
 
 ```tsx
-import { ArcPicker } from "@kiln/ui/glass";
+import { ArcPicker } from "@kilnui/react/glass";
 ```
 
 Search words: dial picker, radial picker, curved list, rotary selector, party size, carousel select, radio group.
@@ -13,11 +13,11 @@ Search words: dial picker, radial picker, curved list, rotary selector, party si
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { ArcPicker, Button, type ArcPickerOption } from "@kiln/ui/glass";
+import { ArcPicker, Button, type ArcPickerOption } from "@kilnui/react/glass";
 
 /* Arc picker: a table booking's party size on a dial; groups over eight call the restaurant instead. */
 const PARTY_SIZES: ArcPickerOption[] = Array.from({ length: 10 }, (_, i) => ({

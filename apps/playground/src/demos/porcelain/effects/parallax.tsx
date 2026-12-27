@@ -1,6 +1,6 @@
 "use client";
 
-import { Parallax } from "@kiln/ui/porcelain";
+import { Parallax } from "@kilnui/react/porcelain";
 import { useRef } from "react";
 
 // Where the stars sit in the sky, as percentages across and down.

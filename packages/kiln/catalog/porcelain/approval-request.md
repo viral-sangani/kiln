@@ -5,7 +5,7 @@ Porcelain theme · AI agents · component · ported from UI Stacks (MIT)
 Asks a person to allow or deny an action an AI agent wants to take, with its risk and the details.
 
 ```tsx
-import { ApprovalRequest } from "@kiln/ui/porcelain";
+import { ApprovalRequest } from "@kilnui/react/porcelain";
 ```
 
 Search words: human in the loop, permission prompt, tool call approval, consent, allow or deny, agent action, risk level.
@@ -15,7 +15,7 @@ Search words: human in the loop, permission prompt, tool call approval, consent,
 ```tsx
 "use client";
 
-import { ApprovalRequest, Button, type ApprovalRequestProps, type ApprovalStatus } from "@kiln/ui/porcelain";
+import { ApprovalRequest, Button, type ApprovalRequestProps, type ApprovalStatus } from "@kilnui/react/porcelain";
 import { GitPullRequest, RotateCcw } from "lucide-react";
 import { useState } from "react";
 

@@ -28,31 +28,31 @@ It installs Kiln with your package manager (npm, pnpm, Yarn or Bun), pinned to t
 
 It stops, and says why, before changing anything in a project without React 19 or with Tailwind 3. Run it again to update Kiln, or with another theme to switch. `kiln setup porcelain` prints the same steps to do by hand.
 
-Kiln isn't on npm yet: don't `npm install @kiln/ui` from the registry.
+Kiln isn't on npm yet: don't `npm install @kilnui/react` from the registry.
 
 ## A first component
 
 ```tsx
-import { Button } from "@kiln/ui/porcelain";
+import { Button } from "@kilnui/react/porcelain";
 
 export function Save() {
   return <Button variant="primary">Save changes</Button>;
 }
 ```
 
-Components come from `@kiln/ui/<theme>`, page sections from `@kiln/ui/<theme>/blocks`, and the helpers every theme shares from `@kiln/ui`: `springs`, `useReduceMotion` and `LayerContainer`, which keeps the menus, dialogs and toasts opened inside it in its own box, such as a preview or a phone mock-up. Each component is its own module, so you ship only what you import.
+Components come from `@kilnui/react/<theme>`, page sections from `@kilnui/react/<theme>/blocks`, and the helpers every theme shares from `@kilnui/react`: `springs`, `useReduceMotion` and `LayerContainer`, which keeps the menus, dialogs and toasts opened inside it in its own box, such as a preview or a phone mock-up. Each component is its own module, so you ship only what you import.
 
 ## Themes
 
 | Theme | Import | Look |
 | --- | --- | --- |
-| Porcelain | `@kiln/ui/porcelain` | Calm product UI: white panels on a warm page, hairline borders, soft shadows, one accent colour |
-| Liquid Glass | `@kiln/ui/glass` | Translucent panels, and WebGL glass buttons, cards, menus and dialogs that bend what is behind them |
+| Porcelain | `@kilnui/react/porcelain` | Calm product UI: white panels on a warm page, hairline borders, soft shadows, one accent colour |
+| Liquid Glass | `@kilnui/react/glass` | Translucent panels, and WebGL glass buttons, cards, menus and dialogs that bend what is behind them |
 
 A project uses one theme. Both have the same components with the same names and props, so switching means changing the import path and the stylesheet. Liquid Glass needs one wrapper at the root of the app:
 
 ```tsx
-import { GlassSurfaces } from "@kiln/ui/glass";
+import { GlassSurfaces } from "@kilnui/react/glass";
 
 <body className="bg-page text-ink min-h-dvh">
   <GlassSurfaces>{children}</GlassSurfaces>
@@ -65,7 +65,7 @@ Without it, or without WebGL2, under reduced transparency or in forced colours, 
 
 ```css
 @import "tailwindcss";
-@import "@kiln/ui/porcelain/styles.css";
+@import "@kilnui/react/porcelain/styles.css";
 ```
 
 A production build (`vite build`, `next build`) gets only the CSS of the components your code imports: about 6 KB compressed for a Button, against 44 KB for the whole theme. A dev server gets the whole theme, so nothing you just imported is ever unstyled. If you import Kiln in a way the build can't follow (a dynamic import path made of variables), set `KILN_STYLES=all`.

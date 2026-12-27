@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from UI Stacks (MIT)
 Exactly one pick from a short list, as plain radios, as cards with a price, or as icon tiles with a gliding ring.
 
 ```tsx
-import { RadioGroup } from "@kiln/ui/glass";
+import { RadioGroup } from "@kilnui/react/glass";
 ```
 
 Search words: radio buttons, single choice, option cards, plan picker, shipping options, radio cards, radio grid, theme picker, radio tiles, selectable cards.
@@ -13,10 +13,10 @@ Search words: radio buttons, single choice, option cards, plan picker, shipping 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { RadioGroup, type RadioOption } from "@kiln/ui/glass";
+import { RadioGroup, type RadioOption } from "@kilnui/react/glass";
 import { Gift, Leaf, Package } from "lucide-react";
 import { useState } from "react";
 

@@ -5,7 +5,7 @@ Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
 A floating email signup that slides up once the hero has scrolled away, tucks back near the footer, and posts like a form.
 
 ```tsx
-import { StickySignup } from "@kiln/ui/glass";
+import { StickySignup } from "@kilnui/react/glass";
 ```
 
 Search words: sticky CTA, floating signup, email capture, scroll-triggered, bottom bar.
@@ -13,10 +13,10 @@ Search words: sticky CTA, floating signup, email capture, scroll-triggered, bott
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, StickySignup } from "@kiln/ui/glass";
+import { Button, StickySignup } from "@kilnui/react/glass";
 import { useRef, useState } from "react";
 
 /** Stands in for your server: waits a moment as a real request would. Nothing is sent anywhere. */

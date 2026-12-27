@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
 Plays recordings like talks, calls and voice notes, with a waveform you can click or drag to seek.
 
 ```tsx
-import { AudioPlayer } from "@kiln/ui/glass";
+import { AudioPlayer } from "@kilnui/react/glass";
 ```
 
 Search words: audio, waveform, voice note, call recording, media player, playback, seek.
@@ -13,10 +13,10 @@ Search words: audio, waveform, voice note, call recording, media player, playbac
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { AudioPlayer, type AudioPlayerActions } from "@kiln/ui/glass";
+import { AudioPlayer, type AudioPlayerActions } from "@kilnui/react/glass";
 import { Sprout } from "lucide-react";
 import { useRef, useState } from "react";
 

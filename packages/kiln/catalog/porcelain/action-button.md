@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from Arc (MIT)
 Runs one async task, like Save or Publish, and reports it in place: working, then done or failed, then back to rest.
 
 ```tsx
-import { ActionButton } from "@kiln/ui/porcelain";
+import { ActionButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: async button, stateful button, submit button, save button, loading state, success state, status button, mutation button.
@@ -15,7 +15,7 @@ Search words: async button, stateful button, submit button, save button, loading
 ```tsx
 "use client";
 
-import { ActionButton } from "@kiln/ui/porcelain";
+import { ActionButton } from "@kilnui/react/porcelain";
 import { BookmarkPlus, Link2 } from "lucide-react";
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

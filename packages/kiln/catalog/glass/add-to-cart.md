@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from beUI (MIT)
 An add-to-cart button that morphs into a quantity stepper once the item is in the cart.
 
 ```tsx
-import { AddToCart } from "@kiln/ui/glass";
+import { AddToCart } from "@kilnui/react/glass";
 ```
 
 Search words: buy button, shopping cart, add to bag, quantity stepper, basket, ecommerce.
@@ -13,10 +13,10 @@ Search words: buy button, shopping cart, add to bag, quantity stepper, basket, e
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { AddToCart } from "@kiln/ui/glass";
+import { AddToCart } from "@kilnui/react/glass";
 import { useState } from "react";
 
 export default function AddToCartDemo() {

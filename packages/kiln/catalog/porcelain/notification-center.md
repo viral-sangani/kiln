@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from Arc (MIT)
 A bell with an unread count that opens an inbox of updates with All and Unread views, mark read and dismiss.
 
 ```tsx
-import { NotificationCenterPanel, NotificationCenter } from "@kiln/ui/porcelain";
+import { NotificationCenterPanel, NotificationCenter } from "@kilnui/react/porcelain";
 ```
 
 Search words: inbox, notifications panel, bell menu, activity feed, unread, mark all read, alerts.
@@ -15,7 +15,7 @@ Search words: inbox, notifications panel, bell menu, activity feed, unread, mark
 ```tsx
 "use client";
 
-import { NotificationCenter, type NotificationCenterItem } from "@kiln/ui/porcelain";
+import { NotificationCenter, type NotificationCenterItem } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // The bakery's own inbox for the online shop.

@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · based on UI Stacks (MIT)
 A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
 
 ```tsx
-import { DateChip } from "@kiln/ui/glass";
+import { DateChip } from "@kilnui/react/glass";
 ```
 
 Search words: due date, deadline, overdue, date badge, relative date.
@@ -13,10 +13,10 @@ Search words: due date, deadline, overdue, date badge, relative date.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Checkbox, DateChip } from "@kiln/ui/glass";
+import { Checkbox, DateChip } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

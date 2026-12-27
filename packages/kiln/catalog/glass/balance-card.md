@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A balance split into accounts, month by month as stacked bars or a table, with the latest month's figures on top.
 
 ```tsx
-import { BalanceCard } from "@kiln/ui/glass/blocks";
+import { BalanceCard } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: account balance, stacked bar card, net worth, finance dashboard, monthly breakdown, wallet balance.
@@ -13,10 +13,10 @@ Search words: account balance, stacked bar card, net worth, finance dashboard, m
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { BalanceCard, type BalanceCardCategory } from "@kiln/ui/glass/blocks";
+import { BalanceCard, type BalanceCardCategory } from "@kilnui/react/glass/blocks";
 
 /* Balance card: a household's money across three kinds of account, month by month through 2026. */
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

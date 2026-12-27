@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from Arc (MIT)
 Nested values as tiles sized by their share, with detail on hover and focus and zooming into a branch.
 
 ```tsx
-import { Treemap } from "@kiln/ui/porcelain";
+import { Treemap } from "@kilnui/react/porcelain";
 ```
 
 Search words: tree map, hierarchy chart, nested rectangles, part to whole, breakdown, drill down, squarified.
@@ -15,7 +15,7 @@ Search words: tree map, hierarchy chart, nested rectangles, part to whole, break
 ```tsx
 "use client";
 
-import { Treemap, type TreemapItem } from "@kiln/ui/porcelain";
+import { Treemap, type TreemapItem } from "@kilnui/react/porcelain";
 
 // Treemap: where does the Severn's water come from? Average flow from each tributary, grouped by where it rises, in
 // cubic metres a second. The Welsh hills give the most, though they cover the least ground.

@@ -1,6 +1,6 @@
 "use client";
 
-import { StepSlider, type StepSliderLevel } from "@kiln/ui/porcelain";
+import { StepSlider, type StepSliderLevel } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Step slider: how long AI meeting summaries run, with a preview of the chosen level. */

@@ -17,6 +17,6 @@ export const installCommand = (theme: Pick<ThemeDemos, "id">) => `npx -y ${LATES
 export function installSteps(theme: ThemeDemos): InstallStep[] {
   return [
     { label: "Add Kiln to your React project", command: installCommand(theme) },
-    { label: "Use a component", command: `import { Button } from "@kiln/ui/${theme.id}";` },
+    { label: "Use a component", command: `import { Button } from "@kilnui/react/${theme.id}";` },
   ];
 }

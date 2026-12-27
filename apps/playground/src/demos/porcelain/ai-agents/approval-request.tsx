@@ -1,6 +1,6 @@
 "use client";
 
-import { ApprovalRequest, Button, type ApprovalRequestProps, type ApprovalStatus } from "@kiln/ui/porcelain";
+import { ApprovalRequest, Button, type ApprovalRequestProps, type ApprovalStatus } from "@kilnui/react/porcelain";
 import { GitPullRequest, RotateCcw } from "lucide-react";
 import { useState } from "react";
 

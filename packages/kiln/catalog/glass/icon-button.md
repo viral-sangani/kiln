@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from UI Stacks (MIT)
 A glyph-only button in four styles, round or square, that can act as a toggle or carry an unread dot.
 
 ```tsx
-import { IconButton } from "@kiln/ui/glass";
+import { IconButton } from "@kilnui/react/glass";
 ```
 
 Search words: icon button, toolbar button, toggle button, glyph, unread dot, square button, round button.
@@ -13,10 +13,10 @@ Search words: icon button, toolbar button, toggle button, glyph, unread dot, squ
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { IconButton } from "@kiln/ui/glass";
+import { IconButton } from "@kilnui/react/glass";
 import { Bell, Bold, Ellipsis, Italic, List, ListPlus, Minus, Plus, Share2, Star } from "lucide-react";
 import { useState, type ReactNode } from "react";
 

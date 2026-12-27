@@ -5,7 +5,7 @@ Liquid Glass theme · AI chat · component · ported from beUI (MIT)
 A placeholder for an image a model is making, with a moving dot field, a status line and the prompt.
 
 ```tsx
-import { ImageGeneration } from "@kiln/ui/glass";
+import { ImageGeneration } from "@kilnui/react/glass";
 ```
 
 Search words: ai image, generating, text to image, loading image, diffusion, placeholder.
@@ -13,10 +13,10 @@ Search words: ai image, generating, text to image, loading image, diffusion, pla
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, ImageGeneration, type ImageGenerationStatus } from "@kiln/ui/glass";
+import { Button, ImageGeneration, type ImageGenerationStatus } from "@kilnui/react/glass";
 import { useEffect, useState } from "react";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */

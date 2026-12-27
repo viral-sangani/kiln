@@ -5,7 +5,7 @@ Liquid Glass theme · AI agents · component · ported from UI Stacks (MIT)
 Asks a person to allow or deny an action an AI agent wants to take, with its risk and the details.
 
 ```tsx
-import { ApprovalRequest } from "@kiln/ui/glass";
+import { ApprovalRequest } from "@kilnui/react/glass";
 ```
 
 Search words: human in the loop, permission prompt, tool call approval, consent, allow or deny, agent action, risk level.
@@ -13,10 +13,10 @@ Search words: human in the loop, permission prompt, tool call approval, consent,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ApprovalRequest, Button, type ApprovalRequestProps, type ApprovalStatus } from "@kiln/ui/glass";
+import { ApprovalRequest, Button, type ApprovalRequestProps, type ApprovalStatus } from "@kilnui/react/glass";
 import { GitPullRequest, RotateCcw } from "lucide-react";
 import { useState } from "react";
 

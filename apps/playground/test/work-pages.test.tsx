@@ -15,9 +15,9 @@ import {
   type WeekDashboardActivity,
   type WeekDashboardIssue,
   type WeekDashboardLabels,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { violations } from "./axe";
-import type { AppointmentCalendarLabels } from "@kiln/ui/porcelain/blocks";
+import type { AppointmentCalendarLabels } from "@kilnui/react/porcelain/blocks";
 
 function mount(ui: ReactNode) {
   return render(

@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A three-step sign-up: the account, the workspace and its URL, then a plan and teammate invites, with a progress rail and a summary.
 
 ```tsx
-import { WorkspaceSignUp } from "@kiln/ui/glass/blocks";
+import { WorkspaceSignUp } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: register, team signup, onboarding, create workspace, signup wizard, multi-step form, stepper, invite teammates.
@@ -13,10 +13,10 @@ Search words: register, team signup, onboarding, create workspace, signup wizard
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { WorkspaceSignUp, type WorkspaceSignUpPlan } from "@kiln/ui/glass/blocks";
+import { WorkspaceSignUp, type WorkspaceSignUpPlan } from "@kilnui/react/glass/blocks";
 import { Feather } from "lucide-react";
 
 const authPause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

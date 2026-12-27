@@ -1,4 +1,4 @@
-import { PromptCache } from "@kiln/ui/porcelain/blocks";
+import { PromptCache } from "@kilnui/react/porcelain/blocks";
 
 export default function PromptCacheExample() {
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, TextShimmer } from "@kiln/ui/porcelain";
+import { Button, TextShimmer } from "@kilnui/react/porcelain";
 import { Check, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 

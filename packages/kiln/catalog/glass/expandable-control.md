@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from beUI (MIT)
 A filter chip that grows to show its label while on, like Vegetarian, and a chip that reveals remove.
 
 ```tsx
-import { ExpandableControl, ExpandableControlChip } from "@kiln/ui/glass";
+import { ExpandableControl, ExpandableControlChip } from "@kilnui/react/glass";
 ```
 
 Search words: expanding button, removable chip, tag chip, icon toggle, reveal label, dismissible tag.
@@ -13,10 +13,10 @@ Search words: expanding button, removable chip, tag chip, icon toggle, reveal la
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, ExpandableControl, ExpandableControlChip } from "@kiln/ui/glass";
+import { Button, ExpandableControl, ExpandableControlChip } from "@kilnui/react/glass";
 import { Clock, Leaf, Wheat, X } from "lucide-react";
 import { useState } from "react";
 

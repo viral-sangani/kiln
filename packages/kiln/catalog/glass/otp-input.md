@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 One cell per character for a one-time code, with paste support, a split layout and a shake when it is wrong.
 
 ```tsx
-import { OtpInput } from "@kiln/ui/glass";
+import { OtpInput } from "@kilnui/react/glass";
 ```
 
 Search words: OTP, verification code, 2FA, PIN, one-time password, code input.
@@ -13,10 +13,10 @@ Search words: OTP, verification code, 2FA, PIN, one-time password, code input.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { OtpInput } from "@kiln/ui/glass";
+import { OtpInput } from "@kilnui/react/glass";
 import { useState } from "react";
 
 const DEMO_CODE = "428193";

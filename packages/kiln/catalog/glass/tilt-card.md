@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from beUI (MIT)
 Leans a card toward the pointer in 3D with a soft glare; use it for a ticket, pass or product card worth picking up.
 
 ```tsx
-import { TiltCard } from "@kiln/ui/glass";
+import { TiltCard } from "@kilnui/react/glass";
 ```
 
 Search words: tilt, 3D card, parallax card, hover tilt, glare, ticket card.
@@ -13,8 +13,8 @@ Search words: tilt, 3D card, parallax card, hover tilt, glare, ticket card.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { Badge, TiltCard } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { Badge, TiltCard } from "@kilnui/react/glass";
 import { Telescope } from "lucide-react";
 
 /* Tilt card: a member's season pass that leans toward the pointer. */

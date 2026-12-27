@@ -18,7 +18,7 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { ChartColumn, ChevronsUpDown, FolderKanban, House, Inbox, LifeBuoy, Plus, Users } from "lucide-react";
 import { useState } from "react";
 

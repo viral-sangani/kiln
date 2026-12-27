@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 A table of records to read, sort and select a page at a time, with a sticky header, columns that drop out on narrow screens, and loading, empty and error states.
 
 ```tsx
-import { DataTable, sortDataTableRows } from "@kiln/ui/porcelain";
+import { DataTable, sortDataTableRows } from "@kilnui/react/porcelain";
 ```
 
 Search words: table, data grid, datagrid, sortable table, TanStack table, records, rows, select rows.
@@ -24,7 +24,7 @@ import {
   sortDataTableRows,
   type DataTableColumn,
   type DataTableSort,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 
 // ─── Data table: the seed library's loans ───────────────────────────────────────────────────────
 interface Loan {

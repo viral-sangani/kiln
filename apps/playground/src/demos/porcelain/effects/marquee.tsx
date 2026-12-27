@@ -1,4 +1,4 @@
-import { Marquee } from "@kiln/ui/porcelain";
+import { Marquee } from "@kilnui/react/porcelain";
 import { CloudMoon, Eye, Moon, Orbit, Satellite, Sunset, Wind } from "lucide-react";
 
 /* Marquee: tonight's conditions on a strip that scrolls by itself and pauses on hover, on focus or with its button. */

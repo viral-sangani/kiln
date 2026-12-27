@@ -9,7 +9,7 @@ Porcelain theme · Actions · component · original
 A button.
 
 \`\`\`tsx
-import { Button } from "@kiln/ui/porcelain";
+import { Button } from "@kilnui/react/porcelain";
 \`\`\`
 
 ## API

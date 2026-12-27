@@ -18,7 +18,7 @@ import {
   SwipeDeck,
   type CardDealerCard,
   type SwipeDeckDecision,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";

@@ -1,6 +1,6 @@
 "use client";
 
-import { ActionButton } from "@kiln/ui/porcelain";
+import { ActionButton } from "@kilnui/react/porcelain";
 import { BookmarkPlus, Link2 } from "lucide-react";
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

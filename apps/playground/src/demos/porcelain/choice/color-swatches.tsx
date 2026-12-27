@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ColorSwatches, type ColorSwatchesSwatch } from "@kiln/ui/porcelain";
+import { ColorSwatches, type ColorSwatchesSwatch } from "@kilnui/react/porcelain";
 
 /* Color swatches: a lamp's finishes, one sold out, and a smaller square palette for a calendar's colour. */
 const FINISHES: ColorSwatchesSwatch[] = [

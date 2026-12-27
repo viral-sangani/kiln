@@ -1,6 +1,6 @@
 "use client";
 
-import { AddToCart } from "@kiln/ui/porcelain";
+import { AddToCart } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 export default function AddToCartDemo() {

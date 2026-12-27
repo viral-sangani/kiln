@@ -1,6 +1,6 @@
 "use client";
 
-import { PixelChart, type PixelChartSeries } from "@kiln/ui/porcelain";
+import { PixelChart, type PixelChartSeries } from "@kilnui/react/porcelain";
 
 /* Pixel chart: trains along the sea wall at Dawlish each day of one week. On Saturday waves came over the wall and the
    line closed after the morning, so only a handful ran. */

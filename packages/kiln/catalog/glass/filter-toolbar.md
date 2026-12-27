@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from Arc (MIT)
 The bar above a list or table with search, filter chips, an add-filter menu, sort and view controls and a result count.
 
 ```tsx
-import { FilterToolbar } from "@kiln/ui/glass";
+import { FilterToolbar } from "@kilnui/react/glass";
 ```
 
 Search words: filter bar, filters, faceted search, search and filter, query builder, table toolbar, sort menu.
@@ -13,7 +13,7 @@ Search words: filter bar, filters, faceted search, search and filter, query buil
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
@@ -23,7 +23,7 @@ import {
   type FilterToolbarFilters,
   type FilterToolbarSort,
   type FilterToolbarView,
-} from "@kiln/ui/glass";
+} from "@kilnui/react/glass";
 import { LayoutGrid, List, Truck, UserRound } from "lucide-react";
 
 /** The card most of these demos sit on, the way they would in an app. */

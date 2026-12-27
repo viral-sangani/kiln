@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, GenerationProgress, type GenerationStatus } from "@kiln/ui/porcelain";
+import { Button, GenerationProgress, type GenerationStatus } from "@kilnui/react/porcelain";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { useState } from "react";
 

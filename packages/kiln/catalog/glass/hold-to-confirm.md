@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from Arc (MIT)
 Commits only after it is pressed and held, with a fill that rewinds if let go early; no question asked.
 
 ```tsx
-import { HoldToConfirm } from "@kiln/ui/glass";
+import { HoldToConfirm } from "@kilnui/react/glass";
 ```
 
 Search words: press and hold, long press, hold button, destructive confirm, hold to delete, safety button.
@@ -13,10 +13,10 @@ Search words: press and hold, long press, hold button, destructive confirm, hold
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, HoldToConfirm } from "@kiln/ui/glass";
+import { Button, HoldToConfirm } from "@kilnui/react/glass";
 import { useState } from "react";
 
 export default function HoldToConfirmDemo() {

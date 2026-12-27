@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 An icon rail of spaces beside a resizable panel of pages, a More menu and collections, which hides with [ and floats over the page on a narrow screen.
 
 ```tsx
-import { DualSidebar } from "@kiln/ui/porcelain/blocks";
+import { DualSidebar } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: sidebar, dual sidebar, icon rail, navigation rail, collections sidebar, library sidebar, resizable sidebar, side panel.
@@ -15,12 +15,12 @@ Search words: sidebar, dual sidebar, icon rail, navigation rail, collections sid
 ```tsx
 "use client";
 
-import { Avatar, IconButton } from "@kiln/ui/porcelain";
+import { Avatar, IconButton } from "@kilnui/react/porcelain";
 import {
   DualSidebar,
   type DualSidebarRailItem,
   type DualSidebarSection,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import {
   Archive,
   BookOpen,

@@ -34,10 +34,10 @@ import {
   TimePicker,
   Tooltip,
   WaffleChart,
-} from "@kiln/ui/porcelain";
-import { AppShell } from "@kiln/ui/porcelain/blocks";
-import { LayerContainer } from "@kiln/ui";
-import { Toaster, toast } from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
+import { AppShell } from "@kilnui/react/porcelain/blocks";
+import { LayerContainer } from "@kilnui/react";
+import { Toaster, toast } from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const TODAY = new Date(2026, 2, 18);

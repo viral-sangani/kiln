@@ -1,9 +1,9 @@
-import { Button } from "@kiln/ui/porcelain";
+import { Button } from "@kilnui/react/porcelain";
 import {
   ComparisonTable,
   type ComparisonTableColumn,
   type ComparisonTableSection,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 
 const CT_COLUMNS: ComparisonTableColumn[] = [
   { id: "folio", name: "Folio", caption: "Free for five people", highlight: true },

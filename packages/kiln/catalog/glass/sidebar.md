@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from beUI (MIT)
 A composable app sidebar that folds to an icon rail with tooltips (⌘B), has folding groups and a gliding highlight, and becomes a slide-over sheet on phones.
 
 ```tsx
-import { SidebarProvider, Sidebar, SidebarTrigger, SidebarRail, SidebarInset, SidebarHeader, SidebarContent, SidebarFooter, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, useSidebar } from "@kiln/ui/glass";
+import { SidebarProvider, Sidebar, SidebarTrigger, SidebarRail, SidebarInset, SidebarHeader, SidebarContent, SidebarFooter, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, useSidebar } from "@kilnui/react/glass";
 ```
 
 Search words: sidebar, side nav, app navigation, collapsible sidebar, nav drawer, shadcn sidebar, icon rail, off-canvas menu.
@@ -13,7 +13,7 @@ Search words: sidebar, side nav, app navigation, collapsible sidebar, nav drawer
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import {
@@ -34,7 +34,7 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
-} from "@kiln/ui/glass";
+} from "@kilnui/react/glass";
 import { ChartColumn, ChevronsUpDown, FolderKanban, House, Inbox, LifeBuoy, Plus, Users } from "lucide-react";
 import { useState } from "react";
 

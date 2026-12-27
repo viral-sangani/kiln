@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from Arc (MIT)
 The account menu behind a person's photo, with their status, theme switch, shortcuts and sign out.
 
 ```tsx
-import { UserMenu } from "@kiln/ui/glass";
+import { UserMenu } from "@kilnui/react/glass";
 ```
 
 Search words: account menu, profile menu, avatar dropdown, user dropdown, sign out, presence status, top bar.
@@ -13,10 +13,10 @@ Search words: account menu, profile menu, avatar dropdown, user dropdown, sign o
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { UserMenu, type UserMenuItem } from "@kiln/ui/glass";
+import { UserMenu, type UserMenuItem } from "@kilnui/react/glass";
 import { Keyboard, Settings, UserRound } from "lucide-react";
 import { useState } from "react";
 

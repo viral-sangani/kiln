@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from Arc (MIT)
 Stacked areas flowing around a centre line, showing how the mix of several parts changes over time.
 
 ```tsx
-import { Streamgraph } from "@kiln/ui/porcelain";
+import { Streamgraph } from "@kilnui/react/porcelain";
 ```
 
 Search words: stream graph, stacked area chart, theme river, flow chart over time, composition over time, wiggle.
@@ -15,7 +15,7 @@ Search words: stream graph, stacked area chart, theme river, flow chart over tim
 ```tsx
 "use client";
 
-import { Streamgraph } from "@kiln/ui/porcelain";
+import { Streamgraph } from "@kilnui/react/porcelain";
 
 // Streamgraph: weekly journeys on Cornwall's railways, April to October 2026. The branch lines to the beaches swell
 // through the school holidays, while the main line barely moves.

@@ -1,4 +1,4 @@
-import { Badge, Collapsible, CollapsibleContent, CollapsibleIndicator, CollapsibleTrigger } from "@kiln/ui/porcelain";
+import { Badge, Collapsible, CollapsibleContent, CollapsibleIndicator, CollapsibleTrigger } from "@kilnui/react/porcelain";
 
 /* Collapsible: a photograph's record, with the technical details folded away until a cataloguer needs them. */
 const DETAILS = [

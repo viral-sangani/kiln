@@ -5,7 +5,7 @@ Liquid Glass theme · AI chat · component · ported from beUI (MIT)
 One chat message: a bubble for the person, flowing text for the assistant, with avatar, name, time, attachments, actions and an error state.
 
 ```tsx
-import { Message } from "@kiln/ui/glass";
+import { Message } from "@kilnui/react/glass";
 ```
 
 Search words: chat bubble, chat message, assistant reply, message actions, copy regenerate, thumbs up, feedback, conversation turn.
@@ -13,10 +13,10 @@ Search words: chat bubble, chat message, assistant reply, message actions, copy 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Message, StreamingResponse } from "@kiln/ui/glass";
+import { Message, StreamingResponse } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* A research assistant answering a beekeeper: a question with a file, a reply with a table and its actions, and a

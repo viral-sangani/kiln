@@ -1,6 +1,6 @@
 "use client";
 
-import { ActionSwap, type ActionSwapState } from "@kiln/ui/porcelain";
+import { ActionSwap, type ActionSwapState } from "@kilnui/react/porcelain";
 import { CalendarCheck, CalendarPlus, Check, Link, UserCheck, UserPlus } from "lucide-react";
 import { useState } from "react";
 

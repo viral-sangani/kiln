@@ -17,7 +17,7 @@ import {
   type SignInLabels,
   type WorkspaceSidebarLabels,
   type WorkspaceSignUpLabels,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { violations } from "./axe";
 
 function mount(ui: ReactNode) {

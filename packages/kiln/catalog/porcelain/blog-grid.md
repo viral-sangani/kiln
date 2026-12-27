@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Arc (MIT)
 A blog index with a featured post, category filters with counts and a paged grid of cards, where a card opens into a reader in place.
 
 ```tsx
-import { BlogGrid } from "@kiln/ui/porcelain/blocks";
+import { BlogGrid } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: blog index, articles, posts grid, news page, journal, magazine layout, category filter.
@@ -13,8 +13,8 @@ Search words: blog index, articles, posts grid, news page, journal, magazine lay
 ## Example
 
 ```tsx
-import { Button } from "@kiln/ui/porcelain";
-import { BlogGrid, type BlogGridPost } from "@kiln/ui/porcelain/blocks";
+import { Button } from "@kilnui/react/porcelain";
+import { BlogGrid, type BlogGridPost } from "@kilnui/react/porcelain/blocks";
 import { Compass, Layers, PenLine, Rss, Ruler, Sparkles, Timer, Users, type LucideIcon } from "lucide-react";
 
 /** Cover art made from theme surfaces, standing in for a photo. */

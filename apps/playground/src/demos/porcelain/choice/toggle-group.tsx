@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ToggleGroup, ToggleGroupItem } from "@kiln/ui/porcelain";
+import { ToggleGroup, ToggleGroupItem } from "@kilnui/react/porcelain";
 import {
   AlignCenter,
   AlignLeft,

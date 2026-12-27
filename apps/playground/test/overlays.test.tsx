@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { MotionConfig } from "motion/react";
 import { useRef, useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BloomMenu, Button, Dialog, Lightbox, Popover, Tooltip, type PopoverPadding } from "@kiln/ui/porcelain";
+import { BloomMenu, Button, Dialog, Lightbox, Popover, Tooltip, type PopoverPadding } from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);

@@ -5,7 +5,7 @@ Porcelain theme · Overlays · component · ported from Arc (MIT)
 A rich preview of a person, a link or a repository that opens after a short hover or on keyboard focus.
 
 ```tsx
-import { HoverCard, HoverCardProfile } from "@kiln/ui/porcelain";
+import { HoverCard, HoverCardProfile } from "@kilnui/react/porcelain";
 ```
 
 Search words: hover card, profile preview, link preview, user card, mention preview, peek, rich tooltip.
@@ -13,7 +13,7 @@ Search words: hover card, profile preview, link preview, user card, mention prev
 ## Example
 
 ```tsx
-import { HoverCard, HoverCardProfile } from "@kiln/ui/porcelain";
+import { HoverCard, HoverCardProfile } from "@kilnui/react/porcelain";
 import { Clock, Images } from "lucide-react";
 
 /* Hover card: previews of a cataloguer and of a collection in a photograph's caption, from links that still go to

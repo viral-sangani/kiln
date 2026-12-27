@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from Arc (MIT)
 Numbered steps joined by a line that fills as you go, for a checkout or setup flow, with finished steps you can go back to.
 
 ```tsx
-import { Stepper } from "@kiln/ui/porcelain";
+import { Stepper } from "@kilnui/react/porcelain";
 ```
 
 Search words: steps, progress steps, wizard, multi-step form, checkout progress, step indicator, breadcrumb steps.
@@ -15,7 +15,7 @@ Search words: steps, progress steps, wizard, multi-step form, checkout progress,
 ```tsx
 "use client";
 
-import { Button, Stepper, type StepperStep } from "@kiln/ui/porcelain";
+import { Button, Stepper, type StepperStep } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Stepper: a four-step checkout, with Back and Next; finished steps can be revisited. */

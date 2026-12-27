@@ -49,7 +49,7 @@ export type DemoEntry = Omit<Demo, "category"> & {
   keywords: string[];
 };
 
-/** What the site shows of the descriptor each theme ships (`@kiln/ui/<theme>/theme.json`). */
+/** What the site shows of the descriptor each theme ships (`@kilnui/react/<theme>/theme.json`). */
 export interface ThemeMeta {
   name: string;
   /** One sentence on the look. */
@@ -60,7 +60,7 @@ export interface ThemeMeta {
 
 /** A theme as the playground shows it: its descriptor, a demo per component and block, and its look. */
 export interface ThemeDemos {
-  /** The theme's id, as in `@kiln/ui/<id>` and `packages/kiln/src/themes/<id>`, and in its pages' addresses. */
+  /** The theme's id, as in `@kilnui/react/<id>` and `packages/kiln/src/themes/<id>`, and in its pages' addresses. */
   id: string;
   meta: ThemeMeta;
   demos: Demo[];

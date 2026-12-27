@@ -5,7 +5,7 @@ Porcelain theme · Date and time · component · ported from Arc (MIT)
 A field for one time of day: pick it from a list or hour and minute columns, or type it into hour and minute boxes, with a step, limits and times that are taken.
 
 ```tsx
-import { TimePicker } from "@kiln/ui/porcelain";
+import { TimePicker } from "@kilnui/react/porcelain";
 ```
 
 Search words: time picker, time input, time field, time select, clock, appointment slots, hour minute, AM PM, typed time.
@@ -15,7 +15,7 @@ Search words: time picker, time input, time field, time select, clock, appointme
 ```tsx
 "use client";
 
-import { TimePicker } from "@kiln/ui/porcelain";
+import { TimePicker } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Time picker: a ferry from the timetable, and a start time typed straight in. */

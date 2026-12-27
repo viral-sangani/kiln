@@ -1,4 +1,4 @@
-import { HourHeatmap, type HourHeatmapPoint } from "@kiln/ui/porcelain";
+import { HourHeatmap, type HourHeatmapPoint } from "@kilnui/react/porcelain";
 
 /* Hour heatmap: passengers through the ticket gates at Leeds station each hour. Weekdays peak before nine and after
    five; Saturdays fill up at midday. The hours after 3:40 pm on December 12, 2026 are the station's forecast. */

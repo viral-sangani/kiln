@@ -5,7 +5,7 @@ Porcelain theme · AI chat · component · ported from beUI (MIT)
 A mic button that springs open into a recording bar with a timer, a live waveform, discard and send, and folds back into the mic when you finish.
 
 ```tsx
-import { VoiceNote } from "@kiln/ui/porcelain";
+import { VoiceNote } from "@kilnui/react/porcelain";
 ```
 
 Search words: voice recorder, audio message, record button, voice input, dictation, push to talk, waveform recorder, whatsapp voice note.
@@ -15,7 +15,7 @@ Search words: voice recorder, audio message, record button, voice input, dictati
 ```tsx
 "use client";
 
-import { VoiceNote } from "@kiln/ui/porcelain";
+import { VoiceNote } from "@kilnui/react/porcelain";
 import { Sparkles } from "lucide-react";
 import { useState } from "react";
 

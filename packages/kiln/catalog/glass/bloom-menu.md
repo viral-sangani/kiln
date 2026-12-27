@@ -5,7 +5,7 @@ Liquid Glass theme · Overlays · component · ported from beUI (MIT)
 A button that blooms into a grid of actions from its own centre, such as a Create menu.
 
 ```tsx
-import { BloomMenu } from "@kiln/ui/glass";
+import { BloomMenu } from "@kilnui/react/glass";
 ```
 
 Search words: create menu, grid menu, morphing menu, new item menu, quick add, launcher menu.
@@ -13,11 +13,11 @@ Search words: create menu, grid menu, morphing menu, new item menu, quick add, l
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { BloomMenu, type BloomMenuItem } from "@kiln/ui/glass";
+import { BloomMenu, type BloomMenuItem } from "@kilnui/react/glass";
 import { BookImage, FileText, Image, Landmark, Mail, ScanLine } from "lucide-react";
 
 /* Bloom menu: an Add button in a photo archive that blooms into a grid of things to record. Arrow keys move through

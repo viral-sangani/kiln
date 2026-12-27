@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from Arc (MIT)
 A table whose rows nest, with expand and collapse, indentation guides, sorting within each level and selection that cascades.
 
 ```tsx
-import { TreeTable } from "@kiln/ui/glass";
+import { TreeTable } from "@kilnui/react/glass";
 ```
 
 Search words: treegrid, tree grid, nested table, hierarchical table, expandable rows, folder table, outline.
@@ -13,11 +13,11 @@ Search words: treegrid, tree grid, nested table, hierarchical table, expandable 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { TreeTable, type TreeTableColumn, type TreeTableRow } from "@kiln/ui/glass";
+import { TreeTable, type TreeTableColumn, type TreeTableRow } from "@kilnui/react/glass";
 
 // ─── Tree table: the seed library's collection, by family and crop ─────────────────────────────
 interface Holding {

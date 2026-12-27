@@ -1,6 +1,6 @@
 "use client";
 
-import { WaitlistForm } from "@kiln/ui/porcelain";
+import { WaitlistForm } from "@kilnui/react/porcelain";
 
 /** Stands in for your server: waits a moment, then says where the address landed. Nothing is sent anywhere. */
 async function join(): Promise<{ position: number }> {

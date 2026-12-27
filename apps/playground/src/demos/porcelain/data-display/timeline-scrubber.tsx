@@ -1,4 +1,4 @@
-import { TimelineScrubber, type TimelineScrubberEvent } from "@kiln/ui/porcelain";
+import { TimelineScrubber, type TimelineScrubberEvent } from "@kilnui/react/porcelain";
 
 /* Timeline scrubber: a product's release history, each card with a small chart of the week after. */
 function Bars({ values, tone }: { values: number[]; tone: string }) {

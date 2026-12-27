@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A settings section for logo, brand colour, theme and density, with layout toggles and Save and Reset that follow unsaved changes.
 
 ```tsx
-import { AppearanceSettings } from "@kiln/ui/glass/blocks";
+import { AppearanceSettings } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: settings page, preferences, theme picker, dark mode setting, branding, customization, color picker.
@@ -13,7 +13,7 @@ Search words: settings page, preferences, theme picker, dark mode setting, brand
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import {
@@ -21,7 +21,7 @@ import {
   type AppearanceSettingsValue,
   type AppearanceSwatch,
   type AppearanceToggle,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 
 const authPause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 

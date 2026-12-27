@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from UI Stacks (MIT)
 Throws confetti from a button or the corners of its box; use it once, for a real milestone such as a booking or a first sale.
 
 ```tsx
-import { Confetti, useConfetti } from "@kiln/ui/porcelain";
+import { Confetti, useConfetti } from "@kilnui/react/porcelain";
 ```
 
 Search words: celebration, confetti, success animation, party, delight, fireworks.
@@ -15,7 +15,7 @@ Search words: celebration, confetti, success animation, party, delight, firework
 ```tsx
 "use client";
 
-import { Button, Confetti } from "@kiln/ui/porcelain";
+import { Button, Confetti } from "@kilnui/react/porcelain";
 import { Check, Ticket } from "lucide-react";
 import { useState } from "react";
 

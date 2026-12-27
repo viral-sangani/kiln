@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from beUI (MIT)
 A feed of cards in columns that loads more as you near the end, with loading, error and empty states.
 
 ```tsx
-import { Masonry } from "@kiln/ui/porcelain";
+import { Masonry } from "@kilnui/react/porcelain";
 ```
 
 Search words: pinterest grid, infinite scroll, waterfall, feed, masonry grid, load more.
@@ -15,7 +15,7 @@ Search words: pinterest grid, infinite scroll, waterfall, feed, masonry grid, lo
 ```tsx
 "use client";
 
-import { Masonry } from "@kiln/ui/porcelain";
+import { Masonry } from "@kilnui/react/porcelain";
 import { useEffect, useRef, useState } from "react";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */

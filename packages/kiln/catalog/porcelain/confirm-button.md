@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from Arc (MIT)
 Asks a yes-or-no question in place before a destructive action, then shows the result with Undo; no dialog needed.
 
 ```tsx
-import { ConfirmButton } from "@kiln/ui/porcelain";
+import { ConfirmButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: delete button, inline confirmation, are you sure, confirm morph, undo, destructive action, two-step delete.
@@ -15,7 +15,7 @@ Search words: delete button, inline confirmation, are you sure, confirm morph, u
 ```tsx
 "use client";
 
-import { ConfirmButton } from "@kiln/ui/porcelain";
+import { ConfirmButton } from "@kilnui/react/porcelain";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 

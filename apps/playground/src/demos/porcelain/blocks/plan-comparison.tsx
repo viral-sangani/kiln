@@ -2,7 +2,7 @@ import {
   PlanComparison,
   type PlanComparisonFeature,
   type PlanComparisonPlan,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 
 // Plans for Slotted, a booking app for studios and clinics. Prices and limits are made up.
 const PC_PLANS: PlanComparisonPlan[] = [

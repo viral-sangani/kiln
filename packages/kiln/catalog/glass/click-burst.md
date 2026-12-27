@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from beUI (MIT)
 Pops a small burst of sparks from a control as it is clicked; use it for small wins like ticking off a task or liking a post.
 
 ```tsx
-import { ClickBurst } from "@kiln/ui/glass";
+import { ClickBurst } from "@kilnui/react/glass";
 ```
 
 Search words: sparkle, particle burst, celebration, delight, pop effect, click effect, confetti pop.
@@ -13,10 +13,10 @@ Search words: sparkle, particle burst, celebration, delight, pop effect, click e
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Checkbox, ClickBurst } from "@kiln/ui/glass";
+import { Checkbox, ClickBurst } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Click burst: tonight's observing list, where ticking off an object you have seen gives a small burst. */

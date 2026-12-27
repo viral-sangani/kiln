@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 A threaded discussion with nested replies, reactions, mentions, edit and delete, that folds away when resolved.
 
 ```tsx
-import { CommentThread } from "@kiln/ui/porcelain";
+import { CommentThread } from "@kilnui/react/porcelain";
 ```
 
 Search words: comments, discussion, replies, review thread, figma comments, mentions, conversation, social.
@@ -15,7 +15,7 @@ Search words: comments, discussion, replies, review thread, figma comments, ment
 ```tsx
 "use client";
 
-import { CommentThread, type CommentThreadAuthor, type CommentThreadComment } from "@kiln/ui/porcelain";
+import { CommentThread, type CommentThreadAuthor, type CommentThreadComment } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // ─── Comment thread: notes on a plant label before it goes to print ────────────────────────────

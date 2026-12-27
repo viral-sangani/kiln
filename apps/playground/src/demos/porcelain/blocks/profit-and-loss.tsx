@@ -1,4 +1,4 @@
-import { ProfitAndLoss } from "@kiln/ui/porcelain/blocks";
+import { ProfitAndLoss } from "@kilnui/react/porcelain/blocks";
 
 export default function ProfitAndLossExample() {
   return (

@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from beUI (MIT)
 One trigger that shows and hides a section with a smooth height animation, for advanced options or extra detail.
 
 ```tsx
-import { Collapsible, CollapsibleTrigger, CollapsibleContent, CollapsibleIndicator, useCollapsible } from "@kiln/ui/glass";
+import { Collapsible, CollapsibleTrigger, CollapsibleContent, CollapsibleIndicator, useCollapsible } from "@kilnui/react/glass";
 ```
 
 Search words: collapsible, disclosure, show more, toggle section, expand, details summary.
@@ -13,8 +13,8 @@ Search words: collapsible, disclosure, show more, toggle section, expand, detail
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { Badge, Collapsible, CollapsibleContent, CollapsibleIndicator, CollapsibleTrigger } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { Badge, Collapsible, CollapsibleContent, CollapsibleIndicator, CollapsibleTrigger } from "@kilnui/react/glass";
 
 /* Collapsible: a photograph's record, with the technical details folded away until a cataloguer needs them. */
 const DETAILS = [

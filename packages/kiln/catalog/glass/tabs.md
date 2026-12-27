@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from UI Stacks (MIT)
 Switches between sibling views in one spot, with a sliding indicator and optional counts.
 
 ```tsx
-import { Tabs } from "@kiln/ui/glass";
+import { Tabs } from "@kilnui/react/glass";
 ```
 
 Search words: tabs, tab bar, segmented navigation, views, tab list.
@@ -13,8 +13,8 @@ Search words: tabs, tab bar, segmented navigation, views, tab list.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { Tabs, type TabItem } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { Tabs, type TabItem } from "@kilnui/react/glass";
 import { Circle, CircleCheck, FileText } from "lucide-react";
 
 /* Tabs: the sections of a project page, each with its own panel. */

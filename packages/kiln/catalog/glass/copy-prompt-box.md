@@ -5,7 +5,7 @@ Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
 A ready-made prompt for AI assistants with a one-click copy and a short Copied state.
 
 ```tsx
-import { CopyPromptBox } from "@kiln/ui/glass";
+import { CopyPromptBox } from "@kilnui/react/glass";
 ```
 
 Search words: prompt, AI prompt, copy text, instructions box, LLM setup.
@@ -13,14 +13,14 @@ Search words: prompt, AI prompt, copy text, instructions box, LLM setup.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { CopyPromptBox } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { CopyPromptBox } from "@kilnui/react/glass";
 import { Code, MessageSquare, SquareTerminal } from "lucide-react";
 
 export default function CopyPromptBoxExample() {
   return (
     <CopyPromptBox
-      prompt="Add Kiln to this project with the Liquid Glass theme: install @kiln/ui, import @kiln/ui/glass/styles.css right after Tailwind in the root stylesheet, then run pnpm exec kiln search to find components and style new screens with Kiln's tokens such as bg-panel and text-ink instead of hex colours."
+      prompt="Add Kiln to this project with the Liquid Glass theme: install @kilnui/react, import @kilnui/react/glass/styles.css right after Tailwind in the root stylesheet, then run pnpm exec kiln search to find components and style new screens with Kiln's tokens such as bg-panel and text-ink instead of hex colours."
       assistants={[
         { name: "Chat assistants", icon: <MessageSquare size={14} strokeWidth={1.5} aria-hidden /> },
         { name: "Code editors", icon: <Code size={14} strokeWidth={1.5} aria-hidden /> },

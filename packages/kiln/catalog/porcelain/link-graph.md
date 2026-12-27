@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from Panelo UI (MIT)
 A network of nodes around a few hubs, such as stations on a rail map, with zoom, a 3D view, search, filters and a selection card.
 
 ```tsx
-import { LinkGraph } from "@kiln/ui/porcelain";
+import { LinkGraph } from "@kilnui/react/porcelain";
 ```
 
 Search words: network graph, force graph, node link diagram, site map, backlinks graph, knowledge graph, obsidian graph.
@@ -13,7 +13,7 @@ Search words: network graph, force graph, node link diagram, site map, backlinks
 ## Example
 
 ```tsx
-import { LinkGraph, type LinkGraphLink, type LinkGraphNode } from "@kiln/ui/porcelain";
+import { LinkGraph, type LinkGraphLink, type LinkGraphNode } from "@kilnui/react/porcelain";
 
 /* Link graph: the railway lines that fan out from Cardiff into the valleys and along the coast. The junctions are hubs;
    each station links to its neighbours on the line. */

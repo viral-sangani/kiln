@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
 A phone field that formats the number for the chosen country and reports it in E.164 form.
 
 ```tsx
-import { PhoneInput } from "@kiln/ui/porcelain";
+import { PhoneInput } from "@kilnui/react/porcelain";
 ```
 
 Search words: phone number, telephone, country code, E.164, mobile number.
@@ -15,7 +15,7 @@ Search words: phone number, telephone, country code, E.164, mobile number.
 ```tsx
 "use client";
 
-import { Button, PhoneInput } from "@kiln/ui/porcelain";
+import { Button, PhoneInput } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 export default function PhoneInputDemo() {

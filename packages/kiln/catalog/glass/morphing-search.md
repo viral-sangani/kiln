@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from beUI (MIT)
 A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.
 
 ```tsx
-import { MorphingSearch } from "@kiln/ui/glass";
+import { MorphingSearch } from "@kilnui/react/glass";
 ```
 
 Search words: search bar, autocomplete, combobox, filter chips, quick switcher, recent searches, typeahead.
@@ -13,11 +13,11 @@ Search words: search bar, autocomplete, combobox, filter chips, quick switcher, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { MorphingSearch, type MorphingSearchResult } from "@kiln/ui/glass";
+import { MorphingSearch, type MorphingSearchResult } from "@kilnui/react/glass";
 import { Calendar, LayoutDashboard, Package, Users, Wrench } from "lucide-react";
 
 /* Morphing search: one bar, two modes. With `results` it is a quick switcher; without, Enter turns terms into filter chips. */

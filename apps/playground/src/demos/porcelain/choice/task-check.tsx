@@ -1,6 +1,6 @@
 "use client";
 
-import { TaskCheck } from "@kiln/ui/porcelain";
+import { TaskCheck } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Task check: the week before a hut-to-hut walk, ticked off one by one. */

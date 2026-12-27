@@ -5,7 +5,7 @@ Porcelain theme · AI agents · component · ported from beUI (MIT)
 One call an AI agent makes to a tool, with its status and timing, and its arguments and result folded underneath.
 
 ```tsx
-import { ToolCall } from "@kiln/ui/porcelain";
+import { ToolCall } from "@kilnui/react/porcelain";
 ```
 
 Search words: function call, tool result, tool use, MCP call, terminal output, agent step, collapsible log.
@@ -15,7 +15,7 @@ Search words: function call, tool result, tool use, MCP call, terminal output, a
 ```tsx
 "use client";
 
-import { ToolCall, type ToolCallStatus } from "@kiln/ui/porcelain";
+import { ToolCall, type ToolCallStatus } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 /* Three calls from a coding agent fixing the holds queue in a library catalogue. The test run fails first; run it again

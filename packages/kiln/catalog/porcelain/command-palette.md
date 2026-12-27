@@ -5,7 +5,7 @@ Porcelain theme · Overlays · component · ported from Arc (MIT)
 A searchable list of commands that opens with ⌘K, with groups, shortcuts, recent picks and nested pages.
 
 ```tsx
-import { CommandPalette } from "@kiln/ui/porcelain";
+import { CommandPalette } from "@kilnui/react/porcelain";
 ```
 
 Search words: cmdk, command menu, spotlight, quick open, kbar, cmd k, omnibar.
@@ -15,7 +15,7 @@ Search words: cmdk, command menu, spotlight, quick open, kbar, cmd k, omnibar.
 ```tsx
 "use client";
 
-import { Button, CommandPalette, type CommandPaletteItem } from "@kiln/ui/porcelain";
+import { Button, CommandPalette, type CommandPaletteItem } from "@kilnui/react/porcelain";
 import { useState } from "react";
 import {
   Archive,

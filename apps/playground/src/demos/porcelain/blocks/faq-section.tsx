@@ -1,7 +1,7 @@
 "use client";
 
-import { SegmentedControl } from "@kiln/ui/porcelain";
-import { FaqSection, type FaqSectionItem, type FaqSectionVariant } from "@kiln/ui/porcelain/blocks";
+import { SegmentedControl } from "@kilnui/react/porcelain";
+import { FaqSection, type FaqSectionItem, type FaqSectionVariant } from "@kilnui/react/porcelain/blocks";
 import { useState } from "react";
 
 const FAQ_ITEMS: FaqSectionItem[] = [

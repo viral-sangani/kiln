@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from beUI (MIT)
 Scrolls a strip of logos or short items without end, with a pause button; use it for a logo wall or a live ticker.
 
 ```tsx
-import { Marquee } from "@kiln/ui/porcelain";
+import { Marquee } from "@kilnui/react/porcelain";
 ```
 
 Search words: marquee, logo cloud, ticker, infinite scroll, carousel strip, logo wall, scrolling banner.
@@ -13,7 +13,7 @@ Search words: marquee, logo cloud, ticker, infinite scroll, carousel strip, logo
 ## Example
 
 ```tsx
-import { Marquee } from "@kiln/ui/porcelain";
+import { Marquee } from "@kilnui/react/porcelain";
 import { CloudMoon, Eye, Moon, Orbit, Satellite, Sunset, Wind } from "lucide-react";
 
 /* Marquee: tonight's conditions on a strip that scrolls by itself and pauses on hover, on focus or with its button. */

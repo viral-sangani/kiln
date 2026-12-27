@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from Arc (MIT)
 A row of reaction pills with counts under a post or comment, plus a button that opens a picker to add one.
 
 ```tsx
-import { Reactions } from "@kiln/ui/porcelain";
+import { Reactions } from "@kilnui/react/porcelain";
 ```
 
 Search words: emoji reactions, reaction bar, slack reactions, github reactions, likes, react to message, social.
@@ -15,7 +15,7 @@ Search words: emoji reactions, reaction bar, slack reactions, github reactions, 
 ```tsx
 "use client";
 
-import { Reactions, type ReactionsEntry } from "@kiln/ui/porcelain";
+import { Reactions, type ReactionsEntry } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const START: ReactionsEntry[] = [

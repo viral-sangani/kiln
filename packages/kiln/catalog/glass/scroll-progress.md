@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from beUI (MIT)
 Shows how far the reader is through a page or article as a thin bar or a small ring; use it on long reads and guides.
 
 ```tsx
-import { ScrollProgress } from "@kiln/ui/glass";
+import { ScrollProgress } from "@kilnui/react/glass";
 ```
 
 Search words: reading progress, progress bar, scroll indicator, scroll bar, read time, article progress.
@@ -13,10 +13,10 @@ Search words: reading progress, progress bar, scroll indicator, scroll bar, read
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ScrollProgress } from "@kiln/ui/glass";
+import { ScrollProgress } from "@kilnui/react/glass";
 import { useRef } from "react";
 
 /* Scroll progress: how far a visitor is through an observing guide, as a bar along the top and a ring in its header. */

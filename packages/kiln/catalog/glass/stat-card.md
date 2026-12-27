@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
 One headline number with its change and a small trend line you can scrub point by point.
 
 ```tsx
-import { StatCard } from "@kiln/ui/glass";
+import { StatCard } from "@kilnui/react/glass";
 ```
 
 Search words: KPI card, metric, stat, sparkline, trend, dashboard tile.
@@ -13,10 +13,10 @@ Search words: KPI card, metric, stat, sparkline, trend, dashboard tile.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, StatCard } from "@kiln/ui/glass";
+import { Button, StatCard } from "@kilnui/react/glass";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 

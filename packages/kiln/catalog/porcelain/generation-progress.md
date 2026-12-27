@@ -5,7 +5,7 @@ Porcelain theme · AI chat · component · ported from UI Stacks (MIT)
 A status card for a long AI job: its place in the queue, the stages, live output, then the result.
 
 ```tsx
-import { AiSparkle, GenerationProgress } from "@kiln/ui/porcelain";
+import { AiSparkle, GenerationProgress } from "@kilnui/react/porcelain";
 ```
 
 Search words: AI job status, streaming output, progress, queue position, stages, LLM generation, long-running task.
@@ -15,7 +15,7 @@ Search words: AI job status, streaming output, progress, queue position, stages,
 ```tsx
 "use client";
 
-import { Button, GenerationProgress, type GenerationStatus } from "@kiln/ui/porcelain";
+import { Button, GenerationProgress, type GenerationStatus } from "@kilnui/react/porcelain";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { useState } from "react";
 

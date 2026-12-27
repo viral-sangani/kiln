@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · original Kiln work
 Net sales, costs, profit and margin with trends, over month-by-month net sales against costs.
 
 ```tsx
-import { ProfitAndLoss } from "@kiln/ui/glass/blocks";
+import { ProfitAndLoss } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: P&L, finance dashboard, revenue and costs, margin, profit, monthly chart.
@@ -13,8 +13,8 @@ Search words: P&L, finance dashboard, revenue and costs, margin, profit, monthly
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { ProfitAndLoss } from "@kiln/ui/glass/blocks";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { ProfitAndLoss } from "@kilnui/react/glass/blocks";
 
 export default function ProfitAndLossExample() {
   return (

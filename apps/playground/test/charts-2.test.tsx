@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { BrushChart, FunnelChart, Ridgeline, SlopeChart, type SlopeChartSeries, Streamgraph, WaffleChart } from "@kiln/ui/porcelain";
+import { BrushChart, FunnelChart, Ridgeline, SlopeChart, type SlopeChartSeries, Streamgraph, WaffleChart } from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);

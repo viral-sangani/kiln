@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, IconButton, Textarea } from "@kiln/ui/porcelain";
+import { Button, IconButton, Textarea } from "@kilnui/react/porcelain";
 import { Bold, Italic, List } from "lucide-react";
 import { useRef, useState } from "react";
 

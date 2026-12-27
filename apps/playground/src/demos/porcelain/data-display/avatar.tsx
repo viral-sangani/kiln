@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, AvatarGroup, Button, type AvatarGroupPerson, type AvatarStatus } from "@kiln/ui/porcelain";
+import { Avatar, AvatarGroup, Button, type AvatarGroupPerson, type AvatarStatus } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const PRESENCE: { status: AvatarStatus; label: string }[] = [

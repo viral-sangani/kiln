@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from beUI (MIT)
 Carries in a second screen on a wave from the pressed button; use it to go from an action to its confirmation, such as pay to booked.
 
 ```tsx
-import { WaveReveal } from "@kiln/ui/glass";
+import { WaveReveal } from "@kilnui/react/glass";
 ```
 
 Search words: screen transition, success animation, ripple transition, page transition, payment confirmation, reveal effect.
@@ -13,10 +13,10 @@ Search words: screen transition, success animation, ripple transition, page tran
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, WaveReveal } from "@kiln/ui/glass";
+import { Button, WaveReveal } from "@kilnui/react/glass";
 import { Check, CreditCard } from "lucide-react";
 import { useState } from "react";
 

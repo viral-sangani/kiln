@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",
-    "@kiln/ui": "workspace:*",
+    "@kilnui/react": "workspace:*",
     "@paper-design/shaders-react": "0.0.82",
     "lucide-react": "^1.77.0",
     "motion": "^14.14.0",

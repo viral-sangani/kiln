@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, DropdownMenu, toast } from "@kiln/ui/porcelain";
+import { Button, DropdownMenu, toast } from "@kilnui/react/porcelain";
 import {
   SocialDashboard,
   type SocialDashboardActivity,
@@ -11,7 +11,7 @@ import {
   type SocialDashboardPeriod,
   type SocialDashboardTrend,
   type SocialDashboardUpcoming,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 

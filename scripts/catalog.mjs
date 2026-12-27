@@ -257,7 +257,7 @@ const named = (item) => /\{ (.*) \}/.exec(item.import)[1];
 /* Demos: summaries, keywords and examples -------------------------------------------------------- */
 
 /** What an example may import: anything else would not work where someone pastes it. */
-const EXAMPLE_IMPORTS = /^(@kiln\/ui(\/.+)?|react|motion\/react|lucide-react)$/;
+const EXAMPLE_IMPORTS = /^(@kilnui\/react(\/.+)?|react|motion\/react|lucide-react)$/;
 
 /**
  * A theme's own demos. Each category folder has an index.ts that lists its entries, in display order, and one
@@ -299,7 +299,7 @@ function readExample(file) {
   let hooks = false;
   for (const s of ast.body) {
     if (s.type !== "ImportDeclaration") continue;
-    if (!EXAMPLE_IMPORTS.test(s.source.value)) fail(`${fromRoot(file)} imports "${s.source.value}": an example stands on its own, with imports only from @kiln/ui, react, motion/react and lucide-react`);
+    if (!EXAMPLE_IMPORTS.test(s.source.value)) fail(`${fromRoot(file)} imports "${s.source.value}": an example stands on its own, with imports only from @kilnui/react, react, motion/react and lucide-react`);
     if (s.importKind !== "type") hooks ||= s.specifiers.some((spec) => spec.importKind !== "type" && /^use[A-Z]/.test(spec.local.name));
   }
   // Next.js needs "use client" on a module that holds state or passes event handlers.
@@ -422,7 +422,7 @@ function themeMarkdown(theme, categories, items, tokens) {
     out.push(fence("tsx", `${wrapperImport(theme)}\n\n<${theme.wrapper}>\n  <App />\n</${theme.wrapper}>`), "");
   }
   out.push(
-    fence("tsx", `import { Button } from "${theme.imports.components}";\nimport { AppShell } from "${theme.imports.blocks}";\nimport { springs, useReduceMotion } from "@kiln/ui";`),
+    fence("tsx", `import { Button } from "${theme.imports.components}";\nimport { AppShell } from "${theme.imports.blocks}";\nimport { springs, useReduceMotion } from "@kilnui/react";`),
     "",
   );
   out.push(`Modes: ${theme.modes.join(", ")}. Dark mode: put the \`dark\` class on \`<html>\` (or any ancestor).`, "");
@@ -446,15 +446,15 @@ function themeMarkdown(theme, categories, items, tokens) {
 function llmsTxt(pkg, themes, categories, items, core, tokens) {
   const out = ["# Kiln", ""];
   out.push(
-    "> Kiln (`@kiln/ui`) is an open source (MIT) React component kit: ready-made components and page blocks, grouped in themes, built on React 19, Tailwind CSS v4 and Motion. A project uses one theme. Every theme files its components under the same categories and styles them with the same token vocabulary.",
+    "> Kiln (`@kilnui/react`) is an open source (MIT) React component kit: ready-made components and page blocks, grouped in themes, built on React 19, Tailwind CSS v4 and Motion. A project uses one theme. Every theme files its components under the same categories and styles them with the same token vocabulary.",
     "",
   );
   out.push(`Version ${pkg.version}. Generated from the source by scripts/catalog.mjs; do not edit by hand.`, "");
   out.push("## Using it in a project", "");
   out.push(
     "- Add it: run `npx -y https://github.com/viral-sangani/kiln/releases/latest/download/kiln-ui.tgz install <theme>` in the project's root. It installs Kiln with the project's package manager, pinned to that release, sets up Tailwind CSS 4 in a Vite or Next.js app without it, records the theme in package.json and wires the stylesheet. Run it again to update. Kiln needs React 19, Tailwind CSS 4 and `motion`.",
-    "- Styles, once, in the root stylesheet right after Tailwind: `@import \"tailwindcss\";` then `@import \"@kiln/ui/<theme>/styles.css\";`.",
-    "- Components: `import { Button } from \"@kiln/ui/<theme>\";`. Blocks: `@kiln/ui/<theme>/blocks`. Motion springs and `useReduceMotion`: `@kiln/ui`.",
+    "- Styles, once, in the root stylesheet right after Tailwind: `@import \"tailwindcss\";` then `@import \"@kilnui/react/<theme>/styles.css\";`.",
+    "- Components: `import { Button } from \"@kilnui/react/<theme>\";`. Blocks: `@kilnui/react/<theme>/blocks`. Motion springs and `useReduceMotion`: `@kilnui/react`.",
     "- Dark mode: the `dark` class on `<html>`.",
     ...themes.filter((t) => t.wrapper).map((t) => `- ${t.name} only: render \`<${t.wrapper}>\` (\`${wrapperImport(t)}\`) once at the app root, around everything, and put \`bg-page text-ink min-h-dvh\` on \`<body>\`. Without it there is no WebGL glass, only the CSS look.`),
     "- Before writing any UI, look for it here. `kiln search \"<what you need>\"` ranks matches; `kiln show <name>` prints one item's props, defaults and a working example (also in `catalog/<theme>/<slug>.md`). `kiln tokens` lists the utilities for your own markup.",
@@ -486,7 +486,7 @@ function llmsTxt(pkg, themes, categories, items, core, tokens) {
       out.push(...inCategory.map((i) => `- ${i.slug} (${named(i)}): ${i.summary}`), "");
     }
   }
-  out.push("## Core: `@kiln/ui`", "", "Shared by every theme.", "");
+  out.push("## Core: `@kilnui/react`", "", "Shared by every theme.", "");
   out.push(...core.map((v) => `- \`${v.name}\`${v.keys ? ` (${v.keys.join(", ")})` : ""}: ${v.doc ? firstSentence(v.doc) : v.signature}`), "");
   out.push("## Token utilities", "", "The same names in every theme; `kiln tokens` gives each one's role.", "");
   out.push(`- Colours (bg-, text-, border-, ring-...): ${tokens.color.map((t) => t.name).join(", ")}`);
@@ -585,7 +585,7 @@ for (const id of themeIds) {
   if (meta.id !== id) fail(`${fromRoot(join(dir, "theme.json"))}: id "${meta.id}" should be "${id}"`);
   const theme = {
     ...meta,
-    imports: { components: `@kiln/ui/${id}`, blocks: `@kiln/ui/${id}/blocks`, styles: `@kiln/ui/${id}/styles.css` },
+    imports: { components: `@kilnui/react/${id}`, blocks: `@kilnui/react/${id}/blocks`, styles: `@kilnui/react/${id}/styles.css` },
   };
   const { publicNames, bases } = modules.get(id);
   // The theme's own values come first, so they win over the ones it takes from the theme it builds on.
@@ -623,7 +623,7 @@ for (const id of themeIds) {
     const reword = demo.from
       ? (text) =>
           text
-            .replaceAll(new RegExp(`@kiln/ui/${demo.from}(?![\\w-])`, "g"), `@kiln/ui/${id}`)
+            .replaceAll(new RegExp(`@kilnui/react/${demo.from}(?![\\w-])`, "g"), `@kilnui/react/${id}`)
             .replaceAll(new RegExp(`\\b${themes.find((t) => t.id === demo.from).name}\\b`, "g"), theme.name)
       : (text) => text;
     const example = `${wrapperComment(theme)}${reword(demo.example)}`;
@@ -674,7 +674,7 @@ const catalog = {
   sourceHash: sourceHash(),
   categories,
   core: {
-    import: "@kiln/ui",
+    import: "@kilnui/react",
     exports: coreApi.map((v) => ({ name: v.name, kind: v.kind, ...(v.keys ? { keys: v.keys } : {}), about: v.doc ? firstSentence(v.doc) : "" })),
   },
   themes,

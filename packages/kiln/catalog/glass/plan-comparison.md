@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 Two or three plans side by side with a billing switch whose prices roll, a feature list that can hide shared rows, and a button to choose a plan.
 
 ```tsx
-import { PlanComparison } from "@kiln/ui/glass/blocks";
+import { PlanComparison } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: pricing table, plan picker, compare plans, pricing comparison, monthly yearly toggle, upgrade, subscription tiers.
@@ -13,12 +13,12 @@ Search words: pricing table, plan picker, compare plans, pricing comparison, mon
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 import {
   PlanComparison,
   type PlanComparisonFeature,
   type PlanComparisonPlan,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 
 // Plans for Slotted, a booking app for studios and clinics. Prices and limits are made up.
 const PC_PLANS: PlanComparisonPlan[] = [

@@ -22,14 +22,14 @@ npx -y https://github.com/viral-sangani/kiln/releases/latest/download/kiln-ui.tg
 It installs Kiln with your package manager, pinned to that release, sets up Tailwind CSS 4 if a Vite or Next.js app lacks it, imports the theme's stylesheet, and tells your project's agents about Kiln in AGENTS.md. It is safe to run again, and explains what is missing when it can't go on. [packages/kiln/README.md](packages/kiln/README.md) has the details.
 
 ```tsx
-import { Button } from "@kiln/ui/porcelain";
+import { Button } from "@kilnui/react/porcelain";
 
 <Button variant="primary">Save changes</Button>
 ```
 
 ## What you get
 
-- **Two themes, one API.** Porcelain is calm, opaque product UI; Liquid Glass (`@kiln/ui/glass`) is translucent, with WebGL glass that bends what is behind it. Same components, same names and props: switching is an import path.
+- **Two themes, one API.** Porcelain is calm, opaque product UI; Liquid Glass (`@kilnui/react/glass`) is translucent, with WebGL glass that bends what is behind it. Same components, same names and props: switching is an import path.
 - **Light and Dark**, with the `dark` class on `<html>`, and token utilities (`bg-panel`, `text-ink-muted`) for your own markup.
 - **Forms that post.** Fields take `name`, `required` and `disabled`, and work in a plain `<form>`.
 - **Server rendering.** Every component module is a `"use client"` boundary, so Next.js Server Components can render them.
@@ -41,7 +41,7 @@ import { Button } from "@kiln/ui/porcelain";
 
 Kiln is built to be found by a coding agent:
 
-- `node_modules/@kiln/ui/llms.txt` is the whole index in one read, and `catalog/<theme>/<slug>.md` one page per component.
+- `node_modules/@kilnui/react/llms.txt` is the whole index in one read, and `catalog/<theme>/<slug>.md` one page per component.
 - The CLI: `kiln search "searchable dropdown"` ranks matches, `kiln show combobox` prints the import, a working example and the props. Run the project's copy (`pnpm exec kiln`, `npx --no -- kiln` with npm, `yarn kiln`, `bun run kiln`), never a bare `npx kiln`.
 - The home page's **Copy prompt** gives any chat model or agent what it needs to pick the right component, even without a shell.
 - [skills/kiln/SKILL.md](skills/kiln/SKILL.md) is a skill for Claude Code and Codex.

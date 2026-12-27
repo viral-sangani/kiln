@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from UI Stacks (MIT)
 Progress towards two or three goals as nested rings, with a check once a goal is met.
 
 ```tsx
-import { RingStats } from "@kiln/ui/porcelain";
+import { RingStats } from "@kilnui/react/porcelain";
 ```
 
 Search words: activity rings, radial progress, goals, concentric rings, progress rings.
@@ -13,7 +13,7 @@ Search words: activity rings, radial progress, goals, concentric rings, progress
 ## Example
 
 ```tsx
-import { RingStats } from "@kiln/ui/porcelain";
+import { RingStats } from "@kilnui/react/porcelain";
 
 // Ring stats: is the Tyne and Wear Metro meeting this period's targets? Engineering work is already done.
 export default function PeriodTargets() {

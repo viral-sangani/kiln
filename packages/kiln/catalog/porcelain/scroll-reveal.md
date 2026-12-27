@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from Arc (MIT)
 Lifts sections and their titles into place as they scroll into view; use it on long pages so content arrives as the reader gets there.
 
 ```tsx
-import { ScrollReveal, ScrollRevealTitle } from "@kiln/ui/porcelain";
+import { ScrollReveal, ScrollRevealTitle } from "@kilnui/react/porcelain";
 ```
 
 Search words: reveal on scroll, animate on scroll, AOS, in view, fade in, scroll animation, intersection observer, section title.
@@ -15,7 +15,7 @@ Search words: reveal on scroll, animate on scroll, AOS, in view, fade in, scroll
 ```tsx
 "use client";
 
-import { ScrollReveal, ScrollRevealTitle } from "@kiln/ui/porcelain";
+import { ScrollReveal, ScrollRevealTitle } from "@kilnui/react/porcelain";
 import { Accessibility, Moon, Thermometer } from "lucide-react";
 import { useRef } from "react";
 

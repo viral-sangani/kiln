@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · original Kiln work
 Net sales, costs, profit and margin with trends, over month-by-month net sales against costs.
 
 ```tsx
-import { ProfitAndLoss } from "@kiln/ui/porcelain/blocks";
+import { ProfitAndLoss } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: P&L, finance dashboard, revenue and costs, margin, profit, monthly chart.
@@ -13,7 +13,7 @@ Search words: P&L, finance dashboard, revenue and costs, margin, profit, monthly
 ## Example
 
 ```tsx
-import { ProfitAndLoss } from "@kiln/ui/porcelain/blocks";
+import { ProfitAndLoss } from "@kilnui/react/porcelain/blocks";
 
 export default function ProfitAndLossExample() {
   return (

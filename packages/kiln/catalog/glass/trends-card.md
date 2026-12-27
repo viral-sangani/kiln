@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 Several metrics' percentage changes on one band around zero, with each value read out above at the crosshair.
 
 ```tsx
-import { TrendsCard } from "@kiln/ui/glass/blocks";
+import { TrendsCard } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: percent change chart, metrics trends, year over year, growth lines, kpi trends, comparison lines.
@@ -13,10 +13,10 @@ Search words: percent change chart, metrics trends, year over year, growth lines
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { TrendsCard, type TrendsCardSeries } from "@kiln/ui/glass/blocks";
+import { TrendsCard, type TrendsCardSeries } from "@kilnui/react/glass/blocks";
 
 /* Trends card: three store metrics, each as a change against the same day a year earlier. */
 const TREND_DAYS = Array.from({ length: 96 }, (_, i) => new Date(Date.UTC(2026, 8, 8 + i)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }));

@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
 A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
 
 ```tsx
-import { Textarea } from "@kiln/ui/porcelain";
+import { Textarea } from "@kilnui/react/porcelain";
 ```
 
 Search words: textarea, multiline, comment box, message, auto-resize, character count.
@@ -15,7 +15,7 @@ Search words: textarea, multiline, comment box, message, auto-resize, character 
 ```tsx
 "use client";
 
-import { Button, IconButton, Textarea } from "@kiln/ui/porcelain";
+import { Button, IconButton, Textarea } from "@kilnui/react/porcelain";
 import { Bold, Italic, List } from "lucide-react";
 import { useRef, useState } from "react";
 

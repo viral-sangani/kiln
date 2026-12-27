@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from beUI (MIT)
 Scrambles text through random letters before it settles; use it for codes, keys and short nav labels that should feel technical.
 
 ```tsx
-import { TextScramble } from "@kiln/ui/porcelain";
+import { TextScramble } from "@kilnui/react/porcelain";
 ```
 
 Search words: scramble text, decrypt effect, hacker text, glitch text, shuffle letters, matrix text.
@@ -15,7 +15,7 @@ Search words: scramble text, decrypt effect, hacker text, glitch text, shuffle l
 ```tsx
 "use client";
 
-import { Button, TextScramble } from "@kiln/ui/porcelain";
+import { Button, TextScramble } from "@kilnui/react/porcelain";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 

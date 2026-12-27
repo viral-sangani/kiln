@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from beUI (MIT)
 One bar per day coloured by status, like an uptime history on a status page, with a legend and incident notes.
 
 ```tsx
-import { StatusBar } from "@kiln/ui/porcelain";
+import { StatusBar } from "@kilnui/react/porcelain";
 ```
 
 Search words: uptime bar, status page, uptime history, incident timeline, health bar, availability chart, SLA history.
@@ -13,7 +13,7 @@ Search words: uptime bar, status page, uptime history, incident timeline, health
 ## Example
 
 ```tsx
-import { StatusBar, type StatusBarDatum, type StatusBarStatus } from "@kiln/ui/porcelain";
+import { StatusBar, type StatusBarDatum, type StatusBarStatus } from "@kilnui/react/porcelain";
 
 /* Status bar: how the Settle–Carlisle line ran each day for the 90 days to December 11, 2026. */
 const STATUSES: StatusBarStatus[] = [

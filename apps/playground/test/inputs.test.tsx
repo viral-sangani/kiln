@@ -18,7 +18,7 @@ import {
   SignaturePad,
   type MentionInputValue,
   type SignaturePadValue,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (node: ReactNode) => <MotionConfig reducedMotion="always">{node}</MotionConfig>;

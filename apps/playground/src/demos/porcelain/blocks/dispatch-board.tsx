@@ -7,7 +7,7 @@ import {
   type DispatchBoardPerson,
   type DispatchBoardStatus,
   type DispatchBoardVisit,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 
 const DISPATCH_AREAS = ["Riverside", "Old Town", "Hillcrest", "Lakeview"];
 

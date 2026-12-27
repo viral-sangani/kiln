@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from UI Stacks (MIT)
 A figure that counts or rolls its digits to a new value, counts up in view, can hide behind dots, and shows the change in a chip.
 
 ```tsx
-import { RollingNumber } from "@kiln/ui/porcelain";
+import { RollingNumber } from "@kilnui/react/porcelain";
 ```
 
 Search words: animated number, counter, odometer, number ticker, count up, delta chip, digit roll, animated counter, hide balance, masked number.
@@ -15,7 +15,7 @@ Search words: animated number, counter, odometer, number ticker, count up, delta
 ```tsx
 "use client";
 
-import { Button, IconButton, RollingNumber } from "@kiln/ui/porcelain";
+import { Button, IconButton, RollingNumber } from "@kilnui/react/porcelain";
 import { ArrowDownLeft, ArrowUpRight, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 

@@ -5,7 +5,7 @@ Porcelain theme · Overlays · component · ported from beUI (MIT)
 A grid of thumbnails that grow into a full-screen viewer with captions, paging, swipes and zoom.
 
 ```tsx
-import { Lightbox } from "@kiln/ui/porcelain";
+import { Lightbox } from "@kilnui/react/porcelain";
 ```
 
 Search words: image viewer, gallery, photo viewer, fullscreen image, zoom, fancybox.
@@ -13,7 +13,7 @@ Search words: image viewer, gallery, photo viewer, fullscreen image, zoom, fancy
 ## Example
 
 ```tsx
-import { Lightbox, type LightboxImage } from "@kiln/ui/porcelain";
+import { Lightbox, type LightboxImage } from "@kilnui/react/porcelain";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */
 function landscape(sky: number, land: number, width = 1200, height = 800, grey = false) {

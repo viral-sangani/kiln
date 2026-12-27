@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from beUI (MIT)
 Glides one soft pill between the items of a list or nav under the pointer and keyboard focus; use it for menus and side navs.
 
 ```tsx
-import { HoverHighlight } from "@kiln/ui/glass";
+import { HoverHighlight } from "@kilnui/react/glass";
 ```
 
 Search words: hover background, shared layout, sliding highlight, magic hover, nav hover, animated menu.
@@ -13,10 +13,10 @@ Search words: hover background, shared layout, sliding highlight, magic hover, n
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { HoverHighlight } from "@kiln/ui/glass";
+import { HoverHighlight } from "@kilnui/react/glass";
 import { Accessibility, CalendarDays, MapPin, Telescope, Ticket } from "lucide-react";
 import { useState } from "react";
 

@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from Arc (MIT)
 Short, non-blocking messages about what just happened, stacked in a corner, with an action such as Undo and a promise mode for work in progress.
 
 ```tsx
-import { Toaster, toast } from "@kiln/ui/glass";
+import { Toaster, toast } from "@kilnui/react/glass";
 ```
 
 Search words: toast, snackbar, notification, sonner, flash message, growl, undo, toaster.
@@ -13,10 +13,10 @@ Search words: toast, snackbar, notification, sonner, flash message, growl, undo,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, Toaster, toast } from "@kiln/ui/glass";
+import { Button, Toaster, toast } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Toast: the bakery's shop admin, where each action reports back. */

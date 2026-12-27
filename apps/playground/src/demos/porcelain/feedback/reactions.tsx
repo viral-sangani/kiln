@@ -1,6 +1,6 @@
 "use client";
 
-import { Reactions, type ReactionsEntry } from "@kiln/ui/porcelain";
+import { Reactions, type ReactionsEntry } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const START: ReactionsEntry[] = [

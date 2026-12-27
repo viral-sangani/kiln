@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from beUI (MIT)
 A floating bar of tool or app icons with tooltips, a gliding highlight on the open one, and optional magnification, for switching between a few main tools.
 
 ```tsx
-import { Dock, DockItem, DockSeparator } from "@kiln/ui/porcelain";
+import { Dock, DockItem, DockSeparator } from "@kilnui/react/porcelain";
 ```
 
 Search words: app dock, macos dock, launcher, icon bar, floating nav, magnify.
@@ -16,7 +16,7 @@ Search words: app dock, macos dock, launcher, icon bar, floating nav, magnify.
 "use client";
 
 import { useState } from "react";
-import { Dock, DockItem, DockSeparator } from "@kiln/ui/porcelain";
+import { Dock, DockItem, DockSeparator } from "@kilnui/react/porcelain";
 import { BookImage, CalendarDays, Images, Landmark, ScanLine, Settings, Trash2 } from "lucide-react";
 
 /* Dock: a cataloguer's tools, with tooltips and a highlight that glides to the open one. Hover it slowly to see it

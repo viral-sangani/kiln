@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from Arc (MIT)
 Two to four labelled actions joined into one pill, like Copy and Share, with a chevron for more.
 
 ```tsx
-import { ButtonGroup } from "@kiln/ui/porcelain";
+import { ButtonGroup } from "@kilnui/react/porcelain";
 ```
 
 Search words: segmented buttons, joined buttons, toolbar, attached buttons, button bar, split actions, zoom controls.
@@ -15,7 +15,7 @@ Search words: segmented buttons, joined buttons, toolbar, attached buttons, butt
 ```tsx
 "use client";
 
-import { ButtonGroup, type ButtonGroupItem } from "@kiln/ui/porcelain";
+import { ButtonGroup, type ButtonGroupItem } from "@kilnui/react/porcelain";
 import { Archive, Check, Copy, Link, Minus, Plus, Printer, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 

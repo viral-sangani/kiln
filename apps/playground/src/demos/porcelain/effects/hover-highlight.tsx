@@ -1,6 +1,6 @@
 "use client";
 
-import { HoverHighlight } from "@kiln/ui/porcelain";
+import { HoverHighlight } from "@kilnui/react/porcelain";
 import { Accessibility, CalendarDays, MapPin, Telescope, Ticket } from "lucide-react";
 import { useState } from "react";
 

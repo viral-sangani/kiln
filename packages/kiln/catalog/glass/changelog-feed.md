@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 A scrolling list of product updates grouped by month, with kind filters, a month bar that follows the scroll, expandable entries and a subscribe field.
 
 ```tsx
-import { ChangelogFeed } from "@kiln/ui/glass/blocks";
+import { ChangelogFeed } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: changelog, release notes, what's new, product updates, updates feed, version history, announcements.
@@ -13,10 +13,10 @@ Search words: changelog, release notes, what's new, product updates, updates fee
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { ChangelogFeed, type ChangelogFeedEntry } from "@kiln/ui/glass/blocks";
+import { ChangelogFeed, type ChangelogFeedEntry } from "@kilnui/react/glass/blocks";
 import { ArrowUpRight } from "lucide-react";
 
 /** Stands in for a network call: resolves after `ms`. Nothing is sent anywhere. */

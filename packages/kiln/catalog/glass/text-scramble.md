@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from beUI (MIT)
 Scrambles text through random letters before it settles; use it for codes, keys and short nav labels that should feel technical.
 
 ```tsx
-import { TextScramble } from "@kiln/ui/glass";
+import { TextScramble } from "@kilnui/react/glass";
 ```
 
 Search words: scramble text, decrypt effect, hacker text, glitch text, shuffle letters, matrix text.
@@ -13,10 +13,10 @@ Search words: scramble text, decrypt effect, hacker text, glitch text, shuffle l
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, TextScramble } from "@kiln/ui/glass";
+import { Button, TextScramble } from "@kilnui/react/glass";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 

@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 The top of an app page with breadcrumbs, title, status, actions and tabs that condenses as the body scrolls.
 
 ```tsx
-import { PageHeader } from "@kiln/ui/glass/blocks";
+import { PageHeader } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: page title, app header, project header, toolbar, sticky page header, section tabs, breadcrumb header, overflow menu.
@@ -13,11 +13,11 @@ Search words: page title, app header, project header, toolbar, sticky page heade
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { AvatarGroup, Badge } from "@kiln/ui/glass";
-import { PageHeader, type PageHeaderTab } from "@kiln/ui/glass/blocks";
+import { AvatarGroup, Badge } from "@kilnui/react/glass";
+import { PageHeader, type PageHeaderTab } from "@kilnui/react/glass/blocks";
 import { Archive, Bell, BellRing, CalendarDays, FileText, Link2, Megaphone, Plus } from "lucide-react";
 import { useState } from "react";
 

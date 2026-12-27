@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, ContentResolve } from "@kiln/ui/porcelain";
+import { Button, ContentResolve } from "@kilnui/react/porcelain";
 import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 

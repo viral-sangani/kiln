@@ -15,8 +15,8 @@ import {
   StreamingResponse,
   type PromptInputAttachment,
   type PromptInputModel,
-} from "@kiln/ui/porcelain";
-import { ChatPanel, type ChatPanelMessage } from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain";
+import { ChatPanel, type ChatPanelMessage } from "@kilnui/react/porcelain/blocks";
 import { violations } from "./axe";
 
 const still = (node: ReactNode) => <MotionConfig reducedMotion="always">{node}</MotionConfig>;

@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar } from "@kiln/ui/porcelain";
+import { Calendar } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Calendar: a night at a mountain hut, open from mid-June to mid-September; struck-out nights are already full. */

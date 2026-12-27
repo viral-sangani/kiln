@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from Arc (MIT)
 Rolls prices, counts and short words to their new value on reels; use it where a value changes after a choice, such as a ticket price.
 
 ```tsx
-import { SlotText } from "@kiln/ui/porcelain";
+import { SlotText } from "@kilnui/react/porcelain";
 ```
 
 Search words: slot machine, odometer, flip text, rolling text, price change, text cascade, reel.
@@ -15,7 +15,7 @@ Search words: slot machine, odometer, flip text, rolling text, price change, tex
 ```tsx
 "use client";
 
-import { Button, SegmentedControl, SlotText } from "@kiln/ui/porcelain";
+import { Button, SegmentedControl, SlotText } from "@kilnui/react/porcelain";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 

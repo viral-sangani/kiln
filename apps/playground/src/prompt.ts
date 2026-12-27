@@ -34,13 +34,13 @@ export const kilnPrompt = ({ id, meta, demos }: Pick<ThemeDemos, "id" | "meta" |
   const base = THEMES[0]!;
   const shared = id !== base.id && demos.every((demo, i) => demo === base.demos[i]);
 
-  return `Find the Kiln component or block that best fits "My need" at the end of this message. Kiln (\`@kiln/ui\`) is an open source React component kit for React 19 and Tailwind CSS 4: ${REPO}
+  return `Find the Kiln component or block that best fits "My need" at the end of this message. Kiln (\`@kilnui/react\`) is an open source React component kit for React 19 and Tailwind CSS 4: ${REPO}
 
 Recommend only, unless I ask you to build or change something: until then, do not install anything or edit any file. If "My need" is empty, ask me for it.
 
 ## Theme
 
-Use the project's own theme: \`"kiln": { "theme" }\` in its package.json, or the theme its \`@kiln/ui/…\` imports name. Otherwise use ${meta.name} (\`${id}\`). Kiln's themes are ${themeList()}; a project uses one. If the project's theme is not \`${id}\`, put its id wherever \`${id}\` appears below. Never switch a project's theme without asking.
+Use the project's own theme: \`"kiln": { "theme" }\` in its package.json, or the theme its \`@kilnui/react/…\` imports name. Otherwise use ${meta.name} (\`${id}\`). Kiln's themes are ${themeList()}; a project uses one. If the project's theme is not \`${id}\`, put its id wherever \`${id}\` appears below. Never switch a project's theme without asking.
 
 ## 1. Search by need
 
@@ -48,7 +48,7 @@ Work out the job, the data and interaction, and the constraints (one choice or m
 
 Use the first of these you can:
 
-1. The project's copy, if node_modules/@kiln/ui exists: its CLI (\`pnpm exec kiln\`; npm: \`npx --no -- kiln\`; Yarn: \`yarn kiln\`; Bun: \`bun run kiln\`), or node_modules/@kiln/ui/llms.txt and node_modules/@kiln/ui/catalog/${id}/<slug>.md. This is what the code can import.
+1. The project's copy, if node_modules/@kilnui/react exists: its CLI (\`pnpm exec kiln\`; npm: \`npx --no -- kiln\`; Yarn: \`yarn kiln\`; Bun: \`bun run kiln\`), or node_modules/@kilnui/react/llms.txt and node_modules/@kilnui/react/catalog/${id}/<slug>.md. This is what the code can import.
 2. With Node, the newest release's CLI, without installing it: \`npx -y ${LATEST}\` followed by the command.
 3. The web: the index is ${RAW}/llms.txt and one item's page is ${RAW}/catalog/${id}/<slug>.md
 4. None of these: shortlist from the inventory below, then ask me to paste the page of your first choice.
@@ -60,11 +60,11 @@ The commands, after whichever CLI you use:
 
 If a theme, page or slug is missing, say so and ask me; do not reconstruct it.${
     shared
-      ? ` ${meta.name} has ${base.meta.name}'s components, with the same names and props: if its page is missing but the same slug's ${base.meta.name} page exists, take the API from that and keep the imports on \`@kiln/ui/${id}\`.`
+      ? ` ${meta.name} has ${base.meta.name}'s components, with the same names and props: if its page is missing but the same slug's ${base.meta.name} page exists, take the API from that and keep the imports on \`@kilnui/react/${id}\`.`
       : ""
   }
 
-Kiln comes from its GitHub releases, not from npm: never install \`@kiln/ui\` or \`kiln\` from a registry, and never run a bare \`npx kiln\`, which can download and run an unrelated package.
+Kiln comes from its GitHub releases, not from npm: never install \`@kilnui/react\` or \`kiln\` from a registry, and never run a bare \`npx kiln\`, which can download and run an unrelated package.
 
 ## 2. Check before you choose
 
@@ -73,24 +73,24 @@ Read the pages of the two or three closest candidates, and hold each summary, ex
 ## 3. Answer briefly
 
 - **Pick:** name, slug, component or block, and why it fits. Add a runner-up only if the choice depends on something you cannot tell.
-- **Import:** from \`@kiln/ui/${id}\`, or \`@kiln/ui/${id}/blocks\` for a block.
+- **Import:** from \`@kilnui/react/${id}\`, or \`@kilnui/react/${id}/blocks\` for a block.
 - **Usage:** a short snippet adapted from the page's example to my need, with the props that matter.
 - **Gaps:** what Kiln does not cover.
 - **Checked against:** the command, file or URL you read. If you could not read the item's page, write "unverified", name candidates only, and give no props or code.
 
 ## 4. Only when I ask you to build
 
-If node_modules/@kiln/ui is missing, run this in the folder whose package.json renders the UI:
+If node_modules/@kilnui/react is missing, run this in the folder whose package.json renders the UI:
 
     ${installCommand({ id })}
 
 It installs Kiln with the project's package manager, pinned to that release, sets up Tailwind CSS 4 in a Vite or Next.js app that lacks it, imports the theme's stylesheet, and adds notes for agents to AGENTS.md or CLAUDE.md. If it stops, it says what the project lacks, such as React 19: fix that or tell me. Fix any warning it prints.
 
 - Use Kiln before writing your own component or adding another UI library. Build what Kiln lacks from its parts and tokens.
-- \`springs\` and \`useReduceMotion\` come from \`@kiln/ui\`.${
+- \`springs\` and \`useReduceMotion\` come from \`@kilnui/react\`.${
     meta.wrapper
       ? `
-- ${meta.name}'s WebGL glass needs one wrapper, once, at the app root (Next.js: around {children} in app/layout.tsx): \`import { ${meta.wrapper} } from "@kiln/ui/${id}";\` then \`<${meta.wrapper}>…</${meta.wrapper}>\`, with \`bg-page text-ink min-h-dvh\` on <body> so the glass has light to bend. The install command does not add it. Without it there is only the CSS look.`
+- ${meta.name}'s WebGL glass needs one wrapper, once, at the app root (Next.js: around {children} in app/layout.tsx): \`import { ${meta.wrapper} } from "@kilnui/react/${id}";\` then \`<${meta.wrapper}>…</${meta.wrapper}>\`, with \`bg-page text-ink min-h-dvh\` on <body> so the glass has light to bend. The install command does not add it. Without it there is only the CSS look.`
       : ""
   }
 - Style your own markup with Kiln's token utilities (\`bg-page\`, \`bg-panel\`, \`text-ink\`, \`text-ink-muted\`, \`border-line\`, \`rounded-panel\`, \`shadow-resting\`), never hex, rgb or Tailwind palette colours. \`kiln tokens --theme ${id}\` has the full rules.
@@ -102,10 +102,10 @@ It installs Kiln with the project's package manager, pinned to that release, set
 
 All ${demos.length} slugs (${components.length} components, ${blocks.length} blocks), by category. It is for shortlisting: a name does not prove behaviour, and an older copy of Kiln may lack some.
 
-Components, from \`@kiln/ui/${id}\`:
+Components, from \`@kilnui/react/${id}\`:
 ${slugLines(components)}
 
-Blocks, from \`@kiln/ui/${id}/blocks\`:
+Blocks, from \`@kilnui/react/${id}/blocks\`:
 ${blocks.map((d) => d.slug).join(", ")}
 
 ## My need

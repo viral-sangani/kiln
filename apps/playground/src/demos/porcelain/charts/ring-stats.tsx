@@ -1,4 +1,4 @@
-import { RingStats } from "@kiln/ui/porcelain";
+import { RingStats } from "@kilnui/react/porcelain";
 
 // Ring stats: is the Tyne and Wear Metro meeting this period's targets? Engineering work is already done.
 export default function PeriodTargets() {

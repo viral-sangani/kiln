@@ -1,4 +1,4 @@
-import { EmptyScenes, type EmptyScenesScene } from "@kiln/ui/porcelain/blocks";
+import { EmptyScenes, type EmptyScenesScene } from "@kilnui/react/porcelain/blocks";
 
 // Stands in for a network call in these examples. A signal lets a cancelled passkey prompt stop waiting.
 const wait = (ms: number, signal?: AbortSignal) =>

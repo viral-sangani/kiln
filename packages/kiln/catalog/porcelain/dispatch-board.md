@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A day timeline of visits by person or by client, with travel links, a coverage row, a week summary, a visit card and a new visit form that avoids clashes.
 
 ```tsx
-import { DispatchBoard } from "@kiln/ui/porcelain/blocks";
+import { DispatchBoard } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: dispatch board, field service schedule, caregiver schedule, gantt, timeline, shift scheduler, resource scheduler, home care.
@@ -22,7 +22,7 @@ import {
   type DispatchBoardPerson,
   type DispatchBoardStatus,
   type DispatchBoardVisit,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 
 const DISPATCH_AREAS = ["Riverside", "Old Town", "Hillcrest", "Lakeview"];
 

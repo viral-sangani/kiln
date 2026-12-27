@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · original Kiln work
 A row of headline numbers, each with a trend line and its change against the last period. Four, two or one across by the row's width.
 
 ```tsx
-import { KpiRow } from "@kiln/ui/porcelain/blocks";
+import { KpiRow } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: KPIs, metrics, stat cards, dashboard header, sales numbers, trends, revenue.
@@ -13,7 +13,7 @@ Search words: KPIs, metrics, stat cards, dashboard header, sales numbers, trends
 ## Example
 
 ```tsx
-import { KpiRow, type KpiRowMetric } from "@kiln/ui/porcelain/blocks";
+import { KpiRow, type KpiRowMetric } from "@kilnui/react/porcelain/blocks";
 
 // Two weeks of a ceramics shop's sales, and the two weeks before. Each figure is worked out from its days, so a card's
 // number, its change and its line always agree.

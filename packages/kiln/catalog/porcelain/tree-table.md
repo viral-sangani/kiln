@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 A table whose rows nest, with expand and collapse, indentation guides, sorting within each level and selection that cascades.
 
 ```tsx
-import { TreeTable } from "@kiln/ui/porcelain";
+import { TreeTable } from "@kilnui/react/porcelain";
 ```
 
 Search words: treegrid, tree grid, nested table, hierarchical table, expandable rows, folder table, outline.
@@ -16,7 +16,7 @@ Search words: treegrid, tree grid, nested table, hierarchical table, expandable 
 "use client";
 
 import { useState } from "react";
-import { TreeTable, type TreeTableColumn, type TreeTableRow } from "@kiln/ui/porcelain";
+import { TreeTable, type TreeTableColumn, type TreeTableRow } from "@kilnui/react/porcelain";
 
 // ─── Tree table: the seed library's collection, by family and crop ─────────────────────────────
 interface Holding {

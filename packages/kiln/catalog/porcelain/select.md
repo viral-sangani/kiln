@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from Arc (MIT)
 A field that opens a list of options and shows the one picked, with groups, descriptions and form support; it can also grow into its own list in place, with search for long lists.
 
 ```tsx
-import { Select } from "@kiln/ui/porcelain";
+import { Select } from "@kilnui/react/porcelain";
 ```
 
 Search words: select, dropdown select, picker, native select, listbox, single select, option list, radix select, morph select, morphing select, searchable select.
@@ -15,7 +15,7 @@ Search words: select, dropdown select, picker, native select, listbox, single se
 ```tsx
 "use client";
 
-import { Button, Select, type SelectGroup, type SelectOption } from "@kiln/ui/porcelain";
+import { Button, Select, type SelectGroup, type SelectOption } from "@kilnui/react/porcelain";
 import { Footprints, Mountain, Snail, Waves } from "lucide-react";
 import { useState } from "react";
 

@@ -5,7 +5,7 @@ Porcelain theme · Overlays · component · ported from Arc (MIT)
 A menu of actions behind a button, with icons, shortcuts, checkbox and radio rows, submenus and a danger row.
 
 ```tsx
-import { DropdownMenu } from "@kiln/ui/porcelain";
+import { DropdownMenu } from "@kilnui/react/porcelain";
 ```
 
 Search words: dropdown, menu button, actions menu, kebab menu, overflow menu, more menu, submenu, radix dropdown menu.
@@ -15,7 +15,7 @@ Search words: dropdown, menu button, actions menu, kebab menu, overflow menu, mo
 ```tsx
 "use client";
 
-import { Button, DropdownMenu, IconButton, type DropdownMenuEntry } from "@kiln/ui/porcelain";
+import { Button, DropdownMenu, IconButton, type DropdownMenuEntry } from "@kilnui/react/porcelain";
 import { useState } from "react";
 import { ArrowDownUp, Copy, FileText, Folder, Link2, Mail, MoreHorizontal, Pencil, Share2, Trash2 } from "lucide-react";
 

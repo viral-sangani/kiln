@@ -1,6 +1,6 @@
 "use client";
 
-import { FilterChips, type FilterChipOption } from "@kiln/ui/porcelain";
+import { FilterChips, type FilterChipOption } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Filter chips: stage chips (several at once, the last two folded behind "+2 more") and owner chips (one at a time)

@@ -1,6 +1,6 @@
 "use client";
 
-import { IconButton, Tooltip } from "@kiln/ui/porcelain";
+import { IconButton, Tooltip } from "@kilnui/react/porcelain";
 import { Bold, Italic, Strikethrough, Undo2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 

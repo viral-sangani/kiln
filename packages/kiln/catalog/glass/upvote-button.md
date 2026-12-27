@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from beUI (MIT)
 One vote up for ranking a list, with its count, stacked or as a pill.
 
 ```tsx
-import { UpvoteButton } from "@kiln/ui/glass";
+import { UpvoteButton } from "@kilnui/react/glass";
 ```
 
 Search words: vote button, upvote, like count, launch list, product hunt style, voting, score.
@@ -13,10 +13,10 @@ Search words: vote button, upvote, like count, launch list, product hunt style, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { UpvoteButton } from "@kiln/ui/glass";
+import { UpvoteButton } from "@kilnui/react/glass";
 
 const REQUESTS = [
   { id: "r1", name: "A dairy-free gratin", detail: "Asked by 3 readers this week", votes: 412 },

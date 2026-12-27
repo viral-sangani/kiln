@@ -5,7 +5,7 @@ Liquid Glass theme · Marketing · component · ported from Arc (MIT)
 A countdown to a date with rolling digits, in large type, as a compact pill, or inline in a sentence, that says when it reaches zero.
 
 ```tsx
-import { Countdown } from "@kiln/ui/glass";
+import { Countdown } from "@kilnui/react/glass";
 ```
 
 Search words: countdown timer, launch timer, time remaining, sale ends, clock, deadline, flip clock.
@@ -13,10 +13,10 @@ Search words: countdown timer, launch timer, time remaining, sale ends, clock, d
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Countdown } from "@kiln/ui/glass";
+import { Countdown } from "@kilnui/react/glass";
 import { useEffect, useState } from "react";
 
 /* Countdown: when Saturday's orders close, a compact pill for the next tray, and one inside a sentence. */

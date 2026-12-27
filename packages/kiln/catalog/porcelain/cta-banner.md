@@ -5,7 +5,7 @@ Porcelain theme · Marketing · component · based on UI Stacks (MIT)
 The closing call to action of a page, on a card with a soft light travelling around its edge, aligned to the start or centred.
 
 ```tsx
-import { CtaBanner } from "@kiln/ui/porcelain";
+import { CtaBanner } from "@kilnui/react/porcelain";
 ```
 
 Search words: call to action, CTA, signup section, footer CTA, conversion, banner, centered CTA, closing section.
@@ -15,7 +15,7 @@ Search words: call to action, CTA, signup section, footer CTA, conversion, banne
 ```tsx
 "use client";
 
-import { CtaBanner, SegmentedControl } from "@kiln/ui/porcelain";
+import { CtaBanner, SegmentedControl } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const CTA_ALIGNS = [

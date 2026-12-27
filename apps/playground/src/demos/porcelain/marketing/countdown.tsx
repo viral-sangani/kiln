@@ -1,6 +1,6 @@
 "use client";
 
-import { Countdown } from "@kiln/ui/porcelain";
+import { Countdown } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 /* Countdown: when Saturday's orders close, a compact pill for the next tray, and one inside a sentence. */

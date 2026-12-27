@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from Arc (MIT)
 A row of related actions with one tab stop and arrow keys: labels always shown, slid out on hover, or one at a time, and actions that confirm in place.
 
 ```tsx
-import { Toolbar } from "@kiln/ui/porcelain";
+import { Toolbar } from "@kilnui/react/porcelain";
 ```
 
 Search words: action bar, button group, floating toolbar, selection toolbar, editor toolbar, icon toolbar, hover actions, message actions, bulk actions.
@@ -16,7 +16,7 @@ Search words: action bar, button group, floating toolbar, selection toolbar, edi
 "use client";
 
 import { useEffect, useState } from "react";
-import { Toolbar, type ToolbarItem } from "@kiln/ui/porcelain";
+import { Toolbar, type ToolbarItem } from "@kilnui/react/porcelain";
 import { Check, ChefHat, EyeOff, Flag, Link, Redo2, Reply, Undo2, Bookmark } from "lucide-react";
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

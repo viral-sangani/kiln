@@ -1,6 +1,6 @@
 "use client";
 
-import { Carousel, SegmentedControl, type CarouselLayout } from "@kiln/ui/porcelain";
+import { Carousel, SegmentedControl, type CarouselLayout } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */

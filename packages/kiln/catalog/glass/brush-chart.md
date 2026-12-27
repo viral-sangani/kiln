@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from Arc (MIT)
 A detail line chart over an overview of the whole series, with a window you drag or resize to zoom.
 
 ```tsx
-import { BrushChart } from "@kiln/ui/glass";
+import { BrushChart } from "@kilnui/react/glass";
 ```
 
 Search words: range selector, zoom chart, time series, brush, focus and context, overview and detail, range slider.
@@ -13,10 +13,10 @@ Search words: range selector, zoom chart, time series, brush, focus and context,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { BrushChart } from "@kiln/ui/glass";
+import { BrushChart } from "@kilnui/react/glass";
 
 // Brush chart: the day's highest tide at Avonmouth, January 1 to December 10, 2026, predicted and as it came in.
 // Spring tides peak twice a month and highest around the equinoxes; a storm on October 24 pushed the sea 0.7 m above

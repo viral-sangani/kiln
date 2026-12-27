@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A CRM company page: the company with how close you are, tabs over a filterable activity timeline with meeting guests, the team, and its facts, deal and lists.
 
 ```tsx
-import { CompanyRecord } from "@kiln/ui/porcelain/blocks";
+import { CompanyRecord } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: CRM, company page, account page, record page, activity feed, account timeline, attio, hubspot company, salesforce account.
@@ -15,13 +15,13 @@ Search words: CRM, company page, account page, record page, activity feed, accou
 ```tsx
 "use client";
 
-import { Badge, DropdownMenu, IconButton } from "@kiln/ui/porcelain";
+import { Badge, DropdownMenu, IconButton } from "@kilnui/react/porcelain";
 import {
   CompanyRecord,
   type CompanyRecordFact,
   type CompanyRecordGroup,
   type CompanyRecordTeamMember,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import {
   Building2,
   CalendarDays,

@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
 
 ```tsx
-import { RecordsTable } from "@kiln/ui/porcelain/blocks";
+import { RecordsTable } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: records, CRM table, admin table, saved views, bulk actions, export CSV, data table page, list view.
@@ -15,14 +15,14 @@ Search words: records, CRM table, admin table, saved views, bulk actions, export
 ```tsx
 "use client";
 
-import { Badge, Button } from "@kiln/ui/porcelain";
+import { Badge, Button } from "@kilnui/react/porcelain";
 import { useState } from "react";
 import {
   RecordsTable,
   type RecordsTableBulkAction,
   type RecordsTableColumn,
   type RecordsTableView,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { Archive, Plus, Trophy } from "lucide-react";
 
 // Sample data is invented for the playground. Blocks take everything through props.

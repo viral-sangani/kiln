@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A sign-in page with email and password, Remember me, Forgot password, provider buttons and an art panel beside the form.
 
 ```tsx
-import { SignIn } from "@kiln/ui/porcelain/blocks";
+import { SignIn } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: login, log in, auth, authentication, login form, sign in page, SSO.
@@ -15,9 +15,9 @@ Search words: login, log in, auth, authentication, login form, sign in page, SSO
 ```tsx
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
+import { Button } from "@kilnui/react/porcelain";
 import { useState } from "react";
-import { SignIn, type SignInProvider } from "@kiln/ui/porcelain/blocks";
+import { SignIn, type SignInProvider } from "@kilnui/react/porcelain/blocks";
 import { Building2, Feather, Fingerprint } from "lucide-react";
 
 const authPause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

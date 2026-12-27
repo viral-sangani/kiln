@@ -5,7 +5,7 @@ Porcelain theme · AI chat · component · ported from beUI (MIT)
 An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
 
 ```tsx
-import { VoiceOrb } from "@kiln/ui/porcelain";
+import { VoiceOrb } from "@kilnui/react/porcelain";
 ```
 
 Search words: voice assistant, audio visualizer, voice mode, speaking indicator, siri orb, microphone level, blob.
@@ -15,7 +15,7 @@ Search words: voice assistant, audio visualizer, voice mode, speaking indicator,
 ```tsx
 "use client";
 
-import { Button, VoiceOrb, type VoiceOrbState } from "@kiln/ui/porcelain";
+import { Button, VoiceOrb, type VoiceOrbState } from "@kilnui/react/porcelain";
 import { useState } from "react";
 import { useAnimationFrame, useMotionValue } from "motion/react";
 

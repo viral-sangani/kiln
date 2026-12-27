@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 A website footer with link columns, a newsletter signup, legal and social links and a system status.
 
 ```tsx
-import { SiteFooter } from "@kiln/ui/glass/blocks";
+import { SiteFooter } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: footer, page footer, sitemap links, newsletter footer, marketing footer, copyright, status link.
@@ -13,16 +13,16 @@ Search words: footer, page footer, sitemap links, newsletter footer, marketing f
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { SegmentedControl } from "@kiln/ui/glass";
+import { SegmentedControl } from "@kilnui/react/glass";
 import {
   SiteFooter,
   type SiteFooterColumn,
   type SiteFooterLink,
   type SiteFooterVariant,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 import { NotebookPen, Rss } from "lucide-react";
 import { useState } from "react";
 

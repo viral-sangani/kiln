@@ -1,6 +1,6 @@
 "use client";
 
-import { ResendButton } from "@kiln/ui/porcelain";
+import { ResendButton } from "@kilnui/react/porcelain";
 
 // Stands in for a network call in these examples.
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

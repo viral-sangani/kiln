@@ -1,6 +1,6 @@
 "use client";
 
-import { LikeButton } from "@kiln/ui/porcelain";
+import { LikeButton } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 export default function LikeButtonDemo() {

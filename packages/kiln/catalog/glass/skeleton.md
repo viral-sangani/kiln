@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · based on UI Stacks (MIT)
 Placeholder shapes that hold the layout while content loads and tell screen readers it is on its way.
 
 ```tsx
-import { Skeleton, SkeletonGroup, SkeletonLayout } from "@kiln/ui/glass";
+import { Skeleton, SkeletonGroup, SkeletonLayout } from "@kilnui/react/glass";
 ```
 
 Search words: skeleton, loading placeholder, shimmer, content loader, ghost.
@@ -13,10 +13,10 @@ Search words: skeleton, loading placeholder, shimmer, content loader, ghost.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Avatar, Badge, Checkbox, Skeleton, SkeletonLayout, type BadgeTone } from "@kiln/ui/glass";
+import { Avatar, Badge, Checkbox, Skeleton, SkeletonLayout, type BadgeTone } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

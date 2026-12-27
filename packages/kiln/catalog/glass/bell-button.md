@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from UI Stacks (MIT)
 A notification bell that rings when the unread count goes up and opens a panel of recent activity.
 
 ```tsx
-import { BellButton } from "@kiln/ui/glass";
+import { BellButton } from "@kilnui/react/glass";
 ```
 
 Search words: notifications, bell, inbox, unread count, activity feed, notification center.
@@ -13,10 +13,10 @@ Search words: notifications, bell, inbox, unread count, activity feed, notificat
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { BellButton, Button } from "@kiln/ui/glass";
+import { BellButton, Button } from "@kilnui/react/glass";
 import { useState } from "react";
 
 interface Activity {

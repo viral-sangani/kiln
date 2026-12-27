@@ -5,7 +5,7 @@ Porcelain theme · Overlays · component · original Kiln work
 A confirmation that interrupts before a destructive or important action, with a spinner while it runs.
 
 ```tsx
-import { AlertDialog } from "@kiln/ui/porcelain";
+import { AlertDialog } from "@kilnui/react/porcelain";
 ```
 
 Search words: confirm dialog, are you sure, destructive confirmation, delete confirmation, alertdialog, confirm modal.
@@ -15,7 +15,7 @@ Search words: confirm dialog, are you sure, destructive confirmation, delete con
 ```tsx
 "use client";
 
-import { AlertDialog, Badge, Button } from "@kiln/ui/porcelain";
+import { AlertDialog, Badge, Button } from "@kilnui/react/porcelain";
 import { useState } from "react";
 import { LogOut, Monitor, Smartphone } from "lucide-react";
 

@@ -19,13 +19,13 @@ In the root stylesheet, right after Tailwind:
 
 ```css
 @import "tailwindcss";
-@import "@kiln/ui/porcelain/styles.css";
+@import "@kilnui/react/porcelain/styles.css";
 ```
 
 ```tsx
-import { Button } from "@kiln/ui/porcelain";
-import { AppShell } from "@kiln/ui/porcelain/blocks";
-import { springs, useReduceMotion } from "@kiln/ui";
+import { Button } from "@kilnui/react/porcelain";
+import { AppShell } from "@kilnui/react/porcelain/blocks";
+import { springs, useReduceMotion } from "@kilnui/react";
 ```
 
 Modes: light, dark. Dark mode: put the `dark` class on `<html>` (or any ancestor).
@@ -45,7 +45,7 @@ Set on `:root` (or any element, to change only its subtree):
 - Colour stays neutral. signal is the only accent: selection, focus, the current item and the first data series, never decoration. Status colours (positive, caution, critical) mean status only, as bg-*-wash with text-*-ink. The ai tokens mark AI-generated content and model activity, in plain ink: no violet, no glow. Charts colour series with viz-1 to viz-5 in that order (the accent, then terracotta, teal, ochre and plum), for data only.
 - Shape: match the radius to the control height: rounded-control-xs (28 px), rounded-control-sm (32), rounded-control (36 to 40), rounded-control-lg (48). rounded-chip for chips and tags, rounded-panel for cards. Spacing stays on Tailwind's 4 px scale.
 - Focus is always visible: focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page (ring-offset-panel inside a card).
-- Motion: motion/react with springs.glide from @kiln/ui for most moves and springs.snap for small pops. Check useReduceMotion() and fall back to a fade or no animation.
+- Motion: motion/react with springs.glide from @kilnui/react for most moves and springs.snap for small pops. Check useReduceMotion() and fall back to a fade or no animation.
 - Never write hex, rgb or Tailwind palette colours such as bg-gray-100 or text-blue-600: with tokens only, Dark mode and the accent dial work for free.
 
 ## Tokens

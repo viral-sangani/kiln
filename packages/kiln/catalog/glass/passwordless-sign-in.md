@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 Sign in without a password: an email, then a one-time code, or a passkey or SSO straight away, then a welcome back.
 
 ```tsx
-import { PasswordlessSignIn } from "@kiln/ui/glass/blocks";
+import { PasswordlessSignIn } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: login, magic code, otp, passwordless, passkey, webauthn, face id, email code, verify email, auth.
@@ -13,10 +13,10 @@ Search words: login, magic code, otp, passwordless, passkey, webauthn, face id, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { PasswordlessSignIn, type PasswordlessSignInDetail, type PasswordlessSignInProvider } from "@kiln/ui/glass/blocks";
+import { PasswordlessSignIn, type PasswordlessSignInDetail, type PasswordlessSignInProvider } from "@kilnui/react/glass/blocks";
 import { Anchor, Building2 } from "lucide-react";
 
 // Stands in for a network call in these examples. A signal lets a cancelled passkey prompt stop waiting.

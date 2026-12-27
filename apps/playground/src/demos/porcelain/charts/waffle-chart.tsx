@@ -1,6 +1,6 @@
 "use client";
 
-import { WaffleChart } from "@kiln/ui/porcelain";
+import { WaffleChart } from "@kilnui/react/porcelain";
 
 // Waffle chart: of every 100 drops of rain that fall on the Severn's catchment in a year, where does each one go?
 const DROPS = [

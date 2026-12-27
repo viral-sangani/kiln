@@ -1,4 +1,4 @@
-import { ImageCompare } from "@kiln/ui/porcelain";
+import { ImageCompare } from "@kilnui/react/porcelain";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */
 function landscape(sky: number, land: number, width = 1200, height = 800, grey = false) {

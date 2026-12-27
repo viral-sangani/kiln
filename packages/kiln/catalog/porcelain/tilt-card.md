@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from beUI (MIT)
 Leans a card toward the pointer in 3D with a soft glare; use it for a ticket, pass or product card worth picking up.
 
 ```tsx
-import { TiltCard } from "@kiln/ui/porcelain";
+import { TiltCard } from "@kilnui/react/porcelain";
 ```
 
 Search words: tilt, 3D card, parallax card, hover tilt, glare, ticket card.
@@ -13,7 +13,7 @@ Search words: tilt, 3D card, parallax card, hover tilt, glare, ticket card.
 ## Example
 
 ```tsx
-import { Badge, TiltCard } from "@kiln/ui/porcelain";
+import { Badge, TiltCard } from "@kilnui/react/porcelain";
 import { Telescope } from "lucide-react";
 
 /* Tilt card: a member's season pass that leans toward the pointer. */

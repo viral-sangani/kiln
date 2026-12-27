@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, SegmentedControl, SlotText } from "@kiln/ui/porcelain";
+import { Button, SegmentedControl, SlotText } from "@kilnui/react/porcelain";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 

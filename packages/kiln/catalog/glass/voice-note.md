@@ -5,7 +5,7 @@ Liquid Glass theme · AI chat · component · ported from beUI (MIT)
 A mic button that springs open into a recording bar with a timer, a live waveform, discard and send, and folds back into the mic when you finish.
 
 ```tsx
-import { VoiceNote } from "@kiln/ui/glass";
+import { VoiceNote } from "@kilnui/react/glass";
 ```
 
 Search words: voice recorder, audio message, record button, voice input, dictation, push to talk, waveform recorder, whatsapp voice note.
@@ -13,10 +13,10 @@ Search words: voice recorder, audio message, record button, voice input, dictati
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { VoiceNote } from "@kiln/ui/glass";
+import { VoiceNote } from "@kilnui/react/glass";
 import { Sparkles } from "lucide-react";
 import { useState } from "react";
 

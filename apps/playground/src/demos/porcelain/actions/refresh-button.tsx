@@ -1,6 +1,6 @@
 "use client";
 
-import { RefreshButton } from "@kiln/ui/porcelain";
+import { RefreshButton } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // Stands in for a network call in these examples.

@@ -1,6 +1,6 @@
 "use client";
 
-import { Kbd, KbdCombo } from "@kiln/ui/porcelain";
+import { Kbd, KbdCombo } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

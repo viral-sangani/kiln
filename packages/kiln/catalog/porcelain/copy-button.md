@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from UI Stacks (MIT)
 Puts a value on the clipboard and confirms it in place, as a bare icon in a row or as a labelled button.
 
 ```tsx
-import { CopyButton } from "@kiln/ui/porcelain";
+import { CopyButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: copy to clipboard, clipboard, copy link, copied state, share.
@@ -15,7 +15,7 @@ Search words: copy to clipboard, clipboard, copy link, copied state, share.
 ```tsx
 "use client";
 
-import { CopyButton } from "@kiln/ui/porcelain";
+import { CopyButton } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const SHOPPING = [

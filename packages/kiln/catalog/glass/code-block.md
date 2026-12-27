@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
 Displays code with light syntax colour, line numbers, highlighted lines, language tabs and a copy button.
 
 ```tsx
-import { CodeBlock } from "@kiln/ui/glass";
+import { CodeBlock } from "@kilnui/react/glass";
 ```
 
 Search words: code, syntax highlighting, snippet, pre, line numbers, copy code, language tabs.
@@ -13,10 +13,10 @@ Search words: code, syntax highlighting, snippet, pre, line numbers, copy code, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { CodeBlock, type CodeBlockTab } from "@kiln/ui/glass";
+import { CodeBlock, type CodeBlockTab } from "@kilnui/react/glass";
 import { useState } from "react";
 
 // ─── Code block ─────────────────────────────────────────────────────────────────────────────────

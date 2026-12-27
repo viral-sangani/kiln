@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { IconToggle } from "@kiln/ui/porcelain";
+import { IconToggle } from "@kilnui/react/porcelain";
 import { Circle, CircleCheck } from "lucide-react";
 
 const SHOPPING = [

@@ -1,6 +1,6 @@
 // By name, so the pages carry these and not the rest of the file (guidance, sources ...).
-import { name as glassName, summary as glassSummary, wrapper as glassWrapper } from "@kiln/ui/glass/theme.json";
-import { name as porcelainName, summary as porcelainSummary } from "@kiln/ui/porcelain/theme.json";
+import { name as glassName, summary as glassSummary, wrapper as glassWrapper } from "@kilnui/react/glass/theme.json";
+import { name as porcelainName, summary as porcelainSummary } from "@kilnui/react/porcelain/theme.json";
 import { glassDemos } from "./glass";
 import { porcelainDemos } from "./porcelain";
 import type { ThemeDemos } from "./types";

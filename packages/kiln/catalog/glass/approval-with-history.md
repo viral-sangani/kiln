@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · original Kiln work
 An agent's request for permission next to the steps its run took. The decision is written into the history.
 
 ```tsx
-import { ApprovalWithHistory } from "@kiln/ui/glass/blocks";
+import { ApprovalWithHistory } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: agent run, approval, run log, timeline, audit trail, human in the loop, steps.
@@ -13,8 +13,8 @@ Search words: agent run, approval, run log, timeline, audit trail, human in the 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { ApprovalWithHistory } from "@kiln/ui/glass/blocks";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { ApprovalWithHistory } from "@kilnui/react/glass/blocks";
 
 export default function ApprovalDemo() {
   return (

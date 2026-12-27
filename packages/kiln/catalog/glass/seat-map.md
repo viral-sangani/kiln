@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from beUI (MIT)
 A 3D aircraft cabin for choosing a seat for each passenger on a booking, with prices, taken seats and a total.
 
 ```tsx
-import { SeatMap } from "@kiln/ui/glass";
+import { SeatMap } from "@kilnui/react/glass";
 ```
 
 Search words: seat picker, seat selection, flight seats, cabin map, seating chart, venue seats, booking seats.
@@ -13,7 +13,7 @@ Search words: seat picker, seat selection, flight seats, cabin map, seating char
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import {
@@ -21,7 +21,7 @@ import {
   type SeatMapLayout,
   type SeatMapPassenger,
   type SeatMapSelection,
-} from "@kiln/ui/glass";
+} from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Seat map: two travellers choosing seats on a short flight; one already has a seat. */

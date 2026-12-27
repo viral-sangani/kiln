@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, FollowButton } from "@kiln/ui/porcelain";
+import { Avatar, FollowButton } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const PEOPLE = [

@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A social channels dashboard: today's tally on a goal gauge, audience growth with engagement lines, the busiest hours, and the audience by age and country.
 
 ```tsx
-import { SocialDashboard } from "@kiln/ui/porcelain/blocks";
+import { SocialDashboard } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: analytics dashboard, social analytics, engagement chart, heatmap, world map, audience demographics, KPI dashboard, admin overview.
@@ -15,7 +15,7 @@ Search words: analytics dashboard, social analytics, engagement chart, heatmap, 
 ```tsx
 "use client";
 
-import { Button, DropdownMenu, toast } from "@kiln/ui/porcelain";
+import { Button, DropdownMenu, toast } from "@kilnui/react/porcelain";
 import {
   SocialDashboard,
   type SocialDashboardActivity,
@@ -26,7 +26,7 @@ import {
   type SocialDashboardPeriod,
   type SocialDashboardTrend,
   type SocialDashboardUpcoming,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { RadioGroup, type RadioOption } from "@kiln/ui/porcelain";
+import { RadioGroup, type RadioOption } from "@kilnui/react/porcelain";
 import { Gift, Leaf, Package } from "lucide-react";
 import { useState } from "react";
 

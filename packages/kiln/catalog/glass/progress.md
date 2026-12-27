@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · based on UI Stacks (MIT)
 Shows how far a task has got, as a bar, a row of steps or a ring, with an indeterminate mode for unknown lengths.
 
 ```tsx
-import { Progress } from "@kiln/ui/glass";
+import { Progress } from "@kilnui/react/glass";
 ```
 
 Search words: progress bar, loader, steps, progress ring, percent complete, indeterminate, spinner.
@@ -13,10 +13,10 @@ Search words: progress bar, loader, steps, progress ring, percent complete, inde
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, Progress } from "@kiln/ui/glass";
+import { Button, Progress } from "@kilnui/react/glass";
 import { useEffect, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

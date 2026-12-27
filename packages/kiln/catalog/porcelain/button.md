@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from UI Stacks (MIT)
 The everyday button: primary, secondary, outline, ghost, danger or metallic, in five sizes, with icons, a loading state, or as a link.
 
 ```tsx
-import { Button } from "@kiln/ui/porcelain";
+import { Button } from "@kilnui/react/porcelain";
 ```
 
 Search words: button, CTA, primary action, submit, loading button, keyboard shortcut, variants, ripple, material ripple, press feedback.
@@ -15,7 +15,7 @@ Search words: button, CTA, primary action, submit, loading button, keyboard shor
 ```tsx
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
+import { Button } from "@kilnui/react/porcelain";
 import { CalendarPlus, ChefHat, ExternalLink, Printer } from "lucide-react";
 import { useState } from "react";
 

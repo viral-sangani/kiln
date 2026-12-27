@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · original Kiln work
 Draws a quiet animated WebGL background of colour, ribbons or dots from the theme; use it behind a hero or a banner, with a way to pause it.
 
 ```tsx
-import { ShaderBackground } from "@kiln/ui/porcelain";
+import { ShaderBackground } from "@kilnui/react/porcelain";
 ```
 
 Search words: shader, WebGL background, mesh gradient, animated gradient, hero background, aurora.
@@ -15,7 +15,7 @@ Search words: shader, WebGL background, mesh gradient, animated gradient, hero b
 ```tsx
 "use client";
 
-import { Button, IconButton, SegmentedControl, ShaderBackground, type ShaderBackgroundVariant } from "@kiln/ui/porcelain";
+import { Button, IconButton, SegmentedControl, ShaderBackground, type ShaderBackgroundVariant } from "@kilnui/react/porcelain";
 import { Pause, Play } from "lucide-react";
 import { useState } from "react";
 

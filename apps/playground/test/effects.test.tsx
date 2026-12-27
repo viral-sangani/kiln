@@ -4,7 +4,7 @@ import { createRef, type ReactNode } from "react";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CardDealer, ContentResolve, IconMorph, type CardDealerCard } from "@kiln/ui/porcelain";
+import { CardDealer, ContentResolve, IconMorph, type CardDealerCard } from "@kilnui/react/porcelain";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
 const flush = () => act(async () => {});

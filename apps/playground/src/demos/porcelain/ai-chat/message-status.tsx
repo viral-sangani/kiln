@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, MessageStatus, type MessageStatusValue } from "@kiln/ui/porcelain";
+import { Button, MessageStatus, type MessageStatusValue } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 // ─── Message status ─────────────────────────────────────────────────────────────────────────────

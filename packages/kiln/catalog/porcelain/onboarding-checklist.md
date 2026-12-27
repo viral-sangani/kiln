@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from Arc (MIT)
 A getting-started checklist with a progress ring, steps that strike through and fold into a completed group, and step actions that can fail.
 
 ```tsx
-import { OnboardingChecklist } from "@kiln/ui/porcelain";
+import { OnboardingChecklist } from "@kilnui/react/porcelain";
 ```
 
 Search words: setup checklist, getting started, todo list, progress tracker, first run, product tour, activation.
@@ -13,7 +13,7 @@ Search words: setup checklist, getting started, todo list, progress tracker, fir
 ## Example
 
 ```tsx
-import { OnboardingChecklist, type OnboardingChecklistStep } from "@kiln/ui/porcelain";
+import { OnboardingChecklist, type OnboardingChecklistStep } from "@kilnui/react/porcelain";
 
 /* Onboarding checklist: the bakery setting up its online shop. One step fails once, to show the error. */
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

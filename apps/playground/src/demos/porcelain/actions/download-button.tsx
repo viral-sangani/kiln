@@ -1,6 +1,6 @@
 "use client";
 
-import { DownloadButton } from "@kiln/ui/porcelain";
+import { DownloadButton } from "@kilnui/react/porcelain";
 
 // Stands in for a network call in these examples.
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

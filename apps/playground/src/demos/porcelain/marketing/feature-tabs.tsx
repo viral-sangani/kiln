@@ -1,6 +1,6 @@
 "use client";
 
-import { FeatureTabs } from "@kiln/ui/porcelain";
+import { FeatureTabs } from "@kilnui/react/porcelain";
 import { CalendarClock, MapPin, Wheat } from "lucide-react";
 
 // What the bakery's online shop does, each with a small picture of it.

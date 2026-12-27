@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from Arc (MIT)
 The account menu behind a person's photo, with their status, theme switch, shortcuts and sign out.
 
 ```tsx
-import { UserMenu } from "@kiln/ui/porcelain";
+import { UserMenu } from "@kilnui/react/porcelain";
 ```
 
 Search words: account menu, profile menu, avatar dropdown, user dropdown, sign out, presence status, top bar.
@@ -15,7 +15,7 @@ Search words: account menu, profile menu, avatar dropdown, user dropdown, sign o
 ```tsx
 "use client";
 
-import { UserMenu, type UserMenuItem } from "@kiln/ui/porcelain";
+import { UserMenu, type UserMenuItem } from "@kilnui/react/porcelain";
 import { Keyboard, Settings, UserRound } from "lucide-react";
 import { useState } from "react";
 

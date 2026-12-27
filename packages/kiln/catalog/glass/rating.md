@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from UI Stacks (MIT)
 Stars that show an average score or let someone leave their own, with a word for each level.
 
 ```tsx
-import { Rating } from "@kiln/ui/glass";
+import { Rating } from "@kilnui/react/glass";
 ```
 
 Search words: star rating, review, stars, feedback score, average rating.
@@ -13,10 +13,10 @@ Search words: star rating, review, stars, feedback score, average rating.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Rating } from "@kiln/ui/glass";
+import { Rating } from "@kilnui/react/glass";
 import { useId, useState } from "react";
 
 /* Rating: a read-only average, a compact chip, and a guest leaving their own score. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, ImageGeneration, type ImageGenerationStatus } from "@kiln/ui/porcelain";
+import { Button, ImageGeneration, type ImageGenerationStatus } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */

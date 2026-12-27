@@ -1,4 +1,4 @@
-import { Button, CodeBlock, IconButton, SegmentedControl, Skeleton } from "@kiln/ui/porcelain";
+import { Button, CodeBlock, IconButton, SegmentedControl, Skeleton } from "@kilnui/react/porcelain";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Code, Copy, Monitor, RotateCcw, Smartphone } from "lucide-react";
 import { Suspense, useState, type ReactNode } from "react";
 import { THEMES, themeOf, type Demo, type ThemeDemos } from "../demos";
@@ -53,7 +53,7 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
           name: demo.name,
           summary: demo.summary,
           slug: demo.slug,
-          importLine: doc?.importLine ?? `import { … } from "@kiln/ui/${theme.id}${block ? "/blocks" : ""}";`,
+          importLine: doc?.importLine ?? `import { … } from "@kilnui/react/${theme.id}${block ? "/blocks" : ""}";`,
           home: hrefOf({ page: "home" }, theme),
         }),
       ),

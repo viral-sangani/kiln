@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart } from "@kiln/ui/porcelain";
+import { BarChart } from "@kilnui/react/porcelain";
 
 // Bar chart: which months were wetter than usual at Kew Gardens? This year's rain beside the 1991–2020 average, in mm.
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

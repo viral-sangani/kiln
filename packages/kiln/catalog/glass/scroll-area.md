@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from Arc (MIT)
 A scrolling box with soft faded edges and a thin overlay scrollbar that appears while you scroll.
 
 ```tsx
-import { ScrollArea } from "@kiln/ui/glass";
+import { ScrollArea } from "@kilnui/react/glass";
 ```
 
 Search words: scroll area, scrollbar, overflow, scroll container, fade edges, custom scrollbar.
@@ -13,8 +13,8 @@ Search words: scroll area, scrollbar, overflow, scroll container, fade edges, cu
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { ScrollArea } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { ScrollArea } from "@kilnui/react/glass";
 
 /* Scroll area: a long activity feed in a short box, with soft edges and a thin overlay scrollbar. */
 const ACTIVITY = [

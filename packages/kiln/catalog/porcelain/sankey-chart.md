@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from beUI (MIT)
 Weighted flows from sources through stages to outcomes, such as rain through soil and river to the sea, with each node's in and out.
 
 ```tsx
-import { SankeyChart } from "@kiln/ui/porcelain";
+import { SankeyChart } from "@kilnui/react/porcelain";
 ```
 
 Search words: sankey diagram, flow diagram, alluvial chart, user journey, budget flow, conversion paths, nivo sankey.
@@ -15,7 +15,7 @@ Search words: sankey diagram, flow diagram, alluvial chart, user journey, budget
 ```tsx
 "use client";
 
-import { SankeyChart, type SankeyChartLink, type SankeyChartNode } from "@kiln/ui/porcelain";
+import { SankeyChart, type SankeyChartLink, type SankeyChartNode } from "@kilnui/react/porcelain";
 
 /* Sankey chart: where a year's rain and snow on the Wye catchment ends up, in millimetres over the whole catchment.
    Nearly half goes back into the air before it reaches a river. */

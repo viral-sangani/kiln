@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Avatar, Badge, Button } from "@kiln/ui/porcelain";
+import { Avatar, Badge, Button } from "@kilnui/react/porcelain";
 import {
   WeekDashboard,
   type WeekDashboardActivity,
   type WeekDashboardCycle,
   type WeekDashboardDeliveryGroup,
   type WeekDashboardIssue,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { MessageCircle } from "lucide-react";
 
 // The sample is one Wednesday afternoon in March. Leave `now` out in an app: the block then follows the clock.

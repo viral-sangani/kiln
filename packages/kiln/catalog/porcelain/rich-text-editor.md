@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from Arc (MIT)
 A small WYSIWYG editor with a formatting toolbar, Markdown shortcuts and clean HTML or Markdown output.
 
 ```tsx
-import { RichTextEditor } from "@kiln/ui/porcelain";
+import { RichTextEditor } from "@kilnui/react/porcelain";
 ```
 
 Search words: WYSIWYG, text editor, contenteditable, formatting toolbar, markdown editor, rich text.
@@ -16,7 +16,7 @@ Search words: WYSIWYG, text editor, contenteditable, formatting toolbar, markdow
 "use client";
 
 import { useState } from "react";
-import { RichTextEditor } from "@kiln/ui/porcelain";
+import { RichTextEditor } from "@kilnui/react/porcelain";
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 

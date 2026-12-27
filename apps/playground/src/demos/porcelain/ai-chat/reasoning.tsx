@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Reasoning, type ReasoningStatus } from "@kiln/ui/porcelain";
+import { Button, Reasoning, type ReasoningStatus } from "@kilnui/react/porcelain";
 import { Brain } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 

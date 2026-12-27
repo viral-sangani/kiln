@@ -1,6 +1,6 @@
 "use client";
 
-import { Poll, type PollOption } from "@kiln/ui/porcelain";
+import { Poll, type PollOption } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // ─── Poll ───────────────────────────────────────────────────────────────────────────────────────

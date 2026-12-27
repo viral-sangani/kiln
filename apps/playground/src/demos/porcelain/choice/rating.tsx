@@ -1,6 +1,6 @@
 "use client";
 
-import { Rating } from "@kiln/ui/porcelain";
+import { Rating } from "@kilnui/react/porcelain";
 import { useId, useState } from "react";
 
 /* Rating: a read-only average, a compact chip, and a guest leaving their own score. */

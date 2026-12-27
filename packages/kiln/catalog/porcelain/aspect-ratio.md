@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from beUI (MIT)
 A frame that holds its content to a width-to-height ratio and glides when the ratio changes.
 
 ```tsx
-import { AspectRatio, AspectRatioImage } from "@kiln/ui/porcelain";
+import { AspectRatio, AspectRatioImage } from "@kilnui/react/porcelain";
 ```
 
 Search words: aspect ratio, ratio box, media frame, 16:9, image container, responsive embed.
@@ -15,7 +15,7 @@ Search words: aspect ratio, ratio box, media frame, 16:9, image container, respo
 ```tsx
 "use client";
 
-import { AspectRatio, SegmentedControl, type SegmentedControlOption } from "@kiln/ui/porcelain";
+import { AspectRatio, SegmentedControl, type SegmentedControlOption } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Aspect ratio: one frame that glides between common ratios. */

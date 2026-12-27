@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 Text that becomes an input when clicked and saves on Enter or blur, with Saving and Saved feedback.
 
 ```tsx
-import { InlineEdit } from "@kiln/ui/glass";
+import { InlineEdit } from "@kilnui/react/glass";
 ```
 
 Search words: editable text, click to edit, rename, in-place editing, contenteditable.
@@ -13,10 +13,10 @@ Search words: editable text, click to edit, rename, in-place editing, contentedi
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { InlineEdit } from "@kiln/ui/glass";
+import { InlineEdit } from "@kilnui/react/glass";
 import { useState } from "react";
 
 const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i;

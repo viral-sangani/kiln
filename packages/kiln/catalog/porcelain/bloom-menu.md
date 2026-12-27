@@ -5,7 +5,7 @@ Porcelain theme · Overlays · component · ported from beUI (MIT)
 A button that blooms into a grid of actions from its own centre, such as a Create menu.
 
 ```tsx
-import { BloomMenu } from "@kiln/ui/porcelain";
+import { BloomMenu } from "@kilnui/react/porcelain";
 ```
 
 Search words: create menu, grid menu, morphing menu, new item menu, quick add, launcher menu.
@@ -16,7 +16,7 @@ Search words: create menu, grid menu, morphing menu, new item menu, quick add, l
 "use client";
 
 import { useState } from "react";
-import { BloomMenu, type BloomMenuItem } from "@kiln/ui/porcelain";
+import { BloomMenu, type BloomMenuItem } from "@kilnui/react/porcelain";
 import { BookImage, FileText, Image, Landmark, Mail, ScanLine } from "lucide-react";
 
 /* Bloom menu: an Add button in a photo archive that blooms into a grid of things to record. Arrow keys move through

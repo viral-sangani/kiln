@@ -1,6 +1,6 @@
 "use client";
 
-import { Breadcrumbs, Button, type BreadcrumbItem } from "@kiln/ui/porcelain";
+import { Breadcrumbs, Button, type BreadcrumbItem } from "@kilnui/react/porcelain";
 import { Folder, HardDrive } from "lucide-react";
 import { useState } from "react";
 

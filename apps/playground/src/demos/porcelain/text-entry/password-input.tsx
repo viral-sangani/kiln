@@ -6,7 +6,7 @@ import {
   DEFAULT_PASSWORD_RULES,
   type PasswordRule,
   type PasswordStrength,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* The default rules, with a count of the characters still missing beside the length rule. */

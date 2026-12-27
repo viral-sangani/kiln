@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from UI Stacks (MIT)
 Daily bars for one period at a time, with the period before drawn as dashed outlines to compare against.
 
 ```tsx
-import { CompareBars } from "@kiln/ui/porcelain";
+import { CompareBars } from "@kilnui/react/porcelain";
 ```
 
 Search words: bar chart, period comparison, week over week, daily bars, target outline, column chart.
@@ -15,7 +15,7 @@ Search words: bar chart, period comparison, week over week, daily bars, target o
 ```tsx
 "use client";
 
-import { CompareBars } from "@kiln/ui/porcelain";
+import { CompareBars } from "@kilnui/react/porcelain";
 
 // Compare bars: is this week wetter than last at Cardiff? Thursday's front has already brought more than all of last
 // week's rain by the same day. Today is Thu, Dec 10 2026, so the rest of the week is still to come.

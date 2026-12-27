@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from beUI (MIT)
 A send button whose paper plane flies off while the message sends, then lands a check with Sent.
 
 ```tsx
-import { SendButton } from "@kiln/ui/glass";
+import { SendButton } from "@kilnui/react/glass";
 ```
 
 Search words: submit button, send message, paper plane, async button, loading button, chat send.
@@ -13,10 +13,10 @@ Search words: submit button, send message, paper plane, async button, loading bu
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { SendButton, Textarea } from "@kiln/ui/glass";
+import { SendButton, Textarea } from "@kilnui/react/glass";
 import { useState } from "react";
 
 // Stands in for a network call in these examples.

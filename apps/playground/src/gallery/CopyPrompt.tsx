@@ -62,12 +62,12 @@ export function useCopyPrompt(theme: ThemeDemos) {
  * has its example, props and types.
  */
 export function componentPrompt({ theme, name, summary, importLine, slug, home }: { theme: ThemeDemos; name: string; summary: string; importLine: string; slug: string; home: string }) {
-  return `Use the ${name} from Kiln (@kiln/ui), ${theme.meta.name} theme, in this project. ${summary}
+  return `Use the ${name} from Kiln (@kilnui/react), ${theme.meta.name} theme, in this project. ${summary}
 
 ${importLine}
 
 Before writing code, read its page for the example, every prop and the types:
 ${SITE}/catalog/${theme.id}/${slug}.md
 
-If the project doesn't have @kiln/ui yet, the steps to add it are at ${SITE}${home === "/" ? "" : home}`;
+If the project doesn't have @kilnui/react yet, the steps to add it are at ${SITE}${home === "/" ? "" : home}`;
 }

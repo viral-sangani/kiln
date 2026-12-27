@@ -1,7 +1,7 @@
 /* The site's stylesheet, on every page: Tailwind, Porcelain (the site's own look, and its previews'), then the page
    styles. A theme with a look of its own adds it on top, scoped to its preview stages (glass.css). */
 @import "tailwindcss";
-@import "@kiln/ui/porcelain/styles.css";
+@import "@kilnui/react/porcelain/styles.css";
 @import "./base.css";
 
 /* The site's own markup (App.tsx, the pages and the demos) lives under src/. */

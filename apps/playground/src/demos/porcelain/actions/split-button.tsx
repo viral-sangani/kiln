@@ -1,6 +1,6 @@
 "use client";
 
-import { SplitButton, type SplitButtonAction } from "@kiln/ui/porcelain";
+import { SplitButton, type SplitButtonAction } from "@kilnui/react/porcelain";
 import { CalendarPlus, FileDown, Mail, Printer, ShoppingBasket, Trash } from "lucide-react";
 import { useState } from "react";
 

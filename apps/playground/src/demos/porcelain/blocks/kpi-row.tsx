@@ -1,4 +1,4 @@
-import { KpiRow, type KpiRowMetric } from "@kiln/ui/porcelain/blocks";
+import { KpiRow, type KpiRowMetric } from "@kilnui/react/porcelain/blocks";
 
 // Two weeks of a ceramics shop's sales, and the two weeks before. Each figure is worked out from its days, so a card's
 // number, its change and its line always agree.

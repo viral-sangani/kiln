@@ -5,7 +5,7 @@ Liquid Glass theme · Overlays · component · ported from beUI (MIT)
 A grid of thumbnails that grow into a full-screen viewer with captions, paging, swipes and zoom.
 
 ```tsx
-import { Lightbox } from "@kiln/ui/glass";
+import { Lightbox } from "@kilnui/react/glass";
 ```
 
 Search words: image viewer, gallery, photo viewer, fullscreen image, zoom, fancybox.
@@ -13,8 +13,8 @@ Search words: image viewer, gallery, photo viewer, fullscreen image, zoom, fancy
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { Lightbox, type LightboxImage } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { Lightbox, type LightboxImage } from "@kilnui/react/glass";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */
 function landscape(sky: number, land: number, width = 1200, height = 800, grey = false) {

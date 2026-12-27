@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from beUI (MIT)
 Moves layers at different speeds as the page scrolls; use it for depth in a hero image or between sections.
 
 ```tsx
-import { Parallax } from "@kiln/ui/glass";
+import { Parallax } from "@kilnui/react/glass";
 ```
 
 Search words: parallax scroll, scroll effect, depth, drift, layered background, scroll-linked animation.
@@ -13,10 +13,10 @@ Search words: parallax scroll, scroll effect, depth, drift, layered background, 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Parallax } from "@kiln/ui/glass";
+import { Parallax } from "@kilnui/react/glass";
 import { useRef } from "react";
 
 // Where the stars sit in the sky, as percentages across and down.

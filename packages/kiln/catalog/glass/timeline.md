@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
 A record's history as dated events, grouped by day, with attachments and a fold for older entries.
 
 ```tsx
-import { Timeline } from "@kiln/ui/glass";
+import { Timeline } from "@kilnui/react/glass";
 ```
 
 Search words: activity feed, history, audit log, events, changelog, feed.
@@ -13,10 +13,10 @@ Search words: activity feed, history, audit log, events, changelog, feed.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Badge, Button, Timeline, type TimelineEvent } from "@kiln/ui/glass";
+import { Badge, Button, Timeline, type TimelineEvent } from "@kilnui/react/glass";
 import { Archive, BookOpen, HandHeart, Package, Sprout, StickyNote, Wind } from "lucide-react";
 import { useRef, useState } from "react";
 

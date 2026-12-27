@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from Arc (MIT)
 A number field you change by dragging its label, as in design tools, that still takes typing, sums and arrow keys.
 
 ```tsx
-import { ScrubInput } from "@kiln/ui/porcelain";
+import { ScrubInput } from "@kilnui/react/porcelain";
 ```
 
 Search words: drag to change number, scrubber, design tool input, number slider, inspector field, dial input.
@@ -16,7 +16,7 @@ Search words: drag to change number, scrubber, design tool input, number slider,
 "use client";
 
 import { useState } from "react";
-import { ScrubInput } from "@kiln/ui/porcelain";
+import { ScrubInput } from "@kilnui/react/porcelain";
 import { Blend, RotateCw } from "lucide-react";
 
 const SIZE_UNITS = ["px", "%"] as const;

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
+import { Button } from "@kilnui/react/porcelain";
 import { CalendarPlus, ChefHat, ExternalLink, Printer } from "lucide-react";
 import { useState } from "react";
 

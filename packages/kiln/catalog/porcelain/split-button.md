@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from UI Stacks (MIT)
 One main action with a chevron beside it for its variants, like Print with Save as PDF or Email a copy.
 
 ```tsx
-import { SplitButton } from "@kiln/ui/porcelain";
+import { SplitButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: split button, dropdown button, menu button, button group, more actions, secondary actions.
@@ -15,7 +15,7 @@ Search words: split button, dropdown button, menu button, button group, more act
 ```tsx
 "use client";
 
-import { SplitButton, type SplitButtonAction } from "@kiln/ui/porcelain";
+import { SplitButton, type SplitButtonAction } from "@kilnui/react/porcelain";
 import { CalendarPlus, FileDown, Mail, Printer, ShoppingBasket, Trash } from "lucide-react";
 import { useState } from "react";
 

@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from Arc (MIT)
 Records a key combination for a settings page, shows it as key caps and warns about clashes and reserved keys.
 
 ```tsx
-import { ShortcutRecorder } from "@kiln/ui/porcelain";
+import { ShortcutRecorder } from "@kilnui/react/porcelain";
 ```
 
 Search words: hotkey input, keyboard shortcut, keybinding, key combo, accelerator, hotkey recorder.
@@ -16,7 +16,7 @@ Search words: hotkey input, keyboard shortcut, keybinding, key combo, accelerato
 "use client";
 
 import { useState } from "react";
-import { ShortcutRecorder, type ShortcutRecorderBinding } from "@kiln/ui/porcelain";
+import { ShortcutRecorder, type ShortcutRecorderBinding } from "@kilnui/react/porcelain";
 
 const APP_SHORTCUTS: ShortcutRecorderBinding[] = [
   { shortcut: "mod+f", label: "Search parts" },

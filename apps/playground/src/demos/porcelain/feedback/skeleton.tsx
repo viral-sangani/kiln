@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, Badge, Checkbox, Skeleton, SkeletonLayout, type BadgeTone } from "@kiln/ui/porcelain";
+import { Avatar, Badge, Checkbox, Skeleton, SkeletonLayout, type BadgeTone } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

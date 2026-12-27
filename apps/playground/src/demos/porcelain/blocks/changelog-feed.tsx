@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangelogFeed, type ChangelogFeedEntry } from "@kiln/ui/porcelain/blocks";
+import { ChangelogFeed, type ChangelogFeedEntry } from "@kilnui/react/porcelain/blocks";
 import { ArrowUpRight } from "lucide-react";
 
 /** Stands in for a network call: resolves after `ms`. Nothing is sent anywhere. */

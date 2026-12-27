@@ -1,6 +1,6 @@
 "use client";
 
-import { Checkbox, DateChip } from "@kiln/ui/porcelain";
+import { Checkbox, DateChip } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

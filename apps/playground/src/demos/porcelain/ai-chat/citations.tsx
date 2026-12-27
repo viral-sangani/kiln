@@ -1,6 +1,6 @@
 "use client";
 
-import { Citations, CitationsMarker, type CitationsSource } from "@kiln/ui/porcelain";
+import { Citations, CitationsMarker, type CitationsSource } from "@kilnui/react/porcelain";
 import { useId } from "react";
 
 /* A research assistant's answer about bees with numbered sources. Hover or focus a marker to preview its source;

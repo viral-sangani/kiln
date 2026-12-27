@@ -1,4 +1,4 @@
-import { FunnelChart } from "@kiln/ui/porcelain";
+import { FunnelChart } from "@kilnui/react/porcelain";
 
 // Funnel chart: when the Ouse flooded York in February, how many homes in the flood zone heard the warning in time to act?
 // Most of the loss is at the first step: people who never signed up for warnings.

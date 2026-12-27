@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from Arc (MIT)
 A toolbar of toggle buttons, either several on at once (bold, italic) or one at a time (alignment), with arrow-key navigation.
 
 ```tsx
-import { ToggleGroup, ToggleGroupItem } from "@kiln/ui/porcelain";
+import { ToggleGroup, ToggleGroupItem } from "@kilnui/react/porcelain";
 ```
 
 Search words: toggle group, toolbar, toggle buttons, formatting toolbar, button group, text alignment, pressed buttons.
@@ -16,7 +16,7 @@ Search words: toggle group, toolbar, toggle buttons, formatting toolbar, button 
 "use client";
 
 import { useState } from "react";
-import { ToggleGroup, ToggleGroupItem } from "@kiln/ui/porcelain";
+import { ToggleGroup, ToggleGroupItem } from "@kilnui/react/porcelain";
 import {
   AlignCenter,
   AlignLeft,

@@ -1,6 +1,6 @@
 "use client";
 
-import { SwipeDeck, type SwipeDeckDecision } from "@kiln/ui/porcelain";
+import { SwipeDeck, type SwipeDeckDecision } from "@kilnui/react/porcelain";
 import { Heart, X } from "lucide-react";
 import { useState } from "react";
 

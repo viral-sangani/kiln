@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from beUI (MIT)
 A short vertical list of sections whose small dot hops along an arc to the current one, for a sidebar with a handful of places.
 
 ```tsx
-import { BounceNav } from "@kiln/ui/porcelain";
+import { BounceNav } from "@kilnui/react/porcelain";
 ```
 
 Search words: sidebar nav, side navigation, vertical nav, nav indicator, menu list, active dot.
@@ -16,7 +16,7 @@ Search words: sidebar nav, side navigation, vertical nav, nav indicator, menu li
 "use client";
 
 import { useState } from "react";
-import { BounceNav, type BounceNavItem } from "@kiln/ui/porcelain";
+import { BounceNav, type BounceNavItem } from "@kilnui/react/porcelain";
 import { Archive, FileSignature, Images, Inbox, Landmark, Wrench } from "lucide-react";
 
 /* Bounce nav: the sections of a photo archive's back office. The dot hops along an arc to the one you pick. */

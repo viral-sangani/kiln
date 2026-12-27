@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from beUI (MIT)
 A 404 page with the code drawn five ways, scrambling, magnetic, spotlight, a fanned deck or a terminal, plus a title and ways back.
 
 ```tsx
-import { NotFound } from "@kiln/ui/glass/blocks";
+import { NotFound } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: 404, page not found, error page, missing page, broken link, glitch, terminal.
@@ -13,11 +13,11 @@ Search words: 404, page not found, error page, missing page, broken link, glitch
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { NotFound, type NotFoundVariant } from "@kiln/ui/glass/blocks";
-import { SegmentedControl } from "@kiln/ui/glass";
+import { NotFound, type NotFoundVariant } from "@kilnui/react/glass/blocks";
+import { SegmentedControl } from "@kilnui/react/glass";
 import { useState } from "react";
 
 // ─── Not found ──────────────────────────────────────────────────────────────────────────────────

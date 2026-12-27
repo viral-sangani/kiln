@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Toolbar, type ToolbarItem } from "@kiln/ui/porcelain";
+import { Toolbar, type ToolbarItem } from "@kilnui/react/porcelain";
 import { Check, ChefHat, EyeOff, Flag, Link, Redo2, Reply, Undo2, Bookmark } from "lucide-react";
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

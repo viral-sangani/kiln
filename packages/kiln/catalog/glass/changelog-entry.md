@@ -5,7 +5,7 @@ Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
 One release with its version, date, tagged changes and longer notes behind Read more.
 
 ```tsx
-import { ChangelogEntry } from "@kiln/ui/glass";
+import { ChangelogEntry } from "@kilnui/react/glass";
 ```
 
 Search words: changelog, release notes, what's new, version history, updates.
@@ -13,8 +13,8 @@ Search words: changelog, release notes, what's new, version history, updates.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { ChangelogEntry } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { ChangelogEntry } from "@kilnui/react/glass";
 
 export default function ChangelogEntryExample() {
   return (

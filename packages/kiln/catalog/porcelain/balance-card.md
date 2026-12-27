@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A balance split into accounts, month by month as stacked bars or a table, with the latest month's figures on top.
 
 ```tsx
-import { BalanceCard } from "@kiln/ui/porcelain/blocks";
+import { BalanceCard } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: account balance, stacked bar card, net worth, finance dashboard, monthly breakdown, wallet balance.
@@ -15,7 +15,7 @@ Search words: account balance, stacked bar card, net worth, finance dashboard, m
 ```tsx
 "use client";
 
-import { BalanceCard, type BalanceCardCategory } from "@kiln/ui/porcelain/blocks";
+import { BalanceCard, type BalanceCardCategory } from "@kilnui/react/porcelain/blocks";
 
 /* Balance card: a household's money across three kinds of account, month by month through 2026. */
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

@@ -1,6 +1,6 @@
 "use client";
 
-import { CopyButton } from "@kiln/ui/porcelain";
+import { CopyButton } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const SHOPPING = [

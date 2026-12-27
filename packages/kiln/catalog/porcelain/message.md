@@ -5,7 +5,7 @@ Porcelain theme · AI chat · component · ported from beUI (MIT)
 One chat message: a bubble for the person, flowing text for the assistant, with avatar, name, time, attachments, actions and an error state.
 
 ```tsx
-import { Message } from "@kiln/ui/porcelain";
+import { Message } from "@kilnui/react/porcelain";
 ```
 
 Search words: chat bubble, chat message, assistant reply, message actions, copy regenerate, thumbs up, feedback, conversation turn.
@@ -15,7 +15,7 @@ Search words: chat bubble, chat message, assistant reply, message actions, copy 
 ```tsx
 "use client";
 
-import { Message, StreamingResponse } from "@kiln/ui/porcelain";
+import { Message, StreamingResponse } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* A research assistant answering a beekeeper: a question with a file, a reply with a table and its actions, and a

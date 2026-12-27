@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from Panelo UI (MIT)
 Counts per hour of each day as a grid, by day, week, month or year, with a forecast for hours still to come and a table view.
 
 ```tsx
-import { HourHeatmap } from "@kiln/ui/glass";
+import { HourHeatmap } from "@kilnui/react/glass";
 ```
 
 Search words: punch card, hour by day heatmap, time of day heatmap, traffic heatmap, busiest hours, weekly heatmap, matrix heatmap.
@@ -13,8 +13,8 @@ Search words: punch card, hour by day heatmap, time of day heatmap, traffic heat
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { HourHeatmap, type HourHeatmapPoint } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { HourHeatmap, type HourHeatmapPoint } from "@kilnui/react/glass";
 
 /* Hour heatmap: passengers through the ticket gates at Leeds station each hour. Weekdays peak before nine and after
    five; Saturdays fill up at midday. The hours after 3:40 pm on December 12, 2026 are the station's forecast. */

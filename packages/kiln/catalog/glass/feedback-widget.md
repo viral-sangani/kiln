@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from beUI (MIT)
 A corner button that grows into a short feedback form that posts like a real form, shows the server's error, and thanks the person before closing.
 
 ```tsx
-import { FeedbackWidget } from "@kiln/ui/glass";
+import { FeedbackWidget } from "@kilnui/react/glass";
 ```
 
 Search words: feedback form, send feedback, bug report, suggestion box, floating button, intercom, canny.
@@ -13,10 +13,10 @@ Search words: feedback form, send feedback, bug report, suggestion box, floating
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { FeedbackWidget, Switch } from "@kiln/ui/glass";
+import { FeedbackWidget, Switch } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Feedback widget: in the corner of the shop page. It sends after a short wait, or fails, to show the error. */

@@ -1,4 +1,4 @@
-import { ApprovalWithHistory } from "@kiln/ui/porcelain/blocks";
+import { ApprovalWithHistory } from "@kilnui/react/porcelain/blocks";
 
 export default function ApprovalDemo() {
   return (

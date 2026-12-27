@@ -1,11 +1,11 @@
 "use client";
 
-import { Avatar, IconButton } from "@kiln/ui/porcelain";
+import { Avatar, IconButton } from "@kilnui/react/porcelain";
 import {
   DualSidebar,
   type DualSidebarRailItem,
   type DualSidebarSection,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import {
   Archive,
   BookOpen,

@@ -1,4 +1,4 @@
-import { ContributionChart, type ContributionChartDay } from "@kiln/ui/porcelain";
+import { ContributionChart, type ContributionChartDay } from "@kilnui/react/porcelain";
 
 /* Contribution chart: rain each day at Seathwaite, England's wettest village, in the year to December 12, 2026 (mm).
    Wet Atlantic weeks come in runs; July had a three-week dry spell. */

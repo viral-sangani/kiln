@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from Arc (MIT)
 Rolls prices, counts and short words to their new value on reels; use it where a value changes after a choice, such as a ticket price.
 
 ```tsx
-import { SlotText } from "@kiln/ui/glass";
+import { SlotText } from "@kilnui/react/glass";
 ```
 
 Search words: slot machine, odometer, flip text, rolling text, price change, text cascade, reel.
@@ -13,10 +13,10 @@ Search words: slot machine, odometer, flip text, rolling text, price change, tex
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, SegmentedControl, SlotText } from "@kiln/ui/glass";
+import { Button, SegmentedControl, SlotText } from "@kilnui/react/glass";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 

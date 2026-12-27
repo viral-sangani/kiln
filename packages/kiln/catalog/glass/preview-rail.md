@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from beUI (MIT)
 A rail of thin ticks for jumping between sections, which previews each section in a card as you point at it.
 
 ```tsx
-import { PreviewRail } from "@kiln/ui/glass";
+import { PreviewRail } from "@kilnui/react/glass";
 ```
 
 Search words: table of contents, scroll spy, section nav, minimap, page outline, tick navigation.
@@ -13,11 +13,11 @@ Search words: table of contents, scroll spy, section nav, minimap, page outline,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { PreviewRail, type PreviewRailItem } from "@kiln/ui/glass";
+import { PreviewRail, type PreviewRailItem } from "@kilnui/react/glass";
 
 /* Preview rail: ticks beside a long exhibition catalogue. Point at or tab to a tick to preview its section; pick it
    to go there. */

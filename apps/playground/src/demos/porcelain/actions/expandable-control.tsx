@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, ExpandableControl, ExpandableControlChip } from "@kiln/ui/porcelain";
+import { Button, ExpandableControl, ExpandableControlChip } from "@kilnui/react/porcelain";
 import { Clock, Leaf, Wheat, X } from "lucide-react";
 import { useState } from "react";
 

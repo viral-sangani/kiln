@@ -5,7 +5,7 @@ Liquid Glass theme · Overlays · component · ported from Arc (MIT)
 A menu of actions behind a button, with icons, shortcuts, checkbox and radio rows, submenus and a danger row.
 
 ```tsx
-import { DropdownMenu } from "@kiln/ui/glass";
+import { DropdownMenu } from "@kilnui/react/glass";
 ```
 
 Search words: dropdown, menu button, actions menu, kebab menu, overflow menu, more menu, submenu, radix dropdown menu.
@@ -13,10 +13,10 @@ Search words: dropdown, menu button, actions menu, kebab menu, overflow menu, mo
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, DropdownMenu, IconButton, type DropdownMenuEntry } from "@kiln/ui/glass";
+import { Button, DropdownMenu, IconButton, type DropdownMenuEntry } from "@kilnui/react/glass";
 import { useState } from "react";
 import { ArrowDownUp, Copy, FileText, Folder, Link2, Mail, MoreHorizontal, Pencil, Share2, Trash2 } from "lucide-react";
 

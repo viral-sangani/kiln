@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, StatCard } from "@kiln/ui/porcelain";
+import { Button, StatCard } from "@kilnui/react/porcelain";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 

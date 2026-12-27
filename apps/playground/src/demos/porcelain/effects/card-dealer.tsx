@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, CardDealer, type CardDealerCard } from "@kiln/ui/porcelain";
+import { Button, CardDealer, type CardDealerCard } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Card dealer: constellation flashcards for a visitors' quiz. Deal a hand, then play the ones you can find in the sky. */

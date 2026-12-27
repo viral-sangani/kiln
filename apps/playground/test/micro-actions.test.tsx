@@ -22,7 +22,7 @@ import {
   SendButton,
   ShareButton,
   UpvoteButton,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { Archive, Trash2 } from "lucide-react";
 import { violations } from "./axe";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, Drawer } from "@kiln/ui/porcelain";
+import { Badge, Button, Drawer } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Drawer: a queue of photographs to check. One controlled drawer shows the record you pick, sliding in from the

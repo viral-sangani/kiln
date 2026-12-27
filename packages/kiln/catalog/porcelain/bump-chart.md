@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from beUI (MIT)
 How items rank against each other over time, one line per item, with rank changes and a pinnable highlight.
 
 ```tsx
-import { BumpChart } from "@kiln/ui/porcelain";
+import { BumpChart } from "@kilnui/react/porcelain";
 ```
 
 Search words: rank chart, ranking over time, league table chart, position chart, leaderboard history, nivo bump.
@@ -15,7 +15,7 @@ Search words: rank chart, ranking over time, league table chart, position chart,
 ```tsx
 "use client";
 
-import { BumpChart, type BumpChartSeries } from "@kiln/ui/porcelain";
+import { BumpChart, type BumpChartSeries } from "@kilnui/react/porcelain";
 
 /* Bump chart: London's busiest stations by entries and exits each year. Stratford rose while people stayed local in
    2020; once the Elizabeth line opened in 2022, Liverpool Street and Paddington climbed past Waterloo. */

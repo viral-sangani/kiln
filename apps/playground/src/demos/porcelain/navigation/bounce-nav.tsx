@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BounceNav, type BounceNavItem } from "@kiln/ui/porcelain";
+import { BounceNav, type BounceNavItem } from "@kilnui/react/porcelain";
 import { Archive, FileSignature, Images, Inbox, Landmark, Wrench } from "lucide-react";
 
 /* Bounce nav: the sections of a photo archive's back office. The dot hops along an arc to the one you pick. */

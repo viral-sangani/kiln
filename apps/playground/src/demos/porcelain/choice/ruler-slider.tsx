@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { RulerSlider } from "@kiln/ui/porcelain";
+import { RulerSlider } from "@kilnui/react/porcelain";
 
 /* Ruler slider: logging today's weight on a tape measure, against last week's. */
 const LAST_WEEK_KG = 73.4;

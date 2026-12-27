@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { AlertDialog, BottomSheet, Button, CommandPalette, Dialog, Drawer, Input, Popover, type CommandPaletteItem } from "@kiln/ui/porcelain";
+import { AlertDialog, BottomSheet, Button, CommandPalette, Dialog, Drawer, Input, Popover, type CommandPaletteItem } from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);

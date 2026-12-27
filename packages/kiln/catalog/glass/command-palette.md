@@ -5,7 +5,7 @@ Liquid Glass theme · Overlays · component · ported from Arc (MIT)
 A searchable list of commands that opens with ⌘K, with groups, shortcuts, recent picks and nested pages.
 
 ```tsx
-import { CommandPalette } from "@kiln/ui/glass";
+import { CommandPalette } from "@kilnui/react/glass";
 ```
 
 Search words: cmdk, command menu, spotlight, quick open, kbar, cmd k, omnibar.
@@ -13,10 +13,10 @@ Search words: cmdk, command menu, spotlight, quick open, kbar, cmd k, omnibar.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, CommandPalette, type CommandPaletteItem } from "@kiln/ui/glass";
+import { Button, CommandPalette, type CommandPaletteItem } from "@kilnui/react/glass";
 import { useState } from "react";
 import {
   Archive,

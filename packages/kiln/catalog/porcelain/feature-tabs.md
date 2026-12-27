@@ -5,7 +5,7 @@ Porcelain theme · Marketing · component · based on UI Stacks (MIT)
 A list of features beside a large preview that moves on by itself until someone picks a tab.
 
 ```tsx
-import { FeatureTabs } from "@kiln/ui/porcelain";
+import { FeatureTabs } from "@kilnui/react/porcelain";
 ```
 
 Search words: features section, product tour, feature showcase, tabs with preview, landing page.
@@ -15,7 +15,7 @@ Search words: features section, product tour, feature showcase, tabs with previe
 ```tsx
 "use client";
 
-import { FeatureTabs } from "@kiln/ui/porcelain";
+import { FeatureTabs } from "@kilnui/react/porcelain";
 import { CalendarClock, MapPin, Wheat } from "lucide-react";
 
 // What the bakery's online shop does, each with a small picture of it.

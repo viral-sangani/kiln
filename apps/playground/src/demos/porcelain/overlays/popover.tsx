@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Input, Popover, Switch } from "@kiln/ui/porcelain";
+import { Button, Input, Popover, Switch } from "@kilnui/react/porcelain";
 import { Check, ChevronDown, Link2 } from "lucide-react";
 import { useState } from "react";
 

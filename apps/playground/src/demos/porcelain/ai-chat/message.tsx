@@ -1,6 +1,6 @@
 "use client";
 
-import { Message, StreamingResponse } from "@kiln/ui/porcelain";
+import { Message, StreamingResponse } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* A research assistant answering a beekeeper: a question with a file, a reply with a table and its actions, and a

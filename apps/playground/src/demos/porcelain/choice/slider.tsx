@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Slider } from "@kiln/ui/porcelain";
+import { Slider } from "@kilnui/react/porcelain";
 
 /* Slider: a stay search's filters, a price range over a histogram of the listings and an elastic distance limit whose
    labelled marks are detents, beside a player's sound settings in the other looks: a fluid pill, an inset well and a

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, IconButton, RollingNumber } from "@kiln/ui/porcelain";
+import { Button, IconButton, RollingNumber } from "@kilnui/react/porcelain";
 import { ArrowDownLeft, ArrowUpRight, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 

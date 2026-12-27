@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · original Kiln work
 How often CI goes green on the first try, as a week of daily columns against a target, with re-runs and median run time.
 
 ```tsx
-import { BuildHealth } from "@kiln/ui/glass/blocks";
+import { BuildHealth } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: CI, pipeline, pass rate, flaky builds, build times, devops dashboard.
@@ -13,8 +13,8 @@ Search words: CI, pipeline, pass rate, flaky builds, build times, devops dashboa
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { BuildHealth } from "@kiln/ui/glass/blocks";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { BuildHealth } from "@kilnui/react/glass/blocks";
 
 export default function BuildHealthExample() {
   return (

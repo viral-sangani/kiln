@@ -48,7 +48,7 @@ import {
   UsageMeter,
   type AudioPlayerActions,
   type SortableListActions,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 
 describe("component edge cases", () => {
   it("an icon Button with a screen-reader-only label has no label box to take a gap", () => {
@@ -182,7 +182,7 @@ describe("data display roots", () => {
           {[<div key="a">A</div>, <div key="b">B</div>]}
         </Carousel>
         <AudioPlayer src="/tour.mp3" title="Visite" labels={{ play: "Lire", seek: "Avancer" }} />
-        <CodeBlock code="pnpm add @kiln/ui" language="bash" labels={{ language: "Langage" }} />
+        <CodeBlock code="pnpm add @kilnui/react" language="bash" labels={{ language: "Langage" }} />
         <CardFolder title="Carte" cardNumber="4242 4242 4242 4242" expiry="09/29" cvv="123" card={<span>Carte</span>} labels={{ show: "Afficher les détails" }} />
         <SwipeActions aria-label="Commandes">
           <SwipeActionsRow label="Commande 18" trailing={[{ id: "archive", label: "Archiver", icon: <Plus />, onSelect: () => {} }]} labels={{ more: "Plus d’actions pour {label}" }}>
@@ -280,7 +280,7 @@ describe("data display words", () => {
   it("CodeBlock names its code, FilterToolbar its sort button, Leaderboard its periods, QrCode its image", () => {
     still(
       <>
-        <CodeBlock code="pnpm add @kiln/ui" language="bash" title="Installer" labels={{ code: "Code {name}" }} />
+        <CodeBlock code="pnpm add @kilnui/react" language="bash" title="Installer" labels={{ code: "Code {name}" }} />
         <FilterToolbar sortOptions={[{ key: "name", label: "Nom" }]} labels={{ sort: "Trier" }} />
         <Leaderboard labels={{ period: "Période" }} periods={[{ id: "w", label: "Semaine", rows: [] }, { id: "m", label: "Mois", rows: [] }]} />
         <QrCode value="https://example.com" labels={{ qrCode: "Code QR vers {value}" }} />

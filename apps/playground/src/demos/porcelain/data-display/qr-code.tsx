@@ -6,7 +6,7 @@ import {
   SegmentedControl,
   type QrCodeVariant,
   type SegmentedControlOption,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* QR code: an invite code that can replay its build in any style. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertDialog, Badge, Button } from "@kiln/ui/porcelain";
+import { AlertDialog, Badge, Button } from "@kilnui/react/porcelain";
 import { useState } from "react";
 import { LogOut, Monitor, Smartphone } from "lucide-react";
 

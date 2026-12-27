@@ -1,6 +1,6 @@
 "use client";
 
-import { RevenueCard } from "@kiln/ui/porcelain/blocks";
+import { RevenueCard } from "@kilnui/react/porcelain/blocks";
 
 /* Revenue card: an online shop's last 28 days against the 28 before. */
 const SALES_START = Date.UTC(2026, 10, 15);

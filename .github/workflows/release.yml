@@ -2,9 +2,9 @@
 # GitHub Release, which is what `npx -y .../releases/latest/download/kiln-ui.tgz install` downloads. Prepare it with
 # `node scripts/changelog.mjs <version>` (CONTRIBUTING.md, Releasing).
 #
-# Publishing to npm as well waits for a package name: set the name in packages/kiln/package.json, remove "private",
-# and set the repository variable NPM_PUBLISH to true. It publishes with provenance, through npm's trusted publishing
-# or an NPM_TOKEN secret.
+# Publishing to npm as well waits for the owner: remove "private" from packages/kiln/package.json and set the
+# repository variable NPM_PUBLISH to true. It publishes with provenance, through npm's trusted publishing or an
+# NPM_TOKEN secret.
 name: Release
 
 on:
@@ -139,7 +139,7 @@ jobs:
       - name: The package has a name and may be published
         run: |
           if [ "$(tar -xzOf out/kiln-ui.tgz package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).private === true')" = "true" ]; then
-            echo "::error::packages/kiln/package.json is still private. Choose the name, remove \"private\", and tag a new version."
+            echo "::error::packages/kiln/package.json is still private. Remove \"private\", and tag a new version."
             exit 1
           fi
       - run: npm publish out/kiln-ui.tgz --provenance --access public

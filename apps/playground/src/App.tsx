@@ -1,4 +1,4 @@
-import { Drawer, IconButton } from "@kiln/ui/porcelain";
+import { Drawer, IconButton } from "@kilnui/react/porcelain";
 import { Menu } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { type MouseEvent, Suspense, useState } from "react";

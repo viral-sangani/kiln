@@ -1,6 +1,6 @@
 "use client";
 
-import { TestimonialWall, type WallQuote } from "@kiln/ui/porcelain";
+import { TestimonialWall, type WallQuote } from "@kilnui/react/porcelain";
 
 // What neighbours and regulars say about the village bakery, in their own words.
 const QUOTES: WallQuote[] = [

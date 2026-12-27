@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, CookieConsent, type CookieConsentValue } from "@kiln/ui/porcelain";
+import { Button, CookieConsent, type CookieConsentValue } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Cookie consent: a bar at the foot of a preview page; the choice shows above it. */

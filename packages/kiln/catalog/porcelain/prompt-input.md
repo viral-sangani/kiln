@@ -5,7 +5,7 @@ Porcelain theme · AI chat · component · ported from beUI (MIT)
 The message box of an AI chat: it grows with the text, sends on Enter, takes files as chips, and turns Send into Stop while a reply streams.
 
 ```tsx
-import { PromptInput, PromptInputModelPicker } from "@kiln/ui/porcelain";
+import { PromptInput, PromptInputModelPicker } from "@kilnui/react/porcelain";
 ```
 
 Search words: chat input, composer, message box, prompt box, AI input, send button, attachments, model picker, PromptInput, chat textarea.
@@ -15,7 +15,7 @@ Search words: chat input, composer, message box, prompt box, AI input, send butt
 ```tsx
 "use client";
 
-import { PromptInput, PromptInputModelPicker, type PromptInputModel, type PromptInputStatus } from "@kiln/ui/porcelain";
+import { PromptInput, PromptInputModelPicker, type PromptInputModel, type PromptInputStatus } from "@kilnui/react/porcelain";
 import { useEffect, useRef, useState } from "react";
 
 /* A research assistant's prompt: ask about bees (Enter), attach a file (paperclip, paste or drop), pick a model.

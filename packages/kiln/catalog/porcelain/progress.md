@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · based on UI Stacks (MIT)
 Shows how far a task has got, as a bar, a row of steps or a ring, with an indeterminate mode for unknown lengths.
 
 ```tsx
-import { Progress } from "@kiln/ui/porcelain";
+import { Progress } from "@kilnui/react/porcelain";
 ```
 
 Search words: progress bar, loader, steps, progress ring, percent complete, indeterminate, spinner.
@@ -15,7 +15,7 @@ Search words: progress bar, loader, steps, progress ring, percent complete, inde
 ```tsx
 "use client";
 
-import { Button, Progress } from "@kiln/ui/porcelain";
+import { Button, Progress } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

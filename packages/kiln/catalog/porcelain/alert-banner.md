@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · based on UI Stacks (MIT)
 A full-width notice that can carry an action, switch tone as things resolve, and fold away when dismissed.
 
 ```tsx
-import { AlertBanner } from "@kiln/ui/porcelain";
+import { AlertBanner } from "@kilnui/react/porcelain";
 ```
 
 Search words: alert, banner, notice, callout, warning, announcement bar, system message.
@@ -15,7 +15,7 @@ Search words: alert, banner, notice, callout, warning, announcement bar, system 
 ```tsx
 "use client";
 
-import { AlertBanner, Button } from "@kiln/ui/porcelain";
+import { AlertBanner, Button } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 export default function AlertBannerDemo() {

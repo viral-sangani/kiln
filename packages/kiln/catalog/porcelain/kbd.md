@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from UI Stacks (MIT)
 Draws keys and shortcuts, and can show a key held down as the person presses it.
 
 ```tsx
-import { Kbd, KbdCombo } from "@kiln/ui/porcelain";
+import { Kbd, KbdCombo } from "@kilnui/react/porcelain";
 ```
 
 Search words: keyboard shortcut, kbd, hotkey, key cap, keys.
@@ -15,7 +15,7 @@ Search words: keyboard shortcut, kbd, hotkey, key cap, keys.
 ```tsx
 "use client";
 
-import { Kbd, KbdCombo } from "@kiln/ui/porcelain";
+import { Kbd, KbdCombo } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

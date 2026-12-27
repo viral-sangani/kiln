@@ -1,6 +1,6 @@
 "use client";
 
-import { CompositionChart, SegmentedControl, type CompositionChartSeries } from "@kiln/ui/porcelain";
+import { CompositionChart, SegmentedControl, type CompositionChartSeries } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Composition chart: how the Southern's trains arrived each month of 2026. November's leaf fall and storms push the

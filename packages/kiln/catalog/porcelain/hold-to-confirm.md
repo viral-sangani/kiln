@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from Arc (MIT)
 Commits only after it is pressed and held, with a fill that rewinds if let go early; no question asked.
 
 ```tsx
-import { HoldToConfirm } from "@kiln/ui/porcelain";
+import { HoldToConfirm } from "@kilnui/react/porcelain";
 ```
 
 Search words: press and hold, long press, hold button, destructive confirm, hold to delete, safety button.
@@ -15,7 +15,7 @@ Search words: press and hold, long press, hold button, destructive confirm, hold
 ```tsx
 "use client";
 
-import { Button, HoldToConfirm } from "@kiln/ui/porcelain";
+import { Button, HoldToConfirm } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 export default function HoldToConfirmDemo() {

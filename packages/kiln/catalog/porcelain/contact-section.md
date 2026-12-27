@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Arc (MIT)
 A contact form that turns into a confirmation, ways to reach support, or office cards with live local time.
 
 ```tsx
-import { ContactSection } from "@kiln/ui/porcelain/blocks";
+import { ContactSection } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: contact form, contact us, support channels, get in touch, office locations, help center, sales enquiry.
@@ -15,12 +15,12 @@ Search words: contact form, contact us, support channels, get in touch, office l
 ```tsx
 "use client";
 
-import { Button, CopyField, SegmentedControl } from "@kiln/ui/porcelain";
+import { Button, CopyField, SegmentedControl } from "@kilnui/react/porcelain";
 import {
   ContactSection,
   type ContactSectionChannel,
   type ContactSectionOffice,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { Clock, Mail, MessageCircle, Phone, Users } from "lucide-react";
 import { useState } from "react";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ColorPicker, type ColorPickerSwatch } from "@kiln/ui/porcelain";
+import { ColorPicker, type ColorPickerSwatch } from "@kilnui/react/porcelain";
 
 const LABEL_COLORS: ColorPickerSwatch[] = [
   { value: "#2F6BFF", label: "Blue" },

@@ -10,7 +10,7 @@ import {
   CardStatus,
   CardTitle,
   IconButton,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { CreditCard, Layers, MoreHorizontal } from "lucide-react";
 
 /* Card: a project board where two cards open a quick look with their milestones. */

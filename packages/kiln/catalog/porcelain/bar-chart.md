@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from Arc (MIT)
 Bars for one or more series, side by side or stacked, vertical or horizontal, for comparing amounts across categories.
 
 ```tsx
-import { BarChart } from "@kiln/ui/porcelain";
+import { BarChart } from "@kilnui/react/porcelain";
 ```
 
 Search words: column chart, grouped bar chart, clustered columns, stacked bar chart, horizontal bar chart, negative values, recharts BarChart.
@@ -15,7 +15,7 @@ Search words: column chart, grouped bar chart, clustered columns, stacked bar ch
 ```tsx
 "use client";
 
-import { BarChart } from "@kiln/ui/porcelain";
+import { BarChart } from "@kilnui/react/porcelain";
 
 // Bar chart: which months were wetter than usual at Kew Gardens? This year's rain beside the 1991–2020 average, in mm.
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

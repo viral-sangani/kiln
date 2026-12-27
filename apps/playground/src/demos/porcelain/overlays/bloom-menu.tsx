@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BloomMenu, type BloomMenuItem } from "@kiln/ui/porcelain";
+import { BloomMenu, type BloomMenuItem } from "@kilnui/react/porcelain";
 import { BookImage, FileText, Image, Landmark, Mail, ScanLine } from "lucide-react";
 
 /* Bloom menu: an Add button in a photo archive that blooms into a grid of things to record. Arrow keys move through

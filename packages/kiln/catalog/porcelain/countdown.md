@@ -5,7 +5,7 @@ Porcelain theme · Marketing · component · ported from Arc (MIT)
 A countdown to a date with rolling digits, in large type, as a compact pill, or inline in a sentence, that says when it reaches zero.
 
 ```tsx
-import { Countdown } from "@kiln/ui/porcelain";
+import { Countdown } from "@kilnui/react/porcelain";
 ```
 
 Search words: countdown timer, launch timer, time remaining, sale ends, clock, deadline, flip clock.
@@ -15,7 +15,7 @@ Search words: countdown timer, launch timer, time remaining, sale ends, clock, d
 ```tsx
 "use client";
 
-import { Countdown } from "@kiln/ui/porcelain";
+import { Countdown } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 /* Countdown: when Saturday's orders close, a compact pill for the next tray, and one inside a sentence. */

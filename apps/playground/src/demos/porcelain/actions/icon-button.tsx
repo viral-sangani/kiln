@@ -1,6 +1,6 @@
 "use client";
 
-import { IconButton } from "@kiln/ui/porcelain";
+import { IconButton } from "@kilnui/react/porcelain";
 import { Bell, Bold, Ellipsis, Italic, List, ListPlus, Minus, Plus, Share2, Star } from "lucide-react";
 import { useState, type ReactNode } from "react";
 

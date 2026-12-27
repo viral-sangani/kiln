@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 Several metrics' percentage changes on one band around zero, with each value read out above at the crosshair.
 
 ```tsx
-import { TrendsCard } from "@kiln/ui/porcelain/blocks";
+import { TrendsCard } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: percent change chart, metrics trends, year over year, growth lines, kpi trends, comparison lines.
@@ -15,7 +15,7 @@ Search words: percent change chart, metrics trends, year over year, growth lines
 ```tsx
 "use client";
 
-import { TrendsCard, type TrendsCardSeries } from "@kiln/ui/porcelain/blocks";
+import { TrendsCard, type TrendsCardSeries } from "@kilnui/react/porcelain/blocks";
 
 /* Trends card: three store metrics, each as a change against the same day a year earlier. */
 const TREND_DAYS = Array.from({ length: 96 }, (_, i) => new Date(Date.UTC(2026, 8, 8 + i)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }));

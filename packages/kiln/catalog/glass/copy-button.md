@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from UI Stacks (MIT)
 Puts a value on the clipboard and confirms it in place, as a bare icon in a row or as a labelled button.
 
 ```tsx
-import { CopyButton } from "@kiln/ui/glass";
+import { CopyButton } from "@kilnui/react/glass";
 ```
 
 Search words: copy to clipboard, clipboard, copy link, copied state, share.
@@ -13,10 +13,10 @@ Search words: copy to clipboard, clipboard, copy link, copied state, share.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { CopyButton } from "@kiln/ui/glass";
+import { CopyButton } from "@kilnui/react/glass";
 import { useState } from "react";
 
 const SHOPPING = [

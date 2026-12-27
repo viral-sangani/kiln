@@ -1,6 +1,6 @@
 "use client";
 
-import { PieChart, type PieChartSlice } from "@kiln/ui/porcelain";
+import { PieChart, type PieChartSlice } from "@kilnui/react/porcelain";
 
 // Pie chart: what made trains late on the Hope Valley line in November? Leaf fall puts the rails' grip first.
 // The donut answers another question on the same line: how people reach a village station in the Peak District.

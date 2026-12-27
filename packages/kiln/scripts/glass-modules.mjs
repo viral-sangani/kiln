@@ -1,6 +1,6 @@
 // Liquid Glass wears Porcelain's components and blocks: one implementation, two looks. For every Porcelain module
-// this writes a matching Glass module that re-exports it, so `@kiln/ui/glass/components/<category>/<slug>` and
-// `@kiln/ui/glass/blocks` exist with the same names and props, and Glass's tokens.css and material.css change how they
+// this writes a matching Glass module that re-exports it, so `@kilnui/react/glass/components/<category>/<slug>` and
+// `@kilnui/react/glass/blocks` exist with the same names and props, and Glass's tokens.css and material.css change how they
 // look. It also writes Glass's components/index.ts and blocks/index.ts.
 //
 //   node scripts/glass-modules.mjs          write or refresh the modules (the package build runs this first)

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Input, Textarea } from "@kiln/ui/porcelain";
+import { Button, Input, Textarea } from "@kilnui/react/porcelain";
 import { Bike, Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
 

@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from Arc (MIT)
 A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.
 
 ```tsx
-import { JsonViewer } from "@kiln/ui/glass";
+import { JsonViewer } from "@kilnui/react/glass";
 ```
 
 Search words: json tree, object inspector, api response viewer, react-json-view, json explorer, payload viewer.
@@ -13,11 +13,11 @@ Search words: json tree, object inspector, api response viewer, react-json-view,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { JsonViewer, type JsonViewerCopyDetail } from "@kiln/ui/glass";
+import { JsonViewer, type JsonViewerCopyDetail } from "@kilnui/react/glass";
 
 // ─── JSON viewer: the seed library's record for one seed lot ───────────────────────────────────
 const LOAN_EVENTS = ["reserved", "lent", "reminded", "returned"];

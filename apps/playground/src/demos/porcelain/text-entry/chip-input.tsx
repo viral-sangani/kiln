@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, ChipInput, type ChipInputSuggestion } from "@kiln/ui/porcelain";
+import { Button, ChipInput, type ChipInputSuggestion } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i;

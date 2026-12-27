@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · based on UI Stacks (MIT)
 A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
 
 ```tsx
-import { DateChip } from "@kiln/ui/porcelain";
+import { DateChip } from "@kilnui/react/porcelain";
 ```
 
 Search words: due date, deadline, overdue, date badge, relative date.
@@ -15,7 +15,7 @@ Search words: due date, deadline, overdue, date badge, relative date.
 ```tsx
 "use client";
 
-import { Checkbox, DateChip } from "@kiln/ui/porcelain";
+import { Checkbox, DateChip } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

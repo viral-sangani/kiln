@@ -1,6 +1,6 @@
 "use client";
 
-import { Ridgeline } from "@kiln/ui/porcelain";
+import { Ridgeline } from "@kilnui/react/porcelain";
 
 // Ridgeline: how warm does each month get in Lisbon? Every day's high in 2026, made up but repeatable. Summer months
 // spread wider: a heat spell from the interior can add ten degrees in a day.

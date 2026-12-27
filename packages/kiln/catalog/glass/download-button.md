@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from beUI (MIT)
 A download button that fills with real progress and its percentage, then settles on Downloaded.
 
 ```tsx
-import { DownloadButton } from "@kiln/ui/glass";
+import { DownloadButton } from "@kilnui/react/glass";
 ```
 
 Search words: progress button, file download, export button, loading button, percentage, save file.
@@ -13,10 +13,10 @@ Search words: progress button, file download, export button, loading button, per
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { DownloadButton } from "@kiln/ui/glass";
+import { DownloadButton } from "@kilnui/react/glass";
 
 // Stands in for a network call in these examples.
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

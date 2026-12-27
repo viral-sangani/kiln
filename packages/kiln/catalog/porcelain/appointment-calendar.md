@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Panelo UI (MIT)
 A booking calendar with day, week, month and staff views, stat cards, a details card, a booking form that warns about clashes and a waitlist that books the next free slot.
 
 ```tsx
-import { AppointmentCalendar } from "@kiln/ui/porcelain/blocks";
+import { AppointmentCalendar } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: booking calendar, salon scheduler, staff schedule, appointments, reservation calendar, calendly, waitlist, resource calendar.
@@ -25,7 +25,7 @@ import {
   type AppointmentCalendarStat,
   type AppointmentCalendarStatus,
   type AppointmentCalendarWaitlistEntry,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 
 const BOOKING_STAFF: AppointmentCalendarStaff[] = [
   { id: "juno", name: "Juno Achterberg" },

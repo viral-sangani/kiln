@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from Arc (MIT)
 Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
 
 ```tsx
-import { ColorPicker } from "@kiln/ui/glass";
+import { ColorPicker } from "@kilnui/react/glass";
 ```
 
 Search words: colour picker, color input, hex picker, swatches, eyedropper, HSL, RGB.
@@ -13,11 +13,11 @@ Search words: colour picker, color input, hex picker, swatches, eyedropper, HSL,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { ColorPicker, type ColorPickerSwatch } from "@kiln/ui/glass";
+import { ColorPicker, type ColorPickerSwatch } from "@kilnui/react/glass";
 
 const LABEL_COLORS: ColorPickerSwatch[] = [
   { value: "#2F6BFF", label: "Blue" },

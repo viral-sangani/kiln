@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · based on UI Stacks (MIT)
 A full-width notice that can carry an action, switch tone as things resolve, and fold away when dismissed.
 
 ```tsx
-import { AlertBanner } from "@kiln/ui/glass";
+import { AlertBanner } from "@kilnui/react/glass";
 ```
 
 Search words: alert, banner, notice, callout, warning, announcement bar, system message.
@@ -13,10 +13,10 @@ Search words: alert, banner, notice, callout, warning, announcement bar, system 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { AlertBanner, Button } from "@kiln/ui/glass";
+import { AlertBanner, Button } from "@kilnui/react/glass";
 import { useState } from "react";
 
 export default function AlertBannerDemo() {

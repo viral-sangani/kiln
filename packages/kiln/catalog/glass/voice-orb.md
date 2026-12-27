@@ -5,7 +5,7 @@ Liquid Glass theme · AI chat · component · ported from beUI (MIT)
 An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
 
 ```tsx
-import { VoiceOrb } from "@kiln/ui/glass";
+import { VoiceOrb } from "@kilnui/react/glass";
 ```
 
 Search words: voice assistant, audio visualizer, voice mode, speaking indicator, siri orb, microphone level, blob.
@@ -13,10 +13,10 @@ Search words: voice assistant, audio visualizer, voice mode, speaking indicator,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, VoiceOrb, type VoiceOrbState } from "@kiln/ui/glass";
+import { Button, VoiceOrb, type VoiceOrbState } from "@kilnui/react/glass";
 import { useState } from "react";
 import { useAnimationFrame, useMotionValue } from "motion/react";
 

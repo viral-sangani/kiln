@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from beUI (MIT)
 Weighted flows from sources through stages to outcomes, such as rain through soil and river to the sea, with each node's in and out.
 
 ```tsx
-import { SankeyChart } from "@kiln/ui/glass";
+import { SankeyChart } from "@kilnui/react/glass";
 ```
 
 Search words: sankey diagram, flow diagram, alluvial chart, user journey, budget flow, conversion paths, nivo sankey.
@@ -13,10 +13,10 @@ Search words: sankey diagram, flow diagram, alluvial chart, user journey, budget
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { SankeyChart, type SankeyChartLink, type SankeyChartNode } from "@kiln/ui/glass";
+import { SankeyChart, type SankeyChartLink, type SankeyChartNode } from "@kilnui/react/glass";
 
 /* Sankey chart: where a year's rain and snow on the Wye catchment ends up, in millimetres over the whole catchment.
    Nearly half goes back into the air before it reaches a river. */

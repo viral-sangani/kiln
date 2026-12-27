@@ -77,7 +77,7 @@ const kilnStages = (): Plugin => ({
   async load(id) {
     if (!id.startsWith(`\0${STAGE_PREFIX}`)) return;
     const theme = id.slice(STAGE_PREFIX.length + 1, -".css".length);
-    const styles = await this.resolve(`@kiln/ui/${theme}/styles.css`);
+    const styles = await this.resolve(`@kilnui/react/${theme}/styles.css`);
     if (!styles) this.error(`kiln-stages: no stylesheet for the theme "${theme}".`);
     const stylesPath = styles.id.split("?")[0];
     const files = ownImports(readFileSync(stylesPath, "utf8")).map((file) => join(dirname(stylesPath), file));
@@ -118,17 +118,17 @@ export default defineConfig({
   // a few components get only those: the package is one ES module per component.
   build: { chunkSizeWarningLimit: 4000 },
   resolve: {
-    // "@kiln/ui" is the shared core; "@kiln/ui/<theme>[/blocks|/components/<group>/<name>|/styles.css|/theme.json]"
+    // "@kilnui/react" is the shared core; "@kilnui/react/<theme>[/blocks|/components/<group>/<name>|/styles.css|/theme.json]"
     // maps onto src/themes/<theme>/..., so a new theme needs no change here. Component modules resolve without an
     // extension: Porcelain's are .tsx, Liquid Glass's are .ts shims that re-export Porcelain's.
     alias: fromDist
       ? []
       : [
-          { find: /^@kiln\/ui$/, replacement: src("index.ts") },
-          { find: /^@kiln\/ui\/([\w-]+)\/components\/(.+)$/, replacement: src("themes/$1/components/$2") },
-          { find: /^@kiln\/ui\/([\w-]+)\/blocks$/, replacement: src("themes/$1/blocks/index.ts") },
-          { find: /^@kiln\/ui\/([\w-]+)\/(styles\.css|theme\.json)$/, replacement: src("themes/$1/$2") },
-          { find: /^@kiln\/ui\/([\w-]+)$/, replacement: src("themes/$1/index.ts") },
+          { find: /^@kilnui\/react$/, replacement: src("index.ts") },
+          { find: /^@kilnui\/react\/([\w-]+)\/components\/(.+)$/, replacement: src("themes/$1/components/$2") },
+          { find: /^@kilnui\/react\/([\w-]+)\/blocks$/, replacement: src("themes/$1/blocks/index.ts") },
+          { find: /^@kilnui\/react\/([\w-]+)\/(styles\.css|theme\.json)$/, replacement: src("themes/$1/$2") },
+          { find: /^@kilnui\/react\/([\w-]+)$/, replacement: src("themes/$1/index.ts") },
         ],
   },
 });

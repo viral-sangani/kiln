@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, TodoList, type TodoListItem } from "@kiln/ui/porcelain";
+import { Button, TodoList, type TodoListItem } from "@kilnui/react/porcelain";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { useState } from "react";
 

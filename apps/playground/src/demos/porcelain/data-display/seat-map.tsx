@@ -5,7 +5,7 @@ import {
   type SeatMapLayout,
   type SeatMapPassenger,
   type SeatMapSelection,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Seat map: two travellers choosing seats on a short flight; one already has a seat. */

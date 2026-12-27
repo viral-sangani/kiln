@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, type BadgeTone } from "@kiln/ui/porcelain";
+import { Badge, Button, type BadgeTone } from "@kilnui/react/porcelain";
 import { useEffect, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

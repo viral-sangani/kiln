@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MorphingSearch, type MorphingSearchResult } from "@kiln/ui/porcelain";
+import { MorphingSearch, type MorphingSearchResult } from "@kilnui/react/porcelain";
 import { Calendar, LayoutDashboard, Package, Users, Wrench } from "lucide-react";
 
 /* Morphing search: one bar, two modes. With `results` it is a quick switcher; without, Enter turns terms into filter chips. */

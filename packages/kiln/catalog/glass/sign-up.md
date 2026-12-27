@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Arc (MIT)
 A one-card registration form with name, email and password checks, a terms box and a welcome state once the account exists.
 
 ```tsx
-import { SignUp } from "@kiln/ui/glass/blocks";
+import { SignUp } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: register, create account, signup form, registration, onboarding, password strength, auth.
@@ -13,10 +13,10 @@ Search words: register, create account, signup form, registration, onboarding, p
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { SignUp, type SignUpProvider } from "@kiln/ui/glass/blocks";
+import { SignUp, type SignUpProvider } from "@kilnui/react/glass/blocks";
 import { Anchor, Building2 } from "lucide-react";
 
 // Stands in for a network call in these examples. A signal lets a cancelled passkey prompt stop waiting.

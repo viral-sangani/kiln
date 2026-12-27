@@ -5,7 +5,7 @@ Liquid Glass theme · AI agents · component · ported from beUI (MIT)
 A tree of an agent's projects, folders, files and bookmarks that you can drag into place, move with the keyboard, rename in place and act on from a row menu.
 
 ```tsx
-import { AiSidebar } from "@kiln/ui/glass";
+import { AiSidebar } from "@kilnui/react/glass";
 ```
 
 Search words: file tree, resource tree, drag and drop tree, project explorer, chat history sidebar, folders, sortable tree, workspace files.
@@ -13,10 +13,10 @@ Search words: file tree, resource tree, drag and drop tree, project explorer, ch
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { AiSidebar, type AiSidebarItem } from "@kiln/ui/glass";
+import { AiSidebar, type AiSidebarItem } from "@kilnui/react/glass";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 

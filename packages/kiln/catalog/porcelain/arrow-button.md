@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from beUI (MIT)
 A large pill call to action whose knob of chevrons stretches across it on hover or focus.
 
 ```tsx
-import { ArrowButton } from "@kiln/ui/porcelain";
+import { ArrowButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: CTA, hero button, get started, expanding arrow, animated button, landing page button.
@@ -15,7 +15,7 @@ Search words: CTA, hero button, get started, expanding arrow, animated button, l
 ```tsx
 "use client";
 
-import { ArrowButton } from "@kiln/ui/porcelain";
+import { ArrowButton } from "@kilnui/react/porcelain";
 
 export default function ArrowButtonDemo() {
   return (

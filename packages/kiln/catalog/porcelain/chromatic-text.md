@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from beUI (MIT)
 Cycles the last word of a headline through several words behind an edge of colour; use it for a hero that names several audiences or uses.
 
 ```tsx
-import { ChromaticText } from "@kiln/ui/porcelain";
+import { ChromaticText } from "@kilnui/react/porcelain";
 ```
 
 Search words: rotating words, gradient text, rainbow text, word rotator, typewriter alternative, hero headline, color sweep.
@@ -15,7 +15,7 @@ Search words: rotating words, gradient text, rainbow text, word rotator, typewri
 ```tsx
 "use client";
 
-import { ChromaticText } from "@kiln/ui/porcelain";
+import { ChromaticText } from "@kilnui/react/porcelain";
 
 /* Chromatic text: a headline whose last word is swept in by an edge of colour, one sight after another, resting on the last. */
 export default function ChromaticTextDemo() {

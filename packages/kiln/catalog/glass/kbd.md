@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
 Draws keys and shortcuts, and can show a key held down as the person presses it.
 
 ```tsx
-import { Kbd, KbdCombo } from "@kiln/ui/glass";
+import { Kbd, KbdCombo } from "@kilnui/react/glass";
 ```
 
 Search words: keyboard shortcut, kbd, hotkey, key cap, keys.
@@ -13,10 +13,10 @@ Search words: keyboard shortcut, kbd, hotkey, key cap, keys.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Kbd, KbdCombo } from "@kiln/ui/glass";
+import { Kbd, KbdCombo } from "@kilnui/react/glass";
 import { useEffect, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

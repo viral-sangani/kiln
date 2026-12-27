@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from UI Stacks (MIT)
 A searchable select that filters grouped options as you type, matching details and keywords too.
 
 ```tsx
-import { Combobox } from "@kiln/ui/glass";
+import { Combobox } from "@kilnui/react/glass";
 ```
 
 Search words: select, dropdown, autocomplete, typeahead, searchable select, picker, listbox.
@@ -13,10 +13,10 @@ Search words: select, dropdown, autocomplete, typeahead, searchable select, pick
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Combobox, type ComboboxGroup } from "@kiln/ui/glass";
+import { Combobox, type ComboboxGroup } from "@kilnui/react/glass";
 import { Globe } from "lucide-react";
 import { useState } from "react";
 

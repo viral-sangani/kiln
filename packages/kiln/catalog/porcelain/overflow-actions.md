@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from beUI (MIT)
 A few main actions as buttons, with the rest sliding out of a More button in the same row instead of a menu.
 
 ```tsx
-import { OverflowActions } from "@kiln/ui/porcelain";
+import { OverflowActions } from "@kilnui/react/porcelain";
 ```
 
 Search words: more actions, overflow menu, kebab, action group, expandable buttons, secondary actions.
@@ -16,7 +16,7 @@ Search words: more actions, overflow menu, kebab, action group, expandable butto
 "use client";
 
 import { useState } from "react";
-import { OverflowActions, type OverflowActionsItem } from "@kiln/ui/porcelain";
+import { OverflowActions, type OverflowActionsItem } from "@kilnui/react/porcelain";
 import { CalendarPlus, Copy, FolderInput, Pencil, Printer } from "lucide-react";
 
 /* Two actions always show; the rest slide out of the More button. */

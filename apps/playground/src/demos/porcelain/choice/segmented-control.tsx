@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SegmentedControl, type SegmentedControlOption } from "@kiln/ui/porcelain";
+import { SegmentedControl, type SegmentedControlOption } from "@kilnui/react/porcelain";
 import { Columns3, LayoutList } from "lucide-react";
 
 /* Segmented control: a calendar header's view switch (Year is on a higher plan) and a layout switch, plus a

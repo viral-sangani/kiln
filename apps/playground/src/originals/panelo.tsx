@@ -7,7 +7,7 @@
  * Each preview is a sandboxed frame with an opaque origin and no network, so upstream's styles and scripts
  * cannot reach the playground.
  */
-import { Button } from "@kiln/ui/porcelain";
+import { Button } from "@kilnui/react/porcelain";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 
 type Preview = ComponentType<{ dark: boolean }>;

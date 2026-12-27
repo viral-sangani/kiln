@@ -5,7 +5,7 @@ Porcelain theme · Overlays · component · ported from Arc (MIT)
 A mobile sheet that rises from the bottom, rests at snap points and closes with a flick down.
 
 ```tsx
-import { BottomSheet } from "@kiln/ui/porcelain";
+import { BottomSheet } from "@kilnui/react/porcelain";
 ```
 
 Search words: action sheet, mobile drawer, bottom drawer, vaul, swipe up panel, snap points, detents.
@@ -15,7 +15,7 @@ Search words: action sheet, mobile drawer, bottom drawer, vaul, swipe up panel, 
 ```tsx
 "use client";
 
-import { BottomSheet, Button, Checkbox, FilterChips } from "@kiln/ui/porcelain";
+import { BottomSheet, Button, Checkbox, FilterChips } from "@kilnui/react/porcelain";
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 

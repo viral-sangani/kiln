@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states; shown in a small booking form that checks, posts and clears.
 
 ```tsx
-import { Input } from "@kiln/ui/glass";
+import { Input } from "@kilnui/react/glass";
 ```
 
 Search words: text field, input, form field, textbox, validation, label.
@@ -13,10 +13,10 @@ Search words: text field, input, form field, textbox, validation, label.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, Input, Textarea } from "@kiln/ui/glass";
+import { Button, Input, Textarea } from "@kilnui/react/glass";
 import { Bike, Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
 

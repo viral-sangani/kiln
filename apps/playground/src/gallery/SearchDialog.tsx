@@ -1,4 +1,4 @@
-import { CommandPalette, type CommandPaletteItem } from "@kiln/ui/porcelain";
+import { CommandPalette, type CommandPaletteItem } from "@kilnui/react/porcelain";
 import { House, LayoutGrid, Palette } from "lucide-react";
 import { useMemo, useState } from "react";
 import { CATEGORIES, type ThemeDemos } from "../demos";

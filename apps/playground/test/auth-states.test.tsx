@@ -12,7 +12,7 @@ import {
   type NotFoundVariant,
   type PasswordlessSignInLabels,
   type SignUpLabels,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { violations } from "./axe";
 
 function mount(ui: ReactNode) {

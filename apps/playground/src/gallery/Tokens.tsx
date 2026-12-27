@@ -1,5 +1,5 @@
-import { springs, type SpringName } from "@kiln/ui";
-import { Button } from "@kiln/ui/porcelain";
+import { springs, type SpringName } from "@kilnui/react";
+import { Button } from "@kilnui/react/porcelain";
 import { motion } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 import type { ThemeDemos } from "../demos";

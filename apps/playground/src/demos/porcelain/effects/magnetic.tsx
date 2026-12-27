@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Magnetic } from "@kiln/ui/porcelain";
+import { Button, Magnetic } from "@kilnui/react/porcelain";
 import { ArrowRight } from "lucide-react";
 
 /* Magnetic: the one call to action of an observatory's home page leans toward the pointer. */

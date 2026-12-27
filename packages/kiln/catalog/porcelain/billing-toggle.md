@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from Arc (MIT)
 A Monthly and Yearly switch for pricing, with a savings note and a price that counts to its new amount.
 
 ```tsx
-import { BillingToggle, BillingTogglePrice } from "@kiln/ui/porcelain";
+import { BillingToggle, BillingTogglePrice } from "@kilnui/react/porcelain";
 ```
 
 Search words: pricing toggle, monthly yearly, annual billing, billing period, plan price, subscription switch.
@@ -15,7 +15,7 @@ Search words: pricing toggle, monthly yearly, annual billing, billing period, pl
 ```tsx
 "use client";
 
-import { BillingToggle, BillingTogglePrice, Button, type BillingToggleOption } from "@kiln/ui/porcelain";
+import { BillingToggle, BillingTogglePrice, Button, type BillingToggleOption } from "@kilnui/react/porcelain";
 import { Check } from "lucide-react";
 import { useState } from "react";
 

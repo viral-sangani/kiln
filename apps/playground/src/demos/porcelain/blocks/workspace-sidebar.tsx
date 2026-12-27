@@ -1,13 +1,13 @@
 "use client";
 
-import { IconButton } from "@kiln/ui/porcelain";
+import { IconButton } from "@kilnui/react/porcelain";
 import { CircleDot, Code, FolderKanban, GitPullRequest, House, Inbox, Palette, Receipt, Settings, Smartphone } from "lucide-react";
 import { useState } from "react";
 import {
   WorkspaceSidebar,
   type WorkspaceSidebarSection,
   type WorkspaceSidebarWorkspace,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 
 const WORKSPACES: WorkspaceSidebarWorkspace[] = [
   { id: "copperline", name: "Copperline Studio", detail: "Team plan · 12 members" },

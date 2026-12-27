@@ -1,6 +1,6 @@
 "use client";
 
-import { BumpChart, type BumpChartSeries } from "@kiln/ui/porcelain";
+import { BumpChart, type BumpChartSeries } from "@kilnui/react/porcelain";
 
 /* Bump chart: London's busiest stations by entries and exits each year. Stratford rose while people stayed local in
    2020; once the Elizabeth line opened in 2022, Liverpool Street and Paddington climbed past Waterloo. */

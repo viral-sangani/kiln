@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from beUI (MIT)
 A round to-do checkbox whose label is struck through with a drawn line when the task is done.
 
 ```tsx
-import { TaskCheck } from "@kiln/ui/porcelain";
+import { TaskCheck } from "@kilnui/react/porcelain";
 ```
 
 Search words: todo, to-do item, checklist, task list, strikethrough, complete task, checkbox.
@@ -15,7 +15,7 @@ Search words: todo, to-do item, checklist, task list, strikethrough, complete ta
 ```tsx
 "use client";
 
-import { TaskCheck } from "@kiln/ui/porcelain";
+import { TaskCheck } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Task check: the week before a hut-to-hut walk, ticked off one by one. */

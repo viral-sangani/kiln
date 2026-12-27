@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from beUI (MIT)
 One vote up for ranking a list, with its count, stacked or as a pill.
 
 ```tsx
-import { UpvoteButton } from "@kiln/ui/porcelain";
+import { UpvoteButton } from "@kilnui/react/porcelain";
 ```
 
 Search words: vote button, upvote, like count, launch list, product hunt style, voting, score.
@@ -15,7 +15,7 @@ Search words: vote button, upvote, like count, launch list, product hunt style, 
 ```tsx
 "use client";
 
-import { UpvoteButton } from "@kiln/ui/porcelain";
+import { UpvoteButton } from "@kilnui/react/porcelain";
 
 const REQUESTS = [
   { id: "r1", name: "A dairy-free gratin", detail: "Asked by 3 readers this week", votes: 412 },

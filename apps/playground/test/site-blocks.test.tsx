@@ -16,7 +16,7 @@ import {
   type ContactSectionLabels,
   type SiteFooterColumn,
   type SiteHeaderItem,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { violations } from "./axe";
 
 function mount(ui: ReactNode) {

@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from Arc (MIT)
 Brings a heading in word by word or letter by letter out of a soft blur; use it for the opening line of a page or section.
 
 ```tsx
-import { TextReveal } from "@kiln/ui/porcelain";
+import { TextReveal } from "@kilnui/react/porcelain";
 ```
 
 Search words: text animation, split text, word reveal, blur in, hero headline, staggered text, animated heading.
@@ -15,7 +15,7 @@ Search words: text animation, split text, word reveal, blur in, hero headline, s
 ```tsx
 "use client";
 
-import { TextReveal } from "@kiln/ui/porcelain";
+import { TextReveal } from "@kilnui/react/porcelain";
 
 /* Text reveal: an observatory's landing headline that rises in word by word when it scrolls into view. */
 export default function TextRevealDemo() {

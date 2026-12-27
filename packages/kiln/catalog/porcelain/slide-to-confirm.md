@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from beUI (MIT)
 Commits when its handle is dragged to the end, a deliberate gesture for touch screens, like paying.
 
 ```tsx
-import { SlideToConfirm } from "@kiln/ui/porcelain";
+import { SlideToConfirm } from "@kilnui/react/porcelain";
 ```
 
 Search words: slide to unlock, swipe button, swipe to confirm, drag to pay, slider button, gesture confirm.
@@ -15,7 +15,7 @@ Search words: slide to unlock, swipe button, swipe to confirm, drag to pay, slid
 ```tsx
 "use client";
 
-import { SlideToConfirm } from "@kiln/ui/porcelain";
+import { SlideToConfirm } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const BASKET = [

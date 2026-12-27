@@ -5,7 +5,7 @@ import {
   type DesignerProfileCaseStudy,
   type DesignerProfileMessage,
   type DesignerProfilePerson,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { useRef, useState } from "react";
 
 const ROSA: DesignerProfilePerson = {

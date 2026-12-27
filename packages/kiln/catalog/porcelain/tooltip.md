@@ -5,7 +5,7 @@ Porcelain theme · Overlays · component · based on UI Stacks (MIT)
 A short hint with an optional shortcut that appears on hover or keyboard focus.
 
 ```tsx
-import { Tooltip } from "@kiln/ui/porcelain";
+import { Tooltip } from "@kilnui/react/porcelain";
 ```
 
 Search words: tooltip, hint, hover text, help text, shortcut hint.
@@ -15,7 +15,7 @@ Search words: tooltip, hint, hover text, help text, shortcut hint.
 ```tsx
 "use client";
 
-import { IconButton, Tooltip } from "@kiln/ui/porcelain";
+import { IconButton, Tooltip } from "@kilnui/react/porcelain";
 import { Bold, Italic, Strikethrough, Undo2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 

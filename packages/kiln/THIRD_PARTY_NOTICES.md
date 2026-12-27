@@ -2,7 +2,7 @@
 
 Kiln's own code is MIT licensed (see LICENSE). Kiln also contains code from the projects below, under their own
 licenses. Those licenses require that the copyright notice and the permission notice travel with every copy, so this
-file ships inside the `@kiln/ui` package, and any copy of Kiln must keep it.
+file ships inside the `@kilnui/react` package, and any copy of Kiln must keep it.
 
 The Liquid Glass theme (`src/themes/glass/`) re-exports most of Porcelain's components and blocks, so the notices for
 Porcelain's sources cover them through the files they point to. Its WebGL glass comes from Liquid Glass UI, below.

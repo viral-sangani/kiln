@@ -1,4 +1,4 @@
-import { Badge, TiltCard } from "@kiln/ui/porcelain";
+import { Badge, TiltCard } from "@kilnui/react/porcelain";
 import { Telescope } from "lucide-react";
 
 /* Tilt card: a member's season pass that leans toward the pointer. */

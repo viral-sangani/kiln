@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from beUI (MIT)
 One trigger that shows and hides a section with a smooth height animation, for advanced options or extra detail.
 
 ```tsx
-import { Collapsible, CollapsibleTrigger, CollapsibleContent, CollapsibleIndicator, useCollapsible } from "@kiln/ui/porcelain";
+import { Collapsible, CollapsibleTrigger, CollapsibleContent, CollapsibleIndicator, useCollapsible } from "@kilnui/react/porcelain";
 ```
 
 Search words: collapsible, disclosure, show more, toggle section, expand, details summary.
@@ -13,7 +13,7 @@ Search words: collapsible, disclosure, show more, toggle section, expand, detail
 ## Example
 
 ```tsx
-import { Badge, Collapsible, CollapsibleContent, CollapsibleIndicator, CollapsibleTrigger } from "@kiln/ui/porcelain";
+import { Badge, Collapsible, CollapsibleContent, CollapsibleIndicator, CollapsibleTrigger } from "@kilnui/react/porcelain";
 
 /* Collapsible: a photograph's record, with the technical details folded away until a cataloguer needs them. */
 const DETAILS = [

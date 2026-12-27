@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArcPicker, Button, type ArcPickerOption } from "@kiln/ui/porcelain";
+import { ArcPicker, Button, type ArcPickerOption } from "@kilnui/react/porcelain";
 
 /* Arc picker: a table booking's party size on a dial; groups over eight call the restaurant instead. */
 const PARTY_SIZES: ArcPickerOption[] = Array.from({ length: 10 }, (_, i) => ({

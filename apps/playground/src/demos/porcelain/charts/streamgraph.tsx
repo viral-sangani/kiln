@@ -1,6 +1,6 @@
 "use client";
 
-import { Streamgraph } from "@kiln/ui/porcelain";
+import { Streamgraph } from "@kilnui/react/porcelain";
 
 // Streamgraph: weekly journeys on Cornwall's railways, April to October 2026. The branch lines to the beaches swell
 // through the school holidays, while the main line barely moves.

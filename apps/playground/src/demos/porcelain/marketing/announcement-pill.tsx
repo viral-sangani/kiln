@@ -1,6 +1,6 @@
 "use client";
 
-import { AnnouncementPill } from "@kiln/ui/porcelain";
+import { AnnouncementPill } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // Press the first pill to roll to the next notice.

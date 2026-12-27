@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from Arc (MIT)
 A number field you change by dragging its label, as in design tools, that still takes typing, sums and arrow keys.
 
 ```tsx
-import { ScrubInput } from "@kiln/ui/glass";
+import { ScrubInput } from "@kilnui/react/glass";
 ```
 
 Search words: drag to change number, scrubber, design tool input, number slider, inspector field, dial input.
@@ -13,11 +13,11 @@ Search words: drag to change number, scrubber, design tool input, number slider,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { ScrubInput } from "@kiln/ui/glass";
+import { ScrubInput } from "@kilnui/react/glass";
 import { Blend, RotateCw } from "lucide-react";
 
 const SIZE_UNITS = ["px", "%"] as const;

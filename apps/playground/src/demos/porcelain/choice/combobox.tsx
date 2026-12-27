@@ -1,6 +1,6 @@
 "use client";
 
-import { Combobox, type ComboboxGroup } from "@kiln/ui/porcelain";
+import { Combobox, type ComboboxGroup } from "@kilnui/react/porcelain";
 import { Globe } from "lucide-react";
 import { useState } from "react";
 

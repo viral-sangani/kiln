@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from Arc (MIT)
 A Monthly and Yearly switch for pricing, with a savings note and a price that counts to its new amount.
 
 ```tsx
-import { BillingToggle, BillingTogglePrice } from "@kiln/ui/glass";
+import { BillingToggle, BillingTogglePrice } from "@kilnui/react/glass";
 ```
 
 Search words: pricing toggle, monthly yearly, annual billing, billing period, plan price, subscription switch.
@@ -13,10 +13,10 @@ Search words: pricing toggle, monthly yearly, annual billing, billing period, pl
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { BillingToggle, BillingTogglePrice, Button, type BillingToggleOption } from "@kiln/ui/glass";
+import { BillingToggle, BillingTogglePrice, Button, type BillingToggleOption } from "@kilnui/react/glass";
 import { Check } from "lucide-react";
 import { useState } from "react";
 

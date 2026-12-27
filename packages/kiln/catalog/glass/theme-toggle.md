@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from UI Stacks (MIT)
 A Light and Dark picker with a sliding thumb or a single icon button, that can repaint the page with a reveal, eclipse, split or rise.
 
 ```tsx
-import { ThemeToggle } from "@kiln/ui/glass";
+import { ThemeToggle } from "@kilnui/react/glass";
 ```
 
 Search words: dark mode, light mode, theme switcher, appearance, color scheme, segmented control, view transition, theme reveal, dark mode button.
@@ -13,10 +13,10 @@ Search words: dark mode, light mode, theme switcher, appearance, color scheme, s
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { SegmentedControl, ThemeToggle, type SegmentedControlOption, type ThemeMode, type ThemeToggleTransition } from "@kiln/ui/glass";
+import { SegmentedControl, ThemeToggle, type SegmentedControlOption, type ThemeMode, type ThemeToggleTransition } from "@kilnui/react/glass";
 import { useId, useState } from "react";
 
 /* Theme toggle: the icon version in a header, the labelled version in a settings row, and the one-button version in

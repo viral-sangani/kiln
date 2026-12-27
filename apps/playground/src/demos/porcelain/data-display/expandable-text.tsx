@@ -1,4 +1,4 @@
-import { ExpandableText } from "@kiln/ui/porcelain";
+import { ExpandableText } from "@kilnui/react/porcelain";
 
 const tile = "w-full rounded-panel bg-panel p-5 shadow-resting";
 

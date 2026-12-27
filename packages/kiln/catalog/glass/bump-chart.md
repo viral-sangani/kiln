@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from beUI (MIT)
 How items rank against each other over time, one line per item, with rank changes and a pinnable highlight.
 
 ```tsx
-import { BumpChart } from "@kiln/ui/glass";
+import { BumpChart } from "@kilnui/react/glass";
 ```
 
 Search words: rank chart, ranking over time, league table chart, position chart, leaderboard history, nivo bump.
@@ -13,10 +13,10 @@ Search words: rank chart, ranking over time, league table chart, position chart,
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { BumpChart, type BumpChartSeries } from "@kiln/ui/glass";
+import { BumpChart, type BumpChartSeries } from "@kilnui/react/glass";
 
 /* Bump chart: London's busiest stations by entries and exits each year. Stratford rose while people stayed local in
    2020; once the Elizabeth line opened in 2022, Liverpool Street and Paddington climbed past Waterloo. */

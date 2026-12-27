@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from UI Stacks (MIT)
 Shows a company or tool's logo from your own set, and a neutral letter tile when you haven't added one.
 
 ```tsx
-import { BrandLogoProvider, BrandMark, useBrandLogo } from "@kiln/ui/porcelain";
+import { BrandLogoProvider, BrandMark, useBrandLogo } from "@kilnui/react/porcelain";
 ```
 
 Search words: logo, company logo, integration icon, app icon, brand, letter tile.
@@ -15,7 +15,7 @@ Search words: logo, company logo, integration icon, app icon, brand, letter tile
 ```tsx
 "use client";
 
-import { Badge, BrandLogoProvider, BrandMark, Button } from "@kiln/ui/porcelain";
+import { Badge, BrandLogoProvider, BrandMark, Button } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */

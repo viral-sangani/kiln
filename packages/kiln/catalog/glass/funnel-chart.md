@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from beUI (MIT)
 Stages that narrow from the first to the last, with each stage's count and the share that carries on to the next.
 
 ```tsx
-import { FunnelChart } from "@kiln/ui/glass";
+import { FunnelChart } from "@kilnui/react/glass";
 ```
 
 Search words: conversion funnel, sales funnel, pipeline chart, drop-off, checkout funnel, stage conversion.
@@ -13,8 +13,8 @@ Search words: conversion funnel, sales funnel, pipeline chart, drop-off, checkou
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { FunnelChart } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { FunnelChart } from "@kilnui/react/glass";
 
 // Funnel chart: when the Ouse flooded York in February, how many homes in the flood zone heard the warning in time to act?
 // Most of the loss is at the first step: people who never signed up for warnings.

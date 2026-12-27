@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from beUI (MIT)
 An on/off button whose glyph moves between its states, ready-made for save, pin, lock and mute, or with your own pair of icons.
 
 ```tsx
-import { IconToggle } from "@kiln/ui/glass";
+import { IconToggle } from "@kilnui/react/glass";
 ```
 
 Search words: bookmark button, save button, pin button, lock toggle, mute toggle, toggle button, favourite, pressed state.
@@ -13,11 +13,11 @@ Search words: bookmark button, save button, pin button, lock toggle, mute toggle
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { IconToggle } from "@kiln/ui/glass";
+import { IconToggle } from "@kilnui/react/glass";
 import { Circle, CircleCheck } from "lucide-react";
 
 const SHOPPING = [

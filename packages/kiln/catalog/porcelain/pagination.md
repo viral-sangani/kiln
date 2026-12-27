@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from UI Stacks (MIT)
 Steps through a long list a page at a time, with a rows-per-page picker and the visible range.
 
 ```tsx
-import { Pagination } from "@kiln/ui/porcelain";
+import { Pagination } from "@kilnui/react/porcelain";
 ```
 
 Search words: pagination, pager, page numbers, rows per page, table footer, next and previous.
@@ -15,7 +15,7 @@ Search words: pagination, pager, page numbers, rows per page, table footer, next
 ```tsx
 "use client";
 
-import { Pagination } from "@kiln/ui/porcelain";
+import { Pagination } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Pagination: search results in a photo archive, with the compact pager beside the heading and the full one under

@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from beUI (MIT)
 Picks one colour from a small palette of swatches, such as a product's finishes, with a ring that hops to the choice.
 
 ```tsx
-import { ColorSwatches } from "@kiln/ui/porcelain";
+import { ColorSwatches } from "@kilnui/react/porcelain";
 ```
 
 Search words: colour swatches, color selector, swatch picker, product color, variant picker, palette, label colour.
@@ -16,7 +16,7 @@ Search words: colour swatches, color selector, swatch picker, product color, var
 "use client";
 
 import { useState } from "react";
-import { ColorSwatches, type ColorSwatchesSwatch } from "@kiln/ui/porcelain";
+import { ColorSwatches, type ColorSwatchesSwatch } from "@kilnui/react/porcelain";
 
 /* Color swatches: a lamp's finishes, one sold out, and a smaller square palette for a calendar's colour. */
 const FINISHES: ColorSwatchesSwatch[] = [

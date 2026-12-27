@@ -5,7 +5,7 @@ Porcelain theme · Navigation · component · ported from beUI (MIT)
 A rail of thin ticks for jumping between sections, which previews each section in a card as you point at it.
 
 ```tsx
-import { PreviewRail } from "@kiln/ui/porcelain";
+import { PreviewRail } from "@kilnui/react/porcelain";
 ```
 
 Search words: table of contents, scroll spy, section nav, minimap, page outline, tick navigation.
@@ -16,7 +16,7 @@ Search words: table of contents, scroll spy, section nav, minimap, page outline,
 "use client";
 
 import { useState } from "react";
-import { PreviewRail, type PreviewRailItem } from "@kiln/ui/porcelain";
+import { PreviewRail, type PreviewRailItem } from "@kilnui/react/porcelain";
 
 /* Preview rail: ticks beside a long exhibition catalogue. Point at or tab to a tick to preview its section; pick it
    to go there. */

@@ -255,11 +255,11 @@ describe("copying the prompt", () => {
     // Every other mention of npx names the project's own copy.
     expect(prompt.replaceAll("never run a bare `npx kiln`", "")).not.toMatch(/npx kiln/);
     // Imports and catalog pages are the theme's own, and every theme is named so the agent knows the choice.
-    expect(prompt).toContain(`\`@kiln/ui/${t.id}\``);
-    expect(prompt).toContain(`\`@kiln/ui/${t.id}/blocks\``);
+    expect(prompt).toContain(`\`@kilnui/react/${t.id}\``);
+    expect(prompt).toContain(`\`@kilnui/react/${t.id}/blocks\``);
     expect(prompt).toContain(`catalog/${t.id}/<slug>.md`);
     for (const other of THEMES.filter((o) => o.id !== t.id)) {
-      expect(prompt).not.toContain(`@kiln/ui/${other.id}\``);
+      expect(prompt).not.toContain(`@kilnui/react/${other.id}\``);
       expect(prompt).not.toContain(`catalog/${other.id}/`);
       expect(prompt).not.toContain(`install ${other.id}`);
     }
@@ -311,7 +311,7 @@ describe("moving between pages", () => {
       "https://github.com/viral-sangani/kiln/blob/main/packages/kiln/src/themes/porcelain/components/charts/line-chart.tsx",
     );
     const use = await screen.findByRole("region", { name: "Use it" });
-    expect(use.textContent).toContain('import { LineChart } from "@kiln/ui/porcelain";');
+    expect(use.textContent).toContain('import { LineChart } from "@kilnui/react/porcelain";');
     const props = screen.getByRole("table", { name: /Props|LineChart/ });
     const rows = within(props).getAllByRole("row").slice(1);
     expect(rows.length).toBeGreaterThan(3);
@@ -329,7 +329,7 @@ describe("moving between pages", () => {
     const prompt = writeText.mock.calls[0]![0];
     expect(prompt).toContain("Line chart");
     expect(prompt).toContain("Liquid Glass");
-    expect(prompt).toContain('import { LineChart } from "@kiln/ui/glass";');
+    expect(prompt).toContain('import { LineChart } from "@kilnui/react/glass";');
     expect(prompt).toContain("https://kiln.sidemaxx.ing/catalog/glass/line-chart.md");
     expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
   });
@@ -589,14 +589,14 @@ describe("the themes", () => {
     expect(`${location.pathname}${location.search}`).toBe("/glass/charts/line-chart?debug=1");
   });
 
-  it("shows Liquid Glass's example code and import line, from @kiln/ui/glass, and links Porcelain's source it wears", async () => {
+  it("shows Liquid Glass's example code and import line, from @kilnui/react/glass, and links Porcelain's source it wears", async () => {
     await open("/glass/actions/button");
     await press(screen.getByRole("button", { name: "Show code" }));
     expect(await screen.findByText("button.tsx")).toBeTruthy();
     const code = document.getElementById("example-code")!.textContent!;
-    expect(code).toContain("@kiln/ui/glass");
-    expect(code).not.toContain("@kiln/ui/porcelain");
-    expect(screen.getByRole("region", { name: "Use it" }).textContent).toContain('from "@kiln/ui/glass"');
+    expect(code).toContain("@kilnui/react/glass");
+    expect(code).not.toContain("@kilnui/react/porcelain");
+    expect(screen.getByRole("region", { name: "Use it" }).textContent).toContain('from "@kilnui/react/glass"');
     expect(screen.getByRole("link", { name: /^Source/ }).getAttribute("href")).toContain("/themes/porcelain/components/actions/button.tsx");
   });
 

@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from UI Stacks (MIT)
 One headline number with its change and a small trend line you can scrub point by point.
 
 ```tsx
-import { StatCard } from "@kiln/ui/porcelain";
+import { StatCard } from "@kilnui/react/porcelain";
 ```
 
 Search words: KPI card, metric, stat, sparkline, trend, dashboard tile.
@@ -15,7 +15,7 @@ Search words: KPI card, metric, stat, sparkline, trend, dashboard tile.
 ```tsx
 "use client";
 
-import { Button, StatCard } from "@kiln/ui/porcelain";
+import { Button, StatCard } from "@kilnui/react/porcelain";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 

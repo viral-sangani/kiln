@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from UI Stacks (MIT)
 A setting that turns on or off the moment it is flipped, with a label and a hint.
 
 ```tsx
-import { Switch } from "@kiln/ui/glass";
+import { Switch } from "@kilnui/react/glass";
 ```
 
 Search words: toggle, switch, on off, settings toggle, preference.
@@ -13,10 +13,10 @@ Search words: toggle, switch, on off, settings toggle, preference.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Switch } from "@kiln/ui/glass";
+import { Switch } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Switch: notification settings rows, one locked on by an admin. */

@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from Panelo UI (MIT)
 A year of daily counts as a calendar grid, or 3D towers, with active days, the busiest day and streaks.
 
 ```tsx
-import { ContributionChart } from "@kiln/ui/glass";
+import { ContributionChart } from "@kilnui/react/glass";
 ```
 
 Search words: activity heatmap, calendar heatmap, github contributions, year in pixels, isometric heatmap, streak tracker, habit tracker.
@@ -13,8 +13,8 @@ Search words: activity heatmap, calendar heatmap, github contributions, year in 
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { ContributionChart, type ContributionChartDay } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { ContributionChart, type ContributionChartDay } from "@kilnui/react/glass";
 
 /* Contribution chart: rain each day at Seathwaite, England's wettest village, in the year to December 12, 2026 (mm).
    Wet Atlantic weeks come in runs; July had a three-week dry spell. */

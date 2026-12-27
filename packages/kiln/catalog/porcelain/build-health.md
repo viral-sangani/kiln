@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · original Kiln work
 How often CI goes green on the first try, as a week of daily columns against a target, with re-runs and median run time.
 
 ```tsx
-import { BuildHealth } from "@kiln/ui/porcelain/blocks";
+import { BuildHealth } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: CI, pipeline, pass rate, flaky builds, build times, devops dashboard.
@@ -13,7 +13,7 @@ Search words: CI, pipeline, pass rate, flaky builds, build times, devops dashboa
 ## Example
 
 ```tsx
-import { BuildHealth } from "@kiln/ui/porcelain/blocks";
+import { BuildHealth } from "@kilnui/react/porcelain/blocks";
 
 export default function BuildHealthExample() {
   return (

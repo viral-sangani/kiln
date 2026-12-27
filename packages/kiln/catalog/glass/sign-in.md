@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 A sign-in page with email and password, Remember me, Forgot password, provider buttons and an art panel beside the form.
 
 ```tsx
-import { SignIn } from "@kiln/ui/glass/blocks";
+import { SignIn } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: login, log in, auth, authentication, login form, sign in page, SSO.
@@ -13,12 +13,12 @@ Search words: login, log in, auth, authentication, login form, sign in page, SSO
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button } from "@kiln/ui/glass";
+import { Button } from "@kilnui/react/glass";
 import { useState } from "react";
-import { SignIn, type SignInProvider } from "@kiln/ui/glass/blocks";
+import { SignIn, type SignInProvider } from "@kilnui/react/glass/blocks";
 import { Building2, Feather, Fingerprint } from "lucide-react";
 
 const authPause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from beUI (MIT)
 An add-to-cart button that morphs into a quantity stepper once the item is in the cart.
 
 ```tsx
-import { AddToCart } from "@kiln/ui/porcelain";
+import { AddToCart } from "@kilnui/react/porcelain";
 ```
 
 Search words: buy button, shopping cart, add to bag, quantity stepper, basket, ecommerce.
@@ -15,7 +15,7 @@ Search words: buy button, shopping cart, add to bag, quantity stepper, basket, e
 ```tsx
 "use client";
 
-import { AddToCart } from "@kiln/ui/porcelain";
+import { AddToCart } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 export default function AddToCartDemo() {

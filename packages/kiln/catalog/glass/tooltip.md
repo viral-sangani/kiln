@@ -5,7 +5,7 @@ Liquid Glass theme · Overlays · component · based on UI Stacks (MIT)
 A short hint with an optional shortcut that appears on hover or keyboard focus.
 
 ```tsx
-import { Tooltip } from "@kiln/ui/glass";
+import { Tooltip } from "@kilnui/react/glass";
 ```
 
 Search words: tooltip, hint, hover text, help text, shortcut hint.
@@ -13,10 +13,10 @@ Search words: tooltip, hint, hover text, help text, shortcut hint.
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { IconButton, Tooltip } from "@kiln/ui/glass";
+import { IconButton, Tooltip } from "@kilnui/react/glass";
 import { Bold, Italic, Strikethrough, Undo2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 

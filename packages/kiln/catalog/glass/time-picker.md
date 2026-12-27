@@ -5,7 +5,7 @@ Liquid Glass theme · Date and time · component · ported from Arc (MIT)
 A field for one time of day: pick it from a list or hour and minute columns, or type it into hour and minute boxes, with a step, limits and times that are taken.
 
 ```tsx
-import { TimePicker } from "@kiln/ui/glass";
+import { TimePicker } from "@kilnui/react/glass";
 ```
 
 Search words: time picker, time input, time field, time select, clock, appointment slots, hour minute, AM PM, typed time.
@@ -13,10 +13,10 @@ Search words: time picker, time input, time field, time select, clock, appointme
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { TimePicker } from "@kiln/ui/glass";
+import { TimePicker } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Time picker: a ferry from the timetable, and a start time typed straight in. */

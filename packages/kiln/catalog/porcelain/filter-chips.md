@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from UI Stacks (MIT)
 Pill toggles with counts that narrow a list, several at a time or just one, with extras folded behind “+N more”.
 
 ```tsx
-import { FilterChips } from "@kiln/ui/porcelain";
+import { FilterChips } from "@kilnui/react/porcelain";
 ```
 
 Search words: filters, chips, tags, toggle group, facets, pill filters, chip group, show more chips.
@@ -15,7 +15,7 @@ Search words: filters, chips, tags, toggle group, facets, pill filters, chip gro
 ```tsx
 "use client";
 
-import { FilterChips, type FilterChipOption } from "@kiln/ui/porcelain";
+import { FilterChips, type FilterChipOption } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Filter chips: stage chips (several at once, the last two folded behind "+2 more") and owner chips (one at a time)

@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from Arc (MIT)
 Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
 
 ```tsx
-import { ColorPicker } from "@kiln/ui/porcelain";
+import { ColorPicker } from "@kilnui/react/porcelain";
 ```
 
 Search words: colour picker, color input, hex picker, swatches, eyedropper, HSL, RGB.
@@ -16,7 +16,7 @@ Search words: colour picker, color input, hex picker, swatches, eyedropper, HSL,
 "use client";
 
 import { useState } from "react";
-import { ColorPicker, type ColorPickerSwatch } from "@kiln/ui/porcelain";
+import { ColorPicker, type ColorPickerSwatch } from "@kilnui/react/porcelain";
 
 const LABEL_COLORS: ColorPickerSwatch[] = [
   { value: "#2F6BFF", label: "Blue" },

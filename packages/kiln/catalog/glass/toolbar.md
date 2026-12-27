@@ -5,7 +5,7 @@ Liquid Glass theme · Actions · component · ported from Arc (MIT)
 A row of related actions with one tab stop and arrow keys: labels always shown, slid out on hover, or one at a time, and actions that confirm in place.
 
 ```tsx
-import { Toolbar } from "@kiln/ui/glass";
+import { Toolbar } from "@kilnui/react/glass";
 ```
 
 Search words: action bar, button group, floating toolbar, selection toolbar, editor toolbar, icon toolbar, hover actions, message actions, bulk actions.
@@ -13,11 +13,11 @@ Search words: action bar, button group, floating toolbar, selection toolbar, edi
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useEffect, useState } from "react";
-import { Toolbar, type ToolbarItem } from "@kiln/ui/glass";
+import { Toolbar, type ToolbarItem } from "@kilnui/react/glass";
 import { Check, ChefHat, EyeOff, Flag, Link, Redo2, Reply, Undo2, Bookmark } from "lucide-react";
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

@@ -1,4 +1,4 @@
-import { NotificationStack, type NotificationStackItem } from "@kiln/ui/porcelain";
+import { NotificationStack, type NotificationStackItem } from "@kilnui/react/porcelain";
 import { MessageSquare, PackageCheck, ShoppingBag, Wheat } from "lucide-react";
 
 // What the bakery's phone shows on a Friday afternoon.

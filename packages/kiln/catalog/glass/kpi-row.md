@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · original Kiln work
 A row of headline numbers, each with a trend line and its change against the last period. Four, two or one across by the row's width.
 
 ```tsx
-import { KpiRow } from "@kiln/ui/glass/blocks";
+import { KpiRow } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: KPIs, metrics, stat cards, dashboard header, sales numbers, trends, revenue.
@@ -13,8 +13,8 @@ Search words: KPIs, metrics, stat cards, dashboard header, sales numbers, trends
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { KpiRow, type KpiRowMetric } from "@kiln/ui/glass/blocks";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { KpiRow, type KpiRowMetric } from "@kilnui/react/glass/blocks";
 
 // Two weeks of a ceramics shop's sales, and the two weeks before. Each figure is worked out from its days, so a card's
 // number, its change and its line always agree.

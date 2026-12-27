@@ -5,6 +5,10 @@
 - `kiln show <old name>` and `kiln search` say what replaced a component that was removed or merged (from `renamed.json`, which ships in the package).
 - The READMEs, `llms.txt`, the site's Copy prompt and its install steps are written for anyone: install from a release, a first component, themes, styles, dark mode, forms, server rendering and browsers.
 
+## Changed
+
+- The package is called `@kilnui/react`; it was `@kiln/ui`. Run `kiln install <theme>` again to move a project: it swaps the dependency and the stylesheet import, and tells you to change `@kiln/ui` to `@kilnui/react` in your code.
+
 ## Fixed
 
 - The package is 2.4 MB instead of 4.7 MB: it no longer ships its TypeScript sources or source maps. Imports stay the same.

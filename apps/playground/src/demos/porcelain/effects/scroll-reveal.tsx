@@ -1,6 +1,6 @@
 "use client";
 
-import { ScrollReveal, ScrollRevealTitle } from "@kiln/ui/porcelain";
+import { ScrollReveal, ScrollRevealTitle } from "@kilnui/react/porcelain";
 import { Accessibility, Moon, Thermometer } from "lucide-react";
 import { useRef } from "react";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { PromptInput, PromptInputModelPicker, type PromptInputModel, type PromptInputStatus } from "@kiln/ui/porcelain";
+import { PromptInput, PromptInputModelPicker, type PromptInputModel, type PromptInputStatus } from "@kilnui/react/porcelain";
 import { useEffect, useRef, useState } from "react";
 
 /* A research assistant's prompt: ask about bees (Enter), attach a file (paperclip, paste or drop), pick a model.

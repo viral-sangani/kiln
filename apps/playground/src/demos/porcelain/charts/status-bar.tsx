@@ -1,4 +1,4 @@
-import { StatusBar, type StatusBarDatum, type StatusBarStatus } from "@kiln/ui/porcelain";
+import { StatusBar, type StatusBarDatum, type StatusBarStatus } from "@kilnui/react/porcelain";
 
 /* Status bar: how the Settle–Carlisle line ran each day for the 90 days to December 11, 2026. */
 const STATUSES: StatusBarStatus[] = [

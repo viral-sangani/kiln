@@ -5,7 +5,7 @@ Liquid Glass theme · Choice · component · ported from UI Stacks (MIT)
 Pill toggles with counts that narrow a list, several at a time or just one, with extras folded behind “+N more”.
 
 ```tsx
-import { FilterChips } from "@kiln/ui/glass";
+import { FilterChips } from "@kilnui/react/glass";
 ```
 
 Search words: filters, chips, tags, toggle group, facets, pill filters, chip group, show more chips.
@@ -13,10 +13,10 @@ Search words: filters, chips, tags, toggle group, facets, pill filters, chip gro
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { FilterChips, type FilterChipOption } from "@kiln/ui/glass";
+import { FilterChips, type FilterChipOption } from "@kilnui/react/glass";
 import { useState } from "react";
 
 /* Filter chips: stage chips (several at once, the last two folded behind "+2 more") and owner chips (one at a time)

@@ -130,7 +130,7 @@ function SplitButtonPreview() {
 function CopyButtonPreview() {
   return (
     <div className="arc-row">
-      <CopyButton value="pnpm add @kiln/ui" label="Copy command" />
+      <CopyButton value="pnpm add @kilnui/react" label="Copy command" />
       <CopyButton value="sk_live_4fT9xQ2mB7rW1nZ8a9Xq" label="Copy key" iconOnly />
     </div>
   );

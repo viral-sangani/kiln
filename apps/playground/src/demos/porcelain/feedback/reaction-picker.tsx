@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactionPicker } from "@kiln/ui/porcelain";
+import { ReactionPicker } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 export default function ReactionPickerDemo() {

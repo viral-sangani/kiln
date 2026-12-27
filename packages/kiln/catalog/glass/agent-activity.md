@@ -5,7 +5,7 @@ Liquid Glass theme · AI agents · component · ported from beUI (MIT)
 What an AI agent is doing, step by step and as it happens, that folds into a one-line summary when the run ends.
 
 ```tsx
-import { AgentActivity } from "@kiln/ui/glass";
+import { AgentActivity } from "@kilnui/react/glass";
 ```
 
 Search words: agent steps, chain of thought, run log, activity feed, agent progress, working indicator, trace.
@@ -13,10 +13,10 @@ Search words: agent steps, chain of thought, run log, activity feed, agent progr
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { AgentActivity, Button, type AgentActivityStep } from "@kiln/ui/glass";
+import { AgentActivity, Button, type AgentActivityStep } from "@kilnui/react/glass";
 import { Play } from "lucide-react";
 import { useEffect, useState } from "react";
 

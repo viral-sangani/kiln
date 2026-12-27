@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from beUI (MIT)
 Picks one option on a turning 3D drum, like a phone's date wheels, by flick, scroll, tap, keys or typing.
 
 ```tsx
-import { WheelPicker } from "@kiln/ui/porcelain";
+import { WheelPicker } from "@kilnui/react/porcelain";
 ```
 
 Search words: picker wheel, drum picker, scroll picker, ios picker, date wheel, spinner, slot picker, rotating list.
@@ -16,7 +16,7 @@ Search words: picker wheel, drum picker, scroll picker, ios picker, date wheel, 
 "use client";
 
 import { useMemo, useState } from "react";
-import { WheelPicker } from "@kiln/ui/porcelain";
+import { WheelPicker } from "@kilnui/react/porcelain";
 
 /* Wheel picker: a date of birth on three wheels; the day wheel follows the month's length. */
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

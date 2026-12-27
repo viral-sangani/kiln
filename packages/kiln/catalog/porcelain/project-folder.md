@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from beUI (MIT)
 A folder whose files fan out on hover and fly into an overlay showing them all when pressed.
 
 ```tsx
-import { ProjectFolder } from "@kiln/ui/porcelain";
+import { ProjectFolder } from "@kilnui/react/porcelain";
 ```
 
 Search words: folder, files, file preview, directory, project card, stack.
@@ -13,7 +13,7 @@ Search words: folder, files, file preview, directory, project card, stack.
 ## Example
 
 ```tsx
-import { ProjectFolder, type ProjectFolderPreview } from "@kiln/ui/porcelain";
+import { ProjectFolder, type ProjectFolderPreview } from "@kilnui/react/porcelain";
 
 /* Pictures for the media demos, drawn in SVG as data URIs instead of photos: a sky, a sun and three ridges. */
 function landscape(sky: number, land: number, width = 1200, height = 800, grey = false) {

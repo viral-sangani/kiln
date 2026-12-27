@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from Arc (MIT)
 Drag files in or browse for them, then watch each one's upload progress, errors and thumbnails in a list you can retry or remove from.
 
 ```tsx
-import { FileDropzone } from "@kiln/ui/glass";
+import { FileDropzone } from "@kilnui/react/glass";
 ```
 
 Search words: file upload, dropzone, drag and drop, attachments, attachment upload, file picker, upload progress, image upload, uploader.
@@ -13,11 +13,11 @@ Search words: file upload, dropzone, drag and drop, attachments, attachment uplo
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FileDropzone, type FileDropzoneFile } from "@kiln/ui/glass";
+import { FileDropzone, type FileDropzoneFile } from "@kilnui/react/glass";
 
 const MB = 1024 * 1024;
 

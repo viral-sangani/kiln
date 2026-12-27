@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Arc (MIT)
 A website footer with link columns, a newsletter signup, legal and social links and a system status.
 
 ```tsx
-import { SiteFooter } from "@kiln/ui/porcelain/blocks";
+import { SiteFooter } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: footer, page footer, sitemap links, newsletter footer, marketing footer, copyright, status link.
@@ -15,13 +15,13 @@ Search words: footer, page footer, sitemap links, newsletter footer, marketing f
 ```tsx
 "use client";
 
-import { SegmentedControl } from "@kiln/ui/porcelain";
+import { SegmentedControl } from "@kilnui/react/porcelain";
 import {
   SiteFooter,
   type SiteFooterColumn,
   type SiteFooterLink,
   type SiteFooterVariant,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { NotebookPen, Rss } from "lucide-react";
 import { useState } from "react";
 

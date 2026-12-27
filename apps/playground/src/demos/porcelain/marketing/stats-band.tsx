@@ -1,6 +1,6 @@
 "use client";
 
-import { StatsBand } from "@kiln/ui/porcelain";
+import { StatsBand } from "@kilnui/react/porcelain";
 
 // ─── Stats band ─────────────────────────────────────────────────────────────────────────────────
 /** Where the starter kits went, as [longitude, latitude]. */

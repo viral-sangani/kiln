@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from beUI (MIT)
 Deals cards between a deck, a fanned hand and a pile with arcing moves; use it for flashcards, card games or picking from a set.
 
 ```tsx
-import { CardDealer } from "@kiln/ui/porcelain";
+import { CardDealer } from "@kilnui/react/porcelain";
 ```
 
 Search words: cards, deal, fan, hand of cards, flashcards, deck.
@@ -15,7 +15,7 @@ Search words: cards, deal, fan, hand of cards, flashcards, deck.
 ```tsx
 "use client";
 
-import { Button, CardDealer, type CardDealerCard } from "@kiln/ui/porcelain";
+import { Button, CardDealer, type CardDealerCard } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Card dealer: constellation flashcards for a visitors' quiz. Deal a hand, then play the ones you can find in the sky. */

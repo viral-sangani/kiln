@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from UI Stacks (MIT)
 The trail from the root to the current page, folding its middle into a menu when it runs long.
 
 ```tsx
-import { Breadcrumbs } from "@kiln/ui/glass";
+import { Breadcrumbs } from "@kilnui/react/glass";
 ```
 
 Search words: breadcrumbs, path, location trail, hierarchy navigation, back navigation.
@@ -13,10 +13,10 @@ Search words: breadcrumbs, path, location trail, hierarchy navigation, back navi
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Breadcrumbs, Button, type BreadcrumbItem } from "@kiln/ui/glass";
+import { Breadcrumbs, Button, type BreadcrumbItem } from "@kilnui/react/glass";
 import { Folder, HardDrive } from "lucide-react";
 import { useState } from "react";
 

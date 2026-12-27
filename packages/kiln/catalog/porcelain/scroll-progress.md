@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from beUI (MIT)
 Shows how far the reader is through a page or article as a thin bar or a small ring; use it on long reads and guides.
 
 ```tsx
-import { ScrollProgress } from "@kiln/ui/porcelain";
+import { ScrollProgress } from "@kilnui/react/porcelain";
 ```
 
 Search words: reading progress, progress bar, scroll indicator, scroll bar, read time, article progress.
@@ -15,7 +15,7 @@ Search words: reading progress, progress bar, scroll indicator, scroll bar, read
 ```tsx
 "use client";
 
-import { ScrollProgress } from "@kiln/ui/porcelain";
+import { ScrollProgress } from "@kilnui/react/porcelain";
 import { useRef } from "react";
 
 /* Scroll progress: how far a visitor is through an observing guide, as a bar along the top and a ring in its header. */

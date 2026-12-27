@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from Panelo UI (MIT)
 Shares of a whole as a pie, or a donut with the total in the middle, with a legend that lifts and pins a slice.
 
 ```tsx
-import { PieChart } from "@kiln/ui/porcelain";
+import { PieChart } from "@kilnui/react/porcelain";
 ```
 
 Search words: donut chart, doughnut chart, ring chart, share of total, proportion chart, recharts pie.
@@ -15,7 +15,7 @@ Search words: donut chart, doughnut chart, ring chart, share of total, proportio
 ```tsx
 "use client";
 
-import { PieChart, type PieChartSlice } from "@kiln/ui/porcelain";
+import { PieChart, type PieChartSlice } from "@kilnui/react/porcelain";
 
 // Pie chart: what made trains late on the Hope Valley line in November? Leaf fall puts the rails' grip first.
 // The donut answers another question on the same line: how people reach a village station in the Peak District.

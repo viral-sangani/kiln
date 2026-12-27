@@ -5,7 +5,7 @@ Porcelain theme · Charts · component · ported from Arc (MIT)
 A detail line chart over an overview of the whole series, with a window you drag or resize to zoom.
 
 ```tsx
-import { BrushChart } from "@kiln/ui/porcelain";
+import { BrushChart } from "@kilnui/react/porcelain";
 ```
 
 Search words: range selector, zoom chart, time series, brush, focus and context, overview and detail, range slider.
@@ -15,7 +15,7 @@ Search words: range selector, zoom chart, time series, brush, focus and context,
 ```tsx
 "use client";
 
-import { BrushChart } from "@kiln/ui/porcelain";
+import { BrushChart } from "@kilnui/react/porcelain";
 
 // Brush chart: the day's highest tide at Avonmouth, January 1 to December 10, 2026, predicted and as it came in.
 // Spring tides peak twice a month and highest around the equinoxes; a storm on October 24 pushed the sea 0.7 m above

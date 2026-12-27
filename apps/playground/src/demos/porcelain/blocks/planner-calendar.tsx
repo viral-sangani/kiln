@@ -6,7 +6,7 @@ import {
   type PlannerEvent,
   type PlannerTodo,
   type PlannerTodoGroup,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 
 // The sample is one week in March, seen on Tuesday morning. Leave `now` out in an app: the calendar then follows the clock.
 const PLANNER_NOW = new Date(2027, 2, 9, 10, 20);

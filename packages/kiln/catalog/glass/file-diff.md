@@ -5,7 +5,7 @@ Liquid Glass theme · AI agents · component · ported from beUI (MIT)
 An agent's change to one file as a unified diff, with line numbers, folded unchanged lines and accept or reject.
 
 ```tsx
-import { FileDiff, fileDiffLines } from "@kiln/ui/glass";
+import { FileDiff, fileDiffLines } from "@kilnui/react/glass";
 ```
 
 Search words: code diff, unified diff, code review, patch, changes, git diff, accept changes, edit preview.
@@ -13,10 +13,10 @@ Search words: code diff, unified diff, code review, patch, changes, git diff, ac
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Button, FileDiff, fileDiffLines, type FileDiffDecision } from "@kiln/ui/glass";
+import { Button, FileDiff, fileDiffLines, type FileDiffDecision } from "@kilnui/react/glass";
 import { RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 

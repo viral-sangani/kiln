@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Arc (MIT)
 A website header that sticks and turns solid on scroll, with mega menu panels and a menu sheet on narrow screens.
 
 ```tsx
-import { SiteHeader } from "@kiln/ui/porcelain/blocks";
+import { SiteHeader } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: navbar, top navigation, mega menu, marketing header, website nav, hamburger menu, sticky header, navigation menu.
@@ -15,8 +15,8 @@ Search words: navbar, top navigation, mega menu, marketing header, website nav, 
 ```tsx
 "use client";
 
-import { SegmentedControl } from "@kiln/ui/porcelain";
-import { SiteHeader, type SiteHeaderItem, type SiteHeaderVariant } from "@kiln/ui/porcelain/blocks";
+import { SegmentedControl } from "@kilnui/react/porcelain";
+import { SiteHeader, type SiteHeaderItem, type SiteHeaderVariant } from "@kilnui/react/porcelain/blocks";
 import {
   BookOpen,
   CalendarRange,

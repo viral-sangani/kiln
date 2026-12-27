@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · ported from Arc (MIT)
 One animated drawing for four empty states, no results, offline, caught up and not found, whose shapes morph as the scene or its action changes.
 
 ```tsx
-import { EmptyScenes } from "@kiln/ui/porcelain/blocks";
+import { EmptyScenes } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: empty state, zero state, no results, offline, inbox zero, illustration, blank slate, morph.
@@ -13,7 +13,7 @@ Search words: empty state, zero state, no results, offline, inbox zero, illustra
 ## Example
 
 ```tsx
-import { EmptyScenes, type EmptyScenesScene } from "@kiln/ui/porcelain/blocks";
+import { EmptyScenes, type EmptyScenesScene } from "@kilnui/react/porcelain/blocks";
 
 // Stands in for a network call in these examples. A signal lets a cancelled passkey prompt stop waiting.
 const wait = (ms: number, signal?: AbortSignal) =>

@@ -1,6 +1,6 @@
 "use client";
 
-import { AspectRatio, SegmentedControl, type SegmentedControlOption } from "@kiln/ui/porcelain";
+import { AspectRatio, SegmentedControl, type SegmentedControlOption } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Aspect ratio: one frame that glides between common ratios. */

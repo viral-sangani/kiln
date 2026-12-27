@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from beUI (MIT)
 Pulls a button a little toward the pointer and springs it back; use it on the one call to action of a landing page.
 
 ```tsx
-import { Magnetic } from "@kiln/ui/porcelain";
+import { Magnetic } from "@kilnui/react/porcelain";
 ```
 
 Search words: magnetic button, cursor follow, hover attraction, playful CTA, pointer pull.
@@ -15,7 +15,7 @@ Search words: magnetic button, cursor follow, hover attraction, playful CTA, poi
 ```tsx
 "use client";
 
-import { Button, Magnetic } from "@kiln/ui/porcelain";
+import { Button, Magnetic } from "@kilnui/react/porcelain";
 import { ArrowRight } from "lucide-react";
 
 /* Magnetic: the one call to action of an observatory's home page leans toward the pointer. */

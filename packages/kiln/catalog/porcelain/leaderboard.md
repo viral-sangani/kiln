@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from UI Stacks (MIT)
 Ranks people by score for a chosen period, shows who moved, and keeps your own row in sight.
 
 ```tsx
-import { Leaderboard } from "@kiln/ui/porcelain";
+import { Leaderboard } from "@kilnui/react/porcelain";
 ```
 
 Search words: ranking, top performers, scoreboard, standings, sales leaderboard, gamification.
@@ -15,7 +15,7 @@ Search words: ranking, top performers, scoreboard, standings, sales leaderboard,
 ```tsx
 "use client";
 
-import { Leaderboard, type LeaderboardPeriod } from "@kiln/ui/porcelain";
+import { Leaderboard, type LeaderboardPeriod } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const count = new Intl.NumberFormat("en-US");

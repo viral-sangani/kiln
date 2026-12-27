@@ -1,4 +1,4 @@
-import { HoverCard, HoverCardProfile } from "@kiln/ui/porcelain";
+import { HoverCard, HoverCardProfile } from "@kilnui/react/porcelain";
 import { Clock, Images } from "lucide-react";
 
 /* Hover card: previews of a cataloguer and of a collection in a photograph's caption, from links that still go to

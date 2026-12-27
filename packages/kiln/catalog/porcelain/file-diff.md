@@ -5,7 +5,7 @@ Porcelain theme · AI agents · component · ported from beUI (MIT)
 An agent's change to one file as a unified diff, with line numbers, folded unchanged lines and accept or reject.
 
 ```tsx
-import { FileDiff, fileDiffLines } from "@kiln/ui/porcelain";
+import { FileDiff, fileDiffLines } from "@kilnui/react/porcelain";
 ```
 
 Search words: code diff, unified diff, code review, patch, changes, git diff, accept changes, edit preview.
@@ -15,7 +15,7 @@ Search words: code diff, unified diff, code review, patch, changes, git diff, ac
 ```tsx
 "use client";
 
-import { Button, FileDiff, fileDiffLines, type FileDiffDecision } from "@kiln/ui/porcelain";
+import { Button, FileDiff, fileDiffLines, type FileDiffDecision } from "@kilnui/react/porcelain";
 import { RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 

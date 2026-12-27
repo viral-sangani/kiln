@@ -1,6 +1,6 @@
 "use client";
 
-import { BillingToggle, BillingTogglePrice, Button, type BillingToggleOption } from "@kiln/ui/porcelain";
+import { BillingToggle, BillingTogglePrice, Button, type BillingToggleOption } from "@kilnui/react/porcelain";
 import { Check } from "lucide-react";
 import { useState } from "react";
 

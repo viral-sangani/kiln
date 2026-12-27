@@ -5,7 +5,7 @@ Porcelain theme · Choice · component · ported from UI Stacks (MIT)
 A slider that snaps to a few named levels, with a recommended stop and labelled ends.
 
 ```tsx
-import { StepSlider } from "@kiln/ui/porcelain";
+import { StepSlider } from "@kilnui/react/porcelain";
 ```
 
 Search words: slider, range, discrete slider, levels, snap points, setting strength.
@@ -15,7 +15,7 @@ Search words: slider, range, discrete slider, levels, snap points, setting stren
 ```tsx
 "use client";
 
-import { StepSlider, type StepSliderLevel } from "@kiln/ui/porcelain";
+import { StepSlider, type StepSliderLevel } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Step slider: how long AI meeting summaries run, with a preview of the chosen level. */

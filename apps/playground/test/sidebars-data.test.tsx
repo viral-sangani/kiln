@@ -24,7 +24,7 @@ import {
   type AiSidebarItem,
   type DataGridColumn,
   type SidebarProviderProps,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import {
   DualSidebar,
   TaskTable,
@@ -33,7 +33,7 @@ import {
   type TaskTablePerson,
   type TaskTableProject,
   type TaskTableWordLabels,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { violations } from "./axe";
 
 function mount(ui: ReactNode) {

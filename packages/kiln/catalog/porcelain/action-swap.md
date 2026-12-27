@@ -5,7 +5,7 @@ Porcelain theme · Actions · component · ported from Arc (MIT)
 Steps through states you name, like Follow then Following, each press moving to the next, with a morph, blur, roll or cascade.
 
 ```tsx
-import { ActionSwapText, ActionSwap } from "@kiln/ui/porcelain";
+import { ActionSwapText, ActionSwap } from "@kilnui/react/porcelain";
 ```
 
 Search words: toggle button, follow button, label morph, text swap, stateful button, subscribe button, copy button, animated label.
@@ -15,7 +15,7 @@ Search words: toggle button, follow button, label morph, text swap, stateful but
 ```tsx
 "use client";
 
-import { ActionSwap, type ActionSwapState } from "@kiln/ui/porcelain";
+import { ActionSwap, type ActionSwapState } from "@kilnui/react/porcelain";
 import { CalendarCheck, CalendarPlus, Check, Link, UserCheck, UserPlus } from "lucide-react";
 import { useState } from "react";
 

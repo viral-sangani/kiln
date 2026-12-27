@@ -5,7 +5,7 @@ Porcelain theme · Blocks · block · original Kiln work
 An agent's request for permission next to the steps its run took. The decision is written into the history.
 
 ```tsx
-import { ApprovalWithHistory } from "@kiln/ui/porcelain/blocks";
+import { ApprovalWithHistory } from "@kilnui/react/porcelain/blocks";
 ```
 
 Search words: agent run, approval, run log, timeline, audit trail, human in the loop, steps.
@@ -13,7 +13,7 @@ Search words: agent run, approval, run log, timeline, audit trail, human in the 
 ## Example
 
 ```tsx
-import { ApprovalWithHistory } from "@kiln/ui/porcelain/blocks";
+import { ApprovalWithHistory } from "@kilnui/react/porcelain/blocks";
 
 export default function ApprovalDemo() {
   return (

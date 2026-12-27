@@ -1,4 +1,4 @@
-// Build @kiln/ui: one ES module (plus .d.ts) per source file, so consumers' bundlers tree-shake
+// Build @kilnui/react: one ES module (plus .d.ts) per source file, so consumers' bundlers tree-shake
 // per component, then ship the stylesheets as source, at the same paths, for the consumer's Tailwind to compile.
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";

@@ -1,11 +1,11 @@
 "use client";
 
-import { Button, CopyField, SegmentedControl } from "@kiln/ui/porcelain";
+import { Button, CopyField, SegmentedControl } from "@kilnui/react/porcelain";
 import {
   ContactSection,
   type ContactSectionChannel,
   type ContactSectionOffice,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 import { Clock, Mail, MessageCircle, Phone, Users } from "lucide-react";
 import { useState } from "react";
 

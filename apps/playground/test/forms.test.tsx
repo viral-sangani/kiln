@@ -16,7 +16,7 @@ import {
   type SelectGroup,
   type SelectOption,
   type RadioOption,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactElement) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);

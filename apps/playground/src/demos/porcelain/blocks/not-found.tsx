@@ -1,7 +1,7 @@
 "use client";
 
-import { NotFound, type NotFoundVariant } from "@kiln/ui/porcelain/blocks";
-import { SegmentedControl } from "@kiln/ui/porcelain";
+import { NotFound, type NotFoundVariant } from "@kilnui/react/porcelain/blocks";
+import { SegmentedControl } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // ─── Not found ──────────────────────────────────────────────────────────────────────────────────

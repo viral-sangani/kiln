@@ -5,7 +5,7 @@ Liquid Glass theme · Charts · component · ported from Arc (MIT)
 A tiny inline trend as a line, an area or bars, with a dot on the latest point and a text alternative.
 
 ```tsx
-import { SparklineChart } from "@kiln/ui/glass";
+import { SparklineChart } from "@kilnui/react/glass";
 ```
 
 Search words: sparkline, mini chart, inline chart, trend line, micro chart, tiny chart, table sparkline.
@@ -13,8 +13,8 @@ Search words: sparkline, mini chart, inline chart, trend line, micro chart, tiny
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { SparklineChart } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
+import { SparklineChart } from "@kilnui/react/glass";
 
 // Sparkline chart: three gauges on the upper Severn as they sit in a flood dashboard, each over the last 14 days.
 // The Teme is still rising after the weekend's rain, so its line is drawn in the warning colour.

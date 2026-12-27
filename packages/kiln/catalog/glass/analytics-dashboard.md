@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · original Kiln work
 A reporting page from your daily numbers: a folding sidebar, a range control, metrics that pick what the chart draws against the period before, and a table of your rows with filters and search.
 
 ```tsx
-import { AnalyticsDashboard } from "@kiln/ui/glass/blocks";
+import { AnalyticsDashboard } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: admin dashboard, SaaS dashboard, KPI cards, metrics overview, compare periods, reporting page, sidebar layout, newsletter stats, data table.
@@ -13,17 +13,17 @@ Search words: admin dashboard, SaaS dashboard, KPI cards, metrics overview, comp
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { Badge, Button, toast, type DataTableColumn } from "@kiln/ui/glass";
+import { Badge, Button, toast, type DataTableColumn } from "@kilnui/react/glass";
 import {
   AnalyticsDashboard,
   type AnalyticsDashboardFilter,
   type AnalyticsDashboardMetric,
   type AnalyticsDashboardNavItem,
   type AnalyticsDashboardNavSection,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 import { CircleHelp, Globe, LayoutDashboard, Mail, PenLine, Settings, Share2, TrendingUp, Users, Wallet } from "lucide-react";
 import { useState } from "react";
 

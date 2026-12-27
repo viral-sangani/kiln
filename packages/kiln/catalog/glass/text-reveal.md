@@ -5,7 +5,7 @@ Liquid Glass theme · Effects · component · ported from Arc (MIT)
 Brings a heading in word by word or letter by letter out of a soft blur; use it for the opening line of a page or section.
 
 ```tsx
-import { TextReveal } from "@kiln/ui/glass";
+import { TextReveal } from "@kilnui/react/glass";
 ```
 
 Search words: text animation, split text, word reveal, blur in, hero headline, staggered text, animated heading.
@@ -13,10 +13,10 @@ Search words: text animation, split text, word reveal, blur in, hero headline, s
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { TextReveal } from "@kiln/ui/glass";
+import { TextReveal } from "@kilnui/react/glass";
 
 /* Text reveal: an observatory's landing headline that rises in word by word when it scrolls into view. */
 export default function TextRevealDemo() {

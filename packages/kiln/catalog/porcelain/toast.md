@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from Arc (MIT)
 Short, non-blocking messages about what just happened, stacked in a corner, with an action such as Undo and a promise mode for work in progress.
 
 ```tsx
-import { Toaster, toast } from "@kiln/ui/porcelain";
+import { Toaster, toast } from "@kilnui/react/porcelain";
 ```
 
 Search words: toast, snackbar, notification, sonner, flash message, growl, undo, toaster.
@@ -15,7 +15,7 @@ Search words: toast, snackbar, notification, sonner, flash message, growl, undo,
 ```tsx
 "use client";
 
-import { Button, Toaster, toast } from "@kiln/ui/porcelain";
+import { Button, Toaster, toast } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 /* Toast: the bakery's shop admin, where each action reports back. */

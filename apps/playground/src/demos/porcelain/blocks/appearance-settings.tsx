@@ -5,7 +5,7 @@ import {
   type AppearanceSettingsValue,
   type AppearanceSwatch,
   type AppearanceToggle,
-} from "@kiln/ui/porcelain/blocks";
+} from "@kilnui/react/porcelain/blocks";
 
 const authPause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 

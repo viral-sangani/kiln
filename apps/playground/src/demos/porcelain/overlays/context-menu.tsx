@@ -1,6 +1,6 @@
 "use client";
 
-import { ContextMenu, DropdownMenu, IconButton, type DropdownMenuEntry } from "@kiln/ui/porcelain";
+import { ContextMenu, DropdownMenu, IconButton, type DropdownMenuEntry } from "@kilnui/react/porcelain";
 import { Apple, Link2, MoreHorizontal, Mountain, Sailboat, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
 

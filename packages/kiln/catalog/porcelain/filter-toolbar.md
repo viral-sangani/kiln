@@ -5,7 +5,7 @@ Porcelain theme · Data display · component · ported from Arc (MIT)
 The bar above a list or table with search, filter chips, an add-filter menu, sort and view controls and a result count.
 
 ```tsx
-import { FilterToolbar } from "@kiln/ui/porcelain";
+import { FilterToolbar } from "@kilnui/react/porcelain";
 ```
 
 Search words: filter bar, filters, faceted search, search and filter, query builder, table toolbar, sort menu.
@@ -22,7 +22,7 @@ import {
   type FilterToolbarFilters,
   type FilterToolbarSort,
   type FilterToolbarView,
-} from "@kiln/ui/porcelain";
+} from "@kilnui/react/porcelain";
 import { LayoutGrid, List, Truck, UserRound } from "lucide-react";
 
 /** The card most of these demos sit on, the way they would in an app. */

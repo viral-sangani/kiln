@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from beUI (MIT)
 Recent notifications stacked like cards that fan out into a list on hover or tap, with an optional View all link.
 
 ```tsx
-import { NotificationStack } from "@kiln/ui/porcelain";
+import { NotificationStack } from "@kilnui/react/porcelain";
 ```
 
 Search words: stacked notifications, notification cards, ios notifications, activity stack, alerts, inbox preview.
@@ -13,7 +13,7 @@ Search words: stacked notifications, notification cards, ios notifications, acti
 ## Example
 
 ```tsx
-import { NotificationStack, type NotificationStackItem } from "@kiln/ui/porcelain";
+import { NotificationStack, type NotificationStackItem } from "@kilnui/react/porcelain";
 import { MessageSquare, PackageCheck, ShoppingBag, Wheat } from "lucide-react";
 
 // What the bakery's phone shows on a Friday afternoon.

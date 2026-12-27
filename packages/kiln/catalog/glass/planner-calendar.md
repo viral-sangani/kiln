@@ -5,7 +5,7 @@ Liquid Glass theme · Blocks · block · ported from Panelo UI (MIT)
 An event calendar with day, week and month views, a now-line, a next-up card, event cards and a to-do sidebar.
 
 ```tsx
-import { PlannerCalendar } from "@kiln/ui/glass/blocks";
+import { PlannerCalendar } from "@kilnui/react/glass/blocks";
 ```
 
 Search words: calendar, scheduler, week view, agenda, events, planner, google calendar, month view.
@@ -13,7 +13,7 @@ Search words: calendar, scheduler, week view, agenda, events, planner, google ca
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
@@ -22,7 +22,7 @@ import {
   type PlannerEvent,
   type PlannerTodo,
   type PlannerTodoGroup,
-} from "@kiln/ui/glass/blocks";
+} from "@kilnui/react/glass/blocks";
 
 // The sample is one week in March, seen on Tuesday morning. Leave `now` out in an app: the calendar then follows the clock.
 const PLANNER_NOW = new Date(2027, 2, 9, 10, 20);

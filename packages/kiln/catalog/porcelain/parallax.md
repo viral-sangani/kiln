@@ -5,7 +5,7 @@ Porcelain theme · Effects · component · ported from beUI (MIT)
 Moves layers at different speeds as the page scrolls; use it for depth in a hero image or between sections.
 
 ```tsx
-import { Parallax } from "@kiln/ui/porcelain";
+import { Parallax } from "@kilnui/react/porcelain";
 ```
 
 Search words: parallax scroll, scroll effect, depth, drift, layered background, scroll-linked animation.
@@ -15,7 +15,7 @@ Search words: parallax scroll, scroll effect, depth, drift, layered background, 
 ```tsx
 "use client";
 
-import { Parallax } from "@kiln/ui/porcelain";
+import { Parallax } from "@kilnui/react/porcelain";
 import { useRef } from "react";
 
 // Where the stars sit in the sky, as percentages across and down.

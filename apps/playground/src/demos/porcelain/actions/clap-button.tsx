@@ -1,6 +1,6 @@
 "use client";
 
-import { ClapButton } from "@kiln/ui/porcelain";
+import { ClapButton } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 export default function ClapButtonDemo() {

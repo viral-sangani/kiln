@@ -35,7 +35,7 @@ export interface ApiEntry {
 }
 
 export interface ComponentDoc {
-  /** e.g. `import { Button } from "@kiln/ui/porcelain";` */
+  /** e.g. `import { Button } from "@kilnui/react/porcelain";` */
   importLine: string;
   /** "ported from UI Stacks (MIT)", "original" and so on. */
   origin: string;
@@ -241,7 +241,7 @@ export function loadDoc(theme: string, slug: string): Promise<ComponentDoc | nul
       if (doc || theme === "porcelain") return doc;
       const base = await loadPage(`porcelain/${slug}`);
       if (!base) return null;
-      const to = (text: string) => text.replaceAll("@kiln/ui/porcelain", `@kiln/ui/${theme}`);
+      const to = (text: string) => text.replaceAll("@kilnui/react/porcelain", `@kilnui/react/${theme}`);
       return { ...base, importLine: to(base.importLine), example: to(base.example) };
     });
     // Marked as React marks a promise it has read, so `use` returns a page that has arrived at once, without suspending.

@@ -5,7 +5,7 @@ Liquid Glass theme · Navigation · component · ported from beUI (MIT)
 A short vertical list of sections whose small dot hops along an arc to the current one, for a sidebar with a handful of places.
 
 ```tsx
-import { BounceNav } from "@kiln/ui/glass";
+import { BounceNav } from "@kilnui/react/glass";
 ```
 
 Search words: sidebar nav, side navigation, vertical nav, nav indicator, menu list, active dot.
@@ -13,11 +13,11 @@ Search words: sidebar nav, side navigation, vertical nav, nav indicator, menu li
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
-import { BounceNav, type BounceNavItem } from "@kiln/ui/glass";
+import { BounceNav, type BounceNavItem } from "@kilnui/react/glass";
 import { Archive, FileSignature, Images, Inbox, Landmark, Wrench } from "lucide-react";
 
 /* Bounce nav: the sections of a photo archive's back office. The dot hops along an arc to the one you pick. */

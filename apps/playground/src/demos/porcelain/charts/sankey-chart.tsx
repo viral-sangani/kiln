@@ -1,6 +1,6 @@
 "use client";
 
-import { SankeyChart, type SankeyChartLink, type SankeyChartNode } from "@kiln/ui/porcelain";
+import { SankeyChart, type SankeyChartLink, type SankeyChartNode } from "@kilnui/react/porcelain";
 
 /* Sankey chart: where a year's rain and snow on the Wye catchment ends up, in millimetres over the whole catchment.
    Nearly half goes back into the air before it reaches a river. */

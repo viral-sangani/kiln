@@ -5,7 +5,7 @@ Porcelain theme · Marketing · component · based on UI Stacks (MIT)
 A small tagged line above a hero that links to the news; change its text and the new line rolls in as the pill resizes.
 
 ```tsx
-import { AnnouncementPill } from "@kiln/ui/porcelain";
+import { AnnouncementPill } from "@kilnui/react/porcelain";
 ```
 
 Search words: announcement, hero badge, what's new, release pill, eyebrow, launch.
@@ -15,7 +15,7 @@ Search words: announcement, hero badge, what's new, release pill, eyebrow, launc
 ```tsx
 "use client";
 
-import { AnnouncementPill } from "@kiln/ui/porcelain";
+import { AnnouncementPill } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 // Press the first pill to roll to the next notice.

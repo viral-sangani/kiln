@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
 One cell per character for a one-time code, with paste support, a split layout and a shake when it is wrong.
 
 ```tsx
-import { OtpInput } from "@kiln/ui/porcelain";
+import { OtpInput } from "@kilnui/react/porcelain";
 ```
 
 Search words: OTP, verification code, 2FA, PIN, one-time password, code input.
@@ -15,7 +15,7 @@ Search words: OTP, verification code, 2FA, PIN, one-time password, code input.
 ```tsx
 "use client";
 
-import { OtpInput } from "@kiln/ui/porcelain";
+import { OtpInput } from "@kilnui/react/porcelain";
 import { useState } from "react";
 
 const DEMO_CODE = "428193";

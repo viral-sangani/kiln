@@ -5,7 +5,7 @@ Liquid Glass theme · Data display · component · ported from Arc (MIT)
 A table of records to read, sort and select a page at a time, with a sticky header, columns that drop out on narrow screens, and loading, empty and error states.
 
 ```tsx
-import { DataTable, sortDataTableRows } from "@kiln/ui/glass";
+import { DataTable, sortDataTableRows } from "@kilnui/react/glass";
 ```
 
 Search words: table, data grid, datagrid, sortable table, TanStack table, records, rows, select rows.
@@ -13,7 +13,7 @@ Search words: table, data grid, datagrid, sortable table, TanStack table, record
 ## Example
 
 ```tsx
-// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+// Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
 import { useState } from "react";
@@ -25,7 +25,7 @@ import {
   sortDataTableRows,
   type DataTableColumn,
   type DataTableSort,
-} from "@kiln/ui/glass";
+} from "@kilnui/react/glass";
 
 // ─── Data table: the seed library's loans ───────────────────────────────────────────────────────
 interface Loan {
