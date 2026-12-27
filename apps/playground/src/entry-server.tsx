@@ -1,7 +1,8 @@
 import { StrictMode } from "react";
 import { prerender } from "react-dom/static";
 import { App } from "./App";
-import { THEMES } from "./demos";
+import { THEMES, type ThemeDemos } from "./demos";
+import { blocksOf, initialSelection } from "./gallery/block-groups";
 import { everyRoute, headOf, type Head } from "./gallery/head";
 export { SITE } from "./gallery/head";
 import { InitialPath } from "./gallery/navigate";
@@ -21,7 +22,7 @@ export interface BuiltPage {
   kind: string;
   /** The page's own module, as the build's manifest names it, for preloading. */
   module: string;
-  /** For a component page, its demo's file under src/demos ("porcelain/charts/line-chart.tsx"); for a category, its demos'. */
+  /** For a component page, its demo's file under src/demos ("porcelain/charts/line-chart.tsx"); for a category, those it shows first. */
   demos: string[];
   head: Head;
 }
@@ -50,6 +51,14 @@ const fileOf = (theme: string, category: string, slug: string, own: Set<string>)
   return own.has(mine) ? mine : `${BASE_THEME}/${category}/${slug}.tsx`;
 };
 
+/** A category page's previews in the order it shows them; the Blocks page shows one at a time, so only that one. */
+function shownFirst(theme: ThemeDemos, category: string) {
+  if (category !== "blocks") return theme.demos.filter((d) => d.category === category);
+  const blocks = blocksOf(theme);
+  const { slug } = initialSelection(blocks, "");
+  return blocks.filter((d) => d.slug === slug);
+}
+
 /** Every page the build writes, with what its <head> needs. `own` lists the example files that exist. */
 export function pages(own: string[]): BuiltPage[] {
   const files = new Set(own);
@@ -58,7 +67,7 @@ export function pages(own: string[]): BuiltPage[] {
       route.page === "component"
         ? [fileOf(theme.id, route.category, route.slug, files)]
         : route.page === "category"
-          ? theme.demos.filter((d) => d.category === route.category).map((d) => fileOf(theme.id, d.category, d.slug, files))
+          ? shownFirst(theme, route.category).map((d) => fileOf(theme.id, d.category, d.slug, files))
           : [];
     return { path: hrefOf(route, theme), theme: theme.id, kind: route.page, module: MODULES[route.page === "category" && route.category === "blocks" ? "blocks" : route.page]!, demos, head: headOf(route, theme) };
   });
