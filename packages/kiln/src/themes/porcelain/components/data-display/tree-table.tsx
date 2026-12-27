@@ -9,7 +9,7 @@
  */
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { isValidElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUp, ChevronRight, ChevronsDownUp, ChevronsUpDown } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -62,6 +62,7 @@ export const treeTableLabels = {
   descending: "descending",
   unsorted: "Sort cleared",
   empty: "Nothing to show",
+  error: "Couldn’t load the rows",
 };
 
 export type TreeTableLabels = typeof treeTableLabels;
@@ -103,6 +104,8 @@ export interface TreeTableProps<T> extends Omit<ComponentProps<"div">, "children
   guides?: boolean;
   /** Shown when there are no rows. */
   empty?: ReactNode;
+  /** The rows failed to load: true or a message shows an error, announced, in their place; or your own node, e.g. `<EmptyState variant="error">` with a retry. */
+  error?: ReactNode;
   /** BCP 47 locale for numbers the table formats itself. */
   locale?: string;
   /** Replace any built-in string, e.g. for another language. */
@@ -149,6 +152,7 @@ export function TreeTable<T>({
   minWidth = 560,
   guides = true,
   empty,
+  error,
   locale = "en-US",
   labels,
   className = "",
@@ -484,7 +488,14 @@ export function TreeTable<T>({
             {shown.map(header)}
           </div>
 
-          {lines.length === 0 && (
+          {error ? (
+            <div role="row" className="grid">
+              <div role="gridcell" className="flex justify-center px-4 py-10">
+                {isValidElement(error) ? error : <EmptyState variant="error" size="sm" title={typeof error === "string" ? error : text.error} />}
+              </div>
+            </div>
+          ) : null}
+          {!error && lines.length === 0 && (
             <div role="row" className="grid">
               <div role="gridcell" className="flex justify-center px-4 py-10">
                 {empty ?? <EmptyState variant="no-results" size="sm" title={text.empty} />}
@@ -493,7 +504,7 @@ export function TreeTable<T>({
           )}
 
           <AnimatePresence initial={false}>
-            {lines.map((line) => {
+            {(error ? [] : lines).map((line) => {
               const id = line.row.id;
               const isSelected = selected.has(id);
               const checked = isSelected ? true : mixed.has(id) ? ("mixed" as const) : false;

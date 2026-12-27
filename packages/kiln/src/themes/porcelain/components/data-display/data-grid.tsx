@@ -14,7 +14,7 @@
  */
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { isValidElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { ArrowDownToLine, ArrowLeft, ArrowLeftToLine, ArrowRight, ArrowRightToLine, ArrowUp, ArrowUpToLine, GripVertical, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -54,6 +54,7 @@ export interface DataGridColumn<T> {
 /** Every string the grid shows or announces. `{row}`, `{column}` and the rest are filled in. */
 export const dataGridLabels = {
   empty: "No rows to show",
+  error: "Couldn’t load the rows",
   selectAll: "Select all rows",
   selectRow: "Select row {row}",
   cell: "{column}, row {row}",
@@ -147,6 +148,8 @@ export interface DataGridProps<T> extends Omit<ComponentProps<"div">, "children"
   loadingRows?: number;
   /** Shown when there are no rows (default an Empty state). */
   empty?: ReactNode;
+  /** The rows failed to load: true or a message shows an error, announced, in their place; or your own node, e.g. `<EmptyState variant="error">` with a retry. */
+  error?: ReactNode;
   /** Replace any built-in string, e.g. for another language. */
   labels?: Partial<DataGridLabels>;
 }
@@ -221,6 +224,7 @@ export function DataGrid<T>({
   loading = false,
   loadingRows = 3,
   empty,
+  error,
   labels,
   className = "",
   ...rest
@@ -689,7 +693,15 @@ export function DataGrid<T>({
             </tr>
           </thead>
           <tbody onKeyDownCapture={onGridKeyDown} onFocus={onGridFocus}>
-            {sorted.length === 0 ? (
+            {error ? (
+              <tr>
+                <td colSpan={span} className="px-4 py-10">
+                  <div className="flex justify-center">
+                    {isValidElement(error) ? error : <EmptyState variant="error" size="sm" title={typeof error === "string" ? error : text.error} />}
+                  </div>
+                </td>
+              </tr>
+            ) : sorted.length === 0 ? (
               loading ? (
                 Array.from({ length: Math.max(1, Math.ceil(view / rowHeight)) }, (_, r) => skeletonRow(r))
               ) : (

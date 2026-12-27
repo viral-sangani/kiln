@@ -15,6 +15,9 @@
 - FilterToolbar's counts, JsonViewer, Leaderboard, RollingNumber, StatCard, TimelineScrubber and UsageMeter take `locale` (RollingNumber also `currency`) for the numbers and dates they format.
 - AudioPlayer, CardFolder, Carousel, CodeBlock, DataTable, FilterToolbar, JsonViewer, Leaderboard, SortableList, StatCard, SwipeActionsRow, TreeTable and UsageMeter take `labels`, so every word they show or announce can be translated.
 
+- DataTable, DataGrid and TreeTable take `error`: true, a message or your own node shows an error in place of the rows.
+- DataTable keeps its first column (and the checkboxes) in place while the rest scrolls sideways on a narrow screen.
+
 ## Fixed
 
 - DataGrid: text typed into a cell is saved when its row scrolls out of view, instead of being lost.

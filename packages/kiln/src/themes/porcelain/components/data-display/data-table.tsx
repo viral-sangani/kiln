@@ -9,7 +9,7 @@
  */
 "use client";
 
-import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { isValidElement, useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { ArrowUp, ChevronsUpDown } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -78,6 +78,7 @@ export const dataTableLabels = {
   cleared: "Selection cleared",
   loading: "Loading {label}",
   empty: "No rows to show",
+  error: "Couldn’t load the rows",
 };
 
 export type DataTableLabels = typeof dataTableLabels;
@@ -124,6 +125,8 @@ export interface DataTableProps<T> extends Omit<ComponentProps<"div">, "children
   loadingRows?: number;
   /** Shown when there are no rows, e.g. `<EmptyState variant="no-results" title="No invoices match" />`. */
   empty?: ReactNode;
+  /** The rows failed to load: true or a message shows an error, announced, in their place; or your own node, e.g. `<EmptyState variant="error">` with a retry. */
+  error?: ReactNode;
   /** Under the table, e.g. a `<Pagination>`. */
   footer?: ReactNode;
   /** BCP 47 locale for numbers the table formats itself, e.g. "de-DE". */
@@ -203,6 +206,7 @@ export function DataTable<T>({
   loading = false,
   loadingRows = 5,
   empty,
+  error,
   footer,
   locale = "en-US",
   labels,
@@ -217,14 +221,22 @@ export function DataTable<T>({
   const scroller = useRef<HTMLDivElement>(null);
   const overflows = useScrollOverflow(scroller);
   // Which sides still have columns out of view; a soft fade marks each, so a narrow table shows that it scrolls.
-  const [edges, setEdges] = useState({ start: false, end: false });
+  const [edges, setEdges] = useState({ start: false, end: false, stuck: 0 });
   const measureEdges = useCallback(() => {
     const el = scroller.current;
     if (!el) return;
     const left = Math.abs(el.scrollLeft); // negative in right-to-left layouts
     const start = left > 1;
     const end = el.scrollWidth - el.clientWidth - left > 1;
-    setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
+    // The first column stays put while the rest scrolls sideways; the start shadow sits on its edge.
+    const pinned = el.querySelector<HTMLElement>("thead th[data-pinned-last]");
+    let stuck = 0;
+    if (pinned) {
+      const box = el.getBoundingClientRect();
+      const cell = pinned.getBoundingClientRect();
+      stuck = Math.round(getComputedStyle(el).direction === "rtl" ? box.right - cell.left : cell.right - box.left);
+    }
+    setEdges((prev) => (prev.start === start && prev.end === end && prev.stuck === stuck ? prev : { start, end, stuck }));
   }, []);
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -400,7 +412,7 @@ export function DataTable<T>({
             <thead>
               <tr>
                 {selectable && (
-                  <th scope="col" className={`sticky top-0 z-10 border-b border-line bg-panel ps-4 ${d.head}`}>
+                  <th scope="col" className={`sticky start-0 top-0 z-20 border-b border-line bg-panel ps-4 ${d.head}`}>
                     <Checkbox
                       size="sm"
                       aria-label={text.selectAll}
@@ -421,7 +433,9 @@ export function DataTable<T>({
                       key={c.key}
                       scope="col"
                       aria-sort={active ? sortWord(active) : undefined}
-                      className={`sticky top-0 z-10 whitespace-nowrap border-b border-line bg-panel text-caption font-medium leading-4 ${active ? "text-ink" : "text-ink-muted"} ${ALIGN[align]} ${d.head} ${
+                      data-pinned-last={i === 0 ? "" : undefined}
+                      style={i === 0 ? { insetInlineStart: selectable ? 44 : 0 } : undefined}
+                      className={`sticky top-0 ${i === 0 ? "z-20" : "z-10"} whitespace-nowrap border-b border-line bg-panel text-caption font-medium leading-4 ${active ? "text-ink" : "text-ink-muted"} ${ALIGN[align]} ${d.head} ${
                         c.sortable ? (i === 0 && selectable ? "ps-0 pe-2" : "px-2") : cellPad(i)
                       }`}
                     >
@@ -458,6 +472,14 @@ export function DataTable<T>({
                     ))}
                   </tr>
                 ))
+              ) : error ? (
+                <tr>
+                  <td colSpan={span} className="px-4 py-10">
+                    <div className="flex justify-center">
+                      {isValidElement(error) ? error : <EmptyState variant="error" size="sm" title={typeof error === "string" ? error : text.error} />}
+                    </div>
+                  </td>
+                </tr>
               ) : sorted.length === 0 ? (
                 <tr>
                   <td colSpan={span} className="px-4 py-10">
@@ -486,7 +508,7 @@ export function DataTable<T>({
                       className={`transition-colors ${isSelected ? "bg-signal-wash" : `bg-panel ${clickable ? "hover:bg-inset" : ""}`} ${clickable ? "cursor-pointer" : ""}`}
                     >
                       {selectable && (
-                        <td className={`${line} ps-4 ${d.row}`}>
+                        <td className={`sticky start-0 z-[1] bg-inherit ${line} ps-4 ${d.row}`}>
                           <Checkbox
                             size="sm"
                             aria-label={fill(text.selectRow, { row: dataTableCellText(columns[0], row) || key })}
@@ -511,7 +533,7 @@ export function DataTable<T>({
                         }`;
                         if (i > 0) return <td key={c.key} className={cls}>{content}</td>;
                         return (
-                          <th key={c.key} scope="row" className={cls}>
+                          <th key={c.key} scope="row" style={{ insetInlineStart: selectable ? 44 : 0 }} className={`sticky z-[1] bg-inherit ${cls}`}>
                             {onRowActivate ? (
                               <button
                                 type="button"
@@ -536,7 +558,8 @@ export function DataTable<T>({
         </div>
         <span
           aria-hidden
-          className={`pointer-events-none absolute inset-y-0 start-0 w-8 bg-linear-to-r from-panel to-transparent transition-opacity duration-200 rtl:bg-linear-to-l ${edges.start ? "opacity-100" : "opacity-0"}`}
+          style={{ insetInlineStart: edges.stuck }}
+          className={`pointer-events-none absolute inset-y-0 w-8 bg-linear-to-r from-panel to-transparent transition-opacity duration-200 rtl:bg-linear-to-l ${edges.start ? "opacity-100" : "opacity-0"}`}
         />
         <span
           aria-hidden
