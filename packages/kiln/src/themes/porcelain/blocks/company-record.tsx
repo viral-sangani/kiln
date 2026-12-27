@@ -49,7 +49,8 @@ import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { springs } from "../../../core/motion.js";
 import { useControllableState } from "../../../core/state.js";
 import { useNarrowerThan } from "../../../core/panelo-blocks.js";
-import { crmCountKinds, crmFilterGroups, crmPlural } from "../../../core/crm-pages.js";
+import { crmCountKinds, crmFillNodes, crmFilterGroups } from "../../../core/crm-pages.js";
+import { fillLabel } from "../../../core/controls.js";
 import { Button } from "../components/actions/button.js";
 import { IconButton } from "../components/actions/icon-button.js";
 import { Avatar, AvatarGroup } from "../components/data-display/avatar.js";
@@ -187,6 +188,205 @@ export interface CompanyRecordList {
   href?: string;
 }
 
+/** Every word the record writes itself, for translation. `{name}` slots are filled in; a sentence keeps its chips in its slots. */
+export interface CompanyRecordLabels {
+  // Tabs and the Filters menu
+  /** The Activity tab and its heading, "Activity". */
+  activity: string;
+  /** The Emails tab and filter, "Emails". */
+  emails: string;
+  /** The Files tab and filter, and the chip in a file row that opens it, "Files". */
+  files: string;
+  /** The Notes tab, "Notes". */
+  notes: string;
+  /** The Notes filter, which covers comments too, "Notes and comments". */
+  notesAndComments: string;
+  /** The Team tab and its heading, "Team". */
+  team: string;
+  /** The Tasks tab and filter, "Tasks". */
+  tasks: string;
+  /** The Meetings filter, "Meetings". */
+  meetings: string;
+  /** The filter for list and deal-stage changes, "Record changes". */
+  recordChanges: string;
+  /** The Filters button, "Filters". */
+  filters: string;
+  /** The Filters button's name while some kinds are off, "Filters, {shown} of {total} kinds shown". */
+  filtersNarrowed: string;
+  /** Names the Filters menu, "Show these kinds of activity". */
+  filterMenu: string;
+  /** The menu entry and empty-state action that turn every kind back on, "Show everything". */
+  showEverything: string;
+  /** A count of items: under a filter, beside a tab's heading, and read after a group's name. `n` is `count` formatted, e.g. "3 items". */
+  items: (count: number, n: string) => string;
+  /** A count of people: a meeting's guests and the Team heading, e.g. "4 people". */
+  people: (count: number, n: string) => string;
+  // Empty states
+  /** The Activity tab's heading when the filters hide everything, "Nothing matches these filters". */
+  noMatches: string;
+  /** "Turn a kind back on, or show everything on the record." */
+  noMatchesHint: string;
+  /** The Activity tab's heading with no activity at all, "No activity yet". */
+  noActivity: string;
+  /** "Meetings, emails, notes and tasks show here as they happen." */
+  noActivityHint: string;
+  /** An empty tab's heading, given the tab's label, e.g. "No emails yet". */
+  emptyTab: (label: string, tab: CompanyRecordTab) => string;
+  /** An empty tab's line, e.g. "Emails logged against Northwind show here." */
+  emptyTabHint: (label: string, company: string, tab: CompanyRecordTab) => string;
+  // Timeline
+  /** A scheduled meeting; `{guests}` is the guest list's button, e.g. "{guests} are invited to a meeting". */
+  invited: (count: number) => string;
+  /** A meeting that happened, "{guests} met". */
+  met: string;
+  /** "{actor} completed a task {task}". */
+  completedTask: string;
+  /** "{actor} has a task {task}". */
+  hasTask: string;
+  /** Read after a done task's title, ", done". */
+  done: string;
+  /** "{actor} added {file} to {files}"; `{files}` opens the Files tab. */
+  addedFile: string;
+  /** "{actor} added {company} to {list}". */
+  addedToList: string;
+  /** "{actor} left a comment". */
+  leftComment: string;
+  /** "{actor} added a note". */
+  addedNote: string;
+  /** "{actor} sent an email". */
+  sentEmail: string;
+  /** "{actor} moved {deal} from {from} {to}"; `{to}` is an arrow and the new stage. */
+  movedDeal: string;
+  /** Read before the new stage, after the arrow, "to". */
+  to: string;
+  /** A meeting card's badge, "Scheduled". */
+  scheduled: string;
+  /** A meeting card's badge, "Completed". */
+  completed: string;
+  /** Under an email card, e.g. "4 messages in thread". */
+  messagesInThread: (count: number, n: string) => string;
+  /** The button that shows the rest of Upcoming, e.g. "Show 2 upcoming activities". */
+  showUpcoming: (count: number, n: string) => string;
+  /** The same button once open, e.g. "Hide 2 upcoming activities". */
+  hideUpcoming: (count: number, n: string) => string;
+  // Guests
+  /** A guest's reply, "Going". */
+  going: string;
+  /** "Maybe". */
+  maybe: string;
+  /** "Awaiting". */
+  awaiting: string;
+  /** The guest list's tally, one reply each, joined with " · ": "{count} going". */
+  goingCount: string;
+  /** "{count} maybe". */
+  maybeCount: string;
+  /** "{count} awaiting". */
+  awaitingCount: string;
+  // Connection strength
+  /** "Weak". */
+  weak: string;
+  /** "Good". */
+  good: string;
+  /** "Strong". */
+  strong: string;
+  /** "Very strong". */
+  veryStrong: string;
+  /** The chip under the name, "{strength} with {name}". */
+  strengthWith: string;
+  // Details
+  /** The record details' heading, the button that opens them and the drawer's title, "Record details". */
+  recordDetails: string;
+  /** The connection's row, "Connection". */
+  connection: string;
+  /** The connection's line without evidence, "With {name}". */
+  connectionWith: string;
+  /** "About". */
+  about: string;
+  /** "Deal". */
+  deal: string;
+  /** "Lists". */
+  lists: string;
+  // Top bar
+  /** The star's name, "Star {name}". */
+  star: string;
+  /** Read after the way back up in a narrow block, "Back to {page}". */
+  backTo: string;
+  /** Names the tabs, "{name} record". */
+  record: string;
+  /** The last-email chip's name, "Last email from {name}, {when}". */
+  lastEmail: string;
+  /** The drawer's and the guest list's close button, "Close". */
+  close: string;
+  /** The breadcrumbs' button for the folded middle, e.g. "Show 2 more". */
+  moreCrumbs: (count: number) => string;
+}
+
+const plural = (one: string, other: string) => (count: number, n: string) => `${n} ${count === 1 ? one : other}`;
+
+const DEFAULT_LABELS: CompanyRecordLabels = {
+  activity: "Activity",
+  emails: "Emails",
+  files: "Files",
+  notes: "Notes",
+  notesAndComments: "Notes and comments",
+  team: "Team",
+  tasks: "Tasks",
+  meetings: "Meetings",
+  recordChanges: "Record changes",
+  filters: "Filters",
+  filtersNarrowed: "Filters, {shown} of {total} kinds shown",
+  filterMenu: "Show these kinds of activity",
+  showEverything: "Show everything",
+  items: plural("item", "items"),
+  people: plural("person", "people"),
+  noMatches: "Nothing matches these filters",
+  noMatchesHint: "Turn a kind back on, or show everything on the record.",
+  noActivity: "No activity yet",
+  noActivityHint: "Meetings, emails, notes and tasks show here as they happen.",
+  emptyTab: (label) => `No ${label.toLowerCase()} yet`,
+  emptyTabHint: (label, company) => `${label} logged against ${company} show here.`,
+  invited: (count) => `{guests} ${count === 1 ? "is" : "are"} invited to a meeting`,
+  met: "{guests} met",
+  completedTask: "{actor} completed a task {task}",
+  hasTask: "{actor} has a task {task}",
+  done: ", done",
+  addedFile: "{actor} added {file} to {files}",
+  addedToList: "{actor} added {company} to {list}",
+  leftComment: "{actor} left a comment",
+  addedNote: "{actor} added a note",
+  sentEmail: "{actor} sent an email",
+  movedDeal: "{actor} moved {deal} from {from} {to}",
+  to: "to",
+  scheduled: "Scheduled",
+  completed: "Completed",
+  messagesInThread: (count, n) => `${n} ${count === 1 ? "message" : "messages"} in thread`,
+  showUpcoming: (count, n) => `Show ${n} upcoming ${count === 1 ? "activity" : "activities"}`,
+  hideUpcoming: (count, n) => `Hide ${n} upcoming ${count === 1 ? "activity" : "activities"}`,
+  going: "Going",
+  maybe: "Maybe",
+  awaiting: "Awaiting",
+  goingCount: "{count} going",
+  maybeCount: "{count} maybe",
+  awaitingCount: "{count} awaiting",
+  weak: "Weak",
+  good: "Good",
+  strong: "Strong",
+  veryStrong: "Very strong",
+  strengthWith: "{strength} with {name}",
+  recordDetails: "Record details",
+  connection: "Connection",
+  connectionWith: "With {name}",
+  about: "About",
+  deal: "Deal",
+  lists: "Lists",
+  star: "Star {name}",
+  backTo: "Back to {page}",
+  record: "{name} record",
+  lastEmail: "Last email from {name}, {when}",
+  close: "Close",
+  moreCrumbs: (count) => `Show ${count} more`,
+};
+
 export interface CompanyRecordProps extends Omit<ComponentProps<"section">, "title" | "children"> {
   /** The company: its name (the heading), logo, subtitle, about text and link. */
   company: CompanyRecordCompany;
@@ -232,6 +432,10 @@ export interface CompanyRecordProps extends Omit<ComponentProps<"section">, "tit
   action?: ReactNode;
   /** Level of the record's heading; the tab and details headings sit one below it. */
   headingLevel?: HeadingLevel;
+  /** BCP 47 locale for the counts it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** Replaces the words the record writes itself, e.g. `{ filters: "Filter" }`. */
+  labels?: Partial<CompanyRecordLabels>;
   className?: string;
 }
 
@@ -252,38 +456,38 @@ const KIND_ICON: Record<Kind, LucideIcon> = {
   stage: Flag,
 };
 
-const FILTERS: { id: CompanyRecordFilter; label: string; kinds: Kind[]; icon: LucideIcon }[] = [
-  { id: "meetings", label: "Meetings", kinds: ["meeting"], icon: CalendarDays },
-  { id: "emails", label: "Emails", kinds: ["email"], icon: Mail },
-  { id: "notes", label: "Notes and comments", kinds: ["note", "comment"], icon: StickyNote },
-  { id: "files", label: "Files", kinds: ["file"], icon: Folder },
-  { id: "tasks", label: "Tasks", kinds: ["task"], icon: SquareCheck },
-  { id: "changes", label: "Record changes", kinds: ["list", "stage"], icon: Flag },
+const FILTERS: { id: CompanyRecordFilter; label: keyof CompanyRecordLabels; kinds: Kind[]; icon: LucideIcon }[] = [
+  { id: "meetings", label: "meetings", kinds: ["meeting"], icon: CalendarDays },
+  { id: "emails", label: "emails", kinds: ["email"], icon: Mail },
+  { id: "notes", label: "notesAndComments", kinds: ["note", "comment"], icon: StickyNote },
+  { id: "files", label: "files", kinds: ["file"], icon: Folder },
+  { id: "tasks", label: "tasks", kinds: ["task"], icon: SquareCheck },
+  { id: "changes", label: "recordChanges", kinds: ["list", "stage"], icon: Flag },
 ];
 const ALL_FILTERS = FILTERS.map((f) => f.id);
 const kindsOf = (ids: readonly CompanyRecordFilter[]) => FILTERS.filter((f) => ids.includes(f.id)).flatMap((f) => f.kinds);
 
 /** The tabs that show one filter's rows, in the original's order around Team. */
-const TABS: { id: CompanyRecordTab; label: string; icon: LucideIcon; filter?: CompanyRecordFilter }[] = [
-  { id: "activity", label: "Activity", icon: Activity },
-  { id: "emails", label: "Emails", icon: Mail, filter: "emails" },
-  { id: "files", label: "Files", icon: Folder, filter: "files" },
-  { id: "notes", label: "Notes", icon: StickyNote, filter: "notes" },
-  { id: "team", label: "Team", icon: Users },
-  { id: "tasks", label: "Tasks", icon: SquareCheck, filter: "tasks" },
+const TABS: { id: CompanyRecordTab; icon: LucideIcon; filter?: CompanyRecordFilter }[] = [
+  { id: "activity", icon: Activity },
+  { id: "emails", icon: Mail, filter: "emails" },
+  { id: "files", icon: Folder, filter: "files" },
+  { id: "notes", icon: StickyNote, filter: "notes" },
+  { id: "team", icon: Users },
+  { id: "tasks", icon: SquareCheck, filter: "tasks" },
 ];
 
-const STRENGTH: Record<CompanyRecordStrength, { label: string; level: number }> = {
-  weak: { label: "Weak", level: 1 },
-  good: { label: "Good", level: 2 },
-  strong: { label: "Strong", level: 3 },
-  "very-strong": { label: "Very strong", level: 4 },
+const STRENGTH: Record<CompanyRecordStrength, { label: "weak" | "good" | "strong" | "veryStrong"; level: number }> = {
+  weak: { label: "weak", level: 1 },
+  good: { label: "good", level: 2 },
+  strong: { label: "strong", level: 3 },
+  "very-strong": { label: "veryStrong", level: 4 },
 };
 
-const RSVP: Record<CompanyRecordRsvp, { label: string; icon: LucideIcon; className: string }> = {
-  yes: { label: "Going", icon: CircleCheck, className: "text-positive" },
-  maybe: { label: "Maybe", icon: CircleHelp, className: "text-caution" },
-  pending: { label: "Awaiting", icon: Clock, className: "text-ink-faint" },
+const RSVP: Record<CompanyRecordRsvp, { label: "going" | "maybe" | "awaiting"; count: "goingCount" | "maybeCount" | "awaitingCount"; icon: LucideIcon; className: string }> = {
+  yes: { label: "going", count: "goingCount", icon: CircleCheck, className: "text-positive" },
+  maybe: { label: "maybe", count: "maybeCount", icon: CircleHelp, className: "text-caution" },
+  pending: { label: "awaiting", count: "awaitingCount", icon: Clock, className: "text-ink-faint" },
 };
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
@@ -304,8 +508,9 @@ const below = (level: HeadingLevel, by = 1) => `h${Math.min(level + by, 6)}` as 
 /* ---------------------------------------------------------------------------------------------- */
 
 /** Connection strength as four rising bars lit up to its level, with the word beside them. */
-function Strength({ value }: { value: CompanyRecordStrength }) {
-  const { label, level } = STRENGTH[value];
+function Strength({ value, t }: { value: CompanyRecordStrength; t: CompanyRecordLabels }) {
+  const { level } = STRENGTH[value];
+  const label = t[STRENGTH[value].label];
   return (
     <span className={`${chip} gap-2`}>
       <span aria-hidden className="flex h-2.5 items-end gap-0.5">
@@ -371,14 +576,18 @@ interface TimelineContext {
   stageTones?: Record<string, BadgeTone>;
   /** Opens a tab, e.g. Files from a file row. */
   onJump: (tab: CompanyRecordTab) => void;
+  t: CompanyRecordLabels;
+  /** A number in the block's locale. */
+  num: (n: number) => string;
 }
 
-function Guests({ item }: { item: Extract<CompanyRecordActivity, { kind: "meeting" }> }) {
+function Guests({ item, ctx }: { item: Extract<CompanyRecordActivity, { kind: "meeting" }>; ctx: TimelineContext }) {
+  const { t, num } = ctx;
   const n = item.guests.length;
   const tally = (["yes", "maybe", "pending"] as const)
     .map((r) => [r, item.guests.filter((g) => g.rsvp === r).length] as const)
     .filter(([, c]) => c > 0)
-    .map(([r, c]) => `${c} ${RSVP[r].label.toLowerCase()}`)
+    .map(([r, c]) => fillLabel(t[RSVP[r].count], { count: num(c) }))
     .join(" · ");
   return (
     <Popover
@@ -387,6 +596,7 @@ function Guests({ item }: { item: Extract<CompanyRecordActivity, { kind: "meetin
       align="start"
       width={288}
       padding="sm"
+      labels={{ close: t.close }}
       title={item.title}
       description={tally}
       trigger={
@@ -397,7 +607,7 @@ function Guests({ item }: { item: Extract<CompanyRecordActivity, { kind: "meetin
           <span aria-hidden className="flex">
             <AvatarGroup people={item.guests.map((g) => g.person)} size="xs" max={4} />
           </span>
-          {crmPlural(n, "person", "people")}
+          {t.people(n, num(n))}
         </button>
       }
     >
@@ -413,7 +623,7 @@ function Guests({ item }: { item: Extract<CompanyRecordActivity, { kind: "meetin
               </div>
               <span className="inline-flex shrink-0 items-center gap-1 text-caption leading-4 text-ink-muted">
                 <r.icon aria-hidden size={14} strokeWidth={2} className={r.className} />
-                {r.label}
+                {t[r.label]}
               </span>
             </li>
           );
@@ -424,98 +634,77 @@ function Guests({ item }: { item: Extract<CompanyRecordActivity, { kind: "meetin
 }
 
 function Sentence({ item, ctx }: { item: CompanyRecordActivity; ctx: TimelineContext }) {
+  const { t } = ctx;
   switch (item.kind) {
     case "meeting":
-      return (
-        <>
-          <Guests item={item} />
-          {item.status === "scheduled" ? `${item.guests.length === 1 ? "is" : "are"} invited to a meeting` : "met"}
-        </>
-      );
+      return crmFillNodes(item.status === "scheduled" ? t.invited(item.guests.length) : t.met, { guests: <Guests item={item} ctx={ctx} /> });
     case "task":
-      return (
-        <>
-          <Actor person={item.actor} />
-          {item.done ? "completed a task" : "has a task"}
+      return crmFillNodes(item.done ? t.completedTask : t.hasTask, {
+        actor: <Actor person={item.actor} />,
+        task: (
           <span className={`${token} ${item.done ? "text-ink-muted line-through decoration-ink-faint" : ""}`}>
             {item.done ? <SquareCheck aria-hidden strokeWidth={1.75} className="!text-positive" /> : <Square aria-hidden strokeWidth={1.75} />}
             <span className="truncate">{item.title}</span>
-            {item.done && <span className="sr-only">, done</span>}
+            {item.done && <span className="sr-only">{t.done}</span>}
           </span>
-        </>
-      );
+        ),
+      });
     case "file":
-      return (
-        <>
-          <Actor person={item.actor} />
-          added
+      return crmFillNodes(t.addedFile, {
+        actor: <Actor person={item.actor} />,
+        file: (
           <Token href={item.href} icon={<FileText aria-hidden strokeWidth={1.75} />}>
             {item.name}
           </Token>
-          to
+        ),
+        files: (
           <button type="button" onClick={() => ctx.onJump("files")} className={tokenLink}>
             <Folder aria-hidden strokeWidth={1.75} />
-            Files
+            {t.files}
           </button>
-        </>
-      );
+        ),
+      });
     case "list":
-      return (
-        <>
-          <Actor person={item.actor} />
-          added
-          <Token href={ctx.company.href}>{ctx.company.name}</Token>
-          to
+      return crmFillNodes(t.addedToList, {
+        actor: <Actor person={item.actor} />,
+        company: <Token href={ctx.company.href}>{ctx.company.name}</Token>,
+        list: (
           <Token href={item.href} icon={<List aria-hidden strokeWidth={1.75} />}>
             {item.list}
           </Token>
-        </>
-      );
+        ),
+      });
     case "comment":
-      return (
-        <>
-          <Actor person={item.actor} />
-          left a comment
-        </>
-      );
+      return crmFillNodes(t.leftComment, { actor: <Actor person={item.actor} /> });
     case "note":
-      return (
-        <>
-          <Actor person={item.actor} />
-          added a note
-        </>
-      );
+      return crmFillNodes(t.addedNote, { actor: <Actor person={item.actor} /> });
     case "email":
-      return (
-        <>
-          <Actor person={item.actor} />
-          sent an email
-        </>
-      );
+      return crmFillNodes(t.sentEmail, { actor: <Actor person={item.actor} /> });
     case "stage":
-      return (
-        <>
-          <Actor person={item.actor} />
-          moved
-          <span className="font-medium text-ink">{item.deal}</span>
-          from
-          <Stage stage={item.from} tones={ctx.stageTones} />
-          <ArrowRight aria-hidden size={14} className="text-ink-muted" />
-          <span className="sr-only">to</span>
-          <Stage stage={item.to} tones={ctx.stageTones} />
-        </>
-      );
+      return crmFillNodes(t.movedDeal, {
+        actor: <Actor person={item.actor} />,
+        deal: <span className="font-medium text-ink">{item.deal}</span>,
+        from: <Stage stage={item.from} tones={ctx.stageTones} />,
+        to: (
+          <>
+            <ArrowRight aria-hidden size={14} className="text-ink-muted rtl:-scale-x-100" />
+            <span className="sr-only">{t.to}</span>
+            <Stage stage={item.to} tones={ctx.stageTones} />
+          </>
+        ),
+      });
   }
 }
 
-function Attachment({ item }: { item: CompanyRecordActivity }) {
+function Attachment({ item, ctx }: { item: CompanyRecordActivity; ctx: TimelineContext }) {
+  const { t, num } = ctx;
   if (item.kind === "meeting")
     return (
       <div className={`${card} p-3`}>
         <div className="flex items-start gap-3 border-s-2 border-line ps-3">
           <div className="min-w-0 flex-1">
             <Badge tone={item.status === "scheduled" ? "accent" : "neutral"} size="lg" icon={<CalendarCheck strokeWidth={1.75} />}>
-              {item.status === "scheduled" ? "Scheduled" : "Completed"}
+              {item.status === "scheduled" ? t.scheduled : t.completed}
             </Badge>
             <p className="mt-2 truncate text-body-lg font-medium leading-[22px] text-ink">{item.title}</p>
             <p className="text-label leading-5 tabular-nums text-ink-muted">{item.time}</p>
@@ -533,7 +722,7 @@ function Attachment({ item }: { item: CompanyRecordActivity }) {
         <p className="truncate text-body font-medium leading-5 text-ink">{item.kind === "note" ? item.title : item.subject}</p>
         <p className="mt-1 line-clamp-2 text-label leading-5 text-ink-muted">{item.kind === "note" ? item.text : item.snippet}</p>
         {item.kind === "email" && item.messages ? (
-          <p className="mt-2 text-caption leading-4 tabular-nums text-ink-muted">{crmPlural(item.messages, "message")} in thread</p>
+          <p className="mt-2 text-caption leading-4 tabular-nums text-ink-muted">{t.messagesInThread(item.messages, num(item.messages))}</p>
         ) : null}
       </div>
     );
@@ -544,7 +733,7 @@ function Attachment({ item }: { item: CompanyRecordActivity }) {
 function Row({ item, rail, ctx }: { item: CompanyRecordActivity; rail: boolean; ctx: TimelineContext }) {
   return (
     <li className="relative flex gap-3 pb-5">
-      {rail && <span aria-hidden className="absolute bottom-1.5 left-[11.5px] top-[30px] w-px bg-line" />}
+      {rail && <span aria-hidden className="absolute bottom-1.5 start-[11.5px] top-[30px] w-px bg-line" />}
       <Tile kind={item.kind} />
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-3">
@@ -556,7 +745,7 @@ function Row({ item, rail, ctx }: { item: CompanyRecordActivity; rail: boolean; 
             {item.when}
           </time>
         </div>
-        <Attachment item={item} />
+        <Attachment item={item} ctx={ctx} />
       </div>
     </li>
   );
@@ -590,7 +779,7 @@ function ShowMore({ items, ctx }: { items: CompanyRecordActivity[]; ctx: Timelin
   const [open, setOpen] = useState(false);
   const reduce = useReduceMotion();
   const id = useId();
-  const label = `${items.length} upcoming ${items.length === 1 ? "activity" : "activities"}`;
+  const { t, num } = ctx;
   const swap = reduce ? { duration: 0 } : { duration: 0.3, ease: [0.2, 0, 0, 1] as const };
   return (
     <div>
@@ -627,10 +816,10 @@ function ShowMore({ items, ctx }: { items: CompanyRecordActivity[]; ctx: Timelin
           {/* Both labels share one cell, so the width never jumps. */}
           <span className="grid [&>*]:[grid-area:1/1]">
             <span aria-hidden={open} className={`transition-opacity duration-150 ${open ? "opacity-0" : ""}`}>
-              Show {label}
+              {t.showUpcoming(items.length, num(items.length))}
             </span>
             <span aria-hidden={!open} className={`transition-opacity duration-150 ${open ? "" : "opacity-0"}`}>
-              Hide {label}
+              {t.hideUpcoming(items.length, num(items.length))}
             </span>
           </span>
         </button>
@@ -665,7 +854,7 @@ function GroupFold({ group, ctx }: { group: CompanyRecordGroup; ctx: TimelineCon
         <span aria-hidden className={`text-caption tabular-nums text-ink-muted transition-opacity duration-150 ${open ? "opacity-0" : "opacity-100"}`}>
           {group.items.length}
         </span>
-        <span className="sr-only">{`, ${crmPlural(group.items.length, "item")}`}</span>
+        <span className="sr-only">{`, ${ctx.t.items(group.items.length, ctx.num(group.items.length))}`}</span>
         <span aria-hidden className={`h-px flex-1 ${group.upcoming ? "bg-signal-wash" : "bg-line-soft"}`} />
         <ChevronDown aria-hidden size={16} className={`shrink-0 text-ink-muted transition-transform duration-200 group-hover:text-ink motion-reduce:transition-none ${open ? "" : "-rotate-90"}`} />
       </button>
@@ -740,9 +929,10 @@ interface DetailsProps {
   lists?: CompanyRecordList[];
   stageTones?: Record<string, BadgeTone>;
   level: SubHeading;
+  t: CompanyRecordLabels;
 }
 
-function Details({ company, facts = [], connection, deal, lists = [], stageTones, level }: DetailsProps) {
+function Details({ company, facts = [], connection, deal, lists = [], stageTones, level, t }: DetailsProps) {
   return (
     <div className="pb-4">
       {(facts.length > 0 || connection) && (
@@ -753,11 +943,11 @@ function Details({ company, facts = [], connection, deal, lists = [], stageTones
             </FactRow>
           ))}
           {connection && (
-            <FactRow icon={<Zap strokeWidth={1.75} />} label="Connection">
+            <FactRow icon={<Zap strokeWidth={1.75} />} label={t.connection}>
               <span className="flex min-w-0 flex-col items-start gap-1">
-                <Strength value={connection.strength} />
+                <Strength value={connection.strength} t={t} />
                 <span className="text-caption leading-4 text-ink-muted">
-                  {connection.basis ? `${connection.with} · ${connection.basis}` : `With ${connection.with}`}
+                  {connection.basis ? `${connection.with} · ${connection.basis}` : fillLabel(t.connectionWith, { name: connection.with })}
                 </span>
               </span>
             </FactRow>
@@ -766,13 +956,13 @@ function Details({ company, facts = [], connection, deal, lists = [], stageTones
       )}
 
       {company.about && (
-        <Section title="About" as={level}>
+        <Section title={t.about} as={level}>
           <p className="text-label leading-5 text-ink">{company.about}</p>
         </Section>
       )}
 
       {deal && (
-        <Section title="Deal" as={level} aside={deal.note && <span className="text-caption leading-4 tabular-nums text-ink-muted">{deal.note}</span>}>
+        <Section title={t.deal} as={level} aside={deal.note && <span className="text-caption leading-4 tabular-nums text-ink-muted">{deal.note}</span>}>
           {(() => {
             const inner = (
               <>
@@ -799,7 +989,7 @@ function Details({ company, facts = [], connection, deal, lists = [], stageTones
       )}
 
       {lists.length > 0 && (
-        <Section title="Lists" as={level}>
+        <Section title={t.lists} as={level}>
           <ul className="flex flex-col">
             {lists.map((l) => {
               const inner = (
@@ -833,7 +1023,7 @@ function Details({ company, facts = [], connection, deal, lists = [], stageTones
 /* Team                                                                                           */
 /* ---------------------------------------------------------------------------------------------- */
 
-function Team({ team }: { team: CompanyRecordTeamMember[] }) {
+function Team({ team, t }: { team: CompanyRecordTeamMember[]; t: CompanyRecordLabels }) {
   return (
     <ul className="divide-y divide-line-faint">
       {team.map((p, i) => (
@@ -850,7 +1040,7 @@ function Team({ team }: { team: CompanyRecordTeamMember[] }) {
           )}
           {/* A fixed column, so the emails end on one line and the meters start on one. */}
           <span className="flex w-28 shrink-0">
-            <Strength value={p.strength} />
+            <Strength value={p.strength} t={t} />
           </span>
         </li>
       ))}
@@ -863,11 +1053,11 @@ function Team({ team }: { team: CompanyRecordTeamMember[] }) {
 /* ---------------------------------------------------------------------------------------------- */
 
 /** Star the record: the outline and the filled star cross-fade with a little blur. */
-function StarToggle({ on, onChange, name }: { on: boolean; onChange: (on: boolean) => void; name: string }) {
+function StarToggle({ on, onChange, label }: { on: boolean; onChange: (on: boolean) => void; label: string }) {
   const reduce = useReduceMotion();
   const swap = reduce ? { duration: 0 } : { duration: 0.3, ease: [0.2, 0, 0, 1] as const };
   return (
-    <IconButton aria-label={`Star ${name}`} aria-pressed={on} variant="ghost" shape="square" size="sm" onClick={() => onChange(!on)} className={on ? "text-ink" : ""}>
+    <IconButton aria-label={label} aria-pressed={on} variant="ghost" shape="square" size="sm" onClick={() => onChange(!on)} className={on ? "text-ink" : ""}>
       <span className="relative grid size-[18px] place-items-center">
         <AnimatePresence initial={false} mode="popLayout">
           <motion.span
@@ -914,10 +1104,14 @@ export function CompanyRecord({
   title,
   action,
   headingLevel = 2,
+  locale = "en-US",
+  labels,
   className = "",
   ref,
   ...rest
 }: CompanyRecordProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
+  const num = (n: number) => n.toLocaleString(locale);
   const id = useId();
   const rootRef = useRef<HTMLElement>(null);
   const rootRefs = useMergedRefs(rootRef, ref);
@@ -936,7 +1130,7 @@ export function CompanyRecord({
     if (!narrow) setDetails(false);
   }, [narrow]);
 
-  const ctx: TimelineContext = { company, stageTones, onJump: setTab };
+  const ctx: TimelineContext = { company, stageTones, onJump: setTab, t, num };
   const narrowed = shown.length < ALL_FILTERS.length;
   const visible = crmFilterGroups(activity, kindsOf(shown));
   const hasTeam = team !== undefined;
@@ -957,29 +1151,30 @@ export function CompanyRecord({
       (f): DropdownMenuEntry => ({
         type: "checkbox",
         id: f.id,
-        label: f.label,
-        description: crmPlural(crmCountKinds(activity, f.kinds), "item"),
+        label: t[f.label] as string,
+        description: ((count) => t.items(count, num(count)))(crmCountKinds(activity, f.kinds)),
         icon: <f.icon strokeWidth={1.75} />,
         checked: shown.includes(f.id),
         onCheckedChange: (on) => setShown(on ? ALL_FILTERS.filter((x) => x === f.id || shown.includes(x)) : shown.filter((x) => x !== f.id)),
       }),
     ),
     { type: "separator" },
-    { id: "all", label: "Show everything", disabled: !narrowed, onSelect: () => setShown(ALL_FILTERS) },
+    { id: "all", label: t.showEverything, disabled: !narrowed, onSelect: () => setShown(ALL_FILTERS) },
   ];
 
-  const tabs: TabItem[] = TABS.filter((t) => t.id !== "team" || hasTeam).map((t) => {
-    const count = t.filter ? crmCountKinds(activity, kindsOf([t.filter])) : t.id === "team" ? (team?.length ?? 0) : undefined;
+  const tabs: TabItem[] = TABS.filter((tb) => tb.id !== "team" || hasTeam).map((tb) => {
+    const label = t[tb.id];
+    const count = tb.filter ? crmCountKinds(activity, kindsOf([tb.filter])) : tb.id === "team" ? (team?.length ?? 0) : undefined;
     let content: ReactNode;
-    if (t.id === "activity") {
+    if (tb.id === "activity") {
       content = (
         <div>
           {panelHead(
-            "Activity",
+            t.activity,
             <DropdownMenu
               align="end"
               width={260}
-              aria-label="Show these kinds of activity"
+              aria-label={t.filterMenu}
               items={filterMenu}
               trigger={
                 <Button
@@ -987,9 +1182,9 @@ export function CompanyRecord({
                   size="sm"
                   shape="rounded"
                   leadingIcon={<SlidersHorizontal aria-hidden strokeWidth={1.75} />}
-                  aria-label={narrowed ? `Filters, ${shown.length} of ${ALL_FILTERS.length} kinds shown` : "Filters"}
+                  aria-label={narrowed ? fillLabel(t.filtersNarrowed, { shown: num(shown.length), total: num(ALL_FILTERS.length) }) : t.filters}
                 >
-                  Filters
+                  {t.filters}
                   {narrowed && (
                     <span aria-hidden className="-me-1 grid h-[18px] min-w-[18px] place-items-center rounded-mini bg-signal-wash px-1 text-caption font-semibold leading-4 tabular-nums text-signal-ink">
                       {shown.length}
@@ -1006,43 +1201,43 @@ export function CompanyRecord({
               variant="no-results"
               size="sm"
               headingAs={below(headingLevel, 2) === "h5" ? "h4" : (below(headingLevel, 2) as "h3" | "h4")}
-              title={activity.length ? "Nothing matches these filters" : "No activity yet"}
-              description={activity.length ? "Turn a kind back on, or show everything on the record." : "Meetings, emails, notes and tasks show here as they happen."}
-              primaryAction={activity.length ? { label: "Show everything", onClick: () => setShown(ALL_FILTERS) } : undefined}
+              title={activity.length ? t.noMatches : t.noActivity}
+              description={activity.length ? t.noMatchesHint : t.noActivityHint}
+              primaryAction={activity.length ? { label: t.showEverything, onClick: () => setShown(ALL_FILTERS) } : undefined}
             />
           )}
         </div>
       );
-    } else if (t.id === "team") {
+    } else if (tb.id === "team") {
       content = (
         <div>
-          {panelHead("Team", <p className="text-label leading-5 tabular-nums text-ink-muted">{crmPlural(team?.length ?? 0, "person", "people")}</p>)}
-          <Team team={team ?? []} />
+          {panelHead(t.team, <p className="text-label leading-5 tabular-nums text-ink-muted">{t.people(team?.length ?? 0, num(team?.length ?? 0))}</p>)}
+          <Team team={team ?? []} t={t} />
         </div>
       );
     } else {
-      const kinds = kindsOf([t.filter!]);
+      const kinds = kindsOf([tb.filter!]);
       const groups = crmFilterGroups(activity, kinds);
       content = (
         <div>
-          {panelHead(t.label, <p className="text-label leading-5 tabular-nums text-ink-muted">{crmPlural(count ?? 0, "item")}</p>)}
+          {panelHead(label, <p className="text-label leading-5 tabular-nums text-ink-muted">{t.items(count ?? 0, num(count ?? 0))}</p>)}
           {groups.length ? (
             <Timeline groups={groups} ctx={ctx} />
           ) : (
             <EmptyState
               size="sm"
               headingAs={below(headingLevel, 2) === "h5" ? "h4" : (below(headingLevel, 2) as "h3" | "h4")}
-              title={`No ${t.label.toLowerCase()} yet`}
-              description={`${t.label} logged against ${company.name} show here.`}
+              title={t.emptyTab(label, tb.id)}
+              description={t.emptyTabHint(label, company.name, tb.id)}
             />
           )}
         </div>
       );
     }
-    return { value: t.id, label: t.label, icon: tightTabs ? undefined : <t.icon aria-hidden size={16} strokeWidth={1.75} />, count, content };
+    return { value: tb.id, label, icon: tightTabs ? undefined : <tb.icon aria-hidden size={16} strokeWidth={1.75} />, count, content };
   });
 
-  const detailsBody = <Details company={company} facts={facts} connection={connection} deal={deal} lists={lists} stageTones={stageTones} level={narrow ? "h3" : below(headingLevel, 2)} />;
+  const detailsBody = <Details company={company} facts={facts} connection={connection} deal={deal} lists={lists} stageTones={stageTones} level={narrow ? "h3" : below(headingLevel, 2)} t={t} />;
 
   return (
     <section
@@ -1060,7 +1255,7 @@ export function CompanyRecord({
                 const up = breadcrumbs[breadcrumbs.length - 1]!;
                 const inner = (
                   <>
-                    <ChevronLeft aria-hidden size={16} strokeWidth={1.75} />
+                    <ChevronLeft aria-hidden size={16} strokeWidth={1.75} className="rtl:-scale-x-100" />
                     <span aria-hidden={up.href ? true : undefined} className="truncate">
                       {up.label}
                     </span>
@@ -1070,21 +1265,21 @@ export function CompanyRecord({
                 return up.href ? (
                   <a href={up.href} className={`${cls} transition-colors hover:bg-inset hover:text-ink @md:hidden ${focusRing}`}>
                     {inner}
-                    <span className="sr-only">{`Back to ${up.label}`}</span>
+                    <span className="sr-only">{fillLabel(t.backTo, { page: up.label })}</span>
                   </a>
                 ) : (
                   <span className={`${cls} @md:hidden`}>{inner}</span>
                 );
               })()}
-              <Breadcrumbs size="sm" items={[...breadcrumbs, { label: nameText }]} className="hidden @md:block" />
+              <Breadcrumbs size="sm" items={[...breadcrumbs, { label: nameText }]} labels={{ more: t.moreCrumbs }} className="hidden @md:block" />
             </>
           )}
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <StarToggle on={star} onChange={setStar} name={nameText} />
+          <StarToggle on={star} onChange={setStar} label={fillLabel(t.star, { name: nameText })} />
           {action}
           {narrow && (
-            <IconButton aria-label="Record details" aria-haspopup="dialog" aria-expanded={details} variant="ghost" shape="square" size="sm" onClick={() => setDetails(true)}>
+            <IconButton aria-label={t.recordDetails} aria-haspopup="dialog" aria-expanded={details} variant="ghost" shape="square" size="sm" onClick={() => setDetails(true)}>
               <PanelRight strokeWidth={1.75} />
             </IconButton>
           )}
@@ -1108,13 +1303,13 @@ export function CompanyRecord({
                 {connection && (
                   <span className={chip}>
                     <Zap aria-hidden strokeWidth={1.75} className="text-positive" />
-                    {`${STRENGTH[connection.strength].label} with ${connection.with}`}
+                    {fillLabel(t.strengthWith, { strength: t[STRENGTH[connection.strength].label], name: connection.with })}
                   </span>
                 )}
                 {lastEmail && (
                   <button type="button" onClick={() => setTab("emails")} className={`${chip} transition-colors hover:bg-tint hover:text-ink ${focusRing}`}>
                     <Mail aria-hidden strokeWidth={1.75} />
-                    <span className="sr-only">{`Last email from ${lastEmail.from}, ${lastEmail.when}`}</span>
+                    <span className="sr-only">{fillLabel(t.lastEmail, { name: lastEmail.from, when: lastEmail.when })}</span>
                     <span aria-hidden className="text-ink">
                       {lastEmail.from}
                     </span>
@@ -1127,7 +1322,7 @@ export function CompanyRecord({
 
           <div className="px-2 pb-10 @md:px-4">
             <Tabs
-              label={`${nameText} record`}
+              label={fillLabel(t.record, { name: nameText })}
               size="sm"
               value={tab}
               onValueChange={(v) => setTab(v as CompanyRecordTab)}
@@ -1143,7 +1338,7 @@ export function CompanyRecord({
                 const Sub = sub;
                 return (
                   <Sub id={`${id}-details`} className="text-body-lg font-semibold leading-5 tracking-[-0.01em] text-ink">
-                    Record details
+                    {t.recordDetails}
                   </Sub>
                 );
               })()}
@@ -1154,7 +1349,7 @@ export function CompanyRecord({
       </div>
 
       {narrow && (
-        <Drawer title="Record details" description={company.name} side="right" size="sm" open={details} onOpenChange={setDetails}>
+        <Drawer title={t.recordDetails} description={company.name} labels={{ close: t.close }} side="right" size="sm" open={details} onOpenChange={setDetails}>
           <div className="-mx-5 sm:-mx-6">{detailsBody}</div>
         </Drawer>
       )}
