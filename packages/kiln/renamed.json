@@ -15,5 +15,7 @@
   {"from":"blocks/sales-today","name":"SalesToday","to":"blocks/revenue-card","how":"Use <RevenueCard>: it compares a period with the one before; pass hours as the points for a day against the day before."},
   {"from":"blocks/customer-summary","name":"CustomerSummary","to":"blocks/top-customers","how":"Renamed <TopCustomers>; its props are the same."},
   {"from":"blocks/cta-section","name":"CtaSection","to":"marketing/cta-banner","how":"Use <CtaBanner align=\"center\"> for a closing call to action, and <AnnouncementBar> for a dismissible banner."},
-  {"from":"blocks/parts","name":"Panel, Delta, Sparkline","to":"data-display/card","how":"Use <Card> for a titled panel, <StatCard> for a figure with its change, and the Sparkline chart."}
+  {"from":"blocks/parts","name":"Panel, Delta, Sparkline","to":"data-display/card","how":"Use <Card> for a titled panel, <StatCard> for a figure with its change, and the Sparkline chart."},
+  {"from":"text-entry/time-input","name":"TimeInput","to":"date-time/time-picker","how":"Use <TimePicker typeable>: the same hour and minute boxes, with the picker's list as the suggestions."},
+  {"from":"choice/morph-select","name":"MorphSelect","to":"choice/select","how":"Use <Select opening=\"morph\">: the same props, plus Select's hint, error, sizes and labels. Its options' meta and keywords carry over."}
 ]

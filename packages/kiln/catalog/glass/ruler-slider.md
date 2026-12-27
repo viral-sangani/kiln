@@ -45,7 +45,7 @@ and it coasts onto a tick, pull it past an end and it rubber-bands back, or tap 
 readout's digits roll as the tape passes. Arrows step one tick, Shift with an arrow and Page keys one labelled tick,
 Home and End go to the ends, and sideways trackpad scrolling moves the tape. For weights, heights, doses and tips.
 
-`RulerSlider(props: RulerSliderProps)`. Defaults: `min = 0`, `max = 100`, `step = 1`, `majorEvery = 10`, `spacing = 10`, `disabled = false`, `className = ""`.
+`RulerSlider(props: RulerSliderProps)`. Defaults: `min = 0`, `max = 100`, `step = 1`, `majorEvery = 10`, `spacing = 10`, `locale = "en-US"`, `disabled = false`, `className = ""`.
 
 ```ts
 export interface RulerSliderProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
@@ -75,10 +75,14 @@ export interface RulerSliderProps extends Omit<ComponentProps<"div">, "defaultVa
   format?: (value: number) => string;
   /** Turns a labelled tick's value into its label (default: the number, with only the decimals the labels need). */
   formatTick?: (value: number) => string;
+  /** BCP 47 locale for the readout and the tick labels, e.g. "de-DE" for 2,5. Default "en-US". Ignored with `format`. */
+  locale?: string;
   /** The unit after the readout, also spoken with the value, e.g. "kg" or "cm". */
   unit?: string;
-  /** Posts the value with a form through a hidden input. */
+  /** Posts the value under this name. A disabled ruler posts nothing. */
   name?: string;
+  /** The id of the form to post with, when the ruler sits outside it. */
+  form?: string;
   /** Greys the ruler out and ignores input. */
   disabled?: boolean;
   /** Names the ruler when there is no visible label, e.g. "Height". */

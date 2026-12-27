@@ -73,7 +73,12 @@ export interface ColorPickerProps extends NativeDiv {
   onOpenChange?: (open: boolean) => void;
   /** The fields shown first: hex, RGB channels or HSL channels. Hex by default. */
   defaultFormat?: FieldFormat;
+  /** Turns the picker off; a disabled picker posts nothing. */
   disabled?: boolean;
+  /** Posts the colour under this name, as hex: "#2F6BFF", or "#2F6BFF80" when it is not opaque. */
+  name?: string;
+  /** The id of the form to post with, when the picker sits outside it. */
+  form?: string;
   /** Classes for the wrapper. */
   className?: string;
 }

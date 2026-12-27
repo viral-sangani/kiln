@@ -25,7 +25,7 @@ export default function RatingDemo() {
         <p id={questionId} className="text-body font-medium text-ink">
           How was your stay?
         </p>
-        <Rating aria-labelledby={questionId} size="lg" step={1} labels={STAY_WORDS} value={stars} onValueChange={setStars} />
+        <Rating aria-labelledby={questionId} size="lg" step={1} levels={STAY_WORDS} value={stars} onValueChange={setStars} />
         <p aria-live="polite" className="text-label text-ink-muted">
           {stars > 0 ? `Thanks! You gave Harbor Loft ${stars} out of 5.` : "Pick a star. Pick it again to clear it."}
         </p>

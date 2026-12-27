@@ -26,7 +26,7 @@ const GROUPS: [Group, string[]][] = [
       "confirm-button", "expanding-button-group", "floating-button-group", "theme-toggle", "billing-toggle", "input",
       "textarea", "password-input", "search-input", "otp-input", "phone-input", "currency-input", "number-input", "chip-input", "mention-input", "rich-text-editor", "inline-edit", "scrub-input",
       "shortcut-recorder", "kbd", "signature-pad", "file-dropzone", "checkbox", "switch",
-      "radio-group", "select", "combobox", "multi-select", "morph-select", "segmented-control", "toggle-group",
+      "radio-group", "select", "combobox", "multi-select", "segmented-control", "toggle-group",
       "filter-chips", "slider", "step-slider", "ruler-slider", "rating", "color-picker", "calendar", "date-picker",
       "date-range-picker", "time-picker",
     ],

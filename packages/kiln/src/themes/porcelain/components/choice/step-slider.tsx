@@ -6,10 +6,12 @@
  */
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
 import { CircleHelp } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 import { springs } from "../../../../core/motion.js";
 
 export interface StepSliderLevel {
@@ -18,11 +20,14 @@ export interface StepSliderLevel {
   label: string;
 }
 
-export interface StepSliderProps {
+export interface StepSliderProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
   /** The levels from low to high. The kit draws 3 or 5; 2 to 7 fit. A plain string is both value and label. */
   levels: (string | StepSliderLevel)[];
+  /** Controlled level. */
   value?: string;
+  /** Starting level when uncontrolled; a form reset goes back to it. Defaults to the first. */
   defaultValue?: string;
+  /** Called with the new level's value and its position from 0. */
   onValueChange?: (value: string, index: number) => void;
   /** The setting's name, top left. */
   label?: ReactNode;
@@ -35,12 +40,14 @@ export interface StepSliderProps {
   recommended?: string;
   /** The tag next to the level name on the recommended stop. */
   recommendedLabel?: string;
+  /** Greys the slider out and ignores input; a disabled slider posts nothing. */
   disabled?: boolean;
-  /** Posts the value with a form through a hidden input. */
+  /** Posts the level's value under this name. */
   name?: string;
+  /** The id of the form to post with, when the slider sits outside it. */
+  form?: string;
+  /** Class for the root. */
   className?: string;
-  /** Names the slider when there is no label. */
-  "aria-label"?: string;
 }
 
 const spring = springs.snap;
@@ -62,8 +69,11 @@ export function StepSlider({
   recommendedLabel = "Recommended",
   disabled = false,
   name,
+  form,
   className = "",
   "aria-label": ariaLabel,
+  ref,
+  ...rest
 }: StepSliderProps) {
   const id = useId();
   const reduce = useReduceMotion();
@@ -71,6 +81,9 @@ export function StepSlider({
   const n = items.length;
   const last = Math.max(1, n - 1);
   const [own, setOwn] = useState(defaultValue ?? items[0]?.value);
+  const root = useRef<HTMLDivElement>(null);
+  const setRoot = useMergedRefs(root, ref);
+  useFormReset(root, () => setOwn(defaultValue ?? items[0]?.value));
   const index = Math.max(0, items.findIndex((l) => l.value === (value ?? own)));
   const level = items[index];
   const rec = recommended === undefined ? -1 : items.findIndex((l) => l.value === recommended);
@@ -175,7 +188,7 @@ export function StepSlider({
   const hasEnds = startLabel !== undefined || endLabel !== undefined;
 
   return (
-    <div className={`flex w-full min-w-0 flex-col gap-2.5 ${className}`}>
+    <div {...rest} ref={setRoot} className={`flex w-full min-w-0 flex-col gap-2.5 ${className}`}>
       <div className="relative flex h-6 min-w-0 items-center gap-3">
         <div className="flex min-w-0 shrink items-center gap-0.5">
           {label && (
@@ -307,7 +320,7 @@ export function StepSlider({
           </div>
         )}
       </div>
-      {name && <input type="hidden" name={name} value={level?.value ?? ""} />}
+      <FormValue name={name} value={level?.value ?? null} form={form} disabled={disabled} />
     </div>
   );
 }

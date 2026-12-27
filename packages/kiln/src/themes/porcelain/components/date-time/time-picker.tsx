@@ -8,18 +8,50 @@
  * with Home, End, Page Up and Page Down and typing to jump; a second view with hour, minute and AM/PM columns and
  * Cancel and Set; times written by Intl in the locale's 12- or 24-hour clock; the panel is placed by Floating UI and
  * mounts where useLayerHost says, so it works inside a dialog; shared motion tokens and reduced-motion hook.
+ * Also from UI Stacks (https://github.com/nazmijavier/uistacks), components/text-entry/time-input.tsx @ 71248f2 (the
+ * typed hour and minute boxes of `typeable`, with their AM/PM switch). Copyright (c) 2026 UI Stacks (Meya Lab).
+ * Kiln's Time input folded in here: its boxes are the field and the list is this picker's. Every word is in `labels`.
  */
 "use client";
 
-import { useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type RefObject } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useId, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type ComponentProps, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { FloatingFocusManager, FloatingPortal } from "@floating-ui/react";
 import { Check, Clock3 } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { springs } from "../../../../core/motion.js";
 import { usePickerLayer } from "../../../../core/date-time.js";
+import { useControllableState } from "../../../../core/state.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { dayPeriodNames, formatTimeOfDay, localeHourCycle, minutesOfDay, timeOfDay, timeSlots } from "../../../../core/dates.js";
 import { Button } from "../actions/button.js";
 import { DatePickerField, datePickerPanelMotion, type DatePickerSize } from "./date-picker.js";
+
+/** Every word Time picker writes or reads out. `{label}`, `{from}`, `{to}` and `{period}` are filled in. */
+export const timePickerLabels = {
+  placeholder: "Pick a time",
+  clear: "Clear time",
+  none: "none",
+  name: "Time",
+  panel: "{label}, choose a time",
+  noTimes: "No times available",
+  hours: "{label}, hours",
+  minutes: "{label}, minutes",
+  period: "{label}, {am} or {pm}",
+  cancel: "Cancel",
+  set: "Set",
+  showTimes: "Show times",
+  hourBox: "Hours",
+  minuteBox: "Minutes",
+  empty: "Empty",
+  dayHalf: "AM or PM",
+  between: "Pick a time from {from} to {to}.",
+  after: "Pick a time from {from}.",
+  before: "Pick a time until {to}.",
+};
+
+export type TimePickerLabels = typeof timePickerLabels;
 
 /** "list": one scrolling list of times. "columns": hour, minute and AM/PM columns. */
 export type TimePickerView = "list" | "columns";
@@ -32,8 +64,9 @@ export interface TimePickerProps extends Omit<ComponentProps<"div">, "children" 
   hint?: ReactNode;
   /** Error message under the field. Setting it turns the edge red and is announced. */
   error?: ReactNode;
-  /** 32 or 36 px tall. */
+  /** 32, 36, 40 or 48 px tall, matching Input. */
   size?: DatePickerSize;
+  /** Turns the field off; a disabled field posts nothing. */
   disabled?: boolean;
   /** The trigger's id, which the label points at. */
   id?: string;
@@ -41,6 +74,7 @@ export interface TimePickerProps extends Omit<ComponentProps<"div">, "children" 
   "aria-label"?: string;
   /** The picked time as 24-hour "HH:MM", e.g. "14:30", or null for none. */
   value?: string | null;
+  /** Starting time when uncontrolled; a form reset goes back to it. */
   defaultValue?: string | null;
   /** Called with the picked time as "HH:MM", or null when it is cleared. */
   onValueChange?: (value: string | null) => void;
@@ -60,14 +94,25 @@ export interface TimePickerProps extends Omit<ComponentProps<"div">, "children" 
   max?: string;
   /** Times that can't be picked, e.g. booked slots: `(time) => booked.includes(time)`. Gets "HH:MM". */
   isTimeDisabled?: (time: string) => boolean;
-  /** Shown while no time is picked. Default "Pick a time". */
+  /** Shown while no time is picked. Default `labels.placeholder`. */
   placeholder?: string;
+  /**
+   * Type the time into hour and minute boxes (digits, ↑ ↓, Home, End, A and P, or a pasted "4:30 pm"); the button at
+   * the end opens the list or columns. For times people know by heart: a start time, an alarm, a departure.
+   */
+  typeable?: boolean;
+  /** Words to replace, e.g. `{ placeholder: "Uhrzeit wählen", set: "OK" }`. AM and PM come from `locale`. */
+  labels?: Partial<TimePickerLabels>;
   /** BCP 47 locale for the times and the AM/PM names, e.g. "en-GB". Default "en-US". */
   locale?: string;
   /** Show a clear button while a time is picked. Default true. */
   clearable?: boolean;
-  /** Adds a hidden input so the time posts with a form, as "14:30". */
+  /** Posts the time under this name, as "14:30", the way `<input type="time">` does. */
   name?: string;
+  /** The id of the form to post with, when the field sits outside it. */
+  form?: string;
+  /** Stops the form from being sent until a time is picked. */
+  required?: boolean;
 }
 
 /** Scrolls `list` so its option `[data-key="<key>"]` shows: centred the first time, then only as far as needed. */
@@ -100,10 +145,11 @@ interface TimeListProps {
   every: number;
   onPick: (t: number) => void;
   motionProps: ReturnType<typeof datePickerPanelMotion>;
+  emptyText: string;
 }
 
 /** The list view: a listbox that holds focus and moves a highlight, which screen readers follow. */
-function TimeList({ id, label, slots, allowed, selected, name, every, onPick, motionProps }: TimeListProps) {
+function TimeList({ id, label, slots, allowed, selected, name, every, onPick, motionProps, emptyText }: TimeListProps) {
   const uid = useId();
   const list = useRef<HTMLDivElement>(null);
   const enabled = slots.filter(allowed);
@@ -180,7 +226,7 @@ function TimeList({ id, label, slots, allowed, selected, name, every, onPick, mo
     >
       {slots.length === 0 && (
         <div role="option" aria-selected={false} aria-disabled className="px-2.5 py-2 text-label text-ink-muted">
-          No times available
+          {emptyText}
         </div>
       )}
       {slots.map((t) => {
@@ -298,12 +344,13 @@ interface TimeColumnsProps {
   locale: string;
   onSet: (t: number) => void;
   onCancel: () => void;
+  words: TimePickerLabels;
 }
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 /** The columns view: hours, minutes and, on a 12-hour clock, AM and PM, then Cancel and Set. */
-function TimeColumns({ label, selected, allowed, every, cycle, locale, onSet, onCancel }: TimeColumnsProps) {
+function TimeColumns({ label, selected, allowed, every, cycle, locale, onSet, onCancel, words }: TimeColumnsProps) {
   const body = useRef<HTMLDivElement>(null);
   const minutes = every < 60 ? range(Math.ceil(60 / every)).map((i) => i * every).filter((m) => m < 60) : [0];
   const hourOk = (h: number) => minutes.some((m) => allowed(h * 60 + m));
@@ -350,22 +397,292 @@ function TimeColumns({ label, selected, allowed, every, cycle, locale, onSet, on
   return (
     <div className="flex min-h-0 flex-col">
       <div ref={body} className="flex min-h-0 max-h-60 justify-center gap-1 p-2">
-        <TimeColumn label={`${label}, hours`} items={hourItems} selected={hour} onSelect={chooseHour} onSubmit={submit} />
-        <TimeColumn label={`${label}, minutes`} items={minuteItems} selected={minute} onSelect={chooseMinute} onSubmit={submit} />
-        {cycle === 12 && <TimeColumn label={`${label}, ${periods[0]} or ${periods[1]}`} items={halfItems} selected={draft == null ? null : half} onSelect={chooseHalf} onSubmit={submit} />}
+        <TimeColumn label={fillLabel(words.hours, { label })} items={hourItems} selected={hour} onSelect={chooseHour} onSubmit={submit} />
+        <TimeColumn label={fillLabel(words.minutes, { label })} items={minuteItems} selected={minute} onSelect={chooseMinute} onSubmit={submit} />
+        {cycle === 12 && (
+          <TimeColumn label={fillLabel(words.period, { label, am: periods[0], pm: periods[1] })} items={halfItems} selected={draft == null ? null : half} onSelect={chooseHalf} onSubmit={submit} />
+        )}
       </div>
       <div className="flex shrink-0 justify-end gap-2 border-t border-line px-2 py-2">
         <Button size="sm" variant="ghost" onClick={onCancel}>
-          Cancel
+          {words.cancel}
         </Button>
         <Button size="sm" variant="primary" disabled={!ready} onClick={submit}>
-          Set
+          {words.set}
         </Button>
       </div>
     </div>
   );
 }
 
+/** The time as boxes. On a 12-hour clock `h` is 1–12 and `pm` says which half; on a 24-hour clock `h` is 0–23. */
+type Parts = { h: number | null; m: number | null; pm: boolean };
+type Seg = "h" | "m";
+
+function partsOf(t: number | null, cycle: TimePickerHourCycle): Parts {
+  if (t == null) return { h: null, m: null, pm: false };
+  const [H, M] = [Math.floor(t / 60), t % 60];
+  return { h: cycle === 12 ? H % 12 || 12 : H, m: M, pm: H >= 12 };
+}
+function minutesOfParts(p: Parts, cycle: TimePickerHourCycle): number | null {
+  if (p.h === null || p.m === null) return null;
+  return (cycle === 12 ? (p.h % 12) + (p.pm ? 12 : 0) : p.h) * 60 + p.m;
+}
+
+const SEG_SIZES: Record<DatePickerSize, { seg: string; period: string }> = {
+  sm: { seg: "h-6 w-6 rounded-key", period: "h-5 px-1.5" },
+  md: { seg: "h-7 w-[26px] rounded-chip", period: "h-6 px-2" },
+  lg: { seg: "h-8 w-7 rounded-chip", period: "h-6 px-2" },
+  xl: { seg: "h-9 w-8 rounded-chip", period: "h-7 px-2.5" },
+};
+
+interface TimeSegmentsProps {
+  hourId: string;
+  minutes: number | null;
+  onChange: (t: number | null) => void;
+  cycle: TimePickerHourCycle;
+  step: number;
+  locale: string;
+  size: DatePickerSize;
+  disabled: boolean;
+  invalid: boolean;
+  describedBy?: string;
+  onOpen: () => void;
+  words: TimePickerLabels;
+}
+
+/** The typed field of `typeable`: hour and minute boxes that take digits, arrows and a pasted time, and an AM/PM switch. */
+function TimeSegments({ hourId, minutes, onChange, cycle, step, locale, size, disabled, invalid, describedBy, onOpen, words }: TimeSegmentsProps) {
+  const reduce = useReduceMotion();
+  const uid = useId();
+  const sz = SEG_SIZES[size];
+  const periods = dayPeriodNames(locale);
+  // The boxes are the truth while someone types: "4 : --" is a real state though the value is still none.
+  const [parts, setParts] = useState(() => partsOf(minutes, cycle));
+  // A value (or clock) that changed from outside re-reads the boxes; what we sent ourselves doesn't, so clearing the
+  // minutes of 16:30 keeps the 4.
+  const [seen, setSeen] = useState({ minutes, cycle });
+  if (seen.cycle !== cycle || seen.minutes !== minutes) {
+    setSeen({ minutes, cycle });
+    setParts(partsOf(minutes ?? minutesOfParts(parts, seen.cycle), cycle));
+  }
+  const [typing, setTyping] = useState<{ seg: Seg; text: string; at: number } | null>(null);
+  const hourRef = useRef<HTMLInputElement>(null);
+  const minuteRef = useRef<HTMLInputElement>(null);
+  const periodRef = useRef<HTMLDivElement>(null);
+  const nudge = { h: useAnimationControls(), m: useAnimationControls() };
+  const hourMin = cycle === 12 ? 1 : 0;
+  const hourMax = cycle === 12 ? 12 : 23;
+  const pad = (n: number) => String(n).padStart(2, "0");
+
+  const commit = (next: Parts) => {
+    setParts(next);
+    const t = minutesOfParts(next, cycle);
+    if (t === minutes) return;
+    setSeen({ minutes: t, cycle });
+    onChange(t);
+  };
+  const focusSeg = (seg: Seg) => (seg === "h" ? hourRef : minuteRef).current?.focus();
+
+  // Digits typed in quick succession build one number ("1", then "1": 11).
+  const typeDigit = (seg: Seg, d: string, at: number) => {
+    const max = seg === "h" ? hourMax : 59;
+    const prev = typing && typing.seg === seg && at - typing.at < 1200 ? typing.text : "";
+    let text = prev + d;
+    // "13" on a 12-hour clock can't be an hour, so the 3 starts a new one.
+    if (text.length === 2 && Number(text) > max) text = d;
+    const n = Number(text);
+    if (seg === "m" || n >= hourMin) commit({ ...parts, [seg]: n });
+    // Done when no second digit could follow: a 4 in the hour, a 7 in the minutes, or two digits.
+    if (text.length === 2 || n * 10 > max) {
+      setTyping(null);
+      if (seg === "h") focusSeg("m");
+    } else setTyping({ seg, text, at });
+  };
+
+  const stepSeg = (seg: Seg, dir: 1 | -1) => {
+    setTyping(null);
+    if (seg === "h") {
+      const span = hourMax - hourMin + 1;
+      const h = parts.h === null ? (dir > 0 ? hourMin : hourMax) : ((parts.h - hourMin + dir + span) % span) + hourMin;
+      commit({ ...parts, h });
+    } else {
+      // Snaps to the step: 4:07 goes up to 4:10 with a step of 5.
+      const raw = parts.m === null ? (dir > 0 ? 0 : 60 - step) : dir > 0 ? (Math.floor(parts.m / step) + 1) * step : (Math.ceil(parts.m / step) - 1) * step;
+      commit({ ...parts, m: ((raw % 60) + 60) % 60 });
+    }
+    // The new number rolls in from the side it came from.
+    if (!reduce) void nudge[seg].start({ y: [dir * 6, 0], opacity: [0.35, 1], transition: { duration: 0.18, ease: [0.22, 1, 0.36, 1] } });
+  };
+
+  const setPeriod = (pm: boolean) => {
+    if (pm !== parts.pm) commit({ ...parts, pm });
+  };
+
+  const onSegKey = (seg: Seg, e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.altKey && e.key === "ArrowDown") {
+      e.preventDefault();
+      onOpen();
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // Left and right move between the boxes in the writing direction.
+    const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+    const k = rtl && e.key === "ArrowLeft" ? "ArrowRight" : rtl && e.key === "ArrowRight" ? "ArrowLeft" : e.key;
+    if (/^\d$/.test(k)) {
+      e.preventDefault();
+      typeDigit(seg, k, e.timeStamp);
+    } else if (k === "ArrowUp" || k === "ArrowDown") {
+      e.preventDefault();
+      stepSeg(seg, k === "ArrowUp" ? 1 : -1);
+    } else if (k === "Home" || k === "End") {
+      e.preventDefault();
+      setTyping(null);
+      commit({ ...parts, [seg]: k === "Home" ? (seg === "h" ? hourMin : 0) : seg === "h" ? hourMax : 59 });
+    } else if (k === "Backspace" || k === "Delete") {
+      e.preventDefault();
+      setTyping(null);
+      if (parts[seg] === null && k === "Backspace" && seg === "m") focusSeg("h");
+      else commit({ ...parts, [seg]: null });
+    } else if (k === "ArrowRight" || ((k === ":" || k === ".") && seg === "h")) {
+      e.preventDefault();
+      setTyping(null);
+      if (seg === "h") focusSeg("m");
+      else periodRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+    } else if (k === "ArrowLeft") {
+      e.preventDefault();
+      setTyping(null);
+      if (seg === "m") focusSeg("h");
+    } else if (cycle === 12 && /^[ap]$/i.test(k)) {
+      e.preventDefault();
+      setPeriod(k.toLowerCase() === "p");
+    } else if (k.length === 1) {
+      // Anything else printable is ignored, so a box never shows stray text.
+      e.preventDefault();
+    }
+  };
+
+  /** Pasting "4:30 pm", "16:30" or "0930" fills every box at once. */
+  const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
+    const hit = /(\d{1,2})\s*[:.h]?\s*(\d{2})\s*([ap])?/i.exec(e.clipboardData.getData("text"));
+    e.preventDefault();
+    if (!hit) return;
+    let H = Number(hit[1]);
+    const M = Number(hit[2]);
+    if (hit[3] && H <= 12) H = (H % 12) + (hit[3].toLowerCase() === "p" ? 12 : 0);
+    if (H > 23 || M > 59) return;
+    setTyping(null);
+    commit(partsOf(H * 60 + M, cycle));
+  };
+
+  // A 12-hour hour isn't zero-padded ("9 : 00 AM"); the fixed box width keeps the colon still.
+  const unpadded = (seg: Seg) => seg === "h" && cycle === 12;
+  const shown = (seg: Seg) =>
+    typing?.seg === seg
+      ? unpadded(seg)
+        ? typing.text.replace(/^0(?=\d)/, "")
+        : typing.text.padStart(2, "0")
+      : parts[seg] === null
+        ? "--"
+        : unpadded(seg)
+          ? String(parts[seg])
+          : pad(parts[seg]!);
+
+  const segment = (seg: Seg) => {
+    const n = parts[seg];
+    const valueText = n === null ? words.empty : seg === "h" && cycle === 12 ? `${n} ${periods[parts.pm ? 1 : 0]}` : String(n);
+    return (
+      <motion.span animate={nudge[seg]} className="flex">
+        <input
+          ref={seg === "h" ? hourRef : minuteRef}
+          id={seg === "h" ? hourId : undefined}
+          type="text"
+          inputMode="numeric"
+          role="spinbutton"
+          autoComplete="off"
+          spellCheck={false}
+          disabled={disabled}
+          aria-label={seg === "h" ? words.hourBox : words.minuteBox}
+          aria-valuemin={seg === "h" ? hourMin : 0}
+          aria-valuemax={seg === "h" ? hourMax : 59}
+          aria-valuenow={n ?? undefined}
+          aria-valuetext={valueText}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          value={shown(seg)}
+          onKeyDown={(e) => onSegKey(seg, e)}
+          // Phones send text instead of key presses: take the last digit typed.
+          onChange={(e) => {
+            const d = e.target.value.replace(/\D/g, "").slice(-1);
+            if (d) typeDigit(seg, d, e.timeStamp);
+          }}
+          onPaste={onPaste}
+          onBlur={() => setTyping(null)}
+          className={`${sz.seg} cursor-default bg-transparent text-center tabular-nums caret-transparent outline-none transition-colors duration-100 selection:bg-transparent focus:bg-signal-wash focus:text-signal-ink disabled:cursor-not-allowed ${
+            n === null && typing?.seg !== seg ? "text-ink-faint" : "text-ink"
+          }`}
+        />
+      </motion.span>
+    );
+  };
+
+  return (
+    <>
+      {segment("h")}
+      <span aria-hidden className="pointer-events-none text-ink-faint">
+        :
+      </span>
+      {segment("m")}
+      {cycle === 12 && (
+        <div
+          ref={periodRef}
+          role="radiogroup"
+          aria-label={words.dayHalf}
+          onKeyDown={(e) => {
+            const k = e.key;
+            if (k === "ArrowLeft" || k === "ArrowRight" || k === "ArrowUp" || k === "ArrowDown") {
+              e.preventDefault();
+              setPeriod(!parts.pm);
+              // Focus follows the checked option, as in any radio group.
+              requestAnimationFrame(() => periodRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus());
+            } else if (/^[ap]$/i.test(k)) {
+              e.preventDefault();
+              setPeriod(k.toLowerCase() === "p");
+            }
+          }}
+          className="ms-1.5 isolate flex shrink-0 rounded-full bg-inset p-0.5"
+        >
+          {([0, 1] as const).map((p) => {
+            const on = (p === 1) === parts.pm;
+            return (
+              <button
+                key={p}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                tabIndex={on ? 0 : -1}
+                disabled={disabled}
+                onClick={() => setPeriod(p === 1)}
+                className={`relative flex items-center rounded-full text-caption font-medium leading-4 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-signal ${sz.period} ${
+                  on ? "text-ink" : "text-ink-muted hover:text-ink"
+                }`}
+              >
+                {on && <motion.span layoutId={`${uid}-period`} transition={reduce ? { duration: 0 } : springs.snap} className="absolute inset-0 rounded-full bg-panel shadow-button dark:bg-float" />}
+                {/* Above the thumb while it slides across the other button. */}
+                <span className="relative z-10">{periods[p]}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * A field that opens a list of times (or hour, minute and AM/PM columns) to pick one; with `typeable`, hour and minute
+ * boxes to type it. It posts "14:30", like `<input type="time">`, and writes times in the locale's own clock.
+ */
 export function TimePicker({
   value,
   defaultValue = null,
@@ -382,12 +699,16 @@ export function TimePicker({
   label,
   hint,
   error,
-  placeholder = "Pick a time",
+  placeholder,
+  typeable = false,
+  labels,
   size = "md",
   locale = "en-US",
   clearable = true,
   disabled = false,
   name,
+  form,
+  required,
   id,
   "aria-label": ariaLabel,
   className = "",
@@ -395,17 +716,19 @@ export function TimePicker({
 }: TimePickerProps) {
   const uid = useId();
   const panelId = `${uid}-panel`;
+  const hourId = `${uid}-hour`;
   const reduce = useReduceMotion();
+  const words = { ...timePickerLabels, ...labels };
   const cycle = hourCycle ?? localeHourCycle(locale);
   const every = Math.max(1, Math.round(step));
   const lo = minutesOfDay(min) ?? 0;
   const hi = minutesOfDay(max) ?? 1439;
-  const [own, setOwn] = useState<string | null>(defaultValue);
-  const current = value !== undefined ? value : own;
+  const [current, emit, setOwn] = useControllableState<string | null>(value, defaultValue, onValueChange);
   const minutes = minutesOfDay(current);
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = !disabled && (openProp ?? ownOpen);
   const trigger = useRef<HTMLButtonElement>(null);
+  useFormReset(trigger, () => setOwn(defaultValue));
 
   const setOpen = (next: boolean) => {
     if (next === open) return;
@@ -418,10 +741,6 @@ export function TimePicker({
   };
   const layer = usePickerLayer({ open, onOpenChange: setOpen, trigger, matchWidth: view === "list" });
 
-  const emit = (next: string | null) => {
-    if (value === undefined) setOwn(next);
-    onValueChange?.(next);
-  };
   const pick = (t: number) => {
     emit(timeOfDay(t));
     close(true);
@@ -441,7 +760,11 @@ export function TimePicker({
   const nameOf = (t: number) => formatTimeOfDay(t, locale, cycle);
   const text = minutes == null ? "" : nameOf(minutes);
   const panel = datePickerPanelMotion(reduce, layer.placement);
-  const named = typeof label === "string" ? label : (ariaLabel ?? "Time");
+  const named = typeof label === "string" ? label : (ariaLabel ?? words.name);
+  // A typed time outside the limits, or on a time that's off, says which times are allowed.
+  const outside = typeable && minutes != null && (minutes < lo || minutes > hi || Boolean(isTimeDisabled?.(timeOfDay(minutes))));
+  const limits = min && max ? words.between : min ? words.after : max ? words.before : null;
+  const rangeError = outside && limits ? fillLabel(limits, { from: nameOf(lo), to: nameOf(hi) }) : null;
 
   return (
     <DatePickerField
@@ -455,10 +778,11 @@ export function TimePicker({
       popup={view === "list" ? "listbox" : "dialog"}
       icon={<Clock3 strokeWidth={1.75} />}
       text={text}
-      placeholder={placeholder}
+      placeholder={placeholder ?? words.placeholder}
+      emptyLabel={words.none}
       label={label}
       hint={hint}
-      error={error}
+      error={error ?? rangeError}
       size={size}
       disabled={disabled}
       onClear={
@@ -469,12 +793,32 @@ export function TimePicker({
             }
           : undefined
       }
-      clearLabel="Clear time"
+      clearLabel={words.clear}
+      control={
+        typeable ? (
+          <TimeSegments
+            hourId={hourId}
+            minutes={minutes}
+            onChange={(t) => emit(t == null ? null : timeOfDay(t))}
+            cycle={cycle}
+            step={every}
+            locale={locale}
+            size={size}
+            disabled={disabled}
+            invalid={Boolean(error) || outside}
+            describedBy={rest["aria-describedby"]}
+            onOpen={() => setOpen(true)}
+            words={words}
+          />
+        ) : undefined
+      }
+      labelFor={hourId}
+      triggerLabel={words.showTimes}
       id={id}
       aria-label={ariaLabel}
       className={className}
     >
-      {name && <input type="hidden" name={name} value={current ?? ""} />}
+      <FormValue name={name} value={current ?? null} form={form} disabled={disabled} required={required} onMissing={() => trigger.current?.focus()} />
       {layer.host.root && (
         <FloatingPortal root={layer.host.root}>
           <AnimatePresence>
@@ -504,19 +848,20 @@ export function TimePicker({
                       every={every}
                       onPick={pick}
                       motionProps={panel}
+                      emptyText={words.noTimes}
                     />
                   ) : (
                     <motion.div
                       id={panelId}
                       role="dialog"
-                      aria-label={`${named}, choose a time`}
+                      aria-label={fillLabel(words.panel, { label: named })}
                       initial={panel.initial}
                       animate={panel.animate}
                       exit={panel.exit}
                       style={panel.style}
                       className="flex min-h-0 flex-col overflow-hidden rounded-menu bg-panel text-ink shadow-floating dark:bg-float"
                     >
-                      <TimeColumns label={named} selected={minutes} allowed={allowed} every={every} cycle={cycle} locale={locale} onSet={pick} onCancel={() => close(true)} />
+                      <TimeColumns label={named} selected={minutes} allowed={allowed} every={every} cycle={cycle} locale={locale} onSet={pick} onCancel={() => close(true)} words={words} />
                     </motion.div>
                   )}
                 </div>

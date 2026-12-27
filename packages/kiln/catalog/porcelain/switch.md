@@ -41,18 +41,30 @@ export default function SwitchDemo() {
 
 ### Switch
 
-`Switch(props: SwitchProps)`. Defaults: `defaultChecked = false`, `size = "md"`, `side = "right"`, `className = ""`.
+`Switch(props: SwitchProps)`. Defaults: `defaultChecked = false`, `size = "md"`, `side = "right"`, `value = "on"`, `className = ""`.
 
 ```ts
 export interface SwitchProps extends Omit<ComponentProps<"button">, "type" | "role" | "value" | "defaultValue"> {
+  /** Controlled state. */
   checked?: boolean;
+  /** Starting state when uncontrolled; a form reset goes back to it. */
   defaultChecked?: boolean;
+  /** Called with the new state. */
   onCheckedChange?: (checked: boolean) => void;
+  /** Track 36 × 20 px (md) or 28 × 16 px (sm); either way the target is 24 px high. */
   size?: "md" | "sm";
   /** Which side the label sits on. "left" stretches the row: label left, switch right. */
   side?: "right" | "left";
+  /** Text beside the switch that names it. Without one, pass aria-label. */
   label?: ReactNode;
+  /** A muted line under the label. */
   description?: ReactNode;
+  /** Posts `value` under this name while on, and nothing while off, like a native check box. */
+  name?: string;
+  /** What posts while on. Default "on", as a native check box. */
+  value?: string;
+  /** Stops the form from being sent while off, e.g. for "I accept the terms". */
+  required?: boolean;
   /** Class for the row that holds the switch and its text. */
   className?: string;
 }

@@ -92,7 +92,6 @@ export const manifest: Record<string, BeuiEntry> = {
   "metallic-button": { key: "motion/button-metallic", load: () => import("./upstream/components/previews/motion/button-metallic.preview").then((m) => m.ButtonMetallicPreview) },
   "morph-dialog": { key: "motion/morphing-modal", load: () => import("./upstream/components/previews/motion/morphing-modal.preview").then((m) => m.MorphingModalPreview) },
   "morph-popover": { key: "motion/popover-morph", load: () => import("./upstream/components/previews/motion/popover-morph.preview").then((m) => m.MorphPopoverPreview) },
-  "morph-select": { key: "motion/select-morph", load: () => import("./upstream/components/previews/motion/select-morph.preview").then((m) => m.SelectMorphPreview) },
   "morphing-search": { key: "blocks/morphing-search", load: () => import("./upstream/components/previews/blocks/morphing-search.preview").then((m) => m.MorphingSearchPreview) },
   "morphing-tabs": { key: "blocks/morphing-tabs", load: () => import("./upstream/components/previews/blocks/morphing-tabs.preview").then((m) => m.MorphingTabsPreview) },
   "multi-select": { key: "motion/multi-select", load: () => import("./upstream/components/previews/motion/multi-select.preview").then((m) => m.MultiSelectPreview) },

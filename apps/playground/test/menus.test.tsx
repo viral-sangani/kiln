@@ -411,7 +411,7 @@ describe("Select", () => {
     expect(await violations(document.body)).toEqual([]);
     await new Promise((r) => setTimeout(r, 800));
     await key(field, "Enter");
-    expect(onValueChange).toHaveBeenCalledWith("eu-central");
+    expect(onValueChange).toHaveBeenCalledWith("eu-central", expect.objectContaining({ value: "eu-central" }));
     expect(screen.queryByRole("listbox")).toBeNull();
     expect(field.textContent).toContain("Europe Central");
     const form = container.querySelector("form") as HTMLFormElement;

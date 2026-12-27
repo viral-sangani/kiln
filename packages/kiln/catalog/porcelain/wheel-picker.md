@@ -72,8 +72,10 @@ export interface WheelPickerProps extends Omit<ComponentProps<"div">, "defaultVa
   visibleCount?: number;
   /** Row height in px (default 36). */
   itemHeight?: number;
-  /** Posts the value with a form through a hidden input. */
+  /** Posts the value under this name. A disabled wheel posts nothing. */
   name?: string;
+  /** The id of the form to post with, when the wheel sits outside it. */
+  form?: string;
   /** Greys the wheel out and ignores input. */
   disabled?: boolean;
   /** Names the wheel when there is no visible label, e.g. "Minutes". */

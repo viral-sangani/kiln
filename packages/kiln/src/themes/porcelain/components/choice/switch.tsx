@@ -3,23 +3,39 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/choice/switch.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Also: posts with its form, goes back to its default on reset, and has a 24 px target.
  */
 "use client";
 
-import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import { useId, useRef, type ComponentProps, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { useControllableState } from "../../../../core/state.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 
 export interface SwitchProps extends Omit<ComponentProps<"button">, "type" | "role" | "value" | "defaultValue"> {
+  /** Controlled state. */
   checked?: boolean;
+  /** Starting state when uncontrolled; a form reset goes back to it. */
   defaultChecked?: boolean;
+  /** Called with the new state. */
   onCheckedChange?: (checked: boolean) => void;
+  /** Track 36 × 20 px (md) or 28 × 16 px (sm); either way the target is 24 px high. */
   size?: "md" | "sm";
   /** Which side the label sits on. "left" stretches the row: label left, switch right. */
   side?: "right" | "left";
+  /** Text beside the switch that names it. Without one, pass aria-label. */
   label?: ReactNode;
+  /** A muted line under the label. */
   description?: ReactNode;
+  /** Posts `value` under this name while on, and nothing while off, like a native check box. */
+  name?: string;
+  /** What posts while on. Default "on", as a native check box. */
+  value?: string;
+  /** Stops the form from being sent while off, e.g. for "I accept the terms". */
+  required?: boolean;
   /** Class for the row that holds the switch and its text. */
   className?: string;
 }
@@ -34,8 +50,13 @@ export function Switch({
   side = "right",
   label,
   description,
+  name,
+  value = "on",
+  required,
+  form,
   className = "",
   id,
+  ref,
   disabled,
   onClick,
   "aria-describedby": describedBy,
@@ -44,14 +65,17 @@ export function Switch({
   const autoId = useId();
   const switchId = id ?? autoId;
   const descId = `${switchId}-description`;
-  const [own, setOwn] = useState(defaultChecked);
-  const on = checked ?? own;
+  const [on, setOn, setOwn] = useControllableState(checked, defaultChecked, onCheckedChange);
+  const button = useRef<HTMLButtonElement>(null);
+  const setRef = useMergedRefs(button, ref);
+  useFormReset(button, () => setOwn(defaultChecked));
   const reduce = useReduceMotion();
   const md = size === "md";
 
   const control = (
-    <span className="flex h-5 shrink-0 items-center">
+    <span className="relative flex h-5 shrink-0 items-center">
       <button
+        ref={setRef}
         id={switchId}
         type="button"
         role="switch"
@@ -63,10 +87,11 @@ export function Switch({
         onClick={(e) => {
           onClick?.(e);
           if (e.defaultPrevented) return;
-          if (checked === undefined) setOwn(!on);
-          onCheckedChange?.(!on);
+          setOn(!on);
         }}
-        className={`flex shrink-0 items-center rounded-full p-0.5 transition-colors duration-150 disabled:cursor-not-allowed outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
+        form={form}
+        // The pseudo-element stretches the target to 24 px high.
+        className={`relative flex shrink-0 before:absolute before:inset-x-0 before:content-[''] ${md ? "before:-inset-y-0.5" : "before:-inset-y-1"} items-center rounded-full p-0.5 transition-colors duration-150 disabled:cursor-not-allowed outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
           md ? "h-5 w-9" : "h-4 w-7"
         } ${on ? "bg-signal enabled:hover:bg-[color-mix(in_oklab,var(--kiln-signal)_88%,white)]" : "bg-rail-strong enabled:hover:bg-[color-mix(in_oklab,var(--kiln-rail-strong)_86%,var(--kiln-ink))]"}`}
         {...rest}
@@ -79,6 +104,7 @@ export function Switch({
           transition={reduce ? { duration: 0 } : spring}
         />
       </button>
+      <FormValue name={name} value={on ? value : null} form={form} disabled={disabled} required={required} onMissing={() => button.current?.focus()} />
     </span>
   );
 

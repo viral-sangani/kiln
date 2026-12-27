@@ -73,8 +73,10 @@ export interface ArcPickerProps extends Omit<ComponentProps<"div">, "children" |
   visibleCount?: number;
   /** Greys the picker out and ignores input. */
   disabled?: boolean;
-  /** Posts the value with a form through a hidden input. */
+  /** Posts the value under this name. A disabled picker posts nothing. */
   name?: string;
+  /** The id of the form to post with, when the picker sits outside it. */
+  form?: string;
   /** Read to screen readers after the name, to explain the gestures. Defaults to an English hint that fits `side`. */
   instructions?: string;
   /** Shown when there are no options (default "No options"). */

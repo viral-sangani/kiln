@@ -4,15 +4,17 @@
  * Copyright (c) 2026 Saurabh Chauhan. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: tokens instead of shadcn colours (the box fills with the solid accent under an on-contrast check, and
  * its empty ring is 5:1 on the panel); a `description` line that is not struck; Kiln's motion tokens and reduced-motion
- * hook (everything lands at once, with no ripple or nudge); the checked pair through the shared state hook; no sounds.
+ * hook (everything lands at once, with no ripple or nudge); the native box holds the state unless `checked` is given,
+ * so form libraries and resets show; no sounds.
  */
 "use client";
 
-import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { motion, type Transition } from "motion/react";
 import { easings } from "../../../../core/motion.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
-import { useControllableState } from "../../../../core/state.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { useFormReset } from "../../../../core/form-fields.js";
 
 export interface TaskCheckProps extends Omit<ComponentProps<"input">, "type" | "checked" | "defaultChecked" | "children" | "className" | "size"> {
   /** Whether the task is done, for controlled use, e.g. `checked={task.done}`. */
@@ -53,11 +55,23 @@ const INSTANT = { duration: 0 } as const;
 /**
  * A to-do row. Checking fills the round box, draws the check in and strikes a pen line through the task as the text
  * dims; unchecking takes the line back right to left and clears the box. It is a native checkbox labelled by the text,
- * so it works in forms and with Space.
+ * so it works in forms, with react-hook-form's `register`, and with Space. The ref goes to the checkbox.
  */
-export function TaskCheck({ checked, defaultChecked = false, onCheckedChange, children, description, className = "", disabled, onChange, id, "aria-describedby": describedBy, ...rest }: TaskCheckProps) {
+export function TaskCheck({ checked, defaultChecked = false, onCheckedChange, children, description, className = "", disabled, onChange, id, ref, "aria-describedby": describedBy, ...rest }: TaskCheckProps) {
   const reduce = useReduceMotion();
-  const [on, setOn] = useControllableState(checked, defaultChecked, onCheckedChange);
+  const controlled = checked !== undefined;
+  const box = useRef<HTMLInputElement>(null);
+  const setBox = useMergedRefs(box, ref);
+  // Uncontrolled, the native box holds the state; this copy only drives the drawing, and follows the box when a form
+  // library writes to it or the form resets.
+  const [own, setOwn] = useState(defaultChecked);
+  const on = controlled ? checked : own;
+  useLayoutEffect(() => {
+    if (!controlled && box.current && box.current.checked !== own) setOwn(box.current.checked);
+  });
+  useFormReset(box, () => {
+    if (!controlled) setOwn(defaultChecked);
+  });
   const ownId = useId();
   const descId = useId();
   const textId = useId();
@@ -74,10 +88,11 @@ export function TaskCheck({ checked, defaultChecked = false, onCheckedChange, ch
     >
       <input
         {...rest}
+        ref={setBox}
         id={id ?? ownId}
         type="checkbox"
         className="peer sr-only"
-        checked={on}
+        {...(controlled ? { checked } : { defaultChecked })}
         disabled={disabled}
         aria-labelledby={rest["aria-label"] || rest["aria-labelledby"] ? rest["aria-labelledby"] : textId}
         aria-describedby={[describedBy, description ? descId : null].filter(Boolean).join(" ") || undefined}
@@ -86,7 +101,8 @@ export function TaskCheck({ checked, defaultChecked = false, onCheckedChange, ch
           if (event.defaultPrevented) return;
           const next = event.target.checked;
           if (next) setRipples((n) => n + 1);
-          setOn(next);
+          if (!controlled) setOwn(next);
+          onCheckedChange?.(next);
         }}
       />
       {/* Press feedback, driven by the label so a tap on the text presses the box too. */}

@@ -17,7 +17,7 @@ Search words: select, dropdown, autocomplete, typeahead, searchable select, pick
 
 import { Combobox, type ComboboxGroup } from "@kiln/ui/porcelain";
 import { Globe } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 /* Combobox: a grouped time zone picker that searches cities and abbreviations too. */
 const TIME_ZONES: ComboboxGroup[] = [
@@ -47,26 +47,18 @@ const TIME_ZONES: ComboboxGroup[] = [
       { value: "Asia/Kolkata", label: "India Standard Time", description: "Mumbai, Bengaluru, Delhi", meta: "GMT+5:30", keywords: ["IST", "Kolkata", "Chennai"] },
       { value: "Asia/Singapore", label: "Singapore Time", description: "Singapore", meta: "GMT+8", keywords: ["SGT"] },
       { value: "Asia/Tokyo", label: "Japan Standard Time", description: "Tokyo, Osaka", meta: "GMT+9", keywords: ["JST", "Sapporo"] },
-      { value: "Australia/Sydney", label: "Australian Eastern Time", description: "Sydney, Melbourne", meta: "GMT+10", keywords: ["AEST", "AEDT", "Canberra"] },
-      { value: "Pacific/Auckland", label: "New Zealand Time", description: "Auckland, Wellington", meta: "GMT+12", keywords: ["NZST", "NZDT"] },
+      { value: "Australia/Sydney", label: "Australian Eastern Time", description: "Sydney, Melbourne", meta: "GMT+11", keywords: ["AEST", "AEDT", "Canberra"] },
+      { value: "Pacific/Auckland", label: "New Zealand Time", description: "Auckland, Wellington", meta: "GMT+13", keywords: ["NZST", "NZDT"] },
     ],
   },
 ];
 
-/** The current time, refreshed often enough for a clock that shows minutes. */
-function useNow() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 15_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return now;
-}
+/** The weekly stand-up, at 15:00 UTC. */
+const STANDUP = Date.UTC(2027, 2, 9, 15);
 
 export default function ComboboxDemo() {
   const [zone, setZone] = useState("America/New_York");
-  const now = useNow();
-  const time = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric", minute: "2-digit" }).format(now);
+  const time = new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit" }).format(STANDUP);
   return (
     <div className="w-full max-w-xs">
       <Combobox
@@ -75,7 +67,7 @@ export default function ComboboxDemo() {
         options={TIME_ZONES}
         value={zone}
         onValueChange={setZone}
-        hint={`It's ${time} there now. Meetings and reminders follow this zone.`}
+        hint={`The weekly stand-up is at ${time} there.`}
       />
     </div>
   );
@@ -86,37 +78,66 @@ export default function ComboboxDemo() {
 
 ### Combobox
 
-`Combobox(props: ComboboxProps)`. Defaults: `defaultOpen = false`, `placeholder = "Search"`, `` emptyText = (q) => `No matches for “${q}”` ``, `disabled = false`, `listMaxHeight = 300`, `className = ""`.
+A text field that filters a list of options as you type, for lists too long to scan: time zones, countries,
+airports. ↑ ↓ PageUp PageDown move, Enter picks, Escape closes and then clears the search. Other input props go to
+the text field; className goes to the wrapper.
+
+`Combobox(props: ComboboxProps)`. Defaults: `defaultOpen = false`, `size = "md"`, `disabled = false`, `listMaxHeight = 300`, `className = ""`.
 
 ```ts
-export interface ComboboxProps {
+export interface ComboboxProps extends NativeInput {
   /** Options, or groups of options with a heading. */
   options: (ComboboxOption | ComboboxGroup)[];
+  /** Controlled value. */
   value?: string;
+  /** Starting value when uncontrolled; a form reset goes back to it. */
   defaultValue?: string;
+  /** Called with the picked option's value. */
   onValueChange?: (value: string) => void;
+  /** Controlled open state of the list. */
   open?: boolean;
+  /** Starting open state when uncontrolled. */
   defaultOpen?: boolean;
+  /** Called when the list opens or closes. */
   onOpenChange?: (open: boolean) => void;
+  /** Text above the field that names it. Without one, pass aria-label. */
   label?: ReactNode;
   /** Helper text under the field. An error message takes its place. */
   hint?: ReactNode;
   /** Error message under the field. Setting it turns the field red. */
   error?: ReactNode;
+  /** Shown while nothing is picked. Default `labels.placeholder`. */
   placeholder?: string;
   /** Glyph at the start of the field, 16 px. */
   icon?: ReactNode;
-  /** Shown when nothing matches; gets the typed text. */
+  /** Shown when nothing matches; gets the typed text. Default `labels.noMatches`. */
   emptyText?: (query: string) => ReactNode;
-  disabled?: boolean;
-  /** Adds a hidden input so the value posts with a form. */
+  /** Height and text size, matching Input and Select. */
+  size?: ComboboxSize;
+  /** Posts the picked value under this name. A disabled field posts nothing. */
   name?: string;
-  id?: string;
-  "aria-label"?: string;
+  /** Stops the form from being sent until something is picked. */
+  required?: boolean;
   /** The list's max height in px before it scrolls. Default 300. */
   listMaxHeight?: number;
+  /** Words to replace, e.g. `{ placeholder: "Suchen", results: "{count} Treffer" }`. */
+  labels?: Partial<ComboboxLabels>;
   /** Wrapper class (label, field and message). */
   className?: string;
+}
+```
+
+### Also exported
+
+```ts
+/** Every word Combobox writes itself. `{count}` and `{query}` are filled in. */
+const comboboxLabels = {
+  placeholder: "Search",
+  showOptions: "Show options",
+  hideOptions: "Hide options",
+  noMatches: "No matches for “{query}”",
+  oneResult: "{count} result",
+  results: "{count} results",
 }
 ```
 
@@ -140,6 +161,10 @@ export interface ComboboxGroup {
   label: string;
   options: ComboboxOption[];
 }
+
+export type ComboboxLabels = typeof comboboxLabels;
+
+export type ComboboxSize = "sm" | "md" | "lg" | "xl";
 ```
 
 Live demo: https://kiln.sidemaxx.ing/choice/combobox. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/combobox.tsx`.

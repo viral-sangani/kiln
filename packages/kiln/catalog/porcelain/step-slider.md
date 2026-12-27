@@ -64,11 +64,14 @@ One level on a short ordered scale: stops on a rail, the fill and the level name
 `StepSlider(props: StepSliderProps)`. Defaults: `recommendedLabel = "Recommended"`, `disabled = false`, `className = ""`.
 
 ```ts
-export interface StepSliderProps {
+export interface StepSliderProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
   /** The levels from low to high. The kit draws 3 or 5; 2 to 7 fit. A plain string is both value and label. */
   levels: (string | StepSliderLevel)[];
+  /** Controlled level. */
   value?: string;
+  /** Starting level when uncontrolled; a form reset goes back to it. Defaults to the first. */
   defaultValue?: string;
+  /** Called with the new level's value and its position from 0. */
   onValueChange?: (value: string, index: number) => void;
   /** The setting's name, top left. */
   label?: ReactNode;
@@ -81,12 +84,14 @@ export interface StepSliderProps {
   recommended?: string;
   /** The tag next to the level name on the recommended stop. */
   recommendedLabel?: string;
+  /** Greys the slider out and ignores input; a disabled slider posts nothing. */
   disabled?: boolean;
-  /** Posts the value with a form through a hidden input. */
+  /** Posts the level's value under this name. */
   name?: string;
+  /** The id of the form to post with, when the slider sits outside it. */
+  form?: string;
+  /** Class for the root. */
   className?: string;
-  /** Names the slider when there is no label. */
-  "aria-label"?: string;
 }
 ```
 

@@ -16,8 +16,8 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 237 components and 44 blocks. Rules and tokens: catalog/porcelain/README.md.
-- `glass` Liquid Glass: Translucent, light-bending product UI: buttons, cards, menus, popovers and dialogs of real WebGL glass that bend, frost and tint the backdrop at their rounded rims and swell on springs under the pointer, over frosted panels, lit edges and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 237 components and 44 blocks. Rules and tokens: catalog/glass/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 235 components and 44 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `glass` Liquid Glass: Translucent, light-bending product UI: buttons, cards, menus, popovers and dialogs of real WebGL glass that bend, frost and tint the backdrop at their rounded rims and swell on springs under the pointer, over frosted panels, lit edges and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 235 components and 44 blocks. Rules and tokens: catalog/glass/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -72,7 +72,6 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - phone-input (PhoneInput, flagOf, PHONE_COUNTRIES): A phone field that formats the number for the chosen country and reports it in E.164 form.
 - search-input (SearchInput): A search field with a ⌘K shortcut, a spinner, a result count and recent searches, or a round button that opens into one.
 - textarea (Textarea): A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
-- time-input (TimeInput, formatTime): A time field with hour and minute segments, an AM/PM switch, suggested times and an “in 2 hours” hint.
 - file-dropzone (FileDropzone): Drag files in or browse for them, then watch each one's upload progress, errors and thumbnails in a list you can retry or remove from.
 - scrub-input (ScrubInput, scrubInputEvaluate): A number field you change by dragging its label, as in design tools, that still takes typing, sums and arrow keys.
 - mention-input (MentionInput, mentionInputSerialize, mentionInputParse): A comment box where @ suggests people and # suggests channels, turning picks into tokens with a structured value.
@@ -94,7 +93,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - segmented-control (SegmentedControl): One choice from a few options side by side, with a thumb that slides under the chosen one, for views, periods and modes.
 - toggle-group (ToggleGroup, ToggleGroupItem): A toolbar of toggle buttons, either several on at once (bold, italic) or one at a time (alignment), with arrow-key navigation.
 - slider (Slider): Picks a number or a range by dragging along a track, with marks, a value bubble, a histogram for range filters, an elastic feel, and inset, fluid and wave looks.
-- select (Select): A button that opens a list of options and shows the one picked, with groups, descriptions, a placeholder and form support.
+- select (Select): A field that opens a list of options and shows the one picked, with groups, descriptions and form support; it can also grow into its own list in place, with search for long lists.
 - multi-select (MultiSelect): A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.
 - color-picker (ColorPicker, colorPickerToHex, colorPickerFormat, colorPickerParse): Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
 - poll (Poll): A question with options to vote on that turns into result bars with percentages once you vote.
@@ -103,15 +102,14 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - wheel-picker (WheelPicker): Picks one option on a turning 3D drum, like a phone's date wheels, by flick, scroll, tap, keys or typing.
 - arc-picker (ArcPicker): Picks one option from a short list laid along a curve that you drag or scroll like a dial, with brackets around the choice.
 - color-swatches (ColorSwatches): Picks one colour from a small palette of swatches, such as a product's finishes, with a ring that hops to the choice.
-- morph-select (MorphSelect): A select whose closed field grows into its own list in place, with search once the list gets long.
 - billing-toggle (BillingToggle, BillingTogglePrice): A Monthly and Yearly switch for pricing, with a savings note and a price that counts to its new amount.
 
 ### Date and time
 
 - calendar (Calendar): A month grid for picking one day, several days or a range, with unavailable days, locales and full keyboard support.
-- date-picker (DatePickerField, DatePicker, datePickerPanelMotion): A form field that opens a calendar in a popover to pick one day, with a label, hint, error and clear button.
-- date-range-picker (DateRangePicker, dateRangePickerPresets): A field that opens two months and presets such as Last 7 days to pick a start and end date, then Apply.
-- time-picker (TimePicker): A field that opens a list of times, or hour and minute columns, with a step, earliest and latest times and booked slots.
+- date-picker (DatePickerField, DatePicker, datePickerPanelMotion): A form field that opens a calendar to pick one day, with limits, days that can't be picked, a hint and a clear button.
+- date-range-picker (DateRangePicker, dateRangePickerPresets): A field for a start and end date, such as a trip or a report period: two months side by side, optional presets, then Apply.
+- time-picker (TimePicker): A field for one time of day: pick it from a list or hour and minute columns, or type it into hour and minute boxes, with a step, limits and times that are taken.
 
 ### Navigation
 
@@ -348,7 +346,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ## Liquid Glass: `@kiln/ui/glass`
 
-281 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
+279 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
 
 ## Core: `@kiln/ui`
 

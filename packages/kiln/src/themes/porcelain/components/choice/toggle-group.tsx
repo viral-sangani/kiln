@@ -23,14 +23,15 @@ import {
 import { LayoutGroup, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
-import { rovingIndex } from "../../../../core/controls.js";
+import { isRtl, logicalKey, rovingIndex } from "../../../../core/controls.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 
-export type ToggleGroupSize = "sm" | "md";
+export type ToggleGroupSize = "sm" | "md" | "lg";
 
 interface ToggleGroupBase extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "role" | "dir"> {
   /** The items: `<ToggleGroupItem value="bold" label="Bold"><Bold /></ToggleGroupItem>`. */
   children: ReactNode;
-  /** 36 or 40 px tall (items 28 or 32 px). Default md. */
+  /** 32, 36 or 40 px tall (sm, md, lg), matching Button; items 28, 32 and 32 px. Default md. */
   size?: ToggleGroupSize;
   /** Turns off every item. */
   disabled?: boolean;
@@ -94,8 +95,9 @@ const ITEM = "[data-toggle-item]";
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
 
 const SIZES: Record<ToggleGroupSize, { group: string; item: string; text: string; icon: string }> = {
-  sm: { group: "h-9 p-1", item: "h-7 min-w-7 px-2", text: "text-label leading-5", icon: "[&_svg]:size-4" },
-  md: { group: "h-10 p-1", item: "h-8 min-w-8 px-2.5", text: "text-label leading-5", icon: "[&_svg]:size-4" },
+  sm: { group: "h-8 p-0.5", item: "h-7 min-w-7 px-2", text: "text-label leading-5", icon: "[&_svg]:size-4" },
+  md: { group: "h-9 p-0.5", item: "h-8 min-w-8 px-2.5", text: "text-label leading-5", icon: "[&_svg]:size-4" },
+  lg: { group: "h-10 p-1", item: "h-8 min-w-8 px-3", text: "text-body leading-5", icon: "[&_svg]:size-4" },
 };
 
 /**
@@ -104,11 +106,12 @@ const SIZES: Record<ToggleGroupSize, { group: string; item: string; text: string
  * Tab enters the group once, the arrow keys, Home and End move between items, and Space or Enter toggles.
  */
 export function ToggleGroup(props: ToggleGroupProps) {
-  const { type: typeProp, value: valueProp, defaultValue, onValueChange, deselectable = true, children, size = "md", disabled = false, className = "", onKeyDown, ...rest } = props;
+  const { type: typeProp, value: valueProp, defaultValue, onValueChange, deselectable = true, children, size = "md", disabled = false, className = "", onKeyDown, ref, ...rest } = props;
   const type = typeProp ?? "single";
   const id = useId();
   const reduce = useReduceMotion();
   const root = useRef<HTMLDivElement>(null);
+  const setRoot = useMergedRefs(root, ref);
 
   const [own, setOwn] = useState<readonly string[]>(() =>
     Array.isArray(defaultValue) ? defaultValue : typeof defaultValue === "string" && defaultValue ? [defaultValue] : [],
@@ -155,7 +158,8 @@ export function ToggleGroup(props: ToggleGroupProps) {
     const items = enabled();
     const at = items.findIndex((el) => el === document.activeElement);
     if (at < 0) return;
-    const to = rovingIndex(e.key, at, items.length);
+    // Left and right follow the writing direction.
+    const to = rovingIndex(logicalKey(e.key, isRtl(e.currentTarget)), at, items.length);
     if (to < 0) return;
     e.preventDefault();
     items[to]?.focus();
@@ -165,7 +169,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
     <GroupContext.Provider value={{ type, pressed, order, toggle, tabStop, setFocused, disabled, reduce, size }}>
       <div
         {...rest}
-        ref={root}
+        ref={setRoot}
         role="group"
         aria-disabled={disabled || undefined}
         data-type={type}
@@ -230,8 +234,8 @@ export function ToggleGroupItem({ value, label, children, disabled: itemDisabled
         <span
           aria-hidden
           className={`absolute inset-y-0 -z-10 bg-signal-wash ${fade} ${on ? "opacity-100" : reduce ? "opacity-0" : "scale-[0.86] opacity-0"} ${
-            joinStart ? "-left-0.5 rounded-l-none" : "left-0 rounded-l-control-xs"
-          } ${joinEnd ? "-right-0.5 rounded-r-none" : "right-0 rounded-r-control-xs"}`}
+            joinStart ? "-start-0.5 rounded-s-none" : "start-0 rounded-s-control-xs"
+          } ${joinEnd ? "-end-0.5 rounded-e-none" : "end-0 rounded-e-control-xs"}`}
         />
       )}
       <span className={`inline-flex items-center gap-1.5 ${reduce ? "" : "transition-transform duration-150 group-active/item:scale-[0.92]"}`}>{children}</span>

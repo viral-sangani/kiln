@@ -18,11 +18,13 @@ import { CalendarRange as CalendarRangeIcon } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { usePickerLayer, useToday } from "../../../../core/date-time.js";
+import { useControllableState } from "../../../../core/state.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 import {
   addDays,
   addMonths,
   compareDays,
-  dateFormat,
+  formatDate,
   formatDayRange,
   isSameDay,
   monthsBetween,
@@ -32,7 +34,8 @@ import {
   toISODate,
 } from "../../../../core/dates.js";
 import { Button } from "../actions/button.js";
-import { Calendar, type CalendarRange, type CalendarWeekday } from "./calendar.js";
+import { Calendar, calendarLabels, type CalendarLabels, type CalendarRange, type CalendarWeekday } from "./calendar.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { DatePickerField, datePickerPanelMotion, type DatePickerSize } from "./date-picker.js";
 
 /** An inclusive range of whole days, `from` on or before `to`. */
@@ -65,8 +68,9 @@ export interface DateRangePickerProps extends Omit<ComponentProps<"div">, "child
   hint?: ReactNode;
   /** Error message under the field. Setting it turns the edge red and is announced. */
   error?: ReactNode;
-  /** 32 or 36 px tall. */
+  /** 32, 36, 40 or 48 px tall, matching Input. */
   size?: DatePickerSize;
+  /** Turns the field off; a disabled field posts nothing. */
   disabled?: boolean;
   /** The trigger's id, which the label points at. */
   id?: string;
@@ -74,6 +78,7 @@ export interface DateRangePickerProps extends Omit<ComponentProps<"div">, "child
   "aria-label"?: string;
   /** The applied range, or null for none. */
   value?: DateRangePickerValue | null;
+  /** Starting range when uncontrolled; a form reset goes back to it. */
   defaultValue?: DateRangePickerValue | null;
   /** Called with the range once it is applied (or picked, with `confirm={false}`), and with null when cleared. */
   onValueChange?: (value: DateRangePickerValue | null) => void;
@@ -87,7 +92,7 @@ export interface DateRangePickerProps extends Omit<ComponentProps<"div">, "child
   confirm?: boolean;
   /** Months side by side: 1, 2, or "auto" for two when the window is at least 768 px wide. Default "auto". */
   numberOfMonths?: 1 | 2 | "auto";
-  /** Shown while no range is picked. Default "Pick dates". */
+  /** Shown while no range is picked. Default `labels.placeholder`. */
   placeholder?: string;
   /** How the field writes the range, e.g. `{ month: "short", day: "numeric" }`. Default "Mar 3 – 9, 2026". */
   format?: Intl.DateTimeFormatOptions;
@@ -105,11 +110,34 @@ export interface DateRangePickerProps extends Omit<ComponentProps<"div">, "child
   today?: Date;
   /** Show a clear button while a range is applied. Default true. */
   clearable?: boolean;
-  /** Adds a hidden input so the range posts with a form, as an ISO 8601 interval: "2026-03-03/2026-03-09". */
+  /** Posts the range under this name, as an ISO 8601 interval: "2026-03-03/2026-03-09". */
   name?: string;
+  /** The id of the form to post with, when the field sits outside it. */
+  form?: string;
+  /** Stops the form from being sent until a range is applied. */
+  required?: boolean;
+  /** Words to replace: the field's, and the calendar's (see `calendarLabels`). Preset names come with `presets`. */
+  labels?: Partial<DateRangePickerLabels & CalendarLabels>;
 }
 
 const DEFAULT_FORMAT: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" };
+
+/** Every word Date range picker writes or reads out, besides its calendar's and its presets'. `{label}` and `{count}` are filled in. */
+export const dateRangePickerLabels = {
+  placeholder: "Pick dates",
+  clear: "Clear dates",
+  none: "none",
+  name: "Date range",
+  panel: "{label}, choose a range",
+  presets: "Presets",
+  nothingPicked: "No dates picked",
+  pickStart: "Pick a start date",
+  pickEnd: "Pick an end date",
+  cancel: "Cancel",
+  apply: "Apply",
+};
+
+export type DateRangePickerLabels = typeof dateRangePickerLabels;
 const WIDE = "(min-width: 768px)";
 const noSubscribe = () => () => {};
 const subscribeWide = (notify: () => void) => {
@@ -136,7 +164,7 @@ export function DateRangePicker({
   label,
   hint,
   error,
-  placeholder = "Pick dates",
+  placeholder,
   size = "md",
   format = DEFAULT_FORMAT,
   min,
@@ -148,11 +176,15 @@ export function DateRangePicker({
   clearable = true,
   disabled = false,
   name,
+  form,
+  required,
   id,
   "aria-label": ariaLabel,
+  labels,
   className = "",
   ...rest
 }: DateRangePickerProps) {
+  const words = { ...calendarLabels, ...dateRangePickerLabels, ...labels };
   const uid = useId();
   const panelId = `${uid}-panel`;
   const reduce = useReduceMotion();
@@ -160,11 +192,11 @@ export function DateRangePicker({
   const wide = useWide(numberOfMonths === "auto");
   const count = numberOfMonths === "auto" ? (wide ? 2 : 1) : numberOfMonths;
 
-  const [own, setOwn] = useState<DateRangePickerValue | null>(defaultValue);
-  const committed = value !== undefined ? value : own;
+  const [committed, emit, setOwn] = useControllableState<DateRangePickerValue | null>(value, defaultValue, onValueChange);
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = !disabled && (openProp ?? ownOpen);
   const trigger = useRef<HTMLButtonElement>(null);
+  useFormReset(trigger, () => setOwn(defaultValue));
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -201,10 +233,6 @@ export function DateRangePicker({
   };
   const layer = usePickerLayer({ open, onOpenChange: setOpen, trigger });
 
-  const emit = (next: DateRangePickerValue | null) => {
-    if (value === undefined) setOwn(next);
-    onValueChange?.(next);
-  };
   const apply = (range: CalendarRange | null, delay = false) => {
     if (!range?.to) return;
     emit({ from: range.from, to: range.to });
@@ -256,12 +284,12 @@ export function DateRangePicker({
   };
 
   const text = committed ? formatDayRange(committed, locale, format) : "";
-  const short = dateFormat(locale, DEFAULT_FORMAT);
+
   const days = draft ? rangeLength(draft) : 0;
-  const summary = !draft ? "No dates picked" : draft.to ? formatDayRange({ from: draft.from, to: draft.to }, locale) : `${short.format(draft.from)} – …`;
-  const detail = !draft ? "Pick a start date" : draft.to ? `${days} ${days === 1 ? "day" : "days"}` : "Pick an end date";
+  const summary = !draft ? words.nothingPicked : draft.to ? formatDayRange({ from: draft.from, to: draft.to }, locale) : `${formatDate(draft.from, locale, DEFAULT_FORMAT)} – …`;
+  const detail = !draft ? words.pickStart : draft.to ? fillLabel(days === 1 ? words.oneDay : words.days, { count: days }) : words.pickEnd;
   const panel = datePickerPanelMotion(reduce, layer.placement);
-  const named = typeof label === "string" ? label : (ariaLabel ?? "Date range");
+  const named = typeof label === "string" ? label : (ariaLabel ?? words.name);
 
   return (
     <DatePickerField
@@ -274,7 +302,8 @@ export function DateRangePicker({
       panelId={panelId}
       icon={<CalendarRangeIcon strokeWidth={1.75} />}
       text={text}
-      placeholder={placeholder}
+      placeholder={placeholder ?? words.placeholder}
+      emptyLabel={words.none}
       label={label}
       hint={hint}
       error={error}
@@ -288,12 +317,19 @@ export function DateRangePicker({
             }
           : undefined
       }
-      clearLabel="Clear dates"
+      clearLabel={words.clear}
       id={id}
       aria-label={ariaLabel}
       className={className}
     >
-      {name && <input type="hidden" name={name} value={committed ? `${toISODate(committed.from)}/${toISODate(committed.to)}` : ""} />}
+      <FormValue
+        name={name}
+        value={committed ? `${toISODate(committed.from)}/${toISODate(committed.to)}` : null}
+        form={form}
+        disabled={disabled}
+        required={required}
+        onMissing={() => trigger.current?.focus()}
+      />
       {layer.host.root && (
         <FloatingPortal root={layer.host.root}>
           <AnimatePresence>
@@ -315,7 +351,7 @@ export function DateRangePicker({
                   <motion.div
                     id={panelId}
                     role="dialog"
-                    aria-label={`${named}, choose a range`}
+                    aria-label={fillLabel(words.panel, { label: named })}
                     initial={panel.initial}
                     animate={panel.animate}
                     exit={panel.exit}
@@ -326,12 +362,12 @@ export function DateRangePicker({
                       {presets.length > 0 && (
                         <div
                           role="toolbar"
-                          aria-label="Presets"
+                          aria-label={words.presets}
                           aria-orientation={count > 1 ? "vertical" : "horizontal"}
                           onKeyDown={onRailKey}
                           className={
                             count > 1
-                              ? "flex w-40 shrink-0 flex-col gap-0.5 border-r border-line p-2"
+                              ? "flex w-40 shrink-0 flex-col gap-0.5 border-e border-line p-2"
                               : "flex min-w-0 gap-1 overflow-x-auto overscroll-x-contain border-b border-line p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                           }
                         >
@@ -346,7 +382,7 @@ export function DateRangePicker({
                                 tabIndex={i === railStop ? 0 : -1}
                                 onFocus={() => setRailFocus(i)}
                                 onClick={() => choosePreset(i)}
-                                className={`relative flex h-8 shrink-0 items-center whitespace-nowrap rounded-control-sm px-2.5 text-left text-label leading-5 outline-none transition-colors duration-150 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-signal disabled:cursor-not-allowed disabled:opacity-45 ${
+                                className={`relative flex h-8 shrink-0 items-center whitespace-nowrap rounded-control-sm px-2.5 text-start text-label leading-5 outline-none transition-colors duration-150 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-signal disabled:cursor-not-allowed disabled:opacity-45 ${
                                   on ? "font-medium text-ink" : "text-ink-muted hover:bg-ink/[0.04] hover:text-ink"
                                 }`}
                               >
@@ -380,6 +416,7 @@ export function DateRangePicker({
                           today={todayProp}
                           autoFocus
                           aria-label={named}
+                          labels={words}
                         />
                       </div>
                     </div>
@@ -389,12 +426,12 @@ export function DateRangePicker({
                           <p className="truncate text-label font-medium leading-5 tabular-nums text-ink">{summary}</p>
                           <p className="text-caption leading-4 tabular-nums text-ink-muted">{detail}</p>
                         </div>
-                        <div className="ml-auto flex shrink-0 gap-2">
+                        <div className="ms-auto flex shrink-0 gap-2">
                           <Button size="sm" variant="ghost" onClick={() => close(true)}>
-                            Cancel
+                            {words.cancel}
                           </Button>
                           <Button size="sm" variant="primary" disabled={!draft?.to} onClick={() => apply(draft)}>
-                            Apply
+                            {words.apply}
                           </Button>
                         </div>
                       </div>

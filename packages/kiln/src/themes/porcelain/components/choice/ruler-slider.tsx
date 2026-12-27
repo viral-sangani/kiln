@@ -14,6 +14,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProp
 import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { clamp, decimalsOf, rubberBand } from "../../../../core/controls.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 import { RollingDigits, physicalSpring, releaseVelocity, snapToStep, stepFrom, type SliderSample } from "../../../../core/sliders.js";
 
 export interface RulerSliderProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
@@ -43,10 +45,14 @@ export interface RulerSliderProps extends Omit<ComponentProps<"div">, "defaultVa
   format?: (value: number) => string;
   /** Turns a labelled tick's value into its label (default: the number, with only the decimals the labels need). */
   formatTick?: (value: number) => string;
+  /** BCP 47 locale for the readout and the tick labels, e.g. "de-DE" for 2,5. Default "en-US". Ignored with `format`. */
+  locale?: string;
   /** The unit after the readout, also spoken with the value, e.g. "kg" or "cm". */
   unit?: string;
-  /** Posts the value with a form through a hidden input. */
+  /** Posts the value under this name. A disabled ruler posts nothing. */
   name?: string;
+  /** The id of the form to post with, when the ruler sits outside it. */
+  form?: string;
   /** Greys the ruler out and ignores input. */
   disabled?: boolean;
   /** Names the ruler when there is no visible label, e.g. "Height". */
@@ -88,11 +94,14 @@ export function RulerSlider({
   spacing = 10,
   format,
   formatTick,
+  locale = "en-US",
   unit,
   name,
+  form,
   disabled = false,
   "aria-label": ariaLabel,
   className = "",
+  ref,
   ...rest
 }: RulerSliderProps) {
   const reduce = useReduceMotion();
@@ -104,8 +113,11 @@ export function RulerSlider({
   const perUnit = spacing / step;
   const snap = (input: number) => snapToStep(input, min, top, step);
   const [internal, setInternal] = useState(() => snap(defaultValue ?? min));
+  const rootRef = useRef<HTMLDivElement>(null);
+  const setRoot = useMergedRefs(rootRef, ref);
+  useFormReset(rootRef, () => setInternal(snap(defaultValue ?? min)));
   const current = value === undefined ? internal : snap(value);
-  const formatValue = format ?? ((input: number) => input.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
+  const formatValue = format ?? ((input: number) => input.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
   const large = largeStep ?? step * majorEvery;
 
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -269,7 +281,7 @@ export function RulerSlider({
   const majorStep = step * majorEvery;
   const majorPx = spacing * majorEvery;
   // Tick labels carry only the decimals their own spacing needs, so a half-kilo scale reads 30, 35, 40.
-  const tickFormat = formatTick ?? ((input: number) => input.toLocaleString("en-US", { maximumFractionDigits: decimalsOf(Number(majorStep.toFixed(decimals))) }));
+  const tickFormat = formatTick ?? ((input: number) => input.toLocaleString(locale, { maximumFractionDigits: decimalsOf(Number(majorStep.toFixed(decimals))) }));
   const steps = Number(((top - min) / step).toFixed(6));
   const majors = Array.from({ length: Math.floor(steps / majorEvery + 1e-9) + 1 }, (_, index) => Number((min + index * majorStep).toFixed(6)));
   // When the step does not divide the range, the maximum sits past the last whole tick, with a tick and label of its own.
@@ -279,9 +291,10 @@ export function RulerSlider({
   return (
     <div
       {...rest}
+      ref={setRoot}
       data-disabled={disabled || undefined}
       data-dragging={dragging || undefined}
-      className={`grid w-full min-w-0 select-none justify-items-center gap-1 ${disabled ? "opacity-50" : ""} ${className}`}
+      className={`relative grid w-full min-w-0 select-none justify-items-center gap-1 ${disabled ? "opacity-50" : ""} ${className}`}
     >
       {label && (
         <span id={labelId} className="text-label leading-5 text-ink-muted">
@@ -335,7 +348,7 @@ export function RulerSlider({
         </div>
         <span aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-9 w-0.5 -translate-x-1/2 rounded-b-full bg-signal" />
       </div>
-      {name && <input type="hidden" name={name} value={current} disabled={disabled} />}
+      <FormValue name={name} value={String(current)} form={form} disabled={disabled} />
     </div>
   );
 }

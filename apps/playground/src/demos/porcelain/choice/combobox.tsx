@@ -2,7 +2,7 @@
 
 import { Combobox, type ComboboxGroup } from "@kiln/ui/porcelain";
 import { Globe } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 /* Combobox: a grouped time zone picker that searches cities and abbreviations too. */
 const TIME_ZONES: ComboboxGroup[] = [
@@ -32,26 +32,18 @@ const TIME_ZONES: ComboboxGroup[] = [
       { value: "Asia/Kolkata", label: "India Standard Time", description: "Mumbai, Bengaluru, Delhi", meta: "GMT+5:30", keywords: ["IST", "Kolkata", "Chennai"] },
       { value: "Asia/Singapore", label: "Singapore Time", description: "Singapore", meta: "GMT+8", keywords: ["SGT"] },
       { value: "Asia/Tokyo", label: "Japan Standard Time", description: "Tokyo, Osaka", meta: "GMT+9", keywords: ["JST", "Sapporo"] },
-      { value: "Australia/Sydney", label: "Australian Eastern Time", description: "Sydney, Melbourne", meta: "GMT+10", keywords: ["AEST", "AEDT", "Canberra"] },
-      { value: "Pacific/Auckland", label: "New Zealand Time", description: "Auckland, Wellington", meta: "GMT+12", keywords: ["NZST", "NZDT"] },
+      { value: "Australia/Sydney", label: "Australian Eastern Time", description: "Sydney, Melbourne", meta: "GMT+11", keywords: ["AEST", "AEDT", "Canberra"] },
+      { value: "Pacific/Auckland", label: "New Zealand Time", description: "Auckland, Wellington", meta: "GMT+13", keywords: ["NZST", "NZDT"] },
     ],
   },
 ];
 
-/** The current time, refreshed often enough for a clock that shows minutes. */
-function useNow() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 15_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return now;
-}
+/** The weekly stand-up, at 15:00 UTC. */
+const STANDUP = Date.UTC(2027, 2, 9, 15);
 
 export default function ComboboxDemo() {
   const [zone, setZone] = useState("America/New_York");
-  const now = useNow();
-  const time = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric", minute: "2-digit" }).format(now);
+  const time = new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit" }).format(STANDUP);
   return (
     <div className="w-full max-w-xs">
       <Combobox
@@ -60,7 +52,7 @@ export default function ComboboxDemo() {
         options={TIME_ZONES}
         value={zone}
         onValueChange={setZone}
-        hint={`It's ${time} there now. Meetings and reminders follow this zone.`}
+        hint={`The weekly stand-up is at ${time} there.`}
       />
     </div>
   );

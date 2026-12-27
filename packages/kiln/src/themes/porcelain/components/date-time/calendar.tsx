@@ -6,7 +6,8 @@
  * Changed for Kiln: tokens and utilities instead of CSS modules; Kiln's API (a value pair for each of the single,
  * multiple and range modes, a month pair); the first day of the week from the locale; several months side by side;
  * month and year grids; weekday column headers; disabled days skipped by the keyboard and never spanned by a range;
- * shared date math (core/dates.ts), motion tokens and the reduced-motion hook.
+ * shared date math (core/dates.ts), motion tokens and the reduced-motion hook. Every word is in `labels`, a caller's
+ * `ref` joins the calendar's own, and the layout mirrors in right-to-left text.
  */
 "use client";
 
@@ -16,12 +17,14 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useToday } from "../../../../core/date-time.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { fillLabel } from "../../../../core/controls.js";
 import {
   addDays,
   addMonths,
   clampDay,
   compareDays,
-  dateFormat,
+  formatDate,
   daysBetween,
   formatDayRange,
   formatNumber,
@@ -52,6 +55,32 @@ export interface CalendarRange {
   from: Date;
   to?: Date;
 }
+
+/** Every word Calendar writes or reads out. `{date}`, `{month}`, `{year}`, `{from}`, `{to}`, `{range}`, `{count}` and `{days}` are filled in. */
+export const calendarLabels = {
+  calendar: "Calendar",
+  previousMonth: "Previous month",
+  nextMonth: "Next month",
+  previousYear: "Previous year",
+  nextYear: "Next year",
+  previousYears: "Previous years",
+  nextYears: "Next years",
+  chooseMonth: "{month}, choose month and year",
+  chooseYear: "{year}, choose year",
+  today: "Today",
+  todayFull: "Today, {date}",
+  months: "Months of {year}",
+  years: "Years {from} to {to}",
+  oneDay: "{count} day",
+  days: "{count} days",
+  added: "{date} added, {days} picked",
+  removed: "{date} removed, {days} picked",
+  start: "Start date {date}. Choose an end date.",
+  blocked: "That range includes unavailable days. Start date {date}. Choose an end date.",
+  range: "{range}, {days}",
+};
+
+export type CalendarLabels = typeof calendarLabels;
 
 export interface CalendarOwnProps {
   /** The month on screen (any day in it), for controlled use; with several months, the first. */
@@ -84,8 +113,10 @@ export interface CalendarOwnProps {
   disabled?: boolean;
   /** Focus the selected day (or today) when the calendar mounts, e.g. as a picker's panel opens. */
   autoFocus?: boolean;
-  /** Names the calendar. Default "Calendar". */
+  /** Names the calendar. Default `labels.calendar`. */
   "aria-label"?: string;
+  /** Words to replace, e.g. `{ previousMonth: "Vorheriger Monat", today: "Heute" }`. Names come from `locale`. */
+  labels?: Partial<CalendarLabels>;
 }
 
 export interface CalendarSingleProps {
@@ -171,7 +202,8 @@ interface Disc {
 function Highlights({ discs, bars, reduce }: { discs: Disc[]; bars: { left: number; width: number; on: boolean }[] | null; reduce: boolean }) {
   const move = reduce ? { duration: 0 } : springs.glide;
   return (
-    <span aria-hidden className="pointer-events-none absolute inset-0">
+    // Placed from the left; mirrored whole in right-to-left text, where the days run from the right.
+    <span aria-hidden className="pointer-events-none absolute inset-0 rtl:-scale-x-100">
       {bars?.map((b, row) => (
         <motion.span
           key={row}
@@ -221,8 +253,10 @@ export function Calendar(props: CalendarProps) {
     today: todayProp,
     disabled = false,
     autoFocus = false,
-    "aria-label": ariaLabel = "Calendar",
+    labels,
+    "aria-label": ariaLabelProp,
     className = "",
+    ref,
     ...rest
   } = props as CalendarNative & CalendarOwnProps & { mode?: CalendarMode; value?: AnyValue; defaultValue?: AnyValue; onValueChange?: (value: never) => void };
 
@@ -233,6 +267,10 @@ export function Calendar(props: CalendarProps) {
   const outside = showOutsideDays && count === 1;
   const picker = monthYearPicker && count === 1;
   const root = useRef<HTMLDivElement>(null);
+  const setRoot = useMergedRefs(root, ref);
+  const text = { ...calendarLabels, ...labels };
+  const ariaLabel = ariaLabelProp ?? text.calendar;
+  const dayCount = (n: number) => fillLabel(n === 1 ? text.oneDay : text.days, { count: formatNumber(n, locale) });
 
   // ---- Value ----
   const [own, setOwn] = useState<AnyValue>(() => defaultValue ?? (mode === "multiple" ? [] : null));
@@ -268,8 +306,8 @@ export function Calendar(props: CalendarProps) {
   }
   const months = view ? Array.from({ length: count }, (_, i) => addMonths(view, i)) : [];
 
-  const titleFormat = dateFormat(locale, { month: "long", year: "numeric" });
-  const fullFormat = dateFormat(locale, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  const titleFormat = { format: (date: Date) => formatDate(date, locale, { month: "long", year: "numeric" }) };
+  const fullFormat = { format: (date: Date) => formatDate(date, locale, { weekday: "long", year: "numeric", month: "long", day: "numeric" }) };
   const weekdays = weekdayNames(locale, weekStart);
   const [say, setSay] = useState("");
 
@@ -356,21 +394,20 @@ export function Calendar(props: CalendarProps) {
       const on = many.some((x) => isSameDay(x, day));
       const next = on ? many.filter((x) => !isSameDay(x, day)) : [...many, day].sort(compareDays);
       emit(next);
-      setSay(`${fullFormat.format(day)} ${on ? "removed" : "added"}, ${next.length} ${next.length === 1 ? "day" : "days"} picked`);
+      setSay(fillLabel(on ? text.removed : text.added, { date: fullFormat.format(day), days: dayCount(next.length) }));
     } else {
       setHover(null);
       if (!range || range.to) {
         emit({ from: day });
-        setSay(`Start date ${fullFormat.format(day)}. Choose an end date.`);
+        setSay(fillLabel(text.start, { date: fullFormat.format(day) }));
       } else if (isDateDisabled && rangeHasBlockedDay(range.from, day, blocked)) {
         // A range can't run across a day that is off, so this press starts a new one.
         emit({ from: day });
-        setSay(`That range includes unavailable days. Start date ${fullFormat.format(day)}. Choose an end date.`);
+        setSay(fillLabel(text.blocked, { date: fullFormat.format(day) }));
       } else {
         const next = normalizeRange(range.from, day);
         emit(next);
-        const n = rangeLength(next);
-        setSay(`${formatDayRange(next, locale, { month: "long", day: "numeric", year: "numeric" })}, ${n} ${n === 1 ? "day" : "days"}`);
+        setSay(fillLabel(text.range, { range: formatDayRange(next, locale, { month: "long", day: "numeric", year: "numeric" }), days: dayCount(rangeLength(next)) }));
       }
     }
   };
@@ -489,8 +526,8 @@ export function Calendar(props: CalendarProps) {
     if (navStep) setBrowseYear(browseYear + navStep);
     else if (!nextOff && nextMonth) changeMonth(nextMonth);
   };
-  const prevLabel = showing === "days" ? "Previous month" : showing === "months" ? "Previous year" : "Previous years";
-  const nextLabel = showing === "days" ? "Next month" : showing === "months" ? "Next year" : "Next years";
+  const prevLabel = showing === "days" ? text.previousMonth : showing === "months" ? text.previousYear : text.previousYears;
+  const nextLabel = showing === "days" ? text.nextMonth : showing === "months" ? text.nextYear : text.nextYears;
   const navPrevOff = showing === "days" ? prevOff : showing === "months" ? yearOff(browseYear - 1) : yearOff(pageStart - 1);
   const navNextOff = showing === "days" ? nextOff : showing === "months" ? yearOff(browseYear + 1) : yearOff(pageStart + 12);
   const navButton = (side: "prev" | "next") => (
@@ -505,7 +542,8 @@ export function Calendar(props: CalendarProps) {
       }}
       className="aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:before:hidden"
     >
-      {side === "prev" ? <ChevronLeft strokeWidth={1.75} /> : <ChevronRight strokeWidth={1.75} />}
+      {/* The arrows point back and forward in the writing direction. */}
+      {side === "prev" ? <ChevronLeft strokeWidth={1.75} className="rtl:-scale-x-100" /> : <ChevronRight strokeWidth={1.75} className="rtl:-scale-x-100" />}
     </IconButton>
   );
 
@@ -659,35 +697,35 @@ export function Calendar(props: CalendarProps) {
       cellGrid(
         names.map((n, i) => ({
           label: n.short,
-          long: `${n.long} ${browseYear}`,
+          long: `${n.long} ${formatNumber(browseYear, locale)}`,
           on: Boolean(view && view.getFullYear() === browseYear && view.getMonth() === i),
           off: monthOff(browseYear, i),
           current: Boolean(today && today.getFullYear() === browseYear && today.getMonth() === i),
         })),
         chooseMonth,
-        `Months of ${browseYear}`,
+        fillLabel(text.months, { year: formatNumber(browseYear, locale) }),
       )
     ) : (
       cellGrid(
         Array.from({ length: 12 }, (_, i) => pageStart + i).map((y) => ({
           label: formatNumber(y, locale),
-          long: String(y),
+          long: formatNumber(y, locale),
           on: y === browseYear,
           off: yearOff(y),
           current: Boolean(today && today.getFullYear() === y),
         })),
         (i) => chooseYear(pageStart + i),
-        `Years ${pageStart} to ${pageStart + 11}`,
+        fillLabel(text.years, { from: formatNumber(pageStart, locale), to: formatNumber(pageStart + 11, locale) }),
       )
     );
 
   return (
     <div
-      ref={root}
       role="group"
       aria-label={ariaLabel}
       data-mode={mode}
       {...rest}
+      ref={setRoot}
       className={`relative inline-flex min-w-0 max-w-full flex-col text-ink ${className}`}
     >
       {count === 1 ? (
@@ -697,10 +735,10 @@ export function Calendar(props: CalendarProps) {
               ref={titleButton}
               type="button"
               disabled={disabled}
-              aria-label={showing === "days" ? `${monthTitle}, choose month and year` : showing === "months" ? `${browseYear}, choose year` : headerTitle}
+              aria-label={showing === "days" ? fillLabel(text.chooseMonth, { month: monthTitle }) : showing === "months" ? fillLabel(text.chooseYear, { year: formatNumber(browseYear, locale) }) : headerTitle}
               aria-expanded={showing !== "days"}
               onClick={() => (showing === "days" ? openMonths() : showing === "months" ? openYears() : chooseYear(browseYear))}
-              className={`-ml-1.5 inline-flex h-8 min-w-0 items-center gap-1 rounded-control-sm px-1.5 text-body font-medium text-ink transition-colors duration-150 hover:bg-ink/[0.06] disabled:pointer-events-none ${focusRing}`}
+              className={`-ms-1.5 inline-flex h-8 min-w-0 items-center gap-1 rounded-control-sm px-1.5 text-body font-medium text-ink transition-colors duration-150 hover:bg-ink/[0.06] disabled:pointer-events-none ${focusRing}`}
             >
               <span className="relative grid min-w-0 overflow-hidden">
                 <AnimatePresence initial={false} mode="popLayout" custom={direction}>
@@ -725,17 +763,17 @@ export function Calendar(props: CalendarProps) {
               {monthTitle}
             </span>
           )}
-          <div className="-mr-1 flex shrink-0 items-center gap-0.5">
+          <div className="-me-1 flex shrink-0 items-center gap-0.5">
             {showToday && showing === "days" && (
               <Button
                 size="xs"
                 variant="ghost"
                 onClick={goToday}
                 disabled={disabled || !today}
-                aria-label={today ? `Today, ${fullFormat.format(today)}` : "Today"}
-                className="mr-0.5"
+                aria-label={today ? fillLabel(text.todayFull, { date: fullFormat.format(today) }) : text.today}
+                className="me-0.5"
               >
-                Today
+                {text.today}
               </Button>
             )}
             {navButton("prev")}
@@ -744,8 +782,8 @@ export function Calendar(props: CalendarProps) {
         </div>
       ) : (
         <>
-          <div className="absolute left-0 top-0 z-10">{navButton("prev")}</div>
-          <div className="absolute right-0 top-0 z-10">{navButton("next")}</div>
+          <div className="absolute start-0 top-0 z-10">{navButton("prev")}</div>
+          <div className="absolute end-0 top-0 z-10">{navButton("next")}</div>
         </>
       )}
 

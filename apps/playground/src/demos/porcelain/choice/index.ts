@@ -85,8 +85,8 @@ export default [
     slug: "select",
     name: "Select",
     origin: "ported",
-    summary: "A button that opens a list of options and shows the one picked, with groups, descriptions, a placeholder and form support.",
-    keywords: ["select", "dropdown select", "picker", "native select", "listbox", "single select", "option list", "radix select"],
+    summary: "A field that opens a list of options and shows the one picked, with groups, descriptions and form support; it can also grow into its own list in place, with search for long lists.",
+    keywords: ["select", "dropdown select", "picker", "native select", "listbox", "single select", "option list", "radix select", "morph select", "morphing select", "searchable select"],
   },
   {
     slug: "multi-select",
@@ -144,13 +144,6 @@ export default [
     origin: "ported",
     summary: "Picks one colour from a small palette of swatches, such as a product's finishes, with a ring that hops to the choice.",
     keywords: ["colour swatches", "color selector", "swatch picker", "product color", "variant picker", "palette", "label colour"],
-  },
-  {
-    slug: "morph-select",
-    name: "Morph select",
-    origin: "ported",
-    summary: "A select whose closed field grows into its own list in place, with search once the list gets long.",
-    keywords: ["select", "dropdown", "morphing select", "expanding picker", "listbox", "animated select", "searchable select"],
   },
   {
     slug: "billing-toggle",

@@ -201,7 +201,6 @@ Fields people type or drop into: text, numbers, money, codes, tags, phone number
 - [Phone input](phone-input.md) (PhoneInput, flagOf, PHONE_COUNTRIES): A phone field that formats the number for the chosen country and reports it in E.164 form.
 - [Search input](search-input.md) (SearchInput): A search field with a ⌘K shortcut, a spinner, a result count and recent searches, or a round button that opens into one.
 - [Textarea](textarea.md) (Textarea): A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
-- [Time input](time-input.md) (TimeInput, formatTime): A time field with hour and minute segments, an AM/PM switch, suggested times and an “in 2 hours” hint.
 - [File dropzone](file-dropzone.md) (FileDropzone): Drag files in or browse for them, then watch each one's upload progress, errors and thumbnails in a list you can retry or remove from.
 - [Scrub input](scrub-input.md) (ScrubInput, scrubInputEvaluate): A number field you change by dragging its label, as in design tools, that still takes typing, sums and arrow keys.
 - [Mention input](mention-input.md) (MentionInput, mentionInputSerialize, mentionInputParse): A comment box where @ suggests people and # suggests channels, turning picks into tokens with a structured value.
@@ -225,7 +224,7 @@ Picking from options: checkboxes, radios, selects and multi-selects, switches, s
 - [Segmented control](segmented-control.md) (SegmentedControl): One choice from a few options side by side, with a thumb that slides under the chosen one, for views, periods and modes.
 - [Toggle group](toggle-group.md) (ToggleGroup, ToggleGroupItem): A toolbar of toggle buttons, either several on at once (bold, italic) or one at a time (alignment), with arrow-key navigation.
 - [Slider](slider.md) (Slider): Picks a number or a range by dragging along a track, with marks, a value bubble, a histogram for range filters, an elastic feel, and inset, fluid and wave looks.
-- [Select](select.md) (Select): A button that opens a list of options and shows the one picked, with groups, descriptions, a placeholder and form support.
+- [Select](select.md) (Select): A field that opens a list of options and shows the one picked, with groups, descriptions and form support; it can also grow into its own list in place, with search for long lists.
 - [Multi-select](multi-select.md) (MultiSelect): A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.
 - [Color picker](color-picker.md) (ColorPicker, colorPickerToHex, colorPickerFormat, colorPickerParse): Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
 - [Poll](poll.md) (Poll): A question with options to vote on that turns into result bars with percentages once you vote.
@@ -234,7 +233,6 @@ Picking from options: checkboxes, radios, selects and multi-selects, switches, s
 - [Wheel picker](wheel-picker.md) (WheelPicker): Picks one option on a turning 3D drum, like a phone's date wheels, by flick, scroll, tap, keys or typing.
 - [Arc picker](arc-picker.md) (ArcPicker): Picks one option from a short list laid along a curve that you drag or scroll like a dial, with brackets around the choice.
 - [Color swatches](color-swatches.md) (ColorSwatches): Picks one colour from a small palette of swatches, such as a product's finishes, with a ring that hops to the choice.
-- [Morph select](morph-select.md) (MorphSelect): A select whose closed field grows into its own list in place, with search once the list gets long.
 - [Billing toggle](billing-toggle.md) (BillingToggle, BillingTogglePrice): A Monthly and Yearly switch for pricing, with a savings note and a price that counts to its new amount.
 
 ### Date and time
@@ -242,9 +240,9 @@ Picking from options: checkboxes, radios, selects and multi-selects, switches, s
 Calendars, date and date-range pickers, and time pickers.
 
 - [Calendar](calendar.md) (Calendar): A month grid for picking one day, several days or a range, with unavailable days, locales and full keyboard support.
-- [Date picker](date-picker.md) (DatePickerField, DatePicker, datePickerPanelMotion): A form field that opens a calendar in a popover to pick one day, with a label, hint, error and clear button.
-- [Date range picker](date-range-picker.md) (DateRangePicker, dateRangePickerPresets): A field that opens two months and presets such as Last 7 days to pick a start and end date, then Apply.
-- [Time picker](time-picker.md) (TimePicker): A field that opens a list of times, or hour and minute columns, with a step, earliest and latest times and booked slots.
+- [Date picker](date-picker.md) (DatePickerField, DatePicker, datePickerPanelMotion): A form field that opens a calendar to pick one day, with limits, days that can't be picked, a hint and a clear button.
+- [Date range picker](date-range-picker.md) (DateRangePicker, dateRangePickerPresets): A field for a start and end date, such as a trip or a report period: two months side by side, optional presets, then Apply.
+- [Time picker](time-picker.md) (TimePicker): A field for one time of day: pick it from a list or hour and minute columns, or type it into hour and minute boxes, with a step, limits and times that are taken.
 
 ### Navigation
 

@@ -93,8 +93,10 @@ export interface SegmentedControlProps extends Omit<ComponentProps<"div">, "defa
   fullWidth?: boolean;
   /** Greys out the whole control and ignores input. */
   disabled?: boolean;
-  /** Posts the value with a form through a hidden input, e.g. "calendarView". */
+  /** Posts the value under this name, e.g. "calendarView". A disabled control posts nothing. */
   name?: string;
+  /** The id of the form to post with, when the control sits outside it. */
+  form?: string;
   /** Names the group when there is no visible label, e.g. "Calendar view". */
   "aria-label"?: string;
   /** Points at a visible label's id instead of `aria-label`. */

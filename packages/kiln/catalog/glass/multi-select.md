@@ -65,7 +65,7 @@ the rest. The panel has a search field, select all and clear, and an optional ma
 from the search field, Enter toggles, Escape closes. For one pick, use Select. Other button props go to the field's
 button; className goes to the wrapper.
 
-`MultiSelect(props: MultiSelectProps)`. Defaults: `defaultValue = []`, `defaultOpen = false`, `placeholder = "Choose…"`, `size = "md"`, `maxChips = 2`, `searchable = true`, `searchPlaceholder = "Search…"`, `` emptyText = (q) => `No matches for “${q}”` ``, `bulkActions = true`, `required = false`, `listMaxHeight = 280`, `disabled = false`, `className = ""`.
+`MultiSelect(props: MultiSelectProps)`. Defaults: `defaultValue = []`, `defaultOpen = false`, `size = "md"`, `maxChips = 2`, `searchable = true`, `bulkActions = true`, `required = false`, `listMaxHeight = 280`, `disabled = false`, `className = ""`.
 
 ```ts
 export interface MultiSelectProps extends NativeButton {
@@ -89,7 +89,7 @@ export interface MultiSelectProps extends NativeButton {
   hint?: ReactNode;
   /** Error message under the field, e.g. "Pick at least one team". Setting it turns the field red. */
   error?: ReactNode;
-  /** Shown while nothing is picked, e.g. "Choose teams". */
+  /** Shown while nothing is picked, e.g. "Choose teams". Default `labels.placeholder`. */
   placeholder?: string;
   /** Height and text size, matching Input. */
   size?: MultiSelectSize;
@@ -99,20 +99,43 @@ export interface MultiSelectProps extends NativeButton {
   maxChips?: number;
   /** A search field at the top of the panel. */
   searchable?: boolean;
-  /** The search field's placeholder, which also names it. */
+  /** The search field's placeholder, which also names it. Default `labels.search`. */
   searchPlaceholder?: string;
-  /** Shown when the search matches nothing; gets the typed text. */
+  /** Shown when the search matches nothing; gets the typed text. Default `labels.noMatches`. */
   emptyText?: (query: string) => ReactNode;
   /** "Select all" and "Clear" at the bottom of the panel. */
   bulkActions?: boolean;
-  /** Adds a hidden input per pick so the values post with a form, e.g. "teams". */
+  /** Posts every pick under this name, e.g. "teams". A disabled field posts nothing. */
   name?: string;
-  /** Marks the field as required for screen readers. Check the value yourself before submitting. */
+  /** Stops the form from being sent until something is picked. */
   required?: boolean;
+  /** Words to replace, e.g. `{ selectAll: "Alle auswählen" }`. */
+  labels?: Partial<MultiSelectLabels>;
   /** The list's height in px before it scrolls. */
   listMaxHeight?: number;
   /** Class for the wrapper that holds the label, the field and the message. */
   className?: string;
+}
+```
+
+### Also exported
+
+```ts
+/** Every word Multi-select writes itself. `{count}`, `{max}`, `{label}`, `{labels}` and `{query}` are filled in. */
+const multiSelectLabels = {
+  placeholder: "Choose…",
+  search: "Search…",
+  noMatches: "No matches for “{query}”",
+  summary: "{count} selected: {labels}",
+  remove: "Remove {label}",
+  clearAll: "Clear all",
+  selectAll: "Select all",
+  clear: "Clear",
+  countOfMax: "{count} of {max}",
+  count: "{count} selected",
+  limit: "Limit reached: you can pick up to {max}.",
+  oneResult: "{count} result",
+  results: "{count} results",
 }
 ```
 
@@ -142,6 +165,8 @@ export interface MultiSelectGroup {
   /** The group's options. */
   options: MultiSelectOption[];
 }
+
+export type MultiSelectLabels = typeof multiSelectLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/choice/multi-select. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/multi-select.tsx`.

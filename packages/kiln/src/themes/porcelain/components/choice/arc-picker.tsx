@@ -14,6 +14,7 @@ import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { clamp } from "../../../../core/controls.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 import { arcPlacement, type ArcSide } from "../../../../core/sliders.js";
 
 export interface ArcPickerOption {
@@ -46,8 +47,10 @@ export interface ArcPickerProps extends Omit<ComponentProps<"div">, "children" |
   visibleCount?: number;
   /** Greys the picker out and ignores input. */
   disabled?: boolean;
-  /** Posts the value with a form through a hidden input. */
+  /** Posts the value under this name. A disabled picker posts nothing. */
   name?: string;
+  /** The id of the form to post with, when the picker sits outside it. */
+  form?: string;
   /** Read to screen readers after the name, to explain the gestures. Defaults to an English hint that fits `side`. */
   instructions?: string;
   /** Shown when there are no options (default "No options"). */
@@ -170,6 +173,7 @@ export function ArcPicker({
   visibleCount = 7,
   disabled = false,
   name,
+  form,
   instructions,
   emptyLabel = "No options",
   className = "",
@@ -193,6 +197,9 @@ export function ArcPicker({
   const instructionsId = useId();
   const root = useRef<HTMLDivElement>(null);
   const mergedRef = useMergedRefs(root, ref);
+  useFormReset(root, () => {
+    if (!controlled) setInternalValue(defaultValue ?? first);
+  });
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const first = options.find((option) => !option.disabled)?.value;
   const [internalValue, setInternalValue] = useState(defaultValue ?? first);
@@ -577,7 +584,7 @@ export function ArcPicker({
       <span id={instructionsId} className="sr-only">
         {instructions ?? (horizontal ? HINTS.horizontal : HINTS.vertical)}
       </span>
-      {name && <input type="hidden" name={name} value={selectedValue ?? ""} disabled={disabled} />}
+      <FormValue name={name} value={selectedValue ?? null} form={form} disabled={disabled} />
       {options.map((option, index) => (
         <ArcOption
           key={option.value}

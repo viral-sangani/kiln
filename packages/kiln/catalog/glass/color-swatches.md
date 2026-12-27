@@ -56,7 +56,7 @@ export default function ColorSwatchesDemo() {
 One colour from a short palette, such as a product's finishes or a label's colour. Each swatch is a radio, so arrows
 move the choice and forms submit it; the ring around the chosen one hops to the next over a low arc.
 
-`ColorSwatches(props: ColorSwatchesProps)`. Defaults: `defaultValue = ""`, `showValue = true`, `size = "md"`, `shape = "circle"`, `required = false`, `disabled = false`, `className = ""`.
+`ColorSwatches(props: ColorSwatchesProps)`. Defaults: `defaultValue = ""`, `showValue = true`, `size = "md"`, `shape = "circle"`, `required = false`, `disabled = false`, `unavailableLabel = "{label}, unavailable"`, `className = ""`.
 
 ```ts
 export interface ColorSwatchesProps extends Omit<ComponentProps<"fieldset">, "onChange" | "defaultValue" | "children"> {
@@ -72,7 +72,7 @@ export interface ColorSwatchesProps extends Omit<ComponentProps<"fieldset">, "on
   label?: ReactNode;
   /** Shows the chosen colour's name after the label, e.g. "Colour · Sage". Default true. */
   showValue?: boolean;
-  /** sm: 28 px swatches, md: 36 px (default), lg: 44 px. */
+  /** sm: 32 px swatches, md: 36 px (default), lg: 40 px, matching Button. */
   size?: ColorSwatchesSize;
   /** Round swatches (default) or rounded squares. */
   shape?: ColorSwatchesShape;
@@ -84,6 +84,8 @@ export interface ColorSwatchesProps extends Omit<ComponentProps<"fieldset">, "on
   disabled?: boolean;
   /** Names the group when there is no visible label, e.g. "Label colour". */
   "aria-label"?: string;
+  /** What a screen reader hears for a swatch that can't be picked; `{label}` is its name. Default "{label}, unavailable". */
+  unavailableLabel?: string;
 }
 ```
 

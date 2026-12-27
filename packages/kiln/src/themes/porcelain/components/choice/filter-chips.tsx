@@ -10,11 +10,12 @@
  */
 "use client";
 
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { useFollowHeight } from "../../../../core/forms.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { ActionSwapText } from "../actions/action-swap.js";
 
 export interface FilterChipOption {
@@ -27,9 +28,9 @@ export interface FilterChipOption {
   disabled?: boolean;
 }
 
-export type FilterChipsSize = "sm" | "md";
+export type FilterChipsSize = "sm" | "md" | "lg";
 
-export interface FilterChipsProps {
+export interface FilterChipsProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
   options: FilterChipOption[];
   /** The selected values. Empty means everything (the All chip is on). */
   value?: string[];
@@ -43,6 +44,7 @@ export interface FilterChipsProps {
   allCount?: number;
   /** The text link that clears the selection; it shows while something is selected. False hides it. */
   clearLabel?: string | false;
+  /** Chip height: 32, 36 or 40 px (sm, md, lg), matching Button. */
   size?: FilterChipsSize;
   /** BCP 47 locale for the counts, e.g. "id-ID" for 1.250. Default "en-US". */
   locale?: string;
@@ -65,8 +67,9 @@ const ALL = "\u0000all";
 const MORE = "\u0000more";
 
 const SIZES: Record<FilterChipsSize, { chip: string; text: string; count: string; icon: string; check: number }> = {
-  sm: { chip: "h-7 gap-1.5 px-2.5", text: "text-label leading-5", count: "text-caption leading-4", icon: "[&_svg]:size-4", check: 14 },
-  md: { chip: "h-8 gap-1.5 px-3", text: "text-label leading-5", count: "text-caption leading-4", icon: "[&_svg]:size-4", check: 16 },
+  sm: { chip: "h-8 gap-1.5 px-2.5", text: "text-label leading-5", count: "text-caption leading-4", icon: "[&_svg]:size-4", check: 14 },
+  md: { chip: "h-9 gap-1.5 px-3", text: "text-label leading-5", count: "text-caption leading-4", icon: "[&_svg]:size-4", check: 16 },
+  lg: { chip: "h-10 gap-2 px-3.5", text: "text-body leading-5", count: "text-label leading-5", icon: "[&_svg]:size-4", check: 16 },
 };
 
 function Check({ size, reduce }: { size: number; reduce: boolean }) {
@@ -94,6 +97,8 @@ export function FilterChips({
   disabled = false,
   "aria-label": ariaLabel = "Filters",
   className = "",
+  ref,
+  ...rest
 }: FilterChipsProps) {
   const reduce = useReduceMotion();
   const s = SIZES[size];
@@ -111,6 +116,9 @@ export function FilterChips({
   const showMore = foldable && (expanded || hidden > 0);
   const frame = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
+  // The caller's ref and native props go to the outermost element: the frame when the chips fold, else the group.
+  const setFrame = useMergedRefs(frame, ref);
+  const setContent = useMergedRefs(content, ref);
   useFollowHeight(frame, content, `${expanded}|${selected.join(",")}`, reduce);
 
   const commit = (next: string[]) => {
@@ -166,9 +174,11 @@ export function FilterChips({
     setExpanded(!expanded);
   };
 
+  const folds = maxVisible !== undefined;
   const group = (
     <div
-      ref={content}
+      {...(folds ? {} : rest)}
+      ref={folds ? content : setContent}
       role={multiple ? "group" : "radiogroup"}
       aria-label={ariaLabel}
       aria-disabled={disabled || undefined}
@@ -287,7 +297,7 @@ export function FilterChips({
   return maxVisible === undefined ? (
     group
   ) : (
-    <div ref={frame} className="min-w-0">
+    <div {...rest} ref={setFrame} className="min-w-0">
       {group}
     </div>
   );

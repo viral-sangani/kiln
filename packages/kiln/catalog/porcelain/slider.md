@@ -76,13 +76,7 @@ export default function SliderDemo() {
 
 ### Slider
 
-A value or a range on a track. The thumb follows the pointer one to one, stretches a little past its limits and
-settles on the step grid with the release's speed; pressing the track springs the nearest thumb there. A bubble with
-rolling digits rides the thumb while it is dragged or keyboard focused. Arrows, Shift with an arrow, Page Up, Page
-Down, Home and End work as on a native range input. `elastic` makes it rubbery, and `variant` swaps the track for a
-well with the label inside, a filling pill or a wave of bars. For a short scale of named levels, use Step slider.
-
-`Slider<T extends SliderValue = number>(props: SliderProps<T>)`. Defaults: `min = 0`, `max = 100`, `step = 1`, `minStepsBetweenThumbs = 0`, `showValue = true`, `bubble = "auto"`, `histogramBins = 32`, `variant = "track"`, `elastic = false`, `bars = 32`, `disabled = false`, `className = ""`.
+`Slider<T extends SliderValue = number>(props: SliderProps<T>)`. Defaults: `min = 0`, `max = 100`, `step = 1`, `minStepsBetweenThumbs = 0`, `showValue = true`, `bubble = "auto"`, `histogramBins = 32`, `variant = "track"`, `elastic = false`, `bars = 32`, `locale = "en-US"`, `disabled = false`, `className = ""`.
 
 ```ts
 export interface SliderProps<T extends SliderValue = number> extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
@@ -139,8 +133,12 @@ export interface SliderProps<T extends SliderValue = number> extends Omit<Compon
   start?: ReactNode;
   /** Content after the track, such as a loud volume icon. */
   end?: ReactNode;
-  /** Posts the value with a form: one hidden input per thumb, both with this name. */
+  /** Posts the value under this name: one value per thumb, low first. A disabled slider posts nothing. */
   name?: string;
+  /** The id of the form to post with, when the slider sits outside it. */
+  form?: string;
+  /** BCP 47 locale for the numbers it writes, e.g. "de-DE" for 2,5. Default "en-US". Ignored with `format`. */
+  locale?: string;
   /** Greys the slider out and ignores input. */
   disabled?: boolean;
   /** Names the slider when there is no visible label, e.g. "Volume". */

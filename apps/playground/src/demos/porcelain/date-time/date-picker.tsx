@@ -3,31 +3,29 @@
 import { DatePicker } from "@kiln/ui/porcelain";
 import { useState } from "react";
 
-/** Local midnight today, `days` from now. */
-function dayFromToday(days = 0) {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + days);
-}
+/* Date picker: the start of a guided week, which only sets off on Saturdays in summer. */
+const SEASON_START = new Date(2027, 4, 29);
+const SEASON_END = new Date(2027, 8, 25);
+const notSaturday = (date: Date) => date.getDay() !== 6;
 
-const isWeekend = (date: Date) => date.getDay() === 0 || date.getDay() === 6;
-
-/* Date picker: a delivery date on a checkout form, weekdays only from tomorrow. */
 export default function DatePickerDemo() {
-  const [delivery, setDelivery] = useState<Date | null>(null);
+  const [start, setStart] = useState<Date | null>(null);
   return (
     <div className="flex w-full max-w-xs flex-col gap-4">
       <DatePicker
-        label="Delivery date"
-        hint="We deliver Monday to Friday."
-        value={delivery}
-        onValueChange={setDelivery}
-        min={dayFromToday(1)}
-        max={dayFromToday(60)}
-        isDateDisabled={isWeekend}
-        format={{ weekday: "short", month: "short", day: "numeric" }}
-        name="delivery"
+        label="Group sets off"
+        hint="Guided weeks start on a Saturday, end of May to late September."
+        value={start}
+        onValueChange={setStart}
+        min={SEASON_START}
+        max={SEASON_END}
+        isDateDisabled={notSaturday}
+        format={{ weekday: "short", day: "numeric", month: "short" }}
+        locale="en-GB"
+        name="setsOff"
+        required
       />
-      <DatePicker label="Date of birth" size="sm" max={dayFromToday()} placeholder="Month, day, year" />
+      <DatePicker label="Date of birth, for the insurance" size="sm" locale="en-GB" name="birthday" />
     </div>
   );
 }

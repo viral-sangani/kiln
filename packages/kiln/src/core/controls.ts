@@ -1,5 +1,5 @@
-// Small helpers the controls share: Toast, Segmented control, Toggle group, Slider and File dropzone. Pure functions
-// only, so they are tested on their own (packages/kiln/test/controls.test.ts).
+// Small helpers the controls share: Toast, Segmented control, Toggle group, Slider, File dropzone and the pickers. Pure
+// functions, apart from reading the writing direction, so they are tested on their own (packages/kiln/test/controls.test.ts).
 
 /** Keeps a number between two limits. */
 export const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
@@ -42,4 +42,30 @@ export function isFocusVisible(element: Element): boolean {
   } catch {
     return true;
   }
+}
+
+/**
+ * Fills `{name}` slots in a label template from `values`: fillLabel("{count} results", { count: 3 }) is "3 results". A
+ * slot without a value stays as written. Components keep their words in a `labels` object of such templates.
+ */
+export function fillLabel(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+}
+
+/** True when `element` is laid out right to left, so horizontal arrow keys and swipes turn around. */
+export function isRtl(element: Element | null | undefined): boolean {
+  if (!element) return false;
+  const dir = element.closest("[dir]")?.getAttribute("dir");
+  if (dir === "rtl" || dir === "ltr") return dir === "rtl";
+  try {
+    return getComputedStyle(element).direction === "rtl";
+  } catch {
+    return false;
+  }
+}
+
+/** The key as a left-to-right layout means it: in a right-to-left one ArrowLeft moves forward and ArrowRight back. */
+export function logicalKey(key: string, rtl: boolean): string {
+  if (!rtl) return key;
+  return key === "ArrowLeft" ? "ArrowRight" : key === "ArrowRight" ? "ArrowLeft" : key;
 }

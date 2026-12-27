@@ -154,6 +154,38 @@ describe("Calendar", () => {
     expect(await violations()).toEqual([]);
   });
 
+  it("keeps its arrow keys when the caller holds a ref", async () => {
+    const ref = { current: null as HTMLDivElement | null };
+    render(still(<Calendar ref={ref} defaultValue={day(2026, 3, 9)} today={TODAY} />));
+    expect(ref.current).toBeInstanceOf(HTMLDivElement);
+    const stop = screen.getAllByRole("gridcell").find((c) => c.tabIndex === 0)!;
+    act(() => stop.focus());
+    await press("ArrowRight");
+    expect(focused()).toBe("2026-03-10");
+    await press("ArrowDown");
+    expect(focused()).toBe("2026-03-17");
+  });
+
+  it("takes its words from labels, and its names from the locale", () => {
+    render(
+      still(
+        <Calendar
+          defaultValue={day(2026, 3, 9)}
+          today={TODAY}
+          locale="de-DE"
+          showToday
+          labels={{ calendar: "Kalender", previousMonth: "Vorheriger Monat", nextMonth: "Nächster Monat", today: "Heute" }}
+        />,
+      ),
+    );
+    expect(screen.getByRole("group", { name: "Kalender" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Vorheriger Monat" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Nächster Monat" })).toBeTruthy();
+    expect(screen.getByRole("grid", { name: "März 2026" })).toBeTruthy();
+    // German weeks start on Monday.
+    expect(screen.getAllByRole("columnheader")[0]!.getAttribute("aria-label")).toBe("Montag");
+  });
+
   it("shows several months side by side and passes axe", async () => {
     const { container } = render(still(<Calendar mode="range" numberOfMonths={2} defaultValue={{ from: day(2026, 3, 27), to: day(2026, 4, 3) }} today={TODAY} />));
     expect(screen.getAllByRole("grid").map((g) => g.getAttribute("aria-label"))).toEqual(["March 2026", "April 2026"]);
@@ -389,6 +421,39 @@ describe("Time picker", () => {
     expect((container.querySelector('input[name="appointment"]') as HTMLInputElement).value).toBe("14:00");
   });
 
+  it("types a time into hour and minute boxes, and says when it is outside the limits", async () => {
+    const onValueChange = vi.fn();
+    render(still(<TimePicker label="Leave the hut" typeable min="05:00" max="10:00" onValueChange={onValueChange} name="setOff" />));
+    const hours = screen.getByRole("spinbutton", { name: "Hours" });
+    const minutes = screen.getByRole("spinbutton", { name: "Minutes" });
+    // The label points at the hour box, so it names the field.
+    expect(screen.getAllByLabelText("Leave the hut")).toContain(hours);
+    act(() => hours.focus());
+    await press("6");
+    // A 6 can't start a two-digit hour, so the minutes come next.
+    expect(document.activeElement).toBe(minutes);
+    await press("4");
+    await press("5");
+    expect(onValueChange).toHaveBeenLastCalledWith("06:45");
+    expect(screen.queryByText(/Pick a time from/)).toBeNull();
+    // Up steps the hour: 11 is past the latest time.
+    act(() => hours.focus());
+    for (let i = 0; i < 5; i++) await press("ArrowUp");
+    expect(onValueChange).toHaveBeenLastCalledWith("11:45");
+    // Shown under the field and announced.
+    expect(screen.getByRole("status").textContent).toBe("Pick a time from 5:00 AM to 10:00 AM.");
+    expect(hours.getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("opens the list from the typed boxes with the button beside them", async () => {
+    render(still(<TimePicker label="Ferry" typeable defaultValue="09:30" step={30} />));
+    await tap(screen.getByRole("button", { name: "Show times" }));
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    await tap(screen.getByRole("option", { name: /^10:00\sAM/ }));
+    expect((screen.getByRole("spinbutton", { name: "Hours" }) as HTMLInputElement).value).toBe("10");
+    expect((screen.getByRole("spinbutton", { name: "Minutes" }) as HTMLInputElement).value).toBe("00");
+  });
+
   it("writes a 24-hour clock and closes on Escape without a change", async () => {
     const onValueChange = vi.fn();
     render(still(<TimePicker label="Departure" locale="en-GB" step={60} defaultValue="16:00" onValueChange={onValueChange} />));
@@ -458,5 +523,43 @@ describe("Time picker", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Set" })));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(screen.getByRole("button", { name: "Shift start 09:00" })).toBeTruthy();
+  });
+});
+
+describe("Date and time fields in a form", () => {
+  const posted = (form: HTMLElement) => [...new FormData(form as HTMLFormElement).entries()].map(([name, value]) => `${name}=${String(value)}`);
+
+  it("post the local day, range and time as native inputs do, nothing while disabled, and go back on reset", () => {
+    render(
+      still(
+        <form aria-label="Walk">
+          <DatePicker label="Set off" name="start" defaultValue={day(2026, 5, 9)} />
+          <DateRangePicker label="Huts" name="huts" defaultValue={{ from: day(2026, 5, 9), to: day(2026, 5, 12) }} />
+          <TimePicker label="Bus" name="bus" defaultValue="07:45" />
+          <TimePicker label="Ferry" name="ferry" defaultValue="16:10" disabled />
+        </form>,
+      ),
+    );
+    const form = screen.getByRole<HTMLFormElement>("form", { name: "Walk" });
+    expect(posted(form)).toEqual(["start=2026-05-09", "huts=2026-05-09/2026-05-12", "bus=07:45"]);
+    fireEvent.click(screen.getAllByRole("button", { name: /^Clear/ })[0]!);
+    // With no day it posts nothing.
+    expect(posted(form)).toEqual(["huts=2026-05-09/2026-05-12", "bus=07:45"]);
+    act(() => form.reset());
+    expect(posted(form)).toEqual(["start=2026-05-09", "huts=2026-05-09/2026-05-12", "bus=07:45"]);
+  });
+
+  it("can be required: the form waits for a value and points at the field", () => {
+    render(
+      still(
+        <form aria-label="Booking">
+          <DatePicker label="Arrival" name="arrival" required />
+        </form>,
+      ),
+    );
+    const form = screen.getByRole<HTMLFormElement>("form", { name: "Booking" });
+    expect(form.checkValidity()).toBe(false);
+    act(() => form.querySelector<HTMLInputElement>("input[required]")!.focus());
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: /Arrival/ }));
   });
 });

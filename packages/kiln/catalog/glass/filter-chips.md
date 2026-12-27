@@ -71,7 +71,7 @@ export default function FilterChipsDemo() {
 `FilterChips(props: FilterChipsProps)`. Defaults: `multiple = true`, `all = true`, `clearLabel = "Clear"`, `size = "md"`, `locale = "en-US"`, `` moreLabel = (hidden) => `+${hidden} more` ``, `lessLabel = "Show less"`, `disabled = false`, `"aria-label" = "Filters"`, `className = ""`.
 
 ```ts
-export interface FilterChipsProps {
+export interface FilterChipsProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children"> {
   options: FilterChipOption[];
   /** The selected values. Empty means everything (the All chip is on). */
   value?: string[];
@@ -85,6 +85,7 @@ export interface FilterChipsProps {
   allCount?: number;
   /** The text link that clears the selection; it shows while something is selected. False hides it. */
   clearLabel?: string | false;
+  /** Chip height: 32, 36 or 40 px (sm, md, lg), matching Button. */
   size?: FilterChipsSize;
   /** BCP 47 locale for the counts, e.g. "id-ID" for 1.250. Default "en-US". */
   locale?: string;
@@ -114,7 +115,7 @@ export interface FilterChipOption {
   disabled?: boolean;
 }
 
-export type FilterChipsSize = "sm" | "md";
+export type FilterChipsSize = "sm" | "md" | "lg";
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/choice/filter-chips. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/filter-chips.tsx`.
