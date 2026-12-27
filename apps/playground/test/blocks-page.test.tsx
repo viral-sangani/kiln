@@ -48,6 +48,8 @@ const blockTitle = () => screen.getByRole("heading", { level: 2, name: (_, el) =
 const stage = () => screen.getByTestId("block-stage");
 const frame = () => screen.getByTestId("block-frame");
 const query = () => new URLSearchParams(location.search);
+/** The block's own toolbar, apart from the header's controls. */
+const toolbar = () => stage().parentElement!;
 
 describe("block groups", () => {
   it("name only blocks that exist (or are on their way), and All holds every block", () => {
@@ -139,7 +141,7 @@ describe("the Blocks page", () => {
     // The block inside is a size container, so its own container queries see the frame's width.
     expect(frame().firstElementChild!.className).toContain("@container");
 
-    const modes = screen.getByRole("radiogroup", { name: "Mode" });
+    const modes = within(toolbar()).getByRole("radiogroup", { name: "Mode" });
     await press(within(modes).getByRole("radio", { name: "Dark" }));
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     await press(within(modes).getByRole("radio", { name: "Light" }));
@@ -178,7 +180,7 @@ describe("the Blocks page", () => {
     await press(screen.getByRole("button", { name: "Full screen" }));
     const dialog = screen.getByRole("dialog", { name: blockTitle()! });
     expect(dialog.hasAttribute("open")).toBe(true);
-    expect(region()).toBeNull();
+    expect(region()!.contains(stage())).toBe(false);
     expect(dialog.contains(stage())).toBe(true);
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Exit full screen" }));
     expect(document.documentElement.style.overflow).toBe("hidden");
@@ -279,7 +281,7 @@ describe("the Blocks page", () => {
   it("passes axe, in Light and Dark, on a phone frame and full screen", async () => {
     const { container } = await open("/blocks");
     expect(await violations(container)).toEqual([]);
-    await press(within(screen.getByRole("radiogroup", { name: "Mode" })).getByRole("radio", { name: "Dark" }));
+    await press(within(within(toolbar()).getByRole("radiogroup", { name: "Mode" })).getByRole("radio", { name: "Dark" }));
     await press(within(screen.getByRole("radiogroup", { name: "Preview width" })).getByRole("radio", { name: "Mobile, 390 px" }));
     await press(screen.getByRole("button", { name: "Full screen" }));
     expect(await violations(container)).toEqual([]);

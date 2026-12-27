@@ -73,16 +73,17 @@ describe("the registry", () => {
     expect(lazy.loads).toBe(2);
   });
 
-  it("labels the example code as the theme's while an original is shown", async () => {
-    localStorage.setItem("kiln-looks", JSON.stringify({ "actions/button": "original:uistacks" }));
+  it("shows an original apart from Kiln's themes, labelled as the original, with Kiln's code under it", async () => {
     history.replaceState(null, "", "/actions/button");
     const { App } = await import("../src/App");
     render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Compare with UI Stacks’s original" }));
     expect((await screen.findByText(/UI Stacks stand-in/)).textContent).toBe("UI Stacks stand-in, light");
-    const theme = THEMES[0]!.meta.name;
-    fireEvent.click(await screen.findByRole("button", { name: `Show ${theme} code` }));
-    expect(screen.getByText(new RegExp(`This is ${theme}.s code for Button`)).textContent).toContain("UI Stacks preview above is the original library");
-    localStorage.clear();
+    expect(screen.getByText("UI Stacks’s original")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Show code" }));
+    await waitFor(() => expect(document.getElementById("example-code")!.textContent).toContain('from "@kiln/ui/porcelain"'));
+    fireEvent.click(screen.getByRole("button", { name: `Back to ${THEMES[0]!.meta.name}` }));
+    expect(screen.queryByText(/UI Stacks stand-in/)).toBeNull();
     history.replaceState(null, "", "/");
   });
 });

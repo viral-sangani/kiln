@@ -15,7 +15,7 @@ import {
   BellRing,
   type LucideIcon,
 } from "lucide-react";
-import { CATEGORIES, type CategoryId, type Demo, type ThemeDemos } from "../demos";
+import { CATEGORIES, THEMES, type CategoryId, type Demo, type ThemeDemos } from "../demos";
 
 /** A glyph for each shared category, in the side navigation and on the overview. */
 export const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
@@ -77,4 +77,18 @@ export function neighbours<T>(list: readonly T[], index: number): { previous?: T
 export function countLabel(category: CategoryId, count: number) {
   const noun = category === "blocks" ? "block" : "component";
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
+}
+
+/** Kiln's public repository. */
+export const REPO = "https://github.com/viral-sangani/kiln";
+
+/**
+ * A component's or block's source file on GitHub. A theme that wears Porcelain's components (the very same demos) has
+ * only a one-line re-export of its own, so this points at Porcelain's file, as the catalog does.
+ */
+export function sourceUrl(theme: ThemeDemos, demo: Demo): string {
+  const base = THEMES[0]!;
+  const owner = theme.id !== base.id && base.demos.includes(demo) ? base.id : theme.id;
+  const path = demo.category === "blocks" ? `blocks/${demo.slug}.tsx` : `components/${demo.category}/${demo.slug}.tsx`;
+  return `${REPO}/blob/main/packages/kiln/src/themes/${owner}/${path}`;
 }
