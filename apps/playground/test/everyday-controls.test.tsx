@@ -23,6 +23,7 @@ import {
   Select,
   Slider,
   Switch,
+  TaskCheck,
   Tabs,
 } from "@kiln/ui/porcelain";
 import { violations } from "./axe";
@@ -229,6 +230,33 @@ describe("Choice fields in a form", () => {
     expect([jacket.checked, poles.checked]).toEqual([true, false]);
     await act(async () => form.setValue("poles", true));
     expect(poles.checked).toBe(true);
+  });
+
+  it("TaskCheck follows react-hook-form and a reset: the box and the struck-through text both show the state", async () => {
+    type Prep = { boots: boolean; maps: boolean };
+    let form!: ReturnType<typeof useForm<Prep>>;
+    function Prep() {
+      form = useForm<Prep>({ defaultValues: { boots: true, maps: false } });
+      return (
+        <form aria-label="Before the walk">
+          <TaskCheck {...form.register("boots")}>Break in the boots</TaskCheck>
+          <TaskCheck {...form.register("maps")}>Download offline maps</TaskCheck>
+        </form>
+      );
+    }
+    still(<Prep />);
+    const boots = screen.getByRole<HTMLInputElement>("checkbox", { name: "Break in the boots" });
+    const maps = screen.getByRole<HTMLInputElement>("checkbox", { name: "Download offline maps" });
+    // A done task's text is dimmed.
+    const dimmed = (name: string) => screen.getByText(name).className.includes("text-ink-muted");
+    expect([boots.checked, maps.checked]).toEqual([true, false]);
+    expect([dimmed("Break in the boots"), dimmed("Download offline maps")]).toEqual([true, false]);
+    await act(async () => fireEvent.click(maps));
+    expect(form.getValues()).toEqual({ boots: true, maps: true });
+    expect(dimmed("Download offline maps")).toBe(true);
+    await act(async () => form.reset());
+    expect(maps.checked).toBe(false);
+    expect(dimmed("Download offline maps")).toBe(false);
   });
 
   it("Checkbox gets its dash back on reset and has a 24 px target without a label", () => {

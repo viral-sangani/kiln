@@ -22,7 +22,7 @@
 ## Fixed
 
 - Date ranges and times are written with plain spaces, so a DateRangePicker or TimePicker with a value no longer fails hydration when the page is built on a server. New helpers `sameSpaces`, `formatDate` and `formatRangeWith` in `core/dates` do the same for your own formats.
-- Checkbox shows what react-hook-form's `register` writes, and a form reset.
+- Checkbox and TaskCheck show what react-hook-form's `register` writes, and a form reset. TaskCheck's `ref` reaches its checkbox.
 - Switch posts its `name`.
 - RadioGroup, Combobox and the date and time fields post nothing while disabled.
 - Combobox inside a Dialog shows its list: it is portalled and placed like Select's.
