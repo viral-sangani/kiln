@@ -22,6 +22,6 @@
     "kiln": "node packages/kiln/bin/kiln.mjs"
   },
   "devDependencies": {
-    "rolldown": "1.3.4"
+    "rolldown": "1.5.1"
   }
 }
