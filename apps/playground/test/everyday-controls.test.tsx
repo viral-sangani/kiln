@@ -5,6 +5,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
+import { useForm } from "react-hook-form";
 import { describe, expect, it, vi } from "vitest";
 import {
   Button,
@@ -203,6 +204,30 @@ describe("Choice fields in a form", () => {
     );
     expect(gaiters.checked).toBe(true);
     expect(posted(form)).toEqual(["gaiters=on"]);
+  });
+
+  it("Checkbox works with react-hook-form's register: its defaults show, and reset puts them back", async () => {
+    let form!: ReturnType<typeof useForm<{ jacket: boolean; poles: boolean }>>;
+    function Packing() {
+      form = useForm({ defaultValues: { jacket: true, poles: false } });
+      return (
+        <form aria-label="Packing list">
+          <Checkbox label="Rain jacket" {...form.register("jacket")} />
+          <Checkbox label="Walking poles" {...form.register("poles")} />
+        </form>
+      );
+    }
+    still(<Packing />);
+    const jacket = screen.getByRole<HTMLInputElement>("checkbox", { name: "Rain jacket" });
+    const poles = screen.getByRole<HTMLInputElement>("checkbox", { name: "Walking poles" });
+    expect([jacket.checked, poles.checked]).toEqual([true, false]);
+    await act(async () => fireEvent.click(poles));
+    await act(async () => fireEvent.click(jacket));
+    expect(form.getValues()).toEqual({ jacket: false, poles: true });
+    await act(async () => form.reset());
+    expect([jacket.checked, poles.checked]).toEqual([true, false]);
+    await act(async () => form.setValue("poles", true));
+    expect(poles.checked).toBe(true);
   });
 
   it("Checkbox gets its dash back on reset and has a 24 px target without a label", () => {
