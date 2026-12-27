@@ -6,12 +6,17 @@ export interface InstallStep {
   command: string;
 }
 
-const REPO = "https://github.com/viral-sangani/kiln";
+export const REPO = "https://github.com/viral-sangani/kiln";
+/** The newest release's tarball. Running its CLI with npx needs no clone and no install. */
+export const LATEST = `${REPO}/releases/latest/download/kiln-ui.tgz`;
+
+/** The one command that adds Kiln, with a theme, to the project in the current folder. */
+export const installCommand = (theme: Pick<ThemeDemos, "id">) => `npx -y ${LATEST} install ${theme.id}`;
 
 /** How a person adds Kiln to a project themselves. Agents get the same from the prompt (prompt.ts). */
 export function installSteps(theme: ThemeDemos): InstallStep[] {
   return [
-    { label: "Get Kiln", command: `git clone --depth 1 ${REPO} ~/kiln && pnpm --dir ~/kiln install` },
-    { label: "Add it to your project", command: `node ~/kiln/packages/kiln/bin/kiln.mjs install ${theme.id}` },
+    { label: "Add Kiln to your React project", command: installCommand(theme) },
+    { label: "Use a component", command: `import { Button } from "@kiln/ui/${theme.id}";` },
   ];
 }

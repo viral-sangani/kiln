@@ -1,87 +1,107 @@
-# @kiln/ui
+# Kiln
 
-Kiln is a personal React component SDK. It holds ready-made components and page blocks, grouped in themes, for React 19, Tailwind CSS 4 and Motion. A project uses one theme.
+Themed React components and page blocks for React 19, Tailwind CSS 4 and Motion, with a catalog and a CLI your coding agent can search.
 
-**Agents:** read [`llms.txt`](llms.txt) first: it is the whole index in one page. Then run `kiln search "<what you need>"` and `kiln show <name>` through the project's package manager, as [Find components](#find-components) shows.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/viral-sangani/kiln/main/assets/screenshot-dark.png">
+  <img alt="Kiln's Choice components in the Porcelain theme: a checkbox group, a time zone combobox, filter chips and a quantity stepper." src="https://raw.githubusercontent.com/viral-sangani/kiln/main/assets/screenshot-light.png">
+</picture>
 
-| Theme | Id | Look |
-| --- | --- | --- |
-| Porcelain | `porcelain` | Calm, opaque product UI: white panels, hairline borders, soft shadows, one accent colour |
-| Liquid Glass | `glass` | WebGL glass buttons, cards, menus and dialogs that bend the backdrop |
+Every component, live: [kiln.sidemaxx.ing](https://kiln.sidemaxx.ing)
 
-Liquid Glass has every component and block Porcelain has, with the same names and props: they are Porcelain's implementations, re-exported, and the theme's tokens and material layer change how they look. The examples below use Porcelain; for Liquid Glass, write `glass` where they say `porcelain`.
+**Agents:** read [`llms.txt`](llms.txt) first, the whole index in one page. Then `kiln search "<what you need>"` and `kiln show <name>`, run through the project's package manager as [Find components](#find-components) shows.
 
-## Add it to a project
+## Install
 
-From the project's root, with the Kiln repo on the machine:
+In the root of a React 19 project:
 
 ```bash
-kiln install porcelain
+npx -y https://github.com/viral-sangani/kiln/releases/latest/download/kiln-ui.tgz install porcelain
 ```
 
-This does the following:
-- Builds Kiln and packs it into `vendor/kiln-ui-<version>-<hash>.tgz`. Commit `vendor/`, because deploys install from it.
-- Installs the tarball with the project's package manager.
-- Adds `motion` and `lucide-react` to the project's dependencies if it does not declare them, because your code imports them too: Kiln's examples do, and under pnpm a project cannot import what only Kiln depends on. A version the project already declares is left as it is, with a warning if Kiln expects another.
-- Sets `"kiln": { "theme": "porcelain" }` in package.json.
-- Imports `@kiln/ui/porcelain/styles.css` right after `@import "tailwindcss";`.
-- Adds a short Kiln section to AGENTS.md (or CLAUDE.md), so the project's agents know to use it.
+It installs Kiln with your package manager (npm, pnpm, Yarn or Bun), pinned to that release's address in your lockfile, and:
 
-To update Kiln in the project later, run the same command again. `kiln setup porcelain` prints the steps if you prefer to do them by hand. To switch themes, run `kiln install` with the other id, change the project's imports from `@kiln/ui/<old>` to `@kiln/ui/<new>`, and add or remove Liquid Glass's [wrapper](#liquid-glass-wrap-the-app-once).
+- adds `motion` and `lucide-react` if your project lacks them, because your code imports them alongside Kiln;
+- sets up Tailwind CSS 4 in a Vite or Next.js app that has none;
+- imports the theme's stylesheet right after `@import "tailwindcss";`;
+- records the theme in package.json (`"kiln": { "theme": "porcelain" }`) and adds a short Kiln section to AGENTS.md or CLAUDE.md.
 
-Kiln needs React 19 and `react-dom` 19, Motion 14 (`motion`), and Tailwind CSS 4 (with `@tailwindcss/vite` or `@tailwindcss/postcss`). Its icons are `lucide-react` 1.
+It stops, and says why, before changing anything in a project without React 19 or with Tailwind 3. Run it again to update Kiln, or with another theme to switch. `kiln setup porcelain` prints the same steps to do by hand.
 
-## Use it
+Kiln isn't on npm yet: don't `npm install @kiln/ui` from the registry.
 
-```css
-/* the root stylesheet */
-@import "tailwindcss";
-@import "@kiln/ui/porcelain/styles.css";
-```
+## A first component
 
 ```tsx
-import { Button, Combobox } from "@kiln/ui/porcelain";   // components, tree-shaken
-import { AppShell, Panel } from "@kiln/ui/porcelain/blocks";   // page sections
-import { springs, useReduceMotion } from "@kiln/ui";           // shared motion helpers
+import { Button } from "@kiln/ui/porcelain";
+
+export function Save() {
+  return <Button variant="primary">Save changes</Button>;
+}
 ```
 
-- **Dark mode:** the `dark` class on `<html>`.
-- **Your own markup:** use the token utilities (`bg-panel`, `text-ink-muted`, `border-line`, `rounded-panel`, `shadow-resting`...). `kiln tokens` lists them with the theme's rules.
-- **Retheming:** override any `--kiln-*` variable after the import, or turn a theme's dials, such as `--kiln-signal-hue`.
-- **Server Components:** every component module starts with `"use client"`.
+Components come from `@kiln/ui/<theme>`, page sections from `@kiln/ui/<theme>/blocks`, and `springs` and `useReduceMotion` from `@kiln/ui`. Each component is its own module, so you ship only what you import.
 
-### Liquid Glass: wrap the app once
+## Themes
 
-After `kiln install glass`, wrap the app at its root. The install command does not edit your code.
+| Theme | Import | Look |
+| --- | --- | --- |
+| Porcelain | `@kiln/ui/porcelain` | Calm product UI: white panels on a warm page, hairline borders, soft shadows, one accent colour |
+| Liquid Glass | `@kiln/ui/glass` | Translucent panels, and WebGL glass buttons, cards, menus and dialogs that bend what is behind them |
+
+A project uses one theme. Both have the same components with the same names and props, so switching means changing the import path and the stylesheet. Liquid Glass needs one wrapper at the root of the app:
 
 ```tsx
 import { GlassSurfaces } from "@kiln/ui/glass";
 
-<GlassSurfaces>
-  <App />
-</GlassSurfaces>
+<body className="bg-page text-ink min-h-dvh">
+  <GlassSurfaces>{children}</GlassSurfaces>
+</body>
 ```
 
-In Next.js, put it around `{children}` in `app/layout.tsx`. Put `className="bg-page text-ink min-h-dvh"` on `<body>`, so the glass has light to bend.
+Without it, or without WebGL2, under reduced transparency or in forced colours, the glass falls back to a frosted CSS look.
 
-It gives these the same WebGL2 glass the gallery shows, blocks included: Button (`secondary`, `outline`), IconButton (`outline`, `soft`), Card (`raised`, `outlined`), and the panels of Dropdown menu, Context menu, Popover and Dialog. Without the wrapper, without WebGL2, under reduced transparency or in forced colours, they keep a frosted CSS look.
+## Styles
+
+```css
+@import "tailwindcss";
+@import "@kiln/ui/porcelain/styles.css";
+```
+
+A production build (`vite build`, `next build`) gets only the CSS of the components your code imports: about 6 KB compressed for a Button, against 44 KB for the whole theme. A dev server gets the whole theme, so nothing you just imported is ever unstyled. If you import Kiln in a way the build can't follow (a dynamic import path made of variables), set `KILN_STYLES=all`.
+
+For your own markup, use the theme's token utilities (`bg-panel`, `text-ink-muted`, `border-line`, `rounded-panel`, `shadow-resting`), not raw colours: they follow Dark mode and the theme's dials. `kiln tokens` lists them. To retheme, override any `--kiln-*` variable after the import, or turn a dial such as `--kiln-signal-hue`.
+
+## Dark mode
+
+Put the `dark` class on `<html>` (or on any element, for one part of the page). Set it before the first paint to avoid a flash.
+
+## Forms
+
+Fields work inside a plain `<form>`: give them a `name` and they post their value, `required` and `disabled` behave as on native inputs, and a reset brings back their `defaultValue`. Each one is controlled (`value` and `onValueChange`) or not (`defaultValue`).
+
+## Server rendering
+
+Every component module starts with `"use client"`, so a page that is a Next.js Server Component can render Kiln components directly; they are rendered on the server and come alive in the browser.
 
 ## Find components
 
-Run the project's own copy of the CLI: `pnpm exec kiln`, `yarn kiln`, `bun run kiln`, or `npx --no -- kiln` with npm. Avoid a bare `npx kiln`. If the project's copy is missing, npx downloads whatever package is called `kiln` on npm and runs it. In a shell without a TTY, such as an agent's, it does so without asking.
+Run the project's own copy of the CLI: `pnpm exec kiln`, `npx --no -- kiln` with npm, `yarn kiln`, or `bun run kiln`. Never a bare `npx kiln`: if the project's copy is missing, npx downloads whatever package is called `kiln` on npm and runs it.
 
 | Command | What it does |
 | --- | --- |
-| `kiln search <words>` | Ranked matches, including synonyms (dropdown finds Combobox) |
-| `kiln show <name>` | Import line, a working example, props with defaults, types |
+| `kiln search <words>` | Ranked matches, synonyms included (dropdown finds Combobox) |
+| `kiln show <name>` | Import line, a working example, props with defaults, types; for a removed component, what replaced it |
 | `kiln list` | Every component and block, one line each |
 | `kiln themes` | The themes, and what each is best for |
-| `kiln tokens` | Utilities and styling rules for your own markup |
+| `kiln tokens` | The utilities and styling rules for your own markup |
 
-`--theme <id>` limits a command to one theme; in a project, the theme in package.json is the default. Without either, a component both themes have is listed once, as Porcelain's.
+Each item's page is also in `catalog/<theme>/<slug>.md`.
 
-Each item's page is also in [`catalog/<theme>/<slug>.md`](catalog/), and each theme's in `catalog/<theme>/README.md`.
+## Browsers
+
+The last two years of evergreen browsers: Chrome and Edge 111+, Safari 16.4+, Firefox 128+, the same as Tailwind CSS 4. Yarn's Plug'n'Play needs `nodeLinker: node-modules`, since Tailwind can't read classes inside zip files.
 
 ## License
 
-Kiln's own code: MIT ([LICENSE](LICENSE)). Liquid Glass's WebGL engine is vendored from Liquid Glass UI, also MIT. Most Porcelain components and some blocks, which Liquid Glass re-exports, are ported from the free sets of UI Stacks, Arc, beUI and Panelo UI, all MIT; their notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and each ported file's header names its source.
+MIT. Some components are ported from other MIT-licensed libraries; their notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and each ported file names its source.

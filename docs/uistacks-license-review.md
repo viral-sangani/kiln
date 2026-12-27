@@ -55,6 +55,8 @@ The headers are ordinary comments, so a minified build drops them. If a built pl
 ## Two points to keep in mind
 
 1. **"Use the components to build a product that competes with UI Stacks."** The License page forbids this, and its definitions say "components" covers components, blocks and templates "with their code, prompts, tokens and theme CSS". The MIT grant in the repository has no such restriction, and the not-allowed list itself calls the free components "the exception". Still, the Terms say that using the free components means accepting the License. Kiln as a **personal** SDK used in your own products is clearly fine. Publishing Kiln as a public or paid UI kit is the case where Meya Lab could argue it competes. If you ever plan that, get advice first. Kiln's own code is MIT, and since 2026-12-10 its repository has been public on GitHub. It is still a personal kit. It is not published to npm, not promoted, and not offered as a UI kit or product. The inventory of Pro patterns is also kept out of the public repository. If Kiln is ever promoted or published as a UI kit, get advice first.
+
+   **Update, 2026-12-27.** Kiln is now being prepared for everyone: READMEs and a site written for strangers, a one-command install from GitHub Releases, and an npm release once a name is chosen. That is the case described above. This review's reading has not changed, and the advice stands: get it before the first release is announced or published.
 2. **Fair use of the site.** The Terms ask visitors not to "scrape it in bulk, or copy Pro code out of the live previews". This work read a handful of public pages once (license, terms, pricing, docs, the component and block catalog) and took code only from the MIT GitHub repository.
 
 ## Sources

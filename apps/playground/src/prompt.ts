@@ -1,4 +1,5 @@
 import { CATEGORIES, THEMES, type ThemeDemos } from "./demos";
+import { LATEST, REPO, installCommand } from "./install";
 
 /*
  * The prompt the overview's "Copy prompt" button hands to any coding agent or chat model. Paste it, write the need under
@@ -6,8 +7,8 @@ import { CATEGORIES, THEMES, type ThemeDemos } from "./demos";
  * a shell, with only web access, or with neither, so it ends with every slug, generated from the demos on show.
  * Its commands and URLs repeat packages/kiln/README.md and bin/kiln.mjs: change them together.
  *
- * The public GitHub copy can be behind the repo this playground was built from, so the prompt never promises that a
- * theme, a page or a slug is there.
+ * The copy online can be behind or ahead of the project's, so the prompt never promises that a theme, a page or a
+ * slug is there.
  */
 
 const RAW = "https://raw.githubusercontent.com/viral-sangani/kiln/main/packages/kiln";
@@ -33,41 +34,41 @@ export const kilnPrompt = ({ id, meta, demos }: Pick<ThemeDemos, "id" | "meta" |
   const base = THEMES[0]!;
   const shared = id !== base.id && demos.every((demo, i) => demo === base.demos[i]);
 
-  return `Find the Kiln component or block that best fits "My need" at the end of this message. Kiln (\`@kiln/ui\`) is my React component kit, for React 19 and Tailwind CSS 4. Source: https://github.com/viral-sangani/kiln
+  return `Find the Kiln component or block that best fits "My need" at the end of this message. Kiln (\`@kiln/ui\`) is an open source React component kit for React 19 and Tailwind CSS 4: ${REPO}
 
 Recommend only, unless I ask you to build or change something: until then, do not install anything or edit any file. If "My need" is empty, ask me for it.
 
 ## Theme
 
-A project's own theme comes first: \`"kiln": { "theme" }\` in its package.json, or the theme its \`@kiln/ui/…\` imports name. A project with neither gets ${meta.name} (\`${id}\`). Kiln's themes are ${themeList()}; a project uses one. If the project's theme is not \`${id}\`, put its id wherever \`${id}\` appears below. Never switch a project's theme without asking.
+Use the project's own theme: \`"kiln": { "theme" }\` in its package.json, or the theme its \`@kiln/ui/…\` imports name. Otherwise use ${meta.name} (\`${id}\`). Kiln's themes are ${themeList()}; a project uses one. If the project's theme is not \`${id}\`, put its id wherever \`${id}\` appears below. Never switch a project's theme without asking.
 
 ## 1. Search by need
 
-First work out the job to be done, the data and interaction involved, and the constraints (one choice or many, inline or in a layer, phone or desktop, what must not change). Search with those, not with a guessed component name, in several short phrases with different synonyms: "searchable select", "autocomplete". Consider a block when the need is a whole page or page section.
+Work out the job, the data and interaction, and the constraints (one choice or many, inline or in a layer, phone or desktop). Search for those in a few short phrases with synonyms, "searchable select", "autocomplete", not for a guessed name. A whole page or section may be a block.
 
-Use the first source you can reach:
+Use the first of these you can:
 
-1. The project's Kiln, when node_modules/@kiln/ui exists: \`pnpm exec kiln\` (npm: \`npx --no -- kiln\`, Yarn: \`yarn kiln\`, Bun: \`bun run kiln\`), or read node_modules/@kiln/ui/llms.txt and node_modules/@kiln/ui/catalog/${id}/<slug>.md. This is what the code can import today.
-2. A Kiln checkout on this machine: the global \`kiln\` command, or \`node <kiln-dir>/packages/kiln/bin/kiln.mjs\`. Searching needs only Node, not an install.
+1. The project's copy, if node_modules/@kiln/ui exists: its CLI (\`pnpm exec kiln\`; npm: \`npx --no -- kiln\`; Yarn: \`yarn kiln\`; Bun: \`bun run kiln\`), or node_modules/@kiln/ui/llms.txt and node_modules/@kiln/ui/catalog/${id}/<slug>.md. This is what the code can import.
+2. With Node, the newest release's CLI, without installing it: \`npx -y ${LATEST}\` followed by the command.
 3. The web: the index is ${RAW}/llms.txt and one item's page is ${RAW}/catalog/${id}/<slug>.md
-4. None of these: shortlist from the inventory below, then ask me to paste the output of \`kiln show <slug> --theme ${id}\` for your first choice.
+4. None of these: shortlist from the inventory below, then ask me to paste the page of your first choice.
 
-With a CLI (1 or 2), in place of \`kiln\`:
+The commands, after whichever CLI you use:
 
     kiln search "searchable select" --theme ${id}
     kiln show combobox --theme ${id}
 
-The GitHub copy can be older than mine. If a theme, page or slug is missing there, say so and ask me for it; do not reconstruct it.${
+If a theme, page or slug is missing, say so and ask me; do not reconstruct it.${
     shared
       ? ` ${meta.name} has ${base.meta.name}'s components, with the same names and props: if its page is missing but the same slug's ${base.meta.name} page exists, take the API from that and keep the imports on \`@kiln/ui/${id}\`.`
       : ""
   }
 
-Kiln is not published to npm: never install \`@kiln/ui\` or \`kiln\` from a registry, and never run a bare \`npx kiln\`, which can download and run an unrelated package.
+Kiln comes from its GitHub releases, not from npm: never install \`@kiln/ui\` or \`kiln\` from a registry, and never run a bare \`npx kiln\`, which can download and run an unrelated package.
 
 ## 2. Check before you choose
 
-Read the page of each close candidate, two or three at most, and hold its summary, example, props and types against every constraint. Use only exports and props written there (an export is not always the slug in PascalCase). "Only loose matches" from the CLI means try other words and read what it did find. If nothing fits, say Kiln lacks it instead of forcing a match.
+Read the pages of the two or three closest candidates, and hold each summary, example, props and types against every constraint. Use only exports and props written there. "Only loose matches" from the CLI means try other words. If nothing fits, say Kiln lacks it instead of forcing a match.
 
 ## 3. Answer briefly
 
@@ -79,18 +80,13 @@ Read the page of each close candidate, two or three at most, and hold its summar
 
 ## 4. Only when I ask you to build
 
-If node_modules/@kiln/ui is missing, set Kiln up first. It needs Git, Node 22+ and pnpm 10. Reuse a checkout that is already on this machine, or clone one outside this project:
+If node_modules/@kiln/ui is missing, run this in the folder whose package.json renders the UI:
 
-    git clone https://github.com/viral-sangani/kiln.git <kiln-dir>
-    pnpm --dir <kiln-dir> install
+    ${installCommand({ id })}
 
-Then, from the folder whose package.json renders the UI:
+It installs Kiln with the project's package manager, pinned to that release, sets up Tailwind CSS 4 in a Vite or Next.js app that lacks it, imports the theme's stylesheet, and adds notes for agents to AGENTS.md or CLAUDE.md. If it stops, it says what the project lacks, such as React 19: fix that or tell me. Fix any warning it prints.
 
-    node <kiln-dir>/packages/kiln/bin/kiln.mjs install ${id}
-
-It packs Kiln into vendor/, installs it with this project's package manager, adds motion and lucide-react if missing, records the theme, imports its stylesheet after Tailwind, and adds notes for agents to AGENTS.md or CLAUDE.md. Fix any warning it prints. Commit vendor/ with the other changes, and check that .gitignore does not exclude the .tgz, because deploys install from it. If it says there is no such theme, that checkout is too old: tell me.
-
-- Use Kiln before writing your own component or adding another UI library. If Kiln lacks something, say so, then build it from Kiln's parts and tokens.
+- Use Kiln before writing your own component or adding another UI library. Build what Kiln lacks from its parts and tokens.
 - \`springs\` and \`useReduceMotion\` come from \`@kiln/ui\`.${
     meta.wrapper
       ? `

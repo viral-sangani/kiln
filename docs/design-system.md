@@ -1,6 +1,6 @@
 # Kiln design system
 
-Kiln is a personal React component kit, organised in themes. Part 1 records how UI Stacks' free components are built; that study shaped Kiln and its first theme, Porcelain. Part 2 is the set of rules every Kiln theme follows, with Kiln's own tokens and names. Where the two differ, Part 2 wins.
+Kiln is an open source React component kit, organised in themes. Part 1 records how UI Stacks' free components are built; that study shaped Kiln and its first theme, Porcelain. Part 2 is the set of rules every Kiln theme follows, with Kiln's own tokens and names. Where the two differ, Part 2 wins.
 
 ## Part 1 · What UI Stacks does
 
