@@ -48,6 +48,8 @@ const blockTitle = () => screen.getByRole("heading", { level: 2, name: (_, el) =
 const stage = () => screen.getByTestId("block-stage");
 const frame = () => screen.getByTestId("block-frame");
 const query = () => new URLSearchParams(location.search);
+/** The block's own toolbar, apart from the header's controls. */
+const toolbar = () => stage().parentElement!;
 
 describe("block groups", () => {
   it("name only blocks that exist (or are on their way), and All holds every block", () => {
@@ -74,6 +76,29 @@ describe("block groups", () => {
 });
 
 describe("the Blocks page", () => {
+  it("has the block in the page's HTML, as a server builds it, with no script run", async () => {
+    const { prerender } = await import("react-dom/static");
+    const { App } = await import("../src/App");
+    const { InitialPath } = await import("../src/gallery/navigate");
+    const { prelude } = await prerender(
+      <InitialPath.Provider value="/blocks">
+        <App />
+      </InitialPath.Provider>,
+    );
+    const page = new DOMParser().parseFromString(await new Response(prelude).text(), "text/html");
+    const frame = page.querySelector('[data-testid="block-frame"]');
+    expect(frame).not.toBeNull();
+    // React writes a boundary that resolved late as a placeholder plus the finished part, which its inline script swaps
+    // in: the block's own markup is in the HTML either way, not left for the browser to fetch and render.
+    let html = frame!.innerHTML;
+    for (const template of frame!.querySelectorAll("template[id^='B:']")) html += page.getElementById(`S:${template.id.slice(2)}`)?.innerHTML ?? "";
+    const block = blocksInGroup(blocks, "featured")[0]!;
+    const rendered = new DOMParser().parseFromString(html, "text/html").body;
+    rendered.querySelectorAll("[data-loading], template").forEach((node) => node.remove());
+    expect(rendered.textContent!.trim().length, block.slug).toBeGreaterThan(40);
+    expect(page.getElementById("block-title")?.textContent).toBe(blocksInGroup(blocks, "featured")[0]!.name);
+  });
+
   it("shows the featured block, live and wide, with the groups the reference asks for", async () => {
     await open("/blocks");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Blocks");
@@ -139,7 +164,7 @@ describe("the Blocks page", () => {
     // The block inside is a size container, so its own container queries see the frame's width.
     expect(frame().firstElementChild!.className).toContain("@container");
 
-    const modes = screen.getByRole("radiogroup", { name: "Mode" });
+    const modes = within(toolbar()).getByRole("radiogroup", { name: "Mode" });
     await press(within(modes).getByRole("radio", { name: "Dark" }));
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     await press(within(modes).getByRole("radio", { name: "Light" }));
@@ -178,7 +203,7 @@ describe("the Blocks page", () => {
     await press(screen.getByRole("button", { name: "Full screen" }));
     const dialog = screen.getByRole("dialog", { name: blockTitle()! });
     expect(dialog.hasAttribute("open")).toBe(true);
-    expect(region()).toBeNull();
+    expect(region()!.contains(stage())).toBe(false);
     expect(dialog.contains(stage())).toBe(true);
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Exit full screen" }));
     expect(document.documentElement.style.overflow).toBe("hidden");
@@ -279,7 +304,7 @@ describe("the Blocks page", () => {
   it("passes axe, in Light and Dark, on a phone frame and full screen", async () => {
     const { container } = await open("/blocks");
     expect(await violations(container)).toEqual([]);
-    await press(within(screen.getByRole("radiogroup", { name: "Mode" })).getByRole("radio", { name: "Dark" }));
+    await press(within(within(toolbar()).getByRole("radiogroup", { name: "Mode" })).getByRole("radio", { name: "Dark" }));
     await press(within(screen.getByRole("radiogroup", { name: "Preview width" })).getByRole("radio", { name: "Mobile, 390 px" }));
     await press(screen.getByRole("button", { name: "Full screen" }));
     expect(await violations(container)).toEqual([]);
