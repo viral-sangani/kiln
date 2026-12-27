@@ -219,11 +219,11 @@ export function VoiceOrb({
           </clipPath>
         </defs>
         {/* The halo swells with the voice while listening and speaking. */}
-        <circle data-part="halo" cx={C} cy={C} r={f.haloR} opacity={f.haloOpacity} style={{ fill: "var(--kiln-ai)" }} />
+        <circle data-part="halo" cx={C} cy={C} r={f.haloR.toFixed(2)} opacity={f.haloOpacity.toFixed(3)} style={{ fill: "var(--kiln-ai)" }} />
         {/* Thinking: three dots circle the orb. */}
-        <g data-part="orbit" opacity={f.orbitOpacity} transform={`rotate(${f.orbitAngle} ${C} ${C})`} style={{ fill: "var(--kiln-ai)" }}>
+        <g data-part="orbit" opacity={f.orbitOpacity.toFixed(3)} transform={`rotate(${f.orbitAngle.toFixed(2)} ${C} ${C})`} style={{ fill: "var(--kiln-ai)" }}>
           {[0, 120, 240].map((deg) => (
-            <circle key={deg} cx={C + Math.cos((deg * Math.PI) / 180) * (R + 16)} cy={C + Math.sin((deg * Math.PI) / 180) * (R + 16)} r={deg === 0 ? 4 : 3} />
+            <circle key={deg} cx={(C + Math.cos((deg * Math.PI) / 180) * (R + 16)).toFixed(2)} cy={(C + Math.sin((deg * Math.PI) / 180) * (R + 16)).toFixed(2)} r={deg === 0 ? 4 : 3} />
           ))}
         </g>
         <g data-part="squash" transform={f.squash}>

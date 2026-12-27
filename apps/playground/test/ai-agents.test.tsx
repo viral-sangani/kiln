@@ -1,8 +1,9 @@
 // The AI agent and AI chat pieces ported from beUI: what they announce, what opens and folds, and axe on the states
 // the mount test never reaches (expanded calls, opened previews, decided diffs).
+import { renderToString } from "react-dom/server";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import { createRef, type ReactNode, type RefObject } from "react";
+import { createRef, type ComponentType, type ReactNode, type RefObject } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
   AgentActivity,
@@ -398,6 +399,21 @@ describe("Voice orb", () => {
       await settle();
       expect(container.querySelector('[data-part="body"]')?.getAttribute("d")).toMatch(/^M[\d.]+ [\d.]+C/);
     }
+  });
+});
+
+describe("Server rendering", () => {
+  // Node and browsers disagree in the last digits of computed numbers, so every number in the HTML is rounded.
+  it.each(["idle", "listening", "thinking", "speaking"] as const)("Voice orb (%s) writes no number with more than three decimals", (state) => {
+    const html = renderToString(<VoiceOrb state={state} />);
+    expect(html.match(/\d+\.\d{4,}/g) ?? []).toEqual([]);
+  });
+
+  const DEMOS = import.meta.glob<{ default: ComponentType }>("../src/demos/porcelain/{actions,ai-agents,ai-chat}/*.tsx", { eager: true });
+  it.each(Object.keys(DEMOS))("%s writes no number with more than three decimals", (path) => {
+    const Demo = DEMOS[path]!.default;
+    const html = renderToString(<Demo />);
+    expect(html.match(/\d+\.\d{4,}/g) ?? []).toEqual([]);
   });
 });
 

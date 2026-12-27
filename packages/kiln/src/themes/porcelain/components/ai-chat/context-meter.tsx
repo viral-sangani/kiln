@@ -101,7 +101,8 @@ export function ContextMeter({
   const merged = useMergeRefs([preview.refs.setReference, ref]);
 
   const used = segments.reduce((sum, s) => sum + Math.max(0, s.tokens), 0);
-  const share = limit > 0 ? Math.min(1, used / limit) : 0;
+  // Rounded, so the numbers written into the page are the same on the server and in the browser.
+  const share = limit > 0 ? Math.round(Math.min(1, used / limit) * 1000) / 1000 : 0;
   const percent = Math.round(share * 100);
   // From the rounded percent, so the colour always agrees with the number shown.
   const level: ContextMeterLevel = percent >= dangerAt * 100 ? "danger" : percent >= warnAt * 100 ? "warning" : "normal";
@@ -121,7 +122,7 @@ export function ContextMeter({
   }, [share, reduce, progress]);
   // A round cap draws a dot at 0, so the arc hides until there is something to show.
   const arcOpacity = useTransform(progress, (v) => (v > 0.001 ? 1 : 0));
-  const barWidth = useTransform(progress, (v) => `${v * 100}%`);
+  const barWidth = useTransform(progress, (v) => `${(v * 100).toFixed(2)}%`);
 
   // Crossing into the warning or near the limit is announced; the changes in between are not.
   const [said, say, quiet] = useAnnouncer();
@@ -138,7 +139,7 @@ export function ContextMeter({
   let run = 0;
   const ends = segments.map((s) => {
     run += Math.max(0, s.tokens);
-    return limit > 0 ? Math.min(1, run / limit) : 0;
+    return limit > 0 ? Math.round(Math.min(1, run / limit) * 1000) / 1000 : 0;
   });
 
   return (
@@ -190,7 +191,7 @@ export function ContextMeter({
               className="h-full border-r-2 border-float last:border-r-0"
               style={{ backgroundColor: shade(i) }}
               initial={reduce ? false : { width: 0 }}
-              animate={{ width: `${(ends[i] - (ends[i - 1] ?? 0)) * 100}%` }}
+              animate={{ width: `${((ends[i] - (ends[i - 1] ?? 0)) * 100).toFixed(2)}%` }}
               transition={reduce ? { duration: 0 } : { ...FILL, delay: 0.04 * i }}
             />
           ))}
