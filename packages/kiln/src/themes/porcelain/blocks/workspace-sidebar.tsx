@@ -283,7 +283,7 @@ export function WorkspaceSidebar({
       {/* Search: a field when open, an icon in the rail that unfolds the sidebar and focuses it. */}
       <div className={`shrink-0 px-3 pt-2 ${collapsed ? "flex justify-center" : ""}`}>
         {collapsed ? (
-          <Tooltip content="Search" shortcut={searchShortcut ? [searchShortcut] : undefined} placement="right">
+          <Tooltip content="Search" shortcut={searchShortcut ? [searchShortcut] : undefined} side="right">
             <IconButton aria-label="Search" aria-keyshortcuts={searchShortcut || undefined} variant="ghost" size="sm" onClick={openSearch}>
               <Search strokeWidth={1.5} />
             </IconButton>
@@ -442,7 +442,7 @@ function Tree({ items, labelledBy, depth, idBase, active, activePath, folded, se
           const name = `${item.label}${typeof item.badge === "number" || typeof item.badge === "string" ? `, ${item.badge}` : ""}`;
           return (
             <li key={item.id}>
-              <Tooltip content={item.label} placement="right">
+              <Tooltip content={item.label} side="right">
                 {kids ? (
                   <button type="button" data-sidebar-row="" aria-label={`${item.label}, open group`} aria-current={holdsActive ? "true" : undefined} onClick={() => onUnfold(item.id)} className={look}>
                     {glyph}
@@ -674,7 +674,7 @@ function WorkspaceMenu({
     <>
       {collapsed ? (
         // Hidden while the menu is open, so it never covers the rows.
-        <Tooltip content={current.name} placement="right" disabled={open}>
+        <Tooltip content={current.name} side="right" disabled={open}>
           {trigger}
         </Tooltip>
       ) : (

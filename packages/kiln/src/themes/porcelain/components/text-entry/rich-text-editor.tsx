@@ -1716,7 +1716,7 @@ export function RichTextEditor({
                       return (
                         <span key={tool} className="flex items-center gap-0.5">
                           {divider && <span aria-hidden className="mx-1 h-5 w-px bg-line-soft" />}
-                          <Tooltip content={tool === "link" && formats.link ? "Edit link" : spec.label} shortcut={spec.keys.map((k) => keyLabel(k, mac))} placement="top">
+                          <Tooltip content={tool === "link" && formats.link ? "Edit link" : spec.label} shortcut={spec.keys.map((k) => keyLabel(k, mac))} side="top">
                             <button
                               type="button"
                               aria-label={tool === "link" && formats.link ? "Edit link" : spec.label}

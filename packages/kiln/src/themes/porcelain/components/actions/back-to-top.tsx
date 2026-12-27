@@ -15,7 +15,7 @@ import { ArrowUp } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings } from "../../../../core/motion.js";
 import { microActionsEaseIn, microActionsSpring, microActionsTap } from "../../../../core/micro-actions.js";
-import { Tooltip, type TooltipPlacement } from "../overlays/tooltip.js";
+import { Tooltip, type TooltipSide } from "../overlays/tooltip.js";
 
 export type BackToTopSize = "sm" | "md" | "lg";
 
@@ -29,7 +29,7 @@ export interface BackToTopProps extends NativeButton {
   /** The button's name and its tooltip, e.g. "Back to the latest messages". */
   label?: string;
   /** Where the tooltip opens, or false for none, e.g. "top" for a button in a page's footer. */
-  tooltip?: TooltipPlacement | false;
+  tooltip?: TooltipSide | false;
   /** 32, 36 or 40 px across. */
   size?: BackToTopSize;
   /** Places it: the classes go on the wrapper around the button and its tooltip, e.g. "fixed right-6 bottom-6". */
@@ -145,7 +145,7 @@ function BackToTopButton({ target, progress, label = "Back to top", tooltip = "l
   );
 
   return tooltip ? (
-    <Tooltip content={label} placement={tooltip}>
+    <Tooltip content={label} side={tooltip}>
       {button}
     </Tooltip>
   ) : (

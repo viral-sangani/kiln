@@ -334,7 +334,7 @@ export function ResourceSidebar({
         </Heading>
         {action}
         {canHide && (
-          <Tooltip content="Hide panel" shortcut={shortcut ? [shortcut] : undefined} placement="bottom">
+          <Tooltip content="Hide panel" shortcut={shortcut ? [shortcut] : undefined} side="bottom">
             <IconButton ref={hideButton} aria-label="Hide panel" aria-expanded aria-controls={`${id}-panel`} size="xs" variant="ghost" onClick={() => hide(true)}>
               <PanelLeftClose />
             </IconButton>
@@ -386,7 +386,7 @@ export function ResourceSidebar({
                     {section.label}
                   </SectionHeading>
                   {onSectionAdd && (
-                    <Tooltip content={addLabel} placement="bottom">
+                    <Tooltip content={addLabel} side="bottom">
                       <IconButton aria-label={addLabel} size="xs" variant="ghost" onClick={() => onSectionAdd(section.id)}>
                         <Plus />
                       </IconButton>
@@ -460,7 +460,7 @@ export function ResourceSidebar({
             {open || !canHide ? (
               brand
             ) : (
-              <Tooltip content="Show panel" shortcut={shortcut ? [shortcut] : undefined} placement="right">
+              <Tooltip content="Show panel" shortcut={shortcut ? [shortcut] : undefined} side="right">
                 <IconButton ref={showButton} aria-label="Show panel" aria-expanded={false} aria-controls={`${id}-panel`} size="sm" variant="ghost" onClick={() => show(true)}>
                   <PanelLeftOpen />
                 </IconButton>
@@ -536,7 +536,7 @@ function ResourceSidebarRow({ look, icon, label, count, current, onSelect }: { l
 
 function ResourceSidebarRailButton({ item, current, onSelect }: { item: ResourceSidebarRailItem; current: boolean; onSelect: () => void }) {
   return (
-    <Tooltip content={item.label} placement="right">
+    <Tooltip content={item.label} side="right">
       <button
         type="button"
         aria-label={item.dot ? `${item.label}, unread` : item.label}

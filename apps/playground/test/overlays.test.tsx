@@ -158,7 +158,7 @@ describe("Tooltip", () => {
 
   it("flips to the other side when the preferred one has no room", async () => {
     still(
-      <Tooltip content="Archive" delay={0} placement="top">
+      <Tooltip content="Archive" delay={0} side="top">
         <Button variant="secondary">Archive</Button>
       </Tooltip>,
     );
@@ -176,6 +176,21 @@ describe("Tooltip", () => {
       delete (root as { clientWidth?: number }).clientWidth;
       delete (root as { clientHeight?: number }).clientHeight;
     }
+  });
+
+  it("passes native props and a ref to the wrapper around its trigger", () => {
+    const ref = { current: null as HTMLSpanElement | null };
+    const onPointerEnter = vi.fn();
+    still(
+      <Tooltip ref={ref} content="Archive" side="bottom" align="start" data-testid="wrap" style={{ marginInlineStart: 4 }} onPointerEnter={onPointerEnter}>
+        <Button variant="secondary">Archive</Button>
+      </Tooltip>,
+    );
+    const wrap = screen.getByTestId("wrap");
+    expect(ref.current).toBe(wrap);
+    expect(wrap.style.marginInlineStart).toBe("4px");
+    fireEvent.pointerEnter(wrap);
+    expect(onPointerEnter).toHaveBeenCalled();
   });
 
   it("with reduced motion, leaves at once", async () => {

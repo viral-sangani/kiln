@@ -2,12 +2,13 @@
 
 - MorphPopover is gone: use `<Popover entrance="reveal">`.
 - MorphDialog is gone: use `<Dialog entrance="unfold">`, with `view`, `defaultView` and `onViewChange` for its views; `title` and `footer` take a function of the view. Its `placement="bottom"` has no replacement in Dialog: use BottomSheet.
-- Popover: `placement` is now `side`, as on every other layer.
+- Popover and Tooltip: `placement` is now `side`, as on every other layer, and both take `align`. Tooltip's `TooltipPlacement` type is now `TooltipSide`.
 - Drawer: `side="bottom"` is gone: use BottomSheet, which owns the bottom edge.
 
 ## Added
 
 - Popover: `side="left"` and `side="right"`, `align` that follows the writing direction, `entrance="reveal"`, a `labels` prop, and native props and a `ref`, which go on the panel.
+- Tooltip: `align`, and native props and a `ref`, which go on the inline wrapper around the trigger.
 - Dialog: views (`view`, `defaultView`, `onViewChange`, and `setView` in the render function), with the panel springing to each view's height and focus following; `entrance="unfold"`.
 - `LayerContainer` (from `@kiln/ui`): menus, popovers, tooltips, select lists, pickers, dialogs, drawers, sheets, the command palette and toasts opened inside it stay inside its box, for previews, phone mock-ups and embedded panels. A dialog there covers only the container, the page keeps scrolling and keeps focus, and Escape or a press on the page leaves its layers open.
 - `useLayerDismiss` (from `@kiln/ui`): Floating UI's `useDismiss` for layers of your own that should respect a `LayerContainer`.

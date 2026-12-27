@@ -163,7 +163,7 @@ export function DockItem({ label, children, href, active = false, tooltip = true
 
   return (
     // min-w-0: on a narrow phone the items give up width (to 28 px) before the bar leaves the screen.
-    <Tooltip content={label} placement="top" disabled={!tooltip || disabled} className="min-w-0">
+    <Tooltip content={label} side="top" disabled={!tooltip || disabled} className="min-w-0">
       {item}
     </Tooltip>
   );

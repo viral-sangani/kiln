@@ -15,7 +15,7 @@ import { springs } from "../../../../core/motion.js";
 import { isFocusVisible, rovingIndex } from "../../../../core/controls.js";
 import { useTravellingHighlight } from "../../../../core/buttons.js";
 import { ActionSwapText } from "./action-swap.js";
-import { Tooltip, type TooltipPlacement } from "../overlays/tooltip.js";
+import { Tooltip, type TooltipSide } from "../overlays/tooltip.js";
 
 export type FloatingButtonGroupVariant = "muted" | "floating";
 export type FloatingButtonGroupSize = "sm" | "md";
@@ -65,7 +65,7 @@ export interface FloatingButtonGroupProps extends Omit<ComponentProps<"div">, "c
   /** Shows every action as an icon with its label in a tooltip. An action's own `iconOnly` wins. */
   iconOnly?: boolean;
   /** Side of the tooltips. Top for a row and right for a column by default. */
-  tooltipPlacement?: TooltipPlacement;
+  tooltipPlacement?: TooltipSide;
   /** Called with the action's id after its own onSelect, e.g. (id) => track(id). */
   onAction?: (id: string) => void;
 }
@@ -258,7 +258,7 @@ export function FloatingButtonGroup({
             </span>
           );
         return (
-          <Tooltip key={id} content={label} shortcut={shortcut} placement={placement} className={vertical ? (iconOnly ? "self-center" : "self-stretch") : ""}>
+          <Tooltip key={id} content={label} shortcut={shortcut} side={placement} className={vertical ? (iconOnly ? "self-center" : "self-stretch") : ""}>
             {button}
           </Tooltip>
         );

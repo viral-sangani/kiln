@@ -404,7 +404,7 @@ export function SidebarTrigger({ "aria-label": label = "Toggle sidebar", tooltip
   );
   if (tooltip === null) return button;
   return (
-    <Tooltip content={tooltip} shortcut={context.shortcut ? [mod, context.shortcut.toUpperCase()] : undefined} placement="bottom">
+    <Tooltip content={tooltip} shortcut={context.shortcut ? [mod, context.shortcut.toUpperCase()] : undefined} side="bottom">
       {button}
     </Tooltip>
   );
@@ -690,7 +690,7 @@ export function SidebarMenuButton({ children, icon, badge, href, target, rel, ac
   const hint = tooltip ?? (typeof children === "string" ? children : undefined);
   if (!hint) return element;
   return (
-    <Tooltip content={hint} placement={side === "left" ? "right" : "left"} disabled={!collapsed || context.mobile} delay={150} className="w-full">
+    <Tooltip content={hint} side={side === "left" ? "right" : "left"} disabled={!collapsed || context.mobile} delay={150} className="w-full">
       {element}
     </Tooltip>
   );
