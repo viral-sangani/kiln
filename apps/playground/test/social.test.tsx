@@ -4,7 +4,7 @@
 // loader and pulse, and Status icon's sync states. axe runs on the opened states the mount test never reaches.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import { useState, type ReactNode } from "react";
+import { createRef, useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   Badge,
@@ -614,6 +614,14 @@ describe("Comment thread", () => {
     await click(button("Reopen"));
     expect(onResolvedChange).toHaveBeenLastCalledWith(false);
     expect(focused()).toBe(button("Resolve"));
+  });
+
+  it("keeps moving focus when the caller passes a ref of its own", async () => {
+    const ref = createRef<HTMLElement>();
+    still(<CommentThread ref={ref} title="Seed swap table" defaultComments={THREAD} currentUser={ME} />);
+    expect(ref.current?.tagName).toBe("SECTION");
+    await click(button("Resolve"));
+    expect(focused()).toBe(button("Reopen"));
   });
 
   it("controlled: reacting reports the change and the parent decides", async () => {

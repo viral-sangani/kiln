@@ -22,8 +22,7 @@ import { Button } from "../components/actions/button.js";
 import { IconButton } from "../components/actions/icon-button.js";
 import { FilterChips } from "../components/choice/filter-chips.js";
 import { SegmentedControl } from "../components/choice/segmented-control.js";
-import { Avatar } from "../components/data-display/avatar.js";
-import { AvatarStack } from "../components/data-display/avatar-stack.js";
+import { Avatar, AvatarGroup } from "../components/data-display/avatar.js";
 import { Badge, type BadgeTone } from "../components/feedback/badge.js";
 import { DateChip } from "../components/feedback/date-chip.js";
 import { EmptyState } from "../components/feedback/empty-state.js";
@@ -344,7 +343,7 @@ export function WeekDashboard({
             </p>
           ) : null}
           {viewers?.length ? (
-            <AvatarStack size={24} max={3} people={viewers} aria-label={`Also here: ${viewers.map((v) => v.name).join(", ")}`} className="hidden @md:flex" />
+            <AvatarGroup size="xs" max={3} people={viewers} aria-label={`Also here: ${viewers.map((v) => v.name).join(", ")}`} className="hidden @md:flex" />
           ) : null}
           {live ? (
             <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-inset px-2.5 text-caption font-medium text-ink">

@@ -8,66 +8,70 @@ import {
   type FilterToolbarSort,
   type FilterToolbarView,
 } from "@kiln/ui/porcelain";
-import { Flag, LayoutGrid, List, UserRound } from "lucide-react";
+import { LayoutGrid, List, Truck, UserRound } from "lucide-react";
 
 /** The card most of these demos sit on, the way they would in an app. */
 const panel = "w-full rounded-panel bg-panel p-4 shadow-resting";
 
-// ─── Filter toolbar ─────────────────────────────────────────────────────────────────────────────
-interface Ticket {
+// ─── Filter toolbar: the nursery's mail orders ──────────────────────────────────────────────────
+interface Order {
   id: string;
   title: string;
-  status: "open" | "pending" | "closed";
-  priority: "urgent" | "high" | "normal" | "low";
-  assignee: string;
-  /** Minutes since the last reply. */
-  updated: number;
+  status: "pick" | "packed" | "shipped";
+  delivery: "courier" | "post" | "collect";
+  picker: string;
+  /** Minutes since the order came in. */
+  placed: number;
 }
 
-const TICKETS: Ticket[] = [
-  { id: "T-318", title: "Refund stuck in processing", status: "open", priority: "urgent", assignee: "Priya Raman", updated: 4 },
-  { id: "T-317", title: "Can't add a second admin", status: "open", priority: "high", assignee: "Jonah Weiss", updated: 18 },
-  { id: "T-316", title: "Invoice shows the old address", status: "pending", priority: "normal", assignee: "Priya Raman", updated: 42 },
-  { id: "T-315", title: "Export misses archived projects", status: "open", priority: "normal", assignee: "Aiko Tanaka", updated: 65 },
-  { id: "T-314", title: "SSO login loops on Safari", status: "open", priority: "urgent", assignee: "Jonah Weiss", updated: 90 },
-  { id: "T-313", title: "Change the billing currency", status: "closed", priority: "low", assignee: "Aiko Tanaka", updated: 140 },
-  { id: "T-312", title: "Webhook retries too often", status: "pending", priority: "high", assignee: "Luis Ferreira", updated: 210 },
-  { id: "T-311", title: "Dark mode on the mobile app", status: "closed", priority: "low", assignee: "Luis Ferreira", updated: 380 },
-  { id: "T-310", title: "Seats not freed after removal", status: "open", priority: "high", assignee: "Priya Raman", updated: 520 },
-  { id: "T-309", title: "Typo in the welcome email", status: "closed", priority: "low", assignee: "Aiko Tanaka", updated: 900 },
+const ORDERS: Order[] = [
+  { id: "N-2318", title: "6 × Salvia ‘Caradonna’, 9 cm", status: "pick", delivery: "courier", picker: "Jun Matsuda", placed: 6 },
+  { id: "N-2317", title: "Hedging bundle: 25 bare-root hornbeam", status: "pick", delivery: "courier", picker: "Odile Marchetti", placed: 22 },
+  { id: "N-2316", title: "3 × Hosta ‘June’, 2 L, and a bag of grit", status: "packed", delivery: "post", picker: "Jun Matsuda", placed: 47 },
+  { id: "N-2315", title: "Pollinator border, 18 plants", status: "pick", delivery: "collect", picker: "Rafa Quintero", placed: 70 },
+  { id: "N-2314", title: "Lavender ‘Hidcote’ × 40 for a path edge", status: "pick", delivery: "courier", picker: "Odile Marchetti", placed: 95 },
+  { id: "N-2313", title: "Gift card, £30", status: "shipped", delivery: "post", picker: "Rafa Quintero", placed: 150 },
+  { id: "N-2312", title: "2 × Digitalis ‘Pam’s Choice’, 1 L", status: "packed", delivery: "collect", picker: "Saoirse Byrne", placed: 230 },
+  { id: "N-2311", title: "Thyme sampler, 6 varieties", status: "shipped", delivery: "post", picker: "Saoirse Byrne", placed: 410 },
+  { id: "N-2310", title: "Shade bed: hostas, heucheras and ferns", status: "pick", delivery: "courier", picker: "Jun Matsuda", placed: 545 },
+  { id: "N-2309", title: "1 × Persicaria ‘Firetail’, 3 L", status: "shipped", delivery: "collect", picker: "Rafa Quintero", placed: 960 },
 ];
 
-const ticketCount = (key: "status" | "priority" | "assignee", value: string) => TICKETS.filter((t) => t[key] === value).length;
+const orderCount = (key: "status" | "delivery" | "picker", value: string) => ORDERS.filter((o) => o[key] === value).length;
 
-const PRIORITY_ORDER = ["urgent", "high", "normal", "low"];
+const STATUS_LABEL = { pick: "To pick", packed: "Packed", shipped: "Sent" } as const;
 
-const TICKET_FIELDS: FilterToolbarField[] = [
+const DELIVERY_ORDER = ["courier", "post", "collect"] as const;
+
+const DELIVERY_LABEL = { courier: "Courier", post: "Post", collect: "Collect" } as const;
+
+const ORDER_FIELDS: FilterToolbarField[] = [
   {
     id: "status",
     label: "Status",
-    options: ["open", "pending", "closed"].map((v) => ({ value: v, label: v[0]!.toUpperCase() + v.slice(1), count: ticketCount("status", v) })),
+    options: (["pick", "packed", "shipped"] as const).map((v) => ({ value: v, label: STATUS_LABEL[v], count: orderCount("status", v) })),
   },
   {
-    id: "priority",
-    label: "Priority",
-    icon: <Flag aria-hidden strokeWidth={1.75} />,
-    options: PRIORITY_ORDER.map((v) => ({ value: v, label: v[0]!.toUpperCase() + v.slice(1), count: ticketCount("priority", v) })),
+    id: "delivery",
+    label: "Delivery",
+    icon: <Truck aria-hidden strokeWidth={1.75} />,
+    options: DELIVERY_ORDER.map((v) => ({ value: v, label: DELIVERY_LABEL[v], count: orderCount("delivery", v) })),
   },
   {
-    id: "assignee",
-    label: "Assignee",
+    id: "picker",
+    label: "Picker",
     icon: <UserRound aria-hidden strokeWidth={1.75} />,
-    options: ["Aiko Tanaka", "Jonah Weiss", "Luis Ferreira", "Priya Raman"].map((v) => ({ value: v, label: v, count: ticketCount("assignee", v) })),
+    options: ["Jun Matsuda", "Odile Marchetti", "Rafa Quintero", "Saoirse Byrne"].map((v) => ({ value: v, label: v, count: orderCount("picker", v) })),
   },
 ];
 
-const TICKET_SORTS = [
-  { key: "updated", label: "Last reply" },
-  { key: "priority", label: "Priority" },
-  { key: "title", label: "Title" },
+const ORDER_SORTS = [
+  { key: "placed", label: "Placed" },
+  { key: "delivery", label: "Delivery" },
+  { key: "title", label: "Order" },
 ];
 
-const TICKET_VIEWS: FilterToolbarView[] = [
+const ORDER_VIEWS: FilterToolbarView[] = [
   { value: "list", label: "List", icon: <List aria-hidden strokeWidth={1.75} /> },
   { value: "board", label: "Board", icon: <LayoutGrid aria-hidden strokeWidth={1.75} /> },
 ];
@@ -76,53 +80,53 @@ const ago = (minutes: number) => (minutes < 60 ? `${minutes} min ago` : `${Math.
 
 export default function FilterToolbarDemo() {
   const [search, setSearch] = useState("");
-  const [filters, setFilters] = useState<FilterToolbarFilters>({ status: ["open"], priority: ["urgent", "high"] });
-  const [sort, setSort] = useState<FilterToolbarSort | null>({ key: "updated", direction: "asc" });
+  const [filters, setFilters] = useState<FilterToolbarFilters>({ status: ["pick"], delivery: ["courier"] });
+  const [sort, setSort] = useState<FilterToolbarSort | null>({ key: "placed", direction: "desc" });
   const [view, setView] = useState("list");
 
   const query = search.trim().toLowerCase();
-  const results = TICKETS.filter(
-    (t) =>
-      (!query || `${t.id} ${t.title}`.toLowerCase().includes(query)) &&
-      Object.entries(filters).every(([key, values]) => values.length === 0 || values.includes(t[key as "status" | "priority" | "assignee"])),
+  const results = ORDERS.filter(
+    (o) =>
+      (!query || `${o.id} ${o.title}`.toLowerCase().includes(query)) &&
+      Object.entries(filters).every(([key, values]) => values.length === 0 || values.includes(o[key as "status" | "delivery" | "picker"])),
   ).sort((a, b) => {
     if (!sort) return 0;
-    const by = sort.key === "priority" ? PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority) : sort.key === "title" ? a.title.localeCompare(b.title) : a.updated - b.updated;
+    const by = sort.key === "delivery" ? DELIVERY_ORDER.indexOf(a.delivery) - DELIVERY_ORDER.indexOf(b.delivery) : sort.key === "title" ? a.title.localeCompare(b.title) : b.placed - a.placed;
     return sort.direction === "asc" ? by : -by;
   });
 
   return (
     <div className={`${panel} flex flex-col gap-3`}>
       <FilterToolbar
-        label="Ticket filters"
-        searchPlaceholder="Search tickets"
+        label="Order filters"
+        searchPlaceholder="Search orders"
         search={search}
         onSearchChange={setSearch}
-        fields={TICKET_FIELDS}
+        fields={ORDER_FIELDS}
         quickFilter="status"
         filters={filters}
         onFiltersChange={setFilters}
-        sortOptions={TICKET_SORTS}
+        sortOptions={ORDER_SORTS}
         sort={sort}
         onSortChange={setSort}
-        views={TICKET_VIEWS}
+        views={ORDER_VIEWS}
         view={view}
         onViewChange={setView}
         resultCount={results.length}
-        totalCount={TICKETS.length}
-        itemLabel={{ one: "ticket", other: "tickets" }}
+        totalCount={ORDERS.length}
+        itemLabel={{ one: "order", other: "orders" }}
       />
       <ul className={view === "board" ? "grid grid-cols-1 gap-2 sm:grid-cols-2" : "flex flex-col divide-y divide-line-soft border-t border-line-soft"}>
-        {results.map((t) => (
-          <li key={t.id} className={view === "board" ? "rounded-nested bg-inset p-3" : "flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2.5"}>
-            <span className="text-caption leading-4 tabular-nums text-ink-muted">{t.id}</span>
-            <span className={`min-w-0 truncate text-label leading-5 text-ink ${view === "board" ? "mt-1 block" : "flex-1 basis-48"}`}>{t.title}</span>
+        {results.map((o) => (
+          <li key={o.id} className={view === "board" ? "rounded-nested bg-inset p-3" : "flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2.5"}>
+            <span className="text-caption leading-4 tabular-nums text-ink-muted">{o.id}</span>
+            <span className={`min-w-0 truncate text-label leading-5 text-ink ${view === "board" ? "mt-1 block" : "flex-1 basis-48"}`}>{o.title}</span>
             <span className={`text-caption leading-4 text-ink-muted ${view === "board" ? "mt-1 block" : "shrink-0"}`}>
-              {t.assignee} · {ago(t.updated)}
+              {DELIVERY_LABEL[o.delivery]} · {o.picker} · {ago(o.placed)}
             </span>
           </li>
         ))}
-        {results.length === 0 && <li className="py-6 text-center text-label leading-5 text-ink-muted">No tickets match these filters.</li>}
+        {results.length === 0 && <li className="py-6 text-center text-label leading-5 text-ink-muted">No orders match these filters.</li>}
       </ul>
     </div>
   );

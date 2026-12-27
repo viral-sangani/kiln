@@ -16,7 +16,7 @@ Search words: page title, app header, project header, toolbar, sticky page heade
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
-import { AvatarStack, Badge } from "@kiln/ui/glass";
+import { AvatarGroup, Badge } from "@kiln/ui/glass";
 import { PageHeader, type PageHeaderTab } from "@kiln/ui/glass/blocks";
 import { Archive, Bell, BellRing, CalendarDays, FileText, Link2, Megaphone, Plus } from "lucide-react";
 import { useState } from "react";
@@ -76,7 +76,7 @@ export default function PageHeaderDemo() {
         description="Shortening the first-run flow to three steps and rolling it out to new workspaces from April 2."
         meta={
           <>
-            <AvatarStack people={PROJECT_MEMBERS} size={24} max={4} aria-label="Project members" />
+            <AvatarGroup people={PROJECT_MEMBERS} size="xs" max={4} aria-label="Project members" />
             <span>
               Led by <span className="font-medium text-ink">Maya Ortiz</span>
             </span>

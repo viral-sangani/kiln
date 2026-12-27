@@ -48,7 +48,7 @@ A horizontal timeline of event cards around a fixed playhead. Drag, flick, swipe
 through it; the card at the playhead is full size and the others shrink and fade behind, with year numerals
 drifting in the background.
 
-`TimelineScrubber(props: TimelineScrubberProps)`. Defaults: `itemWidth = 340`, `height = 480`, `years = true`, `ruler = true`, `cables = true`, `formatDate = dateOf`, `formatYear = yearOf`, `className = ""`.
+`TimelineScrubber(props: TimelineScrubberProps)`. Defaults: `itemWidth = 340`, `height = 480`, `years = true`, `ruler = true`, `cables = true`, `locale = "en-US"`, `formatYear = yearOf`, `className = ""`.
 
 ```ts
 export interface TimelineScrubberProps extends Omit<ComponentProps<"section">, "children" | "defaultValue" | "onChange" | "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel"> {
@@ -70,8 +70,10 @@ export interface TimelineScrubberProps extends Omit<ComponentProps<"section">, "
   ruler?: boolean;
   /** Lines fanning from the top and bottom centre to the cards near the playhead. */
   cables?: boolean;
-  /** Formats the date on each card. Defaults to a short date like "Mar 4 ’24". */
+  /** Formats the date on each card. Defaults to a short date like "Mar 4 ’24" in `locale`. */
   formatDate?: (date: Date) => string;
+  /** BCP 47 locale for the default date, e.g. "fr-FR" (default "en-US"). */
+  locale?: string;
   /** Formats the year numerals. Defaults to a two-digit year like "’24". */
   formatYear?: (date: Date) => string;
   /** Replace the spoken words, e.g. { label: "Release history" }. */

@@ -3,13 +3,28 @@
 /*
  * Kiln core · tables. Original Kiln work, shared by Porcelain's Data table, Tree table, Filter toolbar and the Records
  * table block: one way to compare and sort cell values, a value / defaultValue / onValueChange pair as one piece of
- * state, the check that makes a scroll region keyboard-focusable only while it scrolls, and CSV text.
+ * state, the check that makes a scroll region keyboard-focusable only while it scrolls, row keys, and CSV text.
  */
 
 import { useLayoutEffect, useState, type RefObject } from "react";
 
 /** Which way a column sorts. */
 export type TableSortDirection = "asc" | "desc";
+
+/** A row with an `id` of its own. Tables key such rows by it; any other rows must pass `rowKey`. */
+export interface TableRowWithId {
+  id: string | number;
+}
+
+/**
+ * A row's key: `rowKey` when given (a field name or a function), else its `id`. Rows with neither fall back to their
+ * index, which the types rule out, because an index moves when a row before it is removed and takes the selection with it.
+ */
+export function tableRowKey<T>(row: T, index: number, rowKey?: keyof T | ((row: T, index: number) => string)): string {
+  if (typeof rowKey === "function") return rowKey(row, index);
+  const value = row && typeof row === "object" ? (row as Record<PropertyKey, unknown>)[(rowKey ?? "id") as PropertyKey] : undefined;
+  return value === null || value === undefined ? `#${index}` : String(value);
+}
 
 /** A sort on one column. Each table re-exports this shape under its own name. */
 export interface TableSort {

@@ -3,12 +3,13 @@
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/data-display/avatar.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
- * Also: initials use the hue's -ink token in both modes (contrast fix).
+ * Also: initials use the hue's -ink token in both modes (contrast fix). Avatar group took in UI Stacks'
+ * components/data-display/avatar-stack.tsx (same commit and licence): its name tags, buttons and arrow keys.
  */
 "use client";
 
-import { useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
-import { motion } from "motion/react";
+import { useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { User } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
@@ -35,17 +36,33 @@ export interface AvatarProps extends Omit<ComponentProps<"span">, "children"> {
 }
 
 export interface AvatarGroupPerson {
+  /** Stable key; the name is used when it is missing. */
+  id?: string;
+  /** Full name, e.g. "Odile Marchetti". */
   name: string;
+  /** Photo URL. The initial shows until it loads, and stays if it fails. */
   src?: string;
+  /** A second line in the name tag, such as "Propagation" or "Editing". */
+  meta?: string;
 }
 
 type NativeDiv = Omit<ComponentProps<"div">, "children" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd">;
 
 export interface AvatarGroupProps extends NativeDiv {
+  /** The people, in the order their faces show. */
   people: AvatarGroupPerson[];
+  /** Each face's size: 24, 32, 40, 48 or 64 px (default "sm", 32). */
   size?: AvatarSize;
-  /** Faces shown before the +N counter (default 4). */
+  /** Faces before the +N chip (default 4). One extra person shows as a face, not as "+1". */
   max?: number;
+  /** Hovering or focusing the group fans the faces apart a little (default true). */
+  spread?: boolean;
+  /** Turns each face into a button, called with that person. */
+  onPersonClick?: (person: AvatarGroupPerson) => void;
+  /** Turns the +N chip into a button, called with the people it hides. */
+  onMoreClick?: (hidden: AvatarGroupPerson[]) => void;
+  /** Replace any built-in string, e.g. for another language. The group's name defaults to "5 people". */
+  labels?: Partial<typeof avatarGroupLabels>;
 }
 
 const spring = springs.glide;
@@ -154,55 +171,164 @@ export function Avatar({ name, src, icon, logo, size = "md", shape = "circle", s
   );
 }
 
-export function AvatarGroup({ people, size = "sm", max = 4, className = "", ...rest }: AvatarGroupProps) {
+/** Every string the group writes itself. `{count}` and `{names}` are filled in. */
+export const avatarGroupLabels = {
+  people: "{count} people",
+  person: "1 person",
+  more: "{count} more",
+  moreNames: "{count} more: {names}",
+  andMore: "{names} and {count} more",
+};
+
+const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
+/** The dark name tag above a face. The face's own name already carries the text, so the tag is visual only. */
+function NameTag({ title, meta, reduce }: { title: string; meta?: string; reduce: boolean }) {
+  return (
+    <motion.span
+      aria-hidden
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={reduce ? { opacity: 0 } : { opacity: 0, y: 2, scale: 0.96, transition: { duration: 0.1 } }}
+      transition={spring}
+      className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-30 flex w-max max-w-[220px] -translate-x-1/2 origin-bottom flex-col rounded-control-xs bg-contrast px-2.5 py-1.5 text-start text-on-contrast shadow-resting"
+    >
+      <span className="text-caption font-medium leading-4">{title}</span>
+      {meta && <span className="text-caption leading-4 text-[color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparent)]">{meta}</span>}
+    </motion.span>
+  );
+}
+
+/**
+ * Overlapping faces for the people on a page or a record, with a name tag on hover or focus and a count for the rest.
+ * The faces are one Tab stop that the arrow keys walk; with `onPersonClick` and `onMoreClick` they are buttons.
+ */
+export function AvatarGroup({ people, size = "sm", max = 4, spread = true, onPersonClick, onMoreClick, labels, className = "", onKeyDown, onPointerEnter, onPointerLeave, onFocus, onBlur, ...rest }: AvatarGroupProps) {
   const reduce = useReduceMotion();
-  const [spread, setSpread] = useState(false);
-  const s = SIZES[size];
-  const shown = people.length > max ? people.slice(0, max) : people;
-  const extra = people.length - shown.length;
-  const count = shown.length + (extra > 0 ? 1 : 0);
-  // Faces overlap by a quarter of their size and the first sits on top. Each later face is cut
-  // 2 px around the one before it; --gap animates, so on hover the faces part and the cut closes.
-  const gap = spread && !reduce ? 4 : -s.px / 4;
-  const cut = `radial-gradient(circle at calc(${-s.px / 2}px - var(--gap)) 50%, transparent ${s.px / 2 + 2}px, #000 ${s.px / 2 + 2.5}px)`;
-  const face = (i: number): CSSProperties => ({
-    zIndex: count - i,
-    marginLeft: i ? "var(--gap)" : undefined,
-    maskImage: i ? cut : undefined,
-    WebkitMaskImage: i ? cut : undefined,
-  });
+  const text = { ...avatarGroupLabels, ...labels };
+  const [hot, setHot] = useState(false);
+  const [tip, setTip] = useState<number | null>(null);
+  const [focus, setFocus] = useState(0);
+  const items = useRef<(HTMLElement | null)[]>([]);
+  const px = SIZES[size].px;
+
+  // A +1 chip would take the same room as the face it hides, so the group only folds people away two or more at a time.
+  const shown = people.length > Math.max(1, max) + 1 ? people.slice(0, Math.max(1, max)) : people;
+  const hidden = people.slice(shown.length);
+  // Two people may share a name: the key adds how many earlier faces had the same one.
+  const ids = shown.map((p) => p.id ?? p.name);
+  const keyOf = (i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
+  const slots = shown.length + (hidden.length > 0 ? 1 : 0);
+  const active = Math.min(focus, slots - 1);
+  // Faces overlap by 30 % of their size; hovering the group opens the overlap to a small gap.
+  const fanned = spread && hot && !reduce;
+  const step = fanned ? 2 : -Math.round(px * 0.3);
+  const ring = px <= 24 ? 1.5 : 2;
+  const listNames = (list: AvatarGroupPerson[]) => {
+    const names = list.map((p) => p.name);
+    return names.length <= 3 ? names.join(", ") : fill(text.andMore, { names: names.slice(0, 2).join(", "), count: names.length - 2 });
+  };
+
+  const keys = (e: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(e);
+    if (e.defaultPrevented) return;
+    const k = e.key;
+    const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+    const forward = rtl ? "ArrowLeft" : "ArrowRight";
+    const back = rtl ? "ArrowRight" : "ArrowLeft";
+    const next = k === forward || k === "ArrowDown" ? active + 1 : k === back || k === "ArrowUp" ? active - 1 : k === "Home" ? 0 : k === "End" ? slots - 1 : null;
+    if (next === null) {
+      if (k === "Escape" && tip !== null) {
+        e.preventDefault();
+        setTip(null);
+      }
+      return;
+    }
+    e.preventDefault();
+    const i = Math.min(slots - 1, Math.max(0, next));
+    setFocus(i);
+    items.current[i]?.focus();
+  };
+
+  const slot = (i: number, label: string, title: string, meta: string | undefined, body: ReactNode, onClick?: () => void) => {
+    const Tagname = onClick ? motion.button : motion.span;
+    const open = tip === i;
+    return (
+      <Tagname
+        key={i < shown.length ? keyOf(i) : "\u0000more"}
+        ref={(el: HTMLElement | null) => {
+          items.current[i] = el;
+        }}
+        {...(onClick ? { type: "button" as const, onClick } : { role: "img" })}
+        // Entering and leaving faces grow from and fold into zero width, so the others slide over.
+        initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6, marginInlineStart: -px }}
+        animate={{ opacity: 1, scale: 1, marginInlineStart: i === 0 ? 0 : step, y: open && fanned ? -2 : 0 }}
+        exit={reduce ? { opacity: 0, transition: { duration: 0.1 } } : { opacity: 0, scale: 0.6, marginInlineStart: -px, transition: { duration: 0.2 } }}
+        transition={spring}
+        tabIndex={i === active ? 0 : -1}
+        aria-label={label}
+        onPointerEnter={() => setTip(i)}
+        onPointerLeave={() => setTip((t) => (t === i ? null : t))}
+        onFocus={() => {
+          setFocus(i);
+          setTip(i);
+        }}
+        onBlur={() => setTip((t) => (t === i ? null : t))}
+        className={`relative block shrink-0 rounded-full ${onClick ? "cursor-pointer" : ""} outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page`}
+        // Each face sits on the one before it, so the +N chip at the end is never covered.
+        style={{ width: px, height: px, zIndex: open ? slots + 1 : i + 1 }}
+      >
+        {/* The panel-coloured ring: a disc behind the face, so it cuts the face underneath without a shadow. */}
+        <span aria-hidden className="absolute -z-10 rounded-full bg-panel" style={{ inset: -ring }} />
+        {body}
+        {/* Dark: a 1 px hairline on each face (the +N chip has its own), so overlapping photos read as separate discs. */}
+        {i < shown.length && <span aria-hidden className="pointer-events-none absolute inset-0 hidden rounded-full shadow-[inset_0_0_0_1px_var(--kiln-line)] dark:block" />}
+        <AnimatePresence>{open && <NameTag title={title} meta={meta} reduce={reduce} />}</AnimatePresence>
+      </Tagname>
+    );
+  };
 
   return (
-    <motion.div
+    <div
       role="group"
-      aria-label={`${people.length} people`}
+      aria-label={people.length === 1 ? text.person : fill(text.people, { count: people.length })}
       {...rest}
-      className={`inline-flex items-center ${className}`}
-      initial={false}
-      animate={{ "--gap": `${gap}px` }}
-      transition={spring}
-      onPointerEnter={() => setSpread(true)}
-      onPointerLeave={() => setSpread(false)}
+      onKeyDown={keys}
+      onPointerEnter={(e) => {
+        onPointerEnter?.(e);
+        setHot(true);
+      }}
+      onPointerLeave={(e) => {
+        onPointerLeave?.(e);
+        setHot(false);
+      }}
+      onFocus={(e) => {
+        onFocus?.(e);
+        setHot(true);
+      }}
+      onBlur={(e) => {
+        onBlur?.(e);
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHot(false);
+      }}
+      // Padding so the rings and the focus ring sit inside the box.
+      className={`inline-flex items-center p-0.5 ${className}`}
     >
-      {shown.map((p, i) => (
-        <span key={`${p.name}-${i}`} className="relative flex shrink-0" style={face(i)}>
-          <Avatar name={p.name} src={p.src} size={size} />
-        </span>
-      ))}
-      {extra > 0 && (
-        <span
-          role="img"
-          // Names the hidden people so the count isn't a dead end for screen readers.
-          aria-label={`${extra} more: ${people
-            .slice(shown.length)
-            .map((p) => p.name)
-            .join(", ")}`}
-          className={`grid shrink-0 place-items-center rounded-full bg-tint font-medium leading-none text-ink-muted ${s.count}`}
-          style={{ ...face(count - 1), width: s.px, height: s.px, paddingLeft: "max(0px, calc(-1 * var(--gap)))" }}
-        >
-          +{size === "xs" && extra > 9 ? "9" : extra}
-        </span>
-      )}
-    </motion.div>
+      <AnimatePresence initial={false}>
+        {shown.map((p, i) =>
+          slot(i, p.meta ? `${p.name}, ${p.meta}` : p.name, p.name, p.meta, <Avatar aria-hidden name={p.name} src={p.src} size={size} />, onPersonClick ? () => onPersonClick(p) : undefined)
+        )}
+        {hidden.length > 0 &&
+          slot(
+            shown.length,
+            fill(text.moreNames, { count: hidden.length, names: hidden.map((p) => p.name).join(", ") }),
+            fill(text.more, { count: hidden.length }),
+            listNames(hidden),
+            <span className={`grid size-full place-items-center rounded-full bg-tint font-medium leading-none tabular-nums text-ink-muted dark:shadow-[inset_0_0_0_1px_var(--kiln-line)] ${SIZES[size].count}`}>
+              {px <= 24 && hidden.length > 9 ? "9+" : `+${hidden.length}`}
+            </span>,
+            onMoreClick ? () => onMoreClick(hidden) : undefined
+          )}
+      </AnimatePresence>
+    </div>
   );
 }

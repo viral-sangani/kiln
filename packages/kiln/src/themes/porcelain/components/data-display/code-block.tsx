@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Copy } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -24,7 +24,13 @@ export interface CodeBlockTab {
   highlight?: number[];
 }
 
-export interface CodeBlockProps {
+/** The block's own words, in English. */
+export const codeBlockLabels = {
+  language: "Language",
+  copyFailed: "Couldn't copy. Select the code to copy it.",
+};
+
+export interface CodeBlockProps extends Omit<ComponentProps<"div">, "children" | "onCopy"> {
   /** Language or file tabs. With one tab (or `code`), the header shows its label instead. */
   tabs?: CodeBlockTab[];
   /** A single snippet, when there are no tabs. */
@@ -44,9 +50,14 @@ export interface CodeBlockProps {
   wrap?: boolean;
   /** Scroll the code past this height, in px. */
   maxHeight?: number;
+  /** The copy button's name, e.g. "Copy command". */
   copyLabel?: string;
+  /** What the copy button says once it has copied. */
   copiedLabel?: string;
+  /** Called with the code after it is copied. */
   onCopy?: (code: string) => void;
+  /** The block's other words: the language switcher's name and the message when copying fails. */
+  labels?: Partial<typeof codeBlockLabels>;
   className?: string;
 }
 
@@ -163,9 +174,12 @@ export function CodeBlock({
   maxHeight,
   copyLabel = "Copy code",
   copiedLabel = "Copied",
+  labels,
   onCopy,
   className = "",
+  ...rest
 }: CodeBlockProps) {
+  const text = { ...codeBlockLabels, ...labels };
   const reduce = useReduceMotion();
   const id = useId();
   const tabs = useMemo<CodeBlockTab[]>(() => (tabsProp?.length ? tabsProp : [{ id: "code", label: title ?? "", language, code, highlight }]), [tabsProp, title, language, code, highlight]);
@@ -246,13 +260,13 @@ export function CodeBlock({
   const gutter = Math.max(2, String(lines.length).length);
 
   return (
-    <div className={`@container w-full max-w-[640px] rounded-panel bg-panel p-1.5 shadow-resting ${className}`}>
+    <div {...rest} className={`@container w-full max-w-[640px] rounded-panel bg-panel p-1.5 shadow-resting ${className}`}>
       {/* The header lines up with the code panel's edges, so the frame is 6 px on every side. */}
       <div className="flex items-center gap-3 pb-1.5">
         {multi ? (
           <div
             role="tablist"
-            aria-label="Language"
+            aria-label={text.language}
             className="isolate flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-full bg-[color-mix(in_srgb,var(--kiln-ink)_6%,transparent)] p-0.5 dark:bg-inset"
           >
             {tabs.map((t, i) => {
@@ -324,7 +338,7 @@ export function CodeBlock({
           </span>
         </motion.button>
         <span role="status" aria-live="polite" className="sr-only">
-          {copied ? copiedLabel : copyFailed ? "Couldn't copy. Select the code to copy it." : ""}
+          {copied ? copiedLabel : copyFailed ? text.copyFailed : ""}
         </span>
       </div>
 

@@ -14,7 +14,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Download, X } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { springs } from "../../../core/motion.js";
-import { toCsv } from "../../../core/tables.js";
+import { toCsv, type TableRowWithId } from "../../../core/tables.js";
 import { useControllableState } from "../../../core/state.js";
 import { Button } from "../components/actions/button.js";
 import { DataTable, dataTableCellText, sortDataTableRows, type DataTableColumn, type DataTableDensity, type DataTableSort } from "../components/data-display/data-table.js";
@@ -60,7 +60,7 @@ export interface RecordsTableProps<T> extends Omit<ComponentProps<"section">, "t
   /** Every record; the block filters, sorts and pages them. */
   rows: T[];
   columns: RecordsTableColumn<T>[];
-  /** Each row's stable id: a field name, or a function such as `(row) => row.ref`. Default "id". */
+  /** Each row's stable id: a field name, or a function such as `(row) => row.ref`. Default "id"; rows without an `id` need it. */
   rowKey?: keyof T | ((row: T) => string);
   /** Saved views as tabs, each with a count, e.g. `[{ id: "all", label: "All" }, { id: "won", label: "Won", filters: { stage: ["won"] } }]`. */
   views?: RecordsTableView[];
@@ -150,6 +150,8 @@ function download(csv: string, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+export function RecordsTable<T extends TableRowWithId>(props: RecordsTableProps<T>): ReactNode;
+export function RecordsTable<T>(props: RecordsTableProps<T> & { rowKey: keyof T | ((row: T) => string) }): ReactNode;
 export function RecordsTable<T>({
   rows,
   columns,

@@ -14,20 +14,25 @@
  */
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, animate, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { TextEffectsReels, useTextEffectsInView } from "../../../../core/text-effects.js";
 
 export type RollingNumberSize = "md" | "lg";
 export type RollingNumberDirection = "up" | "down";
 export type RollingNumberAnimation = "count" | "roll";
 
-export interface RollingNumberProps {
+export interface RollingNumberProps extends Omit<ComponentProps<"span">, "children"> {
   /** The number to show. When it changes, it counts from the last shown value to the new one, in place. */
   value: number;
-  /** Turns the number into text, on every frame of the count; currency, separators and units stay put. Default: US dollars with cents. */
+  /** Turns the number into text, on every frame of the count; currency, separators and units stay put. Default: `currency` with cents in `locale`. */
   format?: (value: number) => string;
+  /** BCP 47 locale for the default format, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
+  /** ISO 4217 currency for the default format, e.g. "EUR" (default "USD"). */
+  currency?: string;
   /** md: 20 px figures with a 20 px chip. lg: 36 px figures with a 24 px chip (default). */
   size?: RollingNumberSize;
   /**
@@ -56,11 +61,8 @@ export interface RollingNumberProps {
   announce?: boolean;
   /** Spoken before the value in the announcement, e.g. "Available balance". */
   label?: string;
-  className?: string;
 }
 
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-const formatUsd = (n: number) => usd.format(n);
 const MINUS = "−";
 const MASK = "•";
 const SIZES: Record<RollingNumberSize, { text: string; gap: string; chip: string }> = {
@@ -84,7 +86,9 @@ const digitsAs = (text: string, glyph: string) => text.replace(/\d/g, glyph);
  */
 export function RollingNumber({
   value,
-  format = formatUsd,
+  format: formatProp,
+  locale = "en-US",
+  currency = "USD",
   size = "lg",
   delta,
   formatDelta,
@@ -97,9 +101,13 @@ export function RollingNumber({
   announce = true,
   label,
   className = "",
+  ref,
+  ...rest
 }: RollingNumberProps) {
   const reduce = useReduceMotion();
   const root = useRef<HTMLSpanElement>(null);
+  const money = useMemo(() => new Intl.NumberFormat(locale, { style: "currency", currency }), [locale, currency]);
+  const format = formatProp ?? ((n: number) => money.format(n));
   // With reduced motion there is no entrance to wait for: the value is simply there.
   const seen = useTextEffectsInView(root, { enabled: startOnView, once: true, amount: 0.6 }) || reduce;
   const text = format(value);
@@ -214,7 +222,7 @@ export function RollingNumber({
 
   return (
     // The chip moves under the number when the line is too narrow for both.
-    <span ref={root} className={`relative inline-flex min-w-0 flex-wrap items-center ${s.gap} ${className}`}>
+    <span {...rest} ref={useMergedRefs(root, ref)} className={`relative inline-flex min-w-0 flex-wrap items-center ${s.gap} ${className}`}>
       <span className={`relative whitespace-nowrap font-medium text-ink tabular-nums ${s.text}`}>
         <span className="sr-only">{masked ? maskLabel : text}</span>
         {reels ? (

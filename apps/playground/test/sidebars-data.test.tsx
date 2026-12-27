@@ -400,7 +400,7 @@ describe("Data grid", () => {
   it("draws only the rows in view and sorts from its headers, uncontrolled", async () => {
     const onSortChange = vi.fn();
     const { container } = mount(grid({ onSortChange }));
-    const table = screen.getByRole("table", { name: "Accounts" });
+    const table = screen.getByRole("grid", { name: "Accounts" });
     expect(table.getAttribute("aria-rowcount")).toBe("61");
     const drawn = within(table).getAllByRole("row").filter((r) => r.hasAttribute("aria-rowindex"));
     expect(drawn.length).toBeGreaterThan(5);
@@ -436,23 +436,95 @@ describe("Data grid", () => {
     expect(onSelectedChange).toHaveBeenLastCalledWith(["acc-1", "acc-5"]);
   });
 
-  it("edits a cell: Enter saves and moves down, Escape rolls back", async () => {
+  it("is one Tab stop: arrow keys move between cells, and a row menu does not open on the down arrow", async () => {
+    mount(grid({ selectable: true, onDeleteRow: () => {} }));
+    const body = screen.getByRole("grid", { name: "Accounts" }).querySelector("tbody")!;
+    const stops = () => Array.from(body.querySelectorAll<HTMLElement>("[tabindex='0']"));
+    expect(stops()).toHaveLength(1);
+    expect(stops()[0]).toBe(screen.getByRole("checkbox", { name: "Select row 1" }));
+
+    stops()[0]!.focus();
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
+    await settle();
+    expect(document.activeElement?.textContent).toBe("Ada Brennan");
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    await settle();
+    expect(document.activeElement?.textContent).toBe("Bram Hale");
+    expect(stops()).toEqual([document.activeElement]);
+
+    fireEvent.keyDown(document.activeElement!, { key: "End" });
+    await settle();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Row 2 actions" }));
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    await settle();
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Row 3 actions" }));
+    fireEvent.keyDown(document.activeElement!, { key: "Home" });
+    await settle();
+    expect(document.activeElement).toBe(screen.getByRole("checkbox", { name: "Select row 3" }));
+  });
+
+  it("edits a cell: Enter opens it, Enter saves and moves down, Escape rolls back, typing starts over", async () => {
     const onCellEdit = vi.fn();
-    mount(grid({ onCellEdit }));
+    const { container } = mount(grid({ onCellEdit }));
+    const cell = (text: string) => screen.getAllByRole("gridcell").find((td) => td.textContent === text)!;
+    cell("Ada Brennan").focus();
+    fireEvent.keyDown(document.activeElement!, { key: "Enter" });
     const first = screen.getByRole("textbox", { name: "Name, row 1" }) as HTMLInputElement;
-    first.focus();
+    expect(document.activeElement).toBe(first);
+    expect(first.value).toBe("Ada Brennan");
     fireEvent.change(first, { target: { value: "Ada Byron" } });
     fireEvent.keyDown(first, { key: "Enter" });
     await settle();
     expect(onCellEdit).toHaveBeenCalledWith("acc-1", "name", "Ada Byron");
-    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Name, row 2" }));
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(document.activeElement).toBe(cell("Bram Hale"));
 
+    fireEvent.keyDown(document.activeElement!, { key: "F2" });
     const second = screen.getByRole("textbox", { name: "Name, row 2" }) as HTMLInputElement;
     fireEvent.change(second, { target: { value: "Someone else" } });
     fireEvent.keyDown(second, { key: "Escape" });
-    expect(second.value).toBe("Bram Hale");
-    fireEvent.blur(second);
+    await settle();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(document.activeElement).toBe(cell("Bram Hale"));
     expect(onCellEdit).toHaveBeenCalledTimes(1);
+
+    // A character replaces the text, as in a spreadsheet.
+    fireEvent.keyDown(document.activeElement!, { key: "J" });
+    const typed = screen.getByRole("textbox", { name: "Name, row 2" }) as HTMLInputElement;
+    expect(typed.value).toBe("J");
+    expect(await violations(container)).toEqual([]);
+    fireEvent.blur(typed);
+    expect(onCellEdit).toHaveBeenLastCalledWith("acc-2", "name", "J");
+  });
+
+  it("saves a draft whose row scrolls out of view, instead of losing it", async () => {
+    const onCellEdit = vi.fn();
+    mount(grid({ onCellEdit }));
+    const cell = screen.getAllByRole("gridcell").find((td) => td.textContent === "Ada Brennan")!;
+    fireEvent.doubleClick(cell);
+    const field = screen.getByRole("textbox", { name: "Name, row 1" });
+    fireEvent.change(field, { target: { value: "Ada Lovelace" } });
+    const scroller = screen.getByRole("region", { name: "Accounts" });
+    scroller.scrollTop = 44 * 40;
+    fireEvent.scroll(scroller);
+    await settle();
+    expect(screen.queryByRole("textbox", { name: "Name, row 1" })).toBeNull();
+    expect(onCellEdit).toHaveBeenCalledWith("acc-1", "name", "Ada Lovelace");
+  });
+
+  it("keys rows by their id, so deleting a row leaves the selection on the rows that were picked", () => {
+    const onSelectedChange = vi.fn();
+    const view = (rows: Account[]) => <DataGrid label="Accounts" rows={rows} columns={COLUMNS} selectable defaultSelected={["acc-3"]} onSelectedChange={onSelectedChange} />;
+    const { rerender } = mount(view(ACCOUNTS));
+    expect((screen.getByRole("checkbox", { name: "Select row 3" }) as HTMLInputElement).checked).toBe(true);
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <main>{view(ACCOUNTS.slice(1))}</main>
+      </MotionConfig>,
+    );
+    expect((screen.getByRole("checkbox", { name: "Select row 2" }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole("checkbox", { name: "Select row 3" }) as HTMLInputElement).checked).toBe(false);
   });
 
   it("renames, moves and resizes columns from the header", async () => {
@@ -505,7 +577,7 @@ describe("Data grid", () => {
 
   it("shows skeleton rows while loading, and an empty state with no rows", () => {
     const { rerender } = mount(grid({ rows: [], loading: true }));
-    expect(screen.getByRole("table").getAttribute("aria-busy")).toBe("true");
+    expect(screen.getByRole("grid").getAttribute("aria-busy")).toBe("true");
     expect(screen.getByText("Loading more rows")).toBeTruthy();
     rerender(
       <MotionConfig reducedMotion="always">

@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, type ComponentProps, type ReactNode } from "react";
 
 /**
  * A company or tool's mark in sample data and UI (a connector, a merchant, a sender, an agent's model).
@@ -40,7 +40,7 @@ export function useBrandLogo(name: string, size: number): ReactNode | undefined 
   return typeof entry === "function" ? entry(size) : entry;
 }
 
-export interface BrandMarkProps {
+export interface BrandMarkProps extends Omit<ComponentProps<"span">, "children"> {
   /** The brand, e.g. "Stripe". Also the accessible name when `decorative` is false. */
   name: string;
   /** Your logo for this brand. Overrides the provider. */
@@ -56,7 +56,7 @@ export interface BrandMarkProps {
   className?: string;
 }
 
-export function BrandMark({ name, logo, size = 16, variant = "glyph", round = false, decorative = true, className = "" }: BrandMarkProps) {
+export function BrandMark({ name, logo, size = 16, variant = "glyph", round = false, decorative = true, className = "", style, ...rest }: BrandMarkProps) {
   const fromProvider = useBrandLogo(name, size);
   const mark = logo ?? fromProvider;
   const a11y = decorative ? { "aria-hidden": true as const } : { role: "img" as const, "aria-label": name };
@@ -67,7 +67,8 @@ export function BrandMark({ name, logo, size = 16, variant = "glyph", round = fa
     return (
       <span
         {...a11y}
-        style={{ width: box, height: box, borderRadius: round ? 9999 : Math.round(box * 0.28) }}
+        {...rest}
+        style={{ width: box, height: box, borderRadius: round ? 9999 : Math.round(box * 0.28), ...style }}
         className={`relative grid shrink-0 place-items-center overflow-hidden bg-white text-[#18181b] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-shade)_8%,transparent)] ${className}`}
       >
         {mark ?? (
@@ -81,7 +82,7 @@ export function BrandMark({ name, logo, size = 16, variant = "glyph", round = fa
 
   if (mark) {
     return (
-      <span {...a11y} className={`inline-grid shrink-0 place-items-center ${className}`} style={{ width: size, height: size }}>
+      <span {...a11y} {...rest} className={`inline-grid shrink-0 place-items-center ${className}`} style={{ width: size, height: size, ...style }}>
         {mark}
       </span>
     );
@@ -89,7 +90,8 @@ export function BrandMark({ name, logo, size = 16, variant = "glyph", round = fa
   return (
     <span
       {...a11y}
-      style={{ width: size, height: size, borderRadius: round ? 9999 : Math.max(3, Math.round(size * 0.28)), fontSize: Math.round(size * 0.62) }}
+      {...rest}
+      style={{ width: size, height: size, borderRadius: round ? 9999 : Math.max(3, Math.round(size * 0.28)), fontSize: Math.round(size * 0.62), ...style }}
       className={`inline-grid shrink-0 place-items-center bg-tint font-medium leading-none text-ink-muted ${className}`}
     >
       {letter}

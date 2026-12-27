@@ -29,6 +29,7 @@ import { MoreHorizontal } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { clamp, rubberBand } from "../../../../core/controls.js";
 import { releaseVelocity, type GestureSample } from "../../../../core/gestures.js";
 import { DropdownMenu, type DropdownMenuEntry } from "../overlays/dropdown-menu.js";
@@ -92,7 +93,15 @@ export interface SwipeActionsRowProps extends NativeRow {
   disabled?: boolean;
   /** The row's content: an avatar, a subject line and a preview, say. */
   children: ReactNode;
+  /** The menu's words; `{label}` is the row's label. */
+  labels?: Partial<typeof swipeActionsLabels>;
 }
+
+/** The row menu's own words, in English. */
+export const swipeActionsLabels = {
+  menu: "Actions for {label}",
+  more: "More actions for {label}",
+};
 
 interface ListContext {
   open: SwipeActionsValue | null;
@@ -188,9 +197,12 @@ export function SwipeActionsRow({
   fullSwipe = true,
   disabled = false,
   children,
+  labels,
   className = "",
+  ref,
   ...rest
 }: SwipeActionsRowProps) {
+  const text = { ...swipeActionsLabels, ...labels };
   const { open, setOpen, rows } = useContext(List);
   const generated = useId();
   const id = rowValue ?? generated;
@@ -483,7 +495,7 @@ export function SwipeActionsRow({
   return (
     <motion.li
       {...rest}
-      ref={rowRef}
+      ref={useMergedRefs(rowRef, ref)}
       data-dragging={dragging || undefined}
       initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
       animate={{ height: "auto", opacity: 1 }}
@@ -518,10 +530,10 @@ export function SwipeActionsRow({
             items={menu}
             align="end"
             disabled={disabled}
-            aria-label={`Actions for ${label}`}
+            aria-label={text.menu.replace("{label}", label)}
             trigger={
               <IconButton
-                aria-label={`More actions for ${label}`}
+                aria-label={text.more.replace("{label}", label)}
                 data-swipe-more=""
                 size="sm"
                 disabled={disabled}

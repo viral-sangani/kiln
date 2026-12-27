@@ -167,7 +167,7 @@ function measure(theme, mode, B, glass) {
   const on = (fg, bg) => (fg === "white" ? WHITE : color(fg).a < 1 ? over(color(fg), bg) : toSrgb(color(fg)));
   for (const [fg, bg, min] of PAIRS) check(`${fg} on ${bg}`, on(fg, surface(bg)), surface(bg), min);
 
-  // Avatar initials (Avatar, AvatarStack): the tile is color-mix(in srgb) of the hue into the panel (16% Light, 24%
+  // Avatar initials (Avatar, AvatarGroup): the tile is color-mix(in srgb) of the hue into the panel (16% Light, 24%
   // Dark), and the letter is the hue's -ink token. Mixing into a translucent panel and then showing it over B is the
   // same as mixing into the panel as shown, so `panel` here is already composited.
   for (const hue of ["signal", "positive", "caution"]) {

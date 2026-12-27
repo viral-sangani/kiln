@@ -202,7 +202,7 @@ export default function AnalyticsDashboardDemo() {
 
 A full analytics page: a collapsible sidebar, metrics that pick what the chart draws, the chart against the period before, and a table of your rows.
 
-`AnalyticsDashboard<T = Record<string, unknown>>(props: AnalyticsDashboardProps<T>)`. Defaults: `footerNav = []`, `defaultSidebarOpen = true`, `sidebarShortcut = false`, `mobileBelow = 768`, `dates = []`, `ranges = DEFAULT_RANGES`, `columns = []`, `tableTitle = "Rows"`, `filters = []`, `defaultHiddenColumns = []`, `loading = false`, `title = "Overview"`, `headingLevel = 2`, `embedded = false`, `locale = "en-US"`, `className = ""`.
+`AnalyticsDashboard<T>(props: AnalyticsDashboardProps<T>)`. Defaults: `footerNav = []`, `defaultSidebarOpen = true`, `sidebarShortcut = false`, `mobileBelow = 768`, `dates = []`, `ranges = DEFAULT_RANGES`, `columns = []`, `rowKey = "id" as keyof T`, `tableTitle = "Rows"`, `filters = []`, `defaultHiddenColumns = []`, `loading = false`, `title = "Overview"`, `headingLevel = 2`, `embedded = false`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface AnalyticsDashboardProps<T = Record<string, unknown>> extends Omit<ComponentProps<"div">, "title" | "children"> {
@@ -258,7 +258,7 @@ export interface AnalyticsDashboardProps<T = Record<string, unknown>> extends Om
   rows?: T[];
   /** The table's columns, left to right. The first names each row; the rest can be hidden from the Columns menu. */
   columns?: DataTableColumn<T>[];
-  /** Each row's stable id: a field name or a function (default "id"). */
+  /** Each row's stable id: a field name or a function. Default "id"; rows without an `id` need it. */
   rowKey?: keyof T | ((row: T) => string);
   /** The table's heading (default "Rows"), e.g. "Issues". */
   tableTitle?: string;

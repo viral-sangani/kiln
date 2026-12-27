@@ -25,5 +25,6 @@
   {"from":"actions/pin-button","name":"PinButton","to":"actions/icon-toggle","how":"Use <IconToggle icon=\"pin\" showLabel>; pinned is pressed, pinnedLabel is pressedLabel."},
   {"from":"actions/lock-toggle","name":"LockToggle","to":"actions/icon-toggle","how":"Use <IconToggle icon=\"lock\" showLabel>; locked is pressed, lockedLabel is pressedLabel, and it starts unlocked."},
   {"from":"actions/mute-toggle","name":"MuteToggle","to":"actions/icon-toggle","how":"Use <IconToggle icon=\"mute\">; muted is pressed."},
-  {"from":"actions/metallic-button","name":"MetallicButton","to":"actions/button","how":"Use <Button variant=\"metallic\">."}
+  {"from":"actions/metallic-button","name":"MetallicButton","to":"actions/button","how":"Use <Button variant=\"metallic\">."},
+  {"from":"data-display/avatar-stack","name":"AvatarStack","to":"data-display/avatar","how":"Use <AvatarGroup>: size=\"xs\" | \"sm\" | \"md\" for 24 | 32 | 40, and the same people, max, spread, onPersonClick and onMoreClick."}
 ]

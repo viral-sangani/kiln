@@ -19,33 +19,36 @@ Search words: json tree, object inspector, api response viewer, react-json-view,
 import { useState } from "react";
 import { JsonViewer, type JsonViewerCopyDetail } from "@kiln/ui/glass";
 
-// ─── JSON viewer ────────────────────────────────────────────────────────────────────────────────
-const ORDER_EVENTS = ["created", "paid", "packed", "shipped"];
+// ─── JSON viewer: the seed library's record for one seed lot ───────────────────────────────────
+const LOAN_EVENTS = ["reserved", "lent", "reminded", "returned"];
 
-const ORDER_RESPONSE = {
-  id: "ord_7Hq2LmX9",
-  status: "fulfilled",
-  livemode: false,
-  total: 18450,
-  currency: "usd",
-  discount: null,
-  customer: { id: "cus_41Ka", name: "Nadia Haddad", email: "nadia@ferncrest.example", tags: ["wholesale", "net-30"] },
-  items: [
-    { sku: "MUG-12-OAT", name: "Stoneware mug, oat", quantity: 24, unit_price: 450 },
-    { sku: "BWL-08-SLT", name: "Serving bowl, slate", quantity: 6, unit_price: 1280 },
-    { sku: "PLT-10-CHK", name: "Dinner plate, chalk", quantity: 12, unit_price: 0, gift: true },
+const LOT_RESPONSE = {
+  id: "lot_SL0612",
+  variety: "Cherokee Purple",
+  crop: "tomato",
+  open_pollinated: true,
+  harvest_year: 2026,
+  packets: 64,
+  seeds_per_packet: 25,
+  isolation_m: 40,
+  quarantine: null,
+  grower: { id: "mem_118", name: "Wren Adeyemi", email: "wren@seedlibrary.example", tags: ["seed saver", "tomato steward"] },
+  germination_tests: [
+    { date: "2026-12-10", sown: 50, sprouted: 46, days: 7, temperature_c: 24 },
+    { date: "2025-12-02", sown: 50, sprouted: 44, days: 8, temperature_c: 23 },
+    { date: "2024-11-28", sown: 25, sprouted: 23, days: 7, temperature_c: 24, note: "Small sample; low stock" },
   ],
-  shipping: {
-    carrier: "Parcelwise",
-    tracking: "PW 4410 2286 19",
-    address: { line1: "18 Harbour Row", city: "Portsmouth", postal_code: "PO1 3AX", country: "GB" },
+  storage: {
+    room: "Seed vault",
+    drawer: "T-4",
+    conditions: { temperature_c: 8, relative_humidity: 0.32 },
   },
-  metadata: { source: "storefront", "campaign id": "winter-26" },
-  // 64 events: more than one page, so the array ends in a "Show more" row.
-  events: Array.from({ length: 64 }, (_, i) => ({
+  metadata: { source: "intake-form", "donated at": "Autumn seed swap" },
+  // 72 loan events: more than one page, so the array ends in a "Show more" row.
+  loans: Array.from({ length: 72 }, (_, i) => ({
     seq: i + 1,
-    type: ORDER_EVENTS[i % ORDER_EVENTS.length],
-    at: `2026-12-09T${String(8 + Math.floor(i / 6)).padStart(2, "0")}:${String((i * 7) % 60).padStart(2, "0")}:00Z`,
+    type: LOAN_EVENTS[i % LOAN_EVENTS.length],
+    at: `2026-${String(2 + Math.floor(i / 9)).padStart(2, "0")}-${String(1 + ((i * 3) % 28)).padStart(2, "0")}T10:00:00Z`,
   })),
 };
 
@@ -55,10 +58,10 @@ export default function JsonViewerDemo() {
   return (
     <div className="flex w-full flex-col gap-3">
       <JsonViewer
-        data={ORDER_RESPONSE}
-        rootName="order"
-        label="Order response"
-        defaultExpanded={["order", "order.customer", "order.items"]}
+        data={LOT_RESPONSE}
+        rootName="lot"
+        label="Seed lot record"
+        defaultExpanded={["lot", "lot.grower", "lot.germination_tests"]}
         maxHeight={360}
         onCopy={setCopied}
       />
@@ -74,7 +77,7 @@ export default function JsonViewerDemo() {
 
 ### JsonViewer
 
-`JsonViewer(props: JsonViewerProps)`. Defaults: `rootName = "root"`, `defaultExpandDepth = 1`, `searchable = true`, `defaultQuery = ""`, `pageSize = 50`, `copyable = true`, `showPath = true`, `maxHeight = 420`, `label = "JSON"`, `className = ""`.
+`JsonViewer(props: JsonViewerProps)`. Defaults: `rootName = "root"`, `defaultExpandDepth = 1`, `searchable = true`, `defaultQuery = ""`, `pageSize = 50`, `copyable = true`, `showPath = true`, `maxHeight = 420`, `label = "JSON"`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface JsonViewerProps extends Omit<ComponentProps<"div">, "children" | "onCopy" | "onSelect"> {
@@ -107,6 +110,10 @@ export interface JsonViewerProps extends Omit<ComponentProps<"div">, "children" 
   maxHeight?: number | string;
   /** Names the tree for screen readers, e.g. "Order response". */
   label?: string;
+  /** Formats counts, e.g. "de-DE". */
+  locale?: string;
+  /** Every word the viewer writes; `{count}`, `{path}`, `{name}` and the like are filled in. */
+  labels?: Partial<typeof jsonViewerLabels>;
   className?: string;
 }
 ```
@@ -119,6 +126,9 @@ function jsonViewerPath(parent: string, key: string | number): string
 
 /** The object and array paths down to `depth` levels: 1 is the root alone. */
 function jsonViewerBranches(data: unknown, rootName: string, depth: number): string[]
+
+/** The viewer's own words, in English. */
+const jsonViewerLabels // 21 keys
 ```
 
 ### Types

@@ -15,6 +15,7 @@ import { ArrowDownRight, ArrowUpRight, Columns3, Minus } from "lucide-react";
 import { useNarrowerThan } from "../../../core/panelo-blocks.js";
 import { useMergedRefs } from "../../../core/refs.js";
 import { useControllableState } from "../../../core/state.js";
+import type { TableRowWithId } from "../../../core/tables.js";
 import { Button } from "../components/actions/button.js";
 import { LineChart } from "../components/charts/line-chart.js";
 import { SegmentedControl } from "../components/choice/segmented-control.js";
@@ -236,7 +237,7 @@ export interface AnalyticsDashboardProps<T = Record<string, unknown>> extends Om
   rows?: T[];
   /** The table's columns, left to right. The first names each row; the rest can be hidden from the Columns menu. */
   columns?: DataTableColumn<T>[];
-  /** Each row's stable id: a field name or a function (default "id"). */
+  /** Each row's stable id: a field name or a function. Default "id"; rows without an `id` need it. */
   rowKey?: keyof T | ((row: T) => string);
   /** The table's heading (default "Rows"), e.g. "Issues". */
   tableTitle?: string;
@@ -321,8 +322,10 @@ function DeltaPill({ value, goodDirection = "up", unit, locale }: { value: numbe
   );
 }
 
+export function AnalyticsDashboard<T extends TableRowWithId>(props: AnalyticsDashboardProps<T>): ReactNode;
+export function AnalyticsDashboard<T>(props: AnalyticsDashboardProps<T> & { rowKey: keyof T | ((row: T) => string) }): ReactNode;
 /** A full analytics page: a collapsible sidebar, metrics that pick what the chart draws, the chart against the period before, and a table of your rows. */
-export function AnalyticsDashboard<T = Record<string, unknown>>({
+export function AnalyticsDashboard<T>({
   brand,
   brandName,
   quickAction,
@@ -349,7 +352,7 @@ export function AnalyticsDashboard<T = Record<string, unknown>>({
   children,
   rows,
   columns: columnsProp = [],
-  rowKey,
+  rowKey = "id" as keyof T,
   tableTitle = "Rows",
   filters = [],
   searchText,

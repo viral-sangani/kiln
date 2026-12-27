@@ -6,20 +6,41 @@
  */
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { springs } from "../../../../core/motion.js";
 
 export type StatCardDirection = "up" | "down";
 
-export interface StatCardProps {
+/** Every string the card writes or announces. `{label}`, `{from}` and the rest are filled in. */
+export const statCardLabels = {
+  point: "Point {n}",
+  previous: "previous period {value}",
+  trend: "{label} trend: {from} to {to}",
+  previousTrend: "; previous period {from} to {to}",
+  scrub: "{label}, point by point",
+  hint: "Use the arrow keys to read each point.",
+  up: "Up",
+  down: "Down",
+  same: "No change,",
+};
+
+export type StatCardLabels = typeof statCardLabels;
+
+const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
+export interface StatCardProps extends Omit<ComponentProps<"div">, "children"> {
+  /** What the number counts, e.g. "Packets lent". */
   label: string;
   /** The headline number. It counts up once, on its first appearance in the viewport. */
   value: number;
-  /** Formats the value and the scrubber readout, e.g. as currency. */
+  /** Formats the value and the scrubber readout, e.g. as currency (default whole numbers in `locale`). */
   format?: (value: number) => string;
+  /** BCP 47 locale for the default format and the delta, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
   /** Change against the previous period, e.g. 12.4 or -0.4. Its sign picks the arrow. */
   delta?: number;
   /** Replaces the default delta text ("12.4%"), e.g. "0.4 pts". */
@@ -33,8 +54,9 @@ export interface StatCardProps {
   /** The previous period at the same spacing (the lighter grey line). Leave it out to hide the comparison. */
   previous?: number[];
   /** One label per point for the scrubber readout, e.g. "Nov 3". */
-  labels?: string[];
-  className?: string;
+  pointLabels?: string[];
+  /** Replace any built-in string, e.g. for another language. */
+  labels?: Partial<StatCardLabels>;
 }
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -69,16 +91,24 @@ function useWidth(fallback: number) {
 export function StatCard({
   label,
   value,
-  format = (v) => Math.round(v).toLocaleString("en-US"),
+  format: formatProp,
+  locale = "en-US",
   delta,
   deltaLabel,
   goodDirection = "up",
   comparison,
   data = [],
   previous,
+  pointLabels,
   labels,
   className = "",
+  ref,
+  ...rest
 }: StatCardProps) {
+  const text = { ...statCardLabels, ...labels };
+  const whole = useMemo(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }), [locale]);
+  const tenths = useMemo(() => new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), [locale]);
+  const format = formatProp ?? ((v: number) => whole.format(Math.round(v)));
   const uid = useId();
   const reduce = !!useReduceMotion();
   const [plotRef, width] = useWidth(240);
@@ -151,17 +181,17 @@ export function StatCard({
   const good = dir === null || dir === "flat" ? null : dir === goodDirection;
   const tone = good === null ? "text-ink-muted" : good ? "text-positive-ink" : "text-critical-ink";
   const Arrow = dir === "up" ? ArrowUpRight : dir === "down" ? ArrowDownRight : ArrowRight;
-  const deltaText = deltaLabel ?? (delta === undefined ? "" : `${Math.abs(delta).toFixed(1)}%`);
+  const deltaText = deltaLabel ?? (delta === undefined ? "" : `${tenths.format(Math.abs(delta))}%`);
 
   const pointText = (i: number) => {
-    const name = labels?.[i] ?? `Point ${i + 1}`;
+    const name = pointLabels?.[i] ?? fill(text.point, { n: i + 1 });
     const now = i < data.length ? format(data[i]) : null;
-    const before = previous && i < previous.length ? `previous period ${format(previous[i])}` : null;
+    const before = previous && i < previous.length ? fill(text.previous, { value: format(previous[i]) }) : null;
     return `${name}: ${[now, before].filter(Boolean).join(", ")}`;
   };
   const summary =
     data.length > 0
-      ? `${label} trend: ${format(data[0])} to ${format(data[last])}${previous?.length ? `; previous period ${format(previous[0])} to ${format(previous[previous.length - 1])}` : ""}.`
+      ? `${fill(text.trend, { label, from: format(data[0]), to: format(data[last]) })}${previous?.length ? fill(text.previousTrend, { from: format(previous[0]), to: format(previous[previous.length - 1]) }) : ""}.`
       : label;
 
   // Measured on the plot box: the slider overlay reaches 4 px past it on each side for its focus ring.
@@ -186,7 +216,7 @@ export function StatCard({
   const at = active ?? last;
 
   return (
-    <div ref={rootRef} className={`flex w-full min-w-0 flex-col rounded-panel bg-panel p-5 shadow-resting ${className}`}>
+    <div {...rest} ref={useMergedRefs(rootRef, ref)} className={`flex w-full min-w-0 flex-col rounded-panel bg-panel p-5 shadow-resting ${className}`}>
       <p className="truncate text-label leading-5 text-ink-muted">{label}</p>
       {/* While scrubbing, the big number follows the solid line. */}
       <p className="mt-1 text-display-sm font-medium leading-9 tracking-[-0.02em] text-ink tabular-nums">
@@ -202,7 +232,7 @@ export function StatCard({
               {dir && (
                 <span className={`inline-flex items-center gap-0.5 font-medium tabular-nums ${tone}`}>
                   <Arrow size={16} strokeWidth={1.5} aria-hidden />
-                  <span className="sr-only">{dir === "up" ? "Up" : dir === "down" ? "Down" : "No change,"}</span>
+                  <span className="sr-only">{dir === "up" ? text.up : dir === "down" ? text.down : text.same}</span>
                   {deltaText}
                 </span>
               )}
@@ -218,7 +248,7 @@ export function StatCard({
               transition={spring}
               className="flex items-center gap-2.5 whitespace-nowrap tabular-nums"
             >
-              <span className="font-medium text-ink">{labels?.[active] ?? `Point ${active + 1}`}</span>
+              <span className="font-medium text-ink">{pointLabels?.[active] ?? fill(text.point, { n: active + 1 })}</span>
               {previous && active < previous.length && (
                 <span className="inline-flex items-center gap-1.5 text-ink-muted">
                   <svg width="12" height="2" aria-hidden className="overflow-visible">
@@ -310,7 +340,7 @@ export function StatCard({
           <div
             role="slider"
             tabIndex={0}
-            aria-label={`${label}, point by point`}
+            aria-label={fill(text.scrub, { label })}
             aria-valuemin={0}
             aria-valuemax={n - 1}
             aria-valuenow={at}
@@ -327,7 +357,7 @@ export function StatCard({
             className={`absolute -inset-x-1 -inset-y-1 cursor-crosshair touch-pan-y rounded-control-xs ${focusRing}`}
           />
           <span id={`${uid}-hint`} className="sr-only">
-            Use the arrow keys to read each point.
+            {text.hint}
           </span>
         </div>
       )}

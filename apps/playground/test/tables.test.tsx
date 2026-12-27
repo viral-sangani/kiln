@@ -6,7 +6,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DataTable, FilterToolbar, JsonViewer, TreeTable, type DataTableColumn, type FilterToolbarField, type TreeTableColumn, type TreeTableRow } from "@kiln/ui/porcelain";
+import { DataGrid, DataTable, FilterToolbar, JsonViewer, TreeTable, type DataTableColumn, type FilterToolbarField, type TreeTableColumn, type TreeTableRow } from "@kiln/ui/porcelain";
 import { RecordsTable, type RecordsTableColumn, type RecordsTableView } from "@kiln/ui/porcelain/blocks";
 import { violations } from "./axe";
 
@@ -115,6 +115,25 @@ describe("Data table", () => {
     expect(onSelectedChange).toHaveBeenLastCalledWith(expect.arrayContaining(["a", "b", "c"]));
   });
 
+  it("keys rows without an id by rowKey, and even without one never ticks every row at once", () => {
+    const seeds = [
+      { sku: "TOM-01", name: "Brandywine" },
+      { sku: "BEA-04", name: "Scarlet runner" },
+    ];
+    const columns: DataTableColumn<(typeof seeds)[number]>[] = [{ key: "name", header: "Variety" }];
+    const onSelectedChange = vi.fn();
+    const { unmount } = still(<DataTable label="Seeds" rows={seeds} rowKey="sku" columns={columns} selectable onSelectedChange={onSelectedChange} />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Brandywine" }));
+    expect(onSelectedChange).toHaveBeenLastCalledWith(["TOM-01"]);
+    unmount();
+
+    // The types ask for rowKey here; plain JavaScript that leaves it out still gets one row per tick.
+    still(<DataTable label="Seeds" rows={seeds} columns={columns} selectable {...({} as { rowKey: "sku" })} />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Brandywine" }));
+    expect((screen.getByRole("checkbox", { name: "Select Brandywine" }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole("checkbox", { name: "Select Scarlet runner" }) as HTMLInputElement).checked).toBe(false);
+  });
+
   it("activates a row from its first cell, and shows an empty state", () => {
     const onRowActivate = vi.fn();
     const { rerender } = still(<DataTable label="Items" rows={ITEMS} columns={COLUMNS} onRowActivate={onRowActivate} />);
@@ -151,6 +170,26 @@ describe("Data table", () => {
       expect(document.activeElement).toBe(region);
       expect(await violations(container)).toEqual([]);
     });
+  });
+});
+
+describe("Loading errors", () => {
+  it("shows an error in place of the rows, as an alert, in every table", () => {
+    still(
+      <>
+        <DataTable label="Seed packets" rows={ITEMS} columns={COLUMNS} error />
+        <DataTable label="Orders" rows={ITEMS} columns={COLUMNS} error="The order list is offline. Try again in a minute." />
+        <DataGrid label="Stock" rows={ITEMS} columns={[{ key: "name", header: "Name" }]} error labels={{ error: "Lager nicht geladen" }} />
+        <TreeTable label="Beds" rows={[{ id: "a", data: { name: "Bed A" } }]} columns={[{ key: "name", header: "Name" }]} error />
+      </>,
+    );
+    const alerts = screen.getAllByRole("alert").map((alert) => alert.textContent);
+    expect(alerts).toHaveLength(4);
+    expect(alerts[0]).toContain("Couldn’t load the rows");
+    expect(alerts[1]).toContain("The order list is offline");
+    expect(alerts[2]).toContain("Lager nicht geladen");
+    expect(screen.queryByText("Cedar")).toBeNull();
+    expect(screen.queryByText("Bed A")).toBeNull();
   });
 });
 
@@ -207,6 +246,22 @@ describe("Tree table", () => {
     expect(onExpandedChange).toHaveBeenLastCalledWith([]);
     expect(row("Product").getAttribute("aria-expanded")).toBe("false");
     await flush();
+  });
+
+  it("mirrors its arrows right to left, and names everything from labels", () => {
+    const onExpandedChange = vi.fn();
+    still(
+      <div style={{ direction: "rtl" }}>
+        <TreeTable label="Budget" rows={TREE} columns={TREE_COLUMNS} selectable onExpandedChange={onExpandedChange} labels={{ selectAll: "Tout sélectionner", expandAll: "Tout déplier" }} />
+      </div>,
+    );
+    expect(screen.getByRole("checkbox", { name: "Tout sélectionner" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tout déplier" })).toBeTruthy();
+    row("Product").focus();
+    fireEvent.keyDown(row("Product"), { key: "ArrowRight" });
+    expect(onExpandedChange).not.toHaveBeenCalled();
+    fireEvent.keyDown(row("Product"), { key: "ArrowLeft" });
+    expect(onExpandedChange).toHaveBeenLastCalledWith(["product"]);
   });
 
   it("cascades selection: Space on a parent selects its children, and one child makes the parent mixed", async () => {
@@ -323,6 +378,33 @@ describe("JSON viewer", () => {
     fireEvent.change(screen.getByRole("searchbox", { name: "Search JSON" }), { target: { value: "zzz" } });
     expect(screen.getByText("No matches")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Next match" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("writes counts in its locale, takes its words from labels, and mirrors its arrows right to left", () => {
+    const big = { lines: Array.from({ length: 1200 }, (_, i) => i) };
+    still(
+      <div style={{ direction: "rtl" }}>
+        <JsonViewer
+          data={big}
+          rootName="graines"
+          locale="de-DE"
+          defaultExpanded={["graines", "graines.lines"]}
+          labels={{ items: "{count} Einträge", key: "{count} Schlüssel", expandAll: "Alles öffnen", showMore: "{count} weitere", hidden: "{count} verborgen" }}
+        />
+      </div>,
+    );
+    expect(item(/^lines, array, 1\.200 Einträge/)).toBeTruthy();
+    expect(item(/^50 weitere, 1\.150 verborgen/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Alles öffnen" })).toBeTruthy();
+    item(/^graines, object/).focus();
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(item(/^lines, array/));
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
+    expect(item(/^lines, array/).getAttribute("aria-expanded")).toBe("false");
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft" });
+    expect(item(/^lines, array/).getAttribute("aria-expanded")).toBe("true");
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft" });
+    expect(document.activeElement).toBe(item(/^0: 0$/));
   });
 });
 

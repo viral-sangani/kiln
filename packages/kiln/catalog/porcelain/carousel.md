@@ -82,7 +82,7 @@ export default function CarouselDemo() {
 
 ### Carousel
 
-`Carousel(props: CarouselProps)`. Defaults: `layout = "row"`, `defaultIndex = 0`, `slideSize = "min(80cqw, 340px)"`, `itemSize = 180`, `visibleSlides = 5`, `curve = "concave"`, `slideLabel = defaultSlideLabel`, `autoplay = false`, `controls = true`, `className = ""`.
+`Carousel(props: CarouselProps)`. Defaults: `layout = "row"`, `defaultIndex = 0`, `slideSize = "min(80cqw, 340px)"`, `itemSize = 180`, `visibleSlides = 5`, `curve = "concave"`, `autoplay = false`, `controls = true`, `className = ""`.
 
 ```ts
 export interface CarouselProps extends NativeSection {
@@ -114,8 +114,25 @@ export interface CarouselProps extends NativeSection {
   autoplay?: boolean;
   /** The row of tabs and arrows under the slides. Keys, drags and swipes still work without it. */
   controls?: boolean;
+  /** Every word the carousel writes; `slide` fills in `{index}` and `{count}` unless `slideLabel` is given. */
+  labels?: Partial<typeof carouselLabels>;
   /** The <section>. */
   ref?: Ref<HTMLElement>;
+}
+```
+
+### Also exported
+
+```ts
+/** The carousel's own words, in English. */
+const carouselLabels = {
+  slides: "Slides",
+  slide: "{index} of {count}",
+  chooseSlide: "Choose a slide",
+  previous: "Previous slide",
+  next: "Next slide",
+  start: "Start slide rotation",
+  pause: "Pause slide rotation",
 }
 ```
 

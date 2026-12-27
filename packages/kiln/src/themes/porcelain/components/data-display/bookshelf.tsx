@@ -14,6 +14,8 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { clamp, useHoverCapable } from "../../../../core/media.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { composeHandlers } from "../../../../core/handlers.js";
 
 export type BookshelfTone = "paper" | "stone" | "ink" | "night" | "signal" | "ai";
 
@@ -137,6 +139,13 @@ export function Bookshelf({
   label = "Bookshelf",
   className = "",
   style,
+  ref,
+  onPointerDown: onPointerDownProp,
+  onPointerMove: onPointerMoveProp,
+  onPointerUp: onPointerUpProp,
+  onPointerCancel: onPointerCancelProp,
+  onWheel: onWheelProp,
+  onClickCapture: onClickCaptureProp,
   ...rest
 }: BookshelfProps) {
   const reduce = useReduceMotion();
@@ -269,13 +278,14 @@ export function Bookshelf({
   return (
     <div
       {...rest}
-      ref={frameRef}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
-      onWheel={onWheel}
+      ref={useMergedRefs(frameRef, ref)}
+      onPointerDown={composeHandlers(onPointerDownProp, onPointerDown)}
+      onPointerMove={composeHandlers(onPointerMoveProp, onPointerMove)}
+      onPointerUp={composeHandlers(onPointerUpProp, onPointerUp)}
+      onPointerCancel={composeHandlers(onPointerCancelProp, onPointerUp)}
+      onWheel={composeHandlers(onWheelProp, onWheel)}
       onClickCapture={(e) => {
+        onClickCaptureProp?.(e);
         // A swipe that ends on a book must not open it.
         if (!swallowClick.current) return;
         swallowClick.current = false;

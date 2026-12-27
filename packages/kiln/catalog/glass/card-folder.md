@@ -84,6 +84,8 @@ export interface CardFolderProps extends NativeDiv {
   /** A control over the card's top-right corner that rises with it, e.g. a menu button. Style it for your card face. */
   action?: ReactNode;
   /** Names the card button, e.g. "Travel card, ending in 4242". Defaults to the title, last four and expiry. */
+  /** The eye button's and the spoken number's words; `{number}` and `{last}` are filled in. */
+  labels?: Partial<typeof cardFolderLabels>;
   label?: string;
   /** Blocks lifting the card and revealing its details, and dims it. */
   disabled?: boolean;
@@ -91,6 +93,18 @@ export interface CardFolderProps extends NativeDiv {
   cardClassName?: string;
   /** The root <div>. */
   ref?: Ref<HTMLDivElement>;
+}
+```
+
+### Also exported
+
+```ts
+/** The folder's own words, in English. */
+const cardFolderLabels = {
+  show: "Show card details",
+  hide: "Hide card details",
+  number: "Card number {number}",
+  numberEnding: "Card number ending in {last}",
 }
 ```
 

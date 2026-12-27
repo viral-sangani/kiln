@@ -63,12 +63,9 @@ function AvatarPreview() {
       <Avatar name="Tobias Renn" src={avatar("tobias-renn")} size="md" />
       <Avatar name="Priya Okafor" size="md" status="offline" />
       <Avatar name="Theo Banks" size="sm" />
+      <AvatarGroup label="Project members" max={4} members={["ines-marlow", "tobias-renn", "priya-okafor", "theo-banks", "june-takeda", "mira-castell"].map((id) => ({ name: id.split("-").map((w) => w[0]!.toUpperCase() + w.slice(1)).join(" "), src: avatar(id as "ines-marlow") }))} />
     </div>
   );
-}
-
-function AvatarStackPreview() {
-  return <AvatarGroup label="Project members" max={4} members={["ines-marlow", "tobias-renn", "priya-okafor", "theo-banks", "june-takeda", "mira-castell"].map((id) => ({ name: id.split("-").map((w) => w[0]!.toUpperCase() + w.slice(1)).join(" "), src: avatar(id as "ines-marlow") }))} />;
 }
 
 function CardPreview() {
@@ -498,7 +495,6 @@ function WaffleChartPreview() {
 
 export const dataPreviews = {
   avatar: AvatarPreview,
-  "avatar-stack": AvatarStackPreview,
   card: CardPreview,
   "expandable-card": ExpandableCardPreview,
   "expandable-text": ExpandableTextPreview,

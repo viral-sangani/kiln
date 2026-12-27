@@ -19,65 +19,69 @@ Search words: treegrid, tree grid, nested table, hierarchical table, expandable 
 import { useState } from "react";
 import { TreeTable, type TreeTableColumn, type TreeTableRow } from "@kiln/ui/glass";
 
-const usd0 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-
-// ─── Tree table ─────────────────────────────────────────────────────────────────────────────────
-interface BudgetLine {
+// ─── Tree table: the seed library's collection, by family and crop ─────────────────────────────
+interface Holding {
   name: string;
-  owner: string;
-  budget: number;
-  spent: number;
+  curator: string;
+  /** Packets on the shelf. */
+  packets: number;
+  /** Share of seeds that sprouted in the last germination test, 0 to 1. */
+  germination: number;
 }
 
-const BUDGET: TreeTableRow<BudgetLine>[] = [
-  {
-    id: "product",
-    data: { name: "Product", owner: "Mara Okafor", budget: 184000, spent: 121500 },
-    children: [
-      {
-        id: "design",
-        data: { name: "Design", owner: "Aiko Tanaka", budget: 52000, spent: 38900 },
-        children: [
-          { id: "research", data: { name: "User research", owner: "Aiko Tanaka", budget: 18000, spent: 15200 } },
-          { id: "design-system", data: { name: "Design system", owner: "Luis Ferreira", budget: 34000, spent: 23700 } },
-        ],
-      },
-      {
-        id: "engineering",
-        data: { name: "Engineering", owner: "Jonah Weiss", budget: 132000, spent: 82600 },
-        children: [
-          { id: "api", data: { name: "Public API", owner: "Jonah Weiss", budget: 58000, spent: 41300 } },
-          { id: "web", data: { name: "Web app", owner: "Priya Raman", budget: 46000, spent: 27900 } },
-          { id: "mobile", data: { name: "Mobile app", owner: "Tomas Lindqvist", budget: 28000, spent: 13400 } },
-        ],
-      },
-    ],
-  },
-  {
-    id: "marketing",
-    data: { name: "Marketing", owner: "Nadia Haddad", budget: 96000, spent: 71200 },
-    children: [
-      { id: "campaigns", data: { name: "Paid campaigns", owner: "Nadia Haddad", budget: 54000, spent: 47800 } },
-      { id: "events", data: { name: "Events", owner: "Luis Ferreira", budget: 30000, spent: 18100 } },
-      { id: "content", data: { name: "Content", owner: "Priya Raman", budget: 12000, spent: 5300 } },
-    ],
-  },
-  { id: "operations", data: { name: "Operations", owner: "Tomas Lindqvist", budget: 41000, spent: 29800 } },
+const variety = (id: string, name: string, curator: string, packets: number, germination: number): TreeTableRow<Holding> => ({
+  id,
+  data: { name, curator, packets, germination },
+});
+
+/** A family or crop: its packets add up, and its germination is the average weighted by packets. */
+function group(id: string, name: string, curator: string, children: TreeTableRow<Holding>[]): TreeTableRow<Holding> {
+  const packets = children.reduce((sum, child) => sum + child.data.packets, 0);
+  const germination = children.reduce((sum, child) => sum + child.data.germination * child.data.packets, 0) / packets;
+  return { id, data: { name, curator, packets, germination }, children };
+}
+
+const COLLECTION: TreeTableRow<Holding>[] = [
+  group("solanaceae", "Nightshades", "Wren Adeyemi", [
+    group("tomatoes", "Tomatoes", "Wren Adeyemi", [
+      variety("cherokee-purple", "Cherokee Purple", "Wren Adeyemi", 64, 0.92),
+      variety("amish-paste", "Amish Paste", "Pedro Alcântara", 41, 0.88),
+      variety("black-krim", "Black Krim", "Wren Adeyemi", 23, 0.79),
+    ]),
+    group("peppers", "Peppers", "Yusuf Demir", [
+      variety("jimmy-nardello", "Jimmy Nardello", "Yusuf Demir", 30, 0.71),
+      variety("fish-pepper", "Fish pepper", "Yusuf Demir", 12, 0.64),
+    ]),
+  ]),
+  group("fabaceae", "Legumes", "Kalani Akana", [
+    group("beans", "Beans", "Kalani Akana", [
+      variety("ojo-de-cabra", "Ojo de Cabra", "Kalani Akana", 88, 0.95),
+      variety("tongues-of-fire", "Tongues of Fire", "Mirela Popescu", 52, 0.9),
+      variety("dragon-tongue", "Dragon Tongue", "Mirela Popescu", 37, 0.86),
+    ]),
+    variety("golden-sweet-pea", "Golden Sweet pea", "Ffion Pritchard", 19, 0.81),
+  ]),
+  group("cucurbitaceae", "Squash and cucumbers", "Dalia Villalobos", [
+    variety("gete-okosomin", "Gete-okosomin squash", "Dalia Villalobos", 9, 0.67),
+    variety("long-island-cheese", "Long Island Cheese pumpkin", "Tamsin Okoro", 26, 0.84),
+    variety("lemon-cucumber", "Lemon cucumber", "Ffion Pritchard", 33, 0.89),
+  ]),
+  variety("grey-stripe", "Mammoth Grey Stripe sunflower", "Ingrid Solberg", 71, 0.93),
 ];
 
-const BUDGET_COLUMNS: TreeTableColumn<BudgetLine>[] = [
-  { key: "name", header: "Team", sortable: true, width: "minmax(180px, 2fr)" },
-  { key: "owner", header: "Owner", hideBelow: 600 },
-  { key: "budget", header: "Budget", numeric: true, sortable: true, width: 104, cell: (row) => usd0.format(row.budget) },
-  { key: "spent", header: "Spent", numeric: true, sortable: true, width: 104, cell: (row) => usd0.format(row.spent) },
+const percent = new Intl.NumberFormat("en-US", { style: "percent" });
+
+const COLLECTION_COLUMNS: TreeTableColumn<Holding>[] = [
+  { key: "name", header: "Crop", sortable: true, width: "minmax(200px, 2fr)" },
+  { key: "curator", header: "Curator", hideBelow: 600 },
+  { key: "packets", header: "Packets", numeric: true, sortable: true, width: 116 },
   {
-    key: "used",
-    header: "Used",
+    key: "germination",
+    header: "Sprouted",
     numeric: true,
-    width: 72,
-    hideBelow: 480,
-    sortValue: (row) => row.spent / row.budget,
-    cell: (row) => <span className="text-ink-muted">{Math.round((row.spent / row.budget) * 100)}%</span>,
+    sortable: true,
+    width: 124,
+    cell: (row) => <span className={row.germination < 0.7 ? "text-critical-ink" : "text-ink-muted"}>{percent.format(row.germination)}</span>,
   },
 ];
 
@@ -87,16 +91,18 @@ export default function TreeTableDemo() {
   return (
     <div className="flex w-full flex-col gap-3">
       <TreeTable
-        label="Budget by team"
-        rows={BUDGET}
-        columns={BUDGET_COLUMNS}
-        defaultExpanded={["product", "engineering"]}
+        label="Seed collection"
+        rows={COLLECTION}
+        columns={COLLECTION_COLUMNS}
+        defaultExpanded={["solanaceae", "tomatoes"]}
         selectable
         selected={selected}
         onSelectedChange={setSelected}
         minWidth={420}
       />
-      <p className="text-label leading-5 text-ink-muted">{selected.length ? `${selected.length} lines selected` : "Select lines to compare them. Arrow keys move and open rows."}</p>
+      <p className="text-label leading-5 text-ink-muted">
+        {selected.length ? `${selected.length} crops marked for a germination test` : "Mark the crops to test this winter. Arrow keys move and open rows."}
+      </p>
     </div>
   );
 }
@@ -144,10 +150,21 @@ export interface TreeTableProps<T> extends Omit<ComponentProps<"div">, "children
   guides?: boolean;
   /** Shown when there are no rows. */
   empty?: ReactNode;
+  /** The rows failed to load: true or a message shows an error, announced, in their place; or your own node, e.g. `<EmptyState variant="error">` with a retry. */
+  error?: ReactNode;
   /** BCP 47 locale for numbers the table formats itself. */
   locale?: string;
+  /** Replace any built-in string, e.g. for another language. */
+  labels?: Partial<TreeTableLabels>;
   className?: string;
 }
+```
+
+### Also exported
+
+```ts
+/** Every string the tree shows or announces. `{row}`, `{count}` and the rest are filled in. */
+const treeTableLabels // 15 keys
 ```
 
 ### Types
@@ -177,6 +194,8 @@ export interface TreeTableCellContext<T> {
 
 /** Data table's column model, with the tree's cell context. The first column holds the tree. */
 export type TreeTableColumn<T> = DataTableColumn<T, TreeTableCellContext<T>>;
+
+export type TreeTableLabels = typeof treeTableLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/data-display/tree-table. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/tree-table.tsx`.

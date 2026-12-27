@@ -16,8 +16,8 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 229 components and 44 blocks. Rules and tokens: catalog/porcelain/README.md.
-- `glass` Liquid Glass: Translucent, light-bending product UI: buttons, cards, menus, popovers and dialogs of real WebGL glass that bend, frost and tint the backdrop at their rounded rims and swell on springs under the pointer, over frosted panels, lit edges and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 229 components and 44 blocks. Rules and tokens: catalog/glass/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 228 components and 44 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `glass` Liquid Glass: Translucent, light-bending product UI: buttons, cards, menus, popovers and dialogs of real WebGL glass that bend, frost and tint the backdrop at their rounded rims and swell on springs under the pointer, over frosted panels, lit edges and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 228 components and 44 blocks. Rules and tokens: catalog/glass/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -165,26 +165,27 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### Data display
 
-- audio-player (AudioPlayer): Plays short recordings like calls and voice notes, with a waveform you can click or drag to seek.
-- avatar (Avatar, AvatarGroup): A person's photo or initial, or a workspace logo, with an optional presence dot and a grouped form.
-- avatar-stack (AvatarStack): Overlapping faces for the people on a page, with name tags on hover and a count for the rest.
-- brand-mark (BrandLogoProvider, BrandMark, useBrandLogo, brandKey): Shows a company or tool's logo from your own set, and a neutral letter tile when you haven't added one.
+- audio-player (AudioPlayer): Plays recordings like talks, calls and voice notes, with a waveform you can click or drag to seek.
+- avatar (Avatar, AvatarGroup): A person's photo or initial, or a workspace logo, with a presence dot, and AvatarGroup for overlapping faces with name tags and a count for the rest.
 - code-block (CodeBlock, tokenize): Displays code with light syntax colour, line numbers, highlighted lines, language tabs and a copy button.
 - kbd (Kbd, KbdCombo): Draws keys and shortcuts, and can show a key held down as the person presses it.
-- leaderboard (Leaderboard): Ranks people by score for a chosen period, shows who moved, and keeps your own row in sight.
-- rolling-number (RollingNumber): A figure that counts or rolls its digits to a new value, counts up in view, can hide behind dots, and shows the change in a chip.
-- sortable-list (SortableList): A list people can put in their own order by dragging or with the keyboard, and remove rows from.
+- brand-mark (BrandLogoProvider, BrandMark, useBrandLogo, brandKey): Shows a company or tool's logo from your own set, and a neutral letter tile when you haven't added one.
 - stat-card (StatCard): One headline number with its change and a small trend line you can scrub point by point.
+- rolling-number (RollingNumber): A figure that counts or rolls its digits to a new value, counts up in view, can hide behind dots, and shows the change in a chip.
+- leaderboard (Leaderboard): Ranks people by score for a chosen period, shows who moved, and keeps your own row in sight.
+- usage-meter (UsageMeter, usageMeterStatus): Shows how much of a fixed allowance, such as storage, seats or bench space, each category takes, what is left and how far over the limit it has gone.
+- sortable-list (SortableList): A list people can put in their own order by dragging or with the keyboard, and remove rows from.
 - timeline (Timeline): A record's history as dated events, grouped by day, with attachments and a fold for older entries.
-- data-table (DataTable, dataTableValue, dataTableCellText, sortDataTableRows): A table of records with sortable columns, row selection, a sticky header, loading and empty states, and a footer for pagination.
+- data-table (DataTable, dataTableValue, dataTableCellText, sortDataTableRows): A table of records to read, sort and select a page at a time, with a sticky header, columns that drop out on narrow screens, and loading, empty and error states.
 - filter-toolbar (FilterToolbar, filterToolbarSummary): The bar above a list or table with search, filter chips, an add-filter menu, sort and view controls and a result count.
-- json-viewer (JsonViewer, jsonViewerPath, jsonViewerBranches): A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.
 - tree-table (TreeTable): A table whose rows nest, with expand and collapse, indentation guides, sorting within each level and selection that cascades.
-- comment-thread (CommentThread): A threaded discussion with nested replies, reactions, mentions, edit and delete, that folds away when resolved.
+- json-viewer (JsonViewer, jsonViewerPath, jsonViewerBranches): A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.
 - expandable-text (ExpandableText): Long text clamped to a few lines with a soft fade, and a Read more toggle that opens it smoothly to its full height.
-- card (Card, CardMedia, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, CardStatus, CARD_TARGET_CLASS): A panel for one item, made of media, header, content and footer parts, that can lift as one target or open a quick look that grows out of it.
+- swipe-actions (SwipeActions, SwipeActionsRow): A list whose rows slide sideways to reveal actions such as archive and delete, with a menu for keyboards.
+- comment-thread (CommentThread): A threaded discussion with nested replies, reactions, mentions, edit and delete, that folds away when resolved.
 - expandable-card (ExpandableCard): A compact summary card that springs open in width and height to show its details, and closes on Escape.
 - aspect-ratio (AspectRatio, AspectRatioImage): A frame that holds its content to a width-to-height ratio and glides when the ratio changes.
+- card (Card, CardMedia, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, CardStatus, CARD_TARGET_CLASS): A panel for one item, made of media, header, content and footer parts, that can lift as one target or open a quick look that grows out of it.
 - scroll-area (ScrollArea): A scrolling box with soft faded edges and a thin overlay scrollbar that appears while you scroll.
 - qr-code (QrCode): A scannable QR code drawn on a canvas that can build itself piece by piece in one of four styles.
 - carousel (Carousel): A slideshow you can swipe, flick or step through, as a row of slides or a turning 3D cylinder, with dots and optional autoplay.
@@ -194,8 +195,6 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - project-folder (ProjectFolder): A folder whose files fan out on hover and fly into an overlay showing them all when pressed.
 - card-folder (CardFolder): A payment card in a sleeve that lifts out when pressed, with an eye button to show the full number and code.
 - masonry (Masonry): A feed of cards in columns that loads more as you near the end, with loading, error and empty states.
-- swipe-actions (SwipeActions, SwipeActionsRow): A list whose rows slide sideways to reveal actions such as archive and delete, with a menu for keyboards.
-- usage-meter (UsageMeter, usageMeterStatus): A meter for a plan allowance such as storage or seats, split by category, with the space left, a limit marker and a struck-through overage.
 - timeline-scrubber (TimelineScrubber, timelineScrubberGeometry, timelineScrubberX, timelineScrubberScale, timelineScrubberYears): A horizontal timeline of event cards around a fixed playhead that you drag, flick, swipe or step through with the arrow keys.
 - data-grid (DataGrid): A spreadsheet-like table that draws only the rows in view and loads more as you scroll, with editable cells, renamable, resizable and reorderable columns, and row and column menus; Data table is lighter for a page of records.
 - bracket (Bracket): A knockout tournament as columns of match cards you page through, or as a wheel around the final.
@@ -340,7 +339,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ## Liquid Glass: `@kiln/ui/glass`
 
-273 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
+272 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
 
 ## Core: `@kiln/ui`
 

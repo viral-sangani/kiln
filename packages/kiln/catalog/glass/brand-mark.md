@@ -113,7 +113,7 @@ export default function BrandMarkDemo() {
 `BrandMark(props: BrandMarkProps)`. Defaults: `size = 16`, `variant = "glyph"`, `round = false`, `decorative = true`, `className = ""`.
 
 ```ts
-export interface BrandMarkProps {
+export interface BrandMarkProps extends Omit<ComponentProps<"span">, "children"> {
   /** The brand, e.g. "Stripe". Also the accessible name when `decorative` is false. */
   name: string;
   /** Your logo for this brand. Overrides the provider. */

@@ -49,7 +49,7 @@ text really overflows, and stays right as the width or font changes.
 `ExpandableText(props: ExpandableTextProps)`. Defaults: `lines = 3`, `defaultExpanded = false`, `moreLabel = "Read more"`, `lessLabel = "Show less"`, `className = ""`.
 
 ```ts
-export interface ExpandableTextProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+export interface ExpandableTextProps extends Omit<ComponentProps<"div">, "children"> {
   /** The text: a string, paragraphs or inline links, e.g. a product description. Screen readers get all of it while it is clamped. */
   children: ReactNode;
   /** How many lines show while it is closed, e.g. 2. */

@@ -4,7 +4,7 @@ Translucent, light-bending product UI: buttons, cards, menus, popovers and dialo
 
 Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion.
 
-273 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`.
+272 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`.
 
 ## Look
 
@@ -324,26 +324,27 @@ Status and system state: alerts, toasts, badges, progress, skeletons, empty stat
 
 Showing data and people: tables and tree tables, filters, JSON, avatars, numbers, code, lists, timelines, media.
 
-- [Audio player](audio-player.md) (AudioPlayer): Plays short recordings like calls and voice notes, with a waveform you can click or drag to seek.
-- [Avatar](avatar.md) (Avatar, AvatarGroup): A person's photo or initial, or a workspace logo, with an optional presence dot and a grouped form.
-- [Avatar stack](avatar-stack.md) (AvatarStack): Overlapping faces for the people on a page, with name tags on hover and a count for the rest.
-- [Brand mark](brand-mark.md) (BrandLogoProvider, BrandMark, useBrandLogo, brandKey): Shows a company or tool's logo from your own set, and a neutral letter tile when you haven't added one.
+- [Audio player](audio-player.md) (AudioPlayer): Plays recordings like talks, calls and voice notes, with a waveform you can click or drag to seek.
+- [Avatar](avatar.md) (Avatar, AvatarGroup): A person's photo or initial, or a workspace logo, with a presence dot, and AvatarGroup for overlapping faces with name tags and a count for the rest.
 - [Code block](code-block.md) (CodeBlock, tokenize): Displays code with light syntax colour, line numbers, highlighted lines, language tabs and a copy button.
 - [Kbd](kbd.md) (Kbd, KbdCombo): Draws keys and shortcuts, and can show a key held down as the person presses it.
-- [Leaderboard](leaderboard.md) (Leaderboard): Ranks people by score for a chosen period, shows who moved, and keeps your own row in sight.
-- [Rolling number](rolling-number.md) (RollingNumber): A figure that counts or rolls its digits to a new value, counts up in view, can hide behind dots, and shows the change in a chip.
-- [Sortable list](sortable-list.md) (SortableList): A list people can put in their own order by dragging or with the keyboard, and remove rows from.
+- [Brand mark](brand-mark.md) (BrandLogoProvider, BrandMark, useBrandLogo, brandKey): Shows a company or tool's logo from your own set, and a neutral letter tile when you haven't added one.
 - [Stat card](stat-card.md) (StatCard): One headline number with its change and a small trend line you can scrub point by point.
+- [Rolling number](rolling-number.md) (RollingNumber): A figure that counts or rolls its digits to a new value, counts up in view, can hide behind dots, and shows the change in a chip.
+- [Leaderboard](leaderboard.md) (Leaderboard): Ranks people by score for a chosen period, shows who moved, and keeps your own row in sight.
+- [Usage meter](usage-meter.md) (UsageMeter, usageMeterStatus): Shows how much of a fixed allowance, such as storage, seats or bench space, each category takes, what is left and how far over the limit it has gone.
+- [Sortable list](sortable-list.md) (SortableList): A list people can put in their own order by dragging or with the keyboard, and remove rows from.
 - [Timeline](timeline.md) (Timeline): A record's history as dated events, grouped by day, with attachments and a fold for older entries.
-- [Data table](data-table.md) (DataTable, dataTableValue, dataTableCellText, sortDataTableRows): A table of records with sortable columns, row selection, a sticky header, loading and empty states, and a footer for pagination.
+- [Data table](data-table.md) (DataTable, dataTableValue, dataTableCellText, sortDataTableRows): A table of records to read, sort and select a page at a time, with a sticky header, columns that drop out on narrow screens, and loading, empty and error states.
 - [Filter toolbar](filter-toolbar.md) (FilterToolbar, filterToolbarSummary): The bar above a list or table with search, filter chips, an add-filter menu, sort and view controls and a result count.
-- [JSON viewer](json-viewer.md) (JsonViewer, jsonViewerPath, jsonViewerBranches): A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.
 - [Tree table](tree-table.md) (TreeTable): A table whose rows nest, with expand and collapse, indentation guides, sorting within each level and selection that cascades.
-- [Comment thread](comment-thread.md) (CommentThread): A threaded discussion with nested replies, reactions, mentions, edit and delete, that folds away when resolved.
+- [JSON viewer](json-viewer.md) (JsonViewer, jsonViewerPath, jsonViewerBranches): A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.
 - [Expandable text](expandable-text.md) (ExpandableText): Long text clamped to a few lines with a soft fade, and a Read more toggle that opens it smoothly to its full height.
-- [Card](card.md) (Card, CardMedia, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, CardStatus, CARD_TARGET_CLASS): A panel for one item, made of media, header, content and footer parts, that can lift as one target or open a quick look that grows out of it.
+- [Swipe actions](swipe-actions.md) (SwipeActions, SwipeActionsRow): A list whose rows slide sideways to reveal actions such as archive and delete, with a menu for keyboards.
+- [Comment thread](comment-thread.md) (CommentThread): A threaded discussion with nested replies, reactions, mentions, edit and delete, that folds away when resolved.
 - [Expandable card](expandable-card.md) (ExpandableCard): A compact summary card that springs open in width and height to show its details, and closes on Escape.
 - [Aspect ratio](aspect-ratio.md) (AspectRatio, AspectRatioImage): A frame that holds its content to a width-to-height ratio and glides when the ratio changes.
+- [Card](card.md) (Card, CardMedia, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, CardStatus, CARD_TARGET_CLASS): A panel for one item, made of media, header, content and footer parts, that can lift as one target or open a quick look that grows out of it.
 - [Scroll area](scroll-area.md) (ScrollArea): A scrolling box with soft faded edges and a thin overlay scrollbar that appears while you scroll.
 - [QR code](qr-code.md) (QrCode): A scannable QR code drawn on a canvas that can build itself piece by piece in one of four styles.
 - [Carousel](carousel.md) (Carousel): A slideshow you can swipe, flick or step through, as a row of slides or a turning 3D cylinder, with dots and optional autoplay.
@@ -353,8 +354,6 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 - [Project folder](project-folder.md) (ProjectFolder): A folder whose files fan out on hover and fly into an overlay showing them all when pressed.
 - [Card folder](card-folder.md) (CardFolder): A payment card in a sleeve that lifts out when pressed, with an eye button to show the full number and code.
 - [Masonry](masonry.md) (Masonry): A feed of cards in columns that loads more as you near the end, with loading, error and empty states.
-- [Swipe actions](swipe-actions.md) (SwipeActions, SwipeActionsRow): A list whose rows slide sideways to reveal actions such as archive and delete, with a menu for keyboards.
-- [Usage meter](usage-meter.md) (UsageMeter, usageMeterStatus): A meter for a plan allowance such as storage or seats, split by category, with the space left, a limit marker and a struck-through overage.
 - [Timeline scrubber](timeline-scrubber.md) (TimelineScrubber, timelineScrubberGeometry, timelineScrubberX, timelineScrubberScale, timelineScrubberYears): A horizontal timeline of event cards around a fixed playhead that you drag, flick, swipe or step through with the arrow keys.
 - [Data grid](data-grid.md) (DataGrid): A spreadsheet-like table that draws only the rows in view and loads more as you scroll, with editable cells, renamable, resizable and reorderable columns, and row and column menus; Data table is lighter for a page of records.
 - [Bracket](bracket.md) (Bracket): A knockout tournament as columns of match cards you page through, or as a wheel around the final.

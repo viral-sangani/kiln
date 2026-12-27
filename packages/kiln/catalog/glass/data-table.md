@@ -2,7 +2,7 @@
 
 Liquid Glass theme · Data display · component · ported from Arc (MIT)
 
-A table of records with sortable columns, row selection, a sticky header, loading and empty states, and a footer for pagination.
+A table of records to read, sort and select a page at a time, with a sticky header, columns that drop out on narrow screens, and loading, empty and error states.
 
 ```tsx
 import { DataTable, dataTableValue, dataTableCellText, sortDataTableRows } from "@kiln/ui/glass";
@@ -16,86 +16,94 @@ Search words: table, data grid, datagrid, sortable table, TanStack table, record
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
-import { Badge } from "@kiln/ui/glass";
 import { useState } from "react";
 import {
+  Badge,
   DataTable,
   Pagination,
+  SegmentedControl,
   sortDataTableRows,
   type DataTableColumn,
   type DataTableSort,
 } from "@kiln/ui/glass";
 
-const usd0 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-
-// ─── Data table ─────────────────────────────────────────────────────────────────────────────────
-interface Invoice {
+// ─── Data table: the seed library's loans ───────────────────────────────────────────────────────
+interface Loan {
   id: string;
-  customer: string;
-  status: "paid" | "due" | "overdue" | "draft";
-  /** ISO date */
-  issued: string;
-  amount: number;
+  variety: string;
+  borrower: string;
+  status: "out" | "returned" | "overdue" | "reserved";
+  /** ISO date the seed is due back, after the harvest. */
+  due: string;
+  packets: number;
 }
 
-const INVOICES: Invoice[] = [
-  { id: "INV-2041", customer: "Brightwell Studio", status: "paid", issued: "2026-11-03", amount: 4200 },
-  { id: "INV-2042", customer: "Okafor & Lindqvist", status: "paid", issued: "2026-11-05", amount: 12850 },
-  { id: "INV-2043", customer: "Harbour Row Bakery", status: "overdue", issued: "2026-11-08", amount: 640 },
-  { id: "INV-2044", customer: "Quillbase", status: "paid", issued: "2026-11-12", amount: 9300 },
-  { id: "INV-2045", customer: "Ferncrest Supply", status: "due", issued: "2026-11-15", amount: 2275 },
-  { id: "INV-2046", customer: "Tidewater Clinic", status: "overdue", issued: "2026-11-18", amount: 5120 },
-  { id: "INV-2047", customer: "Northfield Cycles", status: "due", issued: "2026-11-22", amount: 1480 },
-  { id: "INV-2048", customer: "Brightwell Studio", status: "due", issued: "2026-11-26", amount: 3900 },
-  { id: "INV-2049", customer: "Marlow Analytics", status: "draft", issued: "2026-12-01", amount: 18600 },
-  { id: "INV-2050", customer: "Quillbase", status: "due", issued: "2026-12-03", amount: 7450 },
-  { id: "INV-2051", customer: "Alder & Finch", status: "draft", issued: "2026-12-06", amount: 860 },
-  { id: "INV-2052", customer: "Ferncrest Supply", status: "due", issued: "2026-12-08", amount: 3310 },
+const LOANS: Loan[] = [
+  { id: "L-0418", variety: "Cherokee Purple tomato", borrower: "Wren Adeyemi", status: "out", due: "2026-10-15", packets: 2 },
+  { id: "L-0419", variety: "Painted Mountain corn", borrower: "Bastien Morel", status: "returned", due: "2026-10-01", packets: 1 },
+  { id: "L-0421", variety: "Ojo de Cabra bean", borrower: "Kalani Akana", status: "overdue", due: "2026-09-20", packets: 3 },
+  { id: "L-0422", variety: "Lemon cucumber", borrower: "Ffion Pritchard", status: "out", due: "2026-10-15", packets: 1 },
+  { id: "L-0425", variety: "Gete-okosomin squash", borrower: "Dalia Esperanza Villalobos-Ríos", status: "reserved", due: "2026-11-01", packets: 1 },
+  { id: "L-0427", variety: "Red Russian kale", borrower: "Tamsin Okoro", status: "returned", due: "2026-08-30", packets: 2 },
+  { id: "L-0430", variety: "Moon and Stars watermelon", borrower: "Yusuf Demir", status: "out", due: "2026-10-30", packets: 1 },
+  { id: "L-0431", variety: "Tongues of Fire bean", borrower: "Wren Adeyemi", status: "overdue", due: "2026-09-12", packets: 2 },
+  { id: "L-0433", variety: "Mammoth Grey Stripe sunflower", borrower: "Ingrid Solberg", status: "out", due: "2026-10-20", packets: 4 },
+  { id: "L-0436", variety: "Amish Paste tomato", borrower: "Pedro Alcântara", status: "reserved", due: "2026-11-01", packets: 1 },
+  { id: "L-0438", variety: "Dragon Tongue bean", borrower: "Mirela Popescu", status: "out", due: "2026-10-15", packets: 2 },
 ];
 
-const INVOICE_STATUS = {
-  paid: { label: "Paid", tone: "success" },
-  due: { label: "Due", tone: "neutral" },
+const LOAN_STATUS = {
+  out: { label: "Out", tone: "neutral" },
+  returned: { label: "Returned", tone: "success" },
   overdue: { label: "Overdue", tone: "danger" },
-  draft: { label: "Draft", tone: "neutral" },
+  reserved: { label: "Reserved", tone: "neutral" },
 } as const;
 
-const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
+const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 
-const INVOICE_COLUMNS: DataTableColumn<Invoice>[] = [
-  { key: "id", header: "Invoice", sortable: true, width: 120 },
-  { key: "customer", header: "Customer", sortable: true },
+const LOAN_COLUMNS: DataTableColumn<Loan>[] = [
+  { key: "variety", header: "Variety", sortable: true },
+  { key: "borrower", header: "Borrower", sortable: true, hideBelow: 480 },
   {
     key: "status",
     header: "Status",
     width: 120,
-    hideBelow: 520,
-    text: (row) => INVOICE_STATUS[row.status].label,
+    text: (row) => LOAN_STATUS[row.status].label,
     cell: (row) => (
-      <Badge tone={INVOICE_STATUS[row.status].tone} size="sm" dot>
-        {INVOICE_STATUS[row.status].label}
+      <Badge tone={LOAN_STATUS[row.status].tone} size="sm" dot>
+        {LOAN_STATUS[row.status].label}
       </Badge>
     ),
   },
-  { key: "issued", header: "Issued", sortable: true, width: 136, hideBelow: 640, cell: (row) => shortDate.format(new Date(`${row.issued}T12:00`)) },
-  { key: "amount", header: "Amount", sortable: true, numeric: true, width: 112, cell: (row) => usd0.format(row.amount) },
+  { key: "due", header: "Due back", sortable: true, width: 112, hideBelow: 640, cell: (row) => shortDate.format(new Date(`${row.due}T12:00`)) },
+  { key: "packets", header: "Packets", sortable: true, numeric: true, width: 96 },
+];
+
+const STATES = [
+  { value: "loans", label: "Loans" },
+  { value: "loading", label: "Loading" },
+  { value: "none", label: "None" },
+  { value: "error", label: "Error" },
 ];
 
 export default function DataTableDemo() {
   const pageSize = 5;
-  const [sort, setSort] = useState<DataTableSort | null>({ key: "issued", direction: "desc" });
+  const [state, setState] = useState("loans");
+  const [sort, setSort] = useState<DataTableSort | null>({ key: "due", direction: "asc" });
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
-  const [opened, setOpened] = useState<string | null>(null);
-  // Sort every invoice, then show one page; `manualSort` tells the table the rows arrive in order.
-  const rows = sortDataTableRows(INVOICES, INVOICE_COLUMNS, sort).slice((page - 1) * pageSize, page * pageSize);
+  const [opened, setOpened] = useState<Loan | null>(null);
+  const loans = state === "loans" ? LOANS : [];
+  // Sort every loan, then show one page; `manualSort` tells the table the rows arrive in order.
+  const rows = sortDataTableRows(loans, LOAN_COLUMNS, sort).slice((page - 1) * pageSize, page * pageSize);
 
   return (
     <div className="flex w-full flex-col gap-3">
+      <SegmentedControl aria-label="Table state" size="sm" options={STATES} value={state} onValueChange={setState} className="self-start" />
       <DataTable
-        label="Invoices"
+        label="Seed loans"
         rows={rows}
-        columns={INVOICE_COLUMNS}
+        columns={LOAN_COLUMNS}
         manualSort
         sort={sort}
         onSortChange={(next) => {
@@ -105,12 +113,16 @@ export default function DataTableDemo() {
         selectable
         selected={selected}
         onSelectedChange={setSelected}
-        onRowActivate={(row) => setOpened(row.id)}
-        minWidth={440}
-        footer={<Pagination total={INVOICES.length} page={page} onPageChange={setPage} pageSize={pageSize} variant="compact" itemLabel="invoices" />}
+        onRowActivate={setOpened}
+        loading={state === "loading"}
+        error={state === "error" ? "The loan ledger didn’t load. Check the connection and try again." : undefined}
+        minWidth={480}
+        footer={
+          loans.length > pageSize ? <Pagination total={loans.length} page={page} onPageChange={setPage} pageSize={pageSize} variant="compact" itemLabel="loans" /> : undefined
+        }
       />
       <p className="text-label leading-5 text-ink-muted">
-        {selected.length} selected · {opened ? `Opened ${opened}` : "Click a row to open it"}
+        {selected.length} selected · {opened ? `${opened.variety}, lent to ${opened.borrower}` : "Open a loan to see who has it"}
       </p>
     </div>
   );
@@ -121,7 +133,9 @@ export default function DataTableDemo() {
 
 ### DataTable
 
-`DataTable<T>(props: DataTableProps<T>)`. Defaults: `rowKey = "id" as keyof T`, `defaultSort = null`, `manualSort = false`, `selectable = false`, `defaultSelected = []`, `density = "comfortable"`, `variant = "card"`, `minWidth = 560`, `loading = false`, `loadingRows = 5`, `locale = "en-US"`, `className = ""`.
+A table of records to read, sort and select: one page at a time, with a sticky header and a footer for paging.
+
+`DataTable<T>(props: DataTableProps<T>)`. Defaults: `defaultSort = null`, `manualSort = false`, `selectable = false`, `defaultSelected = []`, `density = "comfortable"`, `variant = "card"`, `minWidth = 560`, `loading = false`, `loadingRows = 5`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface DataTableProps<T> extends Omit<ComponentProps<"div">, "children"> {
@@ -129,7 +143,10 @@ export interface DataTableProps<T> extends Omit<ComponentProps<"div">, "children
   rows: T[];
   /** The columns, left to right. The first one names each row. */
   columns: DataTableColumn<T>[];
-  /** Each row's stable id: a field name, or a function such as `(row) => row.invoiceNumber`. Default "id". */
+  /**
+   * Each row's stable id: a field name, or a function such as `(row) => row.sku`. Rows with an `id` are keyed by it; for
+   * any other rows it is required, or ticking one row would tick them all.
+   */
   rowKey?: keyof T | ((row: T) => string);
   /** Names the table and its scroll region for screen readers, e.g. "Invoices". */
   label: string;
@@ -161,10 +178,14 @@ export interface DataTableProps<T> extends Omit<ComponentProps<"div">, "children
   loadingRows?: number;
   /** Shown when there are no rows, e.g. `<EmptyState variant="no-results" title="No invoices match" />`. */
   empty?: ReactNode;
+  /** The rows failed to load: true or a message shows an error, announced, in their place; or your own node, e.g. `<EmptyState variant="error">` with a retry. */
+  error?: ReactNode;
   /** Under the table, e.g. a `<Pagination>`. */
   footer?: ReactNode;
   /** BCP 47 locale for numbers the table formats itself, e.g. "de-DE". */
   locale?: string;
+  /** Replace any built-in string, e.g. for another language. */
+  labels?: Partial<DataTableLabels>;
   className?: string;
 }
 ```
@@ -180,6 +201,21 @@ function dataTableCellText<T, C>(column: DataTableColumn<T, C>, row: T): string
 
 /** Sorts rows the way the table does, e.g. to sort every row before you slice out one page for `manualSort`. */
 function sortDataTableRows<T, C>(rows: readonly T[], columns: readonly DataTableColumn<T, C>[], sort: DataTableSort | null | undefined): T[]
+
+/** Every string the table shows or announces. `{column}`, `{count}` and the rest are filled in. */
+const dataTableLabels = {
+  selectAll: "Select all rows",
+  selectRow: "Select {row}",
+  sorted: "Sorted by {column}, {direction}",
+  ascending: "ascending",
+  descending: "descending",
+  unsorted: "Sort cleared",
+  selected: "{count} of {total} selected",
+  cleared: "Selection cleared",
+  loading: "Loading {label}",
+  empty: "No rows to show",
+  error: "Couldn’t load the rows",
+}
 ```
 
 ### Types
@@ -233,6 +269,8 @@ export interface DataTableColumn<T, C = DataTableCellContext> {
   /** Hides the whole column while the table is narrower than this many px, e.g. 640. */
   hideBelow?: number;
 }
+
+export type DataTableLabels = typeof dataTableLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/data-display/data-table. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/data-table.tsx`.

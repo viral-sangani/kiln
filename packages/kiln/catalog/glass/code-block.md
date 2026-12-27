@@ -100,7 +100,7 @@ export default function CodeBlockDemo() {
 `CodeBlock(props: CodeBlockProps)`. Defaults: `code = ""`, `language = "ts"`, `lineNumbers = true`, `wrap = false`, `copyLabel = "Copy code"`, `copiedLabel = "Copied"`, `className = ""`.
 
 ```ts
-export interface CodeBlockProps {
+export interface CodeBlockProps extends Omit<ComponentProps<"div">, "children" | "onCopy"> {
   /** Language or file tabs. With one tab (or `code`), the header shows its label instead. */
   tabs?: CodeBlockTab[];
   /** A single snippet, when there are no tabs. */
@@ -120,9 +120,14 @@ export interface CodeBlockProps {
   wrap?: boolean;
   /** Scroll the code past this height, in px. */
   maxHeight?: number;
+  /** The copy button's name, e.g. "Copy command". */
   copyLabel?: string;
+  /** What the copy button says once it has copied. */
   copiedLabel?: string;
+  /** Called with the code after it is copied. */
   onCopy?: (code: string) => void;
+  /** The block's other words: the language switcher's name and the message when copying fails. */
+  labels?: Partial<typeof codeBlockLabels>;
   className?: string;
 }
 ```
@@ -131,6 +136,12 @@ export interface CodeBlockProps {
 
 ```ts
 function tokenize(code: string, language: CodeLanguage): Tok[][]
+
+/** The block's own words, in English. */
+const codeBlockLabels = {
+  language: "Language",
+  copyFailed: "Couldn't copy. Select the code to copy it.",
+}
 ```
 
 ### Types

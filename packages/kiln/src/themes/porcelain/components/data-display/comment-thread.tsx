@@ -14,6 +14,7 @@ import { AnimatePresence, animate, motion, useMotionValue, type Transition } fro
 import { Check, ChevronRight, CornerDownRight, RotateCcw, X } from "lucide-react";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { useControllableState } from "../../../../core/state.js";
 import { socialReplyParent, socialSplitMentions, socialTreeCount, socialTreeFind, socialTreeMap } from "../../../../core/social.js";
 import { Button } from "../actions/button.js";
@@ -353,6 +354,7 @@ export function CommentThread({
   nowLabel = "Just now",
   labels,
   className = "",
+  ref,
   ...rest
 }: CommentThreadProps) {
   const t: Required<CommentThreadLabels> = { ...LABELS, ...Object.fromEntries(Object.entries(labels ?? {}).filter(([, value]) => value !== undefined)) };
@@ -612,7 +614,7 @@ export function CommentThread({
   };
 
   return (
-    <section ref={root} {...rest} aria-labelledby={title ? headingId : undefined} aria-label={title ? undefined : t.thread} className={`w-full min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <section aria-labelledby={title ? headingId : undefined} aria-label={title ? undefined : t.thread} {...rest} ref={useMergedRefs(root, ref)} className={`w-full min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`}>
       <AutoHeight reduce={reduce} morphKey={isResolved ? "resolved" : "thread"} className="rounded-[inherit]">
         <AnimatePresence mode="popLayout" initial={false}>
           {isResolved ? (

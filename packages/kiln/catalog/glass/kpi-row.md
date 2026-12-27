@@ -38,8 +38,8 @@ const order = sum(REVENUE) / sum(ORDERS);
 const orderBefore = sum(REVENUE_BEFORE) / sum(ORDERS_BEFORE);
 
 const KPIS: KpiRowMetric[] = [
-  { id: "revenue", label: "Revenue", value: sum(REVENUE), format: usd, delta: change(sum(REVENUE), sum(REVENUE_BEFORE)), comparison: "vs prior 2 weeks", data: REVENUE, previous: REVENUE_BEFORE, labels: DAYS },
-  { id: "orders", label: "Orders", value: sum(ORDERS), delta: change(sum(ORDERS), sum(ORDERS_BEFORE)), comparison: "vs prior 2 weeks", data: ORDERS, previous: ORDERS_BEFORE, labels: DAYS },
+  { id: "revenue", label: "Revenue", value: sum(REVENUE), format: usd, delta: change(sum(REVENUE), sum(REVENUE_BEFORE)), comparison: "vs prior 2 weeks", data: REVENUE, previous: REVENUE_BEFORE, pointLabels: DAYS },
+  { id: "orders", label: "Orders", value: sum(ORDERS), delta: change(sum(ORDERS), sum(ORDERS_BEFORE)), comparison: "vs prior 2 weeks", data: ORDERS, previous: ORDERS_BEFORE, pointLabels: DAYS },
   {
     id: "conversion",
     label: "Conversion rate",
@@ -50,7 +50,7 @@ const KPIS: KpiRowMetric[] = [
     comparison: "vs prior 2 weeks",
     data: rate(ORDERS, VISITS),
     previous: rate(ORDERS_BEFORE, VISITS_BEFORE),
-    labels: DAYS,
+    pointLabels: DAYS,
   },
   {
     id: "average",
@@ -61,7 +61,7 @@ const KPIS: KpiRowMetric[] = [
     comparison: "vs prior 2 weeks",
     data: average(REVENUE, ORDERS),
     previous: average(REVENUE_BEFORE, ORDERS_BEFORE),
-    labels: DAYS,
+    pointLabels: DAYS,
   },
 ];
 
