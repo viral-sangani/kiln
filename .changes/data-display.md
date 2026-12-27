@@ -1,0 +1,10 @@
+## Breaking
+
+- DataGrid's body is now one Tab stop, as in the WAI-ARIA grid pattern: arrow keys, Home, End and Page Up/Down move between cells, and Enter, F2, a double click or typing opens an editable cell. Its table has `role="grid"`; tests that looked for `role="table"` should look for `grid`.
+- DataGrid, DataTable: `rowKey` is required in the types when the rows have no `id`. Without either, rows used to share or shift keys. Pass `rowKey={(row) => row.sku}` (DataTable also takes a field name, `rowKey="sku"`).
+
+## Fixed
+
+- DataGrid: text typed into a cell is saved when its row scrolls out of view, instead of being lost.
+- DataGrid: column resize handles are 24 px wide (were 10), and the reorder grip 24 px.
+- DataGrid: right-to-left layouts mirror the arrow keys, the resize edge and the drop marker.
