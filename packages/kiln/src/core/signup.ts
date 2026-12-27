@@ -70,6 +70,15 @@ export interface Signup {
   action: string | ((formData: FormData) => Promise<void>) | undefined;
 }
 
+/**
+ * The form's `method`: none for a React action, which React sends itself, and otherwise a POST, so a form submitted
+ * before it hydrates never puts what was typed in the URL.
+ */
+export function signupMethod(action: SignupAction | undefined, method: "post" | "get" = "post"): "post" | "get" | undefined {
+  if (typeof action === "function") return undefined;
+  return typeof action === "string" ? method : "post";
+}
+
 /** The state and handlers for one short form. Spread `onSubmit` and `action` on the `<form>`. */
 export function useSignup<R = unknown>(options: SignupOptions<R>): Signup {
   const [status, setStatus] = useControllableState(options.status, options.defaultStatus ?? "idle", options.onStatusChange);
@@ -134,8 +143,14 @@ export function useSignup<R = unknown>(options: SignupOptions<R>): Signup {
       void run(value, () => now.handler!(value));
       return;
     }
+    // Nowhere to send it: never let the browser fall back to its default, a GET that puts the address in the URL.
+    if (!now.action) {
+      event.preventDefault();
+      fail(now.failMessage);
+      return;
+    }
     // A React action or the browser's own post takes it from here. Set now, in the event, so it shows at once.
-    if (now.action) setStatus("sending");
+    setStatus("sending");
   };
 
   const given = options.action;

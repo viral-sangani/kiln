@@ -1,1 +1,3 @@
-[]
+[
+  { "from": "marketing/metric-strip", "name": "MetricStrip", "to": "marketing/stats-band", "how": "Use <StatsBand variant=\"strip\">. Each metric's `delta: { text, trend }` becomes `delta` (a percent number), `deltaLabel` and `goodDirection`." }
+]

@@ -32,14 +32,6 @@ export default [
     span: "full",
   },
   {
-    slug: "metric-strip",
-    name: "Metric strip",
-    origin: "ported",
-    summary: "A row of big numbers that count up once in view, each with a label and a change line.",
-    keywords: ["stats", "numbers", "social proof", "metrics row", "count up", "landing page"],
-    span: "wide",
-  },
-  {
     slug: "copy-prompt-box",
     name: "Copy prompt box",
     origin: "ported",
@@ -57,8 +49,8 @@ export default [
     slug: "stats-band",
     name: "Stats band",
     origin: "ported",
-    summary: "A wide band of big numbers beside a heading, counting up in turn as a hairline draws across, each with an optional small chart.",
-    keywords: ["stats section", "numbers band", "social proof", "metrics", "landing page", "about section", "sparkline", "uptime bars", "world map"],
+    summary: "Big numbers that count up once in view, as a wide band beside a heading or a compact strip, each with an optional change line and small chart.",
+    keywords: ["stats section", "numbers band", "metric strip", "metrics row", "KPI row", "count up", "delta", "landing page", "about section", "sparkline", "uptime bars", "world map"],
     span: "full",
   },
   {

@@ -14,6 +14,7 @@ import {
   PullToRefresh,
   ReactionPicker,
   Reactions,
+  StatsBand,
   StickySignup,
   Toaster,
   WaitlistForm,
@@ -170,6 +171,32 @@ describe("Reactions and Reaction picker", () => {
   });
 });
 
+describe("Stats band", () => {
+  it("folds in the metric strip: a compact row with change lines, green or red by which way is good", async () => {
+    const ref = createRef<HTMLElement>();
+    const { container } = still(
+      <StatsBand
+        ref={ref}
+        variant="strip"
+        aria-label="This week at the bakery"
+        locale="de-DE"
+        stats={[
+          { value: 1140, label: "Loaves baked", delta: 6.5, comparison: "vs last week" },
+          { value: 4, suffix: " min", label: "Wait at the counter", delta: -20, goodDirection: "down" },
+          { value: 318, label: "Pre-orders", delta: -4 },
+        ]}
+      />,
+    );
+    expect(ref.current).toBe(screen.getByRole("region", { name: "This week at the bakery" }));
+    expect(container.textContent).toContain("1.140");
+    const up = screen.getByText("+6,5 %");
+    expect(up.className).toContain("text-positive-ink");
+    expect(screen.getByText("-20 %").className).toContain("text-positive-ink");
+    expect(screen.getByText("-4 %").className).toContain("text-critical-ink");
+    expect(await violations(container)).toEqual([]);
+  });
+});
+
 describe("Sign-up forms", () => {
   it("post to a URL like a plain form once the address checks out", () => {
     still(<NewsletterSignup action="/subscribe" />);
@@ -210,6 +237,19 @@ describe("Sign-up forms", () => {
     fireEvent.click(screen.getByRole("button", { name: "Join waitlist" }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("This address is already on our list."));
     expect((field as HTMLInputElement).value).toBe("ines@bakery.example");
+  });
+
+  it("never fall back to a GET that would put the address in the URL", () => {
+    still(
+      <>
+        <NewsletterSignup title="With a handler" onSubscribe={() => undefined} />
+        <WaitlistForm title="With nowhere to send" />
+      </>,
+    );
+    const [withHandler, nowhere] = screen.getAllByRole("textbox", { name: "Email address" }).map((field) => (field as HTMLInputElement).form!);
+    expect(withHandler!.getAttribute("method")).toBe("post");
+    type(screen.getAllByRole("textbox", { name: "Email address" })[1]!, "ines@bakery.example");
+    expect(fireEvent.submit(nowhere!)).toBe(false);
   });
 
   it("show a message from the server until the field is edited", async () => {

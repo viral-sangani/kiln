@@ -140,6 +140,11 @@ const REWRITTEN = {
     "beUI's and Arc's number effects folded in: a digit roll on the reels Slot text uses (core/text-effects), a count-up the first time it scrolls into view, and masked digits that roll in when revealed.",
 };
 
+/** Components Kiln folded into another one: the port leaves them out, and packages/kiln/renamed.json points to the new one. */
+const REMOVED = {
+  "marketing/metric-strip.tsx": 'folded into Stats band as variant="strip".',
+};
+
 /** Per-file edits: colours that are not tokens upstream, upstream names in sample text, and fixes. Each `from` must
  * be found; every occurrence is replaced. */
 const OVERRIDES = {
@@ -511,7 +516,6 @@ const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([ty
     ['} else if (e.key === "Escape") {\n      setPin(null);', '} else if (e.key === "Escape" && (active !== null || pinned !== null)) {\n      e.preventDefault();\n      setPin(null);'],
   ],
   "charts/ring-stats.tsx": [['"Nov 9 – 15 · Stacks CRM"', '"Nov 9 – 15 · Sales team"']],
-  "marketing/metric-strip.tsx": [['"UI Stacks in numbers"', '"The product in numbers"']],
   // Accessibility fix: a focusable button inside role="option" is nested-interactive (axe, WCAG 4.1.2). The remove
   // control becomes a pointer-only target; keyboard users already remove a highlighted search with Delete.
   "text-entry/search-input.tsx": [
@@ -1124,7 +1128,7 @@ for (const rel of Object.keys(REWRITTEN)) {
 }
 const files = walk(SRC)
   .sort()
-  .filter((file) => !Object.hasOwn(REWRITTEN, relative(SRC, file)));
+  .filter((file) => !Object.hasOwn(REWRITTEN, relative(SRC, file)) && !Object.hasOwn(REMOVED, relative(SRC, file)));
 // Clear out the previous UI Stacks port only. Components from other sources, named in their headers, and the ones
 // Kiln has rewritten stay.
 const fromUiStacks = (file) => /^\/\*![\s\S]*?Ported from UI Stacks \(/.test(readFileSync(file, "utf8").slice(0, 800));

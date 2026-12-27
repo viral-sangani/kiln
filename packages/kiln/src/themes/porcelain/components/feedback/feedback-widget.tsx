@@ -21,7 +21,7 @@ import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { useGuidanceObserveSize, useGuidanceSize } from "../../../../core/guidance.js";
 import { useMergedRefs } from "../../../../core/refs.js";
-import { useSignup, type SignupAction, type SignupStatus } from "../../../../core/signup.js";
+import { signupMethod, useSignup, type SignupAction, type SignupStatus } from "../../../../core/signup.js";
 import { Button } from "../actions/button.js";
 import { IconButton } from "../actions/icon-button.js";
 
@@ -353,7 +353,7 @@ export function FeedbackWidget({
                     </div>
                   </motion.div>
                 ) : (
-                  <motion.form key="form" ref={formRef} noValidate method={typeof action === "string" ? method : undefined} action={signup.action} onSubmit={signup.onSubmit} {...view}>
+                  <motion.form key="form" ref={formRef} noValidate method={signupMethod(action, method)} action={signup.action} onSubmit={signup.onSubmit} {...view}>
                     <div className={`${card} min-h-[150px] px-4 pb-3 pt-3 has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-signal`}>
                       <div className="flex items-center justify-between gap-3">
                         <h3 id={titleId} className="m-0 text-body font-medium leading-5 text-ink">

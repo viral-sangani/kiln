@@ -13,7 +13,7 @@ import { AnimatePresence, animate, motion, useAnimationControls } from "motion/r
 import { Check, Copy, Loader2 } from "lucide-react";
 import { springs } from "../../../../core/motion.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
-import { signupEmailProblem, useSignup, type SignupAction, type SignupStatus } from "../../../../core/signup.js";
+import { signupEmailProblem, signupMethod, useSignup, type SignupAction, type SignupStatus } from "../../../../core/signup.js";
 
 export interface WaitlistResult {
   /** Their place in line, e.g. 214. Without it, and without `count`, the joined state leaves the number out. */
@@ -330,7 +330,7 @@ export function WaitlistForm({
                 {title}
               </h3>
               {description && <p className="mt-1 text-pretty text-body leading-5 text-ink-muted">{description}</p>}
-              <form ref={form} noValidate method={typeof action === "string" ? method : undefined} action={signup.action} onSubmit={signup.onSubmit} className="mt-5">
+              <form ref={form} noValidate method={signupMethod(action, method)} action={signup.action} onSubmit={signup.onSubmit} className="mt-5">
                 <label htmlFor={`${id}-email`} className="sr-only">
                   {text.email}
                 </label>

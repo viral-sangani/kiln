@@ -14,7 +14,7 @@ import { AnimatePresence, motion, type Transition, type Variants } from "motion/
 import { ArrowLeft, Check, Loader2 } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
-import { signupEmailProblem, useSignup, type SignupAction, type SignupStatus } from "../../../../core/signup.js";
+import { signupEmailProblem, signupMethod, useSignup, type SignupAction, type SignupStatus } from "../../../../core/signup.js";
 
 /** One story teased in an issue. */
 export interface NewsletterSignupStory {
@@ -357,7 +357,7 @@ export function NewsletterSignup({
                 {title}
               </h3>
               {description && <p className="mt-1 text-pretty text-body leading-5 text-ink-muted">{description}</p>}
-              <form ref={form} noValidate method={typeof action === "string" ? method : undefined} action={signup.action} onSubmit={signup.onSubmit} className="mt-4">
+              <form ref={form} noValidate method={signupMethod(action, method)} action={signup.action} onSubmit={signup.onSubmit} className="mt-4">
                 <label htmlFor={`${id}-email`} className="sr-only">
                   {text.email}
                 </label>

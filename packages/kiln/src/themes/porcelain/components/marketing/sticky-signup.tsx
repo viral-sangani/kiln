@@ -14,7 +14,7 @@ import { Check, Loader2, X } from "lucide-react";
 import { springs } from "../../../../core/motion.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useMergedRefs } from "../../../../core/refs.js";
-import { signupEmailProblem, useSignup, type SignupAction, type SignupStatus } from "../../../../core/signup.js";
+import { signupEmailProblem, signupMethod, useSignup, type SignupAction, type SignupStatus } from "../../../../core/signup.js";
 
 /** Every word the pill writes itself. */
 export const stickySignupLabels = {
@@ -250,7 +250,7 @@ export function StickySignup({
                 key="join"
                 ref={form}
                 noValidate
-                method={typeof action === "string" ? method : undefined}
+                method={signupMethod(action, method)}
                 action={signup.action}
                 onSubmit={signup.onSubmit}
                 exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10, filter: "blur(4px)" }}
