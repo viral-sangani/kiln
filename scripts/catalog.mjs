@@ -433,13 +433,13 @@ function themeMarkdown(theme, categories, items, tokens) {
 function llmsTxt(pkg, themes, categories, items, core, tokens) {
   const out = ["# Kiln", ""];
   out.push(
-    "> Kiln (`@kiln/ui`) is a personal React component SDK: ready-made components and page blocks, grouped in themes, built on React 19, Tailwind CSS v4 and Motion. A project uses one theme. Every theme files its components under the same categories and styles them with the same token vocabulary.",
+    "> Kiln (`@kiln/ui`) is an open source (MIT) React component kit: ready-made components and page blocks, grouped in themes, built on React 19, Tailwind CSS v4 and Motion. A project uses one theme. Every theme files its components under the same categories and styles them with the same token vocabulary.",
     "",
   );
   out.push(`Version ${pkg.version}. Generated from the source by scripts/catalog.mjs; do not edit by hand.`, "");
   out.push("## Using it in a project", "");
   out.push(
-    "- Add it: run `kiln install <theme>` in the project. It packs Kiln from its repo into `vendor/`, installs it, records the theme in package.json and wires the stylesheet. Kiln needs React 19, Tailwind CSS 4 and `motion`.",
+    "- Add it: run `npx -y https://github.com/viral-sangani/kiln/releases/latest/download/kiln-ui.tgz install <theme>` in the project's root. It installs Kiln with the project's package manager, pinned to that release, sets up Tailwind CSS 4 in a Vite or Next.js app without it, records the theme in package.json and wires the stylesheet. Run it again to update. Kiln needs React 19, Tailwind CSS 4 and `motion`.",
     "- Styles, once, in the root stylesheet right after Tailwind: `@import \"tailwindcss\";` then `@import \"@kiln/ui/<theme>/styles.css\";`.",
     "- Components: `import { Button } from \"@kiln/ui/<theme>\";`. Blocks: `@kiln/ui/<theme>/blocks`. Motion springs and `useReduceMotion`: `@kiln/ui`.",
     "- Dark mode: the `dark` class on `<html>`.",

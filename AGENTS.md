@@ -1,6 +1,6 @@
 # Kiln: notes for agents
 
-Kiln (`@kiln/ui`) is the owner's personal React component SDK, used across their side projects and built almost entirely by agents. It is MIT open source with a public GitHub repository (github.com/viral-sangani/kiln), but it is not published to npm or promoted: projects install it from a tarball with `kiln install`. Its job is to let an agent in any project find a ready-made component fast, so the catalog must always match the code.
+Kiln (`@kiln/ui`) is an open source (MIT) React component kit, built almost entirely by agents. Its job is to let an agent in any project find a ready-made component fast, so the catalog must always match the code. The repository is public (github.com/viral-sangani/kiln). The package is not on npm yet, because its name isn't chosen: keep `"private": true` and the name `@kiln/ui` until it is. People install it from a GitHub Release with one command, `npx -y https://github.com/viral-sangani/kiln/releases/latest/download/kiln-ui.tgz install <theme>`; the owner also runs `kiln install` from a checkout.
 
 Components come in **themes**. A theme is one visual language: Porcelain and Liquid Glass (`glass`) today; more will follow as the owner names component libraries they like. A project uses one theme.
 
@@ -41,6 +41,10 @@ scripts/check.mjs                     everything `pnpm check` runs, several part
 scripts/setup-agents.mjs              links the global `kiln` command and the kiln skill on this machine
 scripts/shoot.mjs                     screenshots of demo tiles and opened layers, Light and Dark, desktop and phone
 skills/kiln/SKILL.md                  the skill agents load in other projects
+scripts/changelog.mjs                 the release step: gathers .changes/ into CHANGELOG.md and bumps the version
+.changes/<area>.md                    one line per change a user would notice, until the next release
+packages/kiln/renamed.json            components that were renamed or removed, and what replaced them; the CLI and site read it
+.github/                             PR checks, the tag release (kiln-ui.tgz), the site deploy, Dependabot, templates
 docs/                                 design-system.md (the rules), license reviews, port report
 docs/local/                           not in git: inventories of paid libraries' patterns, kept out of the public repo
 ```
@@ -71,6 +75,8 @@ pnpm shoot --url http://localhost:5173/<category> --out <folder outside the repo
   - `<slug>.tsx`, whose default export is the live example.
 - **The example file is what people copy:** the catalog prints it as it is. Keep it realistic and self-contained: `"use client"` first, state in the component, data in top-level constants, imports only from `@kiln/ui/...`, `react`, `motion/react` and `lucide-react`. Never read the clock, the time zone or a random number while rendering: a page built ahead of time would not match the reader's.
 - **After any change, run `pnpm catalog`, then `pnpm check`,** and commit the regenerated catalog with the change.
+- **Changes people would notice** get a line in `.changes/<area>.md` (see `.changes/README.md`); the release step gathers them into CHANGELOG.md.
+- **Removing or renaming a component:** delete it everywhere (module, demo, index lines, tests, the Glass module) and add an entry to `packages/kiln/renamed.json`, so `kiln show <old name>` and the site point to what replaced it.
 - **Accessibility is part of done:** WCAG 2.2 AA in both modes, axe clean, full keyboard support, and reduced motion respected.
 - **Licenses:**
   - Never copy code whose license does not allow it, and never copy paid ("Pro") code.
@@ -105,4 +111,4 @@ The owner will name libraries they like. For each one:
 
 ## Using Kiln in a project
 
-Run `kiln install <theme>` in the project's root; `packages/kiln/README.md` explains what it does. In the project, agents read `node_modules/@kiln/ui/llms.txt` and run the project's own copy of the CLI, such as `pnpm exec kiln search`. The Kiln section that `kiln install` writes names the right command for the package manager. Never write a bare `npx kiln` in docs or notes: if the project's copy is missing, npx downloads and runs whatever package on npm is called `kiln`.
+Run the install command above in the project's root (or `kiln install <theme>` from a checkout); `packages/kiln/README.md` explains what it does. In the project, agents read `node_modules/@kiln/ui/llms.txt` and run the project's own copy of the CLI, such as `pnpm exec kiln search`. The Kiln section that `kiln install` writes names the right command for the package manager. Never write a bare `npx kiln` in docs or notes: if the project's copy is missing, npx downloads and runs whatever package on npm is called `kiln`.

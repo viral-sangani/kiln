@@ -1,11 +1,11 @@
 ---
 name: kiln
-description: Kiln is the user's own React UI kit (@kiln/ui) - themed, ready-made components and page blocks on React 19, Tailwind CSS v4 and Motion, with a `kiln` CLI that finds them. Use it whenever you build, restyle or review UI in a React project (pages, dashboards, forms, settings, landing pages, AI chat or agent screens) before writing any button, input, select, chart, card or layout yourself; when a project needs a UI kit or a look; and when asked to add a component, a component library or a theme to Kiln.
+description: Kiln is an open source React UI kit (@kiln/ui) - themed, ready-made components and page blocks on React 19, Tailwind CSS v4 and Motion, with a `kiln` CLI that finds them. Use it whenever you build, restyle or review UI in a React project (pages, dashboards, forms, settings, landing pages, AI chat or agent screens) before writing any button, input, select, chart, card or layout yourself; when a project needs a UI kit or a look; and when asked to add a component, a component library or a theme to Kiln.
 ---
 
 # Kiln
 
-Kiln is the user's personal component SDK for side projects. Use it instead of writing UI from scratch or adding another UI library. Components come in themes (one look each); a project uses one theme.
+Kiln is an open source React component kit built for agents to search. When a project uses it, or the user wants it, use it instead of writing UI from scratch or adding another UI library. Components come in themes (one look each); a project uses one theme.
 
 ## Find what exists, before writing UI
 
@@ -18,7 +18,13 @@ Kiln is the user's personal component SDK for side projects. Use it instead of w
 ## Use it in a project
 
 1. Pick the theme with `kiln themes`: match the project's look and purpose (Porcelain: calm, opaque product UI; Liquid Glass: translucent panels over a vivid backdrop). If it is unclear, ask the user.
-2. Run `kiln install <theme>` in the project root. It packs Kiln into `vendor/`, installs it (adding `motion` and `lucide-react` if the project does not declare them), records the theme in package.json, imports the theme's stylesheet right after Tailwind, and adds a Kiln section to AGENTS.md (or CLAUDE.md). Kiln needs React 19 and Tailwind CSS 4. Commit `vendor/`, because deploys install from it.
+2. Install it in the project root:
+
+   ```bash
+   npx -y https://github.com/viral-sangani/kiln/releases/latest/download/kiln-ui.tgz install <theme>
+   ```
+
+   It installs Kiln with the project's package manager, pinned to that release (adding `motion` and `lucide-react` if the project does not declare them), sets up Tailwind CSS 4 in a Vite or Next.js app that lacks it, records the theme in package.json, imports the theme's stylesheet right after Tailwind, and adds a Kiln section to AGENTS.md (or CLAUDE.md). Kiln needs React 19 and Tailwind CSS 4; the command stops and says what is missing before changing anything. On a machine with the Kiln repo, `kiln install <theme>` does the same from the checkout, packing it into `vendor/` (commit that folder, as deploys install from it).
 3. Liquid Glass only: wrap the app once, at its root (Next.js: around `{children}` in `app/layout.tsx`), and put `bg-page text-ink min-h-dvh` on `<body>`. `kiln install` does not edit app code, so do this yourself. Without it, buttons, cards, menus and dialogs keep a frosted CSS look instead of the WebGL glass the gallery shows.
 
    ```tsx
@@ -29,11 +35,11 @@ Kiln is the user's personal component SDK for side projects. Use it instead of w
 
 4. Import components from `@kiln/ui/<theme>`, page blocks from `@kiln/ui/<theme>/blocks`, and `springs` and `useReduceMotion` from `@kiln/ui`.
 5. Style your own markup only with Kiln's token utilities (`bg-page`, `bg-panel`, `text-ink`, `text-ink-muted`, `border-line`, `rounded-panel`, `shadow-resting`, `text-body`...). Never use hex, rgb or palette classes such as `bg-gray-100`. Dark mode is the `dark` class on `<html>`.
-6. To update Kiln in a project, run `kiln install` there again. To switch between Porcelain and Liquid Glass, run `kiln install <other theme>`, change the imports from `@kiln/ui/<old>` to `@kiln/ui/<new>` (names and props stay), and add or remove `GlassSurfaces`.
+6. To update Kiln in a project, run the install command there again (the Kiln section in AGENTS.md has it). To switch between Porcelain and Liquid Glass, run `kiln install <other theme>`, change the imports from `@kiln/ui/<old>` to `@kiln/ui/<new>` (names and props stay), and add or remove `GlassSurfaces`.
 
 ## When Kiln lacks something
 
-If it would be useful in other projects, add it to Kiln rather than building a one-off. `kiln repo` prints the repo path; follow its AGENTS.md, then run `kiln install` in the project. If it is truly one-off, build it in the project with Kiln's tokens so it matches.
+Build it in the project with Kiln's token utilities, so it matches. If it would be useful elsewhere and the user works on Kiln itself (`kiln repo` prints the checkout's path when there is one), add it to Kiln instead: follow the repo's AGENTS.md, then run `kiln install` in the project. Otherwise suggest it at github.com/viral-sangani/kiln/issues.
 
 ## Adding a component library or a theme
 
@@ -42,4 +48,5 @@ When the user names a library to add, follow "Adding a component library" in the
 ## If `kiln` is not found
 
 - In a project that has Kiln installed, run the project's own copy: `pnpm exec kiln`, `yarn kiln`, `bun run kiln`, or `npx --no -- kiln` with npm. The project's AGENTS.md names the right one. Never use a bare `npx kiln`. If the project's copy is missing, npx downloads whatever package is called `kiln` on npm and runs it, and it does not ask first when there is no TTY.
-- On the machine with the Kiln repo, run `pnpm setup:agents` in the repo; `realpath ~/.agents/skills/kiln/../..` prints its path. You can also call the CLI directly as `node <repo>/packages/kiln/bin/kiln.mjs`.
+- Without Kiln installed, `npx -y https://github.com/viral-sangani/kiln/releases/latest/download/kiln-ui.tgz search "<need>"` runs the latest release's CLI, and the site (kiln.sidemaxx.ing) shows every component.
+- On a machine with the Kiln repo, run `pnpm setup:agents` in the repo; `realpath ~/.agents/skills/kiln/../..` prints its path. You can also call the CLI directly as `node <repo>/packages/kiln/bin/kiln.mjs`.
