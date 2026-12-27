@@ -9,14 +9,7 @@ export default [
     keywords: ["bar chart", "period comparison", "week over week", "daily bars", "target outline", "column chart"],
     span: "wide",
   },
-  {
-    slug: "grouped-bar",
-    name: "Grouped bar",
-    origin: "ported",
-    summary: "Side-by-side bars for a few series across categories, with a tooltip per group.",
-    keywords: ["grouped bar chart", "clustered bars", "multi-series", "comparison chart", "column chart", "categories"],
-    span: "wide",
-  },
+
   {
     slug: "donut-chart",
     name: "Donut chart",

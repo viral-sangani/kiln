@@ -61,7 +61,6 @@ export * from "./charts/contribution-chart.js";
 export * from "./charts/donut-chart.js";
 export * from "./charts/funnel-chart.js";
 export * from "./charts/gauge.js";
-export * from "./charts/grouped-bar.js";
 export * from "./charts/hour-heatmap.js";
 export * from "./charts/line-chart.js";
 export * from "./charts/link-graph.js";
