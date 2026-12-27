@@ -1,8 +1,7 @@
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
+import { Button, CommandPalette, type CommandPaletteItem } from "@kiln/ui/porcelain";
 import { useState } from "react";
-import { CommandPalette, type CommandPaletteItem } from "@kiln/ui/porcelain";
 import {
   Archive,
   Copy,

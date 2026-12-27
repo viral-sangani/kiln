@@ -84,7 +84,7 @@ export default function ContentResolveDemo() {
 ### ContentResolve
 
 Shows any content being generated: while `loading`, each line of text, image and pill is a skeleton bar in its
-real place under a slow shimmer. When it turns false, a soft violet light sweeps across each bar and the real
+real place under a slow shimmer. When it turns false, a soft shadow sweeps across each bar and the real
 piece wipes in behind it, in reading order, all together or at random.
 
 `ContentResolve(props: ContentResolveProps)`. Defaults: `order = "flow"`, `speed = 1`, `seed = 7`, `label = "Generating"`, `className = ""`.

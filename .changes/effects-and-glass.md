@@ -1,6 +1,7 @@
 ## Breaking
 
 - CardDealer: `zoneLabels` is now `labels`, and each name is optional (`labels={{ pile: "learned" }}`).
+- `palette="ai"` is gone from ShaderBackground, ChromaticText and WaveReveal: use `"signal"` or `"viz"`.
 
 ## Added
 

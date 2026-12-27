@@ -15,11 +15,10 @@ Search words: AI chat, chatbot, assistant panel, copilot sidebar, chat UI, conve
 ```tsx
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MessageFeedback, PromptInputModel, PromptInputStatus } from "@kiln/ui/porcelain";
 import { ChatPanel, type ChatPanelMessage, type ChatPanelSuggestion } from "@kiln/ui/porcelain/blocks";
 import { CalendarClock, ChartLine, Mail } from "lucide-react";
-import { useEffect, useRef } from "react";
 
 // A scripted assistant stands in for a model: it thinks for a moment, then streams a canned reply. In an app, the
 // messages and status come from your chat hook (useChat or similar) and ChatPanel only draws them.

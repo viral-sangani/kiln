@@ -35,20 +35,22 @@ const OBSERVED = PREDICTED.map((v, i) => Math.round((v + (SURGE[i] ?? wobble(i) 
 
 export default function HighTides() {
   return (
-    <BrushChart
-      title="High water at Avonmouth"
-      description="Predicted and observed tide heights"
-      categories={DAYS}
-      series={[
-        { name: "As it came in", values: OBSERVED },
-        { name: "Predicted", values: PREDICTED },
-      ]}
-      defaultRange={[274, 343]}
-      minSpan={14}
-      format={(v) => `${v.toFixed(2)} m`}
-      formatAxis={(v) => `${v} m`}
-      categoryLabel={(day) => `${day}, 2026`}
-    />
+    <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
+      <BrushChart
+        title="High water at Avonmouth"
+        description="Predicted and observed tide heights"
+        categories={DAYS}
+        series={[
+          { name: "As it came in", values: OBSERVED },
+          { name: "Predicted", values: PREDICTED },
+        ]}
+        defaultRange={[274, 343]}
+        minSpan={14}
+        format={(v) => `${v.toFixed(2)} m`}
+        formatAxis={(v) => `${v} m`}
+        categoryLabel={(day) => `${day}, 2026`}
+      />
+    </div>
   );
 }
 ```

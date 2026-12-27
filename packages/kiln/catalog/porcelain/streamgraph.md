@@ -31,14 +31,16 @@ const LINES = [
 
 export default function SummerLines() {
   return (
-    <Streamgraph
-      title="Journeys by line"
-      description="Cornwall · thousands a week, Apr–Oct 2026"
-      categories={WEEKS}
-      series={LINES}
-      format={(v) => `${v}k journeys`}
-      categoryLabel={(week) => `Week of ${week}`}
-    />
+    <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
+      <Streamgraph
+        title="Journeys by line"
+        description="Cornwall · thousands a week, Apr–Oct 2026"
+        categories={WEEKS}
+        series={LINES}
+        format={(v) => `${v}k journeys`}
+        categoryLabel={(week) => `Week of ${week}`}
+      />
+    </div>
   );
 }
 ```

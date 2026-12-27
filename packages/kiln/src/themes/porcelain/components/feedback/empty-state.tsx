@@ -7,7 +7,7 @@
  */
 "use client";
 
-import { useId, type ComponentProps, type ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 
@@ -65,27 +65,20 @@ const AI_GROUPS: [number, number][][] = [
 const AI_KEYFRAMES =
   "@keyframes ai-loader-0{0%,17.5%{opacity:1}25%,92.5%{opacity:0}100%{opacity:1}}@keyframes ai-loader-1{0%,17.5%{opacity:0}25%,42.5%{opacity:1}50%,100%{opacity:0}}@keyframes ai-loader-2{0%,42.5%{opacity:0}50%,67.5%{opacity:1}75%,100%{opacity:0}}@keyframes ai-loader-3{0%,67.5%{opacity:0}75%,92.5%{opacity:1}100%{opacity:0}}";
 function AiLoader({ reduce, size = 16 }: { reduce: boolean; size?: number }) {
-  const gid = `${useId().replace(/[^\w-]/g, "")}-ai`;
   return (
     <svg aria-hidden width={size} height={size} viewBox="0 0 20 20" className="shrink-0">
-      <defs>
-        <linearGradient id={gid} x1="0" y1="0" x2="20" y2="20" gradientUnits="userSpaceOnUse">
-          <stop style={{ stopColor: "var(--kiln-ai)" }} />
-          <stop offset="1" style={{ stopColor: "var(--kiln-signal)" }} />
-        </linearGradient>
-      </defs>
       {!reduce && <style>{AI_KEYFRAMES}</style>}
       <g fill="currentColor" className="opacity-[0.12] dark:opacity-10">
         {AI_DOTS.flatMap((y) => AI_DOTS.map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r={1.5} />))}
       </g>
       {AI_GROUPS.map((g, i) => (
-        <g key={i} fill={`url(#${gid})`} opacity={i ? 0 : 1} style={reduce ? undefined : { animation: `ai-loader-${i} 0.8s linear infinite` }}>
+        <g key={i} fill="currentColor" opacity={i ? 0 : 1} style={reduce ? undefined : { animation: `ai-loader-${i} 0.8s linear infinite` }}>
           {g.map(([r, c]) => (
             <circle key={`${r}-${c}`} cx={AI_DOTS[c]} cy={AI_DOTS[r]} r={1.5} />
           ))}
         </g>
       ))}
-      <circle cx={10} cy={10} r={1.5} fill={`url(#${gid})`} />
+      <circle cx={10} cy={10} r={1.5} fill="currentColor" />
     </svg>
   );
 }

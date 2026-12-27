@@ -15,14 +15,8 @@ Search words: e-signature, draw signature, sign here, canvas drawing, autograph,
 ```tsx
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
+import { Button, SignaturePad, signaturePadIsEmpty, signaturePadToSvg, type SignaturePadValue } from "@kiln/ui/porcelain";
 import { useState } from "react";
-import {
-  SignaturePad,
-  signaturePadIsEmpty,
-  signaturePadToSvg,
-  type SignaturePadValue,
-} from "@kiln/ui/porcelain";
 
 export default function SignaturePadDemo() {
   const [signature, setSignature] = useState<SignaturePadValue>({ kind: "drawn", strokes: [] });

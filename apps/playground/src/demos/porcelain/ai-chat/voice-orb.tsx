@@ -1,8 +1,7 @@
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
+import { Button, VoiceOrb, type VoiceOrbState } from "@kiln/ui/porcelain";
 import { useState } from "react";
-import { VoiceOrb, type VoiceOrbState } from "@kiln/ui/porcelain";
 import { useAnimationFrame, useMotionValue } from "motion/react";
 
 /* Voice orb: the four states of a voice assistant. The level here comes from a pretend voice; in an app it comes from

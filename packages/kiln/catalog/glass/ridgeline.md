@@ -40,13 +40,15 @@ const DAILY_HIGHS = MONTHS.map((month, m) => {
 
 export default function LisbonHighs() {
   return (
-    <Ridgeline
-      title="Daily highs by month"
-      description="Lisbon · every day of 2026"
-      series={DAILY_HIGHS}
-      format={(v) => `${v.toFixed(1).replace("-", "\u2212")}°C`}
-      formatAxis={(v) => `${v}°`}
-    />
+    <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
+      <Ridgeline
+        title="Daily highs by month"
+        description="Lisbon · every day of 2026"
+        series={DAILY_HIGHS}
+        format={(v) => `${v.toFixed(1).replace("-", "\u2212")}°C`}
+        formatAxis={(v) => `${v}°`}
+      />
+    </div>
   );
 }
 ```

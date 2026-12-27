@@ -16,14 +16,13 @@ Search words: sidebar, side nav, navigation, nav menu, team switcher, collapsibl
 "use client";
 
 import { IconButton } from "@kiln/ui/porcelain";
-import { FolderKanban, House, Inbox, Settings } from "lucide-react";
+import { CircleDot, Code, FolderKanban, GitPullRequest, House, Inbox, Palette, Receipt, Settings, Smartphone } from "lucide-react";
 import { useState } from "react";
 import {
   WorkspaceSidebar,
   type WorkspaceSidebarSection,
   type WorkspaceSidebarWorkspace,
 } from "@kiln/ui/porcelain/blocks";
-import { CircleDot, Code, GitPullRequest, Palette, Receipt, Smartphone } from "lucide-react";
 
 const WORKSPACES: WorkspaceSidebarWorkspace[] = [
   { id: "copperline", name: "Copperline Studio", detail: "Team plan · 12 members" },

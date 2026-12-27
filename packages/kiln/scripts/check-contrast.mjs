@@ -201,9 +201,14 @@ function measure(theme, mode, B, glass) {
       check(`alert banner, ${hue}`, toSrgb(color(`${hue}-ink`)), over({ ...color(hue), a: share }, panel), 4.5);
     }
   }
-  // Chart marks are 3:1 on the panel; treemap tiles mix a series into inset, 40% at most, under ink labels.
+  // Chart marks are 3:1 on the panel; treemap tiles mix a series into inset, 32% at most, under ink labels.
   [1, 2, 3, 4, 5].forEach((n) => check(`series ${n} on panel`, toSrgb(color(`viz-${n}`)), panel, 3));
-  [1, 2, 3, 4, 5].forEach((n) => check(`ink on treemap tile, series ${n}`, ink, mixOklab(toSrgb(color(`viz-${n}`)), surface("inset"), 0.4), 4.5));
+  [1, 2, 3, 4, 5].forEach((n) => check(`ink on treemap tile, series ${n}`, ink, mixOklab(toSrgb(color(`viz-${n}`)), surface("inset"), 0.32), 4.5));
+  // Pie chart prints a slice's share on series 1 with 12% ink in it. PlannerCalendar's plum event and Bookshelf's clay cloth mix a chart hue
+  // into their ground for the fill and into ink (40%) for the text.
+  check("a share on series 1", onContrast, mixOklab(toSrgb(color("viz-1")), ink, 0.88), 4.5);
+  check("planner event, plum", mixOklab(toSrgb(color("viz-5")), ink, 0.4), mixOklab(toSrgb(color("viz-5")), panel, 0.16), 4.5);
+  check("book, clay", mixOklab(toSrgb(color("viz-2")), ink, 0.4), mixOklab(toSrgb(color("viz-2")), onContrast, 0.22), 4.5);
 
   if (glass) {
     // The primary button's fill: every stop of the gradient, over the backdrop, under on-contrast.

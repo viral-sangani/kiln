@@ -47,7 +47,7 @@ export interface ChromaticTextProps extends Omit<ComponentProps<"span">, "childr
   prefix?: string;
   /** The words revealed one after another, e.g. ["designers", "engineers", "everyone"]. One word reveals once. */
   words: string[];
-  /** Which tokens colour the moving edge: the chart hues ("viz"), the accent family ("signal") or the AI accent ("ai"). */
+  /** Which tokens colour the moving edge: the chart hues ("viz") or the accent family ("signal"). */
   palette?: ChromaticTextPalette;
   /** Seconds the colour takes to sweep across a word, e.g. 1.6. */
   duration?: number;
@@ -68,7 +68,7 @@ export interface ChromaticTextProps extends Omit<ComponentProps<"span">, "childr
 ### Types
 
 ```ts
-export type ChromaticTextPalette = "viz" | "signal" | "ai";
+export type ChromaticTextPalette = "viz" | "signal";
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/effects/chromatic-text. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/chromatic-text.tsx`.

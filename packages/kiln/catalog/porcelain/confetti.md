@@ -78,8 +78,8 @@ function fireConfetti(options: ConfettiOptions = {})
 /** Removes every piece from a host (the viewport by default) right away. */
 function clearConfetti(container?: HTMLElement | null)
 
-/** The kit's calm set: select blue, a lighter blue, violet, mint, amber and two greys. */
-const CONFETTI_COLORS = ["var(--kiln-signal)", "var(--kiln-viz-1)", "var(--kiln-ai)", "var(--kiln-positive)", "var(--kiln-caution)", "var(--kiln-ink-faint)", "var(--kiln-rail-strong)"]
+/** The kit's calm set: the accent, a lighter blue, plum, green, amber and two greys. */
+const CONFETTI_COLORS = ["var(--kiln-signal)", "var(--kiln-viz-1)", "var(--kiln-viz-5)", "var(--kiln-positive)", "var(--kiln-caution)", "var(--kiln-ink-faint)", "var(--kiln-rail-strong)"]
 ```
 
 ### Types

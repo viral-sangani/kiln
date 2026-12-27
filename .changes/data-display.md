@@ -7,6 +7,7 @@
 - AudioPlayer and SortableList: `ref` now reaches the root element like every other component; their play/seek and lift/move controls moved to `actionsRef`, typed `AudioPlayerActions` and `SortableListActions` (were `AudioPlayerHandle` and `SortableListHandle`). Write `actionsRef={player}` for `ref={player}`.
 - AudioPlayer: `transcriptLabel` moved into `labels`. Write `labels={{ transcript: "…" }}`.
 - StatCard: the per-point names are `pointLabels` (was `labels`), and `labels` now replaces the card's own words, as elsewhere.
+- Bookshelf's `tone="ai"` is now `tone="clay"`.
 
 ## Added
 

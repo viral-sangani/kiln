@@ -1,20 +1,8 @@
 "use client";
 
-import { Button, IconButton } from "@kiln/ui/porcelain";
+import { Button, DropdownMenu, IconButton, type DropdownMenuEntry } from "@kiln/ui/porcelain";
 import { useState } from "react";
-import { Copy } from "lucide-react";
-import { DropdownMenu, type DropdownMenuEntry } from "@kiln/ui/porcelain";
-import {
-  ArrowDownUp,
-  FileText,
-  Folder,
-  Link2,
-  Mail,
-  MoreHorizontal,
-  Pencil,
-  Share2,
-  Trash2,
-} from "lucide-react";
+import { ArrowDownUp, Copy, FileText, Folder, Link2, Mail, MoreHorizontal, Pencil, Share2, Trash2 } from "lucide-react";
 
 /* Dropdown menu: a file's actions behind a "⋯" button, and a View menu with checkbox and radio rows. */
 const FOLDERS = ["Roadmaps", "Board updates", "Archive 2025"];

@@ -9,7 +9,7 @@ Best for: consumer apps and media players; dashboards and widgets over imagery o
 ## Look
 
 - **Surfaces**: A plain page with no gradient or coloured light behind the glass: neutral light grey, or solid black in Dark, under a photograph or real content where glass sits, for it to bend. Buttons (secondary, outline), icon buttons (outline, soft), cards (raised, outlined) and the panels of dropdown menus, context menus, popovers and dialogs are drawn in WebGL2 glass under GlassSurfaces: the backdrop is painted into a texture and bent at the rounded rim (pills bend along the rim, cards through a rounded bezel), frosted, saturated and tinted (white over 80% for controls, 85% for cards and 90% for menus, popovers and dialogs in Light; neutral smoke in Dark), with a rim lit from the upper left; floating panels keep their wide CSS shadow. Everything else, and these too without WebGL2, is frosted CSS glass: panels at about 76% (Light) or 66% (Dark) opacity with a 22 px backdrop blur and 180% saturation; menus, popovers and dialogs denser at 85% or 80% with a 30 px blur; buttons and fields blur 14 px. Dark mode is neutral smoked glass over solid black.
-- **Colour**: Cool neutral glass that takes its tint from what is behind it, one adjustable accent (signal, a clear system blue at hue 252), green, amber and red for status, violet for AI, and chart series in a fixed order: the accent, coral, teal, ochre, orchid (a warm or green accent leads the series in a deep tone, in Light, or a pale one, in Dark).
+- **Colour**: Cool neutral glass that takes its tint from what is behind it, one adjustable accent (signal, a clear system blue at hue 252), green, amber and red for status, plain ink for AI, and chart series in a fixed order: the accent, coral, teal, ochre, orchid (a warm or green accent leads the series in a deep tone, in Light, or a pale one, in Dark).
 - **Shape**: Soft and continuous: 14 px controls, 18 px menus, 24 px panels and 30 px sheets, all scaled by one roundness dial.
 - **Depth**: Glass controls, cards and floating panels bend what lies behind their rims (a dialog bends its dimmed, blurred scrim), split colour slightly where the bend is steepest and cast a soft shadow; the rim light leans towards the pointer. Frosted surfaces have a lit inner rim (brightest on the top edge), a thin cool outer line, a sheen across the face and a wide, soft shadow in a cool shade colour, instead of hard borders.
 - **Type**: Tailwind's default system sans stack; 13 to 14 px interface text in a cool near-black (Light) or near-white (Dark) that stays AA over the glass.
@@ -60,7 +60,7 @@ Set on `:root` (or any element, to change only its subtree):
 - Text: text-ink for primary, text-ink-muted for secondary, text-ink-faint for hints and placeholders. Keep body text on panels, not straight on a busy backdrop. Sizes: text-body, text-label, text-caption, text-title or text-heading with font-semibold. Use tabular-nums for numbers that change or line up.
 - Depth comes from the material: shadow-resting, shadow-floating, shadow-button and shadow-control surfaces (and bg-float, bg-scrim and sticky bars on bg-panel) get the backdrop blur, the lit rim and the sheen from the theme's material.css. Dividers are border-line (or divide-line). Do not stack more than two glass layers, because a third turns muddy.
 - WebGL glass bends what is behind it (imagery, content, text); on the flat page it shows its tint and lit rim. It repaints its backdrop when the page scrolls, resizes or changes, and is idle otherwise; it pictures backgrounds (colours, linear and radial gradients, images), text, SVG, images, canvases and video, but not shadows, conic gradients, masks, rotation or ::before/::after. Glass that sits over moving content stays as it was until something changes. Without WebGL2, under reduced transparency and in forced colours, the same components keep the frosted CSS look, which is AA by itself.
-- Colour stays neutral. signal is the only accent: selection, focus, the current item and the first data series, never decoration. Status colours (positive, caution, critical) mean status only, as bg-*-wash with text-*-ink. The ai tokens mark AI-generated content and model activity. Charts colour series with viz-1 to viz-5 in that order (the accent, then coral, teal, ochre and orchid), for data only.
+- Colour stays neutral. signal is the only accent: selection, focus, the current item and the first data series, never decoration. Status colours (positive, caution, critical) mean status only, as bg-*-wash with text-*-ink. The ai tokens mark AI-generated content and model activity, in plain ink: no violet, no glow. Charts colour series with viz-1 to viz-5 in that order (the accent, then coral, teal, ochre and orchid), for data only.
 - Shape: match the radius to the control height: rounded-control-xs (28 px), rounded-control-sm (32), rounded-control (36 to 40), rounded-control-lg (48). rounded-chip for chips and tags, rounded-panel for cards. Spacing stays on Tailwind's 4 px scale.
 - Focus is always visible: focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page (ring-offset-panel inside a card).
 - Motion: motion/react with springs.glide from @kiln/ui for most moves and springs.snap for small pops. Check useReduceMotion() and fall back to a fade or no animation.
@@ -108,7 +108,7 @@ Use with any colour utility: `bg-*`, `text-*`, `border-*`, `divide-*`, `ring-*`,
 | `scrim` | dims the page behind a dialog or drawer |
 | `shade` | the colour shadows and dark edges are cast in, mixed with transparent |
 | `glint` | highlights and sheens: a lit top edge, a shimmer, mixed with transparent |
-| `ai` | AI accent: generated content, model activity |
+| `ai` | generated content and model activity: plain ink, unless a project gives it a hue |
 | `ai-wash` | AI background tint |
 | `ai-ink` | AI text, readable on ai-wash |
 | `viz-1` | chart series 1 (the accent) |
@@ -361,28 +361,28 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 
 Charts for dashboards and reports: lines, bars, sparklines, donuts, gauges, funnels, heatmaps, treemaps, streamgraphs and more.
 
-- [Compare bars](compare-bars.md) (CompareBars): Daily bars for one period at a time, with the period before drawn as dashed outlines to compare against.
-- [Ring stats](ring-stats.md) (RingStats): Progress towards two or three goals as nested rings, with a check once a goal is met.
-- [Streamgraph](streamgraph.md) (Streamgraph): Stacked areas flowing around a centre line, showing how the mix of several parts changes over time.
-- [Brush chart](brush-chart.md) (BrushChart): A detail line chart over an overview of the whole series, with a window you drag or resize to zoom.
-- [Ridgeline](ridgeline.md) (Ridgeline): Overlapping distribution curves, one per category, to compare the shape of many groups at a glance.
-- [Waffle chart](waffle-chart.md) (WaffleChart): A 10 × 10 grid of cells where each part of a whole fills its share, one cell per percent.
-- [Slope chart](slope-chart.md) (SlopeChart): Before and after values for several items joined by lines, showing who rose, who fell and how ranks changed.
-- [Funnel chart](funnel-chart.md) (FunnelChart): Stages that narrow from the first to the last, with each stage's count and the share that carries on to the next.
 - [Line chart](line-chart.md) (LineChart): One or more series over time, with a crosshair and tooltip, gaps for missing values and reference lines.
 - [Bar chart](bar-chart.md) (BarChart): Bars for one or more series, side by side or stacked, vertical or horizontal, for comparing amounts across categories.
+- [Pie chart](pie-chart.md) (PieChart): Shares of a whole as a pie, or a donut with the total in the middle, with a legend that lifts and pins a slice.
 - [Sparkline chart](sparkline.md) (SparklineChart): A tiny inline trend as a line, an area or bars, with a dot on the latest point and a text alternative.
 - [Gauge](gauge.md) (Gauge): A reading on a half or three-quarter arc, with status bands, a target tick and a label.
-- [Treemap](treemap.md) (Treemap): Nested values as tiles sized by their share, with detail on hover and focus and zooming into a branch.
-- [Sankey chart](sankey-chart.md) (SankeyChart): Weighted flows from sources through stages to outcomes, such as rain through soil and river to the sea, with each node's in and out.
-- [Bump chart](bump-chart.md) (BumpChart): How items rank against each other over time, one line per item, with rank changes and a pinnable highlight.
-- [Composition chart](composition-chart.md) (CompositionChart): Each part's share of a whole over time, as 100% stacked bars or areas, with a crosshair and a share legend.
+- [Ring stats](ring-stats.md) (RingStats): Progress towards two or three goals as nested rings, with a check once a goal is met.
+- [Compare bars](compare-bars.md) (CompareBars): Daily bars for one period at a time, with the period before drawn as dashed outlines to compare against.
 - [Status bar](status-bar.md) (StatusBar, STATUS_BAR_STATUSES): One bar per day coloured by status, like an uptime history on a status page, with a legend and incident notes.
-- [Pixel chart](pixel-chart.md) (PixelChart): Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
 - [Contribution chart](contribution-chart.md) (ContributionChart): A year of daily counts as a calendar grid, or 3D towers, with active days, the busiest day and streaks.
-- [Link graph](link-graph.md) (LinkGraph): A network of nodes around a few hubs, such as stations on a rail map, with zoom, a 3D view, search, filters and a selection card.
-- [Pie chart](pie-chart.md) (PieChart): Shares of a whole as a pie, or a donut with the total in the middle, with a legend that lifts and pins a slice.
 - [Hour heatmap](hour-heatmap.md) (HourHeatmap): Counts per hour of each day as a grid, by day, week, month or year, with a forecast for hours still to come and a table view.
+- [Treemap](treemap.md) (Treemap): Nested values as tiles sized by their share, with detail on hover and focus and zooming into a branch.
+- [Funnel chart](funnel-chart.md) (FunnelChart): Stages that narrow from the first to the last, with each stage's count and the share that carries on to the next.
+- [Waffle chart](waffle-chart.md) (WaffleChart): A 10 × 10 grid of cells where each part of a whole fills its share, one cell per percent.
+- [Sankey chart](sankey-chart.md) (SankeyChart): Weighted flows from sources through stages to outcomes, such as rain through soil and river to the sea, with each node's in and out.
+- [Slope chart](slope-chart.md) (SlopeChart): Before and after values for several items joined by lines, showing who rose, who fell and how ranks changed.
+- [Bump chart](bump-chart.md) (BumpChart): How items rank against each other over time, one line per item, with rank changes and a pinnable highlight.
+- [Streamgraph](streamgraph.md) (Streamgraph): Stacked areas flowing around a centre line, showing how the mix of several parts changes over time.
+- [Ridgeline](ridgeline.md) (Ridgeline): Overlapping distribution curves, one per category, to compare the shape of many groups at a glance.
+- [Composition chart](composition-chart.md) (CompositionChart): Each part's share of a whole over time, as 100% stacked bars or areas, with a crosshair and a share legend.
+- [Brush chart](brush-chart.md) (BrushChart): A detail line chart over an overview of the whole series, with a window you drag or resize to zoom.
+- [Pixel chart](pixel-chart.md) (PixelChart): Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
+- [Link graph](link-graph.md) (LinkGraph): A network of nodes around a few hubs, such as stations on a rail map, with zoom, a 3D view, search, filters and a selection card.
 
 ### AI chat
 

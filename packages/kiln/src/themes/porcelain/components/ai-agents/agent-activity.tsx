@@ -121,7 +121,7 @@ function Shimmer({ children, reduce }: { children: ReactNode; reduce: boolean })
   );
 }
 
-/** The step's kind icon in a ring that shows its status: dashed to do, violet and pulsing while running, then a check or a cross. */
+/** The step's kind icon in a ring that shows its status: dashed to do, filled and pulsing while running, then a check or a cross. */
 function Marker({ step, reduce }: { step: AgentActivityStep; reduce: boolean }) {
   const status = step.status ?? "done";
   const tone =

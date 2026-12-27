@@ -1,9 +1,7 @@
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
+import { AlertDialog, Badge, Button } from "@kiln/ui/porcelain";
 import { useState } from "react";
-import { AlertDialog } from "@kiln/ui/porcelain";
-import { Badge } from "@kiln/ui/porcelain";
 import { LogOut, Monitor, Smartphone } from "lucide-react";
 
 /* Alert dialog: sign out of every other device. Confirming waits on the request, with a spinner on the button. */

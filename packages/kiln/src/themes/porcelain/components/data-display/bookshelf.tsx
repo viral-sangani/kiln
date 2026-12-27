@@ -17,7 +17,7 @@ import { clamp, useHoverCapable } from "../../../../core/media.js";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { composeHandlers } from "../../../../core/handlers.js";
 
-export type BookshelfTone = "paper" | "stone" | "ink" | "night" | "signal" | "ai";
+export type BookshelfTone = "paper" | "stone" | "ink" | "night" | "signal" | "clay";
 
 export interface BookshelfBook {
   /** Unique key, also the open `value`. */
@@ -69,9 +69,9 @@ const TONES: Record<BookshelfTone, string> = {
   ink: "bg-contrast text-on-contrast",
   night: "bg-spotlight text-on-spotlight",
   signal: "bg-signal-wash text-signal-ink",
-  ai: "bg-ai-wash text-ai-ink",
+  clay: "bg-[color-mix(in_oklab,var(--kiln-viz-2)_22%,var(--kiln-on-contrast))] text-[color-mix(in_oklab,var(--kiln-viz-2)_40%,var(--kiln-ink))]",
 };
-const TONE_ORDER: BookshelfTone[] = ["night", "signal", "paper", "ai", "ink", "stone"];
+const TONE_ORDER: BookshelfTone[] = ["night", "signal", "paper", "clay", "ink", "stone"];
 
 // A book turning in 3D reads as a thing, so it takes a little longer than an interface move. Opening pulls the book
 // forward and turns it a beat later; closing turns it back first and pushes it in a beat later.

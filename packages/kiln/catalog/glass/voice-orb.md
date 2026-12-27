@@ -16,9 +16,8 @@ Search words: voice assistant, audio visualizer, voice mode, speaking indicator,
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
-import { Button } from "@kiln/ui/glass";
+import { Button, VoiceOrb, type VoiceOrbState } from "@kiln/ui/glass";
 import { useState } from "react";
-import { VoiceOrb, type VoiceOrbState } from "@kiln/ui/glass";
 import { useAnimationFrame, useMotionValue } from "motion/react";
 
 /* Voice orb: the four states of a voice assistant. The level here comes from a pretend voice; in an app it comes from

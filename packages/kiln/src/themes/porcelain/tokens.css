@@ -31,8 +31,8 @@
   --kiln-line-faint: oklch(0.25 0.01 60 / 0.06); /* hairlines on floating layers */
 
   /* Signal: selection, focus and the first data series. Nothing else.
-     Turn --kiln-signal-hue (on :root) to re-hue all of it; then run `pnpm check:contrast`, which also checks that
-     the first chart series still reads apart from the others. */
+     Turn --kiln-signal-hue (a plain number of degrees, 0 to 360, no unit) to re-hue all of it. Every hue stays AA, and
+     the first chart series stays apart from the others. After a change here, `pnpm check:contrast --hue <deg>`. */
   --kiln-signal-hue: 232;
   --kiln-signal: oklch(0.53 0.125 var(--kiln-signal-hue));
   --kiln-signal-wash: oklch(0.962 0.022 var(--kiln-signal-hue));
@@ -62,15 +62,17 @@
   --kiln-shade: oklch(0.25 0.01 60); /* as in the elevation tokens */
   --kiln-glint: oklch(1 0 0);
 
-  /* AI: generated content and model activity */
-  --kiln-ai: oklch(0.52 0.19 300);
-  --kiln-ai-wash: oklch(0.955 0.03 300);
-  --kiln-ai-ink: oklch(0.47 0.18 300);
+  /* AI: generated content and model activity. Plain ink on purpose; give these three a hue of your own to set it apart. */
+  --kiln-ai: var(--kiln-ink);
+  --kiln-ai-wash: oklch(0.945 0.005 75);
+  --kiln-ai-ink: var(--kiln-ink);
 
-  /* Data visualisation: five muted series hues in a fixed order, signal blue first, then terracotta, teal, ochre
-     and plum. They pass the categorical checks (lightness band, chroma, colour-blind and normal-vision separation of
-     neighbours, 3:1 on panel) and stay clear of the status colours; `pnpm check:contrast` re-checks them. */
-  --kiln-viz-1: var(--kiln-signal);
+  /* Data visualisation: five muted series hues in a fixed order, the accent first, then terracotta, teal, ochre and
+     plum. They pass the categorical checks (lightness band, chroma, colour-blind and normal-vision separation of
+     neighbours, 3:1 on panel) and stay clear of the status colours; `pnpm check:contrast` re-checks them. Series 1 is
+     the accent itself while its hue sits in 188 to 327 (blue, violet, magenta). Outside that arc it would read as
+     terracotta or teal, so it steps to a deep tone in Light and a pale one in Dark: the clamp() is that step. */
+  --kiln-viz-1: oklch(calc(0.38 + 0.15 * clamp(0, min(var(--kiln-signal-hue) - 188, 327 - var(--kiln-signal-hue)) * 100, 1)) 0.125 var(--kiln-signal-hue));
   --kiln-viz-2: oklch(0.62 0.12 48);
   --kiln-viz-3: oklch(0.6 0.11 185);
   --kiln-viz-4: oklch(0.64 0.11 92);
@@ -130,7 +132,7 @@
   --kiln-line-soft: oklch(1 0 0 / 0.08);
   --kiln-line-faint: oklch(1 0 0 / 0.08);
 
-  --kiln-signal: oklch(0.57 0.125 calc(var(--kiln-signal-hue) + 6));
+  --kiln-signal: oklch(0.585 0.125 calc(var(--kiln-signal-hue) + 6));
   --kiln-signal-wash: oklch(0.32 0.05 calc(var(--kiln-signal-hue) + 3));
   --kiln-signal-ink: oklch(0.82 0.085 calc(var(--kiln-signal-hue) - 4));
 
@@ -153,11 +155,11 @@
   --kiln-scrim: oklch(0 0 0 / 0.6);
   --kiln-shade: oklch(0 0 0);
 
-  --kiln-ai: oklch(0.76 0.12 300);
-  --kiln-ai-wash: oklch(0.33 0.07 300);
-  --kiln-ai-ink: oklch(0.8 0.11 300);
+  --kiln-ai: var(--kiln-ink);
+  --kiln-ai-wash: oklch(0.31 0.004 70);
+  --kiln-ai-ink: var(--kiln-ink);
 
-  --kiln-viz-1: oklch(0.68 0.12 var(--kiln-signal-hue));
+  --kiln-viz-1: oklch(calc(0.86 - 0.18 * clamp(0, min(var(--kiln-signal-hue) - 188, 327 - var(--kiln-signal-hue)) * 100, 1)) 0.12 var(--kiln-signal-hue));
   --kiln-viz-2: oklch(0.68 0.115 48);
   --kiln-viz-3: oklch(0.66 0.105 185);
   --kiln-viz-4: oklch(0.69 0.11 92);

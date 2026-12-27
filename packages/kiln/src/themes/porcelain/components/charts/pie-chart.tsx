@@ -78,7 +78,11 @@ export interface PieChartProps extends Omit<ComponentProps<"div">, "children" | 
 }
 
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
-const shade = (mix: number) => `color-mix(in oklab, var(--kiln-ink) ${mix}%, var(--kiln-panel))`;
+// Mixed with the opposite of ink, which is solid in every theme: over a see-through panel, a slice and its rounded
+// outline would show through each other.
+const shade = (mix: number) => `color-mix(in oklab, var(--kiln-ink) ${mix}%, var(--kiln-on-contrast))`;
+/** The accent with a touch of ink, so the share printed on it reads at every accent hue. */
+const ACCENT = "color-mix(in oklab, var(--kiln-viz-1) 88%, var(--kiln-ink))";
 const r2 = (v: number) => Math.round(v * 100) / 100;
 /** Space between donut slices in px, along the ring, and how much a picked one thickens. */
 const RING_GAP = 3;
@@ -157,9 +161,9 @@ export function PieChart({
   const mixes = pieShades(values);
   const share = (i: number) => (total > 0 ? (values[i] / total) * 100 : 0);
   const order = [...slices.keys()].sort((a, b) => values[b] - values[a] || a - b);
-  // The donut shows its biggest slice in the accent until another is picked; the pie lifts the picked one.
-  const accent = donut ? (active ?? order[0]) : null;
-  const colorOf = (i: number) => (i === accent ? "var(--kiln-viz-1)" : shade(mixes[i]));
+  // The biggest slice wears the accent, or the one that is picked: one thing to read first, the rest in quiet ink.
+  const accent = active ?? order[0];
+  const colorOf = (i: number) => (i === accent ? ACCENT : shade(mixes[i]));
   let cursor = 0;
   const wedges = values.map((v, i) => {
     const start = total > 0 ? (cursor / total) * 2 * Math.PI : 0;
@@ -270,7 +274,7 @@ export function PieChart({
                 if (!w.d) return null;
                 const on = active === w.i;
                 const dim = active !== null && !on;
-                const fill = shade(w.mix);
+                const fill = colorOf(w.i);
                 const printed = showValues && w.fits;
                 return (
                   <motion.g
@@ -307,8 +311,8 @@ export function PieChart({
                         dominantBaseline="central"
                         aria-hidden
                         className="text-caption font-semibold tabular-nums transition-opacity duration-150"
-                        // Panel-coloured text on the deeper steps, ink on the lighter ones (see pieShades).
-                        fill={w.mix >= 58 ? "var(--kiln-panel)" : "var(--kiln-ink)"}
+                        // The opposite of ink on the accent and the deeper steps, ink on the lighter ones (see pieShades).
+                        fill={w.i === accent || w.mix >= 58 ? "var(--kiln-on-contrast)" : "var(--kiln-ink)"}
                         opacity={dim ? 0 : 1}
                       >
                         {pct(w.share * 100)}

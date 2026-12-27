@@ -15,15 +15,17 @@ const LINES: { name: string; values: [number, number] }[] = [
 
 export default function OnTimeByLine() {
   return (
-    <SlopeChart
-      title="Trains on time, by line"
-      description="Within a minute of the timetable · 2025 to 2026"
-      categories={["2025", "2026"]}
-      series={LINES}
-      highlight="Far North"
-      format={(v) => `${v.toFixed(1)}%`}
-      formatChange={(d) => `${d >= 0 ? "+" : "\u2212"}${Math.abs(d).toFixed(1)} pts`}
-      ranks
-    />
+    <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
+      <SlopeChart
+        title="Trains on time, by line"
+        description="Within a minute of the timetable · 2025 to 2026"
+        categories={["2025", "2026"]}
+        series={LINES}
+        highlight="Far North"
+        format={(v) => `${v.toFixed(1)}%`}
+        formatChange={(d) => `${d >= 0 ? "+" : "\u2212"}${Math.abs(d).toFixed(1)} pts`}
+        ranks
+      />
+    </div>
   );
 }

@@ -8,6 +8,7 @@
   - the three-step SignUp is now WorkspaceSignUp, and SignUp is the one-card form that was SignUpCard.
 - KpiRow's `SalesKpi` type is now `KpiRowMetric`.
 - SiteFooter no longer reads the clock for its copyright year: pass `year` (from your build or server), or the line reads "© Brand" without one.
+- PlannerCalendar's event colour `"violet"` is now `"plum"`.
 
 ## Added
 

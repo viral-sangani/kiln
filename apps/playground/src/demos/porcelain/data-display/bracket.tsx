@@ -1,7 +1,6 @@
 "use client";
 
-import { Bracket, type BracketMatch, type BracketRound } from "@kiln/ui/porcelain";
-import { SegmentedControl } from "@kiln/ui/porcelain";
+import { Bracket, SegmentedControl, type BracketMatch, type BracketRound } from "@kiln/ui/porcelain";
 import { useState } from "react";
 
 /* Bracket: a 16-team club cup, every result in. */

@@ -7,6 +7,7 @@
 - BellButton's and SplitButton's `ref` now reaches their element; what it used to give (`ring`, `open`, `close`, `highlight`) is `actionsRef`, typed `BellButtonActions` and `SplitButtonActions` (were `BellButtonHandle` and `SplitButtonHandle`). Both take native props, and BellButton's `onClick` gets the event and can `preventDefault()` the open.
 - CitationsMarker, ContextMeter and PromptInputModelPicker take `side` instead of `placement`.
 - The tokens `--kiln-ai-from` and `--kiln-ai-to` are gone; use `--kiln-ai`. VoiceOrb is a drop of the theme's ink instead of a glossy violet sphere, and GenerationProgress's bar is one flat colour.
+- The `ai` tokens are plain ink instead of violet in both themes: message avatars, sparkles, spinners, running steps and progress bars now match the rest of the page. To keep a colour of your own, set `--kiln-ai`, `--kiln-ai-wash` and `--kiln-ai-ink`.
 
 ## Added
 
@@ -25,3 +26,7 @@
 - StreamingResponse, and so Message and ChatPanel, draw a model's Markdown pipe tables as real tables with column headers and alignment; while streaming, a table appears only once its rule row is complete, so it never shows as text first.
 - The AI agent demos follow a coding agent fixing a library catalogue's holds queue, with a failing test run, a timed-out fetch, a failed step and a 300-line diff that scrolls in its own box; the AI chat demos follow a research assistant answering questions about bees, with long answers, tables, code and a stopped reply.
 - CitationsMarker has a 24 px hit area around its 20 px number.
+
+## Fixed
+
+- Message's hidden actions no longer leave an empty row under each message: they appear in the gap below it.

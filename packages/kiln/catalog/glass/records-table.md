@@ -16,9 +16,8 @@ Search words: records, CRM table, admin table, saved views, bulk actions, export
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
-import { Button } from "@kiln/ui/glass";
+import { Badge, Button } from "@kiln/ui/glass";
 import { useState } from "react";
-import { Badge } from "@kiln/ui/glass";
 import {
   RecordsTable,
   type RecordsTableBulkAction,

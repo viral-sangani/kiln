@@ -22,7 +22,7 @@ const TO_THE_STATION: PieChartSlice[] = [
 
 export default function DelayCauses() {
   return (
-    <div className="flex w-full flex-wrap items-start justify-center gap-x-10 gap-y-8 rounded-panel bg-panel p-5 shadow-resting">
+    <div className="flex w-full max-w-2xl flex-col gap-8 rounded-panel bg-panel p-5 shadow-resting">
       <PieChart title="Why trains ran late" description="Hope Valley line · November 2026" slices={DELAY_CAUSES} format={(v) => `${v.toLocaleString("en-US")} min`} />
       <PieChart
         variant="donut"

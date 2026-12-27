@@ -32,3 +32,5 @@
 - BrushChart draws negative values below zero instead of flattening them onto it.
 - A LineChart value with a gap on both sides shows as a dot instead of disappearing.
 - Ridgeline's axis writes large numbers short ("1.2B") unless you pass `format` or `formatAxis`.
+- PieChart's biggest slice wears the accent, as the donut's does, and its slices stay solid in Liquid Glass.
+- Any accent hue works: in Porcelain the first chart series now stays apart from the second at every `--kiln-signal-hue`, as it does in Liquid Glass, and text on Treemap tiles and the accent on menus keep their contrast.

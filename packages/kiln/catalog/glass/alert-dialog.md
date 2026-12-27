@@ -16,10 +16,8 @@ Search words: confirm dialog, are you sure, destructive confirmation, delete con
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
-import { Button } from "@kiln/ui/glass";
+import { AlertDialog, Badge, Button } from "@kiln/ui/glass";
 import { useState } from "react";
-import { AlertDialog } from "@kiln/ui/glass";
-import { Badge } from "@kiln/ui/glass";
 import { LogOut, Monitor, Smartphone } from "lucide-react";
 
 /* Alert dialog: sign out of every other device. Confirming waits on the request, with a spinner on the button. */

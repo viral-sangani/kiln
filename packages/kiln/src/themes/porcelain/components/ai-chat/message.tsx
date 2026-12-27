@@ -75,7 +75,10 @@ export interface MessageProps extends NativeArticle {
   error?: ReactNode;
   /** Shows Retry with the error. */
   onRetry?: () => void;
-  /** When the actions show. Default "hover". */
+  /**
+   * When the actions show. Default "hover": on a mouse they appear in the space below the message, so leave 24 px
+   * (`gap-6`) between messages. On a touch screen they always show.
+   */
   actionsVisibility?: MessageActionsVisibility;
   /** More controls at the end of the actions row, e.g. a Share button. */
   toolbar?: ReactNode;
@@ -152,10 +155,11 @@ export function Message({
   const label = rest["aria-label"] ?? `${name ?? (user ? words.you : words.assistant)}${time ? `, ${time}` : ""}`;
 
   const hasActions = actionsVisibility !== "hidden" && (copyText !== undefined || (!user && onRegenerate) || (user && onEdit) || rated || toolbar);
-  // Hidden until the row is hovered or something in it has keyboard focus; always there on touch screens.
+  // Hidden until the row is hovered or something in it has keyboard focus; always there on touch screens. The hidden row
+  // hangs in the space below the message instead of adding to it, so a conversation keeps one even gap.
   const reveal =
     actionsVisibility === "hover"
-      ? "opacity-0 transition-opacity duration-150 group-hover/message:opacity-100 group-focus-within/message:opacity-100 [@media(hover:none)]:opacity-100"
+      ? "-mb-6 opacity-0 transition-opacity duration-150 group-hover/message:opacity-100 group-focus-within/message:opacity-100 [@media(hover:none)]:mb-0 [@media(hover:none)]:opacity-100"
       : "";
 
   return (

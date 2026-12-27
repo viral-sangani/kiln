@@ -66,8 +66,8 @@ import type { HeadingLevel } from "./parts.js";
 import { useMergedRefs } from "../../../core/refs.js";
 
 export type PlannerView = "day" | "week" | "month";
-/** An event's colour, from the theme's hues: the accent, green, amber, red or violet. */
-export type PlannerEventColor = "accent" | "green" | "amber" | "red" | "violet";
+/** An event's colour, from the theme's hues: the accent, green, amber, red or plum. */
+export type PlannerEventColor = "accent" | "green" | "amber" | "red" | "plum";
 export type PlannerReply = "yes" | "no" | "maybe";
 
 export interface PlannerPerson {
@@ -84,7 +84,7 @@ export interface PlannerEvent {
   start: Date;
   /** After `start`, on the same day. */
   end: Date;
-  /** A colour to group events by, e.g. "violet" for client work. Leave out for neutral grey. */
+  /** A colour to group events by, e.g. "plum" for client work. Leave out for neutral grey. */
   color?: PlannerEventColor;
   /** e.g. "Studio, room 2". */
   location?: string;
@@ -172,12 +172,22 @@ export interface PlannerCalendarProps extends Omit<ComponentProps<"section">, "a
   onJoin?: (event: PlannerEvent) => void;
 }
 
-// Each colour is a hue's bar, wash and ink: ink on wash is a contrast-checked pair in both modes.
-const HUE: Record<PlannerEventColor, string> = { accent: "signal", green: "positive", amber: "caution", red: "critical", violet: "ai" };
-const swatch = (e: PlannerEvent) =>
-  (e.color
-    ? { "--event": `var(--kiln-${HUE[e.color]})`, "--event-wash": `var(--kiln-${HUE[e.color]}-wash)`, "--event-ink": `var(--kiln-${HUE[e.color]}-ink)` }
-    : { "--event": "var(--kiln-ink-faint)", "--event-wash": "var(--kiln-inset)", "--event-ink": "var(--kiln-ink-muted)" }) as CSSProperties;
+// Each colour's bar, wash and ink. The first four are the theme's own roles, whose ink on wash is a contrast-checked pair
+// in both modes; plum is a chart hue, mixed into the panel for its wash and into the text colour for its ink.
+const role = (name: string) => ({ "--event": `var(--kiln-${name})`, "--event-wash": `var(--kiln-${name}-wash)`, "--event-ink": `var(--kiln-${name}-ink)` });
+const LOOKS: Record<PlannerEventColor | "plain", Record<string, string>> = {
+  accent: role("signal"),
+  green: role("positive"),
+  amber: role("caution"),
+  red: role("critical"),
+  plum: {
+    "--event": "var(--kiln-viz-5)",
+    "--event-wash": "color-mix(in oklab, var(--kiln-viz-5) 16%, var(--kiln-panel))",
+    "--event-ink": "color-mix(in oklab, var(--kiln-viz-5) 40%, var(--kiln-ink))",
+  },
+  plain: { "--event": "var(--kiln-ink-faint)", "--event-wash": "var(--kiln-inset)", "--event-ink": "var(--kiln-ink-muted)" },
+};
+const swatch = (e: PlannerEvent) => LOOKS[e.color ?? "plain"] as CSSProperties;
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
 const GUTTER = 64;
 const fmt = (d: Date, options: Intl.DateTimeFormatOptions) => d.toLocaleDateString("en-US", options);

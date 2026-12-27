@@ -273,8 +273,10 @@ function PopoverSelect({
       shift({ padding: 8 }),
       fitSize({
         padding: 8,
-        apply({ rects, availableHeight, elements }) {
+        apply({ rects, availableWidth, availableHeight, elements }) {
           elements.floating.style.minWidth = `${Math.max(rects.reference.width, 200)}px`;
+          // Long descriptions wrap on a phone instead of running past its edge.
+          elements.floating.style.maxWidth = `${Math.max(rects.reference.width, 200, availableWidth)}px`;
           elements.floating.style.maxHeight = `${Math.max(120, Math.min(availableHeight, listMaxHeight))}px`;
         },
       }),

@@ -16,8 +16,7 @@ Search words: tournament bracket, knockout bracket, playoff bracket, elimination
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
-import { Bracket, type BracketMatch, type BracketRound } from "@kiln/ui/glass";
-import { SegmentedControl } from "@kiln/ui/glass";
+import { Bracket, SegmentedControl, type BracketMatch, type BracketRound } from "@kiln/ui/glass";
 import { useState } from "react";
 
 /* Bracket: a 16-team club cup, every result in. */

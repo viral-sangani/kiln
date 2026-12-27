@@ -13,9 +13,12 @@ export async function trigger(hand: Hand) {
   return hand.all(TRIGGER)[0] ?? (await hand.find("button"));
 }
 
-/** Presses the trigger and waits for the layer to show. */
-export async function open(hand: Hand, how: "press" | "hover" | "context" = "press") {
-  const el = await trigger(hand);
+/**
+ * Presses the trigger and waits for the layer to show. `x` is where across it, from 0 at its start to 1 at its end: a
+ * field full of chips opens from its arrow, not from the middle, where a chip's own button may be.
+ */
+export async function open(hand: Hand, how: "press" | "hover" | "context" = "press", x = 0.5) {
+  const el = { target: await trigger(hand), x };
   if (how === "hover") await hand.hover(el, 900);
   else if (how === "context") await hand.context(el);
   else await hand.press(el);
@@ -37,8 +40,8 @@ export async function openModal(hand: Hand) {
 }
 
 /** Opens a menu or list, runs down it, and leaves it open. */
-export async function openList(hand: Hand, how: "press" | "context" = "press") {
-  await open(hand, how);
+export async function openList(hand: Hand, how: "press" | "context" = "press", x?: number) {
+  await open(hand, how, x);
   await browse(hand);
   await hand.wait(300);
 }

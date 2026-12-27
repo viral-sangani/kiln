@@ -25,7 +25,11 @@ const WARNING_STAGES = [
 ];
 
 export default function FloodWarningReach() {
-  return <FunnelChart title="Who heard the flood warning" description="River Ouse, York · February 2026" stages={WARNING_STAGES} unit="homes" labels={{ overall: "Acted on it" }} />;
+  return (
+    <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
+      <FunnelChart title="Who heard the flood warning" description="River Ouse, York · February 2026" stages={WARNING_STAGES} unit="homes" labels={{ overall: "Acted on it" }} />
+    </div>
+  );
 }
 ```
 

@@ -56,8 +56,8 @@ export interface ConfettiOptions {
   zIndex?: number;
 }
 
-/** The kit's calm set: select blue, a lighter blue, violet, mint, amber and two greys. */
-export const CONFETTI_COLORS = ["var(--kiln-signal)", "var(--kiln-viz-1)", "var(--kiln-ai)", "var(--kiln-positive)", "var(--kiln-caution)", "var(--kiln-ink-faint)", "var(--kiln-rail-strong)"];
+/** The kit's calm set: the accent, a lighter blue, plum, green, amber and two greys. */
+export const CONFETTI_COLORS = ["var(--kiln-signal)", "var(--kiln-viz-1)", "var(--kiln-viz-5)", "var(--kiln-positive)", "var(--kiln-caution)", "var(--kiln-ink-faint)", "var(--kiln-rail-strong)"];
 
 type Piece = {
   shape: ConfettiShape | "spark";

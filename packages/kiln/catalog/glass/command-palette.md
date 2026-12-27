@@ -16,9 +16,8 @@ Search words: cmdk, command menu, spotlight, quick open, kbar, cmd k, omnibar.
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
-import { Button } from "@kiln/ui/glass";
+import { Button, CommandPalette, type CommandPaletteItem } from "@kiln/ui/glass";
 import { useState } from "react";
-import { CommandPalette, type CommandPaletteItem } from "@kiln/ui/glass";
 import {
   Archive,
   Copy,

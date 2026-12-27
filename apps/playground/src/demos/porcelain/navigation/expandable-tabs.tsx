@@ -1,5 +1,4 @@
-import { Avatar } from "@kiln/ui/porcelain";
-import { ExpandableTabs, type ExpandableTabsItem } from "@kiln/ui/porcelain";
+import { Avatar, ExpandableTabs, type ExpandableTabsItem } from "@kiln/ui/porcelain";
 import { Bell, Home, Search, User } from "lucide-react";
 
 /* Expandable tabs: a bottom bar whose tab opens a panel above it, morphing out of the bar. */

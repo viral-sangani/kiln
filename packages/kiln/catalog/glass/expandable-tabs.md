@@ -14,8 +14,7 @@ Search words: tab bar, bottom navigation, morphing tabs panel, expanding tabs, m
 
 ```tsx
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { Avatar } from "@kiln/ui/glass";
-import { ExpandableTabs, type ExpandableTabsItem } from "@kiln/ui/glass";
+import { Avatar, ExpandableTabs, type ExpandableTabsItem } from "@kiln/ui/glass";
 import { Bell, Home, Search, User } from "lucide-react";
 
 /* Expandable tabs: a bottom bar whose tab opens a panel above it, morphing out of the bar. */

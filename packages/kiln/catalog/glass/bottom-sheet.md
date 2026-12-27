@@ -16,10 +16,8 @@ Search words: action sheet, mobile drawer, bottom drawer, vaul, swipe up panel, 
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
-import { Button } from "@kiln/ui/glass";
+import { BottomSheet, Button, Checkbox, FilterChips } from "@kiln/ui/glass";
 import { useState } from "react";
-import { BottomSheet } from "@kiln/ui/glass";
-import { Checkbox, FilterChips } from "@kiln/ui/glass";
 import { SlidersHorizontal } from "lucide-react";
 
 /* Bottom sheet: filters for a list of stays. It opens at half height; drag it, or press the handle, to see all of

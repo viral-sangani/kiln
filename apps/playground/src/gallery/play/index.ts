@@ -11,9 +11,9 @@ import type { Hand } from "./engine";
  */
 
 /**
- * Previews that open a layer (a dialog, a sheet, a menu, a list) need room for it: its preview box is at least this
- * tall, in px, on a page of tiles; a component's own page gives it half as much again. Their layers stay inside the
- * box (LayerContainer in Live.tsx).
+ * Previews that open a layer (a dialog, a sheet, a menu) need room for it: its preview box is at least this tall, in
+ * px, on a page of tiles; a component's own page gives it half as much again. Their layers stay inside the box
+ * (LayerContainer in Live.tsx).
  */
 const ROOM: Record<string, number> = {
   "overlays/dialog": 340,
@@ -22,25 +22,38 @@ const ROOM: Record<string, number> = {
   "overlays/bottom-sheet": 360,
   "overlays/command-palette": 360,
   "overlays/lightbox": 340,
-  "overlays/dropdown-menu": 300,
   "overlays/context-menu": 300,
   "overlays/bloom-menu": 280,
-  "overlays/popover": 280,
-  "overlays/hover-card": 240,
+  "overlays/hover-card": 320,
   "overlays/tooltip": 160,
-  "choice/select": 300,
-  "choice/combobox": 380,
-  "choice/multi-select": 320,
-  "choice/color-picker": 340,
-  "date-time/date-picker": 400,
-  "date-time/date-range-picker": 400,
-  "date-time/time-picker": 320,
   "feedback/toast": 260,
 };
 
+/**
+ * Layers that hang below what opens them: how much room the demo and its open layer take together, the same wherever it
+ * shows. These demos stand at the top of the box, not in the middle, so all of the room is where the layer goes.
+ */
+const HANGS: Record<string, number> = {
+  "overlays/dropdown-menu": 340,
+  "overlays/popover": 340,
+  "choice/select": 430,
+  "choice/combobox": 445,
+  "choice/multi-select": 490,
+  "choice/color-picker": 475,
+  "date-time/date-picker": 435,
+  "date-time/date-range-picker": 490,
+  "date-time/time-picker": 420,
+  "navigation/user-menu": 435,
+};
+
+/** Whether a demo's layer hangs below what opens it. */
+export const hangs = (category: string, slug: string) => `${category}/${slug}` in HANGS;
+
 /** How tall a demo's preview box must be for the layer it opens, or 0 for a demo that opens none. */
 export const roomFor = (category: string, slug: string, place: "page" | "tile") => {
-  const room = ROOM[`${category}/${slug}`] ?? 0;
+  const id = `${category}/${slug}`;
+  if (HANGS[id]) return HANGS[id];
+  const room = ROOM[id] ?? 0;
   return place === "page" ? Math.round(room * 1.5) : room;
 };
 

@@ -481,7 +481,7 @@ export function PromptInput({
                 </motion.span>
               </AnimatePresence>
             </button>
-            {/* While the reply is on its way, a thin violet arc circles the Stop button. */}
+            {/* While the reply is on its way, a thin arc circles the Stop button. */}
             <AnimatePresence>
               {busy && !reduce && (
                 <motion.svg

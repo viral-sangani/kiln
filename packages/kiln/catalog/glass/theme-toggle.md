@@ -16,9 +16,8 @@ Search words: dark mode, light mode, theme switcher, appearance, color scheme, s
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
-import { ThemeToggle, type ThemeMode, type ThemeToggleTransition } from "@kiln/ui/glass";
+import { SegmentedControl, ThemeToggle, type SegmentedControlOption, type ThemeMode, type ThemeToggleTransition } from "@kiln/ui/glass";
 import { useId, useState } from "react";
-import { SegmentedControl, type SegmentedControlOption } from "@kiln/ui/glass";
 
 /* Theme toggle: the icon version in a header, the labelled version in a settings row, and the one-button version in
    a toolbar, sharing one value. Each repaints with the picked effect where the browser has view transitions. The

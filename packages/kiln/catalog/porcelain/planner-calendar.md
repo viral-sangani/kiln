@@ -58,7 +58,7 @@ const PLANNER_EVENTS: PlannerEvent[] = [
     title: "Q1 roadmap review",
     start: plannerAt(0, 11),
     end: plannerAt(0, 12, 30),
-    color: "violet",
+    color: "plum",
     location: "Studio, room 2",
     description: "Agree the three bets for Q1 and who leads each. Bring one slide per bet.",
     people: [PLANNER_PEOPLE.lena, PLANNER_PEOPLE.mira, PLANNER_PEOPLE.jonah, PLANNER_PEOPLE.priya],
@@ -81,7 +81,7 @@ const PLANNER_EVENTS: PlannerEvent[] = [
     title: "Interview: product designer",
     start: plannerAt(2, 10, 30),
     end: plannerAt(2, 11, 30),
-    color: "violet",
+    color: "plum",
     location: "Video call",
     meetingUrl: "https://meet.example.com/interview",
     people: [PLANNER_PEOPLE.jonah, PLANNER_PEOPLE.mira],
@@ -209,8 +209,8 @@ export interface PlannerCalendarProps extends Omit<ComponentProps<"section">, "a
 ```ts
 export type PlannerView = "day" | "week" | "month";
 
-/** An event's colour, from the theme's hues: the accent, green, amber, red or violet. */
-export type PlannerEventColor = "accent" | "green" | "amber" | "red" | "violet";
+/** An event's colour, from the theme's hues: the accent, green, amber, red or plum. */
+export type PlannerEventColor = "accent" | "green" | "amber" | "red" | "plum";
 
 export type PlannerReply = "yes" | "no" | "maybe";
 
@@ -228,7 +228,7 @@ export interface PlannerEvent {
   start: Date;
   /** After `start`, on the same day. */
   end: Date;
-  /** A colour to group events by, e.g. "violet" for client work. Leave out for neutral grey. */
+  /** A colour to group events by, e.g. "plum" for client work. Leave out for neutral grey. */
   color?: PlannerEventColor;
   /** e.g. "Studio, room 2". */
   location?: string;

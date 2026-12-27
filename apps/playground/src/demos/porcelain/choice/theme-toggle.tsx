@@ -1,8 +1,7 @@
 "use client";
 
-import { ThemeToggle, type ThemeMode, type ThemeToggleTransition } from "@kiln/ui/porcelain";
+import { SegmentedControl, ThemeToggle, type SegmentedControlOption, type ThemeMode, type ThemeToggleTransition } from "@kiln/ui/porcelain";
 import { useId, useState } from "react";
-import { SegmentedControl, type SegmentedControlOption } from "@kiln/ui/porcelain";
 
 /* Theme toggle: the icon version in a header, the labelled version in a settings row, and the one-button version in
    a toolbar, sharing one value. Each repaints with the picked effect where the browser has view transitions. The

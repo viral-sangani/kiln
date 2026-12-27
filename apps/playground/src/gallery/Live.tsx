@@ -2,7 +2,7 @@ import { LayerContainer } from "@kiln/ui";
 import { Component, memo, Suspense, type CSSProperties, type ReactNode } from "react";
 import { Example, isExampleLoaded, type Demo, type ThemeDemos } from "../demos";
 import { NearContent, useNearGate } from "./near";
-import { roomFor } from "./play";
+import { hangs, roomFor } from "./play";
 import { SelfPlay } from "./play/SelfPlay";
 import { StageSkin } from "./StageSkin";
 
@@ -41,7 +41,7 @@ export const Live = memo(function Live({ theme, demo, place = "page", fallback =
     minWidth: 0,
     contain: "layout",
     overflow: "visible",
-    ...(demo.category === "blocks" ? {} : { display: "flex", alignItems: "center", justifyContent: "center" }),
+    ...(demo.category === "blocks" ? {} : { display: "flex", alignItems: hangs(demo.category, demo.slug) ? "flex-start" : "center", justifyContent: "center" }),
     // A preview that opens a dialog, a sheet or a list gets room for it, and clips it to its rounded box.
     ...(room ? { minHeight: room, overflow: "clip", borderRadius: "var(--kiln-radius-nested)" } : {}),
   };

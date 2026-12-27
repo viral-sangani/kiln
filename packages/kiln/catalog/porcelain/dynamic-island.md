@@ -16,8 +16,7 @@ Search words: live activity, morphing pill, status pill, notch, now playing, act
 "use client";
 
 import { useState } from "react";
-import { Avatar, Button } from "@kiln/ui/porcelain";
-import { DynamicIsland, DynamicIslandView } from "@kiln/ui/porcelain";
+import { Avatar, Button, DynamicIsland, DynamicIslandView } from "@kiln/ui/porcelain";
 import { Download, Mic, Phone, Timer } from "lucide-react";
 
 /* Dynamic island: a pill at the top of a screen that grows into whichever live activity is running. */

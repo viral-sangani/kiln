@@ -200,28 +200,28 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### Charts
 
-- compare-bars (CompareBars): Daily bars for one period at a time, with the period before drawn as dashed outlines to compare against.
-- ring-stats (RingStats): Progress towards two or three goals as nested rings, with a check once a goal is met.
-- streamgraph (Streamgraph): Stacked areas flowing around a centre line, showing how the mix of several parts changes over time.
-- brush-chart (BrushChart): A detail line chart over an overview of the whole series, with a window you drag or resize to zoom.
-- ridgeline (Ridgeline): Overlapping distribution curves, one per category, to compare the shape of many groups at a glance.
-- waffle-chart (WaffleChart): A 10 × 10 grid of cells where each part of a whole fills its share, one cell per percent.
-- slope-chart (SlopeChart): Before and after values for several items joined by lines, showing who rose, who fell and how ranks changed.
-- funnel-chart (FunnelChart): Stages that narrow from the first to the last, with each stage's count and the share that carries on to the next.
 - line-chart (LineChart): One or more series over time, with a crosshair and tooltip, gaps for missing values and reference lines.
 - bar-chart (BarChart): Bars for one or more series, side by side or stacked, vertical or horizontal, for comparing amounts across categories.
+- pie-chart (PieChart): Shares of a whole as a pie, or a donut with the total in the middle, with a legend that lifts and pins a slice.
 - sparkline (SparklineChart): A tiny inline trend as a line, an area or bars, with a dot on the latest point and a text alternative.
 - gauge (Gauge): A reading on a half or three-quarter arc, with status bands, a target tick and a label.
-- treemap (Treemap): Nested values as tiles sized by their share, with detail on hover and focus and zooming into a branch.
-- sankey-chart (SankeyChart): Weighted flows from sources through stages to outcomes, such as rain through soil and river to the sea, with each node's in and out.
-- bump-chart (BumpChart): How items rank against each other over time, one line per item, with rank changes and a pinnable highlight.
-- composition-chart (CompositionChart): Each part's share of a whole over time, as 100% stacked bars or areas, with a crosshair and a share legend.
+- ring-stats (RingStats): Progress towards two or three goals as nested rings, with a check once a goal is met.
+- compare-bars (CompareBars): Daily bars for one period at a time, with the period before drawn as dashed outlines to compare against.
 - status-bar (StatusBar, STATUS_BAR_STATUSES): One bar per day coloured by status, like an uptime history on a status page, with a legend and incident notes.
-- pixel-chart (PixelChart): Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
 - contribution-chart (ContributionChart): A year of daily counts as a calendar grid, or 3D towers, with active days, the busiest day and streaks.
-- link-graph (LinkGraph): A network of nodes around a few hubs, such as stations on a rail map, with zoom, a 3D view, search, filters and a selection card.
-- pie-chart (PieChart): Shares of a whole as a pie, or a donut with the total in the middle, with a legend that lifts and pins a slice.
 - hour-heatmap (HourHeatmap): Counts per hour of each day as a grid, by day, week, month or year, with a forecast for hours still to come and a table view.
+- treemap (Treemap): Nested values as tiles sized by their share, with detail on hover and focus and zooming into a branch.
+- funnel-chart (FunnelChart): Stages that narrow from the first to the last, with each stage's count and the share that carries on to the next.
+- waffle-chart (WaffleChart): A 10 × 10 grid of cells where each part of a whole fills its share, one cell per percent.
+- sankey-chart (SankeyChart): Weighted flows from sources through stages to outcomes, such as rain through soil and river to the sea, with each node's in and out.
+- slope-chart (SlopeChart): Before and after values for several items joined by lines, showing who rose, who fell and how ranks changed.
+- bump-chart (BumpChart): How items rank against each other over time, one line per item, with rank changes and a pinnable highlight.
+- streamgraph (Streamgraph): Stacked areas flowing around a centre line, showing how the mix of several parts changes over time.
+- ridgeline (Ridgeline): Overlapping distribution curves, one per category, to compare the shape of many groups at a glance.
+- composition-chart (CompositionChart): Each part's share of a whole over time, as 100% stacked bars or areas, with a crosshair and a share legend.
+- brush-chart (BrushChart): A detail line chart over an overview of the whole series, with a window you drag or resize to zoom.
+- pixel-chart (PixelChart): Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
+- link-graph (LinkGraph): A network of nodes around a few hubs, such as stations on a rail map, with zoom, a 3D view, search, filters and a selection card.
 
 ### AI chat
 

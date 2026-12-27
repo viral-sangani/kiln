@@ -69,7 +69,7 @@ motion, and falls back to a token gradient without WebGL. Content goes in as chi
 export interface ShaderBackgroundProps extends Omit<ComponentProps<"div">, "ref"> {
   /** What it draws: soft drifting blobs of colour ("mesh"), ribbons that sway across ("waves"), or a grid of dots swelling in a travelling wave ("dots"). */
   variant?: ShaderBackgroundVariant;
-  /** Which tokens colour it: the accent family ("signal"), the AI accent ("ai"), or the first chart hues ("viz"). It follows Light and Dark and the accent dial. */
+  /** Which tokens colour it: the accent family ("signal") or the first chart hues ("viz"). It follows Light and Dark and the accent dial. */
   palette?: ShaderBackgroundPalette;
   /** How strongly the colour shows over the panel, 0 to 1, e.g. 0.35. The default, 0.22, keeps secondary text at 4.5:1 over the strongest colour in both modes; go higher only behind large or bold type. */
   intensity?: number;
@@ -86,7 +86,7 @@ export interface ShaderBackgroundProps extends Omit<ComponentProps<"div">, "ref"
 ```ts
 export type ShaderBackgroundVariant = "mesh" | "waves" | "dots";
 
-export type ShaderBackgroundPalette = "signal" | "ai" | "viz";
+export type ShaderBackgroundPalette = "signal" | "viz";
 ```
 
 Live demo: https://kiln.sidemaxx.ing/effects/shader-background. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/shader-background.tsx`.

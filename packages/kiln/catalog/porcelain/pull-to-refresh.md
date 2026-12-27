@@ -16,8 +16,7 @@ Search words: pull down refresh, reload feed, refresh control, overscroll, mobil
 "use client";
 
 import { useState } from "react";
-import { Avatar } from "@kiln/ui/porcelain";
-import { PullToRefresh } from "@kiln/ui/porcelain";
+import { Avatar, PullToRefresh } from "@kiln/ui/porcelain";
 
 /* Pull to refresh: the bakery's order feed on a phone. Pull down from the top, or use the Refresh button. */
 const FEED = [

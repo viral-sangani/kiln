@@ -15,9 +15,8 @@ Search words: records, CRM table, admin table, saved views, bulk actions, export
 ```tsx
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
+import { Badge, Button } from "@kiln/ui/porcelain";
 import { useState } from "react";
-import { Badge } from "@kiln/ui/porcelain";
 import {
   RecordsTable,
   type RecordsTableBulkAction,

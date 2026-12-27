@@ -15,11 +15,9 @@ Search words: token usage, context window, token counter, usage ring, context li
 ```tsx
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
-import { useState } from "react";
+import { Button, ContextMeter, type ContextMeterSegment, type ContextMeterVariant } from "@kiln/ui/porcelain";
+import { useEffect, useState } from "react";
 import { MessageSquarePlus } from "lucide-react";
-import { useEffect } from "react";
-import { ContextMeter, type ContextMeterSegment, type ContextMeterVariant } from "@kiln/ui/porcelain";
 
 /* Context meter: how full a chat's context window is. Add replies to fill it; near the limit it warns and offers to
    compact the conversation into a summary. Hover or focus the meter for the breakdown. */

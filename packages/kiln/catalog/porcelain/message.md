@@ -100,7 +100,10 @@ export interface MessageProps extends NativeArticle {
   error?: ReactNode;
   /** Shows Retry with the error. */
   onRetry?: () => void;
-  /** When the actions show. Default "hover". */
+  /**
+   * When the actions show. Default "hover": on a mouse they appear in the space below the message, so leave 24 px
+   * (`gap-6`) between messages. On a touch screen they always show.
+   */
   actionsVisibility?: MessageActionsVisibility;
   /** More controls at the end of the actions row, e.g. a Share button. */
   toolbar?: ReactNode;

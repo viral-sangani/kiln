@@ -45,7 +45,7 @@
   --color-scrim: var(--kiln-scrim); /* dims the page behind a dialog or drawer */
   --color-shade: var(--kiln-shade); /* the colour shadows and dark edges are cast in, mixed with transparent */
   --color-glint: var(--kiln-glint); /* highlights and sheens: a lit top edge, a shimmer, mixed with transparent */
-  --color-ai: var(--kiln-ai); /* AI accent: generated content, model activity */
+  --color-ai: var(--kiln-ai); /* generated content and model activity: plain ink, unless a project gives it a hue */
   --color-ai-wash: var(--kiln-ai-wash); /* AI background tint */
   --color-ai-ink: var(--kiln-ai-ink); /* AI text, readable on ai-wash */
   --color-viz-1: var(--kiln-viz-1); /* chart series 1 (the accent) */

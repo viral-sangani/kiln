@@ -15,11 +15,9 @@ Search words: animated number, counter, odometer, number ticker, count up, delta
 ```tsx
 "use client";
 
-import { Button, RollingNumber } from "@kiln/ui/porcelain";
-import { ArrowDownLeft, ArrowUpRight, Eye } from "lucide-react";
+import { Button, IconButton, RollingNumber } from "@kiln/ui/porcelain";
+import { ArrowDownLeft, ArrowUpRight, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
-import { IconButton } from "@kiln/ui/porcelain";
-import { EyeOff } from "lucide-react";
 
 /** The card most of these demos sit on, the way they would in an app. */
 const panel = "w-full rounded-panel bg-panel p-4 shadow-resting";

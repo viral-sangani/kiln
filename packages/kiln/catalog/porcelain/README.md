@@ -7,7 +7,7 @@ Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat an
 ## Look
 
 - **Surfaces**: Opaque white panels and sunken wells on a warm off-white page; Dark mode uses warm charcoals.
-- **Colour**: Warm neutrals plus one adjustable accent (signal) hue; green, amber and red for status; violet for AI; four muted hues after the accent for chart series.
+- **Colour**: Warm neutrals plus one adjustable accent (signal) hue; green, amber and red for status; plain ink for AI; four muted hues after the accent for chart series.
 - **Shape**: Rounded but not soft: 8 to 14 px on controls, 18 to 22 px on panels, all scaled by one roundness dial.
 - **Depth**: Soft layered shadows and 1 px hairlines instead of heavy borders.
 - **Type**: Tailwind's default system sans stack; 13 to 14 px interface text, tight headings.
@@ -34,7 +34,7 @@ Modes: light, dark. Dark mode: put the `dark` class on `<html>` (or any ancestor
 
 Set on `:root` (or any element, to change only its subtree):
 
-- `--kiln-signal-hue` (default 232): Accent hue in OKLCH degrees, for example 232 blue, 190 teal, 150 green, 70 amber, 25 red, 295 violet.
+- `--kiln-signal-hue` (default 232): Accent hue in OKLCH degrees, a plain number from 0 to 360 with no unit, for example 232 blue, 190 teal, 150 green, 70 amber, 25 red, 295 violet. Every hue keeps AA in Light and Dark, and the first chart series stays apart from the others.
 - `--kiln-roundness` (default 1): Multiplies every radius: 0 square, 0.5 crisp, 1 default, 1.4 soft, 1.8 round.
 
 ## Styling your own markup
@@ -42,7 +42,7 @@ Set on `:root` (or any element, to change only its subtree):
 - Page: bg-page text-ink. A group of cards may sit on bg-backdrop. Cards: bg-panel rounded-panel shadow-resting with p-5 (or the Card component). A card inside a card takes rounded-nested, on bg-inset when it should read as sunken. Menus and popovers: bg-float rounded-menu shadow-floating.
 - Text: text-ink for primary, text-ink-muted for secondary, text-ink-faint for hints and placeholders. Sizes: text-body (14 px) for interface text, text-label (13) for labels and table cells, text-caption (12) for meta, text-title or text-heading with font-semibold for headings. Use tabular-nums for numbers that change or line up.
 - Depth comes from shadows and hairlines, not heavy borders: dividers are border-line (or divide-line), outlined controls use shadow-control, floating layers shadow-floating.
-- Colour stays neutral. signal is the only accent: selection, focus, the current item and the first data series, never decoration. Status colours (positive, caution, critical) mean status only, as bg-*-wash with text-*-ink. The ai tokens mark AI-generated content and model activity. Charts colour series with viz-1 to viz-5 in that order (the accent, then terracotta, teal, ochre and plum), for data only.
+- Colour stays neutral. signal is the only accent: selection, focus, the current item and the first data series, never decoration. Status colours (positive, caution, critical) mean status only, as bg-*-wash with text-*-ink. The ai tokens mark AI-generated content and model activity, in plain ink: no violet, no glow. Charts colour series with viz-1 to viz-5 in that order (the accent, then terracotta, teal, ochre and plum), for data only.
 - Shape: match the radius to the control height: rounded-control-xs (28 px), rounded-control-sm (32), rounded-control (36 to 40), rounded-control-lg (48). rounded-chip for chips and tags, rounded-panel for cards. Spacing stays on Tailwind's 4 px scale.
 - Focus is always visible: focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page (ring-offset-panel inside a card).
 - Motion: motion/react with springs.glide from @kiln/ui for most moves and springs.snap for small pops. Check useReduceMotion() and fall back to a fade or no animation.
@@ -90,7 +90,7 @@ Use with any colour utility: `bg-*`, `text-*`, `border-*`, `divide-*`, `ring-*`,
 | `scrim` | dims the page behind a dialog or drawer |
 | `shade` | the colour shadows and dark edges are cast in, mixed with transparent |
 | `glint` | highlights and sheens: a lit top edge, a shimmer, mixed with transparent |
-| `ai` | AI accent: generated content, model activity |
+| `ai` | generated content and model activity: plain ink, unless a project gives it a hue |
 | `ai-wash` | AI background tint |
 | `ai-ink` | AI text, readable on ai-wash |
 | `viz-1` | chart series 1 (the accent) |
@@ -343,28 +343,28 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 
 Charts for dashboards and reports: lines, bars, sparklines, donuts, gauges, funnels, heatmaps, treemaps, streamgraphs and more.
 
-- [Compare bars](compare-bars.md) (CompareBars): Daily bars for one period at a time, with the period before drawn as dashed outlines to compare against.
-- [Ring stats](ring-stats.md) (RingStats): Progress towards two or three goals as nested rings, with a check once a goal is met.
-- [Streamgraph](streamgraph.md) (Streamgraph): Stacked areas flowing around a centre line, showing how the mix of several parts changes over time.
-- [Brush chart](brush-chart.md) (BrushChart): A detail line chart over an overview of the whole series, with a window you drag or resize to zoom.
-- [Ridgeline](ridgeline.md) (Ridgeline): Overlapping distribution curves, one per category, to compare the shape of many groups at a glance.
-- [Waffle chart](waffle-chart.md) (WaffleChart): A 10 × 10 grid of cells where each part of a whole fills its share, one cell per percent.
-- [Slope chart](slope-chart.md) (SlopeChart): Before and after values for several items joined by lines, showing who rose, who fell and how ranks changed.
-- [Funnel chart](funnel-chart.md) (FunnelChart): Stages that narrow from the first to the last, with each stage's count and the share that carries on to the next.
 - [Line chart](line-chart.md) (LineChart): One or more series over time, with a crosshair and tooltip, gaps for missing values and reference lines.
 - [Bar chart](bar-chart.md) (BarChart): Bars for one or more series, side by side or stacked, vertical or horizontal, for comparing amounts across categories.
+- [Pie chart](pie-chart.md) (PieChart): Shares of a whole as a pie, or a donut with the total in the middle, with a legend that lifts and pins a slice.
 - [Sparkline chart](sparkline.md) (SparklineChart): A tiny inline trend as a line, an area or bars, with a dot on the latest point and a text alternative.
 - [Gauge](gauge.md) (Gauge): A reading on a half or three-quarter arc, with status bands, a target tick and a label.
-- [Treemap](treemap.md) (Treemap): Nested values as tiles sized by their share, with detail on hover and focus and zooming into a branch.
-- [Sankey chart](sankey-chart.md) (SankeyChart): Weighted flows from sources through stages to outcomes, such as rain through soil and river to the sea, with each node's in and out.
-- [Bump chart](bump-chart.md) (BumpChart): How items rank against each other over time, one line per item, with rank changes and a pinnable highlight.
-- [Composition chart](composition-chart.md) (CompositionChart): Each part's share of a whole over time, as 100% stacked bars or areas, with a crosshair and a share legend.
+- [Ring stats](ring-stats.md) (RingStats): Progress towards two or three goals as nested rings, with a check once a goal is met.
+- [Compare bars](compare-bars.md) (CompareBars): Daily bars for one period at a time, with the period before drawn as dashed outlines to compare against.
 - [Status bar](status-bar.md) (StatusBar, STATUS_BAR_STATUSES): One bar per day coloured by status, like an uptime history on a status page, with a legend and incident notes.
-- [Pixel chart](pixel-chart.md) (PixelChart): Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
 - [Contribution chart](contribution-chart.md) (ContributionChart): A year of daily counts as a calendar grid, or 3D towers, with active days, the busiest day and streaks.
-- [Link graph](link-graph.md) (LinkGraph): A network of nodes around a few hubs, such as stations on a rail map, with zoom, a 3D view, search, filters and a selection card.
-- [Pie chart](pie-chart.md) (PieChart): Shares of a whole as a pie, or a donut with the total in the middle, with a legend that lifts and pins a slice.
 - [Hour heatmap](hour-heatmap.md) (HourHeatmap): Counts per hour of each day as a grid, by day, week, month or year, with a forecast for hours still to come and a table view.
+- [Treemap](treemap.md) (Treemap): Nested values as tiles sized by their share, with detail on hover and focus and zooming into a branch.
+- [Funnel chart](funnel-chart.md) (FunnelChart): Stages that narrow from the first to the last, with each stage's count and the share that carries on to the next.
+- [Waffle chart](waffle-chart.md) (WaffleChart): A 10 × 10 grid of cells where each part of a whole fills its share, one cell per percent.
+- [Sankey chart](sankey-chart.md) (SankeyChart): Weighted flows from sources through stages to outcomes, such as rain through soil and river to the sea, with each node's in and out.
+- [Slope chart](slope-chart.md) (SlopeChart): Before and after values for several items joined by lines, showing who rose, who fell and how ranks changed.
+- [Bump chart](bump-chart.md) (BumpChart): How items rank against each other over time, one line per item, with rank changes and a pinnable highlight.
+- [Streamgraph](streamgraph.md) (Streamgraph): Stacked areas flowing around a centre line, showing how the mix of several parts changes over time.
+- [Ridgeline](ridgeline.md) (Ridgeline): Overlapping distribution curves, one per category, to compare the shape of many groups at a glance.
+- [Composition chart](composition-chart.md) (CompositionChart): Each part's share of a whole over time, as 100% stacked bars or areas, with a crosshair and a share legend.
+- [Brush chart](brush-chart.md) (BrushChart): A detail line chart over an overview of the whole series, with a window you drag or resize to zoom.
+- [Pixel chart](pixel-chart.md) (PixelChart): Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
+- [Link graph](link-graph.md) (LinkGraph): A network of nodes around a few hubs, such as stations on a rail map, with zoom, a 3D view, search, filters and a selection card.
 
 ### AI chat
 

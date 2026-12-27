@@ -16,16 +16,8 @@ Search words: @mention, tag people, autocomplete textarea, comment composer, has
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
-import { IconButton } from "@kiln/ui/glass";
+import { IconButton, MentionInput, mentionInputSerialize, type MentionInputActions, type MentionInputChannel, type MentionInputPerson, type MentionInputValue } from "@kiln/ui/glass";
 import { useRef, useState } from "react";
-import {
-  MentionInput,
-  mentionInputSerialize,
-  type MentionInputActions,
-  type MentionInputChannel,
-  type MentionInputPerson,
-  type MentionInputValue,
-} from "@kiln/ui/glass";
 import { AtSign } from "lucide-react";
 
 const PEOPLE: MentionInputPerson[] = [

@@ -254,7 +254,7 @@ export function Treemap({
     return squarify(node.children, { x: PAD, y: HEADER, w: r.w - PAD * 2, h: r.h - HEADER - PAD });
   };
   const siblingsMax = Math.max(1, ...level.map((n) => n.value));
-  const fill = (node: Node, peak: number) => `color-mix(in oklab, ${PALETTE[node.hue % PALETTE.length]} ${Math.round(14 + 26 * clamp(node.value / peak, 0, 1))}%, var(--kiln-inset))`;
+  const fill = (node: Node, peak: number) => `color-mix(in oklab, ${PALETTE[node.hue % PALETTE.length]} ${Math.round(12 + 20 * clamp(node.value / peak, 0, 1))}%, var(--kiln-inset))`;
   const share = (node: Node) => {
     const parent = node.path.length > 1 ? byKey.get(node.path.slice(0, -1).join("/")) : null;
     const of = parent ? parent.value : rootValue;

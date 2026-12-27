@@ -16,14 +16,8 @@ Search words: e-signature, draw signature, sign here, canvas drawing, autograph,
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
-import { Button } from "@kiln/ui/glass";
+import { Button, SignaturePad, signaturePadIsEmpty, signaturePadToSvg, type SignaturePadValue } from "@kiln/ui/glass";
 import { useState } from "react";
-import {
-  SignaturePad,
-  signaturePadIsEmpty,
-  signaturePadToSvg,
-  type SignaturePadValue,
-} from "@kiln/ui/glass";
 
 export default function SignaturePadDemo() {
   const [signature, setSignature] = useState<SignaturePadValue>({ kind: "drawn", strokes: [] });

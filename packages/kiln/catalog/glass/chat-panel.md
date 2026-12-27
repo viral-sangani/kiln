@@ -16,11 +16,10 @@ Search words: AI chat, chatbot, assistant panel, copilot sidebar, chat UI, conve
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MessageFeedback, PromptInputModel, PromptInputStatus } from "@kiln/ui/glass";
 import { ChatPanel, type ChatPanelMessage, type ChatPanelSuggestion } from "@kiln/ui/glass/blocks";
 import { CalendarClock, ChartLine, Mail } from "lucide-react";
-import { useEffect, useRef } from "react";
 
 // A scripted assistant stands in for a model: it thinks for a moment, then streams a canned reply. In an app, the
 // messages and status come from your chat hook (useChat or similar) and ChatPanel only draws them.

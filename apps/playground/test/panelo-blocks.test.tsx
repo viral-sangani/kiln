@@ -408,7 +408,7 @@ const EVENTS: PlannerEvent[] = [
     title: "Design review",
     start: at(10, 11),
     end: at(10, 12),
-    color: "violet",
+    color: "plum",
     location: "Studio, room 2",
     meetingUrl: "https://meet.example.com/review",
     people: [

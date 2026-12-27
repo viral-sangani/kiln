@@ -88,7 +88,7 @@ export interface WaveRevealProps extends NativeDiv {
   sourceRef?: RefObject<HTMLElement | null>;
   /** Seconds the wave takes to cross, e.g. 1.2. A short gather before it and the fading edge glow after add about 1.3 s. */
   duration?: number;
-  /** Which tokens colour the wave: the chart hues ("viz"), the accent family ("signal") or the AI accent ("ai"). */
+  /** Which tokens colour the wave: the chart hues ("viz") or the accent family ("signal"). */
   palette?: WaveRevealPalette;
   /** Called when a wave has finished, with the `revealed` value it carried in, e.g. to move focus or log the step. */
   onRevealComplete?: (revealed: boolean) => void;
@@ -101,7 +101,7 @@ export interface WaveRevealProps extends NativeDiv {
 ```ts
 export type WaveRevealType = "vertical" | "horizontal" | "center";
 
-export type WaveRevealPalette = "viz" | "signal" | "ai";
+export type WaveRevealPalette = "viz" | "signal";
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/effects/wave-reveal. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/wave-reveal.tsx`.

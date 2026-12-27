@@ -37,3 +37,4 @@
 - Calendar's month arrows and range highlight point the right way in a right-to-left layout.
 - SegmentedControl's, Rating's and ToggleGroup's arrow keys follow a right-to-left layout, and ToggleGroup's joined fills sit the right way round in one.
 - ToggleGroup keeps its keyboard when the caller passes a `ref`.
+- Select's list never runs past the edge of a phone: long descriptions wrap.

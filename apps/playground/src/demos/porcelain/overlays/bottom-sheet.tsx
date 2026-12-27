@@ -1,9 +1,7 @@
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
+import { BottomSheet, Button, Checkbox, FilterChips } from "@kiln/ui/porcelain";
 import { useState } from "react";
-import { BottomSheet } from "@kiln/ui/porcelain";
-import { Checkbox, FilterChips } from "@kiln/ui/porcelain";
 import { SlidersHorizontal } from "lucide-react";
 
 /* Bottom sheet: filters for a list of stays. It opens at half height; drag it, or press the handle, to see all of

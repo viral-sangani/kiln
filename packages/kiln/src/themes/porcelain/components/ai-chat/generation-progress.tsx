@@ -99,7 +99,7 @@ const btn = `relative isolate inline-flex h-9 shrink-0 items-center justify-cent
 const secondary = `${btn} px-3.5 bg-panel text-ink shadow-button dark:bg-float after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 before:bg-ink hover:before:opacity-[0.04] active:before:opacity-[0.08]`;
 const primary = `${btn} px-3.5 bg-[image:var(--kiln-button-primary-fill)] text-on-contrast shadow-button-primary before:bg-on-contrast hover:before:opacity-[0.08] active:before:opacity-[0.14]`;
 const iconBtn = `${btn} w-9 bg-panel text-ink shadow-button dark:bg-float after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 before:bg-ink hover:before:opacity-[0.04] active:before:opacity-[0.08]`;
-const violetText = "text-ai-ink";
+const aiText = "text-ai-ink";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
@@ -111,7 +111,7 @@ export interface AiSparkleProps extends Omit<ComponentProps<"svg">, "children"> 
   className?: string;
 }
 
-/** The AI mark: an outlined 4-point star, a small filled star and a dot, in violet. It is decorative (aria-hidden), so
+/** The AI mark: an outlined 4-point star, a small filled star and a dot. It is decorative (aria-hidden), so
  *  say in text what it marks. */
 export function AiSparkle({ size = 20, className = "", tone = "text-ai", ...rest }: AiSparkleProps) {
   return (
@@ -210,7 +210,7 @@ function LiveTail({ output, reduce, muted }: { output: string; reduce: boolean; 
   );
 }
 
-/** Stages on a rail: done dots fill, the running one breathes in violet, and a violet line fills up to it. */
+/** Stages on a rail: done dots fill, the running one breathes, and a line fills up to it. */
 function StageRail({ stages, stage, status, reduce, label }: { stages: string[]; stage: number; status: GenerationStatus; reduce: boolean; label: string }) {
   const last = stages.length - 1;
   const at = status === "queued" ? -1 : Math.min(stage, last);
@@ -270,7 +270,7 @@ function StageRail({ stages, stage, status, reduce, label }: { stages: string[];
               {/* Narrow cards keep only the dots; the running stage is named in the status line. */}
               <span
                 className={`hidden max-w-full truncate text-caption leading-4 transition-colors duration-300 @[380px]:block ${
-                  running ? `font-medium ${violetText}` : done ? "text-ink" : "text-ink-faint"
+                  running ? `font-medium ${aiText}` : done ? "text-ink" : "text-ink-faint"
                 }`}
               >
                 {s}
@@ -384,7 +384,7 @@ export function GenerationProgress({
     >
       <style>{"@keyframes gpshimmer{from{transform:translateX(-100%)}to{transform:translateX(250%)}}@keyframes gpqueue{from{transform:translateX(-110%)}to{transform:translateX(320%)}}@keyframes gpwiggle{0%,100%{transform:none}33%{transform:rotate(8deg) scale(1.05)}50%{transform:rotate(1deg) scale(1.08)}66%{transform:rotate(-6deg) scale(1.05)}}"}</style>
       <motion.div layout={!reduce ? "position" : false} className={`flex items-center gap-3 px-4 pt-4 @[400px]:px-5 @[400px]:pt-5 ${status === "done" && !(open && output) ? "pb-4 @[400px]:pb-5" : "pb-2"}`}>
-        {/* The mark: violet sparkle while working, a drawn check when done, the alert when it failed. */}
+        {/* The mark: a sparkle while working, a drawn check when done, the alert when it failed. */}
         <span
           className={`relative grid size-10 shrink-0 place-items-center rounded-control-sm transition-colors duration-300 ${
             status === "done" ? "bg-positive-wash text-positive-ink" : status === "failed" ? "bg-critical-wash text-critical" : "bg-ai-wash"
@@ -405,7 +405,7 @@ export function GenerationProgress({
                 <CircleAlert size={20} strokeWidth={1.5} />
               ) : (
                 <span className="grid" style={running && !reduce ? { animation: "gpwiggle 2.4s ease-in-out infinite" } : undefined}>
-                  <AiSparkle size={20} tone={violetText} />
+                  <AiSparkle size={20} tone={aiText} />
                 </span>
               )}
             </motion.span>
@@ -495,7 +495,7 @@ export function GenerationProgress({
                   className="relative h-2 flex-1 overflow-hidden rounded-full bg-rail"
                 >
                   {status === "queued" ? (
-                    // Waiting: a faint violet glint drifts along the empty track.
+                    // Waiting: a faint glint drifts along the empty track.
                     <span className={`absolute inset-y-0 left-0 w-1/3 rounded-full bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-ai-ink)_35%,transparent),transparent)] dark:bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-ai-ink)_40%,transparent),transparent)] ${reduce ? "hidden" : "motion-safe:animate-[gpqueue_1.6s_ease-in-out_infinite]"}`} />
                   ) : (
                     <motion.span

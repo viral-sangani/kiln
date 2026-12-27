@@ -15,16 +15,8 @@ Search words: @mention, tag people, autocomplete textarea, comment composer, has
 ```tsx
 "use client";
 
-import { IconButton } from "@kiln/ui/porcelain";
+import { IconButton, MentionInput, mentionInputSerialize, type MentionInputActions, type MentionInputChannel, type MentionInputPerson, type MentionInputValue } from "@kiln/ui/porcelain";
 import { useRef, useState } from "react";
-import {
-  MentionInput,
-  mentionInputSerialize,
-  type MentionInputActions,
-  type MentionInputChannel,
-  type MentionInputPerson,
-  type MentionInputValue,
-} from "@kiln/ui/porcelain";
 import { AtSign } from "lucide-react";
 
 const PEOPLE: MentionInputPerson[] = [

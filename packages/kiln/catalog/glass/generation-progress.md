@@ -109,7 +109,7 @@ export default function GenerationProgressDemo() {
 
 ### AiSparkle
 
-The AI mark: an outlined 4-point star, a small filled star and a dot, in violet. It is decorative (aria-hidden), so
+The AI mark: an outlined 4-point star, a small filled star and a dot. It is decorative (aria-hidden), so
  say in text what it marks.
 
 `AiSparkle(props: AiSparkleProps)`. Defaults: `size = 20`, `className = ""`, `tone = "text-ai"`.
