@@ -231,10 +231,10 @@ describe("copying the prompt", () => {
     });
   });
 
-  it.each(THEMES.map((t) => [t.meta.name, t] as const))("hands over a %s prompt that installs from the repository, never from the registry", (_, t) => {
+  it.each(THEMES.map((t) => [t.meta.name, t] as const))("hands over a %s prompt that installs from the repository's releases, never from the registry", (_, t) => {
     const prompt = kilnPrompt(t);
     expect(prompt).toContain("https://github.com/viral-sangani/kiln");
-    expect(prompt).toContain(`packages/kiln/bin/kiln.mjs install ${t.id}`);
+    expect(prompt).toContain(`releases/latest/download/kiln-ui.tgz install ${t.id}`);
     expect(prompt).toContain("never run a bare `npx kiln`");
     // Every other mention of npx names the project's own copy.
     expect(prompt.replaceAll("never run a bare `npx kiln`", "")).not.toMatch(/npx kiln/);

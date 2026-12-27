@@ -36,7 +36,7 @@ describe.each(THEMES.map((t) => [t.meta.name, t] as const))("the %s prompt", (_,
   it("searches before it sets anything up", () => {
     const build = prompt.indexOf("## 4. Only when I ask you to build");
     expect(build).toBeGreaterThan(prompt.indexOf("## 1. Search by need"));
-    for (const command of ["git clone", `kiln.mjs install ${theme.id}`]) expect(prompt.indexOf(command)).toBeGreaterThan(build);
+    expect(prompt.indexOf(`kiln-ui.tgz install ${theme.id}`)).toBeGreaterThan(build);
     expect(prompt.slice(0, build)).toContain("do not install anything or edit any file");
   });
 
@@ -56,6 +56,14 @@ describe.each(THEMES.map((t) => [t.meta.name, t] as const))("the %s prompt", (_,
       expect(output, command).toContain(`@kiln/ui/${theme.id}`);
     }
   });
+});
+
+it("installs and searches from the newest release, never from a registry, and never says whose kit it is", () => {
+  for (const theme of THEMES) {
+    const prompt = kilnPrompt(theme);
+    expect(prompt).toContain(`npx -y https://github.com/viral-sangani/kiln/releases/latest/download/kiln-ui.tgz install ${theme.id}`);
+    expect(prompt).not.toMatch(/\bmy (React )?component kit\b|not published|git clone/i);
+  }
 });
 
 it("asks for the root wrapper in Liquid Glass's prompt alone, with its import", () => {
