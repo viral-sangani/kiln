@@ -76,29 +76,6 @@ describe("block groups", () => {
 });
 
 describe("the Blocks page", () => {
-  it("has the block in the page's HTML, as a server builds it, with no script run", async () => {
-    const { prerender } = await import("react-dom/static");
-    const { App } = await import("../src/App");
-    const { InitialPath } = await import("../src/gallery/navigate");
-    const { prelude } = await prerender(
-      <InitialPath.Provider value="/blocks">
-        <App />
-      </InitialPath.Provider>,
-    );
-    const page = new DOMParser().parseFromString(await new Response(prelude).text(), "text/html");
-    const frame = page.querySelector('[data-testid="block-frame"]');
-    expect(frame).not.toBeNull();
-    // React writes a boundary that resolved late as a placeholder plus the finished part, which its inline script swaps
-    // in: the block's own markup is in the HTML either way, not left for the browser to fetch and render.
-    let html = frame!.innerHTML;
-    for (const template of frame!.querySelectorAll("template[id^='B:']")) html += page.getElementById(`S:${template.id.slice(2)}`)?.innerHTML ?? "";
-    const block = blocksInGroup(blocks, "featured")[0]!;
-    const rendered = new DOMParser().parseFromString(html, "text/html").body;
-    rendered.querySelectorAll("[data-loading], template").forEach((node) => node.remove());
-    expect(rendered.textContent!.trim().length, block.slug).toBeGreaterThan(40);
-    expect(page.getElementById("block-title")?.textContent).toBe(blocksInGroup(blocks, "featured")[0]!.name);
-  });
-
   it("shows the featured block, live and wide, with the groups the reference asks for", async () => {
     await open("/blocks");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Blocks");

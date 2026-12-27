@@ -4,10 +4,14 @@ import { act, render, waitFor } from "@testing-library/react";
 import { expect } from "vitest";
 import { App } from "../src/App";
 import { loadExample } from "../src/demos";
+import { loadDoc } from "../src/gallery/docs";
 import { navigate } from "../src/gallery/navigate";
 import { addressOf } from "../src/gallery/route";
 
-/** Loads the examples a page shows before it opens: the page with every demo would otherwise fill in one by one. */
+/**
+ * Loads the examples a page shows before it opens: the page with every demo would otherwise fill in one by one. A
+ * component's page reads its catalog page too, with Suspense; loaded first, it is there on the first render.
+ */
 async function preload(href: string) {
   const { theme, route } = addressOf(new URL(href, location.href).pathname);
   const demos =
@@ -17,6 +21,7 @@ async function preload(href: string) {
         ? theme.demos.filter((d) => d.category === route.category && (route.page === "category" || d.slug === route.slug))
         : [];
   await Promise.all(demos.map((demo) => loadExample(theme.id, demo)));
+  if (route.page === "component") await loadDoc(theme.id, route.slug);
 }
 
 const arrived = () =>

@@ -227,6 +227,13 @@ export function loadDoc(theme: string, slug: string): Promise<ComponentDoc | nul
       const to = (text: string) => text.replaceAll("@kiln/ui/porcelain", `@kiln/ui/${theme}`);
       return { ...base, importLine: to(base.importLine), example: to(base.example) };
     });
+    // Marked as React marks a promise it has read, so `use` returns a page that has arrived at once, without suspending.
+    const marked = pending as Promise<ComponentDoc | null> & { status?: string; value?: ComponentDoc | null };
+    marked.status = "pending";
+    void pending.then((doc) => {
+      marked.status = "fulfilled";
+      marked.value = doc;
+    });
     themed.set(key, pending);
   }
   return pending;

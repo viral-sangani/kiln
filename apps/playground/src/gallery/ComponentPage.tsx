@@ -149,7 +149,7 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
             }`}
           >
             {original ? (
-              <PreviewBoundary name={`${original.label}'s original`}>
+              <PreviewBoundary name={`${original.label}’s original`}>
                 <original.Preview dark={mode === "dark"} />
               </PreviewBoundary>
             ) : (
@@ -183,7 +183,7 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
                 <>
                   <span className="ps-2 text-label font-medium text-ink-muted">Compare with</span>
                   {originals.map((o) => (
-                    <Button key={o.id} size="sm" variant="ghost" aria-label={`Compare with ${o.label}'s original`} onClick={() => setComparing(o.id)}>
+                    <Button key={o.id} size="sm" variant="ghost" aria-label={`Compare with ${o.label}’s original`} onClick={() => setComparing(o.id)}>
                       {o.label}
                     </Button>
                   ))}
