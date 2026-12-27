@@ -19,6 +19,16 @@ export type InputSize = "sm" | "md" | "lg" | "xl";
 export type InputVariant = "outline" | "filled";
 export type InputValidation = "none" | "error" | "success";
 
+/** The words Input says, in English by default. */
+export const inputLabels = {
+  /** The clear button's name. */
+  clear: "Clear",
+  /** Read with the field when `validation` is "success". */
+  valid: "Valid",
+};
+
+export type InputLabels = typeof inputLabels;
+
 export interface InputProps extends Omit<ComponentProps<"input">, "size" | "prefix"> {
   label?: ReactNode;
   /** Helper text under the field. An error message takes its place. */
@@ -29,6 +39,7 @@ export interface InputProps extends Omit<ComponentProps<"input">, "size" | "pref
   validation?: InputValidation;
   /** Outline: surface with a 1 px border. Filled: a grey well that turns white on focus. */
   variant?: InputVariant;
+  /** 32, 36 or 40 px tall. */
   size?: InputSize;
   /** Icon at the start, sized for you (16 px up to md, 20 px from lg). */
   leadingIcon?: ReactNode;
@@ -43,6 +54,8 @@ export interface InputProps extends Omit<ComponentProps<"input">, "size" | "pref
   onClear?: () => void;
   /** Called with the text on every change, and with "" on clear. */
   onValueChange?: (value: string) => void;
+  /** The words it says; see `inputLabels`. */
+  labels?: Partial<InputLabels>;
   /** Class for the wrapper that holds the label, the field and the message. */
   className?: string;
 }
@@ -80,8 +93,10 @@ export function Input({
   disabled,
   readOnly,
   "aria-describedby": describedBy,
+  labels,
   ...rest
 }: InputProps) {
+  const words = { ...inputLabels, ...labels };
   const autoId = useId();
   const inputId = id ?? autoId;
   const msgId = `${inputId}-message`;
@@ -170,7 +185,7 @@ export function Input({
             <motion.button
               key="clear"
               type="button"
-              aria-label="Clear"
+              aria-label={words.clear}
               onClick={clear}
               initial={pop}
               animate={{ opacity: 1, scale: 1 }}
@@ -218,7 +233,7 @@ export function Input({
       {/* The success icon is decorative, so the state is also given in words. */}
       {state === "success" && (
         <span id={okId} className="sr-only">
-          Valid
+          {words.valid}
         </span>
       )}
       {/* Announces an error when it appears (the visible message may already be mounted as a hint). */}

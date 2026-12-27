@@ -18,7 +18,7 @@
 - SearchInput shows a result count (`results`), and has `variant` (`outline`, `filled`, `ghost`).
 - NumberInput, OtpInput and ChipInput take native props and a `ref`.
 - `name`, `form` and `required` on FileDropzone (it posts the files themselves), RichTextEditor (it posts the HTML), SignaturePad (it posts the signature as SVG) and ShortcutRecorder; `name` and `form` on InlineEdit; `form` on CopyField, PhoneInput and MorphingSearch. Each goes back to its default on a form reset, also when it sits outside its form and is tied to it by `form`.
-- `labels` on PhoneInput, FileDropzone, MorphingSearch, CopyField and InlineEdit; `lg` on CopyField and PhoneInput.
+- `labels` on Input, Textarea, PasswordInput, PhoneInput, FileDropzone, MorphingSearch, CopyField and InlineEdit; `lg` on CopyField and PhoneInput; `size` (`sm`, `md`, `lg`) on PasswordInput and `sm` on Textarea.
 - MorphingSearch, SignaturePad, ShortcutRecorder, CopyField and InlineEdit take native props and a `ref`.
 
 ## Fixed
@@ -29,3 +29,4 @@
 - NumberInput reads typed numbers in the locale's own marks (2,75 in German), and typing 60 in a percent field gives 60%, not 6,000%.
 - NumberInput, OtpInput, CurrencyInput, ChipInput, PhoneInput, MorphingSearch and CopyField post nothing while disabled, and go back to their default on a form reset, including after a React form action.
 - ChipInput adds what was typed on Enter, not the first suggestion, unless one was picked with the arrow keys; its remove buttons catch the pointer over 24 px.
+- Text fields lay out right to left: padding, margins and the phone country menu follow the writing direction, and the password meter fills from the start.

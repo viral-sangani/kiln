@@ -455,7 +455,7 @@ export function ShortcutRecorder({
               setNudge(null);
             }
           }}
-          className="flex h-full min-w-0 flex-1 cursor-pointer items-center rounded-control pl-2 pr-1.5 text-left outline-none disabled:cursor-not-allowed"
+          className="flex h-full min-w-0 flex-1 cursor-pointer items-center rounded-control ps-2 pe-1.5 text-start outline-none disabled:cursor-not-allowed"
         >
           <span className="sr-only">{recording ? "Recording" : shown ? spoken(shown) : placeholder}</span>
           <span aria-hidden className="flex min-w-0 items-center gap-1">
@@ -489,7 +489,7 @@ export function ShortcutRecorder({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, transition: quick }}
                   transition={reduce ? quick : { duration: durations.fast }}
-                  className={`truncate pl-1 text-body leading-5 ${recording ? "text-ink-muted" : "text-ink-faint"}`}
+                  className={`truncate ps-1 text-body leading-5 ${recording ? "text-ink-muted" : "text-ink-faint"}`}
                 >
                   {recording ? "Press keys" : placeholder}
                 </motion.span>
@@ -498,7 +498,7 @@ export function ShortcutRecorder({
           </span>
         </button>
 
-        <span className="flex shrink-0 items-center gap-0.5 pr-1">
+        <span className="flex shrink-0 items-center gap-0.5 pe-1">
           <AnimatePresence initial={false}>
             {canReset && (
               <motion.span key="reset" initial={pop} animate={{ opacity: 1, scale: 1 }} exit={{ ...pop, transition: quick }} transition={reduce ? { duration: 0 } : springs.snap} className="inline-flex">

@@ -115,9 +115,9 @@ const snappy = springs.snap;
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
 
 const SIZES: Record<PhoneInputSize, { box: string; text: string; trigger: string }> = {
-  sm: { box: "h-8 rounded-control-sm pl-1 pr-2.5", text: "text-label leading-5", trigger: "h-6 rounded-chip px-1.5" },
-  md: { box: "h-9 rounded-control pl-1 pr-3", text: "text-body leading-5", trigger: "h-7 rounded-control-xs px-2" },
-  lg: { box: "h-10 rounded-control pl-1 pr-3", text: "text-body-lg leading-[22px]", trigger: "h-8 rounded-control-xs px-2" },
+  sm: { box: "h-8 rounded-control-sm ps-1 pe-2.5", text: "text-label leading-5", trigger: "h-6 rounded-chip px-1.5" },
+  md: { box: "h-9 rounded-control ps-1 pe-3", text: "text-body leading-5", trigger: "h-7 rounded-control-xs px-2" },
+  lg: { box: "h-10 rounded-control ps-1 pe-3", text: "text-body-lg leading-[22px]", trigger: "h-8 rounded-control-xs px-2" },
 };
 
 /** "US" → 🇺🇸 (two regional indicator letters). */
@@ -457,7 +457,7 @@ export function PhoneInput({
               </AnimatePresence>
             </span>
             <span className="font-medium tabular-nums text-ink">+{country.dial}</span>
-            <motion.span aria-hidden initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring} className="-ml-0.5 flex text-ink-faint">
+            <motion.span aria-hidden initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring} className="-ms-0.5 flex text-ink-faint">
               <ChevronDown size={16} strokeWidth={1.5} />
             </motion.span>
           </button>
@@ -493,7 +493,7 @@ export function PhoneInput({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
                 transition={snappy}
-                className="-mr-0.5 flex shrink-0 text-positive-ink"
+                className="-me-0.5 flex shrink-0 text-positive-ink"
               >
                 <CircleCheck size={size === "sm" ? 16 : 20} strokeWidth={1.5} aria-hidden />
               </motion.span>
@@ -508,7 +508,7 @@ export function PhoneInput({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4, transition: { duration: 0.12 } }}
               transition={spring}
-              className="absolute left-0 top-[calc(100%+6px)] z-30 flex w-full min-w-[260px] origin-top-left flex-col gap-1.5 rounded-menu bg-panel p-1.5 shadow-resting dark:shadow-hairline"
+              className="absolute start-0 top-[calc(100%+6px)] z-30 flex w-full min-w-[260px] origin-top-left rtl:origin-top-right flex-col gap-1.5 rounded-menu bg-panel p-1.5 shadow-resting dark:shadow-hairline"
             >
               <label className="flex h-9 shrink-0 items-center gap-2 rounded-control-sm bg-inset px-2.5">
                 <Search aria-hidden size={16} strokeWidth={1.5} className="shrink-0 text-ink-faint" />

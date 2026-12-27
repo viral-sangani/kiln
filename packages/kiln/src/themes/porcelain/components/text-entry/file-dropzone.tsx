@@ -282,7 +282,7 @@ function FileRow({ file, text, onPreview, reduce, delay, canRetry, onRemove, onR
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={reduce ? { duration: 0 } : { y: { ...springs.glide, delay }, scale: { ...springs.glide, delay }, opacity: { duration: durations.base, ease: out, delay } }}
         data-file-row=""
-        className={`relative mx-1 mb-1 mt-2 grid min-h-14 grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3 rounded-control bg-panel py-2 pl-2 pr-1.5 transition-shadow duration-200 @max-[300px]/files:grid-cols-[minmax(0,1fr)_auto] @max-[300px]/files:pl-3.5 ${
+        className={`relative mx-1 mb-1 mt-2 grid min-h-14 grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3 rounded-control bg-panel py-2 ps-2 pe-1.5 transition-shadow duration-200 @max-[300px]/files:grid-cols-[minmax(0,1fr)_auto] @max-[300px]/files:pl-3.5 ${
           failed ? "shadow-[0_0_0_1px_color-mix(in_srgb,var(--kiln-critical)_45%,var(--kiln-line))]" : "shadow-control"
         }`}
       >
@@ -357,7 +357,7 @@ function FileRow({ file, text, onPreview, reduce, delay, canRetry, onRemove, onR
                 exit={reduce ? { opacity: 0, transition: fade } : { width: 0, opacity: 0, transition: { width: springs.glide, opacity: fade } }}
                 transition={reduce ? fade : { width: springs.glide, opacity: { duration: durations.base } }}
               >
-                <span className="flex py-1 pl-1 pr-1.5">
+                <span className="flex py-1 ps-1 pe-1.5">
                   <button
                     type="button"
                     onClick={onRetry}
