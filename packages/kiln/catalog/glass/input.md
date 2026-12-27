@@ -108,4 +108,4 @@ export type InputVariant = "outline" | "filled";
 export type InputValidation = "none" | "error" | "success";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/input.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/text-entry/input` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/text-entry/input. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/input.tsx`.

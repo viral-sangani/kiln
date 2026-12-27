@@ -125,4 +125,4 @@ export interface ApprovalRequestProps {
 export type ApprovalStatus = "pending" | "approved" | "always" | "denied";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-agents/approval-request.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/ai-agents/approval-request` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/ai-agents/approval-request. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-agents/approval-request.tsx`.

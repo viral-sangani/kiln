@@ -282,4 +282,4 @@ export interface DesignerProfileHireOptions {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/designer-profile.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/designer-profile` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/designer-profile. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/designer-profile.tsx`.

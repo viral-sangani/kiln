@@ -82,4 +82,4 @@ export type HoldToConfirmTone = "accent" | "danger" | "neutral";
 export type HoldToConfirmDirection = "horizontal" | "vertical";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/hold-to-confirm.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/hold-to-confirm` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/hold-to-confirm. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/hold-to-confirm.tsx`.

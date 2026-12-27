@@ -112,4 +112,4 @@ export interface SlotTextProps extends Omit<ComponentProps<"span">, "children"> 
 export type SlotTextEffect = "reel" | "cascade";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/slot-text.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/slot-text` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/slot-text. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/slot-text.tsx`.

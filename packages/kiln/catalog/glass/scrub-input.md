@@ -131,4 +131,4 @@ export interface ScrubInputChangeDetails {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/scrub-input.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/text-entry/scrub-input` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/text-entry/scrub-input. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/scrub-input.tsx`.

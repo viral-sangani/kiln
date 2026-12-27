@@ -72,4 +72,4 @@ export interface Metric {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/metric-strip.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/marketing/metric-strip` in the playground.
+Live demo: https://kiln.sidemaxx.ing/marketing/metric-strip. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/metric-strip.tsx`.

@@ -79,4 +79,4 @@ const MESSAGE_STATUS_LABELS: Record<MessageStatusValue, string> = { sending: "Se
 export type MessageStatusValue = "sending" | "sent" | "delivered" | "read";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/message-status.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/ai-chat/message-status` in the playground.
+Live demo: https://kiln.sidemaxx.ing/ai-chat/message-status. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/message-status.tsx`.

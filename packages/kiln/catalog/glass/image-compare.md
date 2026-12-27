@@ -94,4 +94,4 @@ export interface ImageCompareProps extends NativeDiv {
 export type ImageCompareOrientation = "horizontal" | "vertical";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/image-compare.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/image-compare` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/image-compare. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/image-compare.tsx`.

@@ -371,4 +371,4 @@ export interface CompanyRecordList {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/company-record.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/company-record` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/company-record. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/company-record.tsx`.

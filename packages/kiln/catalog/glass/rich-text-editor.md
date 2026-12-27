@@ -137,4 +137,4 @@ export interface RichTextEditorActions {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/rich-text-editor.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/text-entry/rich-text-editor` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/text-entry/rich-text-editor. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/rich-text-editor.tsx`.

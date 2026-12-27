@@ -394,4 +394,4 @@ export type SidebarVariant = "sidebar" | "floating" | "inset";
 export type SidebarCollapsible = "icon" | "offcanvas" | "none";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/sidebar.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/navigation/sidebar` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/navigation/sidebar. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/sidebar.tsx`.

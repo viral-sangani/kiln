@@ -55,4 +55,4 @@ export interface MagneticProps extends Omit<ComponentProps<"span">, "children" |
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/magnetic.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/effects/magnetic` in the playground.
+Live demo: https://kiln.sidemaxx.ing/effects/magnetic. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/magnetic.tsx`.

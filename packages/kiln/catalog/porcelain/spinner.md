@@ -83,4 +83,4 @@ export type SpinnerTone = "current" | "neutral" | "accent" | "ai";
 export type SpinnerGlyphs = "braille" | "dots" | "line" | "blocks" | "bounce";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/spinner.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/feedback/spinner` in the playground.
+Live demo: https://kiln.sidemaxx.ing/feedback/spinner. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/spinner.tsx`.

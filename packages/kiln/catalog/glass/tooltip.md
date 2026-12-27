@@ -122,4 +122,4 @@ export interface TooltipProps {
 export type TooltipPlacement = "top" | "bottom" | "left" | "right";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/tooltip.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/overlays/tooltip` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/overlays/tooltip. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/tooltip.tsx`.

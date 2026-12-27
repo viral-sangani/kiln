@@ -132,4 +132,4 @@ export interface SankeyChartLink {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/sankey-chart.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/charts/sankey-chart` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/charts/sankey-chart. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/sankey-chart.tsx`.

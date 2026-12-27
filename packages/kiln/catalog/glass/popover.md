@@ -156,4 +156,4 @@ export interface PopoverApi {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/popover.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/overlays/popover` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/overlays/popover. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/popover.tsx`.

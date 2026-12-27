@@ -154,4 +154,4 @@ export interface SelectGroup {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/select.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/select` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/select. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/select.tsx`.

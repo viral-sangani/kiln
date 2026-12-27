@@ -104,4 +104,4 @@ export interface MorphPopoverApi {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/morph-popover.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/overlays/morph-popover` in the playground.
+Live demo: https://kiln.sidemaxx.ing/overlays/morph-popover. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/morph-popover.tsx`.

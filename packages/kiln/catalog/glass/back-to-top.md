@@ -84,4 +84,4 @@ export interface BackToTopProps extends NativeButton {
 export type BackToTopSize = "sm" | "md" | "lg";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/back-to-top.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/back-to-top` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/back-to-top. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/back-to-top.tsx`.

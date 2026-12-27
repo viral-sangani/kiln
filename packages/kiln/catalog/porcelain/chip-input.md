@@ -112,4 +112,4 @@ export interface ChipInputSuggestion {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/chip-input.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/text-entry/chip-input` in the playground.
+Live demo: https://kiln.sidemaxx.ing/text-entry/chip-input. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/chip-input.tsx`.

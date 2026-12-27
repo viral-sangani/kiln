@@ -214,4 +214,4 @@ export interface SiteHeaderDestination {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/site-header.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/site-header` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/site-header. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/site-header.tsx`.

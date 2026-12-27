@@ -145,4 +145,4 @@ export interface EmptyScenesScene {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/empty-scenes.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/empty-scenes` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/empty-scenes. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/empty-scenes.tsx`.

@@ -165,4 +165,4 @@ export interface CookieConsentLabels {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/cookie-consent.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/feedback/cookie-consent` in the playground.
+Live demo: https://kiln.sidemaxx.ing/feedback/cookie-consent. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/cookie-consent.tsx`.

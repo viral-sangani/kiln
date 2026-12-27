@@ -146,4 +146,4 @@ export type TextareaVariant = "outline" | "filled";
 export type TextareaValidation = "none" | "error" | "success";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/textarea.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/text-entry/textarea` in the playground.
+Live demo: https://kiln.sidemaxx.ing/text-entry/textarea. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/textarea.tsx`.

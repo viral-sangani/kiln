@@ -88,4 +88,4 @@ export type ClapButtonSize = "sm" | "md" | "lg";
 export type ClapButtonVariant = "outline" | "ghost";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/clap-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/clap-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/clap-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/clap-button.tsx`.

@@ -181,4 +181,4 @@ export interface SwipeActionsValue {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/swipe-actions.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/swipe-actions` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/swipe-actions. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/swipe-actions.tsx`.

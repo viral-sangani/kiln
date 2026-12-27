@@ -185,8 +185,6 @@ Buttons and other things you press to make something happen.
 - [Hold to confirm](hold-to-confirm.md) (HoldToConfirm): A button that commits only after it is held, with a fill that tracks the hold and rewinds if let go early.
 - [Metallic button](metallic-button.md) (MetallicButton): A button with a polished chrome rim that drifts and catches a sweep of light on hover, for a premium call to action.
 - [Slide to confirm](slide-to-confirm.md) (SlideToConfirm): A track with a handle to drag to the end, for an action that should take a deliberate gesture, like paying.
-- [Action bar](action-bar.md) (ActionBar): A floating toolbar of icon actions whose labels slide out when it is hovered or focused.
-- [Overflow actions](overflow-actions.md) (OverflowActions): A row of main actions whose extra actions slide out of a More button instead of a dropdown.
 - [Like button](like-button.md) (LikeButton): A heart toggle with an optional count that blooms its fill and throws sparks when liked.
 - [Bookmark button](bookmark-button.md) (BookmarkButton): A save toggle whose ribbon fills and stamps a check, with or without its Save and Saved words.
 - [Upvote button](upvote-button.md) (UpvoteButton): A vote toggle with a count, stacked for launch lists or as a pill, that floats a +1 when pressed.
@@ -202,13 +200,13 @@ Buttons and other things you press to make something happen.
 - [Mute toggle](mute-toggle.md) (MuteToggle): A round speaker toggle whose sound waves fold away under a slash when muted.
 - [Resend button](resend-button.md) (ResendButton): A resend-code button with its own countdown that charges up, then sends and starts over.
 - [Back to top](back-to-top.md) (BackToTop): A round scroll-to-top button with a progress ring that shows once the reader is partway down.
+- [Action bar](action-bar.md) (ActionBar): A floating toolbar of icon actions whose labels slide out when it is hovered or focused.
+- [Overflow actions](overflow-actions.md) (OverflowActions): A row of main actions whose extra actions slide out of a More button instead of a dropdown.
 
 ### Text entry
 
 Fields people type or drop into: text, numbers, money, codes, tags, phone numbers, search, mentions, rich text, shortcuts, signatures, files.
 
-- [Morphing search](morphing-search.md) (MorphingSearch): A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.
-- [Attachment upload](attachment-upload.md) (AttachmentUpload, attachmentUploadLabels): A dropzone over a list of mixed attachments, with files, image previews, links and voice clips that play, and upload progress, retry and remove on each row.
 - [Chip input](chip-input.md) (ChipInput): Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
 - [Copy field](copy-field.md) (CopyField, maskSecret): A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
 - [Currency input](currency-input.md) (CurrencyInput, CURRENCIES): An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
@@ -228,6 +226,8 @@ Fields people type or drop into: text, numbers, money, codes, tags, phone number
 - [Shortcut recorder](shortcut-recorder.md) (ShortcutRecorder, shortcutRecorderNormalize, shortcutRecorderFromEvent, shortcutRecorderMatches, shortcutRecorderKeys, shortcutRecorderFormat, shortcutRecorderPlatform, shortcutRecorderReserved): Records a key combination for a settings page, shows it as key caps and warns about clashes and reserved keys.
 - [Signature pad](signature-pad.md) (SignaturePad, signaturePadIsEmpty, signaturePadToPath, signaturePadToSvg, signaturePadToDataUrl, signaturePadSize): Sign with a mouse, pen or finger in smooth ink, or type your name instead, with undo, clear and PNG or SVG export.
 - [Rich text editor](rich-text-editor.md) (RichTextEditor, richTextEditorNormalizeUrl, richTextEditorFromMarkdown, richTextEditorToMarkdown, richTextEditorSanitize): A small WYSIWYG editor with a formatting toolbar, Markdown shortcuts and clean HTML or Markdown output.
+- [Morphing search](morphing-search.md) (MorphingSearch): A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.
+- [Attachment upload](attachment-upload.md) (AttachmentUpload, attachmentUploadLabels): A dropzone over a list of mixed attachments, with files, image previews, links and voice clips that play, and upload progress, retry and remove on each row.
 
 ### Choice
 
@@ -248,14 +248,14 @@ Picking from options: checkboxes, radios, selects and multi-selects, switches, s
 - [Select](select.md) (Select): A button that opens a list of options and shows the one picked, with groups, descriptions, a placeholder and form support.
 - [Multi-select](multi-select.md) (MultiSelect): A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.
 - [Color picker](color-picker.md) (ColorPicker, colorPickerToHex, colorPickerFormat, colorPickerParse): Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
-- [Morph select](morph-select.md) (MorphSelect): A select whose closed field grows into its own list in place, with search once the list gets long.
-- [Billing toggle](billing-toggle.md) (BillingToggle, BillingTogglePrice): A Monthly and Yearly switch for pricing, with a savings note and a price that counts to its new amount.
+- [Poll](poll.md) (Poll): A question with options to vote on that turns into result bars with percentages once you vote.
+- [Task check](task-check.md) (TaskCheck): A round to-do checkbox whose label is struck through with a drawn line when the task is done.
 - [Ruler slider](ruler-slider.md) (RulerSlider): Picks a precise number on a tape measure that slides under a fixed needle, with momentum, a rolling readout and a unit.
 - [Wheel picker](wheel-picker.md) (WheelPicker): Picks one option on a turning 3D drum, like a phone's date wheels, by flick, scroll, tap, keys or typing.
 - [Arc picker](arc-picker.md) (ArcPicker): Picks one option from a short list laid along a curve that you drag or scroll like a dial, with brackets around the choice.
 - [Color swatches](color-swatches.md) (ColorSwatches): Picks one colour from a small palette of swatches, such as a product's finishes, with a ring that hops to the choice.
-- [Poll](poll.md) (Poll): A question with options to vote on that turns into result bars with percentages once you vote.
-- [Task check](task-check.md) (TaskCheck): A round to-do checkbox whose label is struck through with a drawn line when the task is done.
+- [Morph select](morph-select.md) (MorphSelect): A select whose closed field grows into its own list in place, with search once the list gets long.
+- [Billing toggle](billing-toggle.md) (BillingToggle, BillingTogglePrice): A Monthly and Yearly switch for pricing, with a savings note and a price that counts to its new amount.
 
 ### Date and time
 
@@ -270,6 +270,13 @@ Calendars, date and date-range pickers, and time pickers.
 
 Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
 
+- [Accordion](accordion.md) (Accordion): Stacked headers that open to show their content, one at a time or several together.
+- [Tree view](tree-view.md) (TreeView): Nested folders and files that open, close and select by pointer or keyboard, with status badges.
+- [Breadcrumbs](breadcrumbs.md) (Breadcrumbs): The trail from the root to the current page, folding its middle into a menu when it runs long.
+- [Tabs](tabs.md) (Tabs): Switches between sibling views in one spot, with a sliding indicator and optional counts.
+- [Pagination](pagination.md) (Pagination): Steps through a long list a page at a time, with a rows-per-page picker and the visible range.
+- [User menu](user-menu.md) (UserMenu, USER_MENU_STATUSES): The account menu behind a person's photo, with their status, theme switch, shortcuts and sign out.
+- [Scroll-to button](scroll-to-button.md) (ScrollToButton): A button that glides the page or a panel to a section, such as Jump to pricing, and moves keyboard focus there.
 - [Collapsible](collapsible.md) (Collapsible, CollapsibleTrigger, CollapsibleContent, CollapsibleIndicator, useCollapsible): One trigger that shows and hides a section with a smooth height animation, for advanced options or extra detail.
 - [Resizable panels](resizable-panels.md) (ResizablePanel, ResizablePanels): Side-by-side panes with draggable, keyboard-operable dividers, minimum widths and panes that snap closed.
 - [Expandable tabs](expandable-tabs.md) (ExpandableTabs): A bottom tab bar whose tabs open a panel that grows out of the bar, as on a phone.
@@ -278,23 +285,12 @@ Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
 - [Preview rail](preview-rail.md) (PreviewRail): A rail of thin ticks for jumping between sections, which previews each section in a card as you point at it.
 - [Bounce nav](bounce-nav.md) (BounceNav): A vertical list of links whose small dot hops along an arc to the current page.
 - [Stepper](stepper.md) (Stepper): Numbered steps joined by a line that fills as you go, for a checkout or setup flow, with finished steps you can go back to.
-- [Accordion](accordion.md) (Accordion): Stacked headers that open to show their content, one at a time or several together.
-- [Tree view](tree-view.md) (TreeView): Nested folders and files that open, close and select by pointer or keyboard, with status badges.
-- [Breadcrumbs](breadcrumbs.md) (Breadcrumbs): The trail from the root to the current page, folding its middle into a menu when it runs long.
-- [Tabs](tabs.md) (Tabs): Switches between sibling views in one spot, with a sliding indicator and optional counts.
-- [Pagination](pagination.md) (Pagination): Steps through a long list a page at a time, with a rows-per-page picker and the visible range.
 - [Sidebar](sidebar.md) (SidebarProvider, Sidebar, SidebarTrigger, SidebarRail, SidebarInset, SidebarHeader, SidebarContent, SidebarFooter, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, useSidebar): A composable app sidebar that folds to an icon rail with tooltips (⌘B), has folding groups and a gliding highlight, and becomes a slide-over sheet on phones.
-- [User menu](user-menu.md) (UserMenu, USER_MENU_STATUSES): The account menu behind a person's photo, with their status, theme switch, shortcuts and sign out.
-- [Scroll-to button](scroll-to-button.md) (ScrollToButton): A button that glides the page or a panel to a section, such as Jump to pricing, and moves keyboard focus there.
 
 ### Overlays
 
 Layers over the page: dialogs, alert dialogs, drawers, bottom sheets, a command palette, menus, hover cards, popovers, tooltips.
 
-- [Bloom menu](bloom-menu.md) (BloomMenu): A button that blooms into a grid of actions from its own centre, such as a Create menu.
-- [Morph dialog](morph-dialog.md) (MorphDialog): A modal whose content moves between views inside one panel that springs to each view's height, and can unfold from its centre.
-- [Morph popover](morph-popover.md) (MorphPopover, morphPopoverClip): A popover whose full-size panel is revealed from the corner nearest its trigger and retraces the same clip when it closes.
-- [Lightbox](lightbox.md) (Lightbox): A grid of thumbnails that grow into a full-screen viewer with captions, paging, swipes and zoom.
 - [Popover](popover.md) (Popover): A small panel anchored to a button, for a quick choice or a short form, that hands focus back when it closes.
 - [Tooltip](tooltip.md) (Tooltip): A short hint with an optional shortcut that appears on hover or keyboard focus.
 - [Dialog](dialog.md) (Dialog): A modal window with a title, a scrolling body and footer actions, for a focused task such as a short form.
@@ -305,12 +301,15 @@ Layers over the page: dialogs, alert dialogs, drawers, bottom sheets, a command 
 - [Dropdown menu](dropdown-menu.md) (DropdownMenu): A menu of actions behind a button, with icons, shortcuts, checkbox and radio rows, submenus and a danger row.
 - [Context menu](context-menu.md) (ContextMenu): A menu that opens where you right-click or long-press an item, or on Shift+F10, with the same rows as Dropdown menu.
 - [Hover card](hover-card.md) (HoverCard, HoverCardProfile): A rich preview of a person, a link or a repository that opens after a short hover or on keyboard focus.
+- [Lightbox](lightbox.md) (Lightbox): A grid of thumbnails that grow into a full-screen viewer with captions, paging, swipes and zoom.
+- [Bloom menu](bloom-menu.md) (BloomMenu): A button that blooms into a grid of actions from its own centre, such as a Create menu.
+- [Morph dialog](morph-dialog.md) (MorphDialog): A modal whose content moves between views inside one panel that springs to each view's height, and can unfold from its centre.
+- [Morph popover](morph-popover.md) (MorphPopover, morphPopoverClip): A popover whose full-size panel is revealed from the corner nearest its trigger and retraces the same clip when it closes.
 
 ### Feedback
 
 Status and system state: alerts, toasts, badges, progress, skeletons, empty states.
 
-- [Spinner](spinner.md) (Spinner): A loading indicator in twelve styles, from a plain ring to braille glyphs and orbiting dots, announced as a status.
 - [Alert banner](alert-banner.md) (AlertBanner): A full-width notice that can carry an action, switch tone as things resolve, and fold away when dismissed.
 - [Badge](badge.md) (Badge): A small label for a status, count or plan, with tone icons, a loading spinner, a live pulse and a mode that announces when its text changes.
 - [Date chip](date-chip.md) (DateChip, getDateChipState): A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
@@ -320,27 +319,21 @@ Status and system state: alerts, toasts, badges, progress, skeletons, empty stat
 - [Skeleton](skeleton.md) (Skeleton, SkeletonGroup, SkeletonLayout): Placeholder shapes that hold the layout while content loads and tell screen readers it is on its way.
 - [Status icon](status-icon.md) (StatusIcon, WORKFLOW_STATUSES, STATUS_LABELS, STATUS_ICON_SYNC_STATUSES, STATUS_ICON_SYNC_LABELS): A distinct shape for each step of an issue workflow, plus sync states that morph from a spinning arc into done, warning or failed, so status reads without relying on colour.
 - [Toast](toast.md) (Toaster, toast): Short, non-blocking messages about what just happened, stacked in a corner, with an action such as Undo and a promise mode for work in progress.
+- [Reactions](reactions.md) (Reactions): A row of reaction pills with counts under a post or comment, plus a button that opens a picker to add one.
+- [Reaction picker](reaction-picker.md) (ReactionPickerGlyph, ReactionPickerTray, ReactionPicker, REACTION_PICKER_OPTIONS): One reaction button that opens a tray of choices and flies the picked one back into the button, Facebook style.
+- [Notification stack](notification-stack.md) (NotificationStack): Recent notifications stacked like cards that fan out into a list on hover or tap, with an optional View all link.
+- [Notification center](notification-center.md) (NotificationCenterPanel, NotificationCenter): A bell with an unread count that opens an inbox of updates with All and Unread views, mark read and dismiss.
+- [Spinner](spinner.md) (Spinner): A loading indicator in twelve styles, from a plain ring to braille glyphs and orbiting dots, announced as a status.
 - [Pull to refresh](pull-to-refresh.md) (PullToRefresh): A scroll area that reloads its content when pulled down from the top, with a Refresh button for keyboards.
 - [Dynamic island](dynamic-island.md) (DynamicIsland, DynamicIslandView): A dark pill that springs open into the live activity that is running, such as a call, a timer or a download.
 - [Feedback widget](feedback-widget.md) (FeedbackWidget): A corner button that grows into a short feedback form, shows sending on its button, and thanks the person with a burst before closing.
 - [Cookie consent](cookie-consent.md) (CookieConsent, cookieConsentRead, cookieConsentClear, COOKIE_CONSENT_CATEGORIES): A cookie banner that opens into a preferences panel and folds into a small button that reopens it, with refusing as easy as accepting.
 - [Onboarding checklist](onboarding-checklist.md) (OnboardingChecklist, onboardingChecklistNext): A getting-started checklist with a progress ring, steps that strike through and fold into a completed group, and step actions that can fail.
-- [Reactions](reactions.md) (Reactions): A row of reaction pills with counts under a post or comment, plus a button that opens a picker to add one.
-- [Reaction picker](reaction-picker.md) (ReactionPickerGlyph, ReactionPickerTray, ReactionPicker, REACTION_PICKER_OPTIONS): One reaction button that opens a tray of choices and flies the picked one back into the button, Facebook style.
-- [Notification stack](notification-stack.md) (NotificationStack): Recent notifications stacked like cards that fan out into a list on hover or tap, with an optional View all link.
-- [Notification center](notification-center.md) (NotificationCenterPanel, NotificationCenter): A bell with an unread count that opens an inbox of updates with All and Unread views, mark read and dismiss.
 
 ### Data display
 
 Showing data and people: tables and tree tables, filters, JSON, avatars, numbers, code, lists, timelines, media.
 
-- [Bracket](bracket.md) (Bracket): A knockout tournament as columns of match cards you page through, or as a wheel around the final.
-- [Seat map](seat-map.md) (SeatMap): A 3D aircraft cabin for choosing a seat for each passenger on a booking, with prices, taken seats and a total.
-- [Card](card.md) (Card, CardMedia, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, CardStatus, CARD_TARGET_CLASS): A panel for one item, made of media, header, content and footer parts, that can lift as one target or open a quick look that grows out of it.
-- [Expandable card](expandable-card.md) (ExpandableCard): A compact summary card that springs open in width and height to show its details, and closes on Escape.
-- [Aspect ratio](aspect-ratio.md) (AspectRatio, AspectRatioImage): A frame that holds its content to a width-to-height ratio and glides when the ratio changes.
-- [Scroll area](scroll-area.md) (ScrollArea): A scrolling box with soft faded edges and a thin overlay scrollbar that appears while you scroll.
-- [QR code](qr-code.md) (QrCode): A scannable QR code drawn on a canvas that can build itself piece by piece in one of four styles.
 - [Audio player](audio-player.md) (AudioPlayer): Plays short recordings like calls and voice notes, with a waveform you can click or drag to seek.
 - [Avatar](avatar.md) (Avatar, AvatarGroup): A person's photo or initial, or a workspace logo, with an optional presence dot and a grouped form.
 - [Avatar stack](avatar-stack.md) (AvatarStack): Overlapping faces for the people on a page, with name tags on hover and a count for the rest.
@@ -356,9 +349,13 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 - [Filter toolbar](filter-toolbar.md) (FilterToolbar, filterToolbarSummary): The bar above a list or table with search, filter chips, an add-filter menu, sort and view controls and a result count.
 - [JSON viewer](json-viewer.md) (JsonViewer, jsonViewerPath, jsonViewerBranches): A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.
 - [Tree table](tree-table.md) (TreeTable): A table whose rows nest, with expand and collapse, indentation guides, sorting within each level and selection that cascades.
-- [Swipe actions](swipe-actions.md) (SwipeActions, SwipeActionsRow): A list whose rows slide sideways to reveal actions such as archive and delete, with a menu for keyboards.
-- [Usage meter](usage-meter.md) (UsageMeter, usageMeterStatus): A meter for a plan allowance such as storage or seats, split by category, with the space left, a limit marker and a struck-through overage.
-- [Timeline scrubber](timeline-scrubber.md) (TimelineScrubber, timelineScrubberGeometry, timelineScrubberX, timelineScrubberScale, timelineScrubberYears): A horizontal timeline of event cards around a fixed playhead that you drag, flick, swipe or step through with the arrow keys.
+- [Comment thread](comment-thread.md) (CommentThread): A threaded discussion with nested replies, reactions, mentions, edit and delete, that folds away when resolved.
+- [Expandable text](expandable-text.md) (ExpandableText): Long text clamped to a few lines with a soft fade, and a Read more toggle that opens it smoothly to its full height.
+- [Card](card.md) (Card, CardMedia, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, CardStatus, CARD_TARGET_CLASS): A panel for one item, made of media, header, content and footer parts, that can lift as one target or open a quick look that grows out of it.
+- [Expandable card](expandable-card.md) (ExpandableCard): A compact summary card that springs open in width and height to show its details, and closes on Escape.
+- [Aspect ratio](aspect-ratio.md) (AspectRatio, AspectRatioImage): A frame that holds its content to a width-to-height ratio and glides when the ratio changes.
+- [Scroll area](scroll-area.md) (ScrollArea): A scrolling box with soft faded edges and a thin overlay scrollbar that appears while you scroll.
+- [QR code](qr-code.md) (QrCode): A scannable QR code drawn on a canvas that can build itself piece by piece in one of four styles.
 - [Carousel](carousel.md) (Carousel): A slideshow you can swipe, flick or step through, as a row of slides or a turning 3D cylinder, with dots and optional autoplay.
 - [Swipe deck](swipe-deck.md) (SwipeDeck): A stack of cards you swipe left or right, or decide with buttons and arrow keys, with undo.
 - [Image compare](image-compare.md) (ImageCompare): Two images stacked with a divider you drag, or move with the arrow keys, to compare before and after.
@@ -366,23 +363,17 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 - [Project folder](project-folder.md) (ProjectFolder): A folder whose files fan out on hover and fly into an overlay showing them all when pressed.
 - [Card folder](card-folder.md) (CardFolder): A payment card in a sleeve that lifts out when pressed, with an eye button to show the full number and code.
 - [Masonry](masonry.md) (Masonry): A feed of cards in columns that loads more as you near the end, with loading, error and empty states.
+- [Swipe actions](swipe-actions.md) (SwipeActions, SwipeActionsRow): A list whose rows slide sideways to reveal actions such as archive and delete, with a menu for keyboards.
+- [Usage meter](usage-meter.md) (UsageMeter, usageMeterStatus): A meter for a plan allowance such as storage or seats, split by category, with the space left, a limit marker and a struck-through overage.
+- [Timeline scrubber](timeline-scrubber.md) (TimelineScrubber, timelineScrubberGeometry, timelineScrubberX, timelineScrubberScale, timelineScrubberYears): A horizontal timeline of event cards around a fixed playhead that you drag, flick, swipe or step through with the arrow keys.
 - [Data grid](data-grid.md) (DataGrid, dataGridLabels): A spreadsheet-like table that draws only the rows in view and loads more as you scroll, with editable cells, renamable, resizable and reorderable columns, and row and column menus; Data table is lighter for a page of records.
-- [Comment thread](comment-thread.md) (CommentThread): A threaded discussion with nested replies, reactions, mentions, edit and delete, that folds away when resolved.
-- [Expandable text](expandable-text.md) (ExpandableText): Long text clamped to a few lines with a soft fade, and a Read more toggle that opens it smoothly to its full height.
+- [Bracket](bracket.md) (Bracket): A knockout tournament as columns of match cards you page through, or as a wheel around the final.
+- [Seat map](seat-map.md) (SeatMap): A 3D aircraft cabin for choosing a seat for each passenger on a booking, with prices, taken seats and a total.
 
 ### Charts
 
 Charts for dashboards and reports: lines, bars, sparklines, donuts, gauges, funnels, heatmaps, treemaps, streamgraphs and more.
 
-- [Pixel chart](pixel-chart.md) (PixelChart): Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
-- [Contribution chart](contribution-chart.md) (ContributionChart): A year of daily counts as a calendar grid that turns into 3D towers, with totals, the busiest day and streaks.
-- [Link graph](link-graph.md) (LinkGraph): A network of pages or sites around a few hubs, with zoom, a 3D orbit view, search, type filters and a selection card.
-- [Pie chart](pie-chart.md) (PieChart): A filled pie with rounded slices in shades of one colour, labels inside the slices and a legend that pins one.
-- [Hour heatmap](hour-heatmap.md) (HourHeatmap): Counts per hour of each day as a grid, by day, week, month or year, with a forecast for hours still to come and a table view.
-- [Sankey chart](sankey-chart.md) (SankeyChart): Weighted flows between stages, such as signups from each source through trial to paid, with each node's in and out.
-- [Bump chart](bump-chart.md) (BumpChart): How items rank against each other over time, one line per item, with rank changes and a pinnable highlight.
-- [Composition chart](composition-chart.md) (CompositionChart): Each part's share of a whole over time, as 100% stacked bars or areas, with a crosshair and a share legend.
-- [Status bar](status-bar.md) (StatusBar, STATUS_BAR_STATUSES): One bar per day coloured by status, like an uptime history on a status page, with a legend and incident notes.
 - [Compare bars](compare-bars.md) (CompareBars): Daily bars for one period at a time, with last week's figures drawn as dashed outlines to beat.
 - [Grouped bar](grouped-bar.md) (GroupedBar): Side-by-side bars for a few series across categories, with a tooltip per group.
 - [Donut chart](donut-chart.md) (DonutChart): Shares of a whole as a ring; point at or pin a slice to read it in the centre.
@@ -399,6 +390,15 @@ Charts for dashboards and reports: lines, bars, sparklines, donuts, gauges, funn
 - [Gauge](gauge.md) (Gauge): A reading on a half or three-quarter arc, with status bands, a target tick and a label.
 - [Activity heatmap](activity-heatmap.md) (ActivityHeatmap): A year of daily counts as a calendar grid, with month and weekday labels, a tooltip and a legend.
 - [Treemap](treemap.md) (Treemap): Nested values as tiles sized by their share, with detail on hover and focus and zooming into a branch.
+- [Sankey chart](sankey-chart.md) (SankeyChart): Weighted flows between stages, such as signups from each source through trial to paid, with each node's in and out.
+- [Bump chart](bump-chart.md) (BumpChart): How items rank against each other over time, one line per item, with rank changes and a pinnable highlight.
+- [Composition chart](composition-chart.md) (CompositionChart): Each part's share of a whole over time, as 100% stacked bars or areas, with a crosshair and a share legend.
+- [Status bar](status-bar.md) (StatusBar, STATUS_BAR_STATUSES): One bar per day coloured by status, like an uptime history on a status page, with a legend and incident notes.
+- [Pixel chart](pixel-chart.md) (PixelChart): Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
+- [Contribution chart](contribution-chart.md) (ContributionChart): A year of daily counts as a calendar grid that turns into 3D towers, with totals, the busiest day and streaks.
+- [Link graph](link-graph.md) (LinkGraph): A network of pages or sites around a few hubs, with zoom, a 3D orbit view, search, type filters and a selection card.
+- [Pie chart](pie-chart.md) (PieChart): A filled pie with rounded slices in shades of one colour, labels inside the slices and a legend that pins one.
+- [Hour heatmap](hour-heatmap.md) (HourHeatmap): Counts per hour of each day as a grid, by day, week, month or year, with a forecast for hours still to come and a table view.
 
 ### AI chat
 
@@ -413,9 +413,9 @@ Pieces of AI chat and generation screens: the prompt box, messages, streaming te
 - [Citations](citations.md) (CitationsFavicon, CitationsMarker, CitationsStack, Citations): Numbered source markers for an AI answer that preview their source, with the list of sources underneath.
 - [Context meter](context-meter.md) (ContextMeter): Shows how full an AI chat's context window is, what fills it, and warns with an offer to compact near the limit.
 - [Voice orb](voice-orb.md) (VoiceOrb): An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
+- [Message status](message-status.md) (MessageStatus, MESSAGE_STATUS_LABELS): The ticks under a chat message that go from sending to sent, delivered and read, with an optional word.
 - [Image generation](image-generation.md) (ImageGeneration): A placeholder for an image a model is making, with a moving dot field, a status line and the prompt.
 - [Voice note](voice-note.md) (VoiceNote, voiceNoteLabels): A mic button that springs open into a recording bar with a timer, a live waveform, discard and send, and folds back into the mic when you finish.
-- [Message status](message-status.md) (MessageStatus, MESSAGE_STATUS_LABELS): The ticks under a chat message that go from sending to sent, delivered and read, with an optional word.
 
 ### AI agents
 
@@ -432,8 +432,6 @@ Pieces of AI agent screens: approvals, tool calls, file diffs, run activity, to-
 
 Landing page sections and parts: announcement pills, CTAs, signups, stats, testimonials, changelogs.
 
-- [Announcement bar](announcement-bar.md) (AnnouncementBar, announcementBarClearDismissal): A slim band across the top of a page that rotates short announcements, with a call to action, an optional countdown and a dismissal it can remember.
-- [Countdown](countdown.md) (Countdown, countdownToEpoch, countdownParts, countdownSpoken): A countdown to a date with rolling digits, in large type, as a compact pill, or inline in a sentence, that says when it reaches zero.
 - [Announcement pill](announcement-pill.md) (AnnouncementPill): A small tagged line above a hero; click it and the next announcement rolls in as the pill resizes.
 - [Changelog entry](changelog-entry.md) (ChangelogEntry): One release with its version, date, tagged changes and longer notes behind Read more.
 - [CTA banner](cta-banner.md) (CtaBanner): The closing call to action of a page, on a card with a soft light travelling around its edge, aligned to the start or centred.
@@ -445,20 +443,17 @@ Landing page sections and parts: announcement pills, CTAs, signups, stats, testi
 - [Sticky signup](sticky-signup.md) (StickySignup): A floating email pill that slides up once the hero has scrolled away and tucks back near the footer.
 - [Testimonial wall](testimonial-wall.md) (TestimonialWall): Columns of short quotes drifting at their own pace, held while pointed at, with a pause button.
 - [Waitlist form](waitlist-form.md) (WaitlistForm): A waitlist card that shows the place in line after joining, with a personal share link to copy.
+- [Announcement bar](announcement-bar.md) (AnnouncementBar, announcementBarClearDismissal): A slim band across the top of a page that rotates short announcements, with a call to action, an optional countdown and a dismissal it can remember.
+- [Countdown](countdown.md) (Countdown, countdownToEpoch, countdownParts, countdownSpoken): A countdown to a date with rolling digits, in large type, as a compact pill, or inline in a sentence, that says when it reaches zero.
 
 ### Effects
 
 Moments of motion: confetti, reveal effects.
 
-- [Icon morph](icon-morph.md) (IconMorph): Icons that morph between two states, such as menu to close or play to pause, instead of swapping.
-- [Magnetic](magnetic.md) (Magnetic): A wrapper that draws a button a little toward the pointer and springs it back when the pointer leaves.
-- [Tilt card](tilt-card.md) (TiltCard): A card that leans toward the pointer in 3D with a soft glare, staying flat for touch and reduced motion.
-- [Marquee](marquee.md) (Marquee): An endless scrolling strip of logos or items that pauses on hover, on focus or with its pause button.
-- [Hover highlight](hover-highlight.md) (HoverHighlight): A soft pill that glides between the items of a list or nav to follow the pointer and keyboard focus.
-- [Shader background](shader-background.md) (ShaderBackground): A quiet animated WebGL background of drifting colour, ribbons or dots, coloured from the theme for hero sections.
 - [Confetti](confetti.md) (Confetti, useConfetti, fireConfetti, clearConfetti, CONFETTI_COLORS): A burst from a button or two cannons from the corners, kept inside its box; a quiet sparkle under reduced motion.
 - [Content resolve](content-resolve.md) (ContentResolve): Shows content as skeleton bars in their real places while it is made, then wipes each piece in under a soft light.
-- [Card dealer](card-dealer.md) (CardDealer): A card table with a face-down deck, a fanned hand and a pile, where cards arc between zones as you deal and play them.
+- [Icon morph](icon-morph.md) (IconMorph): Icons that morph between two states, such as menu to close or play to pause, instead of swapping.
+- [Magnetic](magnetic.md) (Magnetic): A wrapper that draws a button a little toward the pointer and springs it back when the pointer leaves.
 - [Click burst](click-burst.md) (ClickBurst): Wraps any control and throws a small burst of stars and dots from where it was clicked.
 - [Text reveal](text-reveal.md) (TextReveal): A headline or sentence that rises into place word by word or letter by letter, sharpening out of a soft blur as it appears.
 - [Scroll reveal](scroll-reveal.md) (ScrollReveal, ScrollRevealTitle): Fades and lifts content into place as it scrolls into view, with section titles that blur in, rise, open their letter spacing or wipe in.
@@ -470,18 +465,16 @@ Moments of motion: confetti, reveal effects.
 - [Wave reveal](wave-reveal.md) (WaveReveal): Two screens in one box, such as a checkout and its confirmation, where a coloured wave from the pressed button carries in the second.
 - [Parallax](parallax.md) (Parallax): Content that drifts at its own pace as the page scrolls, for depth in a hero or between sections.
 - [Scroll progress](scroll-progress.md) (ScrollProgress): How far the reader is through the page or an article, as a thin accent bar along the top or a small ring.
+- [Tilt card](tilt-card.md) (TiltCard): A card that leans toward the pointer in 3D with a soft glare, staying flat for touch and reduced motion.
+- [Marquee](marquee.md) (Marquee): An endless scrolling strip of logos or items that pauses on hover, on focus or with its pause button.
+- [Hover highlight](hover-highlight.md) (HoverHighlight): A soft pill that glides between the items of a list or nav to follow the pointer and keyboard focus.
+- [Shader background](shader-background.md) (ShaderBackground): A quiet animated WebGL background of drifting colour, ribbons or dots, coloured from the theme for hero sections.
+- [Card dealer](card-dealer.md) (CardDealer): A card table with a face-down deck, a fanned hand and a pile, where cards arc between zones as you deal and play them.
 
 ### Blocks
 
 Whole page sections built from components: an app shell and sidebar, dashboard panels, sign in and sign up, settings, a planner, a records table, a chat panel, plus the parts to build more.
 
-- [Analytics dashboard](analytics-dashboard.md) (AnalyticsDashboard): A full analytics page with a collapsible sidebar, headline metric cards, a traffic chart with a time range control and a sortable campaigns table that searches by name, channel, owner and status.
-- [Sign in steps](sign-in-steps.md) (SignInSteps): A passwordless sign-in card that asks for an email, then a one-time code, then welcomes the person back, with passkey and SSO shortcuts.
-- [Passkey login](passkey-login.md) (PasskeyLogin): A centred login page that leads with a passkey, falls back to an emailed code or SSO, and switches between sign in and sign up.
-- [Sign up card](sign-up-card.md) (SignUpCard): A one-card registration form with name, email and password checks, a terms box and a welcome state once the account exists.
-- [Painted login](painted-login.md) (PaintedLogin): An editorial login card over a generated painting, with a large serif headline, two quiet fields and an arrow that appears once both are filled.
-- [Empty scenes](empty-scenes.md) (EmptyScenes): One animated drawing for four empty states, no results, offline, caught up and not found, whose shapes morph as the scene or its action changes.
-- [Not found](not-found.md) (NotFound): A 404 page with the code drawn five ways, scrambling, magnetic, spotlight, a fanned deck or a terminal, plus a title and ways back.
 - [App shell](app-shell.md) (AppShell): Sidebar with search, sections of links and the signed-in person; a breadcrumb header with actions; a content area that scrolls.
 - [Approval with run history](approval-with-history.md) (ApprovalWithHistory): An agent's request for permission next to the steps its run took. The decision is written into the history.
 - [Sales KPI row](sales-kpi-row.md) (SalesKpiRow): Four headline numbers, each with a trend line and its change against the last period. Four, two or one across by the row's width.
@@ -500,32 +493,39 @@ Whole page sections built from components: an app shell and sidebar, dashboard p
 - [Workspace sidebar](workspace-sidebar.md) (WorkspaceSidebar): An app sidebar with a workspace switcher, a search that filters every item (press /), folding groups and badges, that collapses to an icon rail.
 - [Planner calendar](planner-calendar.md) (PlannerCalendar): An event calendar with day, week and month views, a now-line, a next-up card, event cards and a to-do sidebar.
 - [Records table](records-table.md) (RecordsTable, recordsTableMatches, recordsTableCsv): A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
+- [Resource sidebar](resource-sidebar.md) (ResourceSidebar): An icon rail of spaces beside a resizable panel of pages, a More menu and collections, which hides with [ and floats over the page on a narrow screen.
+- [Task table](task-table.md) (TaskTable): A project tracker section with search (⌘K), filters, sort and Overview, List and Table views of tasks grouped by label, assignee, status, parent or priority, each group paged.
 - [Revenue card](revenue-card.md) (RevenueCard): A period's revenue total and change over a daily line drawn against the period before, with a 7, 14 or 28 day switch.
 - [Trends card](trends-card.md) (TrendsCard): Several metrics' percentage changes on one band around zero, with each value read out above at the crosshair.
 - [Balance card](balance-card.md) (BalanceCard): A balance split into accounts, month by month as stacked bars or a table, with the latest month's figures on top.
-- [FAQ section](faq-section.md) (FaqSection): A frequently asked questions section as an accordion, a list split into topics, or a searchable list that highlights matches.
-- [Comparison table](comparison-table.md) (ComparisonTable): A table that compares your product with alternatives feature by feature, with a sticky header, grouped rows and a switch to show only the differences.
-- [Plan comparison](plan-comparison.md) (PlanComparison): Two or three plans side by side with a billing switch whose prices roll, a feature list that can hide shared rows, and a button to choose a plan.
-- [Blog grid](blog-grid.md) (BlogGrid): A blog index with a featured post, category filters with counts and a paged grid of cards, where a card opens into a reader in place.
-- [Changelog feed](changelog-feed.md) (ChangelogFeed): A scrolling list of product updates grouped by month, with kind filters, a month bar that follows the scroll, expandable entries and a subscribe field.
 - [Company record](company-record.md) (CompanyRecord): A CRM company page: the company with how close you are, tabs over a filterable activity timeline with meeting guests, the team, and its facts, deal and lists.
 - [Contact record](contact-record.md) (ContactRecord): A CRM contact page: the person with quick actions, contact, about and company panels you can rearrange, and a tabbed history of activity, tasks, calls, deals and email.
 - [Designer profile](designer-profile.md) (DesignerProfile): A creative’s public profile: cover and avatar with follow, hire and message, an about card that expands, details with skills that filter the case studies, and a case-study carousel.
-- [Resource sidebar](resource-sidebar.md) (ResourceSidebar): An icon rail of spaces beside a resizable panel of pages, a More menu and collections, which hides with [ and floats over the page on a narrow screen.
-- [Task table](task-table.md) (TaskTable): A project tracker section with search (⌘K), filters, sort and Overview, List and Table views of tasks grouped by label, assignee, status, parent or priority, each group paged.
+- [Week dashboard](week-dashboard.md) (WeekDashboard): A personal work page with sprint hours, delivery against a goal, the latest activity and tabs for issues on you, opened by you and watched.
+- [Dispatch board](dispatch-board.md) (DispatchBoard): A day timeline of visits by person or by client, with travel links, a coverage row, a week summary, a visit card and a new visit form that avoids clashes.
+- [Appointment calendar](appointment-calendar.md) (AppointmentCalendar): A booking calendar with day, week, month and staff views, stat cards, a details card, a booking form that warns about clashes and a waitlist that books the next free slot.
+- [Social overview](social-overview.md) (SocialOverview): A social media page with a card per channel, revenue over time, the audience breakdown, a week of scheduled posts and each post's insights.
+- [Social dashboard](social-dashboard.md) (SocialDashboard): A social channels dashboard: today's tally on a goal gauge, audience growth with engagement lines, the busiest hours, and the audience by age and country.
+- [Workforce showcase](workforce-showcase.md) (WorkforceShowcase): A landing section that introduces AI agents with a featured agent card between a faded neighbour and an empty slot, over a heading and a call to action.
+- [Workforce command](workforce-command.md) (WorkforceCommand): A landing section with a command palette in the page that searches AI agents and tasks, runs one with Enter and reports the hand-off.
 - [Site header](site-header.md) (SiteHeader): A website header that sticks and turns solid on scroll, with mega menu panels and a menu sheet on narrow screens.
 - [Site footer](site-footer.md) (SiteFooter): A website footer with link columns, a newsletter signup, legal and social links and a system status.
 - [Hero section](hero-section.md) (HeroSectionWindow, HeroSection): A landing page hero with a headline, actions, an install line and a product shot that settles from a tilt.
 - [Page header](page-header.md) (PageHeader): The top of an app page with breadcrumbs, title, status, actions and tabs that condenses as the body scrolls.
 - [CTA section](cta-section.md) (CtaSectionSteps, CtaSection): A call to action as a centered closing card, a split layout beside a setup visual, or a dismissible banner.
 - [Contact section](contact-section.md) (ContactSection): A contact form that turns into a confirmation, ways to reach support, or office cards with live local time.
-- [Social overview](social-overview.md) (SocialOverview): A social media page with a card per channel, revenue over time, the audience breakdown, a week of scheduled posts and each post's insights.
-- [Social dashboard](social-dashboard.md) (SocialDashboard): A social channels dashboard: today's tally on a goal gauge, audience growth with engagement lines, the busiest hours, and the audience by age and country.
-- [Workforce showcase](workforce-showcase.md) (WorkforceShowcase): A landing section that introduces AI agents with a featured agent card between a faded neighbour and an empty slot, over a heading and a call to action.
-- [Workforce command](workforce-command.md) (WorkforceCommand): A landing section with a command palette in the page that searches AI agents and tasks, runs one with Enter and reports the hand-off.
-- [Week dashboard](week-dashboard.md) (WeekDashboard): A personal work page with sprint hours, delivery against a goal, the latest activity and tabs for issues on you, opened by you and watched.
-- [Dispatch board](dispatch-board.md) (DispatchBoard): A day timeline of visits by person or by client, with travel links, a coverage row, a week summary, a visit card and a new visit form that avoids clashes.
-- [Appointment calendar](appointment-calendar.md) (AppointmentCalendar): A booking calendar with day, week, month and staff views, stat cards, a details card, a booking form that warns about clashes and a waitlist that books the next free slot.
+- [FAQ section](faq-section.md) (FaqSection): A frequently asked questions section as an accordion, a list split into topics, or a searchable list that highlights matches.
+- [Comparison table](comparison-table.md) (ComparisonTable): A table that compares your product with alternatives feature by feature, with a sticky header, grouped rows and a switch to show only the differences.
+- [Plan comparison](plan-comparison.md) (PlanComparison): Two or three plans side by side with a billing switch whose prices roll, a feature list that can hide shared rows, and a button to choose a plan.
+- [Blog grid](blog-grid.md) (BlogGrid): A blog index with a featured post, category filters with counts and a paged grid of cards, where a card opens into a reader in place.
+- [Changelog feed](changelog-feed.md) (ChangelogFeed): A scrolling list of product updates grouped by month, with kind filters, a month bar that follows the scroll, expandable entries and a subscribe field.
+- [Sign in steps](sign-in-steps.md) (SignInSteps): A passwordless sign-in card that asks for an email, then a one-time code, then welcomes the person back, with passkey and SSO shortcuts.
+- [Passkey login](passkey-login.md) (PasskeyLogin): A centred login page that leads with a passkey, falls back to an emailed code or SSO, and switches between sign in and sign up.
+- [Sign up card](sign-up-card.md) (SignUpCard): A one-card registration form with name, email and password checks, a terms box and a welcome state once the account exists.
+- [Painted login](painted-login.md) (PaintedLogin): An editorial login card over a generated painting, with a large serif headline, two quiet fields and an arrow that appears once both are filled.
+- [Empty scenes](empty-scenes.md) (EmptyScenes): One animated drawing for four empty states, no results, offline, caught up and not found, whose shapes morph as the scene or its action changes.
+- [Not found](not-found.md) (NotFound): A 404 page with the code drawn five ways, scrambling, magnetic, spotlight, a fanned deck or a terminal, plus a title and ways back.
+- [Analytics dashboard](analytics-dashboard.md) (AnalyticsDashboard): A full analytics page with a collapsible sidebar, headline metric cards, a traffic chart with a time range control and a sortable campaigns table that searches by name, channel, owner and status.
 
 ## Sources
 

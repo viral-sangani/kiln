@@ -180,4 +180,4 @@ export interface FileDiffLine {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-agents/file-diff.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/ai-agents/file-diff` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/ai-agents/file-diff. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-agents/file-diff.tsx`.

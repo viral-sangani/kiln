@@ -128,4 +128,4 @@ export interface CollapsibleState {
 export type CollapsibleTriggerSize = "sm" | "md";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/collapsible.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/navigation/collapsible` in the playground.
+Live demo: https://kiln.sidemaxx.ing/navigation/collapsible. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/collapsible.tsx`.

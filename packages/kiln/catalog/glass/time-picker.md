@@ -106,4 +106,4 @@ export type TimePickerView = "list" | "columns";
 export type TimePickerHourCycle = 12 | 24;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/date-time/time-picker.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/date-time/time-picker` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/date-time/time-picker. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/date-time/time-picker.tsx`.

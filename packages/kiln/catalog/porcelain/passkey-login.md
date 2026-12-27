@@ -200,4 +200,4 @@ export interface PasskeyLoginDetail {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/passkey-login.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/passkey-login` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/passkey-login. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/passkey-login.tsx`.

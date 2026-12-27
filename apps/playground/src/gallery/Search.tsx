@@ -3,6 +3,7 @@ import { House, LayoutGrid, Palette, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { CATEGORIES, type ThemeDemos } from "../demos";
 import { CATEGORY_ICONS, categoryOf, countLabel, demosIn } from "./meta";
+import { navigate } from "./navigate";
 import { hrefOf } from "./route";
 import { SHELL_LAYER } from "./stage";
 import { store } from "./store";
@@ -28,18 +29,18 @@ export function SearchPalette({ theme }: { theme: ThemeDemos }) {
 
   const items = useMemo<CommandPaletteItem[]>(() => {
     const pages: CommandPaletteItem[] = [
-      { id: hrefOf({ page: "home" }), label: "Home", description: "Copy the prompt for your coding agent", group: "Pages", icon: <House />, keywords: ["start", "prompt", "copy"] },
-      { id: hrefOf({ page: "components" }), label: "Components", description: "The catalog: every category, with a search", group: "Pages", icon: <LayoutGrid />, keywords: ["catalog", "browse", "index"] },
-      { id: hrefOf({ page: "tokens" }), label: "Tokens", description: "Colour, radius, shadow, type and motion", group: "Pages", icon: <Palette />, keywords: ["colors", "theme"] },
+      { id: hrefOf({ page: "home" }, theme), label: "Home", description: "Copy the prompt for your coding agent", group: "Pages", icon: <House />, keywords: ["start", "prompt", "copy"] },
+      { id: hrefOf({ page: "components" }, theme), label: "Components", description: "The catalog: every category, with a search", group: "Pages", icon: <LayoutGrid />, keywords: ["catalog", "browse", "index"] },
+      { id: hrefOf({ page: "tokens" }, theme), label: "Tokens", description: "Colour, radius, shadow, type and motion", group: "Pages", icon: <Palette />, keywords: ["colors", "theme"] },
     ];
     const categories = CATEGORIES.filter((c) => demosIn(theme, c.id).length > 0).map((c): CommandPaletteItem => {
       const Icon = CATEGORY_ICONS[c.id];
-      return { id: hrefOf({ page: "category", category: c.id }), label: c.label, description: countLabel(c.id, demosIn(theme, c.id).length), group: "Categories", icon: <Icon />, keywords: [c.id] };
+      return { id: hrefOf({ page: "category", category: c.id }, theme), label: c.label, description: countLabel(c.id, demosIn(theme, c.id).length), group: "Categories", icon: <Icon />, keywords: [c.id] };
     });
     const components = theme.demos.map((d): CommandPaletteItem => {
       const Icon = CATEGORY_ICONS[d.category];
       return {
-        id: hrefOf({ page: "component", category: d.category, slug: d.slug }),
+        id: hrefOf({ page: "component", category: d.category, slug: d.slug }, theme),
         label: d.name,
         description: d.summary,
         group: categoryOf(d.category).label,
@@ -78,9 +79,7 @@ export function SearchPalette({ theme }: { theme: ThemeDemos }) {
         setRecent(next);
         store.set(RECENT_KEY, JSON.stringify(next));
       }}
-      onSelect={(item) => {
-        location.hash = item.id;
-      }}
+      onSelect={(item) => navigate(item.id)}
       trigger={
         <button
           type="button"

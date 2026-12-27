@@ -1,8 +1,9 @@
 import { Button, EmptyState, SearchInput } from "@kiln/ui/porcelain";
 import { Check, Copy } from "lucide-react";
 import { useDeferredValue, useState } from "react";
-import { CATEGORIES, type Demo, type ThemeDemos } from "../demos";
+import { CATEGORIES, THEMES, type Demo, type ThemeDemos } from "../demos";
 import { FAILED_MESSAGE, useCopyPrompt } from "./CopyPrompt";
+import { Live } from "./Live";
 import { categoryOf, countLabel, coverOf, demosIn } from "./meta";
 import { hrefOf } from "./route";
 
@@ -11,9 +12,9 @@ const matches = (demo: Demo, query: string) =>
   demo.name.toLowerCase().includes(query) || demo.summary.toLowerCase().includes(query) || demo.keywords.some((keyword) => keyword.toLowerCase().includes(query));
 
 /**
- * The home page (#/), which is also the catalog's index. The top is the Copy prompt hero: about 70% of the first screen
+ * The home page (/), which is also the catalog's index. The top is the Copy prompt hero: about 70% of the first screen
  * with the header, so the categories begin above the fold. Below it, search every component or open a category.
- * #/components is the same page, scrolled to the catalog (see App.tsx).
+ * /components is the same page, scrolled to the catalog (see App.tsx).
  */
 export function Overview({ theme }: { theme: ThemeDemos }) {
   const [query, setQuery] = useState("");
@@ -68,7 +69,7 @@ export function Overview({ theme }: { theme: ThemeDemos }) {
               {hits.map((demo) => (
                 <li key={`${demo.category}/${demo.slug}`}>
                   <a
-                    href={hrefOf({ page: "component", category: demo.category, slug: demo.slug })}
+                    href={hrefOf({ page: "component", category: demo.category, slug: demo.slug }, theme)}
                     className="flex items-center justify-between gap-4 px-4 py-3 outline-none transition-colors hover:bg-tint focus-visible:bg-tint focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-inset"
                   >
                     <span className="min-w-0 truncate text-body font-medium leading-5 text-ink">{demo.name}</span>
@@ -89,11 +90,11 @@ export function Overview({ theme }: { theme: ThemeDemos }) {
               const cover = coverOf(theme, category.id);
               return (
                 <li key={category.id} className="relative flex min-w-0 flex-col rounded-panel bg-panel p-1.5 shadow-resting transition-shadow hover:shadow-floating">
-                  {cover && <Cover demo={cover.demo} scale={cover.scale} />}
+                  {cover && <Cover theme={THEMES[0]!} demo={cover.demo} scale={cover.scale} />}
                   <div className="flex items-baseline justify-between gap-3 px-2.5 pt-2.5 pb-1.5">
                     <h3 className="min-w-0 text-body font-medium leading-5 text-ink">
                       <a
-                        href={hrefOf({ page: "category", category: category.id })}
+                        href={hrefOf({ page: "category", category: category.id }, theme)}
                         className="outline-none after:absolute after:inset-0 after:rounded-panel focus-visible:after:ring-2 focus-visible:after:ring-signal"
                       >
                         {category.label}
@@ -149,7 +150,7 @@ function Hero({ theme }: { theme: ThemeDemos }) {
  * A still, shrunken copy of a live demo. It is laid out 1/scale times wider than the card and then scaled down, so it
  * keeps its desktop layout, and it is inert: no focus, no pointer, nothing read out.
  */
-function Cover({ demo, scale }: { demo: Demo; scale: number }) {
+function Cover({ theme, demo, scale }: { theme: ThemeDemos; demo: Demo; scale: number }) {
   const block = demo.category === "blocks";
   return (
     <div aria-hidden inert className="pointer-events-none relative h-40 overflow-hidden rounded-nested bg-backdrop select-none">
@@ -157,7 +158,9 @@ function Cover({ demo, scale }: { demo: Demo; scale: number }) {
         className={`absolute top-0 left-0 flex justify-center ${block ? "items-start p-6" : "items-center p-8"}`}
         style={{ width: `${100 / scale}%`, height: `${100 / scale}%`, transform: `scale(${scale})`, transformOrigin: "top left" }}
       >
-        <div className={`@container w-full min-w-0 ${block ? "" : "flex justify-center"}`}>{demo.render()}</div>
+        <div className={`@container w-full min-w-0 ${block ? "" : "flex justify-center"}`}>
+          <Live theme={theme} demo={demo} place="tile" />
+        </div>
       </div>
       <div className="absolute inset-x-0 bottom-0 h-8 bg-linear-to-t from-backdrop to-transparent" />
     </div>

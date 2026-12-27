@@ -152,4 +152,4 @@ export type IconButtonShape = "circle" | "square";
 export type IconButtonSize = "xs" | "sm" | "md" | "lg";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/icon-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/icon-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/icon-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/icon-button.tsx`.

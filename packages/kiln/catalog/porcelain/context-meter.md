@@ -127,4 +127,4 @@ export interface ContextMeterSegment {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/context-meter.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/ai-chat/context-meter` in the playground.
+Live demo: https://kiln.sidemaxx.ing/ai-chat/context-meter. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/context-meter.tsx`.

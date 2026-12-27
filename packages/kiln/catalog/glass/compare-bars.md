@@ -100,4 +100,4 @@ export interface CompareBarsPeriod {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/compare-bars.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/charts/compare-bars` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/charts/compare-bars. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/compare-bars.tsx`.

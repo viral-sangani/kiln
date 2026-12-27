@@ -86,4 +86,4 @@ export interface BounceNavItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/bounce-nav.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/navigation/bounce-nav` in the playground.
+Live demo: https://kiln.sidemaxx.ing/navigation/bounce-nav. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/bounce-nav.tsx`.

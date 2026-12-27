@@ -268,4 +268,4 @@ export interface PlannerTodoGroup {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/planner-calendar.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/planner-calendar` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/planner-calendar. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/planner-calendar.tsx`.

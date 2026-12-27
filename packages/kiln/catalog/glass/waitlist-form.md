@@ -81,4 +81,4 @@ export interface WaitlistResult {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/waitlist-form.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/marketing/waitlist-form` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/marketing/waitlist-form. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/waitlist-form.tsx`.

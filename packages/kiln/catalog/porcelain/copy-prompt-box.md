@@ -64,4 +64,4 @@ export interface PromptAssistant {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/copy-prompt-box.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/marketing/copy-prompt-box` in the playground.
+Live demo: https://kiln.sidemaxx.ing/marketing/copy-prompt-box. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/copy-prompt-box.tsx`.

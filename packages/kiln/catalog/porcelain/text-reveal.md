@@ -85,4 +85,4 @@ export type TextRevealSplit = "word" | "char";
 export type TextRevealElement = "h1" | "h2" | "h3" | "h4" | "p" | "span" | "div";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/text-reveal.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/effects/text-reveal` in the playground.
+Live demo: https://kiln.sidemaxx.ing/effects/text-reveal. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/text-reveal.tsx`.

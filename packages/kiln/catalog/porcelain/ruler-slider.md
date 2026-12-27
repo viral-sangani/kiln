@@ -85,4 +85,4 @@ export interface RulerSliderProps extends Omit<ComponentProps<"div">, "defaultVa
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/ruler-slider.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/ruler-slider` in the playground.
+Live demo: https://kiln.sidemaxx.ing/choice/ruler-slider. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/ruler-slider.tsx`.

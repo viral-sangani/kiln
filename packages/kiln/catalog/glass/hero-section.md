@@ -219,4 +219,4 @@ export interface HeroSectionLogo {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/hero-section.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/hero-section` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/hero-section. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/hero-section.tsx`.

@@ -150,4 +150,4 @@ export interface PlanComparisonBilling {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/plan-comparison.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/plan-comparison` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/plan-comparison. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/plan-comparison.tsx`.

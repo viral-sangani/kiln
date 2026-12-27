@@ -148,4 +148,4 @@ export interface HoverCardStat {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/hover-card.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/overlays/hover-card` in the playground.
+Live demo: https://kiln.sidemaxx.ing/overlays/hover-card. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/hover-card.tsx`.

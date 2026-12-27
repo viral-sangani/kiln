@@ -91,4 +91,4 @@ export interface CtaAction {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/cta-banner.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/marketing/cta-banner` in the playground.
+Live demo: https://kiln.sidemaxx.ing/marketing/cta-banner. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/cta-banner.tsx`.

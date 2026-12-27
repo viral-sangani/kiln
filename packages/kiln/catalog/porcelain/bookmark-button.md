@@ -93,4 +93,4 @@ export type BookmarkButtonSize = "sm" | "md" | "lg";
 export type BookmarkButtonVariant = "outline" | "ghost";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/bookmark-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/bookmark-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/bookmark-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/bookmark-button.tsx`.

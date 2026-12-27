@@ -103,4 +103,4 @@ export interface SalesKpi extends Omit<StatCardProps, "className"> {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/sales-kpi-row.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/sales-kpi-row` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/sales-kpi-row. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/sales-kpi-row.tsx`.

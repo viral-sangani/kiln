@@ -109,4 +109,4 @@ export interface RidgelineSeries {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/ridgeline.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/charts/ridgeline` in the playground.
+Live demo: https://kiln.sidemaxx.ing/charts/ridgeline. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/ridgeline.tsx`.

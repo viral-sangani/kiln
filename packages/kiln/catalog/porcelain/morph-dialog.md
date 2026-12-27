@@ -151,4 +151,4 @@ export interface MorphDialogApi {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/morph-dialog.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/overlays/morph-dialog` in the playground.
+Live demo: https://kiln.sidemaxx.ing/overlays/morph-dialog. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/morph-dialog.tsx`.

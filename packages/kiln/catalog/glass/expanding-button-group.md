@@ -86,4 +86,4 @@ export interface ExpandingButtonGroupItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/expanding-button-group.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/expanding-button-group` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/expanding-button-group. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/expanding-button-group.tsx`.

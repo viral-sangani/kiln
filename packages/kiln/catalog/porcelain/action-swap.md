@@ -141,4 +141,4 @@ export interface ActionSwapState {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/action-swap.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/action-swap` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/action-swap. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/action-swap.tsx`.

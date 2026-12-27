@@ -138,4 +138,4 @@ export interface UserMenuItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/user-menu.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/navigation/user-menu` in the playground.
+Live demo: https://kiln.sidemaxx.ing/navigation/user-menu. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/user-menu.tsx`.

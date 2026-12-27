@@ -116,4 +116,4 @@ export type Priority = "none" | "low" | "medium" | "high" | "urgent";
 export type PriorityIconSize = 14 | 16;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/priority-icon.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/feedback/priority-icon` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/feedback/priority-icon. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/priority-icon.tsx`.

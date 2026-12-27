@@ -139,4 +139,4 @@ export interface MorphingSearchResult {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/morphing-search.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/text-entry/morphing-search` in the playground.
+Live demo: https://kiln.sidemaxx.ing/text-entry/morphing-search. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/morphing-search.tsx`.

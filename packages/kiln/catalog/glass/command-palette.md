@@ -153,4 +153,4 @@ export interface CommandPaletteItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/command-palette.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/overlays/command-palette` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/overlays/command-palette. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/command-palette.tsx`.

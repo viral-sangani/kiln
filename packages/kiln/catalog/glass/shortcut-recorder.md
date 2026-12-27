@@ -136,4 +136,4 @@ export interface ShortcutRecorderBinding {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/shortcut-recorder.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/text-entry/shortcut-recorder` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/text-entry/shortcut-recorder. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/shortcut-recorder.tsx`.

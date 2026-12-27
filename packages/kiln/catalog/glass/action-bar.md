@@ -106,4 +106,4 @@ export interface ActionBarItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/action-bar.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/action-bar` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/action-bar. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/action-bar.tsx`.

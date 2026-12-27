@@ -148,4 +148,4 @@ export type BrandLogoEntry = ReactNode | ((size: number) => ReactNode);
 export type BrandLogoMap = Record<string, BrandLogoEntry>;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/brand-mark.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/brand-mark` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/brand-mark. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/brand-mark.tsx`.

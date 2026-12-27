@@ -147,4 +147,4 @@ export type AiSidebarMove = TreeMove;
 export type AiSidebarLabels = typeof aiSidebarLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-agents/ai-sidebar.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/ai-agents/ai-sidebar` in the playground.
+Live demo: https://kiln.sidemaxx.ing/ai-agents/ai-sidebar. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-agents/ai-sidebar.tsx`.

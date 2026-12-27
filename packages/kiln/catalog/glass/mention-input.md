@@ -179,4 +179,4 @@ export interface MentionInputActions {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/mention-input.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/text-entry/mention-input` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/text-entry/mention-input. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/mention-input.tsx`.

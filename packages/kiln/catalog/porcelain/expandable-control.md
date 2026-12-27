@@ -95,4 +95,4 @@ export interface ExpandableControlChipProps extends Omit<ComponentProps<"div">, 
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/expandable-control.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/expandable-control` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/expandable-control. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/expandable-control.tsx`.

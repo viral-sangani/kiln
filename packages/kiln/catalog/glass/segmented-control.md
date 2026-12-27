@@ -125,4 +125,4 @@ export type SegmentedControlSize = "sm" | "md" | "lg";
 export type SegmentedControlShape = "rounded" | "pill";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/segmented-control.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/segmented-control` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/segmented-control. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/segmented-control.tsx`.

@@ -91,4 +91,4 @@ export interface MarqueeProps extends Omit<ComponentProps<"div">, "children" | "
 export type MarqueeDirection = "left" | "right" | "up" | "down";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/marquee.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/marquee` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/marquee. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/marquee.tsx`.

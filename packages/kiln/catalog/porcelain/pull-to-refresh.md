@@ -111,4 +111,4 @@ export interface PullToRefreshProps extends NativeSection {
 export type PullToRefreshStatus = "idle" | "pulling" | "ready" | "refreshing";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/pull-to-refresh.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/feedback/pull-to-refresh` in the playground.
+Live demo: https://kiln.sidemaxx.ing/feedback/pull-to-refresh. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/pull-to-refresh.tsx`.

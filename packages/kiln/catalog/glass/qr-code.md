@@ -104,4 +104,4 @@ export interface QrCodeOrigin {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/qr-code.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/qr-code` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/qr-code. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/qr-code.tsx`.

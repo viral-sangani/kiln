@@ -82,4 +82,4 @@ export interface TextScrambleProps extends Omit<ComponentProps<"span">, "childre
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/text-scramble.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/text-scramble` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/text-scramble. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/text-scramble.tsx`.

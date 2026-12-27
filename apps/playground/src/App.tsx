@@ -1,82 +1,32 @@
 import { MotionConfig } from "motion/react";
-import { type MouseEvent, useEffect, useRef } from "react";
-import { CATEGORIES, themeFromUrl, type ThemeDemos } from "./demos";
-import { AllPage } from "./gallery/AllPage";
-import { CategoryPage } from "./gallery/CategoryPage";
-import { ComponentPage } from "./gallery/ComponentPage";
-import { categoryOf, demosIn } from "./gallery/meta";
-import { ModeControl } from "./gallery/ModeControl";
+import { type MouseEvent, Suspense } from "react";
+import { CATEGORIES, type ThemeDemos } from "./demos";
 import { KilnLogo } from "./gallery/KilnLogo";
-import { Overview } from "./gallery/Overview";
-import { hrefOf, useRoute, type Route } from "./gallery/route";
+import { demosIn } from "./gallery/meta";
+import { useAddress } from "./gallery/navigate";
+import { usePageChange } from "./gallery/page-change";
+import { Page } from "./gallery/pages";
+import { hrefOf, type Route } from "./gallery/route";
 import { SearchPalette } from "./gallery/Search";
-import { TokenCards } from "./gallery/Tokens";
 
 /*
- * The playground. The home page (#/) opens on the Copy prompt hero, for agents' owners, with the catalog right below it:
- * search, and the categories (#/components is the same page, scrolled to the catalog). A category page shows its
- * components live; a component page shows one live preview, one look at a time (Kiln's themes and the original
- * libraries), with the code on request. There is no site-wide theme switch: `?theme=<id>` still names the theme the
- * previews load, and a component page's Look control moves between themes. #/tokens and #/all stay as tooling pages
- * (search finds Tokens; #/all is for pnpm shoot and axe). Pages live in the address after "#/" (see gallery/route.ts).
+ * The site. The home page (/) opens on the Copy prompt hero, for agents' owners, with the catalog right below it: search,
+ * and the categories (/components is the same page, scrolled to the catalog). A category page shows its components live; a
+ * component page shows one live preview, one look at a time (Kiln's themes and the original libraries), with the code on
+ * request. The shell is Porcelain in every theme; the address names the theme the previews wear (/glass/charts), and a
+ * page's theme control moves between them. /tokens and /all are tooling pages (search finds Tokens; /all is for pnpm shoot
+ * and axe). Addresses: gallery/route.ts. Moving between them: gallery/navigate.ts. The code each kind of page loads:
+ * gallery/pages.tsx. What a page says about itself, such as its title: gallery/head.ts.
  */
-
-/** The title a page gives the browser tab. */
-function titleOf(route: Route, theme: ThemeDemos) {
-  switch (route.page) {
-    case "home":
-      return "Kiln";
-    case "components":
-      return "Components · Kiln";
-    case "tokens":
-      return "Tokens · Kiln";
-    case "all":
-      return "All demos · Kiln";
-    case "category":
-      return `${categoryOf(route.category).label} · Kiln`;
-    case "component": {
-      const demo = theme.demos.find((d) => d.slug === route.slug && d.category === route.category);
-      return `${demo?.name ?? route.slug} · ${categoryOf(route.category).label} · Kiln`;
-    }
-  }
-}
-
-/**
- * After a move to another page: back to the top, the tab's title, and focus on the new page's heading, so a screen
- * reader announces where it landed and Tab starts from there. The first page keeps focus where the browser puts it.
- */
-function usePageChange(route: Route, theme: ThemeDemos) {
-  const key = hrefOf(route);
-  const first = useRef(true);
-  useEffect(() => {
-    document.title = titleOf(route, theme);
-    // #/components is the home page's catalog: bring it under the header and move focus to its heading, on a first
-    // load too, so a shared link lands there.
-    if (route.page === "components") {
-      first.current = false;
-      const catalog = document.getElementById("catalog-title");
-      catalog?.scrollIntoView({ block: "start" });
-      catalog?.focus({ preventScroll: true });
-      return;
-    }
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    window.scrollTo({ top: 0 });
-    document.getElementById("page-title")?.focus({ preventScroll: true });
-    // `key` stands for the route: a new route object with the same address is the same page.
-  }, [key, theme]);
-}
 
 export function App() {
-  const kilnTheme = themeFromUrl();
-  const route = useRoute(kilnTheme.demos);
-  usePageChange(route, kilnTheme);
-  // The blocks page is a gallery of whole sections: it takes the full width, without the category column. So does the
-  // home page, whose catalog already lists the categories.
+  const { theme, route, pending } = useAddress();
+  usePageChange(route, theme);
+  // The blocks page is a gallery of whole sections: it takes the full width, without the category column. So do the home
+  // page, whose catalog already lists the categories, and the page for an address that names nothing.
   const blocksPage = route.page === "category" && route.category === "blocks";
   const homePage = route.page === "home" || route.page === "components";
+  const wide = blocksPage || homePage || route.page === "not-found";
   // Where the header marks the reader: on a section's own page ("page"), or inside it ("true"): a category or a
   // component counts as Components, a block's own page as Blocks.
   const inBlocks = (route.page === "category" || route.page === "component") && route.category === "blocks";
@@ -103,7 +53,7 @@ export function App() {
       <header className="sticky top-0 z-40 border-b border-line-faint bg-page/85 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-3 px-4 sm:px-6">
           <a
-            href={hrefOf({ page: "home" })}
+            href={hrefOf({ page: "home" }, theme)}
             aria-label="Kiln home"
             className="flex shrink-0 items-center gap-2 rounded-control-sm outline-none focus-visible:ring-2 focus-visible:ring-signal"
           >
@@ -111,20 +61,22 @@ export function App() {
             <span className="text-body-lg font-semibold tracking-[-0.01em] text-ink max-sm:sr-only">Kiln</span>
           </a>
           <nav aria-label="Site" className="flex min-w-0 items-center gap-1 sm:ml-2">
-            <HeaderLink href={hrefOf({ page: "components" })} current={componentsCurrent} label="Components" />
-            <HeaderLink href={hrefOf({ page: "category", category: "blocks" })} current={blocksCurrent} label="Blocks" />
+            <HeaderLink href={hrefOf({ page: "components" }, theme)} current={componentsCurrent} label="Components" />
+            <HeaderLink href={hrefOf({ page: "category", category: "blocks" }, theme)} current={blocksCurrent} label="Blocks" />
           </nav>
           <div className="ml-auto flex shrink-0 items-center">
-            <SearchPalette theme={kilnTheme} />
+            <SearchPalette theme={theme} />
           </div>
         </div>
       </header>
 
       <div className="mx-auto flex max-w-[1440px] flex-col px-4 sm:px-6 lg:flex-row lg:gap-10">
-        {!blocksPage && !homePage && <SideNav route={route} theme={kilnTheme} />}
-        <main id="content" className="min-w-0 flex-1 pb-20">
-          {/* Home and #/components are one page: moving between them keeps it, and the search in it. */}
-          <Page key={homePage ? hrefOf({ page: "home" }) : hrefOf(route)} route={route} theme={kilnTheme} />
+        {!wide && <SideNav route={route} theme={theme} />}
+        <main id="content" aria-busy={pending || undefined} className="min-w-0 flex-1 pb-20">
+          <Suspense fallback={<div data-loading="" className="min-h-dvh" />}>
+            {/* Home and /components are one page: moving between them keeps it, and the search in it. */}
+            <Page key={homePage ? "home" : `${route.page} ${hrefOf(route, theme)}`} route={route} theme={theme} />
+          </Suspense>
         </main>
       </div>
     </MotionConfig>
@@ -144,34 +96,6 @@ function HeaderLink({ href, label, current }: { href: string; label: string; cur
       {label}
     </a>
   );
-}
-
-function Page({ route, theme }: { route: Route; theme: ThemeDemos }) {
-  switch (route.page) {
-    case "home":
-    case "components":
-      return <Overview theme={theme} />;
-    case "all":
-      return <AllPage theme={theme} />;
-    case "tokens":
-      return (
-        <>
-          <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pt-8 pb-6 lg:pt-10">
-            <h1 id="page-title" tabIndex={-1} className="text-display font-semibold leading-10 tracking-[-0.02em] text-ink outline-none">
-              Tokens
-            </h1>
-            <ModeControl />
-          </header>
-          <TokenCards headingLevel={2} />
-        </>
-      );
-    case "category":
-      return <CategoryPage theme={theme} category={route.category} />;
-    case "component": {
-      const demo = theme.demos.find((d) => d.category === route.category && d.slug === route.slug);
-      return demo ? <ComponentPage theme={theme} demo={demo} /> : <CategoryPage theme={theme} category={route.category} />;
-    }
-  }
 }
 
 /* Navigation ---------------------------------------------------------------------------------------------------- */
@@ -217,7 +141,7 @@ function SideNav({ route, theme }: { route: Route; theme: ThemeDemos }) {
           return (
             <li key={category.id} className="shrink-0">
               <NavLink
-                href={hrefOf({ page: "category", category: category.id })}
+                href={hrefOf({ page: "category", category: category.id }, theme)}
                 label={category.label}
                 count={demos.length}
                 current={route.page === "category" && open}
@@ -231,7 +155,7 @@ function SideNav({ route, theme }: { route: Route; theme: ThemeDemos }) {
                       <li key={demo.slug}>
                         <a
                           ref={current ? scrollIn : undefined}
-                          href={hrefOf({ page: "component", category: demo.category, slug: demo.slug })}
+                          href={hrefOf({ page: "component", category: demo.category, slug: demo.slug }, theme)}
                           aria-current={current ? "page" : undefined}
                           className={`flex min-h-7 items-center rounded-control-sm px-2 py-1 text-label leading-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal ${
                             current ? "bg-tint font-medium text-ink" : "text-ink-muted hover:bg-tint/70 hover:text-ink"

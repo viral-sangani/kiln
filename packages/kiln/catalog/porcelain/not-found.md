@@ -111,4 +111,4 @@ export interface NotFoundAction {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/not-found.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/not-found` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/not-found. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/not-found.tsx`.

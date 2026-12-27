@@ -165,4 +165,4 @@ export interface MessageAttachment {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/message.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/ai-chat/message` in the playground.
+Live demo: https://kiln.sidemaxx.ing/ai-chat/message. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/message.tsx`.

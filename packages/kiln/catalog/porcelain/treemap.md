@@ -117,4 +117,4 @@ export interface TreemapItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/treemap.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/charts/treemap` in the playground.
+Live demo: https://kiln.sidemaxx.ing/charts/treemap. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/treemap.tsx`.

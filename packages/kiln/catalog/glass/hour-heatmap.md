@@ -98,4 +98,4 @@ export interface HourHeatmapPoint {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/hour-heatmap.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/charts/hour-heatmap` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/charts/hour-heatmap. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/hour-heatmap.tsx`.

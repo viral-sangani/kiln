@@ -114,4 +114,4 @@ export interface OnboardingChecklistStep {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/onboarding-checklist.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/feedback/onboarding-checklist` in the playground.
+Live demo: https://kiln.sidemaxx.ing/feedback/onboarding-checklist. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/onboarding-checklist.tsx`.

@@ -110,4 +110,4 @@ export interface MorphingTabsItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/morphing-tabs.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/navigation/morphing-tabs` in the playground.
+Live demo: https://kiln.sidemaxx.ing/navigation/morphing-tabs. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/morphing-tabs.tsx`.

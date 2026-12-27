@@ -164,4 +164,4 @@ export interface FileDropzoneRejection {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/file-dropzone.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/text-entry/file-dropzone` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/text-entry/file-dropzone. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/file-dropzone.tsx`.

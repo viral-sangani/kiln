@@ -94,15 +94,15 @@ export function initialSelection(blocks: readonly Demo[], search: string): { gro
 }
 
 /**
- * The address with the Blocks page's choice in its query (`?theme=` and anything else stay, as does the hash), so a
- * reload, a shared link or a switch of theme opens the same block.
+ * The address with the Blocks page's choice in its query (anything else in it stays), so a reload, a shared link or a
+ * switch of theme opens the same block.
  */
-export function selectionHref(group: string, slug: string | undefined, search: string, hash: string): string {
+export function selectionHref(group: string, slug: string | undefined, search: string): string {
   const params = new URLSearchParams(search);
   if (group === DEFAULT_GROUP) params.delete("group");
   else params.set("group", group);
   if (slug) params.set("block", slug);
   else params.delete("block");
   const query = params.toString();
-  return `${query ? `?${query}` : location.pathname}${hash}`;
+  return query ? `?${query}` : location.pathname;
 }

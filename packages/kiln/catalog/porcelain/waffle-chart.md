@@ -92,4 +92,4 @@ export interface WaffleChartSlice {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/waffle-chart.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/charts/waffle-chart` in the playground.
+Live demo: https://kiln.sidemaxx.ing/charts/waffle-chart. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/waffle-chart.tsx`.

@@ -266,4 +266,4 @@ export interface DispatchBoardDraft {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/dispatch-board.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/dispatch-board` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/dispatch-board. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/dispatch-board.tsx`.

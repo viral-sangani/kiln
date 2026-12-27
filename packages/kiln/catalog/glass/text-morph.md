@@ -78,4 +78,4 @@ export interface TextMorphProps extends Omit<HTMLAttributes<HTMLElement>, "child
 export type TextMorphElement = "span" | "div" | "p" | "strong" | "h1" | "h2" | "h3" | "h4";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/text-morph.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/text-morph` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/text-morph. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/text-morph.tsx`.

@@ -44,4 +44,4 @@ export interface MetallicButtonProps extends Omit<ButtonProps, "variant" | "load
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/metallic-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/metallic-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/metallic-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/metallic-button.tsx`.

@@ -86,4 +86,4 @@ export interface ActionButtonProps extends Omit<ButtonProps, "children" | "loadi
 export type ActionButtonStatus = "idle" | "pending" | "success" | "error";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/action-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/action-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/action-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/action-button.tsx`.

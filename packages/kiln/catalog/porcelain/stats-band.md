@@ -121,4 +121,4 @@ export interface BandStat {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/stats-band.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/marketing/stats-band` in the playground.
+Live demo: https://kiln.sidemaxx.ing/marketing/stats-band. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/stats-band.tsx`.

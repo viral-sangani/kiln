@@ -154,4 +154,4 @@ export interface LinkGraphSeries {
 export type LinkGraphView = "map" | "3d";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/link-graph.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/charts/link-graph` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/charts/link-graph. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/link-graph.tsx`.

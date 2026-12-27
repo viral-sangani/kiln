@@ -185,4 +185,4 @@ export interface BellButtonHandle {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/bell-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/bell-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/bell-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/bell-button.tsx`.

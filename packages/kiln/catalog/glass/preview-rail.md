@@ -106,4 +106,4 @@ export interface PreviewRailItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/preview-rail.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/navigation/preview-rail` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/navigation/preview-rail. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/preview-rail.tsx`.

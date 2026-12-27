@@ -113,4 +113,4 @@ export interface ColorPickerSwatch {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/color-picker.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/color-picker` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/color-picker. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/color-picker.tsx`.

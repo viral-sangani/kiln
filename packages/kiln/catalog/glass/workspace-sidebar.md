@@ -231,4 +231,4 @@ export interface WorkspaceSidebarUser {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/workspace-sidebar.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/workspace-sidebar` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/workspace-sidebar. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/workspace-sidebar.tsx`.

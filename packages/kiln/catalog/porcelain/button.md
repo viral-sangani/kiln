@@ -98,4 +98,4 @@ export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
 export type ButtonShape = "pill" | "rounded";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/button.tsx`.

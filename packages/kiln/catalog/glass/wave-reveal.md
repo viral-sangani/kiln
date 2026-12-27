@@ -105,4 +105,4 @@ export type WaveRevealType = "vertical" | "horizontal" | "center";
 export type WaveRevealPalette = "viz" | "signal" | "ai";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/wave-reveal.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/wave-reveal` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/wave-reveal. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/wave-reveal.tsx`.

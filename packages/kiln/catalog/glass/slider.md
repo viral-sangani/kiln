@@ -167,4 +167,4 @@ export type SliderBubble = "auto" | "always" | "never";
 export type SliderVariant = "track" | "inset" | "fluid" | "wave";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/slider.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/slider` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/slider. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/slider.tsx`.

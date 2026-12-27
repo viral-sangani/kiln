@@ -93,4 +93,4 @@ export interface ScrollToButtonProps extends ButtonProps {
 export type ScrollToButtonTarget = string | number | RefObject<HTMLElement | null>;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/scroll-to-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/navigation/scroll-to-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/navigation/scroll-to-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/scroll-to-button.tsx`.

@@ -108,4 +108,4 @@ export interface StatCardProps {
 export type StatCardDirection = "up" | "down";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/stat-card.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/stat-card` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/stat-card. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/stat-card.tsx`.

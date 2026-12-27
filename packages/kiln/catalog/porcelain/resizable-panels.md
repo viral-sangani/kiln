@@ -125,4 +125,4 @@ export interface ResizablePanelsProps {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/resizable-panels.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/navigation/resizable-panels` in the playground.
+Live demo: https://kiln.sidemaxx.ing/navigation/resizable-panels. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/resizable-panels.tsx`.

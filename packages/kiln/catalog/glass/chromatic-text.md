@@ -80,4 +80,4 @@ export interface ChromaticTextProps extends Omit<ComponentProps<"span">, "childr
 export type ChromaticTextPalette = "viz" | "signal" | "ai";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/chromatic-text.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/chromatic-text` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/chromatic-text. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/chromatic-text.tsx`.

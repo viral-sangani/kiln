@@ -114,4 +114,4 @@ export interface NotificationCenterItem {
 export type NotificationCenterChange = { type: "read"; ids: string[]; read: boolean } | { type: "dismiss"; ids: string[] };
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/notification-center.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/feedback/notification-center` in the playground.
+Live demo: https://kiln.sidemaxx.ing/feedback/notification-center. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/notification-center.tsx`.

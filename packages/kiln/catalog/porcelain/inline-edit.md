@@ -108,4 +108,4 @@ export interface InlineEditHandle {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/inline-edit.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/text-entry/inline-edit` in the playground.
+Live demo: https://kiln.sidemaxx.ing/text-entry/inline-edit. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/inline-edit.tsx`.

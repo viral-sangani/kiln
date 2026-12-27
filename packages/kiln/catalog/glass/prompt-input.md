@@ -191,4 +191,4 @@ export interface PromptInputModel {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/prompt-input.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/ai-chat/prompt-input` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/ai-chat/prompt-input. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/prompt-input.tsx`.

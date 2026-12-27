@@ -164,4 +164,4 @@ export interface CtaSectionAction {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/cta-section.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/cta-section` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/cta-section. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/cta-section.tsx`.

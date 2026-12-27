@@ -181,4 +181,4 @@ export type StatusIconSize = 14 | 16;
 export type StatusIconSyncStatus = "idle" | "syncing" | "success" | "warning" | "error";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/status-icon.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/feedback/status-icon` in the playground.
+Live demo: https://kiln.sidemaxx.ing/feedback/status-icon. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/status-icon.tsx`.

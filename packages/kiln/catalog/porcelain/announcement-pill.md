@@ -65,4 +65,4 @@ export interface AnnouncementPillProps {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/announcement-pill.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/marketing/announcement-pill` in the playground.
+Live demo: https://kiln.sidemaxx.ing/marketing/announcement-pill. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/announcement-pill.tsx`.

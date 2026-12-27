@@ -79,4 +79,4 @@ export type RefreshButtonSize = "sm" | "md" | "lg";
 export type RefreshButtonVariant = "outline" | "ghost";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/refresh-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/refresh-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/refresh-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/refresh-button.tsx`.

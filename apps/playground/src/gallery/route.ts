@@ -1,10 +1,8 @@
-import { useEffect, useState } from "react";
-import { CATEGORIES, type CategoryId, type Demo } from "../demos";
+import { CATEGORIES, THEMES, themeOf, type CategoryId, type ThemeDemos } from "../demos";
 
 /**
- * A page of the playground. The address keeps it after "#/" (#/components, #/charts, #/charts/line-chart), so the built
- * site works from any static host and every page can be linked to. "home" is the start page (#/): the Copy prompt hero with
- * the catalog's index below it; "components" is the same page, scrolled to the catalog.
+ * A page of the site. "home" is the start page: the Copy prompt hero with the catalog's index below it; "components" is
+ * the same page, scrolled to the catalog. "not-found" is any address that names no page, component or block.
  */
 export type Route =
   | { page: "home" }
@@ -12,7 +10,14 @@ export type Route =
   | { page: "tokens" }
   | { page: "all" }
   | { page: "category"; category: CategoryId }
-  | { page: "component"; category: CategoryId; slug: string };
+  | { page: "component"; category: CategoryId; slug: string }
+  | { page: "not-found" };
+
+/** Where the reader is: a page, with its previews in one of Kiln's themes. */
+export interface Address {
+  theme: ThemeDemos;
+  route: Route;
+}
 
 const isCategory = (id: string): id is CategoryId => CATEGORIES.some((c) => c.id === id);
 
@@ -24,65 +29,68 @@ const decode = (text: string) => {
   }
 };
 
-/** The address of a page, e.g. "#/charts/line-chart". */
-export function hrefOf(route: Route): string {
+/**
+ * The address of a page: "/", "/charts", "/charts/line-chart". The first theme's pages are at the root; another theme's
+ * are the same pages under its id ("/glass/charts/line-chart"). `theme` is required, so a link never drops the reader's
+ * theme by accident: pass the page's own.
+ */
+export function hrefOf(route: Route, theme: Pick<ThemeDemos, "id">): string {
+  const root = theme.id === THEMES[0]!.id ? "" : `/${theme.id}`;
   switch (route.page) {
     case "home":
-      return "#/";
+    case "not-found":
+      return root || "/";
     case "components":
-      return "#/components";
     case "tokens":
-      return "#/tokens";
     case "all":
-      return "#/all";
+      return `${root}/${route.page}`;
     case "category":
-      return `#/${route.category}`;
+      return `${root}/${route.category}`;
     case "component":
-      return `#/${route.category}/${route.slug}`;
+      return `${root}/${route.category}/${route.slug}`;
   }
+}
+
+/** The page and theme a path names. A trailing slash doesn't matter. */
+export function addressOf(pathname: string): Address {
+  const parts = pathname.split("/").filter(Boolean).map(decode);
+  const other = THEMES.slice(1).find((theme) => theme.id === parts[0]);
+  if (other) parts.shift();
+  const theme = other ?? THEMES[0]!;
+  const [first, second, ...rest] = parts;
+  const route = ((): Route => {
+    if (rest.length) return { page: "not-found" };
+    if (first === undefined) return { page: "home" };
+    if (second === undefined) {
+      if (first === "components" || first === "tokens" || first === "all") return { page: first };
+      return isCategory(first) ? { page: "category", category: first } : { page: "not-found" };
+    }
+    const known = isCategory(first) && theme.demos.some((d) => d.category === first && d.slug === second);
+    return known ? { page: "component", category: first, slug: second } : { page: "not-found" };
+  })();
+  return { theme, route };
 }
 
 /**
- * The page an address names. Null for a hash that is not a page, such as a demo's placeholder link ("#inbox"), which
- * leaves the page as it is. On first load, the anchors from before the playground had pages ("#charts",
- * "#charts-line-chart", "#tokens") still land on the right page.
+ * Where an address from before the site had real pages went, or null for one that is still right. The old ones kept
+ * the page after "#" and the theme in the query: "/?theme=glass#/charts/line-chart", "/#charts-line-chart".
  */
-export function routeFrom(href: string, demos: Demo[], firstLoad: boolean): Route | null {
-  const at = href.indexOf("#");
-  // No hash at all: the start page (also where Back from the first page lands).
-  if (at < 0) return { page: "home" };
-  const hash = decode(href.slice(at + 1));
-  if (hash.startsWith("/")) {
-    const [first = "", second] = hash.slice(1).split("/");
-    if (first === "components") return { page: "components" };
-    if (first === "tokens") return { page: "tokens" };
-    if (first === "all") return { page: "all" };
-    if (!isCategory(first)) return { page: "home" };
-    if (second && demos.some((d) => d.category === first && d.slug === second)) return { page: "component", category: first, slug: second };
-    return { page: "category", category: first };
+export function movedTo({ pathname, search, hash }: Pick<Location, "pathname" | "search" | "hash">): string | null {
+  const query = new URLSearchParams(search);
+  const named = query.get("theme");
+  let path = pathname;
+  if (pathname === "/" && hash.length > 1) {
+    const old = decode(hash.slice(1));
+    if (old.startsWith("/")) path = old;
+    else if (old === "tokens" || isCategory(old)) path = `/${old}`;
+    else {
+      const demo = THEMES[0]!.demos.find((d) => `${d.category}-${d.slug}` === old);
+      if (demo) path = `/${demo.category}/${demo.slug}`;
+    }
   }
-  if (!firstLoad) return null;
-  if (hash === "tokens") return { page: "tokens" };
-  if (isCategory(hash)) return { page: "category", category: hash };
-  const demo = demos.find((d) => `${d.category}-${d.slug}` === hash);
-  return demo ? { page: "component", category: demo.category, slug: demo.slug } : { page: "home" };
-}
-
-/** The current page, following the address. */
-export function useRoute(demos: Demo[]): Route {
-  const [route, setRoute] = useState<Route>(() => {
-    const first = routeFrom(location.href, demos, true) ?? { page: "home" };
-    // An old-style anchor becomes the page's own address, so Back and sharing work from here on.
-    if (location.hash && !location.hash.startsWith("#/")) history.replaceState(history.state, "", hrefOf(first));
-    return first;
-  });
-  useEffect(() => {
-    const onChange = () => {
-      const next = routeFrom(location.href, demos, false);
-      if (next) setRoute(next);
-    };
-    window.addEventListener("hashchange", onChange);
-    return () => window.removeEventListener("hashchange", onChange);
-  }, [demos]);
-  return route;
+  if (named === null && path === pathname && !hash.startsWith("#/")) return null;
+  query.delete("theme");
+  const { theme, route } = addressOf(path);
+  const at = hrefOf(route, named === null ? theme : themeOf(named));
+  return `${at}${query.size ? `?${query}` : ""}`;
 }

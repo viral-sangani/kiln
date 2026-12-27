@@ -87,4 +87,4 @@ export interface NotificationStackItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/notification-stack.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/feedback/notification-stack` in the playground.
+Live demo: https://kiln.sidemaxx.ing/feedback/notification-stack. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/notification-stack.tsx`.

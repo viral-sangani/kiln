@@ -123,4 +123,4 @@ export interface ScrollRevealTitleProps extends NativeDiv {
 export type ScrollRevealTitleVariant = "blur" | "word" | "line" | "tracking" | "wipe";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/scroll-reveal.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/scroll-reveal` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/scroll-reveal. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/scroll-reveal.tsx`.

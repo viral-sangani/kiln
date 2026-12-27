@@ -1,8 +1,9 @@
 import { springs, type SpringName } from "@kiln/ui";
 import { Button } from "@kiln/ui/porcelain";
 import { motion } from "motion/react";
-import { useState, type ReactNode } from "react";
-import { themeFromUrl } from "../demos";
+import { useEffect, useState, type ReactNode } from "react";
+import type { ThemeDemos } from "../demos";
+import { ModeControl } from "./ModeControl";
 import { stageProps } from "./stage";
 
 /* The theme's tokens as swatches: colour, radius, shadow, type and motion. Every one reads the live value, so the
@@ -41,11 +42,27 @@ const SHADOWS = [
   { name: "button-primary", className: "shadow-button-primary bg-[image:var(--kiln-button-primary-fill)]" },
 ];
 
+/** The tokens on a page of their own (/tokens). */
+export function TokensPage({ theme }: { theme: ThemeDemos }) {
+  return (
+    <>
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pt-8 pb-6 lg:pt-10">
+        <h1 id="page-title" tabIndex={-1} className="text-display font-semibold leading-10 tracking-[-0.02em] text-ink outline-none">
+          Tokens
+        </h1>
+        <ModeControl />
+      </header>
+      <TokenCards theme={theme} headingLevel={2} />
+    </>
+  );
+}
+
 /** Every token group on cards. `headingLevel` is the level of each card's title. The cards are a stage in the page's
  * theme (gallery/stage.ts), so they show that theme's values while the shell around them stays Porcelain. */
-export function TokenCards({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
+export function TokenCards({ theme, headingLevel = 3 }: { theme: ThemeDemos; headingLevel?: 2 | 3 }) {
   const GroupHeading = `h${headingLevel + 1}` as "h3" | "h4";
-  const theme = themeFromUrl();
+  // The cards show the theme's values without wearing its skin, so they ask for its stylesheet themselves.
+  useEffect(() => void theme.stylesheet?.(), [theme]);
   return (
     <div {...stageProps(theme, "follow")} className={`grid grid-cols-1 gap-4 xl:grid-cols-2 ${theme.id === "porcelain" ? "" : "rounded-panel p-2 sm:p-4"}`}>
       <TokenCard level={headingLevel} title="Colour" note="Raw values are --kiln-*; Tailwind utilities drop the prefix: bg-panel, text-ink-muted, ring-signal." className="xl:col-span-2">

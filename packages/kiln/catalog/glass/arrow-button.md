@@ -57,4 +57,4 @@ export type ArrowButtonVariant = "primary" | "secondary";
 export type ArrowButtonSize = "md" | "lg";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/arrow-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/arrow-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/arrow-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/arrow-button.tsx`.

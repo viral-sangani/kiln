@@ -101,4 +101,4 @@ export interface StepSliderLevel {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/step-slider.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/step-slider` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/step-slider. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/step-slider.tsx`.

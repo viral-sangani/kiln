@@ -231,4 +231,4 @@ export interface DataGridColumn<T> {
 export type DataGridLabels = typeof dataGridLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/data-grid.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/data-grid` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/data-grid. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/data-grid.tsx`.

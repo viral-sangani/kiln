@@ -343,4 +343,4 @@ export interface SocialDashboardUpcoming {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/social-dashboard.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/social-dashboard` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/social-dashboard. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/social-dashboard.tsx`.

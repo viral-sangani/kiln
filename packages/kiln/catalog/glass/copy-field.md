@@ -125,4 +125,4 @@ export interface CopyFieldHandle {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/copy-field.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/text-entry/copy-field` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/text-entry/copy-field. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/copy-field.tsx`.

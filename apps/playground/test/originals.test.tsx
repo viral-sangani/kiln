@@ -75,12 +75,12 @@ describe("the registry", () => {
 
   it("labels the example code as the theme's while an original is shown", async () => {
     localStorage.setItem("kiln-looks", JSON.stringify({ "actions/button": "original:uistacks" }));
-    history.replaceState(null, "", "/#/actions/button");
+    history.replaceState(null, "", "/actions/button");
     const { App } = await import("../src/App");
     render(<App />);
     expect((await screen.findByText(/UI Stacks stand-in/)).textContent).toBe("UI Stacks stand-in, light");
     const theme = THEMES[0]!.meta.name;
-    fireEvent.click(screen.getByRole("button", { name: `Show ${theme} code` }));
+    fireEvent.click(await screen.findByRole("button", { name: `Show ${theme} code` }));
     expect(screen.getByText(new RegExp(`This is ${theme}.s code for Button`)).textContent).toContain("UI Stacks preview above is the original library");
     localStorage.clear();
     history.replaceState(null, "", "/");

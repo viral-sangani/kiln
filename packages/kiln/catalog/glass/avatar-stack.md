@@ -120,4 +120,4 @@ export interface AvatarStackPerson {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/avatar-stack.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/avatar-stack` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/avatar-stack. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/avatar-stack.tsx`.

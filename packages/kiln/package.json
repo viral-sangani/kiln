@@ -4,6 +4,7 @@
   "private": true,
   "description": "Kiln: a personal React component SDK. Themed sets of ready-made components (Porcelain, Liquid Glass, ...) for React 19, Tailwind CSS v4 and Motion, with a catalog and CLI agents can search.",
   "license": "MIT",
+  "homepage": "https://kiln.sidemaxx.ing",
   "type": "module",
   "sideEffects": [
     "**/*.css"

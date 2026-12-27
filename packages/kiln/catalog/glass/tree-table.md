@@ -179,4 +179,4 @@ export interface TreeTableCellContext<T> {
 export type TreeTableColumn<T> = DataTableColumn<T, TreeTableCellContext<T>>;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/tree-table.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/tree-table` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/tree-table. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/tree-table.tsx`.

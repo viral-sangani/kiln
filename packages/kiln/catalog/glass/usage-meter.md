@@ -112,4 +112,4 @@ export interface UsageMeterSegment {
 export type UsageMeterStatus = "ok" | "near" | "over";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/usage-meter.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/usage-meter` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/usage-meter. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/usage-meter.tsx`.

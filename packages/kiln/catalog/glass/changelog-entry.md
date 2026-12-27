@@ -98,4 +98,4 @@ export interface ChangelogAuthor {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/changelog-entry.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/marketing/changelog-entry` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/marketing/changelog-entry. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/changelog-entry.tsx`.

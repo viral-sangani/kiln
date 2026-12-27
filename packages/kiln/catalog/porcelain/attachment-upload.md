@@ -179,4 +179,4 @@ export interface AttachmentUploadRejection {
 export type AttachmentUploadLabels = typeof attachmentUploadLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/attachment-upload.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/text-entry/attachment-upload` in the playground.
+Live demo: https://kiln.sidemaxx.ing/text-entry/attachment-upload. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/attachment-upload.tsx`.

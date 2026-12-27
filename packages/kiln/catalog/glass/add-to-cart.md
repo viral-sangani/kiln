@@ -75,4 +75,4 @@ export interface AddToCartProps extends NativeDiv {
 export type AddToCartSize = "sm" | "md";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/add-to-cart.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/add-to-cart` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/add-to-cart. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/add-to-cart.tsx`.

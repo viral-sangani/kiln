@@ -1,26 +1,26 @@
 import { Button, CodeBlock, IconButton, SegmentedControl, Skeleton } from "@kiln/ui/porcelain";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Code, Eye, Maximize2, Minimize2, Monitor, Moon, RotateCcw, Smartphone, Sun, Tablet } from "lucide-react";
-import { Component, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Demo, ThemeDemos } from "../demos";
 import { blocksInGroup, blocksOf, groupsWithBlocks, initialSelection, selectionHref } from "./block-groups";
 import { loadDoc, type ComponentDoc } from "./docs";
 import { FullScreen, trapTab, useMovable } from "./full-screen";
+import { Live } from "./Live";
 import { countLabel, neighbours } from "./meta";
 import { setMode, useMode, type Mode } from "./mode";
 import { hrefOf } from "./route";
 import { stageProps } from "./stage";
-import { StageSkin } from "./StageSkin";
 import { ThemeControl } from "./ThemeControl";
 
 /*
- * The Blocks page (#/blocks): one block at a time, wide and live, picked from a group (Featured, Dashboards, Sidebar,
+ * The Blocks page (/blocks): one block at a time, wide and live, picked from a group (Featured, Dashboards, Sidebar,
  * Login, Signup, ...). The preview shows the block at a desktop, tablet or phone width: each frame is a size container,
  * and Kiln's blocks lay themselves out with container queries (or measure their own box), so a frame of 390 px gets
  * the block's phone layout. A modal a block opens (a dialog, a drawer, a sidebar's sheet) covers the whole window, as
  * it would in an app, so it keeps the window's width. Full screen is a modal <dialog> (full-screen.tsx). Code swaps the preview for the block's usage example from the catalog, ready to copy. The choice lives in the query
- * (?group=, ?block=), so a link, a reload or a switch of theme opens the same block; the hash stays #/blocks and each
- * block's own page (#/blocks/<slug>) is one link away.
+ * (?group=, ?block=), so a link, a reload or a switch of theme opens the same block; each block's own page
+ * (/blocks/<slug>) is one link away.
  */
 
 type View = "preview" | "code";
@@ -52,10 +52,10 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
 
-  // Keeps the choice in the address without adding history entries; the hash (the page) is untouched.
+  // Keeps the choice in the address without adding history entries; the page is untouched.
   useEffect(() => {
-    const href = selectionHref(selection.group, block?.slug, location.search, location.hash);
-    if (href !== `${location.search || location.pathname}${location.hash}`) history.replaceState(history.state, "", href);
+    const href = selectionHref(selection.group, block?.slug, location.search);
+    if (href !== `${location.search || location.pathname}`) history.replaceState(history.state, "", href);
   }, [selection.group, block?.slug]);
 
   // Back from full screen, focus returns to its button, once the preview has moved back into the page.
@@ -190,7 +190,7 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
                       { value: "mobile", label: "Mobile, 390 px", icon: <Smartphone />, hideLabel: true },
                     ]}
                   />
-                  <ThemeControl theme={theme} />
+                  <ThemeControl theme={theme} route={{ page: "category", category: "blocks" }} />
                   <ModeToggle />
                   <IconButton size="sm" variant="ghost" aria-label="Reload the preview" onClick={() => setRun((n) => n + 1)}>
                     <RotateCcw strokeWidth={1.75} />
@@ -206,7 +206,7 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
                     <ChevronRight strokeWidth={1.75} />
                   </IconButton>
                   <a
-                    href={hrefOf({ page: "component", category: "blocks", slug: block.slug })}
+                    href={hrefOf({ page: "component", category: "blocks", slug: block.slug }, theme)}
                     aria-label={`Details for ${block.name}`}
                     className={`inline-flex h-8 items-center gap-1 rounded-control-sm px-2 text-label font-medium text-ink-muted transition-colors hover:bg-tint hover:text-ink ${focusRing}`}
                   >
@@ -225,9 +225,7 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
               >
                 <div data-testid="block-frame" data-viewport={viewport} className={`mx-auto min-w-0 ${FRAME[viewport]}`}>
                   <div key={`${block.slug}-${run}`} className="@container w-full min-w-0">
-                    <PreviewBoundary name={block.name}>
-                      <StageSkin theme={theme.id}>{block.render()}</StageSkin>
-                    </PreviewBoundary>
+                    <Live theme={theme} demo={block} place="page" />
                   </div>
                 </div>
               </div>
@@ -312,15 +310,4 @@ function BlockCode({ theme, demo }: { theme: ThemeDemos; demo: Demo }) {
       className="max-w-none! p-0! shadow-none!"
     />
   );
-}
-
-/** Keeps a block that throws from taking the page down with it. */
-class PreviewBoundary extends Component<{ name: string; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? <p className="p-4 text-label leading-5 text-ink-muted">{this.props.name} failed to render.</p> : this.props.children;
-  }
 }

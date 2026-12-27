@@ -144,4 +144,4 @@ export interface TabItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/tabs.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/navigation/tabs` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/navigation/tabs. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/tabs.tsx`.

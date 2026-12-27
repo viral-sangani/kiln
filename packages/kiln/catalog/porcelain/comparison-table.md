@@ -161,4 +161,4 @@ export interface ComparisonTableSection {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/comparison-table.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/comparison-table` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/comparison-table. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/comparison-table.tsx`.

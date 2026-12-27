@@ -92,4 +92,4 @@ export interface BloomMenuItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/bloom-menu.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/overlays/bloom-menu` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/overlays/bloom-menu. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/bloom-menu.tsx`.

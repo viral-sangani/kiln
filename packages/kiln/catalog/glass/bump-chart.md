@@ -95,4 +95,4 @@ export interface BumpChartSeries {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/bump-chart.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/charts/bump-chart` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/charts/bump-chart. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/bump-chart.tsx`.

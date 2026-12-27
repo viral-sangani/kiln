@@ -241,4 +241,4 @@ export interface TaskTableFilters {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/task-table.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/task-table` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/task-table. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/task-table.tsx`.

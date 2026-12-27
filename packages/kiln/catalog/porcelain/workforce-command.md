@@ -118,4 +118,4 @@ export interface WorkforceCommandGroup {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/workforce-command.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/workforce-command` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/workforce-command. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/workforce-command.tsx`.

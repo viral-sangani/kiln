@@ -166,4 +166,4 @@ export interface TimelineEvent {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/timeline.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/timeline` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/timeline. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/timeline.tsx`.

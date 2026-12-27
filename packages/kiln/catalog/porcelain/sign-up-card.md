@@ -185,4 +185,4 @@ export interface SignUpCardProvider {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/sign-up-card.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/sign-up-card` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/sign-up-card. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/sign-up-card.tsx`.

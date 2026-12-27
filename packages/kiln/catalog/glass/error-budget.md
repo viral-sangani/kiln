@@ -73,4 +73,4 @@ export interface BurnRate {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/error-budget.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/error-budget` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/error-budget. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/error-budget.tsx`.

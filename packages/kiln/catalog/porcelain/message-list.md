@@ -143,4 +143,4 @@ export interface MessageListProps extends NativeDiv {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/message-list.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/ai-chat/message-list` in the playground.
+Live demo: https://kiln.sidemaxx.ing/ai-chat/message-list. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/message-list.tsx`.

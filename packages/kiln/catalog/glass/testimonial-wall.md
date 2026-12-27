@@ -78,4 +78,4 @@ export interface WallQuote {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/testimonial-wall.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/marketing/testimonial-wall` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/marketing/testimonial-wall. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/testimonial-wall.tsx`.

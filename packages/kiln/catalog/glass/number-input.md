@@ -107,4 +107,4 @@ export type NumberInputSize = "sm" | "md";
 export type NumberInputVariant = "split" | "end";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/number-input.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/text-entry/number-input` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/text-entry/number-input. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/number-input.tsx`.

@@ -98,4 +98,4 @@ export interface OverflowActionsItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/overflow-actions.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/overflow-actions` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/overflow-actions. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/overflow-actions.tsx`.

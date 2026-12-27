@@ -87,4 +87,4 @@ const voiceNoteLabels = {
 export type VoiceNoteLabels = typeof voiceNoteLabels;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/voice-note.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/ai-chat/voice-note` in the playground.
+Live demo: https://kiln.sidemaxx.ing/ai-chat/voice-note. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/voice-note.tsx`.

@@ -142,4 +142,4 @@ export interface FaqSectionContact {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/faq-section.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/faq-section` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/faq-section. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/faq-section.tsx`.

@@ -101,4 +101,4 @@ export interface StreamingResponseProps extends Omit<ComponentProps<"div">, "chi
 export type StreamingResponseStatus = "streaming" | "done" | "stopped";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/streaming-response.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/ai-chat/streaming-response` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/ai-chat/streaming-response. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/streaming-response.tsx`.

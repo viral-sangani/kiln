@@ -131,4 +131,4 @@ export interface LineChartReference {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/line-chart.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/charts/line-chart` in the playground.
+Live demo: https://kiln.sidemaxx.ing/charts/line-chart. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/line-chart.tsx`.

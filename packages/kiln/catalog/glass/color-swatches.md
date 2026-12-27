@@ -106,4 +106,4 @@ export type ColorSwatchesSize = "sm" | "md" | "lg";
 export type ColorSwatchesShape = "circle" | "square";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/color-swatches.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/color-swatches` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/color-swatches. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/color-swatches.tsx`.

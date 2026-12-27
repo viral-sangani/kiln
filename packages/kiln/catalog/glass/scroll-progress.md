@@ -88,4 +88,4 @@ export interface ScrollProgressProps extends NativeDiv {
 export type ScrollProgressVariant = "bar" | "circle";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/scroll-progress.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/scroll-progress` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/scroll-progress. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/scroll-progress.tsx`.

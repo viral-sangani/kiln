@@ -347,4 +347,4 @@ export interface SocialOverviewPost {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/social-overview.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/social-overview` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/social-overview. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/social-overview.tsx`.

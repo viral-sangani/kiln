@@ -88,4 +88,4 @@ export type HoverHighlightElement = "div" | "ul" | "nav";
 export type HoverHighlightOrientation = "vertical" | "horizontal";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/hover-highlight.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/effects/hover-highlight` in the playground.
+Live demo: https://kiln.sidemaxx.ing/effects/hover-highlight. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/hover-highlight.tsx`.

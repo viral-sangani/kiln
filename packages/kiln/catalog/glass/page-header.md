@@ -235,4 +235,4 @@ export interface PageHeaderTab {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/page-header.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/page-header` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/page-header. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/page-header.tsx`.

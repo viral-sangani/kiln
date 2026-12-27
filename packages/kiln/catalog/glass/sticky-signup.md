@@ -126,4 +126,4 @@ export interface StickySignupProps {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/sticky-signup.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/marketing/sticky-signup` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/marketing/sticky-signup. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/sticky-signup.tsx`.

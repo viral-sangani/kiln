@@ -1,15 +1,15 @@
-// The Blocks page (#/blocks): its groups, one wide live preview at a time, the desktop, tablet and phone frames, Light
+// The Blocks page (/blocks): its groups, one wide live preview at a time, the desktop, tablet and phone frames, Light
 // and Dark, Code with the catalog's example, full screen and reload, and the address that keeps the choice. Each
-// block's own page (#/blocks/<slug>) and the #/all tooling page stay as they were. The registry of original libraries
+// block's own page (/blocks/<slug>) and the /all tooling page stay as they were. The registry of original libraries
 // is stubbed, as in app.test.tsx, so following a block's Details link doesn't load them.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "../src/App";
 import { THEMES } from "../src/demos";
 import { BLOCK_GROUPS, blocksInGroup, blocksOf, initialSelection, selectionHref } from "../src/gallery/block-groups";
 import { violations } from "./axe";
+import { go, open } from "./site";
 
 vi.mock("../src/originals", () => {
   const none: unknown[] = [];
@@ -29,12 +29,6 @@ const blocks = blocksOf(porcelain);
 /** Named by a group before its demo exists; picked up when it lands. */
 const PENDING = new Set(["analytics-dashboard"]);
 
-async function go(href: string) {
-  await act(async () => {
-    history.pushState(null, "", href);
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
-  });
-}
 /** Lets effects, timers and exit animations settle. */
 const settle = (ms = 60) => act(() => new Promise<void>((resolve) => setTimeout(resolve, ms)));
 async function key(name: string, init: KeyboardEventInit = {}) {
@@ -47,11 +41,6 @@ async function press(element: Element) {
     fireEvent.click(element);
   });
 }
-function open(href: string) {
-  history.replaceState(null, "", href);
-  return render(<App />);
-}
-
 const groupBar = () => screen.getByRole("group", { name: "Block groups" });
 const groupButton = (label: string) => within(groupBar()).getByRole("button", { name: new RegExp(`^${label}\\b`) });
 const blockList = () => screen.getByRole("list", { name: /^Blocks in / });
@@ -79,14 +68,14 @@ describe("block groups", () => {
     expect(initialSelection(blocks, "?group=all&block=passkey-login")).toEqual({ group: "all", slug: "passkey-login" });
     expect(initialSelection(blocks, "?group=signup&block=passkey-login")).toEqual({ group: "all", slug: "passkey-login" });
     expect(initialSelection(blocks, "?group=nope&block=nope").group).toBe("featured");
-    expect(selectionHref("login", "sign-in", "?theme=glass", "#/blocks")).toBe("?theme=glass&group=login&block=sign-in#/blocks");
-    expect(selectionHref("featured", "app-shell", "?theme=glass&group=login", "#/blocks")).toBe("?theme=glass&block=app-shell#/blocks");
+    expect(selectionHref("login", "sign-in", "?debug=1")).toBe("?debug=1&group=login&block=sign-in");
+    expect(selectionHref("featured", "app-shell", "?debug=1&group=login")).toBe("?debug=1&block=app-shell");
   });
 });
 
 describe("the Blocks page", () => {
   it("shows the featured block, live and wide, with the groups the reference asks for", async () => {
-    open("/#/blocks");
+    await open("/blocks");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Blocks");
     expect(screen.getByText(`${blocks.length} blocks · ${porcelain.meta.name}`)).toBeTruthy();
     for (const label of ["Featured", "Sidebar", "Login", "Signup", "All"]) expect(groupButton(label)).toBeTruthy();
@@ -95,14 +84,14 @@ describe("the Blocks page", () => {
     expect(blockTitle()).toBe(first.name);
     expect(within(blockList()).getByRole("button", { name: first.name }).getAttribute("aria-pressed")).toBe("true");
     expect(stage().hidden).toBe(false);
-    // One block at a time: no tiles, and none of #/all's tile ids, on this page.
+    // One block at a time: no tiles, and none of /all's tile ids, on this page.
     expect(document.querySelectorAll("article[id^='blocks-']")).toHaveLength(0);
     await waitFor(() => expect(query().get("block")).toBe(first.slug));
-    expect(location.hash).toBe("#/blocks");
+    expect(location.pathname).toBe("/blocks");
   });
 
   it("filters by group, browses every block, and keeps the choice in the address", async () => {
-    const { unmount } = open("/?theme=porcelain#/blocks");
+    const { unmount } = await open("/blocks?debug=1");
     await press(groupButton("Login"));
     expect(within(blockList()).getAllByRole("button").map((b) => b.textContent)).toEqual(blocksInGroup(blocks, "login").map((b) => b.name));
     expect(blockTitle()).toBe("Sign in");
@@ -111,8 +100,8 @@ describe("the Blocks page", () => {
     expect(screen.getByTestId("block-status").textContent).toContain("Passkey login");
     expect(query().get("group")).toBe("login");
     expect(query().get("block")).toBe("passkey-login");
-    expect(query().get("theme")).toBe("porcelain");
-    expect(location.hash).toBe("#/blocks");
+    expect(query().get("debug")).toBe("1");
+    expect(location.pathname).toBe("/blocks");
 
     await press(screen.getByRole("button", { name: "Browse all blocks" }));
     expect(groupButton("All").getAttribute("aria-pressed")).toBe("true");
@@ -121,15 +110,15 @@ describe("the Blocks page", () => {
     expect(screen.queryByRole("button", { name: "Browse all blocks" })).toBeNull();
 
     // A reload (or a shared link) opens the same block in the same group.
-    const href = `${location.search}${location.hash}`;
+    const href = `${location.pathname}${location.search}`;
     unmount();
-    open(href);
+    await open(href);
     expect(groupButton("All").getAttribute("aria-pressed")).toBe("true");
     expect(blockTitle()).toBe("Passkey login");
   });
 
   it("steps through a group with Previous and Next", async () => {
-    open("/?group=signup#/blocks");
+    await open("/blocks?group=signup");
     const [a, b] = blocksInGroup(blocks, "signup");
     expect(blockTitle()).toBe(a!.name);
     expect((screen.getByRole("button", { name: "Previous block" }) as HTMLButtonElement).disabled).toBe(true);
@@ -139,7 +128,7 @@ describe("the Blocks page", () => {
   });
 
   it("sizes the frame for desktop, tablet and phone, and switches Light and Dark", async () => {
-    open("/#/blocks");
+    await open("/blocks");
     const widths = screen.getByRole("radiogroup", { name: "Preview width" });
     expect(frame().dataset.viewport).toBe("desktop");
     await press(within(widths).getByRole("radio", { name: "Tablet, 768 px" }));
@@ -158,7 +147,7 @@ describe("the Blocks page", () => {
   });
 
   it("swaps to the catalog's example code, with Copy, and keeps the preview's state for coming back", async () => {
-    open("/?block=sign-in#/blocks");
+    await open("/blocks?block=sign-in");
     const field = within(stage()).getAllByRole("textbox")[0] as HTMLInputElement;
     await act(async () => {
       fireEvent.change(field, { target: { value: "ada@example.com" } });
@@ -174,7 +163,7 @@ describe("the Blocks page", () => {
   });
 
   it("reloads the preview from scratch", async () => {
-    open("/?block=sign-in#/blocks");
+    await open("/blocks?block=sign-in");
     const field = within(stage()).getAllByRole("textbox")[0] as HTMLInputElement;
     await act(async () => {
       fireEvent.change(field, { target: { value: "ada@example.com" } });
@@ -184,7 +173,7 @@ describe("the Blocks page", () => {
   });
 
   it("goes full screen in a modal dialog and back, by the button or Escape, with focus on the button", async () => {
-    open("/#/blocks");
+    await open("/blocks");
     const region = () => screen.queryByRole("region", { name: blockTitle()! });
     await press(screen.getByRole("button", { name: "Full screen" }));
     const dialog = screen.getByRole("dialog", { name: blockTitle()! });
@@ -205,7 +194,7 @@ describe("the Blocks page", () => {
   });
 
   it("keeps the preview's state, the view and the width going into full screen and out", async () => {
-    open("/?block=sign-in#/blocks");
+    await open("/blocks?block=sign-in");
     const field = () => within(stage()).getAllByRole("textbox")[0] as HTMLInputElement;
     await act(async () => {
       fireEvent.change(field(), { target: { value: "ada@example.com" } });
@@ -223,7 +212,7 @@ describe("the Blocks page", () => {
   });
 
   it("keeps Tab inside full screen, both ways", async () => {
-    open("/?block=sign-in#/blocks");
+    await open("/blocks?block=sign-in");
     await press(screen.getByRole("button", { name: "Full screen" }));
     const dialog = screen.getByRole("dialog");
     const tabbable = Array.from(dialog.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], input:not([disabled]), [tabindex]")).filter((el) => el.tabIndex >= 0 && !el.closest("[hidden]"));
@@ -237,7 +226,7 @@ describe("the Blocks page", () => {
   });
 
   it("mounts a block's menus and dialogs inside full screen, and leaves Escape to them first", async () => {
-    open("/?block=designer-profile#/blocks");
+    await open("/blocks?block=designer-profile");
     await press(screen.getByRole("button", { name: "Full screen" }));
     const full = screen.getByRole("dialog", { name: "Designer profile" });
 
@@ -265,21 +254,21 @@ describe("the Blocks page", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("links each block to its own page, and leaves #/all's tiles alone", async () => {
-    open("/?block=sign-in#/blocks");
+  it("links each block to its own page, and leaves /all's tiles alone", async () => {
+    await open("/blocks?block=sign-in");
     const details = screen.getByRole("link", { name: "Details for Sign in" });
-    expect(details.getAttribute("href")).toBe("#/blocks/sign-in");
-    await go("#/blocks/sign-in");
+    expect(details.getAttribute("href")).toBe("/blocks/sign-in");
+    await go("/blocks/sign-in");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Sign in");
     expect(screen.queryByRole("group", { name: "Block groups" })).toBeNull();
-    await go("#/all");
+    await go("/all");
     for (const block of blocks.slice(0, 3)) expect(document.getElementById(`blocks-${block.slug}`)).toBeTruthy();
   }, 60_000);
 
   it("shows another theme's blocks with that theme's imports", async () => {
     const glass = THEMES.find((t) => t.id === "glass");
     if (!glass) return;
-    open("/?theme=glass&block=sign-up#/blocks");
+    await open("/glass/blocks?block=sign-up");
     expect(screen.getByText(`${blocksOf(glass).length} blocks · ${glass.meta.name}`)).toBeTruthy();
     await press(within(screen.getByRole("radiogroup", { name: "View" })).getByRole("radio", { name: "Code" }));
     await waitFor(() => expect(screen.getByText("sign-up.tsx")).toBeTruthy());
@@ -288,7 +277,7 @@ describe("the Blocks page", () => {
   });
 
   it("passes axe, in Light and Dark, on a phone frame and full screen", async () => {
-    const { container } = open("/#/blocks");
+    const { container } = await open("/blocks");
     expect(await violations(container)).toEqual([]);
     await press(within(screen.getByRole("radiogroup", { name: "Mode" })).getByRole("radio", { name: "Dark" }));
     await press(within(screen.getByRole("radiogroup", { name: "Preview width" })).getByRole("radio", { name: "Mobile, 390 px" }));

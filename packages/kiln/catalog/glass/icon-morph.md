@@ -81,4 +81,4 @@ export interface IconMorphProps extends Omit<SVGProps<SVGSVGElement>, "ref" | "c
 export type IconMorphName = "menu" | "play" | "plus" | "copy" | "theme" | "chevron" | "bell" | "heart";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/icon-morph.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/icon-morph` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/icon-morph. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/icon-morph.tsx`.

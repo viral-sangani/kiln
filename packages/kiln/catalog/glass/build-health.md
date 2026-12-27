@@ -82,4 +82,4 @@ export interface BuildDay {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/build-health.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/build-health` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/build-health. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/build-health.tsx`.

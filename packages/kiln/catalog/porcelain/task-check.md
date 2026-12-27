@@ -74,4 +74,4 @@ export interface TaskCheckProps extends Omit<ComponentProps<"input">, "type" | "
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/task-check.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/task-check` in the playground.
+Live demo: https://kiln.sidemaxx.ing/choice/task-check. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/task-check.tsx`.

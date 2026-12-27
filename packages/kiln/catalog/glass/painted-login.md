@@ -131,4 +131,4 @@ export interface PaintedLoginValues {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/painted-login.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/painted-login` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/painted-login. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/painted-login.tsx`.

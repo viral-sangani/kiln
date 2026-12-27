@@ -112,4 +112,4 @@ export interface TodoListItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-agents/todo-list.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/ai-agents/todo-list` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/ai-agents/todo-list. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-agents/todo-list.tsx`.

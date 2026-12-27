@@ -95,4 +95,4 @@ export type CopyButtonSize = "sm" | "md";
 export type CopyButtonVariant = "ghost" | "secondary";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/copy-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/copy-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/copy-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/copy-button.tsx`.

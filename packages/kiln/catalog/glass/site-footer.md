@@ -189,4 +189,4 @@ export interface SiteFooterBrand {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/site-footer.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/site-footer` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/site-footer. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/site-footer.tsx`.

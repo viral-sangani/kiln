@@ -80,4 +80,4 @@ export interface ActivityHeatmapDay {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/activity-heatmap.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/charts/activity-heatmap` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/charts/activity-heatmap. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/activity-heatmap.tsx`.

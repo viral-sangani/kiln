@@ -9,13 +9,13 @@
  *   catalog/catalog.json        the index as data, for the `kiln` CLI (packages/kiln/bin/kiln.mjs)
  *
  * It reads each theme's theme.json and index files, the token vocabulary in src/core/theme.css, each module's
- * exported types (with their JSDoc) and default props, and each playground demo (apps/playground/src/demos/<theme>/):
- * its name, summary and keywords, plus its render function with the helpers and imports it uses, which becomes the
- * example. Every example is typechecked against the source.
+ * exported types (with their JSDoc) and default props, and each playground demo
+ * (apps/playground/src/demos/<theme>/<category>/): its name, summary and keywords from the category's index.ts, and its
+ * example, the file <slug>.tsx, as it is. Every example is typechecked against the source.
  *
  * A theme can wear another theme's components: its modules are each one `export * from` the other theme's. Those items
  * take the other theme's demos, with the import paths and theme name rewritten, so there is one demo per
- * implementation. A .tsx demo of the theme's own, for the same slug, wins.
+ * implementation. A demo of the theme's own, for the same slug, wins.
  *
  * Liquid Glass's re-export modules are written by packages/kiln/scripts/glass-modules.mjs, which runs first, so a new
  * Porcelain component is picked up. With --check it only reports and changes nothing.
@@ -37,6 +37,9 @@ const SRC = join(KILN, "src");
 const PLAYGROUND = join(ROOT, "apps/playground");
 const DEMOS = join(PLAYGROUND, "src/demos");
 const CHECK = process.argv.includes("--check");
+/** The public site. This theme's pages are at its root, another theme's under its id (gallery/route.ts in the playground). */
+const SITE = JSON.parse(readFileSync(join(KILN, "package.json"), "utf8")).homepage;
+const ROOT_THEME = "porcelain";
 
 const read = (file) => readFileSync(file, "utf8");
 const posix = (path) => path.split(sep).join("/");
@@ -76,77 +79,6 @@ function walk(node, visit, parent = null, key = null) {
   }
 }
 
-const KEYED = new Set(["Property", "MethodDefinition", "PropertyDefinition", "TSPropertySignature", "TSMethodSignature"]);
-
-/** Whether an identifier in this position names something, rather than being a property or attribute name. */
-function isReference(parent, key) {
-  if (!parent) return true;
-  if (key === "property" && (parent.type === "MemberExpression" || parent.type === "JSXMemberExpression") && !parent.computed) return false;
-  if (key === "key" && KEYED.has(parent.type) && !parent.computed) return false;
-  if (key === "name" && (parent.type === "JSXAttribute" || parent.type === "JSXNamespacedName")) return false;
-  if (key === "right" && parent.type === "TSQualifiedName") return false;
-  return key !== "label";
-}
-
-/** Names declared directly in a list of statements (the block's own scope). */
-function scopeOf(statements) {
-  const names = new Set();
-  for (const statement of statements) {
-    const node = statement.type === "ExportNamedDeclaration" && statement.declaration ? statement.declaration : statement;
-    if (node.type === "VariableDeclaration") for (const d of node.declarations) for (const n of bindingNames(d.id)) names.add(n);
-    else if ((node.type === "FunctionDeclaration" || node.type === "ClassDeclaration") && node.id) names.add(node.id.name);
-  }
-  return names;
-}
-
-/**
- * The free names a node refers to: identifiers in value and type positions and JSX tags that are not bound inside
- * the node itself (by a parameter, a local declaration, a catch clause or a loop), and not property names. So
- * `reduce((sum, row) => sum + row.score, 0)` does not refer to a top-level `sum`.
- */
-function referencedNames(root) {
-  const names = new Set();
-  const scopes = [];
-  const visit = (node, parent, key) => {
-    if (Array.isArray(node)) {
-      for (const child of node) visit(child, parent, key);
-      return;
-    }
-    if (!node || typeof node !== "object" || typeof node.type !== "string") return;
-    let scope = null;
-    if (Array.isArray(node.params) && /Function/.test(node.type)) {
-      scope = new Set(node.params.flatMap((p) => bindingNames(p)));
-      if (node.type === "FunctionExpression" && node.id) scope.add(node.id.name);
-    } else if (node.type === "BlockStatement" || node.type === "StaticBlock") scope = scopeOf(node.body);
-    else if (node.type === "CatchClause" && node.param) scope = new Set(bindingNames(node.param));
-    else if (node.type === "ForStatement" && node.init?.type === "VariableDeclaration") scope = scopeOf([node.init]);
-    else if ((node.type === "ForOfStatement" || node.type === "ForInStatement") && node.left.type === "VariableDeclaration") scope = scopeOf([node.left]);
-    if (scope) scopes.push(scope);
-    if ((node.type === "Identifier" || node.type === "JSXIdentifier") && isReference(parent, key) && !scopes.some((s) => s.has(node.name))) {
-      names.add(node.name);
-    }
-    for (const [childKey, value] of Object.entries(node)) {
-      if (value && typeof value === "object") visit(value, node, childKey);
-    }
-    if (scope) scopes.pop();
-  };
-  visit(root, null, null);
-  return names;
-}
-
-function bindingNames(pattern, out = []) {
-  if (!pattern) return out;
-  if (pattern.type === "Identifier") out.push(pattern.name);
-  else if (pattern.type === "ObjectPattern") for (const p of pattern.properties) bindingNames(p.type === "RestElement" ? p.argument : p.value, out);
-  else if (pattern.type === "ArrayPattern") for (const e of pattern.elements) bindingNames(e, out);
-  else if (pattern.type === "RestElement") bindingNames(pattern.argument, out);
-  else if (pattern.type === "AssignmentPattern") bindingNames(pattern.left, out);
-  return out;
-}
-
-const declaredNames = (node) =>
-  node.type === "VariableDeclaration" ? node.declarations.flatMap((d) => bindingNames(d.id)) : node.id?.name ? [node.id.name] : [];
-
 /** A string, number, boolean or array of them, written as a literal in the source. */
 function literal(node, src) {
   switch (node?.type) {
@@ -184,12 +116,6 @@ const docText = (doc) =>
 
 /** The first sentence of a JSDoc block, for one-line listings. */
 const firstSentence = (doc) => /^[\s\S]*?[.!?](?=\s|$)/.exec(oneLine(docText(doc)))?.[0] ?? oneLine(docText(doc));
-
-/** Comments above a statement that an example should keep: not the previous line's trailing comment, not a divider. */
-function commentsBefore(gap, afterStatement) {
-  const text = afterStatement ? gap.replace(/^[^\n]*/, (line) => (/\S/.test(line) ? "" : line)) : gap;
-  return (text.match(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g) ?? []).filter((c) => !/[-=]{4,}/.test(c)).join("\n");
-}
 
 /* Modules: what a component or block file exports ----------------------------------------------- */
 
@@ -317,147 +243,59 @@ function moduleApi(file, publicNames) {
 
 /* Demos: summaries, keywords and examples -------------------------------------------------------- */
 
-/** Reads a demo file: its imports, its top-level declarations and its list of demo entries. */
-function readDemoFile(file) {
+/** What an example may import: anything else would not work where someone pastes it. */
+const EXAMPLE_IMPORTS = /^(@kiln\/ui(\/.+)?|react|motion\/react|lucide-react)$/;
+
+/**
+ * A theme's own demos. Each category folder has an index.ts that lists its entries, in display order, and one
+ * <slug>.tsx per entry: the example, which the site renders and the catalog prints as it is.
+ */
+function readDemos(dir) {
+  return categories.flatMap(({ id: category }) => {
+    const folder = join(dir, category);
+    if (!existsSync(folder)) return [];
+    const index = join(folder, "index.ts");
+    if (!existsSync(index)) fail(`${fromRoot(folder)} has no index.ts listing its demos`);
+    const { src, ast } = parse(index);
+    let list = ast.body.find((s) => s.type === "ExportDefaultDeclaration")?.declaration;
+    while (list?.type === "TSSatisfiesExpression" || list?.type === "TSAsExpression") list = list.expression;
+    if (list?.type !== "ArrayExpression") fail(`${fromRoot(index)} should default-export a list of demos`);
+    const demos = list.elements.map((entry) => {
+      const value = (name) => {
+        try {
+          return literal(entry.properties.find((p) => p.type === "Property" && (p.key.name ?? p.key.value) === name)?.value, src);
+        } catch (error) {
+          fail(`${fromRoot(index)}: demo field "${name}": ${error.message}`);
+        }
+      };
+      const slug = value("slug");
+      return { slug, name: value("name"), category, origin: value("origin"), summary: value("summary"), keywords: value("keywords"), example: readExample(join(folder, `${slug}.tsx`)) };
+    });
+    const listed = new Set(demos.map((d) => `${d.slug}.tsx`));
+    const unlisted = readdirSync(folder).filter((f) => f.endsWith(".tsx") && !listed.has(f));
+    if (unlisted.length) fail(`${fromRoot(folder)}: not listed in index.ts: ${unlisted.join(", ")}`);
+    return demos;
+  });
+}
+
+/** An example's source, checked for what a file that people copy needs. That it typechecks is checked at the end. */
+function readExample(file) {
+  if (!existsSync(file)) fail(`no example at ${fromRoot(file)}`);
   const { src, ast } = parse(file);
-  const imports = [];
-  const decls = [];
-  let entries = null;
-  let prevEnd = 0;
-  ast.body.forEach((statement, index) => {
-    const gap = src.slice(prevEnd, statement.start);
-    prevEnd = statement.end;
-    if (statement.type === "ImportDeclaration") {
-      imports.push(statement);
-      return;
-    }
-    const node = statement.type === "ExportNamedDeclaration" && statement.declaration ? statement.declaration : statement;
-    if (node.type === "VariableDeclaration") {
-      const list = node.declarations.find(
-        (d) => d.init?.type === "ArrayExpression" && d.id.typeAnnotation && /\bDemo\[\]/.test(src.slice(d.id.typeAnnotation.start, d.id.typeAnnotation.end)),
-      );
-      if (list) {
-        entries = list.init.elements;
-        return;
-      }
-    }
-    decls.push({ node, names: declaredNames(node), text: src.slice(node.start, node.end), comments: commentsBefore(gap, index > 0) });
-  });
-  if (!entries) fail(`${fromRoot(file)} has no \`Demo[]\` list`);
-  const module = { file, src, imports, decls, byName: new Map(decls.flatMap((d) => d.names.map((n) => [n, d]))) };
-  return entries.map((entry) => {
-    const field = (name) => entry.properties.find((p) => p.type === "Property" && (p.key.name ?? p.key.value) === name)?.value;
-    const value = (name) => {
-      try {
-        return literal(field(name), src);
-      } catch (error) {
-        fail(`${fromRoot(file)}: demo field "${name}": ${error.message}`);
-      }
-    };
-    const slug = value("slug");
-    const render = field("render");
-    if (render?.type !== "ArrowFunctionExpression") fail(`${fromRoot(file)}: demo "${slug}" needs \`render: () => ...\``);
-    return {
-      slug,
-      name: value("name"),
-      category: value("category"),
-      origin: value("origin"),
-      summary: value("summary"),
-      keywords: value("keywords"),
-      example: exampleFrom(module, render, slug),
-    };
-  });
-}
-
-function formatImport(statement, specifiers) {
-  const typeOnly = statement.importKind === "type";
-  const head = typeOnly ? "import type" : "import";
-  const def = specifiers.find((s) => s.type === "ImportDefaultSpecifier");
-  const namespace = specifiers.find((s) => s.type === "ImportNamespaceSpecifier");
-  const named = specifiers
-    .filter((s) => s.type === "ImportSpecifier")
-    .map((s) => {
-      const imported = s.imported.name ?? s.imported.value;
-      return `${s.importKind === "type" && !typeOnly ? "type " : ""}${imported === s.local.name ? imported : `${imported} as ${s.local.name}`}`;
-    });
-  const parts = [def && def.local.name, namespace && `* as ${namespace.local.name}`].filter(Boolean);
-  const from = ` from "${statement.source.value}";`;
-  const line = `${head} ${[...parts, named.length ? `{ ${named.join(", ")} }` : ""].filter(Boolean).join(", ")}${from}`;
-  if (line.length <= 110 || named.length === 0) return line;
-  return `${head} ${parts.length ? `${parts.join(", ")}, ` : ""}{\n${named.map((n) => `  ${n},`).join("\n")}\n}${from}`;
-}
-
-/** A node's source with the indentation of its first line removed from the lines after it, which then get `pad`. */
-function dedented(src, node, pad) {
-  const lineStart = src.lastIndexOf("\n", node.start - 1) + 1;
-  const base = /^[ \t]*/.exec(src.slice(lineStart))[0].length;
-  return src
-    .slice(node.start, node.end)
-    .split("\n")
-    .map((line, i) => (i === 0 || !line.trim() ? line.trimEnd() : pad + line.slice(Math.min(base, /^[ \t]*/.exec(line)[0].length))))
-    .join("\n");
-}
-
-/** Turns a demo's render function into a standalone module: the imports and helpers it uses, then a default export. */
-function exampleFrom(module, render, slug) {
-  const { src, imports, decls, byName } = module;
-  const body = render.body.type === "ParenthesizedExpression" ? render.body.expression : render.body;
-  const used = new Set();
-  const included = new Set();
-  const queue = [...referencedNames(body)];
-  while (queue.length) {
-    const name = queue.pop();
-    if (used.has(name)) continue;
-    used.add(name);
-    const decl = byName.get(name);
-    if (decl && !included.has(decl)) {
-      included.add(decl);
-      queue.push(...referencedNames(decl.node));
-    }
+  if (!ast.body.some((s) => s.type === "ExportDefaultDeclaration")) fail(`${fromRoot(file)} needs a default export: the example`);
+  let hooks = false;
+  for (const s of ast.body) {
+    if (s.type !== "ImportDeclaration") continue;
+    if (!EXAMPLE_IMPORTS.test(s.source.value)) fail(`${fromRoot(file)} imports "${s.source.value}": an example stands on its own, with imports only from @kiln/ui, react, motion/react and lucide-react`);
+    if (s.importKind !== "type") hooks ||= s.specifiers.some((spec) => spec.importKind !== "type" && /^use[A-Z]/.test(spec.local.name));
   }
-
-  // A render that is only <SomethingDemo /> exports that component as it is; anything else gets a wrapper.
-  let root = null;
-  const opening = body.type === "JSXElement" ? body.openingElement : null;
-  if (opening?.selfClosing && opening.attributes.length === 0 && opening.name.type === "JSXIdentifier") {
-    const decl = byName.get(opening.name.name);
-    if (decl?.node.type === "FunctionDeclaration" && decl.node.params.length === 0) root = decl;
-  }
-
-  const importLines = [];
-  const importedValues = new Set();
-  for (const statement of imports) {
-    const specifiers = (statement.specifiers ?? []).filter((s) => used.has(s.local.name));
-    if (!specifiers.length) continue;
-    importLines.push(formatImport(statement, specifiers));
-    if (statement.importKind !== "type") for (const s of specifiers) if (s.importKind !== "type") importedValues.add(s.local.name);
-  }
-
-  const parts = decls
-    .filter((d) => included.has(d))
-    .map((d) => {
-      const code = d === root ? `export default ${d.text}` : d.text;
-      return d.comments ? `${d.comments}\n${code}` : code;
-    });
-  if (!root) {
-    const name = `${pascal(slug)}Example`;
-    if (body.type === "BlockStatement") parts.push(`export default function ${name}() ${dedented(src, body, "")}`);
-    else {
-      const jsx = dedented(src, body, "    ");
-      parts.push(`export default function ${name}() {\n  return ${jsx.includes("\n") ? `(\n    ${jsx}\n  )` : jsx};\n}`);
-    }
-  }
-
   // Next.js needs "use client" on a module that holds state or passes event handlers.
-  const nodes = [body, ...[...included].map((d) => d.node)];
   let handlers = false;
-  for (const node of nodes) {
-    walk(node, (n, parent) => {
-      if (parent?.type === "JSXExpressionContainer" && (n.type === "ArrowFunctionExpression" || n.type === "FunctionExpression")) handlers = true;
-    });
-  }
-  const client = handlers || [...importedValues].some((n) => /^use[A-Z]/.test(n));
-  return `${client ? '"use client";\n\n' : ""}${importLines.join("\n")}\n\n${parts.join("\n\n")}\n`;
+  walk(ast, (node, parent) => {
+    if (parent?.type === "JSXExpressionContainer" && (node.type === "ArrowFunctionExpression" || node.type === "FunctionExpression")) handlers = true;
+  });
+  if ((hooks || handlers) && !ast.body.some((s) => s.directive === "use client")) fail(`${fromRoot(file)} uses ${hooks ? "a hook" : "an event handler"}: start it with "use client";`);
+  return src;
 }
 
 /* Categories and tokens --------------------------------------------------------------------------- */
@@ -531,7 +369,7 @@ function itemMarkdown(item, theme, category, api, example) {
   }
   if (api.types.length) out.push("### Types", "", fence("ts", api.types.map((t) => t.text).join("\n\n")), "");
   out.push(
-    `Source in the Kiln repo: \`packages/kiln/${item.source}\`. Live demo: run \`pnpm dev\` in the Kiln repo and open \`/?theme=${theme.id}#/${item.category}/${item.slug}\` in the playground.`,
+    `Live demo: ${SITE}${theme.id === ROOT_THEME ? "" : `/${theme.id}`}/${item.category}/${item.slug}. Source in the Kiln repo: \`packages/kiln/${item.source}\`.`,
   );
   return `${out.join("\n")}\n`;
 }
@@ -743,10 +581,7 @@ for (const id of themeIds) {
 
   const demoDir = join(DEMOS, id);
   if (!existsSync(demoDir)) fail(`no demos for theme "${id}": add apps/playground/src/demos/${id}/`);
-  const own = readdirSync(demoDir)
-    .filter((f) => f.endsWith(".tsx"))
-    .sort()
-    .flatMap((f) => readDemoFile(join(demoDir, f)));
+  const own = readDemos(demoDir);
   const ownSlugs = new Set(own.map((d) => d.slug));
   const inherited = bases.flatMap((base) =>
     (demosByTheme.get(base) ?? fail(`theme "${id}" re-exports "${base}", which re-exports another theme itself`))
@@ -866,7 +701,7 @@ if (existsSync(catalogDir)) {
 
 const errors = typecheck(examples);
 if (errors.length) {
-  console.error("catalog: these examples do not typecheck (paths are <theme>/<slug>.tsx, built from the demos):");
+  console.error("catalog: these examples do not typecheck (paths are <theme>/<slug>.tsx, from the demos):");
   console.error(errors.map((line) => `  ${line}`).join("\n"));
 }
 if (CHECK && stale.length) {

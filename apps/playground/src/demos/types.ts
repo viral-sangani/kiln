@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 /** The shared category list. Every theme files its components under these, so agents and people find things in
  * the same place whichever theme a project uses. `about` says what belongs in each; the catalog shows it. */
 export const CATEGORIES = [
@@ -22,15 +20,17 @@ export const CATEGORIES = [
 export type CategoryId = (typeof CATEGORIES)[number]["id"];
 
 /**
- * One component's (or block's) entry in the playground. Besides the live example, it is the source of the
- * component's catalog entry: `scripts/catalog.mjs` reads the name, summary and keywords from here and turns the
- * render function, with the helpers it uses, into the usage example agents see.
+ * One component's (or block's) entry in the playground: what the pages, the search and the catalog say about it. Its
+ * live example is a file of its own, <slug>.tsx beside the list it is in, so a page loads only the examples it shows
+ * (see examples.tsx). `scripts/catalog.mjs` reads both: this for the name, summary and keywords, that file, as it is,
+ * for the usage example agents see.
  */
 export interface Demo {
   /** The component's file name without extension, e.g. "split-button". Blocks use their block slug. */
   slug: string;
   /** Display name, e.g. "Split button". */
   name: string;
+  /** The folder the demo is in, which is the component's folder too. */
   category: CategoryId;
   /** "ported": from a third-party library (see the theme's sources). "original": written for Kiln. */
   origin: "ported" | "original";
@@ -40,9 +40,10 @@ export interface Demo {
   keywords: string[];
   /** How much of the grid row the tile takes. Default "normal" (one column). */
   span?: "normal" | "wide" | "full";
-  /** Renders the live example. Keep any state inside a small component so it stays interactive. */
-  render: () => ReactNode;
 }
+
+/** An entry as a category's index.ts lists it. The folder says the category, so the entry doesn't repeat it. */
+export type DemoEntry = Omit<Demo, "category">;
 
 /** The descriptor each theme ships as `@kiln/ui/<theme>/theme.json` (packages/kiln/src/themes/<theme>/theme.json). */
 export interface ThemeMeta {
@@ -64,12 +65,13 @@ export interface ThemeMeta {
   originals?: string;
 }
 
-/** A theme as the playground shows it: its descriptor, a demo per component and block, and its stylesheet. */
+/** A theme as the playground shows it: its descriptor, a demo per component and block, and its look. */
 export interface ThemeDemos {
-  /** The theme's id, as in `@kiln/ui/<id>` and `packages/kiln/src/themes/<id>`. */
+  /** The theme's id, as in `@kiln/ui/<id>` and `packages/kiln/src/themes/<id>`, and in its pages' addresses. */
   id: string;
   meta: ThemeMeta;
   demos: Demo[];
-  /** Loads the playground's Tailwind entry for this theme (Tailwind, the theme's styles.css, the page styles). */
-  stylesheet: () => Promise<unknown>;
+  /** Loads the theme's own look, scoped to its preview stages (gallery/stage.ts). Porcelain has none to load: it is the
+   * site's look, always on the page. */
+  stylesheet?: () => Promise<unknown>;
 }

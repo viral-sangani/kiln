@@ -142,4 +142,4 @@ export interface ReactionPickerOption {
 export type ReactionPickerSize = "sm" | "md";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/reaction-picker.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/feedback/reaction-picker` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/feedback/reaction-picker. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/reaction-picker.tsx`.

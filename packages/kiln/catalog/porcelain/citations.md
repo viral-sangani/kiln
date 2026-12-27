@@ -144,4 +144,4 @@ export interface CitationsSource {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/citations.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/ai-chat/citations` in the playground.
+Live demo: https://kiln.sidemaxx.ing/ai-chat/citations. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/citations.tsx`.

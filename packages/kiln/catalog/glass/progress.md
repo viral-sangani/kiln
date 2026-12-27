@@ -123,4 +123,4 @@ export type ProgressTone = "default" | "accent" | "success" | "danger";
 export type ProgressSize = "sm" | "md" | "lg";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/progress.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/feedback/progress` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/feedback/progress. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/progress.tsx`.

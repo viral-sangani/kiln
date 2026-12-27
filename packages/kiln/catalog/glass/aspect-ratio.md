@@ -94,4 +94,4 @@ export interface AspectRatioImageProps extends NativeImg {
 export type AspectRatioShape = "panel" | "nested" | "square";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/aspect-ratio.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/aspect-ratio` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/aspect-ratio. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/aspect-ratio.tsx`.

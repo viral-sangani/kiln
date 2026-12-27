@@ -91,4 +91,4 @@ export interface ReasoningProps extends Omit<ComponentProps<"div">, "children"> 
 export type ReasoningStatus = "thinking" | "done";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/reasoning.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/ai-chat/reasoning` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/ai-chat/reasoning. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/reasoning.tsx`.

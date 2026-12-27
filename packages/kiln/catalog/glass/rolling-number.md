@@ -161,4 +161,4 @@ export type RollingNumberDirection = "up" | "down";
 export type RollingNumberAnimation = "count" | "roll";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/rolling-number.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/rolling-number` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/rolling-number. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/rolling-number.tsx`.

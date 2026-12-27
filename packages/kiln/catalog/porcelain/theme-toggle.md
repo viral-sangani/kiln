@@ -129,4 +129,4 @@ export type ThemeToggleTransition = ThemeTransitionEffect;
 export type ThemeToggleVariant = "segmented" | "button";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/theme-toggle.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/theme-toggle` in the playground.
+Live demo: https://kiln.sidemaxx.ing/choice/theme-toggle. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/theme-toggle.tsx`.

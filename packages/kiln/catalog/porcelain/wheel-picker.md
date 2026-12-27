@@ -87,4 +87,4 @@ export interface WheelPickerProps extends Omit<ComponentProps<"div">, "defaultVa
 export type WheelPickerOption = string | { value: string; label: string; disabled?: boolean };
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/wheel-picker.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/wheel-picker` in the playground.
+Live demo: https://kiln.sidemaxx.ing/choice/wheel-picker. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/wheel-picker.tsx`.

@@ -130,4 +130,4 @@ export interface ConfettiOptions {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/confetti.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/confetti` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/confetti. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/confetti.tsx`.

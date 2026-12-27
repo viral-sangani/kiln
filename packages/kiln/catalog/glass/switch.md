@@ -59,4 +59,4 @@ export interface SwitchProps extends Omit<ComponentProps<"button">, "type" | "ro
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/switch.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/switch` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/switch. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/switch.tsx`.

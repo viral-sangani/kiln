@@ -98,4 +98,4 @@ export interface ArcPickerOption {
 export type ArcPickerSide = ArcSide;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/arc-picker.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/arc-picker` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/arc-picker. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/arc-picker.tsx`.

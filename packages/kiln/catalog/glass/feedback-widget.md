@@ -95,4 +95,4 @@ export interface FeedbackWidgetLabels {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/feedback-widget.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/feedback/feedback-widget` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/feedback/feedback-widget. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/feedback-widget.tsx`.

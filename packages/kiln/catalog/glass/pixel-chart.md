@@ -99,4 +99,4 @@ export interface PixelChartSeries {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/pixel-chart.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/charts/pixel-chart` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/charts/pixel-chart. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/pixel-chart.tsx`.

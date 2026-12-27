@@ -175,4 +175,4 @@ export interface MasonryProps<T> extends NativeDiv {
 export type MasonryKey = string | number;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/masonry.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/masonry` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/masonry. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/masonry.tsx`.

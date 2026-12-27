@@ -6,8 +6,8 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { render } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { THEMES, type Demo } from "../src/demos";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { Example, loadExample, THEMES, type Demo } from "../src/demos";
 import { violations } from "./axe";
 
 const errors: string[] = [];
@@ -19,27 +19,33 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-function mount(demo: Demo, theme: "light" | "dark", reduced: boolean) {
+function mount(id: string, demo: Demo, theme: "light" | "dark", reduced: boolean) {
   return render(
     <MotionConfig reducedMotion={reduced ? "always" : "never"}>
       <div className={theme === "dark" ? "dark" : undefined}>
-        <main>{demo.render()}</main>
+        <main>
+          <Example theme={id} demo={demo} />
+        </main>
       </div>
     </MotionConfig>,
   );
 }
 
-const ALL = THEMES.flatMap((theme) => theme.demos.map((demo) => [`${theme.id}/${demo.category}/${demo.slug}`, demo] as const));
+const ALL = THEMES.flatMap((theme) => theme.demos.map((demo) => [`${theme.id}/${demo.category}/${demo.slug}`, theme.id, demo] as const));
 
-describe.each(ALL)("%s", (_, demo) => {
+describe.each(ALL)("%s", (_, id, demo) => {
+  beforeAll(async () => {
+    await loadExample(id, demo);
+  });
+
   it("mounts in Light and Dark, with and without motion, cleanly", () => {
-    mount(demo, "light", false).unmount();
-    mount(demo, "dark", true).unmount();
+    mount(id, demo, "light", false).unmount();
+    mount(id, demo, "dark", true).unmount();
     expect(errors).toEqual([]);
   });
 
   it("passes axe (WCAG 2.2 A and AA)", async () => {
-    const { container } = mount(demo, "light", true);
+    const { container } = mount(id, demo, "light", true);
     expect(await violations(container)).toEqual([]);
   });
 });

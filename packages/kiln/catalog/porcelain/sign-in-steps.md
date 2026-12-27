@@ -199,4 +199,4 @@ export interface SignInStepsDetail {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/sign-in-steps.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/sign-in-steps` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/sign-in-steps. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/sign-in-steps.tsx`.

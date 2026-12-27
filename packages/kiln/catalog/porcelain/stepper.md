@@ -100,4 +100,4 @@ export interface StepperStep {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/stepper.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/navigation/stepper` in the playground.
+Live demo: https://kiln.sidemaxx.ing/navigation/stepper. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/stepper.tsx`.

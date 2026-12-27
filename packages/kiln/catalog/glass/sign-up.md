@@ -159,4 +159,4 @@ export interface SignUpProvider {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/sign-up.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/sign-up` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/sign-up. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/sign-up.tsx`.

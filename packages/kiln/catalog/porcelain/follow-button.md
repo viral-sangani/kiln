@@ -85,4 +85,4 @@ export interface FollowButtonProps extends NativeButton {
 export type FollowButtonSize = "sm" | "md" | "lg";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/follow-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/follow-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/follow-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/follow-button.tsx`.

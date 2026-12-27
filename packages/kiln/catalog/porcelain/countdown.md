@@ -102,4 +102,4 @@ export interface CountdownPart {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/countdown.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/marketing/countdown` in the playground.
+Live demo: https://kiln.sidemaxx.ing/marketing/countdown. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/countdown.tsx`.

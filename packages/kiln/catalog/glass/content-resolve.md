@@ -139,4 +139,4 @@ export interface ContentResolveProps {
 export type ResolveOrder = "flow" | "together" | "random";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/content-resolve.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/content-resolve` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/content-resolve. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/content-resolve.tsx`.

@@ -77,4 +77,4 @@ export interface ClickBurstProps extends Omit<ComponentProps<"span">, "children"
 export type ClickBurstOrigin = "pointer" | "center";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/click-burst.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/click-burst` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/click-burst. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/click-burst.tsx`.

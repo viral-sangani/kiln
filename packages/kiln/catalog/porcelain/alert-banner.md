@@ -100,4 +100,4 @@ export interface AlertBannerAction {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/alert-banner.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/feedback/alert-banner` in the playground.
+Live demo: https://kiln.sidemaxx.ing/feedback/alert-banner. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/alert-banner.tsx`.

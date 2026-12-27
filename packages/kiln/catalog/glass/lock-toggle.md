@@ -77,4 +77,4 @@ export type LockToggleSize = "sm" | "md" | "lg";
 export type LockToggleVariant = "outline" | "ghost";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/lock-toggle.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/lock-toggle` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/lock-toggle. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/lock-toggle.tsx`.

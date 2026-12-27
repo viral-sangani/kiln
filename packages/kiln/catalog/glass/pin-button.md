@@ -91,4 +91,4 @@ export type PinButtonSize = "sm" | "md" | "lg";
 export type PinButtonVariant = "outline" | "ghost";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/pin-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/pin-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/pin-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/pin-button.tsx`.

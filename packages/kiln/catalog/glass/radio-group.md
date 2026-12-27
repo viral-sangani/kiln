@@ -122,4 +122,4 @@ export interface RadioOption {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/radio-group.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/radio-group` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/radio-group. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/radio-group.tsx`.

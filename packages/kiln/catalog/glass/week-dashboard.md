@@ -421,4 +421,4 @@ export interface WeekDashboardActivity {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/week-dashboard.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/week-dashboard` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/week-dashboard. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/week-dashboard.tsx`.

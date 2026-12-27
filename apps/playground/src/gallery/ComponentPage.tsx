@@ -1,16 +1,16 @@
 import { Button, CodeBlock, IconButton, SegmentedControl, Skeleton } from "@kiln/ui/porcelain";
 import { ArrowLeft, ArrowRight, Code, Monitor, RotateCcw, Smartphone } from "lucide-react";
-import { Component, useState, type ReactNode } from "react";
-import { THEMES, themeHref, type Demo, type ThemeDemos } from "../demos";
+import { useState } from "react";
+import { THEMES, themeOf, type Demo, type ThemeDemos } from "../demos";
 import { useOriginals } from "../originals";
 import { useDoc } from "./docs";
+import { Live, PreviewBoundary } from "./Live";
 import { categoryOf, demosIn, neighbours } from "./meta";
 import { useMode } from "./mode";
 import { ModeControl } from "./ModeControl";
-import { loadPage } from "./navigate";
+import { navigate } from "./navigate";
 import { hrefOf } from "./route";
 import { stageProps } from "./stage";
-import { StageSkin } from "./StageSkin";
 import { store } from "./store";
 
 type Width = "full" | "phone";
@@ -56,8 +56,9 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
 
   const choose = (value: string) => {
     if (value.startsWith("theme:") && value !== own) {
-      // Each Kiln theme compiles its own stylesheet, so another theme is a reload with ?theme=.
-      loadPage(themeHref(value.slice("theme:".length)));
+      // Each theme has its own address for this page. A look remembered from before would hide it there.
+      saveLook(lookKey, own, own);
+      navigate(`${hrefOf({ page: "component", category: demo.category, slug: demo.slug }, themeOf(value.slice("theme:".length)))}${location.search}`);
       return;
     }
     setChosen(value);
@@ -73,7 +74,7 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
     <>
       <header className="pt-8 lg:pt-10">
         <a
-          href={hrefOf({ page: "category", category: demo.category })}
+          href={hrefOf({ page: "category", category: demo.category }, theme)}
           className="rounded-chip text-label font-medium leading-5 text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-signal"
         >
           {category.label}
@@ -127,7 +128,13 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
               block ? "" : "flex justify-center"
             }`}
           >
-            <PreviewBoundary name={`${lookLabel} preview`}>{original ? <original.Preview dark={mode === "dark"} /> : <StageSkin theme={theme.id}>{demo.render()}</StageSkin>}</PreviewBoundary>
+            {original ? (
+              <PreviewBoundary name={`The ${lookLabel} preview`}>
+                <original.Preview dark={mode === "dark"} />
+              </PreviewBoundary>
+            ) : (
+              <Live theme={theme} demo={demo} place="page" />
+            )}
           </div>
         </div>
 
@@ -158,8 +165,8 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
 
       <Pager
         label={`${category.label} components`}
-        previous={previous && { href: hrefOf({ page: "component", category: previous.category, slug: previous.slug }), label: previous.name }}
-        next={next && { href: hrefOf({ page: "component", category: next.category, slug: next.slug }), label: next.name }}
+        previous={previous && { href: hrefOf({ page: "component", category: previous.category, slug: previous.slug }, theme), label: previous.name }}
+        next={next && { href: hrefOf({ page: "component", category: next.category, slug: next.slug }, theme), label: next.name }}
       />
     </>
   );
@@ -179,17 +186,6 @@ function ExampleCode({ theme, demo }: { theme: ThemeDemos; demo: Demo }) {
     );
   if (doc === null) return <p className="rounded-nested bg-inset p-4 text-label leading-5 text-ink-muted">No example yet: run pnpm catalog.</p>;
   return <CodeBlock code={doc.example} language="tsx" title={`${demo.slug}-demo.tsx`} maxHeight={640} className="max-w-none! p-0! shadow-none!" />;
-}
-
-/** Keeps a preview that throws (most likely a source's original) from taking the page down with it. */
-class PreviewBoundary extends Component<{ name: string; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? <p className="text-label leading-5 text-ink-muted">The {this.props.name} failed to render.</p> : this.props.children;
-  }
 }
 
 /** Links to the components before and after this one in its category. */

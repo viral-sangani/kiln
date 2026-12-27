@@ -96,4 +96,4 @@ export interface TrendsCardRange {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/trends-card.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/trends-card` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/trends-card. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/trends-card.tsx`.

@@ -100,4 +100,4 @@ export interface RunStep {
 export type ApprovalDecision = Exclude<ApprovalStatus, "pending">;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/approval-with-history.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/approval-with-history` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/approval-with-history. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/approval-with-history.tsx`.

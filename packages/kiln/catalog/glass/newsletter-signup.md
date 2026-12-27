@@ -168,4 +168,4 @@ export interface NewsletterSignupPublication {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/newsletter-signup.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/marketing/newsletter-signup` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/marketing/newsletter-signup. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/newsletter-signup.tsx`.

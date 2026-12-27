@@ -137,4 +137,4 @@ export interface AnnouncementBarMessage {
 export type AnnouncementBarVariant = "subtle" | "contrast" | "accent";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/announcement-bar.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/marketing/announcement-bar` in the playground.
+Live demo: https://kiln.sidemaxx.ing/marketing/announcement-bar. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/announcement-bar.tsx`.

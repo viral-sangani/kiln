@@ -115,4 +115,4 @@ export interface BarChartReference {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/bar-chart.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/charts/bar-chart` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/charts/bar-chart. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/bar-chart.tsx`.

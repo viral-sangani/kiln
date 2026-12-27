@@ -253,4 +253,4 @@ export interface RecordsTableBulkAction {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/records-table.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/records-table` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/records-table. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/records-table.tsx`.

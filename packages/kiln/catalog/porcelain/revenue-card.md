@@ -89,4 +89,4 @@ export interface RevenueCardProps {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/revenue-card.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/revenue-card` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/revenue-card. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/revenue-card.tsx`.

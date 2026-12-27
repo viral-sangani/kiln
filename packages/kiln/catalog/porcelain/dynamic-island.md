@@ -127,4 +127,4 @@ export interface DynamicIslandViewProps {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/dynamic-island.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/feedback/dynamic-island` in the playground.
+Live demo: https://kiln.sidemaxx.ing/feedback/dynamic-island. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/dynamic-island.tsx`.

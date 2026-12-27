@@ -126,4 +126,4 @@ export interface ExpandableTabsItem {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/expandable-tabs.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/navigation/expandable-tabs` in the playground.
+Live demo: https://kiln.sidemaxx.ing/navigation/expandable-tabs. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/expandable-tabs.tsx`.

@@ -104,4 +104,4 @@ export interface ScrollAreaEdges {
 export type ScrollAreaOrientation = "vertical" | "horizontal" | "both";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/scroll-area.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/scroll-area` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/scroll-area. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/scroll-area.tsx`.

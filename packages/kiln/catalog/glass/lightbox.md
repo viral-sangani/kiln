@@ -98,4 +98,4 @@ export interface LightboxImage {
 export type LightboxColumns = 2 | 3 | 4;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/lightbox.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/overlays/lightbox` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/overlays/lightbox. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/lightbox.tsx`.

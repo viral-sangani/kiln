@@ -121,4 +121,4 @@ export interface TreeNode {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/tree-view.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/navigation/tree-view` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/navigation/tree-view. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/navigation/tree-view.tsx`.

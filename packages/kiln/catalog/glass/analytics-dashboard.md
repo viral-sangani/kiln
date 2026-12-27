@@ -329,4 +329,4 @@ export interface AnalyticsDashboardRow {
 export type AnalyticsDashboardColumn = "channel" | "status" | "visitors" | "conversion" | "owner";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/analytics-dashboard.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/analytics-dashboard` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/analytics-dashboard. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/analytics-dashboard.tsx`.

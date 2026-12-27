@@ -124,4 +124,4 @@ export type DateChipState = "upcoming" | "due-soon" | "overdue" | "done";
 export type DateInput = Date | string;
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/date-chip.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/feedback/date-chip` in the playground.
+Live demo: https://kiln.sidemaxx.ing/feedback/date-chip. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/date-chip.tsx`.

@@ -103,4 +103,4 @@ export interface StreamgraphSeries {
 export type StreamgraphOffset = "wiggle" | "silhouette" | "zero";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/streamgraph.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/charts/streamgraph` in the playground.
+Live demo: https://kiln.sidemaxx.ing/charts/streamgraph. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/streamgraph.tsx`.

@@ -89,4 +89,4 @@ export type ShaderBackgroundVariant = "mesh" | "waves" | "dots";
 export type ShaderBackgroundPalette = "signal" | "ai" | "viz";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/shader-background.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/shader-background` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/shader-background. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/shader-background.tsx`.

@@ -163,4 +163,4 @@ export interface FeatureTab {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/feature-tabs.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/marketing/feature-tabs` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/marketing/feature-tabs. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/feature-tabs.tsx`.

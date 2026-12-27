@@ -116,4 +116,4 @@ export interface FilterChipOption {
 export type FilterChipsSize = "sm" | "md";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/filter-chips.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/filter-chips` in the playground.
+Live demo: https://kiln.sidemaxx.ing/choice/filter-chips. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/filter-chips.tsx`.

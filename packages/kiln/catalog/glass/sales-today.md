@@ -50,4 +50,4 @@ export interface SalesTodayProps {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/sales-today.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/sales-today` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/sales-today. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/sales-today.tsx`.

@@ -2,13 +2,14 @@
 // Screenshots of playground demos, taken with headless Chrome over the DevTools protocol (no dependencies), so an
 // agent can look at what it built: Light and Dark, desktop and phone widths, closed and opened.
 //
-//   pnpm shoot --url "http://localhost:5173/?theme=porcelain" --out shots --demos overlays-popover,choice-switch
+//   pnpm shoot --url http://localhost:5173 --out shots --demos overlays-popover,choice-switch
 //   pnpm shoot --url ... --out shots --demos overlays-popover --click "#overlays-popover button" --viewport
 //
 // Options:
-//   --url <url>           the running playground (pnpm dev, or pnpm --filter @kiln/playground dev --port <n>). Without a
-//                         page ("#/charts", "#/charts/line-chart") it opens the everything page, "#/all", which holds
-//                         every tile and section
+//   --url <url>           the running playground (pnpm dev, or pnpm --filter @kiln/playground dev --port <n>), with the
+//                         page to open: ".../charts" is quickest, ".../glass/charts" the same page in Liquid Glass.
+//                         Without a page (or with only a theme) it opens the everything page, "/all", which holds every
+//                         tile and section
 //   --out <dir>           where the PNGs go; created if missing. Keep it outside the repository.
 //   --demos <ids>         comma-separated element ids: a demo tile is "<category>-<slug>", a section is "<category>"
 //   --widths <px,...>     viewport widths, default 1280,390
@@ -28,7 +29,7 @@
 // It prints one line per shot, any element it could not find, horizontal overflow per width, and the page's
 // console errors. Read the PNGs afterwards.
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -125,18 +126,25 @@ const send = (method, params = {}) =>
 const evaluate = async (expression) => (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
 const next = (method, ms) => Promise.race([new Promise((r) => waiting.set(method, r)), sleep(ms)]);
 
-const target = opt.url.includes("#") ? opt.url : `${opt.url}#/all`;
+const target = (() => {
+  const url = new URL(opt.url);
+  const path = url.pathname.replace(/\/$/, "");
+  // Every theme but the first has its pages under its id, so a path of one theme's id is that theme's start page.
+  const themes = readdirSync(new URL("../packages/kiln/src/themes", import.meta.url));
+  if (path === "" || themes.includes(path.slice(1))) url.pathname = `${path}/all`;
+  return url.href;
+})();
 
 async function load() {
-  // Going to the same address with a "#/…" page only moves within the page, so start from a blank page each time and
-  // the playground loads afresh.
-  const blank = next("Page.loadEventFired", 5_000);
-  await send("Page.navigate", { url: "about:blank" });
-  await blank;
   const loaded = next("Page.loadEventFired", 20_000);
   await send("Page.navigate", { url: target });
   await loaded;
-  await sleep(1200);
+  // The page and its previews load their code as they show; each one still on its way carries this mark.
+  await evaluate(`(async () => {
+    const waiting = () => !document.getElementById("page-title") || document.querySelector("[data-loading], main[aria-busy]");
+    for (let i = 0; i < 300 && waiting(); i++) await new Promise((r) => setTimeout(r, 50));
+  })()`);
+  await sleep(600);
 }
 
 /** The centre of the element `find` (a page expression) returns, scrolled into view; null when there is none. */

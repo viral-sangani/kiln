@@ -102,4 +102,4 @@ export interface ShareButtonAction {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/share-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/actions/share-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/actions/share-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/share-button.tsx`.

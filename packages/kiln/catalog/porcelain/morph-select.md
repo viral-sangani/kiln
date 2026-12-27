@@ -169,4 +169,4 @@ export interface MorphSelectGroup {
 export type MorphSelectSize = "sm" | "md";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/morph-select.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/morph-select` in the playground.
+Live demo: https://kiln.sidemaxx.ing/choice/morph-select. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/morph-select.tsx`.

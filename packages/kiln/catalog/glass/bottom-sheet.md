@@ -135,4 +135,4 @@ export interface BottomSheetApi {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/bottom-sheet.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/overlays/bottom-sheet` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/overlays/bottom-sheet. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/bottom-sheet.tsx`.

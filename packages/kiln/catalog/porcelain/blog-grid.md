@@ -237,4 +237,4 @@ export interface BlogGridPost {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/blog-grid.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/blog-grid` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/blog-grid. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/blog-grid.tsx`.

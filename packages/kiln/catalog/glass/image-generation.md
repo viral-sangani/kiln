@@ -115,4 +115,4 @@ export interface ImageGenerationProps extends NativeDiv {
 export type ImageGenerationStatus = "queued" | "generating" | "refining" | "complete" | "error";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/image-generation.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/ai-chat/image-generation` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/ai-chat/image-generation. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/image-generation.tsx`.

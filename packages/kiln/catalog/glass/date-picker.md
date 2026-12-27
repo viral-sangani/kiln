@@ -170,4 +170,4 @@ function datePickerPanelMotion(reduce: boolean, placement: string)
 export type DatePickerSize = "sm" | "md";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/date-time/date-picker.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/date-time/date-picker` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/date-time/date-picker. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/date-time/date-picker.tsx`.

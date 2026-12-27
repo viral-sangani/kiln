@@ -87,4 +87,4 @@ export interface GroupedBarSeries {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/grouped-bar.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/charts/grouped-bar` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/charts/grouped-bar. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/grouped-bar.tsx`.

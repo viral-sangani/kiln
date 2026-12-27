@@ -85,4 +85,4 @@ export interface BalanceCardCategory {
 export type BalanceCardView = "chart" | "table";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/balance-card.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/balance-card` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/balance-card. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/balance-card.tsx`.

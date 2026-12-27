@@ -222,4 +222,4 @@ export interface ChangelogFeedEntry {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/changelog-feed.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/changelog-feed` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/changelog-feed. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/changelog-feed.tsx`.

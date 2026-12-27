@@ -25,13 +25,13 @@ function ComponentTiles({ theme, category }: { theme: ThemeDemos; category: Cate
           <p className="mt-1 text-label leading-5 text-ink-muted">{countLabel(category, demos.length)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <ThemeControl theme={theme} />
+          <ThemeControl theme={theme} route={{ page: "category", category }} />
           <ModeControl />
         </div>
       </header>
       <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
         {demos.map((demo) => (
-          <DemoTile key={demo.slug} demo={demo} headingLevel={2} />
+          <DemoTile key={demo.slug} theme={theme} demo={demo} headingLevel={2} />
         ))}
       </div>
     </>

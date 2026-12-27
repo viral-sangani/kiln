@@ -125,4 +125,4 @@ export interface CardDealerCard {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/card-dealer.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/card-dealer` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/card-dealer. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/card-dealer.tsx`.

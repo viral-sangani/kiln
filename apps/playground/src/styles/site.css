@@ -1,0 +1,11 @@
+/* The site's stylesheet, on every page: Tailwind, Porcelain (the site's own look, and its previews'), then the page
+   styles. A theme with a look of its own adds it on top, scoped to its preview stages (glass.css). */
+@import "tailwindcss";
+@import "@kiln/ui/porcelain/styles.css";
+@import "./base.css";
+
+/* The site's own markup (App.tsx, the pages and the demos) lives under src/. */
+@source "../";
+/* The originals (src/originals) bring their own styles: scoped to a wrapper, or inside a frame. Scanning them would
+   add their classes, unscoped, to Kiln's stylesheet, so their adapters must not count on a class only they use. */
+@source not "../originals";

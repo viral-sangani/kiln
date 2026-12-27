@@ -145,4 +145,4 @@ export interface SwipeDeckDecision {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/swipe-deck.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/swipe-deck` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/swipe-deck. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/swipe-deck.tsx`.

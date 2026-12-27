@@ -54,4 +54,4 @@ export interface TiltCardProps extends NativeDiv {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/tilt-card.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/effects/tilt-card` in the playground.
+Live demo: https://kiln.sidemaxx.ing/effects/tilt-card. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/tilt-card.tsx`.

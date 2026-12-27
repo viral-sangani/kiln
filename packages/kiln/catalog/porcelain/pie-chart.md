@@ -82,4 +82,4 @@ export interface PieChartSlice {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/pie-chart.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/charts/pie-chart` in the playground.
+Live demo: https://kiln.sidemaxx.ing/charts/pie-chart. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/pie-chart.tsx`.

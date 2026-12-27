@@ -88,4 +88,4 @@ export interface ContributionChartDay {
 export type ContributionChartView = "calendar" | "3d";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/contribution-chart.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/charts/contribution-chart` in the playground.
+Live demo: https://kiln.sidemaxx.ing/charts/contribution-chart. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/charts/contribution-chart.tsx`.

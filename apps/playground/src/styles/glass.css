@@ -1,15 +1,7 @@
-/* The playground in the Liquid Glass theme. The shell (header, navigation, pages, tiles) stays Porcelain, plain and
-   neutral, in every theme; Liquid Glass shows only inside the previews. main.tsx adds `virtual:kiln-stage/glass.css`:
-   Glass's tokens.css and material.css, scoped to [data-kiln-stage="glass"] stages and the layers they open (see
-   src/styles/scope-css.ts). Only the chosen theme's entry loads (see src/demos/index.ts), so nothing here reaches
-   ?theme=porcelain or the originals. */
-@import "tailwindcss";
-@import "@kiln/ui/porcelain/styles.css";
-@import "./base.css";
-
-/* Liquid Glass's components re-export Porcelain's, so Porcelain's sources (brought by its styles.css) cover them. */
-@source "../";
-@source not "../originals";
+/* Liquid Glass's preview stages. The site's stylesheet (site.css) is Porcelain in every theme; this and
+   `virtual:kiln-stage/glass.css` (Glass's tokens.css and material.css, scoped to [data-kiln-stage="glass"] stages and the
+   layers they open, see scope-css.ts) load the first time a Glass stage shows (gallery/StageSkin.tsx). Plain CSS: its
+   components re-export Porcelain's, so every utility they use is in site.css already. */
 
 /*
  * A Glass preview stands on solid black in Light and in Dark: no washes, gradients or patterns behind the demo. Its

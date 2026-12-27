@@ -139,4 +139,4 @@ export interface AppearanceToggle {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/appearance-settings.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/appearance-settings` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/appearance-settings. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/appearance-settings.tsx`.

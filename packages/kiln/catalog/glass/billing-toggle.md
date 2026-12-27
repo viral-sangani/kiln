@@ -142,4 +142,4 @@ export interface BillingToggleOption {
 export type BillingToggleSize = "md" | "lg";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/billing-toggle.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/choice/billing-toggle` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/choice/billing-toggle. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/billing-toggle.tsx`.

@@ -80,4 +80,4 @@ export interface FailingTest {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/data-tests.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/blocks/data-tests` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/blocks/data-tests. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/data-tests.tsx`.

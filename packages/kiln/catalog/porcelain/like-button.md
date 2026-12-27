@@ -78,4 +78,4 @@ export type LikeButtonSize = "sm" | "md" | "lg";
 export type LikeButtonVariant = "ghost" | "outline";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/like-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/like-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/like-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/like-button.tsx`.

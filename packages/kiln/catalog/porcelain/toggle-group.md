@@ -152,4 +152,4 @@ export interface ToggleGroupMultipleProps extends ToggleGroupBase {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/toggle-group.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/toggle-group` in the playground.
+Live demo: https://kiln.sidemaxx.ing/choice/toggle-group. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/toggle-group.tsx`.

@@ -80,4 +80,4 @@ export interface UpvoteButtonProps extends NativeButton {
 export type UpvoteButtonOrientation = "vertical" | "horizontal";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/upvote-button.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/upvote-button` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/upvote-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/upvote-button.tsx`.

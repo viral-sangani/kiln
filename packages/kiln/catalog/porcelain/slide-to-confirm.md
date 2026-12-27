@@ -62,4 +62,4 @@ export interface SlideToConfirmProps extends Omit<ComponentProps<"div">, "childr
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/slide-to-confirm.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/slide-to-confirm` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/slide-to-confirm. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/slide-to-confirm.tsx`.

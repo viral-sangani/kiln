@@ -200,4 +200,4 @@ export interface DrawerApi {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/drawer.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/overlays/drawer` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/overlays/drawer. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/drawer.tsx`.

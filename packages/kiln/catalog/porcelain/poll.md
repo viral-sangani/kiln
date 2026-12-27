@@ -81,4 +81,4 @@ export interface PollOption {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/poll.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/choice/poll` in the playground.
+Live demo: https://kiln.sidemaxx.ing/choice/poll. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/choice/poll.tsx`.

@@ -65,7 +65,7 @@ packages/kiln/                 @kiln/ui
   src/themes/glass/            Liquid Glass: its own tokens and material, and modules that re-export Porcelain's
   bin/kiln.mjs                 the CLI
   catalog/, llms.txt           the generated agent catalog
-apps/playground/               the gallery: every demo by category, live, with code and props (pnpm dev; ?theme=<id>)
+apps/playground/               the site: every component live, by category (pnpm dev)
 scripts/                       catalog.mjs, port-uistacks.mjs, setup-agents.mjs
 skills/kiln/                   the skill agents load in other projects
 docs/                          design system, license review, port report, Pro pattern inventory

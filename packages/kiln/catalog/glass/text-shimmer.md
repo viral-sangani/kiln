@@ -80,4 +80,4 @@ export interface TextShimmerProps extends Omit<HTMLAttributes<HTMLElement>, "chi
 export type TextShimmerElement = "span" | "p" | "div" | "h2" | "h3" | "h4";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/text-shimmer.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/effects/text-shimmer` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/effects/text-shimmer. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/effects/text-shimmer.tsx`.

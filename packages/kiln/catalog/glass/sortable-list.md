@@ -138,4 +138,4 @@ export interface SortableListHandle {
 export type SortableListSize = "sm" | "md";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/sortable-list.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/data-display/sortable-list` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/data-display/sortable-list. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/sortable-list.tsx`.

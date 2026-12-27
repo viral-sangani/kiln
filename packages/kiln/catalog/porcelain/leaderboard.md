@@ -139,4 +139,4 @@ export interface LeaderboardPeriod {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/leaderboard.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/data-display/leaderboard` in the playground.
+Live demo: https://kiln.sidemaxx.ing/data-display/leaderboard. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/data-display/leaderboard.tsx`.

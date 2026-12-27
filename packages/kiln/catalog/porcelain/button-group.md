@@ -131,4 +131,4 @@ export interface ButtonGroupMenu {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/button-group.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/button-group` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/button-group. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/button-group.tsx`.

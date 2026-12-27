@@ -411,4 +411,4 @@ export interface ContactRecordEdit {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/contact-record.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/contact-record` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/contact-record. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/contact-record.tsx`.

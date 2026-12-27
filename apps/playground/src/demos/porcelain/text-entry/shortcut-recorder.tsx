@@ -1,0 +1,20 @@
+"use client";
+
+import { useState } from "react";
+import { ShortcutRecorder, type ShortcutRecorderBinding } from "@kiln/ui/porcelain";
+
+const APP_SHORTCUTS: ShortcutRecorderBinding[] = [
+  { shortcut: "mod+f", label: "Search" },
+  { shortcut: "mod+shift+n", label: "New project" },
+];
+
+export default function ShortcutRecorderDemo() {
+  const [palette, setPalette] = useState<string | null>("mod+k");
+  const [focusMode, setFocusMode] = useState<string | null>(null);
+  return (
+    <div className="flex w-full max-w-xs flex-col gap-4">
+      <ShortcutRecorder label="Open command menu" value={palette} onValueChange={setPalette} resetValue="mod+k" bindings={APP_SHORTCUTS} />
+      <ShortcutRecorder label="Toggle focus mode" value={focusMode} onValueChange={setFocusMode} bindings={APP_SHORTCUTS} hint="Click, then press the keys. Esc cancels." />
+    </div>
+  );
+}

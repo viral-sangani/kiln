@@ -124,4 +124,4 @@ export interface PasswordRule {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/password-input.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/text-entry/password-input` in the playground.
+Live demo: https://kiln.sidemaxx.ing/text-entry/password-input. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/password-input.tsx`.

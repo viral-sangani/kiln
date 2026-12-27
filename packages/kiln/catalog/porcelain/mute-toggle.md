@@ -65,4 +65,4 @@ export type MuteToggleSize = "sm" | "md" | "lg";
 export type MuteToggleVariant = "outline" | "ghost";
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/mute-toggle.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/actions/mute-toggle` in the playground.
+Live demo: https://kiln.sidemaxx.ing/actions/mute-toggle. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/mute-toggle.tsx`.

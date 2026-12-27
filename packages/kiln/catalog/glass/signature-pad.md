@@ -144,4 +144,4 @@ export interface SignaturePadExportOptions {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/signature-pad.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=glass#/text-entry/signature-pad` in the playground.
+Live demo: https://kiln.sidemaxx.ing/glass/text-entry/signature-pad. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/signature-pad.tsx`.

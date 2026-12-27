@@ -231,4 +231,4 @@ export interface ContactSectionOffice {
 }
 ```
 
-Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/contact-section.tsx`. Live demo: run `pnpm dev` in the Kiln repo and open `/?theme=porcelain#/blocks/contact-section` in the playground.
+Live demo: https://kiln.sidemaxx.ing/blocks/contact-section. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/contact-section.tsx`.
