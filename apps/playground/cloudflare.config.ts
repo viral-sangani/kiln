@@ -3,9 +3,10 @@
 // security headers, written with the content security policy's hashes) and _redirects (renamed components).
 // scripts/serve.mjs serves dist/ the same way for checks.
 //
-// Deploy with Cloudflare's CLI, from apps/playground after the build: npx cf deploy ./dist (add --dry-run to rehearse).
-// A plain object, so the repo needs no Cloudflare package; `defineConfig` from "cf/config" would only add types.
-export default {
+// Deploy with Cloudflare's CLI, from apps/playground after the build: pnpm exec cf deploy ./dist (add --dry-run to rehearse).
+import { defineConfig } from "cf/config";
+
+export default defineConfig({
   worker: {
     name: "kiln",
     compatibilityDate: "2026-12-01",
@@ -20,4 +21,4 @@ export default {
     },
     domains: ["kiln.sidemaxx.ing"],
   },
-};
+});
