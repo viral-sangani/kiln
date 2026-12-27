@@ -15,7 +15,7 @@
 - `useLayerDismiss` (from `@kiln/ui`): Floating UI's `useDismiss` for layers of your own that should respect a `LayerContainer`.
 
 - `labels` for the words a component writes itself, with English defaults: CommandPalette, Lightbox, Pagination, Stepper, Breadcrumbs, MorphingTabs, UserMenu (status and theme names too), BottomSheet (its announcements too), Dialog, Drawer and BloomMenu.
-- Native props and a `ref`: Tabs on its root, DropdownMenu on its panel, AlertDialog on its dialog, Breadcrumbs on its nav.
+- Native props and a `ref`: Tabs on its root, DropdownMenu on its panel, AlertDialog on its dialog, Breadcrumbs on its nav, Pagination on its root.
 - Right to left: arrow keys follow the writing direction in Tabs, Dock, ExpandableTabs, MorphingTabs (Alt+arrows to reorder too), TreeView, Pagination, UserMenu's switches and BloomMenu; DropdownMenu opens submenus to the left; chevrons, connectors, close buttons, padding and Tabs' scroll fade mirror.
 - `isRtl` and `logicalKey` in core/menus, for rows of your own that read arrow keys.
 

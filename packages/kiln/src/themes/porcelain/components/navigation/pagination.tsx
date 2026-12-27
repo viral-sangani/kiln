@@ -7,16 +7,17 @@
  */
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { logicalKey } from "../../../../core/menus.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 
 export type PaginationVariant = "default" | "compact";
 
-export interface PaginationProps {
+export interface PaginationProps extends Omit<ComponentProps<"nav">, "children" | "aria-label" | "ref"> {
   /** Number of items across all pages, e.g. 312. */
   total: number;
   /** 1-based current page. */
@@ -43,7 +44,8 @@ export interface PaginationProps {
   "aria-label"?: string;
   /** The words it writes itself, e.g. { rowsPerPage: "Lignes par page" }. Numbers come in already formatted. */
   labels?: Partial<PaginationLabels>;
-  className?: string;
+  /** The root: the nav in the compact variant, else the wrapper around the size select, range and nav. Other native props go there too. */
+  ref?: Ref<HTMLElement>;
 }
 
 /** The words Pagination writes itself. */
@@ -233,6 +235,9 @@ export function Pagination({
   "aria-label": ariaLabel = "Pagination",
   labels: labelsProp,
   className = "",
+  ref,
+  onKeyDown: onKeyDownProp,
+  ...rest
 }: PaginationProps) {
   const labels = { ...LABELS, ...labelsProp };
   const uid = useId();
@@ -244,6 +249,7 @@ export function Pagination({
   const [ownPage, setOwnPage] = useState(defaultPage);
   const page = Math.min(Math.max(1, pageProp ?? ownPage), count);
   const nav = useRef<HTMLElement>(null);
+  const navRef = useMergedRefs(nav, ref);
   // The live region speaks only after the user moves the pager, so a parent stepping pages on its own stays quiet.
   const [announce, setAnnounce] = useState(false);
   // Once the line has been read, clear it, so a later page change made by the parent is not announced.
@@ -327,7 +333,16 @@ export function Pagination({
 
   if (variant === "compact") {
     return (
-      <nav ref={nav} aria-label={ariaLabel} onKeyDown={onKeyDown} className={`inline-flex items-center gap-2 ${disabled ? "opacity-60" : ""} ${className}`}>
+      <nav
+        {...rest}
+        ref={navRef}
+        aria-label={ariaLabel}
+        onKeyDown={(event) => {
+          onKeyDownProp?.(event);
+          if (!event.defaultPrevented) onKeyDown(event);
+        }}
+        className={`inline-flex items-center gap-2 ${disabled ? "opacity-60" : ""} ${className}`}
+      >
         {arrow(-1)}
         <span aria-live="polite" className="sr-only">
           {announce && labels.pageOf(nf.format(page), nf.format(count))}
@@ -355,7 +370,7 @@ export function Pagination({
 
   return (
     // Narrower than 560 px: two aligned rows (size + range, then the pager edge to edge). Wider: one row.
-    <div className={`@container flex w-full flex-wrap items-center gap-x-4 gap-y-3 ${className}`}>
+    <div {...rest} ref={ref as Ref<HTMLDivElement>} onKeyDown={onKeyDownProp} className={`@container flex w-full flex-wrap items-center gap-x-4 gap-y-3 ${className}`}>
       {(pageSizes.length > 0 || showRange) && (
         // The range drops to its own line rather than being cut when it does not fit beside the size select.
         <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 @[560px]:w-auto @[560px]:justify-start">

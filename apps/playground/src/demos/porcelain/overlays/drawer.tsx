@@ -1,121 +1,117 @@
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
+import { Badge, Button, Drawer } from "@kiln/ui/porcelain";
 import { useState } from "react";
-import { Drawer } from "@kiln/ui/porcelain";
-import { Badge } from "@kiln/ui/porcelain";
 
-/* Drawer: an order list. One controlled drawer shows the order you pick, sliding in from the right. */
-const ORDERS = [
+/* Drawer: a queue of photographs to check. One controlled drawer shows the record you pick, sliding in from the
+   right, so the queue stays in view behind it. */
+const QUEUE = [
   {
-    id: "1042",
-    customer: "Mara Okafor",
-    placed: "today at 9:41",
-    status: "Paid",
-    lines: [
-      { name: "Linen overshirt", qty: 1, price: 98 },
-      { name: "Merino socks, 3 pack", qty: 2, price: 24 },
+    plate: "1912-041",
+    title: "Harbour at dawn, the herring fleet in",
+    by: "Edith Marsh, 1912",
+    status: "Caption needed",
+    details: [
+      ["Process", "Gelatin dry plate negative"],
+      ["Size", "16.5 × 21.5 cm"],
+      ["Condition", "Silver mirroring at the edges"],
+      ["Location", "Store B, drawer 14"],
     ],
-    shipping: 8,
-    address: "Rua das Flores 12, 1200-195 Lisbon",
+    history: ["Scanned at 4,800 ppi · 3 March", "Cleaned by conservation · 21 February", "Numbered · 1974"],
   },
   {
-    id: "1041",
-    customer: "Theo Lindqvist",
-    placed: "yesterday at 18:02",
-    status: "Shipped",
-    lines: [{ name: "Canvas tote", qty: 1, price: 42 }],
-    shipping: 0,
-    address: "Kungsgatan 4, 111 43 Stockholm",
+    plate: "1923-118",
+    title: "Mill Street in snow",
+    by: "Anders Lindqvist, 1923",
+    status: "Rights unclear",
+    details: [
+      ["Process", "Gelatin silver print"],
+      ["Size", "12 × 16.5 cm"],
+      ["Condition", "Good; light foxing on the mount"],
+      ["Location", "Album 7, leaf 22"],
+    ],
+    history: ["Publisher asked to reproduce it · 2 March", "Caption checked · 2019"],
   },
   {
-    id: "1040",
-    customer: "Ana Ruiz",
-    placed: "Mar 2 at 11:15",
-    status: "Refunded",
-    lines: [
-      { name: "Wool beanie", qty: 1, price: 36 },
-      { name: "Leather card case", qty: 1, price: 54 },
+    plate: "1951-006",
+    title: "The new sea wall, from the lighthouse",
+    by: "Joseph Okoro, 1951",
+    status: "Ready",
+    details: [
+      ["Process", "Film negative, 6 × 6 cm"],
+      ["Size", "6 × 6 cm"],
+      ["Condition", "Good"],
+      ["Location", "Store A, box 31"],
     ],
-    shipping: 6,
-    address: "Calle Mayor 7, 28013 Madrid",
+    history: ["Caption written · 28 February", "Scanned · 27 February"],
   },
 ];
 
-const money = (n: number) => `€${n.toFixed(2)}`;
+const TONE = { "Caption needed": "warning", "Rights unclear": "danger", Ready: "success" } as const;
 
 export default function DrawerDemo() {
   const [open, setOpen] = useState(false);
-  const [order, setOrder] = useState(ORDERS[0]!);
-  const subtotal = order.lines.reduce((sum, l) => sum + l.qty * l.price, 0);
+  const [record, setRecord] = useState(QUEUE[0]!);
   return (
     <div className="w-full max-w-sm divide-y divide-line-soft rounded-panel bg-panel shadow-resting">
-      {ORDERS.map((o) => (
-        <div key={o.id} className="flex items-center gap-3 px-4 py-3">
+      {QUEUE.map((item) => (
+        <div key={item.plate} className="flex items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
-            <p className="text-body font-medium text-ink">Order #{o.id}</p>
+            <p className="truncate text-body font-medium text-ink">{item.title}</p>
             <p className="truncate text-label text-ink-muted">
-              {o.customer} · {money(o.lines.reduce((sum, l) => sum + l.qty * l.price, 0) + o.shipping)}
+              Plate {item.plate} · {item.status}
             </p>
           </div>
           <Button
             size="xs"
             variant="secondary"
-            aria-label={`View order ${o.id}`}
+            aria-label={`Open plate ${item.plate}`}
             onClick={() => {
-              setOrder(o);
+              setRecord(item);
               setOpen(true);
             }}
           >
-            View
+            Open
           </Button>
         </div>
       ))}
-      {/* The order stays set while the drawer slides out, so its content never blanks mid-exit. */}
+      {/* The record stays set while the drawer slides out, so its content never blanks mid-exit. */}
       <Drawer
         open={open}
         onOpenChange={setOpen}
-        title={`Order #${order.id}`}
-        description={`${order.customer}, placed ${order.placed}`}
+        title={record.title}
+        description={`Plate ${record.plate} · ${record.by}`}
         footer={({ close }) => (
           <>
             <Button variant="secondary" onClick={close}>
               Close
             </Button>
-            <Button onClick={close}>Print packing slip</Button>
+            <Button onClick={close}>Edit record</Button>
           </>
         )}
       >
         <div className="flex flex-col gap-6">
-          <Badge tone={order.status === "Refunded" ? "warning" : order.status === "Shipped" ? "success" : "accent"} className="self-start">
-            {order.status}
+          <Badge tone={TONE[record.status as keyof typeof TONE]} className="self-start">
+            {record.status}
           </Badge>
           <section>
-            <h3 className="text-label font-medium text-ink-muted">Items</h3>
-            <ul className="mt-2 divide-y divide-line-soft">
-              {order.lines.map((l) => (
-                <li key={l.name} className="flex items-baseline justify-between gap-3 py-2.5 text-body">
-                  <span className="text-ink">
-                    {l.name} <span className="text-ink-muted">× {l.qty}</span>
-                  </span>
-                  <span className="tabular-nums text-ink">{money(l.qty * l.price)}</span>
-                </li>
+            <h3 className="text-label font-medium text-ink-muted">Details</h3>
+            <dl className="mt-2 divide-y divide-line-soft">
+              {record.details.map(([term, value]) => (
+                <div key={term} className="flex items-baseline justify-between gap-4 py-2.5 text-body">
+                  <dt className="text-ink-muted">{term}</dt>
+                  <dd className="text-end text-ink">{value}</dd>
+                </div>
               ))}
-            </ul>
-            <dl className="mt-2 flex flex-col gap-1.5 border-t border-line-soft pt-3 text-body">
-              <div className="flex justify-between">
-                <dt className="text-ink-muted">Shipping</dt>
-                <dd className="tabular-nums text-ink">{order.shipping ? money(order.shipping) : "Free"}</dd>
-              </div>
-              <div className="flex justify-between font-medium">
-                <dt className="text-ink">Total</dt>
-                <dd className="tabular-nums text-ink">{money(subtotal + order.shipping)}</dd>
-              </div>
             </dl>
           </section>
           <section>
-            <h3 className="text-label font-medium text-ink-muted">Ship to</h3>
-            <p className="mt-2 text-body text-ink">{order.address}</p>
+            <h3 className="text-label font-medium text-ink-muted">History</h3>
+            <ol className="mt-2 flex flex-col gap-1.5 text-body text-ink">
+              {record.history.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ol>
           </section>
         </div>
       </Drawer>

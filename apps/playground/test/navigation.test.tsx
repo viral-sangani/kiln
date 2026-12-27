@@ -54,6 +54,25 @@ describe("Refs", () => {
   });
 });
 
+describe("Pagination native props", () => {
+  it("passes native props and a ref to its root in both variants", () => {
+    const compact = createRef<HTMLElement>();
+    const full = createRef<HTMLElement>();
+    render(
+      still(
+        <>
+          <Pagination ref={compact} variant="compact" total={90} data-part="compact" aria-label="Plates, top" />
+          <Pagination ref={full} total={90} data-part="full" aria-label="Plates" />
+        </>,
+      ),
+    );
+    expect(compact.current?.tagName).toBe("NAV");
+    expect(compact.current?.dataset.part).toBe("compact");
+    expect(full.current?.dataset.part).toBe("full");
+    expect(full.current?.querySelector("nav")?.getAttribute("aria-label")).toBe("Plates");
+  });
+});
+
 describe("Right to left", () => {
   it("logicalKey swaps the horizontal arrows only in a right-to-left element", () => {
     const ltr = document.createElement("div");

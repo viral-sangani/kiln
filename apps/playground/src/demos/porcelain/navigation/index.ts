@@ -85,7 +85,7 @@ export default [
     slug: "dock",
     name: "Dock",
     origin: "ported",
-    summary: "A floating bar of app icons with tooltips, a gliding highlight on the open one, and optional magnification.",
+    summary: "A floating bar of tool or app icons with tooltips, a gliding highlight on the open one, and optional magnification, for switching between a few main tools.",
     keywords: ["app dock", "macos dock", "launcher", "icon bar", "floating nav", "magnify"],
   },
   {
@@ -100,7 +100,7 @@ export default [
     slug: "bounce-nav",
     name: "Bounce nav",
     origin: "ported",
-    summary: "A vertical list of links whose small dot hops along an arc to the current page.",
+    summary: "A short vertical list of sections whose small dot hops along an arc to the current one, for a sidebar with a handful of places.",
     keywords: ["sidebar nav", "side navigation", "vertical nav", "nav indicator", "menu list", "active dot"],
   },
   {
