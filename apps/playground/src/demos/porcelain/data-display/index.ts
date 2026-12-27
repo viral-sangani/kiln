@@ -85,7 +85,7 @@ export default [
     slug: "data-table",
     name: "Data table",
     origin: "ported",
-    summary: "A table of records to read, sort and select a page at a time, with a sticky header and first column, and loading, empty and error states.",
+    summary: "A table of records to read, sort and select a page at a time, with a sticky header, columns that drop out on narrow screens, and loading, empty and error states.",
     keywords: ["table", "data grid", "datagrid", "sortable table", "TanStack table", "records", "rows", "select rows"],
     span: "full",
   },

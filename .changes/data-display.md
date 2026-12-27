@@ -16,7 +16,6 @@
 - AudioPlayer, CardFolder, Carousel, CodeBlock, DataTable, FilterToolbar, JsonViewer, Leaderboard, SortableList, StatCard, SwipeActionsRow, TreeTable and UsageMeter take `labels`, so every word they show or announce can be translated.
 
 - DataTable, DataGrid and TreeTable take `error`: true, a message or your own node shows an error in place of the rows.
-- DataTable keeps its first column (and the checkboxes) in place while the rest scrolls sideways on a narrow screen.
 
 ## Fixed
 
