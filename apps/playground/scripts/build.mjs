@@ -43,7 +43,11 @@ log("server code built");
 
 const manifest = JSON.parse(readFileSync(join(DIST, ".vite/manifest.json"), "utf8"));
 rmSync(join(DIST, ".vite"), { recursive: true, force: true }); // Not for the public.
-const template = readFileSync(join(DIST, "index.html"), "utf8");
+// The stylesheets Vite wrote into index.html move up, ahead of the scripts and their preloads: on a slow phone the
+// page paints as soon as its styles arrive, and the browser requests files in the order it finds them.
+const built = readFileSync(join(DIST, "index.html"), "utf8");
+const siteStyles = [...built.matchAll(/^[ \t]*(<link rel="stylesheet"[^>]*>)\n/gm)];
+const template = siteStyles.reduce((html, [line]) => html.replace(line, ""), built);
 const serverEntry = readdirSync(SERVER).find((file) => /^entry-server\.m?js$/.test(file));
 const server = await import(pathToFileURL(join(SERVER, serverEntry)).href);
 
@@ -111,17 +115,18 @@ function documentOf(page, body) {
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    // After the site's own stylesheet, so a theme's stage rules come later in the cascade, as when they load by script.
-    ...[...styles].map((file) => `<link rel="stylesheet" crossorigin href="/${file}" />`),
     ...[...preload].map((file) => `<link rel="modulepreload" crossorigin href="/${file}" />`),
   ];
+  // The page's own styles after the site's, so a theme's stage rules come later in the cascade, as when they load by script.
+  const stylesheets = [...siteStyles.map((match) => match[1]), ...[...styles].map((file) => `<link rel="stylesheet" crossorigin href="/${file}" />`)];
   const replaced = template
+    .replace(/(<link rel="icon"[^>]*>)/, (icon) => [icon, ...stylesheets].join("\n    "))
     .replace(/<title>[^<]*<\/title>/, `<title>${escape(head.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${escape(head.description)}" />`)
     .replace("</head>", `  ${tags.join("\n    ")}\n  </head>`)
     .replace('<div id="root"></div>', () => `<div id="root" data-path="${escape(page.path)}">${body}</div>`);
-  if (!replaced.includes(`data-path="${escape(page.path)}"`) || !replaced.includes(`<title>${escape(head.title)}</title>`))
-    throw new Error("build: index.html no longer has the <title>, description and <div id=\"root\"></div> the pages are written into.");
+  if (!replaced.includes(`data-path="${escape(page.path)}"`) || !replaced.includes(`<title>${escape(head.title)}</title>`) || !siteStyles.length || !replaced.includes(stylesheets[0]))
+    throw new Error("build: index.html no longer has the <title>, description, icon link, stylesheet and <div id=\"root\"></div> the pages are written into.");
   return replaced;
 }
 
