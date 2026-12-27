@@ -189,6 +189,12 @@ describe("Brush chart", () => {
     expect(screen.getByText("No data yet")).toBeTruthy();
     expect(screen.queryAllByRole("slider")).toHaveLength(0);
   });
+
+  it("takes its value axis below zero when a value in view is negative", () => {
+    const { container } = still(<BrushChart categories={["Mon", "Tue", "Wed", "Thu"]} series={[{ name: "Tide", values: [-1.2, 0.8, 2.6, -0.4] }]} />);
+    const ticks = [...container.querySelectorAll('svg text[text-anchor="end"]')].map((t) => t.textContent ?? "");
+    expect(ticks.some((t) => /^[-−]\d/.test(t))).toBe(true);
+  });
 });
 
 describe("Ridgeline", () => {

@@ -157,6 +157,7 @@ export function SankeyChart({
   const uid = useId().replace(/[^\w-]/g, "");
   const reduce = useReduceMotion();
   const [boxRef, width] = useFlowWidth(640);
+  const [scrolledToEnd, setScrolledToEnd] = useState(false);
   const plotRef = useRef<HTMLDivElement>(null);
   const inView = useInView(boxRef, { once: true, amount: 0.3 });
   const shown = reduce || inView;
@@ -309,8 +310,15 @@ export function SankeyChart({
           </p>
         ) : (
           // Scrolls sideways when the columns would be too narrow. The padding, cancelled by the margin, keeps the
-          // focus rings and node targets that reach past the plot from being clipped.
-          <div className="-m-2 overflow-x-auto overflow-y-hidden p-2">
+          // focus rings and node targets that reach past the plot from being clipped. While more is hidden at the end,
+          // that edge fades, so a reader can tell there is more to scroll to.
+          <div
+            className={`-m-2 overflow-x-auto overflow-y-hidden p-2 ${plotW > width && !scrolledToEnd ? "[mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)]" : ""}`}
+            onScroll={(e) => {
+              const box = e.currentTarget;
+              setScrolledToEnd(box.scrollLeft + box.clientWidth >= box.scrollWidth - 2);
+            }}
+          >
             <div
               ref={plotRef}
               className="relative"

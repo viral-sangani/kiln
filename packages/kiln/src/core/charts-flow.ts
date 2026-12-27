@@ -89,6 +89,24 @@ export function chartText(template: string, values: Record<string, string | numb
   return template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
 }
 
+// Average glyph width of the 12 px caption face, for fitting axis labels without measuring them.
+const AXIS_CHAR = 6.6;
+const AXIS_GAP = 12;
+
+/**
+ * Which category labels fit along an axis `length` px long, and how to shorten one that is wider than its slot. Labels
+ * get at least `minSlot` px each, more when the longest needs it, and never more than half the axis, so two always show;
+ * a label longer than its slot ends in an ellipsis. `stride` is how many categories one label stands for.
+ */
+export function axisLabels(labels: readonly string[], length: number, minSlot: number) {
+  const widest = labels.reduce((w, l) => Math.max(w, String(l).length), 0) * AXIS_CHAR + AXIS_GAP;
+  const slot = Math.max(minSlot, Math.min(widest, length / 2));
+  const stride = Math.max(1, Math.ceil(labels.length / Math.max(1, Math.floor(length / slot))));
+  const chars = Math.max(3, Math.floor((slot - AXIS_GAP) / AXIS_CHAR));
+  const fit = (label: string) => (label.length > chars ? `${label.slice(0, chars - 1).trimEnd()}…` : label);
+  return { stride, fit };
+}
+
 /** Two letters for a name with no picture: "Harbour City" → "HC". Spread, so an emoji or astral letter stays whole. */
 export function flowInitials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);

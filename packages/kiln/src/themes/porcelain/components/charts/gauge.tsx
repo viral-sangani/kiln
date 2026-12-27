@@ -207,9 +207,9 @@ export function Gauge({
           )}
         </div>
         {half && (
-          <div aria-hidden dir="ltr" className={`pointer-events-none absolute inset-x-0 flex justify-between ${scaleText}`} style={{ top: endY + thickness / 2 + 4 }}>
-            <span style={{ width: thickness * 3, marginLeft: minX - (thickness * 3) / 2 }}>{fmt(min)}</span>
-            <span style={{ width: thickness * 3, marginRight: size - maxX - (thickness * 3) / 2 }}>{fmt(top)}</span>
+          <div aria-hidden dir="ltr" className={`pointer-events-none absolute inset-x-0 flex justify-between whitespace-nowrap ${scaleText}`} style={{ top: endY + thickness / 2 + 4 }}>
+            <span className="flex justify-center" style={{ width: thickness * 3, marginLeft: minX - (thickness * 3) / 2 }}>{fmt(min)}</span>
+            <span className="flex justify-center" style={{ width: thickness * 3, marginRight: size - maxX - (thickness * 3) / 2 }}>{fmt(top)}</span>
           </div>
         )}
       </div>

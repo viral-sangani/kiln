@@ -18,7 +18,7 @@ import { AnimatePresence, motion, useInView } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { chartText, compositionArea, compositionColumns, flowKeys, useFlowWidth, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { axisLabels, chartText, compositionArea, compositionColumns, flowKeys, useFlowWidth, useClearOnTapAway } from "../../../../core/charts-flow.js";
 
 export interface CompositionChartSeries {
   /** The part's name, in the legend, the tooltip and the table, e.g. "Mobile". */
@@ -167,8 +167,7 @@ export function CompositionChart({
   const barW = Math.min(band * 0.72, 56);
   const cx = (i: number) => AXIS + (i + 0.5) * band;
   const y = (p: number) => TOP + (1 - p / 100) * height;
-  const room = Math.max(2, Math.floor(plotW / 56));
-  const stride = Math.max(1, Math.ceil(n / room));
+  const { stride, fit: fitLabel } = axisLabels(categories, plotW, 56);
   const labelled = new Set(categories.map((_, i) => i).filter((i) => (last - i) % stride === 0));
 
   const periodText = (i: number) => {
@@ -297,7 +296,7 @@ export function CompositionChart({
           {categories.map((c, i) =>
             labelled.has(i) ? (
               <text key={`${c}-${i}`} x={cx(i)} y={TOP + height + 18} textAnchor="middle" className={`text-caption ${active === i ? "fill-ink font-medium" : "fill-ink-muted"}`}>
-                {c}
+                {fitLabel(c)}
               </text>
             ) : null,
           )}

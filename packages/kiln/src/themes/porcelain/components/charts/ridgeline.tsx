@@ -66,7 +66,7 @@ export interface RidgelineProps extends Omit<ComponentProps<"div">, "children" |
   series: RidgelineSeries[];
   /** Tooltip, table and spoken values, e.g. (v) => `${v.toFixed(1)}°C`. */
   format?: (value: number) => string;
-  /** Axis labels, e.g. (v) => `${v}°`. Defaults to `format`. */
+  /** Axis labels, e.g. (v) => `${v}°`. Defaults to `format`, or to short numbers such as "1.2M" when there is no `format`. */
   formatAxis?: (value: number) => string;
   /** Start of the value axis, e.g. -10. Defaults to the data with a little room, rounded down. */
   min?: number;
@@ -207,7 +207,10 @@ export function Ridgeline({
   const inView = useInView(boxRef, { once: true, amount: 0.3 });
   // A true minus sign keeps negative values tight and lined up with the tabular digits.
   const fmt = useMemo(() => format ?? ((v: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(v).replace("-", "−")), [format, locale]);
-  const fmtAxis = formatAxis ?? fmt;
+  const fmtAxis = useMemo(
+    () => formatAxis ?? format ?? ((v: number) => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(v).replace("-", "−")),
+    [formatAxis, format, locale],
+  );
   const text = { ...ridgelineLabels, ...labels };
   const name = label ?? title ?? text.chart;
   const names = series.map((s) => s.name);
@@ -313,7 +316,9 @@ export function Ridgeline({
   };
 
   // Axis ticks for the target domain.
-  const tickCount = Math.max(2, Math.min(ticks ?? Infinity, Math.floor(plotW / 72)));
+  // At least 72 px a tick, more when the labels at the ends are long.
+  const tickRoom = Math.max(72, Math.max(fmtAxis(model.lo).length, fmtAxis(model.hi).length) * 6.6 + 16);
+  const tickCount = Math.max(2, Math.min(ticks ?? Infinity, Math.floor(plotW / tickRoom)));
   const step = niceStep(model.hi - model.lo, tickCount);
   const tickValues: number[] = [];
   for (let v = Math.ceil(model.lo / step) * step; v <= model.hi + 1e-9; v += step) tickValues.push(Math.round(v * 1e6) / 1e6 || 0);

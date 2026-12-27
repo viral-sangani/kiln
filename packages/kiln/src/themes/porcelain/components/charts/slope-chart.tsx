@@ -343,10 +343,10 @@ export function SlopeChart({
         ) : (
           <>
             <div aria-hidden className="relative h-7">
-              <span className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-label leading-5 text-ink-muted" style={{ left: x0 }}>
+              <span className="absolute top-0 -translate-x-1/2 truncate text-label leading-5 text-ink-muted" style={{ left: x0, maxWidth: x1 - x0 - 8 }}>
                 {startLabel}
               </span>
-              <span className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-label leading-5 text-ink-muted" style={{ left: x1 }}>
+              <span className="absolute top-0 -translate-x-1/2 truncate text-label leading-5 text-ink-muted" style={{ left: x1, maxWidth: x1 - x0 - 8 }}>
                 {endLabel}
               </span>
             </div>

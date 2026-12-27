@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
-import { BarChart, Gauge, LineChart, SparklineChart, Treemap, type TreemapItem } from "@kiln/ui/porcelain";
+import { BarChart, Gauge, LineChart, RingStats, SparklineChart, Treemap, type TreemapItem } from "@kiln/ui/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -125,6 +125,20 @@ describe("Line chart", () => {
     expect(screen.queryByRole("slider")).toBeNull();
     expect(screen.queryByRole("table")).toBeNull();
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("draws a value with no neighbour on either side as a dot", () => {
+    const { container } = still(<LineChart categories={["Mon", "Tue", "Wed", "Thu"]} series={[{ name: "Level", values: [2, null, 4, 5] }]} />);
+    // Monday sits alone between the start and a gap, so without a dot it would draw nothing at all.
+    expect(container.querySelectorAll('circle[r="3.5"]')).toHaveLength(1);
+  });
+
+  it("shortens category names too long for their place under the plot", () => {
+    const long = ["Llanfairpwllgwyngyll and the Menai Strait, January", "Llanfairpwllgwyngyll and the Menai Strait, February"];
+    const { container } = still(<LineChart categories={long} series={[{ name: "Level", values: [2, 4] }]} />);
+    const labels = [...container.querySelectorAll("svg text")].map((t) => t.textContent ?? "").filter((t) => t.startsWith("Llanfair"));
+    expect(labels.length).toBeGreaterThan(0);
+    for (const label of labels) expect(label.endsWith("…")).toBe(true);
   });
 });
 
@@ -335,6 +349,14 @@ describe("Treemap", () => {
     const { container } = still(<Treemap title="Revenue" items={[]} />);
     expect(screen.getByText("No data yet")).toBeTruthy();
     expect(screen.queryByRole("list", { name: /^Revenue, / })).toBeNull();
+    expect(await violations(container)).toEqual([]);
+  });
+});
+
+describe("Ring stats", () => {
+  it("says there is nothing to show when it has no rings, instead of failing", async () => {
+    const { container } = still(<RingStats title="Goals" rings={[]} />);
+    expect(screen.getByRole("img", { name: "No data yet" })).toBeTruthy();
     expect(await violations(container)).toEqual([]);
   });
 });

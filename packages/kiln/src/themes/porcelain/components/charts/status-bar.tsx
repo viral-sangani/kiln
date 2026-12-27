@@ -271,7 +271,7 @@ export function StatusBar({
             {endLabels && (
               <div aria-hidden dir="ltr" className="mt-1.5 flex justify-between gap-4 text-caption leading-4 text-ink-muted">
                 <span className="truncate">{rows[0].d.label}</span>
-                <span className="truncate">{rows[last].d.label}</span>
+                {last > 0 && <span className="truncate">{rows[last].d.label}</span>}
               </div>
             )}
             <AnimatePresence>

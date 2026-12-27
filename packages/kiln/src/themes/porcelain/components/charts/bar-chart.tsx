@@ -13,7 +13,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { axisLabels, chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
 
@@ -84,7 +84,7 @@ export interface BarChartProps extends Omit<ComponentProps<"div">, "children" | 
   title?: string;
   /** Under the title, e.g. "By channel · last 6 months". */
   description?: string;
-  /** The series key above the plot. Default: shown when there is more than one series. */
+  /** The key above the plot, naming the series and the reference lines. Default: shown when there is more than one series or any reference. */
   legend?: boolean;
   /** Replaces any of the words the chart writes, e.g. `{ empty: "No trains ran" }`. */
   labels?: Partial<BarChartLabels>;
@@ -214,7 +214,8 @@ export function BarChart({
   const known = series.flatMap((_, j) => categories.map((_, i) => valueAt(j, i))).filter((v): v is number => v !== null);
   const empty = n === 0 || known.length === 0;
   const active = !empty && activeAt !== null && activeAt < n ? activeAt : null;
-  const showLegend = legend ?? k > 1;
+  // References are named in the legend, so their labels never sit on the bars; it shows for them too.
+  const showLegend = legend ?? (k > 1 || references.length > 0);
 
   // Stacks grow both ways from zero: positive values up (or right), negative values down (or left).
   const sums = categories.map((_, i) => {
@@ -327,8 +328,10 @@ export function BarChart({
     }
   };
 
-  // Category labels that fit along a vertical axis: at most one per 40 px, counted back from the latest.
-  const stride = horizontal ? 1 : Math.max(1, Math.ceil(n / Math.max(2, Math.floor(plotW / 40))));
+  // Category labels that fit under vertical bars: at least 40 px each, wider for long ones, counted back from the latest;
+  // a label too long for its slot is shortened. Beside horizontal bars every label shows.
+  const axis = axisLabels(categories, plotW, 40);
+  const stride = horizontal ? 1 : axis.stride;
   const labelled = (i: number) => (n - 1 - i) % stride === 0;
 
   // Tooltip next to the active group, flipped when it would leave the chart; measured after each render.
@@ -468,7 +471,7 @@ export function BarChart({
                       textAnchor={horizontal ? "end" : "middle"}
                       className={`text-caption transition-colors ${active === i ? "fill-ink" : "fill-ink-muted"}`}
                     >
-                      {c}
+                      {horizontal ? c : axis.fit(c)}
                     </text>
                   )}
                 </g>

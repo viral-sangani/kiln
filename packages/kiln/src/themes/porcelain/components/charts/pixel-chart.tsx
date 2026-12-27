@@ -15,7 +15,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { axisLabels, chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -210,7 +210,7 @@ export function PixelChart({
   );
 
   // Category labels that fit: at most one per 40 px, counted back from the latest so the newest always shows.
-  const stride = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(plotW / 40))));
+  const { stride, fit: fitLabel } = axisLabels(categories, plotW, 40);
   const labelled = (i: number) => (last - i) % stride === 0;
 
   const groupText = (i: number) => {
@@ -326,7 +326,7 @@ export function PixelChart({
                 textAnchor="middle"
                 className={`text-caption tabular-nums transition-colors ${active === i ? "fill-ink font-medium" : "fill-ink-muted"}`}
               >
-                {c}
+                {fitLabel(c)}
               </text>
             ) : null,
           )}

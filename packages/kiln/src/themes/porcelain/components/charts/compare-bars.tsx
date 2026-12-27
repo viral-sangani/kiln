@@ -233,7 +233,7 @@ export function CompareBars({
               </AnimatePresence>
             </div>
           </div>
-          <div role="radiogroup" aria-label={chartText(text.periods, { title })} className="flex h-8 shrink-0 items-center rounded-full bg-[color-mix(in_srgb,var(--kiln-ink)_6%,transparent)] p-0.5 dark:bg-black/25">
+          <div role="radiogroup" aria-label={chartText(text.periods, { title })} className="flex h-8 min-w-0 max-w-full items-center rounded-full bg-[color-mix(in_srgb,var(--kiln-ink)_6%,transparent)] p-0.5 dark:bg-black/25">
             {periods.map((p) => {
               const on = p.id === period.id;
               return (
@@ -246,7 +246,7 @@ export function CompareBars({
                   data-id={p.id}
                   onClick={() => select(p.id)}
                   onKeyDown={onSegKey}
-                  className={`relative h-7 rounded-full px-3 text-label font-medium leading-5 transition-colors duration-150 ${ring} ${on ? "text-ink" : "text-ink-muted hover:text-ink"}`}
+                  className={`relative h-7 min-w-0 max-w-full truncate rounded-full px-3 text-label font-medium leading-5 transition-colors duration-150 ${ring} ${on ? "text-ink" : "text-ink-muted hover:text-ink"}`}
                 >
                   {on && (
                     <motion.span
@@ -360,7 +360,7 @@ export function CompareBars({
                     )}
                   </AnimatePresence>
                 </div>
-                <span aria-hidden className={`text-caption leading-4 transition-colors ${active === i ? "text-ink" : "text-ink-muted"}`}>
+                <span aria-hidden className={`max-w-full truncate text-caption leading-4 transition-colors ${active === i ? "text-ink" : "text-ink-muted"}`}>
                   {name}
                 </span>
               </div>

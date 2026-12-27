@@ -209,7 +209,9 @@ export function FunnelChart({
   const rowH = height ?? (horizontal ? 128 : 56);
   const narrow = width < 420;
   const labelW = horizontal ? 0 : clamp(Math.round(width * (narrow ? 0.34 : 0.3)), narrow ? 96 : 120, 200);
-  const valueW = horizontal ? 0 : narrow ? 76 : 96;
+  // The count column grows for long figures (about 8 px a digit at this size), up to two fifths of the width.
+  const widest = rows.reduce((w, s) => Math.max(w, fmt(s.value).length), 0);
+  const valueW = horizontal ? 0 : clamp(widest * 8 + 12, narrow ? 76 : 96, Math.max(narrow ? 76 : 96, Math.round(width * 0.4)));
   const crossSize = horizontal ? rowH : Math.max(width - labelW - valueW - 24, 40);
   const alongSize = horizontal ? Math.max(width, n * MIN_COLUMN) : n * rowH;
   const band = alongSize / Math.max(n, 1);

@@ -31,6 +31,8 @@ export const ringStatsLabels = {
   met: "Goal met",
   /** One ring in the summary read by screen readers. */
   progress: "{value} of {goal}",
+  /** In the middle, and read by screen readers, when there are no rings. */
+  empty: "No data yet",
 };
 
 export type RingStatsLabels = typeof ringStatsLabels;
@@ -92,7 +94,7 @@ export function RingStats({ rings, title, description, center, size = 148, thick
   const c = size / 2;
   const share = (r: RingStat) => (r.goal > 0 ? r.value / r.goal : 0);
   const first = rings[0];
-  const summary = rings.map((r) => `${r.label}: ${chartText(text.progress, { value: (r.format ?? plain)(r.value), goal: (r.format ?? plain)(r.goal) })}`).join(", ");
+  const summary = rings.length === 0 ? text.empty : rings.map((r) => `${r.label}: ${chartText(text.progress, { value: (r.format ?? plain)(r.value), goal: (r.format ?? plain)(r.goal) })}`).join(", ");
 
   return (
     <div ref={useMergedRefs(ref, forwarded)} {...rest} className={`w-full min-w-0 rounded-panel bg-panel p-5 shadow-resting ${className}`}>
@@ -134,14 +136,16 @@ export function RingStats({ rings, title, description, center, size = 148, thick
             })}
           </svg>
           <div aria-hidden className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-            {center ?? (
+            {center ?? (!first ? (
+              <span className="text-caption leading-4 text-ink-muted">{text.empty}</span>
+            ) : (
               <>
                 <span className="text-title font-medium leading-6 tracking-[-0.02em] text-ink tabular-nums">
                   <Rolling value={Math.round(share(first) * 100)} run={run} format={percent} reduce={reduce} />
                 </span>
                 <span className="max-w-[72px] truncate text-caption leading-4 text-ink-muted">{first.label}</span>
               </>
-            )}
+            ))}
           </div>
         </div>
 

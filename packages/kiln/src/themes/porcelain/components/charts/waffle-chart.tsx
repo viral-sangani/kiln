@@ -313,7 +313,10 @@ export function WaffleChart({
           {description && <p className="mt-0.5 truncate text-label leading-5 text-ink-muted">{description}</p>}
         </div>
       )}
-      <div className={`grid min-w-0 items-center gap-6 ${legend && !empty ? "@[26rem]:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] @[40rem]:grid-cols-[minmax(0,14.5rem)_minmax(0,1fr)]" : ""}`}>
+      {/* Stacked, the legend keeps to the grid's width (300 px at most) instead of pushing the shares to the far edge. */}
+      <div
+        className={`grid min-w-0 items-center gap-6 ${legend && !empty ? "mx-auto max-w-[300px] @[22rem]:max-w-none @[22rem]:grid-cols-[minmax(0,11rem)_minmax(0,1fr)] @[40rem]:grid-cols-[minmax(0,14.5rem)_minmax(0,1fr)]" : ""}`}
+      >
         <div ref={gridRef} className="relative w-full min-w-0">
           {empty ? (
             <p className="grid min-h-40 place-items-center text-label text-ink-muted">{text.empty}</p>
@@ -428,12 +431,12 @@ export function WaffleChart({
                     onFocus={(e) => setPreview({ slice: i, keyboard: e.currentTarget.matches(":focus-visible") })}
                     onBlur={() => setPreview(null)}
                     onKeyDown={(e) => onLegendKey(e, i)}
-                    className={`flex h-9 w-full min-w-0 items-center gap-2.5 rounded-control-xs px-2.5 text-start text-label leading-5 transition-[color,background-color,opacity] duration-150 ${ring} ${
+                    className={`flex min-h-9 w-full min-w-0 items-center gap-2.5 rounded-control-xs px-2.5 py-1.5 text-start text-label leading-5 transition-[color,background-color,opacity] duration-150 ${ring} ${
                       on ? "bg-[color-mix(in_srgb,var(--kiln-ink)_5%,transparent)] text-ink" : "text-ink-muted hover:text-ink"
                     } ${active !== null && !on ? "opacity-60" : ""}`}
                   >
                     <span aria-hidden className={`size-2.5 shrink-0 ${shape === "round" ? "rounded-full" : "rounded-micro"}`} style={cellStyle(shape, colorOf(i))} />
-                    <span className="min-w-0 flex-1 truncate">{s.label}</span>
+                    <span className="min-w-0 flex-1 break-words">{s.label}</span>
                     <span aria-hidden className="shrink-0 text-body font-medium tabular-nums text-ink">
                       <Rolling value={share(i)} format={percent} reduce={reduce} />
                     </span>

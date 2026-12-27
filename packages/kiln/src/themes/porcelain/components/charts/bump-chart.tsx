@@ -19,7 +19,7 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { bumpChange, bumpPath, bumpRanks, chartText, flowKeys, useFlowWidth } from "../../../../core/charts-flow.js";
+import { axisLabels, bumpChange, bumpPath, bumpRanks, chartText, flowKeys, useFlowWidth } from "../../../../core/charts-flow.js";
 
 export interface BumpChartSeries {
   /** The series' name: its identity, its end label and its legend entry, e.g. "Northwind". */
@@ -109,6 +109,7 @@ const LEFT = 18;
 const TOP = 18;
 const BOTTOM = 32;
 const MIN_PERIOD = 56;
+const NARROW_PERIOD = 40;
 const MAX_ROWS = 12;
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
 const tipMuted = "text-[color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparent)]";
@@ -171,10 +172,15 @@ export function BumpChart({
   const lit = (hovered && rows.some((r) => r.name === hovered) ? hovered : null) ?? focusRow ?? pinned;
   const toggle = (who: string) => setPinned(pinned === who ? null : who);
 
-  // Geometry: a label column on the right, periods spread across the rest, scrolling when they would crowd.
-  const right = clamp(Math.round(width * 0.24), 88, 148);
-  const plotW = Math.max(width, LEFT + right + n * MIN_PERIOD);
+  // Geometry: a label column on the right, periods spread across the rest, scrolling when they would crowd. When the
+  // legend names every series and the box is too narrow, the end labels go and periods sit closer, so a phone sees it all.
+  const labelW = clamp(Math.round(width * 0.24), 88, 148);
+  const endLabels = !legend || LEFT + labelW + n * MIN_PERIOD <= width;
+  const right = endLabels ? labelW : LEFT;
+  const plotW = Math.max(width, LEFT + right + n * (endLabels ? MIN_PERIOD : NARROW_PERIOD));
   const span = plotW - LEFT - right;
+  // Period labels share the room between points; long ones are shortened, and skipped when even that would crowd.
+  const axis = axisLabels(periods, n > 1 ? ((span - 28) * n) / (n - 1) : span, 40);
   const plotH = (Math.min(maxRank, MAX_ROWS) - 1) * rowHeight;
   const total = TOP + Math.max(plotH, 0) + BOTTOM;
   const x = (i: number) => r2(LEFT + 14 + (n > 1 ? (i / (n - 1)) * (span - 28) : (span - 28) / 2));
@@ -304,11 +310,19 @@ export function BumpChart({
                 {ranks.map((rank) => (
                   <line key={rank} x1={LEFT} x2={LEFT + span} y1={y(rank)} y2={y(rank)} stroke="var(--kiln-line)" strokeDasharray="2 5" />
                 ))}
-                {periods.map((p, i) => (
-                  <text key={`${p}-${i}`} x={x(i)} y={total - 10} textAnchor="middle" className="fill-ink-muted text-caption">
-                    {p}
-                  </text>
-                ))}
+                {periods.map((p, i) =>
+                  (n - 1 - i) % axis.stride === 0 ? (
+                    <text
+                      key={`${p}-${i}`}
+                      x={x(i)}
+                      y={total - 10}
+                      textAnchor={n > 1 && axis.stride > 1 && i === n - 1 ? "end" : n > 1 && axis.stride > 1 && i === 0 ? "start" : "middle"}
+                      className="fill-ink-muted text-caption"
+                    >
+                      {axis.fit(p)}
+                    </text>
+                  ) : null,
+                )}
                 <g clipPath={`url(#${uid}-clip)`} fill="none">
                   {rows.map((r) => (
                     <motion.g key={r.key} initial={false} animate={{ opacity: fade(r.name) }} transition={fadeT} onPointerEnter={() => setHovered(r.name)}>
@@ -317,7 +331,7 @@ export function BumpChart({
                     </motion.g>
                   ))}
                 </g>
-                {rows.map((r) => {
+                {endLabels && rows.map((r) => {
                   const p = lastAt(r);
                   if (p < 0) return null;
                   const room = right - 22;

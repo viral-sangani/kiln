@@ -13,7 +13,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { axisLabels, chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
 
@@ -90,7 +90,7 @@ export interface LineChartProps extends Omit<ComponentProps<"div">, "children" |
   title?: string;
   /** Under the title, e.g. "Last 30 days". */
   description?: string;
-  /** The series key above the plot. Default: shown when there is more than one series. */
+  /** The key above the plot, naming the series and the reference lines. Default: shown when there is more than one series or any reference. */
   legend?: boolean;
   /** Replaces any of the words the chart writes, e.g. `{ empty: "No readings yet", category: "Day" }`. */
   labels?: Partial<LineChartLabels>;
@@ -277,7 +277,8 @@ export function LineChart({
   const colors = series.map((s, i) => s.color ?? PALETTE[i % PALETTE.length]);
   const known = series.flatMap((s) => s.values.slice(0, n).filter((v): v is number => v !== null && Number.isFinite(v)));
   const empty = n === 0 || known.length === 0;
-  const showLegend = legend ?? series.length > 1;
+  // References are named in the legend, so their labels never sit on the lines; it shows for them too.
+  const showLegend = legend ?? (series.length > 1 || references.length > 0);
 
   // The crosshair, controlled or not. An index left over from longer data reads as nothing.
   const [own, setOwn] = useState<number | null>(defaultActive);
@@ -309,15 +310,17 @@ export function LineChart({
     () =>
       series.map((s) => {
         const points = pointsOf(s);
-        return { line: linePath(points, curve), area: (s.area ?? area) ? areaPath(points, base, curve) : "" };
+        // A value with no neighbour on either side draws no line, so it gets a dot of its own.
+        const lone = points.filter((p, j): p is { x: number; y: number } => p !== null && !points[j - 1] && !points[j + 1]);
+        return { line: linePath(points, curve), area: (s.area ?? area) ? areaPath(points, base, curve) : "", lone };
       }),
     // x, y and base follow from these alone.
     [series, categories, curve, area, width, height, scale.lo, scale.hi],
   );
 
-  // Category labels that fit: at most one per 64 px, counted back from the latest so the newest always shows.
-  const room = Math.max(2, Math.floor(plotW / 64));
-  const stride = Math.max(1, Math.ceil(n / room));
+  // Category labels that fit: at least 64 px each, wider for long ones, counted back from the latest so the newest
+  // always shows; a label too long for its slot is shortened.
+  const { stride, fit: fitLabel } = axisLabels(categories, plotW, 64);
   const labelled = new Set(categories.map((_, i) => i).filter((i) => (last - i) % stride === 0));
 
   // Screen readers: a summary on the image, the full table, and the crosshair as a slider.
@@ -392,6 +395,14 @@ export function LineChart({
               {s.name}
             </span>
           ))}
+          {references.map((r, i) => (
+            <span key={`ref-${keyAt(references.map((x) => x.label), i)}`} className="inline-flex h-6 items-center gap-1.5 text-label leading-5 tracking-[-0.003em] text-ink-muted">
+              <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden className="shrink-0">
+                <line x1="1" x2="13" y1="5" y2="5" stroke="var(--kiln-ink-faint)" strokeWidth="1.5" strokeDasharray="3 2" />
+              </svg>
+              <span className="tabular-nums">{`${r.label} ${fmt(r.value)}`}</span>
+            </span>
+          ))}
         </div>
       )}
       <div ref={boxRef} className="relative [contain:inline-size]" style={{ height: total }}>
@@ -439,7 +450,7 @@ export function LineChart({
                 textAnchor={n > 1 && i === last ? "end" : n > 1 && i === 0 ? "start" : "middle"}
                 className={`text-caption tabular-nums transition-colors ${active === i ? "fill-ink" : "fill-ink-muted"}`}
               >
-                {c}
+                {fitLabel(c)}
               </text>
             ) : null,
           )}
@@ -459,22 +470,27 @@ export function LineChart({
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
+                    {paths[i].lone.map((p) => (
+                      <circle key={`${p.x}`} cx={p.x} cy={p.y} r={3.5} fill={colors[i]} />
+                    ))}
                   </g>
                 );
               })}
             </g>
           )}
 
-          {/* Reference lines, with their label at the right end */}
+          {/* Reference lines. The legend names them; with the legend turned off, each is labelled at its right end. */}
           {!empty &&
             references.map((r, i) => {
               const ry = r2(y(clamp(r.value, scale.lo, scale.hi)));
               return (
                 <g key={keyAt(references.map((x) => x.label), i)}>
                   <line x1={AXIS} x2={AXIS + plotW} y1={ry} y2={ry} stroke="var(--kiln-ink-faint)" strokeDasharray="4 4" />
-                  <text x={AXIS + plotW} y={ry - 6} textAnchor="end" stroke="var(--kiln-panel)" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke" className="fill-ink-muted text-caption tabular-nums">
-                    {`${r.label} ${fmt(r.value)}`}
-                  </text>
+                  {!showLegend && (
+                    <text x={AXIS + plotW} y={ry - 6} textAnchor="end" stroke="var(--kiln-panel)" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke" className="fill-ink-muted text-caption tabular-nums">
+                      {`${r.label} ${fmt(r.value)}`}
+                    </text>
+                  )}
                 </g>
               );
             })}

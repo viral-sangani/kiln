@@ -11,7 +11,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
-import { chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { axisLabels, chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 
@@ -381,9 +381,10 @@ export function Streamgraph({
         .map((i) => chartText(text.layer, { series: names[i], first: fmt(value(i, 0)), last: fmt(value(i, last)) }))
         .join(", ")}.`;
 
-  // Time labels that fit: at most one per 72 px (or `ticks`), counted back from the latest.
-  const room = Math.max(2, Math.min(ticks ?? Infinity, Math.floor(plotW / 72)));
-  const stride = Math.max(1, Math.ceil(n / room));
+  // Time labels that fit: at least 72 px each, wider for long ones, and at most `ticks`, counted back from the latest.
+  // Labels lean toward the ends they are nearest, so they get a little less length than the plot to stay apart.
+  const axis = axisLabels(categories, plotW * 0.85, 72);
+  const stride = Math.max(axis.stride, ticks ? Math.ceil(n / Math.max(2, ticks)) : 1);
   const picks = categories.map((_, i) => i).filter((i) => (last - i) % stride === 0);
 
   // Tooltip beside the reading, flipped when it would leave the plot; measured after each render so it stays inside.
@@ -430,12 +431,12 @@ export function Streamgraph({
                 onPointerEnter={(e) => e.pointerType === "mouse" && setLegendLayer(i)}
                 onFocus={(e) => e.currentTarget.matches(":focus-visible") && setLegendLayer(i)}
                 onBlur={() => setLegendLayer(null)}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-label leading-5 transition-[color,background-color,opacity] duration-150 ${ring} ${
+                className={`inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-start text-label leading-5 transition-[color,background-color,opacity] duration-150 ${ring} ${
                   on ? "bg-[color-mix(in_srgb,var(--kiln-ink)_6%,transparent)] text-ink" : isOff ? "text-ink-faint hover:text-ink-muted" : "text-ink-muted hover:text-ink"
                 } ${activeLayer !== null && !on ? "opacity-60" : ""}`}
               >
                 <Swatch color={colors[i]} off={isOff} />
-                <span className={isOff ? "line-through decoration-[color-mix(in_srgb,currentColor_55%,transparent)]" : ""}>{s.name}</span>
+                <span className={`min-w-0 break-words ${isOff ? "line-through decoration-[color-mix(in_srgb,currentColor_55%,transparent)]" : ""}`}>{s.name}</span>
               </button>
             );
           })}
@@ -475,20 +476,39 @@ export function Streamgraph({
             {!empty &&
               directLabels &&
               visible.map((i) => {
-                // The label sits where its layer is thickest, inside the plot.
-                let best = 6;
-                for (let j = 6; j < N - 6; j++) if (upper[i][j] - lower[i][j] > upper[i][best] - lower[i][best]) best = j;
-                const thick = Math.abs(yAt(lower[i][best], best) - yAt(upper[i][best], best));
-                const textW = names[i].length * 6.6;
-                if (thick < 20 || textW + 16 > plotW) return null;
-                const x = clamp(xAt(best), textW / 2 + 6, plotW - textW / 2 - 6);
+                // The label sits where its layer leaves the most room over the label's whole width, and only where that
+                // room holds the text with a little to spare; a thin layer is left to the legend.
+                const half = (names[i].length * 7) / 2 + 6;
+                const step = plotW / (N - 1);
+                let best = -1;
+                let room = 0;
+                let mid = 0;
+                for (let j = 0; j < N; j++) {
+                  const at = xAt(j);
+                  if (at - half < 0 || at + half > plotW) continue;
+                  let top = -Infinity;
+                  let bottom = Infinity;
+                  for (let k = Math.max(0, Math.floor((at - half) / step)); k <= Math.min(N - 1, Math.ceil((at + half) / step)); k++) {
+                    const a = yAt(upper[i][k], k);
+                    const b = yAt(lower[i][k], k);
+                    top = Math.max(top, Math.min(a, b));
+                    bottom = Math.min(bottom, Math.max(a, b));
+                  }
+                  if (bottom - top > room) {
+                    room = bottom - top;
+                    best = j;
+                    mid = (top + bottom) / 2;
+                  }
+                }
+                if (best < 0 || room < 18) return null;
+                const x = xAt(best);
                 const dim = activeLayer !== null && activeLayer !== i;
                 return (
                   <text
                     key={keys[i]}
                     aria-hidden
                     x={r1(x)}
-                    y={r1((yAt(upper[i][best], best) + yAt(lower[i][best], best)) / 2)}
+                    y={r1(mid)}
                     textAnchor="middle"
                     dominantBaseline="central"
                     className={`pointer-events-none fill-ink stroke-panel text-caption font-medium transition-opacity duration-150 [paint-order:stroke] [stroke-linejoin:round] [stroke-width:3px] ${dim ? "opacity-0" : ""}`}
@@ -581,7 +601,7 @@ export function Streamgraph({
                   className={`absolute top-2 whitespace-nowrap text-caption leading-4 tabular-nums transition-colors ${index === i ? "text-ink" : "text-ink-muted"}`}
                   style={{ left: `${r2(share * 100)}%`, translate: `${r2(-share * 100)}% 0` }}
                 >
-                  {categories[i]}
+                  {axis.fit(categories[i])}
                 </span>
               );
             })}

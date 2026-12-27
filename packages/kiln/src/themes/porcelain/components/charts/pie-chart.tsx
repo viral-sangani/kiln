@@ -338,12 +338,12 @@ export function PieChart({
                       onBlur={() => setActive(pinned)}
                       onClick={() => pin(i)}
                       onKeyDown={(e) => onKeyDown(e, k)}
-                      className={`flex h-9 w-full min-w-0 items-center gap-2.5 rounded-control-xs px-2 text-start text-label leading-5 transition-colors duration-150 ${
+                      className={`flex min-h-9 w-full min-w-0 items-center gap-2.5 rounded-control-xs px-2 py-1.5 text-start text-label leading-5 transition-colors duration-150 ${
                         on || pinned === i ? "bg-tint" : "hover:bg-tint"
                       } ${ring}`}
                     >
                       <span aria-hidden className={`size-2.5 shrink-0 ${donut ? "rounded-full" : "rounded-mini"}`} style={{ background: colorOf(i), transition: "background-color 160ms ease" }} />
-                      <span className={`min-w-0 flex-1 truncate ${on ? "text-ink" : "text-ink-muted"}`}>{slices[i].label}</span>
+                      <span className={`min-w-0 flex-1 break-words ${on ? "text-ink" : "text-ink-muted"}`}>{slices[i].label}</span>
                       <span aria-hidden className="shrink-0 font-medium text-ink tabular-nums">
                         {fmt(values[i])}
                       </span>

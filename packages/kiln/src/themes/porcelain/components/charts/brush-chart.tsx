@@ -12,7 +12,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
-import { chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { axisLabels, chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 
@@ -218,20 +218,29 @@ export function BrushChart({
   const plotW = Math.max(width - X0 - RIGHT, 1);
   const total = TOP + height;
   let peak = 0;
-  for (let k = 0; k < series.length; k++) for (let i = start; i <= end; i++) peak = Math.max(peak, value(k, i));
-  const step = niceStep(peak, ticks);
-  const topTarget = Math.max(step * ticks, step * Math.ceil(peak / step)) || 1;
+  let low = 0;
+  for (let k = 0; k < series.length; k++)
+    for (let i = start; i <= end; i++) {
+      peak = Math.max(peak, value(k, i));
+      low = Math.min(low, value(k, i));
+    }
+  const step = niceStep(peak - low, ticks);
+  // Zero stays on the axis; below it only when a value in view is negative, such as a tide under chart datum.
+  const topTarget = (low < 0 ? step * Math.ceil(peak / step) : Math.max(step * ticks, step * Math.ceil(peak / step))) || (low < 0 ? 0 : 1);
+  const bottomTarget = low < 0 ? -step * Math.ceil(-low / step - 1e-9) : 0;
   // The value axis glides to the tallest point in view, so zooming into a quiet stretch fills the plot.
   const top = useGlide(topTarget, reduce);
-  const tickValues = Array.from({ length: Math.floor(topTarget / step + 1e-9) + 1 }, (_, i) => i * step);
+  const bottom = useGlide(bottomTarget, reduce);
+  const tickValues = Array.from({ length: Math.floor((topTarget - bottomTarget) / step + 1e-9) + 1 }, (_, i) => Math.round((bottomTarget + i * step) * 1e9) / 1e9);
   const x = (i: number) => X0 + (span > 0 ? ((i - start) / span) * plotW : plotW / 2);
-  const y = (v: number) => TOP + (1 - Math.max(0, v) / (top || 1)) * height;
+  const y = (v: number) => TOP + (1 - (v - bottom) / (top - bottom || 1)) * height;
   const line = (k: number) => {
     let d = "";
     for (let i = start; i <= end; i++) d += `${i === start ? "M" : "L"}${r1(x(i))},${r1(y(value(k, i)))}`;
     return d;
   };
-  const area = empty ? "" : `${line(0)}L${r1(x(end))},${TOP + height}L${r1(x(start))},${TOP + height}Z`;
+  const base = r1(y(0));
+  const area = empty ? "" : `${line(0)}L${r1(x(end))},${base}L${r1(x(start))},${base}Z`;
 
   // The lines draw in from the left once, the first time the chart is seen.
   const [revealed, setRevealed] = useState(0);
@@ -244,11 +253,13 @@ export function BrushChart({
 
   // Overview geometry: the whole first series, scaled to its own peak.
   const oPeak = Math.max(1e-9, ...categories.map((_, i) => value(0, i)));
+  const oLow = Math.min(0, ...categories.map((_, i) => value(0, i)));
   const ox = (i: number) => (last > 0 ? (i / last) * plotW : 0);
-  const oy = (v: number) => 4 + (1 - Math.max(0, v) / oPeak) * (overviewHeight - 4);
+  const oy = (v: number) => 4 + (1 - (v - oLow) / (oPeak - oLow)) * (overviewHeight - 4);
   let oLine = "";
   if (!empty) for (let i = 0; i <= last; i++) oLine += `${i ? "L" : "M"}${r1(ox(i))},${r1(oy(value(0, i)))}`;
-  const oArea = oLine ? `${oLine}L${r1(plotW)},${overviewHeight}L0,${overviewHeight}Z` : "";
+  const oBase = r1(oy(0));
+  const oArea = oLine ? `${oLine}L${r1(plotW)},${oBase}L0,${oBase}Z` : "";
   const wx0 = ox(start);
   const wx1 = ox(end);
 
@@ -394,9 +405,9 @@ export function BrushChart({
         .join("; ")}.`;
   const readout = (i: number) => `${categoryLabel(categories[i], i)}: ${series.map((s, k) => `${series.length > 1 ? `${s.name} ` : ""}${fmt(value(k, i))}`).join(", ")}`;
 
-  // Category labels that fit under the plot: at most one per 80 px, counted back from the window's end.
-  const room = Math.max(2, Math.floor(plotW / 80));
-  const stride = Math.max(1, Math.ceil((span + 1) / room));
+  // Category labels that fit under the plot: at least 80 px each, wider for long ones, counted back from the window's
+  // end; a label too long for its slot is shortened.
+  const { stride, fit: fitLabel } = axisLabels(categories.slice(start, end + 1), plotW, 80);
   const picks: number[] = [];
   for (let i = end; i >= start; i -= stride) picks.unshift(i);
   const showLegend = (legend ?? series.length > 1) && !empty;
@@ -553,7 +564,7 @@ export function BrushChart({
                   className={`absolute top-1.5 whitespace-nowrap text-caption leading-4 tabular-nums transition-colors ${active === i ? "text-ink" : "text-ink-muted"}`}
                   style={{ left: px, translate: `${px < 24 ? 0 : px > plotW - 24 ? -100 : -50}% 0` }}
                 >
-                  {categories[i]}
+                  {fitLabel(categories[i])}
                 </span>
               );
             })}
