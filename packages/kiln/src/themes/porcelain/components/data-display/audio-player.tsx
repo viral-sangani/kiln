@@ -15,7 +15,7 @@ import { springs } from "../../../../core/motion.js";
 
 export type AudioPlayerLayout = "compact" | "card";
 
-export interface AudioPlayerHandle {
+export interface AudioPlayerActions {
   play: () => void;
   pause: () => void;
   toggle: () => void;
@@ -64,8 +64,8 @@ export interface AudioPlayerProps extends Omit<ComponentProps<"div">, "children"
   /** Every word the player writes; `{time}`, `{total}`, `{speed}` and `{seconds}` are filled in. */
   labels?: Partial<typeof audioPlayerLabels>;
   disabled?: boolean;
-  /** Play, pause, toggle and seek from your own code, e.g. `const player = useRef<AudioPlayerHandle>(null)`. */
-  handleRef?: Ref<AudioPlayerHandle>;
+  /** Play, pause, toggle and seek from your own code, e.g. `const player = useRef<AudioPlayerActions>(null)`. */
+  actionsRef?: Ref<AudioPlayerActions>;
   /** The player's name for assistive tech. Defaults to the title when it is text. */
   "aria-label"?: string;
 }
@@ -167,7 +167,7 @@ export function AudioPlayer({
   onTranscript,
   labels,
   disabled = false,
-  handleRef,
+  actionsRef,
   "aria-label": ariaLabel,
   className = "",
   ...rest
@@ -261,7 +261,7 @@ export function AudioPlayer({
     api.current = { play, toggle, seek, setPlaying };
   });
   useImperativeHandle(
-    handleRef,
+    actionsRef,
     () => ({
       play: () => api.current.play(),
       pause: () => api.current.setPlaying(false),

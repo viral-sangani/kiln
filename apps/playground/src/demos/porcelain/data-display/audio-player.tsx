@@ -1,6 +1,6 @@
 "use client";
 
-import { AudioPlayer, type AudioPlayerHandle } from "@kiln/ui/porcelain";
+import { AudioPlayer, type AudioPlayerActions } from "@kiln/ui/porcelain";
 import { Sprout } from "lucide-react";
 import { useRef, useState } from "react";
 
@@ -21,7 +21,7 @@ const TALK_TRANSCRIPT = [
 ];
 
 export default function AudioPlayerDemo() {
-  const player = useRef<AudioPlayerHandle>(null);
+  const player = useRef<AudioPlayerActions>(null);
   const [second, setSecond] = useState(0);
   const [transcript, setTranscript] = useState(false);
   // The line being spoken: the last one that starts at or before the playhead.
@@ -31,7 +31,7 @@ export default function AudioPlayerDemo() {
     <div className="flex w-full flex-col gap-4">
       {/* No `src`: the player runs on its own clock for `duration` seconds, so the demo needs no audio file. */}
       <AudioPlayer
-        handleRef={player}
+        actionsRef={player}
         title="Saving tomato seed, with Hanne Lindqvist"
         meta="Seed library talk · 4:12"
         icon={<Sprout strokeWidth={1.5} />}

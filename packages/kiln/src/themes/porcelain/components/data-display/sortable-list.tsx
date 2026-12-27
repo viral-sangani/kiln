@@ -26,7 +26,7 @@ export interface SortableListItem {
 }
 
 /** Drive the list from code, the same way the keyboard does (lift, move, drop). Focus is left where it is. */
-export interface SortableListHandle {
+export interface SortableListActions {
   lift: (id: string) => void;
   /** Moves the lifted row by this many places (−1 is up). */
   move: (by: number) => void;
@@ -70,8 +70,8 @@ export interface SortableListProps extends Omit<ComponentProps<"div">, "children
   disabled?: boolean;
   /** Names the list for screen readers, e.g. "Sowing order". */
   "aria-label"?: string;
-  /** Lift, move, drop and cancel from your own code, e.g. `const list = useRef<SortableListHandle>(null)`. */
-  handleRef?: Ref<SortableListHandle>;
+  /** Lift, move, drop and cancel from your own code, e.g. `const list = useRef<SortableListActions>(null)`. */
+  actionsRef?: Ref<SortableListActions>;
   /** Replace any built-in string, e.g. for another language. */
   labels?: Partial<SortableListLabels>;
 }
@@ -206,7 +206,7 @@ export function SortableList({
   size = "md",
   disabled = false,
   "aria-label": ariaLabel,
-  handleRef: imperative,
+  actionsRef: imperative,
   labels,
   className = "",
   ...rest

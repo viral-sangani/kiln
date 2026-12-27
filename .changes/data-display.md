@@ -4,7 +4,7 @@
 - DataGrid, DataTable: `rowKey` is required in the types when the rows have no `id`. Without either, rows used to share or shift keys. Pass `rowKey={(row) => row.sku}` (DataTable also takes a field name, `rowKey="sku"`).
 
 - AvatarStack is merged into AvatarGroup (from the Avatar module). Write `<AvatarGroup size="xs">` for `<AvatarStack size={24}>` (`sm` 32, `md` 40); `people`, `max`, `spread`, `onPersonClick` and `onMoreClick` are the same.
-- AudioPlayer and SortableList: `ref` now reaches the root element like every other component; their play/seek and lift/move handles moved to `handleRef`. Write `handleRef={player}` for `ref={player}`.
+- AudioPlayer and SortableList: `ref` now reaches the root element like every other component; their play/seek and lift/move controls moved to `actionsRef`, typed `AudioPlayerActions` and `SortableListActions` (were `AudioPlayerHandle` and `SortableListHandle`). Write `actionsRef={player}` for `ref={player}`.
 - AudioPlayer: `transcriptLabel` moved into `labels`. Write `labels={{ transcript: "…" }}`.
 - StatCard: the per-point names are `pointLabels` (was `labels`), and `labels` now replaces the card's own words, as elsewhere.
 

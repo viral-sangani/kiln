@@ -1,5 +1,5 @@
 // Edge cases found while the components were being built on: each one failed before its fix.
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Plus } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { createRef, type CSSProperties, type KeyboardEvent, type ReactElement, type RefObject } from "react";
@@ -46,6 +46,8 @@ import {
   Tooltip,
   TreeTable,
   UsageMeter,
+  type AudioPlayerActions,
+  type SortableListActions,
 } from "@kiln/ui/porcelain";
 
 describe("component edge cases", () => {
@@ -150,6 +152,28 @@ describe("data display roots", () => {
     expect(onKeyDown).toHaveBeenCalled();
   });
   const still = (node: ReactElement) => render(<MotionConfig reducedMotion="always">{node}</MotionConfig>);
+
+  it("hands its controls to actionsRef while ref stays on the root", () => {
+    const player = createRef<AudioPlayerActions>();
+    const playerRoot = createRef<HTMLDivElement>();
+    const list = createRef<SortableListActions>();
+    const onItemsChange = vi.fn();
+    still(
+      <>
+        <AudioPlayer duration={60} title="Seed swap talk" actionsRef={player} ref={playerRoot} />
+        <SortableList aria-label="Sowing order" items={[{ id: "beans", label: "Beans" }, { id: "kale", label: "Kale" }]} onItemsChange={onItemsChange} actionsRef={list} />
+      </>,
+    );
+    expect(playerRoot.current?.tagName).toBe("DIV");
+    act(() => player.current!.play());
+    expect(screen.getByRole("button", { name: "Pause" })).toBeTruthy();
+    act(() => player.current!.pause());
+    expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+    act(() => list.current!.lift("beans"));
+    act(() => list.current!.move(1));
+    act(() => list.current!.drop());
+    expect(onItemsChange).toHaveBeenLastCalledWith([expect.objectContaining({ id: "kale" }), expect.objectContaining({ id: "beans" })]);
+  });
 
   it("takes every word it writes from labels, and formats numbers in its locale", () => {
     still(
