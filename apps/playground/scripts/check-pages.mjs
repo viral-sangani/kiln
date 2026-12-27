@@ -38,7 +38,6 @@ const WIDTH = 390;
  */
 const KNOWN = [
   ["^(/glass)?/charts/hour-heatmap$", "did not match", "Hour heatmap's date range: Node and Chrome put different spaces around the dash"],
-  ["^(/glass)?/charts(/grouped-bar|/streamgraph)?$", "scrolls sideways", "Grouped bar and Streamgraph draw at a fixed width until their code measures the box"],
 ];
 
 if (!existsSync(join(DIST, "index.html")) || !existsSync(join(DIST, "sitemap.xml"))) {
