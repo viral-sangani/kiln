@@ -18,7 +18,7 @@ import { durations, easings, springs } from "../../../../core/motion.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { usePickerLayer } from "../../../../core/date-time.js";
-import { ariaKeyShortcuts, originOf, towardAnchor } from "../../../../core/menus.js";
+import { ariaKeyShortcuts, originOf, towardAnchor, logicalKey } from "../../../../core/menus.js";
 import { MicroActionsRoll } from "../../../../core/micro-actions.js";
 import { Avatar, type AvatarStatus } from "../data-display/avatar.js";
 import { Badge } from "../feedback/badge.js";
@@ -98,7 +98,37 @@ export interface UserMenuProps extends Omit<ComponentProps<"button">, "children"
   onOpenChange?: (open: boolean) => void;
   /** Below 640 px the menu rises as a Bottom sheet with larger rows. */
   sheetOnPhones?: boolean;
+  /** The words it writes itself, e.g. { signOut: "Se déconnecter" }. Pass `statuses` or `themes` whole. */
+  labels?: Partial<UserMenuLabels>;
 }
+
+/** The words User menu writes itself. */
+export interface UserMenuLabels {
+  /** Names the status switch. */
+  status: string;
+  /** Names the theme switch. */
+  theme: string;
+  /** The presence names, e.g. { available: "Available", busy: "Busy", away: "Away" }. */
+  statuses: Record<UserMenuStatus, string>;
+  /** The theme names, e.g. { light: "Light", dark: "Dark", system: "System" }. */
+  themes: Record<UserMenuTheme, string>;
+  /** The sign out row. */
+  signOut: string;
+  /** The sign out row while it waits. */
+  signingOut: string;
+  /** Names the trigger, e.g. (name, status) => `Account menu, ${name}, ${status}`; status is there when the dot shows. */
+  account: (name: string, status?: string) => string;
+}
+
+const LABELS: UserMenuLabels = {
+  status: "Status",
+  theme: "Theme",
+  statuses: { available: "Available", busy: "Busy", away: "Away" },
+  themes: { light: "Light", dark: "Dark", system: "System" },
+  signOut: "Sign out",
+  signingOut: "Signing out",
+  account: (name, status) => `Account menu, ${name}${status ? `, ${status}` : ""}`,
+};
 
 type Reason = "first" | "last" | "pointer" | null;
 type Lit = { top: number; height: number; glide: boolean };
@@ -141,7 +171,7 @@ function SwitchRow<T extends string>({ label, shown, icon, value, options, onCha
   );
   const seg = large ? 40 : 28;
   return (
-    <motion.div variants={reduce ? undefined : rowMotion} data-stop="group" data-label={label} className={`relative flex items-center gap-2.5 pl-2.5 pr-1 ${large ? "h-14" : "h-10"}`}>
+    <motion.div variants={reduce ? undefined : rowMotion} data-stop="group" data-label={label} className={`relative flex items-center gap-2.5 ps-2.5 pe-1 ${large ? "h-14" : "h-10"}`}>
       <span aria-hidden className="grid w-4 shrink-0 place-items-center text-ink-muted [&_svg]:size-4">
         {icon}
       </span>
@@ -149,14 +179,16 @@ function SwitchRow<T extends string>({ label, shown, icon, value, options, onCha
         {shown}
       </span>
       <div role="group" aria-label={label} className="relative isolate inline-flex shrink-0 rounded-control-sm bg-tint p-0.5 dark:bg-inset">
-        <motion.span
-          aria-hidden
-          className="absolute bottom-0.5 left-0.5 top-0.5 -z-10 rounded-control-xs bg-panel shadow-button dark:bg-float"
-          style={{ width: seg }}
-          initial={false}
-          animate={{ x: index * seg }}
-          transition={reduce ? { duration: 0 } : springs.glide}
-        />
+        {/* Mirrored in right to left, so the same x moves the highlight toward the inline end either way. */}
+        <span aria-hidden className="absolute inset-0.5 -z-10 rtl:-scale-x-100">
+          <motion.span
+            className="absolute inset-y-0 left-0 rounded-control-xs bg-panel shadow-button dark:bg-float"
+            style={{ width: seg }}
+            initial={false}
+            animate={{ x: index * seg }}
+            transition={reduce ? { duration: 0 } : springs.glide}
+          />
+        </span>
         {options.map((option) => (
           <button
             key={option.value}
@@ -211,6 +243,7 @@ export function UserMenu({
   defaultOpen = false,
   onOpenChange,
   sheetOnPhones = true,
+  labels: labelsProp,
   className = "",
   ref,
   onClick,
@@ -229,7 +262,9 @@ export function UserMenu({
   const [lit, setLit] = useState<Lit | null>(null);
   const [keyboard, setKeyboard] = useState(false);
   const showStatus = statusProp !== undefined || onStatusChange !== undefined;
+  const labels = { ...LABELS, ...labelsProp };
   const statusInfo = USER_MENU_STATUSES.find((entry) => entry.value === status) ?? USER_MENU_STATUSES[0]!;
+  const statusLabel = labels.statuses[statusInfo.value];
   const trigger = useRef<HTMLButtonElement | null>(null);
   const surface = useRef<HTMLDivElement | null>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -358,7 +393,7 @@ export function UserMenu({
           0,
           segments.findIndex((segment) => segment.getAttribute("aria-checked") === "true"),
         );
-        const next = segments[(at + (event.key === "ArrowRight" ? 1 : -1) + segments.length) % segments.length];
+        const next = segments[(at + (logicalKey(event) === "ArrowRight" ? 1 : -1) + segments.length) % segments.length];
         next?.focus({ preventScroll: true });
         next?.click();
         return;
@@ -393,7 +428,7 @@ export function UserMenu({
 
   const large = phone;
   const row = reduce ? undefined : rowMotion;
-  const rowClass = `relative flex w-full select-none items-center gap-2.5 rounded-control-sm px-2.5 text-left text-ink outline-none ${large ? "h-12 text-body-lg" : "h-9 text-body"} ${keyboard ? RING : ""}`;
+  const rowClass = `relative flex w-full select-none items-center gap-2.5 rounded-control-sm px-2.5 text-start text-ink outline-none ${large ? "h-12 text-body-lg" : "h-9 text-body"} ${keyboard ? RING : ""}`;
   const separator = <div role="separator" className={`h-px shrink-0 bg-line-soft ${large ? "-mx-1 my-1.5" : "-mx-1.5 my-1"}`} />;
 
   const header = (
@@ -458,18 +493,18 @@ export function UserMenu({
           {separator}
           {showStatus && (
             <SwitchRow
-              label="Status"
-              shown={<MicroActionsRoll text={statusInfo.label} reduce={reduce} />}
+              label={labels.status}
+              shown={<MicroActionsRoll text={statusLabel} reduce={reduce} />}
               icon={<Dot status={status} />}
               value={status}
               onChange={setStatus}
-              options={USER_MENU_STATUSES.map((entry) => ({ value: entry.value, label: entry.label, icon: <Dot status={entry.value} /> }))}
+              options={USER_MENU_STATUSES.map((entry) => ({ value: entry.value, label: labels.statuses[entry.value], icon: <Dot status={entry.value} /> }))}
               large={large}
               keyboard={keyboard}
               reduce={reduce}
             />
           )}
-          {showTheme && <SwitchRow label="Theme" shown="Theme" icon={<SunMoon />} value={theme} onChange={setTheme} options={THEMES} large={large} keyboard={keyboard} reduce={reduce} />}
+          {showTheme && <SwitchRow label={labels.theme} shown={labels.theme} icon={<SunMoon />} value={theme} onChange={setTheme} options={THEMES.map((entry) => ({ ...entry, label: labels.themes[entry.value] }))} large={large} keyboard={keyboard} reduce={reduce} />}
         </>
       )}
       {separator}
@@ -478,7 +513,7 @@ export function UserMenu({
         role="menuitem"
         tabIndex={-1}
         data-stop="item"
-        data-label="Sign out"
+        data-label={labels.signOut}
         aria-busy={signingOut || undefined}
         aria-keyshortcuts={signOutKeys ? ariaKeyShortcuts(signOutKeys) : undefined}
         variants={row}
@@ -496,7 +531,7 @@ export function UserMenu({
           )}
         </span>
         <span className="min-w-0 flex-1 leading-5">
-          <MicroActionsRoll text={signingOut ? "Signing out" : "Sign out"} reduce={reduce} speak />
+          <MicroActionsRoll text={signingOut ? labels.signingOut : labels.signOut} reduce={reduce} speak />
         </span>
         {signOutKeys && !large && <KbdCombo aria-hidden keys={signOutKeys} className="shrink-0" />}
       </motion.button>
@@ -522,17 +557,17 @@ export function UserMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label={`Account menu, ${user.name}${showStatus ? `, ${statusInfo.label}` : ""}`}
+        aria-label={labels.account(user.name, showStatus ? statusLabel : undefined)}
         data-state={open ? "open" : "closed"}
         onClick={onTriggerClick}
         onKeyDown={onTriggerKeyDown}
-        className={`group/trigger inline-flex h-10 shrink-0 items-center gap-2 rounded-full p-1 text-body text-ink outline-none transition-colors duration-150 hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page active:bg-inset data-[state=open]:bg-tint ${showName ? "sm:pr-2.5" : ""} ${className}`}
+        className={`group/trigger inline-flex h-10 shrink-0 items-center gap-2 rounded-full p-1 text-body text-ink outline-none transition-colors duration-150 hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page active:bg-inset data-[state=open]:bg-tint ${showName ? "sm:pe-2.5" : ""} ${className}`}
       >
         <Avatar name={user.name} src={user.avatar} size="sm" status={showStatus ? statusInfo.dot : undefined} aria-label="" />
         {showName && (
           <>
             <span className="hidden max-w-44 truncate font-medium leading-none sm:inline">{user.name}</span>
-            <motion.span aria-hidden className="-ml-0.5 hidden text-ink-muted group-hover/trigger:text-ink sm:grid" initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : springs.snap}>
+            <motion.span aria-hidden className="-ms-0.5 hidden text-ink-muted group-hover/trigger:text-ink sm:grid" initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : springs.snap}>
               <ChevronDown className="size-4" strokeWidth={1.75} />
             </motion.span>
           </>
@@ -562,7 +597,7 @@ export function UserMenu({
                   animate="open"
                   exit="exit"
                   style={{ transformOrigin: originOf(layer.placement) }}
-                  className="w-62 max-w-[calc(100vw-24px)] overflow-y-auto overscroll-contain rounded-menu bg-float p-1.5 text-left text-ink shadow-floating outline-none"
+                  className="w-62 max-w-[calc(100vw-24px)] overflow-y-auto overscroll-contain rounded-menu bg-float p-1.5 text-start text-ink shadow-floating outline-none"
                 >
                   {header}
                   {body}

@@ -7,7 +7,7 @@
  */
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
@@ -15,30 +15,40 @@ import { springs } from "../../../../core/motion.js";
 export type TabsVariant = "underline" | "pill" | "vertical";
 
 export interface TabItem {
+  /** Unique key, used in `value`, e.g. "scans". Any text: ids are built from the position. */
   value: string;
+  /** The tab's text, e.g. "Scans". */
   label: string;
   /** A glyph before the label (16 px reads best). */
   icon?: ReactNode;
   /** A small count after the label, e.g. 12. */
   count?: number | string;
+  /** Greys the tab out and skips it with the arrow keys. */
   disabled?: boolean;
   /** The panel for this tab. Leave it out when the view lives somewhere else. */
   content?: ReactNode;
 }
 
-export interface TabsProps {
+type NativeDiv = Omit<ComponentProps<"div">, "children" | "defaultValue" | "onChange">;
+
+/** Other props, such as `style`, `id`, `data-*` and handlers, go on the root. */
+export interface TabsProps extends NativeDiv {
+  /** The tabs, in order. */
   items: TabItem[];
+  /** The selected tab's value, when you control it. */
   value?: string;
+  /** The tab selected at first when uncontrolled. Defaults to the first enabled tab. */
   defaultValue?: string;
+  /** Called with a tab's value when it is selected. */
   onValueChange?: (value: string) => void;
   /** Underline for page sections, pill for compact view switches, vertical for settings. */
   variant?: TabsVariant;
+  /** Tab height: sm 32 px, md 36 px. */
   size?: "sm" | "md";
   /** Hug keeps every tab at its natural width; stretch shares the width equally. */
   layout?: "hug" | "stretch";
-  /** Accessible name for the tab list, e.g. "Invoice sections". */
+  /** Accessible name for the tab list, e.g. "Record sections". */
   label?: string;
-  className?: string;
 }
 
 const spring = springs.glide;
@@ -53,7 +63,7 @@ const SIZES = {
   md: { h: "h-9", text: "text-body/5", gap: "gap-2", box: "h-7 px-2.5", pill: "h-7 px-3", row: "px-3" },
 };
 
-export function Tabs({ items, value, defaultValue, onValueChange, variant = "underline", size = "md", layout = "hug", label, className = "" }: TabsProps) {
+export function Tabs({ items, value, defaultValue, onValueChange, variant = "underline", size = "md", layout = "hug", label, className = "", ref, ...rest }: TabsProps) {
   const id = useId();
   const reduce = useReduceMotion();
   const [inner, setInner] = useState(defaultValue ?? items.find((t) => !t.disabled)?.value);
@@ -83,21 +93,29 @@ export function Tabs({ items, value, defaultValue, onValueChange, variant = "und
   // A row that scrolls fades the edge that has more tabs past it, so a cut tab reads as "scroll", not a crop.
   const row = useRef<HTMLDivElement>(null);
   // How far each edge stays fully clear: 0 = no fade, 8 = the usual fade, more = a cut sliver of a tab to hide.
-  const [edges, setEdges] = useState({ start: 0, end: 0 });
+  // `rtl`: the row starts at the right, so the start fade is on the right.
+  const [edges, setEdges] = useState({ start: 0, end: 0, rtl: false });
   const measure = useCallback(() => {
     const el = row.current;
     if (!el) return;
+    const rtl = getComputedStyle(el).direction === "rtl";
     const box = el.getBoundingClientRect();
-    let start = el.scrollLeft > 1 ? 8 : 0;
-    let end = el.scrollLeft + el.clientWidth < el.scrollWidth - 1 ? 8 : 0;
+    // Right to left, scrollLeft runs from 0 down to negative numbers.
+    const scrolled = Math.abs(el.scrollLeft);
+    let start = scrolled > 1 ? 8 : 0;
+    let end = scrolled + el.clientWidth < el.scrollWidth - 1 ? 8 : 0;
     // A tab cut down to a sliver fades out whole instead of reading as a crop: at the start that is an orphan count
     // or label end (up to 56 px); at the end only a bare edge (under 24 px), so a faded next tab still says "more".
+    // Distances are measured inward from each edge, so the same rule works both ways.
+    const inStart = (x: number) => (rtl ? box.right - x : x - box.left);
+    const inEnd = (x: number) => (rtl ? x - box.left : box.right - x);
     for (const tab of el.querySelectorAll<HTMLElement>('[role="tab"]')) {
       const r = tab.getBoundingClientRect();
-      if (start && r.left < box.left && r.right > box.left && r.right - box.left < 56) start = r.right - box.left;
-      if (end && r.right > box.right && r.left < box.right && box.right - r.left < 24) end = box.right - r.left;
+      const [near, far] = rtl ? [r.right, r.left] : [r.left, r.right];
+      if (start && inStart(near) < 0 && inStart(far) > 0 && inStart(far) < 56) start = inStart(far);
+      if (end && inEnd(far) < 0 && inEnd(near) > 0 && inEnd(near) < 24) end = inEnd(near);
     }
-    setEdges((e) => (e.start === start && e.end === end ? e : { start, end }));
+    setEdges((e) => (e.start === start && e.end === end && e.rtl === rtl ? e : { start, end, rtl }));
   }, []);
   useEffect(() => {
     const el = row.current;
@@ -108,22 +126,23 @@ export function Tabs({ items, value, defaultValue, onValueChange, variant = "und
     if (el.firstElementChild) ro.observe(el.firstElementChild);
     return () => ro.disconnect();
   }, [measure]);
-  // Keep the selected tab in view inside the row (scrolls the row only, never the page).
+  // Keep the selected tab in view inside the row (scrolls the row only, never the page). By what is on screen, so it
+  // works the same right to left.
   useEffect(() => {
     const el = row.current;
     const tab = el?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
     if (!el || !tab || el.scrollWidth <= el.clientWidth) return;
-    const left = tab.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft;
-    const pad = fade;
-    if (left < el.scrollLeft + pad) el.scrollTo({ left: Math.max(0, left - pad), behavior: reduce ? "auto" : "smooth" });
-    else if (left + tab.offsetWidth > el.scrollLeft + el.clientWidth - pad)
-      el.scrollTo({ left: left + tab.offsetWidth - el.clientWidth + pad, behavior: reduce ? "auto" : "smooth" });
+    const box = el.getBoundingClientRect();
+    const r = tab.getBoundingClientRect();
+    const behavior = reduce ? "auto" : "smooth";
+    if (r.left < box.left + fade) el.scrollBy({ left: r.left - box.left - fade, behavior });
+    else if (r.right > box.right - fade) el.scrollBy({ left: r.right - box.right + fade, behavior });
   }, [current, reduce]);
   // The clear part ramps to solid within the fade width (or 12 px past a hidden sliver, so the next tab stays solid).
   const ramp = (clear: number) => (clear > 8 ? clear + 12 : fade);
   const mask =
     edges.start || edges.end
-      ? `linear-gradient(to right, ${edges.start ? `transparent ${edges.start}px, #000 ${ramp(edges.start)}px` : "#000 0"}, ${
+      ? `linear-gradient(to ${edges.rtl ? "left" : "right"}, ${edges.start ? `transparent ${edges.start}px, #000 ${ramp(edges.start)}px` : "#000 0"}, ${
           edges.end ? `#000 calc(100% - ${ramp(edges.end)}px), transparent calc(100% - ${edges.end}px)` : "#000 100%"
         })`
       : undefined;
@@ -134,9 +153,11 @@ export function Tabs({ items, value, defaultValue, onValueChange, variant = "und
     if (v !== current) onValueChange?.(v);
   };
 
-  // Roving focus: arrows move and select, Home / End jump; disabled tabs are skipped.
+  // Roving focus: arrows move and select, Home / End jump; disabled tabs are skipped. Left and right follow the
+  // writing direction.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const [prev, next] = vertical ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"];
+    const rtl = !vertical && getComputedStyle(e.currentTarget).direction === "rtl";
+    const [prev, next] = vertical ? ["ArrowUp", "ArrowDown"] : rtl ? ["ArrowRight", "ArrowLeft"] : ["ArrowLeft", "ArrowRight"];
     if (![prev, next, "Home", "End"].includes(e.key)) return;
     const tabs = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)'));
     const at = tabs.indexOf(e.target as HTMLButtonElement);
@@ -161,7 +182,7 @@ export function Tabs({ items, value, defaultValue, onValueChange, variant = "und
         const inside = (
           <>
             {t.icon && <span className="flex shrink-0">{t.icon}</span>}
-            <span className={vertical ? "min-w-0 flex-1 truncate text-left" : "whitespace-nowrap"}>{t.label}</span>
+            <span className={vertical ? "min-w-0 flex-1 truncate text-start" : "whitespace-nowrap"}>{t.label}</span>
             {t.count !== undefined && (
               <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-current/10 px-1.5 text-caption/4 font-medium tabular-nums">{t.count}</span>
             )}
@@ -233,7 +254,7 @@ export function Tabs({ items, value, defaultValue, onValueChange, variant = "und
 
   return (
     // minmax(0, 1fr): hugs its tabs when there is room, shrinks (and the row scrolls) when there isn't.
-    <div className={`${vertical ? "flex items-start gap-6" : "grid grid-cols-[minmax(0,1fr)] content-start gap-4"} ${className}`}>
+    <div {...rest} ref={ref} className={`${vertical ? "flex items-start gap-6" : "grid grid-cols-[minmax(0,1fr)] content-start gap-4"} ${className}`}>
       {vertical ? (
         tablist
       ) : (

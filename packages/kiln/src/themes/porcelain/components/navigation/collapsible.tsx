@@ -178,7 +178,7 @@ export function CollapsibleTrigger({ render, size = "md", className = "", childr
     <button
       {...rest}
       {...wiring}
-      className={`group/collapsible flex w-full items-center text-left font-medium leading-5 text-ink outline-none transition-colors enabled:hover:bg-ink/5 focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50 ${TRIGGER_SIZE[size]} ${className}`}
+      className={`group/collapsible flex w-full items-center text-start font-medium leading-5 text-ink outline-none transition-colors enabled:hover:bg-ink/5 focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50 ${TRIGGER_SIZE[size]} ${className}`}
     >
       {children}
     </button>
@@ -186,7 +186,7 @@ export function CollapsibleTrigger({ render, size = "md", className = "", childr
 }
 
 export interface CollapsibleContentProps extends Omit<ComponentProps<"div">, "id" | "ref"> {
-  /** Padding and layout for the content, inside the part that folds, e.g. "pt-2 pl-3". */
+  /** Padding and layout for the content, inside the part that folds, e.g. "pt-2 ps-3". */
   contentClassName?: string;
   ref?: Ref<HTMLDivElement>;
 }
@@ -256,7 +256,7 @@ export function CollapsibleIndicator({ className = "", children, ...rest }: Coll
       initial={false}
       animate={{ rotate: open ? 180 : 0 }}
       transition={reduce ? { duration: 0 } : springs.glide}
-      className={`ml-auto inline-flex shrink-0 items-center justify-center text-ink-muted ${className}`}
+      className={`ms-auto inline-flex shrink-0 items-center justify-center text-ink-muted ${className}`}
     >
       {children ?? <ChevronDown size={16} strokeWidth={1.75} />}
     </motion.span>

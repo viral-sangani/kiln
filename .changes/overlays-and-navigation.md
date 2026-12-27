@@ -4,6 +4,7 @@
 - MorphDialog is gone: use `<Dialog entrance="unfold">`, with `view`, `defaultView` and `onViewChange` for its views; `title` and `footer` take a function of the view. Its `placement="bottom"` has no replacement in Dialog: use BottomSheet.
 - Popover and Tooltip: `placement` is now `side`, as on every other layer, and both take `align`. Tooltip's `TooltipPlacement` type is now `TooltipSide`.
 - Drawer: `side="bottom"` is gone: use BottomSheet, which owns the bottom edge.
+- Dialog, Drawer and BloomMenu: `closeLabel` is now `labels={{ close }}`. BottomSheet: `closeLabel`, `handleLabel` and `handleHint` are now `labels={{ close, handle, handleHint }}`.
 
 ## Added
 
@@ -13,6 +14,11 @@
 - `LayerContainer` (from `@kiln/ui`): menus, popovers, tooltips, select lists, pickers, dialogs, drawers, sheets, the command palette and toasts opened inside it stay inside its box, for previews, phone mock-ups and embedded panels. A dialog there covers only the container, the page keeps scrolling and keeps focus, and Escape or a press on the page leaves its layers open.
 - `useLayerDismiss` (from `@kiln/ui`): Floating UI's `useDismiss` for layers of your own that should respect a `LayerContainer`.
 
+- `labels` for the words a component writes itself, with English defaults: CommandPalette, Lightbox, Pagination, Stepper, Breadcrumbs, MorphingTabs, UserMenu (status and theme names too), BottomSheet (its announcements too), Dialog, Drawer and BloomMenu.
+- Native props and a `ref`: Tabs on its root, DropdownMenu on its panel, AlertDialog on its dialog, Breadcrumbs on its nav.
+- Right to left: arrow keys follow the writing direction in Tabs, Dock, ExpandableTabs, MorphingTabs (Alt+arrows to reorder too), TreeView, Pagination, UserMenu's switches and BloomMenu; DropdownMenu opens submenus to the left; chevrons, connectors, close buttons, padding and Tabs' scroll fade mirror.
+- `isRtl` and `logicalKey` in core/menus, for rows of your own that read arrow keys.
+
 ## Fixed
 
 - Popover: closed by its parent (`open` set to false) while focus is inside, it hands focus back to the trigger instead of dropping it on the page.
@@ -21,3 +27,5 @@
 - Drawer and BottomSheet: a drag that asks to close springs back when the parent keeps `open` true, instead of leaving the panel gone over a page that stays blocked.
 - Popover: a date picker, time picker, multi-select, select, menu or dialog opened inside it no longer closes it. Escape closes the innermost layer first.
 - Drawer: the panel no longer sits about 44 px off its edge once focus moves into it.
+- ExpandableTabs, MorphingTabs, PreviewRail and BloomMenu: a caller's `ref` now reaches the root element; before it was dropped.
+- UserMenu: the highlight in the status and theme switches slides the right way right to left.

@@ -20,6 +20,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ComponentProps,
   type HTMLAttributes,
   type KeyboardEvent,
   type PointerEvent,
@@ -62,8 +63,9 @@ import { durations, springs } from "../../../../core/motion.js";
 import { claimEscape, useLayerHost, useLayerDismiss, type LayerHost } from "../../../../core/layer.js";
 import { useLayerFocus } from "../../../../core/layer-container.js";
 import { useSkin } from "../../../../core/skin.js";
-import { ariaKeyShortcuts, originOf, placementOf, towardAnchor } from "../../../../core/menus.js";
+import { ariaKeyShortcuts, isRtl, originOf, placementOf, towardAnchor } from "../../../../core/menus.js";
 import { useControllableState } from "../../../../core/state.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { KbdCombo } from "../data-display/kbd.js";
 
 export type DropdownMenuSide = "top" | "right" | "bottom" | "left";
@@ -176,7 +178,10 @@ export interface DropdownMenuAnchor {
   keyboard?: boolean;
 }
 
-export interface DropdownMenuProps {
+type NativeDiv = Omit<ComponentProps<"div">, "children" | "role" | "aria-label" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd">;
+
+/** Other props, such as `style`, `id`, `data-*` and handlers, go on the menu panel while it is open. */
+export interface DropdownMenuProps extends NativeDiv {
   /** The button that opens the menu, e.g. <Button variant="secondary">Options</Button>. It gets aria-haspopup,
    *  aria-expanded and data-state, opens on press, Enter, Space, ↓ (first row) or ↑ (last row), and gets focus back. */
   trigger?: ReactElement<HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> }>;
@@ -205,6 +210,8 @@ export interface DropdownMenuProps {
   disabled?: boolean;
   /** Names the menu, e.g. "File actions". By default the trigger names it. */
   "aria-label"?: string;
+  /** The menu panel, while it is open. */
+  ref?: Ref<HTMLDivElement>;
   /** Classes for the menu panel. */
   className?: string;
 }
@@ -217,6 +224,8 @@ interface Store {
   /** The last input was a key: the highlight jumps and shows a focus ring. A pointer makes it glide. */
   keyboard: boolean;
   loop: boolean;
+  /** The menu lays out right to left: submenus open to the left, and ← opens them. */
+  rtl: boolean;
   isChecked: (item: DropdownMenuCheckboxItem) => boolean;
   toggle: (item: DropdownMenuCheckboxItem) => void;
   radioValue: (group: DropdownMenuRadioGroup) => string | undefined;
@@ -344,7 +353,7 @@ function MenuRow({ rowRef, role, active, props, label, description, icon, shortc
       aria-keyshortcuts={keys ? ariaKeyShortcuts(keys) : undefined}
       data-active={active || undefined}
       {...props}
-      className={`relative isolate flex min-h-9 w-full shrink-0 select-none items-center gap-2.5 rounded-control-sm px-2.5 py-1.5 text-left outline-none ${
+      className={`relative isolate flex min-h-9 w-full shrink-0 select-none items-center gap-2.5 rounded-control-sm px-2.5 py-1.5 text-start outline-none ${
         disabled ? "cursor-default opacity-50" : "cursor-pointer"
       } ${store.keyboard && !disabled ? RING : ""}`}
     >
@@ -368,8 +377,8 @@ function MenuRow({ rowRef, role, active, props, label, description, icon, shortc
           </span>
         )}
       </span>
-      {keys && <KbdCombo id={`${uid}-keys`} keys={keys} className="shrink-0 pl-2" />}
-      {submenu && <ChevronRight aria-hidden size={16} strokeWidth={1.75} className="-mr-1 shrink-0 text-ink-muted" />}
+      {keys && <KbdCombo id={`${uid}-keys`} keys={keys} className="shrink-0 ps-2" />}
+      {submenu && <ChevronRight aria-hidden size={16} strokeWidth={1.75} className="-me-1 shrink-0 text-ink-muted rtl:-scale-x-100" />}
     </button>
   );
 }
@@ -501,10 +510,12 @@ interface SurfaceProps {
   entries: DropdownMenuEntry[];
   width?: number;
   className?: string;
+  /** The caller's own props for the root panel. */
+  native?: NativeDiv & { ref?: Ref<HTMLDivElement> };
 }
 
 /** One open level: the root menu or a submenu. Placed by Floating UI, mounted where the layer host says. */
-function Surface({ floating, floatingProps, nested, entries, width, className = "" }: SurfaceProps) {
+function Surface({ floating, floatingProps, nested, entries, width, className = "", native }: SurfaceProps) {
   const store = useStore();
   // While it animates out it no longer takes clicks or holds focus: focus goes back at once, not after the fade.
   const present = useIsPresent();
@@ -516,6 +527,8 @@ function Surface({ floating, floatingProps, nested, entries, width, className = 
   // box of their own inside it (the material must not scroll with them), and it hears when the panel moves.
   const skin = useSkin("menu", "float");
   const panel = useRef<HTMLDivElement>(null);
+  const { ref: nativeRef, style: nativeStyle, ...nativeRest } = native ?? {};
+  const panelRef = useMergedRefs(panel, nativeRef);
   const moved = skin?.moved;
   const { transform, top, left } = floatingStyles;
   useLayoutEffect(() => {
@@ -534,15 +547,16 @@ function Surface({ floating, floatingProps, nested, entries, width, className = 
           className={`z-50 flex outline-none ${store.host.dark ? "dark" : ""} ${present ? "" : "pointer-events-none"}`}
         >
           <motion.div
+            {...nativeRest}
             {...skin?.host}
-            ref={panel}
+            ref={panelRef}
             initial={from}
             animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
             exit={store.reduce ? { opacity: 0, transition: { duration: 0 } } : { ...from, scale: 0.98, transition: { duration: 0.12 } }}
             transition={store.reduce ? { duration: durations.fast } : { ...springs.snap, opacity: { duration: durations.fast } }}
             onAnimationStart={moved && (() => panel.current && moved(panel.current))}
-            style={{ transformOrigin: originOf(placement), width }}
-            className={`flex min-w-52 max-w-full rounded-menu bg-float text-left shadow-floating ${skin ? "flex-col overflow-hidden" : rows} ${className}`}
+            style={{ ...nativeStyle, transformOrigin: originOf(placement), width }}
+            className={`flex min-w-52 max-w-full rounded-menu bg-float text-start shadow-floating ${skin ? "flex-col overflow-hidden" : rows} ${className}`}
           >
             {skin ? (
               <>
@@ -585,7 +599,7 @@ function SubMenu({ entry }: { entry: DropdownMenuSub }) {
       // Escape closes only this level (WAI-ARIA menu pattern) and hands focus back to the row that opened it.
       if (!next && reason === "escape-key") (floating.refs.domReference.current as HTMLElement | null)?.focus({ preventScroll: true });
     },
-    placement: "right-start",
+    placement: store.rtl ? "left-start" : "right-start",
     strategy: "fixed",
     // With no room on either side (a phone), it slides over its parent instead of leaving the screen.
     middleware: [offset({ mainAxis: 4, alignmentAxis: -7 }), flip({ padding: 8 }), shift({ padding: 8, crossAxis: true }), fit],
@@ -597,7 +611,7 @@ function SubMenu({ entry }: { entry: DropdownMenuSub }) {
   const role = useRole(context, { role: "menu" });
   // A press outside closes the whole tree; Escape stays at this level, so it must not bubble to the parent menu.
   const dismiss = useLayerDismiss(context, { bubbles: { escapeKey: false, outsidePress: true } });
-  const nav = useListNavigation(context, { listRef: elementsRef, activeIndex, nested: true, onNavigate: setActiveIndex, loop: store.loop });
+  const nav = useListNavigation(context, { listRef: elementsRef, activeIndex, nested: true, onNavigate: setActiveIndex, loop: store.loop, rtl: store.rtl });
   const typeahead = useTypeahead(context, { listRef: labelsRef, activeIndex, onMatch: open ? setActiveIndex : undefined });
   // Typeahead belongs to the open submenu's own rows, not to the row that opened it.
   const asReference = useInteractions([hover, click, role, dismiss, nav]);
@@ -675,7 +689,8 @@ function MenuRoot({
   disabled,
   "aria-label": ariaLabel,
   className,
-}: Required<Pick<DropdownMenuProps, "side" | "align" | "defaultOpen" | "loop" | "disabled" | "className">> & DropdownMenuProps) {
+  native,
+}: Required<Pick<DropdownMenuProps, "side" | "align" | "defaultOpen" | "loop" | "disabled" | "className">> & DropdownMenuProps & { native?: SurfaceProps["native"] }) {
   const tree = useFloatingTree();
   const nodeId = useFloatingNodeId();
   const levelId = useId();
@@ -695,6 +710,11 @@ function MenuRoot({
   const setOpenRef = useRef(setOpen);
   setOpenRef.current = setOpen;
 
+  // Read from the page each time it opens, never while rendering.
+  const [rtl, setRtl] = useState(false);
+  useLayoutEffect(() => {
+    if (open) setRtl(isRtl(anchor ? spot.current : triggerRef.current));
+  }, [open, anchor]);
   const placement: Placement = anchor ? "bottom-start" : placementOf(side, align);
   const floating = useFloating<HTMLElement>({
     nodeId,
@@ -730,6 +750,7 @@ function MenuRoot({
   const nav = useListNavigation(context, {
     listRef: elementsRef,
     activeIndex,
+    rtl,
     onNavigate: setActiveIndex,
     loop,
     // Opened at a point by a key: start on the first row (from a trigger, Floating UI reads the key itself).
@@ -754,6 +775,7 @@ function MenuRoot({
     host,
     keyboard,
     loop,
+    rtl,
     isChecked,
     toggle: (item) => {
       const next = !isChecked(item);
@@ -818,7 +840,7 @@ function MenuRoot({
           <FloatingList elementsRef={elementsRef} labelsRef={labelsRef}>
             <AnimatePresence>
               {open && (anchor || trigger) && (
-                <Surface key="menu" floating={floating} floatingProps={floatingProps} nested={false} entries={items} width={width} className={className} />
+                <Surface key="menu" floating={floating} floatingProps={floatingProps} nested={false} entries={items} width={width} className={className} native={native} />
               )}
             </AnimatePresence>
           </FloatingList>
@@ -849,6 +871,7 @@ export function DropdownMenu({
   disabled = false,
   "aria-label": ariaLabel,
   className = "",
+  ...native
 }: DropdownMenuProps) {
   return (
     // A fresh tree, even inside another floating layer: this menu's submenus belong to it alone.
@@ -869,6 +892,7 @@ export function DropdownMenu({
           disabled={disabled}
           aria-label={ariaLabel}
           className={className}
+          native={native}
         />
       </FloatingTree>
     </FloatingNode>

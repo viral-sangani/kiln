@@ -12,6 +12,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { logicalKey } from "../../../../core/menus.js";
 
 export type PaginationVariant = "default" | "compact";
 
@@ -40,8 +41,41 @@ export interface PaginationProps {
   disabled?: boolean;
   /** Accessible name of the nav landmark. */
   "aria-label"?: string;
+  /** The words it writes itself, e.g. { rowsPerPage: "Lignes par page" }. Numbers come in already formatted. */
+  labels?: Partial<PaginationLabels>;
   className?: string;
 }
+
+/** The words Pagination writes itself. */
+export interface PaginationLabels {
+  /** Beside and names the page size select. */
+  rowsPerPage: string;
+  /** Names the arrow back. */
+  previous: string;
+  /** Names the arrow forward. */
+  next: string;
+  /** Names a page button, e.g. (n) => `Page ${n}`. */
+  page: (n: string) => string;
+  /** Names an ellipsis that jumps over hidden pages, e.g. (n) => `Jump to page ${n}`. */
+  jumpTo: (n: string) => string;
+  /** The word before the page number in the compact pager, e.g. "Page". */
+  pageWord: string;
+  /** The word between a range or page and the total, e.g. "of". */
+  of: string;
+  /** Read out after a move, e.g. (page, count) => `Page ${page} of ${count}`. */
+  pageOf: (page: string, count: string) => string;
+}
+
+const LABELS: PaginationLabels = {
+  rowsPerPage: "Rows per page",
+  previous: "Previous page",
+  next: "Next page",
+  page: (n) => `Page ${n}`,
+  jumpTo: (n) => `Jump to page ${n}`,
+  pageWord: "Page",
+  of: "of",
+  pageOf: (page, count) => `Page ${page} of ${count}`,
+};
 
 const spring = springs.snap;
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
@@ -64,7 +98,7 @@ function pageSlots(page: number, count: number, siblings: number): Slot[] {
 }
 
 /** “Rows per page” as a small listbox: arrows, Home / End, Enter, Escape and type a digit. */
-function PageSizeSelect({ value, options, onChange, disabled, reduce, nf }: { value: number; options: number[]; onChange: (n: number) => void; disabled: boolean; reduce: boolean; nf: Intl.NumberFormat }) {
+function PageSizeSelect({ value, options, onChange, disabled, reduce, nf, label }: { value: number; options: number[]; onChange: (n: number) => void; disabled: boolean; reduce: boolean; label: string; nf: Intl.NumberFormat }) {
   const uid = useId();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -135,10 +169,10 @@ function PageSizeSelect({ value, options, onChange, disabled, reduce, nf }: { va
           else show(current);
         }}
         onKeyDown={onKeyDown}
-        className={`inline-flex h-8 items-center gap-1 rounded-full bg-panel pl-3 pr-2 dark:bg-float text-label font-medium leading-5 text-ink shadow-button relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 transition-[scale] active:scale-[0.97] disabled:opacity-50 ${focusRing}`}
+        className={`inline-flex h-8 items-center gap-1 rounded-full bg-panel ps-3 pe-2 dark:bg-float text-label font-medium leading-5 text-ink shadow-button relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 transition-[scale] active:scale-[0.97] disabled:opacity-50 ${focusRing}`}
       >
         <span id={`${uid}-label`} className="sr-only">
-          Rows per page
+          {label}
         </span>
         <span id={`${uid}-value`} className="tabular-nums">
           {nf.format(value)}
@@ -155,9 +189,9 @@ function PageSizeSelect({ value, options, onChange, disabled, reduce, nf }: { va
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 4, transition: { duration: 0.12 } }}
             transition={spring}
             onMouseDown={(e) => e.preventDefault()}
-            className="absolute bottom-[calc(100%+6px)] left-0 z-30 w-[96px] origin-bottom-left rounded-menu bg-panel p-1.5 shadow-resting dark:shadow-hairline"
+            className="absolute bottom-[calc(100%+6px)] start-0 z-30 w-[96px] origin-bottom-left rtl:origin-bottom-right rounded-menu bg-panel p-1.5 shadow-resting dark:shadow-hairline"
           >
-            <div role="listbox" id={`${uid}-list`} aria-label="Rows per page" className="flex flex-col gap-0.5">
+            <div role="listbox" id={`${uid}-list`} aria-label={label} className="flex flex-col gap-0.5">
               {options.map((o, i) => (
                 <div
                   key={o}
@@ -197,8 +231,10 @@ export function Pagination({
   locale = "en-US",
   disabled = false,
   "aria-label": ariaLabel = "Pagination",
+  labels: labelsProp,
   className = "",
 }: PaginationProps) {
+  const labels = { ...LABELS, ...labelsProp };
   const uid = useId();
   const reduce = useReduceMotion();
   const nf = useMemo(() => new Intl.NumberFormat(locale), [locale]);
@@ -238,8 +274,10 @@ export function Pagination({
   // Arrows, Home and End anywhere in the pager; focus follows the current page so you can keep pressing.
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (disabled) return;
+    // Left and right follow the writing direction.
+    const key = logicalKey(e);
     const target =
-      e.key === "ArrowLeft" ? page - 1 : e.key === "ArrowRight" ? page + 1 : e.key === "Home" ? 1 : e.key === "End" ? count : e.key === "PageUp" ? page - 5 : e.key === "PageDown" ? page + 5 : null;
+      key === "ArrowLeft" ? page - 1 : key === "ArrowRight" ? page + 1 : e.key === "Home" ? 1 : e.key === "End" ? count : e.key === "PageUp" ? page - 5 : e.key === "PageDown" ? page + 5 : null;
     if (target === null) return;
     e.preventDefault();
     go(target);
@@ -257,7 +295,7 @@ export function Pagination({
     return (
       <button
         type="button"
-        aria-label={dir < 0 ? "Previous page" : "Next page"}
+        aria-label={dir < 0 ? labels.previous : labels.next}
         // aria-disabled, not disabled: focus stays on the arrow when it reaches the first or last page.
         aria-disabled={off || undefined}
         onClick={() => !off && go(page + dir)}
@@ -271,7 +309,7 @@ export function Pagination({
   const status = (
     <p className="flex min-w-0 max-w-full items-center gap-1 overflow-hidden text-label leading-5 text-ink-muted tabular-nums">
       <span aria-live="polite" className="sr-only">
-        {announce && `${range} of ${nf.format(total)}${itemLabel ? ` ${itemLabel}` : ""}`}
+        {announce && `${range} ${labels.of} ${nf.format(total)}${itemLabel ? ` ${itemLabel}` : ""}`}
       </span>
       <span aria-hidden className="relative inline-grid overflow-hidden">
         <AnimatePresence mode="popLayout" initial={false}>
@@ -281,7 +319,7 @@ export function Pagination({
         </AnimatePresence>
       </span>
       <span aria-hidden className="whitespace-nowrap">
-        of {nf.format(total)}
+        {labels.of} {nf.format(total)}
         {itemLabel ? ` ${itemLabel}` : ""}
       </span>
     </p>
@@ -292,10 +330,10 @@ export function Pagination({
       <nav ref={nav} aria-label={ariaLabel} onKeyDown={onKeyDown} className={`inline-flex items-center gap-2 ${disabled ? "opacity-60" : ""} ${className}`}>
         {arrow(-1)}
         <span aria-live="polite" className="sr-only">
-          {announce && `Page ${nf.format(page)} of ${nf.format(count)}`}
+          {announce && labels.pageOf(nf.format(page), nf.format(count))}
         </span>
         <span aria-hidden className="min-w-[96px] px-1 text-center text-label leading-5 text-ink-muted tabular-nums">
-          Page{" "}
+          {labels.pageWord}{" "}
           <span className="relative inline-grid overflow-hidden align-bottom">
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span key={page} {...roll} transition={reduce ? { duration: 0.12 } : spring} className="font-medium text-ink">
@@ -303,7 +341,7 @@ export function Pagination({
               </motion.span>
             </AnimatePresence>
           </span>{" "}
-          of {nf.format(count)}
+          {labels.of} {nf.format(count)}
         </span>
         {arrow(1)}
       </nav>
@@ -324,15 +362,15 @@ export function Pagination({
           {pageSizes.length > 0 && (
             <div className="flex items-center gap-2">
               <span aria-hidden className="whitespace-nowrap text-label leading-5 text-ink-muted @max-[420px]:hidden">
-                Rows per page
+                {labels.rowsPerPage}
               </span>
-              <PageSizeSelect value={size} options={pageSizes.includes(size) ? pageSizes : [...pageSizes, size].sort((a, b) => a - b)} onChange={resize} disabled={disabled} reduce={reduce} nf={nf} />
+              <PageSizeSelect value={size} options={pageSizes.includes(size) ? pageSizes : [...pageSizes, size].sort((a, b) => a - b)} onChange={resize} disabled={disabled} reduce={reduce} nf={nf} label={labels.rowsPerPage} />
             </div>
           )}
           {showRange && status}
         </div>
       )}
-      <nav ref={nav} aria-label={ariaLabel} onKeyDown={onKeyDown} className="flex w-full items-center justify-between gap-1 @[560px]:ml-auto @[560px]:w-auto @[560px]:justify-start">
+      <nav ref={nav} aria-label={ariaLabel} onKeyDown={onKeyDown} className="flex w-full items-center justify-between gap-1 @[560px]:ms-auto @[560px]:w-auto @[560px]:justify-start">
         {arrow(-1)}
         <ul className="flex items-center gap-0.5">
           {slots.map((s) =>
@@ -340,7 +378,7 @@ export function Pagination({
               <li key={s} className={s !== page && s !== 1 && s !== count ? narrow : undefined}>
                 <button
                   type="button"
-                  aria-label={`Page ${nf.format(s)}`}
+                  aria-label={labels.page(nf.format(s))}
                   aria-current={s === page ? "page" : undefined}
                   disabled={disabled}
                   onClick={() => go(s)}
@@ -358,8 +396,8 @@ export function Pagination({
               <li key={s.gap}>
                 <button
                   type="button"
-                  aria-label={`Jump to page ${nf.format(s.to)}`}
-                  title={`Page ${nf.format(s.to)}`}
+                  aria-label={labels.jumpTo(nf.format(s.to))}
+                  title={labels.page(nf.format(s.to))}
                   disabled={disabled}
                   onClick={() => go(s.to)}
                   className={`grid h-8 w-7 place-items-center rounded-full text-label font-medium text-ink-faint transition-colors enabled:hover:bg-ink/[0.04] enabled:hover:text-ink ${focusRing}`}

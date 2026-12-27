@@ -27,6 +27,14 @@ import { useSkin } from "../../../../core/skin.js";
 import { IconButton } from "../actions/icon-button.js";
 
 export type DialogSize = "sm" | "md" | "lg";
+
+/** The words Dialog writes itself. */
+export interface DialogLabels {
+  /** Names the close button. */
+  close: string;
+}
+
+const LABELS: DialogLabels = { close: "Close" };
 /** How it opens: "rise" lifts and scales the panel in; "unfold" reveals it from its centre. */
 export type DialogEntrance = "rise" | "unfold";
 
@@ -77,8 +85,8 @@ export interface DialogProps extends NativeDialog {
   dismissOnBackdrop?: boolean;
   /** The round close button in the top corner. */
   showClose?: boolean;
-  /** Names the close button, e.g. "Close" or a translation. */
-  closeLabel?: string;
+  /** The words it writes itself, e.g. { close: "Fermer" }. */
+  labels?: Partial<DialogLabels>;
   /** "alertdialog" for a confirmation that interrupts the task; Alert dialog sets it for you. */
   role?: "dialog" | "alertdialog";
   /** The <dialog> element (a full-viewport box). Other props, such as `aria-*` and `data-*`, go on it too. */
@@ -115,7 +123,7 @@ export function Dialog({
   dismissOnEscape = true,
   dismissOnBackdrop = true,
   showClose = true,
-  closeLabel = "Close",
+  labels,
   role = "dialog",
   className = "",
   ...rest
@@ -153,7 +161,7 @@ export function Dialog({
                 dismissOnEscape={dismissOnEscape}
                 dismissOnBackdrop={dismissOnBackdrop}
                 showClose={showClose}
-                closeLabel={closeLabel}
+                closeLabel={labels?.close ?? LABELS.close}
                 role={role}
                 className={className}
                 close={close}

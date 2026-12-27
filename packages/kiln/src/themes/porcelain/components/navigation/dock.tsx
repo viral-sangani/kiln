@@ -13,6 +13,7 @@ import { motion, useMotionValue, useSpring, useTransform, type MotionValue } fro
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { rovingIndex } from "../../../../core/controls.js";
+import { logicalKey } from "../../../../core/menus.js";
 import { Tooltip } from "../overlays/tooltip.js";
 
 export type DockSize = "sm" | "md" | "lg";
@@ -58,7 +59,7 @@ export function Dock({ children, size = "md", magnify = false, "aria-label": lab
     const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("[data-dock-item]"));
     const at = items.indexOf(document.activeElement as HTMLElement);
     if (at < 0) return;
-    const next = rovingIndex(event.key, at, items.length, (i) => !items[i]!.hasAttribute("disabled") && items[i]!.getAttribute("aria-disabled") !== "true");
+    const next = rovingIndex(logicalKey(event), at, items.length, (i) => !items[i]!.hasAttribute("disabled") && items[i]!.getAttribute("aria-disabled") !== "true");
     if (next < 0) return;
     event.preventDefault();
     items[next]!.focus();

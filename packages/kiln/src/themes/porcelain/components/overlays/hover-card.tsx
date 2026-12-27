@@ -6,7 +6,8 @@
  * (useHover with safePolygon, so the pointer can cross into the card; useFocus for keyboard focus), Kiln's Avatar in
  * the profile, and a controlled `open` pair. Kept from Arc: the 500 ms wait, the 140 ms grace, one card at a time,
  * the 80 ms warm hand-off between triggers, opening on keyboard focus only when it is visible, and Escape staying
- * closed until the pointer leaves. No tap toggle, so a link trigger still just navigates on touch.
+ * closed until the pointer leaves. On touch a tap does what the trigger does (a link navigates) and the card never
+ * opens: a first tap that only previews would make every mention take two taps.
  */
 "use client";
 
@@ -190,7 +191,7 @@ export function HoverCard({
                 exit={{ opacity: 0, ...fromTravel, transition: reduce ? { duration: 0 } : { duration: 0.12, ease: easings.inOut } }}
                 transition={reduce || instant.current ? { duration: durations.fast } : { ...springs.glide, opacity: { duration: durations.fast, ease: easings.out } }}
                 style={{ ...style, width, transformOrigin: originOf(placement) }}
-                className={`max-w-full rounded-menu bg-float p-4 text-left text-body leading-5 text-ink shadow-floating ${className}`}
+                className={`max-w-full rounded-menu bg-float p-4 text-start text-body leading-5 text-ink shadow-floating ${className}`}
               >
                 {content}
               </motion.div>

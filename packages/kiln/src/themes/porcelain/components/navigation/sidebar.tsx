@@ -452,7 +452,7 @@ export function SidebarInset({ as = "main", className = "", ...rest }: SidebarIn
   return (
     <Tag
       {...(rest as ComponentProps<"div">)}
-      className={`relative flex min-w-0 flex-1 flex-col bg-page peer-data-[variant=inset]:m-2 peer-data-[variant=inset]:rounded-panel peer-data-[variant=inset]:bg-panel peer-data-[variant=inset]:shadow-resting peer-data-[variant=inset]:peer-data-[side=left]:ml-0 peer-data-[variant=inset]:peer-data-[side=right]:mr-0 ${className}`}
+      className={`relative flex min-w-0 flex-1 flex-col bg-page peer-data-[variant=inset]:m-2 peer-data-[variant=inset]:rounded-panel peer-data-[variant=inset]:bg-panel peer-data-[variant=inset]:shadow-resting peer-data-[variant=inset]:peer-data-[side=left]:ms-0 peer-data-[variant=inset]:peer-data-[side=right]:me-0 ${className}`}
     />
   );
 }
@@ -490,7 +490,7 @@ export function SidebarGroup({ label, action, className = "", children, ...rest 
   return (
     <div {...rest} role={label ? "group" : undefined} aria-labelledby={label ? id : undefined} className={`flex w-full min-w-0 flex-col py-1 ${className}`}>
       {(label || action) && (
-        <div className="flex h-8 min-w-0 items-center gap-2 pl-2.5 pr-1">
+        <div className="flex h-8 min-w-0 items-center gap-2 ps-2.5 pe-1">
           <span id={id} className={`min-w-0 flex-1 truncate whitespace-nowrap text-caption font-medium leading-4 text-ink-muted transition-opacity duration-150 ${collapsed ? "opacity-0" : ""}`}>
             {label}
           </span>
@@ -641,7 +641,7 @@ export function SidebarMenuButton({ children, icon, badge, href, target, rel, ac
           initial={false}
           animate={{ opacity: collapsed ? 0 : 1, rotate: item?.open ? 90 : 0 }}
           transition={reduce ? { duration: 0 } : springs.snap}
-          className="grid size-4 shrink-0 place-items-center text-ink-faint"
+          className="grid size-4 shrink-0 place-items-center text-ink-faint rtl:-scale-x-100"
         >
           <ChevronRight size={14} strokeWidth={2} />
         </motion.span>
@@ -649,7 +649,7 @@ export function SidebarMenuButton({ children, icon, badge, href, target, rel, ac
     </>
   );
 
-  const look = `relative isolate flex h-9 w-full min-w-0 items-center gap-2.5 overflow-hidden rounded-control px-2.5 text-left text-body font-medium leading-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal ${
+  const look = `relative isolate flex h-9 w-full min-w-0 items-center gap-2.5 overflow-hidden rounded-control px-2.5 text-start text-body font-medium leading-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal ${
     active ? "text-ink" : "text-ink-muted hover:text-ink"
   } ${disabled ? "pointer-events-none opacity-[0.45]" : ""} ${className}`;
   const shared = {
@@ -723,7 +723,7 @@ export function SidebarMenuSub({ className = "", children, ...rest }: Omit<Compo
           initial="closed"
           animate="open"
           exit="closed"
-          className={`relative ml-5 mt-0.5 flex min-w-0 list-none flex-col gap-0.5 border-l border-line-soft pl-2.5 ${className}`}
+          className={`relative ms-5 mt-0.5 flex min-w-0 list-none flex-col gap-0.5 border-s border-line-soft ps-2.5 ${className}`}
         >
           {children}
         </motion.ul>
@@ -754,7 +754,7 @@ export interface SidebarMenuSubButtonProps extends ButtonOrLink {
 /** A nested row's button or link. */
 export function SidebarMenuSubButton({ children, icon, href, active = false, closeOnSelect = true, disabled, onClick, className = "", ...rest }: SidebarMenuSubButtonProps) {
   const context = useSidebarContext("SidebarMenuSubButton");
-  const look = `flex h-8 w-full min-w-0 items-center gap-2 rounded-control-sm px-2.5 text-left text-label leading-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal ${
+  const look = `flex h-8 w-full min-w-0 items-center gap-2 rounded-control-sm px-2.5 text-start text-label leading-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal ${
     active ? "bg-tint font-medium text-ink" : "text-ink-muted hover:bg-tint/60 hover:text-ink"
   } ${disabled ? "pointer-events-none opacity-[0.45]" : ""} ${className}`;
   const select = (event: MouseEvent<HTMLElement>) => {

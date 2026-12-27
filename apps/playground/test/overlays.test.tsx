@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { MotionConfig } from "motion/react";
 import { useRef, useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Button, Dialog, Popover, Tooltip, type PopoverPadding } from "@kiln/ui/porcelain";
+import { BloomMenu, Button, Dialog, Lightbox, Popover, Tooltip, type PopoverPadding } from "@kiln/ui/porcelain";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -425,5 +425,39 @@ describe("Popover", () => {
     const panel = screen.getByRole("dialog", { name: "Snooze" });
     await escape();
     await leavesAtOnce(panel);
+  });
+});
+
+describe("Lightbox and Bloom menu labels", () => {
+  const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+  const plates = ["Harbour", "Ridge"].map((alt, i) => ({ id: `plate-${i + 1}`, src: PIXEL, alt, width: 1200, height: 800 }));
+
+  it("Lightbox writes its words from labels", async () => {
+    still(
+      <Lightbox
+        label="Harbour plates"
+        images={plates}
+        labels={{ open: (alt) => `Ouvrir ${alt}`, close: "Fermer", next: "Suivante", position: (n, count) => `Image ${n} sur ${count} :` }}
+      />,
+    );
+    await flush();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Ouvrir Harbour" }));
+    });
+    await flush();
+    const dialog = screen.getByRole("dialog", { name: "Harbour plates" });
+    expect(dialog.textContent).toContain("Image 1 sur 2 :");
+    expect(screen.getByRole("button", { name: "Fermer" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Suivante" })).toBeTruthy();
+  });
+
+  it("Bloom menu names its close button from labels", async () => {
+    still(<BloomMenu items={[{ id: "catalogue", label: "Catalogue", icon: <span /> }]} labels={{ close: "Fermer le menu" }} />);
+    const trigger = screen.getAllByRole("button")[0]!;
+    await act(async () => {
+      fireEvent.click(trigger);
+    });
+    await flush();
+    expect(screen.getByRole("button", { name: "Fermer le menu" })).toBeTruthy();
   });
 });

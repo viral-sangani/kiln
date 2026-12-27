@@ -31,6 +31,21 @@ export function towardAnchor(placement: string, distance: number): { x: number; 
   return { x: 0, y: -distance };
 }
 
+/** Whether `node` lays out right to left. Read it in a handler or an effect, never while rendering. */
+export function isRtl(node: Element | null | undefined): boolean {
+  return !!node && getComputedStyle(node).direction === "rtl";
+}
+
+/**
+ * The key as the writing direction means it: right to left, ArrowLeft moves forward and ArrowRight back, so a
+ * horizontal row of tabs, pages or items can hand the result to the same code (e.g. rovingIndex) both ways.
+ */
+export function logicalKey(event: { key: string; currentTarget: EventTarget | null }): string {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return event.key;
+  if (!isRtl(event.currentTarget instanceof Element ? event.currentTarget : null)) return event.key;
+  return event.key === "ArrowLeft" ? "ArrowRight" : "ArrowLeft";
+}
+
 // Key glyphs as people write them on screen, and their names in aria-keyshortcuts.
 const KEY_NAMES: Record<string, string> = {
   "⌘": "Meta",

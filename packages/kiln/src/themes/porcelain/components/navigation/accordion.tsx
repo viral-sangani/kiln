@@ -148,7 +148,7 @@ export function Accordion({ items, variant = "plain", size = "md", type = "singl
                 aria-controls={open ? panelId : undefined}
                 disabled={item.disabled}
                 onClick={() => toggle(item.value)}
-                className={`flex w-full items-center text-left ${s.trigger[variant]} ${shape} transition-colors enabled:hover:bg-ink/5 disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
+                className={`flex w-full items-center text-start ${s.trigger[variant]} ${shape} transition-colors enabled:hover:bg-ink/5 disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
               >
                 {item.icon && <span className="flex shrink-0 text-ink-muted">{item.icon}</span>}
                 <span className={`min-w-0 flex-1 font-medium text-ink ${s.text}`}>{item.title}</span>

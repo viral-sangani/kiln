@@ -261,6 +261,31 @@ const ROW_ITEMS: DropdownMenuEntry[] = [
   { id: "remove", label: "Remove", tone: "danger" },
 ];
 
+describe("Dropdown menu, native props", () => {
+  it("passes native props, style and a ref to the menu panel", async () => {
+    let node: HTMLDivElement | null = null;
+    render(
+      still(
+        <DropdownMenu
+          trigger={<Button variant="secondary">Plate</Button>}
+          items={FILE_ITEMS}
+          data-part="plate-menu"
+          style={{ maxHeight: 320 }}
+          ref={(el) => {
+            node = el;
+          }}
+        />,
+      ),
+    );
+    await key(screen.getByRole("button", { name: "Plate" }), "Enter");
+    const panel = document.querySelector<HTMLElement>("[data-part='plate-menu']");
+    expect(panel).not.toBeNull();
+    expect(panel!.style.maxHeight).toBe("320px");
+    expect(node).toBe(panel);
+    expect(panel!.contains(screen.getByRole("menuitem", { name: /Rename/ }))).toBe(true);
+  });
+});
+
 describe("Context menu", () => {
   it("opens on Shift+F10 at the focused element, with focus on the first row", async () => {
     const onAction = vi.fn();
@@ -411,6 +436,36 @@ describe("Hover card", () => {
     expect(await violations(document.body)).toEqual([]);
     await key(link, "Escape");
     expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  it("leaves a tap on touch to the trigger: the card opens for a mouse, never for a finger", async () => {
+    const onClick = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(
+      still(
+        <HoverCard openDelay={0} closeDelay={0} content={<HoverCardProfile name="Ines Okafor" role="Registrar" />}>
+          <a href="/people/ines" onClick={onClick}>@ines</a>
+        </HoverCard>,
+      ),
+    );
+    const link = screen.getByRole("link", { name: "@ines" });
+    fireEvent.pointerEnter(link, { pointerType: "touch" });
+    fireEvent.mouseEnter(link);
+    fireEvent.pointerDown(link, { pointerType: "touch" });
+    fireEvent.pointerUp(link, { pointerType: "touch" });
+    fireEvent.click(link);
+    await act(() => new Promise((done) => setTimeout(done, 120)));
+    await flush();
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.pointerLeave(link, { pointerType: "touch" });
+    fireEvent.mouseLeave(link);
+    fireEvent.pointerEnter(link, { pointerType: "mouse" });
+    fireEvent.mouseEnter(link);
+    fireEvent.mouseMove(link);
+    // A card closed moments ago leaves the next one a short intent wait.
+    await act(() => new Promise((done) => setTimeout(done, 120)));
+    await flush();
+    expect(screen.getByRole("tooltip").textContent).toContain("Ines Okafor");
   });
 });
 

@@ -22,6 +22,14 @@ import { IconButton } from "../actions/icon-button.js";
 export type DrawerSide = "right" | "left" | "top";
 export type DrawerSize = "sm" | "md" | "lg";
 
+/** The words Drawer writes itself. */
+export interface DrawerLabels {
+  /** Names the close button. */
+  close: string;
+}
+
+const LABELS: DrawerLabels = { close: "Close" };
+
 export interface DrawerApi {
   /** Closes the drawer; focus goes back to whatever opened it. */
   close: () => void;
@@ -60,8 +68,8 @@ export interface DrawerProps extends NativeDialog {
   dismissOnDrag?: boolean;
   /** The round close button in the header. */
   showClose?: boolean;
-  /** Names the close button, e.g. "Close" or a translation. */
-  closeLabel?: string;
+  /** The words it writes itself, e.g. { close: "Fermer" }. */
+  labels?: Partial<DrawerLabels>;
   /** The <dialog> element (a full-viewport box). Other props, such as `aria-*` and `data-*`, go on it too. */
   ref?: Ref<HTMLDialogElement>;
   /** Classes for the panel. */
@@ -95,7 +103,7 @@ export function Drawer({
   dismissOnBackdrop = true,
   dismissOnDrag = true,
   showClose = true,
-  closeLabel = "Close",
+  labels,
   className = "",
   ...rest
 }: DrawerProps) {
@@ -124,7 +132,7 @@ export function Drawer({
                 dismissOnBackdrop={dismissOnBackdrop}
                 dismissOnDrag={dismissOnDrag}
                 showClose={showClose}
-                closeLabel={closeLabel}
+                closeLabel={labels?.close ?? LABELS.close}
                 className={className}
                 close={close}
                 returnFocus={modal.opener}
@@ -285,13 +293,13 @@ function DrawerFrame({
           animate={reduce ? { opacity: 1 } : at(0)}
           exit={reduce ? { opacity: 0, transition: fadeOut } : { ...at(offscreen), transition: leave }}
           transition={reduce ? fadeIn : springs.glide}
-          className={`group/panel absolute flex flex-col bg-panel text-left text-body leading-5 text-ink shadow-floating after:absolute after:bg-panel dark:bg-float dark:after:bg-float ${SIDES[side]} ${across} ${className}`}
+          className={`group/panel absolute flex flex-col bg-panel text-start text-body leading-5 text-ink shadow-floating after:absolute after:bg-panel dark:bg-float dark:after:bg-float ${SIDES[side]} ${across} ${className}`}
         >
           <motion.header
             onPanStart={panStart}
             onPan={panMove}
             onPanEnd={panEnd}
-            className={`shrink-0 border-b border-transparent px-5 pt-5 transition-colors duration-150 group-data-[scrolled]/panel:border-line-soft sm:px-6 sm:pt-6 ${hasBody ? "pb-4" : "pb-2"} ${showClose ? "pr-14 sm:pr-16" : ""} ${draggable ? "touch-none select-none" : ""} ${draggable && axis === "y" ? "cursor-grab active:cursor-grabbing" : ""}`}
+            className={`shrink-0 border-b border-transparent px-5 pt-5 transition-colors duration-150 group-data-[scrolled]/panel:border-line-soft sm:px-6 sm:pt-6 ${hasBody ? "pb-4" : "pb-2"} ${showClose ? "pe-14 sm:pe-16" : ""} ${draggable ? "touch-none select-none" : ""} ${draggable && axis === "y" ? "cursor-grab active:cursor-grabbing" : ""}`}
           >
             <h2 id={`${id}-title`} className="text-title-sm font-semibold leading-6 tracking-[-0.01em] text-ink">
               {title}
@@ -314,7 +322,7 @@ function DrawerFrame({
           )}
           {/* Last in the DOM, so the first field or action gets focus when it opens. */}
           {showClose && (
-            <IconButton aria-label={closeLabel} size="sm" onClick={close} className="absolute right-3 top-3 sm:right-4 sm:top-4">
+            <IconButton aria-label={closeLabel} size="sm" onClick={close} className="absolute end-3 top-3 sm:end-4 sm:top-4">
               <X strokeWidth={1.75} />
             </IconButton>
           )}
