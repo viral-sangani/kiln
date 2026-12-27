@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 A number field with steppers, limits and a unit that reads numbers in the locale's own way; its pill look is a cart line's quantity.
 
 ```tsx
-import { NumberInput, numberInputLabels } from "@kiln/ui/glass";
+import { NumberInput } from "@kiln/ui/glass";
 ```
 
 Search words: number field, stepper, numeric input, spin button, increment, quantity stepper, cart quantity, plus minus, percent input.

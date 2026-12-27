@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 One cell per character for a one-time code, with paste support, a split layout and a shake when it is wrong.
 
 ```tsx
-import { OtpInput, otpInputLabels } from "@kiln/ui/glass";
+import { OtpInput } from "@kiln/ui/glass";
 ```
 
 Search words: OTP, verification code, 2FA, PIN, one-time password, code input.

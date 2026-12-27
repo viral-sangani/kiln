@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from Arc (MIT)
 A bell with an unread count that opens an inbox of updates with All and Unread views, mark read and dismiss.
 
 ```tsx
-import { NotificationCenterPanel, NotificationCenter, notificationCenterLabels } from "@kiln/ui/glass";
+import { NotificationCenterPanel, NotificationCenter } from "@kiln/ui/glass";
 ```
 
 Search words: inbox, notifications panel, bell menu, activity feed, unread, mark all read, alerts.

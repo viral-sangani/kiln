@@ -5,7 +5,7 @@ Porcelain theme · Marketing · component · based on UI Stacks (MIT)
 A floating email signup that slides up once the hero has scrolled away, tucks back near the footer, and posts like a form.
 
 ```tsx
-import { StickySignup, stickySignupLabels } from "@kiln/ui/porcelain";
+import { StickySignup } from "@kiln/ui/porcelain";
 ```
 
 Search words: sticky CTA, floating signup, email capture, scroll-triggered, bottom bar.

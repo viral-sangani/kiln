@@ -5,7 +5,7 @@ Porcelain theme · Marketing · component · based on UI Stacks (MIT)
 A ready-made prompt for AI assistants with a one-click copy and a short Copied state.
 
 ```tsx
-import { CopyPromptBox, copyPromptBoxLabels } from "@kiln/ui/porcelain";
+import { CopyPromptBox } from "@kiln/ui/porcelain";
 ```
 
 Search words: prompt, AI prompt, copy text, instructions box, LLM setup.

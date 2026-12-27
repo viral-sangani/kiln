@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
 An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
 
 ```tsx
-import { CurrencyInput, currencyInputLabels, CURRENCIES } from "@kiln/ui/porcelain";
+import { CurrencyInput, CURRENCIES } from "@kiln/ui/porcelain";
 ```
 
 Search words: money input, price, amount, currency, payments, formatted number.

@@ -5,7 +5,7 @@ Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
 A small tagged line above a hero that links to the news; change its text and the new line rolls in as the pill resizes.
 
 ```tsx
-import { AnnouncementPill, announcementPillLabels } from "@kiln/ui/glass";
+import { AnnouncementPill } from "@kiln/ui/glass";
 ```
 
 Search words: announcement, hero badge, what's new, release pill, eyebrow, launch.

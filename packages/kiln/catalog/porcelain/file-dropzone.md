@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from Arc (MIT)
 Drag files in or browse for them, then watch each one's upload progress, errors and thumbnails in a list you can retry or remove from.
 
 ```tsx
-import { FileDropzone, fileDropzoneLabels } from "@kiln/ui/porcelain";
+import { FileDropzone } from "@kiln/ui/porcelain";
 ```
 
 Search words: file upload, dropzone, drag and drop, attachments, attachment upload, file picker, upload progress, image upload, uploader.

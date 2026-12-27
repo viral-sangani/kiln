@@ -98,8 +98,8 @@ export default [
     slug: "spinner",
     name: "Spinner",
     origin: "ported",
-    summary: "A loading indicator in twelve styles, from a plain ring to braille glyphs and orbiting dots, announced as a status.",
-    keywords: ["spinner", "loader", "loading indicator", "busy", "activity indicator", "progress circle"],
+    summary: "A loading indicator in five styles: a ring, dots, bars, a dot matrix, or the braille glyphs of a command line, announced as a status.",
+    keywords: ["loader", "loading indicator", "busy", "activity indicator", "progress circle", "loading dots", "braille"],
     span: "wide",
   },
   {

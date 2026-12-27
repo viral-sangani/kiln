@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
 
 ```tsx
-import { Textarea, textareaLabels } from "@kiln/ui/glass";
+import { Textarea } from "@kiln/ui/glass";
 ```
 
 Search words: textarea, multiline, comment box, message, auto-resize, character count.

@@ -5,7 +5,7 @@ Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
 One release with its version, date, tagged changes and longer notes behind Read more.
 
 ```tsx
-import { ChangelogEntry, changelogEntryLabels } from "@kiln/ui/glass";
+import { ChangelogEntry } from "@kiln/ui/glass";
 ```
 
 Search words: changelog, release notes, what's new, version history, updates.

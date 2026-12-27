@@ -5,7 +5,7 @@ Porcelain theme · Marketing · component · based on UI Stacks (MIT)
 Columns of short quotes from real customers drifting at their own pace, held while pointed at, with a pause button.
 
 ```tsx
-import { TestimonialWall, testimonialWallLabels } from "@kiln/ui/porcelain";
+import { TestimonialWall } from "@kiln/ui/porcelain";
 ```
 
 Search words: testimonials, reviews, social proof, quotes, marquee, customer love.

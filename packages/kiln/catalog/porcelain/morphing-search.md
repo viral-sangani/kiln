@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from beUI (MIT)
 A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.
 
 ```tsx
-import { MorphingSearch, morphingSearchLabels } from "@kiln/ui/porcelain";
+import { MorphingSearch } from "@kiln/ui/porcelain";
 ```
 
 Search words: search bar, autocomplete, combobox, filter chips, quick switcher, recent searches, typeahead.

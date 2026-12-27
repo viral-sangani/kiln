@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
 A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states; shown in a small booking form that checks, posts and clears.
 
 ```tsx
-import { Input, inputLabels } from "@kiln/ui/porcelain";
+import { Input } from "@kiln/ui/porcelain";
 ```
 
 Search words: text field, input, form field, textbox, validation, label.

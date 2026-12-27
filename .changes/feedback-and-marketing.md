@@ -1,6 +1,7 @@
 ## Breaking
 
 - `MetricStrip` is gone: use `<StatsBand variant="strip">`. Each metric's `delta: { text, trend }` becomes `delta` (a percent number), `deltaLabel` and `goodDirection`.
+- `Spinner` keeps five looks: `ring`, `dots`, `bars`, `dot-matrix` and `glyphs`. `dither`, `morph`, `comet`, `scramble` (with `word`), `metaballs`, `newton` and `helix` are gone; `ring` or `dots` fit where they were.
 - `Toaster`: `label` is now `labels.region`.
 - `NotificationStack`: `label`, `viewAllLabel`, `collapseLabel` and `emptyLabel` are now `labels.title`, `labels.viewAll`, `labels.collapse` and `labels.empty`.
 - `PullToRefresh`: the five `*Label` props are now `labels.pulling`, `labels.release`, `labels.refreshing`, `labels.done` and `labels.refresh`.
@@ -29,3 +30,4 @@
 - `AnnouncementBar` on a narrow screen (below 35rem) shows its message again, instead of an empty band with the controls on the left.
 - A toast with one very long word wraps it instead of overflowing the card.
 - Right-to-left pages: padding, close buttons, arrows, progress fills and arrow keys in the feedback and marketing components follow the writing direction.
+- `NotificationStack`'s cards have their shadows, so the folded stack reads as cards and not as one block.

@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 A search field with a ⌘K shortcut, a spinner, a result count and recent searches, or a round button that opens into one.
 
 ```tsx
-import { SearchInput, searchInputLabels } from "@kiln/ui/glass";
+import { SearchInput } from "@kiln/ui/glass";
 ```
 
 Search words: search, command K, search bar, recent searches, find, expanding search, collapsible search, toolbar search.

@@ -5,7 +5,7 @@ Porcelain theme · Marketing · component · based on UI Stacks (MIT)
 A waitlist signup that posts like a form and then shows the place in line, with an optional share link to copy.
 
 ```tsx
-import { WaitlistForm, waitlistFormLabels } from "@kiln/ui/porcelain";
+import { WaitlistForm } from "@kiln/ui/porcelain";
 ```
 
 Search words: waitlist, early access, class signup, beta signup, referral, share link, position in line.

@@ -5,7 +5,7 @@ Porcelain theme · AI agents · component · ported from beUI (MIT)
 A tree of an agent's projects, folders, files and bookmarks that you can drag into place, move with the keyboard, rename in place and act on from a row menu.
 
 ```tsx
-import { AiSidebar, aiSidebarLabels } from "@kiln/ui/porcelain";
+import { AiSidebar } from "@kiln/ui/porcelain";
 ```
 
 Search words: file tree, resource tree, drag and drop tree, project explorer, chat history sidebar, folders, sortable tree, workspace files.

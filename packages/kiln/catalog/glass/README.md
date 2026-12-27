@@ -207,25 +207,25 @@ Buttons and other things you press to make something happen.
 
 Fields people type or drop into: text, numbers, money, codes, tags, phone numbers, search, mentions, rich text, shortcuts, signatures, files.
 
-- [Chip input](chip-input.md) (ChipInput, chipInputLabels): Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
-- [Copy field](copy-field.md) (CopyField, maskSecret, copyFieldLabels): A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
-- [Currency input](currency-input.md) (CurrencyInput, currencyInputLabels, CURRENCIES): An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
-- [Inline edit](inline-edit.md) (InlineEdit, inlineEditLabels): Text that becomes an input when clicked and saves on Enter or blur, with Saving and Saved feedback.
-- [Input](input.md) (Input, inputLabels): A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states; shown in a small booking form that checks, posts and clears.
-- [Number input](number-input.md) (NumberInput, numberInputLabels): A number field with steppers, limits and a unit that reads numbers in the locale's own way; its pill look is a cart line's quantity.
-- [OTP input](otp-input.md) (OtpInput, otpInputLabels): One cell per character for a one-time code, with paste support, a split layout and a shake when it is wrong.
-- [Password input](password-input.md) (PasswordInput, passwordInputLabels, DEFAULT_PASSWORD_RULES): A password field with an animated show toggle, a four-step strength meter and rules that tick off as you type.
-- [Phone input](phone-input.md) (PhoneInput, flagOf, phoneInputLabels, PHONE_COUNTRIES): A phone field that formats the number for the chosen country and reports it in E.164 form.
-- [Search input](search-input.md) (SearchInput, searchInputLabels): A search field with a ⌘K shortcut, a spinner, a result count and recent searches, or a round button that opens into one.
-- [Textarea](textarea.md) (Textarea, textareaLabels): A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
+- [Chip input](chip-input.md) (ChipInput): Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
+- [Copy field](copy-field.md) (CopyField, maskSecret): A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
+- [Currency input](currency-input.md) (CurrencyInput, CURRENCIES): An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
+- [Inline edit](inline-edit.md) (InlineEdit): Text that becomes an input when clicked and saves on Enter or blur, with Saving and Saved feedback.
+- [Input](input.md) (Input): A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states; shown in a small booking form that checks, posts and clears.
+- [Number input](number-input.md) (NumberInput): A number field with steppers, limits and a unit that reads numbers in the locale's own way; its pill look is a cart line's quantity.
+- [OTP input](otp-input.md) (OtpInput): One cell per character for a one-time code, with paste support, a split layout and a shake when it is wrong.
+- [Password input](password-input.md) (PasswordInput, DEFAULT_PASSWORD_RULES): A password field with an animated show toggle, a four-step strength meter and rules that tick off as you type.
+- [Phone input](phone-input.md) (PhoneInput, flagOf, PHONE_COUNTRIES): A phone field that formats the number for the chosen country and reports it in E.164 form.
+- [Search input](search-input.md) (SearchInput): A search field with a ⌘K shortcut, a spinner, a result count and recent searches, or a round button that opens into one.
+- [Textarea](textarea.md) (Textarea): A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
 - [Time input](time-input.md) (TimeInput, formatTime): A time field with hour and minute segments, an AM/PM switch, suggested times and an “in 2 hours” hint.
-- [File dropzone](file-dropzone.md) (FileDropzone, fileDropzoneLabels): Drag files in or browse for them, then watch each one's upload progress, errors and thumbnails in a list you can retry or remove from.
+- [File dropzone](file-dropzone.md) (FileDropzone): Drag files in or browse for them, then watch each one's upload progress, errors and thumbnails in a list you can retry or remove from.
 - [Scrub input](scrub-input.md) (ScrubInput, scrubInputEvaluate): A number field you change by dragging its label, as in design tools, that still takes typing, sums and arrow keys.
 - [Mention input](mention-input.md) (MentionInput, mentionInputSerialize, mentionInputParse): A comment box where @ suggests people and # suggests channels, turning picks into tokens with a structured value.
 - [Shortcut recorder](shortcut-recorder.md) (ShortcutRecorder, shortcutRecorderNormalize, shortcutRecorderFromEvent, shortcutRecorderMatches, shortcutRecorderKeys, shortcutRecorderFormat, shortcutRecorderPlatform, shortcutRecorderReserved): Records a key combination for a settings page, shows it as key caps and warns about clashes and reserved keys.
 - [Signature pad](signature-pad.md) (SignaturePad, signaturePadIsEmpty, signaturePadToPath, signaturePadToSvg, signaturePadToDataUrl, signaturePadSize): Sign with a mouse, pen or finger in smooth ink, or type your name instead, with undo, clear and PNG or SVG export.
 - [Rich text editor](rich-text-editor.md) (RichTextEditor, richTextEditorNormalizeUrl, richTextEditorFromMarkdown, richTextEditorToMarkdown, richTextEditorSanitize): A small WYSIWYG editor with a formatting toolbar, Markdown shortcuts and clean HTML or Markdown output.
-- [Morphing search](morphing-search.md) (MorphingSearch, morphingSearchLabels): A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.
+- [Morphing search](morphing-search.md) (MorphingSearch): A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.
 
 ### Choice
 
@@ -309,23 +309,23 @@ Status and system state: alerts, toasts, badges, progress, skeletons, empty stat
 
 - [Alert banner](alert-banner.md) (AlertBanner): A full-width notice that can carry an action, switch tone as things resolve, and fold away when dismissed.
 - [Badge](badge.md) (Badge): A small label for a status, count or plan, with tone icons, a loading spinner, a live pulse and a mode that announces when its text changes.
-- [Date chip](date-chip.md) (DateChip, getDateChipState, dateChipLabels): A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
+- [Date chip](date-chip.md) (DateChip, getDateChipState): A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
 - [Empty state](empty-state.md) (EmptyState): Explains why a view is empty and offers the next step, for a first visit, a search with no hits or a failed load.
 - [Priority icon](priority-icon.md) (PriorityIcon, PRIORITIES, PRIORITY_LABELS): A compact glyph for an issue's priority whose bars rise and fall as the level changes.
 - [Progress](progress.md) (Progress): Shows how far a task has got, as a bar, a row of steps or a ring, with an indeterminate mode for unknown lengths.
 - [Skeleton](skeleton.md) (Skeleton, SkeletonGroup, SkeletonLayout): Placeholder shapes that hold the layout while content loads and tell screen readers it is on its way.
 - [Status icon](status-icon.md) (StatusIcon, WORKFLOW_STATUSES, STATUS_LABELS, STATUS_ICON_SYNC_STATUSES, STATUS_ICON_SYNC_LABELS): A distinct shape for each step of an issue workflow, plus sync states that morph from a spinning arc into done, warning or failed, so status reads without relying on colour.
-- [Toast](toast.md) (Toaster, toasterLabels, toast): Short, non-blocking messages about what just happened, stacked in a corner, with an action such as Undo and a promise mode for work in progress.
-- [Reactions](reactions.md) (Reactions, reactionsLabels): A row of reaction pills with counts under a post or comment, plus a button that opens a picker to add one.
-- [Reaction picker](reaction-picker.md) (ReactionPickerGlyph, ReactionPickerTray, ReactionPicker, REACTION_PICKER_OPTIONS, reactionPickerLabels): One reaction button that opens a tray of choices and flies the picked one back into the button, Facebook style.
-- [Notification stack](notification-stack.md) (NotificationStack, notificationStackLabels): Recent notifications stacked like cards that fan out into a list on hover or tap, with an optional View all link.
-- [Notification center](notification-center.md) (NotificationCenterPanel, NotificationCenter, notificationCenterLabels): A bell with an unread count that opens an inbox of updates with All and Unread views, mark read and dismiss.
-- [Spinner](spinner.md) (Spinner): A loading indicator in twelve styles, from a plain ring to braille glyphs and orbiting dots, announced as a status.
-- [Pull to refresh](pull-to-refresh.md) (PullToRefresh, pullToRefreshLabels): A scroll area that reloads its content when pulled down from the top, with a Refresh button for keyboards.
+- [Toast](toast.md) (Toaster, toast): Short, non-blocking messages about what just happened, stacked in a corner, with an action such as Undo and a promise mode for work in progress.
+- [Reactions](reactions.md) (Reactions): A row of reaction pills with counts under a post or comment, plus a button that opens a picker to add one.
+- [Reaction picker](reaction-picker.md) (ReactionPickerGlyph, ReactionPickerTray, ReactionPicker, REACTION_PICKER_OPTIONS): One reaction button that opens a tray of choices and flies the picked one back into the button, Facebook style.
+- [Notification stack](notification-stack.md) (NotificationStack): Recent notifications stacked like cards that fan out into a list on hover or tap, with an optional View all link.
+- [Notification center](notification-center.md) (NotificationCenterPanel, NotificationCenter): A bell with an unread count that opens an inbox of updates with All and Unread views, mark read and dismiss.
+- [Spinner](spinner.md) (Spinner): A loading indicator in five styles: a ring, dots, bars, a dot matrix, or the braille glyphs of a command line, announced as a status.
+- [Pull to refresh](pull-to-refresh.md) (PullToRefresh): A scroll area that reloads its content when pulled down from the top, with a Refresh button for keyboards.
 - [Dynamic island](dynamic-island.md) (DynamicIsland, DynamicIslandView): A dark pill that springs open into the live activity that is running, such as a call, a timer or a download.
 - [Feedback widget](feedback-widget.md) (FeedbackWidget): A corner button that grows into a short feedback form that posts like a real form, shows the server's error, and thanks the person before closing.
 - [Cookie consent](cookie-consent.md) (CookieConsent, cookieConsentRead, cookieConsentClear, COOKIE_CONSENT_CATEGORIES): A cookie banner that opens into a preferences panel and folds into a small button that reopens it, with refusing as easy as accepting and an optional server action for each choice.
-- [Onboarding checklist](onboarding-checklist.md) (OnboardingChecklist, onboardingChecklistNext, onboardingChecklistLabels): A getting-started checklist with a progress ring, steps that strike through and fold into a completed group, and step actions that can fail.
+- [Onboarding checklist](onboarding-checklist.md) (OnboardingChecklist, onboardingChecklistNext): A getting-started checklist with a progress ring, steps that strike through and fold into a completed group, and step actions that can fail.
 
 ### Data display
 
@@ -363,7 +363,7 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 - [Swipe actions](swipe-actions.md) (SwipeActions, SwipeActionsRow): A list whose rows slide sideways to reveal actions such as archive and delete, with a menu for keyboards.
 - [Usage meter](usage-meter.md) (UsageMeter, usageMeterStatus): A meter for a plan allowance such as storage or seats, split by category, with the space left, a limit marker and a struck-through overage.
 - [Timeline scrubber](timeline-scrubber.md) (TimelineScrubber, timelineScrubberGeometry, timelineScrubberX, timelineScrubberScale, timelineScrubberYears): A horizontal timeline of event cards around a fixed playhead that you drag, flick, swipe or step through with the arrow keys.
-- [Data grid](data-grid.md) (DataGrid, dataGridLabels): A spreadsheet-like table that draws only the rows in view and loads more as you scroll, with editable cells, renamable, resizable and reorderable columns, and row and column menus; Data table is lighter for a page of records.
+- [Data grid](data-grid.md) (DataGrid): A spreadsheet-like table that draws only the rows in view and loads more as you scroll, with editable cells, renamable, resizable and reorderable columns, and row and column menus; Data table is lighter for a page of records.
 - [Bracket](bracket.md) (Bracket): A knockout tournament as columns of match cards you page through, or as a wheel around the final.
 - [Seat map](seat-map.md) (SeatMap): A 3D aircraft cabin for choosing a seat for each passenger on a booking, with prices, taken seats and a total.
 
@@ -412,7 +412,7 @@ Pieces of AI chat and generation screens: the prompt box, messages, streaming te
 - [Voice orb](voice-orb.md) (VoiceOrb): An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
 - [Message status](message-status.md) (MessageStatus, MESSAGE_STATUS_LABELS): The ticks under a chat message that go from sending to sent, delivered and read, with an optional word.
 - [Image generation](image-generation.md) (ImageGeneration): A placeholder for an image a model is making, with a moving dot field, a status line and the prompt.
-- [Voice note](voice-note.md) (VoiceNote, voiceNoteLabels): A mic button that springs open into a recording bar with a timer, a live waveform, discard and send, and folds back into the mic when you finish.
+- [Voice note](voice-note.md) (VoiceNote): A mic button that springs open into a recording bar with a timer, a live waveform, discard and send, and folds back into the mic when you finish.
 
 ### AI agents
 
@@ -423,24 +423,24 @@ Pieces of AI agent screens: approvals, tool calls, file diffs, run activity, to-
 - [File diff](file-diff.md) (FileDiff, fileDiffLines): An agent's change to one file as a unified diff, with line numbers, folded unchanged lines and accept or reject.
 - [Agent activity](agent-activity.md) (AgentActivity): What an AI agent is doing, step by step and as it happens, that folds into a one-line summary when the run ends.
 - [Todo list](todo-list.md) (TodoList): An agent's plan as a checklist whose tasks move from to do to in progress to done, with a running count.
-- [AI sidebar](ai-sidebar.md) (AiSidebar, aiSidebarLabels): A tree of an agent's projects, folders, files and bookmarks that you can drag into place, move with the keyboard, rename in place and act on from a row menu.
+- [AI sidebar](ai-sidebar.md) (AiSidebar): A tree of an agent's projects, folders, files and bookmarks that you can drag into place, move with the keyboard, rename in place and act on from a row menu.
 
 ### Marketing
 
 Landing page sections and parts: announcement pills, CTAs, signups, stats, testimonials, changelogs.
 
-- [Announcement pill](announcement-pill.md) (AnnouncementPill, announcementPillLabels): A small tagged line above a hero that links to the news; change its text and the new line rolls in as the pill resizes.
-- [Changelog entry](changelog-entry.md) (ChangelogEntry, changelogEntryLabels): One release with its version, date, tagged changes and longer notes behind Read more.
+- [Announcement pill](announcement-pill.md) (AnnouncementPill): A small tagged line above a hero that links to the news; change its text and the new line rolls in as the pill resizes.
+- [Changelog entry](changelog-entry.md) (ChangelogEntry): One release with its version, date, tagged changes and longer notes behind Read more.
 - [CTA banner](cta-banner.md) (CtaBanner): The closing call to action of a page, on a card with a soft light travelling around its edge, aligned to the start or centred.
 - [Feature tabs](feature-tabs.md) (FeatureTabs): A list of features beside a large preview that moves on by itself until someone picks a tab.
-- [Copy prompt box](copy-prompt-box.md) (CopyPromptBox, copyPromptBoxLabels): A ready-made prompt for AI assistants with a one-click copy and a short Copied state.
-- [Newsletter signup](newsletter-signup.md) (NewsletterSignup, newsletterSignupLabels): An email signup that posts like a real form, checks the address, shows server errors and settles into Check your inbox, optionally under a stack of past issues.
+- [Copy prompt box](copy-prompt-box.md) (CopyPromptBox): A ready-made prompt for AI assistants with a one-click copy and a short Copied state.
+- [Newsletter signup](newsletter-signup.md) (NewsletterSignup): An email signup that posts like a real form, checks the address, shows server errors and settles into Check your inbox, optionally under a stack of past issues.
 - [Stats band](stats-band.md) (StatsBand): Big numbers that count up once in view, as a wide band beside a heading or a compact strip, each with an optional change line and small chart.
-- [Sticky signup](sticky-signup.md) (StickySignup, stickySignupLabels): A floating email signup that slides up once the hero has scrolled away, tucks back near the footer, and posts like a form.
-- [Testimonial wall](testimonial-wall.md) (TestimonialWall, testimonialWallLabels): Columns of short quotes from real customers drifting at their own pace, held while pointed at, with a pause button.
-- [Waitlist form](waitlist-form.md) (WaitlistForm, waitlistFormLabels): A waitlist signup that posts like a form and then shows the place in line, with an optional share link to copy.
-- [Announcement bar](announcement-bar.md) (AnnouncementBar, announcementBarClearDismissal, announcementBarLabels): A slim band across the top of a page that rotates short announcements, with a call to action, an optional countdown and a dismissal it can remember.
-- [Countdown](countdown.md) (Countdown, countdownToEpoch, countdownParts, countdownSpoken, countdownLabels): A countdown to a date with rolling digits, in large type, as a compact pill, or inline in a sentence, that says when it reaches zero.
+- [Sticky signup](sticky-signup.md) (StickySignup): A floating email signup that slides up once the hero has scrolled away, tucks back near the footer, and posts like a form.
+- [Testimonial wall](testimonial-wall.md) (TestimonialWall): Columns of short quotes from real customers drifting at their own pace, held while pointed at, with a pause button.
+- [Waitlist form](waitlist-form.md) (WaitlistForm): A waitlist signup that posts like a form and then shows the place in line, with an optional share link to copy.
+- [Announcement bar](announcement-bar.md) (AnnouncementBar, announcementBarClearDismissal): A slim band across the top of a page that rotates short announcements, with a call to action, an optional countdown and a dismissal it can remember.
+- [Countdown](countdown.md) (Countdown, countdownToEpoch, countdownParts, countdownSpoken): A countdown to a date with rolling digits, in large type, as a compact pill, or inline in a sentence, that says when it reaches zero.
 
 ### Effects
 

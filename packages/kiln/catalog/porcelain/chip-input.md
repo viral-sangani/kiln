@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
 Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
 
 ```tsx
-import { ChipInput, chipInputLabels } from "@kiln/ui/porcelain";
+import { ChipInput } from "@kiln/ui/porcelain";
 ```
 
 Search words: tags input, multiple emails, recipients, token input, invite people, chips.

@@ -5,7 +5,7 @@ Liquid Glass theme · Feedback · component · ported from beUI (MIT)
 A scroll area that reloads its content when pulled down from the top, with a Refresh button for keyboards.
 
 ```tsx
-import { PullToRefresh, pullToRefreshLabels } from "@kiln/ui/glass";
+import { PullToRefresh } from "@kiln/ui/glass";
 ```
 
 Search words: pull down refresh, reload feed, refresh control, overscroll, mobile refresh, spinner.

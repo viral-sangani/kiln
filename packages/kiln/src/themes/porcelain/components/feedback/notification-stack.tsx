@@ -200,16 +200,21 @@ export function NotificationStack({
               key={item.id}
               layout="position"
               initial={false}
-              animate={{
-                y: open ? 0 : index * PEEK,
-                clipPath: open ? "inset(0px 0px round 16px)" : `inset(0px ${index * INSET}px round 16px)`,
-              }}
+              animate={{ y: open ? 0 : index * PEEK }}
               transition={cardTransition}
-              className="block rounded-nested bg-panel px-4 shadow-resting"
+              className="relative block px-4"
               style={{ zIndex: visible.length - index, gridColumn: 1, gridRow: open ? index + 1 : 1 }}
             >
+              {/* The card's surface, apart from its text: behind the first it is narrower, and its shadow with it. */}
+              <motion.span
+                aria-hidden
+                initial={false}
+                animate={{ left: open ? 0 : index * INSET, right: open ? 0 : index * INSET }}
+                transition={cardTransition}
+                className="absolute inset-y-0 rounded-nested bg-panel shadow-resting"
+              />
               {/* Folded, the cards behind the first only peek: their text is hidden from the eye and from screen readers. */}
-              <span className={`block ${index > 0 && !open ? "invisible" : ""}`}>
+              <span className={`relative block ${index > 0 && !open ? "invisible" : ""}`}>
                 <CardContent item={item} />
               </span>
             </motion.li>

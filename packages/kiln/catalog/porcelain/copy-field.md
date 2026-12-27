@@ -5,7 +5,7 @@ Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
 A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
 
 ```tsx
-import { CopyField, maskSecret, copyFieldLabels } from "@kiln/ui/porcelain";
+import { CopyField, maskSecret } from "@kiln/ui/porcelain";
 ```
 
 Search words: API key, secret, share link, read-only input, copy field, reveal.
