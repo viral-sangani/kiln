@@ -368,7 +368,7 @@ export function ContributionChart({
           // screen it stops growing once it is about 440px tall.
           style={{ minWidth: Math.round(chartLerp(cols * 11 + 40, 0, layout)), maxWidth: Math.round((MAX_BOARD * frame.vbW) / vbH), marginInline: "auto" }}
         >
-          <svg viewBox={`${frame.minX} ${top} ${frame.vbW} ${vbH}`} aria-hidden className="block h-auto w-full overflow-visible" onPointerOver={onPointerOver}>
+          <svg viewBox={`${frame.minX} ${top} ${frame.vbW} ${vbH}`} aria-hidden className="block h-auto w-full overflow-visible [direction:ltr]" onPointerOver={onPointerOver}>
             {/* Calendar labels fade as the tiles leave the plane. */}
             <g opacity={1 - layout} className="fill-ink-muted" style={{ fontSize: labelSize }}>
               {months.map((m) => (

@@ -17,6 +17,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
+import { splitLetters } from "./letters.js";
 import { durations, easings, springs } from "./motion.js";
 
 /** How far a pressed button sinks: a little less for a wide one, so its edges don't travel further than a small one's. */
@@ -87,8 +88,8 @@ export function useMorphWidth(content: RefObject<HTMLElement | null>, key: strin
  * replaces the whole word instead of keeping a lone "S".
  */
 export function glyphRuns(prev: string, next: string): { start: number; end: number } {
-  const a = [...prev];
-  const b = [...next];
+  const a = splitLetters(prev);
+  const b = splitLetters(next);
   let start = 0;
   let end = 0;
   while (start < a.length && start < b.length && a[start] === b[start]) start++;
@@ -110,10 +111,10 @@ const toGlyphs = (chars: string[], seq: number, lead = 0): Glyph[] => chars.map(
 
 /** The letters of `text`, keeping the identity of the ones it shares with the text before it (see glyphRuns). */
 export function useGlyphs(text: string): Glyph[] {
-  const [state, setState] = useState(() => ({ text, seq: 0, glyphs: toGlyphs([...text], 0) }));
+  const [state, setState] = useState(() => ({ text, seq: 0, glyphs: toGlyphs(splitLetters(text), 0) }));
   if (state.text === text) return state.glyphs;
-  const prev = [...state.text];
-  const next = [...text];
+  const prev = splitLetters(state.text);
+  const next = splitLetters(text);
   const { start, end } = glyphRuns(state.text, text);
   const seq = state.seq + 1;
   const glyphs = [...state.glyphs.slice(0, start), ...toGlyphs(next.slice(start, next.length - end), seq, prev.length ? 0 : 0.1), ...state.glyphs.slice(state.glyphs.length - end)];

@@ -457,7 +457,7 @@ export function PhoneInput({
                 </motion.span>
               </AnimatePresence>
             </span>
-            <span className="font-medium tabular-nums text-ink">+{country.dial}</span>
+            <span dir="ltr" className="font-medium tabular-nums text-ink">+{country.dial}</span>
             <motion.span aria-hidden initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring} className="-ms-0.5 flex text-ink-faint">
               <ChevronDown size={16} strokeWidth={1.5} />
             </motion.span>
@@ -557,7 +557,7 @@ export function PhoneInput({
                         {flagOf(c.code)}
                       </span>
                       <span className={`min-w-0 flex-1 truncate text-body leading-5 text-ink ${on ? "font-medium" : ""}`}>{c.name}</span>
-                      <span className="shrink-0 text-label leading-5 text-ink-muted tabular-nums">+{c.dial}</span>
+                      <span dir="ltr" className="shrink-0 text-label leading-5 text-ink-muted tabular-nums">+{c.dial}</span>
                       <span className="flex size-4 shrink-0 text-ink">{on && <Check size={16} strokeWidth={1.75} aria-hidden />}</span>
                     </div>
                   );

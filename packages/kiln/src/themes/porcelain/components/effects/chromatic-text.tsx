@@ -107,6 +107,7 @@ export function ChromaticText({
   const spoken = [prefix, word].filter(Boolean).join(" ");
   return (
     <span
+      dir="auto"
       {...rest}
       ref={(node) => {
         own.current = node;

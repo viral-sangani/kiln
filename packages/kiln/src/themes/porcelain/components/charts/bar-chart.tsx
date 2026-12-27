@@ -386,7 +386,7 @@ export function BarChart({
         </div>
       )}
       <div ref={boxRef} className="relative [contain:inline-size]" style={{ height: total }} onPointerLeave={(e) => e.pointerType === "mouse" && !keyboard && setActive(null)}>
-        <svg width={width} height={total} className="block overflow-visible" role={empty ? "img" : "list"} aria-label={empty ? summary : name} aria-describedby={empty ? undefined : `${uid}-summary`}>
+        <svg width={width} height={total} className="block overflow-visible [direction:ltr]" role={empty ? "img" : "list"} aria-label={empty ? summary : name} aria-describedby={empty ? undefined : `${uid}-summary`}>
           {/* Gridlines and value labels; the zero line is stronger when the axis runs below zero. */}
           {scale.ticks.map((t, i) => {
             const strong = t === 0 && scale.lo < 0;

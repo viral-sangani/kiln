@@ -407,7 +407,7 @@ export function LineChart({
         </div>
       )}
       <div ref={boxRef} className="relative [contain:inline-size]" style={{ height: total }}>
-        <svg role="img" aria-label={summary} width={width} height={total} className="block overflow-visible">
+        <svg role="img" aria-label={summary} width={width} height={total} className="block overflow-visible [direction:ltr]">
           <defs>
             {series.map((_, i) => (
               <linearGradient key={keyAt(series.map((x) => x.name), i)} id={`${uid}-fill-${i}`} x1="0" x2="0" y1="0" y2="1">

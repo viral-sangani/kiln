@@ -232,6 +232,8 @@ export function CopyField({
           disabled={disabled}
           value={shown}
           aria-label={hidden ? fillLabel(words.hidden, { label }) : label}
+          // A link or a key reads left to right on every page, and stays beside the field's icon.
+          dir="auto"
           spellCheck={false}
           autoComplete="off"
           onFocus={(e) => {
@@ -251,14 +253,14 @@ export function CopyField({
               if (!nativeCopied.current) void copy();
             }
           }}
-          className={`h-full w-full min-w-0 truncate bg-transparent outline-none disabled:cursor-not-allowed ${text} ${split ? "text-transparent" : "text-ink"}`}
+          className={`h-full w-full min-w-0 truncate bg-transparent outline-none rtl:text-right disabled:cursor-not-allowed ${text} ${split ? "text-transparent" : "text-ink"}`}
         />
         {/* A hidden secret drops dots first when the field is narrow, so the prefix and the last four stay readable.
             Only whole dots show: one that doesn't fit wraps onto a hidden second line instead of being cut in half,
             and the dots that stay share out the room it left, so no gap opens before the last four. Only a field too
             narrow for the prefix and the last four (about 5ch) cuts the prefix, with an ellipsis. */}
         {split && (
-          <span aria-hidden className={`pointer-events-none absolute inset-0 flex min-w-0 items-center whitespace-nowrap text-ink ${text}`}>
+          <span aria-hidden dir="auto" className={`pointer-events-none absolute inset-0 flex min-w-0 items-center whitespace-nowrap text-ink rtl:justify-end ${text}`}>
             <span className="max-w-[calc(100%-5ch)] shrink-0 truncate">{split[1]}</span>
             <span className="flex h-5 min-w-0 flex-wrap justify-evenly overflow-hidden">
               {Array.from(split[2], (dot, i) => (

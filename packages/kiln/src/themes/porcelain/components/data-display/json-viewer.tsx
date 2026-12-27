@@ -584,6 +584,8 @@ export function JsonViewer({
           layoutScroll
           id={`${uid}-tree`}
           role="tree"
+          // JSON is code: it reads left to right on every page.
+          dir="ltr"
           aria-label={label}
           onKeyDown={onTreeKeyDown}
           style={{ maxHeight }}

@@ -67,21 +67,24 @@ export function RollingText({ text, reduce, live = false, className, style }: Ro
     <span role={live ? "status" : undefined} className={className} style={{ position: "relative", display: "block", minWidth: 0, ...style }}>
       <span style={VISUALLY_HIDDEN}>{text}</span>
       <span aria-hidden="true" style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-        <AnimatePresence mode="popLayout" initial={false}>
-          {parts.map((part, index) => (
-            <motion.span
-              key={`${index}:${part}`}
-              custom={/\s/.test(part) ? 0 : order++}
-              variants={wordMotion}
-              initial={reduce ? false : "enter"}
-              animate="center"
-              exit={reduce ? undefined : "exit"}
-              style={{ display: "inline-block", whiteSpace: "pre" }}
-            >
-              {part}
-            </motion.span>
-          ))}
-        </AnimatePresence>
+        {/* Its words are boxes of their own, so the line says which way it reads. */}
+        <span dir="auto">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {parts.map((part, index) => (
+              <motion.span
+                key={`${index}:${part}`}
+                custom={/\s/.test(part) ? 0 : order++}
+                variants={wordMotion}
+                initial={reduce ? false : "enter"}
+                animate="center"
+                exit={reduce ? undefined : "exit"}
+                style={{ display: "inline-block", whiteSpace: "pre" }}
+              >
+                {part}
+              </motion.span>
+            ))}
+          </AnimatePresence>
+        </span>
       </span>
     </span>
   );

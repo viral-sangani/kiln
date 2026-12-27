@@ -295,7 +295,7 @@ export function BumpChart({
         ) : (
           <div className="-m-2 overflow-x-auto overflow-y-hidden p-2">
             <div className="relative" style={{ width: plotW, height: total }} onPointerLeave={() => setHovered(null)}>
-              <svg role="img" aria-label={summary} width={plotW} height={total} className="absolute inset-0 block overflow-visible">
+              <svg role="img" aria-label={summary} width={plotW} height={total} className="absolute inset-0 block overflow-visible [direction:ltr]">
                 <defs>
                   <clipPath id={`${uid}-clip`}>
                     <motion.rect

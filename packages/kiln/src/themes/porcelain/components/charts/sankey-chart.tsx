@@ -328,7 +328,7 @@ export function SankeyChart({
                 if (e.pointerType !== "touch" && !keyboard) setActive(null);
               }}
             >
-              <svg role="img" aria-label={summary} width={plotW} height={height} className="absolute inset-0 block overflow-visible">
+              <svg role="img" aria-label={summary} width={plotW} height={height} className="absolute inset-0 block overflow-visible [direction:ltr]">
                 <defs>
                   {layout.links.map((l, i) => (
                     <linearGradient key={l.id} id={`${uid}-g${i}`} gradientUnits="userSpaceOnUse" x1={l.x0} x2={l.x1} y1={0} y2={0}>

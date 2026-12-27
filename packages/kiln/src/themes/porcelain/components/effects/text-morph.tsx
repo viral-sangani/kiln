@@ -94,7 +94,7 @@ export function TextMorph({ text, as = "span", className = "", ref, ...rest }: T
         aria-hidden="true"
         className="relative -my-[0.5em] -me-[0.5em] -ms-[0.2em] box-content inline-block whitespace-nowrap py-[0.5em] pe-[0.5em] ps-[0.2em] text-start align-bottom [mask-image:linear-gradient(90deg,black_calc(100%-0.5em),transparent)] rtl:[mask-image:linear-gradient(270deg,black_calc(100%-0.5em),transparent)]"
       >
-        <span ref={track} className="relative inline-block whitespace-nowrap">
+        <span ref={track} dir="auto" className="relative inline-block whitespace-nowrap">
           <AnimatePresence mode="popLayout" initial={false}>
             {current.glyphs.map(({ id, char }) => {
               const order = current.entering.get(id) ?? 0;

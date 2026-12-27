@@ -452,7 +452,7 @@ export function BrushChart({
             if (e.pointerType === "mouse" && !keyboard) setActive(null);
           }}
         >
-          <svg role="img" aria-label={summary} width={Math.max(width, 1)} height={total} className="block overflow-visible">
+          <svg role="img" aria-label={summary} width={Math.max(width, 1)} height={total} className="block overflow-visible [direction:ltr]">
             <defs>
               <clipPath id={clipPlot}>
                 <rect x={X0 - 6} y={0} width={Math.max(0, (plotW + 12) * reveal)} height={total + 6} />

@@ -244,7 +244,7 @@ export function TreeView({
               select(node);
               if (folder) toggle(node);
             }}
-            style={{ paddingLeft: x }}
+            style={{ paddingInlineStart: x }}
             className={`relative flex h-8 cursor-default select-none items-center gap-1.5 rounded-control-xs pe-1.5 text-body leading-5 transition-colors ${
               on ? "text-signal-ink" : "text-ink hover:bg-ink/[0.04]"
             } ${node.disabled ? "opacity-50" : ""}`}
@@ -311,7 +311,7 @@ export function TreeView({
                   transition={reduce ? { duration: 0.12 } : { height: { duration: 0.26, ease }, opacity: { duration: 0.18 } }}
                   className="relative flex flex-col gap-px pt-px"
                 >
-                  {guides && <span aria-hidden className="pointer-events-none absolute bottom-1 top-0 w-px bg-line" style={{ left: x + 9.5 }} />}
+                  {guides && <span aria-hidden className="pointer-events-none absolute bottom-1 top-0 w-px bg-line" style={{ insetInlineStart: x + 9.5 }} />}
                   {level(node.children ?? [], depth + 1)}
                 </motion.ul>
               )}

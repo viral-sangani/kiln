@@ -322,7 +322,7 @@ export function AvatarGroup({ people, size = "sm", max = 4, spread = true, onPer
             fillLabel(text.moreNames, { count: hidden.length, names: hidden.map((p) => p.name).join(", ") }),
             fillLabel(text.more, { count: hidden.length }),
             listNames(hidden),
-            <span className={`grid size-full place-items-center rounded-full bg-tint font-medium leading-none tabular-nums text-ink-muted dark:shadow-[inset_0_0_0_1px_var(--kiln-line)] ${SIZES[size].count}`}>
+            <span dir="ltr" className={`grid size-full place-items-center rounded-full bg-tint font-medium leading-none tabular-nums text-ink-muted dark:shadow-[inset_0_0_0_1px_var(--kiln-line)] ${SIZES[size].count}`}>
               {px <= 24 && hidden.length > 9 ? "9+" : `+${hidden.length}`}
             </span>,
             onMoreClick ? () => onMoreClick(hidden) : undefined

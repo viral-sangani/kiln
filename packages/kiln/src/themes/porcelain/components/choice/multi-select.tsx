@@ -413,7 +413,7 @@ export function MultiSelect({
             ))}
           </AnimatePresence>
           {more > 0 && (
-            <span aria-hidden className={`inline-flex shrink-0 items-center rounded-chip bg-tint px-2 text-label font-medium leading-5 tabular-nums text-ink-muted ${s.chip}`}>
+            <span aria-hidden dir="ltr" className={`inline-flex shrink-0 items-center rounded-chip bg-tint px-2 text-label font-medium leading-5 tabular-nums text-ink-muted ${s.chip}`}>
               +{more}
             </span>
           )}

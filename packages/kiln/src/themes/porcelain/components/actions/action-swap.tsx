@@ -17,6 +17,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useTransform, type Ta
 import { CircleAlert } from "lucide-react";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { splitLetters } from "../../../../core/letters.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { ButtonSpinner, isThenable, pressScaleFor, useGlyphs, useMorphWidth } from "../../../../core/buttons.js";
 
@@ -62,7 +63,7 @@ const fadeIn: TargetAndTransition = { opacity: 0 };
 const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: 0 } };
 const instant: Transition = { duration: durations.instant };
 
-const letters = (text: string) => [...text].map((char, i) => (
+const letters = (text: string) => splitLetters(text).map((char, i) => (
   <span key={i} className="inline-block whitespace-pre">
     {char}
   </span>
@@ -92,13 +93,13 @@ export function ActionSwapText({ text, effect = "morph", reserve, align = "start
         className={`relative inline-grid shrink-0 items-center whitespace-pre ${align === "center" ? "justify-items-center" : "justify-items-start"} ${kind === "roll" || kind === "cascade" ? "[clip-path:inset(0_-100vw)]" : ""}`}
       >
         {sizers.map((s) => (
-          <span key={s} className={`invisible col-start-1 row-start-1 ${kind === "morph" && s === text ? "hidden" : ""}`}>
+          <span key={s} dir="auto" className={`invisible col-start-1 row-start-1 ${kind === "morph" && s === text ? "hidden" : ""}`}>
             {kind === "cascade" ? letters(s) : s}
           </span>
         ))}
         {kind === "morph" ? (
           // The row is the current text: kept letters stay, new ones rise in, and leaving ones pop out of the flow.
-          <span className="relative col-start-1 row-start-1 inline-flex whitespace-pre">
+          <span dir="auto" className="relative col-start-1 row-start-1 inline-flex whitespace-pre">
             <AnimatePresence mode="popLayout" initial={false}>
               {glyphs.map((g) => (
                 <motion.span
@@ -119,12 +120,14 @@ export function ActionSwapText({ text, effect = "morph", reserve, align = "start
         ) : kind === "cascade" ? (
           <AnimatePresence initial={false}>
             <motion.span key={text} className={layer} initial="initial" animate="animate" exit="exit">
-              {[...text].map((char, i) => (
-                // Own states: a label that swaps away and straight back re-enters mid-exit, and only owned targets restore.
-                <motion.span key={i} className="inline-block whitespace-pre" custom={i * STAGGER} variants={LETTER} initial="initial" animate="animate" exit="exit">
-                  {char}
-                </motion.span>
-              ))}
+              <span dir="auto">
+                {splitLetters(text).map((char, i) => (
+                  // Own states: a label that swaps away and straight back re-enters mid-exit, and only owned targets restore.
+                  <motion.span key={i} className="inline-block whitespace-pre" custom={i * STAGGER} variants={LETTER} initial="initial" animate="animate" exit="exit">
+                    {char}
+                  </motion.span>
+                ))}
+              </span>
             </motion.span>
           </AnimatePresence>
         ) : (

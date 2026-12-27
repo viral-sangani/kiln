@@ -285,7 +285,7 @@ export function PixelChart({
         </div>
       )}
       <div ref={boxRef} className="relative [contain:inline-size]" style={{ height: total }}>
-        <svg role="img" aria-label={summary} width={width} height={total} className="block overflow-visible">
+        <svg role="img" aria-label={summary} width={width} height={total} className="block overflow-visible [direction:ltr]">
           <defs>
             <pattern id={`${uid}-e`} patternUnits="userSpaceOnUse" x={AXIS} y={TOP} width={r2(pitchX)} height={r2(pitchY)}>
               <rect x={GAP / 2} y={GAP / 2} width={r2(Math.max(1, pitchX - GAP))} height={r2(Math.max(1, pitchY - GAP))} rx={1} fill={EMPTY} />

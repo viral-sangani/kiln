@@ -11,6 +11,7 @@
 
 import { Fragment, useRef, type CSSProperties, type HTMLAttributes, type Ref } from "react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { splitLetters } from "../../../../core/letters.js";
 import { textEffectsStep, textEffectsWords, useTextEffectsInView } from "../../../../core/text-effects.js";
 
 export type TextRevealSplit = "word" | "char";
@@ -58,7 +59,7 @@ export function TextReveal({ text, as = "h2", split = "word", delay = 0, stagger
   const own = useRef<HTMLElement | null>(null);
   const seen = useTextEffectsInView(own, { enabled: startOnView, once, amount: 0.4 });
   const lines = text.split("\n").map(textEffectsWords);
-  const units = lines.reduce((sum, words) => sum + words.reduce((n, w) => n + (split === "char" ? Array.from(w.text).length : w.text ? 1 : 0), 0), 0);
+  const units = lines.reduce((sum, words) => sum + words.reduce((n, w) => n + (split === "char" ? splitLetters(w.text).length : w.text ? 1 : 0), 0), 0);
   const step = stagger ?? textEffectsStep(units, split === "char" ? 0.02 : 0.05, 0.6);
   const named = HEADINGS.has(as);
   const spoken = text.replace(/\s*\n\s*/g, " ");
@@ -101,12 +102,14 @@ export function TextReveal({ text, as = "h2", split = "word", delay = 0, stagger
         {lines.map((words, lineIndex) => (
           <Fragment key={lineIndex}>
             <span className="block" aria-hidden="true">
-              {words.map((word, wordIndex) => (
-                <Fragment key={wordIndex}>
-                  {word.text && <span className={CLIP}>{split === "char" ? Array.from(word.text).map((char) => unit(char, lineIndex)) : unit(word.text, lineIndex)}</span>}
-                  {word.trailing}
-                </Fragment>
-              ))}
+              <span dir="auto">
+                {words.map((word, wordIndex) => (
+                  <Fragment key={wordIndex}>
+                    {word.text && <span className={CLIP}>{split === "char" ? splitLetters(word.text).map((char) => unit(char, lineIndex)) : unit(word.text, lineIndex)}</span>}
+                    {word.trailing}
+                  </Fragment>
+                ))}
+              </span>
             </span>
             {lineIndex < lines.length - 1 ? " " : null}
           </Fragment>

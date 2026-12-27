@@ -222,7 +222,7 @@ function YearMark({ scroll, position, step, label, fontSize }: { scroll: MotionV
   const x = useTransform(scroll, (s) => (position - s) * step * YEAR_PARALLAX);
   return (
     <motion.div aria-hidden className="absolute left-1/2" style={{ x, top: fontSize * YEAR_INSET }}>
-      <span className="block -translate-x-1/2 font-medium leading-none tracking-tighter text-ink/[0.06] tabular-nums" style={{ fontSize }}>
+      <span dir="ltr" className="block -translate-x-1/2 font-medium leading-none tracking-tighter text-ink/[0.06] tabular-nums" style={{ fontSize }}>
         {label}
       </span>
     </motion.div>

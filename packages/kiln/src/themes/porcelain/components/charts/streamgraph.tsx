@@ -458,7 +458,7 @@ export function Streamgraph({
             if (e.pointerType === "mouse" && !keyboard) setHover(null);
           }}
         >
-          <svg role="img" aria-label={summary} width={plotW} height={height} className="block overflow-visible">
+          <svg role="img" aria-label={summary} width={plotW} height={height} className="block overflow-visible [direction:ltr]">
             {!empty &&
               series.map((_, i) => (
                 <motion.path

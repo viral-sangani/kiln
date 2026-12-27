@@ -436,7 +436,7 @@ export function Ridgeline({
           <p className="absolute inset-0 grid place-items-center text-label text-ink-muted">{text.empty}</p>
         ) : (
           <>
-            <svg role="img" aria-label={summary} width={Math.max(width, 1)} height={height} className="absolute inset-0 block overflow-visible">
+            <svg role="img" aria-label={summary} width={Math.max(width, 1)} height={height} className="absolute inset-0 block overflow-visible [direction:ltr]">
               {tickValues.map((v) => (
                 <g key={v} aria-hidden>
                   <line x1={r2(sx(v))} x2={r2(sx(v))} y1={top - rowHeight / 2} y2={height - AXIS + 4} stroke="var(--kiln-line-soft)" shapeRendering="crispEdges" />
