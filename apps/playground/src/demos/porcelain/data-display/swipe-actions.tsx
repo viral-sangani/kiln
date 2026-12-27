@@ -5,12 +5,12 @@ import { Avatar, Button } from "@kiln/ui/porcelain";
 import { SwipeActions, SwipeActionsRow, type SwipeActionsAction } from "@kiln/ui/porcelain";
 import { Archive, Mail, MailOpen, Trash2 } from "lucide-react";
 
-/* Swipe actions: an inbox. Swipe a row left to archive or delete it, right to mark it read; keys use its menu. */
+/* Swipe actions: the nursery's inbox. Swipe a row left to archive or delete it, right to mark it read; keys use its menu. */
 const INBOX = [
-  { id: "msg-1", from: "Lena Ortiz", subject: "Venue shortlist for the offsite", preview: "Three options near the lake, all with a big kitchen.", time: "9:41" },
-  { id: "msg-2", from: "Billing", subject: "Invoice #2087 is ready", preview: "Your December invoice for the Team plan is attached.", time: "8:15" },
-  { id: "msg-3", from: "Arjun Mehta", subject: "Re: launch checklist", preview: "I moved the QA pass to Thursday so design can finish.", time: "Tue" },
-  { id: "msg-4", from: "Kai Nakamura", subject: "Photos from Saturday", preview: "The full set is in the shared album now.", time: "Mon" },
+  { id: "msg-1", from: "Beatriz Nogueira", subject: "Is the ‘Rozanne’ geranium back in stock?", preview: "I’d like six for a shady bank, and can collect on Saturday.", time: "9:41" },
+  { id: "msg-2", from: "Seed library", subject: "3 packets due back this week", preview: "Tongues of Fire and Ojo de Cabra beans, lent in February.", time: "8:15" },
+  { id: "msg-3", from: "Callum Fraser", subject: "Re: hedging for the school garden", preview: "Forty hornbeam is perfect. Can you deliver before half term?", time: "Tue" },
+  { id: "msg-4", from: "Anouk de Vries", subject: "Photos of the foxgloves you sold me", preview: "Two metres tall and the bees won’t leave them alone.", time: "Mon" },
 ];
 
 export default function SwipeActionsDemo() {
@@ -30,7 +30,7 @@ export default function SwipeActionsDemo() {
 
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
-      <SwipeActions aria-label="Inbox">
+      <SwipeActions aria-label="Nursery inbox">
         {messages.map((message) => {
           const isUnread = unread.includes(message.id);
           const leading: SwipeActionsAction[] = [

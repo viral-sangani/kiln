@@ -3,65 +3,79 @@
 import { Badge, DataGrid, type DataGridColumn, type DataGridInsertPosition } from "@kiln/ui/porcelain";
 import { useRef, useState } from "react";
 
-interface Account {
+interface Plant {
   id: string;
-  name: string;
-  email: string;
-  company: string;
-  plan: "Free" | "Team" | "Business";
-  seats: number;
+  plant: string;
+  variety: string;
+  pot: string;
+  bench: string;
+  stock: number;
   [extra: string]: string | number;
 }
 
-const FIRST = ["Ada", "Bram", "Cleo", "Dev", "Esme", "Femi", "Gus", "Hana", "Ivo", "Juno", "Kai", "Lena", "Milo", "Nia", "Oren", "Pia"];
+const PLANTS: [string, string[]][] = [
+  ["Salvia nemorosa", ["Caradonna", "Ostfriesland", "Schneehügel"]],
+  ["Geranium", ["Rozanne", "Johnson’s Blue", "Sanguineum Album"]],
+  ["Echinacea purpurea", ["Magnus", "White Swan", "Green Twister"]],
+  ["Nepeta × faassenii", ["Six Hills Giant", "Walker’s Low"]],
+  ["Lavandula angustifolia", ["Hidcote", "Munstead", "Folgate"]],
+  ["Heuchera", ["Palace Purple", "Lime Marmalade", "Obsidian"]],
+  ["Hosta", ["June", "Sum and Substance", "Halcyon"]],
+  ["Digitalis purpurea", ["Pam’s Choice", "Alba", "Sutton’s Apricot"]],
+  ["Thymus vulgaris", ["Silver Posie", "Compactus"]],
+  ["Persicaria amplexicaulis", ["Firetail", "Alba", "Blackfield"]],
+];
 
-const LAST = ["Brennan", "Castillo", "Dahl", "Eze", "Fontaine", "Grieg", "Hale", "Iqbal", "Jansen", "Kowal", "Lund", "Moreau"];
+const POTS = ["9 cm", "P9", "1 L", "2 L", "3 L"];
 
-const COMPANIES = ["Northwind", "Bluebird Labs", "Cobalt & Co", "Driftwood", "Elm Street Studio", "Fernhill", "Granite Works", "Harbor Mill"];
+const PAGE = 100;
 
-const PLANS: Account["plan"][] = ["Free", "Team", "Business"];
-
-const PAGE = 40;
-
-const MAX_ROWS = 400;
+const MAX_ROWS = 1000;
 
 /** A small seeded generator, so every load makes the same rows. */
-function makeAccounts(from: number, count: number): Account[] {
+function makePlants(from: number, count: number): Plant[] {
   return Array.from({ length: count }, (_, k) => {
     const i = from + k;
     const seed = (i * 9301 + 49297) % 233280;
-    const first = FIRST[seed % FIRST.length]!;
-    const last = LAST[(seed >> 3) % LAST.length]!;
+    const [plant, varieties] = PLANTS[seed % PLANTS.length]!;
     return {
-      id: `acc-${i + 1}`,
-      name: `${first} ${last}`,
-      email: `${first}.${last}@example.com`.toLowerCase(),
-      company: COMPANIES[(seed >> 5) % COMPANIES.length]!,
-      plan: PLANS[seed % 3]!,
-      seats: 1 + (seed % 48),
+      id: `lot-${String(i + 1).padStart(4, "0")}`,
+      plant,
+      variety: varieties[(seed >> 3) % varieties.length]!,
+      pot: POTS[(seed >> 5) % POTS.length]!,
+      bench: `House ${1 + (seed % 3)}, bench ${1 + ((seed >> 2) % 12)}`,
+      stock: (seed >> 4) % 7 === 0 ? 0 : 4 + ((seed >> 1) % 140),
     };
   });
 }
 
-const GRID_COLUMNS: DataGridColumn<Account>[] = [
-  { key: "name", header: "Name", editable: true, sortable: true, width: 170 },
-  { key: "email", header: "Email", editable: true, sortable: true, width: 210 },
-  { key: "company", header: "Company", editable: true, sortable: true, width: 150 },
-  { key: "plan", header: "Plan", sortable: true, width: 110, cell: (row) => <Badge size="sm" tone={row.plan === "Business" ? "accent" : row.plan === "Team" ? "success" : "neutral"}>{row.plan}</Badge> },
-  { key: "seats", header: "Seats", sortable: true, align: "end", width: 120 },
+const GRID_COLUMNS: DataGridColumn<Plant>[] = [
+  { key: "id", header: "Lot", sortable: true, width: 100 },
+  { key: "plant", header: "Plant", editable: true, sortable: true, width: 200 },
+  { key: "variety", header: "Variety", editable: true, sortable: true, width: 160 },
+  { key: "pot", header: "Pot", sortable: true, width: 80 },
+  { key: "bench", header: "Bench", editable: true, sortable: true, width: 170 },
+  {
+    key: "stock",
+    header: "Stock",
+    sortable: true,
+    align: "end",
+    width: 120,
+    cell: (row) => (row.stock === 0 ? <Badge size="sm" tone="danger">Sold out</Badge> : row.stock < 12 ? <Badge size="sm" tone="warning">{row.stock} left</Badge> : row.stock),
+  },
 ];
 
 export default function DataGridDemo() {
-  const [rows, setRows] = useState(() => makeAccounts(0, 60));
+  const [rows, setRows] = useState(() => makePlants(0, 200));
   const [columns, setColumns] = useState(GRID_COLUMNS);
   const [loading, setLoading] = useState(false);
-  const next = useRef(60);
+  const next = useRef(200);
   const added = useRef(0);
   const loadMore = () => {
     if (next.current >= MAX_ROWS) return;
     setLoading(true);
     setTimeout(() => {
-      setRows((list) => [...list, ...makeAccounts(next.current, PAGE)]);
+      setRows((list) => [...list, ...makePlants(next.current, PAGE)]);
       next.current += PAGE;
       setLoading(false);
     }, 700);
@@ -69,21 +83,20 @@ export default function DataGridDemo() {
   const insertRow = (key: string, position: DataGridInsertPosition) =>
     setRows((list) => {
       const at = list.findIndex((row) => row.id === key) + (position === "after" ? 1 : 0);
-      const fresh: Account = { id: `new-${++added.current}`, name: "", email: "", company: "", plan: "Free", seats: 1 };
+      const fresh: Plant = { id: `new-${++added.current}`, plant: "", variety: "", pot: "9 cm", bench: "", stock: 0 };
       return [...list.slice(0, at), fresh, ...list.slice(at)];
     });
   const insertColumn = (key: string, position: DataGridInsertPosition) =>
     setColumns((list) => {
       const at = list.findIndex((column) => column.key === key) + (position === "after" ? 1 : 0);
-      const fresh: DataGridColumn<Account> = { key: `notes-${++added.current}`, header: "Notes", editable: true };
+      const fresh: DataGridColumn<Plant> = { key: `notes-${++added.current}`, header: "Notes", editable: true };
       return [...list.slice(0, at), fresh, ...list.slice(at)];
     });
   return (
     <DataGrid
-      label="Accounts"
+      label="Nursery stock"
       rows={rows}
       columns={columns}
-      rowKey={(row) => row.id}
       selectable
       resizable
       reorderable
