@@ -96,7 +96,7 @@ describe("the home page", () => {
   it("opens on the Copy prompt hero with both themes side by side, then the catalog and the install steps, and no footer", async () => {
     await open("/");
     expect(heading().textContent).toBe(HERO);
-    expect(document.title).toBe("Kiln");
+    expect(document.title).toBe("Kiln: UI your coding agent can find");
     const hero = screen.getByRole("region", { name: HERO });
     expect(within(hero).getAllByRole("button")).toEqual([copyPrompt()]);
     // The two themes, each a way to the site in that theme, the chosen one marked.
@@ -167,7 +167,7 @@ describe("the home page", () => {
     expect(scrolled).toContain(catalogHeading());
 
     await go("/");
-    expect(document.title).toBe("Kiln");
+    expect(document.title).toBe("Kiln: UI your coding agent can find");
     expect(document.activeElement).toBe(heading());
   });
 

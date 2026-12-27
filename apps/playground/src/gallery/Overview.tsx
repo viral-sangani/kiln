@@ -2,11 +2,11 @@ import { Button, Card, CopyButton, SegmentedControl, Switch } from "@kiln/ui/por
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { Suspense } from "react";
 import { CATEGORIES, THEMES, type Demo, type ThemeDemos } from "../demos";
-import { installSteps } from "../install";
+import { installSteps, REPO } from "../install";
 import { FAILED_MESSAGE, useCopyPrompt } from "./CopyPrompt";
 import { GitHubMark } from "./KilnLogo";
 import { Live } from "./Live";
-import { countLabel, coverOf, demosIn, REPO } from "./meta";
+import { countLabel, coverOf, demosIn } from "./meta";
 import { hrefOf } from "./route";
 import { stageProps } from "./stage";
 import { StageSkin } from "./StageSkin";

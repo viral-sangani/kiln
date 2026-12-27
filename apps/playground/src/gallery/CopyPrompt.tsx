@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ThemeDemos } from "../demos";
 import { kilnPrompt } from "../prompt";
+import { SITE } from "./head";
 
 export type CopyState = "idle" | "copied" | "failed";
 
@@ -55,9 +56,6 @@ export function useCopyPrompt(theme: ThemeDemos) {
   const { state, copy } = useCopy();
   return { state, copy: () => copy(kilnPrompt(theme)) };
 }
-
-/** The site's public address, where the catalog's pages are served too. */
-export const SITE = "https://kiln.sidemaxx.ing";
 
 /**
  * The short prompt a component page's "Copy for your agent" gives: which component, its import line, and the page that

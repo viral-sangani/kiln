@@ -1,39 +1,5 @@
-import {
-  Bot,
-  CalendarDays,
-  ChartLine,
-  Compass,
-  Layers,
-  LayoutTemplate,
-  Megaphone,
-  MessageSquare,
-  MousePointerClick,
-  Sparkles,
-  Table2,
-  TextCursorInput,
-  ToggleRight,
-  BellRing,
-  type LucideIcon,
-} from "lucide-react";
 import { CATEGORIES, THEMES, type CategoryId, type Demo, type ThemeDemos } from "../demos";
-
-/** A glyph for each shared category, in the side navigation and on the overview. */
-export const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
-  actions: MousePointerClick,
-  "text-entry": TextCursorInput,
-  choice: ToggleRight,
-  "date-time": CalendarDays,
-  navigation: Compass,
-  overlays: Layers,
-  feedback: BellRing,
-  "data-display": Table2,
-  charts: ChartLine,
-  "ai-chat": MessageSquare,
-  "ai-agents": Bot,
-  marketing: Megaphone,
-  effects: Sparkles,
-  blocks: LayoutTemplate,
-};
+import { REPO } from "../install";
 
 /**
  * The demo each category shows on its overview card, and how far it is shrunk. A cover is laid out wider than the card
@@ -78,9 +44,6 @@ export function countLabel(category: CategoryId, count: number) {
   const noun = category === "blocks" ? "block" : "component";
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
-
-/** Kiln's public repository. */
-export const REPO = "https://github.com/viral-sangani/kiln";
 
 /**
  * A component's or block's source file on GitHub. A theme that wears Porcelain's components (the very same demos) has

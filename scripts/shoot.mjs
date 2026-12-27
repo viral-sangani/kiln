@@ -154,6 +154,8 @@ async function centre(find) {
     if (!el) return null;
     el.scrollIntoView({ block: "center", inline: "center" });
     await new Promise((r) => setTimeout(r, 250));
+    // A preview starts its code only once it is near the screen (apps/playground/src/gallery/near.ts): let it arrive.
+    for (let i = 0; i < 100 && el.querySelector("[data-loading]"); i++) await new Promise((r) => setTimeout(r, 50));
     const r = el.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   })()`);
