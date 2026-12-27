@@ -5,8 +5,8 @@ export default [
     slug: "popover",
     name: "Popover",
     origin: "ported",
-    summary: "A small panel anchored to a button, for a quick choice or a short form, that hands focus back when it closes.",
-    keywords: ["popover", "dropdown panel", "floating panel", "menu", "quick form", "flyout"],
+    summary: "A small panel anchored to a button, for a quick choice or a short form, that pops in from its arrow or is revealed from the corner nearest the button, and hands focus back when it closes.",
+    keywords: ["popover", "dropdown panel", "floating panel", "quick form", "flyout", "share menu", "popup", "morph popover"],
   },
   {
     slug: "tooltip",
@@ -19,8 +19,8 @@ export default [
     slug: "dialog",
     name: "Dialog",
     origin: "ported",
-    summary: "A modal window with a title, a scrolling body and footer actions, for a focused task such as a short form.",
-    keywords: ["modal", "dialog", "popup window", "lightbox", "form dialog", "radix dialog", "showModal"],
+    summary: "A modal window with a title, a scrolling body and footer actions, for a focused task such as a short form or a few steps in one panel.",
+    keywords: ["modal", "dialog", "popup window", "form dialog", "radix dialog", "showModal", "multi-step modal", "wizard", "morph dialog"],
   },
   {
     slug: "alert-dialog",
@@ -33,7 +33,7 @@ export default [
     slug: "drawer",
     name: "Drawer",
     origin: "ported",
-    summary: "A panel that slides in from an edge of the screen, for details or settings beside the page.",
+    summary: "A panel that slides in from the side or top of the screen, for details or settings beside the page.",
     keywords: ["side sheet", "sheet", "slide-over", "side panel", "offcanvas", "flyout panel"],
   },
   {
@@ -41,7 +41,7 @@ export default [
     name: "Bottom sheet",
     origin: "ported",
     summary: "A mobile sheet that rises from the bottom, rests at snap points and closes with a flick down.",
-    keywords: ["action sheet", "mobile drawer", "vaul", "swipe up panel", "snap points", "detents"],
+    keywords: ["action sheet", "mobile drawer", "bottom drawer", "vaul", "swipe up panel", "snap points", "detents"],
   },
   {
     slug: "command-palette",
@@ -88,19 +88,5 @@ export default [
     origin: "ported",
     summary: "A button that blooms into a grid of actions from its own centre, such as a Create menu.",
     keywords: ["create menu", "grid menu", "morphing menu", "new item menu", "quick add", "launcher menu"],
-  },
-  {
-    slug: "morph-dialog",
-    name: "Morph dialog",
-    origin: "ported",
-    summary: "A modal whose content moves between views inside one panel that springs to each view's height, and can unfold from its centre.",
-    keywords: ["multi-step modal", "wizard dialog", "morphing modal", "view transition", "unfold", "sheet", "flow in a dialog"],
-  },
-  {
-    slug: "morph-popover",
-    name: "Morph popover",
-    origin: "ported",
-    summary: "A popover whose full-size panel is revealed from the corner nearest its trigger and retraces the same clip when it closes.",
-    keywords: ["popover", "share menu", "flyout", "dropdown panel", "reveal", "clip path", "popup"],
   },
 ] satisfies DemoEntry[];

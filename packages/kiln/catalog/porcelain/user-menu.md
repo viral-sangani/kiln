@@ -94,6 +94,8 @@ export interface UserMenuProps extends Omit<ComponentProps<"button">, "children"
   onOpenChange?: (open: boolean) => void;
   /** Below 640 px the menu rises as a Bottom sheet with larger rows. */
   sheetOnPhones?: boolean;
+  /** The words it writes itself, e.g. { signOut: "Se déconnecter" }. Pass `statuses` or `themes` whole. */
+  labels?: Partial<UserMenuLabels>;
 }
 ```
 
@@ -135,6 +137,24 @@ export interface UserMenuItem {
   keys?: string[];
   /** Runs as the menu closes, with focus already back on the trigger. */
   onSelect?: () => void;
+}
+
+/** The words User menu writes itself. */
+export interface UserMenuLabels {
+  /** Names the status switch. */
+  status: string;
+  /** Names the theme switch. */
+  theme: string;
+  /** The presence names, e.g. { available: "Available", busy: "Busy", away: "Away" }. */
+  statuses: Record<UserMenuStatus, string>;
+  /** The theme names, e.g. { light: "Light", dark: "Dark", system: "System" }. */
+  themes: Record<UserMenuTheme, string>;
+  /** The sign out row. */
+  signOut: string;
+  /** The sign out row while it waits. */
+  signingOut: string;
+  /** Names the trigger, e.g. (name, status) => `Account menu, ${name}, ${status}`; status is there when the dot shows. */
+  account: (name: string, status?: string) => string;
 }
 ```
 

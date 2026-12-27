@@ -139,7 +139,8 @@ groups, separators and submenus come from the same `items` list.
 `DropdownMenu(props: DropdownMenuProps)`. Defaults: `side = "bottom"`, `align = "start"`, `defaultOpen = false`, `loop = true`, `disabled = false`, `className = ""`.
 
 ```ts
-export interface DropdownMenuProps {
+/** Other props, such as `style`, `id`, `data-*` and handlers, go on the menu panel while it is open. */
+export interface DropdownMenuProps extends NativeDiv {
   /** The button that opens the menu, e.g. <Button variant="secondary">Options</Button>. It gets aria-haspopup,
    *  aria-expanded and data-state, opens on press, Enter, Space, ↓ (first row) or ↑ (last row), and gets focus back. */
   trigger?: ReactElement<HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> }>;
@@ -168,6 +169,8 @@ export interface DropdownMenuProps {
   disabled?: boolean;
   /** Names the menu, e.g. "File actions". By default the trigger names it. */
   "aria-label"?: string;
+  /** The menu panel, while it is open. */
+  ref?: Ref<HTMLDivElement>;
   /** Classes for the menu panel. */
   className?: string;
 }

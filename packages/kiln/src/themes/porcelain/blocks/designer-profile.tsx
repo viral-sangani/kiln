@@ -896,7 +896,7 @@ export function DesignerProfile({
               <div className={`mt-1 grid gap-3 ${onMessageSend ? "grid-cols-2" : ""}`}>
                 <Popover
                   portal
-                  placement="bottom"
+                  side="bottom"
                   align="start"
                   width={264}
                   padding="sm"

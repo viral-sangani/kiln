@@ -10,6 +10,7 @@ import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "rea
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronRight, File, Folder, FolderOpen } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { isRtl, logicalKey } from "../../../../core/controls.js";
 
 export type TreeBadgeTone = "neutral" | "select" | "success" | "warning" | "danger";
 
@@ -155,7 +156,8 @@ export function TreeView({
       e.preventDefault();
       e.stopPropagation();
     };
-    switch (e.key) {
+    // Right to left, ArrowLeft opens a folder and ArrowRight goes up.
+    switch (logicalKey(e.key, isRtl(e.currentTarget))) {
       case "ArrowDown":
         handled();
         return focusRow(rows[at + 1]?.node.id);
@@ -243,7 +245,7 @@ export function TreeView({
               if (folder) toggle(node);
             }}
             style={{ paddingLeft: x }}
-            className={`relative flex h-8 cursor-default select-none items-center gap-1.5 rounded-control-xs pr-1.5 text-body leading-5 transition-colors ${
+            className={`relative flex h-8 cursor-default select-none items-center gap-1.5 rounded-control-xs pe-1.5 text-body leading-5 transition-colors ${
               on ? "text-signal-ink" : "text-ink hover:bg-ink/[0.04]"
             } ${node.disabled ? "opacity-50" : ""}`}
           >
@@ -267,7 +269,7 @@ export function TreeView({
               className={`relative flex size-5 shrink-0 items-center justify-center ${on ? "" : "text-ink-faint"}`}
             >
               {folder && (
-                <motion.span initial={false} animate={{ rotate: isOpen ? 90 : 0 }} transition={reduce ? { duration: 0 } : spring} className="flex">
+                <motion.span initial={false} animate={{ rotate: isOpen ? 90 : 0 }} transition={reduce ? { duration: 0 } : spring} className="flex rtl:-scale-x-100">
                   <ChevronRight size={16} strokeWidth={1.5} />
                 </motion.span>
               )}
@@ -277,7 +279,7 @@ export function TreeView({
                 {node.icon ?? (folder ? isOpen ? <FolderOpen strokeWidth={1.5} /> : <Folder strokeWidth={1.5} /> : <File strokeWidth={1.5} />)}
               </span>
             )}
-            <span className={`relative min-w-0 flex-1 truncate pl-0.5 ${on ? "font-medium" : ""}`}>{node.label}</span>
+            <span className={`relative min-w-0 flex-1 truncate ps-0.5 ${on ? "font-medium" : ""}`}>{node.label}</span>
             {node.badge && (
               <span
                 className={`relative inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-caption font-medium leading-4 tabular-nums ${TONES[node.badgeTone ?? "neutral"]}`}

@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronRight, Ellipsis } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -22,7 +22,15 @@ export interface BreadcrumbItem {
   icon?: ReactNode;
 }
 
-export interface BreadcrumbsProps {
+/** The words Breadcrumbs writes itself. */
+export interface BreadcrumbsLabels {
+  /** Names the “…” menu button, e.g. (count) => `Show ${count} more`. */
+  more: (count: number) => string;
+}
+
+const LABELS: BreadcrumbsLabels = { more: (count) => `Show ${count} more` };
+
+export interface BreadcrumbsProps extends Omit<ComponentProps<"nav">, "children"> {
   /** Root first. The last item is the current page: plain text with aria-current, never a link. */
   items: BreadcrumbItem[];
   /**
@@ -32,15 +40,19 @@ export interface BreadcrumbsProps {
   maxItems?: number;
   /** Crumbs kept after the menu when folded. */
   itemsAfterCollapse?: number;
+  /** What sits between crumbs: a chevron, or a slash. */
   separator?: "chevron" | "slash";
+  /** Text size of the crumbs. */
   size?: "sm" | "md";
   /**
    * Called on a crumb click or a pick in the “…” menu (index is the item's place in `items`). Call
    * `event.preventDefault()` to route in your app (Next.js router.push) instead of following the href.
    */
   onNavigate?: (item: BreadcrumbItem, index: number, event: MouseEvent<HTMLElement>) => void;
+  /** The trail's accessible name. Default "Breadcrumb". */
   "aria-label"?: string;
-  className?: string;
+  /** The words it writes itself, e.g. { more: (n) => `${n} de plus` }. */
+  labels?: Partial<BreadcrumbsLabels>;
 }
 
 const spring = springs.snap;
@@ -49,7 +61,7 @@ const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal f
 function Separator({ kind }: { kind: "chevron" | "slash" }) {
   return (
     <span aria-hidden className="flex shrink-0 items-center text-ink-faint/70">
-      {kind === "chevron" ? <ChevronRight size={16} strokeWidth={1.5} /> : <span className="px-0.5 text-body leading-5">/</span>}
+      {kind === "chevron" ? <ChevronRight size={16} strokeWidth={1.5} className="rtl:-scale-x-100" /> : <span className="px-0.5 text-body leading-5">/</span>}
     </span>
   );
 }
@@ -159,7 +171,7 @@ function FoldMenu({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4, transition: { duration: 0.12 } }}
             transition={spring}
-            className="absolute left-0 top-[calc(100%+6px)] z-40 w-max min-w-[180px] max-w-[260px] origin-top-left rounded-menu bg-panel p-1.5 shadow-floating"
+            className="absolute start-0 top-[calc(100%+6px)] z-40 w-max min-w-[180px] max-w-[260px] origin-top-left rtl:origin-top-right rounded-menu bg-panel p-1.5 shadow-floating"
           >
             <div
               ref={list}
@@ -211,7 +223,9 @@ export function Breadcrumbs({
   size = "md",
   onNavigate,
   "aria-label": ariaLabel = "Breadcrumb",
+  labels,
   className = "",
+  ...rest
 }: BreadcrumbsProps) {
   const reduce = useReduceMotion();
   const list = useRef<HTMLOListElement>(null);
@@ -283,7 +297,7 @@ export function Breadcrumbs({
   };
 
   return (
-    <nav aria-label={ariaLabel} className={`w-full min-w-0 ${className}`}>
+    <nav {...rest} aria-label={ariaLabel} className={`w-full min-w-0 ${className}`}>
       {/* popLayout: a leaving crumb drops out of flow at once, so the trail reflows in the same frame (no blank slot). */}
       <ol ref={list} className="relative flex min-w-0 items-center gap-0.5">
         <AnimatePresence mode="popLayout" initial={false}>
@@ -306,7 +320,7 @@ export function Breadcrumbs({
               </motion.li>
             );
             if (!(fold && i === 0)) return [li];
-            return [li, <FoldMenu key="fold" items={hidden} offset={1} onPick={(it, at, e) => onNavigate?.(it, at, e)} text={`Show ${hidden.length} more`} separator={separator} reduce={reduce} />];
+            return [li, <FoldMenu key="fold" items={hidden} offset={1} onPick={(it, at, e) => onNavigate?.(it, at, e)} text={(labels?.more ?? LABELS.more)(hidden.length)} separator={separator} reduce={reduce} />];
           })}
         </AnimatePresence>
       </ol>

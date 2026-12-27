@@ -86,8 +86,6 @@ export const manifest: Record<string, BeuiEntry> = {
   "message": { key: "agents/message-bubble", load: () => import("./upstream/components/previews/agents/message-bubble.preview").then((m) => m.MessageBubblePreview) },
   "message-list": { key: "agents/message-scroller", load: () => import("./upstream/components/previews/agents/message-scroller.preview").then((m) => m.MessageScrollerPreview) },
   "message-status": { key: "micro-interactions/message-status", load: () => import("./upstream/components/previews/micro-interactions/message-status.preview").then((m) => m.MessageStatusPreview) },
-  "morph-dialog": { key: "motion/morphing-modal", load: () => import("./upstream/components/previews/motion/morphing-modal.preview").then((m) => m.MorphingModalPreview) },
-  "morph-popover": { key: "motion/popover-morph", load: () => import("./upstream/components/previews/motion/popover-morph.preview").then((m) => m.MorphPopoverPreview) },
   "morphing-search": { key: "blocks/morphing-search", load: () => import("./upstream/components/previews/blocks/morphing-search.preview").then((m) => m.MorphingSearchPreview) },
   "morphing-tabs": { key: "blocks/morphing-tabs", load: () => import("./upstream/components/previews/blocks/morphing-tabs.preview").then((m) => m.MorphingTabsPreview) },
   "multi-select": { key: "motion/multi-select", load: () => import("./upstream/components/previews/motion/multi-select.preview").then((m) => m.MultiSelectPreview) },

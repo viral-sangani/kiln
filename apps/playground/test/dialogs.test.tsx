@@ -253,6 +253,72 @@ describe("Dialog", () => {
   });
 });
 
+describe("Dialog with views", () => {
+  function PrintRequest({ onViewChange }: { onViewChange?: (view: string) => void }) {
+    return (
+      <Dialog
+        trigger={<Button>Request a print</Button>}
+        defaultView="size"
+        onViewChange={onViewChange}
+        title={({ view }) => (view === "size" ? "Choose a size" : "Confirm the request")}
+      >
+        {({ view, setView, close }) =>
+          view === "size" ? (
+            <Button onClick={() => setView("confirm")}>Continue with A3</Button>
+          ) : (
+            <div className="grid gap-3">
+              <Button variant="secondary" onClick={() => setView("size")}>
+                Back
+              </Button>
+              <Button onClick={close}>Send request</Button>
+            </div>
+          )
+        }
+      </Dialog>
+    );
+  }
+
+  it("moves between views, renaming itself and handing focus to the new view, then starts over when it opens again", async () => {
+    const onViewChange = vi.fn();
+    still(<PrintRequest onViewChange={onViewChange} />);
+    const trigger = screen.getByRole("button", { name: "Request a print" });
+    trigger.focus();
+    await click(trigger);
+    expect(screen.getByRole("dialog", { name: "Choose a size" })).toBeTruthy();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Continue with A3" })));
+    await click(screen.getByRole("button", { name: "Continue with A3" }));
+    expect(onViewChange).toHaveBeenLastCalledWith("confirm");
+    const dialog = await screen.findByRole("dialog", { name: "Confirm the request" });
+    await waitFor(() => expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Back" })));
+    expect(await violations()).toEqual([]);
+    await press("Escape");
+    await gone("dialog", "Confirm the request");
+    expect(document.activeElement).toBe(trigger);
+    await click(trigger);
+    expect(screen.getByRole("dialog", { name: "Choose a size" })).toBeTruthy();
+  });
+
+  it("follows a controlled view", async () => {
+    still(
+      <Dialog defaultOpen view="done" title={({ view }) => (view === "done" ? "Request sent" : "Choose a size")}>
+        {({ view }) => <p>{view === "done" ? "We'll email you when the print is ready." : "Pick a size."}</p>}
+      </Dialog>,
+    );
+    expect(screen.getByRole("dialog", { name: "Request sent" })).toBeTruthy();
+    expect(screen.getByText("We'll email you when the print is ready.")).toBeTruthy();
+  });
+
+  it('with entrance="unfold", reveals the panel with a clip', async () => {
+    render(
+      <Dialog defaultOpen entrance="unfold" title="Plate 1912-041">
+        <p>Harbour at dawn.</p>
+      </Dialog>,
+    );
+    const panel = screen.getByRole("heading", { name: "Plate 1912-041" }).closest("header")!.parentElement!;
+    expect(panel.style.clipPath).toContain("inset(");
+  });
+});
+
 describe("Alert dialog", () => {
   it("opens as an alertdialog with focus on the least destructive action, and ignores the backdrop", async () => {
     still(
@@ -356,6 +422,41 @@ describe("Drawer", () => {
     expect(await violations()).toEqual([]);
     await click(screen.getByRole("button", { name: "Apply" }));
     await gone("dialog", "Filters");
+  });
+
+  it("springs back when a drag asks to close and the parent keeps it open", async () => {
+    function Kept() {
+      const [asks, setAsks] = useState(0);
+      return (
+        <>
+          <output>{asks}</output>
+          <Drawer open onOpenChange={() => setAsks((n) => n + 1)} side="right" title="Box 14">
+            <p>Glass plates, 1908 to 1915.</p>
+          </Drawer>
+        </>
+      );
+    }
+    render(<Kept />); // with motion: the drag is a Motion pan
+    await act(() => new Promise<void>((r) => setTimeout(r, 500)));
+    const header = screen.getByRole("heading", { name: "Box 14" }).parentElement!;
+    const pointer = (type: string, x: number, target: Element | Window) =>
+      fireEvent(target, new PointerEvent(type, { bubbles: true, clientX: x, clientY: 10, pointerId: 1, isPrimary: true, button: 0, buttons: type === "pointerup" ? 0 : 1, pointerType: "mouse" }));
+    await act(async () => {
+      pointer("pointerdown", 100, header);
+    });
+    for (let i = 1; i <= 10; i++) {
+      await act(async () => {
+        pointer("pointermove", 100 + i * 40, window);
+        await new Promise((r) => setTimeout(r, 16));
+      });
+    }
+    await act(async () => {
+      pointer("pointerup", 500, window);
+    });
+    await waitFor(() => expect(document.querySelector("output")?.textContent).toBe("1"), { timeout: 5000 });
+    // Without the spring back it would stay 400 px out, gone, over a page that is still inert.
+    await waitFor(() => expect(header.parentElement!.style.transform).toMatch(/^(none|translateX\(0px\))$/), { timeout: 3000 });
+    expect(screen.getByRole("dialog", { name: "Box 14" })).toBeTruthy();
   });
 });
 
@@ -521,5 +622,76 @@ describe("Command palette", () => {
     await press("k", { metaKey: true });
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
     await gone("dialog", "Command palette");
+  });
+});
+
+describe("Labels and native props", () => {
+  it("Dialog, Drawer and BottomSheet name their close button from labels", async () => {
+    const { unmount } = still(
+      <>
+        <Dialog trigger={<Button>Caption</Button>} title="Edit caption" labels={{ close: "Fermer la légende" }}>
+          <p>Harbour at dawn</p>
+        </Dialog>
+        <Drawer trigger={<Button>Details</Button>} title="Plate details" labels={{ close: "Fermer les détails" }}>
+          <p>1912-041</p>
+        </Drawer>
+      </>,
+    );
+    await click(screen.getByRole("button", { name: "Caption" }));
+    expect(within(screen.getByRole("dialog", { name: "Edit caption" })).getByRole("button", { name: "Fermer la légende" })).toBeTruthy();
+    await press("Escape");
+    await click(screen.getByRole("button", { name: "Details" }));
+    expect(within(screen.getByRole("dialog", { name: "Plate details" })).getByRole("button", { name: "Fermer les détails" })).toBeTruthy();
+    unmount();
+  });
+
+  it("BottomSheet names its handle and close button and announces stops from labels", async () => {
+    still(
+      <BottomSheet
+        trigger={<Button>Filters</Button>}
+        title="Filters"
+        snapPoints={[0.4, 0.9]}
+        labels={{ close: "Fermer", handle: "Redimensionner", expanded: "Feuille agrandie", collapsed: "Feuille réduite", at: (n) => `Feuille à ${n} %` }}
+      >
+        <p>Decade, photographer, place.</p>
+      </BottomSheet>,
+    );
+    await click(screen.getByRole("button", { name: "Filters" }));
+    const sheet = screen.getByRole("dialog", { name: "Filters" });
+    expect(within(sheet).getByRole("button", { name: "Fermer" })).toBeTruthy();
+    const handle = within(sheet).getByRole("button", { name: "Redimensionner" });
+    handle.focus();
+    await press("ArrowUp", {}, handle);
+    await waitFor(() => expect(sheet.textContent).toContain("Feuille agrandie"));
+  });
+
+  it("AlertDialog passes native props and a ref to its dialog", async () => {
+    let node: HTMLDialogElement | null = null;
+    still(
+      <AlertDialog
+        ref={(el) => {
+          node = el;
+        }}
+        data-part="withdraw"
+        trigger={<Button variant="destructive">Withdraw loan</Button>}
+        tone="danger"
+        title="Withdraw this loan?"
+        description="The lender is told at once."
+        confirmLabel="Withdraw"
+      />,
+    );
+    await click(screen.getByRole("button", { name: "Withdraw loan" }));
+    const dialog = screen.getByRole("alertdialog", { name: "Withdraw this loan?" });
+    expect(dialog.closest("[data-part='withdraw']")).not.toBeNull();
+    expect(node).not.toBeNull();
+    expect((node as HTMLDialogElement | null)?.dataset.part).toBe("withdraw");
+  });
+
+  it("CommandPalette writes its own words from labels", async () => {
+    still(<CommandPalette items={COMMANDS} trigger={<Button>Commands</Button>} labels={{ close: "Fermer la palette", commands: "Commandes" }} />);
+    await click(screen.getByRole("button", { name: "Commands" }));
+    const palette = screen.getByRole("dialog", { name: "Command palette" });
+    expect(within(palette).getByRole("button", { name: "Fermer la palette" })).toBeTruthy();
+    expect(within(palette).getByRole("listbox", { name: "Commandes" })).toBeTruthy();
   });
 });

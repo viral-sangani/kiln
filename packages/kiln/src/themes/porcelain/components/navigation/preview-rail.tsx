@@ -13,6 +13,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { usePressOutside, useTapIntent } from "../../../../core/gestures.js";
 
 export interface PreviewRailItem {
@@ -92,11 +93,13 @@ export function PreviewRail({
   children,
   onBlur,
   className = "",
+  ref,
   ...rest
 }: PreviewRailProps) {
   const reduce = useReduceMotion();
   const uid = useId();
   const root = useRef<HTMLDivElement>(null);
+  const rootRef = useMergedRefs(root, ref);
   const [requested, setValue] = useControllableState(valueProp, defaultValue ?? items[0]?.id ?? "", onValueChange);
   // Hover, a tap and keyboard focus each light a tick, and each ends its own way, so they are kept apart: a stray
   // mouse move must not clear a tick the keyboard or a tap chose.
@@ -122,7 +125,7 @@ export function PreviewRail({
   return (
     <div
       {...rest}
-      ref={root}
+      ref={rootRef}
       onBlur={(event) => {
         onBlur?.(event);
         // Both a tap and the keyboard leave with the focus, so tabbing away never strands the card.
@@ -223,8 +226,8 @@ export function PreviewRail({
             across
               ? "left-1/2 top-1/2 h-5 w-fit max-w-full -translate-x-1/2 -translate-y-1/2 justify-center"
               : previewSide === "before"
-                ? "inset-y-0 left-4 right-16 content-center"
-                : "inset-y-0 left-16 right-4 content-center"
+                ? "inset-y-0 start-4 end-16 content-center"
+                : "inset-y-0 start-16 end-4 content-center"
           }`}
         >
           {items.map((item) => (

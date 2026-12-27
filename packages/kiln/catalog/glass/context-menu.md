@@ -97,7 +97,7 @@ focusable so keyboard users can reach the menu.
 `ContextMenu(props: ContextMenuProps)`. Defaults: `defaultOpen = false`, `menuLabel = "Actions"`, `disabled = false`, `longPress = true`, `menuClassName = ""`, `className = ""`.
 
 ```ts
-export interface ContextMenuProps extends Omit<ComponentProps<"div">, "onContextMenu"> {
+export interface ContextMenuProps extends ComponentProps<"div"> {
   /** The rows, as in Dropdown menu: actions, checkbox rows, radio groups, groups, separators and submenus. */
   items: DropdownMenuEntry[];
   /** Called with the id of the action row that was picked, e.g. (id) => run(id, file). */

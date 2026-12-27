@@ -29,5 +29,7 @@
   {"from":"data-display/avatar-stack","name":"AvatarStack","to":"data-display/avatar","how":"Use <AvatarGroup>: size=\"xs\" | \"sm\" | \"md\" for 24 | 32 | 40, and the same people, max, spread, onPersonClick and onMoreClick."},
   {"from":"charts/grouped-bar","name":"GroupedBar","to":"charts/bar-chart","how":"Use <BarChart>: without `stacked` it draws the series side by side, with the same props."},
   {"from":"charts/activity-heatmap","name":"ActivityHeatmap","to":"charts/contribution-chart","how":"Use <ContributionChart views={[\"calendar\"]} stats={false}> with the same days, weeks, end and unit."},
-  {"from":"charts/donut-chart","name":"DonutChart","to":"charts/pie-chart","how":"Use <PieChart variant=\"donut\">; totalLabel is now labels={{ total: \"…\" }}."}
+  {"from":"charts/donut-chart","name":"DonutChart","to":"charts/pie-chart","how":"Use <PieChart variant=\"donut\">; totalLabel is now labels={{ total: \"…\" }}."},
+  {"from":"overlays/morph-popover","name":"MorphPopover","to":"overlays/popover","how":"Use <Popover entrance=\"reveal\">; `side` and `align` work as before, and `width` defaults to 320."},
+  {"from":"overlays/morph-dialog","name":"MorphDialog","to":"overlays/dialog","how":"Use <Dialog entrance=\"unfold\"> with `view`, `defaultView` and `onViewChange`; `title` and `footer` take a function of the view. `placement=\"bottom\"` is gone: use BottomSheet."}
 ]

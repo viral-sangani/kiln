@@ -4,7 +4,7 @@ Translucent, light-bending product UI: buttons, cards, menus, popovers and dialo
 
 Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion.
 
-269 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`.
+267 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`.
 
 ## Look
 
@@ -271,9 +271,9 @@ Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
 - [Resizable panels](resizable-panels.md) (ResizablePanel, ResizablePanels): Side-by-side panes with draggable, keyboard-operable dividers, minimum widths and panes that snap closed.
 - [Expandable tabs](expandable-tabs.md) (ExpandableTabs): A bottom tab bar whose tabs open a panel that grows out of the bar, as on a phone.
 - [Morphing tabs](morphing-tabs.md) (MorphingTabs, morphingTabsPath): Tabs that join their panel in one liquid shape, and can be dragged to reorder or closed like browser tabs.
-- [Dock](dock.md) (Dock, DockItem, DockSeparator): A floating bar of app icons with tooltips, a gliding highlight on the open one, and optional magnification.
+- [Dock](dock.md) (Dock, DockItem, DockSeparator): A floating bar of tool or app icons with tooltips, a gliding highlight on the open one, and optional magnification, for switching between a few main tools.
 - [Preview rail](preview-rail.md) (PreviewRail): A rail of thin ticks for jumping between sections, which previews each section in a card as you point at it.
-- [Bounce nav](bounce-nav.md) (BounceNav): A vertical list of links whose small dot hops along an arc to the current page.
+- [Bounce nav](bounce-nav.md) (BounceNav): A short vertical list of sections whose small dot hops along an arc to the current one, for a sidebar with a handful of places.
 - [Stepper](stepper.md) (Stepper): Numbered steps joined by a line that fills as you go, for a checkout or setup flow, with finished steps you can go back to.
 - [Sidebar](sidebar.md) (SidebarProvider, Sidebar, SidebarTrigger, SidebarRail, SidebarInset, SidebarHeader, SidebarContent, SidebarFooter, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, useSidebar): A composable app sidebar that folds to an icon rail with tooltips (⌘B), has folding groups and a gliding highlight, and becomes a slide-over sheet on phones.
 
@@ -281,11 +281,11 @@ Moving around an app: tabs, breadcrumbs, trees, accordions, pagination.
 
 Layers over the page: dialogs, alert dialogs, drawers, bottom sheets, a command palette, menus, hover cards, popovers, tooltips.
 
-- [Popover](popover.md) (Popover): A small panel anchored to a button, for a quick choice or a short form, that hands focus back when it closes.
+- [Popover](popover.md) (Popover): A small panel anchored to a button, for a quick choice or a short form, that pops in from its arrow or is revealed from the corner nearest the button, and hands focus back when it closes.
 - [Tooltip](tooltip.md) (Tooltip): A short hint with an optional shortcut that appears on hover or keyboard focus.
-- [Dialog](dialog.md) (Dialog): A modal window with a title, a scrolling body and footer actions, for a focused task such as a short form.
+- [Dialog](dialog.md) (Dialog): A modal window with a title, a scrolling body and footer actions, for a focused task such as a short form or a few steps in one panel.
 - [Alert dialog](alert-dialog.md) (AlertDialog): A confirmation that interrupts before a destructive or important action, with a spinner while it runs.
-- [Drawer](drawer.md) (Drawer): A panel that slides in from an edge of the screen, for details or settings beside the page.
+- [Drawer](drawer.md) (Drawer): A panel that slides in from the side or top of the screen, for details or settings beside the page.
 - [Bottom sheet](bottom-sheet.md) (BottomSheet): A mobile sheet that rises from the bottom, rests at snap points and closes with a flick down.
 - [Command palette](command-palette.md) (CommandPalette): A searchable list of commands that opens with ⌘K, with groups, shortcuts, recent picks and nested pages.
 - [Dropdown menu](dropdown-menu.md) (DropdownMenu): A menu of actions behind a button, with icons, shortcuts, checkbox and radio rows, submenus and a danger row.
@@ -293,8 +293,6 @@ Layers over the page: dialogs, alert dialogs, drawers, bottom sheets, a command 
 - [Hover card](hover-card.md) (HoverCard, HoverCardProfile): A rich preview of a person, a link or a repository that opens after a short hover or on keyboard focus.
 - [Lightbox](lightbox.md) (Lightbox): A grid of thumbnails that grow into a full-screen viewer with captions, paging, swipes and zoom.
 - [Bloom menu](bloom-menu.md) (BloomMenu): A button that blooms into a grid of actions from its own centre, such as a Create menu.
-- [Morph dialog](morph-dialog.md) (MorphDialog): A modal whose content moves between views inside one panel that springs to each view's height, and can unfold from its centre.
-- [Morph popover](morph-popover.md) (MorphPopover, morphPopoverClip): A popover whose full-size panel is revealed from the corner nearest its trigger and retraces the same clip when it closes.
 
 ### Feedback
 

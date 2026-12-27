@@ -14,7 +14,8 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { rovingIndex } from "../../../../core/controls.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { isRtl, logicalKey, rovingIndex } from "../../../../core/controls.js";
 import { useElementSize, usePressOutside } from "../../../../core/gestures.js";
 
 export interface ExpandableTabsItem {
@@ -59,10 +60,11 @@ const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-
  * A small bar of icon tabs; opening one names it and grows a panel out above the bar, and the panel closes again on
  * a second press, Escape or a press outside. For quick panels over a page: a mini inbox, a player, filters.
  */
-export function ExpandableTabs({ items, value, defaultValue = null, onValueChange, "aria-label": label = "Tabs", className = "", onKeyDown, ...rest }: ExpandableTabsProps) {
+export function ExpandableTabs({ items, value, defaultValue = null, onValueChange, "aria-label": label = "Tabs", className = "", onKeyDown, ref, ...rest }: ExpandableTabsProps) {
   const id = useId();
   const reduce = useReduceMotion();
   const root = useRef<HTMLDivElement>(null);
+  const rootRef = useMergedRefs(root, ref);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const [sizer, panelSize] = useElementSize();
   const [bar, barSize] = useElementSize();
@@ -95,7 +97,7 @@ export function ExpandableTabs({ items, value, defaultValue = null, onValueChang
     }
     const at = tabs.current.indexOf(event.target as HTMLButtonElement);
     if (at < 0 || event.key === "ArrowUp" || event.key === "ArrowDown") return;
-    const to = rovingIndex(event.key, at, items.length, (i) => !isOff(i));
+    const to = rovingIndex(logicalKey(event.key, isRtl(event.currentTarget)), at, items.length, (i) => !isOff(i));
     if (to < 0) return;
     // Manual activation: the arrows move focus, Enter or Space opens.
     event.preventDefault();
@@ -112,7 +114,7 @@ export function ExpandableTabs({ items, value, defaultValue = null, onValueChang
     <LayoutGroup id={id}>
       <motion.div
         {...rest}
-        ref={root}
+        ref={rootRef}
         onKeyDown={onRootKeyDown}
         initial={false}
         animate={{ width: width ?? "auto", height }}
@@ -175,7 +177,7 @@ export function ExpandableTabs({ items, value, defaultValue = null, onValueChang
                   layout={reduce ? false : "position"}
                   transition={reduce ? { duration: 0 } : TAB}
                   className={`relative isolate flex h-9 min-w-8 shrink-0 items-center justify-center rounded-control px-2 text-body font-medium transition-colors disabled:opacity-45 ${
-                    on ? "pl-2.5 pr-3.5 text-ink" : "text-ink-muted enabled:hover:text-ink"
+                    on ? "ps-2.5 pe-3.5 text-ink" : "text-ink-muted enabled:hover:text-ink"
                   } ${ring}`}
                 >
                   {on && <motion.span aria-hidden layoutId="pill" transition={reduce ? { duration: 0 } : TAB} className="absolute inset-0 -z-10 rounded-control bg-tint" />}
@@ -187,7 +189,7 @@ export function ExpandableTabs({ items, value, defaultValue = null, onValueChang
                     transition={reduce ? { duration: 0 } : on ? TAB : { duration: 0.16, ease: easings.out }}
                     className="inline-block overflow-hidden whitespace-nowrap"
                   >
-                    <span className="inline-block pl-2">{item.label}</span>
+                    <span className="inline-block ps-2">{item.label}</span>
                   </motion.span>
                 </motion.button>
               );

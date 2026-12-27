@@ -71,6 +71,8 @@ export interface LightboxProps extends NativeSection {
   renderCaption?: (image: LightboxImage) => ReactNode;
   /** Classes for each thumbnail button. */
   thumbnailClassName?: string;
+  /** The words it writes itself, e.g. { close: "Fermer" }. */
+  labels?: Partial<LightboxLabels>;
   /** The gallery's <section>. */
   ref?: Ref<HTMLElement>;
 }
@@ -95,6 +97,26 @@ export interface LightboxImage {
 }
 
 export type LightboxColumns = 2 | 3 | 4;
+
+/** The words Lightbox writes itself. */
+export interface LightboxLabels {
+  /** Names a thumbnail, from its image's alt text, e.g. (alt) => `Open ${alt}`. */
+  open: (alt: string) => string;
+  /** Names the viewer's close button. */
+  close: string;
+  /** Names the arrow to the previous image. */
+  previous: string;
+  /** Names the arrow to the next image. */
+  next: string;
+  /** Read before the caption, e.g. (n, count) => `Image ${n} of ${count}: `. */
+  position: (n: number, count: number) => string;
+  /** Names the zoom button while the image fits. */
+  zoomIn: string;
+  /** Names the zoom button while the image is zoomed. */
+  zoomOut: string;
+  /** How to pan a zoomed image, read with the zoom button. */
+  panHelp: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/overlays/lightbox. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/lightbox.tsx`.

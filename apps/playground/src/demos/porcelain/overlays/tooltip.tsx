@@ -45,7 +45,7 @@ export default function TooltipDemo() {
           </Tooltip>
         ))}
         <span aria-hidden className="mx-1 h-5 w-px bg-line" />
-        <Tooltip size="md" placement="bottom" title="Undo" content="Puts back your last formatting change." shortcut={["⌘", "Z"]}>
+        <Tooltip size="md" side="bottom" title="Undo" content="Puts back your last formatting change." shortcut={["⌘", "Z"]}>
           <IconButton aria-label="Undo" shape="square" size="sm" disabled={history.length === 0} onClick={undo}>
             <Undo2 />
           </IconButton>

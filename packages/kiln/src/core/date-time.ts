@@ -9,7 +9,7 @@
 // React pieces shared by the date and time pickers: the viewer's today, and the anchored panel a picker opens.
 
 import { useCallback, useMemo, useRef, useSyncExternalStore, type CSSProperties, type RefObject } from "react";
-import { autoUpdate, flip, offset, shift, size, useFloating, useInteractions, type Placement } from "@floating-ui/react";
+import { autoUpdate, flip, offset, shift, size, useFloating, useInteractions, useFloatingNodeId, type Placement } from "@floating-ui/react";
 import { useLayerHost, type LayerHost } from "./layer.js";
 import { useLayerDismiss } from "./layer-dismiss.js";
 import { useLayerFocus } from "./layer-container.js";
@@ -95,7 +95,10 @@ export function usePickerLayer({ open, onOpenChange, placement = "bottom-start",
   const anchor = useRef<HTMLElement | null>(null);
   const change = useRef(onOpenChange);
   change.current = onOpenChange;
+  // A node in the tree of the layer around it (core/layer-tree.tsx), so a popover holding this one counts it as inside.
+  const layerNode = useFloatingNodeId();
   const { refs, floatingStyles, context, placement: side } = useFloating({
+    nodeId: layerNode,
     open,
     onOpenChange: (next, event, reason) => {
       // A press on empty page while focus is in the panel would leave focus on <body>: send it back to the field.

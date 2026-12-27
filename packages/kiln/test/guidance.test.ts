@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The pure helpers behind the guidance pieces: wrapping and clamping, remembered choices (src/core/guidance.tsx), the
-// countdown's arithmetic, the saved cookie choice, the popover's reveal clip, the checklist's next step, the usage
+// countdown's arithmetic, the saved cookie choice, the checklist's next step, the usage
 // meter's status and where the timeline scrubber puts its cards and years.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { guidanceClamp, guidanceStorageGet, guidanceStorageSet, guidanceWrap } from "../src/core/guidance.js";
@@ -10,7 +10,6 @@ import { cookieConsentClear, cookieConsentRead } from "../src/themes/porcelain/c
 import { onboardingChecklistNext } from "../src/themes/porcelain/components/feedback/onboarding-checklist.js";
 import { announcementBarClearDismissal } from "../src/themes/porcelain/components/marketing/announcement-bar.js";
 import { countdownParts, countdownSpoken, countdownToEpoch } from "../src/themes/porcelain/components/marketing/countdown.js";
-import { morphPopoverClip } from "../src/themes/porcelain/components/overlays/morph-popover.js";
 
 afterEach(() => {
   window.localStorage.clear();
@@ -144,20 +143,6 @@ describe("announcementBarClearDismissal", () => {
     announcementBarClearDismissal("launch");
     expect(window.localStorage.getItem("kiln-announcement:launch")).toBeNull();
     expect(window.localStorage.getItem("kiln-announcement:sale")).toBe("1");
-  });
-});
-
-describe("morphPopoverClip", () => {
-  it("hides the sides away from the trigger's corner", () => {
-    expect(morphPopoverClip("bottom-start", "46%")).toBe("inset(0% 46% 46% 0% round var(--radius-menu))");
-    expect(morphPopoverClip("bottom-end", "46%")).toBe("inset(0% 0% 46% 46% round var(--radius-menu))");
-    expect(morphPopoverClip("top-start", "46%")).toBe("inset(46% 46% 0% 0% round var(--radius-menu))");
-    expect(morphPopoverClip("top-end", "46%", "12px")).toBe("inset(46% 0% 0% 46% round 12px)");
-  });
-
-  it("treats a bare side as start-aligned and shows everything at 0%", () => {
-    expect(morphPopoverClip("bottom", "20%")).toBe(morphPopoverClip("bottom-start", "20%"));
-    expect(morphPopoverClip("top-end", "0%")).toBe("inset(0% 0% 0% 0% round var(--radius-menu))");
   });
 });
 

@@ -540,7 +540,7 @@ export function Toolbar({
             </span>
           );
         return (
-          <Tooltip key={id} content={label} shortcut={shortcut} placement={side} className={vertical ? (shown ? "self-stretch" : "self-center") : ""}>
+          <Tooltip key={id} content={label} shortcut={shortcut} side={side} className={vertical ? (shown ? "self-stretch" : "self-center") : ""}>
             {button}
           </Tooltip>
         );

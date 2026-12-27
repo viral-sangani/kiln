@@ -20,6 +20,7 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from "react";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { useControllableState } from "../../../../core/state.js";
 import { DropdownMenu, type DropdownMenuAnchor, type DropdownMenuEntry } from "./dropdown-menu.js";
 
@@ -28,8 +29,10 @@ const LONG_PRESS_MS = 520;
 const LONG_PRESS_SLOP = 10;
 /** A key or a long press that opens the menu can be followed by the platform's own `contextmenu` event. */
 const ECHO_MS = 600;
+/** Presses an inner context menu has started on: the areas around it leave them alone. */
+const claimed = new WeakSet<Event>();
 
-export interface ContextMenuProps extends Omit<ComponentProps<"div">, "onContextMenu"> {
+export interface ContextMenuProps extends ComponentProps<"div"> {
   /** The rows, as in Dropdown menu: actions, checkbox rows, radio groups, groups, separators and submenus. */
   items: DropdownMenuEntry[];
   /** Called with the id of the action row that was picked, e.g. (id) => run(id, file). */
@@ -69,6 +72,7 @@ export function ContextMenu({
   longPress = true,
   menuWidth,
   menuClassName = "",
+  onContextMenu,
   onKeyDown,
   onPointerDown,
   onPointerMove,
@@ -112,18 +116,16 @@ export function ContextMenu({
   // The menu is portaled, but React still bubbles its events up to this area. Only the area's own content counts.
   const inArea = (e: { currentTarget: Element; target: EventTarget }) => e.currentTarget.contains(e.target as Node);
 
-  const setRef = (node: HTMLDivElement | null) => {
-    area.current = node;
-    if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
-  };
+  const setRef = useMergedRefs(area, ref);
 
   return (
     <div
       {...rest}
       ref={setRef}
       onContextMenu={(e: MouseEvent<HTMLDivElement>) => {
-        if (disabled) return;
+        onContextMenu?.(e);
+        // An inner context menu has already taken this right-click.
+        if (disabled || e.defaultPrevented) return;
         e.preventDefault();
         if (!inArea(e)) return;
         // The platform's echo of a key or long press that already opened the menu.
@@ -145,6 +147,8 @@ export function ContextMenu({
         swallowClick.current = false;
         // A mouse has its right button. A finger or a pen holds instead.
         if (disabled || !longPress || e.defaultPrevented || !inArea(e) || (e.pointerType !== "touch" && e.pointerType !== "pen")) return;
+        if (claimed.has(e.nativeEvent)) return;
+        claimed.add(e.nativeEvent);
         endPress();
         // While the finger rests, the platform's own long-press text selection would win the gesture.
         const el = e.currentTarget;

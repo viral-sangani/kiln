@@ -9,6 +9,7 @@
 - AttachmentUpload is gone: write `<FileDropzone>`, which now previews images in a dialog and locks at `maxFiles`. Link and voice-clip rows are not uploads and were dropped.
 - PhoneInput's `ref` is now the number input instead of a handle; `PhoneInputHandle` is gone.
 - CopyField's and InlineEdit's `ref` is now the element (CopyField's input, InlineEdit's root); their handles moved to `actionsRef`. CopyField's `copyLabel` and `copiedLabel` moved to `labels.copy` and `labels.copied`.
+- MentionInput: `placement` is now `side`, as on every other layer: `"top"` or `"bottom"`, the default, and it always flips when there is no room there. Drop `placement="auto"`.
 
 ## Added
 

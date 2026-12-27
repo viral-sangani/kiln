@@ -25,7 +25,7 @@ import {
   type UIEvent,
 } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { autoUpdate, flip, FloatingPortal, offset, shift, useFloating } from "@floating-ui/react";
+import { autoUpdate, flip, FloatingPortal, offset, shift, useFloating, useFloatingNodeId } from "@floating-ui/react";
 import { Hash } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
@@ -102,8 +102,8 @@ export interface MentionInputProps extends NativeTextarea {
   minRows?: number;
   /** The field grows to this many rows, then scrolls. 8 by default. */
   maxRows?: number;
-  /** Where suggestions open. `auto` flips above the caret when there is no room below. */
-  placement?: "auto" | "top" | "bottom";
+  /** Preferred side of the caret for the suggestions; they flip to the other side when there is no room there. */
+  side?: "top" | "bottom";
   /** The longest suggestion list, e.g. 6. */
   maxSuggestions?: number;
   /** Imperative actions: focus, insert, openSuggestions and clear, e.g. for an "@" button in a toolbar. */
@@ -228,7 +228,7 @@ export function MentionInput({
   placeholder,
   minRows = 2,
   maxRows = 8,
-  placement = "auto",
+  side = "bottom",
   maxSuggestions = 6,
   disabled,
   id,
@@ -457,10 +457,13 @@ export function MentionInput({
   );
 
   /* The suggestions hang from the trigger character, measured from a marker in the mirrored text. */
-  const { refs, floatingStyles, placement: side, update } = useFloating({
+  // A node in the tree of the layer around it (core/layer-tree.tsx), so a popover holding this one counts it as inside.
+  const layerNode = useFloatingNodeId();
+  const { refs, floatingStyles, placement, update } = useFloating({
+    nodeId: layerNode,
     open,
-    placement: placement === "top" ? "top-start" : "bottom-start",
-    middleware: [offset(6), ...(placement === "auto" ? [flip({ padding: 8 })] : []), shift({ padding: 8 })],
+    placement: side === "top" ? "top-start" : "bottom-start",
+    middleware: [offset(6), flip({ padding: 8 }), shift({ padding: 8 })],
     whileElementsMounted: autoUpdate,
   });
   useLayoutEffect(() => {
@@ -475,7 +478,7 @@ export function MentionInput({
     update();
   }, [open, refs, update, trigger?.start, value.text]);
   const host = useLayerHost(areaRef, open);
-  const above = side.startsWith("top");
+  const above = placement.startsWith("top");
 
   const onScroll = (event: UIEvent<HTMLTextAreaElement>) => {
     const backdrop = backdropRef.current;

@@ -77,6 +77,8 @@ export interface StepperProps extends NativeDiv {
   label?: string;
   /** Announced, and shown in the caption, once every step is complete, e.g. "Order placed". */
   completeLabel?: string;
+  /** The other words it writes itself, e.g. { position: (n, count, label) => `Étape ${n} sur ${count} : ${label}` }. */
+  labels?: Partial<StepperLabels>;
   /** The root: a <nav> when navigable, else a <div>. */
   ref?: Ref<HTMLElement>;
 }
@@ -98,6 +100,18 @@ export interface StepperStep {
   description?: string;
   /** Marks the step as failed: the marker turns into an alert and this replaces the description, e.g. "Card declined". */
   error?: string;
+}
+
+/** The words Stepper writes itself, besides `label` and `completeLabel`. */
+export interface StepperLabels {
+  /** Read after a completed step's name. */
+  complete: string;
+  /** Read after a step not reached yet. */
+  upcoming: string;
+  /** Read after a step with an error. */
+  error: string;
+  /** Announced when the step in progress changes, e.g. (n, count, label) => `Step ${n} of ${count}: ${label}`. */
+  position: (n: number, count: number, label: string) => string;
 }
 ```
 

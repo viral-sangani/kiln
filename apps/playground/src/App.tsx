@@ -217,7 +217,7 @@ function SiteMenu({
         side="left"
         size="sm"
         title="Kiln"
-        closeLabel="Close the menu"
+        labels={{ close: "Close the menu" }}
         className={`${SHELL_LAYER} max-w-[calc(100vw-2.5rem)]`}
       >
         <div onClick={closeOnLink} className="flex flex-col gap-5 pb-4">

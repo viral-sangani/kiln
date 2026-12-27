@@ -94,8 +94,6 @@ export const MAP = {
   message: "agents/message-bubble",
   "message-list": "agents/message-scroller",
   "message-status": "micro-interactions/message-status",
-  "morph-dialog": "motion/morphing-modal",
-  "morph-popover": "motion/popover-morph",
   "morphing-search": "blocks/morphing-search",
   "morphing-tabs": "blocks/morphing-tabs",
   "multi-select": "motion/multi-select",

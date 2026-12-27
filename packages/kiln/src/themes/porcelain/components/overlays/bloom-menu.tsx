@@ -15,8 +15,10 @@ import { Plus, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { roundnessOf, usePressOutside } from "../../../../core/gestures.js";
 import { inLayerScope } from "../../../../core/layer.js";
+import { isRtl, logicalKey } from "../../../../core/controls.js";
 
 export interface BloomMenuItem {
   /** Unique key, e.g. "doc". */
@@ -48,9 +50,17 @@ export interface BloomMenuProps extends Omit<ComponentProps<"div">, "children" |
   defaultOpen?: boolean;
   /** Called with true when the menu opens and false when it closes. */
   onOpenChange?: (open: boolean) => void;
-  /** Names the close button. Default "Close menu". */
-  closeLabel?: string;
+  /** The words it writes itself, e.g. { close: "Fermer le menu" }. */
+  labels?: Partial<BloomMenuLabels>;
 }
+
+/** The words Bloom menu writes itself. */
+export interface BloomMenuLabels {
+  /** Names the button that folds the menu back. */
+  close: string;
+}
+
+const LABELS: BloomMenuLabels = { close: "Close menu" };
 
 /** Porcelain's pill and large panel radii at roundness 1. */
 const PILL = 22;
@@ -74,8 +84,9 @@ export function BloomMenu({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
-  closeLabel = "Close menu",
+  labels,
   className = "",
+  ref,
   ...rest
 }: BloomMenuProps) {
   const reduce = useReduceMotion();
@@ -86,6 +97,7 @@ export function BloomMenu({
   const [active, setActive] = useState(0);
   const [roundness, setRoundness] = useState(1);
   const root = useRef<HTMLDivElement>(null);
+  const rootRef = useMergedRefs(root, ref);
   const trigger = useRef<HTMLButtonElement>(null);
   const cells = useRef<(HTMLButtonElement | null)[]>([]);
   // The trigger is gone while the menu is open, so focus can only go back to it once it has mounted again.
@@ -133,8 +145,10 @@ export function BloomMenu({
     const last = items.length - 1;
     const steps: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols };
     let next: number | null = null;
-    if (event.key in steps) {
-      const target = at + steps[event.key]!;
+    // Left and right follow the writing direction.
+    const key = logicalKey(event.key, isRtl(event.currentTarget));
+    if (key in steps) {
+      const target = at + steps[key]!;
       next = target < 0 || target > last ? at : target;
     } else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = last;
@@ -148,7 +162,7 @@ export function BloomMenu({
   const height = HEADER + rows * CELL + 2;
 
   return (
-    <div {...rest} ref={root} className={`relative inline-flex ${className}`}>
+    <div {...rest} ref={rootRef} className={`relative inline-flex ${className}`}>
       {/* Holds the trigger's place, so the page does not move when the menu opens over it. */}
       <div aria-hidden style={TRIGGER} />
 
@@ -189,7 +203,7 @@ export function BloomMenu({
                   <button
                     type="button"
                     onClick={() => close(true)}
-                    aria-label={closeLabel}
+                    aria-label={labels?.close ?? LABELS.close}
                     className="grid size-8 place-items-center rounded-full text-ink-muted outline-none transition-colors hover:bg-tint hover:text-ink focus-visible:ring-2 focus-visible:ring-signal"
                   >
                     <X aria-hidden className="size-4" />

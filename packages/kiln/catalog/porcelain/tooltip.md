@@ -60,7 +60,7 @@ export default function TooltipDemo() {
           </Tooltip>
         ))}
         <span aria-hidden className="mx-1 h-5 w-px bg-line" />
-        <Tooltip size="md" placement="bottom" title="Undo" content="Puts back your last formatting change." shortcut={["⌘", "Z"]}>
+        <Tooltip size="md" side="bottom" title="Undo" content="Puts back your last formatting change." shortcut={["⌘", "Z"]}>
           <IconButton aria-label="Undo" shape="square" size="sm" disabled={history.length === 0} onClick={undo}>
             <Undo2 />
           </IconButton>
@@ -80,10 +80,11 @@ A short hint for a control, with an optional shortcut, shown after a short hover
 a layer above the page, so a clipping parent never cuts it off, and it describes its trigger while it shows. It is
 never the only name of a control: an icon button still needs its own aria-label.
 
-`Tooltip(props: TooltipProps)`. Defaults: `placement = "top"`, `size = "sm"`, `arrow = true`, `delay = 300`, `defaultOpen = false`, `disabled = false`, `className = ""`.
+`Tooltip(props: TooltipProps)`. Defaults: `side = "top"`, `align = "center"`, `size = "sm"`, `arrow = true`, `delay = 300`, `defaultOpen = false`, `disabled = false`, `className = ""`.
 
 ```ts
-export interface TooltipProps {
+/** Other props, such as `style`, `id`, `data-*` and handlers, go on the inline wrapper around the trigger. */
+export interface TooltipProps extends Omit<ComponentProps<"span">, "content" | "title" | "children"> {
   /** The hint. With size "md" it is the line under the title. */
   content: ReactNode;
   /** Bold first line of the "md" card. */
@@ -92,7 +93,9 @@ export interface TooltipProps {
   shortcut?: string[];
   /** Preferred side; it flips to the opposite side when the viewport has no room, and above or below when neither
    *  side has, e.g. a 240 px card to the right of a trigger on a phone. */
-  placement?: TooltipPlacement;
+  side?: TooltipSide;
+  /** How the bubble lines up with the trigger along that side; start follows the writing direction above or below. */
+  align?: TooltipAlign;
   /** "sm" is a one-line label; "md" is a 240 px card with a title. */
   size?: "sm" | "md";
   /** The rounded tip that points at the trigger. */
@@ -118,7 +121,9 @@ export interface TooltipProps {
 ### Types
 
 ```ts
-export type TooltipPlacement = "top" | "bottom" | "left" | "right";
+export type TooltipSide = "top" | "right" | "bottom" | "left";
+
+export type TooltipAlign = "start" | "center" | "end";
 ```
 
 Live demo: https://kiln.sidemaxx.ing/overlays/tooltip. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/overlays/tooltip.tsx`.

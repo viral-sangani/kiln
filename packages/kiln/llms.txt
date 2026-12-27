@@ -16,8 +16,8 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 225 components and 44 blocks. Rules and tokens: catalog/porcelain/README.md.
-- `glass` Liquid Glass: Translucent, light-bending product UI: buttons, cards, menus, popovers and dialogs of real WebGL glass that bend, frost and tint the backdrop at their rounded rims and swell on springs under the pointer, over frosted panels, lit edges and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 225 components and 44 blocks. Rules and tokens: catalog/glass/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 223 components and 44 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `glass` Liquid Glass: Translucent, light-bending product UI: buttons, cards, menus, popovers and dialogs of real WebGL glass that bend, frost and tint the backdrop at their rounded rims and swell on springs under the pointer, over frosted panels, lit edges and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 223 components and 44 blocks. Rules and tokens: catalog/glass/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -118,19 +118,19 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - resizable-panels (ResizablePanel, ResizablePanels): Side-by-side panes with draggable, keyboard-operable dividers, minimum widths and panes that snap closed.
 - expandable-tabs (ExpandableTabs): A bottom tab bar whose tabs open a panel that grows out of the bar, as on a phone.
 - morphing-tabs (MorphingTabs, morphingTabsPath): Tabs that join their panel in one liquid shape, and can be dragged to reorder or closed like browser tabs.
-- dock (Dock, DockItem, DockSeparator): A floating bar of app icons with tooltips, a gliding highlight on the open one, and optional magnification.
+- dock (Dock, DockItem, DockSeparator): A floating bar of tool or app icons with tooltips, a gliding highlight on the open one, and optional magnification, for switching between a few main tools.
 - preview-rail (PreviewRail): A rail of thin ticks for jumping between sections, which previews each section in a card as you point at it.
-- bounce-nav (BounceNav): A vertical list of links whose small dot hops along an arc to the current page.
+- bounce-nav (BounceNav): A short vertical list of sections whose small dot hops along an arc to the current one, for a sidebar with a handful of places.
 - stepper (Stepper): Numbered steps joined by a line that fills as you go, for a checkout or setup flow, with finished steps you can go back to.
 - sidebar (SidebarProvider, Sidebar, SidebarTrigger, SidebarRail, SidebarInset, SidebarHeader, SidebarContent, SidebarFooter, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, useSidebar): A composable app sidebar that folds to an icon rail with tooltips (⌘B), has folding groups and a gliding highlight, and becomes a slide-over sheet on phones.
 
 ### Overlays
 
-- popover (Popover): A small panel anchored to a button, for a quick choice or a short form, that hands focus back when it closes.
+- popover (Popover): A small panel anchored to a button, for a quick choice or a short form, that pops in from its arrow or is revealed from the corner nearest the button, and hands focus back when it closes.
 - tooltip (Tooltip): A short hint with an optional shortcut that appears on hover or keyboard focus.
-- dialog (Dialog): A modal window with a title, a scrolling body and footer actions, for a focused task such as a short form.
+- dialog (Dialog): A modal window with a title, a scrolling body and footer actions, for a focused task such as a short form or a few steps in one panel.
 - alert-dialog (AlertDialog): A confirmation that interrupts before a destructive or important action, with a spinner while it runs.
-- drawer (Drawer): A panel that slides in from an edge of the screen, for details or settings beside the page.
+- drawer (Drawer): A panel that slides in from the side or top of the screen, for details or settings beside the page.
 - bottom-sheet (BottomSheet): A mobile sheet that rises from the bottom, rests at snap points and closes with a flick down.
 - command-palette (CommandPalette): A searchable list of commands that opens with ⌘K, with groups, shortcuts, recent picks and nested pages.
 - dropdown-menu (DropdownMenu): A menu of actions behind a button, with icons, shortcuts, checkbox and radio rows, submenus and a danger row.
@@ -138,8 +138,6 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - hover-card (HoverCard, HoverCardProfile): A rich preview of a person, a link or a repository that opens after a short hover or on keyboard focus.
 - lightbox (Lightbox): A grid of thumbnails that grow into a full-screen viewer with captions, paging, swipes and zoom.
 - bloom-menu (BloomMenu): A button that blooms into a grid of actions from its own centre, such as a Create menu.
-- morph-dialog (MorphDialog): A modal whose content moves between views inside one panel that springs to each view's height, and can unfold from its centre.
-- morph-popover (MorphPopover, morphPopoverClip): A popover whose full-size panel is revealed from the corner nearest its trigger and retraces the same clip when it closes.
 
 ### Feedback
 
@@ -336,7 +334,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ## Liquid Glass: `@kiln/ui/glass`
 
-269 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
+267 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
 
 ## Core: `@kiln/ui`
 

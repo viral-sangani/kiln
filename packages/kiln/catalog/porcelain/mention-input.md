@@ -82,7 +82,7 @@ export default function MentionInputDemo() {
 
 ### MentionInput
 
-`MentionInput(props: MentionInputProps)`. Defaults: `submitOnEnter = false`, `minRows = 2`, `maxRows = 8`, `placement = "auto"`, `maxSuggestions = 6`, `className = ""`.
+`MentionInput(props: MentionInputProps)`. Defaults: `submitOnEnter = false`, `minRows = 2`, `maxRows = 8`, `side = "bottom"`, `maxSuggestions = 6`, `className = ""`.
 
 ```ts
 export interface MentionInputProps extends NativeTextarea {
@@ -110,8 +110,8 @@ export interface MentionInputProps extends NativeTextarea {
   minRows?: number;
   /** The field grows to this many rows, then scrolls. 8 by default. */
   maxRows?: number;
-  /** Where suggestions open. `auto` flips above the caret when there is no room below. */
-  placement?: "auto" | "top" | "bottom";
+  /** Preferred side of the caret for the suggestions; they flip to the other side when there is no room there. */
+  side?: "top" | "bottom";
   /** The longest suggestion list, e.g. 6. */
   maxSuggestions?: number;
   /** Imperative actions: focus, insert, openSuggestions and clear, e.g. for an "@" button in a toolbar. */

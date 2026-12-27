@@ -11,7 +11,7 @@
 // so a layer whose anchor sits in it mounts in it, and Escape or a press outside count only when they happen in it
 // (layer-dismiss.ts, apart from this file so that modals and layer containers don't bring Floating UI along).
 
-import { useState, useLayoutEffect, type RefObject } from "react";
+import { createContext, useState, useLayoutEffect, type RefObject } from "react";
 
 /** The attribute that marks a layer container. */
 export const LAYER_CONTAINER = "data-kiln-layer-container";
@@ -103,6 +103,14 @@ export function claimEscape(event: Event | undefined, reason: string | undefined
  * Set the attribute (to "") only while the layer is open.
  */
 export const ESCAPE_LAYER = "data-kiln-escape-layer";
+
+/**
+ * The layer around this one, when it can hold others (a Popover, a menu: LayerNode in layer-tree.tsx). A modal layer
+ * calls it with its <dialog> while it is open, so that layer counts presses and focus in the dialog as its own and
+ * leaves Escape to it; what it returns undoes that. A context of its own, not Floating UI's tree, so a page whose only
+ * layer is a dialog does without Floating UI.
+ */
+export const LayerParent = createContext<((dialog: HTMLElement) => () => void) | null>(null);
 
 /**
  * `layerHost` for a layer that opens and closes, worked out again each time `open` turns true. Pass the anchor's ref

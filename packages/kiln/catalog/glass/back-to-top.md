@@ -72,7 +72,7 @@ export interface BackToTopProps extends NativeButton {
   /** The button's name and its tooltip, e.g. "Back to the latest messages". */
   label?: string;
   /** Where the tooltip opens, or false for none, e.g. "top" for a button in a page's footer. */
-  tooltip?: TooltipPlacement | false;
+  tooltip?: TooltipSide | false;
   /** 32, 36 or 40 px across. */
   size?: BackToTopSize;
   /** Places it: the classes go on the wrapper around the button and its tooltip, e.g. "fixed end-6 bottom-6". */

@@ -83,8 +83,9 @@ export default function AlertDialogDemo() {
 `AlertDialog(props: AlertDialogProps)`. Defaults: `confirmLabel = "Confirm"`, `cancelLabel = "Cancel"`, `tone = "neutral"`, `defaultOpen = false`, `className = ""`.
 
 ```ts
-export interface AlertDialogProps {
-  /** The button that opens it, e.g. `<Button variant="destructive">Delete project</Button>`. Leave it out and drive `open` yourself. */
+/** Other props, such as `id`, `data-*` and handlers, go on the <dialog> element, as on Dialog. */
+export interface AlertDialogProps extends NativeDialog {
+  /** The button that opens it, e.g. `<Button variant="destructive">Delete collection</Button>`. Leave it out and drive `open` yourself. */
   trigger?: ModalTrigger;
   /** The question, which also names the dialog, e.g. "Delete this project?". */
   title: ReactNode;
@@ -109,6 +110,8 @@ export interface AlertDialogProps {
   defaultOpen?: boolean;
   /** Called with false when it closes (confirmed or cancelled), and with true when the trigger opens it. */
   onOpenChange?: (open: boolean) => void;
+  /** The <dialog> element (a full-viewport box). */
+  ref?: Ref<HTMLDialogElement>;
   /** Classes for the panel. */
   className?: string;
 }

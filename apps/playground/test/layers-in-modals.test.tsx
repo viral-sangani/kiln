@@ -7,7 +7,7 @@
 // which leaves Escape to a menu open in it or a dialog opened from it.
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import {
   BarChart,
@@ -594,5 +594,155 @@ describe("A layer inside a LayerContainer", () => {
     expect(screen.getByTestId("box").contains(region)).toBe(true);
     expect(region.hasAttribute("popover")).toBe(false);
     await act(async () => toast.dismiss());
+  });
+});
+
+/* Layers inside layers: Floating UI's tree, so a layer opened inside another counts as inside it. */
+
+const pressOn = async (el: Element) => {
+  await act(async () => {
+    fireEvent.pointerDown(el);
+    fireEvent.mouseDown(el);
+    fireEvent.pointerUp(el);
+    fireEvent.mouseUp(el);
+  });
+  await flush();
+};
+
+describe("A layer inside a Popover", () => {
+  for (const name of ["Date picker", "Multi-select", "Time picker", "Dropdown menu", "Select"]) {
+    it(`${name}: a press in it keeps the Popover open, and Escape closes one at a time`, async () => {
+      const { ui, open, back } = CASES[name];
+      render(
+        <MotionConfig reducedMotion="always">
+          <Popover portal title="Catalogue entry" trigger={<Button variant="secondary">Edit entry</Button>}>
+            {ui}
+          </Popover>
+        </MotionConfig>,
+      );
+      await focus(button("Edit entry"));
+      await click(button("Edit entry"));
+      const panel = screen.getByRole("dialog", { name: "Catalogue entry" });
+      const layer = await open();
+      expect(panel.contains(layer)).toBe(false); // its own portal
+      await pressOn(layer);
+      expect(panel.isConnected).toBe(true);
+
+      expect(await escape()).toBe(true);
+      await waitFor(() => expect(layer.isConnected).toBe(false));
+      expect(panel.isConnected).toBe(true);
+      await waitFor(() => expect(document.activeElement).toBe(back()));
+
+      await escape();
+      await waitFor(() => expect(screen.queryByRole("dialog", { name: "Catalogue entry" })).toBeNull());
+    });
+  }
+
+  it("a Dialog opened from it keeps it open while it is used", async () => {
+    render(
+      <MotionConfig reducedMotion="always">
+        <Popover portal title="Catalogue entry" trigger={<Button variant="secondary">Edit entry</Button>}>
+          <Dialog trigger={<Button>Replace scan</Button>} title="Replace scan">
+            <Button>Upload</Button>
+          </Dialog>
+        </Popover>
+      </MotionConfig>,
+    );
+    await focus(button("Edit entry"));
+    await click(button("Edit entry"));
+    await click(button("Replace scan"));
+    const dialog = screen.getByRole("dialog", { name: "Replace scan" });
+    await pressOn(button("Upload"));
+    expect(screen.getByRole("dialog", { name: "Catalogue entry" })).toBeTruthy();
+    await escape();
+    await waitFor(() => expect(dialog.isConnected).toBe(false));
+    expect(screen.getByRole("dialog", { name: "Catalogue entry" })).toBeTruthy();
+  });
+
+  it("a press outside both still closes it", async () => {
+    render(
+      <MotionConfig reducedMotion="always">
+        <p>Archive</p>
+        <Popover portal title="Catalogue entry" trigger={<Button variant="secondary">Edit entry</Button>}>
+          {CASES["Date picker"].ui}
+        </Popover>
+      </MotionConfig>,
+    );
+    await focus(button("Edit entry"));
+    await click(button("Edit entry"));
+    await pressOn(screen.getByText("Archive"));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Catalogue entry" })).toBeNull());
+  });
+});
+
+describe("Layers three deep", () => {
+  it("a Popover in a Dialog in a Drawer: one Escape per layer, the topmost first", async () => {
+    render(
+      <MotionConfig reducedMotion="always">
+        <Drawer trigger={<Button>Box 14</Button>} title="Box 14">
+          <Dialog trigger={<Button>Edit print</Button>} title="Edit print">
+            <Popover portal title="Date taken" trigger={<Button variant="secondary">About 1912</Button>}>
+              <p>Taken from the harbour wall.</p>
+            </Popover>
+          </Dialog>
+        </Drawer>
+      </MotionConfig>,
+    );
+    await focus(button("Box 14"));
+    await click(button("Box 14"));
+    await click(button("Edit print"));
+    await click(button("About 1912"));
+    const dialog = screen.getByRole("dialog", { name: "Edit print" });
+    const panel = screen.getByRole("dialog", { name: "Date taken" });
+    expect(dialog.contains(panel)).toBe(true);
+    await pressOn(screen.getByText("Taken from the harbour wall."));
+    expect(panel.isConnected).toBe(true);
+
+    await escape();
+    await waitFor(() => expect(panel.isConnected).toBe(false));
+    expect(dialog.isConnected).toBe(true);
+    await escape();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Edit print" })).toBeNull());
+    expect(screen.getByRole("dialog", { name: "Box 14" })).toBeTruthy();
+    await escape();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Box 14" })).toBeNull());
+  });
+
+  it("a Select in a Dialog opened from a submenu: Escape closes the list, then the dialog", async () => {
+    function Archive() {
+      const [moving, setMoving] = useState(false);
+      return (
+        <>
+          <DropdownMenu
+            trigger={<Button variant="secondary">Print actions</Button>}
+            items={[{ type: "sub", id: "move", label: "Move to", items: [{ id: "box", label: "Another box…", onSelect: () => setMoving(true) }] }]}
+          />
+          <Dialog open={moving} onOpenChange={setMoving} title="Move print">
+            <Select label="Box" options={PRIORITIES} defaultValue="low" />
+          </Dialog>
+        </>
+      );
+    }
+    render(
+      <MotionConfig reducedMotion="always">
+        <Archive />
+      </MotionConfig>,
+    );
+    await focus(button("Print actions"));
+    await keyDown(button("Print actions"), "ArrowDown");
+    await keyDown(screen.getByRole("menuitem", { name: "Move to" }), "ArrowRight");
+    await click(screen.getByRole("menuitem", { name: "Another box…" }));
+    const dialog = await screen.findByRole("dialog", { name: "Move print" });
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    const field = screen.getByRole("combobox", { name: "Box" });
+    await focus(field);
+    await keyDown(field, "ArrowDown");
+    const list = screen.getByRole("listbox", { name: "Box" });
+    expect(dialog.contains(list)).toBe(true);
+    expect(await escape()).toBe(true);
+    await waitFor(() => expect(list.isConnected).toBe(false));
+    expect(dialog.isConnected).toBe(true);
+    await escape();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Move print" })).toBeNull());
   });
 });

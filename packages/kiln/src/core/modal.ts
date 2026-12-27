@@ -26,6 +26,7 @@
 import {
   cloneElement,
   useCallback,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -39,7 +40,7 @@ import {
   type Ref,
   type RefObject,
 } from "react";
-import { ESCAPE_LAYER, focusIsIn, layerContainer, layerHost, type LayerHost } from "./layer.js";
+import { ESCAPE_LAYER, LayerParent, focusIsIn, layerContainer, layerHost, type LayerHost } from "./layer.js";
 import { useLayerScope } from "./layer-container.js";
 import { useMergedRefs } from "./refs.js";
 
@@ -60,7 +61,14 @@ function show(dialog: HTMLDialogElement, modal = true) {
     dialog.close();
   }
   if (modal) dialog.showModal();
-  else dialog.show();
+  else {
+    // show() moves focus into the dialog and scrolls the page to it. Inert for that moment, it does neither: the
+    // caller moves focus itself, and only when focus was in the container.
+    const inert = dialog.inert;
+    dialog.inert = true;
+    dialog.show();
+    dialog.inert = inert;
+  }
 }
 
 /** How many open container layers made each element inert, so the last one to close gives it back. */
@@ -268,10 +276,13 @@ export function useModal(dialog: RefObject<HTMLDialogElement | null>, options: M
     const release = container ? inertAround(el, container) : lockScroll();
     // Inside a container the <dialog> is not in the top layer: lift it above the container's own positioned content.
     // The page around it stays usable, so it is not modal to assistive tech either.
-    const zIndex = el.style.zIndex;
+    // It also clips what reaches past its edges (a sheet's overscroll strip), which would let a container that scrolls
+    // scroll it into view.
+    const { zIndex, overflow } = el.style;
     const ariaModal = el.getAttribute("aria-modal");
     if (container) {
       el.style.zIndex = "50";
+      el.style.overflow = "clip";
       el.removeAttribute("aria-modal");
     }
     show(el, !container);
@@ -309,12 +320,21 @@ export function useModal(dialog: RefObject<HTMLDialogElement | null>, options: M
       release();
       if (container) {
         el.style.zIndex = zIndex;
+        el.style.overflow = overflow;
         if (ariaModal !== null) el.setAttribute("aria-modal", ariaModal);
       }
       const back = latest.current.returnFocus?.() ?? before;
       if (takeFocus && ours && back?.isConnected) back.focus({ preventScroll: true });
     };
   }, [dialog]);
+
+  // The layer it was opened from (a Popover, a menu) knows it is open until it starts to leave.
+  const parent = useContext(LayerParent);
+  const { active } = options;
+  useLayoutEffect(() => {
+    const el = dialog.current;
+    return el && parent && active ? parent(el) : undefined;
+  }, [dialog, parent, active]);
 
   // A React handler, so a layer inside (a popover that moves Tab into its panel) handles the key first.
   const onKeyDown = useCallback(
@@ -441,6 +461,31 @@ export function useModalState({ open: openProp, defaultOpen = false, onOpenChang
     host: hydrated ? host : { root: null, dark: false },
     opener: () => opener.current,
   };
+}
+
+/* useCloseRequest: a gesture that asks to close, and takes no for an answer ------------------------------------- */
+
+/**
+ * For a gesture that closes a layer itself (a drag that flings a drawer or a sheet away): call the returned function
+ * right after asking the parent to close. If the layer is still present once React has rendered the answer (a parent
+ * that keeps `open` true), `onDeclined` runs, so the panel can spring back instead of staying gone over an inert page.
+ */
+export function useCloseRequest(present: boolean, onDeclined: () => void): () => void {
+  const [asked, setAsked] = useState(0);
+  const pending = useRef(false);
+  const latest = useRef(onDeclined);
+  useLayoutEffect(() => {
+    latest.current = onDeclined;
+  });
+  useEffect(() => {
+    if (!pending.current) return;
+    pending.current = false;
+    if (present) latest.current();
+  }, [asked, present]);
+  return useCallback(() => {
+    pending.current = true;
+    setAsked((n) => n + 1);
+  }, []);
 }
 
 /* useScrollEdges: hairlines that appear only while content scrolls under them -------------------------------- */

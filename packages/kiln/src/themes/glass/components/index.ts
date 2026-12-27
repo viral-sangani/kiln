@@ -203,8 +203,6 @@ export * from "./overlays/drawer.js";
 export * from "./overlays/dropdown-menu.js";
 export * from "./overlays/hover-card.js";
 export * from "./overlays/lightbox.js";
-export * from "./overlays/morph-dialog.js";
-export * from "./overlays/morph-popover.js";
 export * from "./overlays/popover.js";
 export * from "./overlays/tooltip.js";
 export * from "./text-entry/chip-input.js";

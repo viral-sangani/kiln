@@ -15,7 +15,8 @@ import { X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { rovingIndex } from "../../../../core/controls.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { isRtl, logicalKey, rovingIndex } from "../../../../core/controls.js";
 import { displacedIndex, moveItem, reconcileOrder, roundnessOf } from "../../../../core/gestures.js";
 
 export interface MorphingTabsItem {
@@ -54,7 +55,17 @@ export interface MorphingTabsProps extends NativeDiv {
   reorderable?: boolean;
   /** Names the tab list, e.g. "Project views". */
   "aria-label"?: string;
+  /** The words it writes itself, e.g. { close: (label) => `Fermer ${label}` }. */
+  labels?: Partial<MorphingTabsLabels>;
 }
+
+/** The words Morphing tabs writes itself. */
+export interface MorphingTabsLabels {
+  /** The hint on a tab's close button, e.g. (label) => `Close ${label}`. */
+  close: (label: string) => string;
+}
+
+const LABELS: MorphingTabsLabels = { close: (label) => `Close ${label}` };
 
 const DRAG_SLOP = 5;
 /** The design width of a tab, and the narrowest it may get before its label stops reading. */
@@ -137,7 +148,9 @@ export function MorphingTabs({
   onClose,
   reorderable = true,
   "aria-label": label = "Tabs",
+  labels,
   className = "",
+  ref,
   ...rest
 }: MorphingTabsProps) {
   const uid = useId();
@@ -154,6 +167,8 @@ export function MorphingTabs({
   const activeId = active?.id ?? null;
 
   const root = useRef<HTMLDivElement>(null);
+
+  const rootRef = useMergedRefs(root, ref);
   const tabs = useRef(new Map<string, HTMLButtonElement>());
   const positions = useRef(new Map<string, MotionValue<number>>());
   const drag = useRef<Drag | null>(null);
@@ -235,9 +250,11 @@ export function MorphingTabs({
 
   const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, id: string) => {
     const at = order.indexOf(id);
-    if (event.altKey && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+    // Left and right follow the writing direction.
+    const key = logicalKey(event.key, isRtl(event.currentTarget));
+    if (event.altKey && (key === "ArrowLeft" || key === "ArrowRight")) {
       event.preventDefault();
-      const to = at + (event.key === "ArrowLeft" ? -1 : 1);
+      const to = at + (key === "ArrowLeft" ? -1 : 1);
       if (!reorderable || to < 0 || to >= order.length || byId.get(id)?.disabled) return;
       setOrder(moveItem(order, at, to));
       return;
@@ -247,7 +264,7 @@ export function MorphingTabs({
       close(id);
       return;
     }
-    const to = rovingIndex(event.key, at, order.length, (i) => !byId.get(order[i]!)?.disabled);
+    const to = rovingIndex(key, at, order.length, (i) => !byId.get(order[i]!)?.disabled);
     if (to < 0 || event.key === "ArrowUp" || event.key === "ArrowDown") return;
     event.preventDefault();
     select(order[to]!, true);
@@ -307,7 +324,7 @@ export function MorphingTabs({
   if (ordered.length === 0) return null;
 
   return (
-    <div {...rest} ref={root} className={`relative isolate min-w-0 overflow-hidden rounded-panel-lg bg-inset shadow-[inset_0_0_0_1px_var(--kiln-line-soft)] ${className}`}>
+    <div {...rest} ref={rootRef} className={`relative isolate min-w-0 overflow-hidden rounded-panel-lg bg-inset shadow-[inset_0_0_0_1px_var(--kiln-line-soft)] ${className}`}>
       {geometry.width > INSET * 2 && active && (
         <svg
           aria-hidden="true"
@@ -370,9 +387,9 @@ export function MorphingTabs({
                     select(item.id);
                   }}
                   onKeyDown={(event) => onTabKeyDown(event, item.id)}
-                  className={`relative z-10 flex h-full w-full min-w-0 items-center gap-2 rounded-t-menu px-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal disabled:opacity-45 ${
+                  className={`relative z-10 flex h-full w-full min-w-0 items-center gap-2 rounded-t-menu px-3 text-start outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal disabled:opacity-45 ${
                     on ? "text-ink" : "pb-1.5 text-ink-muted enabled:hover:text-ink"
-                  } ${onClose ? "pr-9" : ""} ${on ? "" : "rounded-b-menu"}`}
+                  } ${onClose ? "pe-9" : ""} ${on ? "" : "rounded-b-menu"}`}
                 >
                   {item.icon && <span className="grid size-4 shrink-0 place-items-center [&_svg]:size-4">{item.icon}</span>}
                   <span className="min-w-0 truncate whitespace-nowrap text-body font-medium leading-5">{item.label}</span>
@@ -384,12 +401,12 @@ export function MorphingTabs({
                     data-close=""
                     tabIndex={-1}
                     aria-hidden="true"
-                    title={`Close ${item.label}`}
+                    title={(labels?.close ?? LABELS.close)(item.label)}
                     onClick={(event) => {
                       event.stopPropagation();
                       close(item.id);
                     }}
-                    className={`absolute right-2 z-20 grid size-7 place-items-center rounded-full text-ink-muted transition-colors hover:bg-ink/10 hover:text-ink ${on ? "top-1/2 -translate-y-1/2" : "top-[calc(50%-3px)] -translate-y-1/2"}`}
+                    className={`absolute end-2 z-20 grid size-7 place-items-center rounded-full text-ink-muted transition-colors hover:bg-ink/10 hover:text-ink ${on ? "top-1/2 -translate-y-1/2" : "top-[calc(50%-3px)] -translate-y-1/2"}`}
                   >
                     <X className="size-3.5" strokeWidth={1.75} />
                   </button>

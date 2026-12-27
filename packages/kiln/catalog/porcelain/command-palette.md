@@ -120,6 +120,8 @@ export interface CommandPaletteProps {
   recentLabel?: string;
   /** Names the palette for screen readers. */
   "aria-label"?: string;
+  /** The other words it writes itself, e.g. { close: "Fermer", results: (n) => `${n} résultats` }. */
+  labels?: Partial<CommandPaletteLabels>;
   /** Classes for the panel. */
   className?: string;
 }
@@ -149,6 +151,20 @@ export interface CommandPaletteItem {
   onSelect?: () => void;
   /** Choosing it opens a page of these commands instead, e.g. the themes under "Change theme". Backspace goes back. */
   items?: CommandPaletteItem[];
+}
+
+/** The words Command palette writes itself, besides `placeholder`, `emptyMessage` and `recentLabel`. */
+export interface CommandPaletteLabels {
+  /** Names the button that empties the search. */
+  clear: string;
+  /** Names the close button. */
+  close: string;
+  /** The heading for items without a group, and the list's name at the top level. */
+  commands: string;
+  /** The search field's hint inside a page of commands, e.g. (page) => `Search ${page}`. */
+  searchIn: (page: string) => string;
+  /** Read out as the matches change, e.g. (n) => `${n} results`. */
+  results: (count: number) => string;
 }
 ```
 
