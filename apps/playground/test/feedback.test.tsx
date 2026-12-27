@@ -202,10 +202,10 @@ describe("Stats band", () => {
     );
     expect(ref.current).toBe(screen.getByRole("region", { name: "This week at the bakery" }));
     expect(container.textContent).toContain("1.140");
-    const up = screen.getByText("+6,5 %");
+    const up = screen.getByText("+6,5 %").parentElement!;
     expect(up.className).toContain("text-positive-ink");
-    expect(screen.getByText("-20 %").className).toContain("text-positive-ink");
-    expect(screen.getByText("-4 %").className).toContain("text-critical-ink");
+    expect(screen.getByText("-20 %").parentElement!.className).toContain("text-positive-ink");
+    expect(screen.getByText("-4 %").parentElement!.className).toContain("text-critical-ink");
     expect(await violations(container)).toEqual([]);
   });
 });

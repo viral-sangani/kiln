@@ -6,7 +6,7 @@ Themed React components and page blocks for React 19, Tailwind CSS 4 and Motion,
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-dark.png">
-  <img alt="Kiln's Choice components in the Porcelain theme: a checkbox group, a time zone combobox, filter chips and a quantity stepper." src="assets/screenshot-light.png">
+  <img alt="Kiln's home page: the same small card in its two themes, Porcelain and Liquid Glass, above a button that copies the prompt for your coding agent." src="assets/screenshot-light.png">
 </picture>
 
 Every component, live: [kiln.sidemaxx.ing](https://kiln.sidemaxx.ing)
