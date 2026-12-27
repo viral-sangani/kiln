@@ -26,5 +26,6 @@
 ## Fixed
 
 - `CookieConsent`, `FeedbackWidget`, `NotificationStack`, `OnboardingChecklist`, `PullToRefresh` and `ReactionPicker` pass your `ref` to their root and keep working, instead of dropping it.
+- `AnnouncementBar` on a narrow screen (below 35rem) shows its message again, instead of an empty band with the controls on the left.
 - A toast with one very long word wraps it instead of overflowing the card.
 - Right-to-left pages: padding, close buttons, arrows, progress fills and arrow keys in the feedback and marketing components follow the writing direction.

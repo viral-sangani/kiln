@@ -355,7 +355,7 @@ export function AnnouncementBar({
           }}
           className={`@container overflow-hidden ${className}`}
         >
-          <div className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-1.5 pl-4 pr-2 @max-[35rem]:gap-2 @max-[35rem]:pl-3.5 ${v.bar}`}>
+          <div className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-1.5 ps-4 pe-2 @max-[35rem]:grid-cols-[minmax(0,1fr)_auto] @max-[35rem]:gap-2 @max-[35rem]:ps-3.5 ${v.bar}`}>
             {/* Mirrors the controls, so the message is centred on the page rather than in the space they leave. */}
             <div aria-hidden style={{ width: mirror } as CSSProperties} className="@max-[35rem]:hidden" />
             <motion.div id={`${uid}-slides`} className="relative min-h-8 overflow-hidden" style={{ height: size.height }} aria-live={running ? "off" : "polite"} aria-atomic="false">
