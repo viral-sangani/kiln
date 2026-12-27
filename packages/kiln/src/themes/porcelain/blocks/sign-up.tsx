@@ -18,12 +18,13 @@ import { CircleAlert, Mail, User } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../core/motion.js";
 import { useControllableState } from "../../../core/state.js";
-import { AuthSuccessMark, authEmailError, authErrorMessage, authFirstName, useAuthStepHeight, useAuthTask } from "../../../core/auth-states.js";
+import { fillLabel } from "../../../core/controls.js";
+import { AuthSuccessMark, authEmailError, authErrorMessage, authFirstName, fillNode, useAuthStepHeight, useAuthTask } from "../../../core/auth-states.js";
 import { Button } from "../components/actions/button.js";
 import { Checkbox } from "../components/choice/checkbox.js";
 import { BrandMark } from "../components/data-display/brand-mark.js";
 import { Input } from "../components/text-entry/input.js";
-import { PasswordInput, type PasswordRule } from "../components/text-entry/password-input.js";
+import { PasswordInput, type PasswordInputLabels, type PasswordRule } from "../components/text-entry/password-input.js";
 import type { HeadingLevel } from "./parts.js";
 
 export type SignUpStep = "form" | "done";
@@ -53,6 +54,126 @@ export interface SignUpProvider {
   /** Your logo for it. Kiln ships no brand logos: without one it shows a letter tile. */
   icon?: ReactNode;
 }
+
+/** Every word Sign up writes itself, for translation. The sign-in blocks share these keys. */
+export interface SignUpLabels {
+  // Fields
+  /** The name field's label: "Full name". */
+  name: string;
+  /** The name field's placeholder: "Mira Chen". */
+  namePlaceholder: string;
+  /** The email field's label: "Work email". */
+  email: string;
+  /** The email field's placeholder: "name@example.com". */
+  emailPlaceholder: string;
+  /** The password field's label: "Password". */
+  password: string;
+  /** The password field's placeholder: "Choose a password". */
+  passwordPlaceholder: string;
+  /** The repeat field's label: "Confirm password". */
+  confirmPassword: string;
+  /** The repeat field's placeholder: "Type it again". */
+  confirmPasswordPlaceholder: string;
+  // Messages
+  /** The name field is empty: "Enter your name.". */
+  nameRequired: string;
+  /** The name is one letter: "Enter your full name.". */
+  nameTooShort: string;
+  /** The email field is empty: "Enter your email address.". */
+  emailRequired: string;
+  /** The email field doesn't hold an address: "Enter a full address, like name@example.com.". */
+  emailInvalid: string;
+  /** The password field is empty: "Choose a password.". */
+  passwordRequired: string;
+  /** The first password rule not met, from its label: "Your password needs at least 8 characters.". */
+  passwordNeeds: (rule: string) => string;
+  /** The repeat field is empty: "Confirm your password.". */
+  confirmRequired: string;
+  /** The repeat differs: "Passwords don't match.". */
+  passwordsDiffer: string;
+  /** The terms box is not ticked: "Accept the terms to continue.". */
+  termsRequired: string;
+  /** The form error when `onSubmit` rejects without a message: "We couldn't create your account. Try again.". */
+  submitFailed: string;
+  // Providers
+  /** Names the list of providers: "Sign up with". */
+  providerList: string;
+  /** A provider button's name; `{provider}` is its name: "Sign up with {provider}". */
+  signUpWith: string;
+  /** Between the providers and the form: "or". */
+  or: string;
+  /** Announced while a provider opens: "Opening {provider}". */
+  opening: string;
+  /** Announced when a provider rejects without a message: "{provider} didn't finish". */
+  providerFailed: string;
+  // Status line
+  /** Announced while the account is made: "Creating your account". */
+  creating: string;
+  /** Announced when it fails: "Account not created". */
+  notCreated: string;
+  /** Announced once made; `{method}` is `yourEmail` or a provider: "Account created with {method}". */
+  created: string;
+  /** The method in `created` for the form: "your email". */
+  yourEmail: string;
+  // Welcome step
+  /** The welcome heading, from the first name ("" when there is none): "Welcome, Mira", or "Welcome, there". */
+  welcome: (firstName: string) => string;
+  /** Under it: "Your account is ready.". */
+  ready: string;
+  /** After that, with the address; `{email}` shows in ink: "We sent a confirmation to {email}.". */
+  confirmationSent: string;
+  /** The first summary row: "Signed up with". */
+  signedUpWith: string;
+  /** Its value for the form: "Email". */
+  emailMethod: string;
+  /** The product updates row: "Product updates". */
+  productUpdates: string;
+  /** Its value when ticked: "On". */
+  on: string;
+  /** Its value when not: "Off". */
+  off: string;
+  /** The password fields' own words: the eye button, the meter and its levels. */
+  passwordInput: Partial<PasswordInputLabels>;
+}
+
+const DEFAULT_LABELS: SignUpLabels = {
+  name: "Full name",
+  namePlaceholder: "Mira Chen",
+  email: "Work email",
+  emailPlaceholder: "name@example.com",
+  password: "Password",
+  passwordPlaceholder: "Choose a password",
+  confirmPassword: "Confirm password",
+  confirmPasswordPlaceholder: "Type it again",
+  nameRequired: "Enter your name.",
+  nameTooShort: "Enter your full name.",
+  emailRequired: "Enter your email address.",
+  emailInvalid: "Enter a full address, like name@example.com.",
+  passwordRequired: "Choose a password.",
+  passwordNeeds: (rule) => `Your password needs ${rule.charAt(0).toLowerCase()}${rule.slice(1)}.`,
+  confirmRequired: "Confirm your password.",
+  passwordsDiffer: "Passwords don't match.",
+  termsRequired: "Accept the terms to continue.",
+  submitFailed: "We couldn't create your account. Try again.",
+  providerList: "Sign up with",
+  signUpWith: "Sign up with {provider}",
+  or: "or",
+  opening: "Opening {provider}",
+  providerFailed: "{provider} didn't finish",
+  creating: "Creating your account",
+  notCreated: "Account not created",
+  created: "Account created with {method}",
+  yourEmail: "your email",
+  welcome: (firstName) => `Welcome, ${firstName || "there"}`,
+  ready: "Your account is ready.",
+  confirmationSent: "We sent a confirmation to {email}.",
+  signedUpWith: "Signed up with",
+  emailMethod: "Email",
+  productUpdates: "Product updates",
+  on: "On",
+  off: "Off",
+  passwordInput: {},
+};
 
 export interface SignUpProps extends Omit<ComponentProps<"section">, "title" | "children" | "onSubmit"> {
   /** The heading (default "Create your account"). */
@@ -110,6 +231,8 @@ export interface SignUpProps extends Omit<ComponentProps<"section">, "title" | "
   onContinue?: () => void;
   /** A bar under the card, beside the status line, e.g. "Have an account? Sign in". */
   footer?: ReactNode;
+  /** The words it writes itself, e.g. `{ email: "E-Mail (Arbeit)", or: "oder" }`. See `SignUpLabels`. */
+  labels?: Partial<SignUpLabels>;
   className?: string;
 }
 
@@ -153,19 +276,26 @@ const primaryLink =
   "relative isolate inline-flex h-10 items-center justify-center rounded-control bg-[image:var(--kiln-button-primary-fill)] px-4 text-body-lg font-medium leading-5 text-on-contrast shadow-button-primary before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-on-contrast before:opacity-0 before:transition-opacity hover:before:opacity-[0.08]";
 
 /** The built-in checks, then the caller's own; a built-in message wins for the same field. */
-function errorsOf(values: SignUpValues, rules: PasswordRule[], confirm: boolean, terms: boolean, validate?: (values: SignUpValues) => SignUpErrors): SignUpErrors {
+function errorsOf(
+  values: SignUpValues,
+  rules: PasswordRule[],
+  confirm: boolean,
+  terms: boolean,
+  t: SignUpLabels,
+  validate?: (values: SignUpValues) => SignUpErrors,
+): SignUpErrors {
   const own: SignUpErrors = {};
-  if (values.name.trim().length < 2) own.name = values.name.trim() ? "Enter your full name." : "Enter your name.";
-  const email = authEmailError(values.email);
+  if (values.name.trim().length < 2) own.name = values.name.trim() ? t.nameTooShort : t.nameRequired;
+  const email = authEmailError(values.email, t);
   if (email) own.email = email;
   const failed = rules.find((rule) => !rule.test(values.password));
-  if (!values.password) own.password = "Choose a password.";
-  else if (failed) own.password = `Your password needs ${failed.label.charAt(0).toLowerCase()}${failed.label.slice(1)}.`;
+  if (!values.password) own.password = t.passwordRequired;
+  else if (failed) own.password = t.passwordNeeds(failed.label);
   if (confirm) {
-    if (!values.confirmPassword) own.confirmPassword = "Confirm your password.";
-    else if (values.confirmPassword !== values.password) own.confirmPassword = "Passwords don't match.";
+    if (!values.confirmPassword) own.confirmPassword = t.confirmRequired;
+    else if (values.confirmPassword !== values.password) own.confirmPassword = t.passwordsDiffer;
   }
-  if (terms && !values.terms) own.terms = "Accept the terms to continue.";
+  if (terms && !values.terms) own.terms = t.termsRequired;
   const extra = validate?.(values) ?? {};
   const merged: SignUpErrors = {};
   for (const field of FIELDS) {
@@ -206,10 +336,12 @@ export function SignUp({
   continueHref,
   onContinue,
   footer,
+  labels,
   className = "",
   ...rest
 }: SignUpProps) {
   const Heading = `h${headingLevel}` as const;
+  const t = { ...DEFAULT_LABELS, ...labels };
   const id = useId();
   const reduce = useReduceMotion();
   const [values, setValues] = useControllableState(valuesProp, () => ({ ...EMPTY, ...defaultValues }), onValuesChange);
@@ -217,7 +349,8 @@ export function SignUp({
   const [direction, setDirection] = useState(1);
   const [touched, setTouched] = useState<Partial<Record<SignUpField, boolean>>>({});
   const [formError, setFormError] = useState("");
-  const [method, setMethod] = useState("Email");
+  // A provider's name, or null for the form.
+  const [method, setMethod] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const task = useAuthTask<string>();
   const { track, height } = useAuthStepHeight(step, reduce);
@@ -232,7 +365,7 @@ export function SignUp({
   const focusDone = useRef(false);
   const busy = task.busy;
 
-  const errors = errorsOf(values, passwordRules, confirmPassword, Boolean(termsLabel), validate);
+  const errors = errorsOf(values, passwordRules, confirmPassword, Boolean(termsLabel), t, validate);
   const shown = (field: SignUpField) => (touched[field] ? errors[field] : undefined);
   const shownFormError = formError || errorProp;
   const custom: StepCustom = { direction, reduce };
@@ -248,13 +381,13 @@ export function SignUp({
   };
   const touch = (field: SignUpField) => setTouched((now) => (now[field] ? now : { ...now, [field]: true }));
 
-  const finish = (how: string, filled?: Partial<Pick<SignUpValues, "name" | "email">>) => {
+  const finish = (how: string | null, filled?: Partial<Pick<SignUpValues, "name" | "email">>) => {
     if (filled && (filled.name || filled.email)) setValues({ ...values, name: filled.name || values.name, email: filled.email || values.email });
     setMethod(how);
     focusDone.current = true;
     setDirection(1);
     setStep("done");
-    setStatus(`Account created with ${how === "Email" ? "your email" : how}`);
+    setStatus(fillLabel(t.created, { method: how ?? t.yourEmail }));
   };
 
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -268,32 +401,32 @@ export function SignUp({
       return;
     }
     const sent = { ...values, name: values.name.trim(), email: values.email.trim() };
-    setStatus("Creating your account");
+    setStatus(t.creating);
     task.start(
       "form",
       () => onSubmit?.(sent),
-      () => finish("Email"),
+      () => finish(null),
       (reason) => {
-        setFormError(authErrorMessage(reason, "We couldn't create your account. Try again."));
-        setStatus("Account not created");
+        setFormError(authErrorMessage(reason, t.submitFailed));
+        setStatus(t.notCreated);
       },
     );
   };
 
   const continueWith = (provider: SignUpProvider) => {
     if (busy) return;
-    setStatus(`Opening ${provider.name}`);
+    setStatus(fillLabel(t.opening, { provider: provider.name }));
     task.start(
       `provider:${provider.id}`,
       () => onProviderSelect?.(provider),
       (filled) => {
         if (filled) finish(provider.name, filled);
       },
-      (reason) => setStatus(authErrorMessage(reason, `${provider.name} didn't finish`)),
+      (reason) => setStatus(authErrorMessage(reason, fillLabel(t.providerFailed, { provider: provider.name }))),
     );
   };
 
-  const firstName = authFirstName(values.name) || "there";
+  const firstName = authFirstName(values.name);
 
   return (
     <section aria-labelledby={`${id}-${step}`} className={`@container w-full ${className}`} {...rest}>
@@ -318,7 +451,7 @@ export function SignUp({
 
                   {providers.length > 0 && (
                     <>
-                      <ul aria-label="Sign up with" className="grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2">
+                      <ul aria-label={t.providerList} className="grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2">
                         {providers.map((provider) => {
                           const key = `provider:${provider.id}`;
                           return (
@@ -326,7 +459,7 @@ export function SignUp({
                               <Button
                                 variant="secondary"
                                 shape="rounded"
-                                aria-label={`Sign up with ${provider.name}`}
+                                aria-label={fillLabel(t.signUpWith, { provider: provider.name })}
                                 leadingIcon={provider.icon ?? <BrandMark name={provider.name} size={16} />}
                                 loading={busy === key}
                                 disabled={!!busy && busy !== key}
@@ -341,7 +474,7 @@ export function SignUp({
                       </ul>
                       <div className="my-5 flex items-center gap-3 text-caption leading-4 text-ink-muted">
                         <span aria-hidden className="h-px flex-1 bg-line" />
-                        or
+                        {t.or}
                         <span aria-hidden className="h-px flex-1 bg-line" />
                       </div>
                     </>
@@ -350,10 +483,10 @@ export function SignUp({
                   <form noValidate onSubmit={submit} aria-describedby={shownFormError ? `${id}-error` : undefined} className="grid gap-4">
                     <Input
                       ref={refs.name}
-                      label="Full name"
+                      label={t.name}
                       name="name"
                       autoComplete="name"
-                      placeholder="Mira Chen"
+                      placeholder={t.namePlaceholder}
                       leadingIcon={<User strokeWidth={1.5} />}
                       value={values.name}
                       readOnly={!!busy}
@@ -365,13 +498,13 @@ export function SignUp({
                     />
                     <Input
                       ref={refs.email}
-                      label="Work email"
+                      label={t.email}
                       type="email"
                       name="email"
                       inputMode="email"
                       autoComplete="email"
                       autoCapitalize="none"
-                      placeholder="name@example.com"
+                      placeholder={t.emailPlaceholder}
                       leadingIcon={<Mail strokeWidth={1.5} />}
                       value={values.email}
                       readOnly={!!busy}
@@ -383,10 +516,11 @@ export function SignUp({
                     />
                     <PasswordInput
                       ref={refs.password}
-                      label="Password"
+                      label={t.password}
                       name="password"
                       autoComplete="new-password"
-                      placeholder="Choose a password"
+                      placeholder={t.passwordPlaceholder}
+                      labels={t.passwordInput}
                       rules={passwordRules}
                       value={values.password}
                       readOnly={!!busy}
@@ -399,10 +533,11 @@ export function SignUp({
                     {confirmPassword && (
                       <PasswordInput
                         ref={refs.confirmPassword}
-                        label="Confirm password"
+                        label={t.confirmPassword}
                         name="confirm-password"
                         autoComplete="new-password"
-                        placeholder="Type it again"
+                        placeholder={t.confirmPasswordPlaceholder}
+                        labels={t.passwordInput}
                         meter={false}
                         value={values.confirmPassword}
                         readOnly={!!busy}
@@ -468,27 +603,27 @@ export function SignUp({
                       tabIndex={-1}
                       className="text-balance text-title font-semibold leading-7 tracking-[-0.01em] text-ink outline-none @sm:text-heading @sm:leading-8"
                     >
-                      Welcome, {firstName}
+                      {t.welcome(firstName)}
                     </Heading>
                     <p className="text-pretty text-body leading-5 text-ink-muted">
-                      Your account is ready.
+                      {t.ready}
                       {values.email.trim() && (
                         <>
                           {" "}
-                          We sent a confirmation to <span className="text-ink [overflow-wrap:anywhere]">{values.email.trim()}</span>.
+                          {fillNode(t.confirmationSent, "email", <span className="text-ink [overflow-wrap:anywhere]">{values.email.trim()}</span>)}
                         </>
                       )}
                     </p>
                   </div>
                   <dl className="mb-6 grid border-t border-line">
                     <div className="flex justify-between gap-4 border-b border-line py-3 text-label leading-5">
-                      <dt className="text-ink-muted">Signed up with</dt>
-                      <dd className="text-end text-ink">{method}</dd>
+                      <dt className="text-ink-muted">{t.signedUpWith}</dt>
+                      <dd className="text-end text-ink">{method ?? t.emailMethod}</dd>
                     </div>
                     {updatesLabel && (
                       <div className="flex justify-between gap-4 border-b border-line py-3 text-label leading-5">
-                        <dt className="text-ink-muted">Product updates</dt>
-                        <dd className="text-end text-ink">{values.updates ? "On" : "Off"}</dd>
+                        <dt className="text-ink-muted">{t.productUpdates}</dt>
+                        <dd className="text-end text-ink">{values.updates ? t.on : t.off}</dd>
                       </div>
                     )}
                   </dl>

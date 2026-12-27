@@ -17,6 +17,7 @@ import { Check, KeyRound, Mail } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../core/motion.js";
 import { useControllableState } from "../../../core/state.js";
+import { fillLabel } from "../../../core/controls.js";
 import {
   AuthRollingTime,
   authEmailError,
@@ -24,6 +25,7 @@ import {
   authErrorMessage,
   authFirstName,
   authNameFromEmail,
+  fillNode,
   useAuthCountdown,
   useAuthStepHeight,
   useAuthTask,
@@ -32,7 +34,7 @@ import { Button } from "../components/actions/button.js";
 import { Avatar } from "../components/data-display/avatar.js";
 import { BrandMark } from "../components/data-display/brand-mark.js";
 import { Input } from "../components/text-entry/input.js";
-import { OtpInput } from "../components/text-entry/otp-input.js";
+import { OtpInput, type OtpInputLabels } from "../components/text-entry/otp-input.js";
 import type { HeadingLevel } from "./parts.js";
 
 export type PasswordlessSignInStep = "email" | "code" | "done";
@@ -63,6 +65,165 @@ export interface PasswordlessSignInDetail {
   /** e.g. "Remembered for 30 days". */
   value: ReactNode;
 }
+
+/** Every word Passwordless sign in writes itself, for translation. The sign-in blocks share these keys. */
+export interface PasswordlessSignInLabels {
+  // Email step
+  /** The line under the heading when `description` is not set: "Enter your email and we'll send you a {length}-digit code.". */
+  intro: string;
+  /** The email field's label: "Email". */
+  email: string;
+  /** The email field's placeholder: "name@example.com". */
+  emailPlaceholder: string;
+  /** The email field is empty: "Enter your email address.". */
+  emailRequired: string;
+  /** The email field doesn't hold an address: "Enter a full address, like name@example.com.". */
+  emailInvalid: string;
+  /** The typo fix under the field; `{email}` is its button: "Did you mean {email}?". */
+  didYouMean: string;
+  /** The fix button's name: "Use {email}". */
+  useEmail: string;
+  /** Announced when the fix is taken: "Email changed to {email}". */
+  emailChanged: string;
+  /** The email step's button: "Continue". */
+  continue: string;
+  /** Between the form and the other ways in: "or". */
+  or: string;
+  /** "Sign in with a passkey". */
+  passkey: string;
+  /** Names the list of providers: "Single sign-on". */
+  providerList: string;
+  /** A provider button's name; `{provider}` is its name: "Continue with {provider}". */
+  continueWith: string;
+  // Code step
+  /** The code step's heading: "Check your email". */
+  checkEmail: string;
+  /** Its line: "Enter the {length}-digit code we sent.". */
+  enterCode: string;
+  /** The button beside the address: "Change". */
+  change: string;
+  /** Its name: "Change email". */
+  changeEmail: string;
+  /** The cells' label: "Verification code". */
+  code: string;
+  /** "Verify". */
+  verify: string;
+  /** The code is short: "Enter all {length} digits.". */
+  codeIncomplete: string;
+  /** "Resend code". */
+  resend: string;
+  /** While the button waits; `{time}` is the rolling countdown, "0:30": "Resend code in {time}". */
+  resendIn: string;
+  /** The resend button's name while it waits: "Resend code, available in {seconds} seconds". */
+  resendAvailableIn: string;
+  /** While a new code goes out: "Sending a new code…". */
+  resending: string;
+  // Errors, when a handler rejects without a message
+  /** "We couldn't send a code. Try again.". */
+  sendFailed: string;
+  /** "That code didn't match. Check the latest email and try again.". */
+  codeFailed: string;
+  /** "We couldn't send a new code. Try again.". */
+  resendFailed: string;
+  /** "Passkey sign-in was cancelled". */
+  passkeyFailed: string;
+  /** "{provider} sign-in didn't finish". */
+  providerFailed: string;
+  // Status line
+  /** "Sending a code". */
+  sending: string;
+  /** "Code sent to {email}". */
+  sent: string;
+  /** "Code not sent". */
+  notSent: string;
+  /** "Checking the code". */
+  checking: string;
+  /** "The code didn't match". */
+  noMatch: string;
+  /** "New code sent". */
+  resent: string;
+  /** "New code not sent". */
+  notResent: string;
+  /** "Edit your email". */
+  editEmail: string;
+  /** "Waiting for your passkey". */
+  waitingForPasskey: string;
+  /** "Opening {provider}". */
+  opening: string;
+  /** "Signed in with {method}"; `{method}` is `withEmailCode`, `withPasskey` or a provider's name. */
+  signedIn: string;
+  /** "an email code". */
+  withEmailCode: string;
+  /** "a passkey". */
+  withPasskey: string;
+  /** "Signed out". */
+  signedOut: string;
+  // Signed-in step
+  /** The heading, from the first name ("" when there is none): "Welcome back, Mira", or "Welcome back". */
+  welcomeBack: (firstName: string) => string;
+  /** The first row: "Signed in with". */
+  signedInWith: string;
+  /** Its value after a code: "Email code". */
+  emailCodeMethod: string;
+  /** Its value after a passkey: "Passkey". */
+  passkeyMethod: string;
+  /** "Sign out". */
+  signOut: string;
+  /** The code cells' own words: "Character {index} of {length}". */
+  otpInput: Partial<OtpInputLabels>;
+}
+
+const DEFAULT_LABELS: PasswordlessSignInLabels = {
+  intro: "Enter your email and we'll send you a {length}-digit code.",
+  email: "Email",
+  emailPlaceholder: "name@example.com",
+  emailRequired: "Enter your email address.",
+  emailInvalid: "Enter a full address, like name@example.com.",
+  didYouMean: "Did you mean {email}?",
+  useEmail: "Use {email}",
+  emailChanged: "Email changed to {email}",
+  continue: "Continue",
+  or: "or",
+  passkey: "Sign in with a passkey",
+  providerList: "Single sign-on",
+  continueWith: "Continue with {provider}",
+  checkEmail: "Check your email",
+  enterCode: "Enter the {length}-digit code we sent.",
+  change: "Change",
+  changeEmail: "Change email",
+  code: "Verification code",
+  verify: "Verify",
+  codeIncomplete: "Enter all {length} digits.",
+  resend: "Resend code",
+  resendIn: "Resend code in {time}",
+  resendAvailableIn: "Resend code, available in {seconds} seconds",
+  resending: "Sending a new code…",
+  sendFailed: "We couldn't send a code. Try again.",
+  codeFailed: "That code didn't match. Check the latest email and try again.",
+  resendFailed: "We couldn't send a new code. Try again.",
+  passkeyFailed: "Passkey sign-in was cancelled",
+  providerFailed: "{provider} sign-in didn't finish",
+  sending: "Sending a code",
+  sent: "Code sent to {email}",
+  notSent: "Code not sent",
+  checking: "Checking the code",
+  noMatch: "The code didn't match",
+  resent: "New code sent",
+  notResent: "New code not sent",
+  editEmail: "Edit your email",
+  waitingForPasskey: "Waiting for your passkey",
+  opening: "Opening {provider}",
+  signedIn: "Signed in with {method}",
+  withEmailCode: "an email code",
+  withPasskey: "a passkey",
+  signedOut: "Signed out",
+  welcomeBack: (firstName) => (firstName ? `Welcome back, ${firstName}` : "Welcome back"),
+  signedInWith: "Signed in with",
+  emailCodeMethod: "Email code",
+  passkeyMethod: "Passkey",
+  signOut: "Sign out",
+  otpInput: {},
+};
 
 /** A handler's result: nothing, or the account it signed in to (or found), now or once a promise settles. */
 type AccountResult = void | PasswordlessSignInAccount | PromiseLike<void | PasswordlessSignInAccount>;
@@ -127,6 +288,8 @@ export interface PasswordlessSignInProps extends Omit<ComponentProps<"section">,
   onSignOut?: () => void;
   /** A bar under the card, beside the status line, e.g. "No account? Sign up". */
   footer?: ReactNode;
+  /** The words it writes itself, e.g. `{ continue: "Weiter", verify: "Bestätigen" }`. See `PasswordlessSignInLabels`. */
+  labels?: Partial<PasswordlessSignInLabels>;
   className?: string;
 }
 
@@ -196,10 +359,12 @@ export function PasswordlessSignIn({
   onContinue,
   onSignOut,
   footer,
+  labels,
   className = "",
   ...rest
 }: PasswordlessSignInProps) {
   const Heading = `h${headingLevel}` as const;
+  const t = { ...DEFAULT_LABELS, ...labels };
   const id = useId();
   const reduce = useReduceMotion();
   const [step, setStep] = useControllableState(stepProp, defaultStep, onStepChange);
@@ -222,11 +387,11 @@ export function PasswordlessSignIn({
   const { track, height } = useAuthStepHeight(step, reduce);
   const busy = task.busy;
 
-  const shownEmailError = (touched || attempted ? authEmailError(email) : "") || emailProblem;
+  const shownEmailError = (touched || attempted ? authEmailError(email, t) : "") || emailProblem;
   const fix = suggestFixes && (touched || attempted) ? authEmailFix(email) : "";
   const custom: StepCustom = { direction, reduce };
   const greetingName = account.name || authNameFromEmail(account.email);
-  const methodLabel = method === "email" ? "Email code" : method === "passkey" ? "Passkey" : (providers.find((p) => p.id === method)?.name ?? method);
+  const methodLabel = method === "email" ? t.emailCodeMethod : method === "passkey" ? t.passkeyMethod : (providers.find((p) => p.id === method)?.name ?? method);
 
   useEffect(() => {
     const target = focusNext.current;
@@ -249,7 +414,8 @@ export function PasswordlessSignIn({
     setAccount(next);
     setMethod(how);
     go("done", 1, "done");
-    setStatus(`Signed in with ${how === "email" ? "an email code" : how === "passkey" ? "a passkey" : (providers.find((p) => p.id === how)?.name ?? how)}`);
+    const by = how === "email" ? t.withEmailCode : how === "passkey" ? t.withPasskey : (providers.find((p) => p.id === how)?.name ?? how);
+    setStatus(fillLabel(t.signedIn, { method: by }));
     onSignIn?.(next, how);
   };
 
@@ -258,12 +424,12 @@ export function PasswordlessSignIn({
     if (busy) return;
     setAttempted(true);
     setEmailProblem("");
-    if (authEmailError(email)) {
+    if (authEmailError(email, t)) {
       emailRef.current?.focus();
       return;
     }
     const address = email.trim();
-    setStatus("Sending a code");
+    setStatus(t.sending);
     task.start(
       "email",
       () => onEmailSubmit?.(address),
@@ -273,11 +439,11 @@ export function PasswordlessSignIn({
         setCodeProblem("");
         restartResend();
         go("code", 1);
-        setStatus(`Code sent to ${address}`);
+        setStatus(fillLabel(t.sent, { email: address }));
       },
       (reason) => {
-        setEmailProblem(authErrorMessage(reason, "We couldn't send a code. Try again."));
-        setStatus("Code not sent");
+        setEmailProblem(authErrorMessage(reason, t.sendFailed));
+        setStatus(t.notSent);
         emailRef.current?.focus();
       },
     );
@@ -286,19 +452,19 @@ export function PasswordlessSignIn({
   const verify = (value: string) => {
     if (busy) return;
     if (value.length < codeLength) {
-      setCodeProblem(`Enter all ${codeLength} digits.`);
+      setCodeProblem(fillLabel(t.codeIncomplete, { length: codeLength }));
       focusCode();
       return;
     }
-    setStatus("Checking the code");
+    setStatus(t.checking);
     task.start(
       "code",
       () => onCodeSubmit?.(value, account.email),
       (found) => complete(found ? { ...account, ...found } : account, "email"),
       (reason) => {
         setCode("");
-        setCodeProblem(authErrorMessage(reason, "That code didn't match. Check the latest email and try again."));
-        setStatus("The code didn't match");
+        setCodeProblem(authErrorMessage(reason, t.codeFailed));
+        setStatus(t.noMatch);
         focusCode();
       },
     );
@@ -319,12 +485,12 @@ export function PasswordlessSignIn({
         restartResend();
         setCode("");
         setCodeProblem("");
-        setStatus("New code sent");
+        setStatus(t.resent);
         focusCode();
       },
       (reason) => {
-        setCodeProblem(authErrorMessage(reason, "We couldn't send a new code. Try again."));
-        setStatus("New code not sent");
+        setCodeProblem(authErrorMessage(reason, t.resendFailed));
+        setStatus(t.notResent);
       },
     );
   };
@@ -334,30 +500,30 @@ export function PasswordlessSignIn({
     setAttempted(false);
     setEmailProblem("");
     go("email", -1, "email");
-    setStatus("Edit your email");
+    setStatus(t.editEmail);
   };
 
   const signInWithPasskey = () => {
     if (busy || !onPasskey) return;
-    setStatus("Waiting for your passkey");
+    setStatus(t.waitingForPasskey);
     task.start(
       "passkey",
       () => onPasskey(),
       (found) => complete(found, "passkey"),
-      (reason) => setStatus(authErrorMessage(reason, "Passkey sign-in was cancelled")),
+      (reason) => setStatus(authErrorMessage(reason, t.passkeyFailed)),
     );
   };
 
   const signInWith = (provider: PasswordlessSignInProvider) => {
     if (busy) return;
-    setStatus(`Opening ${provider.name}`);
+    setStatus(fillLabel(t.opening, { provider: provider.name }));
     task.start(
       `provider:${provider.id}`,
       () => onProviderSelect?.(provider),
       (found) => {
         if (found) complete(found, provider.id);
       },
-      (reason) => setStatus(authErrorMessage(reason, `${provider.name} sign-in didn't finish`)),
+      (reason) => setStatus(authErrorMessage(reason, fillLabel(t.providerFailed, { provider: provider.name }))),
     );
   };
 
@@ -367,7 +533,7 @@ export function PasswordlessSignIn({
     setAttempted(false);
     setCode("");
     go("email", -1, "email");
-    setStatus("Signed out");
+    setStatus(t.signedOut);
     onSignOut?.();
   };
 
@@ -403,19 +569,19 @@ export function PasswordlessSignIn({
                         {action && <div className="flex shrink-0 items-center gap-2 text-label leading-5 text-ink-muted">{action}</div>}
                       </div>
                     )}
-                    {heading("email", title, description ?? `Enter your email and we'll send you a ${codeLength}-digit code.`)}
+                    {heading("email", title, description ?? fillLabel(t.intro, { length: codeLength }))}
                     <form noValidate onSubmit={submitEmail} className="grid gap-4">
                       {/* No gap inside: a closing suggestion would otherwise leave one behind until it unmounts. */}
                       <div className="grid min-w-0">
                         <Input
                           ref={emailRef}
-                          label="Email"
+                          label={t.email}
                           type="email"
                           name="email"
                           inputMode="email"
                           autoComplete="email"
                           autoCapitalize="none"
-                          placeholder="name@example.com"
+                          placeholder={t.emailPlaceholder}
                           leadingIcon={<Mail strokeWidth={1.5} />}
                           value={email}
                           readOnly={busy === "email"}
@@ -439,27 +605,29 @@ export function PasswordlessSignIn({
                               transition={reduce ? { duration: 0 } : { height: springs.glide, opacity: { duration: durations.fast } }}
                             >
                               <p className="pt-2 text-label leading-5 text-ink-muted [overflow-wrap:anywhere]">
-                                Did you mean{" "}
-                                <button
-                                  type="button"
-                                  className={textButton}
-                                  aria-label={`Use ${fix}`}
-                                  onClick={() => {
-                                    setEmail(fix);
-                                    setStatus(`Email changed to ${fix}`);
-                                    emailRef.current?.focus();
-                                  }}
-                                >
-                                  {fix}
-                                </button>
-                                ?
+                                {fillNode(
+                                  t.didYouMean,
+                                  "email",
+                                  <button
+                                    type="button"
+                                    className={textButton}
+                                    aria-label={fillLabel(t.useEmail, { email: fix })}
+                                    onClick={() => {
+                                      setEmail(fix);
+                                      setStatus(fillLabel(t.emailChanged, { email: fix }));
+                                      emailRef.current?.focus();
+                                    }}
+                                  >
+                                    {fix}
+                                  </button>,
+                                )}
                               </p>
                             </motion.div>
                           )}
                         </AnimatePresence>
                       </div>
                       <Button type="submit" size="lg" shape="rounded" className="w-full" loading={busy === "email"} disabled={!!busy && busy !== "email"}>
-                        Continue
+                        {t.continue}
                       </Button>
                     </form>
 
@@ -467,7 +635,7 @@ export function PasswordlessSignIn({
                       <>
                         <div className="my-5 flex items-center gap-3 text-caption leading-4 text-ink-muted">
                           <span aria-hidden className="h-px flex-1 bg-line" />
-                          or
+                          {t.or}
                           <span aria-hidden className="h-px flex-1 bg-line" />
                         </div>
                         <div className="grid gap-2">
@@ -481,11 +649,11 @@ export function PasswordlessSignIn({
                               disabled={!!busy && busy !== "passkey"}
                               onClick={signInWithPasskey}
                             >
-                              Sign in with a passkey
+                              {t.passkey}
                             </Button>
                           )}
                           {providers.length > 0 && (
-                            <ul aria-label="Single sign-on" className="grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2">
+                            <ul aria-label={t.providerList} className="grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2">
                               {providers.map((provider) => {
                                 const key: Busy = `provider:${provider.id}`;
                                 return (
@@ -493,7 +661,7 @@ export function PasswordlessSignIn({
                                     <Button
                                       variant="secondary"
                                       shape="rounded"
-                                      aria-label={`Continue with ${provider.name}`}
+                                      aria-label={fillLabel(t.continueWith, { provider: provider.name })}
                                       leadingIcon={provider.icon ?? <BrandMark name={provider.name} size={16} />}
                                       loading={busy === key}
                                       disabled={!!busy && busy !== key}
@@ -515,14 +683,14 @@ export function PasswordlessSignIn({
 
                 {step === "code" && (
                   <motion.div key="code" className="grid min-w-0 p-6 @sm:p-8" custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
-                    {heading("code", "Check your email", `Enter the ${codeLength}-digit code we sent.`)}
+                    {heading("code", t.checkEmail, fillLabel(t.enterCode, { length: codeLength }))}
                     <div className="mb-6 flex min-w-0 items-center gap-3 rounded-control py-2 ps-2.5 pe-2 shadow-control">
                       <motion.span layoutId="account-avatar" className="relative flex shrink-0" transition={avatarMove}>
                         <Avatar name={greetingName || account.email} src={account.avatar} size="sm" />
                       </motion.span>
                       <span className="min-w-0 flex-1 text-label leading-5 text-ink [overflow-wrap:anywhere]">{account.email}</span>
-                      <Button variant="ghost" size="sm" aria-label="Change email" onClick={changeEmail}>
-                        Change
+                      <Button variant="ghost" size="sm" aria-label={t.changeEmail} onClick={changeEmail}>
+                        {t.change}
                       </Button>
                     </div>
                     <form
@@ -535,7 +703,8 @@ export function PasswordlessSignIn({
                     >
                       <div ref={codeBox} className="min-w-0">
                         <OtpInput
-                          label="Verification code"
+                          label={t.code}
+                          labels={t.otpInput}
                           length={codeLength}
                           value={code}
                           onValueChange={changeCode}
@@ -548,13 +717,13 @@ export function PasswordlessSignIn({
                         />
                       </div>
                       <Button type="submit" size="lg" shape="rounded" className="w-full" loading={busy === "code"} disabled={busy === "resend"}>
-                        Verify
+                        {t.verify}
                       </Button>
                     </form>
                     <button
                       type="button"
                       aria-disabled={resendIn > 0 || !!busy || undefined}
-                      aria-label={resendIn > 0 ? `Resend code, available in ${resendIn} seconds` : "Resend code"}
+                      aria-label={resendIn > 0 ? fillLabel(t.resendAvailableIn, { seconds: resendIn }) : t.resend}
                       onClick={resend}
                       className={`-mb-2 -ms-2 mt-3 inline-flex h-8 items-center justify-self-start rounded-full px-2 text-label leading-5 transition-colors aria-disabled:cursor-default aria-disabled:font-normal aria-disabled:text-ink-muted ${
                         resendIn > 0 || busy ? "" : "font-medium text-ink hover:bg-tint"
@@ -563,13 +732,11 @@ export function PasswordlessSignIn({
                       <AnimatePresence mode="popLayout" initial={false}>
                         <motion.span key={busy === "resend" ? "sending" : resendIn > 0 ? "wait" : "ready"} className="inline-flex items-baseline gap-[0.3em] whitespace-nowrap" {...swap(reduce)}>
                           {busy === "resend" ? (
-                            "Sending a new code…"
+                            t.resending
                           ) : resendIn > 0 ? (
-                            <>
-                              Resend code in <AuthRollingTime seconds={resendIn} reduce={reduce} />
-                            </>
+                            fillNode(t.resendIn, "time", <AuthRollingTime seconds={resendIn} reduce={reduce} />)
                           ) : (
-                            "Resend code"
+                            t.resend
                           )}
                         </motion.span>
                       </AnimatePresence>
@@ -604,7 +771,7 @@ export function PasswordlessSignIn({
                       </motion.span>
                       <motion.span
                         aria-hidden
-                        className="absolute -bottom-0.5 -right-0.5 grid size-6 place-items-center rounded-full bg-positive text-panel ring-2 ring-panel"
+                        className="absolute -bottom-0.5 -end-0.5 grid size-6 place-items-center rounded-full bg-positive text-panel ring-2 ring-panel"
                         initial={reduce ? false : { opacity: 0, scale: 0.4 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={reduce ? { duration: 0 } : { ...springs.snap, delay: 0.6 }}
@@ -612,9 +779,9 @@ export function PasswordlessSignIn({
                         <Check size={14} strokeWidth={2.5} />
                       </motion.span>
                     </div>
-                    {heading("done", greetingName ? `Welcome back, ${authFirstName(greetingName)}` : "Welcome back", account.email, doneRef)}
+                    {heading("done", t.welcomeBack(greetingName ? authFirstName(greetingName) : ""), account.email, doneRef)}
                     <dl className="mb-6 grid border-t border-line">
-                      {[{ label: "Signed in with", value: methodLabel }, ...details].map((row, index) => (
+                      {[{ label: t.signedInWith, value: methodLabel }, ...details].map((row, index) => (
                         <div key={index} className="flex justify-between gap-4 border-b border-line py-3 text-label leading-5">
                           <dt className="text-ink-muted">{row.label}</dt>
                           <dd className="text-end text-ink">{row.value}</dd>
@@ -637,7 +804,7 @@ export function PasswordlessSignIn({
                         ) : null}
                         {onSignOut && (
                           <Button variant="secondary" size="lg" shape="rounded" className="w-full" onClick={signOut}>
-                            Sign out
+                            {t.signOut}
                           </Button>
                         )}
                       </div>

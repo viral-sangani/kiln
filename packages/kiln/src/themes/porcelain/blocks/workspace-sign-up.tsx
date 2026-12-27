@@ -15,14 +15,16 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Check, CircleAlert } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { springs } from "../../../core/motion.js";
+import { fillLabel } from "../../../core/controls.js";
+import { authErrorMessage } from "../../../core/auth-states.js";
 import { looksLikeEmail, slugify } from "../../../core/panelo-blocks.js";
 import { useControllableState } from "../../../core/state.js";
 import { Button } from "../components/actions/button.js";
 import { RadioGroup } from "../components/choice/radio-group.js";
 import { BrandMark } from "../components/data-display/brand-mark.js";
-import { ChipInput } from "../components/text-entry/chip-input.js";
+import { ChipInput, type ChipInputLabels } from "../components/text-entry/chip-input.js";
 import { Input } from "../components/text-entry/input.js";
-import { PasswordInput, type PasswordRule } from "../components/text-entry/password-input.js";
+import { PasswordInput, type PasswordInputLabels, type PasswordRule } from "../components/text-entry/password-input.js";
 import type { HeadingLevel } from "./parts.js";
 
 export type WorkspaceSignUpStep = "account" | "workspace" | "team";
@@ -70,6 +72,189 @@ export interface WorkspaceSignUpProvider {
   icon?: ReactNode;
 }
 
+/** Every word Workspace sign up writes itself, for translation. The sign-in blocks share these keys. */
+export interface WorkspaceSignUpLabels {
+  // The steps: their names in the rail, then each step's heading and line
+  /** "Create your account". */
+  accountStep: string;
+  /** "Your account". */
+  accountTitle: string;
+  /** "Your name, your work email and a password.". */
+  accountBody: string;
+  /** "Set up your workspace". */
+  workspaceStep: string;
+  /** "Your workspace". */
+  workspaceTitle: string;
+  /** "Name it after your team or company. You can change it later.". */
+  workspaceBody: string;
+  /** "Invite your team". */
+  teamStep: string;
+  /** "Your team". */
+  teamTitle: string;
+  /** "Bring people in now, or skip this and do it later.". */
+  teamBody: string;
+  // Progress
+  /** Names the list of steps: "Progress". */
+  progress: string;
+  /** The narrow header's line: "Step {step} of {total}: {label}". */
+  stepOf: string;
+  /** The narrow header's line once finished: "All steps done". */
+  allDone: string;
+  /** Read after a finished step: ", done". */
+  stepDone: string;
+  /** Read after the current step: ", current step". */
+  stepCurrent: string;
+  /** Read after a later step: ", not started". */
+  stepUpcoming: string;
+  /** The team step's summary of invites: "1 invite", "3 invites". */
+  inviteCount: (count: number) => string;
+  // Account fields
+  /** "Full name". */
+  name: string;
+  /** "Ada Okafor". */
+  namePlaceholder: string;
+  /** "Work email". */
+  email: string;
+  /** "name@company.com". */
+  emailPlaceholder: string;
+  /** "Password". */
+  password: string;
+  // Workspace fields
+  /** "Workspace name". */
+  workspaceName: string;
+  /** "Northwind". */
+  workspaceNamePlaceholder: string;
+  /** "Workspace URL". */
+  workspaceUrl: string;
+  /** "northwind". */
+  workspaceUrlPlaceholder: string;
+  /** Under the URL: "Lowercase letters, numbers and dashes.". */
+  workspaceUrlHint: string;
+  /** The sizes' label, and the finished summary's row: "Team size". */
+  teamSize: string;
+  // Team fields
+  /** The plans' label, and the finished summary's row: "Plan". */
+  plan: string;
+  /** "Invite teammates". */
+  inviteTeammates: string;
+  /** "name@company.com". */
+  invitePlaceholder: string;
+  /** "Optional. Paste several addresses at once; each gets an email invite.". */
+  inviteHint: string;
+  // Messages
+  /** "Enter your name.". */
+  nameRequired: string;
+  /** "Enter your work email.". */
+  emailRequired: string;
+  /** "Enter a valid email address, like name@company.com.". */
+  emailInvalid: string;
+  /** "Create a password.". */
+  passwordRequired: string;
+  /** "Meet every rule under the field.". */
+  passwordRulesUnmet: string;
+  /** "Name your workspace.". */
+  workspaceRequired: string;
+  /** "Use at least 3 letters or numbers.". */
+  slugTooShort: string;
+  /** "Remove or fix the addresses marked in red.". */
+  invitesInvalid: string;
+  /** A step's error when a handler rejects without a message: "Something went wrong. Try again.". */
+  unknownError: string;
+  // Providers and buttons
+  /** A provider button's name: "Sign up with {provider}". */
+  signUpWith: string;
+  /** Between the providers and the form: "Or use your email". */
+  orUseEmail: string;
+  /** "Back". */
+  back: string;
+  /** "Next". */
+  next: string;
+  /** The last step's button: "Finish". */
+  finish: string;
+  /** The last step's button with invites: "Send invites and finish". */
+  sendAndFinish: string;
+  /** Announced while a step is sent: "Saving…". */
+  saving: string;
+  // Finished
+  /** The heading, from the first name ("" when there is none): "You're all set, Ada", or "You're all set". */
+  allSet: (firstName: string) => string;
+  /** "Your account and workspace are ready.". */
+  ready: string;
+  /** "Account". */
+  account: string;
+  /** "Workspace". */
+  workspace: string;
+  /** "Invites". */
+  invites: string;
+  /** The plan row with none picked: "None". */
+  noPlan: string;
+  /** The invites row with none: "None yet". */
+  noInvites: string;
+  /** The password field's own words: the eye button, the rules' states. */
+  passwordInput: Partial<PasswordInputLabels>;
+  /** The invite field's own words: "Remove {name}", what it announces. */
+  chipInput: Partial<ChipInputLabels>;
+}
+
+const DEFAULT_LABELS: WorkspaceSignUpLabels = {
+  accountStep: "Create your account",
+  accountTitle: "Your account",
+  accountBody: "Your name, your work email and a password.",
+  workspaceStep: "Set up your workspace",
+  workspaceTitle: "Your workspace",
+  workspaceBody: "Name it after your team or company. You can change it later.",
+  teamStep: "Invite your team",
+  teamTitle: "Your team",
+  teamBody: "Bring people in now, or skip this and do it later.",
+  progress: "Progress",
+  stepOf: "Step {step} of {total}: {label}",
+  allDone: "All steps done",
+  stepDone: ", done",
+  stepCurrent: ", current step",
+  stepUpcoming: ", not started",
+  inviteCount: (count) => `${count} invite${count === 1 ? "" : "s"}`,
+  name: "Full name",
+  namePlaceholder: "Ada Okafor",
+  email: "Work email",
+  emailPlaceholder: "name@company.com",
+  password: "Password",
+  workspaceName: "Workspace name",
+  workspaceNamePlaceholder: "Northwind",
+  workspaceUrl: "Workspace URL",
+  workspaceUrlPlaceholder: "northwind",
+  workspaceUrlHint: "Lowercase letters, numbers and dashes.",
+  teamSize: "Team size",
+  plan: "Plan",
+  inviteTeammates: "Invite teammates",
+  invitePlaceholder: "name@company.com",
+  inviteHint: "Optional. Paste several addresses at once; each gets an email invite.",
+  nameRequired: "Enter your name.",
+  emailRequired: "Enter your work email.",
+  emailInvalid: "Enter a valid email address, like name@company.com.",
+  passwordRequired: "Create a password.",
+  passwordRulesUnmet: "Meet every rule under the field.",
+  workspaceRequired: "Name your workspace.",
+  slugTooShort: "Use at least 3 letters or numbers.",
+  invitesInvalid: "Remove or fix the addresses marked in red.",
+  unknownError: "Something went wrong. Try again.",
+  signUpWith: "Sign up with {provider}",
+  orUseEmail: "Or use your email",
+  back: "Back",
+  next: "Next",
+  finish: "Finish",
+  sendAndFinish: "Send invites and finish",
+  saving: "Saving…",
+  allSet: (firstName) => (firstName ? `You're all set, ${firstName}` : "You're all set"),
+  ready: "Your account and workspace are ready.",
+  account: "Account",
+  workspace: "Workspace",
+  invites: "Invites",
+  noPlan: "None",
+  noInvites: "None yet",
+  passwordInput: {},
+  chipInput: {},
+};
+
 export interface WorkspaceSignUpProps extends Omit<ComponentProps<"section">, "action" | "step" | "title"> {
   /** The heading, e.g. "Create your Fieldnote account". */
   title?: ReactNode;
@@ -114,13 +299,18 @@ export interface WorkspaceSignUpProps extends Omit<ComponentProps<"section">, "a
   continueHref?: string;
   /** Called by the finished state's button when there is no href. */
   onContinue?: () => void;
+  /** The words it writes itself, e.g. `{ next: "Weiter", back: "Zurück" }`. See `WorkspaceSignUpLabels`. */
+  labels?: Partial<WorkspaceSignUpLabels>;
 }
 
-const STEPS: { id: WorkspaceSignUpStep; label: string; title: string; body: string }[] = [
-  { id: "account", label: "Create your account", title: "Your account", body: "Your name, your work email and a password." },
-  { id: "workspace", label: "Set up your workspace", title: "Your workspace", body: "Name it after your team or company. You can change it later." },
-  { id: "team", label: "Invite your team", title: "Your team", body: "Bring people in now, or skip this and do it later." },
-];
+const STEPS: { id: WorkspaceSignUpStep }[] = [{ id: "account" }, { id: "workspace" }, { id: "team" }];
+
+/** A step's name in the rail, its heading and its line. */
+const stepWords = (t: WorkspaceSignUpLabels, step: WorkspaceSignUpStep) => ({
+  label: t[`${step}Step`],
+  title: t[`${step}Title`],
+  body: t[`${step}Body`],
+});
 
 const DEFAULT_RULES: PasswordRule[] = [
   { label: "At least 8 characters", test: (v) => v.length >= 8 },
@@ -150,9 +340,11 @@ export function WorkspaceSignUp({
   continueLabel = "Go to your workspace",
   continueHref,
   onContinue,
+  labels,
   className = "",
   ...rest
 }: WorkspaceSignUpProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const Heading = `h${headingLevel}` as const;
   const StepHeading = `h${Math.min(headingLevel + 1, 6)}` as "h3" | "h4" | "h5";
   const id = useId();
@@ -180,17 +372,17 @@ export function WorkspaceSignUp({
   }, []);
 
   const index = STEPS.findIndex((s) => s.id === step);
-  const current = STEPS[Math.max(0, index)];
+  const current = { ...STEPS[Math.max(0, index)], ...stepWords(t, STEPS[Math.max(0, index)].id) };
   const values: WorkspaceSignUpValues = { account, workspace, plan: plans.length ? plan : undefined, invites };
   const domainSuffix = `.${domain}`;
 
   const errors = {
-    name: account.name.trim() ? "" : "Enter your name.",
-    email: !account.email.trim() ? "Enter your work email." : looksLikeEmail(account.email) ? "" : "Enter a valid email address, like name@company.com.",
-    password: passwordRules.every((r) => r.test(account.password)) ? "" : account.password ? "Meet every rule under the field." : "Create a password.",
-    workspace: workspace.name.trim() ? "" : "Name your workspace.",
-    slug: workspace.slug.length >= 3 ? "" : "Use at least 3 letters or numbers.",
-    invites: invites.every(looksLikeEmail) ? "" : "Remove or fix the addresses marked in red.",
+    name: account.name.trim() ? "" : t.nameRequired,
+    email: !account.email.trim() ? t.emailRequired : looksLikeEmail(account.email) ? "" : t.emailInvalid,
+    password: passwordRules.every((r) => r.test(account.password)) ? "" : account.password ? t.passwordRulesUnmet : t.passwordRequired,
+    workspace: workspace.name.trim() ? "" : t.workspaceRequired,
+    slug: workspace.slug.length >= 3 ? "" : t.slugTooShort,
+    invites: invites.every(looksLikeEmail) ? "" : t.invitesInvalid,
   };
   const stepErrors: Record<WorkspaceSignUpStep, string[]> = {
     account: [errors.name, errors.email, errors.password],
@@ -219,7 +411,7 @@ export function WorkspaceSignUp({
       await work;
       if (mounted.current) then();
     } catch (reason) {
-      if (mounted.current) setError(reason instanceof Error && reason.message ? reason.message : "Something went wrong. Try again.");
+      if (mounted.current) setError(authErrorMessage(reason instanceof Error ? reason : null, t.unknownError));
     } finally {
       if (mounted.current) setPending(false);
     }
@@ -254,7 +446,7 @@ export function WorkspaceSignUp({
   const summaries: Record<WorkspaceSignUpStep, string> = {
     account: [account.name.trim(), account.email.trim()].filter(Boolean).join(" · "),
     workspace: workspace.slug ? `${workspace.slug}${domainSuffix}` : workspace.name.trim(),
-    team: [plans.find((p) => p.value === plan)?.label, invites.length ? `${invites.length} invite${invites.length === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · "),
+    team: [plans.find((p) => p.value === plan)?.label, invites.length ? t.inviteCount(invites.length) : ""].filter(Boolean).join(" · "),
   };
 
   const slide = reduce
@@ -275,7 +467,7 @@ export function WorkspaceSignUp({
           {/* Narrow: "Step 2 of 3" and a three-part bar. */}
           <div className="mt-4 @3xl:hidden">
             <p className="text-label leading-5 text-on-spotlight/75">
-              {done ? "All steps done" : `Step ${index + 1} of ${STEPS.length}: ${current.label}`}
+              {done ? t.allDone : fillLabel(t.stepOf, { step: index + 1, total: STEPS.length, label: current.label })}
             </p>
             <div aria-hidden className="mt-2 grid grid-cols-3 gap-1.5">
               {STEPS.map((s, i) => (
@@ -285,7 +477,7 @@ export function WorkspaceSignUp({
           </div>
 
           {/* Wide: the steps, each finished one with what was entered. Finished steps can be revisited. */}
-          <ol aria-label="Progress" className="mt-10 hidden flex-col gap-2 @3xl:flex">
+          <ol aria-label={t.progress} className="mt-10 hidden flex-col gap-2 @3xl:flex">
             {STEPS.map((s, i) => {
               const state = done || i < index ? "done" : i === index ? "current" : "upcoming";
               const canVisit = !done && !pending && i !== index && i <= reached;
@@ -300,12 +492,12 @@ export function WorkspaceSignUp({
                     {state === "done" ? <Check size={14} strokeWidth={2.5} /> : i + 1}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-body font-medium leading-5">{s.label}</span>
+                    <span className="truncate text-body font-medium leading-5">{t[`${s.id}Step`]}</span>
                     {state === "done" && summaries[s.id] && (
                       <span className={`truncate text-label leading-5 ${state === "done" ? "text-on-spotlight/70" : ""}`}>{summaries[s.id]}</span>
                     )}
                   </span>
-                  <span className="sr-only">{state === "done" ? ", done" : state === "current" ? ", current step" : ", not started"}</span>
+                  <span className="sr-only">{state === "done" ? t.stepDone : state === "current" ? t.stepCurrent : t.stepUpcoming}</span>
                 </>
               );
               const look = `flex min-h-14 w-full items-center gap-3 rounded-control px-3.5 py-2.5 text-start transition-colors ${
@@ -339,15 +531,15 @@ export function WorkspaceSignUp({
                     <Check aria-hidden size={22} strokeWidth={2.25} />
                   </span>
                   <StepHeading ref={heading} tabIndex={-1} className="rounded-chip text-title font-semibold leading-7 tracking-[-0.01em] outline-none">
-                    {account.name.trim() ? `You're all set, ${account.name.trim().split(/\s+/)[0]}` : "You're all set"}
+                    {t.allSet(account.name.trim() ? account.name.trim().split(/\s+/)[0] : "")}
                   </StepHeading>
-                  <p className="mt-1.5 text-body leading-5 text-ink-muted">Your account and workspace are ready.</p>
+                  <p className="mt-1.5 text-body leading-5 text-ink-muted">{t.ready}</p>
                   <dl className="mt-6 divide-y divide-line-faint rounded-nested bg-inset px-4">
-                    <Summary label="Account" value={summaries.account} />
-                    <Summary label="Workspace" value={`${workspace.name.trim()} · ${workspace.slug}${domainSuffix}`} />
-                    <Summary label="Team size" value={workspace.size} />
-                    {plans.length > 0 && <Summary label="Plan" value={plans.find((p) => p.value === plan)?.label ?? "None"} />}
-                    <Summary label="Invites" value={invites.length ? invites.join(", ") : "None yet"} />
+                    <Summary label={t.account} value={summaries.account} />
+                    <Summary label={t.workspace} value={`${workspace.name.trim()} · ${workspace.slug}${domainSuffix}`} />
+                    <Summary label={t.teamSize} value={workspace.size} />
+                    {plans.length > 0 && <Summary label={t.plan} value={plans.find((p) => p.value === plan)?.label ?? t.noPlan} />}
+                    <Summary label={t.invites} value={invites.length ? invites.join(", ") : t.noInvites} />
                   </dl>
                   {continueHref ? (
                     <a
@@ -377,7 +569,7 @@ export function WorkspaceSignUp({
                             <Button
                               variant="secondary"
                               shape="rounded"
-                              aria-label={`Sign up with ${provider.name}`}
+                              aria-label={fillLabel(t.signUpWith, { provider: provider.name })}
                               leadingIcon={provider.icon ?? <BrandMark name={provider.name} size={18} />}
                               onClick={() => onProviderSelect?.(provider)}
                               disabled={pending}
@@ -390,7 +582,7 @@ export function WorkspaceSignUp({
                       </ul>
                       <div className="mt-6 flex items-center gap-3 text-caption leading-4 text-ink-muted">
                         <span aria-hidden className="h-px flex-1 bg-line" />
-                        Or use your email
+                        {t.orUseEmail}
                         <span aria-hidden className="h-px flex-1 bg-line" />
                       </div>
                     </>
@@ -399,21 +591,22 @@ export function WorkspaceSignUp({
                   <form noValidate onSubmit={submit} aria-describedby={error ? `${id}-error` : undefined} className="mt-6 flex flex-col gap-4">
                     {current.id === "account" && (
                       <>
-                        <Input label="Full name" name="name" autoComplete="name" placeholder="Ada Okafor" value={account.name} onValueChange={(name) => setAccount({ ...account, name })} error={show("name", "account")} />
+                        <Input label={t.name} name="name" autoComplete="name" placeholder={t.namePlaceholder} value={account.name} onValueChange={(name) => setAccount({ ...account, name })} error={show("name", "account")} />
                         <Input
-                          label="Work email"
+                          label={t.email}
                           type="email"
                           name="email"
                           autoComplete="email"
                           inputMode="email"
-                          placeholder="name@company.com"
+                          placeholder={t.emailPlaceholder}
                           value={account.email}
                           onValueChange={(email) => setAccount({ ...account, email })}
                           error={show("email", "account")}
                         />
                         <PasswordInput
-                          label="Password"
+                          label={t.password}
                           name="new-password"
+                          labels={t.passwordInput}
                           rules={passwordRules}
                           value={account.password}
                           onValueChange={(password) => setAccount({ ...account, password })}
@@ -425,18 +618,18 @@ export function WorkspaceSignUp({
                     {current.id === "workspace" && (
                       <>
                         <Input
-                          label="Workspace name"
+                          label={t.workspaceName}
                           name="workspace"
                           autoComplete="organization"
-                          placeholder="Northwind"
+                          placeholder={t.workspaceNamePlaceholder}
                           value={workspace.name}
                           onValueChange={(name) => setWorkspace({ ...workspace, name, slug: slugTouched ? workspace.slug : slugify(name) })}
                           error={show("workspace", "workspace")}
                         />
                         <Input
-                          label="Workspace URL"
+                          label={t.workspaceUrl}
                           name="slug"
-                          placeholder="northwind"
+                          placeholder={t.workspaceUrlPlaceholder}
                           spellCheck={false}
                           autoCapitalize="off"
                           suffix={domainSuffix}
@@ -445,12 +638,12 @@ export function WorkspaceSignUp({
                             setSlugTouched(true);
                             setWorkspace({ ...workspace, slug: slugify(slug) });
                           }}
-                          hint={show("slug", "workspace") ? undefined : "Lowercase letters, numbers and dashes."}
+                          hint={show("slug", "workspace") ? undefined : t.workspaceUrlHint}
                           error={show("slug", "workspace")}
                         />
                         {teamSizes.length > 0 && (
                           <RadioGroup
-                            label="Team size"
+                            label={t.teamSize}
                             size="sm"
                             orientation="horizontal"
                             name="team-size"
@@ -466,7 +659,7 @@ export function WorkspaceSignUp({
                       <>
                         {plans.length > 0 && (
                           <RadioGroup
-                            label="Plan"
+                            label={t.plan}
                             layout="cards"
                             size="sm"
                             name="plan"
@@ -476,11 +669,12 @@ export function WorkspaceSignUp({
                           />
                         )}
                         <ChipInput
-                          label="Invite teammates"
-                          placeholder="name@company.com"
+                          label={t.inviteTeammates}
+                          placeholder={t.invitePlaceholder}
+                          labels={t.chipInput}
                           value={invites}
                           onValueChange={setInvites}
-                          hint="Optional. Paste several addresses at once; each gets an email invite."
+                          hint={t.inviteHint}
                           error={show("invites", "team")}
                         />
                       </>
@@ -507,15 +701,15 @@ export function WorkspaceSignUp({
                     <div className="mt-2 flex gap-3">
                       {index > 0 && (
                         <Button type="button" variant="secondary" size="lg" shape="rounded" leadingIcon={<ArrowLeft strokeWidth={1.75} />} disabled={pending} onClick={() => go(STEPS[index - 1].id)}>
-                          Back
+                          {t.back}
                         </Button>
                       )}
                       <Button type="submit" size="lg" shape="rounded" loading={pending} className="flex-1">
-                        {index === STEPS.length - 1 ? (invites.length ? "Send invites and finish" : "Finish") : "Next"}
+                        {index === STEPS.length - 1 ? (invites.length ? t.sendAndFinish : t.finish) : t.next}
                       </Button>
                     </div>
                     <span role="status" className="sr-only">
-                      {pending ? "Saving…" : ""}
+                      {pending ? t.saving : ""}
                     </span>
                   </form>
                 </motion.div>
