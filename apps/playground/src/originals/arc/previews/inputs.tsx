@@ -27,7 +27,6 @@ import { Input } from "../vendor/registry/components/input/input";
 import { InlineEdit } from "../vendor/registry/components/inline-edit/inline-edit";
 import { MentionInput } from "../vendor/registry/components/mention-input/mention-input";
 import { MoneyInput } from "../vendor/registry/components/money-input/money-input";
-import { MorphSelect } from "../vendor/registry/components/morph-select/morph-select";
 import { MultiSelect } from "../vendor/registry/components/multi-select/multi-select";
 import { NumberField } from "../vendor/registry/components/number-field/number-field";
 import { OtpInput } from "../vendor/registry/components/otp-input/otp-input";
@@ -352,19 +351,6 @@ function MultiSelectPreview() {
   return <div style={{ maxWidth: 360, width: "100%" }}><MultiSelect label="Notify" options={TEAM.map((p) => ({ value: p.id, label: p.name }))} defaultValue={["ines", "priya"]} /></div>;
 }
 
-function MorphSelectPreview() {
-  return (
-    <MorphSelect
-      label="Status"
-      defaultValue="progress"
-      items={[
-        { label: "Open", options: [{ value: "backlog", label: "Backlog" }, { value: "todo", label: "Todo" }, { value: "progress", label: "In progress" }] },
-        { label: "Closed", options: [{ value: "done", label: "Done" }, { value: "cancelled", label: "Cancelled" }] },
-      ]}
-    />
-  );
-}
-
 function SegmentedControlPreview() {
   const [view, setView] = useState("week");
   return <SegmentedControl label="Calendar view" value={view} onValueChange={setView} options={[{ value: "day", label: "Day" }, { value: "week", label: "Week" }, { value: "month", label: "Month" }]} />;
@@ -470,7 +456,6 @@ export const inputPreviews = {
   select: SelectPreview,
   combobox: ComboboxPreview,
   "multi-select": MultiSelectPreview,
-  "morph-select": MorphSelectPreview,
   "segmented-control": SegmentedControlPreview,
   "toggle-group": ToggleGroupPreview,
   "filter-chips": FilterChipsPreview,

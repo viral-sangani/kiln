@@ -1,3 +1,4 @@
 [
-  { "from": "text-entry/time-input", "name": "TimeInput", "to": "date-time/time-picker", "how": "Use <TimePicker typeable>: the same hour and minute boxes, with the picker's list as the suggestions." }
+  { "from": "text-entry/time-input", "name": "TimeInput", "to": "date-time/time-picker", "how": "Use <TimePicker typeable>: the same hour and minute boxes, with the picker's list as the suggestions." },
+  { "from": "choice/morph-select", "name": "MorphSelect", "to": "choice/select", "how": "Use <Select opening=\"morph\">: the same props, plus Select's hint, error, sizes and labels. Its options' meta and keywords carry over." }
 ]

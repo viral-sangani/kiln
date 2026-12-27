@@ -100,7 +100,6 @@ export const MAP = {
   "metallic-button": "motion/button-metallic",
   "morph-dialog": "motion/morphing-modal",
   "morph-popover": "motion/popover-morph",
-  "morph-select": "motion/select-morph",
   "morphing-search": "blocks/morphing-search",
   "morphing-tabs": "blocks/morphing-tabs",
   "multi-select": "motion/multi-select",

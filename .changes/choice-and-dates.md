@@ -1,6 +1,8 @@
 ## Breaking
 
 - Rating: the words per star moved from `labels` to `levels`; `labels` now holds the words Rating writes itself, and `countLabel="reviews"` is `labels={{ count: "{count} reviews" }}`. A rating of 0 posts "" instead of "0".
+- MorphSelect is gone: use `<Select opening="morph">`, which takes the same props plus Select's `hint`, `error`, sizes up to `xl` and `labels`. Its default placeholder is now Select's "Choose…".
+- Select's `onValueChange` also gets the picked option, and is no longer called when the same option is picked again.
 - TimeInput is gone: use `<TimePicker typeable>`, which has the same hour and minute boxes and opens the picker's list or columns as suggestions.
 - Checkbox without `checked` no longer keeps React state: the native box holds it, as a plain check box does. Read it in `onCheckedChange` or from the form.
 
@@ -12,6 +14,7 @@
 - ColorPicker takes `name` and posts the colour as hex.
 - Switch takes `name`, `value` (default "on") and `required`, and posts like a check box.
 - MultiSelect, Rating and Combobox take `labels`; ColorSwatches takes `unavailableLabel`; Slider takes `locale`.
+- Select takes `opening="morph"` (the field grows into its list in place, with search for long lists), `hideLabel` and `labels`; options take `meta` and `keywords` for it.
 - TimePicker takes `typeable`: hour and minute boxes to type the time into, with the list beside them, and a message when the typed time is outside `min` and `max`.
 - Calendar, DatePicker, DateRangePicker and TimePicker take `labels` for every word they write or read out; month, weekday and AM/PM names come from `locale`.
 - RadioGroup, Rating and StepSlider take a `ref` and the native props of their root.

@@ -207,9 +207,10 @@ describe("Choice fields in a form", () => {
   });
 
   it("Checkbox works with react-hook-form's register: its defaults show, and reset puts them back", async () => {
-    let form!: ReturnType<typeof useForm<{ jacket: boolean; poles: boolean }>>;
+    type Packed = { jacket: boolean; poles: boolean };
+    let form!: ReturnType<typeof useForm<Packed>>;
     function Packing() {
-      form = useForm({ defaultValues: { jacket: true, poles: false } });
+      form = useForm<Packed>({ defaultValues: { jacket: true, poles: false } });
       return (
         <form aria-label="Packing list">
           <Checkbox label="Rain jacket" {...form.register("jacket")} />

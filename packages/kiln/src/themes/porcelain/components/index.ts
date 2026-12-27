@@ -83,7 +83,6 @@ export * from "./choice/color-picker.js";
 export * from "./choice/color-swatches.js";
 export * from "./choice/combobox.js";
 export * from "./choice/filter-chips.js";
-export * from "./choice/morph-select.js";
 export * from "./choice/multi-select.js";
 export * from "./choice/poll.js";
 export { type QuantityStepperSize, type QuantityStepperProps, QuantityStepper } from "./choice/quantity-stepper.js";
