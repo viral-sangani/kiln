@@ -106,9 +106,9 @@ export function TopCustomers({
   const SubHeading = `h${Math.min(headingLevel + 1, 6) as 3 | 4 | 5}` as const;
 
   const figures = [
-    { label: t.customers, value: customers.toLocaleString(locale), change: customersDelta !== undefined && <Delta value={customersDelta} /> },
-    { label: t.repeatRate, value: percent(repeatRate, 0, locale), change: repeatRateDelta !== undefined && <Delta value={repeatRateDelta} unit={t.points} /> },
-    { label: t.averageOrder, value: money(averageOrder, currency, locale, 2), change: averageOrderDelta !== undefined && <Delta value={averageOrderDelta} /> },
+    { label: t.customers, value: customers.toLocaleString(locale), change: customersDelta !== undefined && <Delta locale={locale} value={customersDelta} /> },
+    { label: t.repeatRate, value: percent(repeatRate, 0, locale), change: repeatRateDelta !== undefined && <Delta locale={locale} value={repeatRateDelta} unit={t.points} /> },
+    { label: t.averageOrder, value: money(averageOrder, currency, locale, 2), change: averageOrderDelta !== undefined && <Delta locale={locale} value={averageOrderDelta} /> },
   ];
 
   return (

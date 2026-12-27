@@ -354,13 +354,13 @@ export function FileDiff({
           <span className="flex shrink-0 items-center gap-2 font-mono text-caption leading-4 tabular-nums">
             {added > 0 && (
               <span className="text-positive-ink">
-                <span aria-hidden>+{added}</span>
+                <span aria-hidden dir="ltr">+{added}</span>
                 <span className="sr-only">, {fillLabel(words.addedCount, { count: added })}</span>
               </span>
             )}
             {removed > 0 && (
               <span className="text-critical-ink">
-                <span aria-hidden>−{removed}</span>
+                <span aria-hidden dir="ltr">−{removed}</span>
                 <span className="sr-only">, {fillLabel(words.removedCount, { count: removed })}</span>
               </span>
             )}
@@ -389,7 +389,7 @@ export function FileDiff({
 
       <AgentDisclosure id={contentId} open={isOpen} reduce={reduce}>
         <div className="px-1.5 pb-1.5">
-          <div ref={viewport} tabIndex={0} role="region" aria-label={fillLabel(words.region, { file })} style={{ maxHeight }} className={`overflow-auto rounded-control bg-inset py-1.5 ${insetRing}`}>
+          <div ref={viewport} dir="ltr" tabIndex={0} role="region" aria-label={fillLabel(words.region, { file })} style={{ maxHeight }} className={`overflow-auto rounded-control bg-inset py-1.5 ${insetRing}`}>
             <table className="min-w-full border-collapse font-mono text-caption leading-5">
               <caption className="sr-only">
                 {fillLabel(words.caption, { file, added, removed })}

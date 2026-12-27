@@ -20,7 +20,7 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { themeTransition, type ThemeTransitionEffect } from "../../../../core/forms.js";
 import { IconButton } from "../actions/icon-button.js";
-import { fillLabel } from "../../../../core/controls.js";
+import { fillLabel, isRtl, logicalKey } from "../../../../core/controls.js";
 
 export type ThemeMode = "light" | "dark";
 /** How the page changes theme: at once, a cross-fade, or a shaped wipe (see ThemeToggleProps.transition). */
@@ -133,10 +133,11 @@ export function ThemeToggle({
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const key = logicalKey(e.key, isRtl(e.currentTarget));
     const next: ThemeMode | undefined =
-      e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "End"
+      key === "ArrowRight" || key === "ArrowDown" || key === "End"
         ? "dark"
-        : e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "Home"
+        : key === "ArrowLeft" || key === "ArrowUp" || key === "Home"
           ? "light"
           : undefined;
     if (!next) return;
@@ -193,7 +194,7 @@ export function ThemeToggle({
     >
       <motion.span
         aria-hidden
-        style={{ left, width: "calc(50% - 5px)" }}
+        style={{ insetInlineStart: left, width: "calc(50% - 5px)" }}
         className="absolute inset-y-1 rounded-full bg-panel shadow-[inset_0_0_0_1px_var(--kiln-line)] transition-colors duration-200 dark:shadow-none"
       />
       {segments.map((s, i) => {

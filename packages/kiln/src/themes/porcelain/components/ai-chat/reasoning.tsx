@@ -149,7 +149,7 @@ export function Reasoning({
             exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0 }}
             transition={reduce ? { duration: 0 } : springs.glide}
           >
-            <div className={`mt-1.5 border-l-2 border-line py-0.5 ps-3 text-label leading-5 text-ink-muted ${typeof children === "string" ? "whitespace-pre-wrap" : ""}`}>
+            <div className={`mt-1.5 border-s-2 border-line py-0.5 ps-3 text-label leading-5 text-ink-muted ${typeof children === "string" ? "whitespace-pre-wrap" : ""}`}>
               {children}
             </div>
           </motion.div>

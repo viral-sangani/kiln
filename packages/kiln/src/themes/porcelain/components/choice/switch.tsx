@@ -114,7 +114,8 @@ export function Switch({
       >
         <motion.span
           aria-hidden
-          className={`block rounded-full bg-white shadow-[0_0_0_1px_color-mix(in_srgb,var(--kiln-shade)_6%,transparent),0_1px_2px_color-mix(in_srgb,var(--kiln-shade)_14%,transparent),0_2px_6px_-2px_color-mix(in_srgb,var(--kiln-shade)_12%,transparent)] ${md ? "size-4" : "size-3"}`}
+          // Mirrored right to left, which turns its travel around.
+          className={`block rounded-full bg-white rtl:-scale-x-100 shadow-[0_0_0_1px_color-mix(in_srgb,var(--kiln-shade)_6%,transparent),0_1px_2px_color-mix(in_srgb,var(--kiln-shade)_14%,transparent),0_2px_6px_-2px_color-mix(in_srgb,var(--kiln-shade)_12%,transparent)] ${md ? "size-4" : "size-3"}`}
           initial={false}
           animate={{ x: on ? (md ? 16 : 12) : 0 }}
           transition={reduce ? { duration: 0 } : spring}

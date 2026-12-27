@@ -154,6 +154,7 @@ function SelectionFrame({ width, expansion, side, anchor, visible }: { width: Mo
   return (
     <div
       aria-hidden
+      dir="ltr"
       className="pointer-events-none absolute size-0 text-heading font-light leading-8 text-signal"
       style={{ top: horizontal ? (side === "top" ? 36 : "calc(100% - 36px)") : "50%", left: horizontal ? "50%" : anchor, visibility: visible ? undefined : "hidden" }}
     >

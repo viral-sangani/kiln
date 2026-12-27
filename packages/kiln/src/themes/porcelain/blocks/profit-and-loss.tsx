@@ -113,7 +113,7 @@ export function ProfitAndLoss({
             <dt className="truncate text-label leading-5 text-ink-muted">{figure.label}</dt>
             <dd className="truncate text-title-sm font-medium leading-7 tracking-[-0.01em] tabular-nums text-ink @2xl:text-title">{figure.value}</dd>
             <dd className="flex items-center justify-between gap-2">
-              {figure.delta !== undefined ? <Delta value={figure.delta} goodDirection={figure.good} unit={figure.unit} /> : <span />}
+              {figure.delta !== undefined ? <Delta locale={locale} value={figure.delta} goodDirection={figure.good} unit={figure.unit} /> : <span />}
               <Sparkline values={figure.trend} width={56} height={20} className="hidden shrink-0 @md:block" />
             </dd>
           </div>

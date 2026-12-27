@@ -256,7 +256,8 @@ export function StepSlider({
         </div>
       </div>
 
-      <div className={`flex flex-col ${fade}`}>
+      {/* Left to right in every language, as Slider is. */}
+      <div dir="ltr" className={`flex flex-col ${fade}`}>
         <div
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}

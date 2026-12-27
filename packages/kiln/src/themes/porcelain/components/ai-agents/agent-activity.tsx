@@ -301,13 +301,13 @@ export function AgentActivity({
                     <span className="flex shrink-0 items-center gap-1.5 font-mono text-caption tabular-nums">
                       {step.additions !== undefined && (
                         <span className="text-positive-ink">
-                          <span aria-hidden>+{step.additions}</span>
+                          <span aria-hidden dir="ltr">+{step.additions}</span>
                           <span className="sr-only">, {fillLabel(t.added, { count: step.additions })}</span>
                         </span>
                       )}
                       {step.deletions !== undefined && (
                         <span className="text-critical-ink">
-                          <span aria-hidden>−{step.deletions}</span>
+                          <span aria-hidden dir="ltr">−{step.deletions}</span>
                           <span className="sr-only">, {fillLabel(t.removed, { count: step.deletions })}</span>
                         </span>
                       )}

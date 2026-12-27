@@ -102,7 +102,7 @@ export function PromptCache({
         <div className="min-w-0">
           <p className="text-label leading-5 text-ink-muted">{t.netSavings}</p>
           <p className="text-display-sm font-medium leading-9 tracking-[-0.02em] tabular-nums text-ink">{fmt(net)}</p>
-          {change !== undefined && <Delta className="mt-0.5" value={change} comparison={comparison} />}
+          {change !== undefined && <Delta locale={locale} className="mt-0.5" value={change} comparison={comparison} />}
         </div>
         {daily && daily.length > 1 && <Sparkline values={daily} width={112} height={40} className="mb-1 hidden shrink-0 @xs:block" />}
       </div>

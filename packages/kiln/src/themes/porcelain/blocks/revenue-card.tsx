@@ -148,13 +148,13 @@ export function RevenueCard({
       <div className="mt-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
           <p className="text-display-sm font-medium leading-9 tracking-[-0.02em] tabular-nums text-ink">{fmt(total)}</p>
-          {change !== undefined && <Delta value={change} comparison={t.versus(previousLabel)} />}
+          {change !== undefined && <Delta locale={locale} value={change} comparison={t.versus(previousLabel)} />}
         </div>
         {cats.length > 0 && (
           <p aria-hidden className="text-label leading-5 tabular-nums text-ink-muted">
             <span className="font-medium text-ink">{active === null ? fillLabel(t.latest, { day: dayAt(at) }) : dayAt(at)}</span>
             {` · ${fmt(now[at] ?? 0)}`}
-            {dayChange !== undefined && <Delta value={dayChange} className="ms-2" />}
+            {dayChange !== undefined && <Delta locale={locale} value={dayChange} className="ms-2" />}
           </p>
         )}
       </div>

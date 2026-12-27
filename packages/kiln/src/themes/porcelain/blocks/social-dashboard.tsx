@@ -582,7 +582,7 @@ function OverviewCard({ channels, goals, colorOf, locale, level, t }: { channels
               </span>
               <span className="mt-1 flex items-center justify-between gap-1 text-caption leading-4 text-ink-muted">
                 {t.followers}
-                <Delta value={c.followersChange} className="text-caption!" />
+                <Delta locale={locale} value={c.followersChange} className="text-caption!" />
               </span>
               <span className="mt-auto flex justify-between gap-2 border-t border-line pt-1.5">
                 <span className="min-w-0">
@@ -771,7 +771,7 @@ function GrowthCard({
             <p className="text-label leading-5 text-ink-muted">{t.totalFollowers}</p>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="text-display-sm font-semibold leading-9 tracking-[-0.03em] tabular-nums text-ink">{total.toLocaleString(locale)}</span>
-              {followersChange !== undefined && <Delta value={followersChange} />}
+              {followersChange !== undefined && <Delta locale={locale} value={followersChange} />}
             </p>
           </div>
           <ul className="flex flex-col gap-5 pt-5">

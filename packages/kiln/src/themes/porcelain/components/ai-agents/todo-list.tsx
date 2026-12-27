@@ -225,7 +225,7 @@ export function TodoList({
             {title}
           </span>
           <span className={`shrink-0 text-label font-medium leading-5 tabular-nums transition-colors duration-200 ${complete ? "text-positive-ink" : "text-ink-muted"}`}>
-            <span aria-hidden className="inline-flex">
+            <span aria-hidden dir="ltr" className="inline-flex">
               <span className="relative inline-grid overflow-hidden">
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span

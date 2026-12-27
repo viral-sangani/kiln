@@ -153,7 +153,7 @@ export function BuildHealth({
           <dd className="text-title-sm font-medium leading-7 tabular-nums text-ink">{reruns.toLocaleString(locale)}</dd>
           {rerunsDelta !== undefined && (
             <dd>
-              <Delta value={rerunsDelta} goodDirection="down" comparison={t.versusLastWeek} />
+              <Delta locale={locale} value={rerunsDelta} goodDirection="down" comparison={t.versusLastWeek} />
             </dd>
           )}
         </div>
@@ -162,7 +162,7 @@ export function BuildHealth({
           <dd className="text-title-sm font-medium leading-7 tabular-nums text-ink">{t.duration(medianSeconds)}</dd>
           {medianDelta !== undefined && (
             <dd>
-              <Delta value={medianDelta} goodDirection="down" comparison={t.versusLastWeek} />
+              <Delta locale={locale} value={medianDelta} goodDirection="down" comparison={t.versusLastWeek} />
             </dd>
           )}
         </div>

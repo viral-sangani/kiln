@@ -100,17 +100,19 @@ export interface DeltaProps {
   unit?: string;
   /** Muted text after the change, e.g. "vs yesterday". */
   comparison?: string;
+  /** Formats the number, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
   className?: string;
 }
 
 /** A signed change with an arrow, green when it is good news and red when it is not. */
-export function Delta({ value, goodDirection = "up", unit = "%", comparison, className = "" }: DeltaProps) {
+export function Delta({ value, goodDirection = "up", unit = "%", comparison, locale = "en-US", className = "" }: DeltaProps) {
   // Rounded first, so a change that shows as 0 reads as flat rather than as a tiny rise.
   const shown = Math.round(value * 10) / 10;
   const flat = shown === 0;
   const better = flat ? null : (shown > 0) === (goodDirection === "up");
   const tone = better === null ? "text-ink-muted" : better ? "text-positive-ink" : "text-critical-ink";
-  const text = `${shown > 0 ? "+" : shown < 0 ? "−" : ""}${Math.abs(shown).toLocaleString("en-US", { maximumFractionDigits: 1 })}${unit}`;
+  const text = `${shown > 0 ? "+" : shown < 0 ? "−" : ""}${Math.abs(shown).toLocaleString(locale, { maximumFractionDigits: 1 })}${unit}`;
   return (
     <span className={`inline-flex items-center gap-1 text-label leading-5 ${className}`}>
       <span className={`inline-flex items-center gap-0.5 font-medium tabular-nums ${tone}`}>

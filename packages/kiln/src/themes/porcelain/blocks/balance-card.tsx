@@ -173,7 +173,7 @@ export function BalanceCard({
               <dd className={`mt-0.5 font-medium tabular-nums text-ink ${i === 0 ? "text-title leading-7" : "text-body-lg leading-6"}`}>{fmt(s.value)}</dd>
               {s.change !== undefined && (
                 <dd>
-                  <Delta value={s.change} />
+                  <Delta locale={locale} value={s.change} />
                   <span className="sr-only"> {fillLabel(t.from, { month: monthLabel(months[at - 1], at - 1) })}</span>
                 </dd>
               )}
