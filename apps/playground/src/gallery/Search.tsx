@@ -40,7 +40,7 @@ export function SearchPalette({ theme }: { theme: ThemeDemos }) {
   const items = useMemo<CommandPaletteItem[]>(() => {
     const pages: CommandPaletteItem[] = [
       { id: hrefOf({ page: "home" }, theme), label: "Home", description: "Copy the prompt for your coding agent", group: "Pages", icon: <House />, keywords: ["start", "prompt", "copy"] },
-      { id: hrefOf({ page: "components" }, theme), label: "Components", description: "The catalog: every category, with a search", group: "Pages", icon: <LayoutGrid />, keywords: ["catalog", "browse", "index"] },
+      { id: hrefOf({ page: "components" }, theme), label: "Components", description: "Every category", group: "Pages", icon: <LayoutGrid />, keywords: ["catalog", "browse", "index"] },
       { id: hrefOf({ page: "tokens" }, theme), label: "Tokens", description: "Colour, radius, shadow, type and motion", group: "Pages", icon: <Palette />, keywords: ["colors", "theme"] },
     ];
     const categories = CATEGORIES.filter((c) => demosIn(theme, c.id).length > 0).map((c): CommandPaletteItem => {

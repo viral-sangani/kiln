@@ -244,7 +244,7 @@ function Reference({ theme, demo }: { theme: ThemeDemos; demo: Demo }) {
           <h2 id="use-title" className="text-title-sm font-semibold leading-7 text-ink">
             Use it
           </h2>
-          <CodeBlock code={doc.importLine} language="tsx" lineNumbers={false} className="mt-3 max-w-none!" />
+          <CodeBlock code={doc.importLine} language="tsx" lineNumbers={false} wrap className="mt-3 max-w-none!" />
         </section>
       )}
       {entries.length > 0 && (

@@ -15,13 +15,14 @@ import { SHELL_LAYER } from "./gallery/stage";
 import { ThemeControl } from "./gallery/ThemeControl";
 
 /*
- * The site. The home page (/) opens on the Copy prompt hero, for agents' owners, with the catalog right below it: search,
- * and the categories (/components is the same page, scrolled to the catalog). A category page shows its components live; a
- * component page shows one live preview, one look at a time (Kiln's themes and the original libraries), with the code on
- * request. The shell is Porcelain in every theme; the address names the theme the previews wear (/glass/charts), and a
- * page's theme control moves between them. /tokens and /all are tooling pages (search finds Tokens; /all is for pnpm shoot
- * and axe). Addresses: gallery/route.ts. Moving between them: gallery/navigate.ts. The code each kind of page loads:
- * gallery/pages.tsx. What a page says about itself, such as its title: gallery/head.ts.
+ * The site. The home page (/) opens on the Copy prompt hero, with both themes side by side, then the catalog's
+ * categories and how to add Kiln by hand (/components is the same page, scrolled to the catalog). A category page shows
+ * its components live; a component page shows one live preview in one of Kiln's themes, with the original library's
+ * version to compare, the code on request, the import line and the props. The shell is Porcelain in every theme; the
+ * address names the theme the previews wear (/glass/charts), and the header's theme control moves between them. Below
+ * 1024 px the categories move from the column beside the page into the header's menu. /tokens and /all are tooling
+ * pages (search finds Tokens; /all is for pnpm shoot and axe). Addresses: gallery/route.ts. Moving between them:
+ * gallery/navigate.ts. The code each kind of page loads: gallery/pages.tsx. What a page says about itself: gallery/head.ts.
  */
 
 export function App() {
