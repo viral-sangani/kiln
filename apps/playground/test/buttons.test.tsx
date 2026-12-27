@@ -15,13 +15,11 @@ import {
   ConfirmButton,
   ExpandableControl,
   ExpandableControlChip,
-  ExpandingButtonGroup,
-  FloatingButtonGroup,
   HoldToConfirm,
   IconMorph,
   Magnetic,
-  MetallicButton,
   SlideToConfirm,
+  Toolbar,
   type ActionSwapState,
 } from "@kiln/ui/porcelain";
 import { violations } from "./axe";
@@ -215,48 +213,67 @@ describe("Button group", () => {
   });
 });
 
-describe("Floating button group", () => {
-  it("is a toolbar with one tab stop; arrows skip a disabled button; toggles report aria-pressed", () => {
+describe("Toolbar", () => {
+  it("is a toolbar with one tab stop; arrows skip a disabled action; toggles report aria-pressed", () => {
     const onAction = vi.fn();
     still(
-      <FloatingButtonGroup
-        aria-label="Board actions"
+      <Toolbar
+        aria-label="Recipe actions"
         onAction={onAction}
         items={[
           { id: "undo", label: "Undo", icon: <X />, iconOnly: true },
           { id: "redo", label: "Redo", icon: <X />, iconOnly: true, disabled: true },
           { type: "separator" },
-          { id: "present", label: "Present", pressed: true },
+          { id: "cook", label: "Cook mode", pressed: true },
         ]}
       />,
     );
-    const toolbar = screen.getByRole("toolbar", { name: "Board actions" });
+    const toolbar = screen.getByRole("toolbar", { name: "Recipe actions" });
     expect(toolbar.getAttribute("aria-orientation")).toBe("horizontal");
     const buttons = within(toolbar).getAllByRole("button");
     expect(buttons.filter((b) => b.tabIndex === 0)).toHaveLength(1);
     const undo = screen.getByRole("button", { name: "Undo" });
     undo.focus();
     fireEvent.keyDown(undo, { key: "ArrowRight" });
-    const present = screen.getByRole("button", { name: "Present" });
-    expect(document.activeElement).toBe(present);
-    expect(present.getAttribute("aria-pressed")).toBe("true");
-    expect(present.tabIndex).toBe(0);
-    fireEvent.keyDown(present, { key: "Home" });
+    const cook = screen.getByRole("button", { name: "Cook mode" });
+    expect(document.activeElement).toBe(cook);
+    expect(cook.getAttribute("aria-pressed")).toBe("true");
+    expect(undo.getAttribute("aria-pressed")).toBeNull();
+    expect(cook.tabIndex).toBe(0);
+    fireEvent.keyDown(cook, { key: "Home" });
     expect(document.activeElement).toBe(undo);
     fireEvent.click(screen.getByRole("button", { name: "Redo" }));
     expect(onAction).not.toHaveBeenCalled();
-    fireEvent.click(present);
-    expect(onAction).toHaveBeenCalledWith("present");
+    fireEvent.click(cook);
+    expect(onAction).toHaveBeenCalledWith("cook");
     expect(screen.getByRole("separator").getAttribute("aria-orientation")).toBe("vertical");
   });
-});
 
-describe("Expanding button group", () => {
-  it("moves with arrow keys, confirms in place with a spoken past tense, and skips the confirmation when onSelect returns false", async () => {
+  it("vertical: Up and Down move, Left and Right do nothing", () => {
+    still(
+      <Toolbar
+        aria-label="Tools"
+        orientation="vertical"
+        items={[
+          { id: "a", label: "Bold", icon: <X />, iconOnly: true },
+          { id: "b", label: "Italic", icon: <X />, iconOnly: true },
+        ]}
+      />,
+    );
+    const bold = screen.getByRole("button", { name: "Bold" });
+    bold.focus();
+    fireEvent.keyDown(bold, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(bold);
+    fireEvent.keyDown(bold, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Italic" }));
+  });
+
+  it("confirms in place with a spoken past tense, and skips the confirmation when onSelect returns false", async () => {
     const onAction = vi.fn();
     const { container } = still(
-      <ExpandingButtonGroup
+      <Toolbar
         aria-label="Message actions"
+        reveal="one"
         onAction={onAction}
         confirmDuration={200}
         items={[
@@ -276,6 +293,8 @@ describe("Expanding button group", () => {
     expect(onAction).toHaveBeenCalledWith("archive");
     expect(screen.getByRole("status").textContent).toBe("Archived");
     expect(archive.getAttribute("data-state")).toBe("done");
+    // The name stays the action's, not the word it swapped to.
+    expect(screen.getByRole("button", { name: "Archive" })).toBe(archive);
     expect(await violations(container)).toEqual([]);
     await act(async () => fireEvent.click(remove));
     expect(remove.getAttribute("data-state")).toBe("idle");
@@ -285,13 +304,77 @@ describe("Expanding button group", () => {
 
   it("stays busy while a promise runs", async () => {
     const work = deferred();
-    still(<ExpandingButtonGroup aria-label="Actions" items={[{ id: "send", label: "Send", icon: <X />, doneLabel: "Sent", onSelect: () => work.promise }]} />);
+    still(<Toolbar aria-label="Actions" items={[{ id: "send", label: "Send", icon: <X />, doneLabel: "Sent", onSelect: () => work.promise }]} />);
     const send = screen.getByRole("button", { name: "Send" });
     await act(async () => fireEvent.click(send));
     expect(send.getAttribute("aria-busy")).toBe("true");
     await act(async () => work.resolve());
     expect(send.getAttribute("aria-busy")).toBeNull();
     expect(screen.getByRole("status").textContent).toBe("Sent");
+  });
+
+  it("hover: names never hide, shortcuts and counts are announced, and Escape folds, controlled or not", async () => {
+    const onExpandedChange = vi.fn();
+    const { container } = still(
+      <Toolbar
+        aria-label="Email actions"
+        reveal="hover"
+        variant="floating"
+        defaultExpanded
+        onExpandedChange={onExpandedChange}
+        items={[
+          { id: "reply", label: "Reply", icon: <X />, shortcut: ["R"] },
+          { id: "snooze", label: "Snooze", icon: <X />, badge: 2 },
+        ]}
+      />,
+    );
+    const reply = screen.getByRole("button", { name: "Reply" });
+    expect(reply.getAttribute("aria-keyshortcuts")).toBe("R");
+    expect(screen.getByRole("button", { name: "Snooze, 2" })).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+    await act(async () => fireEvent.keyDown(reply, { key: "Escape" }));
+    expect(onExpandedChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("hands the caller's ref the toolbar and keeps working", () => {
+    const ref = { current: null as HTMLDivElement | null };
+    still(<Toolbar ref={ref} aria-label="Actions" items={[{ id: "a", label: "One" }, { id: "b", label: "Two" }]} />);
+    expect(ref.current).toBe(screen.getByRole("toolbar"));
+    const one = screen.getByRole("button", { name: "One" });
+    one.focus();
+    fireEvent.keyDown(one, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Two" }));
+  });
+});
+
+describe("Button", () => {
+  it("danger is the new name of destructive, and both draw the same", () => {
+    still(
+      <>
+        <Button variant="danger">Delete recipe</Button>
+        <Button variant="destructive">Remove step</Button>
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Delete recipe" }).className).toBe(screen.getByRole("button", { name: "Remove step" }).className);
+  });
+
+  it("is a link with href, and loses the address while disabled", () => {
+    const { rerender } = still(
+      <Button href="/recipes/lemon-tart" variant="outline">
+        Open recipe
+      </Button>,
+    );
+    const link = screen.getByRole("link", { name: "Open recipe" });
+    expect(link.getAttribute("href")).toBe("/recipes/lemon-tart");
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <Button href="/recipes/lemon-tart" disabled>
+          Open recipe
+        </Button>
+      </MotionConfig>,
+    );
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.getByText("Open recipe").closest("a")?.getAttribute("aria-disabled")).toBe("true");
   });
 });
 
@@ -513,14 +596,14 @@ describe("Smaller pieces", () => {
     expect(svg.getAttribute("focusable")).toBe("false");
   });
 
-  it("Magnetic leaves its child's role and name alone; Metallic and Arrow buttons are named buttons", async () => {
+  it("Magnetic leaves its child's role and name alone; a metallic Button and Arrow button are named buttons", async () => {
     const onClick = vi.fn();
     const { container } = still(
       <>
         <Magnetic>
           <Button onClick={onClick}>Get started</Button>
         </Magnetic>
-        <MetallicButton>Upgrade to Pro</MetallicButton>
+        <Button variant="metallic">Upgrade to Pro</Button>
         <ArrowButton>Start building</ArrowButton>
       </>,
     );

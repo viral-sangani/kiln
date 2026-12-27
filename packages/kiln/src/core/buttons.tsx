@@ -12,7 +12,7 @@
 "use client";
 
 // Shared by Porcelain's buttons: Action swap (and its ActionSwapText, which Action button, Hold to confirm and the
-// three button groups use), Button group, Floating button group, Hold to confirm, Confirm button and Button's ripple.
+// Toolbar and Button group use), Button group, Toolbar, Hold to confirm, Confirm button and Button's ripple.
 // The pure parts are tested in packages/kiln/test/buttons.test.ts.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from "react";

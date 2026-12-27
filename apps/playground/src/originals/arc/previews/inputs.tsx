@@ -4,14 +4,13 @@
  * Arc component when Arc splits that job in two (password input, slider, radio group, file dropzone).
  */
 import { useState } from "react";
-import { Bell, Bold, Check, Copy, Download, Italic, Pencil, Share2, Star, Trash2, Underline, Upload } from "lucide-react";
+import { Bell, Bold, Check, Copy, Download, Italic, Pencil, Share2, Trash2, Underline, Upload } from "lucide-react";
 import { ActionButton } from "../vendor/registry/components/action-button/action-button";
 import { ActionSwap } from "../vendor/registry/components/action-swap/action-swap";
 import { Button } from "../vendor/registry/components/button/button";
 import { ButtonGroup } from "../vendor/registry/components/button-group/button-group";
 import { ConfirmMorph } from "../vendor/registry/components/confirm-morph/confirm-morph";
 import { CopyButton } from "../vendor/registry/components/copy-button/copy-button";
-import { ExpandingButtonGroup } from "../vendor/registry/components/expanding-button-group/expanding-button-group";
 import { FloatingButtonGroup } from "../vendor/registry/components/floating-button-group/floating-button-group";
 import { HoldToConfirm } from "../vendor/registry/components/hold-to-confirm/hold-to-confirm";
 import { SplitButton } from "../vendor/registry/components/split-button/split-button";
@@ -144,19 +143,6 @@ function HoldToConfirmPreview() {
 
 function ConfirmMorphPreview() {
   return <ConfirmMorph label="Delete project" icon={<Trash2 size={16} />} prompt="Delete for everyone?" confirmLabel="Delete" doneLabel="Deleted" onConfirm={() => wait(800)} />;
-}
-
-function ExpandingButtonGroupPreview() {
-  return (
-    <ExpandingButtonGroup
-      label="Message actions"
-      items={[
-        { id: "copy", label: "Copy", icon: <Copy size={16} />, doneLabel: "Copied" },
-        { id: "star", label: "Star", icon: <Star size={16} />, doneLabel: "Starred" },
-        { id: "delete", label: "Delete", icon: <Trash2 size={16} />, tone: "danger", doneLabel: "Deleted" },
-      ]}
-    />
-  );
 }
 
 function FloatingButtonGroupPreview() {
@@ -443,8 +429,7 @@ export const inputPreviews = {
   "copy-button": CopyButtonPreview,
   "hold-to-confirm": HoldToConfirmPreview,
   "confirm-button": ConfirmMorphPreview,
-  "expanding-button-group": ExpandingButtonGroupPreview,
-  "floating-button-group": FloatingButtonGroupPreview,
+  toolbar: FloatingButtonGroupPreview,
   "theme-toggle": ThemeTogglePreview,
   "billing-toggle": BillingTogglePreview,
   input: InputPreview,

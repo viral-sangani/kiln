@@ -8,7 +8,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AddToCart,
   BackToTop,
-  BookmarkButton,
   Button,
   Checkbox,
   ClapButton,
@@ -16,16 +15,15 @@ import {
   Dialog,
   DownloadButton,
   FollowButton,
+  IconToggle,
   LikeButton,
-  LockToggle,
-  MuteToggle,
-  PinButton,
   RefreshButton,
   ResendButton,
   SendButton,
   ShareButton,
   UpvoteButton,
 } from "@kiln/ui/porcelain";
+import { Archive, Trash2 } from "lucide-react";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -102,12 +100,12 @@ describe("Toggles keep their name and report aria-pressed", () => {
     expect(button("Like comment").getAttribute("aria-pressed")).toBe("true");
   });
 
-  it("Bookmark, Pin and Lock: the name stays put while the words change", async () => {
+  it("Icon toggle: the name stays put while the words change, for every ready-made icon", async () => {
     still(
       <>
-        <BookmarkButton />
-        <PinButton label="Pin to top" pinnedLabel="Pinned to top" />
-        <LockToggle label="Lock budget" lockedLabel="Budget locked" unlockedLabel="Budget unlocked" />
+        <IconToggle icon="bookmark" showLabel />
+        <IconToggle icon="pin" showLabel label="Pin to top" pressedLabel="Pinned to top" />
+        <IconToggle icon="lock" showLabel defaultPressed label="Lock budget" pressedLabel="Budget locked" />
       </>,
     );
     const save = button("Save");
@@ -122,39 +120,37 @@ describe("Toggles keep their name and report aria-pressed", () => {
     expect(save.textContent).toContain("Saved");
     expect(pin.getAttribute("aria-pressed")).toBe("true");
     expect(lock.getAttribute("aria-pressed")).toBe("false");
-    expect(lock.textContent).toContain("Budget unlocked");
+    expect(lock.textContent).toContain("Lock budget");
     expect(button("Save")).toBe(save);
   });
 
-  it("Icon-only Bookmark, Pin and Lock keep a name and pass axe", async () => {
+  it("Icon toggle: icon-only ones keep a name and pass axe, with ready-made icons and your own pair", async () => {
     const { container } = still(
       <>
-        <BookmarkButton showLabel={false} aria-label="Save Pricing pages that convert" defaultSaved />
-        <PinButton showLabel={false} aria-label="Pin Launch checklist" />
-        <LockToggle showLabel={false} label="Lock aspect ratio" defaultLocked={false} />
-        <MuteToggle defaultMuted aria-label="Mute preview" />
+        <IconToggle icon="bookmark" aria-label="Save Lemon tart" defaultPressed />
+        <IconToggle icon="pin" aria-label="Pin Shopping list" />
+        <IconToggle icon="lock" label="Lock servings" />
+        <IconToggle icon="mute" defaultPressed aria-label="Mute timer" />
+        <IconToggle icon={{ off: <Archive />, on: <Trash2 /> }} label="Star recipe" />
       </>,
     );
-    expect(button("Save Pricing pages that convert").getAttribute("aria-pressed")).toBe("true");
-    expect(button("Pin Launch checklist").getAttribute("aria-pressed")).toBe("false");
-    expect(button("Lock aspect ratio").getAttribute("aria-pressed")).toBe("false");
-    expect(button("Mute preview").getAttribute("aria-pressed")).toBe("true");
+    expect(button("Save Lemon tart").getAttribute("aria-pressed")).toBe("true");
+    expect(button("Pin Shopping list").getAttribute("aria-pressed")).toBe("false");
+    expect(button("Lock servings").getAttribute("aria-pressed")).toBe("false");
+    expect(button("Mute timer").getAttribute("aria-pressed")).toBe("true");
+    await click(button("Star recipe"));
+    expect(button("Star recipe").getAttribute("aria-pressed")).toBe("true");
     expect(await violations(container)).toEqual([]);
   });
 
-  it("Mute toggle: controlled and uncontrolled", async () => {
-    const onMutedChange = vi.fn();
-    still(
-      <>
-        <MuteToggle aria-label="Mute music" />
-        <MuteToggle muted onMutedChange={onMutedChange} aria-label="Mute video" />
-      </>,
-    );
-    await click(button("Mute music"));
-    expect(button("Mute music").getAttribute("aria-pressed")).toBe("true");
+  it("Icon toggle: controlled, it reports the change and waits for the new value; a caller's ref reaches the button", async () => {
+    const onPressedChange = vi.fn();
+    const ref = { current: null as HTMLButtonElement | null };
+    still(<IconToggle ref={ref} icon="mute" pressed onPressedChange={onPressedChange} aria-label="Mute video" />);
     await click(button("Mute video"));
-    expect(onMutedChange).toHaveBeenCalledWith(false);
+    expect(onPressedChange).toHaveBeenCalledWith(false);
     expect(button("Mute video").getAttribute("aria-pressed")).toBe("true");
+    expect(ref.current).toBe(button("Mute video"));
   });
 
   it("Upvote button: the vote adds one to the count, and taking it back removes it", async () => {

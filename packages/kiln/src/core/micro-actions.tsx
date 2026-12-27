@@ -10,8 +10,8 @@
  */
 "use client";
 
-// Shared by Porcelain's micro actions: Like, Bookmark, Upvote, Follow, Clap, Share, Send, Download, Refresh, Pin, Add to
-// cart, Lock toggle, Mute toggle, Resend, Back to top and Click burst. Pure helpers are tested in
+// Shared by Porcelain's micro actions: Like, Icon toggle, Upvote, Follow, Clap, Share, Send, Download, Refresh, Add to
+// cart, Resend, Back to top and Click burst. Pure helpers are tested in
 // packages/kiln/test/micro-actions.test.ts.
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";

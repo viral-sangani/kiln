@@ -1,1 +1,10 @@
-[]
+[
+  { "from": "actions/action-bar", "name": "ActionBar", "to": "actions/toolbar", "how": "Use <Toolbar reveal=\"hover\" variant=\"floating\">; an item's onClick is onSelect, activeId is the item's pressed, and onAction gets the id." },
+  { "from": "actions/expanding-button-group", "name": "ExpandingButtonGroup", "to": "actions/toolbar", "how": "Use <Toolbar reveal=\"one\" variant=\"outline\">; defaultExpanded is restingId." },
+  { "from": "actions/floating-button-group", "name": "FloatingButtonGroup", "to": "actions/toolbar", "how": "Use <Toolbar shape=\"rounded\">; tooltipPlacement is tooltipSide." },
+  { "from": "actions/bookmark-button", "name": "BookmarkButton", "to": "actions/icon-toggle", "how": "Use <IconToggle icon=\"bookmark\" showLabel>; saved is pressed, savedLabel is pressedLabel." },
+  { "from": "actions/pin-button", "name": "PinButton", "to": "actions/icon-toggle", "how": "Use <IconToggle icon=\"pin\" showLabel>; pinned is pressed, pinnedLabel is pressedLabel." },
+  { "from": "actions/lock-toggle", "name": "LockToggle", "to": "actions/icon-toggle", "how": "Use <IconToggle icon=\"lock\" showLabel>; locked is pressed, lockedLabel is pressedLabel, and it starts unlocked." },
+  { "from": "actions/mute-toggle", "name": "MuteToggle", "to": "actions/icon-toggle", "how": "Use <IconToggle icon=\"mute\">; muted is pressed." },
+  { "from": "actions/metallic-button", "name": "MetallicButton", "to": "actions/button", "how": "Use <Button variant=\"metallic\">." }
+]

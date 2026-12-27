@@ -23,7 +23,7 @@ const GROUPS: [Group, string[]][] = [
     () => import("./arc/previews/inputs"),
     [
       "button", "action-button", "action-swap", "button-group", "split-button", "copy-button", "hold-to-confirm",
-      "confirm-button", "expanding-button-group", "floating-button-group", "theme-toggle", "billing-toggle", "input",
+      "confirm-button", "toolbar", "theme-toggle", "billing-toggle", "input",
       "textarea", "password-input", "search-input", "otp-input", "phone-input", "currency-input", "number-input", "chip-input", "mention-input", "rich-text-editor", "inline-edit", "scrub-input",
       "shortcut-recorder", "kbd", "signature-pad", "file-dropzone", "checkbox", "switch",
       "radio-group", "select", "combobox", "multi-select", "morph-select", "segmented-control", "toggle-group",
