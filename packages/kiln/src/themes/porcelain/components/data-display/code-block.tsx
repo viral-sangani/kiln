@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Copy } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -24,7 +24,7 @@ export interface CodeBlockTab {
   highlight?: number[];
 }
 
-export interface CodeBlockProps {
+export interface CodeBlockProps extends Omit<ComponentProps<"div">, "children" | "onCopy"> {
   /** Language or file tabs. With one tab (or `code`), the header shows its label instead. */
   tabs?: CodeBlockTab[];
   /** A single snippet, when there are no tabs. */
@@ -165,6 +165,7 @@ export function CodeBlock({
   copiedLabel = "Copied",
   onCopy,
   className = "",
+  ...rest
 }: CodeBlockProps) {
   const reduce = useReduceMotion();
   const id = useId();
@@ -246,7 +247,7 @@ export function CodeBlock({
   const gutter = Math.max(2, String(lines.length).length);
 
   return (
-    <div className={`@container w-full max-w-[640px] rounded-panel bg-panel p-1.5 shadow-resting ${className}`}>
+    <div {...rest} className={`@container w-full max-w-[640px] rounded-panel bg-panel p-1.5 shadow-resting ${className}`}>
       {/* The header lines up with the code panel's edges, so the frame is 6 px on every side. */}
       <div className="flex items-center gap-3 pb-1.5">
         {multi ? (

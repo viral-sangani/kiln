@@ -8,13 +8,14 @@
  */
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ComponentProps, type FocusEvent, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls } from "motion/react";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../../core/state.js";
 
-export interface ExpandableTextProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+export interface ExpandableTextProps extends Omit<ComponentProps<"div">, "children"> {
   /** The text: a string, paragraphs or inline links, e.g. a product description. Screen readers get all of it while it is clamped. */
   children: ReactNode;
   /** How many lines show while it is closed, e.g. 2. */
@@ -53,6 +54,7 @@ export function ExpandableText({
   className = "",
   style,
   onFocusCapture,
+  ref,
   ...rest
 }: ExpandableTextProps) {
   const [expanded, setExpanded] = useControllableState(expandedProp, defaultExpanded, onExpandedChange);
@@ -171,7 +173,7 @@ export function ExpandableText({
   const masked = overflowing && (!settled || moving);
   const lineBox = `calc(${lines} * 1lh)`;
   return (
-    <div {...rest} ref={root} onFocusCapture={onFocus} className={`grid min-w-0 justify-items-start gap-2 text-body leading-6 text-ink-muted ${className}`} style={style}>
+    <div {...rest} ref={useMergedRefs(root, ref)} onFocusCapture={onFocus} className={`grid min-w-0 justify-items-start gap-2 text-body leading-6 text-ink-muted ${className}`} style={style}>
       <motion.div
         ref={content}
         id={contentId}

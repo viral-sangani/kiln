@@ -4,13 +4,22 @@
 - DataGrid, DataTable: `rowKey` is required in the types when the rows have no `id`. Without either, rows used to share or shift keys. Pass `rowKey={(row) => row.sku}` (DataTable also takes a field name, `rowKey="sku"`).
 
 - AvatarStack is merged into AvatarGroup (from the Avatar module). Write `<AvatarGroup size="xs">` for `<AvatarStack size={24}>` (`sm` 32, `md` 40); `people`, `max`, `spread`, `onPersonClick` and `onMoreClick` are the same.
+- AudioPlayer and SortableList: `ref` now reaches the root element like every other component; their play/seek and lift/move handles moved to `handleRef`. Write `handleRef={player}` for `ref={player}`.
+- StatCard: the per-point names are `pointLabels` (was `labels`), and `labels` now replaces the card's own words, as elsewhere.
 
 ## Added
 
 - AvatarGroup: name tags on hover and focus with a second line (`meta`), faces and the +N chip as buttons (`onPersonClick`, `onMoreClick`), arrow keys between faces, and `labels`.
+- AudioPlayer, BrandMark, CodeBlock, Leaderboard, RollingNumber, SortableList, StatCard and Timeline take `className`, `style`, `id`, `data-*`, `aria-*` and event handlers on their root.
+- Leaderboard, RollingNumber, StatCard and TimelineScrubber take `locale` (RollingNumber also `currency`) for the numbers and dates they format.
+- Leaderboard, SortableList and StatCard take `labels`, so every word they show or announce can be translated.
 
 ## Fixed
 
 - DataGrid: text typed into a cell is saved when its row scrolls out of view, instead of being lost.
 - DataGrid: column resize handles are 24 px wide (were 10), and the reorder grip 24 px.
 - DataGrid: right-to-left layouts mirror the arrow keys, the resize edge and the drop marker.
+- CommentThread no longer lets a caller's `ref` replace its own, which stopped it moving focus after Resolve, Edit and Delete.
+- Bookshelf, ExpandableText, RollingNumber, StatCard, SwipeActionsRow and TimelineScrubber pass a caller's `ref` on instead of dropping it.
+- TimelineScrubber keeps a caller's `aria-describedby` next to its own hint; CommentThread keeps a caller's `aria-label`.
+- Leaderboard, Timeline and TimelineScrubber mirror in right-to-left layouts.

@@ -7,7 +7,7 @@
  */
 "use client";
 
-import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from "react";
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls } from "motion/react";
 import { ChevronRight, CircleAlert, FileText, LoaderCircle, Pause, Play } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -23,7 +23,7 @@ export interface AudioPlayerHandle {
   seek: (seconds: number) => void;
 }
 
-export interface AudioPlayerProps {
+export interface AudioPlayerProps extends Omit<ComponentProps<"div">, "children" | "title" | "onTimeUpdate"> {
   /** compact: a 48 px pill for message threads. card: title, skips, times and a transcript row (default). */
   layout?: AudioPlayerLayout;
   /** An audio file. Without one, a timer stands in for playback (previews, prototypes) and `duration` sets the length. */
@@ -64,10 +64,10 @@ export interface AudioPlayerProps {
   /** The transcript row's label (default "View transcript"). */
   transcriptLabel?: string;
   disabled?: boolean;
-  ref?: Ref<AudioPlayerHandle>;
+  /** Play, pause, toggle and seek from your own code, e.g. `const player = useRef<AudioPlayerHandle>(null)`. */
+  handleRef?: Ref<AudioPlayerHandle>;
   /** The player's name for assistive tech. Defaults to the title when it is text. */
   "aria-label"?: string;
-  className?: string;
 }
 
 const MINUS = "−";
@@ -145,9 +145,10 @@ export function AudioPlayer({
   onTranscript,
   transcriptLabel = "View transcript",
   disabled = false,
-  ref,
+  handleRef,
   "aria-label": ariaLabel,
   className = "",
+  ...rest
 }: AudioPlayerProps) {
   const uid = useId().replace(/[^\w-]/g, "");
   const reduce = useReduceMotion();
@@ -237,7 +238,7 @@ export function AudioPlayer({
     api.current = { play, toggle, seek, setPlaying };
   });
   useImperativeHandle(
-    ref,
+    handleRef,
     () => ({
       play: () => api.current.play(),
       pause: () => api.current.setPlaying(false),
@@ -526,6 +527,7 @@ export function AudioPlayer({
       <div
         role="group"
         aria-label={label}
+        {...rest}
         className={`flex h-12 w-full min-w-0 items-center gap-3 rounded-full bg-tint py-1.5 pl-1.5 pr-3.5 shadow-control ${className}`}
       >
         {mainButton}
@@ -548,7 +550,7 @@ export function AudioPlayer({
   }
 
   return (
-    <div role="group" aria-label={label} className={`flex w-full min-w-0 flex-col gap-4 rounded-panel-lg bg-panel p-5 shadow-resting ${className}`}>
+    <div role="group" aria-label={label} {...rest} className={`flex w-full min-w-0 flex-col gap-4 rounded-panel-lg bg-panel p-5 shadow-resting ${className}`}>
       {(title || meta || actions) && (
         <div className="flex min-w-0 items-start gap-3">
           <div className={`flex min-w-0 flex-1 flex-col gap-0.5 ${actions ? "pt-[7px]" : ""}`}>

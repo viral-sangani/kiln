@@ -33,7 +33,7 @@ export default function StatCardDemo() {
           comparison="vs previous 14 days"
           data={days}
           previous={PREVIOUS_14_DAYS}
-          labels={DAYS}
+          pointLabels={DAYS}
         />
         <StatCard
           label="Logo churn"
@@ -44,7 +44,7 @@ export default function StatCardDemo() {
           goodDirection="down"
           comparison="vs November"
           data={[3.4, 3.1, 3.2, 2.8, 2.7, 2.5, 2.1]}
-          labels={["Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]}
+          pointLabels={["Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]}
         />
       </div>
       <Button size="sm" variant="secondary" leadingIcon={<Plus />} onClick={() => setDays((d) => [...d.slice(0, -1), d[d.length - 1] + SALE])}>

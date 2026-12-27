@@ -29,6 +29,7 @@ import { MoreHorizontal } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { clamp, rubberBand } from "../../../../core/controls.js";
 import { releaseVelocity, type GestureSample } from "../../../../core/gestures.js";
 import { DropdownMenu, type DropdownMenuEntry } from "../overlays/dropdown-menu.js";
@@ -189,6 +190,7 @@ export function SwipeActionsRow({
   disabled = false,
   children,
   className = "",
+  ref,
   ...rest
 }: SwipeActionsRowProps) {
   const { open, setOpen, rows } = useContext(List);
@@ -483,7 +485,7 @@ export function SwipeActionsRow({
   return (
     <motion.li
       {...rest}
-      ref={rowRef}
+      ref={useMergedRefs(rowRef, ref)}
       data-dragging={dragging || undefined}
       initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
       animate={{ height: "auto", opacity: 1 }}

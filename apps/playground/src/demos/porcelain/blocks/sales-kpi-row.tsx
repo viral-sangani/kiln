@@ -15,7 +15,7 @@ const KPIS: SalesKpi[] = [
     comparison: "vs last 14 days",
     data: [11.2, 12.1, 11.8, 12.9, 13.4, 12.6, 13.1, 13.8, 14.2, 13.6, 14.9, 15.3, 14.7, 15.8].map((v) => v * 1000),
     previous: [10.8, 11.1, 10.9, 11.4, 11.9, 11.2, 11.8, 12.1, 12.4, 11.9, 12.7, 12.6, 12.3, 12.9].map((v) => v * 1000),
-    labels: days14,
+    pointLabels: days14,
   },
   {
     id: "orders",
@@ -25,7 +25,7 @@ const KPIS: SalesKpi[] = [
     comparison: "vs last 14 days",
     data: [158, 166, 161, 172, 175, 168, 171, 177, 181, 174, 186, 190, 183, 196],
     previous: [151, 156, 152, 160, 164, 158, 163, 166, 169, 162, 171, 170, 168, 174],
-    labels: days14,
+    pointLabels: days14,
   },
   {
     id: "conversion",
@@ -37,7 +37,7 @@ const KPIS: SalesKpi[] = [
     comparison: "vs last 14 days",
     data: [3.5, 3.4, 3.4, 3.3, 3.3, 3.2, 3.3, 3.2, 3.1, 3.2, 3.1, 3.2, 3.1, 3.2],
     previous: [3.6, 3.6, 3.5, 3.6, 3.7, 3.6, 3.6, 3.5, 3.6, 3.6, 3.7, 3.6, 3.6, 3.6],
-    labels: days14,
+    pointLabels: days14,
   },
   {
     id: "aov",
@@ -48,7 +48,7 @@ const KPIS: SalesKpi[] = [
     comparison: "vs last 14 days",
     data: [70.9, 72.9, 73.3, 75, 76.6, 75, 76.6, 78, 78.5, 78.2, 80.1, 80.5, 80.3, 80.6],
     previous: [71.5, 71.2, 71.7, 71.3, 72.6, 70.9, 72.4, 72.9, 73.4, 73.5, 74.3, 74.1, 73.2, 74.1],
-    labels: days14,
+    pointLabels: days14,
   },
 ];
 

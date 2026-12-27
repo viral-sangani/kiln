@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, Reorder, useDragControls } from "motion/react";
 import { GripVertical, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -37,7 +37,25 @@ export interface SortableListHandle {
 
 export type SortableListSize = "sm" | "md";
 
-export interface SortableListProps {
+/** Every string the list writes or announces. `{item}`, `{position}` and the rest are filled in. */
+export const sortableListLabels = {
+  list: "Sortable list",
+  reorder: "Reorder {item}, position {position} of {count}",
+  remove: "Remove {item}",
+  hint: "Press Space to lift. Arrow keys move the row, Space drops it, Escape cancels.",
+  position: "position {position} of {count}",
+  lifted: "Lifted {item}, {position}. Arrow keys move it, Space drops it, Escape cancels.",
+  dropped: "Dropped {item} at {position}.",
+  cancelled: "Cancelled. {item} is back at {position}.",
+  removed: "Removed {item}. {count} left.",
+  dragging: "Dragging {item}.",
+};
+
+export type SortableListLabels = typeof sortableListLabels;
+
+const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
+export interface SortableListProps extends Omit<ComponentProps<"div">, "children" | "defaultValue"> {
   items?: SortableListItem[];
   defaultItems?: SortableListItem[];
   /** Called with the new order after each move, and after a remove. */
@@ -50,10 +68,12 @@ export interface SortableListProps {
   numbered?: boolean;
   size?: SortableListSize;
   disabled?: boolean;
-  /** Names the list for screen readers, e.g. "Pipeline stages". */
+  /** Names the list for screen readers, e.g. "Sowing order". */
   "aria-label"?: string;
-  ref?: Ref<SortableListHandle>;
-  className?: string;
+  /** Lift, move, drop and cancel from your own code, e.g. `const list = useRef<SortableListHandle>(null)`. */
+  handleRef?: Ref<SortableListHandle>;
+  /** Replace any built-in string, e.g. for another language. */
+  labels?: Partial<SortableListLabels>;
 }
 
 const spring = springs.glide;
@@ -77,6 +97,7 @@ interface RowProps {
   size: SortableListSize;
   reduce: boolean;
   hintId: string;
+  text: SortableListLabels;
   handleRef: (el: HTMLButtonElement | null) => void;
   onHandleKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => void;
   onHandleBlur: () => void;
@@ -98,6 +119,7 @@ function Row({
   size,
   reduce,
   hintId,
+  text,
   handleRef,
   onHandleKeyDown,
   onHandleBlur,
@@ -132,7 +154,7 @@ function Row({
         ref={handleRef}
         type="button"
         disabled={disabled}
-        aria-label={`Reorder ${label}, position ${index + 1} of ${count}`}
+        aria-label={fill(text.reorder, { item: label, position: index + 1, count })}
         aria-describedby={hintId}
         aria-pressed={lifted}
         onKeyDown={onHandleKeyDown}
@@ -163,7 +185,7 @@ function Row({
         <button
           type="button"
           disabled={disabled}
-          aria-label={`Remove ${label}`}
+          aria-label={fill(text.remove, { item: label })}
           onClick={onRemove}
           className={`-mr-1 grid size-8 shrink-0 place-items-center rounded-full text-ink-faint transition-colors hover:bg-tint hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 ${ring}`}
         >
@@ -183,10 +205,13 @@ export function SortableList({
   numbered = false,
   size = "md",
   disabled = false,
-  "aria-label": ariaLabel = "Sortable list",
-  ref,
+  "aria-label": ariaLabel,
+  handleRef: imperative,
+  labels,
   className = "",
+  ...rest
 }: SortableListProps) {
+  const t = { ...sortableListLabels, ...labels };
   const uid = useId();
   const hintId = `${uid}-hint`;
   const reduce = useReduceMotion();
@@ -216,14 +241,14 @@ export function SortableList({
 
   const where = (id: string, order = list) => {
     const i = order.findIndex((x) => x.id === id);
-    return `position ${i + 1} of ${order.length}`;
+    return fill(t.position, { position: i + 1, count: order.length });
   };
 
   const lift = (id: string) => {
     const item = list.find((x) => x.id === id);
     if (!item || disabled) return;
     setLifted({ id, from: list });
-    setAnnouncement(`Lifted ${textOf(item)}, ${where(id)}. Arrow keys move it, Space drops it, Escape cancels.`);
+    setAnnouncement(fill(t.lifted, { item: textOf(item), position: where(id) }));
   };
 
   const moveTo = (to: number, keepFocus: boolean) => {
@@ -243,7 +268,7 @@ export function SortableList({
     if (!lifted) return;
     const item = list.find((x) => x.id === lifted.id);
     setLifted(null);
-    if (item) setAnnouncement(`Dropped ${textOf(item)} at ${where(item.id)}.`);
+    if (item) setAnnouncement(fill(t.dropped, { item: textOf(item), position: where(item.id) }));
   };
 
   const cancel = () => {
@@ -252,10 +277,10 @@ export function SortableList({
     const back = lifted.from.filter((x) => list.some((y) => y.id === x.id));
     setLifted(null);
     commit(back);
-    if (item) setAnnouncement(`Cancelled. ${textOf(item)} is back at ${where(item.id, back)}.`);
+    if (item) setAnnouncement(fill(t.cancelled, { item: textOf(item), position: where(item.id, back) }));
   };
 
-  useImperativeHandle(ref, () => ({
+  useImperativeHandle(imperative, () => ({
     lift,
     move: (by: number) => {
       const i = lifted ? list.findIndex((x) => x.id === lifted.id) : -1;
@@ -271,7 +296,7 @@ export function SortableList({
     if (lifted?.id === item.id) setLifted(null);
     commit(next);
     onRemove?.(item);
-    setAnnouncement(`Removed ${textOf(item)}. ${next.length} left.`);
+    setAnnouncement(fill(t.removed, { item: textOf(item), count: next.length }));
     // Focus moves to the row that took its place, else the one before.
     const neighbour = next[Math.min(i, next.length - 1)];
     if (neighbour) requestAnimationFrame(() => handles.current.get(neighbour.id)?.focus());
@@ -304,7 +329,7 @@ export function SortableList({
   };
 
   return (
-    <div className={className}>
+    <div {...rest} className={className}>
       <Reorder.Group
         as="ul"
         axis="y"
@@ -313,7 +338,7 @@ export function SortableList({
           const byId = new Map(list.map((x) => [x.id, x]));
           commit(ids.map((id) => byId.get(id)).filter((x): x is SortableListItem => Boolean(x)));
         }}
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ?? t.list}
         className={`flex flex-col ${SIZES[size].gap}`}
       >
         <AnimatePresence initial={false} mode="popLayout">
@@ -330,6 +355,7 @@ export function SortableList({
               size={size}
               reduce={reduce}
               hintId={hintId}
+              text={t}
               handleRef={(el) => {
                 if (el) handles.current.set(item.id, el);
                 else handles.current.delete(item.id);
@@ -342,11 +368,11 @@ export function SortableList({
               onDragStart={() => {
                 if (lifted) setLifted(null);
                 setDragging(item.id);
-                setAnnouncement(`Dragging ${textOf(item)}.`);
+                setAnnouncement(fill(t.dragging, { item: textOf(item) }));
               }}
               onDragEnd={() => {
                 setDragging(null);
-                setAnnouncement(`Dropped ${textOf(item)} at ${where(item.id)}.`);
+                setAnnouncement(fill(t.dropped, { item: textOf(item), position: where(item.id) }));
               }}
               onRemove={() => remove(item)}
             />
@@ -354,7 +380,7 @@ export function SortableList({
         </AnimatePresence>
       </Reorder.Group>
       <span id={hintId} className="sr-only">
-        Press Space to lift. Arrow keys move the row, Space drops it, Escape cancels.
+        {t.hint}
       </span>
       <span aria-live="assertive" className="sr-only">
         {announcement}

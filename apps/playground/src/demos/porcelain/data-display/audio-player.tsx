@@ -29,7 +29,7 @@ export default function AudioPlayerDemo() {
     <div className="flex w-full flex-col gap-4">
       {/* No `src`: the player runs on its own clock for `duration` seconds, so the demo needs no audio file. */}
       <AudioPlayer
-        ref={player}
+        handleRef={player}
         title="Renewal call with Rosa Delgado"
         meta="Dec 8 · 4:12"
         icon={<Phone strokeWidth={1.5} />}
