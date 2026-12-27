@@ -452,9 +452,9 @@ describe("Toggle group", () => {
       still(
         <div dir="rtl">
           <ToggleGroup ref={ref} aria-label="Terrain" type="multiple" defaultValue={["forest"]}>
-            <ToggleGroupItem value="forest" label="Forest" />
-            <ToggleGroupItem value="ridge" label="Ridge" />
-            <ToggleGroupItem value="coast" label="Coast" />
+            <ToggleGroupItem value="forest" label="Forest">Forest</ToggleGroupItem>
+            <ToggleGroupItem value="ridge" label="Ridge">Ridge</ToggleGroupItem>
+            <ToggleGroupItem value="coast" label="Coast">Coast</ToggleGroupItem>
           </ToggleGroup>
         </div>,
       ),
