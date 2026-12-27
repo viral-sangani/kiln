@@ -22,7 +22,7 @@ import {
   addDays,
   addMonths,
   compareDays,
-  dateFormat,
+  formatDate,
   formatDayRange,
   isSameDay,
   monthsBetween,
@@ -256,9 +256,9 @@ export function DateRangePicker({
   };
 
   const text = committed ? formatDayRange(committed, locale, format) : "";
-  const short = dateFormat(locale, DEFAULT_FORMAT);
+
   const days = draft ? rangeLength(draft) : 0;
-  const summary = !draft ? "No dates picked" : draft.to ? formatDayRange({ from: draft.from, to: draft.to }, locale) : `${short.format(draft.from)} – …`;
+  const summary = !draft ? "No dates picked" : draft.to ? formatDayRange({ from: draft.from, to: draft.to }, locale) : `${formatDate(draft.from, locale, DEFAULT_FORMAT)} – …`;
   const detail = !draft ? "Pick a start date" : draft.to ? `${days} ${days === 1 ? "day" : "days"}` : "Pick an end date";
   const panel = datePickerPanelMotion(reduce, layer.placement);
   const named = typeof label === "string" ? label : (ariaLabel ?? "Date range");

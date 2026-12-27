@@ -16,7 +16,7 @@ import { CalendarDays, ChevronDown, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { usePickerLayer, type PickerLayer } from "../../../../core/date-time.js";
-import { dateFormat, toISODate } from "../../../../core/dates.js";
+import { formatDate, toISODate } from "../../../../core/dates.js";
 import { Calendar, type CalendarWeekday } from "./calendar.js";
 
 export type DatePickerSize = "sm" | "md";
@@ -343,7 +343,7 @@ export function DatePicker({
     }
   };
 
-  const text = current ? dateFormat(locale, format).format(current) : "";
+  const text = current ? formatDate(current, locale, format) : "";
   const panel = datePickerPanelMotion(reduce, layer.placement);
   const named = typeof label === "string" ? label : ariaLabel;
 

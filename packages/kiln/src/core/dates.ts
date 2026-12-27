@@ -188,7 +188,7 @@ export function weekdayNames(locale: string, weekStartsOn: Weekday): { short: st
   // 2023-01-01 was a Sunday.
   return Array.from({ length: 7 }, (_, i) => {
     const day = new Date(2023, 0, 1 + ((weekStartsOn + i) % 7));
-    return { short: dateFormat(locale, { weekday: "short" }).format(day), long: dateFormat(locale, { weekday: "long" }).format(day) };
+    return { short: formatDate(day, locale, { weekday: "short" }), long: formatDate(day, locale, { weekday: "long" }) };
   });
 }
 
@@ -196,16 +196,44 @@ export function weekdayNames(locale: string, weekStartsOn: Weekday): { short: st
 export function monthNames(locale: string): { short: string; long: string }[] {
   return Array.from({ length: 12 }, (_, m) => {
     const day = new Date(2023, m, 1);
-    return { short: dateFormat(locale, { month: "short" }).format(day), long: dateFormat(locale, { month: "long" }).format(day) };
+    return { short: formatDate(day, locale, { month: "short" }), long: formatDate(day, locale, { month: "long" }) };
   });
 }
 
-/** "Mar 3 – 9, 2026", "Mar 3 – Apr 2, 2026" or "Mar 3, 2026" for a one-day range, in the locale's own style. */
+// Every kind of space Intl may write: no-break, figure, thin, hair, narrow no-break and the rest of Unicode's spaces.
+const SPACES = /[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g;
+
+/**
+ * Text from `Intl` with every space as a plain one. Engines disagree about spaces: Node writes "Mar 3 – 9" and
+ * "4:30 PM" with thin and narrow no-break spaces where Chrome writes plain ones, so a page built on a server would not
+ * match the browser's. Pass anything `Intl` formats for the page through this.
+ */
+export function sameSpaces(text: string): string {
+  return text.replace(SPACES, " ");
+}
+
+/** `date` in a cached format, with plain spaces, so a server and a browser write the same text. */
+export function formatDate(date: Date | number, locale: string, options: Intl.DateTimeFormatOptions): string {
+  return sameSpaces(dateFormat(locale, options).format(date));
+}
+
+/**
+ * The span from `from` to `to` in `format`, as the locale writes ranges ("Mar 3 – 9, 2026"), with plain spaces.
+ * For a format of your own, such as one with a `timeZone`; `formatDayRange` covers local calendar days.
+ */
+export function formatRangeWith(format: Intl.DateTimeFormat, from: Date | number, to: Date | number): string {
+  const withRange = format as Intl.DateTimeFormat & { formatRange?: (a: Date | number, b: Date | number) => string };
+  return sameSpaces(typeof withRange.formatRange === "function" ? withRange.formatRange(from, to) : `${format.format(from)} – ${format.format(to)}`);
+}
+
+/**
+ * "Mar 3 – 9, 2026", "Mar 3 – Apr 2, 2026" or "Mar 3, 2026" for a one-day range, in the locale's own style, with
+ * plain spaces, so a server and a browser write the same text.
+ */
 export function formatDayRange(range: { from: Date; to: Date }, locale: string, options: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" }): string {
   const f = dateFormat(locale, options);
-  if (isSameDay(range.from, range.to)) return f.format(range.from);
-  const withRange = f as Intl.DateTimeFormat & { formatRange?: (a: Date, b: Date) => string };
-  return typeof withRange.formatRange === "function" ? withRange.formatRange(range.from, range.to) : `${f.format(range.from)} – ${f.format(range.to)}`;
+  if (isSameDay(range.from, range.to)) return sameSpaces(f.format(range.from));
+  return formatRangeWith(f, range.from, range.to);
 }
 
 // ---- Times of day ("HH:MM", 24-hour), shared by the time picker ----
@@ -235,7 +263,7 @@ export function timeSlots(step: number, min = 0, max = 1439): number[] {
 /** "4:30 PM" or "16:30" for 990 minutes after midnight, in the locale's own style. */
 export function formatTimeOfDay(minutes: number, locale: string, hourCycle: 12 | 24): string {
   const t = ((Math.round(minutes) % 1440) + 1440) % 1440;
-  return dateFormat(locale, { hour: hourCycle === 12 ? "numeric" : "2-digit", minute: "2-digit", hourCycle: hourCycle === 12 ? "h12" : "h23" }).format(new Date(2023, 0, 1, Math.floor(t / 60), t % 60));
+  return formatDate(new Date(2023, 0, 1, Math.floor(t / 60), t % 60), locale, { hour: hourCycle === 12 ? "numeric" : "2-digit", minute: "2-digit", hourCycle: hourCycle === 12 ? "h12" : "h23" });
 }
 
 /** The clock a locale writes times with: 12 for "4:30 PM" (en-US, en-IN), 24 for "16:30" (en-GB, de-DE, ja-JP). */
@@ -253,6 +281,6 @@ export function dayPeriodNames(locale: string): [string, string] {
   const name = (h: number) =>
     dateFormat(locale, { hour: "numeric", hourCycle: "h12" })
       .formatToParts(new Date(2023, 0, 1, h))
-      .find((p) => p.type === "dayPeriod")?.value ?? (h < 12 ? "AM" : "PM");
+      .find((p) => p.type === "dayPeriod")?.value.replace(SPACES, " ") ?? (h < 12 ? "AM" : "PM");
   return [name(9), name(15)];
 }
