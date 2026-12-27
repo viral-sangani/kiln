@@ -513,7 +513,7 @@ describe("the themes", () => {
     await open("/glass/");
     await press(screen.getByRole("button", { name: "Copy prompt" }));
     expect(writeText).toHaveBeenCalledExactlyOnceWith(kilnPrompt(glass));
-    expect(writeText.mock.calls[0]![0]).toContain("kiln.mjs install glass");
+    expect(writeText.mock.calls[0]![0]).toContain("kiln-ui.tgz install glass");
   });
 
   it("offers both themes and the originals on a component page, and moves between them", async () => {
