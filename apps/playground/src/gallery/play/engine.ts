@@ -209,7 +209,6 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
     bubbles: true,
     cancelable: true,
     composed: true,
-    view,
     clientX: x,
     clientY: y,
     screenX: x + view.screenX,

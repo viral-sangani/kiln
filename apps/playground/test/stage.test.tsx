@@ -5,12 +5,13 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { THEMES } from "../src/demos";
 import { ComponentPage } from "../src/gallery/ComponentPage";
 import { SearchPalette } from "../src/gallery/Search";
 import { stageProps } from "../src/gallery/stage";
 import { Live } from "../src/gallery/Live";
+import { Stopped, createHand, text } from "../src/gallery/play/engine";
 import { loadExample } from "../src/demos";
 import { LIGHT_SURFACES, lightBlackStage, onBlack, ownImports, scopeCss, scopeSelectors, stageScope } from "../src/styles/scope-css";
 
@@ -178,5 +179,45 @@ describe("layers in previews", () => {
     // One that opens nothing keeps its own size and lets its shadows show past its edge.
     expect(box().style.minHeight).toBe("");
     expect(box().style.overflow).toBe("visible");
+  });
+});
+
+describe("the drawn hand", () => {
+  // In a test the hand runs instant, as under reduced motion: every step at once, with nothing drawn.
+  const setup = (onClick = vi.fn(), onEnter = vi.fn()) => {
+    render(
+      <div data-kiln-stage="">
+        <div data-testid="root">
+          <input aria-label="Name" />
+          <button type="button" onClick={onClick} onPointerEnter={onEnter}>
+            Book a seat
+          </button>
+        </div>
+      </div>,
+    );
+    const root = screen.getByTestId("root");
+    const stage = root.parentElement!;
+    const controller = new AbortController();
+    const hand = createHand({ root, stage, place: "page", instant: true, signal: controller.signal, draw: () => {} });
+    return { hand, controller, onClick, onEnter };
+  };
+
+  it("presses with the events the demo's own code listens for, and leaves focus and the page alone", async () => {
+    const { hand, onClick, onEnter } = setup();
+    const field = screen.getByLabelText("Name");
+    field.focus();
+    await act(() => hand.press(text("Book a seat")));
+    expect(onEnter).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(field);
+    expect(window.scrollY).toBe(0);
+    hand.release();
+  });
+
+  it("stops, with nothing left pressed, as soon as its play is called off", async () => {
+    const { hand, controller } = setup();
+    controller.abort();
+    await expect(hand.press("button")).rejects.toBeInstanceOf(Stopped);
+    hand.release();
   });
 });
