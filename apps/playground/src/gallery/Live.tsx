@@ -1,5 +1,6 @@
 import { Component, Suspense, type ReactNode } from "react";
 import { Example, type Demo, type ThemeDemos } from "../demos";
+import { SelfPlay } from "./play/SelfPlay";
 import { StageSkin } from "./StageSkin";
 
 export interface LiveProps {
@@ -13,9 +14,10 @@ export interface LiveProps {
 
 /**
  * A demo, live, wearing its stage's theme. It goes inside the element that has `stageProps(theme)`. One that throws says
- * so instead of taking the page down with it.
+ * so instead of taking the page down with it. A demo with a script in play/ acts itself out when it comes into view
+ * (play/SelfPlay.tsx).
  */
-export function Live({ theme, demo, fallback = null }: LiveProps) {
+export function Live({ theme, demo, place = "tile", fallback = null }: LiveProps) {
   // The mark is for tools and tests, which wait until nothing on the page has it.
   const waiting = (
     <div data-loading="" className="contents">
@@ -26,7 +28,9 @@ export function Live({ theme, demo, fallback = null }: LiveProps) {
     <PreviewBoundary name={demo.name}>
       <Suspense fallback={waiting}>
         <StageSkin theme={theme.id}>
-          <Example theme={theme.id} demo={demo} fallback={waiting} />
+          <SelfPlay category={demo.category} slug={demo.slug} place={place}>
+            <Example theme={theme.id} demo={demo} fallback={waiting} />
+          </SelfPlay>
         </StageSkin>
       </Suspense>
     </PreviewBoundary>
