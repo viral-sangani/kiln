@@ -3,7 +3,24 @@
 import { Parallax } from "@kiln/ui/porcelain";
 import { useRef } from "react";
 
-/* Parallax: an observatory page's header, where the hills, the dome and the sky drift at their own pace as it scrolls. */
+// Where the stars sit in the sky, as percentages across and down.
+const STARS = [
+  [8, 22, 2],
+  [17, 58, 1],
+  [26, 14, 1],
+  [34, 40, 2],
+  [47, 18, 1],
+  [55, 52, 1],
+  [63, 30, 2],
+  [72, 62, 1],
+  [81, 12, 1],
+  [90, 44, 2],
+  [12, 74, 1],
+  [40, 70, 1],
+] as const;
+
+/* Parallax: an observatory page's header. As the page scrolls, the stars lag the most, the moon a little less and the
+   ridge with its dome almost keeps up, so the sky reads as far away. */
 export default function ParallaxDemo() {
   const box = useRef<HTMLDivElement>(null);
   return (
@@ -14,28 +31,37 @@ export default function ParallaxDemo() {
       tabIndex={0}
       className="relative h-72 w-full overflow-y-auto rounded-panel bg-panel shadow-resting outline-none focus-visible:ring-2 focus-visible:ring-signal"
     >
-      <div className="relative h-80 overflow-hidden bg-inset">
-        {/* The sky moves least, the hills most, as distant things do. */}
-        <Parallax container={box} speed={-0.15} className="absolute inset-x-0 top-6 flex justify-around text-ink-faint" aria-hidden>
-          {["·", "✦", "·", "·", "✦", "·"].map((star, i) => (
-            <span key={i} className={i % 2 ? "mt-8" : ""}>
-              {star}
-            </span>
+      <header className="relative h-56 overflow-hidden text-on-contrast dark:text-ink">
+        {/* The sky stops above the header's foot, so none of it shows past the ridge's edge as the ridge drifts. */}
+        <div className="absolute inset-x-0 top-0 bottom-6 bg-contrast dark:bg-page" />
+        <Parallax container={box} speed={-0.4} className="absolute inset-0" aria-hidden>
+          {STARS.map(([x, y, size]) => (
+            <span
+              key={`${x}-${y}`}
+              className="absolute rounded-full bg-on-contrast opacity-70 dark:bg-ink"
+              style={{ insetInlineStart: `${x}%`, top: `${y}%`, width: size + 1, height: size + 1 }}
+            />
           ))}
         </Parallax>
-        <Parallax container={box} speed={0.2} className="absolute end-10 top-20 size-14 rounded-full bg-panel shadow-resting" aria-hidden />
-        <Parallax container={box} speed={0.45} className="absolute inset-x-0 bottom-0 h-28" aria-hidden>
-          <div className="absolute start-1/4 bottom-10 h-12 w-16 rounded-t-full bg-rail-strong" />
-          <div className="absolute inset-x-0 bottom-0 h-14 rounded-t-[50%] bg-rail" />
+        <Parallax container={box} speed={-0.3} className="absolute end-8 top-7 size-9 rounded-full bg-on-contrast dark:bg-ink" aria-hidden />
+        <Parallax container={box} speed={-0.1} className="absolute inset-x-0 -bottom-6 h-24" aria-hidden>
+          <svg viewBox="0 0 400 96" preserveAspectRatio="none" className="absolute inset-0 size-full fill-panel">
+            <path d="M0 58 C60 40 110 36 160 44 S260 30 310 38 S380 52 400 48 V96 H0 Z" />
+          </svg>
+          <svg viewBox="0 0 48 30" className="absolute start-[22%] top-0 h-8 w-12 fill-panel">
+            <path d="M4 30 V18 A20 18 0 0 1 44 18 V30 Z" />
+            <rect x="21" y="2" width="6" height="16" rx="2" className="fill-rail-strong" />
+          </svg>
         </Parallax>
-        <div className="relative flex h-full flex-col justify-end gap-1 p-5">
-          <p className="text-title font-semibold leading-7 text-ink">Kestrel Ridge Observatory</p>
-          <p className="text-body leading-5 text-ink-muted">412 m up, 40 km from the nearest city lights.</p>
+        <div className="relative flex flex-col gap-1 p-5">
+          <p className="text-title font-semibold leading-7">Kestrel Ridge Observatory</p>
+          <p className="text-body leading-5 opacity-80">412 m up, 40 km from the nearest city lights.</p>
         </div>
-      </div>
+      </header>
       <div className="flex flex-col gap-3 p-5 text-body leading-6 text-ink-muted">
         <p>We run open nights every clear Friday and Saturday, all year round.</p>
         <p>Bring warm clothes: the dome is open to the sky and as cold as the night outside.</p>
+        <p>Time at the telescopes comes with every ticket. Book a seat to be sure of a place.</p>
       </div>
     </div>
   );

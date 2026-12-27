@@ -182,7 +182,9 @@ function Player({ category, slug, place, children }: SelfPlayProps) {
         style={{ transformOrigin: "0 0" }}
       >
         <span className="absolute -top-3 -left-3 size-6 scale-50 rounded-full bg-signal/25 opacity-0 transition duration-150 group-data-down/hand:scale-100 group-data-down/hand:opacity-100" />
-        <svg viewBox="0 0 24 24" className={`relative drop-shadow-sm ${place === "tile" ? "size-5" : "size-6"}`}>
+        {/* The outline keeps the arrow apart from what is under it. No shadow filter: redrawn every frame, it costs a
+            software renderer most of its frame rate. */}
+        <svg viewBox="0 0 24 24" className={`relative ${place === "tile" ? "size-5" : "size-6"}`}>
           <path d="M4.5 2.8 19 13.2l-6.6 1.1 3.9 6.9-2.9 1.6-3.9-6.9L4.8 20.4Z" className="fill-contrast stroke-on-contrast" strokeWidth={1.4} strokeLinejoin="round" />
         </svg>
       </span>
