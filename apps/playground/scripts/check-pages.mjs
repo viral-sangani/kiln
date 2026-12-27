@@ -37,7 +37,6 @@ const KNOWN = [
   ["^(/glass)?(/?|/components|/choice(/combobox)?)$", "did not match", "Combobox's demo shows the time it is now"],
   ["^(/glass)?/text-entry(/time-input)?$", "did not match", "Time input's demo counts from the time it is now"],
   ["^(/glass)?(/?|/components|/date-time(/calendar|/date-range-picker)?)$", "did not match", "Calendar and Date range picker take today from the reader's clock and time zone"],
-  ["^(/glass)?/feedback(/date-chip)?$", "did not match", "Date chip takes today from the reader's clock and time zone"],
   ["^(/glass)?/charts/hour-heatmap$", "did not match", "Hour heatmap's date range: Node and Chrome put different spaces around the dash"],
   ["^(/glass)?/blocks/(week-dashboard|social-overview)$", "did not match", "Week dashboard and Social overview take today from the reader's clock and time zone"],
   ["^(/glass)?/charts(/grouped-bar|/streamgraph)?$", "scrolls sideways", "Grouped bar and Streamgraph draw at a fixed width until their code measures the box"],

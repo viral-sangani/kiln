@@ -34,7 +34,7 @@ export default function MorphingSearchDemo() {
   const [opened, setOpened] = useState<string | null>(null);
   const [filters, setFilters] = useState<string[]>(["Ready to collect"]);
   return (
-    <div className="grid w-full gap-10 md:grid-cols-2">
+    <div className="grid w-full grid-cols-1 gap-10 md:grid-cols-2">
       <div className="flex flex-col items-center gap-3">
         <p className="text-caption font-medium text-ink-muted">Pick a result</p>
         <MorphingSearch results={PAGES} onSelect={(page) => setOpened(page.title)} placeholder="Jump to…" label="Jump to a page" />

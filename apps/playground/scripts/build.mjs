@@ -139,6 +139,11 @@ const exampleFiles = readdirSync(join(ROOT, "src/demos"), { recursive: true })
 const pages = server.pages(exampleFiles);
 const sizes = new Map();
 const failures = [];
+/**
+ * The one script React writes into a page's HTML: it holds a form's submission until the page is live, for a form whose
+ * `action` is a function. The policy below allows it by its hash; any other would be blocked, so it fails the build.
+ */
+const reactForms = new Set();
 let next = 0;
 // A few at a time: rendering waits on examples' modules as they load.
 await Promise.all(
@@ -146,7 +151,12 @@ await Promise.all(
     while (next < pages.length) {
       const page = pages[next++];
       try {
-        const html = documentOf(page, await server.render(page.path));
+        const body = await server.render(page.path);
+        for (const [, script] of body.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
+          if (!script.startsWith('addEventListener("submit",')) throw new Error(`its HTML has an inline script, which the site's policy blocks: ${script.slice(0, 120)}`);
+          reactForms.add(script);
+        }
+        const html = documentOf(page, body);
         const file = join(DIST, fileFor(page.path));
         mkdirSync(dirname(file), { recursive: true });
         writeFileSync(file, html);
@@ -175,7 +185,7 @@ const paneloBundle = join(ROOT, "src/originals/panelo/bundle/app.js");
 const framed = existsSync(paneloBundle) ? [readFileSync(paneloBundle, "utf8")] : [];
 const csp = [
   "default-src 'self'",
-  `script-src 'self' ${[...inlineScripts, ...framed].map(sha256).join(" ")}`,
+  `script-src 'self' ${[...inlineScripts, ...reactForms, ...framed].map(sha256).join(" ")}`,
   // React writes style attributes into the HTML, and components set inline styles.
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
