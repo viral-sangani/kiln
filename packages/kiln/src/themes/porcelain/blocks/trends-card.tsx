@@ -10,9 +10,10 @@
 "use client";
 
 import { useState, type ReactNode, type ComponentProps } from "react";
-import { LineChart } from "../components/charts/line-chart.js";
+import { LineChart, type LineChartLabels } from "../components/charts/line-chart.js";
 import { Select } from "../components/choice/select.js";
 import { useControllableState } from "../../../core/state.js";
+import { fillLabel } from "../../../core/controls.js";
 import { Panel, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
 export interface TrendsCardSeries {
@@ -32,6 +33,38 @@ export interface TrendsCardRange {
   /** How many of the latest days it shows, e.g. 31. */
   days: number;
 }
+
+/** Every word the card writes itself, for translation. */
+export interface TrendsCardLabels {
+  /** The default ranges: "Last month", "Last 2 months" and "All days". */
+  lastMonth: string;
+  lastTwoMonths: string;
+  allDays: string;
+  /** Names the range picker: "Range". */
+  range: string;
+  /** Names the readings: "Readings for {date}". */
+  readingsFor: string;
+  /** Names the readings when there is no day: "Readings". */
+  readings: string;
+  /** Names the card in the chart when `title` is not a string: "Trends". */
+  name: string;
+  /** Names the chart: "Trends, change vs prior period, May 2 to Aug 5". */
+  chartSummary: (name: string, description: string, from: string, to: string) => string;
+  /** Heads the days in the chart's hidden table: "Day". */
+  day: string;
+}
+
+const DEFAULT_LABELS: TrendsCardLabels = {
+  lastMonth: "Last month",
+  lastTwoMonths: "Last 2 months",
+  allDays: "All days",
+  range: "Range",
+  readingsFor: "Readings for {date}",
+  readings: "Readings",
+  name: "Trends",
+  chartSummary: (name, description, from, to) => `${name}, ${description.toLowerCase()}, ${from} to ${to}`,
+  day: "Day",
+};
 
 export interface TrendsCardProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** The days along the axis, oldest first, e.g. `["May 2", …, "Aug 5"]`. */
@@ -60,12 +93,17 @@ export interface TrendsCardProps extends Omit<ComponentProps<"section">, "action
   action?: ReactNode;
   /** Heading level for the title (default 2). */
   headingLevel?: HeadingLevel;
-  /** Locale for the axis numbers (default "en-US"). */
+  /** Locale for the numbers (default "en-US"). */
   locale?: string;
+  /** Replaces the words the card writes itself, e.g. `{ range: "Zeitraum" }`. */
+  labels?: Partial<TrendsCardLabels>;
+  /** Replaces the line chart's own words, e.g. `{ hint: "Pfeiltasten lesen jeden Punkt." }`. */
+  chartLabels?: Partial<LineChartLabels>;
 }
 
 const PALETTE = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-3)", "var(--kiln-viz-4)", "var(--kiln-viz-5)"];
-const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}%`;
+const signed = (v: number, locale: string) =>
+  `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 /** A key that stays unique when two entries share a name. */
 const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
 
@@ -78,20 +116,24 @@ export function TrendsCard({
   onRangeChange,
   dateLabel = (c) => c,
   limit,
-  format = signed,
+  format: formatProp,
   title = "Trends",
   description = "Change vs prior period",
   action,
   headingLevel = 2,
   locale = "en-US",
+  labels,
+  chartLabels,
   className = "",
   ...rest
 }: TrendsCardProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
+  const format = formatProp ?? ((v: number) => signed(v, locale));
   const all = categories.length;
   const ranges = rangesProp ?? [
-    { value: "1M", label: "Last month", days: Math.min(all, 31) },
-    { value: "2M", label: "Last 2 months", days: Math.min(all, 62) },
-    { value: "all", label: "All days", days: all },
+    { value: "1M", label: t.lastMonth, days: Math.min(all, 31) },
+    { value: "2M", label: t.lastTwoMonths, days: Math.min(all, 62) },
+    { value: "all", label: t.allDays, days: all },
   ];
   const [rawRange, setRange] = useControllableState<string>(rangeProp, defaultRange ?? ranges[ranges.length - 1]?.value ?? "", onRangeChange);
   const picked = ranges.find((r) => r.value === rawRange) ?? ranges[ranges.length - 1];
@@ -126,13 +168,13 @@ export function TrendsCard({
       action={
         <>
           {ranges.length > 1 && (
-            <Select aria-label="Range" size="sm" options={ranges.map((r) => ({ value: r.value, label: r.label }))} value={picked?.value ?? ""} onValueChange={setRange} className="w-40" />
+            <Select aria-label={t.range} size="sm" options={ranges.map((r) => ({ value: r.value, label: r.label }))} value={picked?.value ?? ""} onValueChange={setRange} className="w-40" />
           )}
           {action}
         </>
       }
     >
-      <ul aria-label={date ? `Readings for ${date}` : "Readings"} className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-label leading-5">
+      <ul aria-label={date ? fillLabel(t.readingsFor, { date }) : t.readings} className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-label leading-5">
         {series.map((s, i) => {
           const v = values[i][at];
           return (
@@ -146,7 +188,7 @@ export function TrendsCard({
       </ul>
       <LineChart
         className="mt-3"
-        label={`${typeof title === "string" ? title : "Trends"}, ${description.toLowerCase()}, ${dateLabel(cats[0] ?? "", from)} to ${dateLabel(cats[cats.length - 1] ?? "", all - 1)}`}
+        label={t.chartSummary(typeof title === "string" ? title : t.name, description, dateLabel(cats[0] ?? "", from), dateLabel(cats[cats.length - 1] ?? "", all - 1))}
         categories={cats}
         series={series.map((s, i) => ({ name: s.name, values: values[i], color: colors[i] }))}
         curve="linear"
@@ -156,7 +198,7 @@ export function TrendsCard({
         format={format}
         formatAxis={(v) => `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(v)}%`}
         categoryLabel={(c, i) => dateLabel(c, from + i)}
-        labels={{ category: "Day" }}
+        labels={{ category: t.day, ...chartLabels }}
         height={180}
         legend={false}
         onActiveChange={setActive}

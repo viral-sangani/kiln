@@ -10,10 +10,39 @@
 "use client";
 
 import { useState, type ReactNode, type ComponentProps } from "react";
-import { LineChart } from "../components/charts/line-chart.js";
+import { LineChart, type LineChartLabels } from "../components/charts/line-chart.js";
 import { SegmentedControl } from "../components/choice/segmented-control.js";
 import { useControllableState } from "../../../core/state.js";
+import { fillLabel } from "../../../core/controls.js";
 import { Delta, Panel, money, moneyCompact, sum, type HeadingLevel, type PanelStateProps } from "./parts.js";
+
+/** Every word the card writes itself, for translation. */
+export interface RevenueCardLabels {
+  /** Names the range switch: "Days shown". */
+  daysShown: string;
+  /** A range in the switch: "{days}D". */
+  rangeOption: string;
+  /** After the total's change: "vs last period", from `previousLabel`. */
+  versus: (previousLabel: string) => string;
+  /** The readout's day at rest: "{day} (latest)". */
+  latest: string;
+  /** Names the card in the chart when `title` is not a string: "Revenue". */
+  name: string;
+  /** Names the chart: "{name} per day, {from} to {to}". */
+  chartSummary: string;
+  /** Heads the days in the chart's hidden table: "Day". */
+  day: string;
+}
+
+const DEFAULT_LABELS: RevenueCardLabels = {
+  daysShown: "Days shown",
+  rangeOption: "{days}D",
+  versus: (previousLabel) => `vs ${previousLabel.toLowerCase()}`,
+  latest: "{day} (latest)",
+  name: "Revenue",
+  chartSummary: "{name} per day, {from} to {to}",
+  day: "Day",
+};
 
 export interface RevenueCardProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** The days along the axis, oldest first, e.g. `["Nov 19", …, "Dec 16"]`. */
@@ -48,6 +77,10 @@ export interface RevenueCardProps extends Omit<ComponentProps<"section">, "actio
   action?: ReactNode;
   /** Heading level for the title (default 2). */
   headingLevel?: HeadingLevel;
+  /** Replaces the words the card writes itself, e.g. `{ daysShown: "Angezeigte Tage" }`. */
+  labels?: Partial<RevenueCardLabels>;
+  /** Replaces the line chart's own words, e.g. `{ hint: "Pfeiltasten lesen jeden Punkt." }`. */
+  chartLabels?: Partial<LineChartLabels>;
 }
 
 export function RevenueCard({
@@ -67,9 +100,12 @@ export function RevenueCard({
   description,
   action,
   headingLevel = 2,
+  labels,
+  chartLabels,
   className = "",
   ...rest
 }: RevenueCardProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const all = categories.length;
   const [rawRange, setRange] = useControllableState<number>(rangeProp, defaultRange ?? all, onRangeChange);
   const days = Math.max(1, Math.min(all, Math.round(rawRange) || all));
@@ -97,9 +133,9 @@ export function RevenueCard({
           <>
             {ranges && ranges.length > 1 && (
               <SegmentedControl
-                aria-label="Days shown"
+                aria-label={t.daysShown}
                 size="sm"
-                options={ranges.filter((r) => r <= all).map((r) => ({ value: String(r), label: `${r}D` }))}
+                options={ranges.filter((r) => r <= all).map((r) => ({ value: String(r), label: fillLabel(t.rangeOption, { days: r }) }))}
                 value={String(days)}
                 onValueChange={(v) => setRange(Number(v))}
               />
@@ -112,11 +148,11 @@ export function RevenueCard({
       <div className="mt-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
           <p className="text-display-sm font-medium leading-9 tracking-[-0.02em] tabular-nums text-ink">{fmt(total)}</p>
-          {change !== undefined && <Delta value={change} comparison={`vs ${previousLabel.toLowerCase()}`} />}
+          {change !== undefined && <Delta value={change} comparison={t.versus(previousLabel)} />}
         </div>
         {cats.length > 0 && (
           <p aria-hidden className="text-label leading-5 tabular-nums text-ink-muted">
-            <span className="font-medium text-ink">{active === null ? `${dayAt(at)} (latest)` : dayAt(at)}</span>
+            <span className="font-medium text-ink">{active === null ? fillLabel(t.latest, { day: dayAt(at) }) : dayAt(at)}</span>
             {` · ${fmt(now[at] ?? 0)}`}
             {dayChange !== undefined && <Delta value={dayChange} className="ms-2" />}
           </p>
@@ -124,7 +160,7 @@ export function RevenueCard({
       </div>
       <LineChart
         className="mt-4"
-        label={`${typeof title === "string" ? title : "Revenue"} per day, ${dayAt(0)} to ${dayAt(cats.length - 1)}`}
+        label={fillLabel(t.chartSummary, { name: typeof title === "string" ? title : t.name, from: dayAt(0), to: dayAt(cats.length - 1) })}
         categories={cats}
         series={[
           { name: currentLabel, values: now, area: true },
@@ -133,7 +169,7 @@ export function RevenueCard({
         format={fmt}
         formatAxis={(v) => moneyCompact(v, currency, locale)}
         categoryLabel={(_, i) => dayAt(i)}
-        labels={{ category: "Day" }}
+        labels={{ category: t.day, ...chartLabels }}
         height={200}
         legend={!!before}
         onActiveChange={setActive}

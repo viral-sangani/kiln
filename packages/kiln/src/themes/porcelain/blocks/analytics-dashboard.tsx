@@ -122,6 +122,8 @@ export interface AnalyticsDashboardFilter<T> {
 
 /** Every word the dashboard writes itself, for translation. */
 export interface AnalyticsDashboardLabels {
+  /** Names the sidebar for assistive tech: "Main". */
+  sidebar: string;
   /** Names the list of metrics. */
   metrics: string;
   /** Names the range control. */
@@ -162,6 +164,7 @@ export interface AnalyticsDashboardLabels {
 }
 
 const DEFAULT_LABELS: AnalyticsDashboardLabels = {
+  sidebar: "Main",
   metrics: "Key metrics",
   range: "Time range",
   previous: "Previous period",
@@ -550,7 +553,7 @@ export function AnalyticsDashboard<T>({
       ref={rootRef}
       className={`h-full min-h-[560px] overflow-hidden ${className}`}
     >
-      <Sidebar variant="inset" collapsible="icon" label="Main">
+      <Sidebar variant="inset" collapsible="icon" label={t.sidebar}>
         {brand && (
           <SidebarHeader>
             <div className="flex h-8 min-w-0 items-center gap-2 overflow-hidden whitespace-nowrap px-2 text-body font-semibold text-ink [&_svg]:size-4 [&_svg]:shrink-0" title={brandName}>

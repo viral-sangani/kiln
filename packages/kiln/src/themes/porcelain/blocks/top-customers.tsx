@@ -7,6 +7,7 @@
  */
 
 import type { ReactNode, ComponentProps } from "react";
+import { fillLabel } from "../../../core/controls.js";
 import { Avatar } from "../components/data-display/avatar.js";
 import { Delta, Panel, money, percent, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
@@ -20,6 +21,37 @@ export interface TopCustomer {
   /** Spend in the period, in `currency`. */
   spend: number;
 }
+
+/** Every word the card writes itself, for translation. */
+export interface TopCustomersLabels {
+  /** The first figure: "Customers". */
+  customers: string;
+  /** The second figure: "Repeat rate". */
+  repeatRate: string;
+  /** The third figure: "Avg. order". */
+  averageOrder: string;
+  /** The unit after the repeat rate's change: " pts". */
+  points: string;
+  /** The list's heading: "Top customers by spend". */
+  topBySpend: string;
+  /** Over the amounts: "Spend". */
+  spend: string;
+  /** Read before each name: "Rank {rank}:". */
+  rank: string;
+  /** After each name: "12 orders". `formatted` is the count in `locale`. */
+  orders: (count: number, formatted: string) => string;
+}
+
+const DEFAULT_LABELS: TopCustomersLabels = {
+  customers: "Customers",
+  repeatRate: "Repeat rate",
+  averageOrder: "Avg. order",
+  points: " pts",
+  topBySpend: "Top customers by spend",
+  spend: "Spend",
+  rank: "Rank {rank}:",
+  orders: (count, formatted) => `${formatted} ${count === 1 ? "order" : "orders"}`,
+};
 
 export interface TopCustomersProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** Customers who ordered in the period. */
@@ -45,6 +77,8 @@ export interface TopCustomersProps extends Omit<ComponentProps<"section">, "acti
   description?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
+  /** Replaces the words the card writes itself, e.g. `{ spend: "Umsatz" }`. */
+  labels?: Partial<TopCustomersLabels>;
 }
 
 export function TopCustomers({
@@ -62,17 +96,19 @@ export function TopCustomers({
   description,
   action,
   headingLevel = 2,
+  labels,
   className = "",
   ...rest
 }: TopCustomersProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const ranked = [...top].sort((a, b) => b.spend - a.spend).slice(0, limit);
   const highest = ranked[0]?.spend || 1;
   const SubHeading = `h${Math.min(headingLevel + 1, 6) as 3 | 4 | 5}` as const;
 
   const figures = [
-    { label: "Customers", value: customers.toLocaleString(locale), change: customersDelta !== undefined && <Delta value={customersDelta} /> },
-    { label: "Repeat rate", value: percent(repeatRate, 0, locale), change: repeatRateDelta !== undefined && <Delta value={repeatRateDelta} unit=" pts" /> },
-    { label: "Avg. order", value: money(averageOrder, currency, locale, 2), change: averageOrderDelta !== undefined && <Delta value={averageOrderDelta} /> },
+    { label: t.customers, value: customers.toLocaleString(locale), change: customersDelta !== undefined && <Delta value={customersDelta} /> },
+    { label: t.repeatRate, value: percent(repeatRate, 0, locale), change: repeatRateDelta !== undefined && <Delta value={repeatRateDelta} unit={t.points} /> },
+    { label: t.averageOrder, value: money(averageOrder, currency, locale, 2), change: averageOrderDelta !== undefined && <Delta value={averageOrderDelta} /> },
   ];
 
   return (
@@ -89,9 +125,9 @@ export function TopCustomers({
 
       <div className="mt-5 border-t border-line-faint pt-4">
         <div className="flex items-baseline justify-between gap-3 pb-2">
-          <SubHeading className="text-label font-medium leading-5 text-ink">Top customers by spend</SubHeading>
+          <SubHeading className="text-label font-medium leading-5 text-ink">{t.topBySpend}</SubHeading>
           <span aria-hidden className="text-caption leading-4 text-ink-faint">
-            Spend
+            {t.spend}
           </span>
         </div>
         <ol className="flex flex-col">
@@ -104,9 +140,9 @@ export function TopCustomers({
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="min-w-0 truncate text-label font-medium leading-5 text-ink">
-                    <span className="sr-only">{`Rank ${index + 1}: `}</span>
+                    <span className="sr-only">{`${fillLabel(t.rank, { rank: index + 1 })} `}</span>
                     {customer.name}
-                    <span className="font-normal text-ink-muted">{` · ${customer.orders.toLocaleString(locale)} ${customer.orders === 1 ? "order" : "orders"}`}</span>
+                    <span className="font-normal text-ink-muted">{` · ${t.orders(customer.orders, customer.orders.toLocaleString(locale))}`}</span>
                   </p>
                   <p className="shrink-0 text-label font-medium leading-5 tabular-nums text-ink">{money(customer.spend, currency, locale)}</p>
                 </div>
