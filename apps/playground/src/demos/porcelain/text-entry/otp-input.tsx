@@ -20,10 +20,10 @@ export default function OtpInputDemo() {
         }}
         onComplete={(c) => setResult(c === DEMO_CODE ? "verified" : "wrong")}
         error={result === "wrong" ? "That code didn’t match. Try again." : undefined}
-        hint="Sent by text to the number ending 0132."
+        hint="We texted it to the number ending 4567, to confirm the pickup."
       />
       <p role="status" className={`text-label ${result === "verified" ? "text-positive-ink" : "text-ink-muted"}`}>
-        {result === "verified" ? "Verified. Signing you in…" : `Demo code: ${DEMO_CODE}`}
+        {result === "verified" ? "Verified. Your bike is at the counter." : `Demo code: ${DEMO_CODE}`}
       </p>
     </div>
   );

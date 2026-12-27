@@ -10,6 +10,7 @@ import { ChipInput, CopyField, CurrencyInput, InlineEdit, Input, NumberInput, Ot
 import type { CopyFieldHandle } from "@kiln/ui/porcelain";
 import { FormValue, useFormReset } from "../../../packages/kiln/src/core/form-fields";
 import { violations } from "./axe";
+import BookingDemo from "../src/demos/porcelain/text-entry/input";
 
 const still = (node: ReactNode) => <MotionConfig reducedMotion="always">{node}</MotionConfig>;
 
@@ -472,5 +473,25 @@ describe("Fields that keep their own value, in a form", () => {
     expect(form.checkValidity()).toBe(true);
     act(() => form.reset());
     expect(posted(form)).toEqual(["signature="]);
+  });
+});
+
+describe("The booking form demo", () => {
+  it("stops on missing fields with a message at each, then posts, says so and clears", async () => {
+    render(still(<BookingDemo />));
+    const form = screen.getByRole<HTMLFormElement>("form", { name: "Book a service" });
+    fireEvent.click(screen.getByRole("button", { name: "Book service" }));
+    expect(screen.getAllByText("Enter the name we should ask for at the counter.").length).toBeGreaterThan(0);
+    expect(document.activeElement).toBe(screen.getByLabelText(/Your name/));
+    fireEvent.change(screen.getByLabelText(/Your name/), { target: { value: "Ines Duarte" } });
+    fireEvent.change(screen.getByLabelText(/Email/), { target: { value: "ines@example" } });
+    fireEvent.change(screen.getByLabelText(/Bike/), { target: { value: "Surly Long Haul Trucker" } });
+    fireEvent.click(screen.getByRole("button", { name: "Book service" }));
+    expect(screen.getAllByText("Enter an email like ines@example.com.").length).toBeGreaterThan(0);
+    fireEvent.change(screen.getByLabelText(/Email/), { target: { value: "ines@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Book service" }));
+    await waitFor(() => expect(screen.getByText(/^Booked: Surly Long Haul Trucker for Ines Duarte\./)).toBeTruthy());
+    await waitFor(() => expect(screen.getByLabelText<HTMLInputElement>(/Your name/).value).toBe(""));
+    expect(await violations(form)).toEqual([]);
   });
 });

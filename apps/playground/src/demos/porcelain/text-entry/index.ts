@@ -33,7 +33,7 @@ export default [
     slug: "input",
     name: "Input",
     origin: "ported",
-    summary: "A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states.",
+    summary: "A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states; shown in a small booking form that checks, posts and clears.",
     keywords: ["text field", "input", "form field", "textbox", "validation", "label"],
   },
   {
