@@ -162,8 +162,8 @@ export function PixelChart({
   const per = columns ? Math.max(1, Math.round(columns)) : pixelChartColumnsFor(group);
   const pitchX = plotW / Math.max(n * per, 1);
   const pitchY = height / rows;
-  const x = (i: number) => AXIS + (i + 0.5) * group;
-  const y = (rowsUp: number) => TOP + height - rowsUp * pitchY;
+  const x = (i: number) => r2(AXIS + (i + 0.5) * group);
+  const y = (rowsUp: number) => r2(TOP + height - rowsUp * pitchY);
 
   const cols = useMemo(
     () => pixelChartColumns(categories.map((_, i) => series.map((_s, j) => valueAt(j, i) ?? 0)), per, rows, unit),
@@ -259,11 +259,11 @@ export function PixelChart({
         <svg role="img" aria-label={summary} width={width} height={total} className="block overflow-visible">
           <defs>
             <pattern id={`${uid}-e`} patternUnits="userSpaceOnUse" x={AXIS} y={TOP} width={r2(pitchX)} height={r2(pitchY)}>
-              <rect x={GAP / 2} y={GAP / 2} width={Math.max(1, pitchX - GAP)} height={Math.max(1, pitchY - GAP)} rx={1} fill={EMPTY} />
+              <rect x={GAP / 2} y={GAP / 2} width={r2(Math.max(1, pitchX - GAP))} height={r2(Math.max(1, pitchY - GAP))} rx={1} fill={EMPTY} />
             </pattern>
             {colors.map((c, k) => (
               <pattern key={keyAt(keys, k)} id={`${uid}-s${k}`} patternUnits="userSpaceOnUse" x={AXIS} y={TOP} width={r2(pitchX)} height={r2(pitchY)}>
-                <rect x={GAP / 2} y={GAP / 2} width={Math.max(1, pitchX - GAP)} height={Math.max(1, pitchY - GAP)} rx={1} fill={c} />
+                <rect x={GAP / 2} y={GAP / 2} width={r2(Math.max(1, pitchX - GAP))} height={r2(Math.max(1, pitchY - GAP))} rx={1} fill={c} />
               </pattern>
             ))}
             {/* The squares fill up from the bottom the first time the chart is seen. */}

@@ -95,6 +95,9 @@ function useWidth(fallback: number) {
   return [ref, width] as const;
 }
 
+/** Rounded to 0.01, so a page built on a server writes the same numbers as the browser. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 export function ContributionChart({
   days,
   weeks,
@@ -149,14 +152,14 @@ export function ContributionChart({
     const isoTop = Math.min(...corners.map(([gx, gy]) => contributionIso(gx, gy, TALLEST + PLATE, S)[1])) - 10;
     const isoBottom = Math.max(...corners.map(([gx, gy]) => contributionIso(gx + 1, gy + 1, 0, S)[1])) + 8;
     const gutter = 2.6 * S;
-    return { minX, vbW, isoTop, isoH: isoBottom - isoTop, gutter, pitch: (vbW - gutter - 4) / cols };
+    return { minX: r2(minX), vbW: r2(vbW), isoTop: r2(isoTop), isoH: r2(isoBottom - isoTop), gutter: r2(gutter), pitch: r2((vbW - gutter - 4) / cols) };
   }, [length, lead, cols]);
 
   const layout = chartEase(chartClamp(t / 0.62)); // tiles slide into the plane…
   const rise = chartEase(chartClamp((t - 0.38) / 0.62)); // …then bars grow
   const monthBand = 1.5 * S;
   const flatH = monthBand + 7 * frame.pitch + 6;
-  const vbH = chartLerp(flatH, frame.isoH, layout);
+  const vbH = r2(chartLerp(flatH, frame.isoH, layout));
   const top = frame.isoTop;
   const origin = { x: frame.minX + frame.gutter, y: top + monthBand };
   const point = (x: number, y: number, z: number) => {
@@ -236,7 +239,7 @@ export function ContributionChart({
   };
   const tipX = anchor ? (anchor[0] - frame.minX) / frame.vbW : 0;
   // Labels stay 12 px on screen, whatever the board's scale.
-  const labelSize = (12 * frame.vbW) / Math.max(stageWidth, 1);
+  const labelSize = r2((12 * frame.vbW) / Math.max(stageWidth, 1));
 
   return (
     <div className={`@container flex w-full min-w-0 flex-col gap-4 ${className}`} {...rest}>
@@ -294,12 +297,12 @@ export function ContributionChart({
             {/* Calendar labels fade as the tiles leave the plane. */}
             <g opacity={1 - layout} className="fill-ink-muted" style={{ fontSize: labelSize }}>
               {months.map((m) => (
-                <text key={`${m.week}-${m.label}`} x={origin.x + m.week * frame.pitch} y={origin.y - 5}>
+                <text key={`${m.week}-${m.label}`} x={r2(origin.x + m.week * frame.pitch)} y={r2(origin.y - 5)}>
                   {m.label}
                 </text>
               ))}
               {weekdayRows.map((w) => (
-                <text key={w.row} x={frame.minX} y={origin.y + (w.row + 0.5) * frame.pitch} dominantBaseline="central">
+                <text key={w.row} x={frame.minX} y={r2(origin.y + (w.row + 0.5) * frame.pitch)} dominantBaseline="central">
                   {w.text}
                 </text>
               ))}

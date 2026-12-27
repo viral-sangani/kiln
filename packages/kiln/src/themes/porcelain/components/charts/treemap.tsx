@@ -133,7 +133,9 @@ function squarify(nodes: Node[], rect: Rect) {
 /** A rough width for a line of text at the label sizes, so a tile shows a value whole or not at all. */
 const textWidth = (text: string, perChar: number) => text.length * perChar;
 const textFits = (text: string, width: number, perChar: number, padding = 16) => textWidth(text, perChar) + padding <= width;
-const shrink = (r: Rect, by: number): Rect => ({ x: r.x + by / 2, y: r.y + by / 2, w: Math.max(0, r.w - by), h: Math.max(0, r.h - by) });
+const r2 = (v: number) => Math.round(v * 100) / 100;
+/** Inset by `by`, rounded to 0.01 px so a page built on a server writes the same numbers as the browser. */
+const shrink = (r: Rect, by: number): Rect => ({ x: r2(r.x + by / 2), y: r2(r.y + by / 2), w: r2(Math.max(0, r.w - by)), h: r2(Math.max(0, r.h - by)) });
 
 function useWidth(fallback: number) {
   const ref = useRef<HTMLDivElement>(null);

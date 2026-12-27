@@ -133,6 +133,9 @@ function Rank({ move, reduce }: { move: number; reduce: boolean }) {
 }
 
 /** Before-and-after values for several items, joined by lines, to show how each changed and how their order changed. */
+/** Rounded to 0.01 px, so a page built on a server writes the same numbers as the browser. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 export function SlopeChart({
   categories,
   series,
@@ -182,7 +185,7 @@ export function SlopeChart({
     lo -= 1;
     hi += 1;
   }
-  const yOf = (v: number) => PAD + (1 - (v - lo) / (hi - lo)) * (plotH - PAD * 2);
+  const yOf = (v: number) => r2(PAD + (1 - (v - lo) / (hi - lo)) * (plotH - PAD * 2));
   const rankBy = (k: 0 | 1) => {
     const sorted = series.map((s, i) => ({ v: at(s, k), i })).sort((a, b) => b.v - a.v || a.i - b.i);
     return (i: number) => sorted.findIndex((e) => e.i === i) + 1;

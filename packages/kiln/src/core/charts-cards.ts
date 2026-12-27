@@ -235,8 +235,9 @@ export interface PieWedgeGeometry {
   gap: number;
 }
 
-/** A point at `angle` (0 at twelve o'clock, clockwise) and `distance` from the centre. */
-export const pieAt = (size: number, angle: number, distance: number) => [size / 2 + distance * Math.sin(angle), size / 2 - distance * Math.cos(angle)] as const;
+/** A point at `angle` (0 at twelve o'clock, clockwise) and `distance` from the centre, rounded to 0.01. */
+export const pieAt = (size: number, angle: number, distance: number) =>
+  [Math.round((size / 2 + distance * Math.sin(angle)) * 100) / 100, Math.round((size / 2 - distance * Math.cos(angle)) * 100) / 100] as const;
 
 /**
  * The wedge from `start` to `end` (radians), drawn inset so a same-colour stroke of twice `round` with round joins

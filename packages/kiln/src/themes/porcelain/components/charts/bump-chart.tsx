@@ -74,6 +74,9 @@ const moved = (change: number | null) =>
   change === null ? "no earlier rank" : change === 0 ? "no change" : `${change > 0 ? "up" : "down"} ${Math.abs(change)} ${Math.abs(change) === 1 ? "place" : "places"}`;
 
 /** Ranks over time, one line per competitor, showing who climbed and who slipped from period to period. */
+/** Rounded to 0.01 px, so a page built on a server writes the same numbers as the browser. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 export function BumpChart({
   periods,
   series,
@@ -123,8 +126,8 @@ export function BumpChart({
   const span = plotW - LEFT - right;
   const plotH = (Math.min(maxRank, MAX_ROWS) - 1) * rowHeight;
   const total = TOP + Math.max(plotH, 0) + BOTTOM;
-  const x = (i: number) => LEFT + 14 + (n > 1 ? (i / (n - 1)) * (span - 28) : (span - 28) / 2);
-  const y = (rank: number) => TOP + (maxRank > 1 ? ((rank - 1) / (maxRank - 1)) * plotH : plotH / 2);
+  const x = (i: number) => r2(LEFT + 14 + (n > 1 ? (i / (n - 1)) * (span - 28) : (span - 28) / 2));
+  const y = (rank: number) => r2(TOP + (maxRank > 1 ? ((rank - 1) / (maxRank - 1)) * plotH : plotH / 2));
   const pointsOf = (r: Row) => r.ranks.map((rank, i) => (rank === null ? null : { x: x(i), y: y(rank) }));
   const lastAt = (r: Row) => {
     for (let i = n - 1; i >= 0; i--) if (r.ranks[i] !== null) return i;

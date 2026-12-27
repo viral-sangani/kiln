@@ -170,6 +170,9 @@ function Swatch({ color, off = false }: { color: string; off?: boolean }) {
 }
 
 /** Stacked areas around a centre line that show how the mix of several parts changes over time. */
+/** Rounded to 0.01 px, so a page built on a server writes the same numbers as the browser. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 export function Streamgraph({
   categories,
   series,
@@ -277,9 +280,9 @@ export function Streamgraph({
   const center = g.map((v, j) => (v + running[j]) / 2);
   const toY = (v: number) => PAD + (1 - (v - lo) / (hi - lo)) * (height - PAD * 2);
   const yAt = (v: number, j: number) => toY(center[j] + (v - center[j]) * grow);
-  const xAt = (j: number) => (j / (N - 1)) * plotW;
+  const xAt = (j: number) => r2((j / (N - 1)) * plotW);
   const sampleOf = (i: number) => (last > 0 ? Math.round((i / last) * (N - 1)) : Math.round((N - 1) / 2));
-  const xOf = (i: number) => (last > 0 ? (i / last) * plotW : plotW / 2);
+  const xOf = (i: number) => r2(last > 0 ? (i / last) * plotW : plotW / 2);
   const pathOf = (i: number) => {
     let d = "";
     for (let j = 0; j < N; j++) d += `${j ? "L" : "M"}${r1(xAt(j))},${r1(yAt(upper[i][j], j))}`;
@@ -475,8 +478,8 @@ export function Streamgraph({
             <div role="list" aria-label={`${name}, by time point`} className="absolute inset-0">
               {categories.map((_, i) => {
                 const band = last > 0 ? plotW / last : plotW;
-                const left = clamp(xOf(i) - band / 2, 0, plotW);
-                const right = clamp(xOf(i) + band / 2, 0, plotW);
+                const left = r2(clamp(xOf(i) - band / 2, 0, plotW));
+                const right = r2(clamp(xOf(i) + band / 2, 0, plotW));
                 return (
                   <div
                     key={keyAt(categories, i)}
@@ -497,7 +500,7 @@ export function Streamgraph({
                     }}
                     onKeyDown={(e) => onKeyDown(e, i)}
                     className="absolute inset-y-0 rounded-control-xs outline-none focus-visible:ring-2 focus-visible:ring-signal"
-                    style={{ left, width: Math.max(right - left, 1) }}
+                    style={{ left, width: r2(Math.max(right - left, 1)) }}
                   />
                 );
               })}
@@ -549,7 +552,7 @@ export function Streamgraph({
                 <span
                   key={keyAt(categories, i)}
                   className={`absolute top-2 whitespace-nowrap text-caption leading-4 tabular-nums transition-colors ${index === i ? "text-ink" : "text-ink-muted"}`}
-                  style={{ left: `${share * 100}%`, translate: `${-share * 100}% 0` }}
+                  style={{ left: `${r2(share * 100)}%`, translate: `${r2(-share * 100)}% 0` }}
                 >
                   {categories[i]}
                 </span>

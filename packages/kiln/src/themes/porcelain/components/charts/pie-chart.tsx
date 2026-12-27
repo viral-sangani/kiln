@@ -190,7 +190,7 @@ export function PieChart({
                           }
                     }
                   >
-                    <path d={w.d} fill={fill} stroke={fill} strokeWidth={w.round * 2} strokeLinejoin="round" />
+                    <path d={w.d} fill={fill} stroke={fill} strokeWidth={Math.round(w.round * 200) / 100} strokeLinejoin="round" />
                     {text && (
                       <text
                         x={w.at[0]}

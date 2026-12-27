@@ -272,8 +272,8 @@ export function LineChart({
   const scale = scaleFor([...known, ...references.map((r) => r.value)], ticks, min, max);
   const plotW = Math.max(width - AXIS - RIGHT, 1);
   const total = TOP + height + BOTTOM;
-  const x = (i: number) => AXIS + (n > 1 ? (i / last) * plotW : plotW / 2);
-  const y = (v: number) => TOP + (1 - (v - scale.lo) / (scale.hi - scale.lo)) * height;
+  const x = (i: number) => r2(AXIS + (n > 1 ? (i / last) * plotW : plotW / 2));
+  const y = (v: number) => r2(TOP + (1 - (v - scale.lo) / (scale.hi - scale.lo)) * height);
   const valueAt = (s: LineChartSeries, i: number) => {
     const v = s.values[i];
     return v === null || v === undefined || !Number.isFinite(v) ? null : v;

@@ -229,7 +229,7 @@ export function WaffleChart({
   const gridW = size * colCount + GAP * (colCount - 1);
   const gridH = size * rowCount + GAP * (rowCount - 1);
   // Column by column from the bottom-left corner, like a glass filling up.
-  const place = (slot: number) => ({ x: Math.floor(slot / rowCount) * (size + GAP), y: (rowCount - 1 - (slot % rowCount)) * (size + GAP) });
+  const place = (slot: number) => ({ x: Math.round(Math.floor(slot / rowCount) * (size + GAP) * 100) / 100, y: Math.round((rowCount - 1 - (slot % rowCount)) * (size + GAP) * 100) / 100 });
 
   const slotAt = (e: PointerEvent<HTMLDivElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
@@ -309,7 +309,7 @@ export function WaffleChart({
                 cells.map((cell) => {
                   const { x, y } = place(cell.slot);
                   const travel = moved.has(cell.id) && !reduce;
-                  const delay = reduce ? 0 : (cell.slot / count) * 0.32;
+                  const delay = reduce ? 0 : Math.round((cell.slot / count) * 320) / 1000;
                   const slice = cell.slice;
                   const on = slice !== null && slice === active;
                   const dim = active !== null && !on;

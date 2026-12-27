@@ -16,6 +16,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type 
 import { AnimatePresence, motion } from "motion/react";
 import { Table2 } from "lucide-react";
 import { useMergedRefs } from "../../../../core/refs.js";
+import { formatRangeWith, sameSpaces } from "../../../../core/dates.js";
 import { useClearOnTapAway } from "../../../../core/charts-flow.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -138,28 +139,35 @@ export function HourHeatmap({
     [data, period, start, hours, now, weekStartsOn, weekDays, slotMinutes],
   );
 
-  const f = useMemo(
-    () => ({
-      hour: new Intl.DateTimeFormat(locale, { hour: "numeric", timeZone: "UTC" }),
-      time: new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }),
-      weekday: new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }),
-      dayShort: new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", timeZone: "UTC" }),
-      dayNum: new Intl.DateTimeFormat(locale, { day: "numeric", timeZone: "UTC" }),
-      dayMonth: new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }),
-      dayLong: new Intl.DateTimeFormat(locale, { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }),
-      dayYear: new Intl.DateTimeFormat(locale, { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
-      month: new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }),
-      monthYear: new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }),
-      year: new Intl.DateTimeFormat(locale, { year: "numeric", timeZone: "UTC" }),
-      span: new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
-    }),
-    [locale],
-  );
+  // Times are read in UTC, so a page built on a server shows the same hours as the browser; every text goes through
+  // sameSpaces, as Node and Chrome put different spaces in dates and ranges.
+  const f = useMemo(() => {
+    const options = {
+      hour: { hour: "numeric" },
+      time: { hour: "numeric", minute: "2-digit" },
+      weekday: { weekday: "short" },
+      dayShort: { weekday: "short", day: "numeric" },
+      dayNum: { day: "numeric" },
+      dayMonth: { day: "numeric", month: "short" },
+      dayLong: { weekday: "short", month: "short", day: "numeric" },
+      dayYear: { weekday: "short", month: "short", day: "numeric", year: "numeric" },
+      month: { month: "short" },
+      monthYear: { month: "long", year: "numeric" },
+      year: { year: "numeric" },
+      span: { month: "short", day: "numeric", year: "numeric" },
+    } satisfies Record<string, Intl.DateTimeFormatOptions>;
+    return Object.fromEntries(
+      Object.entries(options).map(([key, o]) => {
+        const raw = new Intl.DateTimeFormat(locale, { ...o, timeZone: "UTC" });
+        return [key, { raw, format: (v: number) => sameSpaces(raw.format(v)) }];
+      }),
+    ) as Record<keyof typeof options, { raw: Intl.DateTimeFormat; format: (v: number) => string }>;
+  }, [locale]);
   const rangeLabel = (r: number) =>
     period === "day"
       ? f.dayYear.format(r)
       : period === "week"
-        ? f.span.formatRange(r, r + (weekDays - 1) * CHART_DAY)
+        ? formatRangeWith(f.span.raw, r, r + (weekDays - 1) * CHART_DAY)
         : period === "month"
           ? f.monthYear.format(r)
           : f.year.format(r);

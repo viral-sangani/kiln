@@ -1,6 +1,7 @@
 // What every chart shares: a caller's ref and native props reach the root without taking over the chart's own use of
 // it. Each chart gets small, valid data here; the family files test what each one does with it.
 import { act, render } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { MotionConfig } from "motion/react";
 import { createRef, type ComponentType, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -36,6 +37,8 @@ export const CHARTS: Record<string, Record<string, unknown>> = {
   WaffleChart: { slices: [{ label: "Rain", value: 3 }, { label: "Snow", value: 1 }] },
 };
 
+/** Lets effects and zero-length animations finish, as a browser would within a frame or two. */
+const settle = () => act(() => new Promise<void>((done) => setTimeout(done, 40)));
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
 /** What a reader gets from a chart: its text and the size of each drawing. */
 const seen = (el: Element) => ({ text: el.textContent, drawings: [...el.querySelectorAll("svg")].map((svg) => svg.getAttribute("width")) });
@@ -81,7 +84,7 @@ describe("Every chart", () => {
     const Chart = component(name);
     expect(Chart, `${name} is exported`).toBeTypeOf("function");
     const plain = still(<Chart {...CHARTS[name]} />);
-    await act(async () => {});
+    await settle();
     const html = seen(plain.container);
     const alone = watched.length;
     plain.unmount();
@@ -89,7 +92,7 @@ describe("Every chart", () => {
 
     const ref = createRef<HTMLDivElement>();
     const withRef = still(<Chart {...CHARTS[name]} ref={ref} />);
-    await act(async () => {});
+    await settle();
     expect(ref.current).toBe(withRef.container.firstElementChild);
     expect(watched.length).toBe(alone);
     expect(seen(withRef.container)).toEqual(html);
@@ -109,5 +112,14 @@ describe("Every chart", () => {
     expect(root.className).toMatch(/extra$/);
     root.dispatchEvent(new KeyboardEvent("keydown", { key: "x", bubbles: true }));
     expect(pressed).toBe("x");
+  });
+
+  it.each(Object.keys(CHARTS))("%s writes the same page on a server as in a browser", (name) => {
+    const Chart = component(name);
+    const html = renderToString(<Chart {...CHARTS[name]} />);
+    // Browsers and Node disagree in the last digits of long decimals, and about the spaces Intl puts in dates.
+    const long = [...html.matchAll(/ ([\w:-]+)="[^"]*?\d\.\d{5,}[^"]*"/g)].map((m) => `${m[1]}: ${m[0].slice(0, 70)}`);
+    expect(long).toEqual([]);
+    expect(html).not.toMatch(/[\u2009\u202F]/);
   });
 });
