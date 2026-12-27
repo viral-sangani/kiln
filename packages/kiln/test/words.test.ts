@@ -177,9 +177,6 @@ const PENDING = new Set([
   "components/text-entry/search-input.tsx",
   "components/text-entry/shortcut-recorder.tsx",
   "components/text-entry/signature-pad.tsx",
-  // 3: calendars
-  "blocks/appointment-calendar.tsx",
-  "blocks/planner-calendar.tsx",
   // 4: boards and tables
   "blocks/dispatch-board.tsx",
   "blocks/week-dashboard.tsx",
