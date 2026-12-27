@@ -18,7 +18,8 @@ import { durations, easings, springs } from "../../../../core/motion.js";
 import { useCloseRequest, useModal, useModalState, useScrollEdges, type ModalTrigger } from "../../../../core/modal.js";
 import { IconButton } from "../actions/icon-button.js";
 
-export type DrawerSide = "right" | "left" | "top" | "bottom";
+/** The bottom edge belongs to BottomSheet, which has the handle, the detents and the drag a sheet needs. */
+export type DrawerSide = "right" | "left" | "top";
 export type DrawerSize = "sm" | "md" | "lg";
 
 export interface DrawerApi {
@@ -39,9 +40,9 @@ export interface DrawerProps extends NativeDialog {
   children?: ReactNode | ((api: DrawerApi) => ReactNode);
   /** Actions along the bottom, e.g. Cancel and Apply buttons. Pass a function to get `close`. */
   footer?: ReactNode | ((api: DrawerApi) => ReactNode);
-  /** The edge it slides in from. */
+  /** The edge it slides in from. For the bottom edge, use BottomSheet. */
   side?: DrawerSide;
-  /** From the left or right: 360, 480 or 640 px wide. From the top or bottom: up to 40%, 60% or 90% of the screen tall. */
+  /** From the left or right: 360, 480 or 640 px wide. From the top: up to 40%, 60% or 90% of the screen tall. */
   size?: DrawerSize;
   /** Controlled open state. */
   open?: boolean;
@@ -73,7 +74,6 @@ const SIDES: Record<DrawerSide, string> = {
   right: "inset-y-0 right-0 h-full rounded-l-panel-lg after:left-full after:inset-y-0 after:w-12",
   left: "inset-y-0 left-0 h-full rounded-r-panel-lg after:right-full after:inset-y-0 after:w-12",
   top: "inset-x-0 top-0 w-full rounded-b-panel-lg after:bottom-full after:inset-x-0 after:h-12",
-  bottom: "inset-x-0 bottom-0 w-full rounded-t-panel-lg after:top-full after:inset-x-0 after:h-12",
 };
 const WIDTHS: Record<DrawerSize, string> = { sm: "w-90", md: "w-120", lg: "w-160" };
 // In cqh, the height of the <dialog>: the viewport, or the layer container it opened in.
@@ -196,7 +196,7 @@ function DrawerFrame({
   );
 
   const axis = side === "left" || side === "right" ? "x" : "y";
-  const sign = side === "right" || side === "bottom" ? 1 : -1;
+  const sign = side === "right" ? 1 : -1;
   const offscreen = `${sign * 100}%`;
   /** A position along the drawer's axis, as a Motion target. */
   const at = (v: number | string) => (axis === "x" ? { x: v } : { y: v });
@@ -287,7 +287,6 @@ function DrawerFrame({
           transition={reduce ? fadeIn : springs.glide}
           className={`group/panel absolute flex flex-col bg-panel text-left text-body leading-5 text-ink shadow-floating after:absolute after:bg-panel dark:bg-float dark:after:bg-float ${SIDES[side]} ${across} ${className}`}
         >
-          {side === "bottom" && <span aria-hidden className="absolute left-1/2 top-2 h-1 w-9 -translate-x-1/2 rounded-full bg-rail-strong" />}
           <motion.header
             onPanStart={panStart}
             onPan={panMove}

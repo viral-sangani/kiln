@@ -3,6 +3,7 @@
 - MorphPopover is gone: use `<Popover entrance="reveal">`.
 - MorphDialog is gone: use `<Dialog entrance="unfold">`, with `view`, `defaultView` and `onViewChange` for its views; `title` and `footer` take a function of the view. Its `placement="bottom"` has no replacement in Dialog: use BottomSheet.
 - Popover: `placement` is now `side`, as on every other layer.
+- Drawer: `side="bottom"` is gone: use BottomSheet, which owns the bottom edge.
 
 ## Added
 

@@ -33,7 +33,7 @@ export default [
     slug: "drawer",
     name: "Drawer",
     origin: "ported",
-    summary: "A panel that slides in from an edge of the screen, for details or settings beside the page.",
+    summary: "A panel that slides in from the side or top of the screen, for details or settings beside the page.",
     keywords: ["side sheet", "sheet", "slide-over", "side panel", "offcanvas", "flyout panel"],
   },
   {
@@ -41,7 +41,7 @@ export default [
     name: "Bottom sheet",
     origin: "ported",
     summary: "A mobile sheet that rises from the bottom, rests at snap points and closes with a flick down.",
-    keywords: ["action sheet", "mobile drawer", "vaul", "swipe up panel", "snap points", "detents"],
+    keywords: ["action sheet", "mobile drawer", "bottom drawer", "vaul", "swipe up panel", "snap points", "detents"],
   },
   {
     slug: "command-palette",
