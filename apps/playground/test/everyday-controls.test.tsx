@@ -75,6 +75,22 @@ describe("Tabs", () => {
     await act(async () => fireEvent.click(screen.getByRole("tab", { name: "Notes" })));
     expect(panel().getAttribute("tabindex")).toBe("0");
   });
+
+  it("names each panel after its tab, whatever characters the values hold", async () => {
+    still(
+      <Tabs
+        label="Plans"
+        items={[
+          { value: "Free plan", label: "Free", content: <p>Up to 200 scans.</p> },
+          { value: "Archive #2", label: "Archive", content: <p>Unlimited scans.</p> },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("tabpanel", { name: "Free" }).textContent).toBe("Up to 200 scans.");
+    await act(async () => fireEvent.click(screen.getByRole("tab", { name: "Archive" })));
+    const panel = screen.getByRole("tabpanel", { name: "Archive" });
+    expect(screen.getByRole("tab", { name: "Archive" }).getAttribute("aria-controls")).toBe(panel.id);
+  });
 });
 
 describe("Filter chips", () => {

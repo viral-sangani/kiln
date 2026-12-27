@@ -167,7 +167,8 @@ function PopoverLayer({
   const wrap = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement | null>(null);
   const [engaged, setEngaged] = useState(false); // opened from the trigger: focus moves in and Escape belongs to it
-  const [restoreOnExit, setRestoreOnExit] = useState(false);
+  // A ref, not state: the presence that calls `restore` keeps the callback from the render where the exit began.
+  const restoreOnExit = useRef(false);
 
   const triggerEl = () => wrap.current?.firstElementChild as HTMLElement | null;
   const [panelEl, setPanelEl] = useState<HTMLDivElement | null>(null);
@@ -191,7 +192,7 @@ function PopoverLayer({
   const close = useCallback(
     (restore: boolean) => {
       setEngaged(false);
-      setRestoreOnExit(restore);
+      restoreOnExit.current = restore;
       setOpen(false);
     },
     [setOpen]
@@ -307,11 +308,25 @@ function PopoverLayer({
     return () => cancelAnimationFrame(raf);
   }, [open, engaged, autoFocus, initialFocus]);
 
+  // Closed by the parent (`open` set to false, say by a Save button inside): if focus is in the panel, it would drop to
+  // the page's body when the panel goes, so it goes back to the trigger too.
+  const wasOpen = useRef(open);
+  useLayoutEffect(() => {
+    if (wasOpen.current === open) return;
+    wasOpen.current = open;
+    if (open) return;
+    setEngaged(false);
+    if (holds(document.activeElement)) restoreOnExit.current = true;
+    // Only the change of `open` matters here; `holds` reads refs.
+  }, [open]);
+
   const restore = () => {
-    if (!restoreOnExit) return;
-    setRestoreOnExit(false);
+    if (!restoreOnExit.current) return;
+    restoreOnExit.current = false;
     const t = triggerEl();
-    if (t?.isConnected) t.focus({ preventScroll: true });
+    // Unless someone has moved focus somewhere else meanwhile.
+    const now = document.activeElement;
+    if (t?.isConnected && (!now || now === document.body || !now.isConnected)) t.focus({ preventScroll: true });
   };
 
   // Tab past the last control (or Shift+Tab out of the trigger) closes it without pulling focus back.

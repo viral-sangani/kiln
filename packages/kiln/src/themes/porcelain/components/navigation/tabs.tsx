@@ -66,7 +66,8 @@ export function Tabs({ items, value, defaultValue, onValueChange, variant = "und
     setSeen(current);
     setSwitched(true);
   }
-  const active = items.find((t) => t.value === current);
+  const activeAt = items.findIndex((t) => t.value === current);
+  const active = items[activeAt];
   const vertical = variant === "vertical";
   const stretch = layout === "stretch" && !vertical;
   const s = SIZES[size];
@@ -155,7 +156,7 @@ export function Tabs({ items, value, defaultValue, onValueChange, variant = "und
 
   const tablist = (
     <div role="tablist" aria-label={label} aria-orientation={vertical ? "vertical" : "horizontal"} onKeyDown={onKeyDown} className={list}>
-      {items.map((t) => {
+      {items.map((t, i) => {
         const on = t.value === current;
         const inside = (
           <>
@@ -169,10 +170,11 @@ export function Tabs({ items, value, defaultValue, onValueChange, variant = "und
         const shared = {
           type: "button" as const,
           role: "tab",
-          id: `${id}-tab-${t.value}`,
+          // By position: a value such as "Free plan" has a space, and an id with one names nothing.
+          id: `${id}-tab-${i}`,
           "aria-selected": on,
           // Only the active panel is mounted, so only the active tab points at one.
-          "aria-controls": on && t.content !== undefined ? `${id}-panel-${t.value}` : undefined,
+          "aria-controls": on && t.content !== undefined ? `${id}-panel-${i}` : undefined,
           tabIndex: on ? 0 : -1,
           disabled: t.disabled,
           "data-value": t.value,
@@ -255,8 +257,8 @@ export function Tabs({ items, value, defaultValue, onValueChange, variant = "und
         <motion.div
           key={active.value}
           role="tabpanel"
-          id={`${id}-panel-${active.value}`}
-          aria-labelledby={`${id}-tab-${active.value}`}
+          id={`${id}-panel-${activeAt}`}
+          aria-labelledby={`${id}-tab-${activeAt}`}
           ref={panel}
           tabIndex={panelStop ? 0 : undefined}
           // Opacity only: a y offset would push the panel's bottom edge out for a frame.

@@ -342,6 +342,54 @@ describe("Context menu", () => {
   });
 });
 
+describe("Context menu, nested", () => {
+  const OUTER: DropdownMenuEntry[] = [{ id: "new-folder", label: "New folder" }];
+  const INNER: DropdownMenuEntry[] = [{ id: "open-scan", label: "Open scan" }];
+  const Nested = () =>
+    still(
+      <ContextMenu items={OUTER} menuLabel="Folder actions">
+        <p>Glass negatives, 1910–1925</p>
+        <ContextMenu items={INNER} menuLabel="Scan actions">
+          <button type="button">Harbour at dawn</button>
+        </ContextMenu>
+      </ContextMenu>,
+    );
+
+  it("opens only the innermost menu on a right-click", async () => {
+    render(<Nested />);
+    await act(async () => {
+      fireEvent.contextMenu(screen.getByRole("button", { name: "Harbour at dawn" }), { clientX: 60, clientY: 60 });
+    });
+    await flush();
+    expect(screen.getAllByRole("menu").map((m) => m.getAttribute("aria-label"))).toEqual(["Scan actions"]);
+  });
+
+  it("opens only the innermost menu on a long press", async () => {
+    vi.useFakeTimers();
+    try {
+      render(<Nested />);
+      act(() => {
+        fireEvent.pointerDown(screen.getByRole("button", { name: "Harbour at dawn" }), { pointerType: "touch", clientX: 40, clientY: 40 });
+      });
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+      expect(screen.getAllByRole("menu").map((m) => m.getAttribute("aria-label"))).toEqual(["Scan actions"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("opens the outer menu on a right-click outside the inner area", async () => {
+    render(<Nested />);
+    await act(async () => {
+      fireEvent.contextMenu(screen.getByText("Glass negatives, 1910–1925"), { clientX: 20, clientY: 20 });
+    });
+    await flush();
+    expect(screen.getAllByRole("menu").map((m) => m.getAttribute("aria-label"))).toEqual(["Folder actions"]);
+  });
+});
+
 describe("Hover card", () => {
   it("opens on keyboard focus, describes its trigger, and closes on Escape", async () => {
     const { container } = render(

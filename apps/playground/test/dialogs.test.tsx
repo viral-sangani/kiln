@@ -373,7 +373,7 @@ describe("Drawer", () => {
     render(<Kept />); // with motion: the drag is a Motion pan
     await act(() => new Promise<void>((r) => setTimeout(r, 500)));
     const header = screen.getByRole("heading", { name: "Box 14" }).parentElement!;
-    const pointer = (type: string, x: number, target: EventTarget) =>
+    const pointer = (type: string, x: number, target: Element | Window) =>
       fireEvent(target, new PointerEvent(type, { bubbles: true, clientX: x, clientY: 10, pointerId: 1, isPrimary: true, button: 0, buttons: type === "pointerup" ? 0 : 1, pointerType: "mouse" }));
     await act(async () => {
       pointer("pointerdown", 100, header);

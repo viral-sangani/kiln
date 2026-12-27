@@ -3,7 +3,7 @@
 // modal dialog is checked for both in layers-in-modals.test.tsx.
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Button, Dialog, Popover, Tooltip, type PopoverPadding } from "@kiln/ui/porcelain";
 import { violations } from "./axe";
@@ -282,6 +282,48 @@ describe("Popover", () => {
     expect(screen.getByRole("button", { name: "Standup" }).parentElement!.className).toBe("contents");
     // Inline, the panel is placed inside the wrapper, which stays a positioned box.
     expect(screen.getByRole("button", { name: "Note" }).parentElement!.className).toBe("relative inline-flex");
+  });
+
+  for (const portal of [false, true]) {
+    it(`hands focus back to the trigger when its parent closes it${portal ? ", in a portal" : ""}`, async () => {
+      function Caption() {
+        const [open, setOpen] = useState(false);
+        return (
+          <Popover portal={portal} open={open} onOpenChange={setOpen} title="Edit caption" trigger={<Button>Caption</Button>}>
+            <Button onClick={() => setOpen(false)}>Save</Button>
+          </Popover>
+        );
+      }
+      still(<Caption />);
+      const trigger = screen.getByRole("button", { name: "Caption" });
+      await focus(trigger);
+      await click(trigger);
+      const save = screen.getByRole("button", { name: "Save" });
+      await focus(save);
+      await click(save);
+      await waitFor(() => expect(screen.queryByRole("dialog", { name: "Edit caption" })).toBeNull());
+      expect(document.activeElement).toBe(trigger);
+    });
+  }
+
+  it("leaves focus where it is when its parent closes it and focus is elsewhere", async () => {
+    function Caption() {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <Popover open={open} onOpenChange={setOpen} title="Edit caption" trigger={<Button>Caption</Button>}>
+            <p>Harbour at dawn</p>
+          </Popover>
+          <Button onClick={() => setOpen(false)}>Hide caption</Button>
+        </>
+      );
+    }
+    still(<Caption />);
+    const hide = screen.getByRole("button", { name: "Hide caption" });
+    await focus(hide);
+    await click(hide);
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Edit caption" })).toBeNull());
+    expect(document.activeElement).toBe(hide);
   });
 
   it("with reduced motion, leaves at once", async () => {

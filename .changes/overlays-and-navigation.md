@@ -5,6 +5,9 @@
 
 ## Fixed
 
+- Popover: closed by its parent (`open` set to false) while focus is inside, it hands focus back to the trigger instead of dropping it on the page.
+- ContextMenu: a right-click or long press inside a nested ContextMenu opens only the inner menu. It also takes `onContextMenu`, and a caller's `ref` no longer replaces its own.
+- Tabs: a tab whose value has a space or other character not allowed in an id, such as "Free plan", now names its panel.
 - Drawer and BottomSheet: a drag that asks to close springs back when the parent keeps `open` true, instead of leaving the panel gone over a page that stays blocked.
 - Popover: a date picker, time picker, multi-select, select, menu or dialog opened inside it no longer closes it. Escape closes the innermost layer first.
 - Drawer: the panel no longer sits about 44 px off its edge once focus moves into it.
