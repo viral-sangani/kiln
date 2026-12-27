@@ -13,6 +13,11 @@ export interface LiveProps {
   place?: "page" | "tile";
   /** Shows until the demo's code has loaded. */
   fallback?: ReactNode;
+  /**
+   * The space between the stage's edge and the demo, as padding classes, for a demo that opens a layer (`roomFor`). Its
+   * box then has that padding, not the stage, so the box is the whole stage and a dialog's scrim reaches its edges.
+   */
+  inset?: string;
 }
 
 /**
@@ -26,7 +31,7 @@ export interface LiveProps {
  * already in the preview. The box contains layout only, so a demo's shadows and focus rings still show past its
  * edge; a demo that opens a dialog or a list gets a taller, clipped box (play/index.ts, `roomFor`).
  */
-export const Live = memo(function Live({ theme, demo, place = "page", fallback = null }: LiveProps) {
+export const Live = memo(function Live({ theme, demo, place = "page", fallback = null, inset = "" }: LiveProps) {
   // A tile's code waits until it is near the screen (near.ts). The wrapper is outside the boundary, so it can watch.
   const { ref, gate } = useNearGate<HTMLDivElement>(place === "tile" && !isExampleLoaded(theme.id, demo));
   const room = roomFor(demo.category, demo.slug, place);
@@ -46,18 +51,22 @@ export const Live = memo(function Live({ theme, demo, place = "page", fallback =
       {fallback}
     </div>
   );
+  const example = (
+    <SelfPlay category={demo.category} slug={demo.slug} place={place}>
+      <Example theme={theme.id} demo={demo} />
+    </SelfPlay>
+  );
   return (
     // It holds the preview's room while the code is on its way, so nothing moves when it arrives.
-    <div ref={ref} className={room ? "w-full min-w-0" : "contents"} style={room ? { minHeight: room } : undefined}>
+    <div ref={ref} className={room ? "flex w-full min-w-0" : "contents"} style={room ? { minHeight: room } : undefined}>
       {/* The key: another demo in the same place starts fresh, instead of keeping the last one, hidden, until it loads. */}
       <PreviewBoundary key={`${theme.id}/${demo.category}/${demo.slug}`} name={demo.name}>
         <Suspense fallback={waiting}>
           <NearContent gate={gate}>
             <StageSkin theme={theme.id}>
-              <LayerContainer data-kiln-preview="" style={box}>
-                <SelfPlay category={demo.category} slug={demo.slug} place={place}>
-                  <Example theme={theme.id} demo={demo} />
-                </SelfPlay>
+              <LayerContainer data-kiln-preview="" className={room ? inset : ""} style={box}>
+                {/* Inside the padding, so a demo still measures the space it has. */}
+                {room && inset ? <div className="@container relative flex w-full min-w-0 justify-center">{example}</div> : example}
               </LayerContainer>
             </StageSkin>
           </NearContent>

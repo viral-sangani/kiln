@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import type { Demo, ThemeDemos } from "../demos";
 import { Live } from "./Live";
+import { roomFor } from "./play";
 import { hrefOf } from "./route";
 import { stageProps } from "./stage";
 
@@ -12,6 +13,8 @@ import { stageProps } from "./stage";
  */
 export function DemoTile({ theme, demo, headingLevel = 3, span = "" }: { theme: ThemeDemos; demo: Demo; headingLevel?: 2 | 3; span?: string }) {
   const block = demo.category === "blocks";
+  // A demo that opens a layer fills the stage, padding and all: see Live's `inset`.
+  const fills = roomFor(demo.category, demo.slug, "tile") > 0;
   const titleId = `${demo.category}-${demo.slug}-title`;
   const Heading = `h${headingLevel}` as const;
   return (
@@ -28,9 +31,12 @@ export function DemoTile({ theme, demo, headingLevel = 3, span = "" }: { theme: 
         </Heading>
         <p className="text-label leading-5 text-pretty text-ink-muted">{demo.summary}</p>
       </div>
-      <div {...stageProps(theme)} className={`@container relative flex min-h-48 flex-1 rounded-nested bg-backdrop ${block ? "p-2 sm:p-4" : "items-center justify-center p-4 sm:p-8"}`}>
+      <div
+        {...stageProps(theme)}
+        className={`@container relative flex min-h-48 flex-1 rounded-nested bg-backdrop ${block ? "p-2 sm:p-4" : fills ? "" : "items-center justify-center p-4 sm:p-8"}`}
+      >
         <div className={`w-full min-w-0 ${block ? "" : "flex justify-center"}`}>
-          <Live theme={theme} demo={demo} place="tile" />
+          <Live theme={theme} demo={demo} place="tile" inset="p-4 sm:p-8" />
         </div>
       </div>
     </article>

@@ -10,6 +10,7 @@ import { categoryOf, demosIn, neighbours, sourceUrl } from "./meta";
 import { useMode } from "./mode";
 import { ModeControl } from "./ModeControl";
 import { navigate } from "./navigate";
+import { roomFor } from "./play";
 import { hrefOf } from "./route";
 import { stageProps } from "./stage";
 
@@ -38,6 +39,8 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
   const original = originals.find((o) => o.id === comparing);
 
   const [width, setWidth] = useState<Width>("full");
+  // A demo that opens a layer fills its frame (the stage, or the phone on it), padding and all: see Live's `inset`.
+  const fills = !original && roomFor(demo.category, demo.slug, "page") > 0;
   const [run, setRun] = useState(0);
   const [showCode, setShowCode] = useState(false);
   const { state, copy } = useCopy();
@@ -135,7 +138,9 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
         <div
           data-testid="preview-stage"
           {...(original ? {} : stageProps(theme))}
-          className={`relative flex min-h-96 rounded-nested bg-backdrop ${original ? "bg-none" : ""} ${block ? "p-2 sm:p-4" : "items-center justify-center p-4 sm:p-10"}`}
+          className={`relative flex min-h-96 rounded-nested bg-backdrop ${original ? "bg-none" : ""} ${
+            block ? "p-2 sm:p-4" : fills && width === "full" ? "" : "items-center justify-center p-4 sm:p-10"
+          }`}
         >
           {original && (
             <p className="absolute start-3 top-3 z-10 rounded-chip bg-panel px-2 py-0.5 text-caption font-medium text-ink-muted shadow-hairline">
@@ -144,16 +149,16 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
           )}
           <div
             key={`${original?.id ?? theme.id}-${run}`}
-            className={`@container min-w-0 ${width === "phone" ? "mx-auto w-full max-w-[390px] rounded-nested border border-dashed border-line p-3" : "w-full"} ${
-              block ? "" : "flex justify-center"
-            }`}
+            className={`@container min-w-0 ${
+              width === "phone" ? `mx-auto w-full max-w-[390px] rounded-nested border border-dashed border-line ${fills ? "" : "p-3"}` : "w-full"
+            } ${block ? "" : "flex justify-center"}`}
           >
             {original ? (
               <PreviewBoundary name={`${original.label}’s original`}>
                 <original.Preview dark={mode === "dark"} />
               </PreviewBoundary>
             ) : (
-              <Live theme={theme} demo={demo} place="page" />
+              <Live theme={theme} demo={demo} place="page" inset={width === "phone" ? "p-3" : "p-4 sm:p-10"} />
             )}
           </div>
         </div>
