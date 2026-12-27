@@ -7,36 +7,36 @@ const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i;
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-const TEAMMATES: ChipInputSuggestion[] = [
-  { value: "maya.ortiz@example.com", label: "Maya Ortiz" },
-  { value: "dana.whitfield@example.com", label: "Dana Whitfield" },
-  { value: "marco.ruiz@example.com", label: "Marco Ruiz" },
-  { value: "priya.raman@example.com", label: "Priya Raman" },
-  { value: "lena.okafor@example.com", label: "Lena Okafor" },
-  { value: "tomas.berg@example.com", label: "Tomás Berg" },
+const CUSTOMERS: ChipInputSuggestion[] = [
+  { value: "ines.duarte@example.com", label: "Ines Duarte" },
+  { value: "oskar.lind@example.com", label: "Oskar Lind" },
+  { value: "amara.obi@example.com", label: "Amara Obi" },
+  { value: "theo.marchetti@example.com", label: "Theo Marchetti" },
+  { value: "yuki.sato@example.com", label: "Yuki Sato" },
+  { value: "noor.haddad@example.com", label: "Noor Haddad" },
 ];
 
 export default function ChipInputDemo() {
-  const [people, setPeople] = useState(["maya.ortiz@example.com", "marco.ruiz@example.com"]);
+  const [people, setPeople] = useState(["ines.duarte@example.com", "oskar.lind@example.com"]);
   const [sent, setSent] = useState(0);
   const bad = people.filter((p) => !EMAIL.test(p)).length;
   return (
     <div className="flex w-full max-w-[360px] flex-col gap-3">
       <ChipInput
-        label="Invite to Q3 planning"
+        label="Tell when the bikes are ready"
         value={people}
         onValueChange={(next) => {
           setPeople(next);
           setSent(0);
         }}
-        suggestions={TEAMMATES}
-        placeholder="Name or email"
+        suggestions={CUSTOMERS}
+        placeholder="Customer name or email"
         hint="Press Enter or a comma after each one, or paste a list."
         error={bad > 0 ? `Fix or remove ${bad === 1 ? "the address" : "the addresses"} in red.` : undefined}
       />
       <div className="flex items-center justify-between gap-3">
         <p role="status" className="text-label text-ink-muted">
-          {sent > 0 ? `Sent ${count(sent, "invite", "invites")}` : `${count(people.length, "person", "people")} will be invited`}
+          {sent > 0 ? `Sent ${count(sent, "pickup email", "pickup emails")}` : `${count(people.length, "customer", "customers")} will be told`}
         </p>
         <Button
           size="sm"
@@ -46,7 +46,7 @@ export default function ChipInputDemo() {
             setPeople([]);
           }}
         >
-          Send invites
+          Send
         </Button>
       </div>
     </div>

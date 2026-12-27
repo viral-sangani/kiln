@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 A phone field that formats the number for the chosen country and reports it in E.164 form.
 
 ```tsx
-import { PhoneInput, flagOf, PHONE_COUNTRIES } from "@kiln/ui/glass";
+import { PhoneInput, flagOf, phoneInputLabels, PHONE_COUNTRIES } from "@kiln/ui/glass";
 ```
 
 Search words: phone number, telephone, country code, E.164, mobile number.
@@ -20,20 +20,21 @@ import { Button, PhoneInput } from "@kiln/ui/glass";
 import { useState } from "react";
 
 export default function PhoneInputDemo() {
-  const [phone, setPhone] = useState("+14155550132");
+  const [phone, setPhone] = useState("+353871234567");
   const [valid, setValid] = useState(true);
   const [sentTo, setSentTo] = useState<string | null>(null);
   return (
     <div className="flex w-full max-w-[340px] flex-col gap-3">
       <PhoneInput
         label="Mobile number"
+        name="phone"
         value={phone}
         onValueChange={(v, details) => {
           setPhone(v);
           setValid(details.valid);
           setSentTo(null);
         }}
-        hint="We’ll text you when a payout lands."
+        hint="We text you when your bike is ready to collect."
       />
       <div className="flex items-center justify-between gap-3">
         <p role="status" className="min-w-0 text-label text-ink-muted">
@@ -52,7 +53,7 @@ export default function PhoneInputDemo() {
 
 ### PhoneInput
 
-`PhoneInput(props: PhoneInputProps)`. Defaults: `defaultValue = ""`, `defaultCountry = "US"`, `countries = PHONE_COUNTRIES`, `size = "md"`, `disabled = false`, `"aria-label" = "Phone number"`, `className = ""`.
+`PhoneInput(props: PhoneInputProps)`. Defaults: `defaultValue = ""`, `defaultCountry = "US"`, `countries = PHONE_COUNTRIES`, `size = "md"`, `disabled = false`, `className = ""`.
 
 ```ts
 export interface PhoneInputProps {
@@ -66,6 +67,7 @@ export interface PhoneInputProps {
   onCountryChange?: (country: string) => void;
   /** The countries in the list, in this order. Defaults to a short built-in list. */
   countries?: PhoneCountry[];
+  /** 32, 36 or 40 px tall, as Input. */
   size?: PhoneInputSize;
   label?: ReactNode;
   /** Helper text under the field. An error takes its place. */
@@ -74,12 +76,17 @@ export interface PhoneInputProps {
   error?: ReactNode;
   disabled?: boolean;
   required?: boolean;
-  /** Adds a hidden input so the E.164 number posts with a form. */
+  /** The name the E.164 number posts under, e.g. "phone". Nothing posts while disabled. */
   name?: string;
+  /** The id of the form it posts with, when it sits outside it. */
+  form?: string;
   id?: string;
   /** Names the number field when there is no label. */
   "aria-label"?: string;
-  ref?: Ref<PhoneInputHandle>;
+  /** The number field. */
+  ref?: Ref<HTMLInputElement>;
+  /** Replace any word, e.g. for another language. */
+  labels?: Partial<PhoneInputLabels>;
   className?: string;
 }
 ```
@@ -89,6 +96,19 @@ export interface PhoneInputProps {
 ```ts
 /** "US" → 🇺🇸 (two regional indicator letters). */
 function flagOf(code: string)
+
+/** Every word the field shows or says. `{country}`, `{dial}`, `{query}`, `{count}` and `{digits}` are filled in. */
+const phoneInputLabels = {
+  /** Names the number field when there is no label or `aria-label`. */
+  number: "Phone number",
+  country: "Country: {country}, +{dial}",
+  search: "Search countries",
+  countries: "Countries",
+  noMatch: "No country matches “{query}”.",
+  matches: (count: number) => `${count} ${count === 1 ? "country" : "countries"}`,
+  /** Shown after leaving a number that is too short or long, e.g. "Ireland numbers have 9 digits." */
+  length: "{country} numbers have {digits} digits.",
+}
 
 /** A short list with real national formats. Pass `countries` for your own. */
 const PHONE_COUNTRIES: PhoneCountry[] // 18 entries
@@ -118,15 +138,9 @@ export interface PhoneDetails {
   valid: boolean;
 }
 
-export interface PhoneInputHandle {
-  focus: () => void;
-  /** Opens or closes the country list without moving focus (handy for demos and tours). */
-  setOpen: (open: boolean) => void;
-  /** Types into the country search. */
-  setQuery: (query: string) => void;
-}
+export type PhoneInputSize = "sm" | "md" | "lg";
 
-export type PhoneInputSize = "sm" | "md";
+export type PhoneInputLabels = typeof phoneInputLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/text-entry/phone-input. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/phone-input.tsx`.

@@ -7,15 +7,27 @@
  */
 "use client";
 
-import { useId, useImperativeHandle, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useId, useRef, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CircleAlert, CircleCheck, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { setNativeValue, useNativeValue } from "../../../../core/form-fields.js";
 
 export type InputSize = "sm" | "md" | "lg" | "xl";
 export type InputVariant = "outline" | "filled";
 export type InputValidation = "none" | "error" | "success";
+
+/** The words Input says, in English by default. */
+export const inputLabels = {
+  /** The clear button's name. */
+  clear: "Clear",
+  /** Read with the field when `validation` is "success". */
+  valid: "Valid",
+};
+
+export type InputLabels = typeof inputLabels;
 
 export interface InputProps extends Omit<ComponentProps<"input">, "size" | "prefix"> {
   label?: ReactNode;
@@ -27,6 +39,7 @@ export interface InputProps extends Omit<ComponentProps<"input">, "size" | "pref
   validation?: InputValidation;
   /** Outline: surface with a 1 px border. Filled: a grey well that turns white on focus. */
   variant?: InputVariant;
+  /** 32, 36 or 40 px tall. */
   size?: InputSize;
   /** Icon at the start, sized for you (16 px up to md, 20 px from lg). */
   leadingIcon?: ReactNode;
@@ -41,6 +54,8 @@ export interface InputProps extends Omit<ComponentProps<"input">, "size" | "pref
   onClear?: () => void;
   /** Called with the text on every change, and with "" on clear. */
   onValueChange?: (value: string) => void;
+  /** The words it says; see `inputLabels`. */
+  labels?: Partial<InputLabels>;
   /** Class for the wrapper that holds the label, the field and the message. */
   className?: string;
 }
@@ -78,16 +93,20 @@ export function Input({
   disabled,
   readOnly,
   "aria-describedby": describedBy,
+  labels,
   ...rest
 }: InputProps) {
+  const words = { ...inputLabels, ...labels };
   const autoId = useId();
   const inputId = id ?? autoId;
   const msgId = `${inputId}-message`;
   const okId = `${inputId}-ok`;
   const inner = useRef<HTMLInputElement>(null);
-  useImperativeHandle(ref, () => inner.current as HTMLInputElement, []);
-  const [own, setOwn] = useState(String(defaultValue ?? ""));
-  const current = value !== undefined ? String(value) : own;
+  const refs = useMergedRefs(inner, ref);
+  // Without `value` the field is the browser's own, so what a form library writes through the ref, autofill and a
+  // form reset show; the clear button follows what is really in it.
+  const live = useNativeValue(inner, String(defaultValue ?? ""));
+  const current = value !== undefined ? String(value) : live;
   const reduce = useReduceMotion();
 
   const state: InputValidation = error ? "error" : validation;
@@ -97,9 +116,9 @@ export function Input({
   const showClear = clearable && interactive && current.length > 0;
   const pop = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 };
 
+  // As if the text were deleted: onChange and onValueChange run with "", and so does a form library's listener.
   const clear = () => {
-    if (value === undefined) setOwn("");
-    onValueChange?.("");
+    if (inner.current) setNativeValue(inner.current, "");
     onClear?.();
     inner.current?.focus();
   };
@@ -141,15 +160,15 @@ export function Input({
         {prefix && <span className={`pointer-events-none shrink-0 text-ink-faint ${s.text}`}>{prefix}</span>}
 
         <input
-          ref={inner}
+          ref={refs}
           id={inputId}
-          value={current}
+          value={value}
+          defaultValue={defaultValue}
           disabled={disabled}
           readOnly={readOnly}
           aria-invalid={state === "error" || undefined}
           aria-describedby={[describedBy, message ? msgId : undefined, state === "success" ? okId : undefined].filter(Boolean).join(" ") || undefined}
           onChange={(e) => {
-            if (value === undefined) setOwn(e.target.value);
             onChange?.(e);
             onValueChange?.(e.target.value);
           }}
@@ -166,7 +185,7 @@ export function Input({
             <motion.button
               key="clear"
               type="button"
-              aria-label="Clear"
+              aria-label={words.clear}
               onClick={clear}
               initial={pop}
               animate={{ opacity: 1, scale: 1 }}
@@ -214,7 +233,7 @@ export function Input({
       {/* The success icon is decorative, so the state is also given in words. */}
       {state === "success" && (
         <span id={okId} className="sr-only">
-          Valid
+          {words.valid}
         </span>
       )}
       {/* Announces an error when it appears (the visible message may already be mounted as a hint). */}

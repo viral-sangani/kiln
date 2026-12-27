@@ -5,7 +5,7 @@ Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
 An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
 
 ```tsx
-import { CurrencyInput, CURRENCIES } from "@kiln/ui/glass";
+import { CurrencyInput, currencyInputLabels, CURRENCIES } from "@kiln/ui/glass";
 ```
 
 Search words: money input, price, amount, currency, payments, formatted number.
@@ -19,19 +19,24 @@ Search words: money input, price, amount, currency, payments, formatted number.
 import { CurrencyInput } from "@kiln/ui/glass";
 import { useState } from "react";
 
+const PARTS = 86.4;
+
 export default function CurrencyInputDemo() {
-  const [amount, setAmount] = useState<number | null>(1240);
-  const [currency, setCurrency] = useState("USD");
-  const money = (n: number) => n.toLocaleString("en-US", { style: "currency", currency });
+  const [labour, setLabour] = useState<number | null>(65);
+  const [currency, setCurrency] = useState("EUR");
+  const money = (n: number) => n.toLocaleString("en-IE", { style: "currency", currency });
   return (
     <CurrencyInput
-      label="Monthly budget"
-      value={amount}
-      onValueChange={setAmount}
+      label="Labour for this repair"
+      name="labour"
+      currencyName="currency"
+      locale="en-IE"
+      value={labour}
+      onValueChange={setLabour}
       currency={currency}
       onCurrencyChange={setCurrency}
-      error={amount === 0 ? "Enter an amount above zero." : undefined}
-      hint={amount === null ? "What the team plans to spend each month." : `That’s ${money(amount * 12)} a year.`}
+      error={labour !== null && labour < 0 ? "Labour can’t be below zero. Take a discount off the total instead." : undefined}
+      hint={labour === null ? "What the mechanic’s time costs, before parts." : `With ${money(PARTS)} in parts, the quote is ${money(PARTS + labour)}.`}
     />
   );
 }
@@ -41,7 +46,7 @@ export default function CurrencyInputDemo() {
 
 ### CurrencyInput
 
-`CurrencyInput(props: CurrencyInputProps)`. Defaults: `defaultValue = null`, `locale = "en-US"`, `currencies = CURRENCIES`, `className = ""`.
+`CurrencyInput(props: CurrencyInputProps)`. Defaults: `defaultValue = null`, `locale = "en-US"`, `currencies = CURRENCIES`, `size = "md"`, `className = ""`.
 
 ```ts
 export interface CurrencyInputProps extends Omit<ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "size" | "prefix" | "type"> {
@@ -61,6 +66,14 @@ export interface CurrencyInputProps extends Omit<ComponentProps<"input">, "value
   hint?: ReactNode;
   /** Error message under the field. Setting it turns the edge red. */
   error?: ReactNode;
+  /** 32, 36 or 40 px tall, as Input. */
+  size?: CurrencyInputSize;
+  /** The name the amount posts under, as a plain number such as 1234.50 (nothing while empty), e.g. "deposit". */
+  name?: string;
+  /** The name the currency code posts under, e.g. "currency". */
+  currencyName?: string;
+  /** Replace any word, e.g. for another language. */
+  labels?: Partial<CurrencyInputLabels>;
   /** Class for the wrapper that holds the label, the field and the message. */
   className?: string;
 }
@@ -69,6 +82,14 @@ export interface CurrencyInputProps extends Omit<ComponentProps<"input">, "value
 ### Also exported
 
 ```ts
+/** Every word the field says. `{code}` and `{name}` are filled in. */
+const currencyInputLabels = {
+  /** The currency button's name. */
+  currency: "Currency: {code}, {name}",
+  /** The menu's name. */
+  menu: "Currency",
+}
+
 const CURRENCIES: CurrencyOption[] = [
   { code: "USD", symbol: "$", name: "US dollar", region: "US" },
   { code: "EUR", symbol: "€", name: "Euro", region: "EU" },
@@ -97,6 +118,10 @@ export interface CurrencyOption {
   /** Decimal places. Default 2 (JPY uses 0). */
   decimals?: number;
 }
+
+export type CurrencyInputSize = "sm" | "md" | "lg";
+
+export type CurrencyInputLabels = typeof currencyInputLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/text-entry/currency-input. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/text-entry/currency-input.tsx`.

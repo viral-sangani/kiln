@@ -41,7 +41,7 @@ export default function PasswordInputDemo() {
         Create account
       </Button>
       <p role="status" className="text-label text-positive-ink">
-        {created ? "Account created. Check your inbox to confirm your email." : ""}
+        {created ? "Account created. You can now track your repairs online." : ""}
       </p>
     </form>
   );

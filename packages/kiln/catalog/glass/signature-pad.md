@@ -32,8 +32,8 @@ export default function SignaturePadDemo() {
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
       <SignaturePad
-        label="Tenant signature"
-        signer="Jordan Avery, tenant"
+        label="Customer signature"
+        signer="Ines Duarte, repair R-4821"
         value={signature}
         onValueChange={(next) => {
           setSignature(next);
@@ -42,17 +42,17 @@ export default function SignaturePadDemo() {
       />
       <div className="flex items-center justify-between gap-3">
         <p role="status" className="text-label text-ink-muted">
-          {accepted ?? (empty ? "Sign to accept the lease." : "Ready to accept.")}
+          {accepted ?? (empty ? "Sign to approve the €151.40 quote." : "Ready to approve.")}
         </p>
         <Button
           size="sm"
           disabled={empty}
           onClick={() => {
             const svg = signaturePadToSvg(signature);
-            setAccepted(`Accepted. A ${(new Blob([svg]).size / 1024).toFixed(1)} KB SVG is ready to attach.`);
+            setAccepted(`Approved. A ${(new Blob([svg]).size / 1024).toFixed(1)} KB SVG is attached to the work order.`);
           }}
         >
-          Accept lease
+          Approve quote
         </Button>
       </div>
     </div>
@@ -86,7 +86,14 @@ export interface SignaturePadProps extends NativeDiv {
   allowTyped?: boolean;
   /** The label of the typed name field, e.g. "Type your full name". */
   typeLabel?: string;
+  /** Greys it out; it can't be signed and posts nothing. */
   disabled?: boolean;
+  /** Posts the signature under this name with its form, as an SVG document (`signaturePadToSvg`); empty when unsigned. */
+  name?: string;
+  /** The id of its form, when it sits outside it. */
+  form?: string;
+  /** Stops the form from being sent until it is signed. */
+  required?: boolean;
   /** Classes for the wrapper. */
   className?: string;
 }

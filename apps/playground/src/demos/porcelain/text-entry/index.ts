@@ -23,13 +23,6 @@ export default [
     keywords: ["money input", "price", "amount", "currency", "payments", "formatted number"],
   },
   {
-    slug: "expanding-search",
-    name: "Expanding search",
-    origin: "ported",
-    summary: "A round search button that stretches into a field where it stands, with a live result count and a / shortcut.",
-    keywords: ["search", "collapsible search", "search icon", "toolbar search", "filter list"],
-  },
-  {
     slug: "inline-edit",
     name: "Inline edit",
     origin: "ported",
@@ -40,15 +33,15 @@ export default [
     slug: "input",
     name: "Input",
     origin: "ported",
-    summary: "A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states.",
+    summary: "A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states; shown in a small booking form that checks, posts and clears.",
     keywords: ["text field", "input", "form field", "textbox", "validation", "label"],
   },
   {
     slug: "number-input",
     name: "Number input",
     origin: "ported",
-    summary: "A number field with steppers on both sides or at the end, limits, a unit and press-and-hold repeat.",
-    keywords: ["number field", "stepper", "numeric input", "spin button", "increment", "quantity"],
+    summary: "A number field with steppers, limits and a unit that reads numbers in the locale's own way; its pill look is a cart line's quantity.",
+    keywords: ["number field", "stepper", "numeric input", "spin button", "increment", "quantity stepper", "cart quantity", "plus minus", "percent input"],
   },
   {
     slug: "otp-input",
@@ -75,8 +68,8 @@ export default [
     slug: "search-input",
     name: "Search input",
     origin: "ported",
-    summary: "A search field with a ⌘K shortcut, a loading spinner and a list of recent searches.",
-    keywords: ["search", "command K", "search bar", "recent searches", "find"],
+    summary: "A search field with a ⌘K shortcut, a spinner, a result count and recent searches, or a round button that opens into one.",
+    keywords: ["search", "command K", "search bar", "recent searches", "find", "expanding search", "collapsible search", "toolbar search"],
   },
   {
     slug: "textarea",
@@ -97,7 +90,7 @@ export default [
     name: "File dropzone",
     origin: "ported",
     summary: "Drag files in or browse for them, then watch each one's upload progress, errors and thumbnails in a list you can retry or remove from.",
-    keywords: ["file upload", "dropzone", "drag and drop", "attachments", "file picker", "upload progress", "image upload"],
+    keywords: ["file upload", "dropzone", "drag and drop", "attachments", "attachment upload", "file picker", "upload progress", "image upload", "uploader"],
   },
   {
     slug: "scrub-input",
@@ -143,14 +136,6 @@ export default [
     origin: "ported",
     summary: "A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.",
     keywords: ["search bar", "autocomplete", "combobox", "filter chips", "quick switcher", "recent searches", "typeahead"],
-    span: "wide",
-  },
-  {
-    slug: "attachment-upload",
-    name: "Attachment upload",
-    origin: "ported",
-    summary: "A dropzone over a list of mixed attachments, with files, image previews, links and voice clips that play, and upload progress, retry and remove on each row.",
-    keywords: ["file upload", "attachments", "dropzone", "drag and drop upload", "image upload", "upload list", "media attachments", "uploader"],
     span: "wide",
   },
 ] satisfies DemoEntry[];

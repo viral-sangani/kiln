@@ -6,7 +6,7 @@
  * tokens and reduced-motion hook, a value / defaultValue / onValueChange pair, a "Type" tab that signs with a typed name
  * (the keyboard and screen reader alternative), ink in the theme's ink colour, exports that return a PNG data URL, an SVG
  * document or the path data instead of downloading, and the helpers renamed after the component. The ink colour and
- * width pickers, replay and the wipe animation are not ported.
+ * width pickers, replay and the wipe animation are not ported. Takes part in forms: it posts the SVG under `name`.
  */
 "use client";
 
@@ -18,6 +18,8 @@ import { durations, easings } from "../../../../core/motion.js";
 import { Tabs } from "../navigation/tabs.js";
 import { Input } from "./input.js";
 import { IconButton } from "../actions/icon-button.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 
 /** A sampled point in pad units, with pen pressure from 0 to 1 (or -1 when the device reports none) and ms since the stroke began. */
 export interface SignaturePadPoint {
@@ -306,7 +308,14 @@ export interface SignaturePadProps extends NativeDiv {
   allowTyped?: boolean;
   /** The label of the typed name field, e.g. "Type your full name". */
   typeLabel?: string;
+  /** Greys it out; it can't be signed and posts nothing. */
   disabled?: boolean;
+  /** Posts the signature under this name with its form, as an SVG document (`signaturePadToSvg`); empty when unsigned. */
+  name?: string;
+  /** The id of its form, when it sits outside it. */
+  form?: string;
+  /** Stops the form from being sent until it is signed. */
+  required?: boolean;
   /** Classes for the wrapper. */
   className?: string;
 }
@@ -327,10 +336,16 @@ export function SignaturePad({
   allowTyped = true,
   typeLabel = "Type your full name",
   disabled = false,
+  name,
+  form,
+  required,
   className = "",
   onKeyDown,
+  ref,
   ...rest
 }: SignaturePadProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const rootRefs = useMergedRefs(root, ref);
   const reduce = useReduceMotion();
   const uid = useId();
   const [inner, setInner] = useState<SignaturePadValue>(defaultValue);
@@ -440,6 +455,19 @@ export function SignaturePad({
       live.current = null;
     },
     [],
+  );
+
+  // A form reset puts the starting signature back, when it keeps its own.
+  useFormReset(
+    root,
+    () => {
+      live.current = null;
+      setDrawing(false);
+      drafts.current = { strokes: defaultValue.kind === "drawn" ? defaultValue.strokes : [], name: defaultValue.kind === "typed" ? defaultValue.name : "" };
+      setHistory({ past: [], future: [] });
+      if (value === undefined) setInner(defaultValue);
+    },
+    form
   );
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -574,7 +602,7 @@ export function SignaturePad({
   );
 
   return (
-    <div {...rest} role="group" aria-labelledby={`${uid}-label`} onKeyDown={handleKeyDown} className={`grid w-full min-w-0 gap-2 ${className}`}>
+    <div {...rest} ref={rootRefs} role="group" aria-labelledby={`${uid}-label`} onKeyDown={handleKeyDown} className={`relative grid w-full min-w-0 gap-2 ${className}`}>
       <span id={`${uid}-label`} className="text-body font-medium leading-5 text-ink">
         {label}
       </span>
@@ -593,6 +621,14 @@ export function SignaturePad({
       ) : (
         drawPanel
       )}
+      <FormValue
+        name={name}
+        form={form}
+        value={signaturePadToSvg(current)}
+        disabled={disabled}
+        required={required}
+        onMissing={() => padRef.current?.focus({ preventScroll: true })}
+      />
       <span className="sr-only" role="status" aria-live="polite">
         {status}
       </span>

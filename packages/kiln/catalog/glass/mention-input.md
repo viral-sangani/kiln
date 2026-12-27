@@ -29,17 +29,17 @@ import {
 import { AtSign } from "lucide-react";
 
 const PEOPLE: MentionInputPerson[] = [
-  { id: "u-maya", name: "Maya Ortiz", role: "Design lead" },
-  { id: "u-dana", name: "Dana Whitfield", role: "Product manager" },
-  { id: "u-marco", name: "Marco Ruiz", role: "Frontend engineer" },
-  { id: "u-priya", name: "Priya Raman", role: "User research" },
-  { id: "u-lena", name: "Lena Okafor", role: "Support lead" },
+  { id: "u-theo", name: "Theo Marchetti", role: "Head mechanic" },
+  { id: "u-amara", name: "Amara Obi", role: "Wheel builder" },
+  { id: "u-yuki", name: "Yuki Sato", role: "E-bike technician" },
+  { id: "u-noor", name: "Noor Haddad", role: "Front counter" },
+  { id: "u-oskar", name: "Oskar Lind", role: "Parts and orders" },
 ];
 
 const CHANNELS: MentionInputChannel[] = [
-  { id: "c-launch", name: "launch", description: "Release planning", members: 24 },
-  { id: "c-design", name: "design-crit", description: "Weekly critique", members: 12 },
-  { id: "c-support", name: "support", description: "Customer questions", members: 41 },
+  { id: "c-workshop", name: "workshop", description: "Bikes on the stands", members: 6 },
+  { id: "c-parts", name: "parts-orders", description: "Supplier orders and stock", members: 4 },
+  { id: "c-counter", name: "front-counter", description: "Drop-offs and pickups", members: 5 },
 ];
 
 const NO_TEXT: MentionInputValue = { text: "", mentions: [] };

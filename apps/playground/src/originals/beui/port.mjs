@@ -45,7 +45,6 @@ export const MAP = {
   "arc-picker": "motion/arc-picker",
   "arrow-button": "motion/expanding-arrow-button",
   "aspect-ratio": "motion/aspect-ratio",
-  "attachment-upload": "blocks/attachment-upload",
   "back-to-top": "micro-interactions/back-to-top",
   badge: "motion/animated-badge",
   "bar-chart": "charts/bar-chart",

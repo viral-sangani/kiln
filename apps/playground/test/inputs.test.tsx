@@ -5,7 +5,10 @@ import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
+  ChipInput,
   ColorPicker,
+  FileDropzone,
+  RichTextEditor as Editor,
   MentionInput,
   RichTextEditor,
   ScrubInput,
@@ -512,5 +515,99 @@ describe("Rich text editor", () => {
       fireEvent.keyDown(buttons.at(-1)!, { key: "Escape" });
     });
     expect(document.activeElement).toBe(editor);
+  });
+});
+
+describe("Chip input", () => {
+  const PEOPLE = [
+    { value: "javi@spokeandchain.example", label: "Javier Ortega" },
+    { value: "jana@spokeandchain.example", label: "Jana Novak" },
+  ];
+
+  it("adds what was typed on Enter, and a suggestion only once the arrow keys pick it", async () => {
+    const onValueChange = vi.fn();
+    const { container } = render(still(<ChipInput label="Mechanics" validate={null} suggestions={PEOPLE} onValueChange={onValueChange} />));
+    const field = screen.getByRole("combobox", { name: "Mechanics" });
+    act(() => field.focus());
+    fireEvent.change(field, { target: { value: "ja" } });
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    expect(field.getAttribute("aria-activedescendant")).toBeNull();
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(last(onValueChange)).toEqual(["ja"]);
+    fireEvent.change(field, { target: { value: "ja" } });
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    expect(field.getAttribute("aria-activedescendant")).toBeTruthy();
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(last(onValueChange)).toEqual(["ja", "jana@spokeandchain.example"]);
+    expect(await violations(container)).toEqual([]);
+  });
+});
+
+describe("File dropzone", () => {
+  const PHOTO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
+  const EARLIER = [
+    { id: "frame", name: "Cracked dropout.jpg", size: 412_000, type: "image/jpeg", preview: PHOTO, status: "uploaded" as const, progress: 100 },
+    { id: "invoice", name: "Purchase receipt.pdf", size: 88_000, type: "application/pdf" },
+  ];
+
+  it("opens an image row's preview in a dialog", async () => {
+    render(still(<FileDropzone defaultValue={EARLIER} />));
+    fireEvent.click(screen.getByRole("button", { name: "Preview Cracked dropout.jpg" }));
+    await waitFor(() => expect(screen.getByRole("dialog", { name: "Cracked dropout.jpg" })).toBeTruthy());
+    expect(await violations(document.body)).toEqual([]);
+  });
+
+  it("says when the list is full and takes no more until a row goes", async () => {
+    render(still(<FileDropzone defaultValue={EARLIER} maxFiles={2} />));
+    const zone = screen.getByRole("button", { name: "File limit reached" });
+    expect(zone).toHaveProperty("disabled", true);
+    expect(screen.getByText("2 of 2 files added")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Remove Purchase receipt.pdf" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Add files" })).toHaveProperty("disabled", false));
+  });
+
+  it("is required until a file is listed, goes back on a form reset, and takes its words from labels", () => {
+    render(
+      still(
+        <form aria-label="Warranty claim">
+          <FileDropzone name="photos" required labels={{ title: "Fotos hinzufügen" }} />
+        </form>,
+      ),
+    );
+    const form = screen.getByRole<HTMLFormElement>("form");
+    expect(screen.getByRole("button", { name: "Fotos hinzufügen" })).toBeTruthy();
+    expect(form.checkValidity()).toBe(false);
+    const picker = form.querySelector<HTMLInputElement>("input[type=file]:not([name])")!;
+    fireEvent.change(picker, { target: { files: [new File(["x"], "crank.jpg", { type: "image/jpeg" })] } });
+    expect(screen.getByText("crank.jpg")).toBeTruthy();
+    expect(form.checkValidity()).toBe(true);
+    expect(form.querySelector("input[type=file][name=photos]")).toBeTruthy();
+    act(() => form.reset());
+    expect(form.checkValidity()).toBe(false);
+  });
+});
+
+describe("Rich text editor in a form", () => {
+  it("posts its HTML under its name, is required while empty, and goes back on a form reset", () => {
+    render(
+      still(
+        <form aria-label="Job card">
+          <Editor label="Work done" name="notes" required defaultValue="<p>Trued the rear wheel</p>" />
+        </form>,
+      ),
+    );
+    const form = screen.getByRole<HTMLFormElement>("form");
+    const data = () => new FormData(form).get("notes");
+    expect(data()).toBe("<p>Trued the rear wheel</p>");
+    expect(form.checkValidity()).toBe(true);
+    const editor = screen.getByRole("textbox", { name: "Work done" });
+    act(() => {
+      editor.innerHTML = "<p><br></p>";
+      fireEvent.input(editor);
+    });
+    expect(form.checkValidity()).toBe(false);
+    act(() => form.reset());
+    expect(data()).toBe("<p>Trued the rear wheel</p>");
   });
 });

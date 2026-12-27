@@ -5,7 +5,7 @@ import { Bold, Italic, List } from "lucide-react";
 import { useRef, useState } from "react";
 
 const REPLY =
-  "Hi Dana, thanks for flagging the duplicate charge. I’ve refunded $48.00 to the card ending 4417, so it should land in 3–5 business days.";
+  "Hi Oskar, the rear wheel was out of true and two spokes had snapped. We replaced both and trued it, so it’s ready to collect after 2 pm.";
 
 const LIMIT = 280;
 
@@ -42,7 +42,7 @@ export default function TextareaDemo() {
     <div className="flex w-full max-w-[380px] flex-col gap-3">
       <Textarea
         ref={field}
-        label="Reply to Dana Whitfield"
+        label="Reply to Oskar Lind"
         value={text}
         onValueChange={(v) => {
           setText(v);
@@ -69,7 +69,7 @@ export default function TextareaDemo() {
       />
       <div className="flex items-center justify-between gap-3">
         <p role="status" className="text-label text-ink-muted">
-          {sent ? "Reply sent to Dana Whitfield." : "Dana gets this by email."}
+          {sent ? "Reply sent to Oskar Lind." : "Oskar gets this by email."}
         </p>
         <Button
           size="sm"

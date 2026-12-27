@@ -8,28 +8,28 @@ const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i;
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export default function InlineEditDemo() {
-  const [activity, setActivity] = useState("Last edited by Priya Raman on December 3");
+  const [activity, setActivity] = useState("Checked in by Theo at the counter");
   // A pretend server round trip, so the row shows Saving and then Saved.
   const saveAs = (field: string) => () => pause(700).then(() => setActivity(`You changed the ${field} just now`));
   return (
     <div className="w-full max-w-[360px] rounded-panel bg-panel p-4 shadow-resting">
       <InlineEdit
         variant="title"
-        aria-label="Project name"
-        defaultValue="Q3 launch plan"
-        validate={(v) => (v ? null : "Give the project a name.")}
-        onSave={saveAs("project name")}
+        aria-label="Repair title"
+        defaultValue="Full service, Surly Long Haul Trucker"
+        validate={(v) => (v ? null : "Give the repair a title.")}
+        onSave={saveAs("title")}
       />
       <div className="mt-3 flex flex-col gap-1">
-        <InlineEdit label="Owner" defaultValue="Priya Raman" onSave={saveAs("owner")} />
+        <InlineEdit label="Customer" defaultValue="Ines Duarte" onSave={saveAs("customer")} />
         <InlineEdit
-          label="Contact email"
+          label="Email"
           type="email"
-          defaultValue="priya.raman@example.com"
-          validate={(v) => (EMAIL.test(v) ? null : "Enter an email like name@company.com.")}
-          onSave={saveAs("contact email")}
+          defaultValue="ines.duarte@example.com"
+          validate={(v) => (EMAIL.test(v) ? null : "Enter an email like ines@example.com.")}
+          onSave={saveAs("email")}
         />
-        <InlineEdit label="Budget code" placeholder="Add a code" maxLength={12} onSave={saveAs("budget code")} />
+        <InlineEdit label="Frame number" placeholder="Add the number" maxLength={14} onSave={saveAs("frame number")} />
       </div>
       <p role="status" className="mt-3 text-caption text-ink-muted">
         {activity}

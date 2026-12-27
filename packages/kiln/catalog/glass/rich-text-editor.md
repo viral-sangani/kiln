@@ -21,21 +21,21 @@ import { RichTextEditor } from "@kiln/ui/glass";
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-const RELEASE_NOTES = `## What's new
+const SERVICE_NOTES = `## Repair R-4821, Surly Long Haul Trucker
 
-Shared views now **sync in real time**, and comments can _mention_ teammates.
+Drivetrain was **badly worn**: chain at 0.75 % stretch, cassette _skipping_ on the 15.
 
-- Search is twice as fast
-- Every tool has a keyboard shortcut`;
+- Replaced chain and cassette
+- Bled the rear brake, new pads front and rear`;
 
 export default function RichTextEditorDemo() {
   const [saved, setSaved] = useState<{ words: number; markdown: number } | null>(null);
   return (
     <div className="flex w-full flex-col gap-2">
       <RichTextEditor
-        label="Release notes"
-        defaultMarkdown={RELEASE_NOTES}
-        placeholder="Write the update"
+        label="Service notes"
+        defaultMarkdown={SERVICE_NOTES}
+        placeholder="What was done to the bike"
         minRows={7}
         hint="Markdown works as you type: **bold**, - list, # heading."
         onValueChange={(_, details) => setSaved({ words: details.text.split(/\s+/).filter(Boolean).length, markdown: details.markdown.length })}
@@ -86,6 +86,12 @@ export interface RichTextEditorProps extends NativeDiv {
   minRows?: number;
   /** Imperative actions: focus, undo, redo, setMarkdown and clear. */
   actionsRef?: Ref<RichTextEditorActions>;
+  /** The name the clean HTML posts under, e.g. "notes". */
+  name?: string;
+  /** The id of the form it posts with, when it sits outside it. */
+  form?: string;
+  /** Stops the form from sending while the editor is empty. */
+  required?: boolean;
   /** Classes for the wrapper. */
   className?: string;
 }

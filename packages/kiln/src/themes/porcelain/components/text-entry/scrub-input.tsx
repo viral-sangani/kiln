@@ -576,14 +576,14 @@ export function ScrubInput({
         onPointerCancel={onHandleUp}
         onClick={onHandleClick}
         onDoubleClick={onHandleDoubleClick}
-        className={`flex min-w-7 touch-pan-y select-none items-center justify-center pl-2.5 pr-1 font-medium text-ink-muted transition-colors duration-150 group-data-[scrubbing]:text-ink [&_svg]:size-4 [&_svg]:shrink-0 ${
+        className={`flex min-w-7 touch-pan-y select-none items-center justify-center ps-2.5 pe-1 font-medium text-ink-muted transition-colors duration-150 group-data-[scrubbing]:text-ink [&_svg]:size-4 [&_svg]:shrink-0 ${
           disabled ? "cursor-not-allowed" : "cursor-ew-resize hover:text-ink"
         }`}
       >
         {label}
       </label>
 
-      <motion.div style={{ x: lean }} className="flex min-w-0 items-center gap-0.5 pr-1">
+      <motion.div style={{ x: lean }} className="flex min-w-0 items-center gap-0.5 pe-1">
         <input
           {...rest}
           ref={inputRef}
@@ -604,7 +604,7 @@ export function ScrubInput({
           onFocus={onInputFocus}
           onBlur={onInputBlur}
           onKeyDown={onInputKeyDown}
-          className="h-full w-full min-w-0 flex-1 truncate bg-transparent pl-1 tabular-nums text-ink outline-none selection:bg-signal-wash disabled:cursor-not-allowed"
+          className="h-full w-full min-w-0 flex-1 truncate bg-transparent ps-1 tabular-nums text-ink outline-none selection:bg-signal-wash disabled:cursor-not-allowed"
         />
         {unit &&
           (unitList.length > 1 ? (

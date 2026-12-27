@@ -13,13 +13,15 @@
  */
 "use client";
 
-import { useEffect, useId, useImperativeHandle, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, animate, motion } from "motion/react";
 import { Lock, Minus } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { EyeLidsGlyph, EyeSlashGlyph, useShake } from "../../../../core/forms.js";
 import { ActionSwapText } from "../actions/action-swap.js";
+import { useMergedRefs } from "../../../../core/refs.js";
+import { useNativeValue } from "../../../../core/form-fields.js";
 
 export type PasswordStrength = "empty" | "weak" | "fair" | "good" | "strong";
 
@@ -29,6 +31,27 @@ export interface PasswordRule {
   /** Characters still missing, shown beside the rule while it is unmet, e.g. (v) => Math.max(0, 12 - v.length). */
   remaining?: (value: string) => number;
 }
+
+/** Every word PasswordInput shows or says, in English by default. Rules bring their own words (`rules`). */
+export const passwordInputLabels = {
+  placeholder: "Create a password",
+  /** The eye's name; `aria-pressed` says whether the password shows. */
+  show: "Show password",
+  strength: "Password strength",
+  /** Read in place of a level while the field is empty. */
+  none: "None yet",
+  weak: "Weak",
+  fair: "Fair",
+  good: "Good",
+  strong: "Strong",
+  met: ", met",
+  unmet: ", not met yet",
+  /** Beside a rule that counts what it still needs. */
+  more: (count: number) => `${count} more`,
+};
+
+export type PasswordInputLabels = typeof passwordInputLabels;
+export type PasswordInputSize = "sm" | "md" | "lg";
 
 export interface PasswordInputProps extends Omit<ComponentProps<"input">, "type" | "size" | "value" | "defaultValue"> {
   label?: ReactNode;
@@ -50,9 +73,19 @@ export interface PasswordInputProps extends Omit<ComponentProps<"input">, "type"
   /** The show toggle's eye. "slash": a slash draws across it while the password shows. "lids": the lids shut with
    *  lashes while it is hidden, and open, the pupil follows the caret. */
   eye?: "slash" | "lids";
+  /** 32, 36 or 40 px tall, as Input. */
+  size?: PasswordInputSize;
+  /** The words it shows and says; see `passwordInputLabels`. */
+  labels?: Partial<PasswordInputLabels>;
   /** Class for the wrapper that holds the label, the field, the meter and the rules. */
   className?: string;
 }
+
+const SIZES: Record<PasswordInputSize, { field: string; text: string }> = {
+  sm: { field: "h-8 rounded-control-sm ps-2.5 pe-1", text: "text-label leading-5" },
+  md: { field: "h-9 rounded-control ps-3 pe-1.5", text: "text-body leading-5" },
+  lg: { field: "h-10 rounded-control ps-3 pe-1.5", text: "text-body-lg leading-[22px]" },
+};
 
 const spring = springs.snap;
 
@@ -70,12 +103,12 @@ export const DEFAULT_PASSWORD_RULES: PasswordRule[] = [
   },
 ];
 
-const LEVEL: Record<PasswordStrength, { label: string; steps: number; bar: string; text: string }> = {
-  empty: { label: "", steps: 0, bar: "", text: "text-ink-faint" },
-  weak: { label: "Weak", steps: 1, bar: "bg-critical", text: "text-critical-ink" },
-  fair: { label: "Fair", steps: 2, bar: "bg-caution", text: "text-caution-ink" },
-  good: { label: "Good", steps: 3, bar: "bg-positive", text: "text-positive-ink" },
-  strong: { label: "Strong", steps: 4, bar: "bg-positive", text: "text-positive-ink" },
+const LEVEL: Record<PasswordStrength, { steps: number; bar: string; text: string }> = {
+  empty: { steps: 0, bar: "", text: "text-ink-faint" },
+  weak: { steps: 1, bar: "bg-critical", text: "text-critical-ink" },
+  fair: { steps: 2, bar: "bg-caution", text: "text-caution-ink" },
+  good: { steps: 3, bar: "bg-positive", text: "text-positive-ink" },
+  strong: { steps: 4, bar: "bg-positive", text: "text-positive-ink" },
 };
 
 /** Every rule met and 14+ characters is Strong; every rule met is Good; two is Fair; fewer is Weak. */
@@ -114,20 +147,25 @@ export function PasswordInput({
   ref,
   disabled,
   onChange,
-  placeholder = "Create a password",
+  placeholder,
   autoComplete,
   "aria-describedby": describedBy,
+  size = "md",
+  labels,
   ...rest
 }: PasswordInputProps) {
+  const words = { ...passwordInputLabels, ...labels };
+  const s = SIZES[size];
   const autoId = useId();
   const inputId = id ?? autoId;
   const msgId = `${inputId}-message`;
   const meterId = `${inputId}-meter`;
   const inner = useRef<HTMLInputElement>(null);
-  useImperativeHandle(ref, () => inner.current as HTMLInputElement, []);
+  const refs = useMergedRefs(inner, ref);
   const reduce = !!useReduceMotion();
-  const [own, setOwn] = useState(defaultValue ?? "");
-  const current = value ?? own;
+  // Without `value` the field is the browser's own (a password manager fills it); the meter reads what is in it.
+  const live = useNativeValue(inner, defaultValue ?? "");
+  const current = value ?? live;
   const [visible, setVisible] = useState(defaultVisible);
   // Dots and letters resolve into each other when the toggle flips (from Arc's Password strength); not on first paint.
   const shownOnce = useRef(visible);
@@ -144,6 +182,7 @@ export function PasswordInput({
   const results = rules.map((r) => current.length > 0 && r.test(current));
   const strength = strengthOf(current, results.filter(Boolean).length, rules.length);
   const level = LEVEL[strength];
+  const levelWord = strength === "empty" ? "" : words[strength];
   // A rule that flips while typing is read out once by the sr-only status line.
   const ticks = results.map((r) => (r ? "1" : "0")).join("");
   const [ruleNote, setRuleNote] = useState({ ticks, text: "" });
@@ -181,7 +220,7 @@ export function PasswordInput({
 
       <motion.div
         style={{ x: shake }}
-        className={`flex h-9 items-center gap-2 rounded-control bg-panel px-3 transition-[background-color,box-shadow] duration-150 ${edge} ${ring} ${
+        className={`flex items-center gap-2 bg-panel ${s.field} transition-[background-color,box-shadow] duration-150 ${edge} ${ring} ${
           disabled ? "cursor-not-allowed opacity-50" : "cursor-text hover:not-focus-within:bg-inset"
         }`}
         onMouseDown={(e) => {
@@ -193,23 +232,23 @@ export function PasswordInput({
       >
         <Lock size={16} strokeWidth={1.5} aria-hidden className="pointer-events-none shrink-0 text-ink-muted" />
         <input
-          ref={inner}
+          ref={refs}
           id={inputId}
           type={visible ? "text" : "password"}
-          value={current}
+          value={value}
+          defaultValue={defaultValue}
           disabled={disabled}
-          placeholder={placeholder}
+          placeholder={placeholder ?? words.placeholder}
           autoComplete={autoComplete ?? (meter ? "new-password" : "current-password")}
           spellCheck={false}
           autoCapitalize="off"
           aria-invalid={invalid || undefined}
           aria-describedby={[describedBy, meter ? meterId : undefined, message ? msgId : undefined].filter(Boolean).join(" ") || undefined}
           onChange={(e) => {
-            if (value === undefined) setOwn(e.target.value);
             onChange?.(e);
             onValueChange?.(e.target.value);
           }}
-          className={`h-full min-w-0 flex-1 bg-transparent text-body leading-5 text-ink outline-none placeholder:text-ink-faint disabled:cursor-not-allowed ${
+          className={`h-full min-w-0 flex-1 bg-transparent ${s.text} text-ink outline-none placeholder:text-ink-faint disabled:cursor-not-allowed ${
             visible || !current ? "" : "tracking-[0.12em]"
           }`}
           {...rest}
@@ -218,11 +257,11 @@ export function PasswordInput({
           type="button"
           disabled={disabled}
           // A pressed toggle keeps one name; aria-pressed says whether the password shows.
-          aria-label="Show password"
+          aria-label={words.show}
           aria-pressed={visible}
           aria-controls={inputId}
           onClick={() => setVisible((v) => !v)}
-          className="-mr-1.5 grid size-7 shrink-0 place-items-center rounded-full text-ink-muted transition-colors hover:bg-tint hover:text-ink disabled:pointer-events-none outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+          className="grid size-7 shrink-0 place-items-center rounded-full text-ink-muted transition-colors hover:bg-tint hover:text-ink disabled:pointer-events-none outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page"
         >
           {eye === "lids" ? <EyeLidsGlyph open={visible} reduce={reduce} input={inner} /> : <EyeSlashGlyph slashed={visible} reduce={reduce} />}
         </button>
@@ -254,16 +293,16 @@ export function PasswordInput({
                   initial={false}
                   animate={{ scaleX: i < level.steps ? 1 : 0 }}
                   transition={reduce ? { duration: 0 } : { ...spring, delay: i < level.steps ? i * 0.04 : 0 }}
-                  className={`absolute inset-0 origin-left rounded-full ${level.bar}`}
+                  className={`absolute inset-0 origin-left rtl:origin-right rounded-full ${level.bar}`}
                 />
               </span>
             ))}
           </div>
           <div className="mt-2 flex items-center justify-between gap-3 text-caption leading-4">
-            <span aria-hidden className="text-ink-muted">Password strength</span>
+            <span aria-hidden className="text-ink-muted">{words.strength}</span>
             <span aria-live="polite" className={`font-medium ${level.text}`}>
-              <span className="sr-only">Password strength: </span>
-              {level.label ? <ActionSwapText text={level.label} /> : <Minus size={16} strokeWidth={1.5} aria-label="None yet" />}
+              <span className="sr-only">{words.strength}: </span>
+              {levelWord ? <ActionSwapText text={levelWord} /> : <Minus size={16} strokeWidth={1.5} aria-label={words.none} />}
             </span>
           </div>
           <ul className="mt-2 flex flex-col gap-1">
@@ -276,7 +315,7 @@ export function PasswordInput({
                   </span>
                   <span>
                     {r.label}
-                    <span className="sr-only">{results[i] ? ", met" : ", not met yet"}</span>
+                    <span className="sr-only">{results[i] ? words.met : words.unmet}</span>
                   </span>
                   {/* Characters still missing, counting down as you type (from Arc's Password strength). */}
                   <AnimatePresence initial={false}>
@@ -287,9 +326,9 @@ export function PasswordInput({
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.12 } }}
-                        className="ml-auto pl-2 tabular-nums text-ink-muted"
+                        className="ms-auto ps-2 tabular-nums text-ink-muted"
                       >
-                        <ActionSwapText text={`${left} more`} />
+                        <ActionSwapText text={words.more(left)} />
                       </motion.span>
                     )}
                   </AnimatePresence>

@@ -20,8 +20,8 @@ import { useState } from "react";
 import { ShortcutRecorder, type ShortcutRecorderBinding } from "@kiln/ui/glass";
 
 const APP_SHORTCUTS: ShortcutRecorderBinding[] = [
-  { shortcut: "mod+f", label: "Search" },
-  { shortcut: "mod+shift+n", label: "New project" },
+  { shortcut: "mod+f", label: "Search parts" },
+  { shortcut: "mod+shift+n", label: "New repair ticket" },
 ];
 
 export default function ShortcutRecorderDemo() {
@@ -30,7 +30,7 @@ export default function ShortcutRecorderDemo() {
   return (
     <div className="flex w-full max-w-xs flex-col gap-4">
       <ShortcutRecorder label="Open command menu" value={palette} onValueChange={setPalette} resetValue="mod+k" bindings={APP_SHORTCUTS} />
-      <ShortcutRecorder label="Toggle focus mode" value={focusMode} onValueChange={setFocusMode} bindings={APP_SHORTCUTS} hint="Click, then press the keys. Esc cancels." />
+      <ShortcutRecorder label="Mark repair ready" value={focusMode} onValueChange={setFocusMode} bindings={APP_SHORTCUTS} hint="Click, then press the keys. Esc cancels." />
     </div>
   );
 }
@@ -43,7 +43,7 @@ export default function ShortcutRecorderDemo() {
 `ShortcutRecorder(props: ShortcutRecorderProps)`. Defaults: `hideLabel = false`, `defaultValue = null`, `bindings = []`, `reserved = shortcutRecorderReserved`, `requireModifier = true`, `placeholder = "Record shortcut"`, `disabled = false`, `className = ""`.
 
 ```ts
-export interface ShortcutRecorderProps {
+export interface ShortcutRecorderProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children" | "ref" | "id"> {
   /** The visible label, e.g. "Open command menu". It also names the recorder. */
   label: ReactNode;
   /** Keep the label for screen readers only, e.g. in a table of shortcuts that has its own column of names. */
@@ -68,11 +68,18 @@ export interface ShortcutRecorderProps {
   placeholder?: string;
   /** Helper text under the field, e.g. "Works anywhere in the app." */
   hint?: ReactNode;
+  /** Greys it out; it can't record and posts nothing. */
   disabled?: boolean;
   /** The recorder button's id. */
   id?: string;
-  /** Classes for the wrapper. */
-  className?: string;
+  /** Posts the shortcut under this name with its form, e.g. "mod+shift+p"; empty when there is none. */
+  name?: string;
+  /** The id of its form, when it sits outside it. */
+  form?: string;
+  /** Stops the form from being sent while there is no shortcut. */
+  required?: boolean;
+  /** The recorder button. */
+  ref?: Ref<HTMLButtonElement>;
 }
 ```
 

@@ -16,8 +16,8 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 241 components and 51 blocks. Rules and tokens: catalog/porcelain/README.md.
-- `glass` Liquid Glass: Translucent, light-bending product UI: buttons, cards, menus, popovers and dialogs of real WebGL glass that bend, frost and tint the backdrop at their rounded rims and swell on springs under the pointer, over frosted panels, lit edges and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 241 components and 51 blocks. Rules and tokens: catalog/glass/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 238 components and 51 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `glass` Liquid Glass: Translucent, light-bending product UI: buttons, cards, menus, popovers and dialogs of real WebGL glass that bend, frost and tint the backdrop at their rounded rims and swell on springs under the pointer, over frosted panels, lit edges and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 238 components and 51 blocks. Rules and tokens: catalog/glass/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -61,34 +61,31 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### Text entry
 
-- chip-input (ChipInput): Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
-- copy-field (CopyField, maskSecret): A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
-- currency-input (CurrencyInput, CURRENCIES): An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
-- expanding-search (ExpandingSearch): A round search button that stretches into a field where it stands, with a live result count and a / shortcut.
-- inline-edit (InlineEdit): Text that becomes an input when clicked and saves on Enter or blur, with Saving and Saved feedback.
-- input (Input): A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states.
-- number-input (NumberInput): A number field with steppers on both sides or at the end, limits, a unit and press-and-hold repeat.
-- otp-input (OtpInput): One cell per character for a one-time code, with paste support, a split layout and a shake when it is wrong.
-- password-input (PasswordInput, DEFAULT_PASSWORD_RULES): A password field with an animated show toggle, a four-step strength meter and rules that tick off as you type.
-- phone-input (PhoneInput, flagOf, PHONE_COUNTRIES): A phone field that formats the number for the chosen country and reports it in E.164 form.
-- search-input (SearchInput): A search field with a ⌘K shortcut, a loading spinner and a list of recent searches.
-- textarea (Textarea): A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
+- chip-input (ChipInput, chipInputLabels): Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
+- copy-field (CopyField, maskSecret, copyFieldLabels): A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
+- currency-input (CurrencyInput, currencyInputLabels, CURRENCIES): An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
+- inline-edit (InlineEdit, inlineEditLabels): Text that becomes an input when clicked and saves on Enter or blur, with Saving and Saved feedback.
+- input (Input, inputLabels): A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states; shown in a small booking form that checks, posts and clears.
+- number-input (NumberInput, numberInputLabels): A number field with steppers, limits and a unit that reads numbers in the locale's own way; its pill look is a cart line's quantity.
+- otp-input (OtpInput, otpInputLabels): One cell per character for a one-time code, with paste support, a split layout and a shake when it is wrong.
+- password-input (PasswordInput, passwordInputLabels, DEFAULT_PASSWORD_RULES): A password field with an animated show toggle, a four-step strength meter and rules that tick off as you type.
+- phone-input (PhoneInput, flagOf, phoneInputLabels, PHONE_COUNTRIES): A phone field that formats the number for the chosen country and reports it in E.164 form.
+- search-input (SearchInput, searchInputLabels): A search field with a ⌘K shortcut, a spinner, a result count and recent searches, or a round button that opens into one.
+- textarea (Textarea, textareaLabels): A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
 - time-input (TimeInput, formatTime): A time field with hour and minute segments, an AM/PM switch, suggested times and an “in 2 hours” hint.
-- file-dropzone (FileDropzone): Drag files in or browse for them, then watch each one's upload progress, errors and thumbnails in a list you can retry or remove from.
+- file-dropzone (FileDropzone, fileDropzoneLabels): Drag files in or browse for them, then watch each one's upload progress, errors and thumbnails in a list you can retry or remove from.
 - scrub-input (ScrubInput, scrubInputEvaluate): A number field you change by dragging its label, as in design tools, that still takes typing, sums and arrow keys.
 - mention-input (MentionInput, mentionInputSerialize, mentionInputParse): A comment box where @ suggests people and # suggests channels, turning picks into tokens with a structured value.
 - shortcut-recorder (ShortcutRecorder, shortcutRecorderNormalize, shortcutRecorderFromEvent, shortcutRecorderMatches, shortcutRecorderKeys, shortcutRecorderFormat, shortcutRecorderPlatform, shortcutRecorderReserved): Records a key combination for a settings page, shows it as key caps and warns about clashes and reserved keys.
 - signature-pad (SignaturePad, signaturePadIsEmpty, signaturePadToPath, signaturePadToSvg, signaturePadToDataUrl, signaturePadSize): Sign with a mouse, pen or finger in smooth ink, or type your name instead, with undo, clear and PNG or SVG export.
 - rich-text-editor (RichTextEditor, richTextEditorNormalizeUrl, richTextEditorFromMarkdown, richTextEditorToMarkdown, richTextEditorSanitize): A small WYSIWYG editor with a formatting toolbar, Markdown shortcuts and clean HTML or Markdown output.
-- morphing-search (MorphingSearch): A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.
-- attachment-upload (AttachmentUpload, attachmentUploadLabels): A dropzone over a list of mixed attachments, with files, image previews, links and voice clips that play, and upload progress, retry and remove on each row.
+- morphing-search (MorphingSearch, morphingSearchLabels): A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.
 
 ### Choice
 
 - checkbox (Checkbox): On or off choices, with a dash on a parent box when only some of its items are on.
 - combobox (Combobox): A searchable select that filters grouped options as you type, matching details and keywords too.
 - filter-chips (FilterChips): Pill toggles with counts that narrow a list, several at a time or just one, with extras folded behind “+N more”.
-- quantity-stepper (QuantityStepper): Plus and minus buttons for a count, where minus becomes remove at the lowest value.
 - radio-group (RadioGroup): Exactly one pick from a short list, as plain radios, as cards with a price, or as icon tiles with a gliding ring.
 - rating (Rating): Stars that show an average score or let someone leave their own, with a word for each level.
 - step-slider (StepSlider): A slider that snaps to a few named levels, with a recommended stop and labelled ends.
@@ -359,7 +356,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ## Liquid Glass: `@kiln/ui/glass`
 
-292 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
+289 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
 
 ## Core: `@kiln/ui`
 

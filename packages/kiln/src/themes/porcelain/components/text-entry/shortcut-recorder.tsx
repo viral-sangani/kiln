@@ -4,17 +4,20 @@
  * Copyright (c) 2026 Elia Kuratli. MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: tokens and utilities instead of the CSS module, Kiln's Kbd and Icon button, Kiln's motion tokens and
  * reduced-motion hook, a `reserved` list that blocks browser and system combinations (bindings already in use still ask),
- * Shift+Tab leaves while recording, and the helpers renamed after the component. The cheatsheet (ShortcutList) is not ported.
+ * Shift+Tab leaves while recording, the helpers renamed after the component, and form props (it posts the shortcut under
+ * `name`). The cheatsheet (ShortcutList) is not ported.
  */
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { RotateCcw, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
 import { Kbd } from "../data-display/kbd.js";
 import { IconButton } from "../actions/icon-button.js";
+import { FormValue, useFormReset } from "../../../../core/form-fields.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 
 /* A shortcut is a string such as "mod+shift+k". `mod` is ⌘ on Apple platforms and Ctrl elsewhere, so one binding reads
    right everywhere. Keys come from the physical key where it matters, so ⌥K records as "alt+k", not "˚". */
@@ -154,7 +157,7 @@ export const shortcutRecorderReserved: ShortcutRecorderBinding[] = [
   { shortcut: "mod+a", label: "Select all" },
 ];
 
-export interface ShortcutRecorderProps {
+export interface ShortcutRecorderProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children" | "ref" | "id"> {
   /** The visible label, e.g. "Open command menu". It also names the recorder. */
   label: ReactNode;
   /** Keep the label for screen readers only, e.g. in a table of shortcuts that has its own column of names. */
@@ -179,11 +182,18 @@ export interface ShortcutRecorderProps {
   placeholder?: string;
   /** Helper text under the field, e.g. "Works anywhere in the app." */
   hint?: ReactNode;
+  /** Greys it out; it can't record and posts nothing. */
   disabled?: boolean;
   /** The recorder button's id. */
   id?: string;
-  /** Classes for the wrapper. */
-  className?: string;
+  /** Posts the shortcut under this name with its form, e.g. "mod+shift+p"; empty when there is none. */
+  name?: string;
+  /** The id of its form, when it sits outside it. */
+  form?: string;
+  /** Stops the form from being sent while there is no shortcut. */
+  required?: boolean;
+  /** The recorder button. */
+  ref?: Ref<HTMLButtonElement>;
 }
 
 type Pending = { shortcut: string; conflict: ShortcutRecorderBinding };
@@ -208,7 +218,12 @@ export function ShortcutRecorder({
   hint,
   disabled = false,
   id,
+  name,
+  form,
+  required,
+  ref,
   className = "",
+  ...rest
 }: ShortcutRecorderProps) {
   const reduce = useReduceMotion();
   const detected = useSyncExternalStore(noSubscribe, shortcutRecorderPlatform, () => "mac" as ShortcutRecorderPlatform);
@@ -231,6 +246,7 @@ export function ShortcutRecorder({
   const [settled, setSettled] = useState(0);
   const [announcement, setAnnouncement] = useState("");
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const buttonRefs = useMergedRefs(buttonRef, ref);
 
   const spoken = (shortcut: string) => shortcutRecorderFormat(shortcut, platform).spoken;
 
@@ -245,6 +261,19 @@ export function ShortcutRecorder({
       setAnnouncement(next ? `Shortcut set to ${shortcutRecorderFormat(next, platform).spoken}` : "Shortcut cleared");
     },
     [onValueChange, platform, value],
+  );
+
+  // A form reset puts the starting shortcut back, when it keeps its own.
+  useFormReset(
+    buttonRef,
+    () => {
+      if (value === undefined) setInner(defaultValue);
+      setPending(null);
+      setRefused(null);
+      setNudge(null);
+      setRecording(false);
+    },
+    form
   );
 
   const start = () => {
@@ -394,7 +423,7 @@ export function ShortcutRecorder({
   const quick = { duration: durations.instant };
 
   return (
-    <div className={`flex w-full min-w-0 flex-col ${disabled ? "opacity-50" : ""} ${className}`}>
+    <div {...rest} className={`relative flex w-full min-w-0 flex-col ${disabled ? "opacity-50" : ""} ${className}`}>
       <span id={labelId} className={hideLabel ? "sr-only" : "mb-1.5 w-fit text-body font-medium leading-5 text-ink"}>
         {label}
       </span>
@@ -405,7 +434,7 @@ export function ShortcutRecorder({
         }`}
       >
         <button
-          ref={buttonRef}
+          ref={buttonRefs}
           id={buttonId}
           type="button"
           data-recorder=""
@@ -426,7 +455,7 @@ export function ShortcutRecorder({
               setNudge(null);
             }
           }}
-          className="flex h-full min-w-0 flex-1 cursor-pointer items-center rounded-control pl-2 pr-1.5 text-left outline-none disabled:cursor-not-allowed"
+          className="flex h-full min-w-0 flex-1 cursor-pointer items-center rounded-control ps-2 pe-1.5 text-start outline-none disabled:cursor-not-allowed"
         >
           <span className="sr-only">{recording ? "Recording" : shown ? spoken(shown) : placeholder}</span>
           <span aria-hidden className="flex min-w-0 items-center gap-1">
@@ -460,7 +489,7 @@ export function ShortcutRecorder({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, transition: quick }}
                   transition={reduce ? quick : { duration: durations.fast }}
-                  className={`truncate pl-1 text-body leading-5 ${recording ? "text-ink-muted" : "text-ink-faint"}`}
+                  className={`truncate ps-1 text-body leading-5 ${recording ? "text-ink-muted" : "text-ink-faint"}`}
                 >
                   {recording ? "Press keys" : placeholder}
                 </motion.span>
@@ -469,7 +498,7 @@ export function ShortcutRecorder({
           </span>
         </button>
 
-        <span className="flex shrink-0 items-center gap-0.5 pr-1">
+        <span className="flex shrink-0 items-center gap-0.5 pe-1">
           <AnimatePresence initial={false}>
             {canReset && (
               <motion.span key="reset" initial={pop} animate={{ opacity: 1, scale: 1 }} exit={{ ...pop, transition: quick }} transition={reduce ? { duration: 0 } : springs.snap} className="inline-flex">
@@ -553,6 +582,7 @@ export function ShortcutRecorder({
           </motion.div>
         )}
       </AnimatePresence>
+      <FormValue name={name} form={form} value={current ?? ""} disabled={disabled} required={required} onMissing={() => buttonRef.current?.focus()} />
       <span className="sr-only" role="status" aria-live="polite">
         {announcement}
       </span>

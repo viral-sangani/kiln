@@ -7,7 +7,6 @@ import { useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AiSidebar,
-  AttachmentUpload,
   DataGrid,
   Sidebar,
   SidebarContent,
@@ -23,7 +22,6 @@ import {
   SidebarTrigger,
   VoiceNote,
   type AiSidebarItem,
-  type AttachmentUploadItem,
   type DataGridColumn,
   type SidebarProviderProps,
 } from "@kiln/ui/porcelain";
@@ -370,74 +368,6 @@ describe("Voice note", () => {
     mount(<VoiceNote disabled />);
     const mic = screen.getByRole("button", { name: "Record voice note" }) as HTMLButtonElement;
     expect(mic.disabled).toBe(true);
-  });
-});
-
-/* Attachment upload ------------------------------------------------------------------------------ */
-
-const PREVIEW = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
-const ATTACHMENTS: AttachmentUploadItem[] = [
-  { id: "brief", name: "launch-brief.pdf", kind: "file", size: 482_000 },
-  { id: "sketch", name: "hero-sketch.png", kind: "image", size: 24_600, preview: PREVIEW },
-  { id: "board", name: "Research board", kind: "link", href: "https://example.com/board" },
-  { id: "budget", name: "budget-q3.xlsx", kind: "file", size: 1_250_000, status: "failed", error: "The connection dropped" },
-  { id: "deck", name: "pitch-deck.key", kind: "file", size: 8_000_000, status: "uploading", progress: 0.4 },
-];
-
-describe("Attachment upload", () => {
-  it("removes, retries and shows progress, uncontrolled", async () => {
-    const onRemove = vi.fn();
-    const onRetry = vi.fn();
-    const onValueChange = vi.fn();
-    const { container } = mount(<AttachmentUpload defaultValue={ATTACHMENTS} onRemove={onRemove} onRetry={onRetry} onValueChange={onValueChange} />);
-    const list = screen.getByRole("list");
-    expect(within(list).getAllByRole("listitem")).toHaveLength(5);
-    const bar = screen.getByRole("progressbar", { name: "Uploading pitch-deck.key" });
-    expect(bar.getAttribute("aria-valuenow")).toBe("40");
-    expect(screen.getByRole("link", { name: "Open Research board" }).getAttribute("href")).toBe("https://example.com/board");
-    expect(screen.getByText("The connection dropped")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Retry budget-q3.xlsx" }));
-    expect(onRetry).toHaveBeenCalledWith(expect.objectContaining({ id: "budget" }));
-
-    fireEvent.click(screen.getByRole("button", { name: "Remove launch-brief.pdf" }));
-    await settle();
-    expect(onRemove).toHaveBeenCalledWith(expect.objectContaining({ id: "brief" }));
-    expect(onValueChange.mock.lastCall![0].map((item: AttachmentUploadItem) => item.id)).toEqual(["sketch", "board", "budget", "deck"]);
-    expect(screen.queryByText("launch-brief.pdf")).toBeNull();
-    expect(screen.getByText("launch-brief.pdf removed.")).toBeTruthy();
-    // Focus moves to the next row's action, not to the page.
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Remove hero-sketch.png" }));
-    expect(await violations(container)).toEqual([]);
-  });
-
-  it("previews an image in a dialog", async () => {
-    const { container } = mount(<AttachmentUpload defaultValue={ATTACHMENTS} />);
-    fireEvent.click(screen.getByRole("button", { name: "Preview hero-sketch.png" }));
-    await settle();
-    const dialog = screen.getByRole("dialog", { name: "hero-sketch.png" });
-    expect(within(dialog).getByRole("img")).toBeTruthy();
-    expect(await violations(container.ownerDocument.body)).toEqual([]);
-  });
-
-  it("adds accepted files and reports the rest, controlled", async () => {
-    const onFilesAdd = vi.fn();
-    const onReject = vi.fn();
-    function Controlled() {
-      const [items, setItems] = useState<AttachmentUploadItem[]>([]);
-      return <AttachmentUpload value={items} onValueChange={setItems} onFilesAdd={onFilesAdd} onReject={onReject} accept=".pdf,image/*" maxSize={1024 * 1024} />;
-    }
-    mount(<Controlled />);
-    const input = screen.getByLabelText("Upload attachments") as HTMLInputElement;
-    const ok = new File(["%PDF"], "notes.pdf", { type: "application/pdf" });
-    const wrong = new File(["x"], "data.csv", { type: "text/csv" });
-    const big = new File([new Uint8Array(2 * 1024 * 1024)], "huge.png", { type: "image/png" });
-    fireEvent.change(input, { target: { files: [ok, wrong, big] } });
-    await settle();
-    expect(onFilesAdd).toHaveBeenCalledWith([expect.objectContaining({ name: "notes.pdf", kind: "file" })]);
-    expect(onReject.mock.calls[0]![0].map((each: { reason: string }) => each.reason)).toEqual(["type", "size"]);
-    expect(screen.getByText("notes.pdf")).toBeTruthy();
-    expect(screen.queryByText("huge.png")).toBeNull();
   });
 });
 

@@ -4,7 +4,7 @@ Translucent, light-bending product UI: buttons, cards, menus, popovers and dialo
 
 Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion.
 
-292 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`.
+289 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`.
 
 ## Look
 
@@ -207,27 +207,25 @@ Buttons and other things you press to make something happen.
 
 Fields people type or drop into: text, numbers, money, codes, tags, phone numbers, search, mentions, rich text, shortcuts, signatures, files.
 
-- [Chip input](chip-input.md) (ChipInput): Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
-- [Copy field](copy-field.md) (CopyField, maskSecret): A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
-- [Currency input](currency-input.md) (CurrencyInput, CURRENCIES): An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
-- [Expanding search](expanding-search.md) (ExpandingSearch): A round search button that stretches into a field where it stands, with a live result count and a / shortcut.
-- [Inline edit](inline-edit.md) (InlineEdit): Text that becomes an input when clicked and saves on Enter or blur, with Saving and Saved feedback.
-- [Input](input.md) (Input): A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states.
-- [Number input](number-input.md) (NumberInput): A number field with steppers on both sides or at the end, limits, a unit and press-and-hold repeat.
-- [OTP input](otp-input.md) (OtpInput): One cell per character for a one-time code, with paste support, a split layout and a shake when it is wrong.
-- [Password input](password-input.md) (PasswordInput, DEFAULT_PASSWORD_RULES): A password field with an animated show toggle, a four-step strength meter and rules that tick off as you type.
-- [Phone input](phone-input.md) (PhoneInput, flagOf, PHONE_COUNTRIES): A phone field that formats the number for the chosen country and reports it in E.164 form.
-- [Search input](search-input.md) (SearchInput): A search field with a ⌘K shortcut, a loading spinner and a list of recent searches.
-- [Textarea](textarea.md) (Textarea): A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
+- [Chip input](chip-input.md) (ChipInput, chipInputLabels): Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
+- [Copy field](copy-field.md) (CopyField, maskSecret, copyFieldLabels): A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
+- [Currency input](currency-input.md) (CurrencyInput, currencyInputLabels, CURRENCIES): An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
+- [Inline edit](inline-edit.md) (InlineEdit, inlineEditLabels): Text that becomes an input when clicked and saves on Enter or blur, with Saving and Saved feedback.
+- [Input](input.md) (Input, inputLabels): A labelled text field with a hint, an icon, a prefix and suffix, a clear button and error or success states; shown in a small booking form that checks, posts and clears.
+- [Number input](number-input.md) (NumberInput, numberInputLabels): A number field with steppers, limits and a unit that reads numbers in the locale's own way; its pill look is a cart line's quantity.
+- [OTP input](otp-input.md) (OtpInput, otpInputLabels): One cell per character for a one-time code, with paste support, a split layout and a shake when it is wrong.
+- [Password input](password-input.md) (PasswordInput, passwordInputLabels, DEFAULT_PASSWORD_RULES): A password field with an animated show toggle, a four-step strength meter and rules that tick off as you type.
+- [Phone input](phone-input.md) (PhoneInput, flagOf, phoneInputLabels, PHONE_COUNTRIES): A phone field that formats the number for the chosen country and reports it in E.164 form.
+- [Search input](search-input.md) (SearchInput, searchInputLabels): A search field with a ⌘K shortcut, a spinner, a result count and recent searches, or a round button that opens into one.
+- [Textarea](textarea.md) (Textarea, textareaLabels): A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
 - [Time input](time-input.md) (TimeInput, formatTime): A time field with hour and minute segments, an AM/PM switch, suggested times and an “in 2 hours” hint.
-- [File dropzone](file-dropzone.md) (FileDropzone): Drag files in or browse for them, then watch each one's upload progress, errors and thumbnails in a list you can retry or remove from.
+- [File dropzone](file-dropzone.md) (FileDropzone, fileDropzoneLabels): Drag files in or browse for them, then watch each one's upload progress, errors and thumbnails in a list you can retry or remove from.
 - [Scrub input](scrub-input.md) (ScrubInput, scrubInputEvaluate): A number field you change by dragging its label, as in design tools, that still takes typing, sums and arrow keys.
 - [Mention input](mention-input.md) (MentionInput, mentionInputSerialize, mentionInputParse): A comment box where @ suggests people and # suggests channels, turning picks into tokens with a structured value.
 - [Shortcut recorder](shortcut-recorder.md) (ShortcutRecorder, shortcutRecorderNormalize, shortcutRecorderFromEvent, shortcutRecorderMatches, shortcutRecorderKeys, shortcutRecorderFormat, shortcutRecorderPlatform, shortcutRecorderReserved): Records a key combination for a settings page, shows it as key caps and warns about clashes and reserved keys.
 - [Signature pad](signature-pad.md) (SignaturePad, signaturePadIsEmpty, signaturePadToPath, signaturePadToSvg, signaturePadToDataUrl, signaturePadSize): Sign with a mouse, pen or finger in smooth ink, or type your name instead, with undo, clear and PNG or SVG export.
 - [Rich text editor](rich-text-editor.md) (RichTextEditor, richTextEditorNormalizeUrl, richTextEditorFromMarkdown, richTextEditorToMarkdown, richTextEditorSanitize): A small WYSIWYG editor with a formatting toolbar, Markdown shortcuts and clean HTML or Markdown output.
-- [Morphing search](morphing-search.md) (MorphingSearch): A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.
-- [Attachment upload](attachment-upload.md) (AttachmentUpload, attachmentUploadLabels): A dropzone over a list of mixed attachments, with files, image previews, links and voice clips that play, and upload progress, retry and remove on each row.
+- [Morphing search](morphing-search.md) (MorphingSearch, morphingSearchLabels): A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.
 
 ### Choice
 
@@ -236,7 +234,6 @@ Picking from options: checkboxes, radios, selects and multi-selects, switches, s
 - [Checkbox](checkbox.md) (Checkbox): On or off choices, with a dash on a parent box when only some of its items are on.
 - [Combobox](combobox.md) (Combobox): A searchable select that filters grouped options as you type, matching details and keywords too.
 - [Filter chips](filter-chips.md) (FilterChips): Pill toggles with counts that narrow a list, several at a time or just one, with extras folded behind “+N more”.
-- [Quantity stepper](quantity-stepper.md) (QuantityStepper): Plus and minus buttons for a count, where minus becomes remove at the lowest value.
 - [Radio group](radio-group.md) (RadioGroup): Exactly one pick from a short list, as plain radios, as cards with a price, or as icon tiles with a gliding ring.
 - [Rating](rating.md) (Rating): Stars that show an average score or let someone leave their own, with a word for each level.
 - [Step slider](step-slider.md) (StepSlider): A slider that snaps to a few named levels, with a recommended stop and labelled ends.

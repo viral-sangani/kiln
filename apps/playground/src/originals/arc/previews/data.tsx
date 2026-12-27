@@ -3,7 +3,7 @@
  * Kiln's sample data.
  */
 import { useEffect, useState } from "react";
-import { Archive, Bookmark, FileText, Folder, Search, Trash2, Users } from "lucide-react";
+import { Archive, Bookmark, Trash2 } from "lucide-react";
 import { ActivityHeatmap } from "../vendor/registry/components/activity-heatmap/activity-heatmap";
 import { AnimatedCounter } from "../vendor/registry/components/animated-counter/animated-counter";
 import { Avatar } from "../vendor/registry/components/avatar/avatar";
@@ -21,7 +21,6 @@ import { Countdown } from "../vendor/registry/components/countdown/countdown";
 import { DonutChart } from "../vendor/registry/components/donut-chart/donut-chart";
 import { ExpandableCard } from "../vendor/registry/components/expandable-card/expandable-card";
 import { ExpandableText } from "../vendor/registry/components/expandable-text/expandable-text";
-import { ExpandingSearch } from "../vendor/registry/components/expanding-search/expanding-search";
 import { FilterToolbar, type FilterChip } from "../vendor/registry/components/filter-toolbar/filter-toolbar";
 import { Gauge } from "../vendor/registry/components/gauge/gauge";
 import { IconMorph, type IconMorphName } from "../vendor/registry/components/icon-morph/icon-morph";
@@ -194,25 +193,6 @@ function FilterToolbarPreview() {
           ],
           onAdd: (chip) => setFilters((list) => [...list.filter((f) => f.id !== chip.id), chip]),
         }}
-      />
-    </div>
-  );
-}
-
-function ExpandingSearchPreview() {
-  return (
-    <div className="arc-center" style={{ justifyContent: "flex-end", minHeight: 120 }}>
-      <ExpandingSearch
-        label="Search"
-        placeholder="Search docs"
-        anchor="end"
-        items={[
-          { id: "1", title: "Getting started", group: "Guides", icon: <FileText size={16} /> },
-          { id: "2", title: "Theming", group: "Guides", icon: <FileText size={16} /> },
-          { id: "3", title: "Projects", group: "Pages", icon: <Folder size={16} /> },
-          { id: "4", title: "Team members", group: "Pages", icon: <Users size={16} /> },
-        ]}
-        suggestions={[{ id: "2", title: "Theming", icon: <Search size={16} /> }]}
       />
     </div>
   );
@@ -527,7 +507,6 @@ export const dataPreviews = {
   "data-table": DataTablePreview,
   "tree-table": TreeTablePreview,
   "filter-toolbar": FilterToolbarPreview,
-  "expanding-search": ExpandingSearchPreview,
   "scroll-area": ScrollAreaPreview,
   "resizable-panels": ResizablePanelsPreview,
   timeline: TimelinePreview,

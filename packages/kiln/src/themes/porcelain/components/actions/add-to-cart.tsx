@@ -15,7 +15,7 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { microActionsSpring, microActionsTap } from "../../../../core/micro-actions.js";
-import { QuantityStepper } from "../choice/quantity-stepper.js";
+import { NumberInput } from "../text-entry/number-input.js";
 
 export type AddToCartSize = "sm" | "md";
 
@@ -150,14 +150,15 @@ export function AddToCart({
             {...swap}
             transition={{ ...microActionsSpring, opacity: FADE_IN }}
           >
-            <QuantityStepper
+            <NumberInput
+              variant="pill"
               value={count}
               min={1}
               max={max}
               size={size}
               disabled={disabled}
               aria-label={quantityLabel}
-              onValueChange={change}
+              onValueChange={(n) => change(n ?? 1)}
               onRemove={() => change(0)}
             />
           </motion.div>

@@ -45,7 +45,7 @@ const GROUPS: [Group, string[]][] = [
     () => import("./arc/previews/data"),
     [
       "avatar", "avatar-stack", "card", "expandable-card", "expandable-text", "code-block", "json-viewer", "data-table",
-      "tree-table", "filter-toolbar", "expanding-search", "scroll-area", "resizable-panels", "timeline", "sortable-list",
+      "tree-table", "filter-toolbar", "scroll-area", "resizable-panels", "timeline", "sortable-list",
       "swipe-actions", "swipe-deck", "carousel", "image-compare", "icon-morph", "countdown", "comment-thread",
       "message-list", "prompt-input", "text-morph", "text-reveal", "text-shimmer", "scroll-reveal", "slot-text",
       "rolling-number", "line-chart", "bar-chart", "sparkline", "donut-chart", "gauge", "stat-card", "activity-heatmap",
