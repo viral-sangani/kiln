@@ -12,15 +12,15 @@ interface Activity {
 }
 
 const ACTIVITY: Activity[] = [
-  { id: 1, who: "Dana Whitfield", what: "approved invoice INV-2041", when: "2 min ago", unread: true },
-  { id: 2, who: "Marco Ruiz", what: "commented on the Q3 budget", when: "1 hr ago", unread: true },
-  { id: 3, who: "Priya Raman", what: "added you to Harbor & Pine", when: "Yesterday", unread: false },
+  { id: 1, who: "Ines Duarte", what: "replied to your note on Brown butter gnocchi", when: "2 min ago", unread: true },
+  { id: 2, who: "Theo Lindqvist", what: "cooked your Cardamom buns and left 5 stars", when: "1 hr ago", unread: true },
+  { id: 3, who: "Kemi Adeyemi", what: "started following you", when: "Yesterday", unread: false },
 ];
 
 const ARRIVALS = [
-  { who: "Lena Okafor", what: "paid invoice INV-2038 ($860.00)" },
-  { who: "Tomás Berg", what: "mentioned you in Launch checklist" },
-  { who: "Maya Ortiz", what: "shared Brand refresh v2 with you" },
+  { who: "Hana Sato", what: "saved your Miso aubergine to Weeknights" },
+  { who: "Rafael Costa", what: "asked whether the shakshuka freezes" },
+  { who: "Amara Nwosu", what: "added a photo to Jollof rice" },
 ];
 
 export default function BellButtonDemo() {
@@ -38,14 +38,14 @@ export default function BellButtonDemo() {
 
   return (
     <div className="flex w-full max-w-[340px] flex-col items-center gap-3">
-      <div className="flex w-full items-center justify-between rounded-control bg-panel py-1.5 pl-3 pr-1.5 shadow-resting">
-        <span className="text-body font-medium text-ink">Larkspur Studio</span>
+      <div className="flex w-full items-center justify-between rounded-control bg-panel py-1.5 ps-3 pe-1.5 shadow-resting">
+        <span className="text-body font-medium text-ink">Your kitchen</span>
         <BellButton
           count={unread}
           panelWidth={320}
           panel={({ close }) => (
             <div className="flex flex-col py-2">
-              <div className="flex items-center justify-between gap-3 pb-1 pl-4 pr-2">
+              <div className="flex items-center justify-between gap-3 pb-1 ps-4 pe-2">
                 <p className="text-body font-medium text-ink">Notifications</p>
                 <Button
                   variant="ghost"
@@ -65,7 +65,7 @@ export default function BellButtonDemo() {
                     <button
                       type="button"
                       onClick={() => markRead(i.id)}
-                      className="flex w-full items-start gap-2.5 rounded-control-sm px-2.5 py-2 text-left outline-none transition-colors hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal"
+                      className="flex w-full items-start gap-2.5 rounded-control-sm px-2.5 py-2 text-start outline-none transition-colors hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal"
                     >
                       <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${i.unread ? "bg-signal" : ""}`} />
                       <span className="flex min-w-0 flex-col">
@@ -86,7 +86,7 @@ export default function BellButtonDemo() {
         />
       </div>
       <Button variant="secondary" size="sm" onClick={arrive}>
-        Simulate a new notification
+        Show a new notification
       </Button>
     </div>
   );

@@ -6,15 +6,17 @@ import { useState } from "react";
 // Stands in for a network call in these examples.
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-// ─── Send button ────────────────────────────────────────────────────────────────────────────────
 export default function SendButtonDemo() {
-  const [message, setMessage] = useState("Thanks, the new invoice layout looks great. Shipping it Friday.");
+  const [message, setMessage] = useState("Made this with sweet potato instead of squash. Roast it 10 minutes longer and it’s perfect.");
   return (
     <div className="flex w-full max-w-sm flex-col gap-3">
-      <Textarea label="Reply to Juniper Labs" value={message} onValueChange={setMessage} minRows={2} />
-      {/* Return a promise from onSend to show the flight until it settles. */}
+      <Textarea label="Leave a note for Ines" value={message} onValueChange={setMessage} minRows={2} />
+      {/* Return a promise from onSend to show the flight until it settles; reject it and the button is ready again. */}
       <SendButton
         className="self-end"
+        label="Post note"
+        sendingLabel="Posting"
+        sentLabel="Posted"
         disabled={message.trim() === ""}
         onSend={async () => {
           await wait(900);

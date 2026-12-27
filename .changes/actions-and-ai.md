@@ -20,3 +20,4 @@
 - ApprovalRequest and GenerationProgress take `labels` for every word they write and announce, and ApprovalRequest takes `onStatusChange`.
 - BellButton and ConfirmButton take `labels` for the words they announce, and ActionSwap takes `workingLabel`.
 - SendButton and RefreshButton take `status` and `onStatusChange`, so a parent can show the working face for its own request, take it back when the request fails, and say when it worked.
+- Every button demo now shows the button at work in a recipe app, and the summaries of look-alikes (Like, Upvote and Clap; Confirm, Hold and Slide; Action button and Action swap; Button group, Toolbar and Overflow actions; Resend and Refresh) say when to pick each.

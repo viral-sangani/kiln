@@ -44,7 +44,7 @@ export default function ToolbarDemo() {
         </ol>
       </section>
       <section className="flex flex-col gap-2 rounded-panel bg-panel p-4 shadow-resting">
-        <p className="text-label font-medium leading-5 text-ink">Ines Okafor · ★★★★★</p>
+        <p className="text-label font-medium leading-5 text-ink">Ama Owusu · ★★★★★</p>
         <p className="text-body leading-5 text-ink-muted">Blind-baked it for 15 minutes with rice instead of beans and the base stayed crisp under the lemon curd.</p>
         <Toolbar aria-label="Review actions" reveal="one" variant="outline" size="sm" items={REVIEW_ACTIONS} className="self-start" />
       </section>
