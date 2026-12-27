@@ -8,7 +8,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AddToCart,
   BackToTop,
-  BookmarkButton,
   Button,
   Checkbox,
   ClapButton,
@@ -16,16 +15,15 @@ import {
   Dialog,
   DownloadButton,
   FollowButton,
+  IconToggle,
   LikeButton,
-  LockToggle,
-  MuteToggle,
-  PinButton,
   RefreshButton,
   ResendButton,
   SendButton,
   ShareButton,
   UpvoteButton,
 } from "@kiln/ui/porcelain";
+import { Archive, Trash2 } from "lucide-react";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -88,6 +86,11 @@ describe("Toggles keep their name and report aria-pressed", () => {
     expect(like.textContent).toContain("42");
   });
 
+  it("Like button: writes its count in the caller's locale", () => {
+    still(<LikeButton count={1284} locale="de-DE" />);
+    expect(button("Like").textContent).toContain("1.284");
+  });
+
   it("Like button: controlled, it reports the change and waits for the new value", async () => {
     const onLikedChange = vi.fn();
     const { rerender } = still(<LikeButton liked={false} onLikedChange={onLikedChange} aria-label="Like comment" />);
@@ -102,12 +105,12 @@ describe("Toggles keep their name and report aria-pressed", () => {
     expect(button("Like comment").getAttribute("aria-pressed")).toBe("true");
   });
 
-  it("Bookmark, Pin and Lock: the name stays put while the words change", async () => {
+  it("Icon toggle: the name stays put while the words change, for every ready-made icon", async () => {
     still(
       <>
-        <BookmarkButton />
-        <PinButton label="Pin to top" pinnedLabel="Pinned to top" />
-        <LockToggle label="Lock budget" lockedLabel="Budget locked" unlockedLabel="Budget unlocked" />
+        <IconToggle icon="bookmark" showLabel />
+        <IconToggle icon="pin" showLabel label="Pin to top" pressedLabel="Pinned to top" />
+        <IconToggle icon="lock" showLabel defaultPressed label="Lock budget" pressedLabel="Budget locked" />
       </>,
     );
     const save = button("Save");
@@ -122,39 +125,37 @@ describe("Toggles keep their name and report aria-pressed", () => {
     expect(save.textContent).toContain("Saved");
     expect(pin.getAttribute("aria-pressed")).toBe("true");
     expect(lock.getAttribute("aria-pressed")).toBe("false");
-    expect(lock.textContent).toContain("Budget unlocked");
+    expect(lock.textContent).toContain("Lock budget");
     expect(button("Save")).toBe(save);
   });
 
-  it("Icon-only Bookmark, Pin and Lock keep a name and pass axe", async () => {
+  it("Icon toggle: icon-only ones keep a name and pass axe, with ready-made icons and your own pair", async () => {
     const { container } = still(
       <>
-        <BookmarkButton showLabel={false} aria-label="Save Pricing pages that convert" defaultSaved />
-        <PinButton showLabel={false} aria-label="Pin Launch checklist" />
-        <LockToggle showLabel={false} label="Lock aspect ratio" defaultLocked={false} />
-        <MuteToggle defaultMuted aria-label="Mute preview" />
+        <IconToggle icon="bookmark" aria-label="Save Lemon tart" defaultPressed />
+        <IconToggle icon="pin" aria-label="Pin Shopping list" />
+        <IconToggle icon="lock" label="Lock servings" />
+        <IconToggle icon="mute" defaultPressed aria-label="Mute timer" />
+        <IconToggle icon={{ off: <Archive />, on: <Trash2 /> }} label="Star recipe" />
       </>,
     );
-    expect(button("Save Pricing pages that convert").getAttribute("aria-pressed")).toBe("true");
-    expect(button("Pin Launch checklist").getAttribute("aria-pressed")).toBe("false");
-    expect(button("Lock aspect ratio").getAttribute("aria-pressed")).toBe("false");
-    expect(button("Mute preview").getAttribute("aria-pressed")).toBe("true");
+    expect(button("Save Lemon tart").getAttribute("aria-pressed")).toBe("true");
+    expect(button("Pin Shopping list").getAttribute("aria-pressed")).toBe("false");
+    expect(button("Lock servings").getAttribute("aria-pressed")).toBe("false");
+    expect(button("Mute timer").getAttribute("aria-pressed")).toBe("true");
+    await click(button("Star recipe"));
+    expect(button("Star recipe").getAttribute("aria-pressed")).toBe("true");
     expect(await violations(container)).toEqual([]);
   });
 
-  it("Mute toggle: controlled and uncontrolled", async () => {
-    const onMutedChange = vi.fn();
-    still(
-      <>
-        <MuteToggle aria-label="Mute music" />
-        <MuteToggle muted onMutedChange={onMutedChange} aria-label="Mute video" />
-      </>,
-    );
-    await click(button("Mute music"));
-    expect(button("Mute music").getAttribute("aria-pressed")).toBe("true");
+  it("Icon toggle: controlled, it reports the change and waits for the new value; a caller's ref reaches the button", async () => {
+    const onPressedChange = vi.fn();
+    const ref = { current: null as HTMLButtonElement | null };
+    still(<IconToggle ref={ref} icon="mute" pressed onPressedChange={onPressedChange} aria-label="Mute video" />);
     await click(button("Mute video"));
-    expect(onMutedChange).toHaveBeenCalledWith(false);
+    expect(onPressedChange).toHaveBeenCalledWith(false);
     expect(button("Mute video").getAttribute("aria-pressed")).toBe("true");
+    expect(ref.current).toBe(button("Mute video"));
   });
 
   it("Upvote button: the vote adds one to the count, and taking it back removes it", async () => {
@@ -331,6 +332,33 @@ describe("Buttons that run a task", () => {
     await waitFor(() => expect(status()).toContain("Sent"), { timeout: 2500 });
     expect(send.textContent).toContain("Sent");
     await waitFor(() => expect(send.hasAttribute("aria-busy")).toBe(false));
+  });
+
+  it("Send button: controlled, the parent shows Sending, takes it back on failure, and Sent is announced only when it says so", async () => {
+    const onStatusChange = vi.fn();
+    const view = (status: "idle" | "busy" | "done") => (
+      <MotionConfig reducedMotion="always">
+        <SendButton status={status} onStatusChange={onStatusChange} label="Send recipe" sentLabel="Recipe sent" />
+      </MotionConfig>
+    );
+    const { rerender } = render(view("idle"));
+    await click(button("Send recipe"));
+    expect(onStatusChange).toHaveBeenCalledWith("busy");
+    rerender(view("busy"));
+    expect(screen.getByRole("button").getAttribute("aria-busy")).toBe("true");
+    rerender(view("idle"));
+    await act(() => new Promise((r) => setTimeout(r, 20)));
+    expect(button("Send recipe").hasAttribute("aria-busy")).toBe(false);
+    expect(status()).not.toContain("Recipe sent");
+    rerender(view("done"));
+    await waitFor(() => expect(status()).toContain("Recipe sent"));
+  });
+
+  it("Send button: keeps room for its widest word, hidden from screen readers, so the row never shifts", () => {
+    still(<SendButton label="Send recipe" sendingLabel="Sending" sentLabel="Sent to Ana" />);
+    const send = button("Send recipe");
+    const sizers = [...send.querySelectorAll<HTMLElement>("[aria-hidden]")].filter((el) => el.style.visibility === "hidden");
+    expect(sizers.map((el) => el.textContent)).toEqual(expect.arrayContaining(["Send recipe", "Sending", "Sent to Ana"]));
   });
 
   it("Send button: a failed send goes back to Send without saying Sent", async () => {

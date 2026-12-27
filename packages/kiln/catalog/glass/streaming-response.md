@@ -16,14 +16,12 @@ Search words: streaming text, typewriter, LLM output, markdown response, assista
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
-import { Button } from "@kiln/ui/glass";
-import { useState } from "react";
-import { StreamingResponse, type StreamingResponseStatus } from "@kiln/ui/glass";
+import { Button, StreamingResponse, type StreamingResponseStatus } from "@kiln/ui/glass";
 import { Play, Square } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-/* Streaming: a scripted stream that plays a reply in a few characters at a time, the way a model sends it. Used by the
-   Streaming response and Message list demos; in an app, the text and status come from your chat hook instead. */
+/* A scripted stream that plays a reply a few characters at a time, the way a model sends it. In an app, the text and
+   status come from your chat hook instead. */
 function useScriptedStream(initial = "") {
   const [state, setState] = useState<{ text: string; status: StreamingResponseStatus }>({ text: initial, status: "done" });
   const timer = useRef<number | undefined>(undefined);
@@ -31,12 +29,14 @@ function useScriptedStream(initial = "") {
   const play = (full: string) => {
     window.clearInterval(timer.current);
     let at = 0;
+    let tick = 0;
     setState({ text: "", status: "streaming" });
     timer.current = window.setInterval(() => {
-      at = Math.min(full.length, at + 3 + Math.floor(Math.random() * 6));
+      tick += 1;
+      at = Math.min(full.length, at + 4 + (tick % 5));
       setState({ text: full.slice(0, at), status: at >= full.length ? "done" : "streaming" });
       if (at >= full.length) window.clearInterval(timer.current);
-    }, 45);
+    }, 40);
   };
   const stop = () => {
     window.clearInterval(timer.current);
@@ -45,25 +45,45 @@ function useScriptedStream(initial = "") {
   return { ...state, play, stop };
 }
 
-/* Streaming response: a reply with a numbered list, bold and inline code streams in behind a caret. Stop cuts it short. */
-const KEY_ROTATION = `Here's how to rotate an API key without downtime:
+/* A long answer from a research assistant about bees: a heading, a table, a code block and a list stream in behind a
+   caret. It grows inside its own scroll box, so the page never jumps. Stop cuts it short. */
+const ANSWER = `## Why bumblebees fly in the cold and honey bees don't
 
-1. Create a second key in **Settings → API keys**.
-2. Deploy it next to the old one, for example as \`API_KEY_NEXT\`.
-3. Switch traffic over, then revoke the old key.
+Bumblebees warm their flight muscles by shivering them with the wings unhooked, and their dense hair keeps the heat in. That lets them forage when honey bees stay home.
 
-Requests signed with the old key keep working until you revoke it, so there is no gap.`;
+| Bee | Lowest flying temperature | Colony in winter |
+|:--|--:|:--|
+| *Bombus terrestris* | about 6 °C | Only new queens survive |
+| *Apis mellifera* | about 12 °C | The whole colony clusters |
+| *Osmia bicornis* | about 10 °C | Adults wait in cocoons |
+
+To compare your own counts with the weather, join them by date:
+
+\`\`\`python
+import pandas as pd
+
+counts = pd.read_csv("transect-counts.csv", parse_dates=["date"])
+weather = pd.read_csv("station-daily.csv", parse_dates=["date"])
+both = counts.merge(weather, on="date")
+print(both.groupby(both.tmin.round())["bombus"].mean())
+\`\`\`
+
+A few things to keep in mind:
+
+1. Counts below 10 °C are mostly **queens** in early spring.
+2. Wind matters as much as temperature for small bees.
+3. One cold morning says little; look at weeks of data.`;
 
 export default function StreamingResponseDemo() {
-  const reply = useScriptedStream(KEY_ROTATION);
+  const reply = useScriptedStream(ANSWER);
   const streaming = reply.status === "streaming";
   return (
-    <div className="flex w-full max-w-lg flex-col items-center gap-4">
-      <div className="min-h-[248px] w-full rounded-panel bg-panel p-5 shadow-resting">
+    <div className="flex w-full max-w-xl flex-col items-center gap-4">
+      <div tabIndex={0} role="region" aria-label="Answer" className="h-[360px] w-full overflow-y-auto rounded-panel bg-panel p-5 shadow-resting outline-none focus-visible:ring-2 focus-visible:ring-signal">
         <StreamingResponse text={reply.text} status={reply.status} />
       </div>
       <div className="flex flex-wrap justify-center gap-2">
-        <Button size="sm" variant="secondary" leadingIcon={<Play />} disabled={streaming} onClick={() => reply.play(KEY_ROTATION)}>
+        <Button size="sm" variant="secondary" leadingIcon={<Play />} disabled={streaming} onClick={() => reply.play(ANSWER)}>
           Stream it
         </Button>
         <Button size="sm" variant="ghost" leadingIcon={<Square />} disabled={!streaming} onClick={reply.stop}>

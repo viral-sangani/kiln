@@ -75,7 +75,7 @@ export default function ContextMeterDemo() {
 
 ### ContextMeter
 
-`ContextMeter(props: ContextMeterProps)`. Defaults: `variant = "ring"`, `warnAt = 0.8`, `dangerAt = 0.95`, `formatTokens = defaultFormat`, `placement = "top"`, `title = "Context window"`, `compacting = false`, `compactLabel = "Compact"`, `warningLabel = "Nearing the limit. Compact the chat to free up room."`, `dangerLabel = "Almost full. The oldest messages will be dropped next."`, `freeLabel = "Free"`, `className = ""`.
+`ContextMeter(props: ContextMeterProps)`. Defaults: `variant = "ring"`, `warnAt = 0.8`, `dangerAt = 0.95`, `locale = "en-US"`, `formatTokens = compactIn(locale)`, `side = "top"`, `title = "Context window"`, `compacting = false`, `compactLabel = "Compact"`, `warningLabel = "Nearing the limit. Compact the chat to free up room."`, `dangerLabel = "Almost full. The oldest messages will be dropped next."`, `freeLabel = "Free"`, `className = ""`.
 
 ```ts
 export interface ContextMeterProps extends Omit<ComponentProps<"button">, "children" | "title"> {
@@ -89,10 +89,12 @@ export interface ContextMeterProps extends Omit<ComponentProps<"button">, "child
   warnAt?: number;
   /** Share of the window (0 to 1) where it turns critical, e.g. 0.95. */
   dangerAt?: number;
-  /** Formats a token count. Default: compact, e.g. "42.1k". */
+  /** Formats a token count. Default: compact in `locale`, e.g. "42.1k". */
   formatTokens?: (tokens: number) => string;
+  /** The locale token counts are written in, e.g. "de-DE". Default "en-US", so a page built on a server matches. */
+  locale?: string;
   /** Which side the breakdown prefers; it flips when there is no room. */
-  placement?: "top" | "bottom";
+  side?: "top" | "bottom";
   /** The breakdown's heading and the start of the meter's name, e.g. "Context". */
   title?: string;
   /** Shows a Compact button beside the meter once it reaches the warning; shrink the segments yourself. */

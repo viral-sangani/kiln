@@ -12,9 +12,11 @@ import { useState, type ComponentProps } from "react";
 import { AnimatePresence, motion, type Transition } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
-import { MicroActionsRoll, microActionsEaseIn, microActionsSpring, microActionsTap, useMicroActionsAnnounce, useMicroActionsTask } from "../../../../core/micro-actions.js";
+import { MicroActionsRoll, microActionsEaseIn, microActionsSpring, microActionsTap, useMicroActionsAnnounce, useMicroActionsTask, type MicroActionsTaskPhase } from "../../../../core/micro-actions.js";
 
 export type SendButtonSize = "sm" | "md" | "lg";
+/** Ready, working, or showing that it worked. */
+export type SendButtonStatus = MicroActionsTaskPhase;
 
 type NativeButton = Omit<ComponentProps<"button">, "children" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd">;
 
@@ -28,6 +30,11 @@ export interface SendButtonProps extends NativeButton {
   /** The word once sent, also announced, e.g. "Invite sent". */
   sentLabel?: string;
   /** 32, 36 or 40 px tall. */
+  /** The phase, when the parent controls it: "busy" while its own request runs, "done" when it worked, "idle" again
+   *  when it failed. Without it the button runs its own round from `onSend`. */
+  status?: SendButtonStatus;
+  /** Called with each phase the button moves to. */
+  onStatusChange?: (status: SendButtonStatus) => void;
   size?: SendButtonSize;
 }
 
@@ -64,6 +71,8 @@ export function SendButton({
   sendingLabel = "Sending",
   sentLabel = "Sent",
   size = "md",
+  status,
+  onStatusChange,
   type = "button",
   disabled,
   onClick,
@@ -71,10 +80,10 @@ export function SendButton({
   ...rest
 }: SendButtonProps) {
   const reduce = useReduceMotion();
-  const { phase, run } = useMicroActionsTask({ minBusy: SENDING_MS, doneFor: SENT_MS });
+  const [said, say] = useMicroActionsAnnounce();
+  const { phase, run } = useMicroActionsTask({ minBusy: SENDING_MS, doneFor: SENT_MS, status, onStatusChange, onDone: () => say(sentLabel) });
   // Counts sends, so each one replays the contrail.
   const [flights, setFlights] = useState(0);
-  const [said, say] = useMicroActionsAnnounce();
   const idle = phase === "idle";
 
   return (
@@ -92,7 +101,7 @@ export function SendButton({
           onClick?.(event);
           if (event.defaultPrevented || !idle) return;
           setFlights((n) => n + 1);
-          void run(onSend).then((ok) => ok && say(sentLabel));
+          void run(onSend);
         }}
         className={`relative isolate inline-flex shrink-0 select-none items-center justify-center overflow-hidden whitespace-nowrap rounded-full font-medium transition-[box-shadow,color,opacity] duration-200 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:transition-opacity before:duration-150 disabled:pointer-events-none disabled:opacity-[0.45] ${focusRing} ${SIZES[size]} ${
           phase === "done"
@@ -179,7 +188,7 @@ export function SendButton({
             )}
           </AnimatePresence>
         </span>
-        <MicroActionsRoll text={idle ? label : phase === "busy" ? sendingLabel : sentLabel} reduce={reduce} speak />
+        <MicroActionsRoll text={idle ? label : phase === "busy" ? sendingLabel : sentLabel} reserve={[label, sendingLabel, sentLabel]} reduce={reduce} speak />
       </motion.button>
       <span className="sr-only" role="status" aria-live="polite">
         {said}

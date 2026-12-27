@@ -15,19 +15,17 @@ Search words: thinking, chain of thought, reasoning trace, thought process, coll
 ```tsx
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
-import { useState } from "react";
-import { Reasoning, type ReasoningStatus } from "@kiln/ui/porcelain";
+import { Button, Reasoning, type ReasoningStatus } from "@kiln/ui/porcelain";
 import { Brain } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-/* Reasoning: the model's working, folded under "Thought for 12 s". Think again runs it for a few seconds: the label
+/* A research assistant's working, folded under "Thought for 12 s". Think again runs it for a few seconds: the label
    shimmers, then it times itself. */
-const PLAN_REASONING = [
-  "They need 12 seats and want the cheapest plan that covers them.",
-  "Team is $8 a seat, so 12 seats come to $96 a month.",
-  "Business starts at $180 with 25 seats, more than they need.",
-  "Team fits, unless they need single sign-on, which only Business has.",
+const REASONING = [
+  "The question is how much honey one hive makes in a year.",
+  "Yields vary a lot with climate and forage: 10 to 30 kg is a common range for a managed hive in a temperate garden.",
+  "The colony itself eats far more than that, so the harvest is only the surplus.",
+  "The beekeeper is in their first year, and first-year colonies are building comb, so I should say to expect little or none.",
 ].join("\n");
 
 export default function ReasoningDemo() {
@@ -44,9 +42,9 @@ export default function ReasoningDemo() {
     <div className="flex w-full max-w-md flex-col items-center gap-4">
       <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
         <Reasoning status={status} duration={duration} defaultOpen>
-          {PLAN_REASONING}
+          {REASONING}
         </Reasoning>
-        <p className="mt-3 text-body leading-6 text-ink">The Team plan fits best: 12 seats come to $96 a month.</p>
+        <p className="mt-3 text-body leading-6 text-ink">In a good year a hive gives 10 to 30 kg of surplus honey, but a first-year colony needs most of what it makes for itself.</p>
       </div>
       <Button size="sm" variant="secondary" leadingIcon={<Brain />} disabled={status === "thinking"} onClick={think}>
         Think again

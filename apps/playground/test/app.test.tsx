@@ -431,7 +431,7 @@ describe("moving between pages", () => {
 });
 
 describe("a component's preview", () => {
-  const own = () => within(preview()).queryByRole("button", { name: "New invoice" });
+  const own = () => within(preview()).queryByRole("button", { name: "Start cooking" });
   const original = (name: string) => within(preview()).queryByRole("button", { name: new RegExp(`^${name} fixture`) });
   const themes = () =>
     within(within(preview()).getByRole("radiogroup", { name: "Theme" }))
@@ -564,7 +564,7 @@ describe("the themes", () => {
   it("keeps an original apart from the theme's stage, and moves between themes on a component page", async () => {
     await open("/glass/actions/button");
     expect(checkedInPreview("Theme", "Liquid Glass")).toBe(true);
-    expect(within(preview()).getByRole("button", { name: "New invoice" })).toBeTruthy();
+    expect(within(preview()).getByRole("button", { name: "Start cooking" })).toBeTruthy();
     expect(stage().getAttribute("data-kiln-stage")).toBe("glass");
     expect(stage().classList.contains("bg-none")).toBe(false);
 

@@ -16,21 +16,20 @@ Search words: task list, agent plan, checklist, progress steps, plan of action, 
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
-import { Button } from "@kiln/ui/glass";
-import { RotateCcw } from "lucide-react";
+import { Button, TodoList, type TodoListItem } from "@kiln/ui/glass";
+import { ArrowRight, RotateCcw } from "lucide-react";
 import { useState } from "react";
-import { TodoList, type TodoListItem } from "@kiln/ui/glass";
-import { ArrowRight } from "lucide-react";
 
-/* Todo list: an agent's plan for a dark mode feature. Step through it to see tasks start, finish and get skipped;
-   once everything is done the list folds away. */
-const PLAN: { id: string; title: string; skip?: boolean }[] = [
-  { id: "tokens", title: "Add dark colour tokens" },
-  { id: "toggle", title: "Build the theme toggle" },
-  { id: "persist", title: "Remember the choice across visits" },
-  { id: "system", title: "Follow the system setting by default" },
-  { id: "screens", title: "Update the screenshots in the docs", skip: true },
-  { id: "tests", title: "Test both modes" },
+/* A coding agent's plan for a library catalogue's holds bug. Step through it to see tasks start, finish and get
+   skipped; once everything is done the list folds away. */
+const PLAN: { id: string; title: string; skip?: string }[] = [
+  { id: "repro", title: "Reproduce #1184 with a failing test" },
+  { id: "queue", title: "Let any branch fill a hold" },
+  { id: "route", title: "Route the copy to the pickup branch" },
+  { id: "notice", title: "Send an \u201con its way\u201d notice instead of \u201cready\u201d" },
+  { id: "staff", title: "Show in-transit holds on the staff screen", skip: "Already listed under Transfers; no change needed." },
+  { id: "backfill", title: "Write a migration for the holds skipped since October" },
+  { id: "tests", title: "Run the full test suite" },
 ];
 
 /** The plan after `step` tasks: those are finished (or skipped), the next one is in progress, the rest wait. */
@@ -39,7 +38,7 @@ const planAt = (step: number): TodoListItem[] =>
     id,
     title,
     status: i < step ? (skip ? "skipped" : "done") : i === step ? "in-progress" : "pending",
-    detail: skip && i < step ? "The docs build makes new screenshots on its own." : undefined,
+    detail: skip && i < step ? skip : undefined,
   }));
 
 export default function TodoListDemo() {
@@ -47,14 +46,8 @@ export default function TodoListDemo() {
   const finished = step >= PLAN.length;
   return (
     <div className="flex w-full flex-col items-center gap-4">
-      <TodoList title="Dark mode" items={planAt(step)} />
-      <Button
-        size="sm"
-        variant="secondary"
-        leadingIcon={finished ? <RotateCcw /> : undefined}
-        trailingIcon={finished ? undefined : <ArrowRight />}
-        onClick={() => setStep(finished ? 0 : step + 1)}
-      >
+      <TodoList title="Fix skipped holds" items={planAt(step)} />
+      <Button size="sm" variant="secondary" leadingIcon={finished ? <RotateCcw /> : undefined} trailingIcon={finished ? undefined : <ArrowRight />} onClick={() => setStep(finished ? 0 : step + 1)}>
         {finished ? "Start over" : "Next task"}
       </Button>
     </div>

@@ -14,16 +14,22 @@ Search words: CTA, hero button, get started, expanding arrow, animated button, l
 
 ```tsx
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
+"use client";
+
 import { ArrowButton } from "@kiln/ui/glass";
 
 export default function ArrowButtonDemo() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-3">
-      <ArrowButton>Start building</ArrowButton>
-      <ArrowButton variant="secondary" size="md">
-        Book a demo
-      </ArrowButton>
-    </div>
+    <section className="flex w-full max-w-md flex-col items-center gap-4 text-center">
+      <h2 className="text-title font-medium text-ink">Dinner, decided in a minute</h2>
+      <p className="text-body text-ink-muted">Tell us what is in the fridge and we will suggest three recipes you can cook tonight.</p>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <ArrowButton>Find a recipe</ArrowButton>
+        <ArrowButton variant="secondary" size="md">
+          Browse the collection
+        </ArrowButton>
+      </div>
+    </section>
   );
 }
 ```

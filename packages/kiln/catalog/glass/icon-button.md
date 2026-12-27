@@ -17,104 +17,95 @@ Search words: icon button, toolbar button, toggle button, glyph, unread dot, squ
 "use client";
 
 import { IconButton } from "@kiln/ui/glass";
-import {
-  Archive,
-  Bold,
-  Download,
-  Ellipsis,
-  Inbox,
-  Italic,
-  Plus,
-  Reply,
-  Share2,
-  Star,
-  Underline,
-} from "lucide-react";
+import { Bell, Bold, Ellipsis, Italic, List, ListPlus, Minus, Plus, Share2, Star } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-type Mark = "bold" | "italic" | "underline";
+type Mark = "bold" | "italic" | "list";
 
 const MARKS: { id: Mark; label: string; icon: ReactNode }[] = [
   { id: "bold", label: "Bold", icon: <Bold /> },
   { id: "italic", label: "Italic", icon: <Italic /> },
-  { id: "underline", label: "Underline", icon: <Underline /> },
+  { id: "list", label: "Bulleted list", icon: <List /> },
 ];
 
 export default function IconButtonDemo() {
-  const [note, setNote] = useState("Invoice INV-2041 from Juniper Labs");
+  const [serves, setServes] = useState(4);
   const [starred, setStarred] = useState(false);
-  const [unread, setUnread] = useState(3);
-  const [marks, setMarks] = useState<Record<Mark, boolean>>({ bold: true, italic: false, underline: false });
+  const [unread, setUnread] = useState(2);
+  const [note, setNote] = useState("Shakshuka · 30 min");
+  const [marks, setMarks] = useState<Record<Mark, boolean>>({ bold: false, italic: true, list: false });
 
   return (
-    <div className="flex flex-col items-center gap-5">
-      {/* A mail toolbar: quiet ghost buttons, a pressed toggle and an unread dot. */}
-      <div className="flex flex-col items-center gap-2">
-        <div className="flex items-center gap-0.5 rounded-control bg-panel p-1 shadow-resting">
-          <IconButton aria-label="Reply" onClick={() => setNote("Replying to Juniper Labs")}>
-            <Reply />
-          </IconButton>
-          <IconButton aria-label="Archive" onClick={() => setNote("Archived. You’ll find it in All mail.")}>
-            <Archive />
-          </IconButton>
-          <IconButton
-            aria-label="Star"
-            aria-pressed={starred}
-            onClick={() => {
-              setStarred(!starred);
-              setNote(starred ? "Star removed" : "Starred");
-            }}
-          >
-            <Star className={starred ? "fill-current" : undefined} />
-          </IconButton>
-          <span aria-hidden className="mx-1 h-5 w-px bg-line" />
-          <IconButton
-            aria-label={unread > 0 ? `Inbox, ${unread} unread` : "Inbox"}
-            indicator={unread > 0}
-            onClick={() => {
-              setUnread(0);
-              setNote("Inbox opened. You’re all caught up.");
-            }}
-          >
-            <Inbox />
-          </IconButton>
-        </div>
-        <p role="status" className="text-caption text-ink-muted">
+    <div className="flex w-full max-w-[380px] flex-col gap-3">
+      {/* A recipe header: quiet ghost buttons, a pressed toggle and an unread dot. */}
+      <div className="flex items-center gap-1 rounded-panel bg-panel p-2 ps-4 shadow-resting">
+        <p role="status" className="me-auto truncate text-label text-ink">
           {note}
         </p>
-      </div>
-
-      {/* The four styles side by side. */}
-      <div className="flex items-center gap-3">
-        <IconButton variant="solid" aria-label="New invoice" onClick={() => setNote("New invoice started")}>
-          <Plus />
+        <IconButton
+          aria-label="Favourite"
+          aria-pressed={starred}
+          onClick={() => {
+            setStarred(!starred);
+            setNote(starred ? "Removed from favourites" : "Added to favourites");
+          }}
+        >
+          <Star className={starred ? "fill-current" : undefined} />
         </IconButton>
-        <IconButton variant="outline" aria-label="Share" onClick={() => setNote("Share link ready")}>
+        <IconButton aria-label="Share recipe" onClick={() => setNote("Link ready to share")}>
           <Share2 />
         </IconButton>
-        <IconButton variant="soft" aria-label="Download PDF" onClick={() => setNote("INV-2041.pdf downloaded")}>
-          <Download />
+        <IconButton
+          aria-label={unread > 0 ? `Comments, ${unread} new` : "Comments"}
+          indicator={unread > 0}
+          onClick={() => {
+            setUnread(0);
+            setNote("2 new comments on Shakshuka");
+          }}
+        >
+          <Bell />
         </IconButton>
-        <IconButton variant="ghost" aria-label="More actions" onClick={() => setNote("More actions")}>
+        <IconButton aria-label="More actions" onClick={() => setNote("More actions")}>
           <Ellipsis />
         </IconButton>
       </div>
 
-      {/* Square, small toggles for a formatting bar. */}
-      <div role="group" aria-label="Text formatting" className="flex items-center gap-1">
-        {MARKS.map((m) => (
-          <IconButton
-            key={m.id}
-            shape="square"
-            size="sm"
-            variant={marks[m.id] ? "soft" : "ghost"}
-            aria-label={m.label}
-            aria-pressed={marks[m.id]}
-            onClick={() => setMarks((all) => ({ ...all, [m.id]: !all[m.id] }))}
-          >
-            {m.icon}
+      {/* A servings stepper: outline buttons either side of the number. */}
+      <div className="flex items-center justify-between rounded-panel bg-panel px-4 py-2 shadow-resting">
+        <span className="text-label text-ink">Servings</span>
+        <div className="flex items-center gap-2">
+          <IconButton variant="outline" size="sm" aria-label="Fewer servings" disabled={serves <= 1} onClick={() => setServes((n) => n - 1)}>
+            <Minus />
           </IconButton>
-        ))}
+          <span aria-live="polite" className="w-6 text-center text-body font-medium tabular-nums text-ink">
+            {serves}
+          </span>
+          <IconButton variant="outline" size="sm" aria-label="More servings" disabled={serves >= 12} onClick={() => setServes((n) => n + 1)}>
+            <Plus />
+          </IconButton>
+        </div>
+      </div>
+
+      {/* Square toggles for the method editor, and a solid button to add a step. */}
+      <div className="flex items-center justify-between rounded-panel bg-panel px-3 py-2 shadow-resting">
+        <div role="group" aria-label="Text formatting" className="flex items-center gap-1">
+          {MARKS.map((m) => (
+            <IconButton
+              key={m.id}
+              shape="square"
+              size="sm"
+              variant={marks[m.id] ? "soft" : "ghost"}
+              aria-label={m.label}
+              aria-pressed={marks[m.id]}
+              onClick={() => setMarks((all) => ({ ...all, [m.id]: !all[m.id] }))}
+            >
+              {m.icon}
+            </IconButton>
+          ))}
+        </div>
+        <IconButton variant="solid" size="sm" aria-label="Add a step" onClick={() => setNote("Step 6 added")}>
+          <ListPlus />
+        </IconButton>
       </div>
     </div>
   );

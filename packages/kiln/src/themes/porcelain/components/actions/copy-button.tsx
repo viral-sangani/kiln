@@ -6,15 +6,41 @@
  */
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Copy } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 
 export type CopyButtonSize = "sm" | "md";
 export type CopyButtonVariant = "ghost" | "secondary";
 
-export interface CopyButtonProps {
+/** Words the button says itself, for another language. */
+export interface CopyButtonLabels {
+  /** The name of an icon-only button with no `aria-label` or `label`. Default "Copy". */
+  copy?: string;
+  /** The hint above the button when the clipboard refused, on a Mac. Default "Press ⌘C". */
+  pressMac?: string;
+  /** The same hint elsewhere. Default "Press Ctrl+C". */
+  pressOther?: string;
+  /** Spoken when the clipboard refused, on a Mac. Default "Couldn’t copy. The text is selected, press Command C." */
+  failedMac?: string;
+  /** The same elsewhere. Default "Couldn’t copy. The text is selected, press Control C." */
+  failedOther?: string;
+}
+
+const LABELS: Required<CopyButtonLabels> = {
+  copy: "Copy",
+  pressMac: "Press ⌘C",
+  pressOther: "Press Ctrl+C",
+  failedMac: "Couldn’t copy. The text is selected, press Command C.",
+  failedOther: "Couldn’t copy. The text is selected, press Control C.",
+};
+
+type NativeButton = Omit<ComponentProps<"button">, "children" | "value" | "onCopy" | "type">;
+
+/** Native button props (`ref`, `id`, `data-*`, handlers) go to the button; `className` and `style` to its wrapper. */
+export interface CopyButtonProps extends NativeButton {
   /** What gets copied. */
   value: string;
   /** A visible label, e.g. "Copy". Leave it out for an icon-only button. */
@@ -33,8 +59,10 @@ export interface CopyButtonProps {
   onCopy?: (value: string) => void;
   /** Called when the clipboard refused; the text is selected so ⌘C / Ctrl+C still works. */
   onCopyError?: (error: unknown) => void;
+  /** Dims the button and ignores presses. */
   disabled?: boolean;
-  className?: string;
+  /** Replaces the words the button says itself, e.g. `{ pressMac: "⌘C drücken" }`. */
+  labels?: CopyButtonLabels;
 }
 
 const spring = { type: "spring", stiffness: 520, damping: 32 } as const;
@@ -63,8 +91,14 @@ export function CopyButton({
   onCopy,
   onCopyError,
   disabled = false,
+  labels,
   className = "",
+  style,
+  ref,
+  onClick,
+  ...rest
 }: CopyButtonProps) {
+  const text = { ...LABELS, ...labels };
   const reduce = useReduceMotion();
   const [state, setState] = useState<State>("idle");
   // Bumped on every copy so a second click restarts the timer.
@@ -73,8 +107,9 @@ export function CopyButton({
   const [mac, setMac] = useState(true);
   const hidden = useRef<HTMLInputElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const buttonRef = useMergedRefs(button, ref);
   const s = SIZES[size];
-  const name = ariaLabel ?? label ?? "Copy";
+  const name = ariaLabel ?? label ?? text.copy;
   useEffect(() => {
     if (state !== "copied") return;
     const t = setTimeout(() => setState("idle"), copiedFor);
@@ -118,23 +153,27 @@ export function CopyButton({
       const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
       setMac(isMac);
       setState("manual");
-      say(`Couldn’t copy. The text is selected, press ${isMac ? "Command" : "Control"} C.`);
+      say(isMac ? text.failedMac : text.failedOther);
       onCopyError?.(error);
     }
   };
 
   const copied = state === "copied";
   const fade = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.5 };
-  const bubble = state === "manual" ? `Press ${mac ? "⌘C" : "Ctrl+C"}` : copied && !label ? copiedLabel : null;
+  const bubble = state === "manual" ? (mac ? text.pressMac : text.pressOther) : copied && !label ? copiedLabel : null;
 
   return (
-    <span className={`relative inline-flex shrink-0 ${className}`}>
+    <span className={`relative inline-flex shrink-0 ${className}`} style={style}>
       <button
-        ref={button}
+        {...rest}
+        ref={buttonRef}
         type="button"
         aria-label={name}
         disabled={disabled}
-        onClick={copy}
+        onClick={(event) => {
+          onClick?.(event);
+          if (!event.defaultPrevented) void copy();
+        }}
         className={`relative isolate inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full font-medium transition-[scale,background-color,color] duration-150 motion-safe:active:scale-[0.95] disabled:pointer-events-none disabled:opacity-50 ${
           label ? `${s.box} ${s.text}` : s.icon
         } ${VARIANTS[variant]} ${copied ? "text-positive-ink" : variant === "ghost" ? "text-ink-muted hover:text-ink" : "text-ink"} ${focusRing}`}

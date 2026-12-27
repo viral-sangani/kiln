@@ -2,7 +2,7 @@
 
 Porcelain theme · Actions · component · ported from Arc (MIT)
 
-A button that steps through states such as Follow and Following, swapping its label with a morph, blur, roll or letter cascade.
+Steps through states you name, like Follow then Following, each press moving to the next, with a morph, blur, roll or cascade.
 
 ```tsx
 import { ActionSwapText, ActionSwap } from "@kiln/ui/porcelain";
@@ -16,7 +16,7 @@ Search words: toggle button, follow button, label morph, text swap, stateful but
 "use client";
 
 import { ActionSwap, type ActionSwapState } from "@kiln/ui/porcelain";
-import { Check, Link, Send, UserCheck, UserPlus } from "lucide-react";
+import { CalendarCheck, CalendarPlus, Check, Link, UserCheck, UserPlus } from "lucide-react";
 import { useState } from "react";
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -26,9 +26,9 @@ const FOLLOW: ActionSwapState[] = [
   { id: "following", label: "Following", icon: <UserCheck />, tone: "accent" },
 ];
 
-const SEND: ActionSwapState[] = [
-  { id: "send", label: "Send report", icon: <Send /> },
-  { id: "sent", label: "Sent", icon: <Check />, tone: "success", pendingLabel: "Sending", holdFor: 1600 },
+const PLAN: ActionSwapState[] = [
+  { id: "plan", label: "Add to week", icon: <CalendarPlus /> },
+  { id: "planned", label: "On Thursday", icon: <CalendarCheck />, tone: "success", pendingLabel: "Adding" },
 ];
 
 const COPY: ActionSwapState[] = [
@@ -39,13 +39,18 @@ const COPY: ActionSwapState[] = [
 export default function ActionSwapDemo() {
   const [following, setFollowing] = useState(false);
   return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <ActionSwap variant="secondary" states={FOLLOW} value={following ? "following" : "follow"} onValueChange={(id) => setFollowing(id === "following")} />
-        <ActionSwap states={SEND} effect="roll" onAction={() => wait(900)} />
-        <ActionSwap variant="secondary" states={COPY} effect="blur" />
+    <div className="flex w-full max-w-sm flex-col gap-3 rounded-panel bg-panel p-4 shadow-resting">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-body font-medium text-ink">Kemi Adeyemi</p>
+          <p className="text-caption text-ink-muted">{following ? "Her new recipes will show in your feed" : "West African home cooking · 84 recipes"}</p>
+        </div>
+        <ActionSwap size="sm" variant="secondary" states={FOLLOW} value={following ? "following" : "follow"} onValueChange={(id) => setFollowing(id === "following")} />
       </div>
-      <p className="text-caption text-ink-muted">{following ? "You’ll see Maple Studio’s posts in your feed." : "Not following Maple Studio yet."}</p>
+      <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+        <ActionSwap size="sm" states={PLAN} effect="roll" onAction={() => wait(800)} />
+        <ActionSwap size="sm" variant="secondary" states={COPY} effect="blur" />
+      </div>
     </div>
   );
 }
@@ -82,7 +87,7 @@ its width, tone, icon and letters together. A press can run an async action firs
 or folds into a round spinner, and shows the failure label if it fails. Each state can move on by itself after a
 moment. Every change can be interrupted mid-flight.
 
-`ActionSwap(props: ActionSwapProps)`. Defaults: `failureLabel = "Try again"`, `effect = "morph"`, `variant = "primary"`, `size = "md"`, `iconOnly = false`, `type = "button"`, `className = ""`.
+`ActionSwap(props: ActionSwapProps)`. Defaults: `failureLabel = "Try again"`, `workingLabel = "Working"`, `effect = "morph"`, `variant = "primary"`, `size = "md"`, `iconOnly = false`, `type = "button"`, `className = ""`.
 
 ```ts
 export interface ActionSwapProps extends NativeButton {
@@ -99,6 +104,8 @@ export interface ActionSwapProps extends NativeButton {
   onAction?: (next: ActionSwapState, current: ActionSwapState) => void | PromiseLike<unknown>;
   /** Shown for a moment after `onAction` fails. */
   failureLabel?: string;
+  /** Spoken while `onAction` runs into a state with no `pendingLabel`. Default "Working". */
+  workingLabel?: string;
   /** How the label changes. */
   effect?: ActionSwapEffect;
   /** Primary fills with the contrast colour; Secondary is a raised white pill. A state's `tone` overrides it. */

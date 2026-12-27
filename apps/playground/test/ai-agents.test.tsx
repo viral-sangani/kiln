@@ -1,11 +1,24 @@
 // The AI agent and AI chat pieces ported from beUI: what they announce, what opens and folds, and axe on the states
 // the mount test never reaches (expanded calls, opened previews, decided diffs).
+import { renderToString } from "react-dom/server";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import type { ReactNode } from "react";
+import { createRef, type ComponentType, type ReactNode, type RefObject } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
   AgentActivity,
+  AiSidebar,
+  ApprovalRequest,
+  GenerationProgress,
+  ImageGeneration,
+  Message,
+  MessageList,
+  MessageStatus,
+  PromptInput,
+  PromptInputModelPicker,
+  Reasoning,
+  StreamingResponse,
+  VoiceNote,
   Citations,
   CitationsMarker,
   ContextMeter,
@@ -386,5 +399,99 @@ describe("Voice orb", () => {
       await settle();
       expect(container.querySelector('[data-part="body"]')?.getAttribute("d")).toMatch(/^M[\d.]+ [\d.]+C/);
     }
+  });
+});
+
+describe("Words in another language", () => {
+  it("Tool call: every word comes from labels, and a finished call is announced once", async () => {
+    const { container, rerender } = render(
+      still(<ToolCall name="catalogue.search" status="running" args={{ q: "isbn:9780141439518" }} labels={{ running: "Läuft", done: "Fertig", arguments: "Eingabe" }} />),
+    );
+    expect(container.textContent).toContain("Läuft");
+    expect(container.textContent).toContain("Eingabe");
+    rerender(still(<ToolCall name="catalogue.search" status="done" args={{ q: "isbn:9780141439518" }} result="1 record" labels={{ running: "Läuft", done: "Fertig", arguments: "Eingabe" }} />));
+    await settle();
+    rerender(still(<ToolCall name="catalogue.search" status="done" args={{ q: "isbn:9780141439518" }} result="1 record" labels={{ running: "Läuft", done: "Fertig", arguments: "Eingabe" }} />));
+    await settle();
+    expect(announced(container)).toContain("catalogue.search: Fertig");
+    expect(announced(container).match(/Fertig/g)).toHaveLength(1);
+  });
+
+  it("File diff: table headings, line marks and fold buttons come from labels", () => {
+    render(still(<FileDiff file="src/lib/pricing.ts" diff={DIFF} labels={{ oldLine: "Alte Zeile", added: "Hinzugefügt", show: "{count} unveränderte Zeilen zeigen" }} />));
+    const table = screen.getByRole("table");
+    expect(within(table).getByRole("columnheader", { name: "Alte Zeile" })).toBeTruthy();
+    expect(within(table).getAllByText("Hinzugefügt")).toHaveLength(3);
+    expect(within(table).getByRole("button", { name: "4 unveränderte Zeilen zeigen" })).toBeTruthy();
+  });
+
+  it("Approval request: buttons, pill and outcome come from labels, and the decision is reported", () => {
+    const onStatusChange = vi.fn();
+    render(still(<ApprovalRequest title="Merge 'fix-hold-queue' into main" labels={{ deny: "Ablehnen", allowOnce: "Einmal erlauben", lowRisk: "Geringes Risiko", approved: "Einmal erlaubt" }} onStatusChange={onStatusChange} />));
+    expect(screen.getAllByText("Geringes Risiko").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Ablehnen" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Einmal erlauben" }));
+    expect(onStatusChange).toHaveBeenCalledWith("approved");
+    expect(screen.getAllByText("Einmal erlaubt").length).toBeGreaterThan(0);
+  });
+
+  it("Citations: rows and markers are named from labels", () => {
+    const source: CitationsSource = { id: "s1", title: "Honey bee colony losses", url: "https://example.org/losses" };
+    render(
+      still(
+        <>
+          <CitationsMarker index={1} source={source} labels={{ source: "Quelle {index}", newTab: "neuer Tab" }} />
+          <Citations sources={[source]} defaultOpen labels={{ source: "Quelle {index}" }} />
+        </>,
+      ),
+    );
+    expect(screen.getByRole("link", { name: "Quelle 1, neuer Tab" })).toBeTruthy();
+    expect(screen.getAllByText("Quelle 1").length).toBeGreaterThan(0);
+  });
+});
+
+describe("Server rendering", () => {
+  // Node and browsers disagree in the last digits of computed numbers, so every number in the HTML is rounded.
+  it.each(["idle", "listening", "thinking", "speaking"] as const)("Voice orb (%s) writes no number with more than three decimals", (state) => {
+    const html = renderToString(<VoiceOrb state={state} />);
+    expect(html.match(/\d+\.\d{4,}/g) ?? []).toEqual([]);
+  });
+
+  const DEMOS = import.meta.glob<{ default: ComponentType }>("../src/demos/porcelain/{actions,ai-agents,ai-chat}/*.tsx", { eager: true });
+  it.each(Object.keys(DEMOS))("%s writes no number with more than three decimals", (path) => {
+    const Demo = DEMOS[path]!.default;
+    const html = renderToString(<Demo />);
+    expect(html.match(/\d+\.\d{4,}/g) ?? []).toEqual([]);
+  });
+});
+
+describe("Every AI piece hands a caller's ref its element", () => {
+  // A ref the component replaced or dropped leaves `current` empty; VoiceNote used to swap its own for the caller's.
+  const cases: [string, (ref: RefObject<never>) => ReactNode][] = [
+    ["AgentActivity", (ref) => <AgentActivity ref={ref} steps={[{ id: "a", label: "Read catalogue.ts", status: "done" }]} />],
+    ["AiSidebar", (ref) => <AiSidebar ref={ref} />],
+    ["ApprovalRequest", (ref) => <ApprovalRequest ref={ref} title="Run the migration?" />],
+    ["FileDiff", (ref) => <FileDiff ref={ref} file="src/loans.ts" diff={"@@ -1,1 +1,1 @@\n-a\n+b"} />],
+    ["TodoList", (ref) => <TodoList ref={ref} items={[{ id: "a", title: "Add overdue fines" }]} />],
+    ["ToolCall", (ref) => <ToolCall ref={ref} name="search_catalogue" />],
+    ["Citations", (ref) => <Citations ref={ref} sources={[{ id: "a", title: "Honey bee navigation" }]} />],
+    ["ContextMeter", (ref) => <ContextMeter ref={ref} segments={[{ key: "chat", label: "Chat", tokens: 1200 }]} limit={200000} />],
+    ["GenerationProgress", (ref) => <GenerationProgress ref={ref} title="Drafting the summary" status="generating" />],
+    ["ImageGeneration", (ref) => <ImageGeneration ref={ref} />],
+    ["Message", (ref) => <Message ref={ref} from="assistant">Bees see ultraviolet light.</Message>],
+    ["MessageList", (ref) => <MessageList ref={ref} />],
+    ["MessageStatus", (ref) => <MessageStatus ref={ref} status="sent" />],
+    ["PromptInput", (ref) => <PromptInput ref={ref} />],
+    ["PromptInputModelPicker", (ref) => <PromptInputModelPicker ref={ref} models={[{ value: "a", label: "Fast" }]} />],
+    ["Reasoning", (ref) => <Reasoning ref={ref} />],
+    ["StreamingResponse", (ref) => <StreamingResponse ref={ref} text="Worker bees" />],
+    ["VoiceNote", (ref) => <VoiceNote ref={ref} />],
+    ["VoiceOrb", (ref) => <VoiceOrb ref={ref} />],
+  ];
+  it.each(cases)("%s", (_, ui) => {
+    const ref = createRef<HTMLElement>();
+    const { container } = render(still(ui(ref as RefObject<never>)));
+    expect(ref.current).toBeInstanceOf(HTMLElement);
+    expect(container.contains(ref.current)).toBe(true);
   });
 });

@@ -524,7 +524,7 @@ function AiSidebarRow({ row, reduce, text, active, open, focused, dragging, drop
       onDragOver={onDragOver}
       onDrop={onDrop}
       style={{ paddingLeft: 10 + row.depth * 16 }}
-      className={`group/row relative flex min-h-9 min-w-0 cursor-pointer select-none items-center gap-2 rounded-control pr-1 text-body leading-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-1 focus-visible:ring-offset-panel dark:focus-visible:ring-offset-float ${
+      className={`group/row relative flex min-h-9 min-w-0 cursor-pointer select-none items-center gap-2 rounded-control pe-1 text-body leading-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-1 focus-visible:ring-offset-panel dark:focus-visible:ring-offset-float ${
         !container && active ? "bg-tint font-medium text-ink" : "text-ink-muted hover:bg-tint/60 hover:text-ink"
       } data-[menu-open]:bg-tint data-[menu-open]:text-ink data-[drop=inside]:bg-signal-wash data-[drop=inside]:ring-1 data-[drop=inside]:ring-signal before:pointer-events-none before:absolute before:inset-x-2 before:-top-0.5 before:h-0.5 before:rounded-full before:bg-signal before:opacity-0 data-[drop=before]:before:opacity-100 after:pointer-events-none after:absolute after:inset-x-2 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-signal after:opacity-0 data-[drop=after]:after:opacity-100 ${
         item.disabled ? "cursor-not-allowed hover:bg-transparent hover:text-ink-muted" : ""

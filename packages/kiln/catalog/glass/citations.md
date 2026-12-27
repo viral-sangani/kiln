@@ -19,42 +19,43 @@ Search words: sources, references, footnotes, inline citation, grounding, attrib
 import { Citations, CitationsMarker, type CitationsSource } from "@kiln/ui/glass";
 import { useId } from "react";
 
-/* Citations: an answer with numbered sources. Hover or focus a marker to preview its source; following one opens the
-   list below and lights up that source. */
-const HEAT_PUMP_SOURCES: CitationsSource[] = [
+/* A research assistant's answer about bees with numbered sources. Hover or focus a marker to preview its source;
+   following one opens the list below and lights up that source. */
+const BEE_SOURCES: CitationsSource[] = [
   {
-    id: "cold",
-    title: "How heat pumps cope with cold winters",
-    url: "https://homeenergy.example/heat-pumps/cold-climates",
-    excerpt: "Cold-climate models keep most of their output down to −15 °C, though they draw more power as the air gets colder.",
+    id: "waggle",
+    title: "Reading the waggle dance: direction and distance",
+    url: "https://pollinator-notes.example/behaviour/waggle-dance",
+    excerpt: "The angle of the waggle run from vertical matches the angle of the food source from the sun; each second of waggling stands for roughly a kilometre.",
   },
   {
-    id: "backup",
-    title: "Backup heat: when it switches on and why",
-    url: "https://northbuild.example/guides/backup-heat",
-    excerpt: "Most systems bring in a resistance heater below about −25 °C, or when the house falls behind its set point.",
+    id: "round",
+    title: "Round dances for flowers close to the hive",
+    url: "https://apiary-handbook.example/communication/round-dance",
+    excerpt: "For sources within about 50 metres, foragers circle without a clear waggle run, which recruits nestmates to search nearby.",
   },
   {
-    id: "sealing",
-    title: "Seal the drafts before you change the heating",
-    url: "https://retrofit-notes.example/air-sealing",
-    excerpt: "Sealing gaps around windows and the attic hatch cut backup heating hours by a third in our test homes.",
+    id: "scent",
+    title: "Scent and taste in forager recruitment",
+    url: "https://bee-lab.example/papers/recruitment-odour",
+    excerpt: "Recruits also learn the scent of the flowers from the dancer's body and from nectar she shares, which narrows their search.",
   },
 ];
 
 export default function CitationsDemo() {
   // The markers link to rows in the list, so the two share an id prefix.
   const prefix = useId();
-  const [cold, backup, sealing] = HEAT_PUMP_SOURCES;
+  const [waggle, round, scent] = BEE_SOURCES;
   return (
     <div className="flex w-full max-w-[560px] flex-col gap-3">
       <p className="text-body leading-6 text-ink">
-        Yes. A heat pump keeps a home warm at −15 °C, though it uses more power as the air gets colder.
-        <CitationsMarker index={1} source={cold} idPrefix={prefix} /> Most models switch on a backup heater below about −25 °C,
-        <CitationsMarker index={2} source={backup} idPrefix={prefix} /> and sealing drafts first means that happens less often.
-        <CitationsMarker index={3} source={sealing} idPrefix={prefix} />
+        A forager tells her sisters where food is with a dance on the comb: the angle of her waggle run points the way
+        relative to the sun, and its length gives the distance.
+        <CitationsMarker index={1} source={waggle} idPrefix={prefix} /> For flowers very close to the hive she circles instead,
+        <CitationsMarker index={2} source={round} idPrefix={prefix} /> and the scent she carries tells them what to look for.
+        <CitationsMarker index={3} source={scent} idPrefix={prefix} />
       </p>
-      <Citations sources={HEAT_PUMP_SOURCES} idPrefix={prefix} />
+      <Citations sources={BEE_SOURCES} idPrefix={prefix} />
     </div>
   );
 }
@@ -72,7 +73,7 @@ The source's mark: its icon, its favicon, or (when that is missing or broken) a 
 
 An inline, numbered citation. Hover or focus shows the source; pressing it jumps to the source's row (or opens the source).
 
-`CitationsMarker(props: CitationsMarkerProps)`. Defaults: `placement = "top"`, `delay = 150`, `newTabLabel = "opens in a new tab"`, `className = ""`.
+`CitationsMarker(props: CitationsMarkerProps)`. Defaults: `side = "top"`, `delay = 150`, `className = ""`.
 
 ```ts
 export interface CitationsMarkerProps extends Omit<ComponentProps<"a">, "children" | "href"> {
@@ -85,11 +86,11 @@ export interface CitationsMarkerProps extends Omit<ComponentProps<"a">, "childre
   /** Names the marker, e.g. "Source 2". Keep the number in it, so voice control users can say what they see. */
   label?: string;
   /** Which side the preview prefers; it flips when there is no room. */
-  placement?: "top" | "bottom";
+  side?: "top" | "bottom";
   /** Milliseconds of hover before the preview shows. */
   delay?: number;
-  /** Read after a marker that opens a new tab. */
-  newTabLabel?: string;
+  /** Replaces the words it says itself, e.g. `{ source: "Quelle {index}" }`. */
+  labels?: Partial<CitationsLabels>;
 }
 ```
 
@@ -103,7 +104,7 @@ The favicons of the first few sources, overlapping: a hint of where an answer co
 
 The numbered sources under an answer, folded behind a "Sources" toggle. Markers with the same `idPrefix` open it at their row.
 
-`Citations(props: CitationsProps)`. Defaults: `title = "Sources"`, `defaultOpen = false`, `newTabLabel = "opens in a new tab"`, `className = ""`.
+`Citations(props: CitationsProps)`. Defaults: `title = "Sources"`, `defaultOpen = false`, `className = ""`.
 
 ```ts
 export interface CitationsProps extends Omit<ComponentProps<"div">, "children" | "title"> {
@@ -119,8 +120,20 @@ export interface CitationsProps extends Omit<ComponentProps<"div">, "children" |
   onOpenChange?: (open: boolean) => void;
   /** Ties markers to this list: pass the same value to each `CitationsMarker`, e.g. "answer-12". */
   idPrefix?: string;
+  /** Replaces the words it says itself, e.g. `{ newTab: "öffnet in einem neuen Tab" }`. */
+  labels?: Partial<CitationsLabels>;
+}
+```
+
+### Also exported
+
+```ts
+/** Words the sources list and its markers say themselves. `{index}` is filled in. */
+const citationsLabels = {
+  /** Names a source with no `label`, and a row with no site. */
+  source: "Source {index}",
   /** Read after a link that opens a new tab. */
-  newTabLabel?: string;
+  newTab: "opens in a new tab",
 }
 ```
 
@@ -143,6 +156,8 @@ export interface CitationsSource {
   /** A 16 px icon in place of the favicon, e.g. `<FileText />` for an uploaded document. */
   icon?: ReactNode;
 }
+
+export type CitationsLabels = typeof citationsLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/ai-chat/citations. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/ai-chat/citations.tsx`.

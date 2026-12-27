@@ -1,25 +1,32 @@
 "use client";
 
 import { Button, ExpandableControl, ExpandableControlChip } from "@kiln/ui/porcelain";
-import { Bell, X } from "lucide-react";
+import { Clock, Leaf, Wheat, X } from "lucide-react";
 import { useState } from "react";
 
-const TAGS = ["Design", "Research", "Q3 launch"];
+const INGREDIENTS = ["Chickpeas", "Spinach", "Feta", "Lemon"];
 
 export default function ExpandableControlDemo() {
-  const [tags, setTags] = useState(TAGS);
+  const [have, setHave] = useState(INGREDIENTS);
   return (
-    <div className="flex flex-col items-center gap-4">
-      <ExpandableControl icon={<Bell />} label="Notifications" defaultPressed />
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {tags.map((tag) => (
-          <ExpandableControlChip key={tag} label={tag} actionIcon={<X />} actionLabel={`Remove ${tag}`} onAction={() => setTags((all) => all.filter((t) => t !== tag))} />
-        ))}
-        {tags.length === 0 && (
-          <Button size="sm" variant="ghost" onClick={() => setTags(TAGS)}>
-            Restore tags
-          </Button>
-        )}
+    <div className="flex w-full max-w-sm flex-col gap-4 rounded-panel bg-panel p-4 shadow-resting">
+      <div role="group" aria-label="Filters" className="flex flex-wrap items-center gap-2">
+        <ExpandableControl icon={<Leaf />} label="Vegetarian" defaultPressed />
+        <ExpandableControl icon={<Wheat />} label="Gluten-free" />
+        <ExpandableControl icon={<Clock />} label="Under 30 min" />
+      </div>
+      <div>
+        <p className="mb-2 text-label text-ink-muted">What you have</p>
+        <div className="flex flex-wrap items-center gap-2">
+          {have.map((item) => (
+            <ExpandableControlChip key={item} label={item} actionIcon={<X />} actionLabel={`Remove ${item}`} onAction={() => setHave((all) => all.filter((t) => t !== item))} />
+          ))}
+          {have.length === 0 && (
+            <Button size="sm" variant="ghost" onClick={() => setHave(INGREDIENTS)}>
+              Put them back
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );

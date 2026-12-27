@@ -19,38 +19,42 @@ Search words: copy to clipboard, clipboard, copy link, copied state, share.
 import { CopyButton } from "@kiln/ui/glass";
 import { useState } from "react";
 
-const TRANSFER = [
-  { label: "Account name", shown: "Fernhill Design Co.", copy: "Fernhill Design Co." },
-  { label: "Account number", shown: "4021 7763 9910", copy: "402177639910" },
-  { label: "Routing number", shown: "110 492 817", copy: "110492817" },
-  { label: "Reference", shown: "INV-2041", copy: "INV-2041" },
+const SHOPPING = [
+  { item: "Potatoes, floury", amount: "800 g" },
+  { item: "Tipo 00 flour", amount: "200 g" },
+  { item: "Unsalted butter", amount: "90 g" },
+  { item: "Sage", amount: "1 bunch" },
+  { item: "Parmesan", amount: "40 g" },
 ];
 
-const ALL_DETAILS = TRANSFER.map((r) => `${r.label}: ${r.copy}`).join("\n");
+const LINK = "https://recipes.example/r/brown-butter-gnocchi";
+const LIST = SHOPPING.map((s) => `${s.amount} ${s.item}`).join("\n");
 
 export default function CopyButtonDemo() {
   const [copied, setCopied] = useState<string | null>(null);
   return (
-    <div className="w-full max-w-[340px] rounded-panel bg-panel p-4 shadow-resting">
-      <p className="text-body font-medium text-ink">Pay by bank transfer</p>
-      <p className="text-label text-ink-muted">$1,240.00 due by December 24</p>
-      <dl className="mt-2 flex flex-col">
-        {TRANSFER.map((r) => (
-          <div key={r.label} className="flex h-9 items-center justify-between gap-3">
-            <dt className="text-label text-ink-muted">{r.label}</dt>
-            <dd className="flex items-center gap-1 text-label font-medium tabular-nums text-ink">
-              {r.shown}
-              <CopyButton size="sm" value={r.copy} aria-label={`Copy ${r.label.toLowerCase()}`} onCopy={() => setCopied(r.label)} />
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-3">
-        <p role="status" className="text-caption text-ink-muted">
-          {copied ? `${copied} copied` : "Add the reference so we can match your payment."}
-        </p>
-        <CopyButton variant="secondary" label="Copy all" value={ALL_DETAILS} onCopy={() => setCopied("All details")} />
+    <div className="w-full max-w-[360px] rounded-panel bg-panel p-4 shadow-resting">
+      <p className="text-body font-medium text-ink">Share this recipe</p>
+      <div className="mt-2 flex h-9 items-center gap-1 rounded-control bg-inset ps-3 pe-1">
+        <span className="min-w-0 flex-1 truncate font-mono text-caption text-ink-muted">{LINK}</span>
+        <CopyButton size="sm" value={LINK} aria-label="Copy recipe link" onCopy={() => setCopied("Link")} />
       </div>
+
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <p className="text-label font-medium text-ink">Shopping list</p>
+        <CopyButton variant="secondary" label="Copy list" copiedLabel="Copied" value={LIST} onCopy={() => setCopied("Shopping list")} />
+      </div>
+      <ul className="mt-1 flex flex-col">
+        {SHOPPING.map((s) => (
+          <li key={s.item} className="flex h-8 items-center justify-between text-label">
+            <span className="text-ink">{s.item}</span>
+            <span className="tabular-nums text-ink-muted">{s.amount}</span>
+          </li>
+        ))}
+      </ul>
+      <p role="status" className="mt-2 min-h-4 text-caption text-ink-muted">
+        {copied ? `${copied} copied` : ""}
+      </p>
     </div>
   );
 }
@@ -63,7 +67,8 @@ export default function CopyButtonDemo() {
 `CopyButton(props: CopyButtonProps)`. Defaults: `copiedLabel = "Copied"`, `size = "md"`, `variant = "ghost"`, `copiedFor = 2000`, `disabled = false`, `className = ""`.
 
 ```ts
-export interface CopyButtonProps {
+/** Native button props (`ref`, `id`, `data-*`, handlers) go to the button; `className` and `style` to its wrapper. */
+export interface CopyButtonProps extends NativeButton {
   /** What gets copied. */
   value: string;
   /** A visible label, e.g. "Copy". Leave it out for an icon-only button. */
@@ -82,8 +87,10 @@ export interface CopyButtonProps {
   onCopy?: (value: string) => void;
   /** Called when the clipboard refused; the text is selected so ⌘C / Ctrl+C still works. */
   onCopyError?: (error: unknown) => void;
+  /** Dims the button and ignores presses. */
   disabled?: boolean;
-  className?: string;
+  /** Replaces the words the button says itself, e.g. `{ pressMac: "⌘C drücken" }`. */
+  labels?: CopyButtonLabels;
 }
 ```
 
@@ -93,6 +100,20 @@ export interface CopyButtonProps {
 export type CopyButtonSize = "sm" | "md";
 
 export type CopyButtonVariant = "ghost" | "secondary";
+
+/** Words the button says itself, for another language. */
+export interface CopyButtonLabels {
+  /** The name of an icon-only button with no `aria-label` or `label`. Default "Copy". */
+  copy?: string;
+  /** The hint above the button when the clipboard refused, on a Mac. Default "Press ⌘C". */
+  pressMac?: string;
+  /** The same hint elsewhere. Default "Press Ctrl+C". */
+  pressOther?: string;
+  /** Spoken when the clipboard refused, on a Mac. Default "Couldn’t copy. The text is selected, press Command C." */
+  failedMac?: string;
+  /** The same elsewhere. Default "Couldn’t copy. The text is selected, press Control C." */
+  failedOther?: string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/actions/copy-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/copy-button.tsx`.

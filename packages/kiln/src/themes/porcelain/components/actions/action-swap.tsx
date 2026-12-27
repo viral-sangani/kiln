@@ -181,6 +181,8 @@ export interface ActionSwapProps extends NativeButton {
   onAction?: (next: ActionSwapState, current: ActionSwapState) => void | PromiseLike<unknown>;
   /** Shown for a moment after `onAction` fails. */
   failureLabel?: string;
+  /** Spoken while `onAction` runs into a state with no `pendingLabel`. Default "Working". */
+  workingLabel?: string;
   /** How the label changes. */
   effect?: ActionSwapEffect;
   /** Primary fills with the contrast colour; Secondary is a raised white pill. A state's `tone` overrides it. */
@@ -241,6 +243,7 @@ export function ActionSwap({
   onValueChange,
   onAction,
   failureLabel = "Try again",
+  workingLabel = "Working",
   effect = "morph",
   variant = "primary",
   size = "md",
@@ -294,7 +297,7 @@ export function ActionSwap({
       return;
     }
     setPhase({ kind: "working", target: to });
-    setSpoken(to.pendingLabel ?? "Working");
+    setSpoken(to.pendingLabel ?? workingLabel);
     const started = performance.now();
     const settle = (done: () => void) => window.setTimeout(() => run.current === id && done(), Math.max(0, MIN_WORKING - (performance.now() - started)));
     result.then(

@@ -22,21 +22,24 @@ import { useState } from "react";
 // Stands in for a network call in these examples.
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-// ─── Send button ────────────────────────────────────────────────────────────────────────────────
 export default function SendButtonDemo() {
-  const [message, setMessage] = useState("Thanks, the new invoice layout looks great. Shipping it Friday.");
+  const [message, setMessage] = useState("Made this with sweet potato instead of squash. Roast it 10 minutes longer and it’s perfect.");
   return (
     <div className="flex w-full max-w-sm flex-col gap-3">
-      <Textarea label="Reply to Juniper Labs" value={message} onValueChange={setMessage} minRows={2} />
-      {/* Return a promise from onSend to show the flight until it settles. */}
-      <SendButton
-        className="self-end"
-        disabled={message.trim() === ""}
-        onSend={async () => {
-          await wait(900);
-          setMessage("");
-        }}
-      />
+      <Textarea label="Leave a note for Ines" value={message} onValueChange={setMessage} minRows={2} />
+      {/* Return a promise from onSend to show the flight until it settles; reject it and the button is ready again. */}
+      <div className="flex justify-end">
+        <SendButton
+          label="Post note"
+          sendingLabel="Posting"
+          sentLabel="Posted"
+          disabled={message.trim() === ""}
+          onSend={async () => {
+            await wait(900);
+            setMessage("");
+          }}
+        />
+      </div>
     </div>
   );
 }
@@ -63,6 +66,11 @@ export interface SendButtonProps extends NativeButton {
   /** The word once sent, also announced, e.g. "Invite sent". */
   sentLabel?: string;
   /** 32, 36 or 40 px tall. */
+  /** The phase, when the parent controls it: "busy" while its own request runs, "done" when it worked, "idle" again
+   *  when it failed. Without it the button runs its own round from `onSend`. */
+  status?: SendButtonStatus;
+  /** Called with each phase the button moves to. */
+  onStatusChange?: (status: SendButtonStatus) => void;
   size?: SendButtonSize;
 }
 ```
@@ -71,6 +79,9 @@ export interface SendButtonProps extends NativeButton {
 
 ```ts
 export type SendButtonSize = "sm" | "md" | "lg";
+
+/** Ready, working, or showing that it worked. */
+export type SendButtonStatus = MicroActionsTaskPhase;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/actions/send-button. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/actions/send-button.tsx`.

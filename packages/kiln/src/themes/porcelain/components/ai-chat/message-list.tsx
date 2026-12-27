@@ -267,12 +267,12 @@ export function MessageList({
               type="button"
               onClick={jump}
               aria-label={unread > 0 ? `${jumpLabel}, ${unreadLabel(unread)}` : undefined}
-              className="pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-float pl-2.5 pr-3 text-label font-medium leading-5 text-ink shadow-floating outline-none transition-[scale] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel"
+              className="pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-float ps-2.5 pe-3 text-label font-medium leading-5 text-ink shadow-floating outline-none transition-[scale] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel"
             >
               <ArrowDown size={14} strokeWidth={2} aria-hidden />
               {jumpLabel}
               {unread > 0 && (
-                <span className="-mr-1 grid h-5 min-w-5 place-items-center rounded-full bg-signal-wash px-1.5 text-caption font-medium leading-4 tabular-nums text-signal-ink">
+                <span className="-me-1 grid h-5 min-w-5 place-items-center rounded-full bg-signal-wash px-1.5 text-caption font-medium leading-4 tabular-nums text-signal-ink">
                   {unread > 99 ? "99+" : unread}
                 </span>
               )}

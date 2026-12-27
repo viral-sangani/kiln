@@ -12,7 +12,7 @@
 "use client";
 
 // Shared by Porcelain's buttons: Action swap (and its ActionSwapText, which Action button, Hold to confirm and the
-// three button groups use), Button group, Floating button group, Hold to confirm, Confirm button and Button's ripple.
+// Toolbar and Button group use), Button group, Toolbar, Hold to confirm, Confirm button and Button's ripple.
 // The pure parts are tested in packages/kiln/test/buttons.test.ts.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
@@ -27,10 +27,10 @@ export function isThenable(value: unknown): value is PromiseLike<unknown> {
   return typeof value === "object" && value !== null && typeof (value as { then?: unknown }).then === "function";
 }
 
-/** Spoken length of a hold, e.g. 1200 -> "1.2 seconds". */
-export function holdSeconds(ms: number): string {
+/** Spoken length of a hold, e.g. 1200 -> "1.2 seconds", in `locale` and with the caller's words for the unit. */
+export function holdSeconds(ms: number, locale = "en-US", one = "second", many = "seconds"): string {
   const s = Math.round(ms / 100) / 10;
-  return `${s.toLocaleString("en-US", { maximumFractionDigits: 1 })} ${s === 1 ? "second" : "seconds"}`;
+  return `${s.toLocaleString(locale, { maximumFractionDigits: 1 })} ${s === 1 ? one : many}`;
 }
 
 /* Width that follows new text ----------------------------------------------------------------------------------- */

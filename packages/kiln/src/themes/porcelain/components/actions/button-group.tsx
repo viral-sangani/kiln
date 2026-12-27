@@ -16,6 +16,7 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { isFocusVisible } from "../../../../core/controls.js";
 import { useTravellingHighlight } from "../../../../core/buttons.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { ActionSwapText } from "./action-swap.js";
 import { DropdownMenu, type DropdownMenuEntry } from "../overlays/dropdown-menu.js";
 
@@ -156,10 +157,12 @@ export function ButtonGroup({
   onFocus,
   onBlur,
   onKeyDown,
+  ref,
   ...rest
 }: ButtonGroupProps) {
   const reduce = useReduceMotion();
   const root = useRef<HTMLDivElement>(null);
+  const merged = useMergedRefs(root, ref);
   const vertical = orientation === "vertical";
   const s = SIZES[size];
   const v = VARIANTS[variant];
@@ -289,7 +292,7 @@ export function ButtonGroup({
   return (
     <div
       {...rest}
-      ref={root}
+      ref={merged}
       role="group"
       aria-disabled={disabled || undefined}
       data-orientation={orientation}

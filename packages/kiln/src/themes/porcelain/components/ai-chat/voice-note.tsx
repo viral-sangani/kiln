@@ -15,6 +15,7 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { formatClock } from "../../../../core/sidebars-data.js";
 import { Tooltip } from "../overlays/tooltip.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 
 /** Every string the voice note shows or announces. */
 export const voiceNoteLabels = {
@@ -74,7 +75,7 @@ const emptyWave = (): Sample[] => Array.from({ length: BARS }, (_, id) => ({ id,
  * mic to both sides and folds back into it on send or discard, where the mic briefly shows a check. Recording itself
  * is yours: start it in `onRecordStart` and pass the input level in, so the waveform moves with the voice.
  */
-export function VoiceNote({ level, onRecordStart, onDiscard, onSend, maxDuration, disabled = false, labels, className = "", ...rest }: VoiceNoteProps) {
+export function VoiceNote({ level, onRecordStart, onDiscard, onSend, maxDuration, disabled = false, labels, className = "", ref, ...rest }: VoiceNoteProps) {
   const text = { ...voiceNoteLabels, ...labels };
   const reduce = useReduceMotion();
   const [recording, setRecording] = useState(false);
@@ -89,6 +90,7 @@ export function VoiceNote({ level, onRecordStart, onDiscard, onSend, maxDuration
   const scroll = useMotionValue(0);
   const startedAt = useRef(0);
   const root = useRef<HTMLDivElement>(null);
+  const rootRef = useMergedRefs(root, ref);
   const mic = useRef<HTMLButtonElement>(null);
   const send = useRef<HTMLButtonElement>(null);
   const morph = useRef<AnimationPlaybackControls | undefined>(undefined);
@@ -208,7 +210,7 @@ export function VoiceNote({ level, onRecordStart, onDiscard, onSend, maxDuration
   );
 
   return (
-    <div ref={root} {...rest} data-state={recording ? "recording" : sent ? "sent" : "idle"} className={`relative flex h-10 w-full justify-center ${className}`}>
+    <div {...rest} ref={rootRef} data-state={recording ? "recording" : sent ? "sent" : "idle"} className={`relative flex h-10 w-full justify-center ${className}`}>
       <span aria-live="polite" className="sr-only">
         {recording ? text.recording : outcome ? text[outcome] : ""}
       </span>

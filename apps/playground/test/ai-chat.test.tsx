@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
+  GenerationProgress,
   Message,
   MessageList,
   PromptInput,
@@ -397,6 +398,19 @@ describe("Streaming response", () => {
   });
 });
 
+describe("Streaming response tables", () => {
+  it("draws a model's pipe table as a table with column headers, and waits for its rule while streaming", () => {
+    const table = "| Bee | Flies from |\n|:--|--:|\n| *Bombus terrestris* | 6 °C |";
+    const { rerender } = render(still(<StreamingResponse text={"Here:\n\n| Bee | Flies from |"} status="streaming" />));
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByText(/\| Bee/)).toBeNull();
+    rerender(still(<StreamingResponse text={table} status="done" />));
+    const grid = screen.getByRole("table");
+    expect(within(grid).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Bee", "Flies from"]);
+    expect(within(grid).getByRole("cell", { name: "6 °C" }).className).toContain("text-end");
+  });
+});
+
 describe("Reasoning", () => {
   it("opens and closes, and says how long it thought", async () => {
     const onOpenChange = vi.fn();
@@ -454,6 +468,32 @@ describe("Reasoning", () => {
       fireEvent.click(screen.getByRole("button", { name: /Thought for 3 s/ }));
     });
     expect(screen.getByText("hidden")).toBeTruthy();
+  });
+});
+
+describe("Words in another language", () => {
+  it("Message: the sender's fallback name and every action come from labels", () => {
+    render(still(<Message from="user" copyText="Wie lange lebt eine Arbeiterin?" onEdit={() => {}} labels={{ you: "Du", copy: "Kopieren", edit: "Bearbeiten", actions: "Aktionen" }}>Wie lange lebt eine Arbeiterin?</Message>));
+    expect(screen.getByRole("article", { name: "Du" })).toBeTruthy();
+    const group = screen.getByRole("group", { name: "Aktionen" });
+    expect(within(group).getByRole("button", { name: "Kopieren" })).toBeTruthy();
+    expect(within(group).getByRole("button", { name: "Bearbeiten" })).toBeTruthy();
+  });
+
+  it("Prompt input: the field, Send and remove buttons come from labels", () => {
+    render(still(<PromptInput defaultValue="Hallo" defaultAttachments={FILES} labels={{ field: "Nachricht", send: "Senden", remove: "{name} entfernen" }} />));
+    expect(screen.getByRole("textbox", { name: "Nachricht" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Senden" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "launch-brief.pdf entfernen" })).toBeTruthy();
+  });
+
+  it("Generation progress: the status line and buttons come from labels", () => {
+    const { container } = render(
+      still(<GenerationProgress title="Schreibe Notizen" status="generating" stages={["Lesen", "Schreiben"]} stage={1} eta={12} labels={{ working: "{stage} · noch etwa {seconds} s", cancel: "Abbrechen", stages: "Schritte" }} />),
+    );
+    expect(container.textContent).toContain("Schreiben · noch etwa 12 s");
+    expect(screen.getByRole("button", { name: "Abbrechen" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "Schritte" })).toBeTruthy();
   });
 });
 

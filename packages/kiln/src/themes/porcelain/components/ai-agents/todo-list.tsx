@@ -203,7 +203,7 @@ export function TodoList({
           aria-expanded={isOpen}
           aria-controls={listId}
           onClick={() => setOpen(!isOpen)}
-          className={`flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-ink/[0.02] ${isOpen ? "rounded-t-panel" : "rounded-panel"} ${ring}`}
+          className={`flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-start transition-colors hover:bg-ink/[0.02] ${isOpen ? "rounded-t-panel" : "rounded-panel"} ${ring}`}
         >
           <HeaderMark complete={complete} reduce={reduce} />
           <span id={headId} className="min-w-0 flex-1 truncate text-body font-medium leading-5 text-ink">

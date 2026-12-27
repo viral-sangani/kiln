@@ -1,18 +1,22 @@
 "use client";
 
 import { Button, HoldToConfirm } from "@kiln/ui/porcelain";
-import { Send } from "lucide-react";
 import { useState } from "react";
 
 export default function HoldToConfirmDemo() {
-  const [deleted, setDeleted] = useState(false);
+  const [cleared, setCleared] = useState(false);
   return (
-    <div className="flex flex-col items-center gap-3">
-      <HoldToConfirm label="Hold to delete project" holdingLabel="Keep holding" confirmedLabel="Project deleted" tone="danger" confirmed={deleted} onConfirmedChange={setDeleted} />
-      <HoldToConfirm label="Hold to publish" confirmedLabel="Published" icon={<Send />} direction="vertical" duration={900} />
-      <Button size="sm" variant="ghost" disabled={!deleted} onClick={() => setDeleted(false)}>
-        Reset
-      </Button>
+    <div className="flex w-full max-w-xs flex-col gap-3 rounded-panel bg-panel p-4 shadow-resting">
+      <div>
+        <p className="text-body font-medium text-ink">Shopping list</p>
+        <p className="text-caption text-ink-muted">{cleared ? "Empty. Add ingredients from any recipe." : "23 items from 4 recipes"}</p>
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <HoldToConfirm label="Hold to clear list" holdingLabel="Keep holding" confirmedLabel="List cleared" tone="danger" confirmed={cleared} onConfirmedChange={setCleared} />
+        <Button size="sm" variant="ghost" disabled={!cleared} onClick={() => setCleared(false)}>
+          Undo
+        </Button>
+      </div>
     </div>
   );
 }

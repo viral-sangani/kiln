@@ -2,7 +2,7 @@
 
 Porcelain theme · Actions · component · ported from Arc (MIT)
 
-A button that runs an async action and shows its progress in place: pending, then success or an error, then back to rest.
+Runs one async task, like Save or Publish, and reports it in place: working, then done or failed, then back to rest.
 
 ```tsx
 import { ActionButton } from "@kiln/ui/porcelain";
@@ -16,23 +16,38 @@ Search words: async button, stateful button, submit button, save button, loading
 "use client";
 
 import { ActionButton } from "@kiln/ui/porcelain";
-import { ArrowRight } from "lucide-react";
+import { BookmarkPlus, Link2 } from "lucide-react";
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export default function ActionButtonDemo() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-3">
-      <ActionButton label="Publish post" pendingLabel="Publishing" successLabel="Published" icon={<ArrowRight />} onAction={() => wait(1200)} />
-      <ActionButton
-        variant="secondary"
-        label="Sync calendar"
-        pendingLabel="Syncing"
-        successLabel="Synced"
-        errorLabel="Couldn’t sync"
-        effect="cascade"
-        onAction={() => wait(1000).then(() => Promise.reject(new Error("Offline")))}
-      />
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      <div className="flex items-center justify-between gap-3 rounded-panel bg-panel p-4 shadow-resting">
+        <div className="min-w-0">
+          <p className="truncate text-body font-medium text-ink">Charred leeks with romesco</p>
+          <p className="text-caption text-ink-muted">Saves to Sunday lunches</p>
+        </div>
+        <ActionButton size="sm" label="Save" pendingLabel="Saving" successLabel="Saved" icon={<BookmarkPlus />} onAction={() => wait(1000)} />
+      </div>
+      {/* A rejected promise shows the error label, then the button is ready to try again. */}
+      <div className="flex items-center justify-between gap-3 rounded-panel bg-panel p-4 shadow-resting">
+        <div className="min-w-0">
+          <p className="truncate font-mono text-caption text-ink">bakery.example/rye-sourdough</p>
+          <p className="text-caption text-ink-muted">This site blocks importing</p>
+        </div>
+        <ActionButton
+          size="sm"
+          variant="secondary"
+          label="Import"
+          pendingLabel="Importing"
+          successLabel="Imported"
+          errorLabel="Couldn’t import"
+          icon={<Link2 />}
+          effect="cascade"
+          onAction={() => wait(1100).then(() => Promise.reject(new Error("Blocked by the site")))}
+        />
+      </div>
     </div>
   );
 }
@@ -43,8 +58,8 @@ export default function ActionButtonDemo() {
 ### ActionButton
 
 A button that runs an action and answers in place: its label morphs to "Saving" with a spinner, then "Saved" with a
-tick that draws itself (or "Try again" if it failed), and it returns to rest on its own. The width follows each
-label on a spring, so nothing around it jumps. Pass `onAction` and it drives itself, or control `status`.
+tick that draws itself (or "Try again" if it failed), and it returns to rest on its own. The label keeps the width of
+the longest of its words, so nothing around it jumps. Pass `onAction` and it drives itself, or control `status`.
 
 `ActionButton(props: ActionButtonProps)`. Defaults: `pendingLabel = "Saving"`, `successLabel = "Saved"`, `errorLabel = "Try again"`, `defaultStatus = "idle"`, `resetAfter = 2400`, `effect = "morph"`, `size = "md"`.
 

@@ -7,7 +7,7 @@
  */
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CircleAlert, Landmark, ShieldCheck, Timer, TriangleAlert } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -15,27 +15,53 @@ import { springs } from "../../../../core/motion.js";
 
 export type ApprovalStatus = "pending" | "approved" | "always" | "denied";
 
-export interface ApprovalRequestProps {
+export interface ApprovalRequestProps extends Omit<ComponentProps<"div">, "children" | "title" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd"> {
   /** The agent and the app, above the title. */
   overline?: string;
+  /** What the agent wants to do, e.g. "Create a refund of $86.40". */
   title: string;
+  /** One or two sentences of context under the title. */
   description?: string;
   /** A short red line about what can't be undone (high risk). */
   warning?: string;
+  /** High risk paints the pill red and hides "Always allow". Default "low". */
   risk?: "low" | "high";
   /** Shown with a timer under the details while the request is pending, e.g. "Expires in 9 min". */
   expiry?: string;
   /** `mono` sets the value in the mono face, for a tool name such as `payments.create`. */
   details?: { label: string; value: string; mono?: boolean }[];
+  /** The glyph beside the overline, e.g. the tool's logo. */
   icon?: ReactNode;
   /** Show the "Always allow" button. */
   allowAlways?: boolean;
+  /** The decision (controlled). */
   status?: ApprovalStatus;
+  /** The decision it starts with (uncontrolled). Default "pending". */
   defaultStatus?: ApprovalStatus;
+  /** Called with the new decision, whichever button made it. */
+  onStatusChange?: (status: ApprovalStatus) => void;
+  /** Called when the person allows it, once or always. */
   onApprove?: (scope: "once" | "always") => void;
+  /** Called when the person denies it. */
   onDeny?: () => void;
+  /** Replaces the words on its buttons, pill and outcome, e.g. `{ deny: "Ablehnen" }`. */
+  labels?: Partial<ApprovalRequestLabels>;
   className?: string;
 }
+
+/** Every word an ApprovalRequest writes itself. */
+export const approvalRequestLabels = {
+  deny: "Deny",
+  allowAlways: "Always allow",
+  allowOnce: "Allow once",
+  highRisk: "High risk",
+  lowRisk: "Low risk",
+  approved: "Allowed once",
+  always: "Always allowed for this tool",
+  denied: "Denied",
+};
+
+export type ApprovalRequestLabels = typeof approvalRequestLabels;
 
 const spring = springs.glide;
 
@@ -76,12 +102,19 @@ export function ApprovalRequest({
   allowAlways = true,
   status: statusProp,
   defaultStatus = "pending",
+  onStatusChange,
   onApprove,
   onDeny,
+  labels,
   className = "",
+  ...rest
 }: ApprovalRequestProps) {
-  const [inner, setInner] = useState<ApprovalStatus>(defaultStatus);
+  const [inner, setInnerState] = useState<ApprovalStatus>(defaultStatus);
   const status = statusProp ?? inner;
+  const setInner = (next: ApprovalStatus) => {
+    setInnerState(next);
+    onStatusChange?.(next);
+  };
   const high = risk === "high";
   const reduce = useReduceMotion();
   // With reduced motion the card and its rows only fade: nothing slides, scales or spins.
@@ -90,7 +123,8 @@ export function ApprovalRequest({
   const from = reduce ? { opacity: 0 } : { opacity: 0, y: 6 };
   const to = { opacity: 1, y: 0 };
   const out = reduce ? { opacity: 0 } : { opacity: 0, y: -6 };
-  const result = status === "approved" ? "Allowed once" : status === "always" ? "Always allowed for this tool" : status === "denied" ? "Denied" : "";
+  const words = { ...approvalRequestLabels, ...labels };
+  const result = status === "pending" ? "" : words[status];
   // The pressed button unmounts with the pending row: focus moves to the result line (only after a click here).
   const decided = useRef(false);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -111,12 +145,13 @@ export function ApprovalRequest({
       className={`h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-body/5 ${high ? "bg-critical-wash text-critical" : "bg-tint text-ink-muted"} ${place}`}
     >
       {high ? <TriangleAlert size={16} strokeWidth={1.5} /> : <ShieldCheck size={16} strokeWidth={1.5} />}
-      {high ? "High risk" : "Low risk"}
+      {high ? words.highRisk : words.lowRisk}
     </span>
   );
 
   return (
     <motion.div
+      {...rest}
       layout={!reduce}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -183,18 +218,18 @@ export function ApprovalRequest({
             <motion.div key="pending" className="flex w-full flex-wrap items-center justify-end gap-1.5 motion-reduce:transform-none!" initial={from} animate={to} exit={out} transition={move}>
               <button
                 type="button"
-                className={`${secondary} mr-auto`}
+                className={`${secondary} me-auto`}
                 onClick={() => {
                   decided.current = true;
                   setInner("denied");
                   onDeny?.();
                 }}
               >
-                Deny
+                {words.deny}
               </button>
               {allowAlways && !high && (
                 <button type="button" className={secondary} onClick={() => approve("always")}>
-                  Always allow
+                  {words.allowAlways}
                 </button>
               )}
               <button
@@ -203,7 +238,7 @@ export function ApprovalRequest({
                 className={primary}
                 style={{ backgroundImage: "var(--kiln-button-primary-fill)" }}
               >
-                Allow once
+                {words.allowOnce}
               </button>
             </motion.div>
           ) : (

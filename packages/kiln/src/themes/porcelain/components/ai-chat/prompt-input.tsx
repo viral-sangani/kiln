@@ -48,6 +48,7 @@ import { claimEscape, useLayerHost } from "../../../../core/layer.js";
 import { useLayerDismiss } from "../../../../core/layer-dismiss.js";
 import { useLayerFocus } from "../../../../core/layer-container.js";
 import { acceptsFile, formatBytes, isImageType } from "../../../../core/files.js";
+import { fillLabel } from "../../../../core/ai-agents.js";
 import { IconButton } from "../actions/icon-button.js";
 
 /** The chat's state, as the AI SDK's `useChat` names it. */
@@ -109,22 +110,32 @@ export interface PromptInputProps extends NativeTextarea {
   minRows?: number;
   /** Lines it grows to before it scrolls. Default 8. */
   maxRows?: number;
-  /** Names the Send button. Default "Send message". */
-  sendLabel?: string;
-  /** Names the Stop button. Default "Stop generating". */
-  stopLabel?: string;
-  /** Names the paperclip. Default "Attach files". */
-  attachLabel?: string;
-  /** Names each chip's remove button, e.g. (name) => `Remove ${name}`. */
-  removeLabel?: (name: string) => string;
-  /** Shown over the field while files are dragged onto it. Default "Drop files to attach". */
-  dropLabel?: string;
+  /** Replaces the words it writes and announces itself, e.g. `{ send: "Senden" }`. `{name}` and `{count}` are filled in. */
+  labels?: Partial<PromptInputLabels>;
   /** Class for the outer wrapper, which holds the field and its error. */
   className?: string;
 }
 
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
 const swap = { type: "spring", stiffness: 520, damping: 34 } as const;
+
+/** Every word a PromptInput writes or announces itself. `{name}` and `{count}` are filled in. */
+export const promptInputLabels = {
+  /** Names the field when it has no `aria-label`. */
+  field: "Message",
+  send: "Send message",
+  stop: "Stop generating",
+  attach: "Attach files",
+  attachments: "Attachments",
+  remove: "Remove {name}",
+  drop: "Drop files to attach",
+  attachedOne: "Attached {name}.",
+  attachedMany: "Attached {count} files.",
+  leftOutOne: "1 file was left out.",
+  leftOutMany: "{count} files were left out.",
+};
+
+export type PromptInputLabels = typeof promptInputLabels;
 
 export function PromptInput({
   value,
@@ -145,11 +156,7 @@ export function PromptInput({
   error,
   minRows = 1,
   maxRows = 8,
-  sendLabel = "Send message",
-  stopLabel = "Stop generating",
-  attachLabel = "Attach files",
-  removeLabel = (name) => `Remove ${name}`,
-  dropLabel = "Drop files to attach",
+  labels,
   placeholder = "Ask anything…",
   "aria-label": ariaLabel,
   "aria-describedby": describedBy,
@@ -163,6 +170,7 @@ export function PromptInput({
   ...rest
 }: PromptInputProps) {
   const reduce = useReduceMotion();
+  const words = { ...promptInputLabels, ...labels };
   const autoId = useId();
   const fieldId = id ?? autoId;
   const errorId = `${fieldId}-error`;
@@ -220,9 +228,9 @@ export function PromptInput({
     });
     if (next.length) setFiles([...files, ...next]);
     const left = all.length - picked.length;
-    const added = next.length === 1 ? `Attached ${next[0].name}.` : next.length > 1 ? `Attached ${next.length} files.` : "";
-    const skipped = left > 0 ? ` ${left === 1 ? "1 file was" : `${left} files were`} left out.` : "";
-    if (added || skipped) say(`${added}${skipped}`.trim());
+    const added = next.length === 1 ? fillLabel(words.attachedOne, { name: next[0].name }) : next.length > 1 ? fillLabel(words.attachedMany, { count: next.length }) : "";
+    const skipped = left === 1 ? words.leftOutOne : left > 1 ? fillLabel(words.leftOutMany, { count: left }) : "";
+    if (added || skipped) say(`${added} ${skipped}`.trim());
   };
 
   // After a chip goes, focus moves to the next chip's remove button, else the one before, else the text.
@@ -356,7 +364,7 @@ export function PromptInput({
           {files.length > 0 && (
             <motion.ul
               key="tray"
-              aria-label="Attachments"
+              aria-label={words.attachments}
               className="flex flex-wrap gap-1.5 px-0.5 pt-0.5"
               initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
@@ -372,7 +380,7 @@ export function PromptInput({
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ ...pop, transition: reduce ? { duration: 0 } : { duration: durations.fast, ease: easings.out } }}
                     transition={reduce ? { duration: 0 } : springs.snap}
-                    className="flex h-9 max-w-full min-w-0 items-center gap-2 rounded-control-sm bg-inset pl-1.5 pr-0.5 shadow-hairline"
+                    className="flex h-9 max-w-full min-w-0 items-center gap-2 rounded-control-sm bg-inset ps-1.5 pe-0.5 shadow-hairline"
                   >
                     {isImageType(f.type) && f.url ? (
                       <img src={f.url} alt="" draggable={false} className="size-6 shrink-0 rounded-mini object-cover" />
@@ -386,7 +394,7 @@ export function PromptInput({
                     <button
                       type="button"
                       data-remove={f.id}
-                      aria-label={removeLabel(f.name)}
+                      aria-label={fillLabel(words.remove, { name: f.name })}
                       disabled={disabled}
                       onClick={() => remove(f)}
                       className={`grid size-7 shrink-0 place-items-center rounded-full text-ink-muted transition-colors hover:bg-tint hover:text-ink ${ring}`}
@@ -408,7 +416,7 @@ export function PromptInput({
           disabled={disabled}
           maxLength={maxLength}
           placeholder={placeholder}
-          aria-label={ariaLabel ?? "Message"}
+          aria-label={ariaLabel ?? words.field}
           aria-invalid={error ? true : undefined}
           aria-describedby={[describedBy, error ? errorId : undefined, showHint ? hintId : undefined].filter(Boolean).join(" ") || undefined}
           {...rest}
@@ -421,7 +429,7 @@ export function PromptInput({
         <div className="flex min-h-8 items-center gap-1">
           {allowAttachments && (
             <>
-              <IconButton aria-label={attachLabel} variant="ghost" size="sm" disabled={disabled} onClick={() => picker.current?.click()}>
+              <IconButton aria-label={words.attach} variant="ghost" size="sm" disabled={disabled} onClick={() => picker.current?.click()}>
                 <Paperclip strokeWidth={1.5} />
               </IconButton>
               <input
@@ -439,14 +447,14 @@ export function PromptInput({
           )}
           {toolbar && <div className="flex min-w-0 items-center gap-1">{toolbar}</div>}
           {showHint && (
-            <span id={hintId} className="ml-auto truncate pl-2 text-caption leading-4 tabular-nums text-ink-muted">
+            <span id={hintId} className="ms-auto truncate ps-2 text-caption leading-4 tabular-nums text-ink-muted">
               {hintNode ?? counter}
             </span>
           )}
-          <span className={`relative grid size-8 shrink-0 place-items-center ${showHint ? "ml-1" : "ml-auto"}`}>
+          <span className={`relative grid size-8 shrink-0 place-items-center ${showHint ? "ms-1" : "ms-auto"}`}>
             <button
               type={busy ? "button" : "submit"}
-              aria-label={busy ? stopLabel : sendLabel}
+              aria-label={busy ? words.stop : words.send}
               // Kept in the tab order while there is nothing to send, so it can be found; pressing it then does nothing.
               aria-disabled={(busy ? !onStop : !canSend) || undefined}
               disabled={disabled}
@@ -502,7 +510,7 @@ export function PromptInput({
             aria-hidden
             className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-[inherit] border-2 border-dashed border-signal bg-signal-wash text-label font-medium text-signal-ink"
           >
-            {dropLabel}
+            {words.drop}
           </div>
         )}
       </form>
@@ -559,7 +567,7 @@ export interface PromptInputModelPickerProps extends NativeButton {
   /** What is being picked; it names the list and prefixes the button's name. Default "Model". */
   "aria-label"?: string;
   /** The side the list opens on; it flips when there is no room. Default "top", for a picker under the text. */
-  placement?: "top" | "bottom";
+  side?: "top" | "bottom";
 }
 
 /**
@@ -575,7 +583,7 @@ export function PromptInputModelPicker({
   defaultOpen = false,
   onOpenChange,
   "aria-label": label = "Model",
-  placement = "top",
+  side = "top",
   disabled,
   className = "",
   ref,
@@ -602,7 +610,7 @@ export function PromptInputModelPicker({
       claimEscape(event, reason);
       setOpen(next);
     },
-    placement: placement === "top" ? "top-start" : "bottom-start",
+    placement: side === "top" ? "top-start" : "bottom-start",
     whileElementsMounted: autoUpdate,
     middleware: [offset(8), flip({ padding: 8 }), shift({ padding: 8 })],
   });
@@ -663,7 +671,7 @@ export function PromptInputModelPicker({
             >
               <motion.div
                 className="max-h-72 overflow-y-auto rounded-menu bg-float p-1 text-ink shadow-floating"
-                initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: placement === "top" ? 4 : -4 }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: side === "top" ? 4 : -4 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={reduce ? { duration: 0 } : { duration: durations.fast, ease: easings.out }}
               >

@@ -140,7 +140,7 @@ function Marker({ step, reduce }: { step: AgentActivityStep; reduce: boolean }) 
       {step.icon ?? KIND_ICON[step.kind ?? "tool"]}
       {(status === "done" || status === "failed") && (
         <motion.span
-          className={`absolute -bottom-0.5 -right-0.5 grid size-3.5 place-items-center rounded-full ring-2 ring-panel ${status === "done" ? "bg-positive" : "bg-critical"} text-panel`}
+          className={`absolute -bottom-0.5 -end-0.5 grid size-3.5 place-items-center rounded-full ring-2 ring-panel ${status === "done" ? "bg-positive" : "bg-critical"} text-panel`}
           initial={reduce ? false : { scale: 0.4, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={springs.snap}
@@ -230,7 +230,7 @@ export function AgentActivity({
         <div id={headerId} className="flex h-9 min-w-0 items-center gap-2.5 text-body font-medium leading-5">
           <LoaderCircle aria-hidden size={16} strokeWidth={1.5} className={`shrink-0 text-ai-ink ${reduce ? "" : "animate-spin"}`} />
           <Shimmer reduce={reduce}>{workingLine}</Shimmer>
-          <span className="ml-auto shrink-0 text-caption font-normal tabular-nums text-ink-muted">{formatAgentDuration(totalTime)}</span>
+          <span className="ms-auto shrink-0 text-caption font-normal tabular-nums text-ink-muted">{formatAgentDuration(totalTime)}</span>
         </div>
       ) : (
         <button
@@ -239,7 +239,7 @@ export function AgentActivity({
           aria-expanded={isOpen}
           aria-controls={listId}
           onClick={() => setOpen(!isOpen)}
-          className={`group -mx-1.5 flex h-9 max-w-full items-center gap-1.5 rounded-control-sm px-1.5 text-left text-body font-medium leading-5 text-ink-muted transition-colors hover:text-ink ${ring}`}
+          className={`group -mx-1.5 flex h-9 max-w-full items-center gap-1.5 rounded-control-sm px-1.5 text-start text-body font-medium leading-5 text-ink-muted transition-colors hover:text-ink ${ring}`}
         >
           <span className="truncate">{doneLine}</span>
           <motion.span aria-hidden className="flex shrink-0" animate={{ rotate: isOpen ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring}>
@@ -280,7 +280,7 @@ export function AgentActivity({
                       )}
                     </span>
                   )}
-                  {time && <span className="w-12 shrink-0 text-right text-caption tabular-nums text-ink-muted">{time}</span>}
+                  {time && <span className="w-12 shrink-0 text-end text-caption tabular-nums text-ink-muted">{time}</span>}
                 </>
               );
               return (
@@ -292,14 +292,14 @@ export function AgentActivity({
                   transition={reduce ? { duration: 0 } : spring}
                 >
                   {/* The rail from this step's marker down to the next one. */}
-                  {i < steps.length - 1 && <span aria-hidden className="absolute bottom-0 left-[13.5px] top-8 w-px bg-line" />}
+                  {i < steps.length - 1 && <span aria-hidden className="absolute bottom-0 start-[13.5px] top-8 w-px bg-line" />}
                   {step.detail ? (
                     <button
                       type="button"
                       aria-expanded={open}
                       aria-controls={detailId}
                       onClick={() => toggleStep(step.id)}
-                      className={`group flex min-h-9 w-full items-center gap-3 rounded-control-sm py-1 pr-1 text-left transition-colors hover:bg-ink/[0.03] ${ring}`}
+                      className={`group flex min-h-9 w-full items-center gap-3 rounded-control-sm py-1 pe-1 text-start transition-colors hover:bg-ink/[0.03] ${ring}`}
                     >
                       {body}
                       <motion.span aria-hidden className="flex shrink-0 text-ink-muted" animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring}>
@@ -307,7 +307,7 @@ export function AgentActivity({
                       </motion.span>
                     </button>
                   ) : (
-                    <div className="flex min-h-9 items-center gap-3 py-1 pr-1">
+                    <div className="flex min-h-9 items-center gap-3 py-1 pe-1">
                       {body}
                       {/* Lines up the times with the rows that have a chevron. */}
                       {steps.some((x) => x.detail) && <span aria-hidden className="w-4 shrink-0" />}
@@ -315,7 +315,7 @@ export function AgentActivity({
                   )}
                   {step.detail && (
                     <AgentDisclosure id={detailId} open={open} reduce={reduce}>
-                      <div className="pb-2 pl-10 pr-1 text-label leading-5 text-ink-muted">{step.detail}</div>
+                      <div className="pb-2 ps-10 pe-1 text-label leading-5 text-ink-muted">{step.detail}</div>
                     </AgentDisclosure>
                   )}
                 </motion.li>

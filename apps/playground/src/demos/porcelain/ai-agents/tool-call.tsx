@@ -1,65 +1,71 @@
 "use client";
 
-import { useState } from "react";
 import { ToolCall, type ToolCallStatus } from "@kiln/ui/porcelain";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
-/* Tool call: three calls from a support agent's turn. Run the tests again to watch the log stream in and the call
-   fold away when it passes; the failed request can be run again too. */
-const ORDER_ARGS = { orderId: "ORD-48213", include: ["items", "shipping"] };
+/* Three calls from a coding agent fixing the holds queue in a library catalogue. The test run fails first; run it again
+   to watch the log stream in and the call fold away when it passes. The catalogue record fetch timed out. */
+const SEARCH_ARGS = { query: "holds skipped after check-in at another branch", repo: "shelfmark/catalogue", state: "open" };
 
-const ORDER_RESULT = { id: "ORD-48213", status: "shipped", carrier: "Parcelway", eta: "2026-12-14", items: 3, total: 128.4 };
-
-const TEST_LOG = [
-  "$ pnpm test checkout",
-  " ✓ cart totals (12 tests) 84ms",
-  " ✓ promo codes (7 tests) 41ms",
-  " ✓ shipping rules (9 tests) 63ms",
-  "",
-  " Test files  3 passed (3)",
-  "      Tests  28 passed (28)",
+const SEARCH_RESULT = [
+  { number: 1184, title: "Hold skipped when a book is returned to Eastgate", comments: 9, labels: ["bug", "holds"] },
+  { number: 1201, title: "Patron at Harbor never notified for a DVD on hold", comments: 3, labels: ["bug", "notices"] },
 ];
 
-const TRACKING_PAGE = "Parcelway tracking · ORD-48213\nIn transit: left the Reno sorting centre at 06:12.\nExpected delivery: Monday 14 December.";
+const FAILING_LOG = [
+  "$ pnpm test holds",
+  " ✓ places a hold at the patron's branch (4 tests) 38ms",
+  " ✗ fills a hold when the item is checked in elsewhere",
+  "   Expected: { holdFor: 'P-20417', routeTo: 'harbor' }",
+  "   Received: { shelve: 'eastgate' }",
+  "     at test/holds/queue.test.ts:62:7",
+  "",
+  " Test files  1 failed (2)",
+  "      Tests  1 failed | 11 passed (12)",
+].join("\n");
+
+const PASSING_LOG = [
+  "$ pnpm test holds",
+  " ✓ places a hold at the patron's branch (4 tests) 38ms",
+  " ✓ fills a hold when the item is checked in elsewhere (3 tests) 22ms",
+  " ✓ skips suspended holds (2 tests) 9ms",
+  " ✓ sends the right notice (3 tests) 17ms",
+  "",
+  " Test files  2 passed (2)",
+  "      Tests  12 passed (12)",
+];
 
 export default function ToolCallDemo() {
-  const [tests, setTests] = useState<{ status: ToolCallStatus; lines: number }>({ status: "done", lines: TEST_LOG.length });
-  const [tracking, setTracking] = useState<ToolCallStatus>("failed");
-  // The test run prints a line at a time, then passes.
+  const [tests, setTests] = useState<{ status: ToolCallStatus; lines: number }>({ status: "failed", lines: 0 });
+  // The run prints a line at a time, then passes.
   useEffect(() => {
     if (tests.status !== "running") return;
-    const timer = setTimeout(() => setTests((t) => (t.lines < TEST_LOG.length ? { ...t, lines: t.lines + 1 } : { ...t, status: "done" })), 450);
+    const timer = setTimeout(() => setTests((t) => (t.lines < PASSING_LOG.length ? { ...t, lines: t.lines + 1 } : { ...t, status: "done" })), 420);
     return () => clearTimeout(timer);
   }, [tests]);
-  // This time the tracking page answers.
-  useEffect(() => {
-    if (tracking !== "running") return;
-    const timer = setTimeout(() => setTracking("done"), 1600);
-    return () => clearTimeout(timer);
-  }, [tracking]);
+  const failed = tests.status === "failed";
   return (
     <div className="flex w-full flex-col items-center gap-3">
-      <ToolCall name="orders.lookup" title="Look up order ORD-48213" kind="request" duration={640} args={ORDER_ARGS} result={ORDER_RESULT} />
+      <ToolCall name="github.search_issues" title="Search open issues about holds" kind="search" duration={840} args={SEARCH_ARGS} result={SEARCH_RESULT} />
       <ToolCall
         name="shell"
-        title="Run the checkout tests"
+        title="Run the holds tests"
         kind="terminal"
         status={tests.status}
-        duration={tests.status === "done" ? 3150 : undefined}
-        result={TEST_LOG.slice(0, tests.lines).join("\n")}
+        duration={tests.status === "running" ? undefined : failed ? 2410 : 2980}
+        result={failed ? FAILING_LOG : PASSING_LOG.slice(0, tests.lines).join("\n")}
         resultFormat="terminal"
+        error={failed ? "Exited with code 1: one test failed." : undefined}
         onRetry={() => setTests({ status: "running", lines: 1 })}
       />
       <ToolCall
         name="web.fetch"
-        title="Read the tracking page"
-        kind="search"
-        status={tracking}
-        duration={tracking === "failed" ? 5000 : tracking === "done" ? 1600 : undefined}
-        args={{ url: "https://track.parcelway.example/ORD-48213" }}
-        result={tracking === "done" ? TRACKING_PAGE : undefined}
-        error="The request timed out after 5s."
-        onRetry={() => setTracking("running")}
+        title="Read the catalogue record"
+        kind="request"
+        status="failed"
+        duration={10000}
+        args={{ url: "https://catalogue.example.org/api/records/b2219034.marc" }}
+        error="The request timed out after 10 seconds. The catalogue server may be busy."
       />
     </div>
   );

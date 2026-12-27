@@ -19,10 +19,10 @@ Search words: subscribe button, follow toggle, connect, add friend, unfollow, so
 import { Avatar, FollowButton } from "@kiln/ui/glass";
 import { useState } from "react";
 
-// ─── Follow button ──────────────────────────────────────────────────────────────────────────────
 const PEOPLE = [
-  { id: "p1", name: "Maya Okafor", role: "Design lead at Fernway" },
-  { id: "p2", name: "Tomás Reyes", role: "Writes about pricing" },
+  { id: "p1", name: "Kemi Adeyemi", role: "West African home cooking · 84 recipes" },
+  { id: "p2", name: "Theo Lindqvist", role: "Swedish baking, mostly buns · 41 recipes" },
+  { id: "p3", name: "Hana Sato", role: "Weeknight Japanese · 62 recipes" },
 ];
 
 export default function FollowButtonDemo() {

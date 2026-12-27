@@ -36,6 +36,8 @@ export interface ClapButtonProps extends NativeButton {
   onClapsChange?: (claps: number) => void;
   /** Most claps one viewer can give; at the cap a press shakes the hands instead, e.g. 50. */
   maxClaps?: number;
+  /** The locale numbers are written in, e.g. "de-DE". Default "en-US", so a page built on a server matches. */
+  locale?: string;
   /** Turns the total into text, e.g. `(n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))`. Default: 1,284. */
   formatCount?: (count: number) => string;
   /** Reads the claps to screen readers as the button's description, e.g. `(count, mine) => `${count} claps, ${mine} yours``. */
@@ -102,9 +104,10 @@ export function ClapButton({
   defaultClaps = 0,
   onClapsChange,
   maxClaps = 50,
-  formatCount = microActionsFormatCount,
-  describeCount = (total, mine) => `${microActionsFormatCount(total)} ${total === 1 ? "clap" : "claps"}${mine > 0 ? `, ${microActionsFormatCount(mine)} from you` : ""}`,
-  maxLabel = (max) => `You’ve given the most claps you can, ${microActionsFormatCount(max)}`,
+  locale = "en-US",
+  formatCount = (n: number) => microActionsFormatCount(n, locale),
+  describeCount = (total, mine) => `${microActionsFormatCount(total, locale)} ${total === 1 ? "clap" : "claps"}${mine > 0 ? `, ${microActionsFormatCount(mine, locale)} from you` : ""}`,
+  maxLabel = (max) => `You’ve given the most claps you can, ${microActionsFormatCount(max, locale)}`,
   variant = "outline",
   size = "md",
   "aria-label": ariaLabel = "Clap",

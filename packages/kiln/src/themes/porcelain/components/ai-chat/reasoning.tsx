@@ -105,7 +105,7 @@ export function Reasoning({
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={toggle}
-        className="-ml-1 inline-flex h-7 max-w-full items-center gap-1.5 rounded-full px-1 text-label font-medium leading-5 text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel"
+        className="-ms-1 inline-flex h-7 max-w-full items-center gap-1.5 rounded-full px-1 text-label font-medium leading-5 text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel"
       >
         <Brain size={16} strokeWidth={1.5} aria-hidden className="shrink-0" />
         <span
@@ -129,7 +129,7 @@ export function Reasoning({
             exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0 }}
             transition={reduce ? { duration: 0 } : springs.glide}
           >
-            <div className={`mt-1.5 border-l-2 border-line py-0.5 pl-3 text-label leading-5 text-ink-muted ${typeof children === "string" ? "whitespace-pre-wrap" : ""}`}>
+            <div className={`mt-1.5 border-l-2 border-line py-0.5 ps-3 text-label leading-5 text-ink-muted ${typeof children === "string" ? "whitespace-pre-wrap" : ""}`}>
               {children}
             </div>
           </motion.div>

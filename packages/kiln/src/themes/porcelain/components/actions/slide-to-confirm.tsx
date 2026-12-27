@@ -13,6 +13,7 @@ import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 
 export interface SlideToConfirmProps extends Omit<ComponentProps<"div">, "children"> {
   /** The instruction on the track, and the handle's name, e.g. "Slide to pay". */
@@ -54,11 +55,13 @@ export function SlideToConfirm({
   onCompletedChange,
   disabled = false,
   className = "",
+  ref,
   ...rest
 }: SlideToConfirmProps) {
   const reduce = useReduceMotion();
   const hintId = useId();
   const track = useRef<HTMLDivElement>(null);
+  const trackRef = useMergedRefs(track, ref);
   const thumb = useRef<HTMLButtonElement>(null);
   const [done, setDone] = useControllableState(completed, defaultCompleted, onCompletedChange);
   const x = useMotionValue(0);
@@ -104,7 +107,7 @@ export function SlideToConfirm({
   return (
     <div
       {...rest}
-      ref={track}
+      ref={trackRef}
       data-state={done ? "complete" : "idle"}
       className={`relative h-14 w-72 max-w-full select-none overflow-hidden rounded-panel bg-inset p-1 shadow-[inset_0_0_0_1px_var(--kiln-line-soft)] ${disabled ? "opacity-[0.45]" : ""} ${className}`}
     >

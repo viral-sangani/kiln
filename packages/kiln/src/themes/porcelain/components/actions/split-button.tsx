@@ -6,11 +6,12 @@
  */
 "use client";
 
-import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 
 /** One row in the menu behind the chevron. */
 export interface SplitButtonAction {
@@ -29,7 +30,7 @@ export interface SplitButtonAction {
 }
 
 /** Drive the menu from code, e.g. in a product tour. None of these move focus. */
-export interface SplitButtonHandle {
+export interface SplitButtonActions {
   open: () => void;
   close: () => void;
   /** Highlights a row as if the pointer were over it; null clears it. */
@@ -39,7 +40,8 @@ export interface SplitButtonHandle {
 export type SplitButtonVariant = "primary" | "secondary";
 export type SplitButtonSize = "sm" | "md" | "lg";
 
-export interface SplitButtonProps {
+/** Native props (`ref`, `id`, `data-*`, handlers) go to the wrapper around both buttons; `onClick` is the main action. */
+export interface SplitButtonProps extends Omit<ComponentProps<"div">, "children" | "onClick" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd"> {
   /** The main action's label. */
   children: ReactNode;
   /** An icon before the label: 16 px at sm, 20 px from md. */
@@ -50,12 +52,17 @@ export interface SplitButtonProps {
   actions: SplitButtonAction[];
   /** Called with the id of the row that was picked, after its own onSelect. */
   onAction?: (id: string) => void;
+  /** Primary fills with the contrast colour; Secondary is a raised white pill. */
   variant?: SplitButtonVariant;
   /** 32, 36 or 40 px tall. */
   size?: SplitButtonSize;
+  /** Dims both buttons and ignores presses. */
   disabled?: boolean;
+  /** Whether the menu is open (controlled). */
   open?: boolean;
+  /** Whether the menu starts open (uncontrolled). */
   defaultOpen?: boolean;
+  /** Called when the menu opens or closes. */
   onOpenChange?: (open: boolean) => void;
   /** Which edge of the button the menu lines up with. */
   align?: "start" | "end";
@@ -67,7 +74,8 @@ export interface SplitButtonProps {
   menuLabel?: string;
   /** Menu width in px. */
   menuWidth?: number;
-  ref?: Ref<SplitButtonHandle>;
+  /** Drives the menu from code: `open()`, `close()` and `highlight(id)`. */
+  actionsRef?: Ref<SplitButtonActions>;
   className?: string;
 }
 
@@ -75,9 +83,9 @@ const spring = springs.glide;
 const snappy = springs.snap;
 
 const SIZES: Record<SplitButtonSize, { h: string; main: string; chevron: string; divider: string }> = {
-  sm: { h: "h-8", main: "gap-1.5 pl-3 pr-2.5 text-label leading-[18px]", chevron: "w-8", divider: "my-2" },
-  md: { h: "h-9", main: "gap-2 pl-3.5 pr-3 text-body leading-5", chevron: "w-9", divider: "my-2" },
-  lg: { h: "h-10", main: "gap-2 pl-4 pr-3.5 text-body-lg leading-5", chevron: "w-10", divider: "my-2.5" },
+  sm: { h: "h-8", main: "gap-1.5 ps-3 pe-2.5 text-label leading-[18px]", chevron: "w-8", divider: "my-2" },
+  md: { h: "h-9", main: "gap-2 ps-3.5 pe-3 text-body leading-5", chevron: "w-9", divider: "my-2" },
+  lg: { h: "h-10", main: "gap-2 ps-4 pe-3.5 text-body-lg leading-5", chevron: "w-10", divider: "my-2.5" },
 };
 
 // One fill and shadow for the whole pill; each half tints its own ::before layer on hover and press.
@@ -127,8 +135,10 @@ export function SplitButton({
   flip = true,
   menuLabel = "More options",
   menuWidth = 248,
+  actionsRef,
   ref,
   className = "",
+  ...rest
 }: SplitButtonProps) {
   const uid = useId();
   const chevronId = `${uid}-chevron`;
@@ -146,6 +156,7 @@ export function SplitButton({
   const [placed, setPlaced] = useState(side);
 
   const root = useRef<HTMLDivElement>(null);
+  const rootRef = useMergedRefs(root, ref);
   const chevron = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   // Whether opening should move focus into the menu (a click or a key), or leave it where it is (code).
@@ -187,7 +198,7 @@ export function SplitButton({
     onAction?.(action.id);
   };
 
-  useImperativeHandle(ref, () => ({
+  useImperativeHandle(actionsRef, () => ({
     open: () => show("none", false),
     close: () => setOpen(false),
     highlight: (id) => setActive(id === null ? -1 : actions.findIndex((a) => a.id === id)),
@@ -304,7 +315,7 @@ export function SplitButton({
   const origin = `${align === "end" ? "right" : "left"} ${up ? "bottom" : "top"}`;
 
   return (
-    <div ref={root} className={`relative inline-flex shrink-0 ${className}`}>
+    <div {...rest} ref={rootRef} className={`relative inline-flex shrink-0 ${className}`}>
       <motion.div
         // whileTap would add tabindex="0" here; -1 keeps Tab on the two buttons only.
         tabIndex={-1}
@@ -312,7 +323,7 @@ export function SplitButton({
         transition={spring}
         className={`inline-flex items-stretch rounded-full ${s.h} ${v.pill} ${disabled ? "opacity-[0.45]" : ""}`}
       >
-        <button type="button" disabled={disabled} onClick={onClick} onKeyDown={onMainKey} className={`${half} ${v.half} rounded-l-full ${s.main}`}>
+        <button type="button" disabled={disabled} onClick={onClick} onKeyDown={onMainKey} className={`${half} ${v.half} rounded-s-full ${s.main}`}>
           {icon && <span className="flex shrink-0">{icon}</span>}
           <span>{children}</span>
         </button>
@@ -328,7 +339,7 @@ export function SplitButton({
           aria-controls={open ? menuId : undefined}
           onClick={(e) => (open ? close(false) : show(e.detail === 0 ? "first" : "none"))}
           onKeyDown={onChevronKey}
-          className={`${half} ${v.half} rounded-r-full ${s.chevron} ${open ? "before:opacity-[0.08]" : ""}`}
+          className={`${half} ${v.half} rounded-e-full ${s.chevron} ${open ? "before:opacity-[0.08]" : ""}`}
         >
           <motion.span aria-hidden initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring} className="flex">
             <ChevronDown size={16} strokeWidth={1.75} />
@@ -356,7 +367,7 @@ export function SplitButton({
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: up ? 4 : -4, transition: { duration: 0.12 } }}
             transition={{ ...snappy, opacity: { duration: 0.12 } }}
             style={{ width: menuWidth, transformOrigin: origin }}
-            className={`absolute z-50 flex max-h-[320px] flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-menu bg-panel p-1.5 text-left shadow-floating outline-none dark:bg-float ${
+            className={`absolute z-50 flex max-h-[320px] flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-menu bg-panel p-1.5 text-start shadow-floating outline-none dark:bg-float ${
               up ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]"
             } ${align === "end" ? "right-0" : "left-0"}`}
           >
@@ -385,7 +396,7 @@ export function SplitButton({
                       <span className={`truncate text-body leading-5 ${a.destructive ? "text-critical-ink" : "text-ink"}`}>{a.label}</span>
                       {a.description && <span className="truncate text-label leading-[18px] text-ink-muted">{a.description}</span>}
                     </span>
-                    {a.shortcut && <span className="shrink-0 pl-2 text-caption leading-4 tracking-[0.04em] text-ink-faint">{a.shortcut}</span>}
+                    {a.shortcut && <span className="shrink-0 ps-2 text-caption leading-4 tracking-[0.04em] text-ink-faint">{a.shortcut}</span>}
                   </div>
                 </div>
               );

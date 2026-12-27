@@ -15,33 +15,26 @@ Search words: agent steps, chain of thought, run log, activity feed, agent progr
 ```tsx
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
-import { useState } from "react";
-import { AgentActivity, type AgentActivityStep } from "@kiln/ui/porcelain";
+import { AgentActivity, Button, type AgentActivityStep } from "@kiln/ui/porcelain";
 import { Play } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
-/* Agent activity: a coding agent's run, one step at a time. Play it to watch each step start and finish; when the
-   run ends the list folds into one line you can open again. */
+/* A coding agent fixing a library catalogue's holds queue, one step at a time. Play it to watch each step start and
+   finish; when the run ends the list folds into one line you can open again. One step failed and was retried. */
 const RUN_STEPS: AgentActivityStep[] = [
   {
     id: "plan",
     kind: "thinking",
-    label: "Planned the change",
-    duration: 1800,
-    detail: "Free shipping should start at $75, and an empty cart should never be charged for shipping.",
+    label: "Planned the fix",
+    duration: 2100,
+    detail: "A hold should be filled by a copy returned to any branch; the copy then travels to the patron's pickup branch.",
   },
-  {
-    id: "search",
-    kind: "searching",
-    label: "Searched the code for",
-    target: "FREE_SHIPPING_OVER",
-    duration: 900,
-    detail: "3 matches: src/lib/pricing.ts, src/lib/pricing.test.ts and docs/pricing.md",
-  },
-  { id: "read", kind: "reading", label: "Read", target: "src/lib/pricing.ts", duration: 600 },
-  { id: "edit", kind: "editing", label: "Edited", target: "src/lib/pricing.ts", additions: 4, deletions: 2, duration: 1500 },
-  { id: "test", kind: "running", label: "Ran", target: "pnpm test pricing", duration: 2600, detail: "28 tests passed in 3 files." },
+  { id: "search", kind: "searching", label: "Searched the code for", target: "pickupBranch", duration: 900, detail: "7 matches in 4 files, most in src/holds/." },
+  { id: "read", kind: "reading", label: "Read", target: "src/holds/queue.ts", duration: 600 },
+  { id: "edit", kind: "editing", label: "Edited", target: "src/holds/queue.ts", additions: 6, deletions: 3, duration: 1500 },
+  { id: "test-1", kind: "running", label: "Ran", target: "pnpm test holds", status: "failed", duration: 2400, detail: "1 failed: the in-transit notice used the old template name." },
+  { id: "fix", kind: "editing", label: "Edited", target: "src/notices/templates.ts", additions: 1, deletions: 1, duration: 700 },
+  { id: "test-2", kind: "running", label: "Ran", target: "pnpm test holds", duration: 2900, detail: "12 tests passed in 2 files." },
 ];
 
 const RUN_TIME = RUN_STEPS.reduce((sum, step) => sum + (step.duration ?? 0), 0);
@@ -56,7 +49,7 @@ export default function AgentActivityDemo() {
     return () => clearTimeout(timer);
   }, [working, finished]);
   const steps = RUN_STEPS.slice(0, finished + 1).map(
-    (step, i): AgentActivityStep => (i < finished ? { ...step, status: "done" } : { ...step, status: "running", duration: undefined }),
+    (step, i): AgentActivityStep => (i < finished ? { ...step, status: step.status ?? "done" } : { ...step, status: "running", duration: undefined }),
   );
   return (
     <div className="flex w-full flex-col items-center gap-4">

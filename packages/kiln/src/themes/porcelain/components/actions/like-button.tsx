@@ -30,6 +30,8 @@ export interface LikeButtonProps extends NativeButton {
   onLikedChange?: (liked: boolean) => void;
   /** Likes from everyone else, e.g. 41. The viewer's own like is added on top, so the number moves with the press. Leave it out for a heart alone. */
   count?: number;
+  /** The locale numbers are written in, e.g. "de-DE". Default "en-US", so a page built on a server matches. */
+  locale?: string;
   /** Turns the count into text, e.g. `(n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))`. Default: 1,284. */
   formatCount?: (count: number) => string;
   /** Reads the count to screen readers as the button's description, e.g. `(n) => `${n} likes``. */
@@ -81,8 +83,9 @@ export function LikeButton({
   defaultLiked = false,
   onLikedChange,
   count,
-  formatCount = microActionsFormatCount,
-  describeCount = (n) => `${microActionsFormatCount(n)} ${n === 1 ? "like" : "likes"}`,
+  locale = "en-US",
+  formatCount = (n: number) => microActionsFormatCount(n, locale),
+  describeCount = (n) => `${microActionsFormatCount(n, locale)} ${n === 1 ? "like" : "likes"}`,
   variant = "ghost",
   size = "md",
   "aria-label": ariaLabel = "Like",

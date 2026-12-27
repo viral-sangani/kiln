@@ -152,39 +152,33 @@ Use with any colour utility: `bg-*`, `text-*`, `border-*`, `divide-*`, `ring-*`,
 
 Buttons and other things you press to make something happen.
 
-- [Button](button.md) (Button): Five variants, five sizes, pill or rounded, with icons, a shortcut, a loading state and an optional press ripple.
+- [Button](button.md) (Button): The everyday button: primary, secondary, outline, ghost, danger or metallic, in five sizes, with icons, a loading state, or as a link.
 - [Icon button](icon-button.md) (IconButton): A glyph-only button in four styles, round or square, that can act as a toggle or carry an unread dot.
-- [Split button](split-button.md) (SplitButton): One main action with a chevron beside it that opens the related actions, like scheduling or voiding an invoice.
+- [Toolbar](toolbar.md) (Toolbar): A row of related actions with one tab stop and arrow keys: labels always shown, slid out on hover, or one at a time, and actions that confirm in place.
+- [Icon toggle](icon-toggle.md) (IconToggle): An on/off button whose glyph moves between its states, ready-made for save, pin, lock and mute, or with your own pair of icons.
+- [Split button](split-button.md) (SplitButton): One main action with a chevron beside it for its variants, like Print with Save as PDF or Email a copy.
 - [Bell button](bell-button.md) (BellButton): A notification bell that rings when the unread count goes up and opens a panel of recent activity.
 - [Copy button](copy-button.md) (CopyButton): Puts a value on the clipboard and confirms it in place, as a bare icon in a row or as a labelled button.
-- [Action button](action-button.md) (ActionButton): A button that runs an async action and shows its progress in place: pending, then success or an error, then back to rest.
-- [Action swap](action-swap.md) (ActionSwapText, ActionSwap): A button that steps through states such as Follow and Following, swapping its label with a morph, blur, roll or letter cascade.
+- [Action button](action-button.md) (ActionButton): Runs one async task, like Save or Publish, and reports it in place: working, then done or failed, then back to rest.
+- [Action swap](action-swap.md) (ActionSwapText, ActionSwap): Steps through states you name, like Follow then Following, each press moving to the next, with a morph, blur, roll or cascade.
 - [Arrow button](arrow-button.md) (ArrowButton): A large pill call to action whose knob of chevrons stretches across it on hover or focus.
-- [Button group](button-group.md) (ButtonGroup): Related actions joined into one surface with a gliding highlight, labels that swap to confirm, and a chevron for more actions.
-- [Confirm button](confirm-button.md) (ConfirmButton): A destructive action that asks in place: the pill morphs into a question, then a spinner, then a result with Undo.
-- [Expandable control](expandable-control.md) (ExpandableControl, ExpandableControlChip): An icon toggle that grows to show its label while on, and a chip that reveals an action such as remove.
-- [Expanding button group](expanding-button-group.md) (ExpandingButtonGroup): A compact pill of icon actions where the one you point at shows its label and can confirm in place.
-- [Floating button group](floating-button-group.md) (FloatingButtonGroup): Soft buttons in a tray with one shared highlight that morphs between them, for a canvas or selection toolbar.
-- [Hold to confirm](hold-to-confirm.md) (HoldToConfirm): A button that commits only after it is held, with a fill that tracks the hold and rewinds if let go early.
-- [Metallic button](metallic-button.md) (MetallicButton): A button with a polished chrome rim that drifts and catches a sweep of light on hover, for a premium call to action.
-- [Slide to confirm](slide-to-confirm.md) (SlideToConfirm): A track with a handle to drag to the end, for an action that should take a deliberate gesture, like paying.
-- [Like button](like-button.md) (LikeButton): A heart toggle with an optional count that blooms its fill and throws sparks when liked.
-- [Bookmark button](bookmark-button.md) (BookmarkButton): A save toggle whose ribbon fills and stamps a check, with or without its Save and Saved words.
-- [Upvote button](upvote-button.md) (UpvoteButton): A vote toggle with a count, stacked for launch lists or as a pill, that floats a +1 when pressed.
+- [Button group](button-group.md) (ButtonGroup): Two to four labelled actions joined into one pill, like Copy and Share, with a chevron for more.
+- [Confirm button](confirm-button.md) (ConfirmButton): Asks a yes-or-no question in place before a destructive action, then shows the result with Undo; no dialog needed.
+- [Expandable control](expandable-control.md) (ExpandableControl, ExpandableControlChip): A filter chip that grows to show its label while on, like Vegetarian, and a chip that reveals remove.
+- [Hold to confirm](hold-to-confirm.md) (HoldToConfirm): Commits only after it is pressed and held, with a fill that rewinds if let go early; no question asked.
+- [Slide to confirm](slide-to-confirm.md) (SlideToConfirm): Commits when its handle is dragged to the end, a deliberate gesture for touch screens, like paying.
+- [Like button](like-button.md) (LikeButton): A heart that says you like something: on or off, one per person, with an optional count.
+- [Upvote button](upvote-button.md) (UpvoteButton): One vote up for ranking a list, with its count, stacked or as a pill.
 - [Follow button](follow-button.md) (FollowButton): A follow toggle that confirms with a check, reads Following, and offers Unfollow on hover.
-- [Clap button](clap-button.md) (ClapButton): Applause you can press or hold, with a running total, a bubble of your own claps and a per-person cap.
+- [Clap button](clap-button.md) (ClapButton): Applause one reader can give many times, by pressing or holding, up to a cap, with a running total.
 - [Share button](share-button.md) (ShareButton): A share button that fans out a few round options, like copy link or email, and confirms the one you pick.
 - [Send button](send-button.md) (SendButton): A send button whose paper plane flies off while the message sends, then lands a check with Sent.
 - [Download button](download-button.md) (DownloadButton): A download button that fills with real progress and its percentage, then settles on Downloaded.
-- [Refresh button](refresh-button.md) (RefreshButton): A refresh button whose arrows wind up, spin while the reload runs and coast to a stop on Updated.
-- [Pin button](pin-button.md) (PinButton): A pin toggle whose pin lifts and drops into place, for keeping a note, chat or item at the top.
+- [Refresh button](refresh-button.md) (RefreshButton): Reloads data on demand: the arrows spin while it loads and it says Updated.
 - [Add to cart](add-to-cart.md) (AddToCart): An add-to-cart button that morphs into a quantity stepper once the item is in the cart.
-- [Lock toggle](lock-toggle.md) (LockToggle): A lock toggle whose shackle lifts and swings open, for locking a record, layer or setting.
-- [Mute toggle](mute-toggle.md) (MuteToggle): A round speaker toggle whose sound waves fold away under a slash when muted.
-- [Resend button](resend-button.md) (ResendButton): A resend-code button with its own countdown that charges up, then sends and starts over.
+- [Resend button](resend-button.md) (ResendButton): Resend code: waits out a cooldown before it can send again, as on a sign-in screen.
 - [Back to top](back-to-top.md) (BackToTop): A round scroll-to-top button with a progress ring that shows once the reader is partway down.
-- [Action bar](action-bar.md) (ActionBar): A floating toolbar of icon actions whose labels slide out when it is hovered or focused.
-- [Overflow actions](overflow-actions.md) (OverflowActions): A row of main actions whose extra actions slide out of a More button instead of a dropdown.
+- [Overflow actions](overflow-actions.md) (OverflowActions): A few main actions as buttons, with the rest sliding out of a More button in the same row instead of a menu.
 
 ### Text entry
 

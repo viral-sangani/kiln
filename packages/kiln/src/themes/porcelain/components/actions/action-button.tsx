@@ -73,8 +73,8 @@ const iconEnter: Transition = { ...springs.snap, opacity: { duration: durations.
 
 /**
  * A button that runs an action and answers in place: its label morphs to "Saving" with a spinner, then "Saved" with a
- * tick that draws itself (or "Try again" if it failed), and it returns to rest on its own. The width follows each
- * label on a spring, so nothing around it jumps. Pass `onAction` and it drives itself, or control `status`.
+ * tick that draws itself (or "Try again" if it failed), and it returns to rest on its own. The label keeps the width of
+ * the longest of its words, so nothing around it jumps. Pass `onAction` and it drives itself, or control `status`.
  */
 export function ActionButton({
   label,
@@ -151,7 +151,7 @@ export function ActionButton({
         className={`${pending ? "cursor-progress" : ""} ${rest.className ?? ""}`}
       >
         <span className="inline-flex items-center">
-          <ActionSwapText text={text} effect={effect} />
+          <ActionSwapText text={text} effect={effect} reserve={[label, pendingLabel, successLabel, errorLabel]} align="center" />
           <motion.span
             aria-hidden="true"
             className="grid shrink-0 place-items-center justify-end overflow-visible [&>*]:[grid-area:1/1]"

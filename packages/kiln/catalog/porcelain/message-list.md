@@ -15,16 +15,12 @@ Search words: chat scroll, stick to bottom, auto scroll, conversation log, messa
 ```tsx
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
-import { useState } from "react";
-import { Message, type MessageFrom } from "@kiln/ui/porcelain";
-import { MessageList } from "@kiln/ui/porcelain";
-import { StreamingResponse, type StreamingResponseStatus } from "@kiln/ui/porcelain";
+import { Button, Message, MessageList, StreamingResponse, type MessageFrom, type StreamingResponseStatus } from "@kiln/ui/porcelain";
 import { MessageSquarePlus } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-/* Streaming: a scripted stream that plays a reply in a few characters at a time, the way a model sends it. Used by the
-   Streaming response and Message list demos; in an app, the text and status come from your chat hook instead. */
+/* A scripted stream that plays a reply a few characters at a time, the way a model sends it. In an app, the text and
+   status come from your chat hook instead. */
 function useScriptedStream(initial = "") {
   const [state, setState] = useState<{ text: string; status: StreamingResponseStatus }>({ text: initial, status: "done" });
   const timer = useRef<number | undefined>(undefined);
@@ -32,9 +28,11 @@ function useScriptedStream(initial = "") {
   const play = (full: string) => {
     window.clearInterval(timer.current);
     let at = 0;
+    let tick = 0;
     setState({ text: "", status: "streaming" });
     timer.current = window.setInterval(() => {
-      at = Math.min(full.length, at + 3 + Math.floor(Math.random() * 6));
+      tick += 1;
+      at = Math.min(full.length, at + 4 + (tick % 5));
       setState({ text: full.slice(0, at), status: at >= full.length ? "done" : "streaming" });
       if (at >= full.length) window.clearInterval(timer.current);
     }, 45);
@@ -46,8 +44,8 @@ function useScriptedStream(initial = "") {
   return { ...state, play, stop };
 }
 
-/* Message list: a support thread in a short box. Stream a reply and it stays in view; scroll up while it streams and
-   the list lets go, with a Jump to latest button that counts new replies. Scroll to the top to load older messages. */
+/* A research assistant's thread about bees in a short box. Stream a reply and it stays in view; scroll up while it
+   streams and the list lets go, with a Jump to latest button that counts new replies. Scroll to the top for older ones. */
 interface ThreadRow {
   id: string;
   from: MessageFrom;
@@ -56,19 +54,19 @@ interface ThreadRow {
 }
 
 const THREAD: ThreadRow[] = [
-  { id: "t1", from: "user", text: "Our invoices show the old company address. Where do I change it?", time: "9:02 AM" },
-  { id: "t2", from: "assistant", text: "Go to **Settings → Billing → Company details**, edit the address and save. New invoices use it straight away.", time: "9:02 AM" },
-  { id: "t3", from: "user", text: "Done. Can the last three invoices be reissued too?", time: "9:05 AM" },
-  { id: "t4", from: "assistant", text: "Yes. Open each invoice and choose **Reissue**. The number stays the same and the PDF updates.", time: "9:05 AM" },
+  { id: "t1", from: "user", text: "Do solitary bees sting?", time: "9:02 AM" },
+  { id: "t2", from: "assistant", text: "Only the females have a sting, and most solitary bees are **too small or too mild** to break human skin. They have no colony to defend, so they rarely try.", time: "9:02 AM" },
+  { id: "t3", from: "user", text: "So a bee hotel by the back door is safe with kids around?", time: "9:05 AM" },
+  { id: "t4", from: "assistant", text: "Yes. Mason and leafcutter bees will ignore you while they nest. Keep it at **head height or above** and facing south-east, out of the rain.", time: "9:05 AM" },
 ];
 
 const OLDER_THREAD: ThreadRow[] = [
-  { id: "o1", from: "user", text: "Hi! Quick billing question.", time: "8:58 AM" },
-  { id: "o2", from: "assistant", text: "Of course. What do you need?", time: "8:58 AM" },
+  { id: "o1", from: "user", text: "I want to help bees in a small garden.", time: "8:58 AM" },
+  { id: "o2", from: "assistant", text: "Happy to help. What do you have: a lawn, borders, a balcony?", time: "8:58 AM" },
 ];
 
 const LIVE_REPLY =
-  "One more thing: reissued invoices are emailed to your billing contact automatically.\n\n- The email comes from `billing@example.com`\n- Your accountant gets a copy if they're on the invoice\n- Paid invoices keep their paid status\n\nLet me know if anything looks off.";
+  "One more tip: clean the tubes every second winter, or swap in new ones, so mites and fungus don't build up.\n\n- Open them in **late autumn**, after the bees have sealed their cells\n- Keep live cocoons in a cool shed until April\n- Bamboo tubes with a closed end work best; drilled pine splits too easily\n\nWould you like a list of plants that flower from March to October?";
 
 export default function MessageListDemo() {
   const [rows, setRows] = useState<ThreadRow[]>(THREAD);
@@ -94,7 +92,7 @@ export default function MessageListDemo() {
   return (
     <div className="flex w-full max-w-xl flex-col items-center gap-3">
       <div className="h-80 w-full overflow-hidden rounded-panel bg-panel shadow-resting">
-        <MessageList className="h-full" label="Support conversation" busy={reply.status === "streaming"} onReachTop={loadOlder} loadingOlder={loadingOlder}>
+        <MessageList className="h-full" label="Conversation about bees" busy={reply.status === "streaming"} onReachTop={loadOlder} loadingOlder={loadingOlder}>
           {rows.map((row) => (
             <Message key={row.id} from={row.from} time={row.time} avatar={row.from === "user" ? false : undefined}>
               {row.from === "user" ? row.text : <StreamingResponse text={row.id === liveId ? reply.text : row.text} status={row.id === liveId ? reply.status : "done"} />}

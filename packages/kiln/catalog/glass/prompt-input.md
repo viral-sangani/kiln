@@ -16,21 +16,15 @@ Search words: chat input, composer, message box, prompt box, AI input, send butt
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
 "use client";
 
-import { useState } from "react";
-import {
-  PromptInput,
-  PromptInputModelPicker,
-  type PromptInputModel,
-  type PromptInputStatus,
-} from "@kiln/ui/glass";
-import { useEffect, useRef } from "react";
+import { PromptInput, PromptInputModelPicker, type PromptInputModel, type PromptInputStatus } from "@kiln/ui/glass";
+import { useEffect, useRef, useState } from "react";
 
-/* Prompt input: send something (Enter), attach a file (paperclip, paste or drop), pick a model. Sending starts a pretend
-   reply for three seconds, so Send turns into Stop. */
+/* A research assistant's prompt: ask about bees (Enter), attach a file (paperclip, paste or drop), pick a model.
+   Sending starts a pretend reply for three seconds, so Send turns into Stop. */
 const MODELS: PromptInputModel[] = [
   { value: "swift", label: "Swift", description: "Fast answers for everyday questions" },
   { value: "deep", label: "Deep", description: "Slower; reasons through hard problems" },
-  { value: "vision", label: "Vision", description: "Reads screenshots and scanned files", disabled: true },
+  { value: "vision", label: "Vision", description: "Reads photos of frames and specimens", disabled: true },
 ];
 
 export default function PromptInputDemo() {
@@ -42,10 +36,10 @@ export default function PromptInputDemo() {
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       <PromptInput
-        placeholder="Ask about your workspace…"
+        placeholder="Ask about bees, your hive log or a paper…"
         status={status}
         accept="image/*,.pdf,.csv,.txt"
-        defaultAttachments={[{ id: "brief", name: "launch-brief.pdf", size: 248_000, type: "application/pdf" }]}
+        defaultAttachments={[{ id: "counts", name: "transect-counts-2026.csv", size: 61_400, type: "text/csv" }]}
         hint={(text) => (text ? `≈ ${Math.ceil(text.length / 4)} tokens` : null)}
         toolbar={<PromptInputModelPicker models={MODELS} value={model} onValueChange={setModel} />}
         onSubmit={(text, files) => {
@@ -68,7 +62,7 @@ export default function PromptInputDemo() {
 
 ### PromptInput
 
-`PromptInput(props: PromptInputProps)`. Defaults: `defaultValue = ""`, `status = "ready"`, `sendKey = "enter"`, `allowAttachments = true`, `maxAttachments = 10`, `minRows = 1`, `maxRows = 8`, `sendLabel = "Send message"`, `stopLabel = "Stop generating"`, `attachLabel = "Attach files"`, `` removeLabel = (name) => `Remove ${name}` ``, `dropLabel = "Drop files to attach"`, `placeholder = "Ask anything…"`, `disabled = false`, `className = ""`.
+`PromptInput(props: PromptInputProps)`. Defaults: `defaultValue = ""`, `status = "ready"`, `sendKey = "enter"`, `allowAttachments = true`, `maxAttachments = 10`, `minRows = 1`, `maxRows = 8`, `placeholder = "Ask anything…"`, `disabled = false`, `className = ""`.
 
 ```ts
 export interface PromptInputProps extends NativeTextarea {
@@ -108,16 +102,8 @@ export interface PromptInputProps extends NativeTextarea {
   minRows?: number;
   /** Lines it grows to before it scrolls. Default 8. */
   maxRows?: number;
-  /** Names the Send button. Default "Send message". */
-  sendLabel?: string;
-  /** Names the Stop button. Default "Stop generating". */
-  stopLabel?: string;
-  /** Names the paperclip. Default "Attach files". */
-  attachLabel?: string;
-  /** Names each chip's remove button, e.g. (name) => `Remove ${name}`. */
-  removeLabel?: (name: string) => string;
-  /** Shown over the field while files are dragged onto it. Default "Drop files to attach". */
-  dropLabel?: string;
+  /** Replaces the words it writes and announces itself, e.g. `{ send: "Senden" }`. `{name}` and `{count}` are filled in. */
+  labels?: Partial<PromptInputLabels>;
   /** Class for the outer wrapper, which holds the field and its error. */
   className?: string;
 }
@@ -128,7 +114,7 @@ export interface PromptInputProps extends NativeTextarea {
 A compact model or mode picker for the Prompt input's `toolbar` (or a chat header): a button with the current
 model that opens a listbox. Arrow keys, Home/End and typing a name move through it; Enter or Space picks; Escape closes.
 
-`PromptInputModelPicker(props: PromptInputModelPickerProps)`. Defaults: `defaultOpen = false`, `"aria-label" = "Model"`, `placement = "top"`, `className = ""`.
+`PromptInputModelPicker(props: PromptInputModelPickerProps)`. Defaults: `defaultOpen = false`, `"aria-label" = "Model"`, `side = "top"`, `className = ""`.
 
 ```ts
 export interface PromptInputModelPickerProps extends NativeButton {
@@ -149,7 +135,27 @@ export interface PromptInputModelPickerProps extends NativeButton {
   /** What is being picked; it names the list and prefixes the button's name. Default "Model". */
   "aria-label"?: string;
   /** The side the list opens on; it flips when there is no room. Default "top", for a picker under the text. */
-  placement?: "top" | "bottom";
+  side?: "top" | "bottom";
+}
+```
+
+### Also exported
+
+```ts
+/** Every word a PromptInput writes or announces itself. `{name}` and `{count}` are filled in. */
+const promptInputLabels = {
+  /** Names the field when it has no `aria-label`. */
+  field: "Message",
+  send: "Send message",
+  stop: "Stop generating",
+  attach: "Attach files",
+  attachments: "Attachments",
+  remove: "Remove {name}",
+  drop: "Drop files to attach",
+  attachedOne: "Attached {name}.",
+  attachedMany: "Attached {count} files.",
+  leftOutOne: "1 file was left out.",
+  leftOutMany: "{count} files were left out.",
 }
 ```
 
@@ -176,6 +182,8 @@ export interface PromptInputAttachment {
   /** The picked, pasted or dropped file, for your upload. */
   file?: File;
 }
+
+export type PromptInputLabels = typeof promptInputLabels;
 
 export interface PromptInputModel {
   /** Unique key, passed to `onValueChange`, e.g. "swift". */

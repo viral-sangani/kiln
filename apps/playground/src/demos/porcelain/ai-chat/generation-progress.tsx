@@ -4,19 +4,19 @@ import { Button, GenerationProgress, type GenerationStatus } from "@kiln/ui/porc
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
-/* Generation progress: one scripted run of an AI writing release notes. The buttons step it along (or make it fail);
-   the card's own Cancel, Retry and Start again buttons work too. */
-const RELEASE_NOTES = [
-  "Release 2.8 brings offline drafts, faster search and a cleaner share sheet.",
-  "Offline drafts: anything you write without a connection syncs the moment you are back online.",
-  "Faster search: results appear as you type, even in workspaces with thousands of pages.",
-  "Share sheet: invite people, copy a link or export a PDF from one place.",
+/* One scripted run of a research assistant summarising papers on bumblebee decline. The buttons step it along (or make
+   it fail); the card's own Cancel, Retry and Start again buttons work too. */
+const SUMMARY = [
+  "Twelve studies from 2015 to 2026 agree that bumblebee numbers are falling in most of Europe and North America.",
+  "Habitat loss: fewer wildflower margins and hay meadows means less food from spring to autumn.",
+  "Heat: species at the warm edge of their range are disappearing first, and moving uphill where they can.",
+  "Pesticides and disease: both weaken colonies, most of all when they come together with poor forage.",
 ].join("\n");
 
-/** The first `share` of the notes, cut back to the last whole word. */
+/** The first `share` of the summary, cut back to the last whole word. */
 const draft = (share: number) => {
-  if (share >= 1) return RELEASE_NOTES;
-  const cut = RELEASE_NOTES.slice(0, Math.round(RELEASE_NOTES.length * share));
+  if (share >= 1) return SUMMARY;
+  const cut = SUMMARY.slice(0, Math.round(SUMMARY.length * share));
   return cut.slice(0, Math.max(0, cut.search(/\s\S*$/))).trimEnd();
 };
 
@@ -24,7 +24,7 @@ interface Step {
   status: Extract<GenerationStatus, "queued" | "generating" | "done">;
   stage: number;
   progress: number;
-  /** How much of the notes is written. */
+  /** How much of the summary is written. */
   share: number;
   tokens: number;
   eta?: number;
@@ -54,8 +54,9 @@ export default function GenerationProgressDemo() {
   return (
     <div className="flex w-full flex-col items-center gap-4">
       <GenerationProgress
-        title="Writing release notes"
-        doneTitle="Release notes ready"
+        title="Summarising 12 papers on bumblebee decline"
+        doneTitle="Summary ready"
+        stages={["Reading", "Comparing", "Drafting", "Checking"]}
         status={status}
         stage={step.stage}
         progress={step.progress}
@@ -64,7 +65,7 @@ export default function GenerationProgressDemo() {
         eta={step.eta}
         elapsed={step.elapsed}
         queuePosition={2}
-        error="The model stopped responding. The draft so far is saved."
+        error="Two of the papers could not be opened. The summary so far is saved."
         onCancel={() => setStopped("canceled")}
         onRetry={restart}
       />

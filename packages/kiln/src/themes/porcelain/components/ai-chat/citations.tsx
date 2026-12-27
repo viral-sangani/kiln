@@ -15,7 +15,7 @@ import { useMergeRefs } from "@floating-ui/react";
 import { BookOpenText, ChevronDown, ExternalLink } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
-import { AgentDisclosure, AgentPreview, useAgentPreview } from "../../../../core/ai-agents.js";
+import { AgentDisclosure, AgentPreview, fillLabel, useAgentPreview } from "../../../../core/ai-agents.js";
 import { useControllableState } from "../../../../core/state.js";
 
 export interface CitationsSource {
@@ -48,8 +48,8 @@ export interface CitationsProps extends Omit<ComponentProps<"div">, "children" |
   onOpenChange?: (open: boolean) => void;
   /** Ties markers to this list: pass the same value to each `CitationsMarker`, e.g. "answer-12". */
   idPrefix?: string;
-  /** Read after a link that opens a new tab. */
-  newTabLabel?: string;
+  /** Replaces the words it says itself, e.g. `{ newTab: "öffnet in einem neuen Tab" }`. */
+  labels?: Partial<CitationsLabels>;
 }
 
 export interface CitationsMarkerProps extends Omit<ComponentProps<"a">, "children" | "href"> {
@@ -62,12 +62,22 @@ export interface CitationsMarkerProps extends Omit<ComponentProps<"a">, "childre
   /** Names the marker, e.g. "Source 2". Keep the number in it, so voice control users can say what they see. */
   label?: string;
   /** Which side the preview prefers; it flips when there is no room. */
-  placement?: "top" | "bottom";
+  side?: "top" | "bottom";
   /** Milliseconds of hover before the preview shows. */
   delay?: number;
-  /** Read after a marker that opens a new tab. */
-  newTabLabel?: string;
+  /** Replaces the words it says itself, e.g. `{ source: "Quelle {index}" }`. */
+  labels?: Partial<CitationsLabels>;
 }
+
+/** Words the sources list and its markers say themselves. `{index}` is filled in. */
+export const citationsLabels = {
+  /** Names a source with no `label`, and a row with no site. */
+  source: "Source {index}",
+  /** Read after a link that opens a new tab. */
+  newTab: "opens in a new tab",
+};
+
+export type CitationsLabels = typeof citationsLabels;
 
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
 const spring = springs.glide;
@@ -120,15 +130,16 @@ export function CitationsMarker({
   source,
   idPrefix,
   label,
-  placement = "top",
+  side = "top",
   delay = 150,
-  newTabLabel = "opens in a new tab",
+  labels,
   className = "",
   ref,
   ...rest
 }: CitationsMarkerProps) {
   const reduce = useReduceMotion();
-  const preview = useAgentPreview({ placement, delay });
+  const words = { ...citationsLabels, ...labels };
+  const preview = useAgentPreview({ placement: side, delay });
   const merged = useMergeRefs([preview.refs.setReference, ref]);
   const domain = source.domain ?? hostOf(source.url);
   const toRow = Boolean(idPrefix);
@@ -141,15 +152,15 @@ export function CitationsMarker({
         href={href}
         target={!toRow && source.url ? "_blank" : undefined}
         rel={!toRow && source.url ? "noreferrer noopener" : undefined}
-        aria-label={`${label ?? `Source ${index}`}${!toRow && source.url ? `, ${newTabLabel}` : ""}`}
-        className={`mx-0.5 inline-grid h-5 min-w-5 -translate-y-px place-items-center rounded-full bg-tint px-1.5 align-middle text-caption font-medium leading-none tabular-nums text-ink-muted no-underline transition-colors hover:bg-ink/10 hover:text-ink ${preview.open ? "bg-ink/10 text-ink" : ""} ${ring} ${className}`}
+        aria-label={`${label ?? fillLabel(words.source, { index })}${!toRow && source.url ? `, ${words.newTab}` : ""}`}
+        className={`relative mx-0.5 inline-grid h-5 min-w-5 -translate-y-px place-items-center after:absolute after:-inset-0.5 after:content-[""] rounded-full bg-tint px-1.5 align-middle text-caption font-medium leading-none tabular-nums text-ink-muted no-underline transition-colors hover:bg-ink/10 hover:text-ink ${preview.open ? "bg-ink/10 text-ink" : ""} ${ring} ${className}`}
       >
         {index}
       </a>
-      <AgentPreview preview={preview} reduce={reduce} className="w-[300px] max-w-[calc(100vw-16px)] rounded-menu bg-float p-3 text-left shadow-floating">
+      <AgentPreview preview={preview} reduce={reduce} className="w-[300px] max-w-[calc(100vw-16px)] rounded-menu bg-float p-3 text-start shadow-floating">
         <span className="flex items-center gap-2">
           <CitationsFavicon source={source} />
-          <span className="min-w-0 flex-1 truncate text-caption leading-4 text-ink-muted">{domain ?? `Source ${index}`}</span>
+          <span className="min-w-0 flex-1 truncate text-caption leading-4 text-ink-muted">{domain ?? fillLabel(words.source, { index })}</span>
           <span className="shrink-0 text-caption font-medium leading-4 tabular-nums text-ink-muted">{index}</span>
         </span>
         <span className="mt-2 line-clamp-2 block text-label font-medium leading-5 text-ink">{source.title}</span>
@@ -180,10 +191,11 @@ export function Citations({
   defaultOpen = false,
   onOpenChange,
   idPrefix,
-  newTabLabel = "opens in a new tab",
+  labels,
   className = "",
   ...rest
 }: CitationsProps) {
+  const words = { ...citationsLabels, ...labels };
   const reduce = useReduceMotion();
   const uid = useId();
   const prefix = idPrefix ?? `citations-${uid.replace(/[^\w-]/g, "")}`;
@@ -227,7 +239,7 @@ export function Citations({
         aria-expanded={isOpen}
         aria-controls={listId}
         onClick={() => setOpen(!isOpen)}
-        className={`-ml-1.5 flex min-h-8 items-center gap-2 rounded-full py-1 pl-1.5 pr-2 text-left text-label font-medium leading-5 text-ink-muted transition-colors hover:text-ink ${ring}`}
+        className={`-ms-1.5 flex min-h-8 items-center gap-2 rounded-full py-1 ps-1.5 pe-2 text-start text-label font-medium leading-5 text-ink-muted transition-colors hover:text-ink ${ring}`}
       >
         <BookOpenText aria-hidden size={16} strokeWidth={1.5} className="shrink-0" />
         <span>{title}</span>
@@ -235,7 +247,7 @@ export function Citations({
           <span aria-hidden>{sources.length}</span>
           <span className="sr-only">, {sources.length}</span>
         </span>
-        {!isOpen && <CitationsStack sources={sources} className="ml-0.5" />}
+        {!isOpen && <CitationsStack sources={sources} className="ms-0.5" />}
         <motion.span aria-hidden className="flex shrink-0" animate={{ rotate: isOpen ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring}>
           <ChevronDown size={16} strokeWidth={1.5} />
         </motion.span>
@@ -254,13 +266,13 @@ export function Citations({
                   {domain && <span className="truncate text-caption leading-4 text-ink-muted">{domain}</span>}
                 </span>
                 <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-tint px-1.5 text-caption font-medium leading-none tabular-nums text-ink-muted">
-                  <span className="sr-only">Source </span>
-                  {i + 1}
+                  <span aria-hidden>{i + 1}</span>
+                  <span className="sr-only">{fillLabel(words.source, { index: i + 1 })}</span>
                 </span>
                 {s.url && (
                   <>
                     <ExternalLink aria-hidden size={14} strokeWidth={1.5} className="shrink-0 text-ink-muted" />
-                    <span className="sr-only">, {newTabLabel}</span>
+                    <span className="sr-only">, {words.newTab}</span>
                   </>
                 )}
               </>
