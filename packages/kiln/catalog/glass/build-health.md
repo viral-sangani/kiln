@@ -44,10 +44,10 @@ export default function BuildHealthExample() {
 
 ### BuildHealth
 
-`BuildHealth(props: BuildHealthProps)`. Defaults: `title = "Build health"`, `headingLevel = 2`, `className = ""`.
+`BuildHealth(props: BuildHealthProps)`. Defaults: `title = "Build health"`, `headingLevel = 2`, `locale = "en-US"`, `className = ""`.
 
 ```ts
-export interface BuildHealthProps {
+export interface BuildHealthProps extends Omit<ComponentProps<"section">, "action" | "target" | "title">, PanelStateProps {
   /** Oldest first, usually seven. */
   days: BuildDay[];
   /** The goal for the first-try rate, 0 to 1. Drawn as a dashed line. */
@@ -65,7 +65,8 @@ export interface BuildHealthProps {
   title?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
-  className?: string;
+  /** BCP 47 locale for the numbers it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
 }
 ```
 

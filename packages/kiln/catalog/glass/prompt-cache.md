@@ -40,7 +40,7 @@ export default function PromptCacheExample() {
 `PromptCache(props: PromptCacheProps)`. Defaults: `comparison = "vs last month"`, `currency = "USD"`, `locale = "en-US"`, `title = "Prompt cache"`, `headingLevel = 2`, `className = ""`.
 
 ```ts
-export interface PromptCacheProps {
+export interface PromptCacheProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** Saved by reading prompts from the cache instead of sending them in full, in `currency`. */
   savedOnReads: number;
   /** The extra spent writing prompts into the cache, in `currency`. */
@@ -62,7 +62,6 @@ export interface PromptCacheProps {
   title?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
-  className?: string;
 }
 ```
 

@@ -40,7 +40,7 @@ export default function TrendsCardExample() {
 `TrendsCard(props: TrendsCardProps)`. Defaults: `dateLabel = (c) => c`, `format = signed`, `title = "Trends"`, `description = "Change vs prior period"`, `headingLevel = 2`, `locale = "en-US"`, `className = ""`.
 
 ```ts
-export interface TrendsCardProps {
+export interface TrendsCardProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** The days along the axis, oldest first, e.g. `["May 2", …, "Aug 5"]`. */
   categories: string[];
   /** Two to five series of percentage changes. */
@@ -69,7 +69,6 @@ export interface TrendsCardProps {
   headingLevel?: HeadingLevel;
   /** Locale for the axis numbers (default "en-US"). */
   locale?: string;
-  className?: string;
 }
 ```
 

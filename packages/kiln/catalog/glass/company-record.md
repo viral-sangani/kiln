@@ -43,15 +43,15 @@ const OMAR = { name: "Omar Haddad", role: "Solutions engineer", email: "omar@fie
 
 const RUTH = { name: "Ruth Achebe", role: "Customer success", email: "ruth@fieldwork.example" };
 
-const MAYA = { name: "Maya Ortiz", role: "Co-founder and CEO", email: "maya@northwind.example" };
+const MAYA = { name: "Maya Ortiz", role: "Co-founder and CEO", email: "maya@kestrel.example" };
 
-const JONAS = { name: "Jonas Weber", role: "Head of design systems", email: "jonas@northwind.example" };
+const JONAS = { name: "Jonas Weber", role: "Head of design systems", email: "jonas@kestrel.example" };
 
-const PRIYA = { name: "Priya Nair", role: "Head of IT", email: "priya@northwind.example" };
+const PRIYA = { name: "Priya Nair", role: "Head of IT", email: "priya@kestrel.example" };
 
-const TOMAS = { name: "Tomás Silva", role: "VP finance", email: "tomas@northwind.example" };
+const TOMAS = { name: "Tomás Silva", role: "VP finance", email: "tomas@kestrel.example" };
 
-const NORTHWIND_ACTIVITY: CompanyRecordGroup[] = [
+const KESTREL_ACTIVITY: CompanyRecordGroup[] = [
   {
     id: "upcoming",
     label: "Upcoming",
@@ -83,7 +83,7 @@ const NORTHWIND_ACTIVITY: CompanyRecordGroup[] = [
     label: "This week",
     year: 2026,
     items: [
-      { id: "f1", kind: "file", dateTime: "2026-12-12T12:04", when: "2 hours ago", actor: RUTH, name: "northwind-msa-signed.pdf", href: "#files/msa" },
+      { id: "f1", kind: "file", dateTime: "2026-12-12T12:04", when: "2 hours ago", actor: RUTH, name: "kestrel-msa-signed.pdf", href: "#files/msa" },
       { id: "c1", kind: "comment", dateTime: "2026-12-11T17:20", when: "1 day ago", actor: OMAR, text: "Contract is signed. Ruth owns onboarding from here: SSO goes live first, then the design team joins in week two." },
       { id: "s1", kind: "stage", dateTime: "2026-12-11T16:55", when: "1 day ago", actor: LENA, deal: "Team plan", from: "Negotiation", to: "Won" },
       {
@@ -115,20 +115,20 @@ const NORTHWIND_ACTIVITY: CompanyRecordGroup[] = [
   },
 ];
 
-const NORTHWIND_TEAM: CompanyRecordTeamMember[] = [
+const KESTREL_TEAM: CompanyRecordTeamMember[] = [
   { ...MAYA, strength: "very-strong" },
   { ...JONAS, strength: "strong" },
   { ...PRIYA, strength: "strong" },
   { ...TOMAS, strength: "good" },
 ];
 
-const NORTHWIND_FACTS: CompanyRecordFact[] = [
+const KESTREL_FACTS: CompanyRecordFact[] = [
   {
     label: "Domain",
     icon: <Globe />,
     value: (
-      <a href="#northwind" className="rounded-mini text-ink underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">
-        northwind.example
+      <a href="#kestrel" className="rounded-mini text-ink underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">
+        kestrel.example
       </a>
     ),
   },
@@ -154,18 +154,18 @@ export default function CompanyRecordDemo() {
     <CompanyRecord
       headingLevel={3}
       company={{
-        name: "Northwind",
+        name: "Kestrel",
         subtitle: "Developer tools · Lisbon, Portugal",
-        about: "Northwind makes design-to-code tooling for product teams. On the Team plan since December.",
-        href: "#companies/northwind",
+        about: "Kestrel makes design-to-code tooling for product teams. On the Team plan since December.",
+        href: "#companies/kestrel",
       }}
       breadcrumbs={[
         { label: "Companies", href: "#companies", icon: <Building2 aria-hidden /> },
         { label: "Customers", href: "#companies/customers" },
       ]}
-      activity={NORTHWIND_ACTIVITY}
-      team={NORTHWIND_TEAM}
-      facts={NORTHWIND_FACTS}
+      activity={KESTREL_ACTIVITY}
+      team={KESTREL_TEAM}
+      facts={KESTREL_FACTS}
       connection={{ strength: "very-strong", with: LENA.name, basis: "52 emails and 7 meetings in 90 days" }}
       lastEmail={{ from: MAYA.name, when: "3 days ago" }}
       deal={{ name: "Team plan", value: "$86,000", detail: "120 seats", stage: "Won", note: "Closed Dec 11", href: "#deals/team-plan" }}

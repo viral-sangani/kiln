@@ -16,8 +16,8 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 237 components and 51 blocks. Rules and tokens: catalog/porcelain/README.md.
-- `glass` Liquid Glass: Translucent, light-bending product UI: buttons, cards, menus, popovers and dialogs of real WebGL glass that bend, frost and tint the backdrop at their rounded rims and swell on springs under the pointer, over frosted panels, lit edges and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 237 components and 51 blocks. Rules and tokens: catalog/glass/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 237 components and 44 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `glass` Liquid Glass: Translucent, light-bending product UI: buttons, cards, menus, popovers and dialogs of real WebGL glass that bend, frost and tint the backdrop at their rounded rims and swell on springs under the pointer, over frosted panels, lit edges and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 237 components and 44 blocks. Rules and tokens: catalog/glass/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -303,23 +303,21 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 - app-shell (AppShell): Sidebar with search, sections of links and the signed-in person; a breadcrumb header with actions; a content area that scrolls.
 - approval-with-history (ApprovalWithHistory): An agent's request for permission next to the steps its run took. The decision is written into the history.
-- sales-kpi-row (SalesKpiRow): Four headline numbers, each with a trend line and its change against the last period. Four, two or one across by the row's width.
-- customer-summary (CustomerSummary): Customers, repeat rate and average order over the top customers ranked by spend.
-- sales-today (SalesToday): Today's running total and change so far, over hourly sales drawn inside yesterday's.
+- kpi-row (KpiRow): A row of headline numbers, each with a trend line and its change against the last period. Four, two or one across by the row's width.
+- top-customers (TopCustomers): Customers, repeat rate and average order over the top customers ranked by spend.
 - profit-and-loss (ProfitAndLoss): Net sales, costs, profit and margin with trends, over month-by-month net sales against costs.
 - prompt-cache (PromptCache): This month's net savings from prompt caching, the requests and input tokens it served, and the reads and writes behind it.
 - error-budget (ErrorBudget): A 30-day SLO's budget: what's left, what went before today and today, and the burn rate over a few windows.
 - build-health (BuildHealth): How often CI goes green on the first try, as a week of daily columns against a target, with re-runs and median run time.
 - data-tests (DataTests): Last night's data tests: how many failed of how many ran, and each failing test with its model and failed rows.
-- parts (Panel, Delta, Sparkline): The pieces every block is built from, for making your own: Panel (a titled card), Delta (a signed change) and Sparkline (a small trend line).
 - chat-panel (ChatPanel): A complete AI chat: a header with the model and New chat, suggested prompts when empty, the streaming conversation and the message box, as a sidebar or a full pane.
 - sign-in (SignIn): A sign-in page with email and password, Remember me, Forgot password, provider buttons and an art panel beside the form.
-- sign-up (SignUp): A three-step sign-up: the account, the workspace and its URL, then a plan and teammate invites, with a progress rail and a summary.
+- workspace-sign-up (WorkspaceSignUp): A three-step sign-up: the account, the workspace and its URL, then a plan and teammate invites, with a progress rail and a summary.
 - appearance-settings (AppearanceSettings): A settings section for logo, brand colour, theme and density, with layout toggles and Save and Reset that follow unsaved changes.
 - workspace-sidebar (WorkspaceSidebar): An app sidebar with a workspace switcher, a search that filters every item (press /), folding groups and badges, that collapses to an icon rail.
 - planner-calendar (PlannerCalendar): An event calendar with day, week and month views, a now-line, a next-up card, event cards and a to-do sidebar.
 - records-table (RecordsTable, recordsTableMatches, recordsTableCsv): A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
-- resource-sidebar (ResourceSidebar): An icon rail of spaces beside a resizable panel of pages, a More menu and collections, which hides with [ and floats over the page on a narrow screen.
+- dual-sidebar (DualSidebar): An icon rail of spaces beside a resizable panel of pages, a More menu and collections, which hides with [ and floats over the page on a narrow screen.
 - task-table (TaskTable): A project tracker section with search (⌘K), filters, sort and Overview, List and Table views of tasks grouped by label, assignee, status, parent or priority, each group paged.
 - revenue-card (RevenueCard): A period's revenue total and change over a daily line drawn against the period before, with a 7, 14 or 28 day switch.
 - trends-card (TrendsCard): Several metrics' percentage changes on one band around zero, with each value read out above at the crosshair.
@@ -330,32 +328,27 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 - week-dashboard (WeekDashboard): A personal work page with sprint hours, delivery against a goal, the latest activity and tabs for issues on you, opened by you and watched.
 - dispatch-board (DispatchBoard): A day timeline of visits by person or by client, with travel links, a coverage row, a week summary, a visit card and a new visit form that avoids clashes.
 - appointment-calendar (AppointmentCalendar): A booking calendar with day, week, month and staff views, stat cards, a details card, a booking form that warns about clashes and a waitlist that books the next free slot.
-- social-overview (SocialOverview): A social media page with a card per channel, revenue over time, the audience breakdown, a week of scheduled posts and each post's insights.
 - social-dashboard (SocialDashboard): A social channels dashboard: today's tally on a goal gauge, audience growth with engagement lines, the busiest hours, and the audience by age and country.
-- workforce-showcase (WorkforceShowcase): A landing section that introduces AI agents with a featured agent card between a faded neighbour and an empty slot, over a heading and a call to action.
-- workforce-command (WorkforceCommand): A landing section with a command palette in the page that searches AI agents and tasks, runs one with Enter and reports the hand-off.
+- command-hero (CommandHero): A landing section with a command palette in the page that searches AI agents and tasks, runs one with Enter and reports the hand-off.
 - site-header (SiteHeader): A website header that sticks and turns solid on scroll, with mega menu panels and a menu sheet on narrow screens.
 - site-footer (SiteFooter): A website footer with link columns, a newsletter signup, legal and social links and a system status.
 - hero-section (HeroSectionWindow, HeroSection): A landing page hero with a headline, actions, an install line and a product shot that settles from a tilt.
 - page-header (PageHeader): The top of an app page with breadcrumbs, title, status, actions and tabs that condenses as the body scrolls.
-- cta-section (CtaSectionSteps, CtaSection): A call to action as a centered closing card, a split layout beside a setup visual, or a dismissible banner.
 - contact-section (ContactSection): A contact form that turns into a confirmation, ways to reach support, or office cards with live local time.
 - faq-section (FaqSection): A frequently asked questions section as an accordion, a list split into topics, or a searchable list that highlights matches.
 - comparison-table (ComparisonTable): A table that compares your product with alternatives feature by feature, with a sticky header, grouped rows and a switch to show only the differences.
 - plan-comparison (PlanComparison): Two or three plans side by side with a billing switch whose prices roll, a feature list that can hide shared rows, and a button to choose a plan.
 - blog-grid (BlogGrid): A blog index with a featured post, category filters with counts and a paged grid of cards, where a card opens into a reader in place.
 - changelog-feed (ChangelogFeed): A scrolling list of product updates grouped by month, with kind filters, a month bar that follows the scroll, expandable entries and a subscribe field.
-- sign-in-steps (SignInSteps): A passwordless sign-in card that asks for an email, then a one-time code, then welcomes the person back, with passkey and SSO shortcuts.
-- passkey-login (PasskeyLogin): A centred login page that leads with a passkey, falls back to an emailed code or SSO, and switches between sign in and sign up.
-- sign-up-card (SignUpCard): A one-card registration form with name, email and password checks, a terms box and a welcome state once the account exists.
-- painted-login (PaintedLogin): An editorial login card over a generated painting, with a large serif headline, two quiet fields and an arrow that appears once both are filled.
+- passwordless-sign-in (PasswordlessSignIn): Sign in without a password: an email, then a one-time code, or a passkey or SSO straight away, then a welcome back.
+- sign-up (SignUp): A one-card registration form with name, email and password checks, a terms box and a welcome state once the account exists.
 - empty-scenes (EmptyScenes): One animated drawing for four empty states, no results, offline, caught up and not found, whose shapes morph as the scene or its action changes.
 - not-found (NotFound): A 404 page with the code drawn five ways, scrambling, magnetic, spotlight, a fanned deck or a terminal, plus a title and ways back.
-- analytics-dashboard (AnalyticsDashboard): A full analytics page with a collapsible sidebar, headline metric cards, a traffic chart with a time range control and a sortable campaigns table that searches by name, channel, owner and status.
+- analytics-dashboard (AnalyticsDashboard, analyticsDashboardFigures): A reporting page from your daily numbers: a folding sidebar, a range control, metrics that pick what the chart draws against the period before, and a table of your rows with filters and search.
 
 ## Liquid Glass: `@kiln/ui/glass`
 
-288 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
+281 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
 
 ## Core: `@kiln/ui`
 

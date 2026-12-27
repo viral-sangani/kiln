@@ -11,7 +11,7 @@
  */
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type ComponentProps } from "react";
 import { ArrowDownWideNarrow, ArrowUpDown, CircleCheck, CirclePlus, CircleUser, ClipboardCheck, EyeOff, Globe, Hash, List, Lock, MoreHorizontal, PanelsTopLeft, Search, SlidersHorizontal, Table, User } from "lucide-react";
 import { useControllableState } from "../../../core/state.js";
 import { modifierKeyLabel } from "../../../core/sidebars-data.js";
@@ -95,7 +95,7 @@ export interface TaskTableFilters {
   assignee: string[];
 }
 
-export interface TaskTableProps {
+export interface TaskTableProps extends Omit<ComponentProps<"section">, "action" | "title"> {
   /** The page's name, e.g. "Tasks"; the breadcrumb ends in the current view (default "Tasks"). */
   title?: string;
   /** Controls at the end of the header, e.g. a Share button. */
@@ -142,7 +142,6 @@ export interface TaskTableProps {
   onTaskAdd?: () => void;
   /** ⌘K / Ctrl+K focuses the search. Give it to one table per page. */
   searchShortcut?: boolean;
-  className?: string;
 }
 
 const EMPTY_FILTERS: TaskTableFilters = { status: [], priority: [], label: [], assignee: [] };
@@ -218,6 +217,7 @@ export function TaskTable({
   onTaskAdd,
   searchShortcut = false,
   className = "",
+  ...rest
 }: TaskTableProps) {
   const id = useId();
   const [view, setView] = useControllableState(viewProp, defaultView, onViewChange);
@@ -347,7 +347,7 @@ export function TaskTable({
     );
 
   return (
-    <section aria-labelledby={`${id}-title`} className={`@container flex min-h-0 min-w-0 flex-col rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <section {...rest} aria-labelledby={`${id}-title`} className={`@container flex min-h-0 min-w-0 flex-col rounded-panel bg-panel text-ink shadow-resting ${className}`}>
       <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-3">
         <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-body font-medium leading-5">
           <ClipboardCheck aria-hidden className="size-4 shrink-0 text-ink-muted" />

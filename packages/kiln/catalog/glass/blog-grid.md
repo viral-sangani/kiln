@@ -96,7 +96,7 @@ const BG_POSTS: BlogGridPost[] = [
   {
     id: "frankfurt-region",
     title: "Opening the Frankfurt region",
-    excerpt: "Workspaces can now keep every hour, invoice and backup inside the EU.",
+    excerpt: "Workspaces can now keep every hour, report and backup inside the EU.",
     category: "Company",
     date: "2026-09-21",
     readTime: 3,

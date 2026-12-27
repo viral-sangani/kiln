@@ -34,7 +34,7 @@ export default function ProfitAndLossExample() {
 `ProfitAndLoss(props: ProfitAndLossProps)`. Defaults: `currency = "USD"`, `locale = "en-US"`, `title = "Profit and loss"`, `headingLevel = 2`, `className = ""`.
 
 ```ts
-export interface ProfitAndLossProps {
+export interface ProfitAndLossProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** Month labels, oldest first, e.g. "Jul". The last one is the month the figures describe. */
   months: string[];
   /** Net sales per month, in `currency`. */
@@ -48,7 +48,6 @@ export interface ProfitAndLossProps {
   description?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
-  className?: string;
 }
 ```
 

@@ -232,13 +232,13 @@ function Subscribe({ onSubscribe, reduce }: { onSubscribe: (email: string) => Pr
           <div ref={inner} className="relative flex h-full w-max">
             <AnimatePresence mode="popLayout" initial={false}>
               {state === "idle" && (
-                <motion.button key="idle" ref={idle} type="button" onClick={() => go("editing")} {...enter} className={`inline-flex h-full items-center gap-2 whitespace-nowrap rounded-full pl-3.5 pr-4 text-body font-medium ${focusRing}`}>
+                <motion.button key="idle" ref={idle} type="button" onClick={() => go("editing")} {...enter} className={`inline-flex h-full items-center gap-2 whitespace-nowrap rounded-full ps-3.5 pe-4 text-body font-medium ${focusRing}`}>
                   <Bell aria-hidden size={16} strokeWidth={1.75} />
                   Subscribe
                 </motion.button>
               )}
               {editing && (
-                <motion.form key="form" noValidate onSubmit={submit} onKeyDown={onKeyDown} onBlur={onBlur} {...enter} className="flex h-full items-center gap-1.5 py-1 pl-4 pr-1">
+                <motion.form key="form" noValidate onSubmit={submit} onKeyDown={onKeyDown} onBlur={onBlur} {...enter} className="flex h-full items-center gap-1.5 py-1 ps-4 pe-1">
                   <label htmlFor={inputId} className="sr-only">
                     Email address for release notes
                   </label>
@@ -271,7 +271,7 @@ function Subscribe({ onSubscribe, reduce }: { onSubscribe: (email: string) => Pr
                 </motion.form>
               )}
               {state === "done" && (
-                <motion.div key="done" {...enter} className="inline-flex h-full items-center gap-2 whitespace-nowrap py-1 pl-3.5 pr-1 text-body font-medium">
+                <motion.div key="done" {...enter} className="inline-flex h-full items-center gap-2 whitespace-nowrap py-1 ps-3.5 pe-1 text-body font-medium">
                   <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-positive">
                     <motion.path d="M4 12.5l5 5L20 6.5" initial={{ pathLength: reduce ? 1 : 0 }} animate={{ pathLength: 1 }} transition={reduce ? instant : { duration: 0.42, ease: easings.out, delay: 0.12 }} />
                   </svg>
@@ -284,7 +284,7 @@ function Subscribe({ onSubscribe, reduce }: { onSubscribe: (email: string) => Pr
                       go("idle");
                     }}
                     aria-label={`Undo subscription for ${email.trim()}`}
-                    className={`ml-1 h-8 rounded-full px-3 text-label font-medium text-ink-muted transition-colors hover:bg-panel hover:text-ink ${focusRing}`}
+                    className={`ms-1 h-8 rounded-full px-3 text-label font-medium text-ink-muted transition-colors hover:bg-panel hover:text-ink ${focusRing}`}
                   >
                     Undo
                   </button>
@@ -341,7 +341,7 @@ function Row({ entry, open, onToggle, label, date, reduce }: RowProps) {
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={onToggle}
-        className={`group grid w-full grid-cols-[minmax(0,1fr)_20px] items-start gap-x-3 gap-y-2.5 px-5 py-[18px] text-left transition-colors hover:bg-inset/60 @[40rem]:grid-cols-[104px_minmax(0,1fr)_20px] @[40rem]:gap-x-6 @[40rem]:px-7 @[40rem]:py-[22px] ${focusRing} focus-visible:ring-inset focus-visible:ring-offset-0`}
+        className={`group grid w-full grid-cols-[minmax(0,1fr)_20px] items-start gap-x-3 gap-y-2.5 px-5 py-[18px] text-start transition-colors hover:bg-inset/60 @[40rem]:grid-cols-[104px_minmax(0,1fr)_20px] @[40rem]:gap-x-6 @[40rem]:px-7 @[40rem]:py-[22px] ${focusRing} focus-visible:ring-inset focus-visible:ring-offset-0`}
       >
         <span className="flex items-center gap-2.5 @[40rem]:grid @[40rem]:justify-items-start @[40rem]:gap-2 @[40rem]:pt-px">
           <time dateTime={entry.date} className="text-label leading-5 tabular-nums text-ink-muted">
@@ -380,12 +380,12 @@ function Row({ entry, open, onToggle, label, date, reduce }: RowProps) {
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               exit={{ opacity: 0, transition: { duration: reduce ? 0 : durations.instant } }}
               transition={reduce ? instant : { y: { ...springs.glide, delay: 0.06 }, opacity: { duration: durations.base, delay: 0.06 }, filter: { duration: durations.base, delay: 0.06 } }}
-              className="px-5 pb-6 @[40rem]:pb-7 @[40rem]:pl-[156px] @[40rem]:pr-[72px]"
+              className="px-5 pb-6 @[40rem]:pb-7 @[40rem]:ps-[156px] @[40rem]:pe-[72px]"
             >
               {entry.details && entry.details.length > 0 && (
                 <ul className="grid max-w-[62ch] gap-1.5">
                   {entry.details.map((detail) => (
-                    <li key={detail} className="relative pl-4 text-body leading-5 text-ink-muted before:absolute before:left-px before:top-[0.65em] before:h-px before:w-1.5 before:bg-ink-faint before:content-['']">
+                    <li key={detail} className="relative ps-4 text-body leading-5 text-ink-muted before:absolute before:left-px before:top-[0.65em] before:h-px before:w-1.5 before:bg-ink-faint before:content-['']">
                       {detail}
                     </li>
                   ))}

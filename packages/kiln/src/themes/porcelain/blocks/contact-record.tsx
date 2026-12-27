@@ -64,6 +64,7 @@ import { Tooltip } from "../components/overlays/tooltip.js";
 import { Input } from "../components/text-entry/input.js";
 import { Textarea } from "../components/text-entry/textarea.js";
 import { money, type HeadingLevel } from "./parts.js";
+import { useMergedRefs } from "../../../core/refs.js";
 
 /* ---------------------------------------------------------------------------------------------- */
 /* Types                                                                                          */
@@ -405,7 +406,7 @@ function MoreText({ text, limit }: { text: string; limit: number }) {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={`-ml-1.5 mt-0.5 inline-flex h-7 items-center rounded-control-xs px-1.5 text-label font-medium text-ink-muted transition-colors hover:bg-inset hover:text-ink ${focusRing}`}
+        className={`-ms-1.5 mt-0.5 inline-flex h-7 items-center rounded-control-xs px-1.5 text-label font-medium text-ink-muted transition-colors hover:bg-inset hover:text-ink ${focusRing}`}
       >
         {open ? "Show less" : "Show more"}
       </button>
@@ -580,7 +581,7 @@ function StatusMenu({ task, onChange }: { task: ContactRecordTask; onChange?: (i
         <button
           type="button"
           aria-label={`Status: ${s.label}. Change the status of ${task.title}`}
-          className={`-ml-1 inline-flex h-7 items-center gap-0.5 rounded-full pl-1 pr-1.5 text-ink-muted transition-colors hover:bg-inset hover:text-ink ${focusRing}`}
+          className={`-ms-1 inline-flex h-7 items-center gap-0.5 rounded-full ps-1 pe-1.5 text-ink-muted transition-colors hover:bg-inset hover:text-ink ${focusRing}`}
         >
           <Badge tone={s.tone} size="md" dot>
             {s.label}
@@ -640,7 +641,7 @@ function CallsCard({ items, as, locale }: { items: ContactRecordCall[]; as: SubH
         <Row key={c.id} tile={<Tile icon={CALL[c.direction].icon} critical={c.direction === "missed"} />} title={CALL[c.direction].label} when={c.when} dateTime={c.dateTime}>
           {(c.minutes > 0 || c.text) && (
             <p className="mt-1 text-body leading-6 text-ink-muted">
-              {c.minutes > 0 && <span className="mr-2 font-medium tabular-nums text-ink">{c.minutes.toLocaleString(locale)} min</span>}
+              {c.minutes > 0 && <span className="me-2 font-medium tabular-nums text-ink">{c.minutes.toLocaleString(locale)} min</span>}
               {c.text}
             </p>
           )}
@@ -716,7 +717,7 @@ function EmailCard({ items, as, locale }: { items: ContactRecordEmail[]; as: Sub
           <>
             <span className="sr-only">{e.unread ? `${e.subject}, unread` : e.subject}</span>
             <span aria-hidden>
-              {e.unread && <span className="mr-2 inline-block size-2 -translate-y-px rounded-full bg-signal" />}
+              {e.unread && <span className="me-2 inline-block size-2 -translate-y-px rounded-full bg-signal" />}
               <span className={e.unread ? "font-semibold" : undefined}>{e.subject}</span>
             </span>
           </>
@@ -834,7 +835,7 @@ function Panel({
           onPointerDown={() => setArmed(true)}
           onPointerUp={() => setArmed(false)}
           onKeyDown={keys}
-          className={`-ml-2 grid size-7 shrink-0 cursor-grab place-items-center rounded-control-xs text-ink-muted transition-colors hover:bg-inset hover:text-ink active:cursor-grabbing ${focusRing}`}
+          className={`-ms-2 grid size-7 shrink-0 cursor-grab place-items-center rounded-control-xs text-ink-muted transition-colors hover:bg-inset hover:text-ink active:cursor-grabbing ${focusRing}`}
         >
           <GripVertical aria-hidden size={16} strokeWidth={1.75} />
         </button>
@@ -1187,10 +1188,12 @@ export function ContactRecord({
   action,
   headingLevel = 2,
   className = "",
+  ref,
   ...rest
 }: ContactRecordProps) {
   const id = useId();
   const rootRef = useRef<HTMLElement>(null);
+  const rootRefs = useMergedRefs(rootRef, ref);
   const reduce = useReduceMotion();
   const [tab, setTab] = useControllableState(tabProp, defaultTab, onTabChange);
   const [layout, setLayout] = useControllableState(layoutProp, defaultLayout, onLayoutChange);
@@ -1297,7 +1300,7 @@ export function ContactRecord({
     },
     company: {
       action: company?.href ? (
-        <a href={company.href} aria-label={`Open ${company.name}`} className={`-mr-1.5 grid size-7 shrink-0 place-items-center rounded-control-xs text-ink-muted transition-colors hover:bg-inset hover:text-ink ${focusRing}`}>
+        <a href={company.href} aria-label={`Open ${company.name}`} className={`-me-1.5 grid size-7 shrink-0 place-items-center rounded-control-xs text-ink-muted transition-colors hover:bg-inset hover:text-ink ${focusRing}`}>
           <ArrowUpRight aria-hidden size={16} strokeWidth={1.75} />
         </a>
       ) : undefined,
@@ -1443,7 +1446,7 @@ export function ContactRecord({
   const subline = [contact.role && contact.company ? `${contact.role} at ${contact.company}` : contact.role || contact.company, contact.city].filter(Boolean).join(" · ");
 
   return (
-    <section {...rest} ref={rootRef} aria-labelledby={`${id}-name`} className={`@container min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <section {...rest} ref={rootRefs} aria-labelledby={`${id}-name`} className={`@container min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`}>
       <header className="flex min-h-13 items-center gap-2 border-b border-line-faint px-3 py-2 @md:px-4">
         <div className="min-w-0 flex-1">
           {breadcrumbs && breadcrumbs.length > 0 && (
@@ -1459,7 +1462,7 @@ export function ContactRecord({
                     </span>
                   </>
                 );
-                const cls = "inline-flex max-w-full items-center gap-1 rounded-control-xs py-1 pl-1 pr-2 text-label leading-5 text-ink-muted";
+                const cls = "inline-flex max-w-full items-center gap-1 rounded-control-xs py-1 ps-1 pe-2 text-label leading-5 text-ink-muted";
                 return up.href ? (
                   <a href={up.href} className={`${cls} transition-colors hover:bg-inset hover:text-ink @md:hidden ${focusRing}`}>
                     {inner}

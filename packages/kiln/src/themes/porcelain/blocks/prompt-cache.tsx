@@ -6,11 +6,11 @@
  * many requests and input tokens it served, and the reads and writes behind those numbers.
  */
 
-import type { ReactNode } from "react";
+import type { ReactNode, ComponentProps } from "react";
 import { Progress } from "../components/feedback/progress.js";
-import { Delta, Panel, Sparkline, compact, money, percent, type HeadingLevel } from "./parts.js";
+import { Delta, Panel, Sparkline, compact, money, percent, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
-export interface PromptCacheProps {
+export interface PromptCacheProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** Saved by reading prompts from the cache instead of sending them in full, in `currency`. */
   savedOnReads: number;
   /** The extra spent writing prompts into the cache, in `currency`. */
@@ -32,7 +32,6 @@ export interface PromptCacheProps {
   title?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
-  className?: string;
 }
 
 export function PromptCache({
@@ -50,6 +49,7 @@ export function PromptCache({
   action,
   headingLevel = 2,
   className = "",
+  ...rest
 }: PromptCacheProps) {
   const net = savedOnReads - writeCost;
   const change = previousNet ? ((net - previousNet) / Math.abs(previousNet)) * 100 : undefined;
@@ -58,7 +58,7 @@ export function PromptCache({
   const fmt = (v: number) => money(v, currency, locale, 2);
 
   return (
-    <Panel title={title} description={period} action={action} level={headingLevel} className={className}>
+    <Panel {...rest} title={title} description={period} action={action} level={headingLevel} className={className}>
       <div className="mt-3 flex items-end justify-between gap-4">
         <div className="min-w-0">
           <p className="text-label leading-5 text-ink-muted">Net savings</p>
@@ -84,11 +84,11 @@ export function PromptCache({
 
       <dl className="mt-5 grid grid-cols-[1fr_auto_auto] gap-x-4 gap-y-2 border-t border-line-faint pt-4 text-label leading-5">
         <dt className="text-ink-muted">Cache reads</dt>
-        <dd className="text-right tabular-nums text-ink-muted">{`${compact(inputTokens.cached, locale)} tokens`}</dd>
-        <dd className="text-right font-medium tabular-nums text-positive-ink">{`${fmt(savedOnReads)} saved`}</dd>
+        <dd className="text-end tabular-nums text-ink-muted">{`${compact(inputTokens.cached, locale)} tokens`}</dd>
+        <dd className="text-end font-medium tabular-nums text-positive-ink">{`${fmt(savedOnReads)} saved`}</dd>
         <dt className="text-ink-muted">Cache writes</dt>
-        <dd className="text-right tabular-nums text-ink-muted">{`${compact(inputTokens.written, locale)} tokens`}</dd>
-        <dd className="text-right font-medium tabular-nums text-ink">{`${fmt(writeCost)} extra`}</dd>
+        <dd className="text-end tabular-nums text-ink-muted">{`${compact(inputTokens.written, locale)} tokens`}</dd>
+        <dd className="text-end font-medium tabular-nums text-ink">{`${fmt(writeCost)} extra`}</dd>
       </dl>
     </Panel>
   );

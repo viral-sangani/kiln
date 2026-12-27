@@ -44,7 +44,7 @@ const INES: ContactRecordContact = {
   ],
   address: "14 Quai Perrache, 69002 Lyon",
   timeZone: "Europe/Paris",
-  bio: "Inés runs finance at Halden Freight and owns the budget for the carrier portal. She came over from operations, so she reads every invoice line and expects it to match the contract. She signs off anything over €50K and wants a phased rollout with a fixed integration quote before the Q1 board meeting.",
+  bio: "Inés runs finance at Halden Freight and owns the budget for the carrier portal. She came over from operations, so she reads every line of a quote and expects it to match the contract. She signs off anything over €50K and wants a phased rollout with a fixed integration quote before the Q1 board meeting.",
   href: "#contacts/ines-moreau",
 };
 

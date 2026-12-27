@@ -6,11 +6,11 @@
  * month before, over a month-by-month chart of net sales against costs.
  */
 
-import type { ReactNode } from "react";
+import type { ReactNode, ComponentProps } from "react";
 import { GroupedBar } from "../components/charts/grouped-bar.js";
-import { Delta, Panel, Sparkline, money, moneyCompact, percent, type HeadingLevel } from "./parts.js";
+import { Delta, Panel, Sparkline, money, moneyCompact, percent, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
-export interface ProfitAndLossProps {
+export interface ProfitAndLossProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** Month labels, oldest first, e.g. "Jul". The last one is the month the figures describe. */
   months: string[];
   /** Net sales per month, in `currency`. */
@@ -24,7 +24,6 @@ export interface ProfitAndLossProps {
   description?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
-  className?: string;
 }
 
 export function ProfitAndLoss({
@@ -38,6 +37,7 @@ export function ProfitAndLoss({
   action,
   headingLevel = 2,
   className = "",
+  ...rest
 }: ProfitAndLossProps) {
   const n = Math.min(months.length, revenue.length, costs.length);
   const profit = Array.from({ length: n }, (_, i) => revenue[i] - costs[i]);
@@ -64,7 +64,7 @@ export function ProfitAndLoss({
   const fmt = (v: number) => money(v, currency, locale);
 
   return (
-    <Panel
+    <Panel {...rest}
       title={title}
       description={description ?? (prev >= 0 ? `${months[last]} vs ${months[prev]}` : months[last])}
       action={action}

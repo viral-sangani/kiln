@@ -1,13 +1,12 @@
-// The site blocks ported from Arc: Site header, Site footer, Hero section, Page header, CTA section and Contact section.
-// Each one's behaviour (panels and keys, tabs, condensing, dismissing, forms, channels), with axe on the states the
+// The site blocks ported from Arc: Site header, Site footer, Hero section, Page header and Contact section.
+// Each one's behaviour (panels and keys, tabs, condensing, forms, channels), with axe on the states the
 // demos never reach.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import { useState, type MouseEvent, type ReactNode } from "react";
+import { createRef, type MouseEvent, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ContactSection,
-  CtaSection,
   HeroSection,
   HeroSectionWindow,
   PageHeader,
@@ -75,6 +74,23 @@ function header(props: Partial<Parameters<typeof SiteHeader>[0]> = {}) {
 }
 
 describe("Site header", () => {
+  it("hands its root to a caller's ref and still knows a press inside it from one outside", async () => {
+    const ref = createRef<HTMLElement>();
+    const { container } = header({ ref, id: "top" });
+    expect(ref.current).toBe(container.querySelector("header#top"));
+    const product = screen.getByRole("button", { name: "Product" });
+    await click(product);
+    const panel = screen.getByRole("region", { name: "Product" });
+    await act(async () => {
+      fireEvent.pointerDown(panel);
+    });
+    expect(product.getAttribute("aria-expanded")).toBe("true");
+    await act(async () => {
+      fireEvent.pointerDown(document.body);
+    });
+    expect(product.getAttribute("aria-expanded")).toBe("false");
+  });
+
   it("opens a panel on click, follows ← and → across items, and Escape closes it back onto the trigger", async () => {
     const { container } = header();
     const product = screen.getByRole("button", { name: "Product" });
@@ -210,6 +226,17 @@ const COLUMNS: SiteFooterColumn[] = [
 ];
 
 describe("Site footer", () => {
+  it("writes the year it is given, and never reads the clock for one", () => {
+    const now = vi.spyOn(Date.prototype, "getFullYear");
+    const { unmount } = mount(<SiteFooter brand={{ name: "Fieldnote" }} columns={COLUMNS} onNavigate={stay} />);
+    expect(now).not.toHaveBeenCalled();
+    expect(shows("© Fieldnote")).toBe(true);
+    unmount();
+    mount(<SiteFooter brand={{ name: "Fieldnote" }} columns={COLUMNS} year={2026} onNavigate={stay} />);
+    expect(shows("© 2026 Fieldnote")).toBe(true);
+    now.mockRestore();
+  });
+
   it("checks the newsletter address, then confirms it", async () => {
     const onSubscribe = vi.fn(() => Promise.resolve());
     const { container } = mount(
@@ -397,62 +424,6 @@ describe("Page header", () => {
     expect(await violations(container)).toEqual([]);
     await click(within(menu).getByRole("menuitem", { name: "Follow" }));
     expect(onFollow).toHaveBeenCalledTimes(1);
-  });
-});
-
-/* CTA section ------------------------------------------------------------------------------------ */
-
-describe("CTA section", () => {
-  it("centred, it is the CTA banner with its fine print", async () => {
-    const { container } = mount(<CtaSection title="Start planning in minutes" primaryAction={{ label: "Start free trial" }} note="No credit card required" />);
-    expect(screen.getByRole("heading", { level: 2, name: "Start planning in minutes" })).toBeTruthy();
-    expect(screen.getByText("No credit card required")).toBeTruthy();
-    expect(await violations(container)).toEqual([]);
-  });
-
-  it("the banner dismisses itself when uncontrolled", async () => {
-    const onOpenChange = vi.fn();
-    mount(<CtaSection variant="banner" dismissible title="Automations are here" primaryAction={{ label: "See how it works" }} onOpenChange={onOpenChange} />);
-    await click(screen.getByRole("button", { name: "Dismiss" }));
-    await settle();
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-    expect(screen.queryByRole("heading", { name: "Automations are here" })).toBeNull();
-  });
-
-  it("the banner asks to close when controlled, and comes back when reopened", async () => {
-    function Controlled() {
-      const [open, setOpen] = useState(true);
-      return (
-        <>
-          <CtaSection variant="banner" dismissible dismissLabel="Hide the announcement" open={open} onOpenChange={setOpen} title="Automations are here" primaryAction={{ label: "See how it works" }} />
-          <button type="button" onClick={() => setOpen(true)}>
-            Show it again
-          </button>
-        </>
-      );
-    }
-    const { container } = mount(<Controlled />);
-    expect(await violations(container)).toEqual([]);
-    await click(screen.getByRole("button", { name: "Hide the announcement" }));
-    await settle();
-    expect(screen.queryByRole("heading", { name: "Automations are here" })).toBeNull();
-    await click(screen.getByRole("button", { name: "Show it again" }));
-    await settle();
-    expect(screen.getByRole("heading", { name: "Automations are here" })).toBeTruthy();
-
-    // Held open by its owner, the dismiss button only asks.
-    const onOpenChange = vi.fn();
-    mount(<CtaSection variant="banner" dismissible open onOpenChange={onOpenChange} title="Held open" primaryAction={{ label: "Go" }} />);
-    await click(screen.getAllByRole("button", { name: "Dismiss" })[0]!);
-    await settle();
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-    expect(screen.getByRole("heading", { name: "Held open" })).toBeTruthy();
-  });
-
-  it("split, it lists its points and stays axe clean", async () => {
-    const { container } = mount(<CtaSection variant="split" title="Your team, set up before lunch" points={["Import in one step", "Cancel anytime"]} primaryAction={{ label: "Start free trial" }} secondaryAction={{ label: "Talk to sales" }} />);
-    expect(within(screen.getByRole("list")).getAllByRole("listitem")).toHaveLength(2);
-    expect(await violations(container)).toEqual([]);
   });
 });
 

@@ -37,10 +37,10 @@ export default function ErrorBudgetExample() {
 
 ### ErrorBudget
 
-`ErrorBudget(props: ErrorBudgetProps)`. Defaults: `windowDays = 30`, `burnRates = []`, `title = "Error budget"`, `headingLevel = 2`, `className = ""`.
+`ErrorBudget(props: ErrorBudgetProps)`. Defaults: `windowDays = 30`, `burnRates = []`, `title = "Error budget"`, `headingLevel = 2`, `locale = "en-US"`, `className = ""`.
 
 ```ts
-export interface ErrorBudgetProps {
+export interface ErrorBudgetProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** The objective as a fraction, e.g. 0.999 for 99.9%. */
   objective: number;
   /** Days in the SLO window (30). */
@@ -55,7 +55,8 @@ export interface ErrorBudgetProps {
   title?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
-  className?: string;
+  /** BCP 47 locale for the numbers it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
 }
 ```
 

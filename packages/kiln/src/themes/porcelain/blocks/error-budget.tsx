@@ -6,9 +6,9 @@
  * how much today, and how fast it is burning over a few look-back windows.
  */
 
-import type { ReactNode } from "react";
+import type { ReactNode, ComponentProps } from "react";
 import { Badge, type BadgeTone } from "../components/feedback/badge.js";
-import { Panel, duration, percent, type HeadingLevel } from "./parts.js";
+import { Panel, duration, percent, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
 export interface BurnRate {
   /** The look-back window, e.g. "1 hour". */
@@ -19,7 +19,7 @@ export interface BurnRate {
   threshold: number;
 }
 
-export interface ErrorBudgetProps {
+export interface ErrorBudgetProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** The objective as a fraction, e.g. 0.999 for 99.9%. */
   objective: number;
   /** Days in the SLO window (30). */
@@ -34,7 +34,8 @@ export interface ErrorBudgetProps {
   title?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
-  className?: string;
+  /** BCP 47 locale for the numbers it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
 }
 
 function burnState(rate: number, threshold: number): { tone: BadgeTone; text: string } {
@@ -43,7 +44,7 @@ function burnState(rate: number, threshold: number): { tone: BadgeTone; text: st
   return { tone: "success", text: "Normal" };
 }
 
-const times = (rate: number) => `${rate.toLocaleString("en-US", { maximumFractionDigits: 1 })}×`;
+const times = (rate: number, locale: string) => `${rate.toLocaleString(locale, { maximumFractionDigits: 1 })}×`;
 
 export function ErrorBudget({
   objective,
@@ -55,7 +56,9 @@ export function ErrorBudget({
   title = "Error budget",
   action,
   headingLevel = 2,
+  locale = "en-US",
   className = "",
+  ...rest
 }: ErrorBudgetProps) {
   const budgetSeconds = (1 - objective) * windowDays * 86_400;
   const used = usedBeforeToday + usedToday;
@@ -66,10 +69,10 @@ export function ErrorBudget({
   const scale = Math.max(1, used);
   const before = (usedBeforeToday / scale) * 100;
   const todayWidth = (usedToday / scale) * 100;
-  const objectiveText = `${(objective * 100).toLocaleString("en-US", { maximumFractionDigits: 3 })}%`;
+  const objectiveText = `${(objective * 100).toLocaleString(locale, { maximumFractionDigits: 3 })}%`;
 
   return (
-    <Panel
+    <Panel {...rest}
       title={title}
       description={service}
       level={headingLevel}
@@ -83,7 +86,7 @@ export function ErrorBudget({
     >
       <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <p className="flex items-baseline gap-2">
-          <span className="text-display-sm font-medium leading-9 tracking-[-0.02em] tabular-nums text-ink">{percent(Math.max(0, left))}</span>
+          <span className="text-display-sm font-medium leading-9 tracking-[-0.02em] tabular-nums text-ink">{percent(Math.max(0, left), 0, locale)}</span>
           <span className="text-label leading-5 text-ink-muted">left</span>
         </p>
         <div className="flex items-center gap-2 pb-1">
@@ -98,26 +101,26 @@ export function ErrorBudget({
 
       <div
         role="img"
-        aria-label={`${percent(usedBeforeToday)} used before today, ${percent(usedToday)} used today, ${percent(Math.max(0, left))} left`}
+        aria-label={`${percent(usedBeforeToday, 0, locale)} used before today, ${percent(usedToday, 0, locale)} used today, ${percent(Math.max(0, left), 0, locale)} left`}
         className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-rail"
       >
         <div className="h-full bg-ink-muted" style={{ width: `${before}%` }} />
-        {todayWidth > 0 && <div className={`h-full bg-signal ${before > 0 ? "border-l-2 border-panel" : ""}`} style={{ width: `${todayWidth}%` }} />}
+        {todayWidth > 0 && <div className={`h-full bg-signal ${before > 0 ? "border-s-2 border-panel" : ""}`} style={{ width: `${todayWidth}%` }} />}
       </div>
       <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-caption leading-4 text-ink-muted">
         <li className="inline-flex items-center gap-1.5">
           <span aria-hidden className="size-2 rounded-full bg-ink-muted" />
-          {`Before today ${percent(usedBeforeToday)} · ${duration(usedBeforeToday * budgetSeconds)}`}
+          {`Before today ${percent(usedBeforeToday, 0, locale)} · ${duration(usedBeforeToday * budgetSeconds)}`}
         </li>
         <li className="inline-flex items-center gap-1.5">
           <span aria-hidden className="size-2 rounded-full bg-signal" />
-          {`Today ${percent(usedToday)} · ${duration(usedToday * budgetSeconds)}`}
+          {`Today ${percent(usedToday, 0, locale)} · ${duration(usedToday * budgetSeconds)}`}
         </li>
       </ul>
 
       {burnRates.length > 0 && (
         <table className="mt-5 w-full border-t border-line-faint text-label leading-5">
-          <caption className="pt-4 pb-1 text-left text-label font-medium text-ink">Burn rate</caption>
+          <caption className="pt-4 pb-1 text-start text-label font-medium text-ink">Burn rate</caption>
           <thead className="sr-only">
             <tr>
               <th scope="col">Window</th>
@@ -131,15 +134,15 @@ export function ErrorBudget({
               const state = burnState(burn.rate, burn.threshold);
               return (
                 <tr key={burn.window}>
-                  <th scope="row" className="py-1.5 pr-3 text-left font-normal text-ink-muted">
+                  <th scope="row" className="py-1.5 pe-3 text-start font-normal text-ink-muted">
                     {burn.window}
                   </th>
-                  <td className="py-1.5 pr-3 text-right font-medium tabular-nums text-ink">{times(burn.rate)}</td>
-                  <td className="py-1.5 pr-3 text-right tabular-nums text-ink-faint">
+                  <td className="py-1.5 pe-3 text-end font-medium tabular-nums text-ink">{times(burn.rate, locale)}</td>
+                  <td className="py-1.5 pe-3 text-end tabular-nums text-ink-faint">
                     <span className="hidden @xs:inline">pages at </span>
-                    {times(burn.threshold)}
+                    {times(burn.threshold, locale)}
                   </td>
-                  <td className="py-1.5 text-right">
+                  <td className="py-1.5 text-end">
                     <Badge tone={state.tone} size="sm" dot>
                       {state.text}
                     </Badge>

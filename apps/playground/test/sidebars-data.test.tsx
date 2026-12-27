@@ -1,4 +1,4 @@
-// The sidebars and data track: Sidebar, AI sidebar, Voice note, Attachment upload, Data grid, and the Resource sidebar
+// The sidebars and data track: Sidebar, AI sidebar, Voice note, Attachment upload, Data grid, and the Dual sidebar
 // and Task table blocks. Their opened states (sheets, menus, rename fields, recording bars, previews) and keys, in
 // controlled and uncontrolled use, with axe on the states the mount test never reaches.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
@@ -25,7 +25,7 @@ import {
   type DataGridColumn,
   type SidebarProviderProps,
 } from "@kiln/ui/porcelain";
-import { ResourceSidebar, TaskTable, type ResourceSidebarRailItem, type TaskTablePerson, type TaskTableProject } from "@kiln/ui/porcelain/blocks";
+import { DualSidebar, TaskTable, type DualSidebarRailItem, type TaskTablePerson, type TaskTableProject } from "@kiln/ui/porcelain/blocks";
 import { violations } from "./axe";
 
 function mount(ui: ReactNode) {
@@ -516,9 +516,9 @@ describe("Data grid", () => {
   });
 });
 
-/* Resource sidebar ------------------------------------------------------------------------------- */
+/* Dual sidebar ----------------------------------------------------------------------------------- */
 
-const RAIL: ResourceSidebarRailItem[][] = [
+const RAIL: DualSidebarRailItem[][] = [
   [
     { id: "home", label: "Home", icon: <span /> },
     { id: "inbox", label: "Inbox", icon: <span />, dot: true },
@@ -526,9 +526,9 @@ const RAIL: ResourceSidebarRailItem[][] = [
   ],
 ];
 
-function resourceSidebar(props: Partial<Parameters<typeof ResourceSidebar>[0]> = {}) {
+function resourceSidebar(props: Partial<Parameters<typeof DualSidebar>[0]> = {}) {
   return (
-    <ResourceSidebar
+    <DualSidebar
       title="Library"
       headingLevel={3}
       rail={RAIL}
@@ -544,7 +544,7 @@ function resourceSidebar(props: Partial<Parameters<typeof ResourceSidebar>[0]> =
   );
 }
 
-describe("Resource sidebar", () => {
+describe("Dual sidebar", () => {
   it("hides and shows its panel from the rail and from its shortcut, uncontrolled", async () => {
     const onPanelChange = vi.fn();
     const { container } = mount(resourceSidebar({ onPanelChange, shortcut: "[" }));

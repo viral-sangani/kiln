@@ -53,7 +53,7 @@ export default function RevenueCardExample() {
 `RevenueCard(props: RevenueCardProps)`. Defaults: `currentLabel = "This period"`, `previousLabel = "Last period"`, `dayLabel = (c) => c`, `currency = "USD"`, `locale = "en-US"`, `title = "Revenue"`, `headingLevel = 2`, `className = ""`.
 
 ```ts
-export interface RevenueCardProps {
+export interface RevenueCardProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** The days along the axis, oldest first, e.g. `["Nov 19", …, "Dec 16"]`. */
   categories: string[];
   /** Revenue for each day of this period, in the same order. */
@@ -86,7 +86,6 @@ export interface RevenueCardProps {
   action?: ReactNode;
   /** Heading level for the title (default 2). */
   headingLevel?: HeadingLevel;
-  className?: string;
 }
 ```
 

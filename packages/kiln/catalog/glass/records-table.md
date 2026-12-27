@@ -152,7 +152,7 @@ export default function RecordsTableDemo() {
 
 ### RecordsTable
 
-`RecordsTable<T>(props: RecordsTableProps<T>)`. Defaults: `rowKey = "id" as keyof T`, `views = []`, `searchPlaceholder = "Search"`, `defaultSelected = []`, `exportable = true`, `exportName = "records"`, `pageSize = 10`, `itemLabel = { one: "record", other: "records" }`, `density = "comfortable"`, `minWidth = 560`, `headingLevel = 2`, `locale = "en-US"`, `className = ""`.
+`RecordsTable<T>(props: RecordsTableProps<T>)`. Defaults: `rowKey = "id" as keyof T`, `views = []`, `searchPlaceholder = "Search"`, `defaultSelected = []`, `exportable = true`, `exportName = "records"`, `pageSize = 10`, `itemLabel = { one: "record", other: "records" }`, `density = "comfortable"`, `minWidth = 560`, `headingLevel = 2`, `locale = "en-US"`, `loading = false`, `className = ""`.
 
 ```ts
 export interface RecordsTableProps<T> extends Omit<ComponentProps<"section">, "title" | "children"> {
@@ -203,6 +203,14 @@ export interface RecordsTableProps<T> extends Omit<ComponentProps<"section">, "t
   label?: string;
   /** Formats counts and numbers. */
   locale?: string;
+  /** Shows placeholder rows while the records load. */
+  loading?: boolean;
+  /** Shown instead of the table when the records could not load, e.g. "Couldn't load deals". */
+  error?: ReactNode;
+  /** Called by the error's retry button; without it there is no button. */
+  onRetry?: () => void;
+  /** Words for the error state. */
+  stateLabels?: PanelStateProps["stateLabels"];
   className?: string;
 }
 ```

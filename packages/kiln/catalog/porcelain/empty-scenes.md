@@ -41,8 +41,8 @@ const EMPTY_SCENES: EmptyScenesScene[] = [
     id: "offline",
     label: "Offline",
     idle: { title: "You’re offline", description: "Edits stay on this device and sync when the connection returns.", actionLabel: "Try again" },
-    done: { title: "Back online", description: "Three edits synced to Harbor Studio just now.", actionLabel: "Go offline" },
-    loading: "Reaching sync.harbor.dev…",
+    done: { title: "Back online", description: "Three edits synced to Tidepool Studio just now.", actionLabel: "Go offline" },
+    loading: "Reaching sync.tidepool.app…",
     onAction: (phase) => (phase === "idle" ? wait(1400) : "idle"),
   },
   {
@@ -56,9 +56,9 @@ const EMPTY_SCENES: EmptyScenesScene[] = [
   {
     id: "map",
     label: "Not found",
-    idle: { title: "Page not found", description: "The link to /projects/harbor-2025 is broken, or the page has moved.", actionLabel: "Find the page" },
-    done: { title: "Found it in Archive", description: "Harbor 2025 roadmap moved to /archive/harbor-2025 in March.", actionLabel: "Show broken link" },
-    loading: "Searching the workspace for Harbor 2025…",
+    idle: { title: "Page not found", description: "The link to /projects/tidepool-2025 is broken, or the page has moved.", actionLabel: "Find the page" },
+    done: { title: "Found it in Archive", description: "Tidepool 2025 roadmap moved to /archive/tidepool-2025 in March.", actionLabel: "Show broken link" },
+    loading: "Searching the workspace for Tidepool 2025…",
     onAction: (phase) => (phase === "idle" ? wait(1200) : "idle"),
   },
 ];

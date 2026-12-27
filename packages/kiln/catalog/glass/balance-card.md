@@ -39,7 +39,7 @@ export default function BalanceCardExample() {
 `BalanceCard(props: BalanceCardProps)`. Defaults: `monthLabel = (m) => m`, `defaultView = "chart"`, `currency = "USD"`, `locale = "en-US"`, `title = "Current balance"`, `headingLevel = 2`, `className = ""`.
 
 ```ts
-export interface BalanceCardProps {
+export interface BalanceCardProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** Short month names along the axis, oldest first, e.g. `["Jan", …, "Dec"]`. */
   months: string[];
   /** The parts that stack into each month's balance, e.g. cash, savings and investments. */
@@ -66,7 +66,6 @@ export interface BalanceCardProps {
   action?: ReactNode;
   /** Heading level for the title (default 2). */
   headingLevel?: HeadingLevel;
-  className?: string;
 }
 ```
 

@@ -23,13 +23,13 @@ import { Building2, Feather, Fingerprint } from "lucide-react";
 
 const authPause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-function FieldnoteBrand() {
+function MarlowBrand() {
   return (
     <>
       <span aria-hidden className="grid size-7 place-items-center rounded-chip bg-contrast text-on-contrast">
         <Feather size={15} strokeWidth={2} />
       </span>
-      Fieldnote
+      Marlow
     </>
   );
 }
@@ -58,11 +58,11 @@ export default function SignInDemo() {
     <SignIn
       layout="split"
       headingLevel={3}
-      title="Sign in to Fieldnote"
+      title="Sign in to Marlow"
       description="Welcome back. Enter your details to continue."
-      brand={<FieldnoteBrand />}
+      brand={<MarlowBrand />}
       action={
-        <a href="#sign-up" className="rounded-chip text-label font-medium text-ink-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">
+        <a href="#sign-up" className="inline-flex min-h-6 items-center rounded-chip text-label font-medium text-ink-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">
           Create account
         </a>
       }
@@ -70,8 +70,8 @@ export default function SignInDemo() {
       forgotPasswordHref="#reset"
       artCaption={
         <>
-          <p className="text-pretty">“We moved our whole research team over in an afternoon. Notes, tags and all.”</p>
-          <p className="mt-2 text-caption text-ink-muted">Jonah Weiss, Head of research at Northwind</p>
+          <p className="text-pretty">“Month-end used to take a whole weekend. Now the books close before Monday’s delivery comes in.”</p>
+          <p className="mt-2 text-caption text-ink-muted">Jonah Weiss, owner of Tern Hardware</p>
         </>
       }
       onSubmit={async ({ email, password }) => {

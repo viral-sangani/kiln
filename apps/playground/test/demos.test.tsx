@@ -77,7 +77,8 @@ describe.each(THEMES.map((theme) => [theme.id, theme] as const))("coverage: %s",
   });
 
   it("has a demo for every block", () => {
-    const slugs = files(join(root, "blocks"));
+    // parts is the blocks' shared panel and helpers, not a block.
+    const slugs = files(join(root, "blocks"), ["parts.tsx", "parts.ts"]);
     const demoed = theme.demos.filter((d) => d.category === "blocks").map((d) => d.slug);
     expect(demoed.sort()).toEqual(slugs.sort());
   });

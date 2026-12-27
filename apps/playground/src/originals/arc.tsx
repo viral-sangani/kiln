@@ -56,9 +56,9 @@ const GROUPS: [Group, string[]][] = [
   [
     () => import("./arc/previews/blocks"),
     [
-      "blog-grid", "changelog-feed", "comparison-table", "contact-section", "cta-section", "empty-scenes",
+      "blog-grid", "changelog-feed", "comparison-table", "contact-section", "cta-banner", "empty-scenes",
       "faq-section", "hero-section", "marquee", "newsletter-signup", "page-header", "plan-comparison",
-      "sign-in-steps", "passkey-login", "sign-up-card", "site-footer", "site-header", "stats-band",
+      "passwordless-sign-in", "sign-up", "site-footer", "site-header", "stats-band",
     ],
   ],
 ];

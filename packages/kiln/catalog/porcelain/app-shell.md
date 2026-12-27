@@ -107,7 +107,7 @@ export default function AppShellDemo() {
 `AppShell(props: AppShellProps)`. Defaults: `navLabel = "Main"`, `embedded = false`, `className = ""`.
 
 ```ts
-export interface AppShellProps {
+export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
   /** The product mark and name at the top of the sidebar. */
   brand?: ReactNode;
   nav: AppShellNavSection[];
@@ -128,7 +128,6 @@ export interface AppShellProps {
   /** Renders the content area as a plain div instead of <main>, for a preview inside another page. */
   embedded?: boolean;
   children?: ReactNode;
-  className?: string;
 }
 ```
 

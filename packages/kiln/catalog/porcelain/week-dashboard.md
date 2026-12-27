@@ -50,7 +50,7 @@ const WEEK_ISSUES: WeekDashboardIssue[] = [
   { id: "APP-219", title: "Haptics on pull to refresh", status: "in-review", project: "Mobile app", due: weekDay(0), assignee: WEEK_PEOPLE.ines, relations: ["assigned"], progress: 0.9 },
   { id: "APP-228", title: "Save draft replies offline", status: "todo", project: "Mobile app", due: weekDay(3), assignee: WEEK_PEOPLE.ines, relations: ["assigned"], progress: 0.1 },
   { id: "BIL-104", title: "Proration preview on plan change", status: "in-progress", project: "Billing", due: weekDay(4), assignee: WEEK_PEOPLE.ines, relations: ["assigned", "created"], progress: 0.4 },
-  { id: "BIL-099", title: "Invoice PDF shows the wrong tax label", status: "done", project: "Billing", due: weekDay(-1), assignee: WEEK_PEOPLE.ines, relations: ["assigned"], progress: 1 },
+  { id: "BIL-099", title: "Receipt email shows the wrong tax label", status: "done", project: "Billing", due: weekDay(-1), assignee: WEEK_PEOPLE.ines, relations: ["assigned"], progress: 1 },
   { id: "BIL-110", title: "Dunning email schedule", status: "backlog", project: "Billing", assignee: WEEK_PEOPLE.kwame, relations: ["created"] },
   { id: "BIL-112", title: "Refunds for annual plans", status: "todo", project: "Billing", due: weekDay(8), assignee: WEEK_PEOPLE.arjun, relations: ["created"], progress: 0 },
   { id: "WEB-077", title: "Pricing page FAQ accordion", status: "todo", project: "Website", due: weekDay(6), assignee: WEEK_PEOPLE.sofia, relations: ["created", "watching"], progress: 0.2 },

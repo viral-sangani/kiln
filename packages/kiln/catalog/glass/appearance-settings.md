@@ -52,7 +52,7 @@ export default function AppearanceSettingsDemo() {
   return (
     <AppearanceSettings
       headingLevel={3}
-      description="How Fieldnote looks for everyone in Northwind Studio."
+      description="How Juniper looks for everyone at Alder Street Clinic."
       defaultValue={APPEARANCE_START}
       swatches={APPEARANCE_SWATCHES}
       toggles={APPEARANCE_TOGGLES}
@@ -69,7 +69,7 @@ export default function AppearanceSettingsDemo() {
 `AppearanceSettings(props: AppearanceSettingsProps)`. Defaults: `title = "Appearance"`, `headingLevel = 2`, `swatches = []`, `toggles = []`, `maxLogoBytes = 2 * 1024 * 1024`, `className = ""`.
 
 ```ts
-export interface AppearanceSettingsProps {
+export interface AppearanceSettingsProps extends Omit<ComponentProps<"section">, "action" | "defaultValue" | "onReset" | "title" | "value"> {
   /** The heading (default "Appearance"). */
   title?: ReactNode;
   /** A line under the heading, e.g. "How Northwind looks to everyone in it." */
@@ -99,7 +99,6 @@ export interface AppearanceSettingsProps {
   onLogoSelect?: (file: File) => string | Promise<string>;
   /** The largest logo file accepted, in bytes (default 2 MB). */
   maxLogoBytes?: number;
-  className?: string;
 }
 ```
 

@@ -135,7 +135,7 @@ function Action({ action, kind }: { action: HeroSectionAction; kind: "primary" |
  */
 export function HeroSectionWindow({ url, label, children, className = "", ...rest }: HeroSectionWindowProps) {
   return (
-    <div {...rest} role={label ? "group" : undefined} aria-label={label} className={`@container overflow-hidden rounded-panel bg-panel text-left shadow-floating dark:bg-float ${className}`}>
+    <div {...rest} role={label ? "group" : undefined} aria-label={label} className={`@container overflow-hidden rounded-panel bg-panel text-start shadow-floating dark:bg-float ${className}`}>
       <div aria-hidden className="relative flex h-10 items-center justify-center border-b border-line-soft bg-inset">
         <span className="absolute left-4 flex gap-1.5">
           <i className="size-2.5 rounded-full bg-rail" />
@@ -198,7 +198,7 @@ export function HeroSection({
   );
   const noteNode = note && <p className="m-0 text-body leading-5 text-ink-faint">{note}</p>;
   const installNode = install && (
-    <div className="flex h-10 w-full max-w-[440px] items-center gap-2 rounded-control bg-panel pl-4 pr-1 text-left shadow-control dark:bg-float">
+    <div className="flex h-10 w-full max-w-[440px] items-center gap-2 rounded-control bg-panel ps-4 pe-1 text-start shadow-control dark:bg-float">
       <span aria-hidden className="font-mono text-label text-ink-faint">
         $
       </span>
@@ -291,7 +291,7 @@ export function HeroSection({
             variants={group}
             initial={initial}
             animate="shown"
-            className={`grid grid-cols-[minmax(0,1fr)] gap-5 ${centered ? "mx-auto max-w-[760px] justify-items-center text-center" : "justify-items-start text-left"}`}
+            className={`grid grid-cols-[minmax(0,1fr)] gap-5 ${centered ? "mx-auto max-w-[760px] justify-items-center text-center" : "justify-items-start text-start"}`}
           >
             {announcement && <motion.div variants={rise}>{announcement}</motion.div>}
             {titleNode}

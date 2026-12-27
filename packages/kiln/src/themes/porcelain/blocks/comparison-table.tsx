@@ -19,6 +19,7 @@ import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../core/motion.js";
 import { contentCellNote, contentCellValue, contentRowDiffers, type ContentCell } from "../../../core/content-blocks.js";
 import type { HeadingLevel } from "./parts.js";
+import { useMergedRefs } from "../../../core/refs.js";
 
 /** true is included, false is not, "partial" is limited, and text prints as written (a limit, a price). Add a note
  *  under it with `{ value: "partial", note: "Desktop app only" }`. */
@@ -175,12 +176,14 @@ export function ComparisonTable({
   maxHeight,
   stackBelow = 640,
   className = "",
+  ref,
   ...rest
 }: ComparisonTableProps) {
   const id = useId();
   const reduce = useReduceMotion();
   const Heading = `h${headingLevel}` as "h2";
   const root = useRef<HTMLElement>(null);
+  const rootRefs = useMergedRefs(root, ref);
   const [narrow, setNarrow] = useState(false);
   const [differencesOnly, setDifferencesOnly] = useControllableState(differencesProp, defaultDifferencesOnly, onDifferencesOnlyChange);
   const own = columns.find((c) => c.highlight) ?? columns[0];
@@ -246,7 +249,7 @@ export function ComparisonTable({
   let rowIndex = 0;
 
   return (
-    <section ref={root} aria-labelledby={`${id}-title`} className={`@container w-full min-w-0 text-ink ${className}`} {...rest}>
+    <section ref={rootRefs} aria-labelledby={`${id}-title`} className={`@container w-full min-w-0 text-ink ${className}`} {...rest}>
       <div className="mx-auto grid max-w-[67.5rem] gap-6 px-4 py-12 @[40rem]:gap-8 @[40rem]:px-6 @[40rem]:py-16">
         <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div className="grid max-w-[35rem] gap-3">
@@ -323,7 +326,7 @@ export function ComparisonTable({
                   <AnimatePresence initial={false}>
                     {rows.length > 0 && (
                       <motion.div key="title" role="row" {...rowMotion} className={`${row} overflow-hidden`}>
-                        <div role="rowheader" className="pb-2 pr-2 pt-8 text-label font-medium leading-5 text-ink-muted">
+                        <div role="rowheader" className="pb-2 pe-2 pt-8 text-label font-medium leading-5 text-ink-muted">
                           {section.title}
                         </div>
                         {visible.map((c) => (
@@ -335,7 +338,7 @@ export function ComparisonTable({
                       const index = rowIndex++;
                       return (
                         <motion.div key={r.id} role="row" {...rowMotion} className={`group ${row} overflow-hidden`}>
-                          <div role="rowheader" className="grid min-h-14 content-center gap-0.5 border-b border-line py-3 pr-3 transition-colors group-hover:bg-ink/[0.02] @[40rem]:pr-4">
+                          <div role="rowheader" className="grid min-h-14 content-center gap-0.5 border-b border-line py-3 pe-3 transition-colors group-hover:bg-ink/[0.02] @[40rem]:pe-4">
                             <span className="text-body font-medium leading-5 text-ink">{r.feature}</span>
                             {r.hint && <span className="text-caption leading-4 text-ink-muted">{r.hint}</span>}
                           </div>
@@ -369,7 +372,7 @@ export function ComparisonTable({
 
             <div role="rowgroup">
               <div role="row" className={row}>
-                <div role="cell" className="flex flex-wrap content-start gap-x-4 gap-y-2 pb-5 pr-4 pt-5 text-caption leading-4 text-ink-muted @max-[40rem]:flex-col">
+                <div role="cell" className="flex flex-wrap content-start gap-x-4 gap-y-2 pb-5 pe-4 pt-5 text-caption leading-4 text-ink-muted @max-[40rem]:flex-col">
                   <span className="inline-flex items-center gap-1.5">
                     <CheckGlyph own={false} size={16} />
                     Included

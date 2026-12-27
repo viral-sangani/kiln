@@ -37,7 +37,7 @@ const plannerSoon = (() => {
 })();
 
 const PLANNER_PEOPLE = {
-  mira: { id: "mira", name: "Mira Chen" },
+  mira: { id: "mira", name: "Mira Okonkwo" },
   tomas: { id: "tomas", name: "Tomás Reyes" },
   priya: { id: "priya", name: "Priya Nair" },
   jonah: { id: "jonah", name: "Jonah Weiss" },
@@ -69,7 +69,7 @@ const PLANNER_EVENTS: PlannerEvent[] = [
     people: [PLANNER_PEOPLE.lena, PLANNER_PEOPLE.mira, PLANNER_PEOPLE.jonah, PLANNER_PEOPLE.priya],
     replies: { mira: "yes", jonah: "maybe" },
   },
-  { id: "lunch", title: "Lunch with Harbor & Pine", start: plannerAt(1, 12, 30), end: plannerAt(1, 13, 30), color: "amber", location: "Café Lumen, Pier St." },
+  { id: "lunch", title: "Lunch with Sorrel & Rye", start: plannerAt(1, 12, 30), end: plannerAt(1, 13, 30), color: "amber", location: "Pier Street Kitchen" },
   {
     id: "critique",
     title: "Design critique",
@@ -119,7 +119,7 @@ const PLANNER_TODOS: PlannerTodo[] = [
   { id: "t2", label: "Review Priya's onboarding draft", done: true, group: "today" },
   { id: "t3", label: "Book the room for sprint demo", done: false, group: "today" },
   { id: "t4", label: "Write the pricing page copy", done: false, group: "week" },
-  { id: "t5", label: "Reply to Harbor & Pine", done: false, group: "week" },
+  { id: "t5", label: "Reply to Sorrel & Rye", done: false, group: "week" },
   { id: "t6", label: "Plan the offsite agenda", done: false, group: "later" },
 ];
 
@@ -152,7 +152,7 @@ export default function PlannerCalendarDemo() {
 `PlannerCalendar(props: PlannerCalendarProps)`. Defaults: `headingLevel = 2`, `defaultView = "week"`, `weekStartsOn = 1`, `hour24 = false`, `showWeekends = true`, `startHour = 8`, `hourHeight = 56`, `todoGroups = []`, `className = ""`.
 
 ```ts
-export interface PlannerCalendarProps {
+export interface PlannerCalendarProps extends Omit<ComponentProps<"section">, "action" | "title"> {
   /** A small line over the period, e.g. "Studio planner". The period ("December 2026") is the heading's text. */
   title?: ReactNode;
   /** One control at the end of the header, e.g. a "New event" button. */
@@ -205,7 +205,6 @@ export interface PlannerCalendarProps {
   onRsvp?: (event: PlannerEvent, reply: PlannerReply) => void;
   /** Called by Join. Without it, Join opens `meetingUrl` in a new tab. */
   onJoin?: (event: PlannerEvent) => void;
-  className?: string;
 }
 ```
 

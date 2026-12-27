@@ -100,18 +100,15 @@ const HEIGHTS: Record<string, number> = {
   "contact-record": 760,
   "designer-profile": 760,
   "dispatch-board": 760,
-  "painted-login": 760,
   "planner-calendar": 760,
   "records-table": 720,
-  "resource-sidebar": 720,
+  "dual-sidebar": 720,
   "sign-in": 720,
-  "sign-up": 760,
+  "workspace-sign-up": 760,
   "social-dashboard": 760,
-  "social-overview": 760,
   "task-table": 720,
   "week-dashboard": 760,
-  "workforce-command": 720,
-  "workforce-showcase": 720,
+  "command-hero": 720,
   "workspace-sidebar": 720,
   "balance-card": 620,
   "contribution-chart": 620,
@@ -123,9 +120,17 @@ const HEIGHTS: Record<string, number> = {
   "trends-card": 620,
 };
 
+/** Blocks renamed since the bundle was built: the Kiln slug, and the name the bundle (panelo/build.mjs) knows the page by. */
+export const BUNDLE_SLUGS: Record<string, string> = {
+  "dual-sidebar": "resource-sidebar",
+  "workspace-sign-up": "sign-up",
+  "command-hero": "workforce-command",
+};
+
 export const previews: Record<string, Preview> = Object.fromEntries(
   Object.entries(HEIGHTS).map(([slug, height]) => {
-    const Original: Preview = ({ dark }) => <Frame key={slug} slug={slug} height={height} dark={dark} />;
+    const page = BUNDLE_SLUGS[slug] ?? slug;
+    const Original: Preview = ({ dark }) => <Frame key={slug} slug={page} height={height} dark={dark} />;
     return [slug, Original];
   }),
 );

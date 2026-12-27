@@ -34,7 +34,7 @@
     }
   ],
   "guidance": [
-    "Page: bg-page text-ink. A group of cards may sit on bg-backdrop. Cards: bg-panel rounded-panel shadow-resting with p-5 (or the Panel block part). A card inside a card takes rounded-nested, on bg-inset when it should read as sunken. Menus and popovers: bg-float rounded-menu shadow-floating.",
+    "Page: bg-page text-ink. A group of cards may sit on bg-backdrop. Cards: bg-panel rounded-panel shadow-resting with p-5 (or the Card component). A card inside a card takes rounded-nested, on bg-inset when it should read as sunken. Menus and popovers: bg-float rounded-menu shadow-floating.",
     "Text: text-ink for primary, text-ink-muted for secondary, text-ink-faint for hints and placeholders. Sizes: text-body (14 px) for interface text, text-label (13) for labels and table cells, text-caption (12) for meta, text-title or text-heading with font-semibold for headings. Use tabular-nums for numbers that change or line up.",
     "Depth comes from shadows and hairlines, not heavy borders: dividers are border-line (or divide-line), outlined controls use shadow-control, floating layers shadow-floating.",
     "Colour stays neutral. signal is the only accent: selection, focus, the current item and the first data series, never decoration. Status colours (positive, caution, critical) mean status only, as bg-*-wash with text-*-ink. The ai tokens mark AI-generated content and model activity. Charts colour series with viz-1 to viz-5 in that order (the accent, then terracotta, teal, ochre and plum), for data only.",
@@ -77,5 +77,5 @@
       "usedFor": "blocks rebuilt from Porcelain components (sign-in and sign-up, settings, sidebars, planner, tables, dashboards, work, CRM and profile pages) and a few chart components"
     }
   ],
-  "originals": "App shell, the dashboard blocks, Chat panel, the block parts and Alert dialog are original Kiln work, built from this theme's components."
+  "originals": "App shell, the dashboard blocks, Chat panel and Alert dialog are original Kiln work, built from this theme's components."
 }

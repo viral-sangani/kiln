@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AppearanceSettings, PlannerCalendar, SignIn, SignUp, WorkspaceSidebar, type AppearanceSettingsValue, type PlannerEvent } from "@kiln/ui/porcelain/blocks";
+import { AppearanceSettings, PlannerCalendar, SignIn, WorkspaceSignUp, WorkspaceSidebar, type AppearanceSettingsValue, type PlannerEvent } from "@kiln/ui/porcelain/blocks";
 import { violations } from "./axe";
 
 function mount(ui: ReactNode) {
@@ -90,13 +90,13 @@ describe("Sign in", () => {
 
 /* Sign up ---------------------------------------------------------------------------------------- */
 
-describe("Sign up", () => {
+describe("Workspace sign up", () => {
   it("moves through the steps, keeps what was typed when going back, and finishes", async () => {
     const onStepSubmit = vi.fn();
     const onComplete = vi.fn();
     const onStepChange = vi.fn();
     const { container } = mount(
-      <SignUp
+      <WorkspaceSignUp
         headingLevel={2}
         domain="fieldnote.app"
         plans={[
@@ -159,7 +159,7 @@ describe("Sign up", () => {
 
   it("follows a controlled step and asks for changes through onStepChange", async () => {
     const onStepChange = vi.fn();
-    mount(<SignUp step="workspace" onStepChange={onStepChange} />);
+    mount(<WorkspaceSignUp step="workspace" onStepChange={onStepChange} />);
     expect(screen.getByRole("heading", { name: "Your workspace" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     await settle();
@@ -168,7 +168,7 @@ describe("Sign up", () => {
   });
 
   it("keeps the step and shows the message when onStepSubmit rejects", async () => {
-    mount(<SignUp defaultValues={{ account: { name: "Mira Chen", email: "mira@northwind.com", password: "orchard-42" } }} onStepSubmit={() => Promise.reject(new Error("That email already has an account."))} />);
+    mount(<WorkspaceSignUp defaultValues={{ account: { name: "Mira Chen", email: "mira@northwind.com", password: "orchard-42" } }} onStepSubmit={() => Promise.reject(new Error("That email already has an account."))} />);
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     await settle();
     expect(screen.getByRole("alert").textContent).toContain("That email already has an account.");

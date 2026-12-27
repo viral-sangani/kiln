@@ -59,7 +59,7 @@ export default function PageHeaderDemo() {
       <PageHeader
         className="h-[560px] rounded-panel shadow-[inset_0_0_0_1px_var(--kiln-line)]"
         breadcrumbs={[
-          { label: "Fieldnote", href: "/" },
+          { label: "Quarry", href: "/" },
           { label: "Projects", href: "/projects" },
           { label: "Mobile onboarding" },
         ]}

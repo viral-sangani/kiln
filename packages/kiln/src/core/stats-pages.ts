@@ -1,6 +1,5 @@
 /*!
- * Kiln · core · helpers for the stats and workforce blocks ported from Panelo UI (Social overview, Social dashboard,
- * Workforce showcase, Workforce command).
+ * Kiln · core · helpers for the stats and landing blocks ported from Panelo UI (Social dashboard, Command hero).
  * The gauge geometry, heatmap levels and land map are ported from Panelo UI (https://github.com/raycanvas-ai/paneloui),
  * components/panelo/blocks/stats/two/charts.tsx, parts.tsx and data.ts @ e619cf0, and the command filter from
  * components/panelo/blocks/elements/two/index.tsx @ e619cf0.
@@ -15,44 +14,10 @@
 /* Numbers and dates                                                                              */
 /* ---------------------------------------------------------------------------------------------- */
 
-/** A whole count with its sign: 6148 → "+6,148", -1942 → "−1,942", 0 → "0". Uses a true minus sign. */
-export function signedCount(value: number, locale = "en-US"): string {
-  const n = Math.round(value);
-  const digits = Math.abs(n).toLocaleString(locale);
-  return n > 0 ? `+${digits}` : n < 0 ? `−${digits}` : digits;
-}
-
 /** The seven days of the week that holds `day`, starting on Sunday (0) or Monday (1). */
 export function weekDays(day: Date, weekStartsOn: 0 | 1 = 1): Date[] {
   const back = (day.getDay() - weekStartsOn + 7) % 7;
   return Array.from({ length: 7 }, (_, i) => new Date(day.getFullYear(), day.getMonth(), day.getDate() - back + i));
-}
-
-/** Items that share a start time, in time order: posts at 10:00 together, then those at 14:00. */
-export function groupByTime<T extends { at: Date }>(items: readonly T[]): { at: Date; items: T[] }[] {
-  const sorted = [...items].sort((a, b) => +a.at - +b.at);
-  const groups: { at: Date; items: T[] }[] = [];
-  for (const item of sorted) {
-    const last = groups[groups.length - 1];
-    if (last && +last.at === +item.at) last.items.push(item);
-    else groups.push({ at: item.at, items: [item] });
-  }
-  return groups;
-}
-
-/** Saves text as a file in the browser, e.g. a CSV export. CSV gets a byte order mark so spreadsheets read UTF-8. */
-export function downloadText(text: string, fileName: string, type = "text/csv;charset=utf-8"): void {
-  if (typeof URL === "undefined" || typeof URL.createObjectURL !== "function") return;
-  const bom = type.startsWith("text/csv") ? "﻿" : "";
-  const url = URL.createObjectURL(new Blob([bom, text], { type }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = fileName;
-  a.rel = "noopener";
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /* ---------------------------------------------------------------------------------------------- */

@@ -26,9 +26,9 @@ import {
 import { CircleDot, Code, GitPullRequest, Palette, Receipt, Smartphone } from "lucide-react";
 
 const WORKSPACES: WorkspaceSidebarWorkspace[] = [
-  { id: "northwind", name: "Northwind Studio", detail: "Team plan · 12 members" },
-  { id: "fieldnote", name: "Fieldnote Labs", detail: "Free plan · 3 members" },
-  { id: "harbor", name: "Harbor & Pine", detail: "Business plan · 41 members" },
+  { id: "copperline", name: "Copperline Studio", detail: "Team plan · 12 members" },
+  { id: "copperline-labs", name: "Copperline Labs", detail: "Free plan · 3 members" },
+  { id: "west-dock", name: "West Dock Clients", detail: "Business plan · 41 members" },
 ];
 
 const WORKSPACE_SECTIONS: WorkspaceSidebarSection[] = [
@@ -94,7 +94,7 @@ export default function WorkspaceSidebarDemo() {
       <WorkspaceSidebar
         headingLevel={3}
         workspaces={WORKSPACES}
-        defaultWorkspaceId="northwind"
+        defaultWorkspaceId="copperline"
         sections={sections}
         activeId={active.id}
         onNavigate={(item, event) => {
@@ -110,7 +110,7 @@ export default function WorkspaceSidebarDemo() {
             ),
           )
         }
-        user={{ name: "Mira Chen", detail: "mira@example.com" }}
+        user={{ name: "Lucía Ferrer", detail: "lucia@copperline.studio" }}
         userAction={
           <IconButton aria-label="Account settings" size="xs" variant="ghost">
             <Settings strokeWidth={1.5} />
@@ -135,7 +135,7 @@ export default function WorkspaceSidebarDemo() {
 `WorkspaceSidebar(props: WorkspaceSidebarProps)`. Defaults: `title = "Workspace"`, `headingLevel = 2`, `defaultQuery = ""`, `searchShortcut = "/"`, `defaultCollapsed = false`, `className = ""`.
 
 ```ts
-export interface WorkspaceSidebarProps {
+export interface WorkspaceSidebarProps extends Omit<ComponentProps<"aside">, "action" | "title" | "onDrag" | "onDragStart" | "onDragEnd" | "onAnimationStart"> {
   /** Names the sidebar for assistive tech, e.g. "Northwind" (default "Workspace"). It is a visually hidden heading. */
   title?: string;
   /** One control in the header, e.g. a "New page" icon button. */
@@ -182,7 +182,6 @@ export interface WorkspaceSidebarProps {
   userAction?: ReactNode;
   /** Pinned above the person, e.g. an upgrade card. Hidden in the rail. */
   footer?: ReactNode;
-  className?: string;
 }
 ```
 

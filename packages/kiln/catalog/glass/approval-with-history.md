@@ -32,7 +32,7 @@ export default function ApprovalDemo() {
       ]}
       request={{
         overline: "Billing agent · Ledger",
-        title: "Refund $1,240.00 to Harbor & Pine",
+        title: "Refund $1,240.00 to Bramble Bakery",
         description: "Order #10482 was charged twice on Dec 8. The agent wants to refund the second charge.",
         risk: "high",
         warning: "Refunds can't be reversed once sent.",
@@ -53,10 +53,10 @@ export default function ApprovalDemo() {
 
 ### ApprovalWithHistory
 
-`ApprovalWithHistory(props: ApprovalWithHistoryProps)`. Defaults: `runLabel = "Run history"`, `visibleSteps = 4`, `defaultStatus = "pending"`, `now = defaultNow`, `headingLevel = 2`, `className = ""`.
+`ApprovalWithHistory(props: ApprovalWithHistoryProps)`. Defaults: `runLabel = "Run history"`, `visibleSteps = 4`, `defaultStatus = "pending"`, `locale = "en-US"`, `headingLevel = 2`, `className = ""`.
 
 ```ts
-export interface ApprovalWithHistoryProps {
+export interface ApprovalWithHistoryProps extends Omit<ComponentProps<"div">, "children"> {
   /** What the agent asks for. The block owns the decision, so status and its callbacks are left out: use `onDecision`. */
   request: Omit<ApprovalRequestProps, "status" | "defaultStatus" | "onApprove" | "onDeny" | "className">;
   /** The run so far, oldest first. It is shown newest first, under the waiting step. */
@@ -72,10 +72,14 @@ export interface ApprovalWithHistoryProps {
   defaultStatus?: ApprovalStatus;
   /** Called once, when the person decides. */
   onDecision?: (decision: ApprovalDecision) => void;
-  /** Stamps the decision step. Defaults to the current time, e.g. "10:58 AM". */
+  /** Stamps the decision step when the person decides. Defaults to the time of the click, written in `locale`. */
   now?: () => { time: string; dateTime: string };
+  /** The language the default decision time is written in (default "en-US"). */
+  locale?: string;
+  /** Words the block writes itself; English by default. */
+  labels?: Partial<ApprovalWithHistoryLabels>;
+  /** The heading level of the history (default 2). */
   headingLevel?: HeadingLevel;
-  className?: string;
 }
 ```
 
@@ -98,6 +102,20 @@ export interface RunStep {
 }
 
 export type ApprovalDecision = Exclude<ApprovalStatus, "pending">;
+
+/** Words the block writes itself. */
+export interface ApprovalWithHistoryLabels {
+  /** The newest step while the request waits. */
+  waiting: string;
+  /** The newest step after "Approve once". */
+  approved: string;
+  /** The newest step after "Always allow". */
+  always: string;
+  /** The newest step after "Deny". */
+  denied: string;
+  /** The history's accessible name, from its heading. */
+  history: (runLabel: string) => string;
+}
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/blocks/approval-with-history. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/blocks/approval-with-history.tsx`.

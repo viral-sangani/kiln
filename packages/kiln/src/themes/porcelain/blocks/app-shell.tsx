@@ -7,7 +7,7 @@
  * window's), the sidebar turns into a drawer behind a menu button.
  */
 
-import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode, type ComponentProps } from "react";
 import { Menu, X } from "lucide-react";
 import { ESCAPE_LAYER } from "../../../core/layer.js";
 import { IconButton } from "../components/actions/icon-button.js";
@@ -47,7 +47,7 @@ export interface AppShellSearch {
   shortcut?: string | false;
 }
 
-export interface AppShellProps {
+export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
   /** The product mark and name at the top of the sidebar. */
   brand?: ReactNode;
   nav: AppShellNavSection[];
@@ -68,11 +68,10 @@ export interface AppShellProps {
   /** Renders the content area as a plain div instead of <main>, for a preview inside another page. */
   embedded?: boolean;
   children?: ReactNode;
-  className?: string;
 }
 
 const itemBase =
-  "flex h-8 w-full items-center gap-2.5 rounded-control-sm px-2 text-left text-label font-medium leading-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal [&_svg]:size-4 [&_svg]:shrink-0";
+  "flex h-8 w-full items-center gap-2.5 rounded-control-sm px-2 text-start text-label font-medium leading-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal [&_svg]:size-4 [&_svg]:shrink-0";
 
 export function AppShell({
   brand,
@@ -88,6 +87,7 @@ export function AppShell({
   embedded = false,
   children,
   className = "",
+  ...rest
 }: AppShellProps) {
   const [open, setOpen] = useState(false);
   const sidebarId = useId();
@@ -119,7 +119,7 @@ export function AppShell({
   }, [open]);
 
   return (
-    <div className={`@container/shell relative flex h-full min-h-[480px] w-full overflow-hidden bg-backdrop text-ink ${className}`}>
+    <div {...rest} className={`@container/shell relative flex h-full min-h-[480px] w-full overflow-hidden bg-backdrop text-ink ${className}`}>
       {open && <div aria-hidden className="absolute inset-0 z-10 bg-scrim @3xl/shell:hidden" onClick={() => close(true)} />}
 
       <div
@@ -164,7 +164,7 @@ export function AppShell({
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-page @3xl/shell:my-2 @3xl/shell:mr-2 @3xl/shell:rounded-panel @3xl/shell:shadow-resting">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-page @3xl/shell:my-2 @3xl/shell:me-2 @3xl/shell:rounded-panel @3xl/shell:shadow-resting">
         <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line-faint px-3 @3xl/shell:px-5">
           <IconButton
             ref={menuRef}

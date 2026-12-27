@@ -9,11 +9,11 @@
  */
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type ComponentProps } from "react";
 import { LineChart } from "../components/charts/line-chart.js";
 import { Select } from "../components/choice/select.js";
 import { useControllableState } from "../../../core/state.js";
-import { Panel, type HeadingLevel } from "./parts.js";
+import { Panel, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
 export interface TrendsCardSeries {
   /** Legend name, e.g. "Conversions". */
@@ -33,7 +33,7 @@ export interface TrendsCardRange {
   days: number;
 }
 
-export interface TrendsCardProps {
+export interface TrendsCardProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** The days along the axis, oldest first, e.g. `["May 2", …, "Aug 5"]`. */
   categories: string[];
   /** Two to five series of percentage changes. */
@@ -62,7 +62,6 @@ export interface TrendsCardProps {
   headingLevel?: HeadingLevel;
   /** Locale for the axis numbers (default "en-US"). */
   locale?: string;
-  className?: string;
 }
 
 const PALETTE = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-3)", "var(--kiln-viz-4)", "var(--kiln-viz-5)"];
@@ -86,6 +85,7 @@ export function TrendsCard({
   headingLevel = 2,
   locale = "en-US",
   className = "",
+  ...rest
 }: TrendsCardProps) {
   const all = categories.length;
   const ranges = rangesProp ?? [
@@ -108,7 +108,7 @@ export function TrendsCard({
   const keys = series.map((s) => s.name);
 
   return (
-    <Panel
+    <Panel {...rest}
       title={title}
       description={
         <>

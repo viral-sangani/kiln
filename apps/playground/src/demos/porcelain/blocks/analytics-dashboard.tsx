@@ -1,95 +1,148 @@
 "use client";
 
-import { Button, toast } from "@kiln/ui/porcelain";
+import { Badge, Button, toast, type DataTableColumn } from "@kiln/ui/porcelain";
 import {
   AnalyticsDashboard,
+  type AnalyticsDashboardFilter,
   type AnalyticsDashboardMetric,
   type AnalyticsDashboardNavItem,
   type AnalyticsDashboardNavSection,
-  type AnalyticsDashboardPoint,
-  type AnalyticsDashboardRow,
 } from "@kiln/ui/porcelain/blocks";
-import {
-  ChartColumn,
-  CircleHelp,
-  CirclePlus,
-  Database,
-  FileChartColumn,
-  FolderOpen,
-  Gauge,
-  LayoutDashboard,
-  ListChecks,
-  Plus,
-  Settings,
-  Share2,
-  Users,
-} from "lucide-react";
+import { CircleHelp, Globe, LayoutDashboard, Mail, PenLine, Settings, Share2, TrendingUp, Users, Wallet } from "lucide-react";
 import { useState } from "react";
 
-// Sample data is invented for the playground. The block takes everything through props.
-const AD_NAV: AnalyticsDashboardNavSection[] = [
+// Northbound is a weekly newsletter about travelling Europe by train. It goes out on Thursdays, so sign-ups,
+// unsubscribes and opens all rise that day. Everything below is made up, and the block takes all of it through props.
+
+const NAV: AnalyticsDashboardNavSection[] = [
   {
     id: "main",
     items: [
-      { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard /> },
-      { id: "lifecycle", label: "Lifecycle", icon: <ListChecks /> },
-      { id: "analytics", label: "Analytics", icon: <ChartColumn /> },
-      { id: "projects", label: "Projects", icon: <FolderOpen /> },
-      { id: "team", label: "Team", icon: <Users />, badge: 3 },
+      { id: "overview", label: "Overview", icon: <LayoutDashboard /> },
+      { id: "issues", label: "Issues", icon: <Mail />, badge: 2 },
+      { id: "subscribers", label: "Subscribers", icon: <Users /> },
+      { id: "growth", label: "Growth", icon: <TrendingUp /> },
+      { id: "earnings", label: "Earnings", icon: <Wallet /> },
     ],
   },
-  {
-    id: "documents",
-    label: "Documents",
-    items: [
-      { id: "library", label: "Data library", icon: <Database /> },
-      { id: "reports", label: "Reports", icon: <FileChartColumn /> },
-      { id: "benchmarks", label: "Benchmarks", icon: <Gauge /> },
-    ],
-  },
+  { id: "publication", label: "Publication", items: [{ id: "website", label: "Website", icon: <Globe /> }] },
 ];
 
-const AD_FOOTER: AnalyticsDashboardNavItem[] = [
+const FOOTER: AnalyticsDashboardNavItem[] = [
   { id: "settings", label: "Settings", icon: <Settings /> },
-  { id: "help", label: "Get help", icon: <CircleHelp /> },
+  { id: "help", label: "Help", icon: <CircleHelp /> },
 ];
 
-const AD_METRICS: AnalyticsDashboardMetric[] = [
-  { id: "revenue", label: "Total revenue", value: "$48,210", delta: 12.5, trend: "Trending up this month", detail: "Revenue for the last 6 months" },
-  { id: "customers", label: "New customers", value: "1,234", delta: -20, trend: "Down 20% this period", detail: "Acquisition needs attention" },
-  { id: "accounts", label: "Active accounts", value: "45,678", delta: 12.5, trend: "Strong user retention", detail: "Engagement beats targets" },
-  { id: "growth", label: "Growth rate", value: "4.5%", delta: 4.5, trend: "Steady performance", detail: "Meets growth projections" },
+// 168 days, twice the longest range, so every range has the same number of days before it to compare with.
+const DAYS = 168;
+const LAST = new Date(2026, 10, 30);
+const dates = Array.from({ length: DAYS }, (_, i) => new Date(2026, 10, 30 - (DAYS - 1 - i)));
+const isIssueDay = (d: Date) => d.getDay() === 4;
+
+const signups = dates.map((d, i) => {
+  const day = isIssueDay(d) ? 2.4 : d.getDay() === 5 ? 1.5 : d.getDay() === 0 || d.getDay() === 6 ? 0.7 : 1;
+  return Math.round((30 + i * 0.1) * day * (1 + 0.15 * Math.sin(i / 9)));
+});
+const unsubscribes = dates.map((d, i) => Math.round((isIssueDay(d) ? 15 : 3) + i / 40 + 2 * Math.cos(i / 5)));
+const openRate = dates.map((d, i) => Math.round((isIssueDay(d) ? 56 : 47) * 10 + 24 * Math.sin(i / 11)) / 10);
+// Subscribers on each day: where the list stood before the first day, plus every sign-up, minus every unsubscribe.
+const subscribers = signups.reduce<number[]>((list, s, i) => [...list, (list[i - 1] ?? 16_420) + s - unsubscribes[i]], []);
+
+const percent = (v: number) => `${v.toLocaleString("en-US", { maximumFractionDigits: 1 })}%`;
+
+const METRICS: AnalyticsDashboardMetric[] = [
+  { id: "subscribers", label: "Subscribers", values: subscribers, aggregate: "last" },
+  { id: "signups", label: "New subscribers", values: signups },
+  { id: "unsubscribes", label: "Unsubscribes", values: unsubscribes, goodDirection: "down" },
+  { id: "opens", label: "Open rate", values: openRate, aggregate: "mean", change: "points", format: percent },
 ];
 
-// 90 days of traffic ending on 30 June 2026: weekly rhythm plus slower swells, so each range has its own shape.
-const AD_END = new Date(2026, 5, 30);
+interface Issue {
+  id: string;
+  title: string;
+  /** null for a draft. */
+  sent: Date | null;
+  status: "sent" | "scheduled" | "draft";
+  recipients: number | null;
+  opened: number | null;
+  clicked: number | null;
+  unsubscribed: number | null;
+}
 
-const AD_POINTS: AnalyticsDashboardPoint[] = Array.from({ length: 90 }, (_, i) => {
-  const date = new Date(AD_END.getFullYear(), AD_END.getMonth(), AD_END.getDate() - (89 - i));
-  const week = date.getDay() === 0 || date.getDay() === 6 ? 0.72 : 1;
-  const swell = 1 + 0.28 * Math.sin(i / 6.5) + 0.12 * Math.cos(i / 2.3);
-  const desktop = Math.round(420 * week * swell + 60 * Math.sin(i * 1.7));
-  const mobile = Math.round(260 * (2 - week) * 0.62 * swell + 40 * Math.cos(i * 1.3));
-  return { date, values: [desktop, mobile] };
+const TITLES = [
+  "Interrail or point-to-point? We did the sums",
+  "Reader trips: Glasgow to Inverness in October",
+  "Ferries that take you on from the last station",
+  "Taking a bike on the train, country by country",
+  "What a 40-minute connection really means",
+  "Winter timetables and the routes that disappear",
+  "Booking windows: when tickets actually open",
+  "The slow way to Lisbon",
+  "Sleeper cabins compared, from couchette to deluxe",
+  "How to read a rail map without crying",
+  "A week on regional lines with one ticket",
+  "Night trains are back on the Vienna–Paris line",
+];
+
+// The last twelve Thursdays, newest first. Each issue's figures are that day's figures above, so the table and the
+// chart agree.
+const SENT: Issue[] = TITLES.map((title, n) => {
+  const i = DAYS - 5 - n * 7;
+  return {
+    id: `issue-${120 - n}`,
+    title,
+    sent: dates[i],
+    status: "sent",
+    recipients: subscribers[i - 1],
+    opened: openRate[i],
+    clicked: Math.round(openRate[i] * (0.21 + (n % 4) * 0.015) * 10) / 10,
+    unsubscribed: unsubscribes[i],
+  };
 });
 
-const AD_ROWS: AnalyticsDashboardRow[] = [
-  { id: "c1", name: "Spring launch", channel: "Email", status: "live", visitors: 18_240, conversion: 3.4, owner: { name: "Mira Chen" } },
-  { id: "c2", name: "Pricing page refresh", channel: "Search", status: "live", visitors: 24_910, conversion: 4.1, owner: { name: "Jonah Reyes" } },
-  { id: "c3", name: "Partner webinar", channel: "Social", status: "scheduled", visitors: 0, conversion: 0, owner: { name: "Aiko Tanaka" } },
-  { id: "c4", name: "Winback series", channel: "Email", status: "paused", visitors: 6_420, conversion: 1.8, owner: { name: "Mira Chen" } },
-  { id: "c5", name: "Developer docs ads", channel: "Search", status: "live", visitors: 11_380, conversion: 2.6, owner: { name: "Samir Patel" } },
-  { id: "c6", name: "Customer stories", channel: "Social", status: "ended", visitors: 9_870, conversion: 2.2, owner: { name: "Aiko Tanaka" } },
-  { id: "c7", name: "Holiday preview", channel: "Display", status: "scheduled", visitors: 0, conversion: 0, owner: { name: "Jonah Reyes" } },
-  { id: "c8", name: "Referral boost", channel: "Referral", status: "live", visitors: 7_150, conversion: 5.3, owner: { name: "Samir Patel" } },
-  { id: "c9", name: "Q1 retargeting", channel: "Display", status: "ended", visitors: 14_600, conversion: 1.2, owner: { name: "Mira Chen" } },
+const ISSUES: Issue[] = [
+  { id: "issue-121", title: "Christmas markets you can reach by train", sent: new Date(2026, 11, 3), status: "scheduled", recipients: null, opened: null, clicked: null, unsubscribed: null },
+  { id: "draft-1", title: "The new Brussels–Berlin service, ridden on day one", sent: null, status: "draft", recipients: null, opened: null, clicked: null, unsubscribed: null },
+  { id: "draft-2", title: "Your questions about seat reservations", sent: null, status: "draft", recipients: null, opened: null, clicked: null, unsubscribed: null },
+  ...SENT,
+];
+
+const STATUS = { sent: { label: "Sent", tone: "neutral" }, scheduled: { label: "Scheduled", tone: "accent" }, draft: { label: "Draft", tone: "warning" } } as const;
+const date = (d: Date | null) => (d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "–");
+const count = (v: number | null) => (v === null ? "–" : v.toLocaleString("en-US"));
+const rate = (v: number | null) => (v === null ? "–" : percent(v));
+
+const COLUMNS: DataTableColumn<Issue>[] = [
+  { key: "title", header: "Issue", sortable: true, cell: (r) => <span className="font-medium text-ink">{r.title}</span> },
+  { key: "sent", header: "Date", sortable: true, width: 96, sortValue: (r) => r.sent?.getTime() ?? Infinity, text: (r) => date(r.sent), cell: (r) => date(r.sent) },
+  {
+    key: "status",
+    header: "Status",
+    hideBelow: 520,
+    text: (r) => STATUS[r.status].label,
+    cell: (r) => (
+      <Badge tone={STATUS[r.status].tone} dot>
+        {STATUS[r.status].label}
+      </Badge>
+    ),
+  },
+  { key: "recipients", header: "Recipients", numeric: true, sortable: true, hideBelow: 640, text: (r) => count(r.recipients), cell: (r) => count(r.recipients) },
+  { key: "opened", header: "Opened", numeric: true, sortable: true, hideBelow: 420, text: (r) => rate(r.opened), cell: (r) => rate(r.opened) },
+  { key: "clicked", header: "Clicked", numeric: true, sortable: true, hideBelow: 720, text: (r) => rate(r.clicked), cell: (r) => rate(r.clicked) },
+  { key: "unsubscribed", header: "Unsubscribed", numeric: true, sortable: true, hideBelow: 800, text: (r) => count(r.unsubscribed), cell: (r) => count(r.unsubscribed) },
+];
+
+const FILTERS: AnalyticsDashboardFilter<Issue>[] = [
+  { value: "sent", label: "Sent", match: (r) => r.status === "sent" },
+  { value: "scheduled", label: "Scheduled", match: (r) => r.status === "scheduled" },
+  { value: "draft", label: "Drafts", match: (r) => r.status === "draft" },
 ];
 
 export default function AnalyticsDashboardDemo() {
-  const [page, setPage] = useState("dashboard");
-  const label = [...AD_NAV.flatMap((s) => s.items), ...AD_FOOTER].find((i) => i.id === page)?.label ?? "Dashboard";
+  const [page, setPage] = useState("overview");
+  const label = [...NAV.flatMap((s) => s.items), ...FOOTER].find((i) => i.id === page)?.label ?? "Overview";
   return (
-    <div className="h-[880px] w-full overflow-hidden rounded-nested ring-1 ring-line-soft">
+    <div className="h-[920px] w-full overflow-hidden rounded-nested ring-1 ring-line-soft">
       <AnalyticsDashboard
         embedded
         brand={
@@ -97,33 +150,31 @@ export default function AnalyticsDashboardDemo() {
             <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-mini bg-contrast text-micro font-semibold text-on-contrast">
               N
             </span>
-            Northwind
+            Northbound
           </>
         }
-        brandName="Northwind"
-        quickAction={{ label: "Quick create", icon: <CirclePlus />, onSelect: () => toast("New report drafted") }}
-        nav={AD_NAV}
-        footerNav={AD_FOOTER}
-        user={{ name: "Mira Chen" }}
+        brandName="Northbound"
+        quickAction={{ label: "New issue", icon: <PenLine />, onSelect: () => toast("Draft started") }}
+        nav={NAV}
+        footerNav={FOOTER}
+        user={{ name: "Ines Duarte" }}
         activeNav={page}
         onNavigate={(item) => setPage(item.id)}
         title={label}
-        description="Updated 5 minutes ago"
+        description={`Through ${LAST.toLocaleDateString("en-US", { month: "long", day: "numeric" })}`}
         action={
-          <Button variant="secondary" size="sm" leadingIcon={<Share2 />} onClick={() => toast("Link copied")}>
+          <Button variant="secondary" size="sm" leadingIcon={<Share2 />} onClick={() => toast("Report link copied")}>
             Share
           </Button>
         }
-        metrics={AD_METRICS}
-        series={["Desktop", "Mobile"]}
-        points={AD_POINTS}
-        rows={AD_ROWS}
-        tableAction={
-          <Button variant="secondary" size="sm" leadingIcon={<Plus />} onClick={() => toast("Campaign added")}>
-            Add campaign
-          </Button>
-        }
-        onRowOpen={(row) => toast(`Opened ${row.name}`)}
+        dates={dates}
+        metrics={METRICS}
+        rows={ISSUES}
+        columns={COLUMNS}
+        tableTitle="Issues"
+        filters={FILTERS}
+        defaultHiddenColumns={["clicked"]}
+        onRowOpen={(row) => toast(`Opened “${row.title}”`)}
       />
     </div>
   );

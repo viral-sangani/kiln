@@ -66,9 +66,9 @@ describe("block groups", () => {
   it("open on the featured block first, and read a shared link back", () => {
     const first = blocks.find((b) => b.slug === "analytics-dashboard") ?? blocks.find((b) => b.slug === "app-shell")!;
     expect(initialSelection(blocks, "")).toEqual({ group: "featured", slug: first.slug });
-    expect(initialSelection(blocks, "?block=passkey-login")).toEqual({ group: "login", slug: "passkey-login" });
-    expect(initialSelection(blocks, "?group=all&block=passkey-login")).toEqual({ group: "all", slug: "passkey-login" });
-    expect(initialSelection(blocks, "?group=signup&block=passkey-login")).toEqual({ group: "all", slug: "passkey-login" });
+    expect(initialSelection(blocks, "?block=passwordless-sign-in")).toEqual({ group: "login", slug: "passwordless-sign-in" });
+    expect(initialSelection(blocks, "?group=all&block=passwordless-sign-in")).toEqual({ group: "all", slug: "passwordless-sign-in" });
+    expect(initialSelection(blocks, "?group=signup&block=passwordless-sign-in")).toEqual({ group: "all", slug: "passwordless-sign-in" });
     expect(initialSelection(blocks, "?group=nope&block=nope").group).toBe("featured");
     expect(selectionHref("login", "sign-in", "?debug=1")).toBe("?debug=1&group=login&block=sign-in");
     expect(selectionHref("featured", "app-shell", "?debug=1&group=login")).toBe("?debug=1&block=app-shell");
@@ -80,7 +80,7 @@ describe("the Blocks page", () => {
     await open("/blocks");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Blocks");
     expect(screen.getByText(`${blocks.length} blocks · ${porcelain.meta.name}`)).toBeTruthy();
-    for (const label of ["Featured", "Sidebar", "Login", "Signup", "All"]) expect(groupButton(label)).toBeTruthy();
+    for (const label of ["Featured", "Sidebar", "Sign in", "Sign up", "All"]) expect(groupButton(label)).toBeTruthy();
     expect(groupButton("Featured").getAttribute("aria-pressed")).toBe("true");
     const first = blocksInGroup(blocks, "featured")[0]!;
     expect(blockTitle()).toBe(first.name);
@@ -94,21 +94,21 @@ describe("the Blocks page", () => {
 
   it("filters by group, browses every block, and keeps the choice in the address", async () => {
     const { unmount } = await open("/blocks?debug=1");
-    await press(groupButton("Login"));
+    await press(groupButton("Sign in"));
     expect(within(blockList()).getAllByRole("button").map((b) => b.textContent)).toEqual(blocksInGroup(blocks, "login").map((b) => b.name));
     expect(blockTitle()).toBe("Sign in");
-    await press(within(blockList()).getByRole("button", { name: "Passkey login" }));
-    expect(blockTitle()).toBe("Passkey login");
-    expect(screen.getByTestId("block-status").textContent).toContain("Passkey login");
+    await press(within(blockList()).getByRole("button", { name: "Passwordless sign in" }));
+    expect(blockTitle()).toBe("Passwordless sign in");
+    expect(screen.getByTestId("block-status").textContent).toContain("Passwordless sign in");
     expect(query().get("group")).toBe("login");
-    expect(query().get("block")).toBe("passkey-login");
+    expect(query().get("block")).toBe("passwordless-sign-in");
     expect(query().get("debug")).toBe("1");
     expect(location.pathname).toBe("/blocks");
 
     await press(screen.getByRole("button", { name: "Browse all blocks" }));
     expect(groupButton("All").getAttribute("aria-pressed")).toBe("true");
     expect(within(blockList()).getAllByRole("button")).toHaveLength(blocks.length);
-    expect(blockTitle()).toBe("Passkey login");
+    expect(blockTitle()).toBe("Passwordless sign in");
     expect(screen.queryByRole("button", { name: "Browse all blocks" })).toBeNull();
 
     // A reload (or a shared link) opens the same block in the same group.
@@ -116,7 +116,7 @@ describe("the Blocks page", () => {
     unmount();
     await open(href);
     expect(groupButton("All").getAttribute("aria-pressed")).toBe("true");
-    expect(blockTitle()).toBe("Passkey login");
+    expect(blockTitle()).toBe("Passwordless sign in");
   });
 
   it("steps through a group with Previous and Next", async () => {

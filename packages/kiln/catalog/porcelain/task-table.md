@@ -118,7 +118,7 @@ task grouped by status; Table shows sortable rows and columns with pages.
 `TaskTable(props: TaskTableProps)`. Defaults: `title = "Tasks"`, `headingLevel = 2`, `people = []`, `labels = []`, `defaultView = "overview"`, `defaultGroupBy = "label"`, `defaultSort = { key: "due", direction: "asc" }`, `pageSize = 5`, `tablePageSize = 10`, `searchShortcut = false`, `className = ""`.
 
 ```ts
-export interface TaskTableProps {
+export interface TaskTableProps extends Omit<ComponentProps<"section">, "action" | "title"> {
   /** The page's name, e.g. "Tasks"; the breadcrumb ends in the current view (default "Tasks"). */
   title?: string;
   /** Controls at the end of the header, e.g. a Share button. */
@@ -165,7 +165,6 @@ export interface TaskTableProps {
   onTaskAdd?: () => void;
   /** ⌘K / Ctrl+K focuses the search. Give it to one table per page. */
   searchShortcut?: boolean;
-  className?: string;
 }
 ```
 

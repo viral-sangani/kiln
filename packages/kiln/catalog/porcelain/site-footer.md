@@ -98,7 +98,7 @@ A website footer in three layouts: brand, newsletter signup and link columns; on
 that close on your name set large, cropped by the bottom edge and fading into the page. It ends in the copyright,
 legal links, a system status and social links.
 
-`SiteFooter(props: SiteFooterProps)`. Defaults: `variant = "columns"`, `columns = []`, `legal = []`, `socials = []`, `year = new Date().getFullYear()`, `headingLevel = 2`, `className = ""`.
+`SiteFooter(props: SiteFooterProps)`. Defaults: `variant = "columns"`, `columns = []`, `legal = []`, `socials = []`, `headingLevel = 2`, `className = ""`.
 
 ```ts
 export interface SiteFooterProps extends Omit<ComponentProps<"footer">, "children"> {
@@ -120,7 +120,7 @@ export interface SiteFooterProps extends Omit<ComponentProps<"footer">, "childre
   newsletter?: SiteFooterNewsletter | null;
   /** A system status link with a coloured dot. Leave out or pass null to hide it. */
   status?: SiteFooterStatus | null;
-  /** The year in the copyright line (default the current year). */
+  /** The year in the copyright line. Pass it from your build or server; without it the line has no year, as the block never reads the clock. */
   year?: number;
   /** Replaces the whole copyright line, e.g. "© 2026 Fieldnote Labs, Inc.". */
   copyright?: ReactNode;

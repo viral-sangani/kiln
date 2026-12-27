@@ -530,14 +530,14 @@ export function DispatchBoard({
           <div ref={scroller} className="overflow-x-auto rounded-control bg-panel shadow-hairline [scrollbar-width:thin]">
             <div role="table" aria-label={`${caption}: visits by time`} className="min-w-[1000px] @3xl:min-w-[1080px]">
               <div role="row" className="grid h-8 grid-cols-[136px_minmax(0,1fr)] @md:grid-cols-[168px_minmax(0,1fr)] border-b border-line-faint @3xl:grid-cols-[208px_minmax(0,1fr)]">
-                <div role="columnheader" className="sticky left-0 z-30 flex min-w-0 items-center border-r border-line-faint bg-inset px-3.5 text-caption leading-4 text-ink-muted">
+                <div role="columnheader" className="sticky left-0 z-30 flex min-w-0 items-center border-e border-line-faint bg-inset px-3.5 text-caption leading-4 text-ink-muted">
                   <span className="truncate">{groupBy === "people" ? `${capital(personLabel.one)} · hours` : "Client · service"}</span>
                 </div>
                 <div role="columnheader" className="relative text-caption leading-4 text-ink-muted">
                   <span className="sr-only">Time of day</span>
                   {/* The now pill takes the place of the hour label it would cover. */}
                   {hourMarks.filter((h) => !showNow || nowMinutes === null || nowMinutes < h * 60 - 25 || nowMinutes > h * 60 + 50).map((h) => (
-                    <span key={h} aria-hidden className="absolute top-1/2 -translate-y-1/2 whitespace-nowrap pl-1.5 tabular-nums" style={{ left: pct(h * 60) }}>
+                    <span key={h} aria-hidden className="absolute top-1/2 -translate-y-1/2 whitespace-nowrap ps-1.5 tabular-nums" style={{ left: pct(h * 60) }}>
                       {hourLabel(h)}
                     </span>
                   ))}
@@ -551,7 +551,7 @@ export function DispatchBoard({
               </div>
 
               <div role="row" className="grid h-16 grid-cols-[136px_minmax(0,1fr)] @md:grid-cols-[168px_minmax(0,1fr)] border-b border-line-faint @3xl:grid-cols-[208px_minmax(0,1fr)]">
-                <div role="rowheader" className="sticky left-0 z-30 flex min-w-0 items-center gap-2.5 border-r border-line-faint bg-inset px-3.5">
+                <div role="rowheader" className="sticky left-0 z-30 flex min-w-0 items-center gap-2.5 border-e border-line-faint bg-inset px-3.5">
                   <span className={`hidden size-8 shrink-0 place-items-center rounded-chip @md:grid ${tone.tile}`}>
                     <SummaryIcon aria-hidden size={16} strokeWidth={1.75} />
                   </span>
@@ -568,7 +568,7 @@ export function DispatchBoard({
 
               {rows.map((row) => (
                 <div key={row.key} role="row" className="grid h-14 grid-cols-[136px_minmax(0,1fr)] @md:grid-cols-[168px_minmax(0,1fr)] border-b border-line-faint last:border-b-0 @3xl:grid-cols-[208px_minmax(0,1fr)]">
-                  <div role="rowheader" className="sticky left-0 z-30 flex min-w-0 items-center gap-2.5 border-r border-line-faint bg-inset px-3.5">
+                  <div role="rowheader" className="sticky left-0 z-30 flex min-w-0 items-center gap-2.5 border-e border-line-faint bg-inset px-3.5">
                     {/* On a phone the name needs the room more than the face does. */}
                     <span className="hidden shrink-0 @md:block">
                       {groupBy === "people" ? (
@@ -624,13 +624,13 @@ export function DispatchBoard({
               <caption className="sr-only">{caption}: hours and visits per day</caption>
               <thead>
                 <tr className="h-8 border-b border-line-faint text-caption leading-4 text-ink-muted">
-                  <th scope="col" className="sticky left-0 z-10 w-[208px] border-r border-line-faint bg-inset px-3.5 text-left font-normal">
+                  <th scope="col" className="sticky left-0 z-10 w-[208px] border-e border-line-faint bg-inset px-3.5 text-start font-normal">
                     {groupBy === "people" ? `${capital(personLabel.one)} · hours` : "Client · hours"}
                   </th>
                   {weekDays.map((d) => {
                     const today = now ? sameDay(d, now) : false;
                     return (
-                      <th key={+d} scope="col" className={`px-2 text-left font-normal tabular-nums ${today ? "font-medium text-ink" : ""}`} aria-current={today ? "date" : undefined}>
+                      <th key={+d} scope="col" className={`px-2 text-start font-normal tabular-nums ${today ? "font-medium text-ink" : ""}`} aria-current={today ? "date" : undefined}>
                         {`${fmt(d, { weekday: "short" })} ${d.getDate()}`}
                       </th>
                     );
@@ -640,7 +640,7 @@ export function DispatchBoard({
               <tbody>
                 {weekRows.map((row) => (
                   <tr key={row.key} className="h-14 border-b border-line-faint last:border-b-0">
-                    <th scope="row" className="sticky left-0 z-10 border-r border-line-faint bg-inset px-3.5 text-left font-normal">
+                    <th scope="row" className="sticky left-0 z-10 border-e border-line-faint bg-inset px-3.5 text-start font-normal">
                       <span className="flex items-center gap-2.5">
                         <Avatar name={row.title} src={row.src} size="sm" shape={groupBy === "people" ? "circle" : "square"} className="shrink-0" aria-hidden />
                         <span className="min-w-0">
@@ -662,7 +662,7 @@ export function DispatchBoard({
                                 setView("day");
                               }}
                               aria-label={`${row.title}, ${fmt(d, { weekday: "long", month: "long", day: "numeric" })}: ${day.hours.toFixed(1)} hours, ${plural(day.visits, { one: "visit", other: "visits" })}. Open the day.`}
-                              className={`flex h-11 w-full cursor-pointer flex-col justify-center gap-1.5 rounded-control-xs px-2 text-left transition-colors hover:bg-tint ${focusRing}`}
+                              className={`flex h-11 w-full cursor-pointer flex-col justify-center gap-1.5 rounded-control-xs px-2 text-start transition-colors hover:bg-tint ${focusRing}`}
                             >
                               <span className="flex items-baseline justify-between gap-2">
                                 <span className="text-label font-medium leading-4 text-ink tabular-nums">{day.hours.toFixed(1)} h</span>
@@ -751,7 +751,7 @@ function Track({ marks, pct, now }: { marks: number[]; pct: (minutes: number) =>
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       {marks.slice(1).map((h) => (
-        <span key={h} className="absolute inset-y-0 border-l border-dashed border-line-soft" style={{ left: pct(h * 60) }} />
+        <span key={h} className="absolute inset-y-0 border-s border-dashed border-line-soft" style={{ left: pct(h * 60) }} />
       ))}
       {now !== null && <span className="absolute inset-y-0 z-20 w-px -translate-x-1/2 bg-ink" style={{ left: pct(now) }} />}
     </div>
@@ -806,7 +806,7 @@ function VisitBlock({
         aria-expanded={open}
         aria-label={`${visit.client}, ${clockFull(visit.start)} to ${clockFull(visit.end)}, ${s.label}`}
         onClick={(e) => onToggle(e.currentTarget)}
-        className={`absolute inset-y-2 z-10 flex min-w-0 cursor-pointer flex-col justify-center overflow-hidden rounded-chip px-2 text-left transition-[box-shadow,translate] duration-150 hover:-translate-y-px hover:shadow-resting motion-reduce:transition-none ${s.block} ${
+        className={`absolute inset-y-2 z-10 flex min-w-0 cursor-pointer flex-col justify-center overflow-hidden rounded-chip px-2 text-start transition-[box-shadow,translate] duration-150 hover:-translate-y-px hover:shadow-resting motion-reduce:transition-none ${s.block} ${
           open ? "z-20 shadow-floating outline-2 outline-offset-1 outline-signal" : ""
         } ${flash ? "outline-2 outline-offset-1 outline-positive" : ""} ${focusRing}`}
         style={{ left: `calc(${pct(minutesOf(visit.start))} + 2px)`, width: `calc(${pct(minutesOf(visit.end))} - ${pct(minutesOf(visit.start))} - 4px)` }}
@@ -938,7 +938,7 @@ function VisitCard({
               {facts.map(([term, value]) => (
                 <div key={term} className="flex min-h-9 items-center justify-between gap-3 border-b border-line-faint py-1.5 text-label leading-5 last:border-b-0">
                   <dt className="shrink-0 text-ink-muted">{term}</dt>
-                  <dd className="min-w-0 text-right font-medium text-ink">{value}</dd>
+                  <dd className="min-w-0 text-end font-medium text-ink">{value}</dd>
                 </div>
               ))}
             </dl>

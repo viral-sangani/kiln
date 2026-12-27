@@ -40,10 +40,10 @@ export default function DataTestsExample() {
 
 ### DataTests
 
-`DataTests(props: DataTestsProps)`. Defaults: `visible = 5`, `title = "Data tests"`, `headingLevel = 2`, `className = ""`.
+`DataTests(props: DataTestsProps)`. Defaults: `visible = 5`, `title = "Data tests"`, `headingLevel = 2`, `locale = "en-US"`, `className = ""`.
 
 ```ts
-export interface DataTestsProps {
+export interface DataTestsProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** Tests that ran. */
   total: number;
   /** Tests that did not pass. Errors are listed first, then by failed rows. */
@@ -57,7 +57,8 @@ export interface DataTestsProps {
   title?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
-  className?: string;
+  /** BCP 47 locale for the numbers it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
 }
 ```
 

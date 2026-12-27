@@ -10,12 +10,12 @@
  */
 "use client";
 
-import { type ReactNode } from "react";
+import { type ReactNode, type ComponentProps } from "react";
 import { BarChart } from "../components/charts/bar-chart.js";
 import { SegmentedControl } from "../components/choice/segmented-control.js";
 import { useControllableState } from "../../../core/state.js";
 import { BarChart3, Table2 } from "lucide-react";
-import { Delta, Panel, money, moneyCompact, sum, type HeadingLevel } from "./parts.js";
+import { Delta, Panel, money, moneyCompact, sum, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
 export interface BalanceCardCategory {
   /** Name in the stats, legend and table, e.g. "Savings". */
@@ -28,7 +28,7 @@ export interface BalanceCardCategory {
 
 export type BalanceCardView = "chart" | "table";
 
-export interface BalanceCardProps {
+export interface BalanceCardProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** Short month names along the axis, oldest first, e.g. `["Jan", …, "Dec"]`. */
   months: string[];
   /** The parts that stack into each month's balance, e.g. cash, savings and investments. */
@@ -55,7 +55,6 @@ export interface BalanceCardProps {
   action?: ReactNode;
   /** Heading level for the title (default 2). */
   headingLevel?: HeadingLevel;
-  className?: string;
 }
 
 const PALETTE = ["var(--kiln-viz-1)", "var(--kiln-viz-2)", "var(--kiln-viz-3)", "var(--kiln-viz-4)", "var(--kiln-viz-5)"];
@@ -77,6 +76,7 @@ export function BalanceCard({
   action,
   headingLevel = 2,
   className = "",
+  ...rest
 }: BalanceCardProps) {
   const [view, setView] = useControllableState<BalanceCardView>(viewProp, defaultView, onViewChange);
   const last = months.length - 1;
@@ -93,7 +93,7 @@ export function BalanceCard({
   const name = typeof title === "string" ? title : "Balance";
 
   return (
-    <Panel
+    <Panel {...rest}
       title={title}
       description={description}
       level={headingLevel}

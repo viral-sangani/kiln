@@ -21,6 +21,7 @@ import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../core/motion.js";
 import { contentPage } from "../../../core/content-blocks.js";
 import type { HeadingLevel } from "./parts.js";
+import { useMergedRefs } from "../../../core/refs.js";
 
 /** Who wrote a post. */
 export interface BlogGridAuthor {
@@ -165,6 +166,7 @@ export function BlogGrid({
   action,
   headingLevel = 2,
   className = "",
+  ref,
   ...rest
 }: BlogGridProps) {
   const id = useId();
@@ -172,6 +174,7 @@ export function BlogGrid({
   const Heading = `h${headingLevel}` as "h2";
   const CardHeading = `h${Math.min(6, headingLevel + 1)}` as "h3";
   const root = useRef<HTMLElement>(null);
+  const rootRefs = useMergedRefs(root, ref);
   const [category, setCategoryState] = useControllableState<string | null>(categoryProp, defaultCategory, onCategoryChange);
   const [pageState, setPageState] = useControllableState(pageProp, defaultPage, onPageChange);
   const [direction, setDirection] = useState(0);
@@ -271,7 +274,7 @@ export function BlogGrid({
     const href = getHref?.(post);
     const fades = returning !== null && (reduce || post.id !== returning);
     // The title's link or button stretches over the whole card, and draws its focus ring around it.
-    const stretch = "text-left outline-none after:absolute after:-inset-1.5 after:rounded-nested after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-signal";
+    const stretch = "text-start outline-none after:absolute after:-inset-1.5 after:rounded-nested after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-signal";
     const label = href ? (
       <a href={href} data-post={post.id} onClick={() => open(post)} className={stretch}>
         {post.title}
@@ -309,7 +312,7 @@ export function BlogGrid({
   const pageKey = `${category ?? "all"}-${view.page}`;
 
   return (
-    <section ref={root} aria-labelledby={`${id}-title`} className={`@container w-full min-w-0 text-ink ${className}`} {...rest}>
+    <section ref={rootRefs} aria-labelledby={`${id}-title`} className={`@container w-full min-w-0 text-ink ${className}`} {...rest}>
       <LayoutGroup id={id}>
         <div className="relative mx-auto max-w-[74rem] px-4 py-12 @[42rem]:px-6 @[42rem]:py-16">
           <AnimatePresence mode="popLayout" initial={false}>
@@ -325,7 +328,7 @@ export function BlogGrid({
                     type="button"
                     onClick={close}
                     autoFocus
-                    className={`-ml-2 inline-flex h-9 items-center gap-1.5 rounded-full pl-2 pr-3 text-body font-medium text-ink-muted transition-colors hover:bg-tint hover:text-ink ${focusRing}`}
+                    className={`-ms-2 inline-flex h-9 items-center gap-1.5 rounded-full ps-2 pe-3 text-body font-medium text-ink-muted transition-colors hover:bg-tint hover:text-ink ${focusRing}`}
                   >
                     <ArrowLeft aria-hidden size={16} strokeWidth={1.75} />
                     All posts

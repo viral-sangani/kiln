@@ -24,7 +24,7 @@ In the root stylesheet, right after Tailwind:
 
 ```tsx
 import { Button } from "@kiln/ui/porcelain";
-import { Panel } from "@kiln/ui/porcelain/blocks";
+import { AppShell } from "@kiln/ui/porcelain/blocks";
 import { springs, useReduceMotion } from "@kiln/ui";
 ```
 
@@ -39,7 +39,7 @@ Set on `:root` (or any element, to change only its subtree):
 
 ## Styling your own markup
 
-- Page: bg-page text-ink. A group of cards may sit on bg-backdrop. Cards: bg-panel rounded-panel shadow-resting with p-5 (or the Panel block part). A card inside a card takes rounded-nested, on bg-inset when it should read as sunken. Menus and popovers: bg-float rounded-menu shadow-floating.
+- Page: bg-page text-ink. A group of cards may sit on bg-backdrop. Cards: bg-panel rounded-panel shadow-resting with p-5 (or the Card component). A card inside a card takes rounded-nested, on bg-inset when it should read as sunken. Menus and popovers: bg-float rounded-menu shadow-floating.
 - Text: text-ink for primary, text-ink-muted for secondary, text-ink-faint for hints and placeholders. Sizes: text-body (14 px) for interface text, text-label (13) for labels and table cells, text-caption (12) for meta, text-title or text-heading with font-semibold for headings. Use tabular-nums for numbers that change or line up.
 - Depth comes from shadows and hairlines, not heavy borders: dividers are border-line (or divide-line), outlined controls use shadow-control, floating layers shadow-floating.
 - Colour stays neutral. signal is the only accent: selection, focus, the current item and the first data series, never decoration. Status colours (positive, caution, critical) mean status only, as bg-*-wash with text-*-ink. The ai tokens mark AI-generated content and model activity. Charts colour series with viz-1 to viz-5 in that order (the accent, then terracotta, teal, ochre and plum), for data only.
@@ -456,23 +456,21 @@ Whole page sections built from components: an app shell and sidebar, dashboard p
 
 - [App shell](app-shell.md) (AppShell): Sidebar with search, sections of links and the signed-in person; a breadcrumb header with actions; a content area that scrolls.
 - [Approval with run history](approval-with-history.md) (ApprovalWithHistory): An agent's request for permission next to the steps its run took. The decision is written into the history.
-- [Sales KPI row](sales-kpi-row.md) (SalesKpiRow): Four headline numbers, each with a trend line and its change against the last period. Four, two or one across by the row's width.
-- [Customer summary](customer-summary.md) (CustomerSummary): Customers, repeat rate and average order over the top customers ranked by spend.
-- [Sales today](sales-today.md) (SalesToday): Today's running total and change so far, over hourly sales drawn inside yesterday's.
+- [KPI row](kpi-row.md) (KpiRow): A row of headline numbers, each with a trend line and its change against the last period. Four, two or one across by the row's width.
+- [Top customers](top-customers.md) (TopCustomers): Customers, repeat rate and average order over the top customers ranked by spend.
 - [Profit and loss](profit-and-loss.md) (ProfitAndLoss): Net sales, costs, profit and margin with trends, over month-by-month net sales against costs.
 - [Prompt cache](prompt-cache.md) (PromptCache): This month's net savings from prompt caching, the requests and input tokens it served, and the reads and writes behind it.
 - [Error budget](error-budget.md) (ErrorBudget): A 30-day SLO's budget: what's left, what went before today and today, and the burn rate over a few windows.
 - [Build health](build-health.md) (BuildHealth): How often CI goes green on the first try, as a week of daily columns against a target, with re-runs and median run time.
 - [Data tests](data-tests.md) (DataTests): Last night's data tests: how many failed of how many ran, and each failing test with its model and failed rows.
-- [Block parts](parts.md) (Panel, Delta, Sparkline): The pieces every block is built from, for making your own: Panel (a titled card), Delta (a signed change) and Sparkline (a small trend line).
 - [Chat panel](chat-panel.md) (ChatPanel): A complete AI chat: a header with the model and New chat, suggested prompts when empty, the streaming conversation and the message box, as a sidebar or a full pane.
 - [Sign in](sign-in.md) (SignIn): A sign-in page with email and password, Remember me, Forgot password, provider buttons and an art panel beside the form.
-- [Sign up](sign-up.md) (SignUp): A three-step sign-up: the account, the workspace and its URL, then a plan and teammate invites, with a progress rail and a summary.
+- [Workspace sign up](workspace-sign-up.md) (WorkspaceSignUp): A three-step sign-up: the account, the workspace and its URL, then a plan and teammate invites, with a progress rail and a summary.
 - [Appearance settings](appearance-settings.md) (AppearanceSettings): A settings section for logo, brand colour, theme and density, with layout toggles and Save and Reset that follow unsaved changes.
 - [Workspace sidebar](workspace-sidebar.md) (WorkspaceSidebar): An app sidebar with a workspace switcher, a search that filters every item (press /), folding groups and badges, that collapses to an icon rail.
 - [Planner calendar](planner-calendar.md) (PlannerCalendar): An event calendar with day, week and month views, a now-line, a next-up card, event cards and a to-do sidebar.
 - [Records table](records-table.md) (RecordsTable, recordsTableMatches, recordsTableCsv): A database-style table section with saved views as tabs, search, column filters, header sort, bulk actions on selected rows and CSV export.
-- [Resource sidebar](resource-sidebar.md) (ResourceSidebar): An icon rail of spaces beside a resizable panel of pages, a More menu and collections, which hides with [ and floats over the page on a narrow screen.
+- [Dual sidebar](dual-sidebar.md) (DualSidebar): An icon rail of spaces beside a resizable panel of pages, a More menu and collections, which hides with [ and floats over the page on a narrow screen.
 - [Task table](task-table.md) (TaskTable): A project tracker section with search (⌘K), filters, sort and Overview, List and Table views of tasks grouped by label, assignee, status, parent or priority, each group paged.
 - [Revenue card](revenue-card.md) (RevenueCard): A period's revenue total and change over a daily line drawn against the period before, with a 7, 14 or 28 day switch.
 - [Trends card](trends-card.md) (TrendsCard): Several metrics' percentage changes on one band around zero, with each value read out above at the crosshair.
@@ -483,28 +481,23 @@ Whole page sections built from components: an app shell and sidebar, dashboard p
 - [Week dashboard](week-dashboard.md) (WeekDashboard): A personal work page with sprint hours, delivery against a goal, the latest activity and tabs for issues on you, opened by you and watched.
 - [Dispatch board](dispatch-board.md) (DispatchBoard): A day timeline of visits by person or by client, with travel links, a coverage row, a week summary, a visit card and a new visit form that avoids clashes.
 - [Appointment calendar](appointment-calendar.md) (AppointmentCalendar): A booking calendar with day, week, month and staff views, stat cards, a details card, a booking form that warns about clashes and a waitlist that books the next free slot.
-- [Social overview](social-overview.md) (SocialOverview): A social media page with a card per channel, revenue over time, the audience breakdown, a week of scheduled posts and each post's insights.
 - [Social dashboard](social-dashboard.md) (SocialDashboard): A social channels dashboard: today's tally on a goal gauge, audience growth with engagement lines, the busiest hours, and the audience by age and country.
-- [Workforce showcase](workforce-showcase.md) (WorkforceShowcase): A landing section that introduces AI agents with a featured agent card between a faded neighbour and an empty slot, over a heading and a call to action.
-- [Workforce command](workforce-command.md) (WorkforceCommand): A landing section with a command palette in the page that searches AI agents and tasks, runs one with Enter and reports the hand-off.
+- [Command hero](command-hero.md) (CommandHero): A landing section with a command palette in the page that searches AI agents and tasks, runs one with Enter and reports the hand-off.
 - [Site header](site-header.md) (SiteHeader): A website header that sticks and turns solid on scroll, with mega menu panels and a menu sheet on narrow screens.
 - [Site footer](site-footer.md) (SiteFooter): A website footer with link columns, a newsletter signup, legal and social links and a system status.
 - [Hero section](hero-section.md) (HeroSectionWindow, HeroSection): A landing page hero with a headline, actions, an install line and a product shot that settles from a tilt.
 - [Page header](page-header.md) (PageHeader): The top of an app page with breadcrumbs, title, status, actions and tabs that condenses as the body scrolls.
-- [CTA section](cta-section.md) (CtaSectionSteps, CtaSection): A call to action as a centered closing card, a split layout beside a setup visual, or a dismissible banner.
 - [Contact section](contact-section.md) (ContactSection): A contact form that turns into a confirmation, ways to reach support, or office cards with live local time.
 - [FAQ section](faq-section.md) (FaqSection): A frequently asked questions section as an accordion, a list split into topics, or a searchable list that highlights matches.
 - [Comparison table](comparison-table.md) (ComparisonTable): A table that compares your product with alternatives feature by feature, with a sticky header, grouped rows and a switch to show only the differences.
 - [Plan comparison](plan-comparison.md) (PlanComparison): Two or three plans side by side with a billing switch whose prices roll, a feature list that can hide shared rows, and a button to choose a plan.
 - [Blog grid](blog-grid.md) (BlogGrid): A blog index with a featured post, category filters with counts and a paged grid of cards, where a card opens into a reader in place.
 - [Changelog feed](changelog-feed.md) (ChangelogFeed): A scrolling list of product updates grouped by month, with kind filters, a month bar that follows the scroll, expandable entries and a subscribe field.
-- [Sign in steps](sign-in-steps.md) (SignInSteps): A passwordless sign-in card that asks for an email, then a one-time code, then welcomes the person back, with passkey and SSO shortcuts.
-- [Passkey login](passkey-login.md) (PasskeyLogin): A centred login page that leads with a passkey, falls back to an emailed code or SSO, and switches between sign in and sign up.
-- [Sign up card](sign-up-card.md) (SignUpCard): A one-card registration form with name, email and password checks, a terms box and a welcome state once the account exists.
-- [Painted login](painted-login.md) (PaintedLogin): An editorial login card over a generated painting, with a large serif headline, two quiet fields and an arrow that appears once both are filled.
+- [Passwordless sign in](passwordless-sign-in.md) (PasswordlessSignIn): Sign in without a password: an email, then a one-time code, or a passkey or SSO straight away, then a welcome back.
+- [Sign up](sign-up.md) (SignUp): A one-card registration form with name, email and password checks, a terms box and a welcome state once the account exists.
 - [Empty scenes](empty-scenes.md) (EmptyScenes): One animated drawing for four empty states, no results, offline, caught up and not found, whose shapes morph as the scene or its action changes.
 - [Not found](not-found.md) (NotFound): A 404 page with the code drawn five ways, scrambling, magnetic, spotlight, a fanned deck or a terminal, plus a title and ways back.
-- [Analytics dashboard](analytics-dashboard.md) (AnalyticsDashboard): A full analytics page with a collapsible sidebar, headline metric cards, a traffic chart with a time range control and a sortable campaigns table that searches by name, channel, owner and status.
+- [Analytics dashboard](analytics-dashboard.md) (AnalyticsDashboard, analyticsDashboardFigures): A reporting page from your daily numbers: a folding sidebar, a range control, metrics that pick what the chart draws against the period before, and a table of your rows with filters and search.
 
 ## Sources
 
@@ -512,4 +505,4 @@ Whole page sections built from components: an app shell and sidebar, dashboard p
 - Arc free components and blocks (https://github.com/kuratlielia/uiarc), MIT, © 2026 Elia Kuratli, commit 8302b52: dialogs, drawers, sheets, menus and the command palette; calendars and pickers; tables, filters and the JSON viewer; editors, file drops and other inputs; sliders and toggles; toasts; most charts; text effects; comments, reactions and notifications; steppers, countdowns and onboarding; marketing, content and sign-in blocks. Restyled onto Porcelain tokens.
 - beUI free components (https://github.com/starc007/ui-components), MIT, © 2026 Saurabh Chauhan, commit 76c1804: the AI chat and agent components; buttons and micro-interactions; media, gesture and container components; text effects, sidebars, the data grid and social pieces; parts of the menus, selects, command palette, colour picker and several charts. Restyled onto Porcelain tokens.
 - Panelo UI free blocks (https://github.com/raycanvas-ai/paneloui), MIT, © 2026 Raycanvas, commit e619cf0: blocks rebuilt from Porcelain components (sign-in and sign-up, settings, sidebars, planner, tables, dashboards, work, CRM and profile pages) and a few chart components.
-- App shell, the dashboard blocks, Chat panel, the block parts and Alert dialog are original Kiln work, built from this theme's components.
+- App shell, the dashboard blocks, Chat panel and Alert dialog are original Kiln work, built from this theme's components.

@@ -10,7 +10,7 @@
  */
 "use client";
 
-import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type ComponentProps } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   FloatingFocusManager,
@@ -82,7 +82,7 @@ export interface WorkspaceSidebarUser {
   src?: string;
 }
 
-export interface WorkspaceSidebarProps {
+export interface WorkspaceSidebarProps extends Omit<ComponentProps<"aside">, "action" | "title" | "onDrag" | "onDragStart" | "onDragEnd" | "onAnimationStart"> {
   /** Names the sidebar for assistive tech, e.g. "Northwind" (default "Workspace"). It is a visually hidden heading. */
   title?: string;
   /** One control in the header, e.g. a "New page" icon button. */
@@ -129,14 +129,13 @@ export interface WorkspaceSidebarProps {
   userAction?: ReactNode;
   /** Pinned above the person, e.g. an upgrade card. Hidden in the rail. */
   footer?: ReactNode;
-  className?: string;
 }
 
 const WIDE = 272;
 const RAIL = 64;
 const INDENT = 16;
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
-const rowLook = `group/row flex h-8 w-full min-w-0 items-center gap-2.5 rounded-control-sm pr-2 text-left text-label font-medium leading-5 transition-colors duration-150 [&_svg]:size-4 [&_svg]:shrink-0 ${focusRing}`;
+const rowLook = `group/row flex h-8 w-full min-w-0 items-center gap-2.5 rounded-control-sm pe-2 text-start text-label font-medium leading-5 transition-colors duration-150 [&_svg]:size-4 [&_svg]:shrink-0 ${focusRing}`;
 
 export function WorkspaceSidebar({
   title = "Workspace",
@@ -163,6 +162,7 @@ export function WorkspaceSidebar({
   userAction,
   footer,
   className = "",
+  ...rest
 }: WorkspaceSidebarProps) {
   const Heading = `h${headingLevel}` as const;
   const SectionHeading = `h${Math.min(headingLevel + 1, 6)}` as "h3" | "h4" | "h5";
@@ -242,7 +242,7 @@ export function WorkspaceSidebar({
   const width = collapsed ? RAIL : WIDE;
 
   return (
-    <motion.aside
+    <motion.aside {...rest}
       aria-labelledby={`${id}-title`}
       initial={false}
       animate={{ width }}
@@ -266,7 +266,7 @@ export function WorkspaceSidebar({
             onCreate={onWorkspaceCreate}
           />
         )}
-        <div className={`flex items-center gap-1 ${collapsed ? "flex-col" : "ml-auto shrink-0"}`}>
+        <div className={`flex items-center gap-1 ${collapsed ? "flex-col" : "ms-auto shrink-0"}`}>
           {action}
           <IconButton
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -323,7 +323,7 @@ export function WorkspaceSidebar({
           return (
             <div key={section.id} className={collapsed ? "flex flex-col items-center" : ""}>
               {section.label && (
-                <div className={collapsed ? "sr-only" : "flex h-7 items-center justify-between gap-2 pb-1 pl-2"}>
+                <div className={collapsed ? "sr-only" : "flex h-7 items-center justify-between gap-2 pb-1 ps-2"}>
                   <SectionHeading id={labelId} className="truncate text-caption font-medium leading-4 text-ink-muted">
                     {section.label}
                   </SectionHeading>
@@ -369,7 +369,7 @@ export function WorkspaceSidebar({
                     onCancel={() => setAdding(null)}
                   />
                 ) : (
-                  <button type="button" data-sidebar-row="" onClick={() => setAdding(section.id)} className={`${rowLook} mt-0.5 pl-2 text-ink-muted hover:bg-tint hover:text-ink`}>
+                  <button type="button" data-sidebar-row="" onClick={() => setAdding(section.id)} className={`${rowLook} mt-0.5 ps-2 text-ink-muted hover:bg-tint hover:text-ink`}>
                     <Plus aria-hidden strokeWidth={1.5} />
                     {section.addLabel}
                   </button>
@@ -575,7 +575,7 @@ function NewItemRow({ label, onCreate, onCancel }: { label: string; onCreate: (n
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => ref.current?.focus(), []);
   return (
-    <div className="mt-0.5 flex h-8 items-center gap-2.5 rounded-control-sm bg-tint pl-2 pr-2">
+    <div className="mt-0.5 flex h-8 items-center gap-2.5 rounded-control-sm bg-tint ps-2 pe-2">
       <span aria-hidden className="size-4 shrink-0 rounded-mini border border-dashed border-ink-faint" />
       <input
         ref={ref}
@@ -658,7 +658,7 @@ function WorkspaceMenu({
       type="button"
       aria-label={collapsed ? `Workspace: ${current.name}` : undefined}
       {...getReferenceProps()}
-      className={`flex min-w-0 items-center gap-2.5 rounded-control-sm p-1 text-left transition-colors hover:bg-tint ${focusRing} ${collapsed ? "" : "-ml-1 pr-2"}`}
+      className={`flex min-w-0 items-center gap-2.5 rounded-control-sm p-1 text-start transition-colors hover:bg-tint ${focusRing} ${collapsed ? "" : "-ms-1 pe-2"}`}
     >
       <BrandMark name={current.name} logo={current.logo} size={16} variant="tile" />
       {!collapsed && (
@@ -706,7 +706,7 @@ function WorkspaceMenu({
                       {...getItemProps({ onClick: () => choose(w.id) })}
                       role="menuitemradio"
                       aria-checked={w.id === current.id}
-                      className={`flex w-full items-center gap-2.5 rounded-control-sm px-2 py-1.5 text-left outline-none ${activeIndex === i ? "bg-ink/[0.06]" : ""}`}
+                      className={`flex w-full items-center gap-2.5 rounded-control-sm px-2 py-1.5 text-start outline-none ${activeIndex === i ? "bg-ink/[0.06]" : ""}`}
                     >
                       <BrandMark name={w.name} logo={w.logo} size={14} variant="tile" />
                       <span className="min-w-0 flex-1">
@@ -733,7 +733,7 @@ function WorkspaceMenu({
                         },
                       })}
                       role="menuitem"
-                      className={`flex w-full items-center gap-2.5 rounded-control-sm px-2 py-1.5 text-left text-label font-medium leading-5 text-ink-muted outline-none ${
+                      className={`flex w-full items-center gap-2.5 rounded-control-sm px-2 py-1.5 text-start text-label font-medium leading-5 text-ink-muted outline-none ${
                         activeIndex === workspaces.length ? "bg-ink/[0.06] text-ink" : ""
                       }`}
                     >

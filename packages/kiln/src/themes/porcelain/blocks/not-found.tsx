@@ -119,7 +119,7 @@ function MagneticCode({ code }: { code: string }) {
   return (
     <div aria-hidden className="flex select-none items-center justify-center text-[clamp(4.5rem,22cqi,11rem)] font-semibold leading-none tracking-tighter text-ink">
       {[...code].map((ch, i) => (
-        <Magnetic key={i} strength={0.6} className={i > 0 ? "-ml-2" : ""}>
+        <Magnetic key={i} strength={0.6} className={i > 0 ? "-ms-2" : ""}>
           <span className="inline-block px-1 tabular-nums">{ch}</span>
         </Magnetic>
       ))}
@@ -200,25 +200,25 @@ function Typed({ text, delay, stagger, reduce }: { text: string; delay: number; 
 
 function Terminal({ code, path, cwd, reduce }: { code: string; path: string; cwd: string; reduce: boolean }) {
   return (
-    <div className="w-full max-w-md overflow-hidden rounded-panel bg-spotlight text-left text-on-spotlight shadow-floating">
+    <div className="w-full max-w-md overflow-hidden rounded-panel bg-spotlight text-start text-on-spotlight shadow-floating">
       <div aria-hidden className="flex items-center gap-1.5 border-b border-on-spotlight/10 px-4 py-3">
         <span className="size-3 rounded-full bg-critical" />
         <span className="size-3 rounded-full bg-caution" />
         <span className="size-3 rounded-full bg-positive" />
-        <span className="ml-2 text-caption leading-4 text-on-spotlight/60">{cwd}</span>
+        <span className="ms-2 text-caption leading-4 text-on-spotlight/60">{cwd}</span>
       </div>
       <div className="space-y-1.5 p-4 font-mono text-label leading-6">
         <p className="text-on-spotlight/80">
           <Typed text={`$ cd ${path}`} delay={0} stagger={0.018} reduce={reduce} />
         </p>
-        <p className="-ml-2.5 border-l-2 border-critical pl-2 [overflow-wrap:anywhere]">
+        <p className="-ms-2.5 border-s-2 border-critical ps-2 [overflow-wrap:anywhere]">
           <Typed text={`cd: no such file or directory: ${path}`} delay={0.45} stagger={0.012} reduce={reduce} />
         </p>
         <p className="flex items-center text-on-spotlight/80">
           <span>
             <Typed text={`$ status ${code}`} delay={1.1} stagger={0.018} reduce={reduce} />
           </span>
-          <span aria-hidden className={`ml-1 inline-block h-[1.1em] w-[0.55ch] translate-y-[0.06em] bg-on-spotlight/80 ${reduce ? "" : "animate-pulse"}`} />
+          <span aria-hidden className={`ms-1 inline-block h-[1.1em] w-[0.55ch] translate-y-[0.06em] bg-on-spotlight/80 ${reduce ? "" : "animate-pulse"}`} />
         </p>
       </div>
     </div>
