@@ -251,6 +251,7 @@ What changed in each release of Kiln, newest first. What has changed since the l
 - The package is 2.4 MB instead of 4.7 MB: it no longer ships its TypeScript sources or source maps. Imports stay the same.
 - `LICENSE` is the plain MIT text, so GitHub and package tools read it as MIT; the other projects' notices stay in `THIRD_PARTY_NOTICES.md`.
 - Names and values with `$$` or `$&` in them, such as a file called "Cash $$.pdf", are read out and shown as written in every label.
+- `kiln install` stops before changing anything when React is older than 19.2 or Tailwind CSS older than 4.1, and prints the command that updates them.
 - `kiln install` handles a Vite config whose imports span several lines, steps over broken links and never writes outside the project; `--no-write` leaves every file alone; package.json keeps its indentation. On Windows, npm, pnpm and Yarn now start.
 - `richTextEditorToMarkdown` reads an HTML string without loading or running anything in it, and Planner calendar's Join button opens web addresses only.
 - On right-to-left pages, animated numbers and words keep their order: Rolling number, Slot text, Text morph, Text reveal, Scroll reveal, Chromatic text and the buttons whose label rolls. Arabic and other joined scripts move word by word, so their letters stay joined.

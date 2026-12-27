@@ -701,6 +701,17 @@ function cmdInstall() {
   if (react < 19) die(`Kiln needs React 19; this project has react ${deps.react}. Upgrade react and react-dom to 19 first (https://react.dev/blog/2024/04/25/react-19-upgrade-guide).`);
   const tailwind = deps.tailwindcss ? majorOf(projectDir, "tailwindcss", deps.tailwindcss) : null;
   if (tailwind !== null && tailwind < 4) die(`Kiln needs Tailwind CSS 4; this project has tailwindcss ${deps.tailwindcss}. Upgrade first: npx @tailwindcss/upgrade (https://tailwindcss.com/docs/upgrade-guide).`);
+  // The right major but too old a minor: package managers refuse it, or leave a tree that does not fit. A range the
+  // project declares without having installed it may still resolve to a new enough version, so only a pinned one counts.
+  const { peerDependencies: peers } = readJson(join(SELF, "package.json"));
+  const old = ["react", "react-dom", "tailwindcss"].flatMap((name) => {
+    const version = deps[name] && (installedVersion(projectDir, name) ?? (/^\d/.test(deps[name]) ? deps[name] : null));
+    return version && !fitsCaret(version, peers[name]) ? [{ name, version }] : [];
+  });
+  if (old.length) {
+    const has = old.map(({ name, version }) => `${name} ${version}`).join(" and ");
+    die(`Kiln needs ${old.map(({ name }) => `${name} ${peers[name]}`).join(" and ")}; this project has ${has}. Update first: ${pm} ${ADD[pm].join(" ")} ${old.map(({ name }) => `${name}@${peers[name]}`).join(" ")}`);
+  }
   const plan = tailwind === null ? tailwindPlan(projectDir, deps) : null;
   if (tailwind === null && !plan) {
     die(`Kiln needs Tailwind CSS 4, and this project has none. Add it first (https://tailwindcss.com/docs/installation): tailwindcss with @tailwindcss/vite in a Vite app, or @tailwindcss/postcss elsewhere, and @import "tailwindcss"; at the top of the root stylesheet.${deps.vite || deps.next ? " (kiln install sets this up itself in a Vite or Next.js app of the usual shape, but this one's config or stylesheet is not where it expects.)" : ""}`);

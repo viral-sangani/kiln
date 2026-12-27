@@ -478,6 +478,7 @@ describe("kiln CLI", () => {
         [{ name: "app" }, /React 19 kit, and this project has no react/],
         [{ name: "app", dependencies: { react: "^18.3.1", tailwindcss: "^4.1.0" } }, /needs React 19; this project has react \^18\.3\.1/],
         [{ name: "app", dependencies: { react: "^19.2.0", tailwindcss: "^3.4.0" } }, /needs Tailwind CSS 4; this project has tailwindcss \^3\.4\.0/],
+        [{ name: "app", dependencies: { react: "19.1.0", "react-dom": "19.1.0", tailwindcss: "4.0.6" } }, /needs react \^19\.2\.0 and react-dom \^19\.2\.0 and tailwindcss \^4\.1\.0; this project has react 19\.1\.0/],
         [{ name: "app", dependencies: { react: "^19.2.0" } }, /needs Tailwind CSS 4, and this project has none/],
       ];
       for (const [pkg, message] of cases) {
