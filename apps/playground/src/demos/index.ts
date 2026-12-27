@@ -4,7 +4,7 @@ import { glassDemos } from "./glass";
 import { porcelainDemos } from "./porcelain";
 import type { ThemeDemos } from "./types";
 
-export { Example, loadExample } from "./examples";
+export { Example, isExampleLoaded, loadExample } from "./examples";
 export { CATEGORIES, type CategoryId, type Demo, type DemoEntry, type ThemeDemos, type ThemeMeta } from "./types";
 
 /** Every theme the playground shows, the site's own look (Porcelain) first. To add one: its descriptor, a demo for every

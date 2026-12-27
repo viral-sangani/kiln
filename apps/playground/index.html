@@ -3,10 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Kiln: browse components by category, try each one live in Light or Dark, and copy a prompt for your coding agent." />
-    <title>Kiln playground</title>
+    <title>Kiln: UI your coding agent can find</title>
+    <meta name="description" content="Kiln is an open source React component kit for React 19 and Tailwind CSS 4, made for coding agents." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#9a4430" />
+    <!-- The build (scripts/build.mjs) writes each page's own title, description, canonical address, share card and
+         preloads here, and its HTML in #root. Under `pnpm dev` the page renders in the browser. The script below is
+         allowed by its hash in the site's content security policy: the build recomputes it, so edit it freely. -->
     <script>
       // Apply the saved or system theme before first paint, so the page never flashes the wrong mode.
       try {

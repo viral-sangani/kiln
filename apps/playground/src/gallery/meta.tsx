@@ -1,39 +1,4 @@
-import {
-  Bot,
-  CalendarDays,
-  ChartLine,
-  Compass,
-  Layers,
-  LayoutTemplate,
-  Megaphone,
-  MessageSquare,
-  MousePointerClick,
-  Sparkles,
-  Table2,
-  TextCursorInput,
-  ToggleRight,
-  BellRing,
-  type LucideIcon,
-} from "lucide-react";
 import { CATEGORIES, type CategoryId, type Demo, type ThemeDemos } from "../demos";
-
-/** A glyph for each shared category, in the side navigation and on the overview. */
-export const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
-  actions: MousePointerClick,
-  "text-entry": TextCursorInput,
-  choice: ToggleRight,
-  "date-time": CalendarDays,
-  navigation: Compass,
-  overlays: Layers,
-  feedback: BellRing,
-  "data-display": Table2,
-  charts: ChartLine,
-  "ai-chat": MessageSquare,
-  "ai-agents": Bot,
-  marketing: Megaphone,
-  effects: Sparkles,
-  blocks: LayoutTemplate,
-};
 
 /**
  * The demo each category shows on its overview card, and how far it is shrunk. A cover is laid out wider than the card

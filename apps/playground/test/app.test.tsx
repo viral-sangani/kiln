@@ -82,7 +82,7 @@ describe("the home page", () => {
   it("opens on the Copy prompt hero, with the site header, search and the catalog below it, and no footer", async () => {
     await open("/");
     expect(heading().textContent).toBe(HERO);
-    expect(document.title).toBe("Kiln");
+    expect(document.title).toBe("Kiln: UI your coding agent can find");
     // One Copy prompt: the hero's. The header's search is the only other button outside the catalog.
     expect(screen.getAllByRole("button", { name: /Copy prompt|Copied/ })).toHaveLength(1);
     const hero = screen.getByRole("region", { name: HERO });
@@ -128,7 +128,7 @@ describe("the home page", () => {
     expect((screen.getByRole("combobox", { name: "Search components" }) as HTMLInputElement).value).toBe("upload");
 
     await go("/");
-    expect(document.title).toBe("Kiln");
+    expect(document.title).toBe("Kiln: UI your coding agent can find");
     expect(document.activeElement).toBe(heading());
   });
 
