@@ -1,9 +1,10 @@
 import { Button, CodeBlock, IconButton, SegmentedControl, Skeleton } from "@kiln/ui/porcelain";
 import { ArrowLeft, ArrowRight, Code, Monitor, RotateCcw, Smartphone } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { THEMES, themeOf, type Demo, type ThemeDemos } from "../demos";
 import { useOriginals } from "../originals";
 import { useDoc } from "./docs";
+import { useHydrated } from "./hydrated";
 import { Live, PreviewBoundary } from "./Live";
 import { categoryOf, demosIn, neighbours } from "./meta";
 import { useMode } from "./mode";
@@ -41,7 +42,10 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
   const mode = useMode();
   const lookKey = `${demo.category}/${demo.slug}`;
   const own = `theme:${theme.id}`;
-  const [chosen, setChosen] = useState(() => readLooks()[lookKey] ?? own);
+  const hydrated = useHydrated();
+  const saved = useMemo(() => (hydrated ? readLooks()[lookKey] : undefined), [hydrated, lookKey]);
+  const [picked, setPicked] = useState<string>();
+  const chosen = picked ?? saved ?? own;
   // The picked original's source loads straight away; the others load when the browser is idle.
   const originals = useOriginals(demo.slug, chosen.startsWith("original:") ? chosen.slice("original:".length) : undefined);
 
@@ -61,7 +65,7 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
       navigate(`${hrefOf({ page: "component", category: demo.category, slug: demo.slug }, themeOf(value.slice("theme:".length)))}${location.search}`);
       return;
     }
-    setChosen(value);
+    setPicked(value);
     saveLook(lookKey, value, own);
   };
 

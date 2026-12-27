@@ -6,6 +6,7 @@ import type { Demo, ThemeDemos } from "../demos";
 import { blocksInGroup, blocksOf, groupsWithBlocks, initialSelection, selectionHref } from "./block-groups";
 import { loadDoc, type ComponentDoc } from "./docs";
 import { FullScreen, trapTab, useMovable } from "./full-screen";
+import { useHydrated } from "./hydrated";
 import { Live } from "./Live";
 import { countLabel, neighbours } from "./meta";
 import { setMode, useMode, type Mode } from "./mode";
@@ -37,7 +38,9 @@ const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal";
 export function BlocksPage({ theme }: { theme: ThemeDemos }) {
   const blocks = blocksOf(theme);
   const groups = groupsWithBlocks(blocks);
-  const [selection, setSelection] = useState(() => initialSelection(blocks, location.search));
+  const hydrated = useHydrated();
+  const [picked, setPicked] = useState<{ group: string; slug: string | undefined }>();
+  const selection = picked ?? initialSelection(blocks, hydrated ? location.search : "");
   const inGroup = blocksInGroup(blocks, selection.group);
   const block = inGroup.find((b) => b.slug === selection.slug) ?? inGroup[0];
   const groupLabel = groups.find((g) => g.id === selection.group)?.label ?? "All";
@@ -54,9 +57,10 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
 
   // Keeps the choice in the address without adding history entries; the page is untouched.
   useEffect(() => {
+    if (!hydrated) return; // Not before the address has been read.
     const href = selectionHref(selection.group, block?.slug, location.search);
     if (href !== `${location.search || location.pathname}`) history.replaceState(history.state, "", href);
-  }, [selection.group, block?.slug]);
+  }, [hydrated, selection.group, block?.slug]);
 
   // Back from full screen, focus returns to its button, once the preview has moved back into the page.
   const wasExpanded = useRef(false);
@@ -66,13 +70,13 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
   }, [expanded]);
 
   const choose = (demo: Demo) => {
-    setSelection((s) => ({ ...s, slug: demo.slug }));
+    setPicked({ group: selection.group, slug: demo.slug });
     setStatus(`Showing ${demo.name}`);
   };
   const chooseGroup = (id: string) => {
     const list = blocksInGroup(blocks, id);
     const keep = list.find((b) => b.slug === block?.slug) ?? list[0];
-    setSelection({ group: id, slug: keep?.slug });
+    setPicked({ group: id, slug: keep?.slug });
     const label = groups.find((g) => g.id === id)?.label ?? id;
     setStatus(`${label}: ${list.length} ${list.length === 1 ? "block" : "blocks"}${keep ? `, showing ${keep.name}` : ""}`);
   };
@@ -154,7 +158,7 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
           ) : (
             <section ref={attach} aria-labelledby="block-title" className="mt-6 flex flex-col gap-1.5 rounded-panel bg-panel p-1.5 shadow-resting" />
           )}
-          {createPortal(
+          {holder && createPortal(
             <div className="contents" onKeyDown={(event) => trapTab(event, expanded ? dialog.current : null)}>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-1 pt-0.5">
                 <SegmentedControl

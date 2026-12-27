@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
+import { useHydrated } from "./hydrated";
 
 /*
  * The Blocks page's full screen: a native modal <dialog>, opened with showModal() while it is mounted. That puts it in
@@ -39,16 +40,19 @@ const layerInside = (dialog: HTMLElement) => !!dialog.querySelector(`dialog[open
  * A holder element for content that moves between places without re-rendering: portal the content into `holder`,
  * and pass `attach` as the ref of each place it can sit. The holder is `display: contents`, so its children lay out
  * as the place's own. Render the place before the portal, so the content's layout effects measure it in position.
+ * There is no holder yet on the server and while its HTML is taken over: React can't put a portal in either.
  */
 export function useMovable() {
-  const [holder] = useState(() => {
+  const hydrated = useHydrated();
+  const holder = useMemo(() => {
+    if (!hydrated) return null;
     const el = document.createElement("div");
     el.className = "contents";
     return el;
-  });
+  }, [hydrated]);
   const attach = useCallback(
     (place: HTMLElement | null) => {
-      if (place && holder.parentElement !== place) place.appendChild(holder);
+      if (place && holder && holder.parentElement !== place) place.appendChild(holder);
     },
     [holder],
   );
