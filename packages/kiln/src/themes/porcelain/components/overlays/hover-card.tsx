@@ -20,7 +20,6 @@ import {
   safePolygon,
   shift,
   size,
-  useDismiss,
   useFloating,
   useFocus,
   useHover,
@@ -30,7 +29,7 @@ import {
 } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
-import { claimEscape, useLayerHost } from "../../../../core/layer.js";
+import { claimEscape, useLayerHost, useLayerDismiss } from "../../../../core/layer.js";
 import { originOf, placementOf, towardAnchor } from "../../../../core/menus.js";
 import { useControllableState } from "../../../../core/state.js";
 import { Avatar } from "../data-display/avatar.js";
@@ -143,7 +142,7 @@ export function HoverCard({
     handleClose: safePolygon(),
   });
   const focus = useFocus(context, { enabled: !disabled, visibleOnly: true });
-  const dismiss = useDismiss(context);
+  const dismiss = useLayerDismiss(context);
   const role = useRole(context, { role: "tooltip" });
   const { getReferenceProps, getFloatingProps } = useInteractions([hover, focus, dismiss, role]);
 

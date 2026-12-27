@@ -241,7 +241,7 @@ function LightboxViewer({ id, label, image, index, count, layoutId, reduce, rend
         }
       }}
       // Always Dark: photos read best on a dark ground, and every token below is checked there.
-      className="dark fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-transparent data-[closing]:pointer-events-none"
+      className="dark fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible [container-type:size] border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-transparent data-[closing]:pointer-events-none"
     >
       <motion.div aria-hidden className="absolute inset-0 bg-page/95" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fadeOut }} transition={fadeIn} />
       <div className="absolute inset-3 flex flex-col sm:inset-6" onPointerDown={down} onClick={click}>
@@ -360,7 +360,7 @@ function LightboxFrame({
           layoutId={layoutId}
           transition={springs.glide}
           className="relative flex max-h-full max-w-full items-center justify-center"
-          style={{ aspectRatio: `${image.width} / ${image.height}`, width: `min(100%, calc((100dvh - 160px) * ${image.width / image.height}))` }}
+          style={{ aspectRatio: `${image.width} / ${image.height}`, width: `min(100%, calc((100cqh - 160px) * ${image.width / image.height}))` }}
         >
           <div className={`absolute inset-0 ${zoom ? "" : "overflow-hidden"}`}>
             <AnimatePresence initial={false} custom={{ direction, reduce }}>

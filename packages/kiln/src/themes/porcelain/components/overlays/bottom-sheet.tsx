@@ -545,7 +545,8 @@ function SheetFrame({
   }
   function bodyFocus(event: FocusEvent<HTMLDivElement>) {
     if (detentRef.current === topStop || !(event.target instanceof Element)) return;
-    if (event.target.getBoundingClientRect().bottom > window.innerHeight - 8) settleAt(topStop);
+    const bottom = dialog.current?.getBoundingClientRect().bottom ?? window.innerHeight;
+    if (event.target.getBoundingClientRect().bottom > bottom - 8) settleAt(topStop);
   }
 
   // With focus on the sheet or its content, reading keys open the sheet first and then scroll the content.
@@ -575,7 +576,8 @@ function SheetFrame({
   const expanded = detent === topStop;
   const api: BottomSheetApi = { close, snapTo: (index) => settleAt(clamp(Math.round(index), 0, topStop)) };
   const style: CSSProperties = {
-    height: `calc(${stops[topStop]! * 100}dvh + ${EXTENSION}px)`,
+    // cqh: the height of the <dialog>, which is the viewport, or the layer container it opened in.
+    height: `calc(${stops[topStop]! * 100}cqh + ${EXTENSION}px)`,
     bottom: -EXTENSION,
     paddingBottom: `calc(${EXTENSION}px + env(safe-area-inset-bottom, 0px))`,
   };
@@ -594,7 +596,7 @@ function SheetFrame({
         onKeyDown?.(e);
         modal.onKeyDown(e);
       }}
-      className={`fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-transparent data-[closing]:pointer-events-none ${dark ? "dark" : ""}`}
+      className={`fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible [container-type:size] border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-transparent data-[closing]:pointer-events-none ${dark ? "dark" : ""}`}
     >
       <motion.div aria-hidden className="absolute inset-0 bg-scrim" style={{ opacity: backdrop }} onPointerDown={backdropDown} onClick={backdropClick} />
       <motion.div

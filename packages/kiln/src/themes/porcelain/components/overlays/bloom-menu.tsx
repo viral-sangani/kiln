@@ -16,6 +16,7 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { roundnessOf, usePressOutside } from "../../../../core/gestures.js";
+import { inLayerScope } from "../../../../core/layer.js";
 
 export interface BloomMenuItem {
   /** Unique key, e.g. "doc". */
@@ -174,7 +175,7 @@ export function BloomMenu({
               // Focus leaving the open menu closes it, as a press outside does.
               onBlur={(event) => {
                 const next = event.relatedTarget;
-                if (next instanceof Node && !root.current?.contains(next)) close(false);
+                if (next instanceof Node && !root.current?.contains(next) && inLayerScope(root.current, next)) close(false);
               }}
               style={{ width, borderRadius: PANEL * roundness }}
               className="overflow-hidden bg-float shadow-floating"

@@ -35,6 +35,7 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { isFocusVisible, rubberBand } from "../../../../core/controls.js";
 import { openModals } from "../../../../core/modal.js";
+import { layerContainer } from "../../../../core/layer.js";
 import { Button } from "../actions/button.js";
 import { IconButton } from "../actions/icon-button.js";
 
@@ -297,12 +298,14 @@ const isModal = (dialog: HTMLDialogElement) => {
  * opened last, wherever it sits in the DOM. A modal <dialog> the page opened itself (showModal) has no such record: it
  * counts when it sits inside the top layer, or when no layer is open, and then the last one in DOM order wins.
  */
-function topModal(): HTMLDialogElement | null {
-  const layers = openModals().filter((dialog) => dialog.isConnected);
+function topModal(home: Element): HTMLDialogElement | null {
+  // A region in a layer container follows the layers in that container; one in the page, the page's.
+  const scope = layerContainer(home);
+  const layers = openModals().filter((dialog) => dialog.isConnected && layerContainer(dialog) === scope);
   const layer = layers[layers.length - 1] ?? null;
   let own: HTMLDialogElement | null = null;
   for (const dialog of document.querySelectorAll<HTMLDialogElement>("dialog[open]")) {
-    if (!layers.includes(dialog) && (!layer || layer.contains(dialog)) && isModal(dialog)) own = dialog;
+    if (!layers.includes(dialog) && (!layer || layer.contains(dialog)) && isModal(dialog) && layerContainer(dialog) === scope) own = dialog;
   }
   return own ?? layer;
 }
@@ -681,7 +684,9 @@ export function Toaster({
   const placed = useRef<HTMLDialogElement | null>(null);
   // The region lives in the top layer, so it paints above everything, an open modal dialog included. jsdom and old
   // engines have no popover support: there it stays an ordinary fixed element.
-  const canPop = hydrated && typeof HTMLElement !== "undefined" && typeof HTMLElement.prototype.showPopover === "function";
+  // In a layer container it stays an ordinary fixed element too, so the container keeps it inside its box.
+  const [contained, setContained] = useState(false);
+  const canPop = hydrated && !contained && typeof HTMLElement !== "undefined" && typeof HTMLElement.prototype.showPopover === "function";
   const regionRef = useRef<HTMLElement>(null);
   // The region's own ref, and the caller's `ref` too.
   const setRegion = useCallback(
@@ -724,8 +729,9 @@ export function Toaster({
   useLayoutEffect(() => {
     const home = homeRef.current;
     if (!slot || !home) return;
+    setContained(!!layerContainer(home));
     const place = () => {
-      const top = topModal();
+      const top = topModal(home);
       const dialog = top && !top.contains(home) ? top : null;
       const parent = dialog ?? home;
       placed.current = top;

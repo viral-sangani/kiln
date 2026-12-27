@@ -449,7 +449,7 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
       tabIndex={-1}
       data-closing={present ? undefined : ""}
       onKeyDown={modal.onKeyDown}
-      className={`fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-transparent data-[closing]:pointer-events-none ${dark ? "dark" : ""}`}
+      className={`fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible [container-type:size] border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-transparent data-[closing]:pointer-events-none ${dark ? "dark" : ""}`}
     >
       <motion.div
         aria-hidden
@@ -460,7 +460,7 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
         transition={fadeIn}
       />
       <div
-        className="absolute inset-0 flex items-start justify-center px-3 pt-[12dvh] sm:px-6"
+        className="absolute inset-0 flex items-start justify-center px-3 pt-[12cqh] sm:px-6"
         onPointerDown={(e) => (pressedBackdrop.current = e.target === e.currentTarget)}
         onClick={(e) => {
           if (pressedBackdrop.current && e.target === e.currentTarget) close();
@@ -472,7 +472,7 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={reduce ? { opacity: 0, transition: fadeOut } : { opacity: 0, y: 4, scale: 0.98, transition: fadeOut }}
           transition={enter}
-          className={`flex max-h-[76dvh] w-full max-w-xl origin-top flex-col overflow-hidden rounded-panel-lg bg-panel text-left text-body leading-5 text-ink shadow-floating dark:bg-float ${className}`}
+          className={`flex max-h-[76cqh] w-full max-w-xl origin-top flex-col overflow-hidden rounded-panel-lg bg-panel text-left text-body leading-5 text-ink shadow-floating dark:bg-float ${className}`}
         >
           <div className="flex min-h-14 shrink-0 items-center gap-2.5 border-b border-line-soft px-4">
             <Search aria-hidden size={18} strokeWidth={1.75} className="shrink-0 text-ink-muted" />
@@ -538,7 +538,7 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
               aria-label={page ? page.label : "Commands"}
               // Focus stays in the search field: a press on a command must not move it to the dialog.
               onMouseDown={(e) => e.preventDefault()}
-              className={`relative max-h-[min(22rem,calc(76dvh-7rem))] overflow-y-auto overscroll-contain ${flat.length ? "p-2" : ""}`}
+              className={`relative max-h-[min(22rem,calc(76cqh-7rem))] overflow-y-auto overscroll-contain ${flat.length ? "p-2" : ""}`}
             >
               <motion.span aria-hidden className="pointer-events-none absolute inset-x-2 top-0 rounded-control-sm bg-ink/[0.06]" style={{ y: highlightY, height: highlightHeight, opacity: highlightOpacity }} />
               {groups.map((group, g) => (

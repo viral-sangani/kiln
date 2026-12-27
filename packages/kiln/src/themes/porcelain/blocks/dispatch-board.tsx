@@ -14,11 +14,11 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type SubmitEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { FloatingFocusManager, FloatingPortal, autoUpdate, flip, offset, shift, useDismiss, useFloating, useInteractions, useRole } from "@floating-ui/react";
+import { FloatingFocusManager, FloatingPortal, autoUpdate, flip, offset, shift, useFloating, useInteractions, useRole } from "@floating-ui/react";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, CircleCheck, Info, MapPin, MessageCircle, Plus, Search, Send, TriangleAlert, X } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { springs } from "../../../core/motion.js";
-import { claimEscape, useLayerHost } from "../../../core/layer.js";
+import { claimEscape, useLayerHost, useLayerDismiss } from "../../../core/layer.js";
 import { useControllableState } from "../../../core/state.js";
 import { addDays, minutesOf, sameDay, startOfDay, startOfWeek, useNow } from "../../../core/panelo-blocks.js";
 import { workClash, workNextFree } from "../../../core/work-pages.js";
@@ -864,7 +864,7 @@ function VisitCard({
   });
   const { getFloatingProps } = useInteractions([
     // A press on the visit that opened it toggles it shut through that visit's own click.
-    useDismiss(context, { outsidePress: (event) => !anchor.contains(event.target as Node) }),
+    useLayerDismiss(context, { outsidePress: (event) => !anchor.contains(event.target as Node) }),
     useRole(context, { role: "dialog" }),
   ]);
   const host = useLayerHost(anchor, true);
