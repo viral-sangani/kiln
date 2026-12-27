@@ -19,7 +19,7 @@ import { easings, durations } from "../../../core/motion.js";
 import { SiteLink } from "../../../core/site-blocks.js";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { Button } from "../components/actions/button.js";
-import { CopyButton } from "../components/actions/copy-button.js";
+import { CopyButton, type CopyButtonLabels } from "../components/actions/copy-button.js";
 import { BrandMark } from "../components/data-display/brand-mark.js";
 
 export type HeroSectionVariant = "centered" | "split" | "minimal";
@@ -84,7 +84,27 @@ export interface HeroSectionProps extends Omit<ComponentProps<"section">, "title
   animateIn?: boolean;
   /** Level of the title (default 1: a page's hero is usually its only h1). */
   headingLevel?: 1 | 2 | 3 | 4;
+  /** Replaces the words the hero writes itself, e.g. `{ customers: "Kunden" }`. */
+  labels?: Partial<HeroSectionLabels>;
+  /** Replaces the install line's copy button words, e.g. `{ copy: "Kopieren" }`. */
+  copyLabels?: CopyButtonLabels;
 }
+
+/** Every word the hero writes itself, for translation. */
+export interface HeroSectionLabels {
+  /** Read after an external action: "(opens in a new tab)". */
+  opensInNewTab: string;
+  /** Names the install line's copy button when `install.copyLabel` is not set: "Copy install command". */
+  copyInstall: string;
+  /** Names the logos when `logosLabel` is not set: "Customers". */
+  customers: string;
+}
+
+const DEFAULT_LABELS: HeroSectionLabels = {
+  opensInNewTab: "(opens in a new tab)",
+  copyInstall: "Copy install command",
+  customers: "Customers",
+};
 
 export interface HeroSectionWindowProps extends ComponentProps<"div"> {
   /** The address in the window's bar, e.g. "app.fieldnote.so/inbox". */
@@ -103,11 +123,11 @@ const BACKDROPS: Record<Exclude<HeroSectionBackdrop, "plain">, string> = {
   glow: "bg-[radial-gradient(60%_55%_at_50%_0%,color-mix(in_srgb,var(--kiln-ink)_7%,transparent),transparent_70%)]",
 };
 
-function Action({ action, kind }: { action: HeroSectionAction; kind: "primary" | "secondary" }) {
+function Action({ action, kind, opensInNewTab }: { action: HeroSectionAction; kind: "primary" | "secondary"; opensInNewTab: string }) {
   const icon = action.external ? (
     <ArrowUpRight aria-hidden size={16} strokeWidth={1.75} />
   ) : kind === "primary" ? (
-    <ArrowRight aria-hidden size={16} strokeWidth={1.75} className="transition-transform duration-150 motion-safe:group-hover/action:translate-x-0.5" />
+    <ArrowRight aria-hidden size={16} strokeWidth={1.75} className="transition-transform duration-150 motion-safe:group-hover/action:translate-x-0.5 rtl:-scale-x-100 rtl:motion-safe:group-hover/action:-translate-x-0.5" />
   ) : null;
   if (!action.href)
     return (
@@ -124,7 +144,7 @@ function Action({ action, kind }: { action: HeroSectionAction; kind: "primary" |
     >
       {action.label}
       {icon}
-      {action.external && <span className="sr-only"> (opens in a new tab)</span>}
+      {action.external && <span className="sr-only"> {opensInNewTab}</span>}
     </SiteLink>
   );
 }
@@ -137,7 +157,7 @@ export function HeroSectionWindow({ url, label, children, className = "", ...res
   return (
     <div {...rest} role={label ? "group" : undefined} aria-label={label} className={`@container overflow-hidden rounded-panel bg-panel text-start shadow-floating dark:bg-float ${className}`}>
       <div aria-hidden className="relative flex h-10 items-center justify-center border-b border-line-soft bg-inset">
-        <span className="absolute left-4 flex gap-1.5">
+        <span className="absolute start-4 flex gap-1.5">
           <i className="size-2.5 rounded-full bg-rail" />
           <i className="size-2.5 rounded-full bg-rail" />
           <i className="size-2.5 rounded-full bg-rail" />
@@ -172,9 +192,12 @@ export function HeroSection({
   fullHeight = false,
   animateIn = true,
   headingLevel = 1,
+  labels,
+  copyLabels,
   className = "",
   ...rest
 }: HeroSectionProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const Heading = `h${headingLevel}` as ElementType;
   const centered = variant === "centered";
@@ -192,8 +215,8 @@ export function HeroSection({
 
   const actions = (primaryAction || secondaryAction) && (
     <div className={`flex flex-wrap gap-3 @max-[560px]:w-full ${centered ? "justify-center" : ""}`}>
-      {primaryAction && <Action action={primaryAction} kind="primary" />}
-      {secondaryAction && <Action action={secondaryAction} kind="secondary" />}
+      {primaryAction && <Action action={primaryAction} kind="primary" opensInNewTab={t.opensInNewTab} />}
+      {secondaryAction && <Action action={secondaryAction} kind="secondary" opensInNewTab={t.opensInNewTab} />}
     </div>
   );
   const noteNode = note && <p className="m-0 text-body leading-5 text-ink-faint">{note}</p>;
@@ -203,7 +226,7 @@ export function HeroSection({
         $
       </span>
       <code className="min-w-0 flex-1 truncate font-mono text-label leading-5 text-ink">{install.command}</code>
-      <CopyButton value={install.command} aria-label={install.copyLabel ?? "Copy install command"} />
+      <CopyButton value={install.command} aria-label={install.copyLabel ?? t.copyInstall} labels={copyLabels} />
     </div>
   );
   const metaNode = meta && meta.length > 0 && (
@@ -217,7 +240,7 @@ export function HeroSection({
     <motion.div variants={rise} className={`grid gap-5 ${minimal ? "border-t border-line-soft pt-6" : "mt-6"} ${centered ? "justify-items-center text-center" : ""}`}>
       {logosLabel && <p className="m-0 text-body leading-5 text-ink-faint">{logosLabel}</p>}
       <ul
-        aria-label={logosLabel ?? "Customers"}
+        aria-label={logosLabel ?? t.customers}
         className={`m-0 flex list-none flex-wrap gap-x-8 gap-y-4 p-0 ${minimal ? "justify-between" : centered ? "justify-center" : ""}`}
       >
         {logos.map((entry) => (

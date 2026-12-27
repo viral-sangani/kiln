@@ -32,6 +32,7 @@ import { useControllableState } from "../../../core/state.js";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../core/motion.js";
 import { contentCountBy, contentEmailLooksValid, contentGroupByMonth } from "../../../core/content-blocks.js";
+import { fillLabel } from "../../../core/controls.js";
 import type { HeadingLevel } from "./parts.js";
 
 /** A picture or a snippet under an open entry's details. */
@@ -74,6 +75,89 @@ export interface ChangelogFeedEntry {
   media?: ChangelogFeedMedia;
 }
 
+/** Every word the feed writes itself, for translation. The kinds' tags are `kindLabels`. */
+export interface ChangelogFeedLabels {
+  // Subscribe
+  /** The pill that opens the email field: "Subscribe". */
+  subscribe: string;
+  /** Names the email field: "Email address for release notes". */
+  email: string;
+  /** The email field's placeholder: "you@company.com". */
+  emailPlaceholder: string;
+  /** Names the send button: "Subscribe to release notes". */
+  send: string;
+  /** When the address doesn't look like one: "Enter a valid email address". */
+  invalidEmail: string;
+  /** When `onSubscribe` rejects without a message: "That didn't go through. Try again.". */
+  failed: string;
+  /** The pill once it worked: "Subscribed". */
+  subscribed: string;
+  /** Announced once it worked: "Subscribed. Updates will go to {email}.". */
+  subscribedTo: string;
+  /** Takes it back: "Undo". */
+  undo: string;
+  /** Names the Undo button: "Undo subscription for {email}". */
+  undoFor: string;
+  // Filter and counts
+  /** Names the kind filter: "Filter by kind". */
+  filterByKind: string;
+  /** Clears the filter: "Show all". */
+  showAll: string;
+  /** After the rolling count when nothing is filtered: "updates". */
+  updates: string;
+  /** After the rolling count when filtered: "of {total} updates". */
+  ofUpdates: string;
+  /** Announced when nothing is filtered: "Showing all {total} updates". */
+  showingAll: string;
+  /** Announced when filtered: "Showing {shown} of {total} updates". */
+  showing: string;
+  // Months
+  /** The bar when no month is left: "No updates". */
+  noUpdates: string;
+  /** After the month's count in the bar: "update" or "updates". */
+  monthCount: (count: number) => string;
+  /** Names the month buttons: "Jump to month". */
+  jumpToMonth: string;
+  /** Names one month button: "Jump to {month}". */
+  jumpTo: string;
+  /** Entries without a date: "Undated". */
+  undated: string;
+  // List
+  /** Names the scrolling list: "Release notes". */
+  releaseNotes: string;
+  /** When the filter hides every entry: "No updates of this kind yet.". */
+  noUpdatesOfKind: string;
+  /** An entry's release: "v{version}". */
+  version: string;
+}
+
+const DEFAULT_LABELS: ChangelogFeedLabels = {
+  subscribe: "Subscribe",
+  email: "Email address for release notes",
+  emailPlaceholder: "you@company.com",
+  send: "Subscribe to release notes",
+  invalidEmail: "Enter a valid email address",
+  failed: "That didn't go through. Try again.",
+  subscribed: "Subscribed",
+  subscribedTo: "Subscribed. Updates will go to {email}.",
+  undo: "Undo",
+  undoFor: "Undo subscription for {email}",
+  filterByKind: "Filter by kind",
+  showAll: "Show all",
+  updates: "updates",
+  ofUpdates: "of {total} updates",
+  showingAll: "Showing all {total} updates",
+  showing: "Showing {shown} of {total} updates",
+  noUpdates: "No updates",
+  monthCount: (count) => (count === 1 ? "update" : "updates"),
+  jumpToMonth: "Jump to month",
+  jumpTo: "Jump to {month}",
+  undated: "Undated",
+  releaseNotes: "Release notes",
+  noUpdatesOfKind: "No updates of this kind yet.",
+  version: "v{version}",
+};
+
 export interface ChangelogFeedProps extends Omit<ComponentProps<"section">, "title" | "children" | "defaultValue" | "onChange"> {
   /** The changes, newest first. */
   entries: ChangelogFeedEntry[];
@@ -108,6 +192,8 @@ export interface ChangelogFeedProps extends Omit<ComponentProps<"section">, "tit
   kindLabels?: Partial<Record<ChangeKind, string>>;
   /** BCP 47 locale for months and dates (default "en-US"). */
   locale?: string;
+  /** Replaces the words the feed writes itself, e.g. `{ subscribe: "Abonnieren" }`. */
+  labels?: Partial<ChangelogFeedLabels>;
   className?: string;
 }
 
@@ -142,7 +228,7 @@ function Roll({ value, reduce }: { value: number; reduce: boolean }) {
 type SubscribeState = "idle" | "editing" | "sending" | "done";
 
 /** One pill that becomes a field, then a confirmation. The shell eases its width; the content swaps inside it. */
-function Subscribe({ onSubscribe, reduce }: { onSubscribe: (email: string) => Promise<unknown> | void; reduce: boolean }) {
+function Subscribe({ onSubscribe, reduce, t }: { onSubscribe: (email: string) => Promise<unknown> | void; reduce: boolean; t: ChangelogFeedLabels }) {
   const inputId = useId();
   const noteId = useId();
   const [state, setState] = useState<SubscribeState>("idle");
@@ -181,7 +267,7 @@ function Subscribe({ onSubscribe, reduce }: { onSubscribe: (email: string) => Pr
   const submit = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (state === "sending") return;
-    if (!contentEmailLooksValid(email)) return fail("Enter a valid email address");
+    if (!contentEmailLooksValid(email)) return fail(t.invalidEmail);
     setError("");
     setState("sending");
     try {
@@ -189,7 +275,7 @@ function Subscribe({ onSubscribe, reduce }: { onSubscribe: (email: string) => Pr
       go("done");
     } catch (err) {
       setState("editing");
-      fail(err instanceof Error && err.message ? err.message : "That didn't go through. Try again.");
+      fail(err instanceof Error && err.message ? err.message : t.failed);
     }
   };
   // Escape backs out of the field and is used up, so a dialog around the feed doesn't close as well.
@@ -209,7 +295,7 @@ function Subscribe({ onSubscribe, reduce }: { onSubscribe: (email: string) => Pr
 
   const swap: Transition = reduce ? { duration: durations.instant } : { opacity: { duration: durations.fast, delay: 0.05 }, filter: { duration: durations.fast, delay: 0.05 }, scale: { ...springs.glide, delay: 0.03 } };
   const enter = { initial: { opacity: 0, scale: 0.96, filter: "blur(2px)" }, animate: { opacity: 1, scale: 1, filter: "blur(0px)" }, exit: { opacity: 0, scale: 0.96, filter: "blur(2px)", transition: { duration: reduce ? 0 : durations.instant } }, transition: swap };
-  const note = error || (state === "done" ? `Subscribed. Updates will go to ${email.trim()}.` : "");
+  const note = error || (state === "done" ? fillLabel(t.subscribedTo, { email: email.trim() }) : "");
   const editing = state === "editing" || state === "sending";
 
   return (
@@ -234,13 +320,13 @@ function Subscribe({ onSubscribe, reduce }: { onSubscribe: (email: string) => Pr
               {state === "idle" && (
                 <motion.button key="idle" ref={idle} type="button" onClick={() => go("editing")} {...enter} className={`inline-flex h-full items-center gap-2 whitespace-nowrap rounded-full ps-3.5 pe-4 text-body font-medium ${focusRing}`}>
                   <Bell aria-hidden size={16} strokeWidth={1.75} />
-                  Subscribe
+                  {t.subscribe}
                 </motion.button>
               )}
               {editing && (
                 <motion.form key="form" noValidate onSubmit={submit} onKeyDown={onKeyDown} onBlur={onBlur} {...enter} className="flex h-full items-center gap-1.5 py-1 ps-4 pe-1">
                   <label htmlFor={inputId} className="sr-only">
-                    Email address for release notes
+                    {t.email}
                   </label>
                   <input
                     ref={input}
@@ -249,7 +335,7 @@ function Subscribe({ onSubscribe, reduce }: { onSubscribe: (email: string) => Pr
                     inputMode="email"
                     autoComplete="email"
                     spellCheck={false}
-                    placeholder="you@company.com"
+                    placeholder={t.emailPlaceholder}
                     value={email}
                     readOnly={state === "sending"}
                     aria-invalid={Boolean(error) || undefined}
@@ -262,7 +348,7 @@ function Subscribe({ onSubscribe, reduce }: { onSubscribe: (email: string) => Pr
                   />
                   <button
                     type="submit"
-                    aria-label="Subscribe to release notes"
+                    aria-label={t.send}
                     aria-disabled={state === "sending" || undefined}
                     className={`grid size-8 shrink-0 place-items-center rounded-full bg-[image:var(--kiln-button-primary-fill)] text-on-contrast shadow-button-primary transition-transform active:scale-[0.94] motion-reduce:active:scale-100 ${focusRing}`}
                   >
@@ -275,7 +361,7 @@ function Subscribe({ onSubscribe, reduce }: { onSubscribe: (email: string) => Pr
                   <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-positive">
                     <motion.path d="M4 12.5l5 5L20 6.5" initial={{ pathLength: reduce ? 1 : 0 }} animate={{ pathLength: 1 }} transition={reduce ? instant : { duration: 0.42, ease: easings.out, delay: 0.12 }} />
                   </svg>
-                  <span>Subscribed</span>
+                  <span>{t.subscribed}</span>
                   <button
                     ref={undo}
                     type="button"
@@ -283,10 +369,10 @@ function Subscribe({ onSubscribe, reduce }: { onSubscribe: (email: string) => Pr
                       setEmail("");
                       go("idle");
                     }}
-                    aria-label={`Undo subscription for ${email.trim()}`}
+                    aria-label={fillLabel(t.undoFor, { email: email.trim() })}
                     className={`ms-1 h-8 rounded-full px-3 text-label font-medium text-ink-muted transition-colors hover:bg-panel hover:text-ink ${focusRing}`}
                   >
-                    Undo
+                    {t.undo}
                   </button>
                 </motion.div>
               )}
@@ -294,7 +380,7 @@ function Subscribe({ onSubscribe, reduce }: { onSubscribe: (email: string) => Pr
           </div>
         </motion.div>
       </div>
-      <p id={noteId} role="status" aria-live="polite" className={`absolute right-2 top-[calc(100%+6px)] whitespace-nowrap text-caption leading-4 @max-[40rem]:left-2 @max-[40rem]:right-auto ${error ? "text-critical-ink" : "text-ink-muted"}`}>
+      <p id={noteId} role="status" aria-live="polite" className={`absolute end-2 top-[calc(100%+6px)] whitespace-nowrap text-caption leading-4 @max-[40rem]:start-2 @max-[40rem]:end-auto ${error ? "text-critical-ink" : "text-ink-muted"}`}>
         {note}
       </p>
     </div>
@@ -322,10 +408,11 @@ interface RowProps {
   onToggle: () => void;
   label: string;
   date: string;
+  version: string;
   reduce: boolean;
 }
 
-function Row({ entry, open, onToggle, label, date, reduce }: RowProps) {
+function Row({ entry, open, onToggle, label, date, version, reduce }: RowProps) {
   const panelId = useId();
   return (
     <motion.li
@@ -347,7 +434,7 @@ function Row({ entry, open, onToggle, label, date, reduce }: RowProps) {
           <time dateTime={entry.date} className="text-label leading-5 tabular-nums text-ink-muted">
             {date}
           </time>
-          <span className={`whitespace-nowrap rounded-chip px-1.5 font-mono text-caption leading-[18px] tabular-nums text-ink-muted ${outline}`}>v{entry.version}</span>
+          <span className={`whitespace-nowrap rounded-chip px-1.5 font-mono text-caption leading-[18px] tabular-nums text-ink-muted ${outline}`}>{fillLabel(version, { version: entry.version })}</span>
         </span>
         <motion.span
           aria-hidden
@@ -385,7 +472,7 @@ function Row({ entry, open, onToggle, label, date, reduce }: RowProps) {
               {entry.details && entry.details.length > 0 && (
                 <ul className="grid max-w-[62ch] gap-1.5">
                   {entry.details.map((detail) => (
-                    <li key={detail} className="relative ps-4 text-body leading-5 text-ink-muted before:absolute before:left-px before:top-[0.65em] before:h-px before:w-1.5 before:bg-ink-faint before:content-['']">
+                    <li key={detail} className="relative ps-4 text-body leading-5 text-ink-muted before:absolute before:start-px before:top-[0.65em] before:h-px before:w-1.5 before:bg-ink-faint before:content-['']">
                       {detail}
                     </li>
                   ))}
@@ -423,10 +510,12 @@ export function ChangelogFeed({
   endNote,
   kindLabels,
   locale = "en-US",
+  labels: labelsProp,
   className = "",
   ...rest
 }: ChangelogFeedProps) {
   const uid = useId();
+  const t = { ...DEFAULT_LABELS, ...labelsProp };
   const reduce = useReduceMotion();
   const Heading = `h${headingLevel}` as "h2";
   const MonthHeading = `h${Math.min(6, headingLevel + 1)}` as "h3";
@@ -443,12 +532,12 @@ export function ChangelogFeed({
     const month = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" });
     const toDate = (key: string) => new Date(`${key}-01T00:00:00Z`);
     return {
-      label: (key: string) => (key ? long.format(toDate(key)) : "Undated"),
+      label: (key: string) => (key ? long.format(toDate(key)) : t.undated),
       short: (key: string) => (key ? short.format(toDate(key)) : "—"),
-      month: (key: string) => (key ? month.format(toDate(key)) : "Undated"),
+      month: (key: string) => (key ? month.format(toDate(key)) : t.undated),
       year: (key: string) => key.slice(0, 4),
     };
-  }, [locale]);
+  }, [locale, t.undated]);
   const dayFormat = useMemo(() => new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }), [locale]);
   const formatDay = (iso: string) => (/^\d{4}-\d{2}-\d{2}/.test(iso) ? dayFormat.format(new Date(`${iso.slice(0, 10)}T00:00:00Z`)) : iso);
 
@@ -517,30 +606,30 @@ export function ChangelogFeed({
         {(action || onSubscribe) && (
           <div className="flex shrink-0 flex-wrap items-center gap-2 pb-5 @[40rem]:pb-0 @[40rem]:pt-0.5">
             {action}
-            {onSubscribe && <Subscribe onSubscribe={onSubscribe} reduce={reduce} />}
+            {onSubscribe && <Subscribe onSubscribe={onSubscribe} reduce={reduce} t={t} />}
           </div>
         )}
       </header>
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 pb-5 pt-1 @[40rem]:px-7">
         <FilterChips
-          aria-label="Filter by kind"
+          aria-label={t.filterByKind}
           options={KINDS.map((kind) => ({ value: kind, label: labels[kind], count: counts[kind] }))}
           value={filter}
           onValueChange={(next) => setFilter(next as ChangeKind[])}
           multiple
           all={false}
-          clearLabel="Show all"
+          clearLabel={t.showAll}
           locale={locale}
         />
         <p aria-hidden className="inline-flex items-baseline gap-1 whitespace-nowrap text-body leading-5 tabular-nums text-ink-muted @max-[30rem]:hidden">
           <motion.span layout="position" transition={layout} className="inline-flex text-ink">
             <Roll value={visible.length} reduce={reduce} />
           </motion.span>
-          {filter.length === 0 ? "updates" : `of ${total} updates`}
+          {filter.length === 0 ? t.updates : fillLabel(t.ofUpdates, { total })}
         </p>
         <p role="status" aria-live="polite" className="sr-only">
-          {filter.length === 0 ? `Showing all ${total} updates` : `Showing ${visible.length} of ${total} updates`}
+          {filter.length === 0 ? fillLabel(t.showingAll, { total }) : fillLabel(t.showing, { shown: visible.length, total })}
         </p>
       </div>
 
@@ -562,25 +651,25 @@ export function ChangelogFeed({
                     <span className="@max-[30rem]:hidden"> {monthFormat.year(current.key)}</span>
                   </>
                 ) : (
-                  "No updates"
+                  t.noUpdates
                 )}
               </motion.span>
             </AnimatePresence>
           </span>
           <motion.span layout="position" transition={layout} className="inline-flex items-baseline gap-1 whitespace-nowrap text-label tabular-nums text-ink-muted @max-[30rem]:hidden">
             <Roll value={current?.items.length ?? 0} reduce={reduce} />
-            {current?.items.length === 1 ? "update" : "updates"}
+            {t.monthCount(current?.items.length ?? 0)}
           </motion.span>
         </div>
         {groups.length > 1 && (
-          <nav aria-label="Jump to month" className="flex shrink-0 gap-0.5 rounded-full bg-inset p-[3px]">
+          <nav aria-label={t.jumpToMonth} className="flex shrink-0 gap-0.5 rounded-full bg-inset p-[3px]">
             {groups.map((group) => {
               const selected = group.key === current?.key;
               return (
                 <button
                   key={group.key}
                   type="button"
-                  aria-label={`Jump to ${monthFormat.label(group.key)}`}
+                  aria-label={fillLabel(t.jumpTo, { month: monthFormat.label(group.key) })}
                   aria-current={selected ? "true" : undefined}
                   onClick={() => jumpTo(group.key)}
                   className={`relative h-7 min-w-7 rounded-full px-2.5 text-caption font-medium transition-colors @[30rem]:min-w-[42px] ${selected ? "text-ink" : "text-ink-muted hover:text-ink"} ${focusRing}`}
@@ -600,7 +689,7 @@ export function ChangelogFeed({
         onScroll={onScroll}
         tabIndex={0}
         role="region"
-        aria-label="Release notes"
+        aria-label={t.releaseNotes}
         style={{ height }}
         className={`relative overflow-y-auto overscroll-contain [scrollbar-width:thin] [mask-image:linear-gradient(to_bottom,var(--kiln-ink)_calc(100%-36px),transparent)] ${focusRing} focus-visible:ring-inset focus-visible:ring-offset-0`}
       >
@@ -631,14 +720,14 @@ export function ChangelogFeed({
                 <ul className="relative">
                   <AnimatePresence mode="popLayout" initial={false}>
                     {group.items.map((entry) => (
-                      <Row key={entry.id} entry={entry} open={open.includes(entry.id)} onToggle={() => toggle(entry.id)} label={labels[entry.kind]} date={formatDay(entry.date)} reduce={reduce} />
+                      <Row key={entry.id} entry={entry} open={open.includes(entry.id)} onToggle={() => toggle(entry.id)} label={labels[entry.kind]} date={formatDay(entry.date)} version={t.version} reduce={reduce} />
                     ))}
                   </AnimatePresence>
                 </ul>
               </motion.section>
             ))}
           </AnimatePresence>
-          {groups.length === 0 && <p className="px-5 py-16 text-center text-body text-ink-muted">No updates of this kind yet.</p>}
+          {groups.length === 0 && <p className="px-5 py-16 text-center text-body text-ink-muted">{t.noUpdatesOfKind}</p>}
           {endNote && (
             <motion.p layout={reduce ? false : "position"} transition={{ layout }} className="px-5 pb-14 pt-8 text-center text-body leading-5 text-ink-muted @[40rem]:px-7">
               {endNote}

@@ -19,6 +19,7 @@ import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../core/motion.js";
 import { contentCellNote, contentCellValue, contentRowDiffers, type ContentCell } from "../../../core/content-blocks.js";
 import type { HeadingLevel } from "./parts.js";
+import { fillLabel } from "../../../core/controls.js";
 import { useMergedRefs } from "../../../core/refs.js";
 
 /** true is included, false is not, "partial" is limited, and text prints as written (a limit, a price). Add a note
@@ -56,6 +57,43 @@ export interface ComparisonTableSection {
   rows: ComparisonTableRow[];
 }
 
+/** Every word the table writes itself, for translation. */
+export interface ComparisonTableLabels {
+  /** A check, read and in the key: "Included". */
+  included: string;
+  /** A half mark, read and in the key: "Partial". */
+  partial: string;
+  /** A dash, read and in the key: "Not included". */
+  notIncluded: string;
+  /** The switch: "Only differences". */
+  onlyDifferences: string;
+  /** Names the phone layout's picker: "Compare {name} with". */
+  compareWith: string;
+  /** Names the scrolling table: "{title}, scrollable". */
+  scrollable: string;
+  /** Names it there when `title` is not a string: "Comparison". */
+  comparison: string;
+  /** The hidden first column's name: "Feature". */
+  feature: string;
+  /** Announced when the switch turns on: "Showing only the rows that differ". */
+  showingDifferences: string;
+  /** Announced when it turns off: "Showing every row". */
+  showingAll: string;
+}
+
+const DEFAULT_LABELS: ComparisonTableLabels = {
+  included: "Included",
+  partial: "Partial",
+  notIncluded: "Not included",
+  onlyDifferences: "Only differences",
+  compareWith: "Compare {name} with",
+  scrollable: "{title}, scrollable",
+  comparison: "Comparison",
+  feature: "Feature",
+  showingDifferences: "Showing only the rows that differ",
+  showingAll: "Showing every row",
+};
+
 export interface ComparisonTableProps extends Omit<ComponentProps<"section">, "title" | "children"> {
   /** The products, in order. Mark yours with `highlight`. */
   columns: ComparisonTableColumn[];
@@ -89,6 +127,8 @@ export interface ComparisonTableProps extends Omit<ComponentProps<"section">, "t
   maxHeight?: number | string;
   /** Below this width (px) the table shows your column and one competitor, with a picker (default 640). */
   stackBelow?: number;
+  /** Replaces the words the table writes itself, e.g. `{ included: "Enthalten" }`. */
+  labels?: Partial<ComparisonTableLabels>;
   className?: string;
 }
 
@@ -125,7 +165,7 @@ function PartialGlyph({ size = 22 }: { size?: number }) {
   );
 }
 
-function Mark({ cell, own, index, reduce }: { cell: ComparisonTableValue | undefined; own: boolean; index: number; reduce: boolean }) {
+function Mark({ cell, own, index, reduce, t }: { cell: ComparisonTableValue | undefined; own: boolean; index: number; reduce: boolean; t: ComparisonTableLabels }) {
   const value = contentCellValue(cell);
   const note = contentCellNote(cell);
   const noteLine = note && <span className="max-w-[12ch] text-caption leading-4 text-ink-muted">{note}</span>;
@@ -146,7 +186,7 @@ function Mark({ cell, own, index, reduce }: { cell: ComparisonTableValue | undef
       ) : (
         <Minus aria-hidden size={18} strokeWidth={1.75} className="text-ink-faint" />
       )}
-      <span className="sr-only">{value === true ? "Included" : value === "partial" ? "Partial" : "Not included"}</span>
+      <span className="sr-only">{value === true ? t.included : value === "partial" ? t.partial : t.notIncluded}</span>
       {noteLine}
     </span>
   );
@@ -175,11 +215,13 @@ export function ComparisonTable({
   stickyTop = 0,
   maxHeight,
   stackBelow = 640,
+  labels,
   className = "",
   ref,
   ...rest
 }: ComparisonTableProps) {
   const id = useId();
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const Heading = `h${headingLevel}` as "h2";
   const root = useRef<HTMLElement>(null);
@@ -266,14 +308,14 @@ export function ComparisonTable({
                 setToggled(true);
                 setDifferencesOnly(next);
               }}
-              label="Only differences"
+              label={t.onlyDifferences}
             />
           </div>
         </header>
 
         {narrow && others.length > 1 && compareWith && (
           <SegmentedControl
-            aria-label={`Compare ${own.name} with`}
+            aria-label={fillLabel(t.compareWith, { name: own.name })}
             options={others.map((c) => ({ value: c.id, label: c.name }))}
             value={compareWith}
             onValueChange={setCompareWith}
@@ -284,7 +326,7 @@ export function ComparisonTable({
 
         <div
           role={scrolls ? "region" : undefined}
-          aria-label={scrolls ? `${typeof title === "string" ? title : "Comparison"}, scrollable` : undefined}
+          aria-label={scrolls ? fillLabel(t.scrollable, { title: typeof title === "string" ? title : t.comparison }) : undefined}
           tabIndex={scrolls ? 0 : undefined}
           style={scrolls ? { maxHeight, overflowY: "auto" } : undefined}
           className={`relative overscroll-contain [scrollbar-width:thin] ${scrolls ? `rounded-control ${focusRing}` : ""}`}
@@ -293,7 +335,7 @@ export function ComparisonTable({
             <div ref={head} role="rowgroup" className={`sticky top-[var(--sticky-top)] z-[3] transition-colors duration-200 ${stuck ? "bg-page/90 backdrop-blur-md" : ""}`}>
               <div role="row" className={`${row} border-b border-line`}>
                 <div role="columnheader" className="min-h-[72px] @[40rem]:min-h-[84px]">
-                  <span className="sr-only">Feature</span>
+                  <span className="sr-only">{t.feature}</span>
                 </div>
                 {visible.map((c) => (
                   <div
@@ -357,7 +399,7 @@ export function ComparisonTable({
                                   transition={reduce ? { duration: 0 } : springs.snap}
                                   className="grid place-items-center"
                                 >
-                                  <Mark cell={r.values[c.id]} own={c === own} index={index} reduce={reduce} />
+                                  <Mark cell={r.values[c.id]} own={c === own} index={index} reduce={reduce} t={t} />
                                 </motion.span>
                               </AnimatePresence>
                             </div>
@@ -375,15 +417,15 @@ export function ComparisonTable({
                 <div role="cell" className="flex flex-wrap content-start gap-x-4 gap-y-2 pb-5 pe-4 pt-5 text-caption leading-4 text-ink-muted @max-[40rem]:flex-col">
                   <span className="inline-flex items-center gap-1.5">
                     <CheckGlyph own={false} size={16} />
-                    Included
+                    {t.included}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <PartialGlyph size={16} />
-                    Partial
+                    {t.partial}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <Minus aria-hidden size={14} strokeWidth={1.75} className="text-ink-faint" />
-                    Not included
+                    {t.notIncluded}
                   </span>
                 </div>
                 {visible.map((c) => (
@@ -396,7 +438,7 @@ export function ComparisonTable({
           </div>
         </div>
         <p aria-live="polite" className="sr-only">
-          {toggled ? (differencesOnly ? "Showing only the rows that differ" : "Showing every row") : ""}
+          {toggled ? (differencesOnly ? t.showingDifferences : t.showingAll) : ""}
         </p>
       </div>
     </section>
