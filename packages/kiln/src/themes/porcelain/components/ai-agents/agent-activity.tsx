@@ -16,6 +16,7 @@ import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { AgentDisclosure, followEnd, formatAgentDuration, useAnnouncer, useRunClock, useStatusOpen } from "../../../../core/ai-agents.js";
 import { useControllableState } from "../../../../core/state.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export type AgentActivityKind = "thinking" | "searching" | "reading" | "editing" | "running" | "tool";
 export type AgentActivityStepStatus = "pending" | "running" | "done" | "failed";
@@ -75,7 +76,39 @@ export interface AgentActivityProps extends Omit<ComponentProps<"div">, "childre
   statusLabels?: Partial<Record<AgentActivityStepStatus, string>>;
   /** What a running step of each kind is doing, for the header, e.g. `{ searching: "Looking up" }`. English by default. */
   kindLabels?: Partial<Record<AgentActivityKind, string>>;
+  /** The other words it writes itself, to translate them, e.g. `{ working: "Arbeitet…" }`. English by default. */
+  labels?: Partial<AgentActivityLabels>;
 }
+
+/** The words Agent activity writes itself, besides `statusLabels` and `kindLabels`. */
+export interface AgentActivityLabels {
+  /** The header once done, without `summary`; gets the time, the steps and how many failed: "Worked for 42s · 6 steps · 1 failed". */
+  workedFor: (duration: string, steps: number, failed: number) => string;
+  /** The header while a step runs; gets what it is doing and on what: "Reading src/app.ts…". */
+  doing: (action: string, target?: string) => string;
+  /** The header while working with no step running: "Working…". */
+  working: string;
+  /** Announced when a step finishes; `{status}` is its status word, `{step}` its label: "{status}: {step}". */
+  stepFinished: string;
+  /** Read after a step's added lines: "{count} added". */
+  added: string;
+  /** Read after a step's removed lines: "{count} removed". */
+  removed: string;
+  /** Writes a time in ms, as in the header and next to each step: "4.2s", "1m 20s". */
+  duration: (ms: number) => string;
+}
+
+const DEFAULT_LABELS: AgentActivityLabels = {
+  workedFor: (duration, steps, failed) => `Worked for ${duration} · ${steps} ${steps === 1 ? "step" : "steps"}${failed ? ` · ${failed} failed` : ""}`,
+  doing: (action, target) => `${action}${target ? ` ${target}` : ""}…`,
+  working: "Working…",
+  stepFinished: "{status}: {step}",
+  added: "{count} added",
+  removed: "{count} removed",
+  duration: formatAgentDuration,
+};
+
+const KEYFRAMES = "@keyframes kiln-activity-shimmer{from{background-position:100% 0}to{background-position:0% 0}}";
 
 const KIND_ICON: Record<AgentActivityKind, ReactNode> = {
   thinking: <Brain />,
@@ -87,7 +120,7 @@ const KIND_ICON: Record<AgentActivityKind, ReactNode> = {
 };
 
 // Steps are labelled after the fact ("Read", "Edited"); while one runs, the header says what it is doing.
-const KIND_WORDS: Record<AgentActivityKind, string> = {
+const KIND_LABELS: Record<AgentActivityKind, string> = {
   thinking: "Thinking",
   searching: "Searching",
   reading: "Reading",
@@ -96,7 +129,7 @@ const KIND_WORDS: Record<AgentActivityKind, string> = {
   tool: "Using a tool",
 };
 
-const STATUS_WORDS: Record<AgentActivityStepStatus, string> = {
+const STATUS_LABELS: Record<AgentActivityStepStatus, string> = {
   pending: "To do",
   running: "Running",
   done: "Done",
@@ -105,8 +138,6 @@ const STATUS_WORDS: Record<AgentActivityStepStatus, string> = {
 
 const spring = springs.glide;
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** Text with a soft light sweeping across it while the agent works; plain muted text with reduced motion. */
 function Shimmer({ children, reduce }: { children: ReactNode; reduce: boolean }) {
@@ -168,14 +199,16 @@ export function AgentActivity({
   maxHeight = 320,
   statusLabels,
   kindLabels,
+  labels,
   className = "",
   ...rest
 }: AgentActivityProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const id = useId();
   const headerId = `${id}-header`;
   const listId = `${id}-list`;
-  const words = { ...STATUS_WORDS, ...statusLabels };
+  const words = { ...STATUS_LABELS, ...statusLabels };
   const status: AgentActivityStatus = statusProp ?? (steps.some((s) => s.status === "pending" || s.status === "running") ? "working" : "done");
   const working = status === "working";
 
@@ -197,9 +230,9 @@ export function AgentActivity({
   const stepClock = useRunClock(Boolean(runningStep) && runningStep?.duration === undefined, 100, runningStep?.id);
   const totalTime = duration ?? total;
   const failed = steps.filter((s) => s.status === "failed").length;
-  const doneLine = summary ?? `Worked for ${formatAgentDuration(totalTime)} · ${plural(steps.length, "step", "steps")}${failed ? ` · ${failed} failed` : ""}`;
-  const doing = runningStep ? { ...KIND_WORDS, ...kindLabels }[runningStep.kind ?? "tool"] : undefined;
-  const workingLine = title ?? (runningStep ? `${doing}${runningStep.target ? ` ${runningStep.target}` : ""}…` : "Working…");
+  const doneLine = summary ?? t.workedFor(t.duration(totalTime), steps.length, failed);
+  const doing = runningStep ? { ...KIND_LABELS, ...kindLabels }[runningStep.kind ?? "tool"] : undefined;
+  const workingLine = title ?? (runningStep && doing !== undefined ? t.doing(doing, runningStep.target) : t.working);
 
   // Each step that finishes is announced once, and so is the end of the run.
   const [said, say] = useAnnouncer();
@@ -210,7 +243,7 @@ export function AgentActivity({
     for (const s of steps) {
       const now = s.status ?? "done";
       const was = seen.current.get(s.id);
-      if (was !== now && (now === "done" || now === "failed")) lines.push(`${words[now]}: ${s.label}`);
+      if (was !== now && (now === "done" || now === "failed")) lines.push(fillLabel(t.stepFinished, { status: words[now], step: s.label }));
       seen.current.set(s.id, now);
     }
     if (seenRun.current !== status) {
@@ -218,19 +251,19 @@ export function AgentActivity({
       if (status === "done") lines.push(doneLine);
     }
     if (lines.length) say(lines.join(". "));
-  }, [steps, status, words, doneLine, say]);
+  }, [steps, status, words, doneLine, say, t.stepFinished]);
 
   const viewport = useRef<HTMLDivElement>(null);
   useEffect(() => (working ? followEnd(viewport.current, reduce) : undefined), [working, steps, reduce]);
 
   return (
     <div {...rest} data-status={status} aria-busy={working || undefined} className={`@container w-full max-w-[560px] ${className}`}>
-      <style>{"@keyframes kiln-activity-shimmer{from{background-position:100% 0}to{background-position:0% 0}}"}</style>
+      <style>{KEYFRAMES}</style>
       {working ? (
         <div id={headerId} className="flex h-9 min-w-0 items-center gap-2.5 text-body font-medium leading-5">
           <LoaderCircle aria-hidden size={16} strokeWidth={1.5} className={`shrink-0 text-ai-ink ${reduce ? "" : "animate-spin"}`} />
           <Shimmer reduce={reduce}>{workingLine}</Shimmer>
-          <span className="ms-auto shrink-0 text-caption font-normal tabular-nums text-ink-muted">{formatAgentDuration(totalTime)}</span>
+          <span className="ms-auto shrink-0 text-caption font-normal tabular-nums text-ink-muted">{t.duration(totalTime)}</span>
         </div>
       ) : (
         <button
@@ -255,7 +288,7 @@ export function AgentActivity({
               const s = step.status ?? "done";
               const open = expanded.includes(step.id);
               const detailId = `${id}-d-${i}`;
-              const time = step.duration !== undefined ? formatAgentDuration(step.duration) : s === "running" ? formatAgentDuration(stepClock) : null;
+              const time = step.duration !== undefined ? t.duration(step.duration) : s === "running" ? t.duration(stepClock) : null;
               const body = (
                 <>
                   <Marker step={step} reduce={reduce} />
@@ -269,13 +302,13 @@ export function AgentActivity({
                       {step.additions !== undefined && (
                         <span className="text-positive-ink">
                           <span aria-hidden>+{step.additions}</span>
-                          <span className="sr-only">, {step.additions} added</span>
+                          <span className="sr-only">, {fillLabel(t.added, { count: step.additions })}</span>
                         </span>
                       )}
                       {step.deletions !== undefined && (
                         <span className="text-critical-ink">
                           <span aria-hidden>−{step.deletions}</span>
-                          <span className="sr-only">, {step.deletions} removed</span>
+                          <span className="sr-only">, {fillLabel(t.removed, { count: step.deletions })}</span>
                         </span>
                       )}
                     </span>

@@ -134,6 +134,12 @@ export const promptInputLabels = {
   attachedMany: "Attached {count} files.",
   leftOutOne: "1 file was left out.",
   leftOutMany: "{count} files were left out.",
+  /** Announced when an attachment is removed. */
+  removed: "Removed {name}.",
+  /** The counter under the field when there is a `maxLength`; `{count}` is the characters typed, `{max}` the limit. */
+  counter: "{count}/{max}",
+  /** How the counter reads to screen readers. */
+  counterSpoken: "{count}/{max} characters used",
 };
 
 export type PromptInputLabels = typeof promptInputLabels;
@@ -253,7 +259,7 @@ export function PromptInput({
     }
     pendingFocus.current = next[at]?.id ?? next[at - 1]?.id ?? "";
     setFiles(next);
-    say(`Removed ${attachment.name}.`);
+    say(fillLabel(words.removed, { name: attachment.name }));
   };
 
   const submit = (event?: SyntheticEvent) => {
@@ -318,8 +324,8 @@ export function PromptInput({
     hintNode == null && maxLength !== undefined ? (
       // Amber in the last 10% before the limit, red at it.
       <span className={text.length >= maxLength ? "text-critical-ink" : text.length >= maxLength * 0.9 ? "text-caution-ink" : undefined}>
-        {text.length}/{maxLength}
-        <span className="sr-only"> characters used</span>
+        <span aria-hidden>{fillLabel(words.counter, { count: text.length, max: maxLength })}</span>
+        <span className="sr-only">{fillLabel(words.counterSpoken, { count: text.length, max: maxLength })}</span>
       </span>
     ) : null;
   const showHint = hintNode != null || counter !== null;

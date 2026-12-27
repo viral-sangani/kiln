@@ -15,6 +15,7 @@ import { Check, CircleAlert, RotateCcw } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings } from "../../../../core/motion.js";
 import { useHoverCapable } from "../../../../core/media.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { Button } from "../actions/button.js";
 
 export type ImageGenerationStatus = "queued" | "generating" | "refining" | "complete" | "error";
@@ -48,14 +49,39 @@ export interface ImageGenerationProps extends NativeDiv {
   mediaClassName?: string;
   /** Classes for the status line. */
   statusClassName?: string;
+  /** The words it writes itself, to translate them, e.g. `{ complete: "Bild fertig", retry: "Erneut versuchen" }`. */
+  labels?: Partial<ImageGenerationLabels>;
 }
 
-const STATUS_TEXT: Record<ImageGenerationStatus, string> = {
+/** Every word Image generation writes itself. */
+export interface ImageGenerationLabels {
+  /** The status line while queued: "Waiting to generate". */
+  queued: string;
+  /** The status line while generating: "Generating image". */
+  generating: string;
+  /** The status line while refining: "Refining details". */
+  refining: string;
+  /** The status line once complete: "Image ready". */
+  complete: string;
+  /** The status line when it failed: "Generation failed". */
+  error: string;
+  /** The button that calls `onRetry`: "Try again". */
+  retry: string;
+  /** The prompt under the status line, in quotes: "“{prompt}”". */
+  prompt: string;
+  /** The picture's name with a prompt and no `label`: "{status}: {prompt}". */
+  name: string;
+}
+
+const DEFAULT_LABELS: ImageGenerationLabels = {
   queued: "Waiting to generate",
   generating: "Generating image",
   refining: "Refining details",
   complete: "Image ready",
   error: "Generation failed",
+  retry: "Try again",
+  prompt: "“{prompt}”",
+  name: "{status}: {prompt}",
 };
 
 const MEDIA_STATE: Record<ImageGenerationStatus, { filter: string; opacity: number; scale: number }> = {
@@ -89,14 +115,16 @@ export function ImageGeneration({
   onRetry,
   mediaClassName = "",
   statusClassName = "",
+  labels,
   className = "",
   ...rest
 }: ImageGenerationProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const active = status === "queued" || status === "generating" || status === "refining";
   const media = MEDIA_STATE[status];
-  const text = statusText ?? STATUS_TEXT[status];
-  const name = label ?? (prompt ? `${text}: ${prompt}` : text);
+  const text = statusText ?? t[status];
+  const name = label ?? (prompt ? fillLabel(t.name, { status: text, prompt }) : text);
   const mark = active ? "active" : status;
 
   return (
@@ -160,13 +188,13 @@ export function ImageGeneration({
                 </AnimatePresence>
               </div>
             )}
-            {prompt && <p className="mt-0.5 truncate text-caption text-ink-muted">“{prompt}”</p>}
+            {prompt && <p className="mt-0.5 truncate text-caption text-ink-muted">{fillLabel(t.prompt, { prompt })}</p>}
           </div>
         )}
 
         {status === "error" && onRetry && (
           <Button variant="ghost" size="sm" leadingIcon={<RotateCcw strokeWidth={1.75} />} onClick={onRetry} className="mt-2">
-            Try again
+            {t.retry}
           </Button>
         )}
       </div>

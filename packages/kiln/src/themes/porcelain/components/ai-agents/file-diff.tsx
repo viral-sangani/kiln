@@ -104,6 +104,22 @@ export const fileDiffLabels = {
   code: "Code",
   added: "Added",
   removed: "Removed",
+  /** Read after the header's added count. */
+  addedCount: "{count} added",
+  /** Read after the header's removed count. */
+  removedCount: "{count} removed",
+  /** Read in the header while the diff streams in. */
+  writing: "writing",
+  /** The table's caption; `{added}` and `{removed}` are the counts. */
+  caption: "{file}: {added} added, {removed} removed",
+  /** The copy button's hint when the clipboard refused, on a Mac. */
+  copyPressMac: "Press ⌘C",
+  /** The same hint elsewhere. */
+  copyPressOther: "Press Ctrl+C",
+  /** Spoken when the clipboard refused, on a Mac. */
+  copyFailedMac: "Couldn’t copy. The text is selected, press Command C.",
+  /** The same elsewhere. */
+  copyFailedOther: "Couldn’t copy. The text is selected, press Control C.",
 };
 
 export type FileDiffLabels = typeof fileDiffLabels;
@@ -225,13 +241,13 @@ function LineRow({ line, language, fresh, reduce, words }: { line: Numbered; lan
   const tokens = useMemo(() => tokenize(line.content, language)[0] ?? [], [line.content, language]);
   return (
     <motion.tr className={m.row} initial={fresh && !reduce ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.18 }}>
-      <td className={`w-px select-none whitespace-nowrap pl-3 pr-2 text-right tabular-nums ${m.number} ${m.edge}`}>{line.oldLine}</td>
-      <td className={`w-px select-none whitespace-nowrap pr-2 text-right tabular-nums ${m.number}`}>{line.newLine}</td>
+      <td className={`w-px select-none whitespace-nowrap ps-3 pe-2 text-end tabular-nums ${m.number} ${m.edge}`}>{line.oldLine}</td>
+      <td className={`w-px select-none whitespace-nowrap pe-2 text-end tabular-nums ${m.number}`}>{line.newLine}</td>
       <td className={`w-5 select-none text-center ${m.tone}`}>
         <span aria-hidden>{m.sign}</span>
         {word && <span className="sr-only">{word}</span>}
       </td>
-      <td className="whitespace-pre pr-4 text-ink">
+      <td className="whitespace-pre pe-4 text-ink">
         {line.content ? <AgentCodeTokens tokens={tokens} /> : "​"}
       </td>
     </motion.tr>
@@ -328,7 +344,7 @@ export function FileDiff({
           aria-expanded={isOpen}
           aria-controls={contentId}
           onClick={() => setOpen(!isOpen)}
-          className={`flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-control px-2.5 text-left transition-colors hover:bg-ink/[0.03] ${ring}`}
+          className={`flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-control px-2.5 text-start transition-colors hover:bg-ink/[0.03] ${ring}`}
         >
           <FileCode2 aria-hidden size={16} strokeWidth={1.5} className="shrink-0 text-ink-muted" />
           <span className="min-w-0 flex-1 truncate font-mono text-label leading-5" title={file}>
@@ -339,13 +355,13 @@ export function FileDiff({
             {added > 0 && (
               <span className="text-positive-ink">
                 <span aria-hidden>+{added}</span>
-                <span className="sr-only">, {added} added</span>
+                <span className="sr-only">, {fillLabel(words.addedCount, { count: added })}</span>
               </span>
             )}
             {removed > 0 && (
               <span className="text-critical-ink">
                 <span aria-hidden>−{removed}</span>
-                <span className="sr-only">, {removed} removed</span>
+                <span className="sr-only">, {fillLabel(words.removedCount, { count: removed })}</span>
               </span>
             )}
           </span>
@@ -353,14 +369,20 @@ export function FileDiff({
           {streaming && (
             <span className="flex shrink-0 text-ai-ink">
               <LoaderCircle aria-hidden size={16} strokeWidth={1.5} className={reduce ? "" : "animate-spin"} />
-              <span className="sr-only">, writing</span>
+              <span className="sr-only">, {words.writing}</span>
             </span>
           )}
           <motion.span aria-hidden className="flex shrink-0 text-ink-muted" animate={{ rotate: isOpen ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring}>
             <ChevronDown size={16} strokeWidth={1.5} />
           </motion.span>
         </button>
-        {copyable && <CopyButton value={unified} aria-label={words.copy} size="sm" className="mr-0.5" />}
+        {copyable && <CopyButton
+            value={unified}
+            aria-label={words.copy}
+            labels={{ copy: words.copy, pressMac: words.copyPressMac, pressOther: words.copyPressOther, failedMac: words.copyFailedMac, failedOther: words.copyFailedOther }}
+            size="sm"
+            className="me-0.5"
+          />}
       </div>
 
       {note && <div className="px-4 pb-3 text-label leading-5 text-ink-muted">{note}</div>}
@@ -370,7 +392,7 @@ export function FileDiff({
           <div ref={viewport} tabIndex={0} role="region" aria-label={fillLabel(words.region, { file })} style={{ maxHeight }} className={`overflow-auto rounded-control bg-inset py-1.5 ${insetRing}`}>
             <table className="min-w-full border-collapse font-mono text-caption leading-5">
               <caption className="sr-only">
-                {file}: {added} added, {removed} removed
+                {fillLabel(words.caption, { file, added, removed })}
               </caption>
               <thead className="sr-only">
                 <tr>
@@ -387,7 +409,7 @@ export function FileDiff({
                     return (
                       <tr key={row.id}>
                         <td colSpan={4} className="px-3 py-1 font-sans text-caption leading-5 text-ink-muted">
-                          <span aria-hidden className="mr-2 tracking-widest">⋯</span>
+                          <span aria-hidden className="me-2 tracking-widest">⋯</span>
                           {row.hidden === 1 ? words.gapOne : fillLabel(words.gap, { count: row.hidden })}
                         </td>
                       </tr>

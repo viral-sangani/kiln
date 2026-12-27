@@ -550,3 +550,50 @@ describe("Chat panel", () => {
     expect(document.activeElement).toBe(box);
   });
 });
+
+describe("Chat parts' own words come from labels", () => {
+  it("Generation progress: the done line, the token count in its locale, and each stage's state", () => {
+    const { container, rerender } = render(
+      still(<GenerationProgress title="Notizen" status="generating" stages={["Lesen", "Schreiben"]} stage={1} labels={{ stageDone: "erledigt", stageRunning: "läuft" }} />),
+    );
+    const stages = within(screen.getByRole("list")).getAllByRole("listitem");
+    expect(stages[0]!.textContent).toContain("erledigt");
+    expect(stages[1]!.textContent).toContain("läuft");
+    rerender(still(<GenerationProgress title="Notizen" status="done" stages={["Lesen", "Schreiben"]} elapsed={75} tokens={1204} locale="de-DE" labels={{ doneIn: "Fertig nach {time}", tokens: "{count} Token" }} />));
+    expect(container.textContent).toContain("Fertig nach 1:15");
+    expect(container.textContent).toContain("1.204 Token");
+  });
+
+  it("Message list: the placeholder rows' name while older messages load", () => {
+    render(
+      still(
+        <MessageList loadingOlder labels={{ loadingOlder: "Ältere Nachrichten werden geladen" }}>
+          <p>Hallo</p>
+        </MessageList>,
+      ),
+    );
+    expect(screen.getByText("Ältere Nachrichten werden geladen").closest("[role=status]")).toBeTruthy();
+  });
+
+  it("Prompt input: the counter and the removal announcement", async () => {
+    const { container } = render(
+      still(<PromptInput defaultValue="Hallo" maxLength={100} defaultAttachments={FILES} labels={{ remove: "{name} entfernen", removed: "{name} entfernt.", counterSpoken: "{count} von {max} Zeichen" }} />),
+    );
+    expect(container.textContent).toContain("5 von 100 Zeichen");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "launch-brief.pdf entfernen" }));
+    });
+    expect(screen.getAllByRole("status").some((s) => s.textContent?.trim() === "launch-brief.pdf entfernt.")).toBe(true);
+  });
+
+  it("Reasoning: the label while thinking, once done, and what it announces", async () => {
+    const labels = { thinking: "Denkt nach…", done: (s?: number) => `${s} s nachgedacht`, doneSaid: (s?: number) => `${s} Sekunden nachgedacht` };
+    const { rerender } = render(still(<Reasoning status="thinking" labels={labels}>Prüft die Tarife.</Reasoning>));
+    expect(screen.getByRole("button", { name: /Denkt nach…/ })).toBeTruthy();
+    await act(async () => {
+      rerender(still(<Reasoning status="done" duration={4} labels={labels}>Prüft die Tarife.</Reasoning>));
+    });
+    expect(screen.getByRole("button", { name: /4 s nachgedacht/ })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("4 Sekunden nachgedacht");
+  });
+});

@@ -15,6 +15,7 @@ import { ChevronDown, ListTodo } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 import { AgentDisclosure, useAnnouncer, useStatusOpen } from "../../../../core/ai-agents.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export type TodoListItemStatus = "pending" | "in-progress" | "done" | "skipped";
 
@@ -52,9 +53,21 @@ export interface TodoListProps extends Omit<ComponentProps<"div">, "children" | 
   progressLabel?: (done: number, total: number) => string;
   /** Shown when there are no items yet. */
   emptyLabel?: string;
+  /** The other words it writes itself, to translate them, e.g. `{ itemFinished: "{item}: {status}" }`. */
+  labels?: Partial<TodoListLabels>;
 }
 
-const STATUS_WORDS: Record<TodoListItemStatus, string> = {
+/** The words Todo list writes itself, besides `statusLabels`, `progressLabel` and `emptyLabel`. */
+export interface TodoListLabels {
+  /** Announced when an item finishes; `{status}` is its status word, `{item}` its title: "{status}: {item}". */
+  itemFinished: string;
+}
+
+const DEFAULT_LABELS: TodoListLabels = {
+  itemFinished: "{status}: {item}",
+};
+
+const STATUS_LABELS: Record<TodoListItemStatus, string> = {
   pending: "To do",
   "in-progress": "In progress",
   done: "Done",
@@ -151,14 +164,16 @@ export function TodoList({
   statusLabels,
   progressLabel = (done, total) => `${done} of ${total} done`,
   emptyLabel = "No tasks yet",
+  labels,
   className = "",
   ...rest
 }: TodoListProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const id = useId();
   const headId = `${id}-head`;
   const listId = `${id}-list`;
-  const words = { ...STATUS_WORDS, ...statusLabels };
+  const words = { ...STATUS_LABELS, ...statusLabels };
   const done = items.filter((i) => i.status === "done").length;
   const complete = items.length > 0 && items.every((i) => i.status === "done" || i.status === "skipped");
 
@@ -179,11 +194,11 @@ export function TodoList({
     const finished: string[] = [];
     for (const item of items) {
       const now = item.status ?? "pending";
-      if (seen.current.get(item.id) !== now && (now === "done" || now === "skipped")) finished.push(`${words[now]}: ${item.title}`);
+      if (seen.current.get(item.id) !== now && (now === "done" || now === "skipped")) finished.push(fillLabel(t.itemFinished, { status: words[now], item: item.title }));
       seen.current.set(item.id, now);
     }
     if (finished.length) say(`${finished.join(". ")}. ${progressLabel(done, items.length)}.`);
-  }, [items, words, done, progressLabel, say]);
+  }, [items, words, done, progressLabel, say, t.itemFinished]);
 
   // Keeps the item in progress in view inside the list, without scrolling the page.
   const viewport = useRef<HTMLDivElement>(null);

@@ -82,6 +82,8 @@ export interface LightboxLabels {
   zoomOut: string;
   /** How to pan a zoomed image, read with the zoom button. */
   panHelp: string;
+  /** Shown in place of an image that failed to load: "This image couldn't be loaded." */
+  failed: string;
 }
 
 const LABELS: LightboxLabels = {
@@ -93,6 +95,7 @@ const LABELS: LightboxLabels = {
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
   panHelp: "While zoomed in, drag the image to pan it, or keep this button focused and use the arrow keys.",
+  failed: "This image couldn't be loaded.",
 };
 const LabelsContext = createContext(LABELS);
 
@@ -445,7 +448,7 @@ function LightboxFrame({
           </div>
           {failed && (
             <p role="status" className="absolute inset-0 flex items-center justify-center bg-inset p-4 text-center text-body text-ink">
-              This image couldn't be loaded.
+              {labels.failed}
             </p>
           )}
         </motion.div>
