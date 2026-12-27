@@ -1,9 +1,11 @@
 // The site's addresses (gallery/route.ts): what each path means, the links that lead to it, where the old "#/" addresses
-// went, and what a click on a link does (gallery/navigate.ts).
-import { afterEach, describe, expect, it } from "vitest";
+// went, what a click on a link does, and where Back lands (gallery/navigate.ts, page-change.ts).
+import { act, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CATEGORIES, THEMES } from "../src/demos";
-import { followLinks, navigate } from "../src/gallery/navigate";
+import { followLinks, keepScroll, navigate } from "../src/gallery/navigate";
 import { addressOf, hrefOf, movedTo, type Route } from "../src/gallery/route";
+import { go, open } from "./site";
 
 const [porcelain, ...others] = THEMES as [(typeof THEMES)[number], ...typeof THEMES];
 
@@ -102,5 +104,30 @@ describe("following links", () => {
     navigate("/blocks/site-header");
     expect(click(`<div data-kiln-stage="porcelain"><a href="/pricing">Pricing</a></div>`)).toEqual({ loads: false, at: "/blocks/site-header" });
     expect(click(`<div data-kiln-stage-layer="glass"><a href="/charts">Charts</a></div>`)).toEqual({ loads: false, at: "/blocks/site-header" });
+  });
+});
+
+describe("moving back and forward", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    history.replaceState(null, "", "/");
+  });
+
+  it("returns to where the page was scrolled, and starts a new page at the top", async () => {
+    const stopScroll = keepScroll();
+    const scrolls: number[] = [];
+    vi.spyOn(window, "scrollTo").mockImplementation(((options: ScrollToOptions) => scrolls.push(options.top ?? 0)) as typeof window.scrollTo);
+    await open("/charts");
+    Object.defineProperty(window, "scrollY", { value: 1800, configurable: true });
+    await go("/charts/line-chart");
+    expect(scrolls.at(-1)).toBe(0);
+    Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
+    await act(async () => {
+      history.back();
+      await new Promise((done) => window.addEventListener("popstate", done, { once: true }));
+    });
+    await waitFor(() => expect(location.pathname).toBe("/charts"));
+    await waitFor(() => expect(scrolls.at(-1)).toBe(1800));
+    stopScroll();
   });
 });

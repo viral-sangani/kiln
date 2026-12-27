@@ -1,6 +1,7 @@
 import { lazy, useState, type ComponentType } from "react";
 import { loadExample, type ThemeDemos } from "../demos";
 import { demosIn } from "./meta";
+import { reloadingForStaleFiles } from "./navigate";
 import { addressOf, type Route } from "./route";
 
 /*
@@ -24,7 +25,20 @@ const LOADERS = {
 /** Pages whose code has arrived, by loader: they render at once, without suspending. */
 const arrived = new Map<() => Promise<unknown>, ComponentType<PageProps>>();
 const remember = async (load: () => Promise<unknown>) => {
-  const page = (await load()) as ComponentType<PageProps>;
+  // A deploy removed the file and the page is loading afresh (navigate.ts): the page on show stays until then. Vite's
+  // loader then resolves with nothing rather than failing.
+  const wait = () => new Promise<never>(() => {});
+  let page: ComponentType<PageProps> | undefined;
+  try {
+    page = (await load()) as ComponentType<PageProps> | undefined;
+  } catch (error) {
+    if (reloadingForStaleFiles()) return wait();
+    throw error;
+  }
+  if (!page) {
+    if (reloadingForStaleFiles()) return wait();
+    throw new Error("Kiln: a page's code did not load.");
+  }
   arrived.set(load, page);
   return page;
 };

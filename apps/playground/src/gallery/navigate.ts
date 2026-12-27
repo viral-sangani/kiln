@@ -70,6 +70,10 @@ export function keepScroll(): () => void {
 }
 
 const RELOADED = "kiln-reloaded-for";
+let reloading = false;
+
+/** True once the page is loading afresh for stale files: what failed to load can wait for it, instead of failing. */
+export const reloadingForStaleFiles = () => reloading;
 
 /**
  * A tab opened before a deploy asks for code files that no longer exist. When one fails to load, the page loads afresh
@@ -86,6 +90,7 @@ export function reloadOnStaleFiles(): () => void {
       return; // Without storage there is no way to tell a second failure from the first.
     }
     event?.preventDefault();
+    reloading = true;
     location.reload();
   };
   // Vite announces a failed dynamic import of a module or its styles.
