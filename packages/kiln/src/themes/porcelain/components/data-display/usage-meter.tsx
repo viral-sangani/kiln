@@ -52,11 +52,47 @@ export interface UsageMeterProps extends Omit<ComponentProps<"div">, "children" 
   /** Formats the numbers, e.g. "de-DE" for 42,6 GB. */
   locale?: string;
   /** The meter's other words; `{amount}`, `{limit}`, `{unit}`, `{name}` and `{share}` are filled in. */
-  labels?: Partial<typeof usageMeterLabels>;
+  labels?: Partial<UsageMeterLabels>;
 }
 
-/** The meter's own words, in English. `{unit}` comes with a trailing space when there is one. */
-export const usageMeterLabels = {
+/** Every word UsageMeter writes itself. `{unit}` comes with a trailing space when there is one. */
+export interface UsageMeterLabels {
+  /** "{unit}of {limit} used": the caption beside the headline. */
+  used: string;
+  /** "{unit}free": the caption while a category or the free share is pointed at. */
+  free: string;
+  /** "{unit}over the limit" */
+  overLimit: string;
+  /** "{unit}in {name} · {share}% of plan": the caption for a category. */
+  inCategory: string;
+  /** "{amount} over": the badge past the limit. */
+  badgeOver: string;
+  /** "Almost full": the badge near the limit. */
+  badgeNear: string;
+  /** "{amount} free": the badge under the limit. */
+  badgeFree: string;
+  /** "{name}: {amount} of {limit} used.": the bar's name, before one of the next three. */
+  summary: string;
+  /** "Over the limit by {amount}." */
+  summaryOver: string;
+  /** "{amount} free." */
+  summaryFree: string;
+  /** "{amount} free, almost full." */
+  summaryNear: string;
+  /** "Over the plan limit by {amount}.": announced when the status changes. */
+  announceOver: string;
+  /** "Almost full. {amount} free.": announced. */
+  announceNear: string;
+  /** "Under the limit. {amount} free.": announced. */
+  announceOk: string;
+  /** "{amount} of {limit} used": the headline as screen readers hear it. */
+  usedOf: string;
+  /** "{name} by category": the legend's name. */
+  byCategory: string;
+}
+
+/** The meter's own words, in English. */
+export const usageMeterLabels: UsageMeterLabels = {
   used: "{unit}of {limit} used",
   free: "{unit}free",
   overLimit: "{unit}over the limit",
@@ -71,6 +107,8 @@ export const usageMeterLabels = {
   announceOver: "Over the plan limit by {amount}.",
   announceNear: "Almost full. {amount} free.",
   announceOk: "Under the limit. {amount} free.",
+  usedOf: "{amount} of {limit} used",
+  byCategory: "{name} by category",
 };
 
 /** The status of `total` against `limit`. */
@@ -332,7 +370,7 @@ export function UsageMeter({
       </div>
       <p className="m-0 flex min-w-0 items-baseline gap-2">
         <span className="sr-only">
-          {format(total)} of {limitText} used
+          {fillLabel(text.usedOf, { amount: format(total), limit: limitText })}
         </span>
         <span aria-hidden className="shrink-0 text-display-sm font-medium leading-9 tracking-[-0.02em] tabular-nums">
           <MicroActionsRoll text={nf.format(headline)} direction={trend.direction > 0 ? "up" : "down"} align="end" reduce={reduce} />
@@ -367,7 +405,7 @@ export function UsageMeter({
         </div>
         <motion.span aria-hidden className="pointer-events-none absolute -left-px bottom-0 top-0 w-0.5 rounded-[1px] bg-ink" style={{ x: limitX, opacity: markerOpacity }} />
       </div>
-      <div ref={legend} role="group" aria-label={`${label} by category`} onKeyDown={onLegendKey} className="-mx-2 grid grid-cols-[repeat(auto-fit,minmax(108px,1fr))] gap-0.5">
+      <div ref={legend} role="group" aria-label={fillLabel(text.byCategory, { name: label })} onKeyDown={onLegendKey} className="-mx-2 grid grid-cols-[repeat(auto-fit,minmax(108px,1fr))] gap-0.5">
         {items.map((item, index) => {
           const warning = item.id === "free" && status === "over";
           const lit = highlight(item.id);

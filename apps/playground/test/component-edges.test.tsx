@@ -204,3 +204,221 @@ describe("data display roots", () => {
     expect(screen.getByText("765,5 m² libres")).toBeTruthy();
   });
 });
+
+/* Every word a data display component writes itself can be replaced through `labels`. ------------------------------ */
+
+describe("data display words", () => {
+  const still = (node: ReactElement) => render(<MotionConfig reducedMotion="always">{node}</MotionConfig>);
+  const said = (text: string | RegExp) => expect(screen.getAllByText(text).length).toBeGreaterThan(0);
+
+  it("AudioPlayer names itself and its length from labels", () => {
+    still(<AudioPlayer duration={65} title={<b>Visite</b>} onTranscript={() => {}} labels={{ player: "Lecteur audio", length: "Durée {time}" }} />);
+    expect(screen.getByRole("group", { name: "Lecteur audio" })).toBeTruthy();
+    said("Durée 1:05");
+  });
+
+  it("Bracket says every match, page and chip in its labels and locale", () => {
+    const side = (name: string | null, score?: number, penalties?: number) => ({ team: name ? { name } : null, score, penalties });
+    const round = (name: string, n: number, played = false) => ({
+      name,
+      matches: Array.from({ length: n }, (_, k) => ({ id: `${name}-${k}`, home: side(`Équipe ${k}`, played ? 1 : undefined, played ? 4 : undefined), away: side(k === 0 ? null : `Rival ${k}`, played ? 1 : undefined, played ? 3 : undefined), winner: played ? ("home" as const) : undefined })),
+    });
+    const labels = {
+      tbd: "À déf.",
+      toBeDecided: "À définir",
+      fullTimePenalties: "TAB",
+      scoreWithPenalties: "{team} {score} ({penalties} t.a.b.)",
+      match: ({ round, home, away, winner }: { round: string; home: string; away: string; winner?: string }) => `${round} : ${home} contre ${away}${winner ? `, ${winner} qualifié` : ""}`,
+      previousRound: "Tour précédent",
+      nextRound: "Tour suivant",
+      showing: "Affiche {rounds}",
+      bracket: "Tableau",
+      noMatches: "Aucun match",
+      wonBy: "{name}, gagné par {team}",
+      matches: "{name} : matchs",
+    };
+    const { unmount } = still(<Bracket rounds={[round("Huitièmes", 8, true), round("Quarts", 4), round("Demies", 2), round("Finale", 1)]} labels={labels} locale="fr-FR" />);
+    expect(screen.getByRole("group", { name: "Tableau" })).toBeTruthy();
+    said("Huitièmes : Équipe 0 1 (4 t.a.b.) contre À définir 1 (3 t.a.b.), Équipe 0 qualifié");
+    said("TAB");
+    said("À déf.");
+    fireEvent.click(screen.getByRole("button", { name: "Tour suivant" }));
+    said("Affiche Quarts, Demies et Finale");
+    expect(screen.getByRole("button", { name: "Tour précédent" })).toBeTruthy();
+    unmount();
+
+    still(<Bracket layout="radial" rounds={[{ name: "Finale", matches: [{ id: "f", home: side("Roma", 2), away: side("Lazio", 1), winner: "home" }] }]} labels={labels} />);
+    expect(screen.getByRole("img", { name: "Tableau, gagné par Roma" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Tableau : matchs" })).toBeTruthy();
+    render(<Bracket rounds={[]} labels={labels} />);
+    said("Aucun match");
+  });
+
+  it("CardFolder names the card, its expiry and its code from labels", () => {
+    still(
+      <CardFolder
+        title="Carte"
+        cardNumber="4242 4242 4242 4242"
+        expiry="09/29"
+        cvv="123"
+        card={<span>Carte</span>}
+        labels={{ card: "{title}, se termine par {last}, expire {expiry}", expiry: "Expire", cvv: "Cryptogramme", cvvHidden: "Cryptogramme masqué", cvvValue: "Cryptogramme {cvv}" }}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Carte, se termine par 4242, expire 09/29" })).toBeTruthy();
+    said("Expire");
+    said("Cryptogramme");
+    said("Cryptogramme masqué");
+  });
+
+  it("Carousel and its slides are called what labels say", () => {
+    const { container } = still(<Carousel label="Serres" labels={{ carousel: "carrousel", slideRole: "diapositive" }}>{[<div key="a">A</div>, <div key="b">B</div>]}</Carousel>);
+    expect(container.querySelector("[aria-roledescription='carrousel']")).toBeTruthy();
+    expect(container.querySelectorAll("[aria-roledescription='diapositive']").length).toBe(2);
+  });
+
+  it("CodeBlock names its code, FilterToolbar its sort button, Leaderboard its periods, QrCode its image", () => {
+    still(
+      <>
+        <CodeBlock code="pnpm add @kiln/ui" language="bash" title="Installer" labels={{ code: "Code {name}" }} />
+        <FilterToolbar sortOptions={[{ key: "name", label: "Nom" }]} labels={{ sort: "Trier" }} />
+        <Leaderboard labels={{ period: "Période" }} periods={[{ id: "w", label: "Semaine", rows: [] }, { id: "m", label: "Mois", rows: [] }]} />
+        <QrCode value="https://example.com" labels={{ qrCode: "Code QR vers {value}" }} />
+      </>,
+    );
+    expect(screen.getByLabelText("Code Installer")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Trier/ })).toBeTruthy();
+    expect(screen.getByRole("radiogroup", { name: "Période" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Code QR vers https://example.com" })).toBeTruthy();
+  });
+
+  it("Kbd and KbdCombo name symbol keys from labels", () => {
+    still(
+      <>
+        <Kbd labels={{ command: "Commande" }}>⌘</Kbd>
+        <KbdCombo keys={["⇧", "K"]} labels={{ shift: "Maj" }} />
+      </>,
+    );
+    expect(screen.getByTitle("Commande")).toBeTruthy();
+    said("Commande");
+    expect(screen.getByTitle("Maj")).toBeTruthy();
+  });
+
+  it("Masonry's empty, error and loading words come from labels", () => {
+    const labels = { emptyTitle: "Rien ici", emptyDescription: "Les cartes arrivent.", loadFailed: "Échec du chargement", retry: "Réessayer", loadingMore: "Chargement" };
+    const draw = (props: { items: string[]; loading?: boolean; error?: string }) => (
+      <MotionConfig reducedMotion="always">
+        <Masonry {...props} getItemKey={(item) => item} renderItem={(item) => <div>{item}</div>} onRetry={() => {}} labels={labels} />
+      </MotionConfig>
+    );
+    const { rerender } = render(draw({ items: [] }));
+    said("Rien ici");
+    said("Les cartes arrivent.");
+    rerender(draw({ items: ["a"], loading: true }));
+    said("Chargement");
+    rerender(draw({ items: ["a"], error: "Délai dépassé" }));
+    expect(screen.getAllByText("Échec du chargement").length).toBe(2);
+    expect(screen.getByRole("button", { name: "Réessayer" })).toBeTruthy();
+  });
+
+  it("ProjectFolder counts and closes in its labels", () => {
+    still(
+      <ProjectFolder
+        title="Catalogue"
+        itemLabel="fichier"
+        previews={[{ id: "a", content: <span>A</span> }]}
+        count={3}
+        defaultExpanded
+        labels={{ count: "{noun} : {count}", close: "Fermer {title}" }}
+      />,
+    );
+    said("fichiers : 3");
+    expect(screen.getByRole("button", { name: "Fermer Catalogue" })).toBeTruthy();
+  });
+
+  it("SeatMap writes its seats, legend, passengers and announcements from labels", () => {
+    const labels = {
+      standard: "Standard",
+      window: "Hublot",
+      included: "Inclus",
+      seat: ({ seat, position, price, status }: { seat: string; position: string; price: string; status: string }) => `Siège ${seat}, ${position}, ${price}, ${status}`,
+      statusAvailable: "libre",
+      statusTaken: "occupé",
+      statusSelected: "pris pour {name}",
+      seatTypes: "Types de siège",
+      selected: "Choisi",
+      taken: "Occupé",
+      passengers: "Passagers",
+      passengerSeat: ({ position, type }: { position: string; type: string }) => `${type}, ${position}`,
+      noSeat: "Pas encore de siège",
+      removeSeat: "Retirer le siège de {name}",
+      total: "Total TTC",
+      pickFor: "Choisissez un siège pour {name}",
+      seatSelected: "Siège {seat} pour {name}",
+      seatTaken: "Le siège {seat} est occupé",
+    };
+    still(<SeatMap layout={{ columns: ["A", "", "B"], sections: [{ from: 1, to: 1 }] }} taken={["1B"]} passengers={[{ id: "p1", name: "Odile Marchetti" }]} labels={labels} />);
+    expect(screen.getByRole("list", { name: "Types de siège" })).toBeTruthy();
+    said("Choisi");
+    said("Choisissez un siège pour Odile");
+    said("Pas encore de siège");
+    said("Total TTC");
+    fireEvent.click(screen.getByRole("button", { name: "Siège 1B, Hublot, Inclus, occupé" }));
+    said("Le siège 1B est occupé");
+    fireEvent.click(screen.getByRole("button", { name: "Siège 1A, Hublot, Inclus, libre" }));
+    said("Siège 1A pour Odile Marchetti");
+    said("Standard, Hublot");
+    expect(screen.getByRole("button", { name: "Retirer le siège de Odile Marchetti" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "Passagers" })).toBeTruthy();
+  });
+
+  it("SwipeDeck says its decisions, undo and empty state in its labels", async () => {
+    const labels = {
+      left: "Passer",
+      right: "Garder",
+      undo: "Annuler",
+      deck: "pile de cartes",
+      card: "{card}, {index} sur {count}",
+      hint: ({ left, right }: { left: string; right: string }) => `Glissez pour ${left} ou ${right}.`,
+      decided: "{card} : {action}.",
+      remaining: (n: number) => `Encore ${n}.`,
+      noneLeft: "Tout est vu.",
+      allReviewed: "Toutes les cartes vues",
+      startOver: "Recommencer",
+      dealtBack: "Cartes redistribuées.",
+    };
+    const { container } = still(<SwipeDeck items={[{ id: "a", label: "Bourrache" }, { id: "b", label: "Sauge" }]} renderCard={(item) => <div>{item.label}</div>} labels={labels} />);
+    const deck = container.querySelector<HTMLElement>("[aria-roledescription='pile de cartes']")!;
+    expect(deck).toBeTruthy();
+    said("Glissez pour Passer ou Garder.");
+    expect(screen.getByLabelText("Bourrache, 1 sur 2")).toBeTruthy();
+    fireEvent.keyDown(deck, { key: "ArrowRight" });
+    said("Bourrache : Garder. Encore 1.");
+    fireEvent.keyDown(deck, { key: "ArrowLeft" });
+    said("Sauge : Passer. Tout est vu.");
+    expect(await screen.findByText("Toutes les cartes vues")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Annuler" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Recommencer" }));
+    said("Cartes redistribuées.");
+  });
+
+  it("Timeline folds and announces in its labels", () => {
+    const labels = { more: (n: number) => `${n} de plus`, less: "Moins", newEvent: "Nouveau : {title}", newEvents: (n: number) => `${n} nouveaux` };
+    const events = [{ id: "a", title: "Semé" }, { id: "b", title: "Repiqué" }];
+    const { rerender } = still(<Timeline events={events} visible={1} labels={labels} />);
+    fireEvent.click(screen.getByRole("button", { name: "1 de plus" }));
+    expect(screen.getByRole("button", { name: "Moins" })).toBeTruthy();
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <Timeline events={[{ id: "c", title: "Récolté" }, ...events]} visible={1} labels={labels} />
+      </MotionConfig>,
+    );
+    said("Nouveau : Récolté");
+  });
+
+  it("UsageMeter's spoken total and legend come from labels", () => {
+    still(<UsageMeter label="Serre" segments={[{ id: "trays", label: "Plateaux", value: 30 }]} limit={100} labels={{ usedOf: "{amount} sur {limit} utilisés", byCategory: "{name} par catégorie" }} />);
+    said("30.0 sur 100 utilisés");
+    expect(screen.getByRole("group", { name: "Serre par catégorie" })).toBeTruthy();
+  });
+});

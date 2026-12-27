@@ -72,7 +72,7 @@ export interface CarouselProps extends NativeSection {
   /** The row of tabs and arrows under the slides. Keys, drags and swipes still work without it. */
   controls?: boolean;
   /** Every word the carousel writes; `slide` fills in `{index}` and `{count}` unless `slideLabel` is given. */
-  labels?: Partial<typeof carouselLabels>;
+  labels?: Partial<CarouselLabels>;
   /** The <section>. */
   ref?: Ref<HTMLElement>;
 }
@@ -114,8 +114,30 @@ const MIN_SCALE = 0.55;
 /** Position springs settle well below a pixel. */
 const GLIDE = { ...springs.glide, restDelta: 0.0005, restSpeed: 0.01 };
 
+/** Every word Carousel writes itself. `{index}` and `{count}` are filled in. */
+export interface CarouselLabels {
+  /** "Slides": the track's name. */
+  slides: string;
+  /** "{index} of {count}": a slide's name and its dot. */
+  slide: string;
+  /** "Choose a slide": the dots' group. */
+  chooseSlide: string;
+  /** "Previous slide" */
+  previous: string;
+  /** "Next slide" */
+  next: string;
+  /** "Start slide rotation" */
+  start: string;
+  /** "Pause slide rotation" */
+  pause: string;
+  /** "carousel": what screen readers call the whole. */
+  carousel: string;
+  /** "slide": what screen readers call one slide. */
+  slideRole: string;
+}
+
 /** The carousel's own words, in English. */
-export const carouselLabels = {
+export const carouselLabels: CarouselLabels = {
   slides: "Slides",
   slide: "{index} of {count}",
   chooseSlide: "Choose a slide",
@@ -123,6 +145,8 @@ export const carouselLabels = {
   next: "Next slide",
   start: "Start slide rotation",
   pause: "Pause slide rotation",
+  carousel: "carousel",
+  slideRole: "slide",
 };
 
 interface Cylinder {
@@ -551,7 +575,7 @@ export function Carousel({
   const slideProps = (i: number) => ({
     id: `${id}-slide-${i}`,
     role: tabs ? "tabpanel" : "group",
-    "aria-roledescription": "slide",
+    "aria-roledescription": text.slideRole,
     "aria-label": slideLabel(i, count),
     inert: i !== index,
   });
@@ -561,7 +585,7 @@ export function Carousel({
     <section
       {...rest}
       ref={setRoot}
-      aria-roledescription="carousel"
+      aria-roledescription={text.carousel}
       aria-label={label}
       data-layout={layout}
       style={rootStyle}
@@ -665,7 +689,7 @@ export function Carousel({
               />
             ))}
           </div>
-          <div className={`flex shrink-0 gap-2 @max-[340px]:gap-1 ${cylinder ? "" : "ml-auto"}`}>
+          <div className={`flex shrink-0 gap-2 @max-[340px]:gap-1 ${cylinder ? "" : "ms-auto"}`}>
             <IconButton
               variant="outline"
               size="sm"

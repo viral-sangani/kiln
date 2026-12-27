@@ -102,12 +102,58 @@ export interface FilterToolbarProps extends Omit<ComponentProps<"div">, "childre
   /** Formats the counts. */
   locale?: string;
   /** Every word the toolbar writes; `{field}`, `{count}` and the like are filled in. */
-  labels?: Partial<typeof filterToolbarLabels>;
+  labels?: Partial<FilterToolbarLabels>;
   className?: string;
 }
 
+/** Every word FilterToolbar writes itself. `{name}` slots are filled in. */
+export interface FilterToolbarLabels {
+  /** "Any": a field with nothing picked. */
+  any: string;
+  /** "{count} selected": a field with more than two values picked. */
+  selected: string;
+  /** "All": the option that clears a field. */
+  all: string;
+  /** "Filter": the button that opens the fields. */
+  filter: string;
+  /** "Add filter" */
+  addFilter: string;
+  /** "{field} filter": a field's chip. */
+  fieldFilter: string;
+  /** "Remove the {field} filter" */
+  removeFilter: string;
+  /** "Removed the {field} filter": announced. */
+  removed: string;
+  /** "Fields": the list of fields. */
+  fields: string;
+  /** "Back to fields" */
+  backToFields: string;
+  /** "Clear all" */
+  clearAll: string;
+  /** "Filters cleared": announced. */
+  cleared: string;
+  /** "{count} {noun}": the result count. */
+  count: string;
+  /** "{count} of {total} {noun}": the result count out of a total. */
+  countOfTotal: string;
+  /** "Sort": the sort button and its panel. */
+  sort: string;
+  /** "Sort by" */
+  sortBy: string;
+  /** "Order" */
+  order: string;
+  /** "Ascending" */
+  ascending: string;
+  /** "Descending" */
+  descending: string;
+  /** "Clear sort" */
+  clearSort: string;
+  /** "View" */
+  view: string;
+}
+
 /** The toolbar's own words, in English. */
-export const filterToolbarLabels = {
+export const filterToolbarLabels: FilterToolbarLabels = {
   any: "Any",
   selected: "{count} selected",
   all: "All",
@@ -134,7 +180,7 @@ export const filterToolbarLabels = {
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
 
 /** "Active", "Active, Paused" or "3 selected". */
-export function filterToolbarSummary(field: FilterToolbarField, values: readonly string[], labels: Pick<typeof filterToolbarLabels, "any" | "selected"> = filterToolbarLabels): string {
+export function filterToolbarSummary(field: FilterToolbarField, values: readonly string[], labels: Pick<FilterToolbarLabels, "any" | "selected"> = filterToolbarLabels): string {
   if (values.length === 0) return labels.any;
   if (values.length > 2) return fillLabel(labels.selected, { count: values.length });
   return values.map((v) => field.options.find((o) => o.value === v)?.label ?? v).join(", ");
@@ -510,7 +556,7 @@ export function FilterToolbar({
               aria-label={text.sort}
               trigger={
                 <Button size="sm" variant="ghost" leadingIcon={<ArrowDownUp aria-hidden strokeWidth={1.75} />}>
-                  Sort
+                  {text.sort}
                   {sortLabel && <span className="font-normal text-ink-muted @max-md:sr-only">· {sortLabel}</span>}
                 </Button>
               }

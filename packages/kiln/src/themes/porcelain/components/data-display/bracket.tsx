@@ -20,6 +20,7 @@ import { ChevronLeft, ChevronRight, Shield, Trophy } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
+import { fillLabel } from "../../../../core/controls.js";
 import {
   bracketCentres,
   bracketChampionPath,
@@ -75,6 +76,83 @@ export interface BracketRound {
   matches: BracketMatch[];
 }
 
+/** What a match is as screen readers hear it, for `BracketLabels.match`. */
+export interface BracketMatchWords {
+  /** The round's name, e.g. "Quarter-finals". */
+  round: string;
+  /** The home side with its score, from `labels.score` or `labels.scoreWithPenalties`. */
+  home: string;
+  /** The away side with its score. */
+  away: string;
+  /** True once the match is played. */
+  finished: boolean;
+  /** The day and time of a match not played yet, e.g. "Sat, 11 Jul, 19:45". */
+  when?: string;
+  /** The name of the side that went through. */
+  winner?: string;
+}
+
+/** Every word Bracket writes itself. `{name}` slots are filled in. */
+export interface BracketLabels {
+  /** "Tournament bracket": the bracket's name when it has no `label` or `title`. */
+  bracket: string;
+  /** "No matches yet": shown when there are no rounds. */
+  noMatches: string;
+  /** "TBD": a slot still to be decided, on a card or in the wheel's caption. */
+  tbd: string;
+  /** "To be decided": the same slot, as screen readers hear it. */
+  toBeDecided: string;
+  /** "FT": the chip on a finished match. */
+  fullTime: string;
+  /** "FT (P)": the chip on a match decided on penalties. */
+  fullTimePenalties: string;
+  /** "{team} {score}": a side with its score, spoken. */
+  score: string;
+  /** "{team} {score} ({penalties} on penalties)": a side with its score and shootout score, spoken. */
+  scoreWithPenalties: string;
+  /** A whole match, spoken: "Final: Roma 2 and San Marzano 1, Roma won" or "Final: Roma versus San Marzano, Sat, 11 Jul". */
+  match: (match: BracketMatchWords) => string;
+  /** "Previous round" */
+  previousRound: string;
+  /** "Next round" */
+  nextRound: string;
+  /** "Showing {rounds}": announced after paging; `{rounds}` is the list of round names shown. */
+  showing: string;
+  /** "{name}, won by {team}": the wheel's name once there is a champion. */
+  wonBy: string;
+  /** "{name}: matches": the wheel's group of marks. */
+  matches: string;
+  /** "{team}, {round}": a mark on the wheel's rim. */
+  entrant: string;
+  /** "{round} · {home} v {away}": the wheel's caption for a match not played yet. */
+  shortMatch: string;
+  /** "{round} · {home} v {away} · {homeScore}–{awayScore}": the wheel's caption for a played match. */
+  shortMatchScore: string;
+  /** "{round} · {home} v {away} · {homeScore}–{awayScore} ({homePenalties}–{awayPenalties} pens)": decided on penalties. */
+  shortMatchPenalties: string;
+}
+
+const DEFAULT_LABELS: BracketLabels = {
+  bracket: "Tournament bracket",
+  noMatches: "No matches yet",
+  tbd: "TBD",
+  toBeDecided: "To be decided",
+  fullTime: "FT",
+  fullTimePenalties: "FT (P)",
+  score: "{team} {score}",
+  scoreWithPenalties: "{team} {score} ({penalties} on penalties)",
+  match: ({ round, home, away, finished, when, winner }) => `${round}: ${home} ${finished ? "and" : "versus"} ${away}${when ? `, ${when}` : ""}${winner ? `, ${winner} won` : ""}`,
+  previousRound: "Previous round",
+  nextRound: "Next round",
+  showing: "Showing {rounds}",
+  wonBy: "{name}, won by {team}",
+  matches: "{name}: matches",
+  entrant: "{team}, {round}",
+  shortMatch: "{round} · {home} v {away}",
+  shortMatchScore: "{round} · {home} v {away} · {homeScore}–{awayScore}",
+  shortMatchPenalties: "{round} · {home} v {away} · {homeScore}–{awayScore} ({homePenalties}–{awayPenalties} pens)",
+};
+
 export interface BracketProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /**
    * The whole draw, widest round first. Each round holds half the matches of the one before (16, 8, 4, 2, 1), and
@@ -99,23 +177,27 @@ export interface BracketProps extends Omit<ComponentProps<"div">, "children" | "
   title?: string;
   /** Line under the title, e.g. "Knockout stage · 16 teams". */
   description?: string;
+  /** Every word the bracket writes itself, e.g. `{ tbd: "À définir", previousRound: "Tour précédent" }`. */
+  labels?: Partial<BracketLabels>;
+  /** The language lists of round names are joined in, e.g. "fr-FR" (default "en-US"). */
+  locale?: string;
 }
 
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 const isFinished = (m: BracketMatch) => (m.status ? m.status === "finished" : m.winner != null);
-const sideText = (s: BracketSide) => {
-  const team = s.team?.name ?? "To be decided";
+const sideText = (s: BracketSide, text: BracketLabels) => {
+  const team = s.team?.name ?? text.toBeDecided;
   if (s.score == null) return team;
-  return s.penalties != null ? `${team} ${s.score} (${s.penalties} on penalties)` : `${team} ${s.score}`;
+  return s.penalties != null ? fillLabel(text.scoreWithPenalties, { team, score: s.score, penalties: s.penalties }) : fillLabel(text.score, { team, score: s.score });
 };
 /** A match as screen readers hear it: the round, both sides with their scores, when, and who went through. */
-function matchText(round: string, m: BracketMatch) {
+function matchText(round: string, m: BracketMatch, text: BracketLabels) {
   const finished = isFinished(m);
   const when = finished ? "" : [m.date, m.time].filter(Boolean).join(", ");
   const winner = m.winner ? m[m.winner].team?.name : undefined;
-  return `${round}: ${sideText(m.home)} ${finished ? "and" : "versus"} ${sideText(m.away)}${when ? `, ${when}` : ""}${winner ? `, ${winner} won` : ""}`;
+  return text.match({ round, home: sideText(m.home, text), away: sideText(m.away, text), finished, when: when || undefined, winner });
 }
 
 /** A knockout tournament: columns of match cards joined round by round, or the same draw as a wheel around the final. */
@@ -130,10 +212,13 @@ export function Bracket({
   label,
   title,
   description,
+  labels,
+  locale = "en-US",
   className = "",
   ...rest
 }: BracketProps) {
-  const name = label ?? title ?? "Tournament bracket";
+  const text = { ...DEFAULT_LABELS, ...labels };
+  const name = label ?? title ?? text.bracket;
   const [round, setRound] = useControllableState<number>(roundProp, defaultRound, onRoundChange);
   return (
     <div {...rest} className={`flex w-full min-w-0 flex-col gap-4 ${className}`}>
@@ -144,11 +229,11 @@ export function Bracket({
         </div>
       )}
       {rounds.length === 0 ? (
-        <p className="grid min-h-32 place-items-center text-label text-ink-muted">No matches yet</p>
+        <p className="grid min-h-32 place-items-center text-label text-ink-muted">{text.noMatches}</p>
       ) : layout === "radial" ? (
-        <BracketWheel rounds={rounds} start={clamp(round, 0, rounds.length - 1)} name={name} />
+        <BracketWheel rounds={rounds} start={clamp(round, 0, rounds.length - 1)} name={name} text={text} />
       ) : (
-        <BracketRounds rounds={rounds} round={round} setRound={setRound} thirdPlace={thirdPlace} thirdPlaceLabel={thirdPlaceLabel} name={name} />
+        <BracketRounds rounds={rounds} round={round} setRound={setRound} thirdPlace={thirdPlace} thirdPlaceLabel={thirdPlaceLabel} name={name} text={text} locale={locale} />
       )}
     </div>
   );
@@ -177,6 +262,8 @@ function BracketRounds({
   thirdPlace,
   thirdPlaceLabel,
   name,
+  text,
+  locale,
 }: {
   rounds: BracketRound[];
   round: number;
@@ -184,6 +271,8 @@ function BracketRounds({
   thirdPlace?: BracketMatch;
   thirdPlaceLabel: string;
   name: string;
+  text: BracketLabels;
+  locale: string;
 }) {
   const reduce = useReduceMotion();
   const [boxRef, width] = useFlowWidth(820);
@@ -224,7 +313,7 @@ function BracketRounds({
     if (to === 0 && focused === prevRef.current) handOff.current = "next";
     if (to === maxPage && focused === nextRef.current) handOff.current = "prev";
     setRound(to);
-    setSaid(`Showing ${new Intl.ListFormat("en", { type: "conjunction" }).format(rounds.slice(to, to + cols).map((r) => r.name))}`);
+    setSaid(fillLabel(text.showing, { rounds: new Intl.ListFormat(locale, { type: "conjunction" }).format(rounds.slice(to, to + cols).map((r) => r.name)) }));
   };
 
   return (
@@ -250,7 +339,7 @@ function BracketRounds({
           </div>
           {page > 0 && (
             <IconButton
-              aria-label="Previous round"
+              aria-label={text.previousRound}
               size="sm"
               className="absolute top-1/2 z-10 -translate-y-1/2"
               style={{ left: PAD_X }}
@@ -262,7 +351,7 @@ function BracketRounds({
           )}
           {page < maxPage && (
             <IconButton
-              aria-label="Next round"
+              aria-label={text.nextRound}
               size="sm"
               className="absolute top-1/2 z-10 -translate-y-1/2"
               style={{ right: PAD_X }}
@@ -300,7 +389,7 @@ function BracketRounds({
                     transition={transition}
                     className="absolute left-0 top-0"
                   >
-                    <BracketCard match={m} round={r.name} width={cardW} />
+                    <BracketCard match={m} round={r.name} width={cardW} text={text} />
                   </motion.li>
                 ))}
               </ul>
@@ -313,7 +402,7 @@ function BracketRounds({
             <p className="mb-2 text-label leading-5 text-ink-muted">{thirdPlaceLabel}</p>
             <ul aria-label={thirdPlaceLabel}>
               <li>
-                <BracketCard match={thirdPlace} round={thirdPlaceLabel} width={cardW} />
+                <BracketCard match={thirdPlace} round={thirdPlaceLabel} width={cardW} text={text} />
               </li>
             </ul>
           </div>
@@ -323,14 +412,14 @@ function BracketRounds({
   );
 }
 
-function BracketCard({ match, round, width }: { match: BracketMatch; round: string; width: number }) {
+function BracketCard({ match, round, width, text }: { match: BracketMatch; round: string; width: number; text: BracketLabels }) {
   const finished = isFinished(match);
   const decided = finished && match.winner != null;
   const shootout = match.home.penalties != null || match.away.penalties != null;
-  const badge = match.badge ?? (finished ? (shootout ? "FT (P)" : "FT") : null);
+  const badge = match.badge ?? (finished ? (shootout ? text.fullTimePenalties : text.fullTime) : null);
   return (
     <div className="flex flex-col rounded-nested bg-panel p-3.5 shadow-resting" style={{ width, height: CARD_H }}>
-      <span className="sr-only">{matchText(round, match)}</span>
+      <span className="sr-only">{matchText(round, match, text)}</span>
       <div aria-hidden className="mb-2.5 flex h-5 items-center justify-between gap-2">
         <span className="min-w-0 flex-1 truncate text-caption leading-5 text-ink-muted">{[match.date, match.time].filter(Boolean).join(", ")}</span>
         {badge && (
@@ -340,14 +429,14 @@ function BracketCard({ match, round, width }: { match: BracketMatch; round: stri
         )}
       </div>
       <div aria-hidden className="flex flex-col gap-2">
-        <BracketTeamRow side={match.home} decided={decided} won={decided && match.winner === "home"} />
-        <BracketTeamRow side={match.away} decided={decided} won={decided && match.winner === "away"} />
+        <BracketTeamRow side={match.home} decided={decided} won={decided && match.winner === "home"} tbd={text.tbd} />
+        <BracketTeamRow side={match.away} decided={decided} won={decided && match.winner === "away"} tbd={text.tbd} />
       </div>
     </div>
   );
 }
 
-function BracketTeamRow({ side, decided, won }: { side: BracketSide; decided: boolean; won: boolean }) {
+function BracketTeamRow({ side, decided, won, tbd }: { side: BracketSide; decided: boolean; won: boolean; tbd: string }) {
   const dim = decided && !won;
   return (
     <div className="flex h-6 items-center gap-2.5">
@@ -358,7 +447,7 @@ function BracketTeamRow({ side, decided, won }: { side: BracketSide; decided: bo
           <Shield className="size-3.5" strokeWidth={1.75} />
         </span>
       )}
-      <span className={`min-w-0 flex-1 truncate text-body font-medium leading-5 ${dim ? "text-ink-muted" : side.team ? "text-ink" : "text-ink-faint"}`}>{side.team?.name ?? "TBD"}</span>
+      <span className={`min-w-0 flex-1 truncate text-body font-medium leading-5 ${dim ? "text-ink-muted" : side.team ? "text-ink" : "text-ink-faint"}`}>{side.team?.name ?? tbd}</span>
       {side.score != null && (
         <span className={`shrink-0 text-body font-medium leading-5 tabular-nums ${dim ? "text-ink-muted" : "text-ink"}`}>
           {side.penalties != null ? `${side.score} (${side.penalties})` : side.score}
@@ -383,7 +472,7 @@ function BracketTeamRow({ side, decided, won }: { side: BracketSide; decided: bo
 const SIZE = 760;
 const pct = (v: number) => `${((v / SIZE) * 100).toFixed(4)}%`;
 
-function BracketWheel({ rounds, start, name }: { rounds: BracketRound[]; start: number; name: string }) {
+function BracketWheel({ rounds, start, name, text }: { rounds: BracketRound[]; start: number; name: string; text: BracketLabels }) {
   const uid = useId().replace(/[^\w-]/g, "");
   const reduce = useReduceMotion();
   const kept = useMemo(() => (start > 0 ? rounds.slice(start) : rounds), [rounds, start]);
@@ -423,14 +512,18 @@ function BracketWheel({ rounds, start, name }: { rounds: BracketRound[]; start: 
   }, [pinned, stageRef]);
 
   const caption = (n: BracketWheelNode<BracketTeam>) => {
-    if (n.round === null) return n.team ? `${n.team.name}, ${kept[0].name}` : `To be decided, ${kept[0].name}`;
-    return matchText(kept[n.round].name, n.match as BracketMatch);
+    if (n.round === null) return fillLabel(text.entrant, { team: n.team?.name ?? text.toBeDecided, round: kept[0].name });
+    return matchText(kept[n.round].name, n.match as BracketMatch, text);
   };
   const shortCaption = (n: BracketWheelNode<BracketTeam>) => {
-    if (n.round === null) return n.team?.name ?? "TBD";
+    if (n.round === null) return n.team?.name ?? text.tbd;
     const m = n.match as BracketMatch;
-    const score = m.home.score != null && m.away.score != null ? ` · ${m.home.score}–${m.away.score}${m.home.penalties != null && m.away.penalties != null ? ` (${m.home.penalties}–${m.away.penalties} pens)` : ""}` : "";
-    return `${kept[n.round].name} · ${m.home.team?.name ?? "TBD"} v ${m.away.team?.name ?? "TBD"}${score}`;
+    const words = { round: kept[n.round].name, home: m.home.team?.name ?? text.tbd, away: m.away.team?.name ?? text.tbd };
+    if (m.home.score == null || m.away.score == null) return fillLabel(text.shortMatch, words);
+    const scores = { ...words, homeScore: m.home.score, awayScore: m.away.score };
+    return m.home.penalties != null && m.away.penalties != null
+      ? fillLabel(text.shortMatchPenalties, { ...scores, homePenalties: m.home.penalties, awayPenalties: m.away.penalties })
+      : fillLabel(text.shortMatchScore, scores);
   };
 
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, n: BracketWheelNode<BracketTeam>) => {
@@ -460,7 +553,7 @@ function BracketWheel({ rounds, start, name }: { rounds: BracketRound[]; start: 
   return (
     <div ref={scrollRef} className="-mx-1 min-w-0 overflow-x-auto px-1 pb-1">
       <div ref={stageRef} className="relative mx-auto aspect-square w-full" style={{ minWidth: minW, maxWidth: 560 }}>
-        <svg ref={svgRef} viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={champion ? `${name}, won by ${champion.name}` : name} className="block size-full touch-manipulation">
+        <svg ref={svgRef} viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={champion ? fillLabel(text.wonBy, { name, team: champion.name }) : name} className="block size-full touch-manipulation">
           <g fill="none">
             {wheel.links.map((l) => (
               <motion.path
@@ -521,7 +614,7 @@ function BracketWheel({ rounds, start, name }: { rounds: BracketRound[]; start: 
           })}
         </svg>
 
-        <div role="group" aria-label={`${name}: matches`} className="pointer-events-none absolute inset-0">
+        <div role="group" aria-label={fillLabel(text.matches, { name })} className="pointer-events-none absolute inset-0">
           {nodes.map((n) => (
             <button
               key={n.id}
@@ -571,7 +664,7 @@ function BracketWheel({ rounds, start, name }: { rounds: BracketRound[]; start: 
           .map((r, i) => (
             <ul key={`${r.name}-${i}`} aria-label={r.name}>
               {r.matches.map((m) => (
-                <li key={m.id}>{matchText(r.name, m)}</li>
+                <li key={m.id}>{matchText(r.name, m, text)}</li>
               ))}
             </ul>
           ))}

@@ -11,6 +11,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, type ComponentProps, type Ref } from "react";
 import { encode } from "uqr";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export type QrCodeVariant = "swarm" | "ripple" | "scan" | "smoke";
 export type QrCodePaper = "light" | "surface";
@@ -35,12 +36,24 @@ export interface QrCodeProps extends Omit<ComponentProps<"canvas">, "children" |
   origin?: QrCodeOrigin;
   /** "light" keeps dark modules on a white tile in both modes, so every camera reads it; "surface" draws ink on the panel and follows the theme (light modules in Dark, which some older scanners miss). */
   paper?: QrCodePaper;
-  /** Read by screen readers, e.g. "QR code to join the workspace". Defaults to "QR code for" and the value. */
+  /** Read by screen readers, e.g. "QR code to join the workspace". Defaults to `labels.qrCode`. */
   label?: string;
+  /** Every word the code writes itself, e.g. `{ qrCode: "Code QR pour {value}" }`. */
+  labels?: Partial<QrCodeLabels>;
   /** Called when a build or a teardown finishes, with the `shown` value it ended on. */
   onSettled?: (shown: boolean) => void;
   ref?: Ref<HTMLCanvasElement>;
 }
+
+/** Every word QrCode writes itself. */
+export interface QrCodeLabels {
+  /** "QR code for {value}": the image's name when it has no `label`. */
+  qrCode: string;
+}
+
+const DEFAULT_LABELS: QrCodeLabels = {
+  qrCode: "QR code for {value}",
+};
 
 /** Empty modules kept around the code on every side. */
 const QUIET = 2;
@@ -406,7 +419,7 @@ function colours(canvas: HTMLCanvasElement) {
  * behind a ring, drop in behind a sweeping bar, or condense out of smoke. One reversible clock runs it, so hiding
  * plays the build backwards and a change mid-run turns around from where it is.
  */
-export function QrCode({ value, shown = true, variant = "swarm", size = 200, origin, paper = "light", label, onSettled, className = "", style, ref, ...rest }: QrCodeProps) {
+export function QrCode({ value, shown = true, variant = "swarm", size = 200, origin, paper = "light", label, labels, onSettled, className = "", style, ref, ...rest }: QrCodeProps) {
   const reduce = useReduceMotion();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
@@ -495,7 +508,7 @@ export function QrCode({ value, shown = true, variant = "swarm", size = 200, ori
         else if (ref) ref.current = node;
       }}
       role="img"
-      aria-label={shown ? (label ?? `QR code for ${value}`) : undefined}
+      aria-label={shown ? (label ?? fillLabel({ ...DEFAULT_LABELS, ...labels }.qrCode, { value })) : undefined}
       aria-hidden={shown ? undefined : true}
       width={size}
       height={size}

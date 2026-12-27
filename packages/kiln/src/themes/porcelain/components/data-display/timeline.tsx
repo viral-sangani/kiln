@@ -10,6 +10,7 @@ import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, Paperclip } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export type TimelineTone = "neutral" | "select" | "success" | "warning" | "danger";
 
@@ -40,6 +41,28 @@ export interface TimelineEvent {
   attachments?: TimelineAttachment[];
 }
 
+/** Every word Timeline writes itself. `{name}` slots are filled in. */
+export interface TimelineLabels {
+  /** "Show 3 more": the fold button while closed. */
+  more: (hidden: number) => string;
+  /** "Show less": the fold button while open. */
+  less: string;
+  /** "New: {title}": announced for an event added with a text title. */
+  newEvent: string;
+  /** "New: {title}, {time}": the same, with a time. */
+  newEventAt: string;
+  /** "2 new events": announced for events added without text titles. */
+  newEvents: (count: number) => string;
+}
+
+const DEFAULT_LABELS: TimelineLabels = {
+  more: (n) => `Show ${n} more`,
+  less: "Show less",
+  newEvent: "New: {title}",
+  newEventAt: "New: {title}, {time}",
+  newEvents: (count) => `${count} new ${count === 1 ? "event" : "events"}`,
+};
+
 export interface TimelineProps extends Omit<ComponentProps<"div">, "children"> {
   /** In display order, newest first or oldest first. */
   events: TimelineEvent[];
@@ -49,9 +72,12 @@ export interface TimelineProps extends Omit<ComponentProps<"div">, "children"> {
   expanded?: boolean;
   defaultExpanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
-  /** Fold button text for the hidden count. */
+  /** Fold button text for the hidden count. Defaults to `labels.more`. */
   moreLabel?: (hidden: number) => string;
+  /** Fold button text while open. Defaults to `labels.less`. */
   lessLabel?: string;
+  /** Every word the timeline writes itself, e.g. `{ less: "Afficher moins", newEvent: "Nouveau : {title}" }`. */
+  labels?: Partial<TimelineLabels>;
   "aria-label"?: string;
 }
 
@@ -108,12 +134,16 @@ export function Timeline({
   expanded: expandedProp,
   defaultExpanded = false,
   onExpandedChange,
-  moreLabel = (n) => `Show ${n} more`,
-  lessLabel = "Show less",
+  moreLabel: moreLabelProp,
+  lessLabel: lessLabelProp,
+  labels,
   "aria-label": ariaLabel = "Activity",
   className = "",
   ...rest
 }: TimelineProps) {
+  const text = { ...DEFAULT_LABELS, ...labels };
+  const moreLabel = moreLabelProp ?? text.more;
+  const lessLabel = lessLabelProp ?? text.less;
   const uid = useId();
   const reduce = useReduceMotion();
   const [inner, setInner] = useState(defaultExpanded);
@@ -142,7 +172,7 @@ export function Timeline({
     const news = events.filter((e) => !before.includes(e.id));
     if (news.length) {
       const named = news.every((e) => typeof e.title === "string");
-      setSaid(named ? news.map((e) => `New: ${e.title}${e.time ? `, ${e.time}` : ""}`).join(". ") : `${news.length} new ${news.length === 1 ? "event" : "events"}`);
+      setSaid(named ? news.map((e) => fillLabel(e.time ? text.newEventAt : text.newEvent, { title: String(e.title), time: e.time ?? "" })).join(". ") : text.newEvents(news.length));
     }
   }
 

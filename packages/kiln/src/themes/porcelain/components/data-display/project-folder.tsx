@@ -19,6 +19,7 @@ import { useControllableState } from "../../../../core/state.js";
 import { useLayerHost } from "../../../../core/layer.js";
 import { useModal } from "../../../../core/modal.js";
 import { useHoverCapable } from "../../../../core/media.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { IconButton } from "../actions/icon-button.js";
 
 export interface ProjectFolderPreview {
@@ -55,11 +56,26 @@ export interface ProjectFolderProps extends NativeButton {
   defaultExpanded?: boolean;
   /** Called when the overlay opens or closes, e.g. to load full-size files. */
   onExpandedChange?: (expanded: boolean) => void;
-  /** Names the overlay's close button, e.g. "Close Brand refresh". Defaults to "Close" and the title. */
+  /** Names the overlay's close button, e.g. "Close Brand refresh". Defaults to `labels.close`. */
   closeLabel?: string;
+  /** Every word the folder writes itself, e.g. `{ close: "Fermer {title}", count: "{count} {noun}" }`. */
+  labels?: Partial<ProjectFolderLabels>;
   /** The folder's <button>. */
   ref?: Ref<HTMLButtonElement>;
 }
+
+/** Every word ProjectFolder writes itself. `{name}` slots are filled in. */
+export interface ProjectFolderLabels {
+  /** "Close {title}": the overlay's close button. */
+  close: string;
+  /** "{count} {noun}": the count under the folder, with `itemLabel` or its plural. */
+  count: string;
+}
+
+const DEFAULT_LABELS: ProjectFolderLabels = {
+  close: "Close {title}",
+  count: "{count} {noun}",
+};
 
 const MAX_PREVIEWS = 5;
 
@@ -95,6 +111,7 @@ export function ProjectFolder({
   defaultExpanded = false,
   onExpandedChange,
   closeLabel,
+  labels,
   disabled = false,
   onClick,
   onFocus,
@@ -114,7 +131,8 @@ export function ProjectFolder({
   const items = previews.slice(0, MAX_PREVIEWS);
   const isExpanded = shown && items.length > 0;
   const isOpen = lid || isExpanded;
-  const countText = `${count} ${count === 1 ? itemLabel : (itemLabelPlural ?? `${itemLabel}s`)}`;
+  const text = { ...DEFAULT_LABELS, ...labels };
+  const countText = fillLabel(text.count, { count, noun: count === 1 ? itemLabel : (itemLabelPlural ?? `${itemLabel}s`) });
   const transition: Transition = reduce ? { duration: 0 } : springs.glide;
 
   const buttonRef = useRef<HTMLButtonElement | null>(null);
@@ -186,7 +204,7 @@ export function ProjectFolder({
         }}
         whileTap={reduce || disabled ? undefined : { scale: 0.98 }}
         transition={springs.snap}
-        className={`relative block h-56 w-72 max-w-full shrink-0 select-none rounded-panel-lg text-left outline-none [perspective:1200px] focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-4 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-45 ${className}`}
+        className={`relative block h-56 w-72 max-w-full shrink-0 select-none rounded-panel-lg text-start outline-none [perspective:1200px] focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-4 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-45 ${className}`}
       >
         {/* The back of the folder, tipping away a little as the lid opens. */}
         <motion.span
@@ -248,7 +266,7 @@ export function ProjectFolder({
                 id={dialogId}
                 title={title}
                 countText={countText}
-                closeLabel={closeLabel ?? `Close ${title}`}
+                closeLabel={closeLabel ?? fillLabel(text.close, { title })}
                 items={items}
                 groupId={groupId}
                 reduce={reduce}
