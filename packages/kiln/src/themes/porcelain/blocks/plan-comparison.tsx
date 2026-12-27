@@ -171,7 +171,7 @@ export function PlanComparison({
   const grid = { "--plans": plans.length } as CSSProperties;
   // Wide: the feature column and one per plan. Narrow: the feature's name spans the row, its values sit under the plans.
   const cols = "grid grid-cols-[minmax(0,1.1fr)_repeat(var(--plans),minmax(0,1fr))] @max-[34rem]:grid-cols-[repeat(var(--plans),minmax(0,1fr))]";
-  const edge = "border-l border-line @max-[34rem]:[&:nth-child(2)]:border-l-0";
+  const edge = "border-s border-line @max-[34rem]:[&:nth-child(2)]:border-s-0";
 
   const chooseBilling = (next: string) => {
     setBilling(next);
@@ -220,7 +220,7 @@ export function PlanComparison({
         <div role="rowgroup">
           <LayoutGroup id={`${id}-plans`}>
             <div role="row" className={`${cols} grid-rows-[auto_auto_auto]`}>
-              <div role="columnheader" className="row-span-3 flex items-end pb-5 pl-5 pr-4 text-caption leading-4 text-ink-muted @[45rem]:pl-8 @max-[34rem]:hidden">
+              <div role="columnheader" className="row-span-3 flex items-end pb-5 ps-5 pe-4 text-caption leading-4 text-ink-muted @[45rem]:ps-8 @max-[34rem]:hidden">
                 {featureHeading}
               </div>
               {plans.map((plan) => {
@@ -229,7 +229,7 @@ export function PlanComparison({
                   <div
                     key={plan.id}
                     role="columnheader"
-                    className={`relative row-span-3 grid min-w-0 grid-rows-subgrid content-start p-4 transition-colors @[45rem]:p-5 @max-[34rem]:px-3 @max-[34rem]:[&:nth-child(2)]:pl-5 ${edge} ${on ? "bg-inset" : ""}`}
+                    className={`relative row-span-3 grid min-w-0 grid-rows-subgrid content-start p-4 transition-colors @[45rem]:p-5 @max-[34rem]:px-3 @max-[34rem]:[&:nth-child(2)]:ps-5 ${edge} ${on ? "bg-inset" : ""}`}
                   >
                     <div>
                       <PlanHeading className="text-body-lg font-medium leading-6 tracking-[-0.01em] text-ink">{plan.name}</PlanHeading>
@@ -269,14 +269,14 @@ export function PlanComparison({
                 transition={reduce ? { duration: 0 } : { height: springs.glide, opacity: { duration: durations.base, ease: easings.out, delay: 0.04 } }}
                 className={`group ${cols} overflow-hidden border-b border-line last:border-b-0`}
               >
-                <div role="rowheader" className="flex min-h-11 min-w-0 items-center py-2.5 pl-5 pr-4 text-ink @[45rem]:pl-8 @max-[34rem]:col-span-full @max-[34rem]:min-h-0 @max-[34rem]:pb-0 @max-[34rem]:pt-2.5 @max-[34rem]:text-caption @max-[34rem]:leading-4 @max-[34rem]:text-ink-muted">
+                <div role="rowheader" className="flex min-h-11 min-w-0 items-center py-2.5 ps-5 pe-4 text-ink @[45rem]:ps-8 @max-[34rem]:col-span-full @max-[34rem]:min-h-0 @max-[34rem]:pb-0 @max-[34rem]:pt-2.5 @max-[34rem]:text-caption @max-[34rem]:leading-4 @max-[34rem]:text-ink-muted">
                   {feature.label}
                 </div>
                 {plans.map((plan) => (
                   <div
                     key={plan.id}
                     role="cell"
-                    className={`flex min-h-11 min-w-0 items-center px-4 py-2.5 transition-colors @[45rem]:px-5 @max-[34rem]:min-h-0 @max-[34rem]:px-3 @max-[34rem]:pb-2.5 @max-[34rem]:pt-1 @max-[34rem]:[&:nth-child(2)]:pl-5 ${edge} ${
+                    className={`flex min-h-11 min-w-0 items-center px-4 py-2.5 transition-colors @[45rem]:px-5 @max-[34rem]:min-h-0 @max-[34rem]:px-3 @max-[34rem]:pb-2.5 @max-[34rem]:pt-1 @max-[34rem]:[&:nth-child(2)]:ps-5 ${edge} ${
                       selected === plan.id ? "bg-inset text-ink" : "text-ink-muted"
                     }`}
                   >

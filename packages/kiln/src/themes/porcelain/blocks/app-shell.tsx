@@ -71,7 +71,7 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
 }
 
 const itemBase =
-  "flex h-8 w-full items-center gap-2.5 rounded-control-sm px-2 text-left text-label font-medium leading-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal [&_svg]:size-4 [&_svg]:shrink-0";
+  "flex h-8 w-full items-center gap-2.5 rounded-control-sm px-2 text-start text-label font-medium leading-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal [&_svg]:size-4 [&_svg]:shrink-0";
 
 export function AppShell({
   brand,
@@ -164,7 +164,7 @@ export function AppShell({
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-page @3xl/shell:my-2 @3xl/shell:mr-2 @3xl/shell:rounded-panel @3xl/shell:shadow-resting">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-page @3xl/shell:my-2 @3xl/shell:me-2 @3xl/shell:rounded-panel @3xl/shell:shadow-resting">
         <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line-faint px-3 @3xl/shell:px-5">
           <IconButton
             ref={menuRef}

@@ -39,6 +39,8 @@ export interface DataTestsProps extends Omit<ComponentProps<"section">, "action"
   title?: ReactNode;
   action?: ReactNode;
   headingLevel?: HeadingLevel;
+  /** BCP 47 locale for the numbers it writes, e.g. "de-DE" (default "en-US"). */
+  locale?: string;
 }
 
 export function DataTests({
@@ -50,6 +52,7 @@ export function DataTests({
   title = "Data tests",
   action,
   headingLevel = 2,
+  locale = "en-US",
   className = "",
   ...rest
 }: DataTestsProps) {
@@ -73,11 +76,11 @@ export function DataTests({
     >
       <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <p className={`text-display-sm font-medium leading-9 tracking-[-0.02em] tabular-nums ${errors.length ? "text-critical-ink" : "text-ink"}`}>
-          {errors.length.toLocaleString("en-US")}
+          {errors.length.toLocaleString(locale)}
         </p>
         <p className="text-label leading-5 text-ink-muted">
-          {`failed of ${total.toLocaleString("en-US")}`}
-          {warnings.length > 0 && `, ${warnings.length.toLocaleString("en-US")} warned`}
+          {`failed of ${total.toLocaleString(locale)}`}
+          {warnings.length > 0 && `, ${warnings.length.toLocaleString(locale)} warned`}
         </p>
       </div>
 
@@ -94,7 +97,7 @@ export function DataTests({
       {sorted.length === 0 ? (
         <p className="mt-5 flex items-center gap-2 border-t border-line-faint pt-4 text-label leading-5 text-ink">
           <CircleCheck aria-hidden size={16} strokeWidth={1.5} className="text-positive-ink" />
-          {`All ${total.toLocaleString("en-US")} tests passed.`}
+          {`All ${total.toLocaleString(locale)} tests passed.`}
         </p>
       ) : (
         <div className="mt-5 border-t border-line-faint pt-2">
@@ -115,9 +118,9 @@ export function DataTests({
                       {`on ${test.model}`}
                     </span>
                   </span>
-                  <span className="shrink-0 text-right">
+                  <span className="shrink-0 text-end">
                     <span className={`block text-label font-medium leading-5 tabular-nums ${warn ? "text-caution-ink" : "text-critical-ink"}`}>
-                      {test.rows.toLocaleString("en-US")}
+                      {test.rows.toLocaleString(locale)}
                     </span>
                     <span className="block text-caption leading-4 text-ink-faint">{test.rows === 1 ? "row" : "rows"}</span>
                   </span>

@@ -262,7 +262,7 @@ export function AppearanceSettings({
               <p className="text-label font-medium leading-5 text-ink">{dragging ? "Drop to upload" : draft.logo ? "Replace your logo" : "Drop a logo here"}</p>
               <p className="text-caption leading-4 text-ink-muted">Square works best, at least 128 px. Up to {Math.round((maxLogoBytes / 1024 / 1024) * 10) / 10} MB.</p>
             </div>
-            <div className="flex shrink-0 items-center gap-2 @max-md:pl-20">
+            <div className="flex shrink-0 items-center gap-2 @max-md:ps-20">
               {draft.logo && (
                 <Button variant="ghost" size="sm" onClick={() => setLogo(null)} disabled={logoBusy}>
                   Remove
@@ -390,7 +390,7 @@ export function AppearanceSettings({
       </div>
 
       <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-line-faint px-5 py-4 @2xl:px-8">
-        <p role="status" className="mr-auto min-w-0 text-label leading-5 text-ink-muted">
+        <p role="status" className="me-auto min-w-0 text-label leading-5 text-ink-muted">
           {saveError ? (
             <span className="flex items-center gap-1.5 text-critical-ink">
               <CircleAlert aria-hidden size={16} strokeWidth={1.5} className="shrink-0" />

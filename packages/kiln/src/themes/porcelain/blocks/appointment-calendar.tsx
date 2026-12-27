@@ -580,7 +580,7 @@ export function AppointmentCalendar({
             <ChevronRight strokeWidth={1.75} />
           </IconButton>
         </span>
-        <p className="mr-1 text-body-lg leading-5 tabular-nums">
+        <p className="me-1 text-body-lg leading-5 tabular-nums">
           <span className="font-semibold text-ink">{fmt(labelDay, view === "day" || view === "staff" ? { weekday: "short", month: "short", day: "numeric" } : { month: "short" })}</span>{" "}
           <span className="text-ink-muted">{labelDay.getFullYear()}</span>
         </p>
@@ -610,7 +610,7 @@ export function AppointmentCalendar({
             }
           />
         </div>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-2">
           <SearchPopover
             open={searchOpen}
             onOpenChange={setSearchOpen}
@@ -822,7 +822,7 @@ function RevenueChip({ total, items, serviceById, money }: { total: number; item
           <li key={r.name} className="flex items-center gap-2 text-label">
             <span className="flex-1 truncate text-ink">{r.name}</span>
             <span className="text-ink-muted tabular-nums">×{r.count}</span>
-            <span className="w-16 text-right tabular-nums text-ink">{money(r.sum)}</span>
+            <span className="w-16 text-end tabular-nums text-ink">{money(r.sum)}</span>
           </li>
         ))}
         {!rows.size ? <li className="text-label text-ink-muted">Nothing booked today.</li> : null}
@@ -886,7 +886,7 @@ function SearchPopover({
           <ul aria-label="Matches" className="flex max-h-72 flex-col overflow-y-auto px-1 pb-1">
             {results.map((a) => (
               <li key={a.id}>
-                <button type="button" onClick={() => onPick(a)} className={`flex w-full cursor-pointer flex-col rounded-control-sm px-2.5 py-1.5 text-left hover:bg-tint ${focusRing} focus-visible:ring-offset-float`}>
+                <button type="button" onClick={() => onPick(a)} className={`flex w-full cursor-pointer flex-col rounded-control-sm px-2.5 py-1.5 text-start hover:bg-tint ${focusRing} focus-visible:ring-offset-float`}>
                   <span className="truncate text-label font-medium text-ink">
                     {customerById.get(a.customer)?.name ?? "Unknown customer"}
                     {a.status === "cancelled" ? <span className="font-normal text-ink-muted"> · Cancelled</span> : null}
@@ -927,10 +927,10 @@ function StatCard({ stat: s, Sub }: { stat: AppointmentCalendarStat; Sub: "h3" |
       <div className="mt-4 flex items-end gap-2">
         <p className="text-heading font-semibold leading-7 tracking-[-0.02em] text-ink tabular-nums">
           {s.value}
-          {s.unit ? <span className={`text-title-sm font-semibold ${s.unit === "%" ? "" : "ml-1"}`}>{s.unit}</span> : null}
+          {s.unit ? <span className={`text-title-sm font-semibold ${s.unit === "%" ? "" : "ms-1"}`}>{s.unit}</span> : null}
         </p>
         {s.change !== undefined ? (
-          <span className="mb-1 ml-auto flex items-center gap-2 whitespace-nowrap text-caption text-ink-muted">
+          <span className="mb-1 ms-auto flex items-center gap-2 whitespace-nowrap text-caption text-ink-muted">
             <span className={`rounded-mini px-1.5 py-0.5 font-semibold leading-4 tabular-nums ${good === false ? "bg-critical-wash text-critical-ink" : good ? "bg-positive-wash text-positive-ink" : "bg-panel text-ink-muted"}`}>
               {change > 0 ? "+" : change < 0 ? "−" : ""}
               {Math.abs(change)}%
@@ -978,11 +978,11 @@ function TimeGrid({ ctx, columns, minColumn }: { ctx: GridCtx; columns: Column[]
   return (
     <div style={{ minWidth: GUTTER + columns.length * minColumn }}>
       <div className="sticky top-0 z-20 flex h-[52px] border-b border-line-soft bg-panel">
-        <div className="sticky left-0 z-10 flex shrink-0 items-center justify-end bg-inset pr-2 text-caption leading-4 text-ink-muted tabular-nums" style={{ width: GUTTER }}>
+        <div className="sticky left-0 z-10 flex shrink-0 items-center justify-end bg-inset pe-2 text-caption leading-4 text-ink-muted tabular-nums" style={{ width: GUTTER }}>
           {/* Long offsets ("+5:30") go on a second line so they fit the gutter. */}
           {now ? (
             zoneOffset(now).length > 2 ? (
-              <span className="text-right leading-4">
+              <span className="text-end leading-4">
                 GMT
                 <br />
                 {zoneOffset(now)}
@@ -1000,7 +1000,7 @@ function TimeGrid({ ctx, columns, minColumn }: { ctx: GridCtx; columns: Column[]
           if (c.staffId) {
             const s = ctx.staffById.get(c.staffId);
             return (
-              <div key={c.key} className="flex min-w-0 flex-1 items-center gap-2.5 border-l border-line-faint pl-3">
+              <div key={c.key} className="flex min-w-0 flex-1 items-center gap-2.5 border-s border-line-faint ps-3">
                 <span style={swatch(ctx.staffIndex.get(c.staffId) ?? 0)} className="rounded-full ring-2 ring-[var(--staff)] ring-offset-1 ring-offset-panel">
                   <Avatar name={s?.name ?? ""} src={s?.src} size="xs" aria-hidden />
                 </span>
@@ -1012,7 +1012,7 @@ function TimeGrid({ ctx, columns, minColumn }: { ctx: GridCtx; columns: Column[]
             );
           }
           return (
-            <div key={c.key} className="flex min-w-0 flex-1 items-center gap-1.5 border-l border-line-faint pl-3" aria-current={isToday ? "date" : undefined}>
+            <div key={c.key} className="flex min-w-0 flex-1 items-center gap-1.5 border-s border-line-faint ps-3" aria-current={isToday ? "date" : undefined}>
               <span className={`grid h-7 min-w-7 place-items-center rounded-mini px-1 text-lead font-semibold leading-none tabular-nums ${isToday ? "bg-signal-ink text-on-contrast" : "text-ink"}`}>{c.day.getDate()}</span>
               <span className="min-w-0">
                 <span className="block text-caption font-bold uppercase leading-4 tracking-[0.02em] text-ink">{fmt(c.day, { weekday: "short" })}</span>
@@ -1028,7 +1028,7 @@ function TimeGrid({ ctx, columns, minColumn }: { ctx: GridCtx; columns: Column[]
             // The current time takes the place of the hour label it falls near.
             if (showNow && now && Math.abs(minutesOf(now) - h * 60) < 20) return null;
             return (
-              <span key={h} className="absolute right-2 -translate-y-1/2 text-right text-caption leading-4 text-ink-muted tabular-nums" style={{ top: h * H }}>
+              <span key={h} className="absolute right-2 -translate-y-1/2 text-end text-caption leading-4 text-ink-muted tabular-nums" style={{ top: h * H }}>
                 {h % 12 || 12} {h < 12 ? "AM" : "PM"}
               </span>
             );
@@ -1062,7 +1062,7 @@ function GridColumn({ column: c, ctx, first }: { column: Column; ctx: GridCtx; f
         const minutes = Math.floor(((e.nativeEvent.offsetY / H) * 60) / 30) * 30;
         ctx.onSlot(c.day, Math.min(minutes, 24 * 60 - 30), c.staffId);
       }}
-      className={`relative min-w-0 flex-1 border-l border-line-faint ${closed ? "cursor-not-allowed bg-inset" : "cursor-cell"}`}
+      className={`relative min-w-0 flex-1 border-s border-line-faint ${closed ? "cursor-not-allowed bg-inset" : "cursor-cell"}`}
       style={{ backgroundImage: "linear-gradient(to bottom, var(--kiln-line-faint) 1px, transparent 1px)", backgroundSize: `100% ${H}px` }}
     >
       {c.items.map((a) => {
@@ -1105,7 +1105,7 @@ function Booking({ appt: a, ctx, style }: { appt: AppointmentCalendarAppointment
       aria-expanded={open}
       aria-label={`${customer?.name ?? "Unknown customer"}${service ? `, ${service.name}` : ""}, ${fmt(a.start, { weekday: "long" })} ${formatTimeRange(a.start, a.end)}, ${STATUS[a.status].label}`}
       onClick={(e) => ctx.onOpen(a, e.currentTarget)}
-      className={`absolute z-[1] flex cursor-pointer flex-col overflow-hidden rounded-mini pl-2.5 pr-1 text-left transition-shadow duration-150 motion-reduce:transition-none ${minutes >= 40 ? "pt-1.5" : "justify-center"} ${
+      className={`absolute z-[1] flex cursor-pointer flex-col overflow-hidden rounded-mini ps-2.5 pe-1 text-start transition-shadow duration-150 motion-reduce:transition-none ${minutes >= 40 ? "pt-1.5" : "justify-center"} ${
         cancelled ? "border border-dashed border-line bg-inset" : "bg-[var(--staff-wash)]"
       } ${open ? "z-[2] shadow-floating ring-[1.5px] ring-inset ring-[var(--staff)]" : "hover:shadow-control"} ${focusRing}`}
       style={{ ...style, ...swatch(ctx.staffIndex.get(a.staff) ?? 0) }}
@@ -1193,7 +1193,7 @@ function MonthGrid({
         <thead>
           <tr>
             {weeks[0].map((d) => (
-              <th key={dayKey(d)} scope="col" abbr={fmt(d, { weekday: "long" })} className="pb-2 pl-2 pt-1 text-left text-caption font-bold uppercase leading-4 tracking-[0.02em] text-ink-muted">
+              <th key={dayKey(d)} scope="col" abbr={fmt(d, { weekday: "long" })} className="pb-2 ps-2 pt-1 text-start text-caption font-bold uppercase leading-4 tracking-[0.02em] text-ink-muted">
                 {fmt(d, { weekday: "short" })}
               </th>
             ))}
@@ -1217,7 +1217,7 @@ function MonthGrid({
                     aria-selected={focused}
                     onKeyDown={(event) => onKeyDown(event, d)}
                     onClick={() => onOpenDay(d)}
-                    className={`h-24 cursor-pointer border-b border-r border-line-faint p-1.5 align-top transition-colors first:border-l [tr:first-child>&]:border-t ${
+                    className={`h-24 cursor-pointer border-b border-e border-line-faint p-1.5 align-top transition-colors first:border-s [tr:first-child>&]:border-t ${
                       outside || closed ? "bg-inset" : "hover:bg-inset"
                     } ${focused ? "bg-signal-wash" : ""} outline-none focus-visible:relative focus-visible:z-[1] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal`}
                   >
@@ -1229,7 +1229,7 @@ function MonthGrid({
                     <span aria-hidden className="flex flex-col gap-1">
                       <span className="flex items-center justify-between">
                         <span className={`grid h-6 min-w-6 place-items-center rounded-mini px-1 text-label font-semibold leading-none tabular-nums ${isToday ? "bg-signal-ink text-on-contrast" : outside ? "text-ink-faint" : "text-ink"}`}>{d.getDate()}</span>
-                        {closed ? <span className="pr-1 text-caption text-ink-muted">Closed</span> : list.length ? <span className="pr-1 text-caption text-ink-muted tabular-nums">{list.length}</span> : null}
+                        {closed ? <span className="pe-1 text-caption text-ink-muted">Closed</span> : list.length ? <span className="pe-1 text-caption text-ink-muted tabular-nums">{list.length}</span> : null}
                       </span>
                       {list.slice(0, 3).map((a) => (
                         <span
@@ -1240,7 +1240,7 @@ function MonthGrid({
                             event.stopPropagation();
                             ctx.onOpen(a, event.currentTarget);
                           }}
-                          className={`flex min-w-0 items-center gap-1.5 truncate rounded-r-mini border-l-2 border-[var(--staff)] bg-[var(--staff-wash)] px-1.5 py-0.5 text-caption leading-4 text-ink ${ctx.selected === a.id ? "ring-1 ring-[var(--staff)]" : "hover:shadow-control"}`}
+                          className={`flex min-w-0 items-center gap-1.5 truncate rounded-e-mini border-s-2 border-[var(--staff)] bg-[var(--staff-wash)] px-1.5 py-0.5 text-caption leading-4 text-ink ${ctx.selected === a.id ? "ring-1 ring-[var(--staff)]" : "hover:shadow-control"}`}
                         >
                           <span className="tabular-nums">{clock(a.start).replace(":00", "")}</span>
                           <span className="truncate font-semibold">{firstName(ctx.customerById.get(a.customer)?.name ?? "Unknown")}</span>
@@ -1334,7 +1334,7 @@ function AppointmentCard({
             transition={reduce ? { duration: 0.1 } : springs.snap}
             className="overflow-hidden rounded-menu bg-float text-ink shadow-floating"
           >
-            <div style={swatch(staffIndex.get(a.staff) ?? 0)} className="flex items-start gap-2.5 bg-[var(--staff-wash)] py-3 pl-4 pr-2">
+            <div style={swatch(staffIndex.get(a.staff) ?? 0)} className="flex items-start gap-2.5 bg-[var(--staff-wash)] py-3 ps-4 pe-2">
               <span aria-hidden className="mt-0.5 h-9 w-1 shrink-0 rounded-full bg-[var(--staff)]" />
               <div className="min-w-0 flex-1">
                 <Sub id={`${id}-title`} className="truncate text-body-lg font-semibold leading-5 text-ink">
@@ -1396,7 +1396,7 @@ function AppointmentCard({
               <div className="min-w-0">
                 <p className="text-body leading-5 text-ink">
                   {service?.name}
-                  {service?.price !== undefined ? <span className="ml-1.5 text-ink-muted tabular-nums">· {money(service.price)}</span> : null}
+                  {service?.price !== undefined ? <span className="ms-1.5 text-ink-muted tabular-nums">· {money(service.price)}</span> : null}
                 </p>
                 {who ? (
                   <p className="mt-1.5 flex items-center gap-2 text-label leading-5 text-ink-muted">
@@ -1639,11 +1639,11 @@ function WaitlistPanel({
           onClose();
         }
       }}
-      className="absolute inset-y-0 right-0 z-30 flex w-[320px] max-w-full flex-col border-l border-line-soft bg-panel shadow-floating @4xl:static @4xl:shadow-none"
+      className="absolute inset-y-0 right-0 z-30 flex w-[320px] max-w-full flex-col border-s border-line-soft bg-panel shadow-floating @4xl:static @4xl:shadow-none"
     >
-      <div className="flex h-[52px] shrink-0 items-center gap-1 border-b border-line-soft pl-4 pr-2">
+      <div className="flex h-[52px] shrink-0 items-center gap-1 border-b border-line-soft ps-4 pe-2">
         <Sub id={headingId} className="flex-1 text-body-lg font-semibold text-ink">
-          Waitlist <span className="ml-1 font-normal text-ink-muted tabular-nums">{entries.length}</span>
+          Waitlist <span className="ms-1 font-normal text-ink-muted tabular-nums">{entries.length}</span>
         </Sub>
         {entries.length ? (
           <Button variant="ghost" size="xs" leadingIcon={<Sparkles />} onClick={onFill}>

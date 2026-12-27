@@ -308,7 +308,7 @@ export function WorkspaceSignUp({
                   <span className="sr-only">{state === "done" ? ", done" : state === "current" ? ", current step" : ", not started"}</span>
                 </>
               );
-              const look = `flex min-h-14 w-full items-center gap-3 rounded-control px-3.5 py-2.5 text-left transition-colors ${
+              const look = `flex min-h-14 w-full items-center gap-3 rounded-control px-3.5 py-2.5 text-start transition-colors ${
                 state === "current" ? "bg-on-spotlight text-spotlight" : state === "done" ? "bg-on-spotlight/10" : "bg-on-spotlight/5 text-on-spotlight/70"
               }`;
               return (
@@ -532,7 +532,7 @@ function Summary({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-2.5">
       <dt className="shrink-0 text-label leading-5 text-ink-muted">{label}</dt>
-      <dd className="min-w-0 truncate text-right text-label font-medium leading-5 text-ink">{value}</dd>
+      <dd className="min-w-0 truncate text-end text-label font-medium leading-5 text-ink">{value}</dd>
     </div>
   );
 }

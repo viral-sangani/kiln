@@ -102,7 +102,7 @@ export interface SiteFooterProps extends Omit<ComponentProps<"footer">, "childre
 }
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
-const linkBase = `group/link inline-flex items-center rounded-mini py-0.5 text-left text-body leading-5 text-ink-muted transition-colors duration-150 hover:text-ink motion-reduce:transition-none ${focusRing}`;
+const linkBase = `group/link inline-flex items-center rounded-mini py-0.5 text-start text-body leading-5 text-ink-muted transition-colors duration-150 hover:text-ink motion-reduce:transition-none ${focusRing}`;
 const linkLook = `${linkBase} gap-[3px]`;
 const TONES: Record<NonNullable<SiteFooterStatus["tone"]>, string> = {
   success: "bg-positive shadow-[0_0_0_3px_color-mix(in_srgb,var(--kiln-positive)_18%,transparent)]",

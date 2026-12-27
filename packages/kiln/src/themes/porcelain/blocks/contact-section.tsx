@@ -405,7 +405,7 @@ function Channels({ channels, value, onChange, label, reduce }: { channels: Cont
                 aria-controls={selected ? `${id}-panel` : undefined}
                 tabIndex={selected ? 0 : -1}
                 onClick={() => choose(channel.value)}
-                className="group/channel relative isolate flex flex-none items-center gap-3 rounded-nested px-4 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                className="group/channel relative isolate flex flex-none items-center gap-3 rounded-nested px-4 py-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-signal"
               >
                 {selected && <motion.span layoutId={`${id}-channel`} aria-hidden transition={reduce ? { duration: 0 } : springs.glide} className="absolute inset-0 -z-10 rounded-[inherit] bg-inset" />}
                 {channel.icon && (

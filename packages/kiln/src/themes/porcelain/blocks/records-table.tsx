@@ -294,8 +294,8 @@ export function RecordsTable<T>({
             transition={reduce ? { duration: 0 } : springs.glide}
             className="overflow-hidden"
           >
-            <div role="group" aria-label="Selected rows" className="mx-3 mb-2 flex flex-wrap items-center gap-1.5 rounded-control bg-signal-wash py-1 pl-3 pr-1">
-              <p className="mr-auto text-label font-medium leading-5 tabular-nums text-signal-ink">
+            <div role="group" aria-label="Selected rows" className="mx-3 mb-2 flex flex-wrap items-center gap-1.5 rounded-control bg-signal-wash py-1 ps-3 pe-1">
+              <p className="me-auto text-label font-medium leading-5 tabular-nums text-signal-ink">
                 {nf(chosen.length)} selected
               </p>
               {bulkActions?.map((a) => (

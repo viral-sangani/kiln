@@ -311,7 +311,7 @@ export function PlannerCalendar({
     <section {...rest} ref={rootRefs} aria-labelledby={`${id}-period`} className={`@container relative flex h-full min-h-[560px] w-full overflow-hidden rounded-panel bg-panel text-ink shadow-resting ${className}`}>
       {hasSidebar && !drawerMode && (
         <TodoSidebar
-          className="w-72 shrink-0 border-r border-line-faint"
+          className="w-72 shrink-0 border-e border-line-faint"
           headingLevel={headingLevel}
           todos={todos}
           groups={todoGroups}
@@ -585,7 +585,7 @@ function TimeGrid({ label, days, date, now, view, events, hour24, startHour, hou
             const isToday = i === todayIndex;
             const key = `day:${keys[i]}`;
             return (
-              <div key={keys[i]} className="flex min-w-0 flex-1 items-center justify-center border-l border-line-faint px-1">
+              <div key={keys[i]} className="flex min-w-0 flex-1 items-center justify-center border-s border-line-faint px-1">
                 <button
                   type="button"
                   data-planner-key={key}
@@ -675,7 +675,7 @@ function DayColumn({
         const start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minutes);
         onSlotSelect({ start, end: new Date(+start + 60 * 60_000) });
       }}
-      className={`relative min-w-0 flex-1 border-l border-line-faint ${onSlotSelect ? "cursor-cell" : ""}`}
+      className={`relative min-w-0 flex-1 border-s border-line-faint ${onSlotSelect ? "cursor-cell" : ""}`}
       style={{
         backgroundImage: "linear-gradient(to bottom, var(--kiln-line-faint) 1px, transparent 1px)",
         backgroundSize: `100% ${hourHeight}px`,
@@ -700,7 +700,7 @@ function DayColumn({
                 aria-label={`${e.title}, ${formatTimeRange(e.start, e.end, { hour24 })}${e.location ? `, ${e.location}` : ""}`}
                 onClick={(event) => onOpenEvent(e, event.currentTarget)}
                 style={{ ...swatch(e), top, height, left: `calc(${(lane.lane / lane.of) * 100}% + 3px)`, width: `calc(${100 / lane.of}% - 6px)` }}
-                className={`absolute z-[1] flex flex-col overflow-hidden rounded-chip border-l-[3px] border-[var(--event)] bg-[var(--event-wash)] pl-2 pr-1 text-left shadow-[0_0_0_1px_var(--kiln-panel)] transition-[box-shadow] duration-150 ${
+                className={`absolute z-[1] flex flex-col overflow-hidden rounded-chip border-l-[3px] border-[var(--event)] bg-[var(--event-wash)] ps-2 pe-1 text-start shadow-[0_0_0_1px_var(--kiln-panel)] transition-[box-shadow] duration-150 ${
                   minutes >= 45 ? "pt-1.5" : "justify-center"
                 } ${open ? "z-[2] shadow-floating ring-1 ring-[var(--event)]" : "hover:shadow-control"} ${focusRing}`}
               >
@@ -763,7 +763,7 @@ function Agenda({
                       aria-expanded={selectedId === e.id}
                       onClick={(event) => onOpenEvent(e, event.currentTarget)}
                       style={swatch(e)}
-                      className={`flex w-full items-stretch gap-3 rounded-control-sm px-2 py-2 text-left transition-colors hover:bg-tint ${selectedId === e.id ? "bg-tint" : ""} ${focusRing}`}
+                      className={`flex w-full items-stretch gap-3 rounded-control-sm px-2 py-2 text-start transition-colors hover:bg-tint ${selectedId === e.id ? "bg-tint" : ""} ${focusRing}`}
                     >
                       <span aria-hidden className="w-1 shrink-0 rounded-full bg-[var(--event)]" />
                       <span className="min-w-0 flex-1">
@@ -889,7 +889,7 @@ function MonthGrid({
                     onKeyDown={(event) => onKeyDown(event, d)}
                     onClick={() => (focused ? onOpenDay(d) : onMove(d))}
                     onDoubleClick={() => onOpenDay(d)}
-                    className={`h-24 cursor-pointer border-b border-r border-line-faint p-1 align-top transition-colors first:border-l [tr:first-child>&]:border-t ${
+                    className={`h-24 cursor-pointer border-b border-e border-line-faint p-1 align-top transition-colors first:border-s [tr:first-child>&]:border-t ${
                       outside ? "bg-inset/60" : "hover:bg-inset/60"
                     } ${focused ? "bg-signal-wash/50" : ""} outline-none focus-visible:relative focus-visible:z-[1] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal`}
                   >
@@ -1054,7 +1054,7 @@ function EventCard({
               </div>
 
               {e.meetingUrl && (
-                <Button size="sm" shape="rounded" leadingIcon={<Video strokeWidth={1.75} />} className="ml-6" onClick={() => (onJoin ? onJoin(e) : window.open(e.meetingUrl, "_blank", "noopener"))}>
+                <Button size="sm" shape="rounded" leadingIcon={<Video strokeWidth={1.75} />} className="ms-6" onClick={() => (onJoin ? onJoin(e) : window.open(e.meetingUrl, "_blank", "noopener"))}>
                   Join meeting
                 </Button>
               )}
@@ -1080,7 +1080,7 @@ function EventCard({
                               <Avatar name={p.name} src={p.src} size="xs" />
                               <span className="min-w-0 flex-1 truncate text-ink">
                                 {p.name}
-                                {i === 0 && <span className="ml-1.5 text-caption text-ink-muted">Organiser</span>}
+                                {i === 0 && <span className="ms-1.5 text-caption text-ink-muted">Organiser</span>}
                               </span>
                               <span className={`flex shrink-0 items-center gap-1 text-caption ${r.look}`}>
                                 {r.text === "Going" && <Check aria-hidden size={12} strokeWidth={2.5} />}
@@ -1174,7 +1174,7 @@ function NextUp({
       <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--event-wash)] text-[var(--event-ink)]">
         {e.meetingUrl ? <Video size={16} strokeWidth={1.75} /> : <CalendarClock size={16} strokeWidth={1.75} />}
       </span>
-      <button type="button" aria-haspopup="dialog" onClick={(event) => onOpen(e, event.currentTarget)} className={`min-w-0 flex-1 rounded-chip text-left ${focusRing} focus-visible:ring-offset-float`}>
+      <button type="button" aria-haspopup="dialog" onClick={(event) => onOpen(e, event.currentTarget)} className={`min-w-0 flex-1 rounded-chip text-start ${focusRing} focus-visible:ring-offset-float`}>
         <span className="block truncate text-body font-semibold leading-5">{e.title}</span>
         <span className="block text-label leading-5 text-ink-muted">{when}</span>
       </button>
@@ -1225,9 +1225,9 @@ function TodoSidebar({
 
   return (
     <aside aria-labelledby={`${id}-title`} className={`flex min-h-0 flex-col bg-panel ${className}`}>
-      <div className="flex h-[61px] shrink-0 items-center gap-1 border-b border-line-faint pl-5 pr-3">
+      <div className="flex h-[61px] shrink-0 items-center gap-1 border-b border-line-faint ps-5 pe-3">
         <SidebarHeading id={`${id}-title`} className="min-w-0 flex-1 truncate text-body-lg font-semibold leading-6 text-ink">
-          To-dos <span className="ml-1 text-label font-medium text-ink-muted tabular-nums">{left} left</span>
+          To-dos <span className="ms-1 text-label font-medium text-ink-muted tabular-nums">{left} left</span>
         </SidebarHeading>
         <IconButton aria-label="Hide completed" aria-pressed={hideDone} variant="ghost" size="xs" onClick={() => setHideDone(!hideDone)}>
           {hideDone ? <EyeOff strokeWidth={1.5} /> : <Eye strokeWidth={1.5} />}
@@ -1258,7 +1258,7 @@ function TodoSidebar({
                       return next;
                     })
                   }
-                  className={`flex h-8 w-full items-center gap-2 rounded-control-sm px-2 text-left text-label font-semibold leading-5 text-ink transition-colors hover:bg-tint ${focusRing}`}
+                  className={`flex h-8 w-full items-center gap-2 rounded-control-sm px-2 text-start text-label font-semibold leading-5 text-ink transition-colors hover:bg-tint ${focusRing}`}
                 >
                   <motion.span aria-hidden initial={false} animate={{ rotate: open ? 0 : -90 }} transition={reduce ? { duration: 0 } : springs.snap} className="flex text-ink-faint">
                     <ChevronDown size={14} strokeWidth={1.75} />
@@ -1278,7 +1278,7 @@ function TodoSidebar({
                     transition={springs.glide}
                     className="overflow-hidden"
                   >
-                    <ul className="flex flex-col gap-0.5 pb-1 pl-2 pt-1">
+                    <ul className="flex flex-col gap-0.5 pb-1 ps-2 pt-1">
                       {list.map((t) => (
                         <li key={t.id} className="flex min-h-8 items-center rounded-control-sm px-2 py-1 hover:bg-inset/70">
                           <Checkbox

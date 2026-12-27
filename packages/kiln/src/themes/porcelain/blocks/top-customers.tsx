@@ -97,7 +97,7 @@ export function TopCustomers({
         <ol className="flex flex-col">
           {ranked.map((customer, index) => (
             <li key={customer.id} className="flex items-center gap-3 py-2">
-              <span aria-hidden className="w-4 shrink-0 text-right text-caption tabular-nums text-ink-faint">
+              <span aria-hidden className="w-4 shrink-0 text-end text-caption tabular-nums text-ink-faint">
                 {index + 1}
               </span>
               <Avatar name={customer.name} src={customer.src} size="xs" />

@@ -411,7 +411,7 @@ function OverviewCard({ channels, goals, colorOf, locale, level }: { channels: S
               onFocus={() => setHovered(c.id)}
               onBlur={() => setHovered(null)}
               onClick={() => setPinned(pinned === c.id ? null : c.id)}
-              className={`flex min-h-24 min-w-0 cursor-pointer flex-col rounded-control bg-panel p-2 text-left outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-inset ${
+              className={`flex min-h-24 min-w-0 cursor-pointer flex-col rounded-control bg-panel p-2 text-start outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-inset ${
                 focus === c.id ? "shadow-control" : "shadow-hairline"
               } ${pinned === c.id ? "ring-1 ring-signal" : ""}`}
             >
@@ -428,7 +428,7 @@ function OverviewCard({ channels, goals, colorOf, locale, level }: { channels: S
                   <span className="block text-caption font-medium leading-4 tabular-nums text-ink">{compact(c.comments, locale)}</span>
                   <span className="block text-caption leading-4 text-ink-muted">Comments</span>
                 </span>
-                <span className="min-w-0 text-right">
+                <span className="min-w-0 text-end">
                   <span className="block text-caption font-medium leading-4 tabular-nums text-ink">{compact(c.likes, locale)}</span>
                   <span className="block text-caption leading-4 text-ink-muted">Likes</span>
                 </span>

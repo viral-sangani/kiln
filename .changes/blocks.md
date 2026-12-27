@@ -11,9 +11,11 @@
 
 ## Added
 
-- Every block now passes `ref` and the native props of its root on (16 did not: AppShell, AppearanceSettings, BalanceCard, BuildHealth, ChatPanel, DataTests, ErrorBudget, PlannerCalendar, ProfitAndLoss, PromptCache, RevenueCard, TaskTable, TopCustomers, TrendsCard, WorkspaceSidebar, WorkspaceSignUp, plus KpiRow and ApprovalWithHistory). ApprovalWithHistory takes `labels` for the words it writes and a `locale` for the time it stamps on a decision.
+- Every block passes `ref` and the native props of its root on; AppShell, AppearanceSettings, ApprovalWithHistory, BalanceCard, BuildHealth, ChatPanel, DataTests, ErrorBudget, KpiRow, PlannerCalendar, ProfitAndLoss, PromptCache, RevenueCard, TaskTable, TopCustomers, TrendsCard, WorkspaceSidebar and WorkspaceSignUp did not.
+- BuildHealth, DataTests and ErrorBudget take a `locale` for the numbers they write. ApprovalWithHistory takes `labels` for the words it writes and a `locale` for the time it stamps on a decision.
 - AnalyticsDashboard: metrics pick what the chart draws (`metric`, `defaultMetric`, `onMetricChange`), and the chart dashes the period before underneath; `loading`, `error` with `onRetry`, an empty table state, `labels` for every word it writes, `ref` and the native props of its root.
 
 ## Fixed
 
+- Blocks lay out right to left: their padding, margins, borders, corners and text alignment follow the writing direction.
 - A `ref` passed to AppointmentCalendar, BlogGrid, CompanyRecord, ComparisonTable, ContactRecord, DualSidebar, SiteHeader or WeekDashboard no longer replaces the block's own, which stopped things like a press inside SiteHeader keeping its menu open.

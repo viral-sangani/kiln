@@ -516,7 +516,7 @@ export function PasswordlessSignIn({
                 {step === "code" && (
                   <motion.div key="code" className="grid min-w-0 p-6 @sm:p-8" custom={custom} variants={stepMotion} initial="enter" animate="center" exit="exit">
                     {heading("code", "Check your email", `Enter the ${codeLength}-digit code we sent.`)}
-                    <div className="mb-6 flex min-w-0 items-center gap-3 rounded-control py-2 pl-2.5 pr-2 shadow-control">
+                    <div className="mb-6 flex min-w-0 items-center gap-3 rounded-control py-2 ps-2.5 pe-2 shadow-control">
                       <motion.span layoutId="account-avatar" className="relative flex shrink-0" transition={avatarMove}>
                         <Avatar name={greetingName || account.email} src={account.avatar} size="sm" />
                       </motion.span>
@@ -556,7 +556,7 @@ export function PasswordlessSignIn({
                       aria-disabled={resendIn > 0 || !!busy || undefined}
                       aria-label={resendIn > 0 ? `Resend code, available in ${resendIn} seconds` : "Resend code"}
                       onClick={resend}
-                      className={`-mb-2 -ml-2 mt-3 inline-flex h-8 items-center justify-self-start rounded-full px-2 text-label leading-5 transition-colors aria-disabled:cursor-default aria-disabled:font-normal aria-disabled:text-ink-muted ${
+                      className={`-mb-2 -ms-2 mt-3 inline-flex h-8 items-center justify-self-start rounded-full px-2 text-label leading-5 transition-colors aria-disabled:cursor-default aria-disabled:font-normal aria-disabled:text-ink-muted ${
                         resendIn > 0 || busy ? "" : "font-medium text-ink hover:bg-tint"
                       } ${focusRing}`}
                     >
@@ -617,7 +617,7 @@ export function PasswordlessSignIn({
                       {[{ label: "Signed in with", value: methodLabel }, ...details].map((row, index) => (
                         <div key={index} className="flex justify-between gap-4 border-b border-line py-3 text-label leading-5">
                           <dt className="text-ink-muted">{row.label}</dt>
-                          <dd className="text-right text-ink">{row.value}</dd>
+                          <dd className="text-end text-ink">{row.value}</dd>
                         </div>
                       ))}
                     </dl>

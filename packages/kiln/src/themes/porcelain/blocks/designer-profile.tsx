@@ -226,7 +226,7 @@ function CoverPattern() {
 function SiteSketch({ variant }: { variant: number }) {
   const bar = "rounded-full bg-rail-strong";
   return (
-    <span className="flex size-full flex-col overflow-hidden rounded-tl-control bg-panel shadow-floating">
+    <span className="flex size-full flex-col overflow-hidden rounded-ss-control bg-panel shadow-floating">
       <span className="flex h-5 shrink-0 items-center gap-1 border-b border-line-faint px-2.5">
         {[0, 1, 2].map((i) => (
           <span key={i} className="size-1.5 rounded-full bg-rail-strong" />
@@ -257,7 +257,7 @@ function SiteSketch({ variant }: { variant: number }) {
       )}
       {variant % 3 === 2 && (
         <span className="flex flex-1">
-          <span className="flex w-1/4 flex-col gap-2 border-r border-line-faint p-3">
+          <span className="flex w-1/4 flex-col gap-2 border-e border-line-faint p-3">
             {[0, 1, 2, 3].map((i) => (
               <span key={i} className={`h-1.5 ${i === 0 ? "w-full bg-signal" : "w-4/5 bg-rail-strong"} rounded-full`} />
             ))}
@@ -343,7 +343,7 @@ function StudyCard({ study, index, onOpen }: { study: DesignerProfileCaseStudy; 
       onClick={onOpen}
       aria-haspopup="dialog"
       aria-label={`${study.client}: ${study.title}`}
-      className={`group relative block aspect-[290/246] w-full overflow-hidden rounded-nested bg-tint text-left shadow-resting ${focusRing}`}
+      className={`group relative block aspect-[290/246] w-full overflow-hidden rounded-nested bg-tint text-start shadow-resting ${focusRing}`}
     >
       <StudyPicture study={study} index={index} lift />
       <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%]">
@@ -826,7 +826,7 @@ export function DesignerProfile({
                       </motion.div>
                     )}
                   </AnimatePresence>
-                  <button type="button" aria-expanded={moreOpen} aria-controls={moreOpen ? `${id}-more` : undefined} onClick={() => setMoreOpen((o) => !o)} className={`-ml-1.5 mt-2 ${textButton}`}>
+                  <button type="button" aria-expanded={moreOpen} aria-controls={moreOpen ? `${id}-more` : undefined} onClick={() => setMoreOpen((o) => !o)} className={`-ms-1.5 mt-2 ${textButton}`}>
                     {moreOpen ? "Read less" : "Read more"}
                     <ArrowDown aria-hidden size={14} strokeWidth={2} className={`${reduce ? "" : "transition-transform duration-300"} ${moreOpen ? "rotate-180" : ""}`} />
                   </button>
@@ -872,7 +872,7 @@ export function DesignerProfile({
                 <div>
                   <dt className="text-label font-medium leading-5 text-ink-muted">Website</dt>
                   <dd className="mt-1">
-                    <a href={person.website} target="_blank" rel="noreferrer" className={`-ml-1 inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-control-xs px-1 text-body-lg font-semibold leading-6 text-ink hover:underline hover:underline-offset-4 ${focusRing}`}>
+                    <a href={person.website} target="_blank" rel="noreferrer" className={`-ms-1 inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-control-xs px-1 text-body-lg font-semibold leading-6 text-ink hover:underline hover:underline-offset-4 ${focusRing}`}>
                       <span className="truncate">{bareHost(person.website)}</span>
                       <ArrowUpRight aria-hidden size={16} strokeWidth={1.75} className="shrink-0" />
                       <span className="sr-only">, opens in a new tab</span>
@@ -884,7 +884,7 @@ export function DesignerProfile({
                 <div>
                   <dt className="text-label font-medium leading-5 text-ink-muted">Email</dt>
                   <dd className="mt-1">
-                    <a href={`mailto:${person.email}`} className={`-ml-1 inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-control-xs px-1 text-body-lg font-semibold leading-6 text-ink hover:underline hover:underline-offset-4 ${focusRing}`}>
+                    <a href={`mailto:${person.email}`} className={`-ms-1 inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-control-xs px-1 text-body-lg font-semibold leading-6 text-ink hover:underline hover:underline-offset-4 ${focusRing}`}>
                       <span className="truncate">{person.email}</span>
                       <ArrowUpRight aria-hidden size={16} strokeWidth={1.75} className="shrink-0" />
                     </a>

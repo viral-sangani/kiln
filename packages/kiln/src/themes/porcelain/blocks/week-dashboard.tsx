@@ -369,7 +369,7 @@ export function WeekDashboard({
           <Tabs items={items} value={tab} onValueChange={(v) => setTab(v as WeekDashboardTab)} label="My week sections" />
         </div>
         {aside ? (
-          <aside aria-label={asideLabel} className="hidden min-w-0 border-l border-line-faint p-5 @5xl:block">
+          <aside aria-label={asideLabel} className="hidden min-w-0 border-s border-line-faint p-5 @5xl:block">
             {aside}
           </aside>
         ) : null}
@@ -573,9 +573,9 @@ function Delivery({ groups, goal, Sub }: { groups: WeekDashboardDeliveryGroup[];
                   <span className={`absolute inset-y-0 left-0 rounded-mini ${r.value >= goal ? "bg-viz-1" : "bg-rail-strong"} ${grow}`} style={{ width: `${Math.min(100, Math.max(r.value, 2))}%` }} />
                 </span>
                 {/* The goal line runs through every row: each row draws its piece, reaching into the gaps. */}
-                <span className="pointer-events-none absolute -bottom-1.5 -top-1.5 border-l border-dashed border-ink-muted" style={{ left: `${goal}%` }} />
+                <span className="pointer-events-none absolute -bottom-1.5 -top-1.5 border-s border-dashed border-ink-muted" style={{ left: `${goal}%` }} />
               </span>
-              <span aria-hidden className="w-10 shrink-0 text-right text-label font-semibold leading-none text-ink tabular-nums">
+              <span aria-hidden className="w-10 shrink-0 text-end text-label font-semibold leading-none text-ink tabular-nums">
                 {r.value}%
               </span>
               {r.change !== undefined && (
@@ -590,7 +590,7 @@ function Delivery({ groups, goal, Sub }: { groups: WeekDashboardDeliveryGroup[];
       </ul>
       <div className="mt-4 flex items-center justify-between text-caption text-ink-muted">
         <span className="flex items-center gap-1.5">
-          <span aria-hidden className="h-3 border-l border-dashed border-ink-muted" />
+          <span aria-hidden className="h-3 border-s border-dashed border-ink-muted" />
           Goal {goal}%
         </span>
         <span>vs. last sprint</span>
@@ -686,11 +686,11 @@ function ActivityRow({
   const kind = KINDS[entry.kind];
   const when = now ? workAgo(entry.at, now) : entry.at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   return (
-    <li className="group/row relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 border-b border-line-faint py-3 pl-3 @xl:grid-cols-[auto_minmax(0,1fr)_7.5rem_auto]">
+    <li className="group/row relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 border-b border-line-faint py-3 ps-3 @xl:grid-cols-[auto_minmax(0,1fr)_7.5rem_auto]">
       {/* Unread: a dot in the gutter that fades once it has been read. */}
       <span aria-hidden className={`absolute left-0 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-signal transition-[opacity,scale] duration-300 motion-reduce:transition-none ${unread ? "opacity-100" : "scale-50 opacity-0"}`} />
       <Avatar name={entry.actor.name} src={entry.actor.src} size="sm" aria-hidden className="row-span-2 self-center @xl:row-span-1" />
-      <button type="button" onClick={() => onOpen(entry)} className={`min-w-0 cursor-pointer rounded-micro text-left ${focusRing}`}>
+      <button type="button" onClick={() => onOpen(entry)} className={`min-w-0 cursor-pointer rounded-micro text-start ${focusRing}`}>
         <span className={`block truncate text-body leading-5 [&_strong]:font-medium [&_strong]:text-ink group-hover/row:[&_strong]:underline group-hover/row:[&_strong]:decoration-line group-hover/row:[&_strong]:underline-offset-4 ${unread ? "text-ink" : "text-ink-muted"}`}>
           {unread ? <span className="sr-only">Unread: </span> : null}
           {entry.summary}
@@ -801,7 +801,7 @@ function WorkList({
                 <ul>
                   {group.map((issue) => {
                     const on = flash === issue.id;
-                    const rowClass = `flex min-h-12 w-full cursor-pointer items-center gap-3 px-4 py-2 text-left hover:bg-tint ${
+                    const rowClass = `flex min-h-12 w-full cursor-pointer items-center gap-3 px-4 py-2 text-start hover:bg-tint ${
                       reduce ? "" : "transition-[background-color] duration-1000 ease-out hover:duration-150 data-[flash=true]:duration-200"
                     } data-[flash=true]:bg-signal-wash outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal`;
                     const body = (

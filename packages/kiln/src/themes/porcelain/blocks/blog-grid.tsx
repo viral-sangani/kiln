@@ -274,7 +274,7 @@ export function BlogGrid({
     const href = getHref?.(post);
     const fades = returning !== null && (reduce || post.id !== returning);
     // The title's link or button stretches over the whole card, and draws its focus ring around it.
-    const stretch = "text-left outline-none after:absolute after:-inset-1.5 after:rounded-nested after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-signal";
+    const stretch = "text-start outline-none after:absolute after:-inset-1.5 after:rounded-nested after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-signal";
     const label = href ? (
       <a href={href} data-post={post.id} onClick={() => open(post)} className={stretch}>
         {post.title}
@@ -328,7 +328,7 @@ export function BlogGrid({
                     type="button"
                     onClick={close}
                     autoFocus
-                    className={`-ml-2 inline-flex h-9 items-center gap-1.5 rounded-full pl-2 pr-3 text-body font-medium text-ink-muted transition-colors hover:bg-tint hover:text-ink ${focusRing}`}
+                    className={`-ms-2 inline-flex h-9 items-center gap-1.5 rounded-full ps-2 pe-3 text-body font-medium text-ink-muted transition-colors hover:bg-tint hover:text-ink ${focusRing}`}
                   >
                     <ArrowLeft aria-hidden size={16} strokeWidth={1.75} />
                     All posts

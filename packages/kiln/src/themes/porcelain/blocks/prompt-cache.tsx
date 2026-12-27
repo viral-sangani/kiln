@@ -84,11 +84,11 @@ export function PromptCache({
 
       <dl className="mt-5 grid grid-cols-[1fr_auto_auto] gap-x-4 gap-y-2 border-t border-line-faint pt-4 text-label leading-5">
         <dt className="text-ink-muted">Cache reads</dt>
-        <dd className="text-right tabular-nums text-ink-muted">{`${compact(inputTokens.cached, locale)} tokens`}</dd>
-        <dd className="text-right font-medium tabular-nums text-positive-ink">{`${fmt(savedOnReads)} saved`}</dd>
+        <dd className="text-end tabular-nums text-ink-muted">{`${compact(inputTokens.cached, locale)} tokens`}</dd>
+        <dd className="text-end font-medium tabular-nums text-positive-ink">{`${fmt(savedOnReads)} saved`}</dd>
         <dt className="text-ink-muted">Cache writes</dt>
-        <dd className="text-right tabular-nums text-ink-muted">{`${compact(inputTokens.written, locale)} tokens`}</dd>
-        <dd className="text-right font-medium tabular-nums text-ink">{`${fmt(writeCost)} extra`}</dd>
+        <dd className="text-end tabular-nums text-ink-muted">{`${compact(inputTokens.written, locale)} tokens`}</dd>
+        <dd className="text-end font-medium tabular-nums text-ink">{`${fmt(writeCost)} extra`}</dd>
       </dl>
     </Panel>
   );

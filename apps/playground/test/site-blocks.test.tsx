@@ -76,9 +76,8 @@ function header(props: Partial<Parameters<typeof SiteHeader>[0]> = {}) {
 describe("Site header", () => {
   it("hands its root to a caller's ref and still knows a press inside it from one outside", async () => {
     const ref = createRef<HTMLElement>();
-    header({ ref, id: "top", "data-testid": "site-header" });
-    expect(ref.current).toBe(screen.getByTestId("site-header"));
-    expect(ref.current?.id).toBe("top");
+    const { container } = header({ ref, id: "top" });
+    expect(ref.current).toBe(container.querySelector("header#top"));
     const product = screen.getByRole("button", { name: "Product" });
     await click(product);
     const panel = screen.getByRole("region", { name: "Product" });

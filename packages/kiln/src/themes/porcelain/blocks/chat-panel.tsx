@@ -183,7 +183,7 @@ export function ChatPanel({
     <section {...rest}
       aria-labelledby={headingId}
       className={`@container/chat flex h-full min-h-[480px] w-full min-w-0 flex-col overflow-hidden bg-panel text-ink ${
-        pane ? "rounded-panel shadow-resting" : "border-l border-line"
+        pane ? "rounded-panel shadow-resting" : "border-s border-line"
       } ${className}`}
     >
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line-faint px-3 @lg/chat:px-4">
@@ -196,7 +196,7 @@ export function ChatPanel({
         {models && models.length > 0 && (
           <PromptInputModelPicker models={models} value={model} defaultValue={defaultModel} onValueChange={onModelChange} placement="bottom" disabled={busy} />
         )}
-        <div className="ml-auto flex shrink-0 items-center gap-1">
+        <div className="ms-auto flex shrink-0 items-center gap-1">
           <IconButton
             aria-label="New chat"
             variant="ghost"
@@ -227,7 +227,7 @@ export function ChatPanel({
                     type="button"
                     disabled={busy}
                     onClick={() => send(s.prompt, [])}
-                    className="flex h-full w-full items-start gap-3 rounded-nested bg-panel p-3 text-left shadow-control outline-none transition-colors hover:bg-inset focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel disabled:pointer-events-none disabled:opacity-50"
+                    className="flex h-full w-full items-start gap-3 rounded-nested bg-panel p-3 text-start shadow-control outline-none transition-colors hover:bg-inset focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel disabled:pointer-events-none disabled:opacity-50"
                   >
                     {s.icon && (
                       <span aria-hidden className="mt-0.5 grid size-4 shrink-0 place-items-center text-ink-muted [&>svg]:size-4">

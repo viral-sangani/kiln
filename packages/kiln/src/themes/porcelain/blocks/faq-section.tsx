@@ -159,7 +159,7 @@ function Question({ item, domId, open, onToggle, query, level, reduce, listed }:
           // The answer is only mounted while open.
           aria-controls={open ? `${domId}-a` : undefined}
           onClick={onToggle}
-          className={`group flex min-h-16 w-full items-center justify-between gap-4 rounded-control px-1 py-4 text-left text-body-lg font-medium leading-6 text-ink ${focusRing} focus-visible:ring-inset focus-visible:ring-offset-0`}
+          className={`group flex min-h-16 w-full items-center justify-between gap-4 rounded-control px-1 py-4 text-start text-body-lg font-medium leading-6 text-ink ${focusRing} focus-visible:ring-inset focus-visible:ring-offset-0`}
         >
           <span className="min-w-0 text-pretty">
             <Highlight text={item.question} query={query} />
@@ -183,7 +183,7 @@ function Question({ item, domId, open, onToggle, query, level, reduce, listed }:
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0, transition: reduce ? { duration: 0 } : { height, opacity: { duration: durations.instant } } }}
             transition={reduce ? { duration: 0 } : { height, opacity: { duration: durations.fast } }}
-            className="overflow-hidden px-1 pb-4 pr-10 text-label leading-5 text-ink-muted"
+            className="overflow-hidden px-1 pb-4 pe-10 text-label leading-5 text-ink-muted"
           >
             <Highlight text={hint} query={query} />
           </motion.p>
@@ -205,7 +205,7 @@ function Question({ item, domId, open, onToggle, query, level, reduce, listed }:
               initial={reduce ? false : { y: -6, filter: "blur(2px)" }}
               animate={{ y: 0, filter: "blur(0px)" }}
               transition={reduce ? { duration: 0 } : { y: springs.glide, filter: { duration: durations.fast } }}
-              className="px-1 pb-5 pr-10 text-pretty text-body leading-6 text-ink-muted @max-[30rem]:pr-2 [&_a]:font-medium [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-2"
+              className="px-1 pb-5 pe-10 text-pretty text-body leading-6 text-ink-muted @max-[30rem]:pe-2 [&_a]:font-medium [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-2"
             >
               {item.content ?? <Highlight text={item.answer} query={query} />}
             </motion.div>
@@ -226,7 +226,7 @@ function Contact({ contact }: { contact: FaqSectionContact }) {
       <ArrowRight aria-hidden size={16} strokeWidth={1.75} className="shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink motion-reduce:transition-none" />
     </>
   );
-  const box = `group flex w-full items-center justify-between gap-4 rounded-panel bg-panel px-5 py-4 text-left shadow-resting transition-[background-color,scale] hover:bg-inset active:scale-[0.99] motion-reduce:active:scale-100 dark:shadow-hairline ${focusRing}`;
+  const box = `group flex w-full items-center justify-between gap-4 rounded-panel bg-panel px-5 py-4 text-start shadow-resting transition-[background-color,scale] hover:bg-inset active:scale-[0.99] motion-reduce:active:scale-100 dark:shadow-hairline ${focusRing}`;
   return contact.href ? (
     <a href={contact.href} onClick={contact.onClick} className={box}>
       {inner}
@@ -367,7 +367,7 @@ export function FaqSection({
                       aria-controls={`${id}-panel`}
                       tabIndex={selected ? 0 : -1}
                       onClick={() => chooseTopic(entry)}
-                      className={`relative isolate flex h-10 shrink-0 items-center justify-between gap-3 whitespace-nowrap rounded-control px-3 text-left text-body font-medium transition-colors ${
+                      className={`relative isolate flex h-10 shrink-0 items-center justify-between gap-3 whitespace-nowrap rounded-control px-3 text-start text-body font-medium transition-colors ${
                         selected ? "text-ink" : "text-ink-muted hover:text-ink"
                       } ${focusRing}`}
                     >

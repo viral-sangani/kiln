@@ -483,12 +483,12 @@ export function SignUp({
                   <dl className="mb-6 grid border-t border-line">
                     <div className="flex justify-between gap-4 border-b border-line py-3 text-label leading-5">
                       <dt className="text-ink-muted">Signed up with</dt>
-                      <dd className="text-right text-ink">{method}</dd>
+                      <dd className="text-end text-ink">{method}</dd>
                     </div>
                     {updatesLabel && (
                       <div className="flex justify-between gap-4 border-b border-line py-3 text-label leading-5">
                         <dt className="text-ink-muted">Product updates</dt>
-                        <dd className="text-right text-ink">{values.updates ? "On" : "Off"}</dd>
+                        <dd className="text-end text-ink">{values.updates ? "On" : "Off"}</dd>
                       </div>
                     )}
                   </dl>

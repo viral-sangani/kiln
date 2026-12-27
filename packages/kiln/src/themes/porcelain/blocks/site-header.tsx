@@ -431,7 +431,7 @@ export function SiteHeader({
         closePanel();
         closeMenu();
       }}
-      className={`inline-flex min-w-0 items-center gap-2 rounded-control-sm py-1.5 pr-2 text-body-lg font-semibold leading-6 tracking-[-0.01em] text-ink [&_svg]:shrink-0 ${focusRing}`}
+      className={`inline-flex min-w-0 items-center gap-2 rounded-control-sm py-1.5 pe-2 text-body-lg font-semibold leading-6 tracking-[-0.01em] text-ink [&_svg]:shrink-0 ${focusRing}`}
     >
       {brand.mark}
       <span className="truncate">{brand.name}</span>
@@ -456,7 +456,7 @@ export function SiteHeader({
           <div className="flex min-w-0">{brandNode}</div>
 
           <LayoutGroup id={id}>
-            <nav ref={navRef} aria-label={navLabel} onKeyDown={onNavKeyDown} onPointerLeave={() => setHovered(null)} className={`min-w-0 @max-[759px]:hidden ${centered ? "" : "ml-4"}`}>
+            <nav ref={navRef} aria-label={navLabel} onKeyDown={onNavKeyDown} onPointerLeave={() => setHovered(null)} className={`min-w-0 @max-[759px]:hidden ${centered ? "" : "ms-4"}`}>
               <ul className={`m-0 flex list-none items-center gap-0.5 p-0 ${centered ? "rounded-full bg-inset p-[3px] shadow-[inset_0_0_0_1px_var(--kiln-line-soft)]" : ""}`}>
                 {items.map((item) => {
                   const isCurrent = current === item.value;
@@ -532,7 +532,7 @@ export function SiteHeader({
             </nav>
           </LayoutGroup>
 
-          <div className={`ml-auto flex items-center gap-2 ${centered ? "@min-[760px]:justify-self-end" : ""}`}>
+          <div className={`ms-auto flex items-center gap-2 ${centered ? "@min-[760px]:justify-self-end" : ""}`}>
             {secondaryAction && <Action action={secondaryAction} kind="secondary" onNavigate={(event) => actionNav(event, secondaryAction)} className="@max-[759px]:hidden" />}
             {primaryAction && <Action action={primaryAction} kind="primary" onNavigate={(event) => actionNav(event, primaryAction)} />}
             <IconButton
@@ -586,7 +586,7 @@ export function SiteHeader({
                               href={link.href}
                               data-panel-link=""
                               onClick={(event) => choose({ label: link.label, href: link.href, section: openItem.value }, event)}
-                              className={`flex size-full items-start gap-3 rounded-nested p-3 text-left transition-colors hover:bg-ink/[0.05] focus-visible:bg-ink/[0.05] ${insetRing}`}
+                              className={`flex size-full items-start gap-3 rounded-nested p-3 text-start transition-colors hover:bg-ink/[0.05] focus-visible:bg-ink/[0.05] ${insetRing}`}
                             >
                               {link.icon && <span className="mt-0.5 flex shrink-0 text-ink-muted [&_svg]:size-4">{link.icon}</span>}
                               <span className="grid min-w-0 gap-0.5">
@@ -602,7 +602,7 @@ export function SiteHeader({
                           href={openItem.feature.href}
                           data-panel-link=""
                           onClick={(event) => choose({ label: openItem.feature!.title, href: openItem.feature!.href, section: openItem.value }, event)}
-                          className={`group grid content-start gap-1.5 rounded-nested bg-inset p-2 pb-3 text-left ${insetRing}`}
+                          className={`group grid content-start gap-1.5 rounded-nested bg-inset p-2 pb-3 text-start ${insetRing}`}
                         >
                           {openItem.feature.image && (
                             <span className="relative mb-1 block aspect-[16/10] overflow-hidden rounded-control bg-rail">
@@ -655,7 +655,7 @@ export function SiteHeader({
                     const group = hasPanel(item);
                     const isExpanded = expanded === item.value;
                     const groupId = `${id}-group-${index}`;
-                    const row = `flex min-h-13 w-full items-center justify-between gap-3 px-1 text-left text-lead font-medium leading-6 text-ink ${insetRing}`;
+                    const row = `flex min-h-13 w-full items-center justify-between gap-3 px-1 text-start text-lead font-medium leading-6 text-ink ${insetRing}`;
                     return (
                       <motion.li
                         key={item.value}
@@ -687,7 +687,7 @@ export function SiteHeader({
                                         <SiteLink
                                           href={link.href}
                                           onClick={(event) => choose({ label: link.label, href: link.href, section: item.value }, event)}
-                                          className={`flex min-h-11 w-full items-center gap-3 rounded-control px-2 text-left text-body leading-5 text-ink-muted active:bg-ink/[0.05] active:text-ink [&_svg]:size-4 [&_svg]:shrink-0 ${insetRing}`}
+                                          className={`flex min-h-11 w-full items-center gap-3 rounded-control px-2 text-start text-body leading-5 text-ink-muted active:bg-ink/[0.05] active:text-ink [&_svg]:size-4 [&_svg]:shrink-0 ${insetRing}`}
                                         >
                                           {link.icon}
                                           <span>{link.label}</span>

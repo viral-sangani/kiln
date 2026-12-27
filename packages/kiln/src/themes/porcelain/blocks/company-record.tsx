@@ -392,7 +392,7 @@ function Guests({ item }: { item: Extract<CompanyRecordActivity, { kind: "meetin
       trigger={
         <button
           type="button"
-          className={`-my-0.5 -ml-1 inline-flex items-center gap-2 rounded-chip py-0.5 pl-1 pr-1.5 font-medium text-ink transition-colors hover:bg-inset aria-expanded:bg-inset ${focusRing}`}
+          className={`-my-0.5 -ms-1 inline-flex items-center gap-2 rounded-chip py-0.5 ps-1 pe-1.5 font-medium text-ink transition-colors hover:bg-inset aria-expanded:bg-inset ${focusRing}`}
         >
           <span aria-hidden className="flex">
             <AvatarGroup people={item.guests.map((g) => g.person)} size="xs" max={4} />
@@ -512,7 +512,7 @@ function Attachment({ item }: { item: CompanyRecordActivity }) {
   if (item.kind === "meeting")
     return (
       <div className={`${card} p-3`}>
-        <div className="flex items-start gap-3 border-l-2 border-line pl-3">
+        <div className="flex items-start gap-3 border-s-2 border-line ps-3">
           <div className="min-w-0 flex-1">
             <Badge tone={item.status === "scheduled" ? "accent" : "neutral"} size="lg" icon={<CalendarCheck strokeWidth={1.75} />}>
               {item.status === "scheduled" ? "Scheduled" : "Completed"}
@@ -608,7 +608,7 @@ function ShowMore({ items, ctx }: { items: CompanyRecordActivity[]; ctx: Timelin
           aria-expanded={open}
           aria-controls={open ? id : undefined}
           onClick={() => setOpen((o) => !o)}
-          className={`-ml-1.5 inline-flex h-7 items-center gap-1.5 rounded-control-xs px-1.5 text-label font-medium text-ink-muted transition-colors hover:bg-inset hover:text-ink ${focusRing}`}
+          className={`-ms-1.5 inline-flex h-7 items-center gap-1.5 rounded-control-xs px-1.5 text-label font-medium text-ink-muted transition-colors hover:bg-inset hover:text-ink ${focusRing}`}
         >
           <span aria-hidden className="relative grid size-4 place-items-center">
             <AnimatePresence initial={false} mode="popLayout">
@@ -653,7 +653,7 @@ function GroupFold({ group, ctx }: { group: CompanyRecordGroup; ctx: TimelineCon
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen((o) => !o)}
-        className={`group mb-3 flex w-full items-center gap-2 rounded-chip text-left ${focusRing}`}
+        className={`group mb-3 flex w-full items-center gap-2 rounded-chip text-start ${focusRing}`}
       >
         <span
           className={`inline-flex h-6 shrink-0 items-center rounded-chip px-2 text-label font-medium leading-5 ${
@@ -991,7 +991,7 @@ export function CompanyRecord({
                 >
                   Filters
                   {narrowed && (
-                    <span aria-hidden className="-mr-1 grid h-[18px] min-w-[18px] place-items-center rounded-mini bg-signal-wash px-1 text-caption font-semibold leading-4 tabular-nums text-signal-ink">
+                    <span aria-hidden className="-me-1 grid h-[18px] min-w-[18px] place-items-center rounded-mini bg-signal-wash px-1 text-caption font-semibold leading-4 tabular-nums text-signal-ink">
                       {shown.length}
                     </span>
                   )}
@@ -1066,7 +1066,7 @@ export function CompanyRecord({
                     </span>
                   </>
                 );
-                const cls = "inline-flex max-w-full items-center gap-1 rounded-control-xs py-1 pl-1 pr-2 text-label leading-5 text-ink-muted";
+                const cls = "inline-flex max-w-full items-center gap-1 rounded-control-xs py-1 ps-1 pe-2 text-label leading-5 text-ink-muted";
                 return up.href ? (
                   <a href={up.href} className={`${cls} transition-colors hover:bg-inset hover:text-ink @md:hidden ${focusRing}`}>
                     {inner}
@@ -1094,7 +1094,7 @@ export function CompanyRecord({
       <div className={narrow ? "" : "grid grid-cols-[minmax(0,1fr)_20rem]"}>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-3 px-4 pb-4 pt-5 @md:px-6 @md:pt-6">
-            <div className="mr-2 flex min-w-0 items-center gap-3">
+            <div className="me-2 flex min-w-0 items-center gap-3">
               <Avatar name={company.name} logo={company.logo} shape="square" size="md" aria-hidden />
               <div className="min-w-0">
                 <Heading id={`${id}-name`} className="truncate text-title font-semibold leading-7 tracking-[-0.015em] text-ink @md:text-heading">
@@ -1137,7 +1137,7 @@ export function CompanyRecord({
         </div>
 
         {!narrow && (
-          <aside aria-labelledby={`${id}-details`} className="min-w-0 border-l border-line-faint">
+          <aside aria-labelledby={`${id}-details`} className="min-w-0 border-s border-line-faint">
             <div className="flex h-13 items-center px-5">
               {(() => {
                 const Sub = sub;

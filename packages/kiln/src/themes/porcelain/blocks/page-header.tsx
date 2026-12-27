@@ -223,7 +223,7 @@ export function PageHeader({
               initial={false}
               animate={condensed ? shown : { opacity: 0, y: 14, filter: "blur(6px)" }}
               transition={swap(condensed)}
-              className="-ml-2 inline-flex max-w-[calc(100%+8px)] items-center gap-2.5 justify-self-start rounded-control-sm px-2 py-[5px] text-left transition-colors hover:bg-ink/[0.05] outline-none focus-visible:ring-2 focus-visible:ring-signal"
+              className="-ms-2 inline-flex max-w-[calc(100%+8px)] items-center gap-2.5 justify-self-start rounded-control-sm px-2 py-[5px] text-start transition-colors hover:bg-ink/[0.05] outline-none focus-visible:ring-2 focus-visible:ring-signal"
             >
               <span className="min-w-0 truncate text-lead font-medium leading-6 text-ink">{title}</span>
               {status && <span className="flex shrink-0 @max-[559px]:hidden">{status}</span>}
@@ -244,7 +244,7 @@ export function PageHeader({
                 }
                 className="flex flex-none [clip-path:inset(-8px_0_-8px_-8px)] @max-[719px]:group-not-data-measured/page:!w-0 @max-[719px]:group-not-data-measured/page:!opacity-0"
               >
-                <div ref={folding} className="flex flex-none gap-2 pr-2">
+                <div ref={folding} className="flex flex-none gap-2 pe-2">
                   {actions.map((action) => (
                     <Button key={action.id} variant="secondary" size="sm" leadingIcon={action.icon} loading={action.loading} disabled={action.disabled} onClick={action.onSelect}>
                       {action.label}
