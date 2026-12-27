@@ -312,7 +312,7 @@ function CardFolderGlyphs({
   return (
     <span className={`inline-flex items-baseline whitespace-nowrap ${className}`}>
       <span className="sr-only">{spoken}</span>
-      <span aria-hidden className="inline-flex items-baseline">
+      <span aria-hidden dir="ltr" className="inline-flex items-baseline">
         {Array.from(value, (character, position) =>
           character === " " ? (
             <span key={position} className="inline-block w-[0.7ch]" />

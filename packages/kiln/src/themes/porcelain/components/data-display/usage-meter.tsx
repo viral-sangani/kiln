@@ -14,7 +14,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, motionValue, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import { CircleAlert, TriangleAlert } from "lucide-react";
-import { fillLabel } from "../../../../core/controls.js";
+import { fillLabel, isRtl } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { MicroActionsRoll } from "../../../../core/micro-actions.js";
@@ -305,7 +305,8 @@ export function UsageMeter({
   const idAt = (clientX: number) => {
     const rect = trackRef.current?.getBoundingClientRect();
     if (!rect?.width) return null;
-    const at = ((clientX - rect.left) / rect.width) * Math.max(limit, total);
+    const from = isRtl(trackRef.current) ? rect.right - clientX : clientX - rect.left;
+    const at = (from / rect.width) * Math.max(limit, total);
     // Past the limit the hatch stands for the overage, so pointing there highlights it.
     if (at > limit) return "free";
     let end = 0;
@@ -379,7 +380,8 @@ export function UsageMeter({
           <GuidanceSwap text={caption} reduce={reduce} truncate />
         </span>
       </p>
-      <div className="relative py-[5px]">
+      {/* Mirrored right to left, so the bar runs the way its legend reads. */}
+      <div className="relative py-[5px] rtl:-scale-x-100">
         <div
           ref={trackRef}
           role="img"

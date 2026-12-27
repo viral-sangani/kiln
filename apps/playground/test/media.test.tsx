@@ -86,6 +86,23 @@ describe("Carousel", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("right to left, the left arrow key moves on and the right one goes back", async () => {
+    render(
+      still(
+        <div dir="rtl">
+          <Carousel label="Times of day">{slides}</Carousel>
+        </div>,
+      ),
+    );
+    await flush();
+    const region = screen.getByRole("region", { name: "Times of day" });
+    const current = () => screen.getAllByRole("tab").findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+    await act(async () => void fireEvent.keyDown(region, { key: "ArrowLeft" }));
+    expect(current()).toBe(1);
+    await act(async () => void fireEvent.keyDown(region, { key: "ArrowRight" }));
+    expect(current()).toBe(0);
+  });
+
   it("starts where defaultIndex says, and a cylinder wraps round", async () => {
     const { container } = render(
       still(

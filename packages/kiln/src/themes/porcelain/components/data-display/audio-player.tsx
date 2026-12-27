@@ -445,6 +445,8 @@ export function AudioPlayer({
   const waveform = (
     <div
       ref={wave}
+      // Playback runs left to right in every language, and so do its times and skip buttons.
+      dir="ltr"
       role="slider"
       tabIndex={disabled ? -1 : 0}
       aria-label={text.seek}
@@ -532,7 +534,7 @@ export function AudioPlayer({
           : "bg-panel dark:bg-rail dark:shadow-hairline aria-disabled:bg-transparent aria-disabled:text-ink-faint aria-disabled:shadow-none dark:aria-disabled:bg-transparent dark:aria-disabled:shadow-none"
       } ${ring}`}
     >
-      <span>{speed}×</span>
+      <span dir="ltr">{speed}×</span>
     </button>
   );
 
@@ -647,6 +649,7 @@ export function AudioPlayer({
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.18 }}
                 aria-hidden
+                dir="ltr"
                 className="flex items-center justify-between text-caption leading-4 text-ink-faint tabular-nums"
               >
                 <span>{clock(sec)}</span>
@@ -662,7 +665,7 @@ export function AudioPlayer({
 
       <div className="grid grid-cols-[44px_minmax(0,1fr)_44px] items-center">
         <span aria-hidden />
-        <div className="flex items-center justify-center gap-4">
+        <div dir="ltr" className="flex items-center justify-center gap-4">
           <button
             type="button"
             onClick={() => !off && !atStart && seek(time.get() - skip)}
@@ -696,7 +699,7 @@ export function AudioPlayer({
           >
             <FileText size={16} strokeWidth={1.5} aria-hidden className="shrink-0 text-ink-muted" />
             <span className="min-w-0 flex-1 truncate text-label font-medium leading-5 tracking-[-0.003em] text-ink">{text.transcript}</span>
-            <ChevronRight size={16} strokeWidth={1.5} aria-hidden className="shrink-0 text-ink-faint transition-[translate,color] duration-200 group-hover:translate-x-0.5 group-hover:text-ink" />
+            <ChevronRight size={16} strokeWidth={1.5} aria-hidden className="shrink-0 text-ink-faint transition-[translate,color] duration-200 group-hover:translate-x-0.5 group-hover:text-ink rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
           </button>
           {/* Outside the button: the length is its description, not part of its name. */}
           <span id={`${uid}-len`} className="sr-only">

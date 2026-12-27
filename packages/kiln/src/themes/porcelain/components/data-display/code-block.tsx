@@ -368,6 +368,7 @@ export function CodeBlock({
             <motion.pre
               key={tab.id}
               data-tab={tab.id}
+              dir="ltr"
               tabIndex={0}
               onScroll={(e) => checkEdge(e.currentTarget)}
               aria-label={fillLabel(text.code, { name: String(tab.label || tab.language) })}

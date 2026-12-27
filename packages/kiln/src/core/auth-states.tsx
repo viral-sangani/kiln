@@ -231,7 +231,7 @@ export function AuthRollingTime({ seconds, reduce }: { seconds: number; reduce: 
   if (shown.seconds !== seconds) setShown({ seconds, direction: seconds < shown.seconds ? 1 : -1 });
   const transition: Transition = reduce ? { duration: 0 } : { y: springs.snap, opacity: { duration: durations.fast }, filter: { duration: durations.fast } };
   return (
-    <span aria-hidden style={{ display: "inline-flex", fontVariantNumeric: "tabular-nums" }}>
+    <span aria-hidden dir="ltr" style={{ display: "inline-flex", fontVariantNumeric: "tabular-nums" }}>
       {authClock(seconds)
         .split("")
         .map((character, index) => (

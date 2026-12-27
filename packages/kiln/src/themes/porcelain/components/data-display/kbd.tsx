@@ -123,6 +123,7 @@ export function Kbd({ variant = "outline", size = "sm", pressed = false, labels,
   const name = key ? (labels?.[key] ?? DEFAULT_LABELS[key]) : undefined;
   return (
     <motion.kbd
+      dir="ltr"
       {...rest}
       title={title ?? name}
       initial={false}
@@ -145,7 +146,7 @@ export function Kbd({ variant = "outline", size = "sm", pressed = false, labels,
 
 export function KbdCombo({ keys, variant = "outline", size = "sm", separator, pressed = [], labels, className = "", ...rest }: KbdComboProps) {
   return (
-    <kbd {...rest} className={`inline-flex items-center gap-1 font-sans ${className}`}>
+    <kbd dir="ltr" {...rest} className={`inline-flex items-center gap-1 font-sans ${className}`}>
       {keys.map((k, i) => (
         <Fragment key={`${k}-${i}`}>
           {i > 0 && separator != null && (

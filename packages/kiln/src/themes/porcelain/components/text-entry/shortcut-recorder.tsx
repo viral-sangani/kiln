@@ -690,7 +690,7 @@ export function ShortcutRecorder({
           className="flex h-full min-w-0 flex-1 cursor-pointer items-center rounded-control ps-2 pe-1.5 text-start outline-none disabled:cursor-not-allowed"
         >
           <span className="sr-only">{recording ? text.recording : shown ? spoken(shown) : placeholder}</span>
-          <span aria-hidden className="flex min-w-0 items-center gap-1">
+          <span aria-hidden dir={keys.length > 0 ? "ltr" : undefined} className="flex min-w-0 items-center gap-1">
             {recording && (
               <motion.span
                 className="mx-1 size-[7px] shrink-0 rounded-full bg-signal"

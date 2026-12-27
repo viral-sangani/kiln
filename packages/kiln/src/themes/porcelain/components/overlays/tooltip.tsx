@@ -78,7 +78,7 @@ const ARROW: Record<TooltipSide, { w: number; h: number; d: string }> = {
 
 function Keys({ id, keys }: { id: string; keys: string[] }) {
   return (
-    <span id={id} className="flex shrink-0 items-center gap-1">
+    <span id={id} dir="ltr" className="flex shrink-0 items-center gap-1">
       {keys.map((k) => (
         <kbd
           key={k}

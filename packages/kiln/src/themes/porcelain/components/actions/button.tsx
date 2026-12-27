@@ -239,7 +239,7 @@ export function Button({
           {children}
           {trailingIcon && <span className={`grid shrink-0 place-items-center ${s.icon}`}>{trailingIcon}</span>}
           {shortcut && shortcut.length > 0 && (
-            <kbd className="inline-flex items-center gap-1 font-sans">
+            <kbd dir="ltr" className="inline-flex items-center gap-1 font-sans">
               {/* The key glyph is a 75% tint of the label and the chip a light wash of it (the wash reads the tinted colour, so 18% lands near 14%): 5:1 or better on the neutral fills. */}
               {shortcut.map((k, i) => (
                 <kbd
