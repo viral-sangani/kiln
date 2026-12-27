@@ -1,11 +1,11 @@
 # Date chip
 
-Porcelain theme · Feedback · component · ported from UI Stacks (MIT)
+Porcelain theme · Feedback · component · based on UI Stacks (MIT)
 
 A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
 
 ```tsx
-import { DateChip, getDateChipState } from "@kiln/ui/porcelain";
+import { DateChip, getDateChipState, dateChipLabels } from "@kiln/ui/porcelain";
 ```
 
 Search words: due date, deadline, overdue, date badge, relative date.
@@ -23,29 +23,26 @@ const card = "w-full rounded-panel bg-panel shadow-resting";
 
 const panel = `${card} p-4`;
 
-// ─── Date chip ──────────────────────────────────────────────────────────────────────────────────
-/** Local midnight `n` days from today, so the chips always read the same relative to the viewer's clock. */
-function daysFromToday(n: number) {
-  const d = new Date();
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-}
+// A fixed "today" for the example, so the page reads the same on the server and in every browser. In an app, leave
+// `now` out and the chips follow the viewer's own clock after the page loads.
+const TODAY = "2027-03-04";
 
-type Task = { id: string; title: string; due: Date; doneAt: Date | null };
+type Task = { id: string; title: string; due: string; doneAt: string | null };
+
+const TASKS: Task[] = [
+  { id: "flour", title: "Order rye flour from the mill", due: "2027-03-05", doneAt: null },
+  { id: "list", title: "Print Saturday's baking list", due: "2027-03-12", doneAt: null },
+  { id: "hygiene", title: "Renew the food hygiene certificate", due: "2027-03-01", doneAt: null },
+  { id: "easter", title: "Post the Easter opening hours", due: "2027-03-02", doneAt: "2027-03-03" },
+];
 
 export default function DateChipDemo() {
-  const [tasks, setTasks] = useState<Task[]>(() => [
-    { id: "invoices", title: "Send Q4 invoices to Halden Studio", due: daysFromToday(9), doneAt: null },
-    { id: "emails", title: "Review the onboarding emails", due: daysFromToday(1), doneAt: null },
-    { id: "certificate", title: "Renew the payments certificate", due: daysFromToday(-3), doneAt: null },
-    { id: "notes", title: "Publish the release notes", due: daysFromToday(-2), doneAt: daysFromToday(-1) },
-  ]);
-  const [renewal] = useState(() => daysFromToday(30));
-  const setDone = (id: string, done: boolean) =>
-    setTasks((all) => all.map((t) => (t.id === id ? { ...t, doneAt: done ? new Date() : null } : t)));
+  const [tasks, setTasks] = useState(TASKS);
+  const setDone = (id: string, done: boolean) => setTasks((all) => all.map((t) => (t.id === id ? { ...t, doneAt: done ? TODAY : null } : t)));
 
   return (
     <div className={panel}>
-      <p className="text-body font-medium leading-5 text-ink">Your tasks</p>
+      <p className="text-body font-medium leading-5 text-ink">This week at the bakery</p>
       <ul className="mt-1 divide-y divide-line">
         {tasks.map((t) => (
           <li key={t.id} className="flex items-center justify-between gap-3 py-2.5">
@@ -56,13 +53,13 @@ export default function DateChipDemo() {
               onCheckedChange={(on) => setDone(t.id, on)}
               label={<span className={t.doneAt ? "text-ink-muted line-through" : undefined}>{t.title}</span>}
             />
-            <DateChip date={t.due} doneAt={t.doneAt} />
+            <DateChip date={t.due} doneAt={t.doneAt} now={TODAY} />
           </li>
         ))}
       </ul>
       <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
-        <span className="text-label leading-5 text-ink-muted">Contract renewal</span>
-        <DateChip variant="pill" size="md" date={renewal} label="Renews" />
+        <span className="text-label leading-5 text-ink-muted">Market stall licence</span>
+        <DateChip variant="pill" size="md" date="2027-04-03" now={TODAY} label="Renews" />
       </div>
     </div>
   );
@@ -73,7 +70,7 @@ export default function DateChipDemo() {
 
 ### DateChip
 
-`DateChip(props: DateChipProps)`. Defaults: `dueSoonDays = 2`, `variant = "plain"`, `size = "sm"`, `fill = "muted"`, `icon = true`, `label = "Due"`, `locale = "en-US"`, `className = ""`.
+`DateChip(props: DateChipProps)`. Defaults: `dueSoonDays = 2`, `variant = "plain"`, `size = "sm"`, `fill = "muted"`, `icon = true`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface DateChipProps extends Omit<ComponentProps<"span">, "children"> {
@@ -97,10 +94,12 @@ export interface DateChipProps extends Omit<ComponentProps<"span">, "children"> 
   fill?: "muted" | "surface";
   /** The glyph before the words. */
   icon?: boolean;
-  /** What the date is, read before it by screen readers: "Due Friday, October 31". */
+  /** What the date is, read before it by screen readers: "Due Friday, October 31". Default `labels.due`. */
   label?: string;
-  /** BCP 47 locale for the date itself, e.g. "id-ID" for "31 Okt". The words around it ("Due", "Tomorrow") stay English; use `children` and `label` for those. Default "en-US". */
+  /** BCP 47 locale for the date and the plural rules, e.g. "id-ID" for "31 Okt". Default "en-US". */
   locale?: string;
+  /** Replace any built-in word, e.g. for another language: `{ today: "Heute", tomorrow: "Morgen" }`. */
+  labels?: Partial<DateChipLabels>;
   /** Replace the words; the state still sets the glyph and the tone. */
   children?: ReactNode;
 }
@@ -114,6 +113,9 @@ export interface DateChipProps extends Omit<ComponentProps<"span">, "children"> 
  * after until the item is closed; Done once it has a close date.
  */
 function getDateChipState(date: DateInput, { now, doneAt, dueSoonDays = 2 }: { now: DateInput; doneAt?: DateInput | null; dueSoonDays?: number }): DateChipState
+
+/** Every word the chip shows or reads out. `{date}`, `{count}` and `{label}` are filled in. */
+const dateChipLabels // 19 keys
 ```
 
 ### Types
@@ -122,6 +124,8 @@ function getDateChipState(date: DateInput, { now, doneAt, dueSoonDays = 2 }: { n
 export type DateChipState = "upcoming" | "due-soon" | "overdue" | "done";
 
 export type DateInput = Date | string;
+
+export type DateChipLabels = typeof dateChipLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/feedback/date-chip. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/date-chip.tsx`.

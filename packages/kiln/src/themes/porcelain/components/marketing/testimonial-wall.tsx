@@ -1,26 +1,40 @@
 /*!
  * Kiln · Porcelain · Testimonial wall
- * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/testimonial-wall.tsx @ 71248f2.
+ * Based on UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/testimonial-wall.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Rewritten for Kiln: native props, a ref and composed handlers on the root; words in `labels`.
  */
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
 import { useReducedMotion } from "motion/react";
 import { Pause, Play } from "lucide-react";
+import { useMergedRefs } from "../../../../core/refs.js";
 
 export interface WallQuote {
   /** The words only; the card adds the curly quotes. Keep it to two or three lines. */
   quote: string;
+  /** Who said it, as they agreed to be named. */
   name: string;
-  /** Job title, e.g. "Design lead". */
+  /** Who they are, e.g. "Neighbour" or "Runs the café on Mill Lane". */
   role?: string;
-  /** Company name as plain text. */
+  /** Where they are from or work, as plain text. */
   company?: string;
 }
 
-export interface TestimonialWallProps {
+/** Every word the wall writes itself. */
+export const testimonialWallLabels = {
+  /** The wall's name, unless `aria-label` says. */
+  region: "What customers say",
+  play: "Play the wall",
+  pause: "Pause the wall",
+};
+
+export type TestimonialWallLabels = typeof testimonialWallLabels;
+
+export interface TestimonialWallProps extends Omit<ComponentProps<"section">, "children"> {
+  /** The quotes, dealt into columns in order. */
   quotes: WallQuote[];
   /** Columns; by default 3 on wide containers, 2 from 440 px, 1 below. */
   columns?: number;
@@ -32,9 +46,8 @@ export interface TestimonialWallProps {
   paused?: boolean;
   /** The small pause and play button in the corner. Default true. */
   showControl?: boolean;
-  /** An accessible name for the wall. Default "What customers say". */
-  "aria-label"?: string;
-  className?: string;
+  /** Replace any built-in word. */
+  labels?: Partial<TestimonialWallLabels>;
 }
 
 const noSubscribe = () => () => {};
@@ -76,13 +89,21 @@ export function TestimonialWall({
   speed = 18,
   paused = false,
   showControl = true,
-  "aria-label": label = "What customers say",
+  labels,
   className = "",
+  ref,
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+  onBlur,
+  ...rest
 }: TestimonialWallProps) {
+  const words = { ...testimonialWallLabels, ...labels };
   const prefers = useReducedMotion();
   const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
   const reduce = mounted && Boolean(prefers);
-  const root = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null);
+  const setRoot = useMergedRefs(root, ref);
   const [auto, setAuto] = useState(3);
   const [stopped, setStopped] = useState(false);
   const hold = useRef(false);
@@ -143,12 +164,23 @@ export function TestimonialWall({
 
   return (
     <section
-      ref={root}
-      aria-label={label}
-      onPointerEnter={() => (hold.current = true)}
-      onPointerLeave={() => (hold.current = false)}
-      onFocus={() => (hold.current = true)}
+      aria-label={words.region}
+      {...rest}
+      ref={setRoot}
+      onPointerEnter={(e) => {
+        onPointerEnter?.(e);
+        hold.current = true;
+      }}
+      onPointerLeave={(e) => {
+        onPointerLeave?.(e);
+        hold.current = false;
+      }}
+      onFocus={(e) => {
+        onFocus?.(e);
+        hold.current = true;
+      }}
       onBlur={(e) => {
+        onBlur?.(e);
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hold.current = false;
       }}
       className={`relative w-full ${className}`}
@@ -193,9 +225,9 @@ export function TestimonialWall({
         <button
           type="button"
           aria-pressed={stopped}
-          aria-label={stopped ? "Play the wall" : "Pause the wall"}
+          aria-label={stopped ? words.play : words.pause}
           onClick={() => setStopped((s) => !s)}
-          className={`absolute bottom-3 right-4 isolate grid size-9 place-items-center rounded-full bg-panel text-ink shadow-button after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 transition-transform active:scale-[0.92] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-full before:bg-ink before:opacity-0 before:transition-opacity hover:before:opacity-[0.04] active:before:opacity-[0.08] dark:bg-float ${focusRing}`}
+          className={`absolute bottom-3 end-4 isolate grid size-9 place-items-center rounded-full bg-panel text-ink shadow-button after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 transition-transform active:scale-[0.92] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-full before:bg-ink before:opacity-0 before:transition-opacity hover:before:opacity-[0.04] active:before:opacity-[0.08] dark:bg-float ${focusRing}`}
         >
           {stopped ? <Play size={16} strokeWidth={1.5} aria-hidden /> : <Pause size={16} strokeWidth={1.5} aria-hidden />}
         </button>

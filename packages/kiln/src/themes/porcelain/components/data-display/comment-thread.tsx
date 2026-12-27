@@ -501,7 +501,7 @@ export function CommentThread({
                           )}
                         </p>
                         <div className="mt-1.5 flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1">
-                          <Reactions size="sm" options={reactions} value={entries} onValueChange={(_, change) => react(comment.id, change.id, change.reacted)} aria-label={t.reactionsTo(comment.author.name)} addLabel={t.addReaction} />
+                          <Reactions size="sm" options={reactions} value={entries} onValueChange={(_, change) => react(comment.id, change.id, change.reacted)} aria-label={t.reactionsTo(comment.author.name)} labels={{ add: t.addReaction }} />
                           <AnimatePresence mode="wait" initial={false}>
                             {confirming ? (
                               <motion.div

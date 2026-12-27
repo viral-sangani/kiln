@@ -5,7 +5,7 @@ Liquid Glass theme · Marketing · component · ported from Arc (MIT)
 A countdown to a date with rolling digits, in large type, as a compact pill, or inline in a sentence, that says when it reaches zero.
 
 ```tsx
-import { Countdown, countdownToEpoch, countdownParts, countdownSpoken } from "@kiln/ui/glass";
+import { Countdown, countdownToEpoch, countdownParts, countdownSpoken, countdownLabels } from "@kiln/ui/glass";
 ```
 
 Search words: countdown timer, launch timer, time remaining, sale ends, clock, deadline, flip clock.
@@ -17,23 +17,31 @@ Search words: countdown timer, launch timer, time remaining, sale ends, clock, d
 "use client";
 
 import { Countdown } from "@kiln/ui/glass";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-/* Countdown: a launch in large type, a pill, and one inside a sentence that finishes while you watch. */
-const LAUNCH = Date.now() + ((3 * 24 + 7) * 60 + 18) * 60_000;
-
-const DOORS = Date.now() + (54 * 60 + 30) * 1000;
+/* Countdown: when Saturday's orders close, a compact pill for the next tray, and one inside a sentence. */
+const MINUTE = 60_000;
 
 export default function CountdownDemo() {
-  const [soon, setSoon] = useState(() => Date.now() + 12_000);
+  // The targets are set once the page is in the browser, so the server and the first render agree; until then the
+  // countdowns hold their place.
+  const [orders, setOrders] = useState<number>(NaN);
+  const [tray, setTray] = useState<number>(NaN);
+  const [buns, setBuns] = useState<number>(NaN);
+  useEffect(() => {
+    const now = Date.now();
+    setOrders(now + ((1 * 24 + 7) * 60 + 18) * MINUTE);
+    setTray(now + 14 * MINUTE + 30_000);
+    setBuns(now + 12_000);
+  }, []);
   return (
     <div className="grid w-full justify-items-center gap-5">
-      <Countdown target={LAUNCH} label="Time until launch" />
-      <Countdown target={DOORS} variant="compact" units={["minutes", "seconds"]} label="Doors open in" completeLabel="Doors open" />
+      <Countdown target={orders} units={["days", "hours", "minutes"]} label="Saturday orders close in" />
+      <Countdown target={tray} variant="compact" units={["minutes", "seconds"]} label="Next tray out of the oven in" completeLabel="Out of the oven" />
       <p className="m-0 text-center text-body text-ink-muted">
-        Early-bird pricing ends in <Countdown target={soon} variant="inline" units={["minutes", "seconds"]} completeLabel="just now" label="Early-bird ends in" />.{" "}
-        <button type="button" className="rounded-micro text-ink underline decoration-ink-faint underline-offset-[3px] outline-none hover:decoration-current focus-visible:ring-2 focus-visible:ring-signal" onClick={() => setSoon(Date.now() + 12_000)}>
-          Restart
+        The cinnamon knots come out in <Countdown target={buns} variant="inline" units={["minutes", "seconds"]} completeLabel="a moment ago" label="Cinnamon knots out in" />.{" "}
+        <button type="button" className="rounded-micro text-ink underline decoration-ink-faint underline-offset-[3px] outline-none hover:decoration-current focus-visible:ring-2 focus-visible:ring-signal" onClick={() => setBuns(Date.now() + 12_000)}>
+          Bake another tray
         </button>
       </p>
     </div>
@@ -45,7 +53,7 @@ export default function CountdownDemo() {
 
 ### Countdown
 
-`Countdown(props: CountdownProps)`. Defaults: `units = DEFAULT_UNITS`, `variant = "large"`, `completeLabel = "Live now"`, `label = "Time remaining"`, `clock = systemClock`, `className = ""`.
+`Countdown(props: CountdownProps)`. Defaults: `units = DEFAULT_UNITS`, `variant = "large"`, `clock = systemClock`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface CountdownProps extends Omit<ComponentProps<"span">, "children" | "role"> {
@@ -69,6 +77,10 @@ export interface CountdownProps extends Omit<ComponentProps<"span">, "children" 
   label?: string;
   /** Clock in epoch milliseconds, e.g. a server-synced one when the visitor's device time can't be trusted. */
   clock?: () => number;
+  /** Writes the digits, e.g. "ar-EG" for Arabic-Indic digits (default "en-US"). */
+  locale?: string;
+  /** Replace any built-in word, e.g. for another language: `{ days: "Tage", dayOther: "{count} Tage" }`. */
+  labels?: Partial<CountdownLabels>;
 }
 ```
 
@@ -84,8 +96,14 @@ function countdownToEpoch(target: Date | number | string, timeZone?: string): nu
 /** Whole seconds split across the units shown, largest first; the largest absorbs the rest. */
 function countdownParts(seconds: number, units: readonly CountdownUnit[] = DEFAULT_UNITS): CountdownPart[]
 
-/** The time left as words, e.g. "2 days, 4 hours, 12 minutes"; seconds are spoken only in the last minute. */
-function countdownSpoken(parts: readonly CountdownPart[], seconds: number): string
+/**
+ * The time left as words, e.g. "2 days, 4 hours, 12 minutes"; seconds are spoken only in the last minute. Pass `words`
+ * and `locale` for another language.
+ */
+function countdownSpoken(parts: readonly CountdownPart[], seconds: number, words: CountdownLabels = countdownLabels, locale = "en-US"): string
+
+/** Every word the countdown shows or reads out. `{count}` is filled in. */
+const countdownLabels // 19 keys
 ```
 
 ### Types
@@ -101,6 +119,8 @@ export interface CountdownPart {
   unit: CountdownUnit;
   value: number;
 }
+
+export type CountdownLabels = typeof countdownLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/marketing/countdown. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/countdown.tsx`.

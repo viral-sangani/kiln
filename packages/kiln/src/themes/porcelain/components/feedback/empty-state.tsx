@@ -1,19 +1,22 @@
 /*!
  * Kiln · Porcelain · Empty state
- * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/feedback/empty-state.tsx @ 71248f2.
+ * Based on UI Stacks (https://github.com/nazmijavier/uistacks), components/feedback/empty-state.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Rewritten for Kiln: native props on the root; text-start for right-to-left pages.
  */
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 
 export type EmptyStateVariant = "first-use" | "no-results" | "error";
 
 export interface EmptyStateAction {
+  /** The button's words. */
   label: string;
+  /** Runs on click. */
   onClick?: () => void;
   /** Renders the action as a link. */
   href?: string;
@@ -23,11 +26,12 @@ export interface EmptyStateAction {
   loading?: boolean;
 }
 
-export interface EmptyStateProps {
+export interface EmptyStateProps extends Omit<ComponentProps<"div">, "title" | "children"> {
   /** First use invites the first action, no results offers a way out of the filter, error offers Retry. */
   variant?: EmptyStateVariant;
   /** A small pill above the title, e.g. "0 of 312 match" or "Error 503". Error turns it red. */
   meta?: ReactNode;
+  /** What is empty, in a few words: "No orders yet". */
   title: ReactNode;
   /** One line that says why it is empty and what happens next. */
   description?: ReactNode;
@@ -39,10 +43,10 @@ export interface EmptyStateProps {
   align?: "center" | "start";
   /** Heading element for the title, to fit the page outline. */
   headingAs?: "h2" | "h3" | "h4";
+  /** sm for a card or sidebar, md for a panel or page. */
   size?: "sm" | "md";
   /** Extra content under the actions, such as a help link. */
   children?: ReactNode;
-  className?: string;
 }
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
@@ -127,6 +131,7 @@ export function EmptyState({
   size = "md",
   children,
   className = "",
+  ...rest
 }: EmptyStateProps) {
   const reduce = useReduceMotion();
   const center = align === "center";
@@ -140,7 +145,8 @@ export function EmptyState({
   return (
     <div
       role={error ? "alert" : "status"}
-      className={`flex w-full flex-col ${center ? "items-center text-center" : "items-start text-left"} ${size === "sm" ? "max-w-[320px] gap-1.5" : "max-w-[400px] gap-2"} ${className}`}
+      {...rest}
+      className={`flex w-full flex-col ${center ? "items-center text-center" : "items-start text-start"} ${size === "sm" ? "max-w-[320px] gap-1.5" : "max-w-[400px] gap-2"} ${className}`}
     >
       <AnimatePresence initial={false} mode="popLayout">
         {meta && (

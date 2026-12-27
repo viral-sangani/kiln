@@ -1,6 +1,6 @@
 # Feature tabs
 
-Liquid Glass theme · Marketing · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
 
 A list of features beside a large preview that moves on by itself until someone picks a tab.
 
@@ -14,72 +14,62 @@ Search words: features section, product tour, feature showcase, tabs with previe
 
 ```tsx
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kiln/ui/glass";
-import { FeatureTabs } from "@kiln/ui/glass";
-import { ChartColumn, Keyboard, Palette } from "lucide-react";
+"use client";
 
-// ─── Feature tabs ───────────────────────────────────────────────────────────────────────────────
-const SWATCHES = [
-  { name: "Panel", fill: "bg-panel" },
-  { name: "Inset", fill: "bg-inset" },
-  { name: "Tint", fill: "bg-tint" },
-  { name: "Signal", fill: "bg-signal" },
-  { name: "Viz 2", fill: "bg-viz-2" },
-  { name: "Viz 3", fill: "bg-viz-3" },
+import { FeatureTabs } from "@kiln/ui/glass";
+import { CalendarClock, MapPin, Wheat } from "lucide-react";
+
+// What the bakery's online shop does, each with a small picture of it.
+const WEEK = [
+  { day: "Sat 14", loaf: "White sourdough", state: "Baked" },
+  { day: "Sat 21", loaf: "White sourdough", state: "Paused" },
+  { day: "Sat 28", loaf: "Dark rye", state: "Next" },
 ];
 
-function TokensPreview() {
+function WeeklyPreview() {
   return (
-    <ul aria-label="Colour tokens" className="grid w-full max-w-[320px] grid-cols-3 gap-3">
-      {SWATCHES.map((s) => (
-        <li key={s.name} className="flex flex-col gap-1.5">
-          <span aria-hidden className={`h-12 rounded-control shadow-resting ${s.fill}`} />
-          <span className="text-caption leading-4 text-ink-muted">{s.name}</span>
+    <ul aria-label="Weekly order" className="grid w-full max-w-[320px] gap-2">
+      {WEEK.map((w) => (
+        <li key={w.day} className="flex items-center justify-between gap-3 rounded-control bg-panel px-4 py-3 shadow-resting">
+          <span className="min-w-0">
+            <span className="block text-label font-medium leading-5 text-ink">{w.day}</span>
+            <span className="block text-caption leading-4 text-ink-muted">{w.loaf}</span>
+          </span>
+          <span className="text-caption leading-4 text-ink-muted">{w.state}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-const SIGNUPS = [
-  { month: "Jun", value: 380 },
-  { month: "Jul", value: 520 },
-  { month: "Aug", value: 460 },
-  { month: "Sep", value: 640 },
-  { month: "Oct", value: 710 },
-  { month: "Nov", value: 880 },
-];
+const INGREDIENTS = ["Stoneground rye flour", "Water", "Rye starter", "Sea salt", "Caraway"];
 
-function ChartPreview() {
+function IngredientsPreview() {
   return (
     <figure className="w-full max-w-[320px] rounded-control bg-panel p-4 shadow-resting">
-      <figcaption className="text-label leading-5 text-ink-muted">Signups per month</figcaption>
-      <div role="img" aria-label="Signups grew from 380 in June to 880 in November, dipping once in August." className="mt-3 flex h-24 items-end gap-2">
-        {SIGNUPS.map((s) => (
-          <span key={s.month} className="flex-1 rounded-mini bg-viz-1" style={{ height: `${(s.value / 900) * 100}%` }} />
+      <figcaption className="text-body font-medium leading-5 text-ink">Dark rye, 800 g</figcaption>
+      <ul className="mt-2 grid gap-1 text-label leading-5 text-ink-muted">
+        {INGREDIENTS.map((item) => (
+          <li key={item}>{item}</li>
         ))}
-      </div>
-      <div aria-hidden className="mt-2 flex gap-2">
-        {SIGNUPS.map((s) => (
-          <span key={s.month} className="flex-1 text-center text-caption leading-4 text-ink-faint">
-            {s.month}
-          </span>
-        ))}
-      </div>
+      </ul>
+      <p className="mt-3 text-caption leading-4 text-ink-muted">Contains rye (gluten). Baked where sesame is used.</p>
     </figure>
   );
 }
 
-function KeyboardPreview() {
+function CollectionPreview() {
   return (
-    <div className="flex flex-col items-center gap-4">
-      <div aria-hidden className="flex gap-2">
-        {["Tab", "←", "→", "Esc"].map((key) => (
-          <kbd key={key} className="grid h-10 min-w-10 place-items-center rounded-key bg-panel px-3 font-sans text-label text-ink shadow-button">
-            {key}
-          </kbd>
+    <div className="flex w-full max-w-[320px] flex-col gap-3 rounded-control bg-panel p-4 shadow-resting">
+      <p className="text-body font-medium leading-5 text-ink">Collect on Saturday</p>
+      <div aria-hidden className="grid grid-cols-3 gap-2">
+        {["8:00", "9:00", "10:00"].map((slot, i) => (
+          <span key={slot} className={`grid h-9 place-items-center rounded-control text-label ${i === 1 ? "bg-contrast text-on-contrast" : "bg-inset text-ink"}`}>
+            {slot}
+          </span>
         ))}
       </div>
-      <p className="max-w-[260px] text-center text-body leading-5 text-ink-muted">Tab in, arrow between items, Esc to close. Every control works from the keyboard.</p>
+      <p className="text-caption leading-4 text-ink-muted">The shop on Mill Lane, side door if the front is busy.</p>
     </div>
   );
 }
@@ -87,29 +77,29 @@ function KeyboardPreview() {
 export default function FeatureTabsExample() {
   return (
     <FeatureTabs
-      aria-label="Kiln features"
+      aria-label="What the shop does"
       panelHeight={260}
       items={[
         {
-          id: "tokens",
-          title: "Design tokens",
-          icon: <Palette aria-hidden />,
-          description: "One set of colour, radius and type tokens styles every component.",
-          preview: <TokensPreview />,
+          id: "weekly",
+          title: "Weekly orders",
+          icon: <CalendarClock aria-hidden />,
+          description: "Choose your loaf once. Pause any week before Friday evening.",
+          preview: <WeeklyPreview />,
         },
         {
-          id: "charts",
-          title: "Charts",
-          icon: <ChartColumn aria-hidden />,
-          description: "Bars, donuts and rings that use your data colours and animate in once.",
-          preview: <ChartPreview />,
+          id: "ingredients",
+          title: "What's in it",
+          icon: <Wheat aria-hidden />,
+          description: "Every loaf lists its flour, seeds and allergens, from our own recipe cards.",
+          preview: <IngredientsPreview />,
         },
         {
-          id: "keyboard",
-          title: "Keyboard first",
-          icon: <Keyboard aria-hidden />,
-          description: "Arrow keys, Home, End and Esc work the way people expect.",
-          preview: <KeyboardPreview />,
+          id: "collection",
+          title: "Collect on Saturday",
+          icon: <MapPin aria-hidden />,
+          description: "Pick an hour and your bag waits at the shop with your name on it.",
+          preview: <CollectionPreview />,
         },
       ]}
     />
@@ -128,11 +118,14 @@ or focusing inside holds the progress. The preview rises into the panel on a spr
 `FeatureTabs(props: FeatureTabsProps)`. Defaults: `interval = 6000`, `autoPlay = true`, `paused = false`, `panelHeight = 380`, `"aria-label" = "Features"`, `className = ""`.
 
 ```ts
-export interface FeatureTabsProps {
+export interface FeatureTabsProps extends Omit<ComponentProps<"div">, "children" | "defaultValue"> {
+  /** The features, in order. */
   items: FeatureTab[];
   /** The open tab's id, controlled. */
   value?: string;
+  /** The tab open at first, when the component controls itself. Default the first. */
   defaultValue?: string;
+  /** Called with the id of the tab that opens, by a pick or by auto play. */
   onValueChange?: (id: string) => void;
   /** Time each tab stays open before the next one, in ms. Default 6000. */
   interval?: number;
@@ -144,7 +137,6 @@ export interface FeatureTabsProps {
   panelHeight?: number;
   /** An accessible name for the tab list. Default "Features". */
   "aria-label"?: string;
-  className?: string;
 }
 ```
 
@@ -152,7 +144,9 @@ export interface FeatureTabsProps {
 
 ```ts
 export interface FeatureTab {
+  /** Unique among the tabs; the value `onValueChange` reports. */
   id: string;
+  /** The tab's name. */
   title: string;
   /** One or two lines, shown under the title while the tab is open. */
   description?: ReactNode;

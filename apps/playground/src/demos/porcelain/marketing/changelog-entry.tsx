@@ -3,23 +3,23 @@ import { ChangelogEntry } from "@kiln/ui/porcelain";
 export default function ChangelogEntryExample() {
   return (
     <ChangelogEntry
-      version="v2.4"
-      date="Dec 8, 2026"
-      dateTime="2026-12-08"
-      title="Charts follow your theme"
-      description="Every chart now reads Kiln's data colours, so a custom theme reaches your dashboards with no extra code."
+      version="Shop update"
+      date="March 6, 2027"
+      dateTime="2027-03-06"
+      title="Order by Friday, collect on Saturday"
+      description="You can now set a weekly order once, and we bake it for you every Saturday until you stop it."
       changes={[
-        { kind: "new", text: "Grouped bar chart with a tooltip per group and arrow-key navigation." },
-        { kind: "improved", text: "Donut slices stay distinct at six segments in Dark." },
-        { kind: "fixed", text: "Compare bars no longer shift when a period still has days to come." },
+        { kind: "new", text: "Weekly orders: pick your loaves once, pause any week from your account." },
+        { kind: "improved", text: "Every product lists its flour, seeds and allergens, copied from our recipe cards." },
+        { kind: "fixed", text: "Collection times no longer offer slots after the shop has closed." },
       ]}
       details={
         <>
-          <p>Charts used to take a colour list as a prop. They now read the viz-1 to viz-5 tokens, so overriding those on any element rethemes every chart inside it.</p>
-          <p>Passing your own colours still works and wins over the tokens. Nothing to change when you upgrade.</p>
+          <p>Weekly orders close at 6 pm on Friday, the same time as one-off orders, because that is when we start the dough.</p>
+          <p>If you are away, pause the week before Friday evening and nothing is baked or charged.</p>
         </>
       }
-      author={{ name: "Noor Halvorsen", role: "Design engineer" }}
+      author={{ name: "Elsie Marr", role: "Bakes, and keeps the website" }}
     />
   );
 }

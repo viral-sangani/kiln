@@ -33,7 +33,7 @@ export default function SpinnerDemo() {
       </ul>
       <div className="flex items-center gap-3 text-body text-ink-muted">
         <Spinner size="sm" tone="accent" label="" />
-        Syncing 24 files…
+        Sending your order…
       </div>
     </div>
   );
@@ -63,7 +63,7 @@ export interface SpinnerProps extends Omit<ComponentProps<"span">, "children" | 
   /** The word "scramble" resolves to, e.g. "SYNCING". */
   word?: string;
   /**
-   * Read by screen readers, e.g. "Loading invoices". Pass "" when the spinner sits in a control that already says it
+   * Read by screen readers, e.g. "Loading orders". Pass "" when the spinner sits in a control that already says it
    * is busy (a button with aria-busy, say): it is then decorative.
    */
   label?: string;

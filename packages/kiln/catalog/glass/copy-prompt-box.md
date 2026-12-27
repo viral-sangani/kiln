@@ -1,11 +1,11 @@
 # Copy prompt box
 
-Liquid Glass theme · Marketing · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
 
 A ready-made prompt for AI assistants with a one-click copy and a short Copied state.
 
 ```tsx
-import { CopyPromptBox } from "@kiln/ui/glass";
+import { CopyPromptBox, copyPromptBoxLabels } from "@kiln/ui/glass";
 ```
 
 Search words: prompt, AI prompt, copy text, instructions box, LLM setup.
@@ -35,23 +35,38 @@ export default function CopyPromptBoxExample() {
 
 ### CopyPromptBox
 
-`CopyPromptBox(props: CopyPromptBoxProps)`. Defaults: `label = "Using an AI assistant? Paste this:"`, `copyLabel = "Copy prompt"`, `copiedLabel = "Copied"`, `resetAfter = 2000`, `className = ""`.
+`CopyPromptBox(props: CopyPromptBoxProps)`. Defaults: `resetAfter = 2000`, `className = ""`.
 
 ```ts
-export interface CopyPromptBoxProps {
+export interface CopyPromptBoxProps extends Omit<ComponentProps<"div">, "children" | "onCopy"> {
   /** The prompt people paste into their assistant. */
   prompt: string;
-  /** The line above the prompt. */
+  /** The line above the prompt. Default `labels.label`. */
   label?: ReactNode;
   /** Small marks on the right of the label, read as "Works with Claude, ChatGPT…". */
   assistants?: PromptAssistant[];
-  copyLabel?: string;
-  copiedLabel?: string;
   /** How long the Copied state stays, in ms. Default 2000. */
   resetAfter?: number;
   /** Called after the copy, with the prompt (also when the clipboard is blocked; Copied then isn't shown). */
   onCopy?: (prompt: string) => void;
-  className?: string;
+  /** Replace any built-in word. */
+  labels?: Partial<CopyPromptBoxLabels>;
+}
+```
+
+### Also exported
+
+```ts
+/** Every word the box writes itself. `{names}` is the assistants' names. */
+const copyPromptBoxLabels = {
+  /** The line above the prompt, unless `label` says. */
+  label: "Using an AI assistant? Paste this:",
+  copy: "Copy prompt",
+  copied: "Copied",
+  worksWith: "Works with {names}",
+  /** Announced after copying. */
+  copiedStatus: "Prompt copied to the clipboard",
+  failedStatus: "Couldn't copy. Select the prompt to copy it.",
 }
 ```
 
@@ -59,10 +74,13 @@ export interface CopyPromptBoxProps {
 
 ```ts
 export interface PromptAssistant {
+  /** Read out and shown on hover. */
   name: string;
   /** A 16–20 px mark, e.g. the assistant's logo. */
   icon: ReactNode;
 }
+
+export type CopyPromptBoxLabels = typeof copyPromptBoxLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/glass/marketing/copy-prompt-box. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/copy-prompt-box.tsx`.

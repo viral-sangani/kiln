@@ -1,6 +1,6 @@
 # Progress
 
-Porcelain theme · Feedback · component · ported from UI Stacks (MIT)
+Porcelain theme · Feedback · component · based on UI Stacks (MIT)
 
 Shows how far a task has got, as a bar, a row of steps or a ring, with an indeterminate mode for unknown lengths.
 
@@ -23,10 +23,11 @@ const card = "w-full rounded-panel bg-panel shadow-resting";
 
 const panel = `${card} p-4`;
 
-// ─── Progress ───────────────────────────────────────────────────────────────────────────────────
+// Bringing the bakery's old order book into the new shop.
 const ROWS = 1240;
 
-const count = (n: number) => n.toLocaleString("en-US");
+const number = new Intl.NumberFormat("en-GB");
+const count = (n: number) => number.format(n);
 
 type ImportPhase = "paused" | "reading" | "importing" | "done";
 
@@ -50,20 +51,20 @@ export default function ProgressDemo() {
 
   const label =
     phase === "reading"
-      ? "Reading transactions.csv"
+      ? "Reading order-book.xlsx"
       : phase === "done"
-        ? `Imported ${count(ROWS)} transactions`
-        : `${phase === "paused" ? "Paused at" : "Importing"} ${count(rows)} of ${count(ROWS)} transactions`;
-  // Importing is step 4 of 5 in workspace setup.
+        ? `Imported ${count(ROWS)} past orders`
+        : `${phase === "paused" ? "Paused at" : "Importing"} ${count(rows)} of ${count(ROWS)} past orders`;
+  // Importing is step 4 of 5 in setting up the shop.
   const steps = phase === "done" ? 4 : 3;
   const running = phase === "reading" || phase === "importing";
 
   return (
     <div className={`${panel} flex flex-col gap-5`}>
       <Progress label={label} value={rows} max={ROWS} indeterminate={phase === "reading"} tone={phase === "done" ? "success" : "default"} />
-      <Progress type="segments" label="Workspace setup" value={steps} max={5} segments={5} valueText={`${steps} of 5 steps`} size="sm" />
+      <Progress type="segments" label="Shop setup" value={steps} max={5} segments={5} valueText={`${steps} of 5 steps`} size="sm" />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Progress type="circle" size="sm" tone="accent" value={6.8} max={10} label="Storage: 6.8 of 10 GB" />
+        <Progress type="circle" size="sm" tone="accent" value={7} max={10} label="Saturday: 7 of 10 trays booked" />
         <Button
           size="sm"
           variant={running ? "secondary" : "primary"}
@@ -87,7 +88,7 @@ export default function ProgressDemo() {
 
 ### Progress
 
-`Progress(props: ProgressProps)`. Defaults: `value = 0`, `max = 100`, `type = "bar"`, `tone = "default"`, `size = "md"`, `indeterminate = false`, `showValue = true`, `segments = 5`, `className = ""`.
+`Progress(props: ProgressProps)`. Defaults: `value = 0`, `max = 100`, `type = "bar"`, `tone = "default"`, `size = "md"`, `indeterminate = false`, `showValue = true`, `segments = 5`, `locale = "en-US"`, `fallbackLabel = "Progress"`, `className = ""`.
 
 ```ts
 export interface ProgressProps extends Omit<ComponentProps<"div">, "children"> {
@@ -109,6 +110,10 @@ export interface ProgressProps extends Omit<ComponentProps<"div">, "children"> {
   valueText?: string;
   /** Number of segments for type="segments" (default 5). */
   segments?: number;
+  /** BCP 47 locale for the percent, e.g. "de-DE" for "40 %". Default "en-US". */
+  locale?: string;
+  /** The name read out when there is no `label` or `aria-label`. Default "Progress". */
+  fallbackLabel?: string;
 }
 ```
 

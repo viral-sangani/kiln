@@ -4,7 +4,7 @@ Translucent, light-bending product UI: buttons, cards, menus, popovers and dialo
 
 Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion.
 
-289 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`.
+288 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`.
 
 ## Look
 
@@ -309,23 +309,23 @@ Status and system state: alerts, toasts, badges, progress, skeletons, empty stat
 
 - [Alert banner](alert-banner.md) (AlertBanner): A full-width notice that can carry an action, switch tone as things resolve, and fold away when dismissed.
 - [Badge](badge.md) (Badge): A small label for a status, count or plan, with tone icons, a loading spinner, a live pulse and a mode that announces when its text changes.
-- [Date chip](date-chip.md) (DateChip, getDateChipState): A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
+- [Date chip](date-chip.md) (DateChip, getDateChipState, dateChipLabels): A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
 - [Empty state](empty-state.md) (EmptyState): Explains why a view is empty and offers the next step, for a first visit, a search with no hits or a failed load.
 - [Priority icon](priority-icon.md) (PriorityIcon, PRIORITIES, PRIORITY_LABELS): A compact glyph for an issue's priority whose bars rise and fall as the level changes.
 - [Progress](progress.md) (Progress): Shows how far a task has got, as a bar, a row of steps or a ring, with an indeterminate mode for unknown lengths.
 - [Skeleton](skeleton.md) (Skeleton, SkeletonGroup, SkeletonLayout): Placeholder shapes that hold the layout while content loads and tell screen readers it is on its way.
 - [Status icon](status-icon.md) (StatusIcon, WORKFLOW_STATUSES, STATUS_LABELS, STATUS_ICON_SYNC_STATUSES, STATUS_ICON_SYNC_LABELS): A distinct shape for each step of an issue workflow, plus sync states that morph from a spinning arc into done, warning or failed, so status reads without relying on colour.
-- [Toast](toast.md) (Toaster, toast): Short, non-blocking messages about what just happened, stacked in a corner, with an action such as Undo and a promise mode for work in progress.
-- [Reactions](reactions.md) (Reactions): A row of reaction pills with counts under a post or comment, plus a button that opens a picker to add one.
-- [Reaction picker](reaction-picker.md) (ReactionPickerGlyph, ReactionPickerTray, ReactionPicker, REACTION_PICKER_OPTIONS): One reaction button that opens a tray of choices and flies the picked one back into the button, Facebook style.
-- [Notification stack](notification-stack.md) (NotificationStack): Recent notifications stacked like cards that fan out into a list on hover or tap, with an optional View all link.
-- [Notification center](notification-center.md) (NotificationCenterPanel, NotificationCenter): A bell with an unread count that opens an inbox of updates with All and Unread views, mark read and dismiss.
+- [Toast](toast.md) (Toaster, toasterLabels, toast): Short, non-blocking messages about what just happened, stacked in a corner, with an action such as Undo and a promise mode for work in progress.
+- [Reactions](reactions.md) (Reactions, reactionsLabels): A row of reaction pills with counts under a post or comment, plus a button that opens a picker to add one.
+- [Reaction picker](reaction-picker.md) (ReactionPickerGlyph, ReactionPickerTray, ReactionPicker, REACTION_PICKER_OPTIONS, reactionPickerLabels): One reaction button that opens a tray of choices and flies the picked one back into the button, Facebook style.
+- [Notification stack](notification-stack.md) (NotificationStack, notificationStackLabels): Recent notifications stacked like cards that fan out into a list on hover or tap, with an optional View all link.
+- [Notification center](notification-center.md) (NotificationCenterPanel, NotificationCenter, notificationCenterLabels): A bell with an unread count that opens an inbox of updates with All and Unread views, mark read and dismiss.
 - [Spinner](spinner.md) (Spinner): A loading indicator in twelve styles, from a plain ring to braille glyphs and orbiting dots, announced as a status.
-- [Pull to refresh](pull-to-refresh.md) (PullToRefresh): A scroll area that reloads its content when pulled down from the top, with a Refresh button for keyboards.
+- [Pull to refresh](pull-to-refresh.md) (PullToRefresh, pullToRefreshLabels): A scroll area that reloads its content when pulled down from the top, with a Refresh button for keyboards.
 - [Dynamic island](dynamic-island.md) (DynamicIsland, DynamicIslandView): A dark pill that springs open into the live activity that is running, such as a call, a timer or a download.
-- [Feedback widget](feedback-widget.md) (FeedbackWidget): A corner button that grows into a short feedback form, shows sending on its button, and thanks the person with a burst before closing.
-- [Cookie consent](cookie-consent.md) (CookieConsent, cookieConsentRead, cookieConsentClear, COOKIE_CONSENT_CATEGORIES): A cookie banner that opens into a preferences panel and folds into a small button that reopens it, with refusing as easy as accepting.
-- [Onboarding checklist](onboarding-checklist.md) (OnboardingChecklist, onboardingChecklistNext): A getting-started checklist with a progress ring, steps that strike through and fold into a completed group, and step actions that can fail.
+- [Feedback widget](feedback-widget.md) (FeedbackWidget): A corner button that grows into a short feedback form that posts like a real form, shows the server's error, and thanks the person before closing.
+- [Cookie consent](cookie-consent.md) (CookieConsent, cookieConsentRead, cookieConsentClear, COOKIE_CONSENT_CATEGORIES): A cookie banner that opens into a preferences panel and folds into a small button that reopens it, with refusing as easy as accepting and an optional server action for each choice.
+- [Onboarding checklist](onboarding-checklist.md) (OnboardingChecklist, onboardingChecklistNext, onboardingChecklistLabels): A getting-started checklist with a progress ring, steps that strike through and fold into a completed group, and step actions that can fail.
 
 ### Data display
 
@@ -429,19 +429,18 @@ Pieces of AI agent screens: approvals, tool calls, file diffs, run activity, to-
 
 Landing page sections and parts: announcement pills, CTAs, signups, stats, testimonials, changelogs.
 
-- [Announcement pill](announcement-pill.md) (AnnouncementPill): A small tagged line above a hero; click it and the next announcement rolls in as the pill resizes.
-- [Changelog entry](changelog-entry.md) (ChangelogEntry): One release with its version, date, tagged changes and longer notes behind Read more.
+- [Announcement pill](announcement-pill.md) (AnnouncementPill, announcementPillLabels): A small tagged line above a hero that links to the news; change its text and the new line rolls in as the pill resizes.
+- [Changelog entry](changelog-entry.md) (ChangelogEntry, changelogEntryLabels): One release with its version, date, tagged changes and longer notes behind Read more.
 - [CTA banner](cta-banner.md) (CtaBanner): The closing call to action of a page, on a card with a soft light travelling around its edge, aligned to the start or centred.
 - [Feature tabs](feature-tabs.md) (FeatureTabs): A list of features beside a large preview that moves on by itself until someone picks a tab.
-- [Metric strip](metric-strip.md) (MetricStrip): A row of big numbers that count up once in view, each with a label and a change line.
-- [Copy prompt box](copy-prompt-box.md) (CopyPromptBox): A ready-made prompt for AI assistants with a one-click copy and a short Copied state.
-- [Newsletter signup](newsletter-signup.md) (NewsletterSignup): An email capture card that checks the address, shows a sending state and settles into Check your inbox, optionally under a stack of past issues.
-- [Stats band](stats-band.md) (StatsBand): A wide band of big numbers beside a heading, counting up in turn as a hairline draws across, each with an optional small chart.
-- [Sticky signup](sticky-signup.md) (StickySignup): A floating email pill that slides up once the hero has scrolled away and tucks back near the footer.
-- [Testimonial wall](testimonial-wall.md) (TestimonialWall): Columns of short quotes drifting at their own pace, held while pointed at, with a pause button.
-- [Waitlist form](waitlist-form.md) (WaitlistForm): A waitlist card that shows the place in line after joining, with a personal share link to copy.
-- [Announcement bar](announcement-bar.md) (AnnouncementBar, announcementBarClearDismissal): A slim band across the top of a page that rotates short announcements, with a call to action, an optional countdown and a dismissal it can remember.
-- [Countdown](countdown.md) (Countdown, countdownToEpoch, countdownParts, countdownSpoken): A countdown to a date with rolling digits, in large type, as a compact pill, or inline in a sentence, that says when it reaches zero.
+- [Copy prompt box](copy-prompt-box.md) (CopyPromptBox, copyPromptBoxLabels): A ready-made prompt for AI assistants with a one-click copy and a short Copied state.
+- [Newsletter signup](newsletter-signup.md) (NewsletterSignup, newsletterSignupLabels): An email signup that posts like a real form, checks the address, shows server errors and settles into Check your inbox, optionally under a stack of past issues.
+- [Stats band](stats-band.md) (StatsBand): Big numbers that count up once in view, as a wide band beside a heading or a compact strip, each with an optional change line and small chart.
+- [Sticky signup](sticky-signup.md) (StickySignup, stickySignupLabels): A floating email signup that slides up once the hero has scrolled away, tucks back near the footer, and posts like a form.
+- [Testimonial wall](testimonial-wall.md) (TestimonialWall, testimonialWallLabels): Columns of short quotes from real customers drifting at their own pace, held while pointed at, with a pause button.
+- [Waitlist form](waitlist-form.md) (WaitlistForm, waitlistFormLabels): A waitlist signup that posts like a form and then shows the place in line, with an optional share link to copy.
+- [Announcement bar](announcement-bar.md) (AnnouncementBar, announcementBarClearDismissal, announcementBarLabels): A slim band across the top of a page that rotates short announcements, with a call to action, an optional countdown and a dismissal it can remember.
+- [Countdown](countdown.md) (Countdown, countdownToEpoch, countdownParts, countdownSpoken, countdownLabels): A countdown to a date with rolling digits, in large type, as a compact pill, or inline in a sentence, that says when it reaches zero.
 
 ### Effects
 

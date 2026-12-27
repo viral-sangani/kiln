@@ -1,5 +1,6 @@
 [
-  {"from": "text-entry/expanding-search", "name": "ExpandingSearch", "to": "text-entry/search-input", "how": "Use <SearchInput collapsible>; its shortcut is ⌘ or Ctrl with a letter, and variant field/surface became filled/outline."},
-  {"from": "choice/quantity-stepper", "name": "QuantityStepper", "to": "text-entry/number-input", "how": "Use <NumberInput variant=\"pill\">, with onRemove for the remove button at the minimum; onValueChange gets null once the field is emptied."},
-  {"from": "text-entry/attachment-upload", "name": "AttachmentUpload", "to": "text-entry/file-dropzone", "how": "Use <FileDropzone>: rows are FileDropzoneFile (progress 0 to 100, status \"uploaded\" for \"complete\"), onRemove is onFileRemove and onRetry is onFileRetry. Links and voice clips are not uploads and have no row."}
+  {"from":"text-entry/expanding-search","name":"ExpandingSearch","to":"text-entry/search-input","how":"Use <SearchInput collapsible>; its shortcut is ⌘ or Ctrl with a letter, and variant field/surface became filled/outline."},
+  {"from":"choice/quantity-stepper","name":"QuantityStepper","to":"text-entry/number-input","how":"Use <NumberInput variant=\"pill\">, with onRemove for the remove button at the minimum; onValueChange gets null once the field is emptied."},
+  {"from":"text-entry/attachment-upload","name":"AttachmentUpload","to":"text-entry/file-dropzone","how":"Use <FileDropzone>: rows are FileDropzoneFile (progress 0 to 100, status \"uploaded\" for \"complete\"), onRemove is onFileRemove and onRetry is onFileRetry. Links and voice clips are not uploads and have no row."},
+  {"from":"marketing/metric-strip","name":"MetricStrip","to":"marketing/stats-band","how":"Use <StatsBand variant=\"strip\">. Each metric's `delta: { text, trend }` becomes `delta` (a percent number), `deltaLabel` and `goodDirection`."}
 ]

@@ -16,8 +16,8 @@ Version 0.1.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 
 ## Themes
 
-- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 238 components and 51 blocks. Rules and tokens: catalog/porcelain/README.md.
-- `glass` Liquid Glass: Translucent, light-bending product UI: buttons, cards, menus, popovers and dialogs of real WebGL glass that bend, frost and tint the backdrop at their rounded rims and swell on springs under the pointer, over frosted panels, lit edges and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 238 components and 51 blocks. Rules and tokens: catalog/glass/README.md.
+- `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 237 components and 51 blocks. Rules and tokens: catalog/porcelain/README.md.
+- `glass` Liquid Glass: Translucent, light-bending product UI: buttons, cards, menus, popovers and dialogs of real WebGL glass that bend, frost and tint the backdrop at their rounded rims and swell on springs under the pointer, over frosted panels, lit edges and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 237 components and 51 blocks. Rules and tokens: catalog/glass/README.md.
 
 ## Porcelain: `@kiln/ui/porcelain`
 
@@ -153,23 +153,23 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 - alert-banner (AlertBanner): A full-width notice that can carry an action, switch tone as things resolve, and fold away when dismissed.
 - badge (Badge): A small label for a status, count or plan, with tone icons, a loading spinner, a live pulse and a mode that announces when its text changes.
-- date-chip (DateChip, getDateChipState): A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
+- date-chip (DateChip, getDateChipState, dateChipLabels): A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
 - empty-state (EmptyState): Explains why a view is empty and offers the next step, for a first visit, a search with no hits or a failed load.
 - priority-icon (PriorityIcon, PRIORITIES, PRIORITY_LABELS): A compact glyph for an issue's priority whose bars rise and fall as the level changes.
 - progress (Progress): Shows how far a task has got, as a bar, a row of steps or a ring, with an indeterminate mode for unknown lengths.
 - skeleton (Skeleton, SkeletonGroup, SkeletonLayout): Placeholder shapes that hold the layout while content loads and tell screen readers it is on its way.
 - status-icon (StatusIcon, WORKFLOW_STATUSES, STATUS_LABELS, STATUS_ICON_SYNC_STATUSES, STATUS_ICON_SYNC_LABELS): A distinct shape for each step of an issue workflow, plus sync states that morph from a spinning arc into done, warning or failed, so status reads without relying on colour.
-- toast (Toaster, toast): Short, non-blocking messages about what just happened, stacked in a corner, with an action such as Undo and a promise mode for work in progress.
-- reactions (Reactions): A row of reaction pills with counts under a post or comment, plus a button that opens a picker to add one.
-- reaction-picker (ReactionPickerGlyph, ReactionPickerTray, ReactionPicker, REACTION_PICKER_OPTIONS): One reaction button that opens a tray of choices and flies the picked one back into the button, Facebook style.
-- notification-stack (NotificationStack): Recent notifications stacked like cards that fan out into a list on hover or tap, with an optional View all link.
-- notification-center (NotificationCenterPanel, NotificationCenter): A bell with an unread count that opens an inbox of updates with All and Unread views, mark read and dismiss.
+- toast (Toaster, toasterLabels, toast): Short, non-blocking messages about what just happened, stacked in a corner, with an action such as Undo and a promise mode for work in progress.
+- reactions (Reactions, reactionsLabels): A row of reaction pills with counts under a post or comment, plus a button that opens a picker to add one.
+- reaction-picker (ReactionPickerGlyph, ReactionPickerTray, ReactionPicker, REACTION_PICKER_OPTIONS, reactionPickerLabels): One reaction button that opens a tray of choices and flies the picked one back into the button, Facebook style.
+- notification-stack (NotificationStack, notificationStackLabels): Recent notifications stacked like cards that fan out into a list on hover or tap, with an optional View all link.
+- notification-center (NotificationCenterPanel, NotificationCenter, notificationCenterLabels): A bell with an unread count that opens an inbox of updates with All and Unread views, mark read and dismiss.
 - spinner (Spinner): A loading indicator in twelve styles, from a plain ring to braille glyphs and orbiting dots, announced as a status.
-- pull-to-refresh (PullToRefresh): A scroll area that reloads its content when pulled down from the top, with a Refresh button for keyboards.
+- pull-to-refresh (PullToRefresh, pullToRefreshLabels): A scroll area that reloads its content when pulled down from the top, with a Refresh button for keyboards.
 - dynamic-island (DynamicIsland, DynamicIslandView): A dark pill that springs open into the live activity that is running, such as a call, a timer or a download.
-- feedback-widget (FeedbackWidget): A corner button that grows into a short feedback form, shows sending on its button, and thanks the person with a burst before closing.
-- cookie-consent (CookieConsent, cookieConsentRead, cookieConsentClear, COOKIE_CONSENT_CATEGORIES): A cookie banner that opens into a preferences panel and folds into a small button that reopens it, with refusing as easy as accepting.
-- onboarding-checklist (OnboardingChecklist, onboardingChecklistNext): A getting-started checklist with a progress ring, steps that strike through and fold into a completed group, and step actions that can fail.
+- feedback-widget (FeedbackWidget): A corner button that grows into a short feedback form that posts like a real form, shows the server's error, and thanks the person before closing.
+- cookie-consent (CookieConsent, cookieConsentRead, cookieConsentClear, COOKIE_CONSENT_CATEGORIES): A cookie banner that opens into a preferences panel and folds into a small button that reopens it, with refusing as easy as accepting and an optional server action for each choice.
+- onboarding-checklist (OnboardingChecklist, onboardingChecklistNext, onboardingChecklistLabels): A getting-started checklist with a progress ring, steps that strike through and fold into a completed group, and step actions that can fail.
 
 ### Data display
 
@@ -263,19 +263,18 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ### Marketing
 
-- announcement-pill (AnnouncementPill): A small tagged line above a hero; click it and the next announcement rolls in as the pill resizes.
-- changelog-entry (ChangelogEntry): One release with its version, date, tagged changes and longer notes behind Read more.
+- announcement-pill (AnnouncementPill, announcementPillLabels): A small tagged line above a hero that links to the news; change its text and the new line rolls in as the pill resizes.
+- changelog-entry (ChangelogEntry, changelogEntryLabels): One release with its version, date, tagged changes and longer notes behind Read more.
 - cta-banner (CtaBanner): The closing call to action of a page, on a card with a soft light travelling around its edge, aligned to the start or centred.
 - feature-tabs (FeatureTabs): A list of features beside a large preview that moves on by itself until someone picks a tab.
-- metric-strip (MetricStrip): A row of big numbers that count up once in view, each with a label and a change line.
-- copy-prompt-box (CopyPromptBox): A ready-made prompt for AI assistants with a one-click copy and a short Copied state.
-- newsletter-signup (NewsletterSignup): An email capture card that checks the address, shows a sending state and settles into Check your inbox, optionally under a stack of past issues.
-- stats-band (StatsBand): A wide band of big numbers beside a heading, counting up in turn as a hairline draws across, each with an optional small chart.
-- sticky-signup (StickySignup): A floating email pill that slides up once the hero has scrolled away and tucks back near the footer.
-- testimonial-wall (TestimonialWall): Columns of short quotes drifting at their own pace, held while pointed at, with a pause button.
-- waitlist-form (WaitlistForm): A waitlist card that shows the place in line after joining, with a personal share link to copy.
-- announcement-bar (AnnouncementBar, announcementBarClearDismissal): A slim band across the top of a page that rotates short announcements, with a call to action, an optional countdown and a dismissal it can remember.
-- countdown (Countdown, countdownToEpoch, countdownParts, countdownSpoken): A countdown to a date with rolling digits, in large type, as a compact pill, or inline in a sentence, that says when it reaches zero.
+- copy-prompt-box (CopyPromptBox, copyPromptBoxLabels): A ready-made prompt for AI assistants with a one-click copy and a short Copied state.
+- newsletter-signup (NewsletterSignup, newsletterSignupLabels): An email signup that posts like a real form, checks the address, shows server errors and settles into Check your inbox, optionally under a stack of past issues.
+- stats-band (StatsBand): Big numbers that count up once in view, as a wide band beside a heading or a compact strip, each with an optional change line and small chart.
+- sticky-signup (StickySignup, stickySignupLabels): A floating email signup that slides up once the hero has scrolled away, tucks back near the footer, and posts like a form.
+- testimonial-wall (TestimonialWall, testimonialWallLabels): Columns of short quotes from real customers drifting at their own pace, held while pointed at, with a pause button.
+- waitlist-form (WaitlistForm, waitlistFormLabels): A waitlist signup that posts like a form and then shows the place in line, with an optional share link to copy.
+- announcement-bar (AnnouncementBar, announcementBarClearDismissal, announcementBarLabels): A slim band across the top of a page that rotates short announcements, with a call to action, an optional countdown and a dismissal it can remember.
+- countdown (Countdown, countdownToEpoch, countdownParts, countdownSpoken, countdownLabels): A countdown to a date with rolling digits, in large type, as a compact pill, or inline in a sentence, that says when it reaches zero.
 
 ### Effects
 
@@ -356,7 +355,7 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 
 ## Liquid Glass: `@kiln/ui/glass`
 
-289 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
+288 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kiln/ui/glass` or `@kiln/ui/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
 
 ## Core: `@kiln/ui`
 

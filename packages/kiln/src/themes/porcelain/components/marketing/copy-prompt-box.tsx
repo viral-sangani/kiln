@@ -1,37 +1,52 @@
 /*!
  * Kiln · Porcelain · Copy prompt box
- * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/copy-prompt-box.tsx @ 71248f2.
+ * Based on UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/copy-prompt-box.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Rewritten for Kiln: native props on the root; every word in `labels`.
  */
 "use client";
 
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Copy } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 
 export interface PromptAssistant {
+  /** Read out and shown on hover. */
   name: string;
   /** A 16–20 px mark, e.g. the assistant's logo. */
   icon: ReactNode;
 }
 
-export interface CopyPromptBoxProps {
+/** Every word the box writes itself. `{names}` is the assistants' names. */
+export const copyPromptBoxLabels = {
+  /** The line above the prompt, unless `label` says. */
+  label: "Using an AI assistant? Paste this:",
+  copy: "Copy prompt",
+  copied: "Copied",
+  worksWith: "Works with {names}",
+  /** Announced after copying. */
+  copiedStatus: "Prompt copied to the clipboard",
+  failedStatus: "Couldn't copy. Select the prompt to copy it.",
+};
+
+export type CopyPromptBoxLabels = typeof copyPromptBoxLabels;
+
+export interface CopyPromptBoxProps extends Omit<ComponentProps<"div">, "children" | "onCopy"> {
   /** The prompt people paste into their assistant. */
   prompt: string;
-  /** The line above the prompt. */
+  /** The line above the prompt. Default `labels.label`. */
   label?: ReactNode;
   /** Small marks on the right of the label, read as "Works with Claude, ChatGPT…". */
   assistants?: PromptAssistant[];
-  copyLabel?: string;
-  copiedLabel?: string;
   /** How long the Copied state stays, in ms. Default 2000. */
   resetAfter?: number;
   /** Called after the copy, with the prompt (also when the clipboard is blocked; Copied then isn't shown). */
   onCopy?: (prompt: string) => void;
-  className?: string;
+  /** Replace any built-in word. */
+  labels?: Partial<CopyPromptBoxLabels>;
 }
 
 const spring = springs.glide;
@@ -42,14 +57,15 @@ const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).fi
 
 export function CopyPromptBox({
   prompt,
-  label = "Using an AI assistant? Paste this:",
+  label,
   assistants,
-  copyLabel = "Copy prompt",
-  copiedLabel = "Copied",
   resetAfter = 2000,
   onCopy,
+  labels,
   className = "",
+  ...rest
 }: CopyPromptBoxProps) {
+  const words = { ...copyPromptBoxLabels, ...labels };
   const reduce = useReduceMotion();
   const id = useId();
   const [copied, setCopied] = useState(false);
@@ -81,19 +97,19 @@ export function CopyPromptBox({
     : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -10 } };
 
   return (
-    <div className={`@container w-full max-w-[560px] rounded-panel bg-inset p-5 dark:shadow-resting dark:bg-panel ${className}`}>
+    <div {...rest} className={`@container w-full max-w-[560px] rounded-panel bg-inset p-5 dark:shadow-resting dark:bg-panel ${className}`}>
       {/* Narrow boxes tighten the gap and the assistant stack, so the default label stays on one line at a 390 px screen. */}
       <div className="flex items-center justify-between gap-2 @sm:gap-3">
         <p id={`${id}-label`} className="min-w-0 text-pretty text-label leading-5 tracking-[-0.003em] text-ink-muted">
-          {label}
+          {label ?? words.label}
         </p>
         {assistants && assistants.length > 0 && (
-          <ul aria-label={`Works with ${assistants.map((a) => a.name).join(", ")}`} className="flex shrink-0 items-center">
+          <ul aria-label={words.worksWith.replace("{names}", assistants.map((a) => a.name).join(", "))} className="flex shrink-0 items-center">
             {assistants.map((a, i) => (
               <li
                 key={keyAt(assistants.map((x) => x.name), i)}
                 title={a.name}
-                className={`grid size-6 place-items-center rounded-full @sm:size-7 bg-panel shadow-[0_0_0_2px_var(--kiln-inset),var(--kiln-shadow-hairline)] dark:bg-float dark:shadow-[0_0_0_2px_var(--kiln-panel),var(--kiln-shadow-hairline)] ${i ? "-ml-1 @sm:-ml-1.5" : ""}`}
+                className={`grid size-6 place-items-center rounded-full @sm:size-7 bg-panel shadow-[0_0_0_2px_var(--kiln-inset),var(--kiln-shadow-hairline)] dark:bg-float dark:shadow-[0_0_0_2px_var(--kiln-panel),var(--kiln-shadow-hairline)] ${i ? "-ms-1 @sm:-ms-1.5" : ""}`}
               >
                 {a.icon}
                 <span className="sr-only">{a.name}</span>
@@ -114,7 +130,7 @@ export function CopyPromptBox({
               <motion.span
                 key={round}
                 aria-hidden
-                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-panel)_70%,transparent),transparent)] dark:bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-glint)_8%,transparent),transparent)]"
+                className="pointer-events-none absolute inset-y-0 start-0 w-1/2 bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-panel)_70%,transparent),transparent)] dark:bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-glint)_8%,transparent),transparent)]"
                 initial={{ x: "-100%" }}
                 animate={{ x: "220%" }}
                 exit={{ opacity: 0 }}
@@ -173,21 +189,21 @@ export function CopyPromptBox({
           {/* Both labels share one grid cell, so the button keeps the wider width and never jumps. */}
           <span className="relative grid overflow-hidden">
             <span aria-hidden className="invisible col-start-1 row-start-1">
-              {copyLabel}
+              {words.copy}
             </span>
             <span aria-hidden className="invisible col-start-1 row-start-1">
-              {copiedLabel}
+              {words.copied}
             </span>
             <AnimatePresence initial={false} mode="popLayout">
               <motion.span key={copied ? "on" : "off"} {...swap} transition={reduce ? { duration: 0.15 } : spring} className="col-start-1 row-start-1 text-center">
-                {copied ? copiedLabel : copyLabel}
+                {copied ? words.copied : words.copy}
               </motion.span>
             </AnimatePresence>
           </span>
         </motion.button>
       </div>
       <span role="status" aria-live="polite" className="sr-only">
-        {copied ? "Prompt copied to the clipboard" : copyFailed ? "Couldn't copy. Select the prompt to copy it." : ""}
+        {copied ? words.copiedStatus : copyFailed ? words.failedStatus : ""}
       </span>
     </div>
   );

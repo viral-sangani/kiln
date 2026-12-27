@@ -15,17 +15,18 @@ import { ArrowUpRight, BellOff } from "lucide-react";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../../core/state.js";
+import { useMergedRefs } from "../../../../core/refs.js";
 
 export interface NotificationStackItem {
-  /** Unique key, e.g. "inv-2041". */
+  /** Unique key, e.g. "order-118". */
   id: string;
-  /** The card's heading, e.g. "Invoice #2041 was paid". */
+  /** The card's heading, e.g. "Order 118 is ready to collect". */
   title: ReactNode;
-  /** A line under the title, e.g. "Northwind paid $4,280.00 by card." */
+  /** A line under the title, e.g. "Two seeded loaves, paid online." */
   description?: ReactNode;
   /** Small text at the card's top right, such as the time, e.g. "2m". */
   trailing?: ReactNode;
-  /** A 32 px leading visual, e.g. <Avatar size="sm" name="Maya Chen" />. */
+  /** A 32 px leading visual, e.g. <Avatar size="sm" name="Ines Duarte" />. */
   icon?: ReactNode;
 }
 
@@ -44,15 +45,26 @@ export interface NotificationStackProps extends Omit<ComponentProps<"section">, 
   maxVisible?: number;
   /** Which way the cards fan out. "up" keeps the footer in place, for the bottom of a screen or panel. */
   direction?: "up" | "down";
-  /** The footer's word while folded, which also names the section, e.g. "Notifications". */
-  label?: string;
-  /** The footer's word while open, when `onViewAll` is set, e.g. "View all". */
-  viewAllLabel?: string;
-  /** The footer's word while open, without `onViewAll`, e.g. "Show less". */
-  collapseLabel?: string;
-  /** Shown when there are no notifications, e.g. "All caught up". */
-  emptyLabel?: string;
+  /** Replace any built-in word, e.g. `{ title: "Orders", empty: "No new orders" }`. */
+  labels?: Partial<NotificationStackLabels>;
 }
+
+/** Every word the stack shows or reads out. `{count}` is filled in. */
+export const notificationStackLabels = {
+  /** The footer's word while folded, which also names the section. */
+  title: "Notifications",
+  /** The footer's word while open, when `onViewAll` is set. */
+  viewAll: "View all",
+  /** The footer's word while open, without `onViewAll`. */
+  collapse: "Show less",
+  /** Shown when there are no notifications. */
+  empty: "All caught up",
+  /** Read before the footer's word. */
+  countOne: "1 notification.",
+  countOther: "{count} notifications.",
+};
+
+export type NotificationStackLabels = typeof notificationStackLabels;
 
 const PEEK = 8;
 const INSET = 12;
@@ -85,16 +97,21 @@ export function NotificationStack({
   onViewAll,
   maxVisible = 3,
   direction = "up",
-  label = "Notifications",
-  viewAllLabel = "View all",
-  collapseLabel = "Show less",
-  emptyLabel = "All caught up",
+  labels,
   className = "",
+  ref,
+  onPointerEnter,
+  onPointerLeave,
+  onPointerUp,
+  onBlur,
+  onKeyDown,
   ...rest
 }: NotificationStackProps) {
+  const text = { ...notificationStackLabels, ...labels };
   const reduce = useReduceMotion();
   const listId = useId();
   const root = useRef<HTMLElement>(null);
+  const setRoot = useMergedRefs(root, ref);
   const [open, setOpen] = useControllableState(expanded, defaultExpanded, onExpandedChange);
   // Set when a finger opened it: a finger never "leaves", so a tap elsewhere folds it.
   const [tapped, setTapped] = useState(false);
@@ -119,41 +136,48 @@ export function NotificationStack({
     return (
       <section
         {...rest}
-        aria-label={label}
+        ref={ref}
+        aria-label={text.title}
         className={`flex w-full max-w-[22rem] items-center justify-center gap-2 rounded-panel-lg bg-tint px-5 py-8 text-body font-medium leading-5 text-ink-muted ${className}`}
       >
         <BellOff className="size-4" strokeWidth={1.75} aria-hidden />
-        {emptyLabel}
+        {text.empty}
       </section>
     );
   }
 
   const up = direction === "up";
-  const footerWord = open ? (onViewAll ? viewAllLabel : collapseLabel) : label;
+  const footerWord = open ? (onViewAll ? text.viewAll : text.collapse) : text.title;
   const count = items.length;
 
   return (
     <section
       {...rest}
-      ref={root}
-      aria-label={label}
+      ref={setRoot}
+      aria-label={text.title}
       data-state={open ? "open" : "closed"}
       onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") setOpen(true);
+        onPointerEnter?.(event);
+        if (!event.defaultPrevented && event.pointerType === "mouse") setOpen(true);
       }}
       onPointerLeave={(event) => {
+        onPointerLeave?.(event);
         if (event.pointerType === "mouse" && !root.current?.contains(document.activeElement)) setOpen(false);
       }}
       onPointerUp={(event) => {
+        onPointerUp?.(event);
+        if (event.defaultPrevented) return;
         // A finger on the folded cards opens them; the footer button handles its own presses.
         if (event.pointerType === "mouse" || open || (event.target as Element).closest("button")) return;
         setTapped(true);
         setOpen(true);
       }}
       onBlur={(event) => {
+        onBlur?.(event);
         if (!event.currentTarget.contains(event.relatedTarget as Node | null) && !event.currentTarget.matches(":hover")) setOpen(false);
       }}
       onKeyDown={(event) => {
+        onKeyDown?.(event);
         if (event.key !== "Escape" || !open || event.defaultPrevented) return;
         event.preventDefault();
         setOpen(false);
@@ -206,12 +230,12 @@ export function NotificationStack({
               if (onViewAll) onViewAll();
               else setOpen(false);
             }}
-            className={`flex min-h-9 items-center gap-2 rounded-full py-1 pl-1 pr-3 text-body font-medium leading-5 text-ink transition-colors hover:bg-panel/60 ${focusRing}`}
+            className={`flex min-h-9 items-center gap-2 rounded-full py-1 ps-1 pe-3 text-body font-medium leading-5 text-ink transition-colors hover:bg-panel/60 ${focusRing}`}
           >
             <span aria-hidden className="grid h-7 min-w-7 shrink-0 place-items-center rounded-full bg-signal-ink px-1.5 text-caption font-semibold tabular-nums text-on-contrast">
               {count}
             </span>
-            <span className="sr-only">{`${count} ${count === 1 ? "notification" : "notifications"}. `}</span>
+            <span className="sr-only">{`${count === 1 ? text.countOne : text.countOther.replace("{count}", String(count))} `}</span>
             <span className="relative inline-flex overflow-hidden">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span

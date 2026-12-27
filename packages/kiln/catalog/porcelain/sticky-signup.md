@@ -1,11 +1,11 @@
 # Sticky signup
 
-Porcelain theme · Marketing · component · ported from UI Stacks (MIT)
+Porcelain theme · Marketing · component · based on UI Stacks (MIT)
 
-A floating email pill that slides up once the hero has scrolled away and tucks back near the footer.
+A floating email signup that slides up once the hero has scrolled away, tucks back near the footer, and posts like a form.
 
 ```tsx
-import { StickySignup } from "@kiln/ui/porcelain";
+import { StickySignup, stickySignupLabels } from "@kiln/ui/porcelain";
 ```
 
 Search words: sticky CTA, floating signup, email capture, scroll-triggered, bottom bar.
@@ -18,16 +18,16 @@ Search words: sticky CTA, floating signup, email capture, scroll-triggered, bott
 import { Button, StickySignup } from "@kiln/ui/porcelain";
 import { useRef, useState } from "react";
 
-/** Stands in for a network call: resolves after `ms`. Nothing is sent anywhere. */
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+/** Stands in for your server: waits a moment as a real request would. Nothing is sent anywhere. */
+const join = () => new Promise<void>((resolve) => setTimeout(resolve, 900));
 
-// ─── Sticky signup ──────────────────────────────────────────────────────────────────────────────
-const STUDIO_FEATURES = [
-  { title: "Edit tokens live", text: "Drag a colour and watch every component pick it up." },
-  { title: "Light and Dark side by side", text: "Check both themes before anything ships." },
-  { title: "Contrast as you go", text: "Each pairing is scored against WCAG while you edit." },
-  { title: "Export to CSS", text: "One file of custom properties, ready for your build." },
-  { title: "Share a link", text: "Reviewers comment on the exact token they mean." },
+// A page from the bakery's site, long enough to scroll.
+const BREADS = [
+  { title: "White sourdough", text: "Two days from starter to oven. A dark crust and an open, chewy crumb." },
+  { title: "Dark rye", text: "Stoneground rye and caraway, dense enough to slice thin. Keeps for a week." },
+  { title: "Spelt and seeds", text: "Sunflower, pumpkin and linseed, rolled in oats before it bakes." },
+  { title: "Cinnamon knots", text: "Saturdays only, until the tray is empty. Usually by ten." },
+  { title: "Hot cross buns", text: "From Ash Wednesday to Easter Monday, with our own mixed peel." },
 ];
 
 export default function StickySignupDemo() {
@@ -45,17 +45,17 @@ export default function StickySignupDemo() {
       <div
         ref={page}
         role="region"
-        aria-label="Sample landing page"
+        aria-label="Sample bakery page"
         tabIndex={0}
         className="h-full overflow-y-auto rounded-panel outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
       >
         <div ref={hero} className="px-6 pt-8 pb-6">
-          <p className="text-label font-medium leading-5 text-ink-muted">Kiln Studio · early access</p>
-          <h3 className="mt-1 text-heading font-medium leading-8 tracking-[-0.02em] text-ink">Your design tokens, edited visually</h3>
+          <p className="text-label font-medium leading-5 text-ink-muted">The bakery on Mill Lane</p>
+          <h3 className="mt-1 text-heading font-medium leading-8 tracking-[-0.02em] text-ink">Bread from the village oven</h3>
           <p className="mt-2 max-w-[460px] text-body leading-5 text-ink-muted">Scroll this page. The signup pill slides up once this block has left the top, and tucks away again near the footer.</p>
         </div>
         <div className="flex flex-col gap-3 px-6 pb-6">
-          {STUDIO_FEATURES.map((f) => (
+          {BREADS.map((f) => (
             <section key={f.title} className="rounded-control bg-panel p-4 shadow-resting">
               <h4 className="text-body-lg font-medium leading-5 text-ink">{f.title}</h4>
               <p className="mt-1 text-body leading-5 text-ink-muted">{f.text}</p>
@@ -63,7 +63,7 @@ export default function StickySignupDemo() {
           ))}
         </div>
         <footer ref={footer} className="flex items-center justify-between gap-3 border-t border-line px-6 py-5">
-          <p className="text-label leading-5 text-ink-muted">© 2026 Kiln Studio</p>
+          <p className="text-label leading-5 text-ink-muted">Mill Lane Bakery, open Tuesday to Saturday</p>
           <Button size="sm" variant="secondary" onClick={replay}>
             Replay demo
           </Button>
@@ -75,9 +75,9 @@ export default function StickySignupDemo() {
         root={page}
         showAfter={hero}
         hideNear={footer}
-        title="Get early access to Kiln Studio"
-        description="One email, the day your seat opens."
-        onJoin={() => wait(900)}
+        title="Hear when holiday orders open"
+        description="One email, the day the order form goes up."
+        onJoin={join}
       />
     </div>
   );
@@ -92,22 +92,31 @@ A floating email pill pinned to the bottom of the page. It slides up on a spring
 away, tucks back down near the final sign-up section or footer, and never moves while someone is typing in it.
 Join checks the address, shows a busy state, then a joined state that tucks the pill away for good.
 
-`StickySignup(props: StickySignupProps)`. Defaults: `title = "Get early access"`, `description = "Just one email, the day your spot opens."`, `placeholder = "you@company.com"`, `buttonLabel = "Join"`, `joinedTitle = "You're on the list"`, `joinedDescription = "We'll email you when your invite is ready."`, `position = "fixed"`, `joinedFor = 4000`, `className = ""`.
+`StickySignup(props: StickySignupProps)`. Defaults: `method = "post"`, `name = "email"`, `position = "fixed"`, `joinedFor = 4000`, `className = ""`.
 
 ```ts
-export interface StickySignupProps {
-  /** Bold line on the left (hidden when the pill is narrow). */
+export interface StickySignupProps extends Omit<ComponentProps<"div">, "title" | "children" | "onSubmit" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd"> {
+  /** Bold line on the left, hidden when the pill is narrow, e.g. "Hear when we bake rye". */
   title?: string;
-  /** Line under the title. */
+  /** Line under the title, e.g. "One email on Thursday mornings." */
   description?: string;
-  placeholder?: string;
-  buttonLabel?: string;
-  /** The joined state's heading and line. */
-  joinedTitle?: string;
-  joinedDescription?: string;
-  /** Called with the address once it passes the format check. The button waits on whatever promise this returns;
-   *  a rejection shows its message. Without it the pill waits a moment and succeeds (handy for previews). */
+  /** Runs on the client with the address once it passes the check. The button waits on the promise; a rejection shows
+   *  its message. */
   onJoin?: (email: string) => Promise<unknown> | void;
+  /** Where the form posts without `onJoin`: a URL the browser posts to, or a React form action that gets the FormData. */
+  action?: SignupAction;
+  /** How a URL `action` is sent (default "post"). */
+  method?: "post" | "get";
+  /** The field's name in the posted form (default "email"). */
+  name?: string;
+  /** A message from the server, shown until the field is edited. */
+  error?: ReactNode;
+  /** Idle, sending or done, when you track it yourself. */
+  status?: SignupStatus;
+  /** Where it starts, e.g. "done" on the page a URL `action` answers with. */
+  defaultStatus?: SignupStatus;
+  /** Called when the status changes. */
+  onStatusChange?: (status: SignupStatus) => void;
   /** The pill slides up once this element (your hero form) has scrolled out above the top. Without it the pill
    *  shows from the start. */
   showAfter?: RefObject<Element | null>;
@@ -121,8 +130,36 @@ export interface StickySignupProps {
   open?: boolean;
   /** How long the joined state stays before the pill tucks away for good, in ms. Default 4000. */
   joinedFor?: number;
-  className?: string;
+  /** Replace any built-in word, e.g. for another language. */
+  labels?: Partial<StickySignupLabels>;
 }
+```
+
+### Also exported
+
+```ts
+/** Every word the pill writes itself. */
+const stickySignupLabels = {
+  /** The field's spoken name. */
+  email: "Email address",
+  placeholder: "you@example.com",
+  submit: "Join",
+  sending: "Joining",
+  missing: "Enter your email address.",
+  invalid: "That address looks incomplete.",
+  failed: "We couldn't add you. Try again in a moment.",
+  /** The joined state's heading and line. */
+  joined: "You're on the list",
+  joinedText: "We'll be in touch.",
+  /** The joined state's close button. */
+  close: "Close",
+}
+```
+
+### Types
+
+```ts
+export type StickySignupLabels = typeof stickySignupLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/marketing/sticky-signup. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/sticky-signup.tsx`.

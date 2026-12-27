@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, EmptyState, type EmptyStateProps, type EmptyStateVariant } from "@kiln/ui/porcelain";
-import { Plus, RotateCw, Upload } from "lucide-react";
+import { Link, Plus, RotateCw } from "lucide-react";
 import { useEffect, useState } from "react";
 
 /** The card most of these demos sit on, the way they would in an app. */
@@ -25,28 +25,28 @@ export default function EmptyStateDemo() {
     const id = setTimeout(() => {
       setRetrying(false);
       setVariant("first-use");
-      setNote("Invoices loaded. This workspace has none yet.");
+      setNote("Orders loaded. Nobody has ordered for Saturday yet.");
     }, 1400);
     return () => clearTimeout(id);
   }, [retrying]);
 
   const views: Record<EmptyStateVariant, Omit<EmptyStateProps, "variant">> = {
     "first-use": {
-      title: "No invoices yet",
-      description: "Create your first invoice, or bring last year’s in from a spreadsheet.",
-      primaryAction: { label: "New invoice", icon: <Plus />, onClick: () => setNote("Draft INV-0001 created.") },
-      secondaryAction: { label: "Import CSV", icon: <Upload />, onClick: () => setNote("Choose a CSV file with one invoice per row.") },
+      title: "No orders for Saturday yet",
+      description: "Orders show here as they come in. Share the shop link, or add a phone order yourself.",
+      primaryAction: { label: "Add phone order", icon: <Plus />, onClick: () => setNote("A new order opened for Saturday.") },
+      secondaryAction: { label: "Copy shop link", icon: <Link />, onClick: () => setNote("Shop link copied.") },
     },
     "no-results": {
-      meta: "0 of 312 match",
-      title: "No invoices match “fernhil”",
-      description: "Check the spelling, or search by client, invoice number or amount.",
-      primaryAction: { label: "Clear search", onClick: () => setNote("Search cleared. Showing all 312 invoices.") },
+      meta: "0 of 41 match",
+      title: "No orders match “cinamon”",
+      description: "Check the spelling, or search by name, loaf or order number.",
+      primaryAction: { label: "Clear search", onClick: () => setNote("Search cleared. Showing all 41 orders.") },
     },
     error: {
       meta: "Error 503",
-      title: "Couldn’t load invoices",
-      description: "The billing service didn’t respond. Nothing was lost.",
+      title: "Couldn’t load orders",
+      description: "The shop didn’t answer in time. No order was lost.",
       primaryAction: {
         label: "Retry",
         icon: <RotateCw />,

@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from Arc (MIT)
 Short, non-blocking messages about what just happened, stacked in a corner, with an action such as Undo and a promise mode for work in progress.
 
 ```tsx
-import { Toaster, toast } from "@kiln/ui/porcelain";
+import { Toaster, toasterLabels, toast } from "@kiln/ui/porcelain";
 ```
 
 Search words: toast, snackbar, notification, sonner, flash message, growl, undo, toaster.
@@ -15,69 +15,63 @@ Search words: toast, snackbar, notification, sonner, flash message, growl, undo,
 ```tsx
 "use client";
 
-import { Button } from "@kiln/ui/porcelain";
+import { Button, Toaster, toast } from "@kiln/ui/porcelain";
 import { useState } from "react";
-import { Toaster, toast } from "@kiln/ui/porcelain";
 
-/** The card most of these demos sit on, the way they would in an app. */
-const card = "w-full rounded-panel bg-panel shadow-resting";
+/* Toast: the bakery's shop admin, where each action reports back. */
+const LOAVES = ["Dark rye", "Spelt and seeds", "Cinnamon knots"];
 
-const panel = `${card} p-4`;
-
-// ─── Toast ──────────────────────────────────────────────────────────────────────────────────────
-const DRAFT_TITLES = ["Q3 planning notes", "Hiring plan, design team", "Offsite agenda"];
-
-/** A pretend export that takes a couple of seconds, then hands back the file it made. */
-const exportContacts = () => new Promise<string>((resolve) => window.setTimeout(() => resolve("contacts-2026-12-10.csv"), 1800));
+/** Stands in for building the baking list on the server: takes a moment, then hands back the file it made. */
+const bakingList = () => new Promise<string>((resolve) => window.setTimeout(() => resolve("baking-list-saturday.pdf"), 1800));
 
 export default function ToastDemo() {
-  const [archived, setArchived] = useState(0);
-  const archive = () => {
-    const title = DRAFT_TITLES[archived % DRAFT_TITLES.length];
-    setArchived((n) => n + 1);
+  const [removed, setRemoved] = useState(0);
+  const remove = () => {
+    const loaf = LOAVES[removed % LOAVES.length];
+    setRemoved((n) => n + 1);
     // Undo turns the same toast into its result instead of stacking a second one.
-    toast(`“${title}” archived`, {
-      description: "Find it under Archive for 30 days.",
-      action: { label: "Undo", onClick: (id) => toast.success("Draft restored", { id, description: `“${title}” is back in Drafts.` }) },
+    toast(`${loaf} taken off this week`, {
+      description: "Customers can't order it until you add it back.",
+      action: { label: "Undo", onClick: (id) => toast.success(`${loaf} is back`, { id, description: "It shows in the shop again." }) },
     });
   };
   return (
-    <div className={`${panel} flex flex-col gap-4`}>
+    <div className="flex w-full flex-col gap-4 rounded-panel bg-panel p-4 shadow-resting">
       <div className="flex flex-col gap-1">
-        <p className="text-body font-medium leading-5 text-ink">Workspace actions</p>
+        <p className="text-body font-medium leading-5 text-ink">This week's bread</p>
         <p className="text-label leading-5 text-ink-muted">Each button reports back with a toast. Hover the stack to fan it out, swipe one away, or press F8.</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" variant="secondary" onClick={() => toast.success("Profile saved", { description: "Your new display name is live." })}>
-          Save profile
+        <Button size="sm" variant="secondary" onClick={() => toast.success("Prices saved", { description: "The shop shows them from now on." })}>
+          Save prices
         </Button>
-        <Button size="sm" variant="secondary" onClick={archive}>
-          Archive draft
-        </Button>
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={() =>
-            toast.promise(exportContacts, {
-              loading: { title: "Exporting contacts", description: "1,284 rows" },
-              success: (file) => ({ title: "Export ready", description: `${file} is in your downloads.` }),
-              error: "Export failed",
-            })
-          }
-        >
-          Export contacts
+        <Button size="sm" variant="secondary" onClick={remove}>
+          Take a loaf off
         </Button>
         <Button
           size="sm"
           variant="secondary"
           onClick={() =>
-            toast.error("Payment failed", {
-              description: "The card ending 0119 was declined.",
-              action: { label: "Update card", onClick: () => toast.info("Opening billing settings") },
+            toast.promise(bakingList, {
+              loading: { title: "Making the baking list", description: "41 orders, 63 loaves" },
+              success: (file) => ({ title: "Baking list ready", description: `${file} is in your downloads.` }),
+              error: "The baking list couldn't be made",
             })
           }
         >
-          Charge card
+          Print baking list
+        </Button>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() =>
+            toast.error("Joe's payment failed", {
+              description: "His card was declined. We can email him a link to pay.",
+              action: { label: "Email Joe", onClick: () => toast.info("Payment link sent to Joe") },
+            })
+          }
+        >
+          Take weekly payments
         </Button>
       </div>
       {/* Mount one Toaster near the root of the app; toast() works from anywhere after that. */}
@@ -98,7 +92,7 @@ tuck behind; hovering or focusing the stack fans it out. Timers pause while the 
 dragged and while the window is in the background. Swipe toward the edge, press the close button or press Escape on a
 focused toast to close it; F8 moves focus to the toasts.
 
-`Toaster(props: ToasterProps)`. Defaults: `position = "bottom-right"`, `visibleToasts = 3`, `duration = 5000`, `hotkey = "F8"`, `closeButton = true`, `label = "Notifications"`, `className = ""`.
+`Toaster(props: ToasterProps)`. Defaults: `position = "bottom-right"`, `visibleToasts = 3`, `duration = 5000`, `hotkey = "F8"`, `closeButton = true`, `className = ""`.
 
 ```ts
 export interface ToasterProps extends Omit<ComponentProps<"section">, "children" | "popover"> {
@@ -112,14 +106,32 @@ export interface ToasterProps extends Omit<ComponentProps<"section">, "children"
   hotkey?: string | false;
   /** Shows a close button on each toast (default true). */
   closeButton?: boolean;
-  /** Accessible name of the region (default "Notifications"); the hotkey is added in brackets. */
-  label?: string;
+  /** Replace any built-in word, e.g. for another language: `{ region: "Benachrichtigungen", dismiss: "Schließen" }`. */
+  labels?: Partial<ToasterLabels>;
 }
 ```
 
 ### Also exported
 
 ```ts
+/** Every word the Toaster shows or reads out. `{hotkey}` is filled in. */
+const toasterLabels = {
+  /** The region's name. */
+  region: "Notifications",
+  /** Added to the region's name while the hotkey is on. */
+  regionHotkey: "{region} ({hotkey})",
+  /** The close button on each toast. */
+  dismiss: "Dismiss notification",
+  /** Read before the title of a loading toast. */
+  loading: "In progress",
+  /** Read before the title, by tone. */
+  neutral: "Notice",
+  accent: "Info",
+  success: "Success",
+  warning: "Warning",
+  danger: "Error",
+}
+
 /** Shows toasts from anywhere: `toast("Saved")`, `toast.success(...)`, `toast.promise(...)`. Mount one `<Toaster />` to see them. */
 const toast: ToastFunction
 ```
@@ -141,9 +153,9 @@ export interface ToastAction {
 export interface ToastOptions {
   /** Reuse an id to update a toast in place instead of stacking a new one, e.g. the id `toast.loading` returned. */
   id?: string;
-  /** The main line, e.g. "Invoice sent". */
+  /** The main line, e.g. "Order placed". */
   title: string;
-  /** A second line in muted text, e.g. "Acme Corp will get it in a minute." */
+  /** A second line in muted text, e.g. "We'll email you when it's out of the oven." */
   description?: string;
   /** Neutral (default), accent for information, success, warning or danger. Sets the icon and how it is announced. */
   tone?: ToastTone;
@@ -195,6 +207,8 @@ export interface ToastFunction {
   /** Closes one toast, or every toast without an id. */
   dismiss: (id?: string) => void;
 }
+
+export type ToasterLabels = typeof toasterLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/feedback/toast. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/toast.tsx`.

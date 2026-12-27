@@ -1,31 +1,49 @@
 /*!
  * Kiln · Porcelain · Announcement pill
- * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/announcement-pill.tsx @ 71248f2.
+ * Based on UI Stacks (https://github.com/nazmijavier/uistacks), components/marketing/announcement-pill.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
  * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Rewritten for Kiln: native props and a ref on the root, words in `labels`, a mirrored arrow in right-to-left pages.
  */
 "use client";
 
-import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type HTMLAttributes, type MouseEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 
-export interface AnnouncementPillProps {
+/** Every word the pill writes itself. */
+export const announcementPillLabels = {
+  /** The tag, unless `tag` says otherwise. */
+  tag: "New",
+  /** Read after a link that opens a new tab. */
+  newTab: " (opens in a new tab)",
+};
+
+export type AnnouncementPillLabels = typeof announcementPillLabels;
+
+type Native = Omit<HTMLAttributes<HTMLElement>, "children" | "onClick" | "onAnimationStart" | "onAnimationEnd" | "onDrag" | "onDragStart" | "onDragEnd">;
+
+export interface AnnouncementPillProps extends Native {
   /** The announcement line. When it changes (a string), the old line rolls up and the pill eases to the new width. */
   children: ReactNode;
-  /** The dark tag before the line, e.g. "New" or "Beta". `false` hides it. */
+  /** The dark tag before the line, e.g. "Beta". Default `labels.tag` ("New"); `false` hides it. */
   tag?: ReactNode | false;
   /** Renders a link; without it the pill is a button (with `onClick`) or plain text. */
   href?: string;
+  /** The link's target, e.g. "_blank". */
   target?: string;
+  /** The link's rel; "noreferrer" by default for a new tab. */
   rel?: string;
+  /** Makes the pill a button when there is no `href`. */
   onClick?: (event: MouseEvent<HTMLElement>) => void;
   /** Hide the trailing arrow. */
   arrow?: boolean;
-  "aria-label"?: string;
-  className?: string;
+  /** Replace any built-in word. */
+  labels?: Partial<AnnouncementPillLabels>;
+  /** The root: a link, a button or a paragraph. */
+  ref?: Ref<HTMLElement>;
 }
 
 const spring = springs.glide;
@@ -65,7 +83,7 @@ function Roll({ children, rollKey, reduce, className, truncate = false }: { chil
       onAnimationStart={() => setRolling(true)}
       onAnimationComplete={() => setRolling(false)}
     >
-      <span ref={sizer} aria-hidden className={`invisible absolute left-0 top-0 whitespace-nowrap ${className}`}>
+      <span ref={sizer} aria-hidden className={`invisible absolute start-0 top-0 whitespace-nowrap ${className}`}>
         {children}
       </span>
       <AnimatePresence mode="popLayout" initial={false}>
@@ -84,11 +102,13 @@ function Roll({ children, rollKey, reduce, className, truncate = false }: { chil
   );
 }
 
-export function AnnouncementPill({ children, tag = "New", href, target, rel, onClick, arrow = true, className = "", ...aria }: AnnouncementPillProps) {
+export function AnnouncementPill({ children, tag: tagProp, href, target, rel, onClick, arrow = true, labels, className = "", ref, ...rest }: AnnouncementPillProps) {
   const reduce = useReduceMotion();
+  const words = { ...announcementPillLabels, ...labels };
+  const tag = tagProp === undefined ? words.tag : tagProp;
 
   const interactive = Boolean(href || onClick);
-  const base = `group relative inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-panel py-1 pl-1 pr-3 text-ink ${tag === false ? "pl-3" : ""} ${
+  const base = `group relative inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-panel py-1 pe-3 text-ink ${tag === false ? "ps-3" : "ps-1"} ${
     interactive ? `transition-colors hover:bg-inset dark:hover:bg-float motion-safe:active:scale-[0.98] ${focusRing}` : ""
   } ${className}`;
 
@@ -110,7 +130,7 @@ export function AnnouncementPill({ children, tag = "New", href, target, rel, onC
           size={16}
           strokeWidth={1.5}
           aria-hidden
-          className="shrink-0 text-ink-muted transition-transform duration-200 group-hover:text-ink motion-safe:group-hover:translate-x-0.5"
+          className="shrink-0 text-ink-muted transition-transform duration-200 group-hover:text-ink rtl:-scale-x-100 motion-safe:group-hover:translate-x-0.5 rtl:motion-safe:group-hover:-translate-x-0.5"
         />
       )}
     </>
@@ -124,19 +144,19 @@ export function AnnouncementPill({ children, tag = "New", href, target, rel, onC
 
   if (href)
     return (
-      <motion.a {...enter} href={href} target={target} rel={rel ?? (target === "_blank" ? "noreferrer" : undefined)} onClick={onClick} className={base} {...aria}>
+      <motion.a {...rest} {...enter} ref={ref as Ref<HTMLAnchorElement>} href={href} target={target} rel={rel ?? (target === "_blank" ? "noreferrer" : undefined)} onClick={onClick} className={base}>
         {inner}
-        {target === "_blank" && <span className="sr-only"> (opens in a new tab)</span>}
+        {target === "_blank" && <span className="sr-only">{words.newTab}</span>}
       </motion.a>
     );
   if (onClick)
     return (
-      <motion.button {...enter} type="button" onClick={onClick} className={base} {...aria}>
+      <motion.button {...rest} {...enter} ref={ref as Ref<HTMLButtonElement>} type="button" onClick={onClick} className={base}>
         {inner}
       </motion.button>
     );
   return (
-    <motion.p {...enter} className={base} {...aria}>
+    <motion.p {...rest} {...enter} ref={ref as Ref<HTMLParagraphElement>} className={base}>
       {inner}
     </motion.p>
   );

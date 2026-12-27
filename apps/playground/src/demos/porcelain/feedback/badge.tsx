@@ -8,20 +8,20 @@ const card = "w-full rounded-panel bg-panel shadow-resting";
 
 const panel = `${card} p-4`;
 
-// ─── Badge ──────────────────────────────────────────────────────────────────────────────────────
-const INVOICES: { client: string; number: string; amount: string; status: string; tone: BadgeTone }[] = [
-  { client: "Halden Studio", number: "INV-2041", amount: "$1,250.00", status: "Paid", tone: "success" },
-  { client: "Fernhill Bakery", number: "INV-2042", amount: "$480.00", status: "Due in 3 days", tone: "warning" },
-  { client: "Quill & Ink Co.", number: "INV-2038", amount: "$2,175.50", status: "Overdue", tone: "danger" },
-  { client: "Brightwater Clinic", number: "INV-2043", amount: "$960.00", status: "Draft", tone: "neutral" },
+// Saturday's orders at the bakery, each with where it stands.
+const ORDERS: { name: string; number: string; total: string; status: string; tone: BadgeTone }[] = [
+  { name: "Ruth Abbott", number: "Order 214", total: "£9.40", status: "Ready", tone: "success" },
+  { name: "The Corner Café", number: "Order 209", total: "£42.00", status: "In the oven", tone: "warning" },
+  { name: "Joe Marsh", number: "Order 203", total: "£6.80", status: "Not paid", tone: "danger" },
+  { name: "Frank Elliott", number: "Phone order", total: "£3.20", status: "Draft", tone: "neutral" },
 ];
 
 type SyncState = "idle" | "syncing" | "synced";
 
 const SYNC: Record<SyncState, { tone: BadgeTone; label: string }> = {
-  idle: { tone: "neutral", label: "Synced 2 h ago" },
-  syncing: { tone: "accent", label: "Syncing" },
-  synced: { tone: "success", label: "Synced just now" },
+  idle: { tone: "neutral", label: "Updated 2 h ago" },
+  syncing: { tone: "accent", label: "Updating" },
+  synced: { tone: "success", label: "Updated just now" },
 };
 
 export default function BadgeDemo() {
@@ -35,32 +35,32 @@ export default function BadgeDemo() {
   return (
     <div className={panel}>
       <div className="flex items-center gap-2">
-        <p className="text-body font-medium leading-5 text-ink">Invoices</p>
+        <p className="text-body font-medium leading-5 text-ink">Saturday</p>
         <Badge tone="accent" variant="solid" size="sm">
-          2 unpaid
+          1 unpaid
         </Badge>
       </div>
       <ul className="mt-2 divide-y divide-line">
-        {INVOICES.map((inv) => (
-          <li key={inv.number} className="flex items-center gap-3 py-2.5">
+        {ORDERS.map((order) => (
+          <li key={order.name} className="flex items-center gap-3 py-2.5">
             <div className="min-w-0 flex-1">
-              <p className="truncate text-body leading-5 text-ink">{inv.client}</p>
-              <p className="text-caption leading-4 tabular-nums text-ink-muted">{inv.number}</p>
+              <p className="truncate text-body leading-5 text-ink">{order.name}</p>
+              <p className="text-caption leading-4 tabular-nums text-ink-muted">{order.number}</p>
             </div>
-            <span className="text-body leading-5 tabular-nums text-ink">{inv.amount}</span>
-            {/* A draft is not a payment state yet, so it gets the quieter outline. */}
-            {/* Overdue pulses: it is the one that needs someone now. */}
-            <Badge tone={inv.tone} variant={inv.tone === "neutral" ? "outline" : "soft"} dot={inv.tone !== "neutral"} pulse={inv.status === "Overdue"}>
-              {inv.status}
+            <span className="text-body leading-5 tabular-nums text-ink">{order.total}</span>
+            {/* A draft is not an order yet, so it gets the quieter outline. */}
+            {/* Not paid pulses: it is the one that needs someone now. */}
+            <Badge tone={order.tone} variant={order.tone === "neutral" ? "outline" : "soft"} dot={order.tone !== "neutral"} pulse={order.status === "Not paid"}>
+              {order.status}
             </Badge>
           </li>
         ))}
       </ul>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="text-label leading-5 text-ink-muted">Bank feed</span>
+          <span className="text-label leading-5 text-ink-muted">Card reader</span>
           <Badge tone="pro" size="sm">
-            Pro
+            New
           </Badge>
           {/* A dot at rest, a spinner while it works, and the tone's own check once it lands. */}
           <Badge live tone={SYNC[sync].tone} dot={sync === "idle"} loading={sync === "syncing"} statusIcon={sync === "synced"}>
@@ -68,7 +68,7 @@ export default function BadgeDemo() {
           </Badge>
         </div>
         <Button size="xs" variant="secondary" loading={sync === "syncing"} onClick={() => setSync("syncing")}>
-          Sync now
+          Update now
         </Button>
       </div>
     </div>

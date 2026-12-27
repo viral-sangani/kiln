@@ -359,7 +359,7 @@ describe("Notification stack", () => {
   });
 
   it("says when there is nothing", () => {
-    still(<NotificationStack items={[]} emptyLabel="Nothing new" />);
+    still(<NotificationStack items={[]} labels={{ empty: "Nothing new" }} />);
     expect(screen.getByRole("region", { name: "Notifications" }).textContent).toContain("Nothing new");
   });
 });

@@ -8,11 +8,11 @@ const card = "w-full rounded-panel bg-panel shadow-resting";
 
 const panel = `${card} p-4`;
 
-// ─── Skeleton ───────────────────────────────────────────────────────────────────────────────────
-const PAYMENTS: { name: string; detail: string; status: string; tone: BadgeTone }[] = [
-  { name: "Mara Okafor", detail: "INV-2041 · $1,250.00", status: "Paid", tone: "success" },
-  { name: "Tomas Lindqvist", detail: "INV-2039 · $480.00", status: "Paid", tone: "success" },
-  { name: "Priya Raman", detail: "INV-2036 · $2,175.50", status: "Pending", tone: "warning" },
+// The bakery's latest orders, once they load.
+const ORDERS: { name: string; detail: string; status: string; tone: BadgeTone }[] = [
+  { name: "Aisha Khan", detail: "Birthday cake, collect Friday · £28.00", status: "Paid", tone: "success" },
+  { name: "Owen Pritchard", detail: "White sourdough, weekly · £4.60", status: "Paid", tone: "success" },
+  { name: "Miriam Tate", detail: "Dark rye and six buns · £11.20", status: "Pending", tone: "warning" },
 ];
 
 export default function SkeletonDemo() {
@@ -21,20 +21,20 @@ export default function SkeletonDemo() {
     <div className="flex w-full flex-col items-start gap-3">
       <div className={panel}>
         <div className="flex h-5 items-center justify-between gap-3">
-          <p className="text-body font-medium leading-5 text-ink">Recent payments</p>
+          <p className="text-body font-medium leading-5 text-ink">Latest orders</p>
           {loading ? (
             <Skeleton width={112} height={10} />
           ) : (
-            <span className="text-label leading-5 tabular-nums text-ink-muted">3 payments · $3,905.50</span>
+            <span className="text-label leading-5 tabular-nums text-ink-muted">3 orders · £43.80</span>
           )}
         </div>
         <div className="mt-1">
           {loading ? (
-            <SkeletonLayout layout="list" rows={3} label="Loading recent payments" />
+            <SkeletonLayout layout="list" rows={3} label="Loading latest orders" />
           ) : (
             // Same row box as the list skeleton (40 px face, two lines, a 20 px pill), so the swap doesn't jump.
             <ul className="flex flex-col">
-              {PAYMENTS.map((p, i) => (
+              {ORDERS.map((p, i) => (
                 <li key={p.name} className={`flex items-center gap-3 py-3 ${i > 0 ? "border-t border-line/70" : ""}`}>
                   <Avatar name={p.name} size="md" />
                   <div className="flex min-w-0 flex-1 flex-col">

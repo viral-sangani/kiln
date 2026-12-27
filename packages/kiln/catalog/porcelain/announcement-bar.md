@@ -5,7 +5,7 @@ Porcelain theme · Marketing · component · ported from Arc (MIT)
 A slim band across the top of a page that rotates short announcements, with a call to action, an optional countdown and a dismissal it can remember.
 
 ```tsx
-import { AnnouncementBar, announcementBarClearDismissal } from "@kiln/ui/porcelain";
+import { AnnouncementBar, announcementBarClearDismissal, announcementBarLabels } from "@kiln/ui/porcelain";
 ```
 
 Search words: top banner, promo bar, site-wide notice, hello bar, sale banner, notification bar, ticker.
@@ -16,14 +16,12 @@ Search words: top banner, promo bar, site-wide notice, hello bar, sale banner, n
 "use client";
 
 import { AnnouncementBar, Button, SegmentedControl, type AnnouncementBarMessage } from "@kiln/ui/porcelain";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-/* Announcement bar: two campaign messages, one counting down. */
-const SALE_ENDS = Date.now() + (2 * 24 * 60 + 5 * 60 + 42) * 60_000;
-
-const ANNOUNCEMENTS: AnnouncementBarMessage[] = [
-  { id: "workflows", message: "Workflows are now in public beta.", action: { label: "Try it", onClick: () => {} } },
-  { id: "winter-sale", message: "Winter sale: 30% off annual plans.", countdown: { to: SALE_ENDS, label: "Ends in" }, action: { label: "See plans", onClick: () => {} } },
+/* Announcement bar: two notices from the bakery, one counting down to when Easter orders close. */
+const messages = (easterCloses: number): AnnouncementBarMessage[] => [
+  { id: "weekly", message: "Weekly orders are here: choose your loaf once.", action: { label: "Set it up", onClick: () => {} } },
+  { id: "easter", message: "Hot cross buns for Easter.", countdown: { to: easterCloses, label: "Orders close in" }, action: { label: "Order buns", onClick: () => {} } },
 ];
 
 const BAR_VARIANTS = [
@@ -35,6 +33,9 @@ const BAR_VARIANTS = [
 export default function AnnouncementBarDemo() {
   const [variant, setVariant] = useState("subtle");
   const [open, setOpen] = useState(true);
+  // Set in the browser, so the server's page and the first render agree.
+  const [closes, setCloses] = useState<number>(NaN);
+  useEffect(() => setCloses(Date.now() + (2 * 24 * 60 + 5 * 60 + 42) * 60_000), []);
   return (
     <div className="grid w-full gap-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -44,7 +45,7 @@ export default function AnnouncementBarDemo() {
         </Button>
       </div>
       <div className="w-full overflow-hidden rounded-panel bg-panel shadow-resting dark:bg-float">
-        <AnnouncementBar messages={ANNOUNCEMENTS} variant={variant as "subtle" | "contrast" | "accent"} controls open={open} onOpenChange={setOpen} />
+        <AnnouncementBar messages={messages(closes)} variant={variant as "subtle" | "contrast" | "accent"} controls open={open} onOpenChange={setOpen} />
         <div className="grid gap-2 p-5" aria-hidden>
           <div className="h-3 w-1/3 rounded-mini bg-rail-strong" />
           <div className="h-2.5 w-3/4 rounded-mini bg-rail" />
@@ -64,13 +65,13 @@ rotate, each rising in while the bar springs to its height; rotation pauses on h
 `controls` adds previous, next and a pause ring. Dismissing collapses it so the page eases up, and with
 `storageKey` the dismissal is remembered.
 
-`AnnouncementBar(props: AnnouncementBarProps)`. Defaults: `defaultOpen = true`, `defaultIndex = 0`, `interval = 6000`, `autoPlay = true`, `controls = false`, `dismissible = true`, `variant = "subtle"`, `label = "Announcements"`, `className = ""`.
+`AnnouncementBar(props: AnnouncementBarProps)`. Defaults: `defaultOpen = true`, `defaultIndex = 0`, `interval = 6000`, `autoPlay = true`, `controls = false`, `dismissible = true`, `variant = "subtle"`, `locale = "en-US"`, `className = ""`.
 
 ```ts
 export interface AnnouncementBarProps extends NativeSection {
-  /** The messages, shown one at a time, e.g. [{ id: "launch", message: "Kiln 2.0 is here", action: { label: "Read more", href: "/blog" } }]. */
+  /** The messages, shown one at a time, e.g. [{ id: "launch", message: "The online shop is open", action: { label: "Order now", href: "/shop" } }]. */
   messages: AnnouncementBarMessage[];
-  /** Remembers a dismissal in localStorage under this key, e.g. "spring-sale-2026". A new key shows a new campaign to everyone again. */
+  /** Remembers a dismissal in localStorage under this key, e.g. "easter-buns-2026". A new key shows a new campaign to everyone again. */
   storageKey?: string;
   /** Controlled: whether the bar shows. */
   open?: boolean;
@@ -96,10 +97,14 @@ export interface AnnouncementBarProps extends NativeSection {
   variant?: AnnouncementBarVariant;
   /** Called when a message's action is used, e.g. for analytics. */
   onAction?: (message: AnnouncementBarMessage) => void;
-  /** Called when a message's countdown reaches zero, e.g. to swap the sale message for "Sale ended". */
+  /** Called when a message's countdown reaches zero, e.g. to swap the line for "Orders for Easter are closed". */
   onCountdownEnd?: (message: AnnouncementBarMessage) => void;
-  /** The region's accessible name, e.g. "Announcements". */
+  /** The region's accessible name. Default `labels.region`. */
   label?: string;
+  /** Replace any built-in word, e.g. for another language. */
+  labels?: Partial<AnnouncementBarLabels>;
+  /** BCP 47 locale for countdowns' digits and words. Default "en-US". */
+  locale?: string;
 }
 ```
 
@@ -108,6 +113,22 @@ export interface AnnouncementBarProps extends NativeSection {
 ```ts
 /** Forgets a dismissal remembered under `storageKey`, so the bar shows again. */
 function announcementBarClearDismissal(storageKey: string): void
+
+/** Every word the bar writes itself. `{position}` and `{total}` are filled in. */
+const announcementBarLabels = {
+  /** The region's name, unless `label` says. */
+  region: "Announcements",
+  slide: "{position} of {total}",
+  previous: "Previous announcement",
+  next: "Next announcement",
+  pause: "Pause announcements",
+  resume: "Resume announcements",
+  dismiss: "Dismiss",
+  /** A countdown's name when it has no label. */
+  timeLeft: "Time left",
+  /** What a countdown says once it reaches zero. */
+  ended: "Ended",
+}
 ```
 
 ### Types
@@ -123,9 +144,9 @@ export interface AnnouncementBarAction {
 }
 
 export interface AnnouncementBarMessage {
-  /** Stable id, reported to the callbacks, e.g. "spring-sale". */
+  /** Stable id, reported to the callbacks, e.g. "easter-buns". */
   id: string;
-  /** The line itself, e.g. "Spring sale: 30% off every annual plan." */
+  /** The line itself, e.g. "Hot cross buns are back until Easter." */
   message: ReactNode;
   /** A call to action after the line. */
   action?: AnnouncementBarAction;
@@ -135,6 +156,8 @@ export interface AnnouncementBarMessage {
 
 /** subtle: a quiet band on the page colour; contrast: the inverted band; accent: a wash of the accent. */
 export type AnnouncementBarVariant = "subtle" | "contrast" | "accent";
+
+export type AnnouncementBarLabels = typeof announcementBarLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/marketing/announcement-bar. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/marketing/announcement-bar.tsx`.

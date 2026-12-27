@@ -5,7 +5,7 @@ Porcelain theme · Feedback · component · ported from beUI (MIT)
 One reaction button that opens a tray of choices and flies the picked one back into the button, Facebook style.
 
 ```tsx
-import { ReactionPickerGlyph, ReactionPickerTray, ReactionPicker, REACTION_PICKER_OPTIONS } from "@kiln/ui/porcelain";
+import { ReactionPickerGlyph, ReactionPickerTray, ReactionPicker, REACTION_PICKER_OPTIONS, reactionPickerLabels } from "@kiln/ui/porcelain";
 ```
 
 Search words: like button, react, emoji picker, facebook reactions, reaction tray, love haha, social.
@@ -18,16 +18,15 @@ Search words: like button, react, emoji picker, facebook reactions, reaction tra
 import { ReactionPicker } from "@kiln/ui/porcelain";
 import { useState } from "react";
 
-// ─── Reaction picker ────────────────────────────────────────────────────────────────────────────
 export default function ReactionPickerDemo() {
   const [reaction, setReaction] = useState<string | null>(null);
   return (
     <article className="flex w-full max-w-sm flex-col gap-3 rounded-panel bg-panel p-4 shadow-resting">
-      <p className="text-body leading-5 text-ink">Our studio moves to the riverside building on Monday. Coffee is on us all week.</p>
+      <p className="text-body leading-5 text-ink">The oven is fixed. Saturday orders are open again, and the first tray of cinnamon knots is on us.</p>
       <div className="flex items-center justify-between gap-3">
         {/* `count` is everyone else's reactions; the viewer's own is added on top. */}
-        <ReactionPicker value={reaction} onValueChange={setReaction} count={86} describeCount={(n) => `${n} reactions`} />
-        <span className="text-caption leading-4 text-ink-muted">14 comments</span>
+        <ReactionPicker value={reaction} onValueChange={setReaction} count={47} />
+        <span className="text-caption leading-4 text-ink-muted">9 comments</span>
       </div>
     </article>
   );
@@ -48,7 +47,7 @@ The floating row of reactions that Reaction picker and Reactions open: each one 
 (and stretches) to the hovered or focused one, which lifts while its neighbours lean in, and the caption under the row
 names it. ←/→ (or ↑/↓), Home and End move; Enter or Space picks; Escape closes and returns focus to the anchor.
 
-`ReactionPickerTray(props: ReactionPickerTrayProps)`. Defaults: `placement = "top"`, `label = "Reactions"`.
+`ReactionPickerTray(props: ReactionPickerTrayProps)`. Defaults: `side = "top"`, `label = "Reactions"`.
 
 ```ts
 export interface ReactionPickerTrayProps {
@@ -65,7 +64,7 @@ export interface ReactionPickerTrayProps {
   /** Called with the picked option and its glyph element (for a flight from it), e.g. to toggle it and close. */
   onPick: (option: ReactionPickerOption, glyph: HTMLElement | null) => void;
   /** Where the tray prefers to open; it flips when there is no room. */
-  placement?: Placement;
+  side?: "top" | "bottom";
   /** Names the tray, e.g. "Reactions". */
   label?: string;
   /** The tray's id, for the anchor's aria-controls. */
@@ -79,7 +78,7 @@ A reaction button for a post or message, one reaction per viewer. Pressing it gr
 button; the one picked arcs down onto the button, which catches it with a squash and a burst while the count rolls.
 Picking the same one again takes it back. With reduced motion the tray fades and the button changes in place.
 
-`ReactionPicker(props: ReactionPickerProps)`. Defaults: `options = REACTION_PICKER_OPTIONS`, `defaultValue = null`, `count = 0`, `formatCount = microActionsFormatCount`, `` describeCount = (n) => `${microActionsFormatCount(n)} ${n === 1 ? "reaction" : "reactions"}` ``, `size = "md"`, `placement = "top"`, `defaultOpen = false`, `"aria-label" = "Add reaction"`, `className = ""`.
+`ReactionPicker(props: ReactionPickerProps)`. Defaults: `options = REACTION_PICKER_OPTIONS`, `defaultValue = null`, `count = 0`, `locale = "en-US"`, `size = "md"`, `side = "top"`, `defaultOpen = false`, `className = ""`.
 
 ```ts
 export interface ReactionPickerProps extends NativeButton {
@@ -93,22 +92,24 @@ export interface ReactionPickerProps extends NativeButton {
   onValueChange?: (value: string | null) => void;
   /** Reactions from everyone else, e.g. 24. The viewer's own is added on top. */
   count?: number;
-  /** Turns the count into text, e.g. `(n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))`. Default: 1,284. */
+  /** Turns the count into text, e.g. `(n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))`. Default: 1,284 in `locale`. */
   formatCount?: (count: number) => string;
-  /** Reads the count to screen readers as the button's description, e.g. `(n) => `${n} reactions``. */
+  /** Reads the count to screen readers as the button's description. Default: `labels.count`, e.g. "24 reactions". */
   describeCount?: (count: number) => string;
+  /** Formats the count, e.g. "de-DE" for 1.284 (default "en-US"). */
+  locale?: string;
   /** 32 or 36 px tall. */
   size?: ReactionPickerSize;
   /** Where the tray prefers to open; it flips when there is no room. */
-  placement?: "top" | "bottom";
+  side?: "top" | "bottom";
   /** Controlled tray state. */
   open?: boolean;
   /** The tray starts open, uncontrolled. */
   defaultOpen?: boolean;
   /** Called when the tray opens or closes, e.g. setOpen. */
   onOpenChange?: (open: boolean) => void;
-  /** The button's name with nothing picked. Once picked it reads "Reacted with Love". */
-  "aria-label"?: string;
+  /** Replace any built-in word, e.g. for another language. */
+  labels?: Partial<ReactionPickerLabels>;
 }
 ```
 
@@ -123,6 +124,19 @@ const REACTION_PICKER_OPTIONS: ReactionPickerOption[] = [
   { id: "fire", label: "Fire", icon: <Flame /> },
   { id: "party", label: "Party", icon: <PartyPopper /> },
 ]
+
+/** Every word the picker reads out. `{reaction}` and `{count}` are filled in. */
+const reactionPickerLabels = {
+  /** The button's name with nothing picked. */
+  add: "Add reaction",
+  /** The button's name once picked. */
+  reacted: "Reacted with {reaction}",
+  /** Names the tray. */
+  tray: "Reactions",
+  /** The count, read as the button's description. */
+  countOne: "{count} reaction",
+  countOther: "{count} reactions",
+}
 ```
 
 ### Types
@@ -139,6 +153,8 @@ export interface ReactionPickerOption {
 }
 
 export type ReactionPickerSize = "sm" | "md";
+
+export type ReactionPickerLabels = typeof reactionPickerLabels;
 ```
 
 Live demo: https://kiln.sidemaxx.ing/feedback/reaction-picker. Source in the Kiln repo: `packages/kiln/src/themes/porcelain/components/feedback/reaction-picker.tsx`.

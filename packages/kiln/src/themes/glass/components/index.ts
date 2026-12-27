@@ -183,7 +183,6 @@ export * from "./marketing/copy-prompt-box.js";
 export * from "./marketing/countdown.js";
 export * from "./marketing/cta-banner.js";
 export * from "./marketing/feature-tabs.js";
-export * from "./marketing/metric-strip.js";
 export * from "./marketing/newsletter-signup.js";
 export * from "./marketing/stats-band.js";
 export * from "./marketing/sticky-signup.js";
