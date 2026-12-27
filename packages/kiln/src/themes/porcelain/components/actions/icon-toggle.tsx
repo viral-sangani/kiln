@@ -56,14 +56,50 @@ export interface IconToggleProps extends NativeButton {
   size?: IconToggleSize;
   /** The name, steady while aria-pressed says whether it is on, e.g. "Save Lemon tart". */
   "aria-label"?: string;
+  /** The ready-made icons' words, to translate them, e.g. `{ save: "Merken", saved: "Gemerkt" }`. `label` and `pressedLabel` still win. */
+  labels?: Partial<IconToggleLabels>;
 }
 
-const PRESETS: Record<IconTogglePreset, { label: string; pressedLabel: string; quietOn?: boolean }> = {
-  bookmark: { label: "Save", pressedLabel: "Saved" },
-  pin: { label: "Pin", pressedLabel: "Pinned" },
-  lock: { label: "Lock", pressedLabel: "Locked" },
+/** Every word Icon toggle writes itself: the ready-made icons' words, off and on. */
+export interface IconToggleLabels {
+  /** The bookmark while off: "Save". */
+  save: string;
+  /** The bookmark while on: "Saved". */
+  saved: string;
+  /** The pin while off: "Pin". */
+  pin: string;
+  /** The pin while on: "Pinned". */
+  pinned: string;
+  /** The lock while off: "Lock". */
+  lock: string;
+  /** The lock while on: "Locked". */
+  locked: string;
+  /** The speaker while off: "Mute". */
+  mute: string;
+  /** The speaker while on: "Muted". */
+  muted: string;
+  /** The name of a custom icon given no `label`: "Toggle". */
+  toggle: string;
+}
+
+const DEFAULT_LABELS: IconToggleLabels = {
+  save: "Save",
+  saved: "Saved",
+  pin: "Pin",
+  pinned: "Pinned",
+  lock: "Lock",
+  locked: "Locked",
+  mute: "Mute",
+  muted: "Muted",
+  toggle: "Toggle",
+};
+
+const PRESETS: Record<IconTogglePreset, { label: keyof IconToggleLabels; pressedLabel: keyof IconToggleLabels; quietOn?: boolean }> = {
+  bookmark: { label: "save", pressedLabel: "saved" },
+  pin: { label: "pin", pressedLabel: "pinned" },
+  lock: { label: "lock", pressedLabel: "locked" },
   // Muted is the quieter state, so it doesn't take the accent.
-  mute: { label: "Mute", pressedLabel: "Muted", quietOn: true },
+  mute: { label: "mute", pressedLabel: "muted", quietOn: true },
 };
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
@@ -344,17 +380,19 @@ export function IconToggle({
   variant = "outline",
   size = "md",
   "aria-label": ariaLabel,
+  labels,
   type = "button",
   disabled,
   onClick,
   className = "",
   ...rest
 }: IconToggleProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const { on, toggle, turnedOff } = useMicroActionsToggle(pressed, defaultPressed, onPressedChange);
   const preset = typeof icon === "string" ? PRESETS[icon] : undefined;
-  const offWord = label ?? preset?.label ?? "Toggle";
-  const onWord = pressedLabel ?? preset?.pressedLabel ?? offWord;
+  const offWord = label ?? (preset ? t[preset.label] : t.toggle);
+  const onWord = pressedLabel ?? (preset ? t[preset.pressedLabel] : offWord);
   const s = SIZES[size];
   const look = LOOKS[variant];
   const name = ariaLabel ?? offWord;

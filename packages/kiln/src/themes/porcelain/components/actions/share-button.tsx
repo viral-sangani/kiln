@@ -15,7 +15,7 @@ import { Check, Link, Mail, MessageCircle, Share2, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { rovingIndex } from "../../../../core/controls.js";
+import { fillLabel, rovingIndex } from "../../../../core/controls.js";
 import { microActionsArc, microActionsSpring, microActionsTap, useMicroActionsAnnounce, useMicroActionsTimers } from "../../../../core/micro-actions.js";
 
 export type ShareButtonSize = "sm" | "md" | "lg";
@@ -55,9 +55,21 @@ export interface ShareButtonProps extends NativeDiv {
   side?: ShareButtonSide;
   /** The trigger and bubbles: 32, 36 or 40 px. */
   size?: ShareButtonSize;
+  /** The words it writes itself, to translate them, e.g. `{ options: "Optionen: {label}" }`. */
+  labels?: Partial<ShareButtonLabels>;
   /** The root element, for measuring or focus. */
   ref?: Ref<HTMLDivElement>;
 }
+
+/** Every word Share button writes itself. The actions' own words are in `actions`. */
+export interface ShareButtonLabels {
+  /** Names the open fan; `{label}` is the trigger's name: "{label} options". */
+  options: string;
+}
+
+const DEFAULT_LABELS: ShareButtonLabels = {
+  options: "{label} options",
+};
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
 
@@ -107,12 +119,14 @@ export function ShareButton({
   label = "Share",
   side = "top",
   size = "md",
+  labels,
   ref,
   className = "",
   onKeyDown,
   onBlur,
   ...rest
 }: ShareButtonProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const [active, setActive] = useState<string | null>(null);
@@ -234,7 +248,7 @@ export function ShareButton({
       </motion.button>
 
       {/* The fan's centre is the trigger's centre. */}
-      <div id={open ? groupId : undefined} role={open ? "group" : undefined} aria-label={open ? `${label} options` : undefined} className="absolute left-1/2 top-1/2 size-0">
+      <div id={open ? groupId : undefined} role={open ? "group" : undefined} aria-label={open ? fillLabel(t.options, { label }) : undefined} className="absolute left-1/2 top-1/2 size-0">
         <AnimatePresence>
           {open &&
             actions.map((action, index) => {

@@ -722,3 +722,18 @@ describe("Smaller pieces", () => {
     expect(await violations(container)).toEqual([]);
   });
 });
+
+describe("Confirming buttons' words come from labels", () => {
+  it("Confirm button: the hold hint", async () => {
+    still(<ConfirmButton label="Zugang entziehen" confirmLabel="Entziehen" confirmMode="hold" tone="neutral" labels={{ pressAndHold: "Gedrückt halten" }} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Zugang entziehen" })));
+    const confirm = screen.getByRole("button", { name: "Entziehen" });
+    expect(document.getElementById(confirm.getAttribute("aria-describedby")!)!.textContent).toBe("Gedrückt halten");
+  });
+
+  it("Slide to confirm: the gesture hint read with the handle", () => {
+    still(<SlideToConfirm label="Zum Bezahlen schieben" labels={{ hint: "Bis zum Ende ziehen oder Enter drücken." }} />);
+    const handle = screen.getByRole("button", { name: "Zum Bezahlen schieben" });
+    expect(document.getElementById(handle.getAttribute("aria-describedby")!)!.textContent).toBe("Bis zum Ende ziehen oder Enter drücken.");
+  });
+});

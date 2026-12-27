@@ -589,3 +589,43 @@ describe("Click burst", () => {
     expect(pieces(off.container)).toBe(0);
   });
 });
+
+describe("Micro-actions' words come from labels", () => {
+  it("Clap button: its name, the claps it describes and the cap it announces", async () => {
+    still(
+      <ClapButton
+        defaultCount={1204}
+        maxClaps={1}
+        locale="de-DE"
+        labels={{ clap: "Applaudieren", count: (total, mine, totalText, mineText) => `${totalText} Mal, ${mine ? `${mineText} von dir` : "noch keins von dir"}`, max: "Mehr geht nicht: {max}" }}
+      />,
+    );
+    const clap = button("Applaudieren");
+    expect(description(clap)).toBe("1.204 Mal, noch keins von dir");
+    await click(clap);
+    await click(clap);
+    expect(description(clap)).toBe("1.205 Mal, 1 von dir");
+    expect(status()).toContain("Mehr geht nicht: 1");
+  });
+
+  it("Icon toggle: the ready-made icons' words, off and on, and a custom icon's fallback name", async () => {
+    still(
+      <>
+        <IconToggle icon="bookmark" showLabel labels={{ save: "Merken", saved: "Gemerkt" }} />
+        <IconToggle icon={<Archive />} labels={{ toggle: "Umschalten" }} />
+      </>,
+    );
+    const save = button("Merken");
+    expect(save.textContent).toContain("Merken");
+    await click(save);
+    expect(save.getAttribute("aria-pressed")).toBe("true");
+    expect(save.textContent).toContain("Gemerkt");
+    expect(button("Umschalten")).toBeTruthy();
+  });
+
+  it("Share button: the open fan's name", async () => {
+    still(<ShareButton label="Teilen" labels={{ options: "Optionen zum {label}" }} />);
+    await click(button("Teilen"));
+    expect(screen.getByRole("group", { name: "Optionen zum Teilen" })).toBeTruthy();
+  });
+});
