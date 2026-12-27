@@ -46,7 +46,7 @@ export default function SignInDemo() {
       description="Welcome back. Enter your details to continue."
       brand={<MarlowBrand />}
       action={
-        <a href="#sign-up" className="rounded-chip text-label font-medium text-ink-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">
+        <a href="#sign-up" className="inline-flex min-h-6 items-center rounded-chip text-label font-medium text-ink-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal">
           Create account
         </a>
       }

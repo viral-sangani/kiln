@@ -216,11 +216,11 @@ export function SignIn({
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             {rememberMe ? <Checkbox size="sm" label="Remember me" name="remember" checked={remember} onCheckedChange={setRemember} /> : <span />}
             {forgotPasswordHref ? (
-              <a href={forgotPasswordHref} className={`text-label leading-5 ${linkLook}`}>
+              <a href={forgotPasswordHref} className={`inline-flex min-h-6 items-center text-label leading-5 ${linkLook}`}>
                 Forgot password?
               </a>
             ) : onForgotPassword ? (
-              <button type="button" onClick={onForgotPassword} className={`text-label leading-5 ${linkLook}`}>
+              <button type="button" onClick={onForgotPassword} className={`inline-flex min-h-6 items-center text-label leading-5 ${linkLook}`}>
                 Forgot password?
               </button>
             ) : null}

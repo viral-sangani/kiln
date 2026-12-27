@@ -22,8 +22,8 @@ const order = sum(REVENUE) / sum(ORDERS);
 const orderBefore = sum(REVENUE_BEFORE) / sum(ORDERS_BEFORE);
 
 const KPIS: KpiRowMetric[] = [
-  { id: "revenue", label: "Revenue", value: sum(REVENUE), format: usd, delta: change(sum(REVENUE), sum(REVENUE_BEFORE)), comparison: "vs the 2 weeks before", data: REVENUE, previous: REVENUE_BEFORE, labels: DAYS },
-  { id: "orders", label: "Orders", value: sum(ORDERS), delta: change(sum(ORDERS), sum(ORDERS_BEFORE)), comparison: "vs the 2 weeks before", data: ORDERS, previous: ORDERS_BEFORE, labels: DAYS },
+  { id: "revenue", label: "Revenue", value: sum(REVENUE), format: usd, delta: change(sum(REVENUE), sum(REVENUE_BEFORE)), comparison: "vs prior 2 weeks", data: REVENUE, previous: REVENUE_BEFORE, labels: DAYS },
+  { id: "orders", label: "Orders", value: sum(ORDERS), delta: change(sum(ORDERS), sum(ORDERS_BEFORE)), comparison: "vs prior 2 weeks", data: ORDERS, previous: ORDERS_BEFORE, labels: DAYS },
   {
     id: "conversion",
     label: "Conversion rate",
@@ -31,7 +31,7 @@ const KPIS: KpiRowMetric[] = [
     format: (v) => `${v.toFixed(1)}%`,
     delta: Math.round((conversion - conversionBefore) * 10) / 10,
     deltaLabel: `${Math.abs(conversion - conversionBefore).toFixed(1)} pts`,
-    comparison: "vs the 2 weeks before",
+    comparison: "vs prior 2 weeks",
     data: rate(ORDERS, VISITS),
     previous: rate(ORDERS_BEFORE, VISITS_BEFORE),
     labels: DAYS,
@@ -42,7 +42,7 @@ const KPIS: KpiRowMetric[] = [
     value: order,
     format: (v) => v.toLocaleString("en-US", { style: "currency", currency: "USD" }),
     delta: change(order, orderBefore),
-    comparison: "vs the 2 weeks before",
+    comparison: "vs prior 2 weeks",
     data: average(REVENUE, ORDERS),
     previous: average(REVENUE_BEFORE, ORDERS_BEFORE),
     labels: DAYS,

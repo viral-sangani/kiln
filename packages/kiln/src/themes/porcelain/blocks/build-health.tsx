@@ -8,7 +8,7 @@
 
 import type { ReactNode, ComponentProps } from "react";
 import { Badge } from "../components/feedback/badge.js";
-import { Delta, Panel, duration, percent, type HeadingLevel } from "./parts.js";
+import { Delta, Panel, duration, percent, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
 export interface BuildDay {
   /** Short day name, e.g. "Mon". */
@@ -19,7 +19,7 @@ export interface BuildDay {
   runs?: number;
 }
 
-export interface BuildHealthProps extends Omit<ComponentProps<"section">, "action" | "target" | "title"> {
+export interface BuildHealthProps extends Omit<ComponentProps<"section">, "action" | "target" | "title">, PanelStateProps {
   /** Oldest first, usually seven. */
   days: BuildDay[];
   /** The goal for the first-try rate, 0 to 1. Drawn as a dashed line. */

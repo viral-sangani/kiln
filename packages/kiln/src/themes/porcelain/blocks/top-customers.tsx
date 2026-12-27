@@ -8,7 +8,7 @@
 
 import type { ReactNode, ComponentProps } from "react";
 import { Avatar } from "../components/data-display/avatar.js";
-import { Delta, Panel, money, percent, type HeadingLevel } from "./parts.js";
+import { Delta, Panel, money, percent, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
 export interface TopCustomer {
   id: string;
@@ -21,7 +21,7 @@ export interface TopCustomer {
   spend: number;
 }
 
-export interface TopCustomersProps extends Omit<ComponentProps<"section">, "action" | "title"> {
+export interface TopCustomersProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** Customers who ordered in the period. */
   customers: number;
   /** Change against the last period in percent, e.g. 8.2. */

@@ -13,7 +13,7 @@ import { useState, type ReactNode, type ComponentProps } from "react";
 import { LineChart } from "../components/charts/line-chart.js";
 import { Select } from "../components/choice/select.js";
 import { useControllableState } from "../../../core/state.js";
-import { Panel, type HeadingLevel } from "./parts.js";
+import { Panel, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
 export interface TrendsCardSeries {
   /** Legend name, e.g. "Conversions". */
@@ -33,7 +33,7 @@ export interface TrendsCardRange {
   days: number;
 }
 
-export interface TrendsCardProps extends Omit<ComponentProps<"section">, "action" | "title"> {
+export interface TrendsCardProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** The days along the axis, oldest first, e.g. `["May 2", …, "Aug 5"]`. */
   categories: string[];
   /** Two to five series of percentage changes. */

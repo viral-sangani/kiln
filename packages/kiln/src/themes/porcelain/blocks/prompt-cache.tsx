@@ -8,9 +8,9 @@
 
 import type { ReactNode, ComponentProps } from "react";
 import { Progress } from "../components/feedback/progress.js";
-import { Delta, Panel, Sparkline, compact, money, percent, type HeadingLevel } from "./parts.js";
+import { Delta, Panel, Sparkline, compact, money, percent, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
-export interface PromptCacheProps extends Omit<ComponentProps<"section">, "action" | "title"> {
+export interface PromptCacheProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** Saved by reading prompts from the cache instead of sending them in full, in `currency`. */
   savedOnReads: number;
   /** The extra spent writing prompts into the cache, in `currency`. */

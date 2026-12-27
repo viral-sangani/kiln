@@ -6,6 +6,8 @@
 
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { EmptyState } from "../components/feedback/empty-state.js";
+import { Skeleton, SkeletonGroup } from "../components/feedback/skeleton.js";
 
 /* ---------------------------------------------------------------------------------------------- */
 /* Panel                                                                                          */
@@ -22,11 +24,34 @@ export interface PanelProps extends Omit<ComponentProps<"section">, "title"> {
   level?: HeadingLevel;
   /** Inner padding: "md" is 20px, "lg" is 24px, "none" leaves it to the content. */
   padding?: "none" | "md" | "lg";
+  /** Shows placeholders instead of the content while its data loads. */
+  loading?: boolean;
+  /** Shown instead of the content when the data could not load, e.g. "Couldn't load revenue". */
+  error?: ReactNode;
+  /** Called by the error's retry button; without it there is no button. */
+  onRetry?: () => void;
+  /** Words for the loading and error states. */
+  stateLabels?: Partial<PanelStateLabels>;
 }
 
+/** Words a data block writes while it loads or when it fails. */
+export interface PanelStateLabels {
+  /** What the loading placeholders announce. */
+  loading: string;
+  /** The error's retry button. */
+  retry: string;
+}
+
+/** The props every data block passes on to its panel for its loading and error states. */
+export type PanelStateProps = Pick<PanelProps, "loading" | "error" | "onRetry" | "stateLabels">;
+
+const PANEL_STATE_LABELS: PanelStateLabels = { loading: "Loading", retry: "Try again" };
+
 /** The card every block sits in: a panel surface, the resting shadow and the panel radius. */
-export function Panel({ title, description, action, level = 2, padding = "md", className = "", children, ...rest }: PanelProps) {
+export function Panel({ title, description, action, level = 2, padding = "md", loading, error, onRetry, stateLabels, className = "", children, ...rest }: PanelProps) {
   const Heading = `h${level}` as const;
+  const t = { ...PANEL_STATE_LABELS, ...stateLabels };
+  const sub = `h${Math.min(level + 1, 4)}` as "h3" | "h4";
   const headingId = useId();
   return (
     <section
@@ -47,7 +72,17 @@ export function Panel({ title, description, action, level = 2, padding = "md", c
           {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
         </header>
       )}
-      {children}
+      {error ? (
+        <EmptyState variant="error" size="sm" headingAs={sub} title={error} className="mt-4" primaryAction={onRetry ? { label: t.retry, onClick: onRetry } : undefined} />
+      ) : loading ? (
+        <SkeletonGroup label={t.loading} className={`mt-4 flex flex-col gap-3 ${padding === "none" ? "px-5 pb-5" : ""}`}>
+          <Skeleton shape="block" height={32} width="45%" />
+          <Skeleton width="70%" />
+          <Skeleton shape="block" height={88} />
+        </SkeletonGroup>
+      ) : (
+        children
+      )}
     </section>
   );
 }

@@ -15,7 +15,7 @@ import { BarChart } from "../components/charts/bar-chart.js";
 import { SegmentedControl } from "../components/choice/segmented-control.js";
 import { useControllableState } from "../../../core/state.js";
 import { BarChart3, Table2 } from "lucide-react";
-import { Delta, Panel, money, moneyCompact, sum, type HeadingLevel } from "./parts.js";
+import { Delta, Panel, money, moneyCompact, sum, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
 export interface BalanceCardCategory {
   /** Name in the stats, legend and table, e.g. "Savings". */
@@ -28,7 +28,7 @@ export interface BalanceCardCategory {
 
 export type BalanceCardView = "chart" | "table";
 
-export interface BalanceCardProps extends Omit<ComponentProps<"section">, "action" | "title"> {
+export interface BalanceCardProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** Short month names along the axis, oldest first, e.g. `["Jan", …, "Dec"]`. */
   months: string[];
   /** The parts that stack into each month's balance, e.g. cash, savings and investments. */

@@ -9,7 +9,7 @@
 import { useState, type ReactNode, type ComponentProps } from "react";
 import { ChevronRight, CircleCheck, CircleX, TriangleAlert } from "lucide-react";
 import { Badge } from "../components/feedback/badge.js";
-import { Panel, duration, type HeadingLevel } from "./parts.js";
+import { Panel, duration, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
 export interface FailingTest {
   id: string;
@@ -25,7 +25,7 @@ export interface FailingTest {
   href?: string;
 }
 
-export interface DataTestsProps extends Omit<ComponentProps<"section">, "action" | "title"> {
+export interface DataTestsProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** Tests that ran. */
   total: number;
   /** Tests that did not pass. Errors are listed first, then by failed rows. */
@@ -148,7 +148,7 @@ export function DataTests({
               type="button"
               aria-expanded={showAll}
               onClick={() => setShowAll((open) => !open)}
-              className="mt-1 rounded-control-xs text-label font-medium leading-5 text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel"
+              className="mt-1 inline-flex min-h-6 items-center rounded-control-xs text-label font-medium leading-5 text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel"
             >
               {showAll ? "Show fewer" : `Show all ${sorted.length}`}
             </button>

@@ -22,7 +22,7 @@ import { FilterToolbar, type FilterToolbarField, type FilterToolbarFilters, type
 import { EmptyState } from "../components/feedback/empty-state.js";
 import { Pagination } from "../components/navigation/pagination.js";
 import { Tabs } from "../components/navigation/tabs.js";
-import { Panel, type HeadingLevel } from "./parts.js";
+import { Panel, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
 /** A Data table column that can also be filtered from the toolbar. */
 export interface RecordsTableColumn<T> extends DataTableColumn<T> {
@@ -104,6 +104,14 @@ export interface RecordsTableProps<T> extends Omit<ComponentProps<"section">, "t
   label?: string;
   /** Formats counts and numbers. */
   locale?: string;
+  /** Shows placeholder rows while the records load. */
+  loading?: boolean;
+  /** Shown instead of the table when the records could not load, e.g. "Couldn't load deals". */
+  error?: ReactNode;
+  /** Called by the error's retry button; without it there is no button. */
+  onRetry?: () => void;
+  /** Words for the error state. */
+  stateLabels?: PanelStateProps["stateLabels"];
   className?: string;
 }
 
@@ -170,6 +178,10 @@ export function RecordsTable<T>({
   headingLevel = 2,
   label,
   locale = "en-US",
+  loading = false,
+  error,
+  onRetry,
+  stateLabels,
   className = "",
   ...rest
 }: RecordsTableProps<T>) {
@@ -244,7 +256,7 @@ export function RecordsTable<T>({
   const filtered = search.trim() !== "" || Object.values(filters).some((v) => v.length > 0);
 
   return (
-    <Panel {...rest} title={title} description={description} action={action} level={headingLevel} padding="none" className={`overflow-hidden ${className}`}>
+    <Panel {...rest} error={error} onRetry={onRetry} stateLabels={stateLabels} title={title} description={description} action={action} level={headingLevel} padding="none" className={`overflow-hidden ${className}`}>
       {views.length > 0 && (
         <div className="mt-3 border-b border-line px-5">
           <Tabs
@@ -342,6 +354,7 @@ export function RecordsTable<T>({
         density={density}
         minWidth={minWidth}
         locale={locale}
+        loading={loading}
         empty={
           <EmptyState
             variant="no-results"

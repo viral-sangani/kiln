@@ -16,6 +16,8 @@ import {
   type SocialDashboardPeriod,
   type SocialDashboardTrend,
   type CommandHeroGroup,
+  TopCustomers,
+  RecordsTable,
 } from "@kiln/ui/porcelain/blocks";
 import { violations } from "./axe";
 
@@ -387,5 +389,48 @@ describe("Command hero", () => {
     button.focus();
     await press(window as unknown as Element, "k", { metaKey: true });
     expect(document.activeElement).toBe(button);
+  });
+});
+
+describe("Data cards", () => {
+  const props = { customers: 1284, repeatRate: 0.38, averageOrder: 64, top: [{ id: "a", name: "Sorrel & Rye Café", orders: 42, spend: 2310 }] };
+
+  it("shows placeholders while loading, then the figures", async () => {
+    const { container, rerender } = mount(<TopCustomers {...props} loading />);
+    expect(screen.getAllByRole("status").some((s) => s.textContent?.includes("Loading"))).toBe(true);
+    expect(screen.queryByText("Sorrel & Rye Café")).toBeNull();
+    expect(await violations(container)).toEqual([]);
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <main>
+          <TopCustomers {...props} />
+        </main>
+      </MotionConfig>,
+    );
+    expect(screen.getByText("Sorrel & Rye Café")).toBeTruthy();
+  });
+
+  it("says when the data could not load, and retries in the reader's words", async () => {
+    const onRetry = vi.fn();
+    const { container } = mount(<TopCustomers {...props} error="Couldn't load customers" onRetry={onRetry} stateLabels={{ retry: "Erneut versuchen" }} />);
+    expect(screen.getByRole("heading", { name: "Couldn't load customers" })).toBeTruthy();
+    expect(screen.queryByText("Sorrel & Rye Café")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Erneut versuchen" }));
+    expect(onRetry).toHaveBeenCalledOnce();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("gives the records table the same states, keeping its toolbar while rows load", () => {
+    const rows = [{ id: "r1", name: "Harbour lease renewal" }];
+    const columns = [{ key: "name", header: "Deal" }];
+    const { unmount } = mount(<RecordsTable title="Deals" rows={rows} columns={columns} rowKey="id" loading />);
+    expect(screen.queryByText("Harbour lease renewal")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Deals" })).toBeTruthy();
+    unmount();
+    const onRetry = vi.fn();
+    mount(<RecordsTable title="Deals" rows={rows} columns={columns} rowKey="id" error="Couldn't load deals" onRetry={onRetry} />);
+    expect(screen.queryByRole("table")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(onRetry).toHaveBeenCalledOnce();
   });
 });

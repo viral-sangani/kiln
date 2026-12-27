@@ -13,9 +13,9 @@ import { useState, type ReactNode, type ComponentProps } from "react";
 import { LineChart } from "../components/charts/line-chart.js";
 import { SegmentedControl } from "../components/choice/segmented-control.js";
 import { useControllableState } from "../../../core/state.js";
-import { Delta, Panel, money, moneyCompact, sum, type HeadingLevel } from "./parts.js";
+import { Delta, Panel, money, moneyCompact, sum, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
-export interface RevenueCardProps extends Omit<ComponentProps<"section">, "action" | "title"> {
+export interface RevenueCardProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** The days along the axis, oldest first, e.g. `["Nov 19", …, "Dec 16"]`. */
   categories: string[];
   /** Revenue for each day of this period, in the same order. */

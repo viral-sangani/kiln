@@ -12,7 +12,8 @@
 ## Added
 
 - Every block passes `ref` and the native props of its root on; AppShell, AppearanceSettings, ApprovalWithHistory, BalanceCard, BuildHealth, ChatPanel, DataTests, ErrorBudget, KpiRow, PlannerCalendar, ProfitAndLoss, PromptCache, RevenueCard, TaskTable, TopCustomers, TrendsCard, WorkspaceSidebar and WorkspaceSignUp did not.
-- BuildHealth, DataTests and ErrorBudget take a `locale` for the numbers they write. ApprovalWithHistory takes `labels` for the words it writes and a `locale` for the time it stamps on a decision.
+- BuildHealth, DataTests and ErrorBudget take a `locale` for the numbers they write.
+- Loading and error states for the data cards and RecordsTable: `loading` shows placeholders, `error` shows a message with a retry button when you pass `onRetry`, and `stateLabels` replaces their words. On BalanceCard, BuildHealth, DataTests, ErrorBudget, ProfitAndLoss, PromptCache, RevenueCard, TopCustomers, TrendsCard and RecordsTable. ApprovalWithHistory takes `labels` for the words it writes and a `locale` for the time it stamps on a decision.
 - AnalyticsDashboard: metrics pick what the chart draws (`metric`, `defaultMetric`, `onMetricChange`), and the chart dashes the period before underneath; `loading`, `error` with `onRetry`, an empty table state, `labels` for every word it writes, `ref` and the native props of its root.
 
 ## Fixed

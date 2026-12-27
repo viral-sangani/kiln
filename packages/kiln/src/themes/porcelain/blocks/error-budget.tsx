@@ -8,7 +8,7 @@
 
 import type { ReactNode, ComponentProps } from "react";
 import { Badge, type BadgeTone } from "../components/feedback/badge.js";
-import { Panel, duration, percent, type HeadingLevel } from "./parts.js";
+import { Panel, duration, percent, type HeadingLevel, type PanelStateProps } from "./parts.js";
 
 export interface BurnRate {
   /** The look-back window, e.g. "1 hour". */
@@ -19,7 +19,7 @@ export interface BurnRate {
   threshold: number;
 }
 
-export interface ErrorBudgetProps extends Omit<ComponentProps<"section">, "action" | "title"> {
+export interface ErrorBudgetProps extends Omit<ComponentProps<"section">, "action" | "title">, PanelStateProps {
   /** The objective as a fraction, e.g. 0.999 for 99.9%. */
   objective: number;
   /** Days in the SLO window (30). */
