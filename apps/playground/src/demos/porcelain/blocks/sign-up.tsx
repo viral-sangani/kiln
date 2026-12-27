@@ -20,13 +20,13 @@ const wait = (ms: number, signal?: AbortSignal) =>
 const linkClass =
   "rounded-chip font-medium text-ink underline underline-offset-4 decoration-rail-strong hover:decoration-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal";
 
-function HarborBrand() {
+function SorrelBrand() {
   return (
     <>
       <span aria-hidden className="grid size-7 place-items-center rounded-chip bg-contrast text-on-contrast">
         <Anchor size={15} strokeWidth={2} />
       </span>
-      Harbor
+      Sorrel
     </>
   );
 }
@@ -40,18 +40,18 @@ export default function SignUpDemo() {
   return (
     <div className="grid w-full place-items-center">
       <SignUp
-        brand={<HarborBrand />}
+        brand={<SorrelBrand />}
         description="Free for teams of up to five. No card needed."
         providers={SIGN_UP_PROVIDERS}
         termsLabel="I agree to the Terms of Service and Privacy Policy"
         continueHref="#workspace"
         onProviderSelect={async () => {
           await wait(900);
-          return { name: "Mira Chen", email: "mira.chen@harbor.dev" };
+          return { name: "Priya Raman", email: "priya.raman@gmail.com" };
         }}
         onSubmit={async (values) => {
           await wait(900);
-          if (values.email.toLowerCase() === "taken@harbor.dev") throw new Error("An account with that email already exists. Sign in instead.");
+          if (values.email.toLowerCase() === "taken@sorrel.kitchen") throw new Error("An account with that email already exists. Sign in instead.");
         }}
         footer={
           <>

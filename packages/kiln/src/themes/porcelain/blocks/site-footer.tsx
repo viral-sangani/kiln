@@ -89,7 +89,7 @@ export interface SiteFooterProps extends Omit<ComponentProps<"footer">, "childre
   newsletter?: SiteFooterNewsletter | null;
   /** A system status link with a coloured dot. Leave out or pass null to hide it. */
   status?: SiteFooterStatus | null;
-  /** The year in the copyright line (default the current year). */
+  /** The year in the copyright line. Pass it from your build or server; without it the line has no year, as the block never reads the clock. */
   year?: number;
   /** Replaces the whole copyright line, e.g. "© 2026 Fieldnote Labs, Inc.". */
   copyright?: ReactNode;
@@ -195,7 +195,7 @@ function Newsletter({ title, description, placeholder = "you@example.com", butto
           setError(validate(email));
         }}
         trailing={
-          <Button type="submit" size="sm" variant="primary" loading={state === "loading"} aria-disabled={done || undefined} className="-mr-2 overflow-hidden">
+          <Button type="submit" size="sm" variant="primary" loading={state === "loading"} aria-disabled={done || undefined} className="-me-2 overflow-hidden">
             <AnimatePresence initial={false} mode="popLayout">
               <motion.span
                 key={done ? "done" : "idle"}
@@ -240,7 +240,7 @@ export function SiteFooter({
   socials = [],
   newsletter,
   status,
-  year = new Date().getFullYear(),
+  year,
   copyright,
   wordmark,
   onNavigate,
@@ -257,7 +257,8 @@ export function SiteFooter({
       <FooterLink link={{ label: brand.name, href: brand.href }} onNavigate={onNavigate} className={`rounded-mini text-body-lg font-medium leading-6 text-ink ${focusRing}`} />
     </span>
   );
-  const copyrightNode = <span className="text-body leading-5 text-ink-faint">{copyright ?? `© ${year} ${brand.name}`}</span>;
+  const yearText = year === undefined ? "" : `${year} `;
+  const copyrightNode = <span className="text-body leading-5 text-ink-faint">{copyright ?? `© ${yearText}${brand.name}`}</span>;
   const statusRow = status && (
     <SiteLink href={status.href} onClick={(event) => onNavigate?.({ label: status.label, href: status.href }, event)} className={`${linkBase} gap-2`}>
       <span aria-hidden className={`size-[7px] shrink-0 rounded-full ${TONES[status.tone ?? "success"]}`} />
@@ -300,7 +301,7 @@ export function SiteFooter({
         </div>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line-soft pt-5">
           <span className="text-body leading-5 text-ink-faint">
-            {copyright ?? `© ${year} ${brand.name}.`}
+            {copyright ?? `© ${yearText}${brand.name}.`}
             {!copyright && tagline ? ` ${tagline}` : ""}
           </span>
           {endGroup}

@@ -72,8 +72,8 @@ const ROSA_WORK: DesignerProfileCaseStudy[] = [
   {
     id: "quillon",
     client: "Quillon",
-    title: "Invoices freelancers actually finish",
-    summary: "A prototype-led redesign of invoicing for a bookkeeping app, tested every week with its own customers.",
+    title: "Expense reports people finish on the train",
+    summary: "A prototype-led redesign of receipt capture for a bookkeeping app, tested every week with its own customers.",
     role: "Product designer",
     year: 2024,
     skills: ["Prototyping", "Product design"],

@@ -11,9 +11,9 @@ import {
 import { CircleDot, Code, GitPullRequest, Palette, Receipt, Smartphone } from "lucide-react";
 
 const WORKSPACES: WorkspaceSidebarWorkspace[] = [
-  { id: "northwind", name: "Northwind Studio", detail: "Team plan · 12 members" },
-  { id: "fieldnote", name: "Fieldnote Labs", detail: "Free plan · 3 members" },
-  { id: "harbor", name: "Harbor & Pine", detail: "Business plan · 41 members" },
+  { id: "copperline", name: "Copperline Studio", detail: "Team plan · 12 members" },
+  { id: "copperline-labs", name: "Copperline Labs", detail: "Free plan · 3 members" },
+  { id: "west-dock", name: "West Dock Clients", detail: "Business plan · 41 members" },
 ];
 
 const WORKSPACE_SECTIONS: WorkspaceSidebarSection[] = [
@@ -79,7 +79,7 @@ export default function WorkspaceSidebarDemo() {
       <WorkspaceSidebar
         headingLevel={3}
         workspaces={WORKSPACES}
-        defaultWorkspaceId="northwind"
+        defaultWorkspaceId="copperline"
         sections={sections}
         activeId={active.id}
         onNavigate={(item, event) => {
@@ -95,7 +95,7 @@ export default function WorkspaceSidebarDemo() {
             ),
           )
         }
-        user={{ name: "Mira Chen", detail: "mira@example.com" }}
+        user={{ name: "Lucía Ferrer", detail: "lucia@copperline.studio" }}
         userAction={
           <IconButton aria-label="Account settings" size="xs" variant="ghost">
             <Settings strokeWidth={1.5} />

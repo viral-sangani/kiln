@@ -68,7 +68,7 @@ export default function DualSidebarDemo() {
         railFooter={[{ id: "settings", label: "Settings", icon: <Settings /> }]}
         defaultSpace="resources"
         brand={<span aria-hidden className="size-3.5 rounded-full border-[2.5px] border-ink" />}
-        account={<Avatar name="Mira Chen" size="sm" />}
+        account={<Avatar name="Tomás Ibarra" size="sm" />}
         action={
           <IconButton aria-label="Search resources" size="xs" variant="ghost">
             <Search />

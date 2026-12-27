@@ -36,7 +36,7 @@ export default function AppearanceSettingsDemo() {
   return (
     <AppearanceSettings
       headingLevel={3}
-      description="How Fieldnote looks for everyone in Northwind Studio."
+      description="How Juniper looks for everyone at Alder Street Clinic."
       defaultValue={APPEARANCE_START}
       swatches={APPEARANCE_SWATCHES}
       toggles={APPEARANCE_TOGGLES}

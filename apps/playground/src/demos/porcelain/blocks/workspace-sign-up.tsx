@@ -5,13 +5,13 @@ import { Feather } from "lucide-react";
 
 const authPause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-function FieldnoteBrand() {
+function CartographBrand() {
   return (
     <>
       <span aria-hidden className="grid size-7 place-items-center rounded-chip bg-contrast text-on-contrast">
         <Feather size={15} strokeWidth={2} />
       </span>
-      Fieldnote
+      Cartograph
     </>
   );
 }
@@ -26,9 +26,9 @@ export default function WorkspaceSignUpDemo() {
   return (
     <WorkspaceSignUp
       headingLevel={3}
-      title="Create your Fieldnote account"
-      brand={<FieldnoteBrand />}
-      domain="fieldnote.app"
+      title="Create your Cartograph account"
+      brand={<CartographBrand />}
+      domain="cartograph.app"
       plans={SIGN_UP_PLANS}
       defaultValues={{ plan: "team" }}
       onStepSubmit={(step) => (step === "account" ? authPause(700) : undefined)}

@@ -16,7 +16,7 @@ export default function ApprovalDemo() {
       ]}
       request={{
         overline: "Billing agent · Ledger",
-        title: "Refund $1,240.00 to Harbor & Pine",
+        title: "Refund $1,240.00 to Bramble Bakery",
         description: "Order #10482 was charged twice on Dec 8. The agent wants to refund the second charge.",
         risk: "high",
         warning: "Refunds can't be reversed once sent.",

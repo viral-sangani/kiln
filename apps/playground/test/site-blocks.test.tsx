@@ -209,6 +209,17 @@ const COLUMNS: SiteFooterColumn[] = [
 ];
 
 describe("Site footer", () => {
+  it("writes the year it is given, and never reads the clock for one", () => {
+    const now = vi.spyOn(Date.prototype, "getFullYear");
+    const { unmount } = mount(<SiteFooter brand={{ name: "Fieldnote" }} columns={COLUMNS} onNavigate={stay} />);
+    expect(now).not.toHaveBeenCalled();
+    expect(shows("© Fieldnote")).toBe(true);
+    unmount();
+    mount(<SiteFooter brand={{ name: "Fieldnote" }} columns={COLUMNS} year={2026} onNavigate={stay} />);
+    expect(shows("© 2026 Fieldnote")).toBe(true);
+    now.mockRestore();
+  });
+
   it("checks the newsletter address, then confirms it", async () => {
     const onSubscribe = vi.fn(() => Promise.resolve());
     const { container } = mount(

@@ -15,7 +15,7 @@ const CHAT_MODELS: PromptInputModel[] = [
 
 const CHAT_SUGGESTIONS: ChatPanelSuggestion[] = [
   { prompt: "Summarize this week's signups", description: "Trends and the biggest changes", icon: <ChartLine /> },
-  { prompt: "Draft a renewal email for Northwind", description: "Friendly, under 120 words", icon: <Mail /> },
+  { prompt: "Draft a renewal email for Brightwater", description: "Friendly, under 120 words", icon: <Mail /> },
   { prompt: "When is the next billing run?", description: "Dates and what it includes", icon: <CalendarClock /> },
 ];
 
@@ -24,8 +24,8 @@ const CHAT_REPLIES: Record<string, { thought: string; text: string }> = {
     thought: "Signups: 612 this week against 540 last week.\nThe jump is on Tuesday and Wednesday, right after the pricing page update.",
     text: "Signups rose **13%** this week: 612 against 540.\n\n- Tuesday and Wednesday did most of it, after the pricing page update\n- Team plan trials doubled, from 38 to 77\n- Mobile signups dipped slightly, to 21%\n\nWant a chart of the daily numbers?",
   },
-  "Draft a renewal email for Northwind": {
-    thought: "Northwind renews on January 4 on the Business plan.\nKeep it short and mention the new audit log they asked about.",
+  "Draft a renewal email for Brightwater": {
+    thought: "Brightwater renews on January 4 on the Business plan.\nKeep it short and mention the new audit log they asked about.",
     text: "Here's a draft:\n\nHi Priya,\n\nYour Business plan renews on **January 4**. Nothing changes on your side, and the audit log your team asked for is now live under Settings → Security.\n\nIf you'd like to adjust seats before the renewal, just reply here.\n\nThanks,\nSam",
   },
 };

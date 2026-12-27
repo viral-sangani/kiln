@@ -6,7 +6,7 @@
  * written into the history as it is made.
  */
 
-import { useState, type ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { Ban, Check, Hand, Minus, ShieldCheck, X } from "lucide-react";
 import { ApprovalRequest, type ApprovalRequestProps, type ApprovalStatus } from "../components/ai-agents/approval-request.js";
 import { Timeline, type TimelineEvent } from "../components/data-display/timeline.js";
@@ -29,7 +29,21 @@ export interface RunStep {
 
 export type ApprovalDecision = Exclude<ApprovalStatus, "pending">;
 
-export interface ApprovalWithHistoryProps {
+/** Words the block writes itself. */
+export interface ApprovalWithHistoryLabels {
+  /** The newest step while the request waits. */
+  waiting: string;
+  /** The newest step after "Approve once". */
+  approved: string;
+  /** The newest step after "Always allow". */
+  always: string;
+  /** The newest step after "Deny". */
+  denied: string;
+  /** The history's accessible name, from its heading. */
+  history: (runLabel: string) => string;
+}
+
+export interface ApprovalWithHistoryProps extends Omit<ComponentProps<"div">, "children"> {
   /** What the agent asks for. The block owns the decision, so status and its callbacks are left out: use `onDecision`. */
   request: Omit<ApprovalRequestProps, "status" | "defaultStatus" | "onApprove" | "onDeny" | "className">;
   /** The run so far, oldest first. It is shown newest first, under the waiting step. */
@@ -45,10 +59,14 @@ export interface ApprovalWithHistoryProps {
   defaultStatus?: ApprovalStatus;
   /** Called once, when the person decides. */
   onDecision?: (decision: ApprovalDecision) => void;
-  /** Stamps the decision step. Defaults to the current time, e.g. "10:58 AM". */
+  /** Stamps the decision step when the person decides. Defaults to the time of the click, written in `locale`. */
   now?: () => { time: string; dateTime: string };
+  /** The language the default decision time is written in (default "en-US"). */
+  locale?: string;
+  /** Words the block writes itself; English by default. */
+  labels?: Partial<ApprovalWithHistoryLabels>;
+  /** The heading level of the history (default 2). */
   headingLevel?: HeadingLevel;
-  className?: string;
 }
 
 const STEP_LOOK: Record<RunStepStatus, Pick<TimelineEvent, "tone" | "icon">> = {
@@ -57,15 +75,18 @@ const STEP_LOOK: Record<RunStepStatus, Pick<TimelineEvent, "tone" | "icon">> = {
   skipped: { tone: "neutral", icon: <Minus aria-hidden strokeWidth={2} /> },
 };
 
-const DECISION_TEXT: Record<ApprovalDecision, string> = {
+const DEFAULT_LABELS: ApprovalWithHistoryLabels = {
+  waiting: "Waiting for your approval",
   approved: "You approved this once",
   always: "You allowed this from now on",
   denied: "You denied the request",
+  history: (runLabel) => `${runLabel}, newest first`,
 };
 
-const defaultNow = () => {
+// Read only when someone decides, never while rendering.
+const stampNow = (locale: string) => {
   const date = new Date();
-  return { time: date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }), dateTime: date.toISOString() };
+  return { time: date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }), dateTime: date.toISOString() };
 };
 
 export function ApprovalWithHistory({
@@ -77,26 +98,30 @@ export function ApprovalWithHistory({
   status,
   defaultStatus = "pending",
   onDecision,
-  now = defaultNow,
+  now,
+  locale = "en-US",
+  labels,
   headingLevel = 2,
   className = "",
+  ...rest
 }: ApprovalWithHistoryProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const [ownStatus, setOwnStatus] = useState<ApprovalStatus>(defaultStatus);
   const [stamp, setStamp] = useState<{ time: string; dateTime: string } | null>(null);
   const current = status ?? ownStatus;
 
   const decide = (decision: ApprovalDecision) => {
-    setStamp(now());
+    setStamp(now ? now() : stampNow(locale));
     setOwnStatus(decision);
     onDecision?.(decision);
   };
 
   const head: TimelineEvent =
     current === "pending"
-      ? { id: "decision", title: "Waiting for your approval", body: request.title, tone: "select", icon: <Hand aria-hidden strokeWidth={2} /> }
+      ? { id: "decision", title: t.waiting, body: request.title, tone: "select", icon: <Hand aria-hidden strokeWidth={2} /> }
       : {
           id: "decision",
-          title: DECISION_TEXT[current],
+          title: t[current],
           body: request.title,
           tone: current === "denied" ? "danger" : "success",
           icon: current === "denied" ? <Ban aria-hidden strokeWidth={2} /> : <ShieldCheck aria-hidden strokeWidth={2} />,
@@ -120,10 +145,10 @@ export function ApprovalWithHistory({
   ];
 
   return (
-    <div className={`@container ${className}`}>
+    <div {...rest} className={`@container ${className}`}>
       <div className="grid items-start gap-3 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,460px)]">
         <Panel title={runLabel} description={runDetail} level={headingLevel}>
-          <Timeline className="mt-4" events={events} visible={visibleSteps + 1} aria-label={`${runLabel}, newest first`} />
+          <Timeline className="mt-4" events={events} visible={visibleSteps + 1} aria-label={t.history(runLabel)} />
         </Panel>
         <ApprovalRequest
           {...request}

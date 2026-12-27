@@ -63,11 +63,11 @@ export default function PasswordlessSignInDemo() {
         onResend={() => wait(500)}
         onPasskey={async () => {
           await wait(900);
-          return { email: "mira.chen@harbor.dev", name: "Mira Chen" };
+          return { email: "dana.whitfield@harbor.dev", name: "Dana Whitfield" };
         }}
         onProviderSelect={async () => {
           await wait(900);
-          return { email: "mira.chen@harbor.dev", name: "Mira Chen" };
+          return { email: "dana.whitfield@harbor.dev", name: "Dana Whitfield" };
         }}
       />
     </div>

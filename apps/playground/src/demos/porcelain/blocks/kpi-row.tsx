@@ -1,57 +1,54 @@
-import { KpiRow, type SalesKpi } from "@kiln/ui/porcelain/blocks";
+import { KpiRow, type KpiRowMetric } from "@kiln/ui/porcelain/blocks";
 
-// Sample data is invented for the playground. Blocks take everything through props.
+// Two weeks of a ceramics shop's sales, and the two weeks before. Each figure is worked out from its days, so a card's
+// number, its change and its line always agree.
+const DAYS = ["Nov 27", "Nov 28", "Nov 29", "Nov 30", "Dec 1", "Dec 2", "Dec 3", "Dec 4", "Dec 5", "Dec 6", "Dec 7", "Dec 8", "Dec 9", "Dec 10"];
+const REVENUE = [4120, 4580, 6210, 5930, 3870, 3640, 3910, 4260, 4480, 6640, 6020, 3990, 3720, 4150];
+const REVENUE_BEFORE = [3980, 4210, 5740, 5520, 3810, 3700, 3650, 3990, 4320, 5910, 5630, 3760, 3590, 3880];
+const ORDERS = [51, 57, 79, 74, 47, 45, 48, 53, 55, 84, 75, 49, 46, 51];
+const ORDERS_BEFORE = [50, 53, 71, 69, 48, 46, 45, 50, 54, 74, 70, 47, 45, 49];
+const VISITS = [1820, 1960, 2710, 2580, 1690, 1610, 1700, 1850, 1930, 2890, 2640, 1720, 1650, 1790];
+const VISITS_BEFORE = [1610, 1720, 2290, 2210, 1580, 1540, 1500, 1660, 1790, 2460, 2300, 1560, 1510, 1600];
+
+const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+const change = (now: number, before: number) => Math.round(((now - before) / before) * 1000) / 10;
 const usd = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const rate = (orders: number[], visits: number[]) => orders.map((o, i) => (o / visits[i]) * 100);
+const average = (revenue: number[], orders: number[]) => revenue.map((r, i) => r / orders[i]);
 
-const days14 = ["Nov 27", "Nov 28", "Nov 29", "Nov 30", "Dec 1", "Dec 2", "Dec 3", "Dec 4", "Dec 5", "Dec 6", "Dec 7", "Dec 8", "Dec 9", "Dec 10"];
+const conversion = (sum(ORDERS) / sum(VISITS)) * 100;
+const conversionBefore = (sum(ORDERS_BEFORE) / sum(VISITS_BEFORE)) * 100;
+const order = sum(REVENUE) / sum(ORDERS);
+const orderBefore = sum(REVENUE_BEFORE) / sum(ORDERS_BEFORE);
 
-const KPIS: SalesKpi[] = [
-  {
-    id: "revenue",
-    label: "Revenue",
-    value: 184_320,
-    format: usd,
-    delta: 12.4,
-    comparison: "vs last 14 days",
-    data: [11.2, 12.1, 11.8, 12.9, 13.4, 12.6, 13.1, 13.8, 14.2, 13.6, 14.9, 15.3, 14.7, 15.8].map((v) => v * 1000),
-    previous: [10.8, 11.1, 10.9, 11.4, 11.9, 11.2, 11.8, 12.1, 12.4, 11.9, 12.7, 12.6, 12.3, 12.9].map((v) => v * 1000),
-    labels: days14,
-  },
-  {
-    id: "orders",
-    label: "Orders",
-    value: 2_418,
-    delta: 6.1,
-    comparison: "vs last 14 days",
-    data: [158, 166, 161, 172, 175, 168, 171, 177, 181, 174, 186, 190, 183, 196],
-    previous: [151, 156, 152, 160, 164, 158, 163, 166, 169, 162, 171, 170, 168, 174],
-    labels: days14,
-  },
+const KPIS: KpiRowMetric[] = [
+  { id: "revenue", label: "Revenue", value: sum(REVENUE), format: usd, delta: change(sum(REVENUE), sum(REVENUE_BEFORE)), comparison: "vs the 2 weeks before", data: REVENUE, previous: REVENUE_BEFORE, labels: DAYS },
+  { id: "orders", label: "Orders", value: sum(ORDERS), delta: change(sum(ORDERS), sum(ORDERS_BEFORE)), comparison: "vs the 2 weeks before", data: ORDERS, previous: ORDERS_BEFORE, labels: DAYS },
   {
     id: "conversion",
     label: "Conversion rate",
-    value: 3.2,
+    value: conversion,
     format: (v) => `${v.toFixed(1)}%`,
-    delta: -0.4,
-    deltaLabel: "0.4 pts",
-    comparison: "vs last 14 days",
-    data: [3.5, 3.4, 3.4, 3.3, 3.3, 3.2, 3.3, 3.2, 3.1, 3.2, 3.1, 3.2, 3.1, 3.2],
-    previous: [3.6, 3.6, 3.5, 3.6, 3.7, 3.6, 3.6, 3.5, 3.6, 3.6, 3.7, 3.6, 3.6, 3.6],
-    labels: days14,
+    delta: Math.round((conversion - conversionBefore) * 10) / 10,
+    deltaLabel: `${Math.abs(conversion - conversionBefore).toFixed(1)} pts`,
+    comparison: "vs the 2 weeks before",
+    data: rate(ORDERS, VISITS),
+    previous: rate(ORDERS_BEFORE, VISITS_BEFORE),
+    labels: DAYS,
   },
   {
-    id: "aov",
+    id: "average",
     label: "Average order",
-    value: 76.23,
+    value: order,
     format: (v) => v.toLocaleString("en-US", { style: "currency", currency: "USD" }),
-    delta: 5.9,
-    comparison: "vs last 14 days",
-    data: [70.9, 72.9, 73.3, 75, 76.6, 75, 76.6, 78, 78.5, 78.2, 80.1, 80.5, 80.3, 80.6],
-    previous: [71.5, 71.2, 71.7, 71.3, 72.6, 70.9, 72.4, 72.9, 73.4, 73.5, 74.3, 74.1, 73.2, 74.1],
-    labels: days14,
+    delta: change(order, orderBefore),
+    comparison: "vs the 2 weeks before",
+    data: average(REVENUE, ORDERS),
+    previous: average(REVENUE_BEFORE, ORDERS_BEFORE),
+    labels: DAYS,
   },
 ];
 
 export default function KpiRowExample() {
-  return <KpiRow title="Sales" description="Last 14 days" headingLevel={3} metrics={KPIS} />;
+  return <KpiRow title="Sales" description="Nov 27 – Dec 10" headingLevel={3} metrics={KPIS} />;
 }

@@ -6,7 +6,10 @@
   - removed SocialOverview (use SocialDashboard), WorkforceShowcase (use CommandHero), PasskeyLogin (use PasswordlessSignIn), PaintedLogin (use SignIn with your own `art`), SalesToday (use RevenueCard), CtaSection (use CtaBanner with `align="center"`), and the exported block parts Panel, Delta and Sparkline (use Card, StatCard and the Sparkline chart);
   - renamed WorkforceCommand to CommandHero, SignInSteps to PasswordlessSignIn, ResourceSidebar to DualSidebar, SalesKpiRow to KpiRow and CustomerSummary to TopCustomers, with the same props;
   - the three-step SignUp is now WorkspaceSignUp, and SignUp is the one-card form that was SignUpCard.
+- KpiRow's `SalesKpi` type is now `KpiRowMetric`.
+- SiteFooter no longer reads the clock for its copyright year: pass `year` (from your build or server), or the line reads "© Brand" without one.
 
 ## Added
 
+- KpiRow and ApprovalWithHistory pass `ref` and the native props of their root on. ApprovalWithHistory takes `labels` for the words it writes and a `locale` for the time it stamps on a decision.
 - AnalyticsDashboard: metrics pick what the chart draws (`metric`, `defaultMetric`, `onMetricChange`), and the chart dashes the period before underneath; `loading`, `error` with `onRetry`, an empty table state, `labels` for every word it writes, `ref` and the native props of its root.
