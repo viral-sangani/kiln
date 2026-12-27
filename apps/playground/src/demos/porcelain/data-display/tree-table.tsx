@@ -58,13 +58,13 @@ const percent = new Intl.NumberFormat("en-US", { style: "percent" });
 const COLLECTION_COLUMNS: TreeTableColumn<Holding>[] = [
   { key: "name", header: "Crop", sortable: true, width: "minmax(200px, 2fr)" },
   { key: "curator", header: "Curator", hideBelow: 600 },
-  { key: "packets", header: "Packets", numeric: true, sortable: true, width: 96 },
+  { key: "packets", header: "Packets", numeric: true, sortable: true, width: 116 },
   {
     key: "germination",
     header: "Sprouted",
     numeric: true,
     sortable: true,
-    width: 104,
+    width: 124,
     cell: (row) => <span className={row.germination < 0.7 ? "text-critical-ink" : "text-ink-muted"}>{percent.format(row.germination)}</span>,
   },
 ];

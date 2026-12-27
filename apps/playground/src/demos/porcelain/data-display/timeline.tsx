@@ -79,7 +79,7 @@ export default function TimelineDemo() {
     <div className={panel}>
       <div className="mb-4 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
-          <p className="truncate text-body font-medium leading-5 text-ink">Cherokee Purple · 2026 harvest</p>
+          <p className="truncate text-body font-medium leading-5 text-ink">Cherokee Purple, 2026</p>
           <Badge tone="success" dot>
             On the shelf
           </Badge>

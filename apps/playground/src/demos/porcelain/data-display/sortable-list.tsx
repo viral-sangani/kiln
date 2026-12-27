@@ -12,7 +12,7 @@ const cropIcon = { size: 18, strokeWidth: 1.5 } as const;
 const CROPS: SortableListItem[] = [
   { id: "peppers", label: "Jimmy Nardello peppers", description: "Slow to sprout; heat mat at 26 °C", leading: <Flame {...cropIcon} />, trailing: "6 trays" },
   { id: "tomatoes", label: "Tomatoes, five varieties", description: "For the May plant sale", leading: <Sprout {...cropIcon} />, trailing: "14 trays" },
-  { id: "foxgloves", label: "Foxgloves", description: "Dust-fine seed, sown on the surface", leading: <Flower2 {...cropIcon} />, trailing: "4 trays" },
+  { id: "foxgloves", label: "Foxgloves", description: "Fine seed, sown on top", leading: <Flower2 {...cropIcon} />, trailing: "4 trays" },
   { id: "salvia", label: "Salvia ‘Caradonna’", description: "Cuttings, not seed: bench 6", leading: <Scissors {...cropIcon} />, trailing: "9 trays" },
   { id: "sweetpeas", label: "Sweet peas", description: "Root trainers, cold frame", leading: <Leaf {...cropIcon} />, trailing: "8 trays" },
 ];

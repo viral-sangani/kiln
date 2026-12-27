@@ -8,20 +8,20 @@ const BENCHES: Record<string, UsageMeterSegment[]> = {
   march: [
     { id: "seed-trays", label: "Seed trays", value: 46 },
     { id: "cuttings", label: "Cuttings", value: 28 },
-    { id: "plugs", label: "Plugs for sale", value: 17 },
-    { id: "overwintering", label: "Overwintering", value: 34 },
+    { id: "plugs", label: "Plugs", value: 17 },
+    { id: "overwintering", label: "Overwinter", value: 34 },
   ],
   april: [
     { id: "seed-trays", label: "Seed trays", value: 71 },
     { id: "cuttings", label: "Cuttings", value: 39 },
-    { id: "plugs", label: "Plugs for sale", value: 44 },
-    { id: "overwintering", label: "Overwintering", value: 12 },
+    { id: "plugs", label: "Plugs", value: 44 },
+    { id: "overwintering", label: "Overwinter", value: 12 },
   ],
   may: [
     { id: "seed-trays", label: "Seed trays", value: 58 },
     { id: "cuttings", label: "Cuttings", value: 47 },
-    { id: "plugs", label: "Plugs for sale", value: 83 },
-    { id: "overwintering", label: "Overwintering", value: 4 },
+    { id: "plugs", label: "Plugs", value: 83 },
+    { id: "overwintering", label: "Overwinter", value: 4 },
   ],
 };
 

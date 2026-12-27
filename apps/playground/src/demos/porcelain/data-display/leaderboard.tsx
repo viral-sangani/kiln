@@ -12,7 +12,7 @@ const SAVERS = [
   { id: "ingrid", name: "Ingrid Solberg", meta: "Sunflowers · 3 varieties" },
   { id: "mirela", name: "Mirela Popescu", meta: "Beans · 4 varieties" },
   { id: "bastien", name: "Bastien Morel", meta: "Corn · 2 varieties" },
-  { id: "ffion", name: "Ffion Pritchard", meta: "Cucumbers and peas · 5 varieties" },
+  { id: "ffion", name: "Ffion Pritchard", meta: "Cucumbers · 5 varieties" },
   { id: "yusuf", name: "Yusuf Demir", meta: "Peppers · 4 varieties" },
   { id: "tamsin", name: "Tamsin Okoro", meta: "Kale and squash · 3 varieties" },
   { id: "pedro", name: "Pedro Alcântara", meta: "Tomatoes · 2 varieties" },

@@ -50,11 +50,11 @@ function makePlants(from: number, count: number): Plant[] {
 }
 
 const GRID_COLUMNS: DataGridColumn<Plant>[] = [
-  { key: "id", header: "Lot", sortable: true, width: 100 },
-  { key: "plant", header: "Plant", editable: true, sortable: true, width: 200 },
-  { key: "variety", header: "Variety", editable: true, sortable: true, width: 160 },
+  { key: "id", header: "Lot", sortable: true, width: 96 },
+  { key: "plant", header: "Plant", editable: true, sortable: true, width: 180 },
+  { key: "variety", header: "Variety", editable: true, sortable: true, width: 140 },
   { key: "pot", header: "Pot", sortable: true, width: 80 },
-  { key: "bench", header: "Bench", editable: true, sortable: true, width: 170 },
+  { key: "bench", header: "Bench", editable: true, sortable: true, width: 150 },
   {
     key: "stock",
     header: "Stock",
