@@ -231,8 +231,6 @@ export interface AppointmentCalendarLabels {
   find: string;
   /** The search box's name and placeholder: "Customer, service or staff". */
   searchField: string;
-  /** The search box's clear button: "Clear". */
-  clearSearch: string;
   /** Names the list of results: "Matches". */
   matches: string;
   /** "No appointments match “{query}”." */
@@ -443,7 +441,6 @@ const DEFAULT_LABELS: AppointmentCalendarLabels = {
   nothingBookedToday: "Nothing booked today.",
   find: "Find an appointment",
   searchField: "Customer, service or staff",
-  clearSearch: "Clear",
   matches: "Matches",
   noMatches: "No appointments match “{query}”.",
   searchHint: "Type a name to find a booking, past or upcoming.",
@@ -1298,7 +1295,7 @@ function SearchPopover({
       }
     >
       <div className="p-1.5">
-        <Input ref={input} size="sm" type="search" aria-label={w.t.searchField} placeholder={w.t.searchField} leadingIcon={<Search />} value={query} onValueChange={setQuery} labels={{ clear: w.t.clearSearch }} />
+        <Input ref={input} size="sm" type="search" aria-label={w.t.searchField} placeholder={w.t.searchField} leadingIcon={<Search />} value={query} onValueChange={setQuery} />
       </div>
       {q ? (
         results.length ? (
