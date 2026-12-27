@@ -12,15 +12,8 @@ export default [
     slug: "avatar",
     name: "Avatar",
     origin: "ported",
-    summary: "A person's photo or initial, or a workspace logo, with an optional presence dot and a grouped form.",
-    keywords: ["avatar", "profile picture", "user image", "initials", "presence", "online status"],
-  },
-  {
-    slug: "avatar-stack",
-    name: "Avatar stack",
-    origin: "ported",
-    summary: "Overlapping faces for the people on a page, with name tags on hover and a count for the rest.",
-    keywords: ["avatar group", "facepile", "collaborators", "people", "overlapping avatars", "members"],
+    summary: "A person's photo or initial, or a workspace logo, with a presence dot, and AvatarGroup for overlapping faces with name tags and a count for the rest.",
+    keywords: ["avatar", "profile picture", "user image", "initials", "presence", "online status", "avatar group", "avatar stack", "facepile", "collaborators", "members"],
   },
   {
     slug: "brand-mark",

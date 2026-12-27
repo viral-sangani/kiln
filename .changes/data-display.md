@@ -3,6 +3,12 @@
 - DataGrid's body is now one Tab stop, as in the WAI-ARIA grid pattern: arrow keys, Home, End and Page Up/Down move between cells, and Enter, F2, a double click or typing opens an editable cell. Its table has `role="grid"`; tests that looked for `role="table"` should look for `grid`.
 - DataGrid, DataTable: `rowKey` is required in the types when the rows have no `id`. Without either, rows used to share or shift keys. Pass `rowKey={(row) => row.sku}` (DataTable also takes a field name, `rowKey="sku"`).
 
+- AvatarStack is merged into AvatarGroup (from the Avatar module). Write `<AvatarGroup size="xs">` for `<AvatarStack size={24}>` (`sm` 32, `md` 40); `people`, `max`, `spread`, `onPersonClick` and `onMoreClick` are the same.
+
+## Added
+
+- AvatarGroup: name tags on hover and focus with a second line (`meta`), faces and the +N chip as buttons (`onPersonClick`, `onMoreClick`), arrow keys between faces, and `labels`.
+
 ## Fixed
 
 - DataGrid: text typed into a cell is saved when its row scrolls out of view, instead of being lost.

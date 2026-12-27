@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "from": "data-display/avatar-stack",
+    "name": "AvatarStack",
+    "to": "data-display/avatar",
+    "how": "Use <AvatarGroup>: size=\"xs\" | \"sm\" | \"md\" for 24 | 32 | 40, and the same people, max, spread, onPersonClick and onMoreClick."
+  }
+]

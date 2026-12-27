@@ -23,7 +23,7 @@ export const manifest: Record<string, BeuiEntry> = {
   "arrow-button": { key: "motion/expanding-arrow-button", load: () => import("./upstream/components/previews/motion/expanding-arrow-button.preview").then((m) => m.ExpandingArrowButtonPreview) },
   "aspect-ratio": { key: "motion/aspect-ratio", load: () => import("./upstream/components/previews/motion/aspect-ratio.preview").then((m) => m.AspectRatioPreview) },
   "attachment-upload": { key: "blocks/attachment-upload", load: () => import("./upstream/components/previews/blocks/attachment-upload.preview").then((m) => m.AttachmentUploadPreview) },
-  "avatar-stack": { key: "motion/avatar-group", load: () => import("./upstream/components/previews/motion/avatar-group.preview").then((m) => m.AvatarGroupPreview) },
+  "avatar": { key: "motion/avatar-group", load: () => import("./upstream/components/previews/motion/avatar-group.preview").then((m) => m.AvatarGroupPreview) },
   "back-to-top": { key: "micro-interactions/back-to-top", load: () => import("./upstream/components/previews/micro-interactions/back-to-top.preview").then((m) => m.BackToTopPreview) },
   "badge": { key: "motion/animated-badge", load: () => import("./upstream/components/previews/motion/animated-badge.preview").then((m) => m.AnimatedBadgePreview) },
   "bar-chart": { key: "charts/bar-chart", load: () => import("./upstream/components/previews/charts/bar-chart.preview").then((m) => m.BarChartPreview) },

@@ -162,7 +162,7 @@ export const MAP = {
   // overlap: Kiln took these from another library; beUI's free tier has the same component.
   "alert-banner": "motion/alert",
   "approval-request": "agents/tool-approval",
-  "avatar-stack": "motion/avatar-group",
+  "avatar": "motion/avatar-group",
   "bell-button": "micro-interactions/notification-bell",
   "bottom-sheet": "motion/bottom-sheet",
   breadcrumbs: "motion/breadcrumb",

@@ -101,7 +101,6 @@ export * from "./choice/toggle-group.js";
 export * from "./choice/wheel-picker.js";
 export * from "./data-display/aspect-ratio.js";
 export * from "./data-display/audio-player.js";
-export * from "./data-display/avatar-stack.js";
 export * from "./data-display/avatar.js";
 export * from "./data-display/bookshelf.js";
 export * from "./data-display/bracket.js";
