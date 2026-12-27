@@ -116,6 +116,12 @@ export interface MicroActionsTaskOptions {
   minBusy: number;
   /** How long the done face holds before the button is ready again (ms). */
   doneFor: number;
+  /** The phase, when the parent controls it, e.g. "idle" again after a send that failed. */
+  status?: MicroActionsTaskPhase;
+  /** Called with each phase the round moves to, controlled or not. */
+  onStatusChange?: (status: MicroActionsTaskPhase) => void;
+  /** Called each time the done face appears, however it got there, e.g. to announce "Sent". */
+  onDone?: () => void;
 }
 
 /**
@@ -124,20 +130,38 @@ export interface MicroActionsTaskOptions {
  * the caller can show its own error. `settle` runs between busy and done when given (Refresh coasts its arrows to a
  * stop there). Returns whether the task finished.
  */
-export function useMicroActionsTask({ minBusy, doneFor }: MicroActionsTaskOptions) {
-  const [phase, setPhase] = useState<MicroActionsTaskPhase>("idle");
-  const now = useRef<MicroActionsTaskPhase>("idle");
+export function useMicroActionsTask({ minBusy, doneFor, status, onStatusChange, onDone }: MicroActionsTaskOptions) {
+  const [own, setOwn] = useState<MicroActionsTaskPhase>("idle");
+  const phase = status ?? own;
+  const now = useRef<MicroActionsTaskPhase>(phase);
   const alive = useRef(true);
-  const { later } = useMicroActionsTimers();
+  const { later, clear } = useMicroActionsTimers();
+  const report = useRef(onStatusChange);
+  report.current = onStatusChange;
   useEffect(() => {
     alive.current = true;
     return () => {
       alive.current = false;
     };
   }, []);
+  // A controlled phase is the truth: a parent that moves it also ends any round in progress.
+  useEffect(() => {
+    if (status === undefined || status === now.current) return;
+    now.current = status;
+    clear();
+  }, [status, clear]);
+  const seen = useRef(phase);
+  const done = useRef(onDone);
+  done.current = onDone;
+  useEffect(() => {
+    if (phase === "done" && seen.current !== "done") done.current?.();
+    seen.current = phase;
+  }, [phase]);
   const go = useCallback((next: MicroActionsTaskPhase) => {
     now.current = next;
-    if (alive.current) setPhase(next);
+    if (!alive.current) return;
+    setOwn(next);
+    report.current?.(next);
   }, []);
   const run = useCallback(
     async (work?: () => unknown, settle?: () => Promise<unknown> | void): Promise<boolean> => {
@@ -152,7 +176,7 @@ export function useMicroActionsTask({ minBusy, doneFor }: MicroActionsTaskOption
       }
       const wait = Math.max(0, minBusy - (Date.now() - started));
       if (wait > 0) await new Promise<void>((resolve) => later(resolve, wait));
-      if (!alive.current) return true;
+      if (!alive.current || (now.current as MicroActionsTaskPhase) !== "busy") return false;
       await settle?.();
       go("done");
       later(() => go("idle"), doneFor);

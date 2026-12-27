@@ -19,3 +19,4 @@
 - Actions and AI pieces mirror in right-to-left pages.
 - ApprovalRequest and GenerationProgress take `labels` for every word they write and announce, and ApprovalRequest takes `onStatusChange`.
 - BellButton and ConfirmButton take `labels` for the words they announce, and ActionSwap takes `workingLabel`.
+- SendButton and RefreshButton take `status` and `onStatusChange`, so a parent can show the working face for its own request, take it back when the request fails, and say when it worked.

@@ -334,6 +334,26 @@ describe("Buttons that run a task", () => {
     await waitFor(() => expect(send.hasAttribute("aria-busy")).toBe(false));
   });
 
+  it("Send button: controlled, the parent shows Sending, takes it back on failure, and Sent is announced only when it says so", async () => {
+    const onStatusChange = vi.fn();
+    const view = (status: "idle" | "busy" | "done") => (
+      <MotionConfig reducedMotion="always">
+        <SendButton status={status} onStatusChange={onStatusChange} label="Send recipe" sentLabel="Recipe sent" />
+      </MotionConfig>
+    );
+    const { rerender } = render(view("idle"));
+    await click(button("Send recipe"));
+    expect(onStatusChange).toHaveBeenCalledWith("busy");
+    rerender(view("busy"));
+    expect(screen.getByRole("button").getAttribute("aria-busy")).toBe("true");
+    rerender(view("idle"));
+    await act(() => new Promise((r) => setTimeout(r, 20)));
+    expect(button("Send recipe").hasAttribute("aria-busy")).toBe(false);
+    expect(status()).not.toContain("Recipe sent");
+    rerender(view("done"));
+    await waitFor(() => expect(status()).toContain("Recipe sent"));
+  });
+
   it("Send button: keeps room for its widest word, hidden from screen readers, so the row never shifts", () => {
     still(<SendButton label="Send recipe" sendingLabel="Sending" sentLabel="Sent to Ana" />);
     const send = button("Send recipe");
