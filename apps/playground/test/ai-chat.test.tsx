@@ -550,3 +550,22 @@ describe("Chat panel", () => {
     expect(document.activeElement).toBe(box);
   });
 });
+
+describe("Chat panel in another language", () => {
+  const labels = { newChat: "Neuer Chat", suggestions: "Vorschläge", conversationWith: "Gespräch mit {title}", conversation: "Gespräch" };
+
+  it("names its buttons, suggestions and conversation from labels, and passes words to its messages and prompt", () => {
+    const { unmount } = render(still(<ChatPanel messages={[]} suggestions={[{ prompt: "Hallo" }]} labels={labels} promptLabels={{ field: "Nachricht" }} />));
+    expect(screen.getByRole("button", { name: "Neuer Chat" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "Vorschläge" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Nachricht" })).toBeTruthy();
+    unmount();
+    const messages: ChatPanelMessage[] = [{ id: "u1", from: "user", text: "Wann?" }];
+    const { unmount: unmount2 } = render(still(<ChatPanel messages={messages} title="Hilfe" labels={labels} messageLabels={{ you: "Du" }} />));
+    expect(screen.getByRole("log", { name: "Gespräch mit Hilfe" })).toBeTruthy();
+    expect(screen.getByRole("article", { name: "Du" })).toBeTruthy();
+    unmount2();
+    render(still(<ChatPanel messages={messages} title={<b>Hilfe</b>} labels={labels} />));
+    expect(screen.getByRole("log", { name: "Gespräch" })).toBeTruthy();
+  });
+});

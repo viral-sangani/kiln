@@ -340,4 +340,12 @@ describe("Not found", () => {
     expect(onClick).toHaveBeenCalled();
     expect(await violations(container)).toEqual([]);
   });
+
+  it("takes the words it writes itself from labels", () => {
+    const { container } = mount(
+      <NotFound variant="terminal" title="Seite nicht gefunden" path="/preise" labels={{ error: "Fehler {code}:", noSuchPath: "cd: Datei oder Verzeichnis nicht gefunden: {path}" }} />,
+    );
+    expect(screen.getByRole("heading", { name: "Fehler 404: Seite nicht gefunden" })).toBeTruthy();
+    expect(container.textContent).toContain("cd: Datei oder Verzeichnis nicht gefunden: /preise");
+  });
 });

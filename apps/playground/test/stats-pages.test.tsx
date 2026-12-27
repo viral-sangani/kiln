@@ -19,6 +19,10 @@ import {
   TopCustomers,
   RecordsTable,
   BuildHealth,
+  DataTests,
+  ErrorBudget,
+  ProfitAndLoss,
+  PromptCache,
 } from "@kiln/ui/porcelain/blocks";
 import { violations } from "./axe";
 
@@ -440,5 +444,146 @@ describe("Data cards", () => {
     mount(<BuildHealth days={days} target={0.9} reruns={12} medianSeconds={402} />);
     expect(screen.getByText("88%")).toBeTruthy();
     expect(screen.getByText("2 pts under 90%")).toBeTruthy();
+  });
+});
+
+/** Each label as ⟨key⟩, with the slots of the ones that hold a value, so a test sees which of its words show. */
+const mark = (keys: string[], slots: Record<string, string> = {}) => Object.fromEntries(keys.map((k) => [k, slots[k] ? `⟨${k} ${slots[k]}⟩` : `⟨${k}⟩`]));
+/** What a person reads or hears on the page: its text, and the names, tooltips and placeholders. */
+const heard = () =>
+  [document.body.textContent, ...Array.from(document.body.querySelectorAll("*"), (el) => ["aria-label", "title", "placeholder", "aria-valuetext"].map((a) => el.getAttribute(a) ?? "").join(" "))].join(" ");
+/** The keys whose word is nowhere on the page. */
+const unheard = (keys: string[]) => keys.filter((k) => !heard().includes(`⟨${k}`));
+
+describe("Words in another language", () => {
+  it("Build health", () => {
+    const keys = ["rateCaption", "onTarget", "underTarget", "byDay", "dayTitle", "reruns", "medianRunTime", "versusLastWeek"];
+    const labels = {
+      ...mark(keys, { onTarget: "{target}", underTarget: "{points} {target}", dayTitle: "{day} {rate}" }),
+      day: (day: string, rate: string, under: boolean, runs?: number) => `⟨day ${day} ${rate} ${under} ${runs}⟩`,
+      duration: (seconds: number) => `⟨duration ${seconds}⟩`,
+    };
+    const days = [{ label: "Mo", rate: 0.8, runs: 30 }];
+    const { unmount } = mount(<BuildHealth days={days} target={0.9} reruns={12} rerunsDelta={-8} medianSeconds={402} medianDelta={3} labels={labels} />);
+    expect(screen.getByRole("list", { name: "⟨byDay⟩" })).toBeTruthy();
+    expect(screen.getByText("⟨day Mo 80% true 30⟩")).toBeTruthy();
+    expect(screen.getByText("⟨underTarget 10 90%⟩")).toBeTruthy();
+    expect(unheard([...keys.filter((k) => k !== "onTarget"), "duration"])).toEqual([]);
+    unmount();
+    mount(<BuildHealth days={[{ label: "Mo", rate: 0.95 }]} target={0.9} reruns={1} medianSeconds={60} labels={labels} />);
+    expect(screen.getByText("⟨onTarget 90%⟩")).toBeTruthy();
+  });
+
+  it("Top customers", () => {
+    const keys = ["customers", "repeatRate", "averageOrder", "points", "topBySpend", "spend", "rank"];
+    const labels = { ...mark(keys, { rank: "{rank}" }), orders: (count: number, formatted: string) => `⟨orders ${count} ${formatted}⟩` };
+    mount(
+      <TopCustomers customers={1284} repeatRate={0.38} repeatRateDelta={2.4} averageOrder={64} top={[{ id: "a", name: "Sorrel", orders: 1200, spend: 2310 }]} locale="de-DE" labels={labels} />,
+    );
+    expect(screen.getByRole("heading", { name: "⟨topBySpend⟩" })).toBeTruthy();
+    expect(screen.getByText(/⟨orders 1200 1\.200⟩/)).toBeTruthy();
+    expect(unheard([...keys, "orders"])).toEqual([]);
+  });
+
+  it("Records table, with the selection bar, a search that finds nothing and no rows at all", async () => {
+    const rows = [{ id: "r1", name: "Harbour lease renewal" }];
+    const columns = [{ key: "name", header: "Deal" }];
+    const keys = ["records", "views", "filters", "export", "selectedRows", "selected", "exportSelected", "clearSelection", "noMatch", "noMatchHint", "emptyView", "clearFilters"];
+    const labels = mark(keys, { filters: "{table}", selected: "{count}", noMatch: "{items}", emptyView: "{items}" });
+    const views = [{ id: "all", label: "All" }, { id: "none", label: "None", search: "zzz" }];
+    const { unmount } = mount(<RecordsTable rows={rows} columns={columns} views={views} defaultSelected={["r1"]} labels={labels} />);
+    expect(screen.getByRole("table", { name: "⟨records⟩" })).toBeTruthy();
+    expect(screen.getByRole("tablist", { name: "⟨views⟩" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "⟨selectedRows⟩" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "⟨clearSelection⟩" })).toBeTruthy();
+    expect(unheard(["filters", "export", "selected", "exportSelected"])).toEqual([]);
+    await click(screen.getByRole("tab", { name: /None/ }));
+    expect(screen.getByRole("heading", { name: "⟨noMatch records⟩" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "⟨clearFilters⟩" })).toBeTruthy();
+    expect(unheard(["noMatchHint"])).toEqual([]);
+    unmount();
+    mount(<RecordsTable rows={[]} columns={columns} labels={labels} />);
+    expect(unheard(["emptyView"])).toEqual([]);
+  });
+
+  it("Command hero, at rest, searching, running and failing", async () => {
+    const keys = ["ctrl", "clearSearch", "escape", "list", "run", "noMatch", "ready", "sending", "handed", "failed"];
+    const labels = { ...mark(keys, { noMatch: "{query}", sending: "{agent} {task}", handed: "{agent} {task}", failed: "{agent} {task}" }), online: (n: number) => `⟨online ${n}⟩` };
+    const run = deferred();
+    const onRun = vi.fn(() => run.promise);
+    mount(<CommandHero groups={GROUPS} onRun={onRun} onlineCount={2} labels={labels} />);
+    expect(screen.getByRole("listbox", { name: "⟨list⟩" })).toBeTruthy();
+    expect(unheard(["ctrl", "run", "ready", "online"])).toEqual([]);
+    const input = combobox();
+    await press(input, "Enter");
+    expect(unheard(["sending"])).toEqual([]);
+    await act(async () => {
+      run.reject(new Error("offline"));
+      await run.promise.catch(() => {});
+    });
+    expect(screen.getByText("⟨failed Iris Iris · Support⟩")).toBeTruthy();
+    fireEvent.change(input, { target: { value: "zzz" } });
+    expect(screen.getByText("⟨noMatch zzz⟩")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "⟨clearSearch⟩" }).textContent).toBe("⟨escape⟩");
+  });
+
+  it("Data tests, failing, passing and only warning", async () => {
+    const keys = ["tookAfter", "took", "failedOf", "warned", "bar", "allPassed", "warning", "failed", "on", "showFewer", "showAll", "passedWithWarnings"];
+    const labels = {
+      ...mark(keys, { tookAfter: "{duration}", took: "{duration}", failedOf: "{total}", warned: "{count}", bar: "{passed} {warned} {failed}", allPassed: "{total}", on: "{model}", showAll: "{count}" }),
+      rows: (n: number) => `⟨rows ${n}⟩`,
+      duration: (seconds: number) => `${seconds} s`,
+    };
+    const failing = [
+      { id: "a", name: "not_null_a", model: "orders", rows: 3 },
+      { id: "b", name: "fresh_b", model: "events", rows: 1, severity: "warn" as const },
+    ];
+    const { unmount } = mount(<DataTests total={10} failing={failing} ranAt="Last night" durationSeconds={90} visible={1} labels={labels} />);
+    expect(screen.getByRole("img", { name: "⟨bar 8 1 1⟩" })).toBeTruthy();
+    expect(unheard(["tookAfter", "failedOf", "warned", "failed", "on", "rows"])).toEqual([]);
+    await click(screen.getByRole("button", { name: "⟨showAll 2⟩" }));
+    expect(screen.getByRole("button", { name: "⟨showFewer⟩" })).toBeTruthy();
+    expect(unheard(["warning"])).toEqual([]);
+    unmount();
+    const { unmount: unmount2 } = mount(<DataTests total={10} failing={[]} durationSeconds={90} labels={labels} />);
+    expect(unheard(["took", "allPassed"])).toEqual([]);
+    unmount2();
+    mount(<DataTests total={10} failing={[failing[1]!]} labels={labels} />);
+    expect(screen.getByText("⟨passedWithWarnings⟩")).toBeTruthy();
+  });
+
+  it("Error budget, healthy and spent", () => {
+    const keys = ["objective", "left", "timeLeft", "over", "spent", "runningLow", "healthy", "bar", "beforeToday", "today", "burnRate", "window", "rate", "pagesAt", "state", "pagesAtRate", "paging", "fast", "normal"];
+    const slots = { objective: "{objective} {days}", timeLeft: "{left} {budget}", over: "{time}", bar: "{before} {today} {left}", beforeToday: "{share} {time}", today: "{share} {time}", pagesAtRate: "{rate}" };
+    const labels = { ...mark(keys, slots), duration: (seconds: number) => `${Math.round(seconds)} s` };
+    const burnRates = [
+      { window: "1 hour", rate: 0.8, threshold: 14.4 },
+      { window: "6 hours", rate: 2.1, threshold: 6 },
+      { window: "3 days", rate: 1.2, threshold: 1 },
+    ];
+    const { unmount } = mount(<ErrorBudget objective={0.999} usedBeforeToday={0.36} usedToday={0.06} burnRates={burnRates} labels={labels} />);
+    expect(screen.getByRole("img", { name: "⟨bar 36% 6% 58%⟩" })).toBeTruthy();
+    expect(screen.getByRole("table", { name: "⟨burnRate⟩" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "⟨pagesAt⟩" })).toBeTruthy();
+    expect(unheard(["objective", "left", "timeLeft", "healthy", "beforeToday", "today", "window", "rate", "state", "pagesAtRate", "paging", "fast", "normal"])).toEqual([]);
+    unmount();
+    mount(<ErrorBudget objective={0.999} usedBeforeToday={0.9} usedToday={0.2} labels={labels} />);
+    expect(unheard(["over", "spent"])).toEqual([]);
+  });
+
+  it("Profit and loss", () => {
+    const keys = ["netSales", "costs", "profit", "margin", "points", "versus", "chartSummary"];
+    mount(<ProfitAndLoss months={["Nov", "Dec"]} revenue={[100, 120]} costs={[60, 70]} labels={mark(keys, { versus: "{month} {previous}", chartSummary: "{from} {to}" })} />);
+    expect(screen.getByText("⟨versus Dec Nov⟩")).toBeTruthy();
+    expect(screen.getByRole("list", { name: "⟨chartSummary Nov Dec⟩" })).toBeTruthy();
+    expect(unheard(keys)).toEqual([]);
+  });
+
+  it("Prompt cache", () => {
+    const keys = ["netSavings", "requestsHit", "tokensRead", "share", "cacheReads", "cacheWrites", "tokens", "saved", "extra"];
+    const labels = mark(keys, { share: "{share} {cached} {total}", tokens: "{count}", saved: "{amount}", extra: "{amount}" });
+    mount(<PromptCache savedOnReads={1500} writeCost={200} requests={{ total: 100, cached: 50 }} inputTokens={{ total: 1000, cached: 600, written: 100 }} labels={labels} />);
+    expect(screen.getByRole("progressbar", { name: "⟨requestsHit⟩" })).toBeTruthy();
+    expect(unheard(keys)).toEqual([]);
   });
 });

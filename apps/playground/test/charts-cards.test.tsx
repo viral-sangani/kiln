@@ -455,3 +455,63 @@ describe("Compare bars", () => {
     expect(screen.getByRole("radio", { name: "This week" }).getAttribute("aria-checked")).toBe("true");
   });
 });
+
+/** Each label as ⟨key⟩, with the slots of the ones that hold a value, so a test sees which of its words show. */
+const mark = (keys: string[], slots: Record<string, string> = {}) => Object.fromEntries(keys.map((k) => [k, slots[k] ? `⟨${k} ${slots[k]}⟩` : `⟨${k}⟩`]));
+/** What a person reads or hears on the page: its text, and the names, tooltips and placeholders. */
+const heard = () =>
+  [document.body.textContent, ...Array.from(document.body.querySelectorAll("*"), (el) => ["aria-label", "title", "placeholder", "aria-valuetext"].map((a) => el.getAttribute(a) ?? "").join(" "))].join(" ");
+/** The keys whose word is nowhere on the page. */
+const unheard = (keys: string[]) => keys.filter((k) => !heard().includes(`⟨${k}`));
+
+describe("Chart cards in another language", () => {
+  it("Balance card, chart and table, and its chart's own words", async () => {
+    const keys = ["total", "name", "view", "chart", "table", "stats", "from", "tableRegion", "caption", "month"];
+    const labels = {
+      ...mark(keys, { stats: "{month}", from: "{month}", tableRegion: "{name}", caption: "{name}" }),
+      chartSummary: (name: string, from: string, to: string, categories: string[]) => `⟨chartSummary ${name} ${from} ${to} ${categories.join("+")}⟩`,
+    };
+    const categories = [
+      { label: "Cash", values: [100, 150] },
+      { label: "Savings", values: [200, 250] },
+    ];
+    still(<BalanceCard months={["Jan", "Feb"]} categories={categories} title={<b>Balance</b>} labels={labels} chartLabels={{ total: "⟨chartTotal⟩" }} />);
+    expect(screen.getByRole("radiogroup", { name: "⟨view⟩" })).toBeTruthy();
+    expect(screen.getByLabelText("⟨chartSummary ⟨name⟩ Jan Feb Cash+Savings⟩")).toBeTruthy();
+    expect(unheard(["total", "chart", "table", "stats", "from", "chartTotal"])).toEqual([]);
+    await click(screen.getByRole("radio", { name: "⟨table⟩" }));
+    expect(screen.getByRole("region", { name: "⟨tableRegion ⟨name⟩⟩" })).toBeTruthy();
+    expect(screen.getByRole("table", { name: "⟨caption ⟨name⟩⟩" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "⟨month⟩" })).toBeTruthy();
+  });
+
+  it("Revenue card", () => {
+    const keys = ["daysShown", "rangeOption", "latest", "name", "chartSummary", "day"];
+    const labels = { ...mark(keys, { rangeOption: "{days}", latest: "{day}", chartSummary: "{name} {from} {to}" }), versus: (period: string) => `⟨versus ${period}⟩` };
+    still(
+      <RevenueCard categories={["Dec 9", "Dec 10"]} current={[100, 200]} previous={[100, 100]} ranges={[1, 2]} title={<b>Revenue</b>} labels={labels} chartLabels={{ points: "⟨points {name}⟩" }} />,
+    );
+    expect(screen.getByRole("radiogroup", { name: "⟨daysShown⟩" })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "⟨rangeOption 2⟩" })).toBeTruthy();
+    expect(screen.getByRole("slider", { name: "⟨points ⟨chartSummary ⟨name⟩ Dec 9 Dec 10⟩⟩" })).toBeTruthy();
+    expect(unheard(["latest", "versus", "day"])).toEqual([]);
+  });
+
+  it("Trends card, with its numbers in the locale", async () => {
+    const keys = ["lastMonth", "lastTwoMonths", "allDays", "range", "readingsFor", "readings", "name", "day"];
+    const labels = {
+      ...mark(keys, { readingsFor: "{date}" }),
+      chartSummary: (name: string, description: string, from: string, to: string) => `⟨chartSummary ${name} ${description} ${from} ${to}⟩`,
+    };
+    const categories = ["Day 1", "Day 2"];
+    still(<TrendsCard categories={categories} series={[{ name: "Conversion", values: [1.5, 2.5] }]} title={<b>Trends</b>} locale="de-DE" labels={labels} chartLabels={{ hint: "⟨hint⟩" }} />);
+    const readings = screen.getByRole("list", { name: "⟨readingsFor Day 2⟩" });
+    expect(readings.textContent).toBe("Conversion+2,5%");
+    expect(screen.getAllByLabelText(/⟨chartSummary ⟨name⟩ Change vs prior period Day 1 Day 2⟩/).length).toBeGreaterThan(0);
+    expect(unheard(["day"])).toEqual([]);
+    await click(screen.getByRole("combobox", { name: "⟨range⟩" }));
+    expect(screen.getByRole("option", { name: "⟨lastMonth⟩" })).toBeTruthy();
+    expect(screen.getByRole("option", { name: "⟨lastTwoMonths⟩" })).toBeTruthy();
+    expect(screen.getByRole("option", { name: "⟨allDays⟩" })).toBeTruthy();
+  });
+});

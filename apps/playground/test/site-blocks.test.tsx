@@ -548,3 +548,89 @@ describe("Contact section", () => {
     expect(await violations(container)).toEqual([]);
   });
 });
+
+/** Each label as ⟨key⟩, with the slots of the ones that hold a value, so a test sees which of its words show. */
+const mark = (keys: string[], slots: Record<string, string> = {}) => Object.fromEntries(keys.map((k) => [k, slots[k] ? `⟨${k} ${slots[k]}⟩` : `⟨${k}⟩`]));
+/** What a person reads or hears on the page: its text, and the names, tooltips and placeholders. */
+const heard = () =>
+  [document.body.textContent, ...Array.from(document.body.querySelectorAll("*"), (el) => ["aria-label", "title", "placeholder", "aria-valuetext"].map((a) => el.getAttribute(a) ?? "").join(" "))].join(" ");
+/** The keys whose word is nowhere on the page. */
+const unheard = (keys: string[]) => keys.filter((k) => !heard().includes(`⟨${k}`));
+
+describe("Site blocks in another language", () => {
+  it("Site header's menu button", async () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ width: 390, height: 64, top: 0, left: 0, right: 390, bottom: 64, x: 0, y: 0, toJSON: () => ({}) });
+    header({ labels: { openMenu: "⟨openMenu⟩", closeMenu: "⟨closeMenu⟩" } });
+    await click(screen.getByRole("button", { name: "⟨openMenu⟩" }));
+    expect(screen.getByRole("button", { name: "⟨closeMenu⟩" }).getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("Site header's arrow keys follow the writing direction", async () => {
+    const { container } = header();
+    container.setAttribute("dir", "rtl");
+    const product = screen.getByRole("button", { name: "Product" });
+    product.focus();
+    await press("ArrowLeft", product);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Resources" }));
+  });
+
+  it("Site footer, its links and its newsletter", async () => {
+    const keys = ["opensInNewTab", "externalIconLink", "email", "emailRequired", "emailInvalid", "subscribeFailed", "subscribed", "confirm", "social", "footer", "legal"];
+    const labels = mark(keys, { externalIconLink: "{label}", confirm: "{email}" });
+    const columns = [{ title: "Product", links: [{ label: "Docs", href: "#docs", external: true }] }];
+    const socials = [{ label: "GitHub", href: "#gh", external: true, icon: <svg /> }];
+    const onSubscribe = vi.fn(() => Promise.resolve());
+    const { unmount } = mount(<SiteFooter brand={{ name: "Fieldnote" }} columns={columns} socials={socials} legal={[{ label: "Privacy", href: "#p" }]} newsletter={{ onSubscribe }} onNavigate={stay} labels={labels} />);
+    expect(screen.getByRole("navigation", { name: "⟨footer⟩" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "⟨legal⟩" })).toBeTruthy();
+    expect(within(screen.getByRole("list", { name: "⟨social⟩" })).getByRole("link", { name: "⟨externalIconLink GitHub⟩" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /^Docs\s*⟨opensInNewTab⟩$/ })).toBeTruthy();
+    const input = screen.getByRole("textbox", { name: "⟨email⟩" });
+    await click(screen.getByRole("button", { name: "Subscribe" }));
+    expect(shows("⟨emailRequired⟩")).toBe(true);
+    await act(async () => {
+      fireEvent.change(input, { target: { value: "ada@" } });
+    });
+    expect(shows("⟨emailInvalid⟩")).toBe(true);
+    await act(async () => {
+      fireEvent.change(input, { target: { value: "ada@example.com" } });
+    });
+    await click(screen.getByRole("button", { name: "Subscribe" }));
+    await settle();
+    expect(screen.getByText("⟨confirm ada@example.com⟩", { selector: "[role=status]" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "⟨subscribed⟩" })).toBeTruthy();
+    unmount();
+    mount(<SiteFooter brand={{ name: "Fieldnote" }} newsletter={{ onSubscribe: () => Promise.reject(new Error("offline")) }} labels={labels} />);
+    await act(async () => {
+      fireEvent.change(screen.getByRole("textbox"), { target: { value: "ada@example.com" } });
+    });
+    await click(screen.getByRole("button", { name: "Subscribe" }));
+    await settle();
+    expect(shows("⟨subscribeFailed⟩")).toBe(true);
+  });
+
+  it("Hero section", () => {
+    mount(
+      <HeroSection
+        title="Plan the week"
+        primaryAction={{ label: "Docs", href: "#docs", external: true }}
+        install={{ command: "pnpm add @fieldnote/sdk" }}
+        logos={[{ name: "Kestrel" }]}
+        labels={{ opensInNewTab: "⟨opensInNewTab⟩", copyInstall: "⟨copyInstall⟩", customers: "⟨customers⟩" }}
+      />,
+    );
+    expect(screen.getByRole("link", { name: /^Docs\s*⟨opensInNewTab⟩$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "⟨copyInstall⟩" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "⟨customers⟩" })).toBeTruthy();
+  });
+
+  it("Page header, and its breadcrumbs' own words", () => {
+    const labels = mark(["backToTop", "moreActions", "content"], { backToTop: "{title}", content: "{title}" });
+    const crumbs = ["A", "B", "C", "D", "E", "F"].map((label) => ({ label, href: `#${label}` }));
+    pageHeader({ tabs: undefined, breadcrumbs: crumbs, labels, breadcrumbsLabels: { more: (n) => `⟨more ${n}⟩` } });
+    expect(screen.getByRole("button", { name: "⟨backToTop Checkout redesign⟩" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "⟨moreActions⟩" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "⟨content Checkout redesign⟩" })).toBeTruthy();
+    expect(unheard(["more"])).toEqual([]);
+  });
+});
