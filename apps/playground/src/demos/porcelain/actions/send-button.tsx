@@ -12,17 +12,18 @@ export default function SendButtonDemo() {
     <div className="flex w-full max-w-sm flex-col gap-3">
       <Textarea label="Leave a note for Ines" value={message} onValueChange={setMessage} minRows={2} />
       {/* Return a promise from onSend to show the flight until it settles; reject it and the button is ready again. */}
-      <SendButton
-        className="self-end"
-        label="Post note"
-        sendingLabel="Posting"
-        sentLabel="Posted"
-        disabled={message.trim() === ""}
-        onSend={async () => {
-          await wait(900);
-          setMessage("");
-        }}
-      />
+      <div className="flex justify-end">
+        <SendButton
+          label="Post note"
+          sendingLabel="Posting"
+          sentLabel="Posted"
+          disabled={message.trim() === ""}
+          onSend={async () => {
+            await wait(900);
+            setMessage("");
+          }}
+        />
+      </div>
     </div>
   );
 }

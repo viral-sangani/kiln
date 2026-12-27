@@ -23,3 +23,4 @@
 - Every button demo now shows the button at work in a recipe app, and the summaries of look-alikes (Like, Upvote and Clap; Confirm, Hold and Slide; Action button and Action swap; Button group, Toolbar and Overflow actions; Resend and Refresh) say when to pick each.
 - StreamingResponse, and so Message and ChatPanel, draw a model's Markdown pipe tables as real tables with column headers and alignment; while streaming, a table appears only once its rule row is complete, so it never shows as text first.
 - The AI agent demos follow a coding agent fixing a library catalogue's holds queue, with a failing test run, a timed-out fetch, a failed step and a 300-line diff that scrolls in its own box; the AI chat demos follow a research assistant answering questions about bees, with long answers, tables, code and a stopped reply.
+- CitationsMarker has a 24 px hit area around its 20 px number.

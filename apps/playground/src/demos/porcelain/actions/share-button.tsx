@@ -9,21 +9,27 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 const SHARE_ACTIONS: ShareButtonAction[] = [
   { id: "copy", label: "Copy link", doneLabel: "Link copied", icon: <Link /> },
   { id: "email", label: "Email", doneLabel: "Email draft opened", icon: <Mail /> },
-  { id: "post", label: "Message", doneLabel: "Message drafted", icon: <AtSign /> },
+  { id: "message", label: "Message", doneLabel: "Message drafted", icon: <AtSign /> },
 ];
 
 export default function ShareButtonDemo() {
   return (
-    // Leaves room above for the fan of options.
-    <div className="flex min-h-44 w-full items-end justify-center pb-2">
-      <ShareButton
-        actions={SHARE_ACTIONS}
-        label="Share recipe"
-        onAction={async (id) => {
-          if (id === "copy") await navigator.clipboard.writeText("https://recipes.example/r/cardamom-buns");
-          else await wait(400);
-        }}
-      />
+    // Leaves room above the button for the fan of options.
+    <div className="flex min-h-56 w-full max-w-xs flex-col justify-between gap-3 rounded-panel bg-panel p-4 shadow-resting">
+      <div>
+        <p className="text-body font-medium text-ink">Cardamom buns</p>
+        <p className="text-caption text-ink-muted">Makes 12 · 3 h, mostly rising</p>
+      </div>
+      <div className="flex justify-center">
+        <ShareButton
+          actions={SHARE_ACTIONS}
+          label="Share recipe"
+          onAction={async (id) => {
+            if (id === "copy") await navigator.clipboard.writeText("https://recipes.example/r/cardamom-buns");
+            else await wait(400);
+          }}
+        />
+      </div>
     </div>
   );
 }

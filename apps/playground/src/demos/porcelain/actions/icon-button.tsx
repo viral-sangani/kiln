@@ -1,7 +1,7 @@
 "use client";
 
 import { IconButton } from "@kiln/ui/porcelain";
-import { Bell, Bold, Ellipsis, Italic, List, Minus, Pencil, Plus, Share2, Star } from "lucide-react";
+import { Bell, Bold, Ellipsis, Italic, List, ListPlus, Minus, Plus, Share2, Star } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 type Mark = "bold" | "italic" | "list";
@@ -88,7 +88,7 @@ export default function IconButtonDemo() {
           ))}
         </div>
         <IconButton variant="solid" size="sm" aria-label="Add a step" onClick={() => setNote("Step 6 added")}>
-          <Pencil />
+          <ListPlus />
         </IconButton>
       </div>
     </div>

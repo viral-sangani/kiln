@@ -153,7 +153,7 @@ export function CitationsMarker({
         target={!toRow && source.url ? "_blank" : undefined}
         rel={!toRow && source.url ? "noreferrer noopener" : undefined}
         aria-label={`${label ?? fillLabel(words.source, { index })}${!toRow && source.url ? `, ${words.newTab}` : ""}`}
-        className={`mx-0.5 inline-grid h-5 min-w-5 -translate-y-px place-items-center rounded-full bg-tint px-1.5 align-middle text-caption font-medium leading-none tabular-nums text-ink-muted no-underline transition-colors hover:bg-ink/10 hover:text-ink ${preview.open ? "bg-ink/10 text-ink" : ""} ${ring} ${className}`}
+        className={`relative mx-0.5 inline-grid h-5 min-w-5 -translate-y-px place-items-center after:absolute after:-inset-0.5 after:content-[""] rounded-full bg-tint px-1.5 align-middle text-caption font-medium leading-none tabular-nums text-ink-muted no-underline transition-colors hover:bg-ink/10 hover:text-ink ${preview.open ? "bg-ink/10 text-ink" : ""} ${ring} ${className}`}
       >
         {index}
       </a>

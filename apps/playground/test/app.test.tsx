@@ -346,7 +346,7 @@ describe("moving between pages", () => {
 });
 
 describe("a component's preview", () => {
-  const own = () => within(preview()).queryByRole("button", { name: "New invoice" });
+  const own = () => within(preview()).queryByRole("button", { name: "Start cooking" });
   const original = (name: string) => within(preview()).queryByRole("button", { name: new RegExp(`^${name} fixture`) });
   const looks = () =>
     within(screen.getByRole("radiogroup", { name: "Look" }))
@@ -525,7 +525,7 @@ describe("the themes", () => {
       "Panelo",
     ]);
     expect(checked("Look", "Liquid Glass")).toBe(true);
-    expect(within(preview()).getByRole("button", { name: "New invoice" })).toBeTruthy();
+    expect(within(preview()).getByRole("button", { name: "Start cooking" })).toBeTruthy();
     // The theme's backdrop, which Liquid Glass paints with colour, sits behind its own preview.
     expect(stage().classList.contains("bg-backdrop")).toBe(true);
     expect(stage().classList.contains("bg-none")).toBe(false);
