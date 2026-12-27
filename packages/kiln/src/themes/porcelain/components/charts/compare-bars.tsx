@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
@@ -26,7 +26,7 @@ export interface CompareBarsPeriod {
   days?: string[];
 }
 
-export interface CompareBarsProps {
+export interface CompareBarsProps extends Omit<ComponentProps<"div">, "children" | "title" | "defaultValue"> {
   /** Card title, e.g. "Spending". */
   title: string;
   /** Short axis names, one per slot, e.g. Mon … Sun. */
@@ -49,7 +49,6 @@ export interface CompareBarsProps {
   compare?: boolean;
   /** Bar area height in px (default 120); 16 px of tooltip room is added above it (the tooltip may float over the header). */
   height?: number;
-  className?: string;
 }
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -104,6 +103,7 @@ export function CompareBars({
   compare = false,
   height = 120,
   className = "",
+  ...rest
 }: CompareBarsProps) {
   const uid = useId();
   const reduce = useReduceMotion();
@@ -175,7 +175,7 @@ export function CompareBars({
   const swap = reduce ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : { initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -6 } };
 
   return (
-    <div className={`flex w-full min-w-0 flex-wrap items-stretch gap-4 ${className}`}>
+    <div {...rest} className={`flex w-full min-w-0 flex-wrap items-stretch gap-4 ${className}`}>
       <div className={`${card} flex min-w-[min(280px,100%)] flex-[2_1_360px] flex-col`}>
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
           <div className="min-w-0">

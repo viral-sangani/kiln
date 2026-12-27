@@ -11,6 +11,7 @@
 
 import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import { animate, useInView } from "motion/react";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
 import { Badge } from "../feedback/badge.js";
@@ -77,6 +78,7 @@ export function Gauge({
   size = 200,
   format,
   className = "",
+  ref: forwarded,
   ...rest
 }: GaugeProps) {
   const uid = useId();
@@ -142,7 +144,7 @@ export function Gauge({
   const scaleText = "text-caption leading-4 text-ink-muted tabular-nums";
 
   return (
-    <div ref={ref} className={`flex min-w-0 flex-col items-center gap-2 text-center ${className}`} {...rest}>
+    <div ref={useMergedRefs(ref, forwarded)} className={`flex min-w-0 flex-col items-center gap-2 text-center ${className}`} {...rest}>
       <div
         role="meter"
         aria-labelledby={`${uid}-label`}

@@ -6,9 +6,10 @@
  */
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { animate, motion, useInView } from "motion/react";
 import { Check } from "lucide-react";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 
 export interface RingStat {
@@ -23,7 +24,7 @@ export interface RingStat {
   color?: string;
 }
 
-export interface RingStatsProps {
+export interface RingStatsProps extends Omit<ComponentProps<"div">, "children" | "title"> {
   /** Two or three rings, outermost first. */
   rings: RingStat[];
   /** Card title, e.g. "Weekly goals". */
@@ -39,7 +40,6 @@ export interface RingStatsProps {
   gap?: number;
   /** BCP 47 locale for rings without their own `format`, e.g. "id-ID" for 1.250. Default "en-US". */
   locale?: string;
-  className?: string;
 }
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -68,7 +68,7 @@ function Rolling({ value, run, format, reduce }: { value: number; run: boolean; 
 /** A key that stays unique when two entries share a name. */
 const keyAt = (ids: string[], i: number) => `${ids[i]}\u0000${ids.slice(0, i).filter((x) => x === ids[i]).length}`;
 
-export function RingStats({ rings, title, description, center, size = 148, thickness = 12, gap = 4, locale = "en-US", className = "" }: RingStatsProps) {
+export function RingStats({ rings, title, description, center, size = 148, thickness = 12, gap = 4, locale = "en-US", className = "", ref: forwarded, ...rest }: RingStatsProps) {
   const plain = useCallback((v: number) => Math.round(v).toLocaleString(locale), [locale]);
   const reduce = useReduceMotion();
   const ref = useRef<HTMLDivElement>(null);
@@ -81,7 +81,7 @@ export function RingStats({ rings, title, description, center, size = 148, thick
   const summary = rings.map((r) => `${r.label}: ${(r.format ?? plain)(r.value)} of ${(r.format ?? plain)(r.goal)}`).join(", ");
 
   return (
-    <div ref={ref} className={`w-full min-w-0 rounded-panel bg-panel p-5 shadow-resting ${className}`}>
+    <div ref={useMergedRefs(ref, forwarded)} {...rest} className={`w-full min-w-0 rounded-panel bg-panel p-5 shadow-resting ${className}`}>
       {(title || description) && (
         <div className="mb-4 min-w-0">
           {title && <p className="truncate text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>}

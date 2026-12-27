@@ -12,6 +12,7 @@
 
 import { useId, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { motion, useInView } from "motion/react";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -71,6 +72,7 @@ export function PieChart({
   emptyLabel = "No data yet",
   locale = "en-US",
   className = "",
+  ref: forwarded,
   ...rest
 }: PieChartProps) {
   const uid = useId();
@@ -134,7 +136,7 @@ export function PieChart({
   const keys = slices.map((s) => s.label);
 
   return (
-    <div ref={boxRef} className={`flex w-full min-w-0 flex-col gap-4 ${className}`} {...rest}>
+    <div ref={useMergedRefs(boxRef, forwarded)} className={`flex w-full min-w-0 flex-col gap-4 ${className}`} {...rest}>
       {(title || description) && (
         <div className="min-w-0">
           {title && <p className="truncate text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>}

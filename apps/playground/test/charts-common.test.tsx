@@ -1,0 +1,113 @@
+// What every chart shares: a caller's ref and native props reach the root without taking over the chart's own use of
+// it. Each chart gets small, valid data here; the family files test what each one does with it.
+import { act, render } from "@testing-library/react";
+import { MotionConfig } from "motion/react";
+import { createRef, type ComponentType, type ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import * as kiln from "@kiln/ui/porcelain";
+
+const days = Array.from({ length: 21 }, (_, i) => ({ date: `2026-11-${String(i + 1).padStart(2, "0")}`, count: (i * 7) % 5 }));
+const months = ["Jan", "Feb", "Mar", "Apr"];
+
+/** Every chart with data that draws something. */
+export const CHARTS: Record<string, Record<string, unknown>> = {
+  ActivityHeatmap: { days, end: "2026-11-21", weeks: 4 },
+  BarChart: { categories: months, series: [{ name: "Rain", values: [52, 40, 61, 38] }] },
+  BrushChart: { categories: months, series: [{ name: "Level", values: [2.1, 2.4, 1.9, 2.8] }] },
+  BumpChart: { periods: months, series: [{ name: "Avon", ranks: [1, 2, 1, 1] }, { name: "Severn", ranks: [2, 1, 2, 2] }] },
+  CompareBars: { title: "Rain", labels: ["Mon", "Tue", "Wed"], periods: [{ id: "a", label: "This week", values: [3, 5, null] }, { id: "b", label: "Last week", values: [2, 4, 6] }] },
+  CompositionChart: { categories: months, series: [{ name: "Wind", values: [3, 4, 5, 4] }, { name: "Hydro", values: [2, 2, 3, 3] }] },
+  ContributionChart: { days, end: "2026-11-21", weeks: 4 },
+  FunnelChart: { stages: [{ label: "Booked", value: 100 }, { label: "Boarded", value: 80 }] },
+  Gauge: { value: 72, label: "River level" },
+  HourHeatmap: { points: [{ time: "2026-11-20T08:00", value: 4 }, { time: "2026-11-21T09:30", value: 2 }], now: "2026-11-21T12:00" },
+  LineChart: { categories: months, series: [{ name: "Tide", values: [1.2, 3.4, 2.2, 4.1] }] },
+  LinkGraph: { nodes: [{ id: "a", label: "Bristol" }, { id: "b", label: "Bath" }], links: [{ source: "a", target: "b" }] },
+  PieChart: { slices: [{ label: "Rain", value: 3 }, { label: "Snow", value: 1 }] },
+  PixelChart: { categories: months, series: [{ name: "Trains", values: [12, 30, 22, 18] }] },
+  Ridgeline: { series: [{ name: "Jan", values: [1, 2, 2, 3, 4] }, { name: "Feb", values: [2, 3, 3, 4, 5] }] },
+  RingStats: { rings: [{ label: "Runs", value: 3, goal: 5 }] },
+  SankeyChart: { nodes: [{ id: "a", label: "Rain" }, { id: "b", label: "River" }], links: [{ source: "a", target: "b", value: 10 }] },
+  SlopeChart: { categories: ["2025", "2026"], series: [{ name: "Avon", values: [3, 5] }, { name: "Wye", values: [4, 2] }] },
+  SparklineChart: { values: [1, 3, 2, 5], label: "Tide" },
+  StatusBar: { data: [{ label: "Mon", status: "up" }, { label: "Tue", status: "down" }], statuses: [{ id: "up", label: "On time" }, { id: "down", label: "Late" }] },
+  Streamgraph: { categories: months, series: [{ name: "Wind", values: [3, 4, 5, 4] }, { name: "Hydro", values: [2, 2, 3, 3] }] },
+  Treemap: { items: [{ label: "Avon", value: 4 }, { label: "Wye", value: 2 }] },
+  WaffleChart: { slices: [{ label: "Rain", value: 3 }, { label: "Snow", value: 1 }] },
+};
+
+const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
+/** What a reader gets from a chart: its text and the size of each drawing. */
+const seen = (el: Element) => ({ text: el.textContent, drawings: [...el.querySelectorAll("svg")].map((svg) => svg.getAttribute("width")) });
+const component = (name: string) => (kiln as unknown as Record<string, ComponentType<Record<string, unknown>>>)[name];
+
+// Observers that answer at once, as a browser does: every box is 480 px wide and on screen. A chart that measures or
+// waits to be seen must be watching its own element, or it stays at its fallback width and never draws in.
+let watched: Element[] = [];
+const saved = { ResizeObserver: globalThis.ResizeObserver, IntersectionObserver: globalThis.IntersectionObserver };
+beforeEach(() => {
+  watched = [];
+  class Resize {
+    constructor(private cb: ResizeObserverCallback) {}
+    observe(el: Element) {
+      watched.push(el);
+      this.cb([{ target: el, contentRect: { width: 480, height: 240 } } as unknown as ResizeObserverEntry], this as unknown as ResizeObserver);
+    }
+    unobserve() {}
+    disconnect() {}
+  }
+  class Intersection {
+    constructor(private cb: IntersectionObserverCallback) {}
+    observe(el: Element) {
+      watched.push(el);
+      this.cb([{ target: el, isIntersecting: true, intersectionRatio: 1 } as unknown as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+    }
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+      return [];
+    }
+  }
+  globalThis.ResizeObserver = Resize as unknown as typeof ResizeObserver;
+  globalThis.IntersectionObserver = Intersection as unknown as typeof IntersectionObserver;
+});
+afterEach(() => {
+  globalThis.ResizeObserver = saved.ResizeObserver;
+  globalThis.IntersectionObserver = saved.IntersectionObserver;
+});
+
+describe("Every chart", () => {
+  it.each(Object.keys(CHARTS))("%s hands its root to a caller's ref and still measures itself", async (name) => {
+    const Chart = component(name);
+    expect(Chart, `${name} is exported`).toBeTypeOf("function");
+    const plain = still(<Chart {...CHARTS[name]} />);
+    await act(async () => {});
+    const html = seen(plain.container);
+    const alone = watched.length;
+    plain.unmount();
+    watched = [];
+
+    const ref = createRef<HTMLDivElement>();
+    const withRef = still(<Chart {...CHARTS[name]} ref={ref} />);
+    await act(async () => {});
+    expect(ref.current).toBe(withRef.container.firstElementChild);
+    expect(watched.length).toBe(alone);
+    expect(seen(withRef.container)).toEqual(html);
+  });
+
+  it.each(Object.keys(CHARTS))("%s passes id, style, data and aria attributes and handlers to its root", (name) => {
+    const Chart = component(name);
+    let pressed = "";
+    const { container } = still(
+      <Chart {...CHARTS[name]} id="chart" style={{ marginTop: 3 }} data-river="avon" aria-describedby="note" onKeyDown={(e: { key: string }) => (pressed = e.key)} className="extra" />,
+    );
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.id).toBe("chart");
+    expect(root.style.marginTop).toBe("3px");
+    expect(root.dataset.river).toBe("avon");
+    expect(root.getAttribute("aria-describedby")).toBe("note");
+    expect(root.className).toMatch(/extra$/);
+    root.dispatchEvent(new KeyboardEvent("keydown", { key: "x", bubbles: true }));
+    expect(pressed).toBe("x");
+  });
+});

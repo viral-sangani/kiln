@@ -13,6 +13,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 
 export interface ActivityHeatmapDay {
@@ -114,11 +115,13 @@ export function ActivityHeatmap({
   emptyLabel = "No activity yet",
   locale = "en-US",
   className = "",
+  ref: forwarded,
   ...rest
 }: ActivityHeatmapProps) {
   const uid = useId();
   const reduce = useReduceMotion();
   const [boxRef, width] = useWidth(640);
+  const rootRef = useMergedRefs(boxRef, forwarded);
   const gridRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inView = useInView(boxRef, { once: true, amount: 0.3 });
@@ -233,7 +236,7 @@ export function ActivityHeatmap({
 
   if (!model || model.total === 0 && days.length === 0) {
     return (
-      <div ref={boxRef} className={`relative flex w-full min-w-0 flex-col gap-4 ${className}`} {...rest}>
+      <div ref={rootRef} className={`relative flex w-full min-w-0 flex-col gap-4 ${className}`} {...rest}>
         {(title || description) && (
           <div className="min-w-0">
             {title && <p className="truncate text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>}
@@ -275,7 +278,7 @@ export function ActivityHeatmap({
   const tipDay = tip && tip.index < model.length ? tip.index : null;
 
   return (
-    <div ref={boxRef} className={`relative flex w-full min-w-0 flex-col gap-4 ${className}`} {...rest}>
+    <div ref={rootRef} className={`relative flex w-full min-w-0 flex-col gap-4 ${className}`} {...rest}>
       {(title || description) && (
         <div className="min-w-0">
           {title && <p className="truncate text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>}

@@ -15,6 +15,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Table2 } from "lucide-react";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { CHART_DAY, chartClamp, chartUtcTime, hourHeatmapData, hourHeatmapMatrix, hourHeatmapRanges, type HourHeatmapCell, type HourHeatmapPeriod } from "../../../../core/charts-cards.js";
@@ -112,6 +113,7 @@ export function HourHeatmap({
   emptyLabel = "No activity yet",
   locale = "en-US",
   className = "",
+  ref: forwarded,
   ...rest
 }: HourHeatmapProps) {
   const uid = useId();
@@ -164,6 +166,7 @@ export function HourHeatmap({
   // The roving tab stop and the tooltip: the cell in focus, or under the pointer.
   const gridRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
+  const rootRef = useMergedRefs(boxRef, forwarded);
   const [focusAt, setFocusAt] = useState<[number, number] | null>(null);
   const [tip, setTip] = useState<{ r: number; c: number; x: number; y: number } | null>(null);
   useEffect(() => {
@@ -192,7 +195,7 @@ export function HourHeatmap({
 
   if (!matrix) {
     return (
-      <div className={`flex w-full min-w-0 flex-col gap-4 ${className}`} {...rest}>
+      <div ref={rootRef} className={`flex w-full min-w-0 flex-col gap-4 ${className}`} {...rest}>
         {title && <p className="truncate text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>}
         <p role="status" className="grid min-h-32 place-items-center rounded-nested bg-inset px-4 text-label leading-5 text-ink-muted">
           {emptyLabel}
@@ -285,7 +288,7 @@ export function HourHeatmap({
   const boxWidth = boxRef.current?.clientWidth ?? 0;
 
   return (
-    <div ref={boxRef} className={`@container relative flex w-full min-w-0 flex-col gap-3.5 ${className}`} {...rest}>
+    <div ref={rootRef} className={`@container relative flex w-full min-w-0 flex-col gap-3.5 ${className}`} {...rest}>
       {(title || description) && (
         <div className="min-w-0">
           {title && <p className="truncate text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>}

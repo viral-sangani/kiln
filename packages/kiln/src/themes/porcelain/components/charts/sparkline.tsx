@@ -12,6 +12,7 @@
 
 import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
+import { useMergedRefs } from "../../../../core/refs.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 
@@ -136,6 +137,7 @@ export function SparklineChart({
   locale = "en-US",
   className = "",
   style,
+  ref: forwarded,
   ...rest
 }: SparklineChartProps) {
   const uid = useId();
@@ -224,7 +226,7 @@ export function SparklineChart({
   const activeValue = active === null ? null : valueAt(active);
 
   return (
-    <div ref={boxRef} className={`relative align-middle ${fixed === undefined ? "block w-full min-w-0" : "inline-block shrink-0"} ${className}`} style={box} {...rest}>
+    <div ref={useMergedRefs(boxRef, forwarded)} className={`relative align-middle ${fixed === undefined ? "block w-full min-w-0" : "inline-block shrink-0"} ${className}`} style={box} {...rest}>
       <svg role="img" aria-label={summary} width={width} height={height} className="block overflow-visible">
         {empty ? (
           <line x1={PAD.left} x2={width - PAD.right} y1={height / 2} y2={height / 2} stroke="var(--kiln-rail-strong)" strokeDasharray="3 3" />
