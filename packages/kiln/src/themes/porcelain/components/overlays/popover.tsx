@@ -550,7 +550,7 @@ function PopoverLayer({
               className={`${portal ? `fixed ${pos.dark ? "dark" : ""}` : "absolute"} z-50 rounded-menu bg-panel text-start text-body leading-5 text-ink shadow-floating outline-none dark:bg-float ${className}`}
             >
               {skin?.layer}
-              {arrow && !reveal && <Arrow side={pos.side} at={pos.arrow} />}
+              {arrow && entrance !== "reveal" && <Arrow side={pos.side} at={pos.arrow} />}
               {(title || description) && (
                 <div className={`px-4 pt-4 ${showClose ? "pe-12" : ""}`}>
                   {title && (

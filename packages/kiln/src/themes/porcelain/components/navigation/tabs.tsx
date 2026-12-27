@@ -134,9 +134,10 @@ export function Tabs({ items, value, defaultValue, onValueChange, variant = "und
     if (!el || !tab || el.scrollWidth <= el.clientWidth) return;
     const box = el.getBoundingClientRect();
     const r = tab.getBoundingClientRect();
-    const behavior = reduce ? "auto" : "smooth";
-    if (r.left < box.left + fade) el.scrollBy({ left: r.left - box.left - fade, behavior });
-    else if (r.right > box.right - fade) el.scrollBy({ left: r.right - box.right + fade, behavior });
+    // A positive scrollLeft step moves the content left in either direction, so the visual distance works both ways.
+    const by = (left: number) => (typeof el.scrollBy === "function" ? el.scrollBy({ left, behavior: reduce ? "auto" : "smooth" }) : (el.scrollLeft += left));
+    if (r.left < box.left + fade) by(r.left - box.left - fade);
+    else if (r.right > box.right - fade) by(r.right - box.right + fade);
   }, [current, reduce]);
   // The clear part ramps to solid within the fade width (or 12 px past a hidden sliver, so the next tab stays solid).
   const ramp = (clear: number) => (clear > 8 ? clear + 12 : fade);

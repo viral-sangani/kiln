@@ -15,7 +15,7 @@ function platesOn(page: number, size: number) {
   return Array.from({ length: Math.min(size, TOTAL - first) }, (_, i) => {
     const n = first + i;
     return {
-      plate: `${1898 + (n % 37)}-${String(17 + ((n * 7) % 900)).padStart(3, "0")}`,
+      plate: `${1898 + ((n * 11) % 54)}-${String(17 + ((n * 7) % 900)).padStart(3, "0")}`,
       title: `${PLACES[n % PLACES.length]}, ${["morning", "low tide", "after rain", "in snow", "at dusk"][n % 5]}`,
       by: PHOTOGRAPHERS[n % PHOTOGRAPHERS.length],
     };

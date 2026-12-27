@@ -385,6 +385,18 @@ describe("Popover", () => {
     expect(panel.querySelector("[data-popover-arrow]")).toBeNull();
   });
 
+  it('with entrance="reveal" and reduced motion, fades in and still draws no arrow, so it looks the same', async () => {
+    still(
+      <Popover entrance="reveal" aria-label="Share" trigger={<Button>Share</Button>}>
+        <p>Anyone with the link can view.</p>
+      </Popover>,
+    );
+    await click(screen.getByRole("button", { name: "Share" }));
+    const panel = screen.getByRole("dialog", { name: "Share" });
+    expect(panel.style.clipPath).toBe("");
+    expect(panel.querySelector("[data-popover-arrow]")).toBeNull();
+  });
+
   it("passes native props and a ref to the panel, and names its close button from `labels`", async () => {
     const ref = { current: null as HTMLDivElement | null };
     const onKeyDown = vi.fn();
