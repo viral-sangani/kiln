@@ -29,6 +29,7 @@ import {
 import { Check, ChevronDown, ChevronsUpDown, PanelLeftClose, PanelLeftOpen, Plus, Search } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { springs } from "../../../core/motion.js";
+import { fillLabel, isRtl, logicalKey } from "../../../core/controls.js";
 import { claimEscape, useLayerHost } from "../../../core/layer.js";
 import { useLayerDismiss } from "../../../core/layer-dismiss.js";
 import { filterTree, treePath, useGlobalKey } from "../../../core/panelo-blocks.js";
@@ -82,6 +83,47 @@ export interface WorkspaceSidebarUser {
   src?: string;
 }
 
+/** Every word Workspace sidebar writes itself, for translation. */
+export interface WorkspaceSidebarLabels {
+  /** The fold button's name while open: "Collapse sidebar". */
+  collapse: string;
+  /** Its name in the rail: "Expand sidebar". */
+  expand: string;
+  /** The search field's placeholder, and the rail's search button and tooltip: "Search". */
+  search: string;
+  /** The search field's name: "Search the sidebar". */
+  searchField: string;
+  /** When nothing matches the search: "Nothing matches “{query}”". */
+  noMatches: string;
+  /** A group's name in the rail, where picking it unfolds the sidebar: "{label}, open group". */
+  openGroup: string;
+  /** An item's name in the rail when it has a count or tag: "{label}, {badge}". */
+  withBadge: string;
+  /** The placeholder of an "add" row's field: "Name". */
+  newItemPlaceholder: string;
+  // The switcher
+  /** The switcher's name, with the current workspace: "Workspace: {name}". */
+  workspace: string;
+  /** The heading over the list, and its name: "Workspaces". */
+  workspaces: string;
+  /** "Create workspace". */
+  createWorkspace: string;
+}
+
+const DEFAULT_LABELS: WorkspaceSidebarLabels = {
+  collapse: "Collapse sidebar",
+  expand: "Expand sidebar",
+  search: "Search",
+  searchField: "Search the sidebar",
+  noMatches: "Nothing matches “{query}”",
+  openGroup: "{label}, open group",
+  withBadge: "{label}, {badge}",
+  newItemPlaceholder: "Name",
+  workspace: "Workspace: {name}",
+  workspaces: "Workspaces",
+  createWorkspace: "Create workspace",
+};
+
 export interface WorkspaceSidebarProps extends Omit<ComponentProps<"aside">, "action" | "title" | "onDrag" | "onDragStart" | "onDragEnd" | "onAnimationStart"> {
   /** Names the sidebar for assistive tech, e.g. "Northwind" (default "Workspace"). It is a visually hidden heading. */
   title?: string;
@@ -129,6 +171,8 @@ export interface WorkspaceSidebarProps extends Omit<ComponentProps<"aside">, "ac
   userAction?: ReactNode;
   /** Pinned above the person, e.g. an upgrade card. Hidden in the rail. */
   footer?: ReactNode;
+  /** The words it writes itself, e.g. `{ search: "Suchen", createWorkspace: "Arbeitsbereich erstellen" }`. See `WorkspaceSidebarLabels`. */
+  labels?: Partial<WorkspaceSidebarLabels>;
 }
 
 const WIDE = 272;
@@ -161,9 +205,11 @@ export function WorkspaceSidebar({
   user,
   userAction,
   footer,
+  labels,
   className = "",
   ...rest
 }: WorkspaceSidebarProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const Heading = `h${headingLevel}` as const;
   const SectionHeading = `h${Math.min(headingLevel + 1, 6)}` as "h3" | "h4" | "h5";
   const id = useId();
@@ -233,7 +279,8 @@ export function WorkspaceSidebar({
     const group = row.dataset.group;
     if (!group || searching) return;
     const open = row.getAttribute("aria-expanded") === "true";
-    if ((event.key === "ArrowRight" && !open) || (event.key === "ArrowLeft" && open)) {
+    const key = logicalKey(event.key, isRtl(row));
+    if ((key === "ArrowRight" && !open) || (key === "ArrowLeft" && open)) {
       event.preventDefault();
       toggleGroup(group);
     }
@@ -264,12 +311,13 @@ export function WorkspaceSidebar({
             collapsed={collapsed}
             onSelect={(next) => setWorkspace(next)}
             onCreate={onWorkspaceCreate}
+            t={t}
           />
         )}
         <div className={`flex items-center gap-1 ${collapsed ? "flex-col" : "ms-auto shrink-0"}`}>
           {action}
           <IconButton
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={collapsed ? t.expand : t.collapse}
             aria-expanded={!collapsed}
             aria-controls={`${id}-nav`}
             variant="ghost"
@@ -284,8 +332,8 @@ export function WorkspaceSidebar({
       {/* Search: a field when open, an icon in the rail that unfolds the sidebar and focuses it. */}
       <div className={`shrink-0 px-3 pt-2 ${collapsed ? "flex justify-center" : ""}`}>
         {collapsed ? (
-          <Tooltip content="Search" shortcut={searchShortcut ? [searchShortcut] : undefined} side="right">
-            <IconButton aria-label="Search" aria-keyshortcuts={searchShortcut || undefined} variant="ghost" size="sm" onClick={openSearch}>
+          <Tooltip content={t.search} shortcut={searchShortcut ? [searchShortcut] : undefined} side="right">
+            <IconButton aria-label={t.search} aria-keyshortcuts={searchShortcut || undefined} variant="ghost" size="sm" onClick={openSearch}>
               <Search strokeWidth={1.5} />
             </IconButton>
           </Tooltip>
@@ -295,10 +343,10 @@ export function WorkspaceSidebar({
             type="search"
             size="sm"
             variant="filled"
-            aria-label="Search the sidebar"
+            aria-label={t.searchField}
             aria-keyshortcuts={searchShortcut || undefined}
             aria-controls={`${id}-nav`}
-            placeholder="Search"
+            placeholder={t.search}
             autoComplete="off"
             leadingIcon={<Search strokeWidth={1.5} />}
             trailing={searchShortcut && !query ? <Kbd>{searchShortcut}</Kbd> : undefined}
@@ -346,6 +394,7 @@ export function WorkspaceSidebar({
                 query={query}
                 collapsed={collapsed}
                 reduce={reduce}
+                t={t}
                 onNavigate={navigate}
                 onToggle={toggleGroup}
                 onUnfold={(itemId) => {
@@ -362,6 +411,7 @@ export function WorkspaceSidebar({
                 (adding === section.id ? (
                   <NewItemRow
                     label={section.addLabel!}
+                    placeholder={t.newItemPlaceholder}
                     onCreate={(name) => {
                       onItemCreate?.(section.id, name);
                       setAdding(null);
@@ -378,7 +428,7 @@ export function WorkspaceSidebar({
           );
         })}
         <p role="status" className={searching && shown.length === 0 && !collapsed ? "px-2 text-label leading-5 text-ink-muted" : "sr-only"}>
-          {searching && shown.length === 0 ? `Nothing matches “${query.trim()}”` : ""}
+          {searching && shown.length === 0 ? fillLabel(t.noMatches, { query: query.trim() }) : ""}
         </p>
       </nav>
 
@@ -416,12 +466,13 @@ interface TreeProps {
   query: string;
   collapsed: boolean;
   reduce: boolean;
+  t: WorkspaceSidebarLabels;
   onNavigate: (item: WorkspaceSidebarItem, event: MouseEvent<HTMLElement>) => void;
   onToggle: (id: string) => void;
   onUnfold: (id: string) => void;
 }
 
-function Tree({ items, labelledBy, depth, idBase, active, activePath, folded, searching, query, collapsed, reduce, onNavigate, onToggle, onUnfold }: TreeProps) {
+function Tree({ items, labelledBy, depth, idBase, active, activePath, folded, searching, query, collapsed, reduce, t, onNavigate, onToggle, onUnfold }: TreeProps) {
   return (
     <ul aria-labelledby={labelledBy} className={`flex flex-col gap-0.5 ${collapsed ? "items-center" : ""}`}>
       {items.map((item) => {
@@ -438,14 +489,14 @@ function Tree({ items, labelledBy, depth, idBase, active, activePath, folded, se
           }`;
           const glyph = item.icon ?? <BrandMark name={item.label} size={16} />;
           const dot = item.badge !== undefined && item.badge !== null && item.badge !== 0 && (
-            <span aria-hidden className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-signal ring-2 ring-panel" />
+            <span aria-hidden className="absolute end-1.5 top-1.5 size-1.5 rounded-full bg-signal ring-2 ring-panel" />
           );
-          const name = `${item.label}${typeof item.badge === "number" || typeof item.badge === "string" ? `, ${item.badge}` : ""}`;
+          const name = typeof item.badge === "number" || typeof item.badge === "string" ? fillLabel(t.withBadge, { label: item.label, badge: item.badge }) : item.label;
           return (
             <li key={item.id}>
               <Tooltip content={item.label} side="right">
                 {kids ? (
-                  <button type="button" data-sidebar-row="" aria-label={`${item.label}, open group`} aria-current={holdsActive ? "true" : undefined} onClick={() => onUnfold(item.id)} className={look}>
+                  <button type="button" data-sidebar-row="" aria-label={fillLabel(t.openGroup, { label: item.label })} aria-current={holdsActive ? "true" : undefined} onClick={() => onUnfold(item.id)} className={look}>
                     {glyph}
                   </button>
                 ) : item.href ? (
@@ -489,7 +540,7 @@ function Tree({ items, labelledBy, depth, idBase, active, activePath, folded, se
             )}
           </>
         );
-        const pad = { paddingLeft: 8 + depth * INDENT };
+        const pad = { paddingInlineStart: 8 + depth * INDENT };
         const look = `${rowLook} ${isActive ? "bg-tint text-ink" : "text-ink-muted hover:bg-tint/70 hover:text-ink"}`;
 
         return (
@@ -540,6 +591,7 @@ function Tree({ items, labelledBy, depth, idBase, active, activePath, folded, se
                         query={query}
                         collapsed={false}
                         reduce={reduce}
+                        t={t}
                         onNavigate={onNavigate}
                         onToggle={onToggle}
                         onUnfold={onUnfold}
@@ -571,7 +623,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
 }
 
 /** An inline row for a new item's name: Enter adds it; Escape, or leaving it empty, cancels. */
-function NewItemRow({ label, onCreate, onCancel }: { label: string; onCreate: (name: string) => void; onCancel: () => void }) {
+function NewItemRow({ label, placeholder, onCreate, onCancel }: { label: string; placeholder: string; onCreate: (name: string) => void; onCancel: () => void }) {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => ref.current?.focus(), []);
   return (
@@ -580,7 +632,7 @@ function NewItemRow({ label, onCreate, onCancel }: { label: string; onCreate: (n
       <input
         ref={ref}
         aria-label={label}
-        placeholder="Name"
+        placeholder={placeholder}
         autoComplete="off"
         onKeyDown={(event) => {
           const name = event.currentTarget.value.trim();
@@ -612,21 +664,25 @@ function WorkspaceMenu({
   collapsed,
   onSelect,
   onCreate,
+  t,
 }: {
   workspaces: WorkspaceSidebarWorkspace[];
   current: WorkspaceSidebarWorkspace;
   collapsed: boolean;
   onSelect: (id: string) => void;
   onCreate?: () => void;
+  t: WorkspaceSidebarLabels;
 }) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const reduce = useReduceMotion();
   const listRef = useRef<(HTMLElement | null)[]>([]);
-  const labels = [...workspaces.map((w) => w.name), ...(onCreate ? ["Create workspace"] : [])];
+  const labels = [...workspaces.map((w) => w.name), ...(onCreate ? [t.createWorkspace] : [])];
   const labelsRef = useRef<(string | null)[]>(labels);
   labelsRef.current = labels;
   const selectedIndex = workspaces.findIndex((w) => w.id === current.id);
+  // The switcher's name around the visible workspace name: "Workspace: " before it in English.
+  const [nameBefore, nameAfter = ""] = t.workspace.split("{name}");
 
   const { refs, floatingStyles, context } = useFloating({
     open,
@@ -656,15 +712,16 @@ function WorkspaceMenu({
     <button
       ref={refs.setReference}
       type="button"
-      aria-label={collapsed ? `Workspace: ${current.name}` : undefined}
+      aria-label={collapsed ? fillLabel(t.workspace, { name: current.name }) : undefined}
       {...getReferenceProps()}
       className={`flex min-w-0 items-center gap-2.5 rounded-control-sm p-1 text-start transition-colors hover:bg-tint ${focusRing} ${collapsed ? "" : "-ms-1 pe-2"}`}
     >
       <BrandMark name={current.name} logo={current.logo} size={16} variant="tile" />
       {!collapsed && (
         <>
-          <span className="sr-only">Workspace: </span>
+          {nameBefore && <span className="sr-only">{nameBefore}</span>}
           <span className="truncate text-body font-semibold leading-5 text-ink">{current.name}</span>
+          {nameAfter && <span className="sr-only">{nameAfter}</span>}
           <ChevronsUpDown aria-hidden size={14} strokeWidth={1.5} className="shrink-0 text-ink-faint" />
         </>
       )}
@@ -692,9 +749,9 @@ function WorkspaceMenu({
                 className="rounded-menu bg-float p-1 text-ink shadow-floating"
               >
                 <p aria-hidden className="px-2 pb-1 pt-1.5 text-caption font-medium leading-4 text-ink-muted">
-                  Workspaces
+                  {t.workspaces}
                 </p>
-                <div role="group" aria-label="Workspaces">
+                <div role="group" aria-label={t.workspaces}>
                   {workspaces.map((w, i) => (
                     <button
                       key={w.id}
@@ -740,7 +797,7 @@ function WorkspaceMenu({
                       <span className="grid size-[25px] place-items-center">
                         <Plus aria-hidden size={16} strokeWidth={1.5} />
                       </span>
-                      Create workspace
+                      {t.createWorkspace}
                     </button>
                   </Fragment>
                 )}

@@ -13,6 +13,7 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
+import { fillLabel } from "../../../core/controls.js";
 import { useGlobalKey } from "../../../core/panelo-blocks.js";
 import { useControllableState } from "../../../core/state.js";
 import { useViewportBelow } from "../../../core/sidebars-data.js";
@@ -75,6 +76,34 @@ export interface DualSidebarSection {
 }
 
 export type DualSidebarPanel = "open" | "hidden";
+
+/** Every word Dual sidebar writes itself, for translation. */
+export interface DualSidebarLabels {
+  /** Names the whole sidebar, from `title`: "{title} navigation". */
+  navigation: string;
+  /** The header's button and tooltip that put the panel away: "Hide panel". */
+  hidePanel: string;
+  /** The rail's button and tooltip that bring it back: "Show panel". */
+  showPanel: string;
+  /** Names the panel's edge: "Resize panel". */
+  resizePanel: string;
+  /** The "More" row's name while one of its pages is chosen: "{more}, {page} selected". */
+  moreSelected: string;
+  /** A section's add button without `addLabel`: "Add to {section}". */
+  addTo: string;
+  /** A rail icon's name with its dot: "{label}, unread". */
+  unread: string;
+}
+
+const DEFAULT_LABELS: DualSidebarLabels = {
+  navigation: "{title} navigation",
+  hidePanel: "Hide panel",
+  showPanel: "Show panel",
+  resizePanel: "Resize panel",
+  moreSelected: "{more}, {page} selected",
+  addTo: "Add to {section}",
+  unread: "{label}, unread",
+};
 
 export interface DualSidebarProps extends Omit<ComponentProps<"aside">, "title"> {
   /** The panel's heading, e.g. "Resources" (default "Resources"). It also names the navigation. */
@@ -153,6 +182,8 @@ export interface DualSidebarProps extends Omit<ComponentProps<"aside">, "title">
   railClassName?: string;
   /** Classes for the panel. */
   panelClassName?: string;
+  /** The words it writes itself, e.g. `{ hidePanel: "Bereich ausblenden", showPanel: "Bereich einblenden" }`. See `DualSidebarLabels`. */
+  labels?: Partial<DualSidebarLabels>;
 }
 
 const RAIL = 56;
@@ -203,11 +234,13 @@ export function DualSidebar({
   shortcut = false,
   railClassName = "",
   panelClassName = "",
+  labels,
   className = "",
   style,
   ref,
   ...rest
 }: DualSidebarProps) {
+  const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const id = useId();
 
@@ -337,8 +370,8 @@ export function DualSidebar({
         </Heading>
         {action}
         {canHide && (
-          <Tooltip content="Hide panel" shortcut={shortcut ? [shortcut] : undefined} side="bottom">
-            <IconButton ref={hideButton} aria-label="Hide panel" aria-expanded aria-controls={`${id}-panel`} size="xs" variant="ghost" onClick={() => hide(true)}>
+          <Tooltip content={t.hidePanel} shortcut={shortcut ? [shortcut] : undefined} side="bottom">
+            <IconButton ref={hideButton} aria-label={t.hidePanel} aria-expanded aria-controls={`${id}-panel`} size="xs" variant="ghost" onClick={() => hide(true)}>
               <PanelLeftClose />
             </IconButton>
           </Tooltip>
@@ -365,7 +398,7 @@ export function DualSidebar({
                       trigger={
                         <button
                           type="button"
-                          aria-label={moreActive ? `${moreLabel}, ${moreActive.label} selected` : moreLabel}
+                          aria-label={moreActive ? fillLabel(t.moreSelected, { more: moreLabel, page: moreActive.label }) : moreLabel}
                           aria-current={moreActive ? "page" : undefined}
                           className={`${rowLook} data-[state=open]:bg-tint ${moreActive ? "bg-tint" : "hover:bg-tint/60"}`}
                         >
@@ -381,7 +414,7 @@ export function DualSidebar({
           )}
 
           {sections.map((section) => {
-            const addLabel = section.addLabel ?? `Add to ${section.label}`;
+            const addLabel = section.addLabel ?? fillLabel(t.addTo, { section: section.label });
             return (
               <section key={section.id} aria-labelledby={`${id}-${section.id}`} className="mt-2">
                 <div className="flex h-9 items-center justify-between ps-2 pe-1">
@@ -429,7 +462,7 @@ export function DualSidebar({
         <div
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize panel"
+          aria-label={t.resizePanel}
           aria-valuemin={minWidth}
           aria-valuemax={maxWidth}
           aria-valuenow={Math.round(w)}
@@ -453,7 +486,7 @@ export function DualSidebar({
     <aside
       ref={rootRefs}
       {...rest}
-      aria-label={`${title} navigation`}
+      aria-label={fillLabel(t.navigation, { title })}
       style={{ ...style } as CSSProperties}
       className={`relative flex h-full rounded-panel-lg bg-inset text-ink ring-1 ring-line-soft ${overlay ? "" : "overflow-hidden"} ${className}`}
     >
@@ -463,8 +496,8 @@ export function DualSidebar({
             {open || !canHide ? (
               brand
             ) : (
-              <Tooltip content="Show panel" shortcut={shortcut ? [shortcut] : undefined} side="right">
-                <IconButton ref={showButton} aria-label="Show panel" aria-expanded={false} aria-controls={`${id}-panel`} size="sm" variant="ghost" onClick={() => show(true)}>
+              <Tooltip content={t.showPanel} shortcut={shortcut ? [shortcut] : undefined} side="right">
+                <IconButton ref={showButton} aria-label={t.showPanel} aria-expanded={false} aria-controls={`${id}-panel`} size="sm" variant="ghost" onClick={() => show(true)}>
                   <PanelLeftOpen />
                 </IconButton>
               </Tooltip>
@@ -475,7 +508,7 @@ export function DualSidebar({
               <ul key={i} className="flex flex-col items-center gap-0.5">
                 {group.map((item) => (
                   <li key={item.id}>
-                    <DualSidebarRailButton item={item} current={!item.action && space === item.id} onSelect={() => railChoose(item)} />
+                    <DualSidebarRailButton item={item} current={!item.action && space === item.id} unread={t.unread} onSelect={() => railChoose(item)} />
                   </li>
                 ))}
               </ul>
@@ -484,7 +517,7 @@ export function DualSidebar({
           <ul className="mt-auto flex flex-col items-center gap-0.5 pb-1">
             {railFooter.map((item) => (
               <li key={item.id}>
-                <DualSidebarRailButton item={item} current={!item.action && space === item.id} onSelect={() => railChoose(item)} />
+                <DualSidebarRailButton item={item} current={!item.action && space === item.id} unread={t.unread} onSelect={() => railChoose(item)} />
               </li>
             ))}
             {account && <li className="grid size-10 place-items-center">{account}</li>}
@@ -537,12 +570,12 @@ function DualSidebarRow({ look, icon, label, count, current, onSelect }: { look:
   );
 }
 
-function DualSidebarRailButton({ item, current, onSelect }: { item: DualSidebarRailItem; current: boolean; onSelect: () => void }) {
+function DualSidebarRailButton({ item, current, unread, onSelect }: { item: DualSidebarRailItem; current: boolean; unread: string; onSelect: () => void }) {
   return (
     <Tooltip content={item.label} side="right">
       <button
         type="button"
-        aria-label={item.dot ? `${item.label}, unread` : item.label}
+        aria-label={item.dot ? fillLabel(unread, { label: item.label }) : item.label}
         aria-current={current ? "page" : undefined}
         onClick={onSelect}
         className={`group/rail relative grid size-10 place-items-center rounded-control transition-colors ${current ? "bg-tint text-ink" : `text-ink-muted hover:text-ink ${item.action ? "" : "hover:bg-tint/60"}`} ${focusRing}`}
@@ -556,7 +589,7 @@ function DualSidebarRailButton({ item, current, onSelect }: { item: DualSidebarR
             {item.icon}
           </span>
         )}
-        {item.dot && <span aria-hidden className="absolute left-6 top-2.5 size-1.5 rounded-full bg-signal shadow-[0_0_0_1.5px_var(--kiln-inset)]" />}
+        {item.dot && <span aria-hidden className="absolute start-6 top-2.5 size-1.5 rounded-full bg-signal shadow-[0_0_0_1.5px_var(--kiln-inset)]" />}
       </button>
     </Tooltip>
   );

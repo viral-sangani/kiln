@@ -189,16 +189,6 @@ const PENDING = new Set([
   "blocks/company-record.tsx",
   "blocks/designer-profile.tsx",
   "blocks/social-dashboard.tsx",
-  // 6: sign-in, settings, shells
-  "blocks/sign-in.tsx",
-  "blocks/sign-up.tsx",
-  "blocks/workspace-sign-up.tsx",
-  "blocks/passwordless-sign-in.tsx",
-  "blocks/appearance-settings.tsx",
-  "blocks/contact-section.tsx",
-  "blocks/app-shell.tsx",
-  "blocks/workspace-sidebar.tsx",
-  "blocks/dual-sidebar.tsx",
   // 7: the other blocks
   "blocks/analytics-dashboard.tsx",
   "blocks/balance-card.tsx",
