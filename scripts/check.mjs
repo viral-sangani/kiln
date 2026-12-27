@@ -38,8 +38,10 @@ const PARTS = [
   // The package's build rewrites Glass's modules when they are out of date: the catalog check has to see that first.
   { name: "build-package", run: ui("build"), after: "catalog" },
   { name: "build-site", run: site("build"), after: "build-package" },
-  // The site again, on the compiled package, the way an app installs it.
-  { name: "build-site-dist", run: site("build:dist"), after: "build-site" },
+  // Every page of that build in Chrome: hydration, console errors, failed requests, sideways scrolling.
+  { name: "pages-site", run: site("check:pages"), after: "build-site" },
+  // The site again, on the compiled package, the way an app installs it. It writes the same dist/, so after the pages.
+  { name: "build-site-dist", run: site("build:dist"), after: "pages-site" },
 ];
 
 const words = process.argv.slice(2);
