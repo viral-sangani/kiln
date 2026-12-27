@@ -22,8 +22,7 @@
  */
 
 /* Text that only inherits its colour takes the stage's ink, not the shell's. */
-[data-kiln-stage="glass"],
-[data-kiln-stage-layer="glass"] {
+[data-kiln-stage="glass"] {
   color: var(--kiln-ink);
 }
 

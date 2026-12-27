@@ -41,9 +41,9 @@ export interface Hand {
   readonly place: "page" | "tile";
   /** Reduced motion: nothing moves. Steps happen at once and the hand is not drawn, so the preview shows its end state. */
   readonly instant: boolean;
-  /** Waits for an element in the preview, up to two seconds. */
+  /** Waits for an element in the preview or a layer it opened, up to two seconds. */
   find(target: Target): Promise<Element>;
-  /** Every element in the preview that matches, now. */
+  /** Every element in the preview (and the layers it opened) that matches, now. */
   all(selector: string): Element[];
   /** Moves the hand to the middle of an element, or to a spot on it, hovering whatever it passes over. */
   move(to: Target | Spot, options?: MoveOptions): Promise<void>;
@@ -51,6 +51,8 @@ export interface Hand {
   hover(to: Target | Spot, ms?: number): Promise<void>;
   /** Moves there and presses: down, up, click. */
   press(to: Target | Spot, options?: MoveOptions): Promise<void>;
+  /** Moves there and presses the secondary button, which opens a context menu. */
+  context(to: Target | Spot): Promise<void>;
   /** Presses at `from`, moves to `to` with the button held, and lets go. */
   drag(from: Target | Spot, to: Target | Spot, options?: MoveOptions): Promise<void>;
   /** Scrolls a box inside the preview (never the page) to `top` pixels, or to its end. */
@@ -61,6 +63,8 @@ export interface Hand {
   wait(ms: number): Promise<void>;
   /** Moves the hand off the preview, so whatever it hovered lets go. */
   leave(): Promise<void>;
+  /** Rests where the hand is when the script ends: what it hovers stays hovered (a tooltip stays up) as the hand hides. */
+  stay(): void;
 }
 
 /** Shorthand for a target found by the text it shows, such as a button's label. */
@@ -130,6 +134,9 @@ function installCapture() {
   };
 }
 
+/** A spot, not a target. (An <a> has a `target` property of its own, so test for elements first.) */
+const isSpot = (to: Target | Spot): to is Spot => typeof to === "object" && to !== null && !(to instanceof Element) && "target" in to;
+
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 /**
@@ -138,6 +145,8 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
  */
 export function createHand(options: HandOptions): Hand & { release(): void } {
   const { root, stage, place, instant, signal, draw } = options;
+  // Where a script looks: the preview's box, which holds the layers its demo opens too (LayerContainer in Live.tsx).
+  const scope = root.closest<HTMLElement>("[data-kiln-layer-container]") ?? root;
   const pace = place === "tile" ? 1.2 : 1;
   const view = root.ownerDocument.defaultView ?? window;
   const doc = root.ownerDocument;
@@ -145,6 +154,7 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
   let over: Element | null = null;
   let down = false;
   let captured: Element | null = null;
+  let staying = false;
 
   const check = () => {
     if (signal.aborted) throw new Stopped();
@@ -175,7 +185,7 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
 
   const spotOf = (to: Target | Spot, el: Element) => {
     const box = el.getBoundingClientRect();
-    const spot = typeof to === "object" && to !== null && "target" in to ? to : { target: to };
+    const spot = isSpot(to) ? to : { target: to };
     // Fractions run from the start edge, so a script reads the same in right to left.
     const rtl = view.getComputedStyle(el).direction === "rtl";
     const fx = spot.x ?? 0.5;
@@ -186,14 +196,14 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
     const until = performance.now() + 2000;
     for (;;) {
       check();
-      const el = resolve(root, target) ?? (typeof target === "string" ? doc.querySelector(`[data-kiln-stage-layer] ${target}`) : null);
+      const el = resolve(scope, target);
       if (el && el.isConnected) return el;
       if (performance.now() > until) throw new Stopped();
       await sleep(50);
     }
   };
 
-  const targetOf = (to: Target | Spot) => (typeof to === "object" && to !== null && "target" in to ? to.target : to);
+  const targetOf = (to: Target | Spot) => (isSpot(to) ? to.target : to);
 
   const pointerInit = (x: number, y: number, buttons: number, related: Element | null = null): PointerEventInit => ({
     bubbles: true,
@@ -253,7 +263,7 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
 
   /** What is under a point: the topmost element there, if it belongs to the preview, else the element aimed at. */
   const under = (x: number, y: number, aimed: Element) => {
-    const hit = doc.elementFromPoint(x, y);
+    const hit = doc.elementFromPoint?.(x, y) ?? null;
     return inPreview(hit) ? hit : aimed;
   };
 
@@ -340,6 +350,23 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
       // A click goes to what was pressed, if the release is still on it, as in a browser.
       if (target.isConnected && (up === target || target.contains(up) || up.contains(target))) send(target, "click", x, y, { detail: 1 });
       draw({ x, y, down });
+    });
+    await frame();
+  };
+
+  const context = async (to: Target | Spot) => {
+    await move(to);
+    if (!instant) await sleep(90 * pace);
+    const el = await find(targetOf(to));
+    const { x, y } = at!;
+    const target = under(x, y, el);
+    steady(() => {
+      const init = { ...pointerInit(x, y, 2), button: 2 };
+      target.dispatchEvent(new PointerEvent("pointerdown", init));
+      target.dispatchEvent(new MouseEvent("mousedown", { ...init, detail: 1 }));
+      target.dispatchEvent(new MouseEvent("contextmenu", { ...init, detail: 1 }));
+      target.dispatchEvent(new PointerEvent("pointerup", { ...init, buttons: 0 }));
+      target.dispatchEvent(new MouseEvent("mouseup", { ...init, buttons: 0, detail: 1 }));
     });
     await frame();
   };
@@ -434,7 +461,7 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
   /** Lets go of everything, then hides the hand. Safe to call more than once. */
   const release = () => {
     letGo();
-    if (over && at) {
+    if (over && at && !(staying && !signal.aborted)) {
       const { x, y } = at;
       steady(() => cross(over, null, x, y));
     }
@@ -457,7 +484,8 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
     place,
     instant,
     find,
-    all: (selector) => [...root.querySelectorAll(selector)],
+    all: (selector) => [...scope.querySelectorAll(selector)],
+    context,
     move,
     hover: async (to, ms = 700) => {
       await move(to);
@@ -469,6 +497,9 @@ export function createHand(options: HandOptions): Hand & { release(): void } {
     type,
     wait,
     leave,
+    stay: () => {
+      staying = true;
+    },
     release: () => {
       release();
       hands.delete(capture);
