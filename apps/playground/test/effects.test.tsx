@@ -4,7 +4,7 @@ import { createRef, type ReactNode } from "react";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CardDealer, type CardDealerCard } from "@kiln/ui/porcelain";
+import { CardDealer, ContentResolve, IconMorph, type CardDealerCard } from "@kiln/ui/porcelain";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
 const flush = () => act(async () => {});
@@ -61,5 +61,41 @@ describe("Card dealer", () => {
     expect(await deckX("ltr")).toBe(16);
     // 400 wide, an 84 px card, 16 px from the edge.
     expect(await deckX("rtl")).toBe(300);
+  });
+});
+
+describe("Content resolve", () => {
+  // jsdom has no Web Animations; the skeleton holds each piece with one.
+  beforeEach(() => {
+    Element.prototype.animate = vi.fn(() => ({ cancel() {} }) as unknown as Animation);
+  });
+  afterEach(() => {
+    delete (Element.prototype as Partial<Element>).animate;
+  });
+
+  it("passes native props and the ref to its root, and reads its label while loading", () => {
+    const ref = createRef<HTMLDivElement>();
+    const onKeyDown = vi.fn();
+    still(
+      <ContentResolve ref={ref} loading id="forecast" data-section="sky" style={{ maxWidth: 320 }} onKeyDown={onKeyDown} label="Writing tonight's summary">
+        <p>Clear until 2 am, then high cloud from the west.</p>
+      </ContentResolve>,
+    );
+    const root = document.getElementById("forecast")!;
+    expect(ref.current).toBe(root);
+    expect(root.dataset.section).toBe("sky");
+    expect(root.style.maxWidth).toBe("320px");
+    expect(root.getAttribute("aria-busy")).toBe("true");
+    act(() => void root.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "a" })));
+    expect(onKeyDown).toHaveBeenCalled();
+    expect(screen.getByRole("status").textContent).toBe("Writing tonight's summary…");
+  });
+});
+
+describe("Icon morph", () => {
+  it("hands its svg to the caller's ref", () => {
+    const ref = createRef<SVGSVGElement>();
+    const { container } = still(<IconMorph ref={ref} name="play" state />);
+    expect(ref.current).toBe(container.querySelector("svg"));
   });
 });

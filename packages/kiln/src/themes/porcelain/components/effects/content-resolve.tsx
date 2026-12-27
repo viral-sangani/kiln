@@ -2,17 +2,18 @@
  * Kiln · Porcelain · Content resolve
  * Ported from UI Stacks (https://github.com/nazmijavier/uistacks), components/effects/content-resolve.tsx @ 71248f2.
  * Copyright (c) 2026 UI Stacks (Meya Lab). MIT License; the full notice is in THIRD_PARTY_NOTICES.md.
- * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens.
+ * Changed for Kiln: design tokens and theme utilities, the shared reduced-motion hook, motion tokens; native div props;
+ * the wipe runs from the right in a right-to-left page.
  */
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 
 export type ResolveOrder = "flow" | "together" | "random";
 
-export interface ContentResolveProps {
+export interface ContentResolveProps extends Omit<ComponentProps<"div">, "children"> {
   /**
    * True while the content is still being made: its text, images and pills show as skeleton bars in their real
    * places. Turning it false resolves the real content in, piece by piece, under a soft light. Turning it true
@@ -34,7 +35,6 @@ export interface ContentResolveProps {
   label?: string;
   /** Called once the last piece has resolved. */
   onResolved?: () => void;
-  className?: string;
 }
 
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -87,7 +87,7 @@ type Bar = {
 const PAD = 6;
 
 /** Skeleton bars in content coordinates: one per text line, one per block. Divides out any CSS zoom on the page. */
-function measure(root: HTMLElement, pieces: Element[]): Bar[] {
+function measure(root: HTMLElement, pieces: Element[], rtl: boolean): Bar[] {
   const c = root.getBoundingClientRect();
   const k = root.offsetWidth ? c.width / root.offsetWidth : 1;
   const bars: Bar[] = [];
@@ -97,7 +97,11 @@ function measure(root: HTMLElement, pieces: Element[]): Bar[] {
     const box = el.getBoundingClientRect();
     const lx = (box.left - c.left) / k - PAD;
     const lw = box.width / k + PAD * 2;
-    const span = (x: number, w: number) => ({ p0: Math.max(0, (x - lx) / lw), p1: Math.min(1, (x + w - lx) / lw) });
+    // The wipe runs the way the text reads: from the left edge, or from the right in a right-to-left page.
+    const span = (x: number, w: number) => {
+      const from = rtl ? lx + lw - (x + w) : x - lx;
+      return { p0: Math.max(0, from / lw), p1: Math.min(1, (from + w) / lw) };
+    };
     if (isBlock(el) || hasSurface(cs)) {
       const x = (box.left - c.left) / k;
       const y = (box.top - c.top) / k;
@@ -163,7 +167,7 @@ type Phase = "pending" | "resolving" | "done";
  * real place under a slow shimmer. When it turns false, a soft violet light sweeps across each bar and the real
  * piece wipes in behind it, in reading order, all together or at random.
  */
-export function ContentResolve({ loading, children, order = "flow", speed = 1, seed = 7, label = "Generating", onResolved, className = "" }: ContentResolveProps) {
+export function ContentResolve({ loading, children, order = "flow", speed = 1, seed = 7, label = "Generating", onResolved, className = "", ...rest }: ContentResolveProps) {
   const reduce = useReduceMotion();
   const content = useRef<HTMLDivElement>(null);
   const pieces = useRef<Element[]>([]);
@@ -185,6 +189,7 @@ export function ContentResolve({ loading, children, order = "flow", speed = 1, s
   const [bars, setBars] = useState<Bar[]>([]);
   const [count, setCount] = useState(0);
   const [width, setWidth] = useState(0);
+  const [rtl, setRtl] = useState(false);
   const pace = Math.min(4, Math.max(0.25, speed));
   const wipe = 760 / pace;
   const stagger = order === "together" ? 0 : 95 / pace;
@@ -201,8 +206,10 @@ export function ContentResolve({ loading, children, order = "flow", speed = 1, s
       const fade = shown.current && !reduce;
       const remeasure = () => {
         if (!alive) return;
+        const backwards = getComputedStyle(root).direction === "rtl";
         setWidth(root.offsetWidth);
-        setBars(measure(root, pieces.current));
+        setRtl(backwards);
+        setBars(measure(root, pieces.current, backwards));
       };
       const sync = () => {
         const found = findPieces(root);
@@ -247,10 +254,11 @@ export function ContentResolve({ loading, children, order = "flow", speed = 1, s
         resolved.current?.();
         return;
       }
+      const hidden = rtl ? `inset(-${PAD}px -${PAD}px -${PAD}px 100%)` : `inset(-${PAD}px 100% -${PAD}px -${PAD}px)`;
       list.forEach((el, i) => {
         const media = isBlock(el);
         reveals.current.push(
-          el.animate([{ clipPath: `inset(-${PAD}px 100% -${PAD}px -${PAD}px)` }, { clipPath: `inset(-${PAD}px -${PAD}px -${PAD}px -${PAD}px)` }], { duration: wipe, delay: d[i] ?? 0, easing: "linear", fill: "backwards" }),
+          el.animate([{ clipPath: hidden }, { clipPath: `inset(-${PAD}px -${PAD}px -${PAD}px -${PAD}px)` }], { duration: wipe, delay: d[i] ?? 0, easing: "linear", fill: "backwards" }),
           el.animate(
             [
               { opacity: 0, filter: "blur(6px)", transform: media ? "scale(1.03)" : "none" },
@@ -289,7 +297,7 @@ export function ContentResolve({ loading, children, order = "flow", speed = 1, s
   const W = Math.max(1, width);
 
   return (
-    <div aria-busy={pending || resolving} className={`relative ${className}`}>
+    <div {...rest} aria-busy={pending || resolving} className={`relative ${className}`}>
       <div ref={content} inert={pending} style={ready ? undefined : { opacity: 0 }}>
         {children}
       </div>
@@ -299,6 +307,9 @@ export function ContentResolve({ loading, children, order = "flow", speed = 1, s
             const delay = (delays[b.piece] ?? 0) / 1000;
             const dur = wipe / 1000;
             const times = [0, b.p0, Math.max(b.p0, b.p1), 1];
+            const whole = `inset(0px 0px 0px 0px round ${b.r}px)`;
+            const gone = rtl ? `inset(0px ${b.w}px 0px 0px round ${b.r}px)` : `inset(0px 0px 0px ${b.w}px round ${b.r}px)`;
+            const [glowFrom, glowTo] = rtl ? [b.w - 12, -12] : [-12, b.w - 12];
             return (
               <div key={b.key} className="absolute" style={{ left: b.x, top: b.y, width: b.w, height: b.h }}>
                 <motion.div
@@ -307,7 +318,7 @@ export function ContentResolve({ loading, children, order = "flow", speed = 1, s
                   initial={{ opacity: 0, clipPath: `inset(0px 0px 0px 0px round ${b.r}px)`, backgroundPositionX: `${-2 * W - b.x}px` }}
                   animate={{
                     opacity: 1,
-                    clipPath: resolving ? [`inset(0px 0px 0px 0px round ${b.r}px)`, `inset(0px 0px 0px 0px round ${b.r}px)`, `inset(0px 0px 0px ${b.w}px round ${b.r}px)`, `inset(0px 0px 0px ${b.w}px round ${b.r}px)`] : `inset(0px 0px 0px 0px round ${b.r}px)`,
+                    clipPath: resolving ? [whole, whole, gone, gone] : whole,
                     backgroundPositionX: reduce ? `${-b.x}px` : [`${-2 * W - b.x}px`, `${-b.x}px`],
                   }}
                   transition={{
@@ -319,8 +330,8 @@ export function ContentResolve({ loading, children, order = "flow", speed = 1, s
                 {resolving && !reduce && (
                   <motion.span
                     className="absolute -inset-y-1.5 left-0 w-6 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--kiln-ai)_55%,transparent),color-mix(in_srgb,var(--kiln-ai)_18%,transparent)_55%,transparent)] blur-[1px] dark:bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--kiln-ai-ink)_60%,transparent),color-mix(in_srgb,var(--kiln-ai-ink)_20%,transparent)_55%,transparent)]"
-                    initial={{ x: -12, opacity: 0 }}
-                    animate={{ x: [-12, -12, b.w - 12, b.w - 12], opacity: [0, 1, 1, 0] }}
+                    initial={{ x: glowFrom, opacity: 0 }}
+                    animate={{ x: [glowFrom, glowFrom, glowTo, glowTo], opacity: [0, 1, 1, 0] }}
                     transition={{ duration: dur, delay, times, ease: "linear" }}
                   />
                 )}
