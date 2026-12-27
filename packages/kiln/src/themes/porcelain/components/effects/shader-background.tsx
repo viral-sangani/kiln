@@ -240,8 +240,9 @@ export function ShaderBackground({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    let gl: WebGLRenderingContext | null = null;
     const start = () => {
-      const gl = canvas.getContext("webgl", { antialias: false, alpha: false, preserveDrawingBuffer: false, powerPreference: "low-power" });
+      gl = canvas.getContext("webgl", { antialias: false, alpha: false, preserveDrawingBuffer: false, powerPreference: "low-power" });
       const program = gl ? compile(gl) : null;
       programRef.current = program;
       if (!program) return;
@@ -260,6 +261,11 @@ export function ShaderBackground({
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", start);
       programRef.current = null;
+      // A browser keeps about sixteen contexts and drops the oldest, whoever's it is: give this one back when the canvas
+      // has left the page. It has not when StrictMode runs the effect twice.
+      setTimeout(() => {
+        if (!canvas.isConnected) gl?.getExtension("WEBGL_lose_context")?.loseContext();
+      });
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

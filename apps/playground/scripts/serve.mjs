@@ -15,7 +15,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { extname, join, normalize } from "node:path";
+import { extname, isAbsolute, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync, constants } from "node:zlib";
 
@@ -159,7 +159,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const at = process.argv.indexOf(`--${name}`);
     return at > 0 ? process.argv[at + 1] : fallback;
   };
-  const dir = fileURLToPath(new URL(`../${arg("dir", "dist")}/`, import.meta.url));
+  const asked = arg("dir", "dist");
+  const dir = `${isAbsolute(asked) ? asked : fileURLToPath(new URL(`../${asked}`, import.meta.url))}/`;
   const { port } = await serve({ dir, port: Number(arg("port", 4173)) });
   console.log(`serve: the built site on http://localhost:${port}`);
 }
