@@ -59,7 +59,8 @@ export function BuildHealth({
   const weighted = days.every((day) => day.runs !== undefined);
   const runs = days.reduce((total, day) => total + (day.runs ?? 0), 0);
   const week = weighted && runs > 0 ? days.reduce((total, day) => total + day.rate * (day.runs ?? 0), 0) / runs : days.reduce((t, d) => t + d.rate, 0) / Math.max(1, days.length);
-  const gap = Math.round((week - target) * 1000) / 10;
+  // From the rounded figures on screen, so "88%" next to a 90% target reads "2 pts under", not "1.9".
+  const gap = Math.round(week * 100) - Math.round(target * 100);
 
   return (
     <Panel {...rest} title={title} description={scope} action={action} level={headingLevel} className={className}>

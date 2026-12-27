@@ -20,3 +20,4 @@
 
 - Blocks lay out right to left: their padding, margins, borders, corners and text alignment follow the writing direction.
 - A `ref` passed to AppointmentCalendar, BlogGrid, CompanyRecord, ComparisonTable, ContactRecord, DualSidebar, SiteHeader or WeekDashboard no longer replaces the block's own, which stopped things like a press inside SiteHeader keeping its menu open.
+- BuildHealth works out how far under target it is from the rounded figure it shows, so 88% against 90% reads "2 pts under", not "1.9".

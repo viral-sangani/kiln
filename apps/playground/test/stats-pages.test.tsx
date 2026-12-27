@@ -18,6 +18,7 @@ import {
   type CommandHeroGroup,
   TopCustomers,
   RecordsTable,
+  BuildHealth,
 } from "@kiln/ui/porcelain/blocks";
 import { violations } from "./axe";
 
@@ -432,5 +433,12 @@ describe("Data cards", () => {
     expect(screen.queryByRole("table")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it("states how far under target from the rounded figure it shows", () => {
+    const days = [0.871, 0.891, 0.881].map((rate, i) => ({ label: `Day ${i + 1}`, rate }));
+    mount(<BuildHealth days={days} target={0.9} reruns={12} medianSeconds={402} />);
+    expect(screen.getByText("88%")).toBeTruthy();
+    expect(screen.getByText("2 pts under 90%")).toBeTruthy();
   });
 });
