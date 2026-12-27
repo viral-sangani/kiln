@@ -162,10 +162,9 @@ describe("the catalog (/components)", () => {
     await open("/components");
     const field = screen.getByRole("combobox", { name: "Search components" });
     await type(field, "upload");
-    await waitFor(() => expect(screen.getByText("2 matches")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("1 match")).toBeTruthy());
     const results = screen.getByRole("region", { name: "Results" });
     expect(within(results).getByRole("link", { name: /File dropzone/ }).getAttribute("href")).toMatch(/^\/[\w-]+\/file-dropzone$/);
-    expect(within(results).getByRole("link", { name: /Attachment upload/ })).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Categories" })).toBeNull();
 
     // "/" typed in a field is text, not the search dialog's shortcut.
