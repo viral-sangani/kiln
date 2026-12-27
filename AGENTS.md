@@ -37,6 +37,7 @@ apps/playground/                      Vite app, the public site: a gallery of ev
                                       a file per family for opened states and keys; layers-in-modals for how they combine
 scripts/catalog.mjs                   builds the catalog; --check fails when it is stale or an example breaks
 scripts/port-uistacks.mjs             re-ports Porcelain's components from a UI Stacks checkout
+scripts/check.mjs                     everything `pnpm check` runs, several parts at a time
 scripts/setup-agents.mjs              links the global `kiln` command and the kiln skill on this machine
 scripts/shoot.mjs                     screenshots of demo tiles and opened layers, Light and Dark, desktop and phone
 skills/kiln/SKILL.md                  the skill agents load in other projects
@@ -50,7 +51,8 @@ docs/local/                           not in git: inventories of paid libraries'
 pnpm install
 pnpm dev               # playground on http://localhost:5173; /<category>/<slug> opens a component, /glass/... in Liquid Glass
 pnpm catalog           # regenerate the catalog after changing components, demos, theme.json or tokens
-pnpm check             # everything: types, contrast, catalog, tests, builds. Run before you finish.
+pnpm check             # everything: types, contrast, catalog, tests, builds, side by side. Run before you finish.
+                       # Some of it: node scripts/check.mjs types catalog. Fewer at a time: KILN_JOBS=2 pnpm check
 pnpm setup:agents      # once per machine: the global `kiln` command and the skill links
 kiln search "<need>"   # in this repo the CLI reads the repo's catalog
 pnpm shoot --url http://localhost:5173/<category> --out <folder outside the repo> --demos <category>-<slug>

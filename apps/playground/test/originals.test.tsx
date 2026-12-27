@@ -149,7 +149,7 @@ describe("the original sources", () => {
     const groups = import.meta.glob<{ previews: Record<string, unknown> }>("../src/originals/arc/previews/*.tsx");
     const written = (await Promise.all(Object.values(groups).map(async (load) => Object.keys((await load()).previews)))).flat();
     expect(written.sort()).toEqual(Object.keys(previewsOf("arc")).sort());
-  }, 60_000);
+  }, 180_000);
 
   it("have a page in the Panelo bundle for every Panelo slug", () => {
     const bundle = readFileSync(join(import.meta.dirname, "../src/originals/panelo/bundle/app.js"), "utf8");
@@ -185,6 +185,6 @@ describe.each(sources)("the originals in $name", ({ name, previews }) => {
       }
       expect(errors).toEqual([]);
     },
-    60_000,
+    180_000,
   );
 });

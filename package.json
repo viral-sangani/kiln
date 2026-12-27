@@ -15,7 +15,7 @@
     "catalog": "node scripts/catalog.mjs",
     "catalog:check": "node scripts/catalog.mjs --check",
     "shoot": "node scripts/shoot.mjs",
-    "check": "pnpm typecheck && pnpm check:contrast && pnpm catalog:check && pnpm test && pnpm build && pnpm --filter @kiln/playground build:dist",
+    "check": "node scripts/check.mjs",
     "build:dist": "pnpm --filter @kiln/ui build && pnpm --filter @kiln/playground build:dist",
     "port:uistacks": "node scripts/port-uistacks.mjs",
     "setup:agents": "node scripts/setup-agents.mjs",

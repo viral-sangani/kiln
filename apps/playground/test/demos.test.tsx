@@ -33,7 +33,12 @@ function mount(id: string, demo: Demo, theme: "light" | "dark", reduced: boolean
 
 const ALL = THEMES.flatMap((theme) => theme.demos.map((demo) => [`${theme.id}/${demo.category}/${demo.slug}`, theme.id, demo] as const));
 
-describe.each(ALL)("%s", (_, id, demo) => {
+// `pnpm check` runs the demos in parts at the same time: KILN_DEMOS="2/3" is every third demo, from the second. For one
+// category or demo, use the name: vitest run test/demos.test.tsx -t "porcelain/charts/".
+const [part = 1, parts = 1] = (process.env.KILN_DEMOS ?? "1/1").split("/").map(Number);
+const PART = ALL.filter((_, i) => i % parts === part - 1);
+
+describe.each(PART)("%s", (_, id, demo) => {
   beforeAll(async () => {
     await loadExample(id, demo);
   });

@@ -137,7 +137,7 @@ describe("the home page", () => {
     expect(await violations(container)).toEqual([]);
     await act(async () => setMode("dark"));
     expect(await violations(container)).toEqual([]);
-  }, 60_000);
+  }, 180_000);
 });
 
 describe("the catalog (/components)", () => {
@@ -183,7 +183,7 @@ describe("the catalog (/components)", () => {
   it("passes axe, live covers included (WCAG 2.2 A and AA)", async () => {
     const { container } = await open("/components");
     expect(await violations(container)).toEqual([]);
-  }, 60_000);
+  }, 180_000);
 });
 
 describe("copying the prompt", () => {
@@ -342,7 +342,7 @@ describe("moving between pages", () => {
     expect(await violations(container)).toEqual([]);
     await go("/tokens");
     expect(await violations(container)).toEqual([]);
-  }, 60_000);
+  }, 180_000);
 });
 
 describe("a component's preview", () => {
@@ -479,7 +479,7 @@ describe("a component's preview", () => {
     expect(await violations(container)).toEqual([]);
     await press(radio("Mode", "Dark"));
     expect(await violations(container)).toEqual([]);
-  }, 60_000);
+  }, 180_000);
 });
 
 // Kiln's themes: Porcelain at the root, Liquid Glass on the same demos and pages under /glass. A theme's look loads when a
@@ -637,11 +637,11 @@ describe("the page with everything", () => {
     for (const demo of demos) expect(document.getElementById(`${demo.category}-${demo.slug}`), demo.slug).not.toBeNull();
     expect(document.title).toBe("All demos · Kiln");
     expect(errors).toEqual([]);
-  }, 60_000);
+  }, 180_000);
 
   // demos.test.tsx runs every rule on every demo; this is what only shows with all of them on one page.
   it("holds no two demos that clash, such as one id used twice", async () => {
     const { container } = await open("/all");
     expect(await violations(container, [], BETWEEN_PARTS)).toEqual([]);
-  }, 60_000);
+  }, 180_000);
 });
