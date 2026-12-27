@@ -25,7 +25,7 @@ import {
   type UIEvent,
 } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { autoUpdate, flip, FloatingPortal, offset, shift, useFloating } from "@floating-ui/react";
+import { autoUpdate, flip, FloatingPortal, offset, shift, useFloating, useFloatingNodeId } from "@floating-ui/react";
 import { Hash } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
@@ -457,7 +457,10 @@ export function MentionInput({
   );
 
   /* The suggestions hang from the trigger character, measured from a marker in the mirrored text. */
+  // A node in the tree of the layer around it (core/layer-tree.tsx), so a popover holding this one counts it as inside.
+  const layerNode = useFloatingNodeId();
   const { refs, floatingStyles, placement: side, update } = useFloating({
+    nodeId: layerNode,
     open,
     placement: placement === "top" ? "top-start" : "bottom-start",
     middleware: [offset(6), ...(placement === "auto" ? [flip({ padding: 8 })] : []), shift({ padding: 8 })],

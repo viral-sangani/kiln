@@ -41,6 +41,7 @@ import {
 } from "react";
 import { ESCAPE_LAYER, focusIsIn, layerContainer, layerHost, type LayerHost } from "./layer.js";
 import { useLayerScope } from "./layer-container.js";
+import { useLayerNode } from "./layer-tree.js";
 import { useMergedRefs } from "./refs.js";
 
 /* Opening and closing ---------------------------------------------------------------------------------- */
@@ -393,6 +394,13 @@ export function useModalState({ open: openProp, defaultOpen = false, onOpenChang
   const [host, setHost] = useState<LayerHost>({ root: null, dark: false });
   // Rendered in a layer container, it opens there even when something outside it has focus.
   const scope = useLayerScope();
+  // A node in the tree of the layer it was opened from (a Popover, a menu), so presses in it count as inside that layer.
+  const [dialogEl, setDialogEl] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const el = open ? document.getElementById(id) : null;
+    if (el !== dialogEl) setDialogEl(el);
+  });
+  useLayerNode({ open, floating: dialogEl });
 
   // Each time it opens: remember the opener and mount next to it.
   useLayoutEffect(() => {

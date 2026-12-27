@@ -27,6 +27,7 @@ import {
   useMergeRefs,
   useRole,
   type FloatingContext,
+  useFloatingNodeId,
 } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
@@ -115,7 +116,10 @@ export function MorphPopover({
   const reduce = useReduceMotion();
   const id = useId();
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
+  // A node in the tree of the layer around it (core/layer-tree.tsx), so a popover holding this one counts it as inside.
+  const layerNode = useFloatingNodeId();
   const floating = useFloating<HTMLElement>({
+    nodeId: layerNode,
     open,
     onOpenChange: (next, event, reason) => {
       claimEscape(event, reason);

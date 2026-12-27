@@ -119,8 +119,8 @@ export function useLayerHost(anchor: RefObject<Element | null> | Element | null,
   return host;
 }
 
-/** The open layers nested in the tree node `id`, at any depth. */
-function openChildren(tree: ReturnType<typeof useFloatingTree>, id: string | undefined) {
+/** The open layers nested in the tree node `id`, at any depth (Floating UI's tree, see layer-tree.tsx). */
+export function openChildren(tree: ReturnType<typeof useFloatingTree>, id: string | undefined) {
   const nodes = tree?.nodesRef.current ?? [];
   const found: typeof nodes = [];
   const walk = (parent: string | undefined) => {

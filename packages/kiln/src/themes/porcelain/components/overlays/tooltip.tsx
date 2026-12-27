@@ -13,7 +13,7 @@
 
 import { cloneElement, useEffect, useId, useLayoutEffect, useMemo, useRef, type CSSProperties, type FocusEvent, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { FloatingPortal, arrow as tipMiddleware, autoUpdate, flip, offset, shift, useFloating, useHover, useInteractions, type ElementProps } from "@floating-ui/react";
+import { FloatingPortal, arrow as tipMiddleware, autoUpdate, flip, offset, shift, useFloating, useHover, useInteractions, useFloatingNodeId, type ElementProps } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
 import { claimEscape, useLayerHost, useLayerDismiss } from "../../../../core/layer.js";
@@ -112,7 +112,13 @@ export function Tooltip({
   const tipRef = useRef<SVGSVGElement>(null);
   const focusTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  // A node in the tree of the layer around it (core/layer-tree.tsx), so a popover holding this one counts it as inside.
+
+  const layerNode = useFloatingNodeId();
+
   const floating = useFloating<HTMLSpanElement>({
+
+    nodeId: layerNode,
     open,
     onOpenChange: (next, event, reason) => {
       // Escape hides it, and is used up so a dialog around the trigger stays open.

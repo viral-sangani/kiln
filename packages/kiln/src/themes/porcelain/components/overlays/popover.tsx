@@ -22,17 +22,20 @@ import {
   type HTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactElement,
   type ReactNode,
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
+import { FloatingNode, useFloatingTree } from "@floating-ui/react";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 import { useSkin } from "../../../../core/skin.js";
 import { inLayerScope, layerContainer, layerFrame, useLayerHost } from "../../../../core/layer.js";
+import { LayerTree, hasOpenChild, inChildLayer, useLayerNode } from "../../../../core/layer-tree.js";
 
 const noSubscribe = () => () => {};
 
@@ -100,8 +103,6 @@ const BODY: Record<PopoverPadding, readonly [string, string]> = {
 };
 const spring = springs.snap;
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
-/** Every open panel, with the wrapper of the trigger that owns it. */
-const owners = new WeakMap<Element, RefObject<HTMLDivElement | null>>();
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** The kit's rounded tip in the panel colour, with the panel's 1 px edge on its two sides. */
@@ -123,7 +124,16 @@ function Arrow({ side, x }: { side: PopoverPlacement; x: number }) {
   );
 }
 
-export function Popover({
+export function Popover(props: PopoverProps) {
+  // Layers opened inside the panel (a date picker, a menu, another popover) join its tree, so they count as inside.
+  return (
+    <LayerTree>
+      <PopoverLayer {...props} />
+    </LayerTree>
+  );
+}
+
+function PopoverLayer({
   trigger,
   children,
   title,
@@ -160,15 +170,13 @@ export function Popover({
   const [restoreOnExit, setRestoreOnExit] = useState(false);
 
   const triggerEl = () => wrap.current?.firstElementChild as HTMLElement | null;
-  /** In the trigger or the panel, wherever the panel is rendered. */
+  const [panelEl, setPanelEl] = useState<HTMLDivElement | null>(null);
+  const tree = useFloatingTree();
+  const nodeId = useLayerNode({ open, floating: panelEl });
+  /** In the trigger, the panel, or a layer open inside the panel, wherever each is rendered. */
   const holds = (node: Node | null) => {
-    // A popover nested in this panel may have its own panel in the body: follow it back to its trigger.
-    for (let n = node; n; ) {
-      if (wrap.current?.contains(n) || panel.current?.contains(n)) return true;
-      const host = (n instanceof Element ? n : n.parentElement)?.closest("[data-popover-portal]");
-      n = (host && owners.get(host)?.current) ?? null;
-    }
-    return false;
+    if (!node) return false;
+    return !!wrap.current?.contains(node) || !!panel.current?.contains(node) || inChildLayer(tree, nodeId, node);
   };
 
   const setOpen = useCallback(
@@ -227,40 +235,45 @@ export function Popover({
   const panelRef = useCallback(
     (node: HTMLDivElement | null) => {
       panel.current = node;
-      if (node) owners.set(node, wrap);
+      setPanelEl(node);
       if (node) place();
     },
     [place]
   );
+
+  // React delivers the events of layers rendered inside the panel (a picker, a menu, a dialog) through the wrapper,
+  // wherever their own portals sit in the DOM. The wrapper marks them, and the page-wide listeners below, which run
+  // later, treat a marked press as inside and leave a marked key to the layer it came from.
+  const fromTree = useRef<Event | null>(null);
+  const blurTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(blurTimer.current), []);
 
   // Escape closes it when someone opened it or focus is inside (a popover opened by `open` alone
   // leaves the key to the page); a press outside both the trigger and the panel closes it too.
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     // In a layer container, only keys pressed inside it count.
     if (e.key !== "Escape" || e.defaultPrevented || !inLayerScope(wrap.current, e.target)) return;
-    const focused = document.activeElement;
-    const inside = holds(focused);
-    // Focus on the trigger or in the panel of a popover nested in this one: the key is the inner one's.
-    const nested = Array.from(document.querySelectorAll("[data-popover-panel]")).some((q) => {
-      const w = owners.get(q)?.current;
-      return q !== panel.current && !!w && w !== wrap.current && holds(w) && (w.contains(focused) || q.contains(focused));
-    });
-    if (nested) return;
+    // A layer open inside this one (a menu, a picker, another popover) takes the key first.
+    if (fromTree.current === e || hasOpenChild(tree, nodeId)) return;
+    const inside = holds(document.activeElement);
     if (!inside && !engaged) return;
     e.preventDefault();
     close(inside);
   });
-  const onOutside = useEffectEvent((e: PointerEvent) => {
+  const onOutside = useEffectEvent((e: PointerEvent, focusInside: boolean) => {
     const target = e.target as Element | null;
-    if (!target || holds(target) || !inLayerScope(wrap.current, target)) return;
+    if (!open || !target || fromTree.current === e || holds(target) || !inLayerScope(wrap.current, target)) return;
     // Clicking another control lets it keep the focus; clicking empty page sends focus home.
-    const inside = !!panel.current?.contains(document.activeElement);
-    close(inside && !target.closest(FOCUSABLE));
+    close(focusInside && !target.closest(FOCUSABLE));
   });
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => onKey(e);
-    const down = (e: PointerEvent) => onOutside(e);
+    // Decided once the press has reached React too, so the wrapper has marked it if it came from inside.
+    const down = (e: PointerEvent) => {
+      const focusInside = !!panel.current?.contains(document.activeElement);
+      setTimeout(() => onOutside(e, focusInside));
+    };
     document.addEventListener("keydown", key);
     document.addEventListener("pointerdown", down, true);
     window.addEventListener("resize", place);
@@ -302,9 +315,19 @@ export function Popover({
   };
 
   // Tab past the last control (or Shift+Tab out of the trigger) closes it without pulling focus back.
+  // Focus moving into a layer opened inside (its own portal, elsewhere in the DOM) reaches the wrapper as a focus event
+  // right after this blur, and cancels the close.
   const onBlur = (e: FocusEvent<HTMLDivElement>) => {
     const next = e.relatedTarget as Node | null;
-    if (open && next && !holds(next) && inLayerScope(wrap.current, next)) close(false);
+    if (open && next && !holds(next) && inLayerScope(wrap.current, next)) blurTimer.current = setTimeout(() => close(false));
+  };
+  const onFocus = () => clearTimeout(blurTimer.current);
+  const markPress = (e: ReactPointerEvent<HTMLDivElement>) => {
+    fromTree.current = e.nativeEvent;
+  };
+  const markKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const t = e.target as Node;
+    if (!wrap.current?.contains(t) && !panel.current?.contains(t)) fromTree.current = e.nativeEvent;
   };
 
   // The panel in the body is out of the tab order's reach: Tab from the trigger steps in, Tab past the last
@@ -365,66 +388,67 @@ export function Popover({
   return (
     // With `portal` the wrapper takes no box (display: contents): the panel is placed from the viewport, and the
     // trigger keeps its own place in a grid or an absolute layout. Inline, the panel is placed in the wrapper.
-    <div ref={wrap} onBlur={onBlur} onClick={toggle} onKeyDown={portal ? onTab : undefined} className={portal ? "contents" : "relative inline-flex"}>
-      {cloneElement(trigger, {
-        "aria-haspopup": "dialog",
-        "aria-expanded": open,
-        "aria-controls": open ? id : undefined,
-      })}
-      {layer(
-      <AnimatePresence onExitComplete={restore}>
-        {open && (
-          <motion.div
-            {...skin?.host}
-            ref={panelRef}
-            id={id}
-            data-popover-panel=""
-            data-popover-portal={portal ? "" : undefined}
-            role="dialog"
-            aria-labelledby={title ? `${id}-title` : undefined}
-            aria-describedby={description ? `${id}-desc` : undefined}
-            aria-label={title ? undefined : ariaLabel}
-            tabIndex={-1}
-            initial={from}
-            animate={{ opacity: pos.ready ? 1 : 0, scale: 1, y: 0 }}
-            exit={{ ...from, transition: reduce ? { duration: 0 } : { duration: 0.12 } }}
-            transition={spring}
-            onAnimationStart={moved && (() => panel.current && moved(panel.current))}
-            style={{ width, maxWidth: pos.max ? pos.max : `calc(100vw - ${EDGE * 2}px)`, left: pos.left, [top ? "bottom" : "top"]: pos.y, transformOrigin: `${pos.arrow}px ${top ? "100%" : "0%"}` }}
-            className={`${portal ? `fixed ${pos.dark ? "dark" : ""}` : "absolute"} z-50 rounded-menu bg-panel text-left text-body leading-5 text-ink shadow-floating outline-none dark:bg-float ${className}`}
-          >
-            {skin?.layer}
-            {arrow && <Arrow side={pos.side} x={pos.arrow} />}
-            {(title || description) && (
-              <div className={`px-4 pt-4 ${showClose ? "pr-12" : ""}`}>
-                {title && (
-                  <h2 id={`${id}-title`} className="text-body-lg font-medium leading-[22px] tracking-[-0.005em] text-ink">
-                    {title}
-                  </h2>
-                )}
-                {description && (
-                  <p id={`${id}-desc`} className="mt-0.5 text-label leading-5 text-ink-muted">
-                    {description}
-                  </p>
-                )}
-              </div>
-            )}
-            <div className={BODY[padding][title || description ? 1 : 0]}>{typeof children === "function" ? children(api) : children}</div>
-            {/* Last in the DOM, so the first field gets focus when it opens. */}
-            {showClose && (
-              <button
-                type="button"
-                aria-label="Close"
-                onClick={() => close(true)}
-                className={`absolute right-3 top-3 grid size-8 place-items-center rounded-full text-ink-muted transition-colors hover:bg-tint hover:text-ink ${focusRing}`}
-              >
-                <X size={20} strokeWidth={1.5} />
-              </button>
-            )}
-          </motion.div>
+    <FloatingNode id={nodeId}>
+      <div ref={wrap} onBlur={onBlur} onFocus={onFocus} onPointerDownCapture={markPress} onKeyDownCapture={markKey} onClick={toggle} onKeyDown={portal ? onTab : undefined} className={portal ? "contents" : "relative inline-flex"}>
+        {cloneElement(trigger, {
+          "aria-haspopup": "dialog",
+          "aria-expanded": open,
+          "aria-controls": open ? id : undefined,
+        })}
+        {layer(
+        <AnimatePresence onExitComplete={restore}>
+          {open && (
+            <motion.div
+              {...skin?.host}
+              ref={panelRef}
+              id={id}
+              data-popover-panel=""
+              role="dialog"
+              aria-labelledby={title ? `${id}-title` : undefined}
+              aria-describedby={description ? `${id}-desc` : undefined}
+              aria-label={title ? undefined : ariaLabel}
+              tabIndex={-1}
+              initial={from}
+              animate={{ opacity: pos.ready ? 1 : 0, scale: 1, y: 0 }}
+              exit={{ ...from, transition: reduce ? { duration: 0 } : { duration: 0.12 } }}
+              transition={spring}
+              onAnimationStart={moved && (() => panel.current && moved(panel.current))}
+              style={{ width, maxWidth: pos.max ? pos.max : `calc(100vw - ${EDGE * 2}px)`, left: pos.left, [top ? "bottom" : "top"]: pos.y, transformOrigin: `${pos.arrow}px ${top ? "100%" : "0%"}` }}
+              className={`${portal ? `fixed ${pos.dark ? "dark" : ""}` : "absolute"} z-50 rounded-menu bg-panel text-left text-body leading-5 text-ink shadow-floating outline-none dark:bg-float ${className}`}
+            >
+              {skin?.layer}
+              {arrow && <Arrow side={pos.side} x={pos.arrow} />}
+              {(title || description) && (
+                <div className={`px-4 pt-4 ${showClose ? "pr-12" : ""}`}>
+                  {title && (
+                    <h2 id={`${id}-title`} className="text-body-lg font-medium leading-[22px] tracking-[-0.005em] text-ink">
+                      {title}
+                    </h2>
+                  )}
+                  {description && (
+                    <p id={`${id}-desc`} className="mt-0.5 text-label leading-5 text-ink-muted">
+                      {description}
+                    </p>
+                  )}
+                </div>
+              )}
+              <div className={BODY[padding][title || description ? 1 : 0]}>{typeof children === "function" ? children(api) : children}</div>
+              {/* Last in the DOM, so the first field gets focus when it opens. */}
+              {showClose && (
+                <button
+                  type="button"
+                  aria-label="Close"
+                  onClick={() => close(true)}
+                  className={`absolute right-3 top-3 grid size-8 place-items-center rounded-full text-ink-muted transition-colors hover:bg-tint hover:text-ink ${focusRing}`}
+                >
+                  <X size={20} strokeWidth={1.5} />
+                </button>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
         )}
-      </AnimatePresence>
-      )}
-    </div>
+      </div>
+    </FloatingNode>
   );
 }

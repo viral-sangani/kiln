@@ -28,6 +28,7 @@ import {
   type Placement,
   type ReferenceType,
   type UseInteractionsReturn,
+  useFloatingNodeId,
 } from "@floating-ui/react";
 import { easings, springs } from "./motion.js";
 import { claimEscape, useLayerHost, useLayerDismiss, type LayerHost } from "./layer.js";
@@ -216,7 +217,10 @@ export interface AgentPreviewState {
  */
 export function useAgentPreview({ placement = "top", delay = 150 }: { placement?: Placement; delay?: number } = {}): AgentPreviewState {
   const [open, setOpen] = useState(false);
+  // A node in the tree of the layer around it (core/layer-tree.tsx), so a popover holding this one counts it as inside.
+  const layerNode = useFloatingNodeId();
   const { refs, floatingStyles, context } = useFloating({
+    nodeId: layerNode,
     open,
     onOpenChange: (next, event, reason) => {
       claimEscape(event, reason);

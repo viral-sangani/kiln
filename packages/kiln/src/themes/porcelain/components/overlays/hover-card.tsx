@@ -26,6 +26,7 @@ import {
   useInteractions,
   useMergeRefs,
   useRole,
+  useFloatingNodeId,
 } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
@@ -110,7 +111,13 @@ export function HoverCard({
   const setOpenRef = useRef(setOpen);
   setOpenRef.current = setOpen;
 
+  // A node in the tree of the layer around it (core/layer-tree.tsx), so a popover holding this one counts it as inside.
+
+  const layerNode = useFloatingNodeId();
+
   const floating = useFloating<HTMLElement>({
+
+    nodeId: layerNode,
     open,
     onOpenChange: (next, event, reason) => {
       claimEscape(event, reason);

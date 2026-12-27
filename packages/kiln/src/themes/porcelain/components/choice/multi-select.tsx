@@ -24,6 +24,7 @@ import {
   useClick,
   useFloating,
   useInteractions,
+  useFloatingNodeId,
 } from "@floating-ui/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
@@ -217,7 +218,13 @@ export function MultiSelect({
     setOpen(next);
   };
 
+  // A node in the tree of the layer around it (core/layer-tree.tsx), so a popover holding this one counts it as inside.
+
+  const layerNode = useFloatingNodeId();
+
   const { refs, floatingStyles, context } = useFloating<HTMLButtonElement>({
+
+    nodeId: layerNode,
     open,
     onOpenChange: (next, event, reason) => {
       claimEscape(event, reason);
