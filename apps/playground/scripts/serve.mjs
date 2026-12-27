@@ -41,6 +41,10 @@ function readHeaders(dir) {
     if (!line.trim() || line.trim().startsWith("#")) continue;
     if (!/^\s/.test(line)) rules.push([line.trim(), []]);
     else {
+      if (line.trim().startsWith("!")) {
+        rules.at(-1)?.[1].push([line.trim().slice(1).trim(), null]); // Takes the header off.
+        continue;
+      }
       const at = line.indexOf(":");
       rules.at(-1)?.[1].push([line.slice(0, at).trim(), line.slice(at + 1).trim()]);
     }
@@ -103,6 +107,10 @@ export function serve({ dir, port = 0 } = {}) {
         if (patternOf(pattern).test(path))
           for (const [name, value] of headers) {
             const key = name.toLowerCase();
+            if (value === null) {
+              out.delete(key);
+              continue;
+            }
             out.set(key, out.has(key) ? `${out.get(key)}, ${value}` : value);
           }
       return Object.fromEntries(out);

@@ -37,7 +37,9 @@ const log = (message) => console.log(`build: ${message} (${seconds()})`);
 /* 1, 2. The code ------------------------------------------------------------------------------------------------ */
 
 const config = { root: ROOT, configFile: join(ROOT, "vite.config.ts"), logLevel: "warn" };
-await build({ ...config, build: { manifest: true } });
+// What every page loads is one file: as fifty small ones, each a request with headers of its own, it takes a phone longer.
+const oneShell = { codeSplitting: { groups: [{ name: "shell", tags: ["$initial"] }] } };
+await build({ ...config, build: { manifest: true, rolldownOptions: { output: oneShell } } });
 log("browser code built");
 await build({ ...config, build: { ssr: "src/entry-server.tsx", outDir: SERVER, emptyOutDir: true, copyPublicDir: false, minify: false } });
 log("server code built");
@@ -91,8 +93,9 @@ function themeParts(theme) {
   return { styles: [...styles], modules: [...modules] };
 }
 
-/** How many of a category's previews to preload: what a first screen shows. The rest load as they near it. */
-const CATEGORY_PRELOADS = 2;
+/** How many of a category's previews to preload: what a phone brings to life at once (gallery/near.ts), so that takes no
+ * further trip. The rest load as they near the screen. */
+const CATEGORY_PRELOADS = 3;
 
 const sheets = new Map();
 /** The part of a stylesheet (a file in dist/) that `html` can use. */
@@ -211,7 +214,8 @@ const csp = [
   "upgrade-insecure-requests",
 ].join("; ");
 // Rules run in the order of their patterns, and a header two rules set is joined with a comma: HTML keeps the host's
-// own Cache-Control (public, max-age=0, must-revalidate, with an ETag), only hashed files get a year.
+// own Cache-Control (public, max-age=0, must-revalidate, with an ETag), only hashed files get a year. "! Name" takes a
+// broader rule's header off: those are for documents, and on every script and style they add up on a slow phone.
 writeFileSync(
   join(DIST, "_headers"),
   `# Written by scripts/build.mjs. Cloudflare's static assets read it (https://developers.cloudflare.com/workers/static-assets/headers/).
@@ -226,6 +230,12 @@ writeFileSync(
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+  ! Content-Security-Policy
+  ! Strict-Transport-Security
+  ! Referrer-Policy
+  ! Permissions-Policy
+  ! X-Frame-Options
+  ! Cross-Origin-Opener-Policy
 
 /catalog/*
   Content-Type: text/markdown; charset=utf-8
@@ -275,11 +285,11 @@ log(`headers, ${redirects.length} redirects, a sitemap of ${indexed.length} page
  * shows the page. Raise one only for a reason, and say it in the commit.
  */
 const BUDGETS = [
-  { name: "the home page", path: "/", html: 38, scripts: 200, styles: 45 },
-  { name: "a component page", path: "/actions/button", html: 22, scripts: 235, styles: 45 },
-  { name: "a category page", path: "/charts", html: 70, scripts: 245, styles: 45 },
-  { name: "a Liquid Glass component page", path: "/glass/actions/button", html: 25, scripts: 275, styles: 50 },
-  { name: "a Liquid Glass category page", path: "/glass/charts", html: 75, scripts: 285, styles: 50 },
+  { name: "the home page", path: "/", html: 38, scripts: 185, styles: 45 },
+  { name: "a component page", path: "/actions/button", html: 22, scripts: 210, styles: 45 },
+  { name: "a category page", path: "/charts", html: 70, scripts: 205, styles: 45 },
+  { name: "a Liquid Glass component page", path: "/glass/actions/button", html: 25, scripts: 250, styles: 50 },
+  { name: "a Liquid Glass category page", path: "/glass/charts", html: 75, scripts: 245, styles: 50 },
 ];
 const br = (file) => brotliCompressSync(readFileSync(file), { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }).length;
 const over = [];

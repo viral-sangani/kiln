@@ -35,8 +35,11 @@ const app = (
   </StrictMode>
 );
 
-if (built === undefined) createRoot(root).render(app);
-else {
-  await loadPage(built).catch(() => {}); // A failed load is met again, and reported, where the page renders.
-  hydrateRoot(root, <InitialPath value={built}>{app}</InitialPath>, { onRecoverableError: reportRecoverable });
+/** Not at the top level of the module: the page's code imports this file's chunk, so each would wait for the other. */
+async function takeOver(path: string) {
+  await loadPage(path).catch(() => {}); // A failed load is met again, and reported, where the page renders.
+  hydrateRoot(root, <InitialPath value={path}>{app}</InitialPath>, { onRecoverableError: reportRecoverable });
 }
+
+if (built === undefined) createRoot(root).render(app);
+else void takeOver(built);

@@ -1,12 +1,10 @@
 import type { CategoryId, ThemeDemos } from "../demos";
-import { BlocksPage } from "./BlocksPage";
 import { TileGrid } from "./DemoTile";
 import { categoryOf, countLabel, demosIn } from "./meta";
 
-/** One category: each of its components, live, on a tile that opens the component's page. Blocks get their own
- * browser, one wide preview at a time (BlocksPage). The theme and the mode are in the header. */
+/** One category: each of its components, live, on a tile that opens the component's page. Blocks have a page of their
+ * own (BlocksPage), which pages.tsx picks. The theme and the mode are in the header. */
 export function CategoryPage({ theme, category }: { theme: ThemeDemos; category: CategoryId }) {
-  if (category === "blocks") return <BlocksPage theme={theme} />;
   const { label } = categoryOf(category);
   const demos = demosIn(theme, category);
   return (
