@@ -12,9 +12,9 @@
  *   .dark { ... }                   ->  .dark :is(<scope>), :is(<scope>).dark { ... }
  *   .bg-float { ... }               ->  :where(<scope>) .bg-float, .bg-float:where(<scope>) { ... }
  *
- * A theme whose previews stand on black (BLACK_STAGES) gets one more pair of rules in Light (`onBlack`): its Dark
- * values for what sits straight on the black (ink, lines, tints, washes) on the preview itself, and its Light values
- * back on the light surfaces inside it. Dark needs nothing: its values are made for black.
+ * A theme whose previews stand on a dark photo (PHOTO_STAGES) gets one more pair of rules in Light (`onPhoto`): its
+ * Dark values for what sits straight on the photo (ink, lines, tints, washes) on the preview itself, and its Light
+ * values back on the light surfaces inside it. Dark needs nothing: its values are made for a dark page.
  *
  * :where() adds no specificity and at-rules (@layer, @media) are kept, so every rule keeps its place in the cascade:
  * material.css's layered rules still lose to a utility, its unlayered ones still win.
@@ -118,14 +118,14 @@ export function ownImports(stylesCss: string): string[] {
 /** The selector that a theme's stage CSS is scoped to: its preview stages and the layers they open. */
 export const stageScope = (theme: string) => `[data-kiln-stage="${theme}"], [data-kiln-stage-layer="${theme}"]`;
 
-/** The themes whose previews stand on solid black in both modes (src/styles/glass.css). */
-const BLACK_STAGES = new Set(["glass"]);
+/** The themes whose previews stand on a dark photo in both modes (src/styles/glass.css). */
+const PHOTO_STAGES = new Set(["glass"]);
 
-/** A black preview of `theme` in Light: a stage that is not a reference (data-kiln-stage-mode) and not under .dark. */
-export const lightBlackStage = (theme: string) => `[data-kiln-stage="${theme}"]:not([data-kiln-stage-mode]):not(.dark *)`;
+/** A preview of `theme` on its photo in Light: a stage that is not a reference (data-kiln-stage-mode) and not under .dark. */
+export const lightPhotoStage = (theme: string) => `[data-kiln-stage="${theme}"]:not([data-kiln-stage-mode]):not(.dark *)`;
 
 /**
- * The light surfaces inside a black preview, which take Light's values back: panels, menus, pages and backdrops (with
+ * The light surfaces inside a preview on a photo, which take Light's values back: panels, menus, pages and backdrops (with
  * or without an alpha, e.g. bg-panel/85), and glass the WebGL layer tinted light. Two controls draw their light fill
  * beside the label rather than around it: a segment or a tab whose thumb is a child laid under its label, and a group
  * whose one thumb slides under the checked option (Theme toggle).
@@ -156,17 +156,17 @@ function declarationsOf(css: string, selector: string): [string, string][] {
 }
 
 /**
- * For a theme whose previews stand on black, the rules that keep Light readable there (see the top of this file), from
- * its tokens.css; "" for any other theme. Dark's on-surface values go on the black preview, Light's come back on the
+ * For a theme whose previews stand on a dark photo, the rules that keep Light readable there (see the top of this file), from
+ * its tokens.css; "" for any other theme. Dark's on-surface values go on the preview, Light's come back on the
  * light surfaces inside it.
  */
-export function onBlack(theme: string, tokensCss: string): string {
-  if (!BLACK_STAGES.has(theme)) return "";
+export function onPhoto(theme: string, tokensCss: string): string {
+  if (!PHOTO_STAGES.has(theme)) return "";
   const pick = (selector: string) =>
     declarationsOf(tokensCss, selector)
       .filter(([name]) => ON_SURFACE.test(name))
       .map(([name, value]) => `  ${name}: ${value};`)
       .join("\n");
-  const stage = lightBlackStage(theme);
+  const stage = lightPhotoStage(theme);
   return `:is(${stage}) {\n${pick(".dark")}\n}\n:where(${stage}) :is(${LIGHT_SURFACES}) {\n${pick(":root")}\n}\n`;
 }

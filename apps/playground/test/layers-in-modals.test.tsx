@@ -7,7 +7,9 @@
 // which leaves Escape to a menu open in it or a dialog opened from it.
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
-import { useState, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ComponentType, type ReactNode } from "react";
+import { hydrateRoot, type Root } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
   BarChart,
@@ -594,6 +596,33 @@ describe("A layer inside a LayerContainer", () => {
     expect(screen.getByTestId("box").contains(region)).toBe(true);
     expect(region.hasAttribute("popover")).toBe(false);
     await act(async () => toast.dismiss());
+  });
+});
+
+describe("A LayerContainer around server-rendered content", () => {
+  it("keeps the ready-made HTML of a part that hydrates after the container has mounted", async () => {
+    let load!: (module: { default: () => ReactNode }) => void;
+    const Late = lazy(() => new Promise<{ default: () => ReactNode }>((resolve) => (load = resolve)));
+    const Part = () => <p>Ready made</p>;
+    const page = (Inner: ComponentType) => (
+      <LayerContainer>
+        <Suspense fallback={<p>Loading</p>}>
+          <Inner />
+        </Suspense>
+      </LayerContainer>
+    );
+    const box = document.body.appendChild(document.createElement("div"));
+    box.innerHTML = renderToString(page(Part));
+    const made = box.querySelector("p");
+    const errors: unknown[] = [];
+    let root!: Root;
+    await act(async () => (root = hydrateRoot(box, page(Late), { onRecoverableError: (error) => errors.push(error) })));
+    expect(box.querySelector("p")).toBe(made); // still waiting for its code
+    await act(async () => load({ default: Part }));
+    expect(errors).toEqual([]);
+    expect(box.querySelector("p")).toBe(made);
+    await act(async () => root.unmount());
+    box.remove();
   });
 });
 

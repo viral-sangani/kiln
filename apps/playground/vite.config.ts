@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
-import { onBlack, ownImports, scopeCss, stageScope } from "./src/styles/scope-css.ts";
+import { onPhoto, ownImports, scopeCss, stageScope } from "./src/styles/scope-css.ts";
 
 // By default the playground runs on the package source for instant reloads. KILN_FROM=dist builds it
 // against the compiled package instead, the way an app installs it.
@@ -84,8 +84,8 @@ const kilnStages = (): Plugin => ({
     files.forEach((file) => this.addWatchFile(file));
     const css = files.map((file) => readFileSync(file, "utf8"));
     const tokens = files.findIndex((file) => file.endsWith("tokens.css"));
-    // Last, so a black preview's Light rules follow the token blocks they adjust.
-    return [...css.map((text) => scopeCss(text, stageScope(theme))), tokens < 0 ? "" : onBlack(theme, css[tokens])].join("\n");
+    // Last, so the Light rules of a preview on a photo follow the token blocks they adjust.
+    return [...css.map((text) => scopeCss(text, stageScope(theme))), tokens < 0 ? "" : onPhoto(theme, css[tokens])].join("\n");
   },
 });
 

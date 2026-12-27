@@ -11,7 +11,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 
@@ -286,9 +287,9 @@ export function SlopeChart({
     return formatChange ? formatChange(d, s) : `${d >= 0 ? "+" : "−"}${fmt(Math.abs(d))}`;
   };
   const rankText = (row: Row) =>
-    row.rank0 === row.rank1 ? words.same : chartText(row.rank1 < row.rank0 ? words.up : words.down, { count: Math.abs(row.rank0 - row.rank1), rank: row.rank1 });
+    row.rank0 === row.rank1 ? words.same : fillLabel(row.rank1 < row.rank0 ? words.up : words.down, { count: Math.abs(row.rank0 - row.rank1), rank: row.rank1 });
   const readout = (row: Row) => `${row.s.name}: ${startLabel} ${fmt(at(row.s, 0))}, ${endLabel} ${fmt(at(row.s, 1))}, ${change(row.s)}${ranks ? `, ${rankText(row)}` : ""}`;
-  const summary = empty ? `${name}. ${words.empty}.` : `${chartText(words.range, { name, from: startLabel, to: endLabel })} ${byEnd.map((r) => `${r.s.name} ${fmt(at(r.s, 0))} to ${fmt(at(r.s, 1))}`).join(", ")}.`;
+  const summary = empty ? `${name}. ${words.empty}.` : `${fillLabel(words.range, { name, from: startLabel, to: endLabel })} ${byEnd.map((r) => `${r.s.name} ${fmt(at(r.s, 0))} to ${fmt(at(r.s, 1))}`).join(", ")}.`;
 
   // The tooltip sits over the middle of the line in focus, above it when there is room, and stays inside the chart.
   const tipRef = useRef<HTMLDivElement>(null);
@@ -401,7 +402,7 @@ export function SlopeChart({
                 })}
               </svg>
 
-              <div role="list" aria-label={chartText(words.order, { name, end: endLabel })} className="absolute inset-0">
+              <div role="list" aria-label={fillLabel(words.order, { name, end: endLabel })} className="absolute inset-0">
                 {byEnd.map((row, k) => {
                   const on = activeRow?.key === row.key;
                   const dim = activeRow !== null && !on;

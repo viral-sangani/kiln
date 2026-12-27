@@ -12,7 +12,8 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
-import { axisLabels, chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { axisLabels, chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 
@@ -390,7 +391,7 @@ export function BrushChart({
     tipLeft = ax + GAP + tipW <= width ? ax + GAP : ax - GAP - tipW >= 0 ? ax - GAP - tipW : clamp(ax - tipW / 2, 0, Math.max(0, width - tipW));
   }
 
-  const windowText = empty ? "" : chartText(text.window, { from: categoryLabel(categories[start], start), to: categoryLabel(categories[end], end) });
+  const windowText = empty ? "" : fillLabel(text.window, { from: categoryLabel(categories[start], start), to: categoryLabel(categories[end], end) });
   const highOf = (k: number) => {
     let best = start;
     for (let i = start; i <= end; i++) if (value(k, i) > value(k, best)) best = i;
@@ -398,9 +399,9 @@ export function BrushChart({
   };
   const summary = empty
     ? `${name}. ${text.empty}.`
-    : `${chartText(text.range, { name, from: categoryLabel(categories[0], 0), to: categoryLabel(categories[last], last), window: windowText })} ${series
+    : `${fillLabel(text.range, { name, from: categoryLabel(categories[0], 0), to: categoryLabel(categories[last], last), window: windowText })} ${series
         .map((s, k) =>
-          chartText(text.series, { series: s.name, first: fmt(value(k, start)), last: fmt(value(k, end)), high: fmt(value(k, highOf(k))), highAt: categoryLabel(categories[highOf(k)], highOf(k)) }),
+          fillLabel(text.series, { series: s.name, first: fmt(value(k, start)), last: fmt(value(k, end)), high: fmt(value(k, highOf(k))), highAt: categoryLabel(categories[highOf(k)], highOf(k)) }),
         )
         .join("; ")}.`;
   const readout = (i: number) => `${categoryLabel(categories[i], i)}: ${series.map((s, k) => `${series.length > 1 ? `${s.name} ` : ""}${fmt(value(k, i))}`).join(", ")}`;
@@ -602,7 +603,7 @@ export function BrushChart({
             <div
               role="slider"
               tabIndex={0}
-              aria-label={chartText(text.start, { name })}
+              aria-label={fillLabel(text.start, { name })}
               aria-orientation="horizontal"
               aria-valuemin={0}
               aria-valuemax={end - least}
@@ -617,7 +618,7 @@ export function BrushChart({
             <div
               role="slider"
               tabIndex={0}
-              aria-label={chartText(text.span, { name })}
+              aria-label={fillLabel(text.span, { name })}
               aria-orientation="horizontal"
               aria-valuemin={0}
               aria-valuemax={last - span}
@@ -630,7 +631,7 @@ export function BrushChart({
             <div
               role="slider"
               tabIndex={0}
-              aria-label={chartText(text.end, { name })}
+              aria-label={fillLabel(text.end, { name })}
               aria-orientation="horizontal"
               aria-valuemin={start + least}
               aria-valuemax={last}

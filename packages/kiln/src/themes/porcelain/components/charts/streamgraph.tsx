@@ -11,7 +11,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
-import { axisLabels, chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { axisLabels, chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 
@@ -377,8 +378,8 @@ export function Streamgraph({
     `${categoryLabel(categories[j], j)}: ${visible.map((i) => `${names[i]} ${fmt(value(i, j))}`).join(", ")}${visible.length > 1 ? `; ${text.total} ${fmt(total(j))}` : ""}`;
   const summary = empty
     ? `${name}. ${text.empty}.`
-    : `${chartText(text.range, { name, from: categoryLabel(categories[0], 0), to: categoryLabel(categories[last], last) })} ${visible
-        .map((i) => chartText(text.layer, { series: names[i], first: fmt(value(i, 0)), last: fmt(value(i, last)) }))
+    : `${fillLabel(text.range, { name, from: categoryLabel(categories[0], 0), to: categoryLabel(categories[last], last) })} ${visible
+        .map((i) => fillLabel(text.layer, { series: names[i], first: fmt(value(i, 0)), last: fmt(value(i, last)) }))
         .join(", ")}.`;
 
   // Time labels that fit: at least 72 px each, wider for long ones, and at most `ticks`, counted back from the latest.
@@ -418,7 +419,7 @@ export function Streamgraph({
         </div>
       )}
       {showLegend && (
-        <div role="group" aria-label={chartText(text.layers, { name })} className="-mx-2 flex flex-wrap items-center gap-x-1 gap-y-0.5" onPointerLeave={() => setLegendLayer(null)}>
+        <div role="group" aria-label={fillLabel(text.layers, { name })} className="-mx-2 flex flex-wrap items-center gap-x-1 gap-y-0.5" onPointerLeave={() => setLegendLayer(null)}>
           {series.map((s, i) => {
             const isOff = off(i);
             const on = activeLayer === i;
@@ -522,7 +523,7 @@ export function Streamgraph({
           {empty || visible.length === 0 ? (
             <p className="pointer-events-none absolute inset-0 grid place-items-center text-label text-ink-muted">{empty ? text.empty : text.allHidden}</p>
           ) : (
-            <div role="list" aria-label={chartText(text.points, { name })} className="absolute inset-0">
+            <div role="list" aria-label={fillLabel(text.points, { name })} className="absolute inset-0">
               {categories.map((_, i) => {
                 const band = last > 0 ? plotW / last : plotW;
                 const left = r2(clamp(xOf(i) - band / 2, 0, plotW));

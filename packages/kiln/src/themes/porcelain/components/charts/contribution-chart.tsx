@@ -16,7 +16,8 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { Box, Grid3x3 } from "lucide-react";
-import { chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { CHART_DAY, chartClamp, chartEase, chartLerp, contributionIso, contributionModel, useChartMorph } from "../../../../core/charts-cards.js";
@@ -254,14 +255,14 @@ export function ContributionChart({
   const range = (from: number, to: number) => (from === to ? formats.day.format(dateOf(from)) : formatRangeWith(formats.day.raw, dateOf(from), dateOf(to)));
   const activeDays = model.counts.filter((c) => c > 0).length;
   const statItems = [
-    { label: text.active, value: formats.number.format(activeDays), unit: dayWord(activeDays), detail: chartText(text.of, { count: formats.number.format(length) }) },
+    { label: text.active, value: formats.number.format(activeDays), unit: dayWord(activeDays), detail: fillLabel(text.of, { count: formats.number.format(length) }) },
     { label: text.busiest, value: formats.number.format(model.counts[model.busiest]), unit: noun(model.counts[model.busiest]), detail: model.counts[model.busiest] ? formats.day.format(dateOf(model.busiest)) : text.noneYet },
     { label: text.longest, value: formats.number.format(model.longest.length), unit: dayWord(model.longest.length), detail: model.longest.length ? range(model.longest.from, model.longest.to) : text.noneYet },
     { label: text.current, value: formats.number.format(model.current.length), unit: dayWord(model.current.length), detail: model.current.length ? range(model.current.from, model.current.to) : text.noneToday },
   ];
   const dayText = (i: number) =>
-    chartText(text.dayText, { count: model.counts[i] ? formats.number.format(model.counts[i]) : text.none, unit: noun(model.counts[i]), date: formats.long.format(dateOf(i)) });
-  const summary = chartText(text.summary, {
+    fillLabel(text.dayText, { count: model.counts[i] ? formats.number.format(model.counts[i]) : text.none, unit: noun(model.counts[i]), date: formats.long.format(dateOf(i)) });
+  const summary = fillLabel(text.summary, {
     heading,
     active: formats.number.format(activeDays),
     length: formats.number.format(length),
@@ -354,7 +355,7 @@ export function ContributionChart({
           tabIndex={0}
           role="group"
           aria-roledescription={text.role}
-          aria-label={chartText(text.board, { name, view: view === "3d" ? text.threeD : text.calendarView })}
+          aria-label={fillLabel(text.board, { name, view: view === "3d" ? text.threeD : text.calendarView })}
           aria-describedby={`${uid}-summary ${uid}-hint`}
           onKeyDown={onKey}
           onBlur={() => setActive(null)}
@@ -433,7 +434,7 @@ export function ContributionChart({
         {summary}
       </p>
       <p id={`${uid}-hint`} className="sr-only">
-        {chartText(text.hint, { units: unit.other })}
+        {fillLabel(text.hint, { units: unit.other })}
       </p>
       <p aria-live="polite" className="sr-only">
         {active !== null ? dayText(active) : ""}

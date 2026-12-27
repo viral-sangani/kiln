@@ -13,7 +13,7 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
 import { useMergedRefs } from "../../../../core/refs.js";
-import { chartText } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 
@@ -209,7 +209,7 @@ export function SparklineChart({
   const high = empty ? null : known.reduce((a, b) => (b.v > a.v ? b : a));
   const low = empty ? null : known.reduce((a, b) => (b.v < a.v ? b : a));
   const text = { ...sparklineChartLabels, ...labels };
-  const name = (i: number) => categories?.[i] ?? chartText(text.point, { index: i + 1, count: n });
+  const name = (i: number) => categories?.[i] ?? fillLabel(text.point, { index: i + 1, count: n });
 
   // The text alternative: where it started and ended, and its high and low.
   const first = known[0];
@@ -217,7 +217,7 @@ export function SparklineChart({
     ? `${label}: ${text.missing}`
     : known.length === 1
       ? `${label}: ${fmt(first.v)}`
-      : chartText(text.summary, { label, first: fmt(first.v), latest: fmt(latest.v), high: fmt(high!.v), highAt: name(high!.i), low: fmt(low!.v), lowAt: name(low!.i) });
+      : fillLabel(text.summary, { label, first: fmt(first.v), latest: fmt(latest.v), high: fmt(high!.v), highAt: name(high!.i), low: fmt(low!.v), lowAt: name(low!.i) });
 
   const setActive = (i: number | null) => setActiveAt((was) => (was === i ? was : i));
   const indexAt = (e: PointerEvent<HTMLDivElement>) => {
@@ -341,7 +341,7 @@ export function SparklineChart({
         <div
           role="slider"
           tabIndex={0}
-          aria-label={chartText(text.points, { label })}
+          aria-label={fillLabel(text.points, { label })}
           aria-orientation="horizontal"
           aria-valuemin={1}
           aria-valuemax={n}

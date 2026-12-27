@@ -19,7 +19,8 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { axisLabels, bumpChange, bumpPath, bumpRanks, chartText, flowKeys, useFlowWidth } from "../../../../core/charts-flow.js";
+import { axisLabels, bumpChange, bumpPath, bumpRanks, flowKeys, useFlowWidth } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export interface BumpChartSeries {
   /** The series' name: its identity, its end label and its legend entry, e.g. "Northwind". */
@@ -119,7 +120,7 @@ const moved = (text: BumpChartLabels, plural: Intl.PluralRules, change: number |
   if (change === null) return text.first;
   if (change === 0) return text.same;
   const count = Math.abs(change);
-  return chartText(change > 0 ? text.up : text.down, { places: chartText(plural.select(count) === "one" ? text.place : text.places, { count }) });
+  return fillLabel(change > 0 ? text.up : text.down, { places: fillLabel(plural.select(count) === "one" ? text.place : text.places, { count }) });
 };
 
 /** Ranks over time, one line per competitor, showing who climbed and who slipped from period to period. */
@@ -242,17 +243,17 @@ export function BumpChart({
 
   const pointName = (r: Row, p: number) => {
     const rank = r.ranks[p]!;
-    return `${r.name}, ${periodLabel(periods[p], p)}: ${chartText(text.rank, { rank })}, ${moved(text, plural, bumpChange(r.ranks[p - 1], rank))}`;
+    return `${r.name}, ${periodLabel(periods[p], p)}: ${fillLabel(text.rank, { rank })}, ${moved(text, plural, bumpChange(r.ranks[p - 1], rank))}`;
   };
   const summary = empty
     ? `${name}. ${text.empty}.`
-    : `${chartText(text.range, { name, from: periodLabel(periods[0], 0), to: periodLabel(periods[n - 1], n - 1) })} ${rows
+    : `${fillLabel(text.range, { name, from: periodLabel(periods[0], 0), to: periodLabel(periods[n - 1], n - 1) })} ${rows
         .map((r) => {
           const known = r.ranks.map((v, p) => ({ v, p })).filter((e) => e.v !== null);
           if (!known.length) return `${r.name}: ${text.noRanks}`;
           const a = known[0];
           const b = known[known.length - 1];
-          return `${r.name}: ${a.p === b.p ? chartText(text.rank, { rank: a.v! }) : chartText(text.ranFrom, { from: a.v!, to: b.v! })}`;
+          return `${r.name}: ${a.p === b.p ? fillLabel(text.rank, { rank: a.v! }) : fillLabel(text.ranFrom, { from: a.v!, to: b.v! })}`;
         })
         .join("; ")}.`;
 
@@ -347,7 +348,7 @@ export function BumpChart({
                 })}
               </svg>
 
-              <div role="group" aria-label={chartText(text.points, { name })} className="pointer-events-none absolute inset-0">
+              <div role="group" aria-label={fillLabel(text.points, { name })} className="pointer-events-none absolute inset-0">
                 {rows.map((r, row) =>
                   r.ranks.map((rank, p) => {
                     if (rank === null) return null;
@@ -420,7 +421,7 @@ export function BumpChart({
       </div>
 
       {legend && !empty && (
-        <div role="group" aria-label={chartText(text.series, { name })} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,168px),1fr))] gap-x-3 gap-y-1">
+        <div role="group" aria-label={fillLabel(text.series, { name })} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,168px),1fr))] gap-x-3 gap-y-1">
           {rows.map((r) => {
             const p = lastAt(r);
             let first = -1;
@@ -431,7 +432,7 @@ export function BumpChart({
                 key={r.key}
                 type="button"
                 aria-pressed={pinned === r.name}
-                aria-label={`${r.name}: ${p >= 0 ? chartText(text.rank, { rank: r.ranks[p]! }) : text.noRank}${gain !== null ? `, ${chartText(text.since, { change: moved(text, plural, gain), category: periodLabel(periods[first], first) })}` : ""}`}
+                aria-label={`${r.name}: ${p >= 0 ? fillLabel(text.rank, { rank: r.ranks[p]! }) : text.noRank}${gain !== null ? `, ${fillLabel(text.since, { change: moved(text, plural, gain), category: periodLabel(periods[first], first) })}` : ""}`}
                 onClick={() => toggle(r.name)}
                 onPointerEnter={() => setHovered(r.name)}
                 onPointerLeave={() => setHovered(null)}
@@ -465,7 +466,7 @@ export function BumpChart({
       {!empty && (
         <div className="sr-only">
           <table>
-            <caption>{chartText(text.table, { name })}</caption>
+            <caption>{fillLabel(text.table, { name })}</caption>
             <thead>
               <tr>
                 <th scope="col">{text.seriesColumn}</th>
@@ -509,7 +510,7 @@ function BumpChartTip({ row, period, periods, periodLabel, text, plural }: { row
       </p>
       {before != null && (
         <p className={`mt-0.5 text-caption leading-4 ${tipMuted}`}>
-          {chartText(text.previously, { rank: before, category: periodLabel(periods[period - 1], period - 1) })}
+          {fillLabel(text.previously, { rank: before, category: periodLabel(periods[period - 1], period - 1) })}
         </p>
       )}
     </>

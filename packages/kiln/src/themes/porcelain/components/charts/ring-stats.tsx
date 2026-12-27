@@ -10,7 +10,8 @@ import { useCallback, useEffect, useRef, useState, type ComponentProps, type Rea
 import { animate, motion, useInView } from "motion/react";
 import { Check } from "lucide-react";
 import { useMergedRefs } from "../../../../core/refs.js";
-import { chartKey, chartText } from "../../../../core/charts-flow.js";
+import { chartKey } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 
 export interface RingStat {
@@ -94,7 +95,7 @@ export function RingStats({ rings, title, description, center, size = 148, thick
   const c = size / 2;
   const share = (r: RingStat) => (r.goal > 0 ? r.value / r.goal : 0);
   const first = rings[0];
-  const summary = rings.length === 0 ? text.empty : rings.map((r) => `${r.label}: ${chartText(text.progress, { value: (r.format ?? plain)(r.value), goal: (r.format ?? plain)(r.goal) })}`).join(", ");
+  const summary = rings.length === 0 ? text.empty : rings.map((r) => `${r.label}: ${fillLabel(text.progress, { value: (r.format ?? plain)(r.value), goal: (r.format ?? plain)(r.goal) })}`).join(", ");
 
   return (
     <div ref={useMergedRefs(ref, forwarded)} {...rest} className={`w-full min-w-0 rounded-panel bg-panel p-5 shadow-resting ${className}`}>

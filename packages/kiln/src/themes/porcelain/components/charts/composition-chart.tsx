@@ -18,7 +18,8 @@ import { AnimatePresence, motion, useInView } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { axisLabels, chartText, compositionArea, compositionColumns, flowKeys, useFlowWidth, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { axisLabels, compositionArea, compositionColumns, flowKeys, useFlowWidth, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export interface CompositionChartSeries {
   /** The part's name, in the legend, the tooltip and the table, e.g. "Mobile". */
@@ -183,8 +184,8 @@ export function CompositionChart({
     const latest = series.map((s, k) => `${s.name} ${pct(columns[b].shares[k])}`).join(", ");
     const swings = series.map((s, k) => ({ s, d: columns[b].shares[k] - columns[a].shares[k], k })).sort((p, q) => Math.abs(q.d) - Math.abs(p.d));
     const big = swings[0];
-    const change = a !== b && big && Math.abs(big.d) >= 0.05 ? ` ${chartText(text.change, { series: big.s.name, from: pct(columns[a].shares[big.k]), to: pct(columns[b].shares[big.k]) })}` : "";
-    return `${chartText(text.range, { name, from: categoryLabel(categories[0], 0), to: categoryLabel(categories[last], last) })} ${categoryLabel(categories[b], b)}: ${latest}.${change}`;
+    const change = a !== b && big && Math.abs(big.d) >= 0.05 ? ` ${fillLabel(text.change, { series: big.s.name, from: pct(columns[a].shares[big.k]), to: pct(columns[b].shares[big.k]) })}` : "";
+    return `${fillLabel(text.range, { name, from: categoryLabel(categories[0], 0), to: categoryLabel(categories[last], last) })} ${categoryLabel(categories[b], b)}: ${latest}.${change}`;
   })();
 
   const indexAt = (e: PointerEvent<HTMLDivElement>) => {
@@ -318,7 +319,7 @@ export function CompositionChart({
             <div
               role="slider"
               tabIndex={0}
-              aria-label={chartText(text.points, { name })}
+              aria-label={fillLabel(text.points, { name })}
               aria-orientation="horizontal"
               aria-valuemin={1}
               aria-valuemax={n}

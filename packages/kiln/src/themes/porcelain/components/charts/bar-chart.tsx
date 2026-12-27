@@ -13,7 +13,8 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { axisLabels, chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { axisLabels, chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
 
@@ -308,8 +309,8 @@ export function BarChart({
     const lo = pick(items, (a, b) => a < b);
     const refs = references.length ? ` ${references.map((r) => `${r.label} ${fmt(r.value)}`).join(". ")}.` : "";
     const values = { high: fmt(hi.v), highAt: categoryLabel(categories[hi.i], hi.i), low: fmt(lo.v), lowAt: categoryLabel(categories[lo.i], lo.i) };
-    const stack = stacked && k > 1 ? `${chartText(text.stacked, { series: new Intl.ListFormat(locale).format(series.map((s) => s.name)) })} ` : "";
-    return `${stack}${chartText(stacked && k > 1 ? text.stackExtremes : text.extremes, values)}${refs}`;
+    const stack = stacked && k > 1 ? `${fillLabel(text.stacked, { series: new Intl.ListFormat(locale).format(series.map((s) => s.name)) })} ` : "";
+    return `${stack}${fillLabel(stacked && k > 1 ? text.stackExtremes : text.extremes, values)}${refs}`;
   })();
 
   const move = (to: number) => {

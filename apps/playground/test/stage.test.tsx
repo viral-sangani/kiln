@@ -13,7 +13,7 @@ import { stageProps } from "../src/gallery/stage";
 import { Live } from "../src/gallery/Live";
 import { Stopped, createHand, text } from "../src/gallery/play/engine";
 import { loadExample } from "../src/demos";
-import { LIGHT_SURFACES, lightBlackStage, onBlack, ownImports, scopeCss, scopeSelectors, stageScope } from "../src/styles/scope-css";
+import { LIGHT_SURFACES, lightPhotoStage, onPhoto, ownImports, scopeCss, scopeSelectors, stageScope } from "../src/styles/scope-css";
 
 const glassDir = join(dirname(fileURLToPath(import.meta.url)), "../../../packages/kiln/src/themes/glass");
 const read = (file: string) => readFileSync(join(glassDir, file), "utf8");
@@ -60,29 +60,29 @@ describe("scopeCss", () => {
     expect(scopeSelectors('.x:is(.a, .b), [class*="bg-scrim/"]', "[s]").split(",\n")).toHaveLength(4);
   });
 
-  it("keeps Light and Dark apart on Liquid Glass's black previews: Light only adjusts what sits straight on the black", () => {
+  it("keeps Light and Dark apart on Liquid Glass's previews: Light only adjusts what sits straight on the photo", () => {
     // The theme's .dark values go only to .dark ancestors, never to every preview.
     const scoped = scopeCss(read("tokens.css"), scope);
     for (const sel of selectorsOf(scoped).filter((s) => s.includes(".dark"))) expect(sel).toMatch(/^\.dark :is\(|\)\.dark$/);
 
-    const rules = onBlack("glass", read("tokens.css"));
+    const rules = onPhoto("glass", read("tokens.css"));
     const [onStage, onSurface] = rules.split(/\n}\n/);
     const value = (block: string, token: string) => block.match(new RegExp(`${token}: ([^;]+);`))?.[1];
     const tokens = read("tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
     const darkBlock = tokens.slice(tokens.indexOf("\n.dark {"));
-    // Straight on black: Dark's ink and lines. On a light surface inside: Light's.
+    // Straight on the photo: Dark's ink and lines. On a light surface inside: Light's.
     expect(value(onStage, "--kiln-ink")).toBe(darkBlock.match(/--kiln-ink: ([^;]+);/)![1]);
     expect(value(onSurface, "--kiln-ink")).toBe(tokens.match(/--kiln-ink: ([^;]+);/)![1]);
     expect(value(onStage, "--kiln-line")).toBe("oklch(1 0 0 / 0.15)");
     expect(value(onStage, "--kiln-ink-faint")).toBeDefined();
     // Surfaces themselves keep Light's values: panels, menus and pages stay light.
     for (const token of ["--kiln-panel", "--kiln-float", "--kiln-page", "--kiln-backdrop", "--kiln-contrast"]) expect(rules).not.toContain(`${token}:`);
-    expect(onBlack("porcelain", read("tokens.css"))).toBe("");
+    expect(onPhoto("porcelain", read("tokens.css"))).toBe("");
 
     document.body.innerHTML = `<html-root class="dark"><div data-kiln-stage="glass" id="darkPreview"></div></html-root>
       <div data-kiln-stage="glass" id="preview"><div class="bg-panel/85" id="card"></div><span id="bare"></span></div>
       <div data-kiln-stage="glass" data-kiln-stage-mode="follow" id="tokens"></div><div data-kiln-stage-layer="glass" id="layer"></div>`;
-    const stage = lightBlackStage("glass");
+    const stage = lightPhotoStage("glass");
     const matches = (id: string, sel: string) => document.getElementById(id)!.matches(sel);
     expect(["preview", "darkPreview", "tokens", "layer"].map((id) => matches(id, stage))).toEqual([true, false, false, false]);
     expect(matches("card", `:where(${stage}) :is(${LIGHT_SURFACES})`)).toBe(true);
@@ -114,7 +114,7 @@ describe("scopeCss", () => {
     expect(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../vite.config.ts"), "utf8")).toContain('"src/styles/backdrop/README.md"');
     // Dark utilities follow the page's mode inside a preview, as everywhere else.
     expect(stage).not.toContain("@custom-variant dark");
-    // Light's WebGL glass is tinted white on the black, not read as a dark page.
+    // Light's WebGL glass is tinted white over the photo, not read as a dark page.
     expect(stage).toMatch(/:not\(\.dark \*\) \{[^}]*--glass-tint: #ffffff;/);
   });
 });

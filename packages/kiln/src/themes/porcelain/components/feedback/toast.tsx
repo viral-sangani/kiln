@@ -33,7 +33,7 @@ import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, usePres
 import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
-import { isFocusVisible, rubberBand } from "../../../../core/controls.js";
+import { fillLabel, isFocusVisible, rubberBand } from "../../../../core/controls.js";
 import { openModals } from "../../../../core/modal.js";
 import { layerContainer } from "../../../../core/layer.js";
 import { useMergedRefs } from "../../../../core/refs.js";
@@ -863,7 +863,7 @@ export function Toaster({
     }
   }
 
-  const name = hotkey ? text.regionHotkey.replace("{region}", text.region).replace("{hotkey}", hotkey) : text.region;
+  const name = hotkey ? fillLabel(text.regionHotkey, { region: text.region, hotkey }) : text.region;
 
   const region = (
     <section

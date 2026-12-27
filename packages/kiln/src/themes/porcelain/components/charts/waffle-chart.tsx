@@ -11,7 +11,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
-import { chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 
@@ -302,7 +303,7 @@ export function WaffleChart({
   }, [locale, decimals]);
   const num = (v: number) => v.toLocaleString(locale);
   const pct = (i: number) => percent(share(i));
-  const summary = empty ? `${name}. ${text.empty}.` : `${chartText(text.grid, { name, count: num(count) })} ${slices.map((s, i) => `${s.label} ${pct(i)}`).join(", ")}.`;
+  const summary = empty ? `${name}. ${text.empty}.` : `${fillLabel(text.grid, { name, count: num(count) })} ${slices.map((s, i) => `${s.label} ${pct(i)}`).join(", ")}.`;
   const shown = inView || reduce;
 
   return (
@@ -413,7 +414,7 @@ export function WaffleChart({
         </div>
 
         {legend && !empty && (
-          <ul aria-label={chartText(text.slices, { name })} className="flex min-w-0 flex-col gap-0.5" onPointerLeave={() => setPreview(null)}>
+          <ul aria-label={fillLabel(text.slices, { name })} className="flex min-w-0 flex-col gap-0.5" onPointerLeave={() => setPreview(null)}>
             {slices.map((s, i) => {
               const on = active === i;
               const shape = shapeOf(i);
@@ -425,7 +426,7 @@ export function WaffleChart({
                     }}
                     type="button"
                     aria-pressed={pinned === i}
-                    aria-label={`${s.label}: ${pct(i)}, ${fmt(values[i])}, ${chartText(text.cells, { cells: num(counts[i]), count: num(count) })}`}
+                    aria-label={`${s.label}: ${pct(i)}, ${fmt(values[i])}, ${fillLabel(text.cells, { cells: num(counts[i]), count: num(count) })}`}
                     onClick={() => pin(pinned === i ? null : i)}
                     onPointerEnter={(e) => e.pointerType === "mouse" && setPreview({ slice: i, keyboard: false })}
                     onFocus={(e) => setPreview({ slice: i, keyboard: e.currentTarget.matches(":focus-visible") })}

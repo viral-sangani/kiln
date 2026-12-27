@@ -17,7 +17,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { Table2 } from "lucide-react";
 import { useMergedRefs } from "../../../../core/refs.js";
 import { formatRangeWith, sameSpaces } from "../../../../core/dates.js";
-import { chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../../core/state.js";
 import { CHART_DAY, chartClamp, chartUtcTime, hourHeatmapData, hourHeatmapMatrix, hourHeatmapRanges, type HourHeatmapCell, type HourHeatmapPeriod } from "../../../../core/charts-cards.js";
@@ -368,7 +369,7 @@ export function HourHeatmap({
       </div>
 
       {table ? (
-        <div tabIndex={0} role="region" aria-label={chartText(text.tableName, { name: heading })} className={`max-h-[420px] overflow-auto rounded-nested shadow-control ${ring}`}>
+        <div tabIndex={0} role="region" aria-label={fillLabel(text.tableName, { name: heading })} className={`max-h-[420px] overflow-auto rounded-nested shadow-control ${ring}`}>
           <table className="w-full text-caption leading-4">
             <caption className="sr-only">
               {heading}
@@ -486,9 +487,9 @@ export function HourHeatmap({
         )}
       </div>
       <p id={`${uid}-note`} className="sr-only">
-        {chartText(text.hint, {
+        {fillLabel(text.hint, {
           units: unit.other,
-          forecast: anyForecast && Number.isFinite(now) ? chartText(text.forecastAfter, { date: f.dayLong.format(now), time: f.time.format(now) }) : "",
+          forecast: anyForecast && Number.isFinite(now) ? fillLabel(text.forecastAfter, { date: f.dayLong.format(now), time: f.time.format(now) }) : "",
         })}
       </p>
 

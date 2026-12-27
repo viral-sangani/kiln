@@ -11,7 +11,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
-import { chartKey, chartText } from "../../../../core/charts-flow.js";
+import { chartKey } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 
@@ -332,10 +333,10 @@ export function Ridgeline({
   const describe = (i: number) => {
     const s = model.stats[i];
     return s.n
-      ? `${names[i]}: ${chartText(text.row, { median: fmt(s.median), q1: fmt(s.q1), q3: fmt(s.q3), min: fmt(s.min), max: fmt(s.max), count: num(s.n) })}`
+      ? `${names[i]}: ${fillLabel(text.row, { median: fmt(s.median), q1: fmt(s.q1), q3: fmt(s.q3), min: fmt(s.min), max: fmt(s.max), count: num(s.n) })}`
       : `${names[i]}: ${text.noValues}`;
   };
-  const summary = empty ? `${name}. ${text.empty}.` : `${chartText(text.medians, { name })} ${series.map((s, i) => `${s.name} ${model.stats[i].n ? fmt(model.stats[i].median) : text.none}`).join(", ")}.`;
+  const summary = empty ? `${name}. ${text.empty}.` : `${fillLabel(text.medians, { name })} ${series.map((s, i) => `${s.name} ${model.stats[i].n ? fmt(model.stats[i].median) : text.none}`).join(", ")}.`;
 
   const valueAt = (x: number) => frame.lo + clamp((x - gutter) / plotW, 0, 1) * (frame.hi - frame.lo);
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
@@ -406,7 +407,7 @@ export function Ridgeline({
     tipLeft = ax + GAP + tip.w <= width ? ax + GAP : ax - GAP - tip.w >= 0 ? ax - GAP - tip.w : clamp(ax - tip.w / 2, 0, Math.max(0, width - tip.w));
     tipTop = ay - tip.h - GAP >= 0 ? ay - tip.h - GAP : clamp(ay + GAP, 0, Math.max(0, height - tip.h));
   }
-  const announce = activeRow >= 0 && keyboard && cursor ? chartText(text.belowOf, { percent: pct(below(activeRow, cursor.value)), series: names[activeRow], value: fmt(cursor.value) }) : "";
+  const announce = activeRow >= 0 && keyboard && cursor ? fillLabel(text.belowOf, { percent: pct(below(activeRow, cursor.value)), series: names[activeRow], value: fmt(cursor.value) }) : "";
 
   const lens = activeRow >= 0 ? frame.shapes.get(keys[activeRow]) : undefined;
 
@@ -485,7 +486,7 @@ export function Ridgeline({
               )}
             </svg>
 
-            <div role="list" aria-label={chartText(text.rows, { name })} className="absolute inset-0">
+            <div role="list" aria-label={fillLabel(text.rows, { name })} className="absolute inset-0">
               {series.map((s, i) => (
                 <div
                   key={keys[i]}
@@ -543,18 +544,18 @@ export function Ridgeline({
                     <p className="flex items-baseline justify-between gap-4">
                       <span className={tipMuted}>{text.middle}</span>
                       <span className="text-on-contrast">
-                        {chartText(text.span, { from: fmt(model.stats[tipRow].q1), to: fmt(model.stats[tipRow].q3) })}
+                        {fillLabel(text.span, { from: fmt(model.stats[tipRow].q1), to: fmt(model.stats[tipRow].q3) })}
                       </span>
                     </p>
                     <p className="flex items-baseline justify-between gap-4">
                       <span className={tipMuted}>{text.range}</span>
                       <span className="text-on-contrast">
-                        {chartText(text.span, { from: fmt(model.stats[tipRow].min), to: fmt(model.stats[tipRow].max) })}
+                        {fillLabel(text.span, { from: fmt(model.stats[tipRow].min), to: fmt(model.stats[tipRow].max) })}
                       </span>
                     </p>
                     {cursor && (
                       <p className={`mt-1 text-caption leading-4 ${tipMuted}`}>
-                        {chartText(text.below, { percent: pct(below(tipRow, cursor.value)), value: fmt(cursor.value) })}
+                        {fillLabel(text.below, { percent: pct(below(tipRow, cursor.value)), value: fmt(cursor.value) })}
                       </p>
                     )}
                   </div>

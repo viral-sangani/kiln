@@ -17,7 +17,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { chartText, useFlowWidth, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { useFlowWidth, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 /** The colour a status takes: Kiln's status tones, the accent, or a neutral grey for no data. */
 export type StatusBarTone = "positive" | "caution" | "critical" | "accent" | "neutral";
@@ -157,10 +158,10 @@ export function StatusBar({
   const tally = statuses.map((s) => ({ s, count: rows.filter((r) => r.status.id === s.id).length }));
   const summary = empty
     ? `${name}. ${text.empty}.`
-    : `${chartText(text.range, { name, from: rows[0].d.label, to: rows[last].d.label })} ${tally
+    : `${fillLabel(text.range, { name, from: rows[0].d.label, to: rows[last].d.label })} ${tally
         .filter((t) => t.count)
         .map((t) => `${t.s.label} ${num(t.count)}`)
-        .join(", ")}. ${chartText(text.latest, { status: rows[last].status.label })}`;
+        .join(", ")}. ${fillLabel(text.latest, { status: rows[last].status.label })}`;
 
   const indexAt = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -242,7 +243,7 @@ export function StatusBar({
             <div
               role="slider"
               tabIndex={0}
-              aria-label={chartText(text.points, { name })}
+              aria-label={fillLabel(text.points, { name })}
               aria-orientation="horizontal"
               aria-valuemin={1}
               aria-valuemax={n}

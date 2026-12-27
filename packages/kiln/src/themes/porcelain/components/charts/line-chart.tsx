@@ -13,7 +13,8 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { axisLabels, chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { axisLabels, chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { easings } from "../../../../core/motion.js";
 
@@ -330,11 +331,11 @@ export function LineChart({
     const hi = list.reduce((a, b) => (b.v > a.v ? b : a));
     const lo = list.reduce((a, b) => (b.v < a.v ? b : a));
     const end = list[list.length - 1];
-    return chartText(text.extremes, { series: s.name, latest: fmt(end.v), latestAt: end.c, high: fmt(hi.v), highAt: hi.c, low: fmt(lo.v), lowAt: lo.c });
+    return fillLabel(text.extremes, { series: s.name, latest: fmt(end.v), latestAt: end.c, high: fmt(hi.v), highAt: hi.c, low: fmt(lo.v), lowAt: lo.c });
   };
   const summary = empty
     ? `${name}: ${text.empty}.`
-    : `${chartText(text.range, { name, from: categoryLabel(categories[0], 0), to: categoryLabel(categories[last], last) })} ${series.map(extremes).join(". ")}.${references.length ? ` ${references.map((r) => `${r.label} ${fmt(r.value)}`).join(". ")}.` : ""}`;
+    : `${fillLabel(text.range, { name, from: categoryLabel(categories[0], 0), to: categoryLabel(categories[last], last) })} ${series.map(extremes).join(". ")}.${references.length ? ` ${references.map((r) => `${r.label} ${fmt(r.value)}`).join(". ")}.` : ""}`;
   const pointText = (i: number) =>
     `${categoryLabel(categories[i], i)}: ${series.map((s) => `${s.name} ${valueAt(s, i) === null ? text.missing : fmt(valueAt(s, i)!)}`).join(", ")}`;
 
@@ -518,7 +519,7 @@ export function LineChart({
             <div
               role="slider"
               tabIndex={0}
-              aria-label={chartText(text.points, { name })}
+              aria-label={fillLabel(text.points, { name })}
               aria-orientation="horizontal"
               aria-valuemin={1}
               aria-valuemax={n}

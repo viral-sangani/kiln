@@ -16,7 +16,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Comp
 import { AnimatePresence, motion, useInView } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
-import { chartText } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export interface TreemapItem {
   /** Unique among its siblings, used in the zoom path. Defaults to the label. */
@@ -206,7 +206,7 @@ export function Treemap({
   const text = { ...treemapLabels, ...labels };
   const rootLabel = text.root;
   const plural = useMemo(() => new Intl.PluralRules(locale), [locale]);
-  const itemsText = (count: number) => chartText(plural.select(count) === "one" ? text.item : text.items, { count: count.toLocaleString(locale) });
+  const itemsText = (count: number) => fillLabel(plural.select(count) === "one" ? text.item : text.items, { count: count.toLocaleString(locale) });
   const name = label ?? title ?? text.chart;
 
   const roots = useMemo(() => build(items, [], [], null), [items]);
@@ -262,7 +262,7 @@ export function Treemap({
   };
   const describe = (node: Node) => {
     const s = share(node);
-    return `${node.label}: ${fmt(node.value)}, ${chartText(text.share, { percent: percent.format(s.pct), whole: s.of })}${node.children.length ? `, ${chartText(text.inside, { items: itemsText(node.children.length) })}` : ""}`;
+    return `${node.label}: ${fmt(node.value)}, ${fillLabel(text.share, { percent: percent.format(s.pct), whole: s.of })}${node.children.length ? `, ${fillLabel(text.inside, { items: itemsText(node.children.length) })}` : ""}`;
   };
 
   // Hover and focus: one tile (or a tile inside a branch) shows its detail.
@@ -367,7 +367,7 @@ export function Treemap({
         </div>
       )}
       {nested && drill && (
-        <nav aria-label={chartText(text.path, { name })} className="flex min-w-0 items-center justify-between gap-3">
+        <nav aria-label={fillLabel(text.path, { name })} className="flex min-w-0 items-center justify-between gap-3">
           <ol className="flex min-w-0 flex-wrap items-center gap-x-1 text-label leading-5">
             {[null, ...trail].map((node, i, list) => {
               const crumb = node ? node.label : rootLabel;
@@ -518,7 +518,7 @@ export function Treemap({
                 <span className="font-medium tabular-nums text-on-contrast">{fmt(activeNode.value)}</span>
               </p>
               <p className="text-caption leading-4 text-[color-mix(in_srgb,var(--kiln-on-contrast)_64%,transparent)] tabular-nums">
-                {chartText(text.share, { percent: percent.format(share(activeNode).pct), whole: share(activeNode).of })}
+                {fillLabel(text.share, { percent: percent.format(share(activeNode).pct), whole: share(activeNode).of })}
               </p>
             </motion.div>
           )}
@@ -549,7 +549,7 @@ export function Treemap({
                   <tr key={node.key}>
                     <th scope="row">{node.names.join(" / ")}</th>
                     <td>{fmt(node.value)}</td>
-                    <td>{chartText(text.share, { percent: percent.format(share(node).pct), whole: share(node).of })}</td>
+                    <td>{fillLabel(text.share, { percent: percent.format(share(node).pct), whole: share(node).of })}</td>
                   </tr>
                 ))}
               </tbody>

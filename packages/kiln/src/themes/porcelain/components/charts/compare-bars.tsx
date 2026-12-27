@@ -10,7 +10,8 @@
 
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
-import { chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { springs } from "../../../../core/motion.js";
 
@@ -146,7 +147,7 @@ export function CompareBars({
   const text = { ...compareBarsLabels, ...words };
   const format = formatProp ?? ((v: number) => v.toLocaleString(locale, { maximumFractionDigits: 2 }));
   const describe =
-    describeProp ?? (({ count, length, complete }: { count: number; length: number; complete: boolean }) => chartText(complete ? text.complete : text.partial, { count, length }));
+    describeProp ?? (({ count, length, complete }: { count: number; length: number; complete: boolean }) => fillLabel(complete ? text.complete : text.partial, { count, length }));
   const [own, setOwn] = useState(defaultValue ?? periods[0]?.id);
   const current = valueProp ?? own;
   const period = periods.find((p) => p.id === current) ?? periods[0];
@@ -187,11 +188,11 @@ export function CompareBars({
   // The change line compares the same days: as many as this period has so far.
   const delta = earlier ? total - sum(earlier.values.slice(0, known.length)) : null;
   const sign = (v: number) => (v >= 0 ? "+" : "−");
-  const deltaShort = delta === null ? "" : chartText(text.versus, { change: `${sign(delta)}${format(Math.abs(delta))}`, period: lower(earlier!.label) });
+  const deltaShort = delta === null ? "" : fillLabel(text.versus, { change: `${sign(delta)}${format(Math.abs(delta))}`, period: lower(earlier!.label) });
   const deltaText =
     delta === null
       ? ""
-      : chartText(complete ? text.versus : text.versusSame, { change: `${sign(delta)}${format(Math.abs(delta))}`, count: known.length, period: lower(earlier!.label) });
+      : fillLabel(complete ? text.versus : text.versusSame, { change: `${sign(delta)}${format(Math.abs(delta))}`, count: known.length, period: lower(earlier!.label) });
   const describeText = describe({ count: known.length, length: values.length, complete });
 
   const move = (to: number) => {
@@ -233,7 +234,7 @@ export function CompareBars({
               </AnimatePresence>
             </div>
           </div>
-          <div role="radiogroup" aria-label={chartText(text.periods, { title })} className="flex h-8 min-w-0 max-w-full items-center rounded-full bg-[color-mix(in_srgb,var(--kiln-ink)_6%,transparent)] p-0.5 dark:bg-black/25">
+          <div role="radiogroup" aria-label={fillLabel(text.periods, { title })} className="flex h-8 min-w-0 max-w-full items-center rounded-full bg-[color-mix(in_srgb,var(--kiln-ink)_6%,transparent)] p-0.5 dark:bg-black/25">
             {periods.map((p) => {
               const on = p.id === period.id;
               return (
@@ -416,7 +417,7 @@ export function CompareBars({
               <div className="relative h-5 overflow-hidden">
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.p key={`${period.id}-avg`} {...swap} transition={spring} className="text-label leading-5 text-ink-muted">
-                    {chartText(complete ? text.over : text.overSoFar, { count: known.length })}
+                    {fillLabel(complete ? text.over : text.overSoFar, { count: known.length })}
                   </motion.p>
                 </AnimatePresence>
               </div>

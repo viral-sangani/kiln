@@ -11,7 +11,7 @@
  * keeps light glass, panels, menus and dialogs with dark ink, Dark keeps smoked glass with light ink.
  *
  * The photo is darker than the backdrops Light is checked over (tokens.css: L >= 0.70), so in Light a preview adjusts
- * what sits straight on it (scope-css.ts writes it from tokens.css, see `onBlack`): text, lines, tints and washes take
+ * what sits straight on it (scope-css.ts writes it from tokens.css, see `onPhoto`): text, lines, tints and washes take
  * Dark's values there, and take Light's back on any light surface inside (a panel, a menu, a page, light glass). Light's
  * panels are denser here, so their faint ink stays AA over the photo, and the WebGL glass is tinted white (--glass-tint)
  * instead of reading the dark photo as a dark page. The Tokens page's stage is a reference, not a preview

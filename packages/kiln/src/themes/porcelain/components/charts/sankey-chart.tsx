@@ -18,7 +18,8 @@ import { AnimatePresence, motion, useInView } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
-import { chartText, sankeyClean, sankeyLayout, sankeyStep, useFlowWidth, type FlowPlacedLink, type FlowPlacedNode } from "../../../../core/charts-flow.js";
+import { sankeyClean, sankeyLayout, sankeyStep, useFlowWidth, type FlowPlacedLink, type FlowPlacedNode } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 
 export interface SankeyChartNode {
   /** Unique key that links point to, e.g. "paid-search". Repeated ids keep the first node. */
@@ -253,7 +254,7 @@ export function SankeyChart({
   const nodeName = (n: FlowPlacedNode) =>
     [
       `${n.label}: ${fmt(n.value)}`,
-      n.inValue && n.outValue ? chartText(text.through, { in: fmt(n.inValue), out: fmt(n.outValue) }) : null,
+      n.inValue && n.outValue ? fillLabel(text.through, { in: fmt(n.inValue), out: fmt(n.outValue) }) : null,
       ...(["in", "out"] as const).map((dir) => {
         const own = flowsOf(n, dir);
         return own.length ? `${dir === "in" ? text.from : text.to} ${own.map((l) => `${(dir === "in" ? l.source : l.target).label} ${fmt(l.value)}`).join(", ")}` : null;
@@ -266,8 +267,8 @@ export function SankeyChart({
   const labelOf = new Map(data.nodes.map((n) => [n.id, n.label]));
   const summary = empty
     ? `${name}. ${text.empty}.`
-    : `${chartText(text.overview, { name, flows: data.links.length.toLocaleString(locale), nodes: layout.nodes.length.toLocaleString(locale), columns: columns.toLocaleString(locale) })} ${largest
-        .map((l) => `${chartText(text.flow, { from: labelOf.get(l.source) ?? "", to: labelOf.get(l.target) ?? "" })} ${fmt(l.value)}`)
+    : `${fillLabel(text.overview, { name, flows: data.links.length.toLocaleString(locale), nodes: layout.nodes.length.toLocaleString(locale), columns: columns.toLocaleString(locale) })} ${largest
+        .map((l) => `${fillLabel(text.flow, { from: labelOf.get(l.source) ?? "", to: labelOf.get(l.target) ?? "" })} ${fmt(l.value)}`)
         .join("; ")}.`;
 
   // The tooltip above the node or the flow's middle, flipped below when it would leave the top, kept inside the plot.
@@ -430,7 +431,7 @@ export function SankeyChart({
                 </g>
               </svg>
 
-              <ul aria-label={chartText(text.nodes, { name })} className="pointer-events-none absolute inset-0">
+              <ul aria-label={fillLabel(text.nodes, { name })} className="pointer-events-none absolute inset-0">
                 {layout.nodes.map((n) => {
                   const h = Math.max(1, n.y1 - n.y0);
                   const hit = Math.max(MIN_HIT, h + HIT_SLOP * 2);
@@ -486,7 +487,7 @@ export function SankeyChart({
                         </p>
                         <p className="mt-1 text-body font-medium leading-5 tabular-nums text-on-contrast">{fmt(active.link.value)}</p>
                         <p className={`mt-0.5 text-caption leading-4 tabular-nums ${tipMuted}`}>
-                          {chartText(text.share, { percent: percent(active.link.share), source: active.link.source.label })}
+                          {fillLabel(text.share, { percent: percent(active.link.share), source: active.link.source.label })}
                         </p>
                       </>
                     )}
@@ -513,7 +514,7 @@ export function SankeyChart({
               {layout.links.map((l) => (
                 <tr key={l.id}>
                   <th scope="row">
-                    {chartText(text.flow, { from: l.source.label, to: l.target.label })}
+                    {fillLabel(text.flow, { from: l.source.label, to: l.target.label })}
                   </th>
                   <td>{fmt(l.value)}</td>
                   <td>{percent(l.share)}</td>
@@ -559,7 +560,7 @@ function SankeyChartTipNode({
                 <span className={`shrink-0 tabular-nums ${tipMuted}`}>{fmt(l.value)}</span>
               </span>
             ))}
-            {own.length > MAX_FLOWS && <span className={tipMuted}>{chartText(text.more, { count: own.length - MAX_FLOWS })}</span>}
+            {own.length > MAX_FLOWS && <span className={tipMuted}>{fillLabel(text.more, { count: own.length - MAX_FLOWS })}</span>}
           </div>
         );
       })}

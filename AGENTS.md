@@ -36,7 +36,8 @@ apps/playground/                      Vite app, the public site: a gallery of ev
                                       site.tsx opens the site at an address;
                                       a file per family for opened states and keys; layers-in-modals for how they combine
 scripts/catalog.mjs                   builds the catalog; --check fails when it is stale or an example breaks
-scripts/port-uistacks.mjs             re-ports Porcelain's components from a UI Stacks checkout
+scripts/port-uistacks.mjs             how Porcelain's first components were ported from UI Stacks. They have been edited by hand
+                                      since: it writes to a folder you name, to compare with upstream, not into the kit
 scripts/check.mjs                     everything `pnpm check` runs, several parts at a time
 scripts/setup-agents.mjs              links the global `kiln` command and the kiln skill on this machine
 scripts/shoot.mjs                     screenshots of demo tiles and opened layers, Light and Dark, desktop and phone
@@ -103,7 +104,7 @@ The owner will name libraries they like. For each one:
      - `apps/playground/src/styles/<id>.css`: only what its preview stages need beyond the theme's own stylesheets, which the site scopes to them (`virtual:kiln-stage/<id>.css`);
      - an entry in `THEMES` in `apps/playground/src/demos/index.ts`, with its `stylesheet`.
    - Contrast pairs for the new token values in `packages/kiln/scripts/check-contrast.mjs`.
-4. **Port or rebuild each component** into `components/<category>/<slug>.tsx`. Use the shared categories, and Porcelain's names and props where a match exists. A port script like `scripts/port-uistacks.mjs` keeps a re-port repeatable.
+4. **Port or rebuild each component** into `components/<category>/<slug>.tsx`. Use the shared categories, and Porcelain's names and props where a match exists. A port script like `scripts/port-uistacks.mjs` records how a port was made; once components are edited by hand, let it write to a folder outside the kit.
 5. **Finish the theme:**
    - Write demos with summaries and keywords.
    - Run `pnpm catalog` and `pnpm check`.

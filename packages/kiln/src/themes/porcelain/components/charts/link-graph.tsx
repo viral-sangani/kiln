@@ -14,7 +14,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode, type WheelEvent } from "react";
 import { Box, ExternalLink, Minus, Plus, RotateCcw, Search, Share2, X } from "lucide-react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
-import { chartText } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useControllableState } from "../../../../core/state.js";
 import { LINK_GRAPH_HOME, chartClamp, linkGraphLayout, linkGraphProject, linkGraphZoom, useChartMorph, type LinkGraphCamera } from "../../../../core/charts-cards.js";
 import { IconButton } from "../actions/icon-button.js";
@@ -370,7 +370,7 @@ export function LinkGraph({
   const plural = new Intl.PluralRules(locale);
   const one = (n: number) => plural.select(n) === "one";
   const num = (n: number) => n.toLocaleString(locale);
-  const say = (template: string, values: Record<string, string | number> = {}) => chartText(template, { unit: noun.one, units: noun.other, ...values });
+  const say = (template: string, values: Record<string, string | number> = {}) => fillLabel(template, { unit: noun.one, units: noun.other, ...values });
   const connectionsText = (n: number) => (n ? say(one(n) ? text.connection : text.connections, { count: num(n) }) : text.noConnections);
   const matchesText = (n: number) => say(one(n) ? text.match : text.matches, { count: num(n) });
   const name = label ?? title ?? text.chart;

@@ -6,13 +6,39 @@
 // presses in it); modal.ts opens modal layers in it without making the page inert. Core is not a Tailwind source, so
 // its styles are inline.
 
-import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type Ref } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type Ref } from "react";
 import { LAYER_CONTAINER, focusIsIn, trackPresses } from "./layer.js";
 import { useMergedRefs } from "./refs.js";
 
-// The container's element: undefined outside any container, null while the container is mounting. It is state, not a
-// ref, so a layer that opens with its container hears when the element exists.
-const LayerScope = createContext<HTMLElement | null | undefined>(undefined);
+/** A container's element, for the layers inside it: null until the container has mounted. */
+interface Scope {
+  el: HTMLElement | null;
+  /** Points it at the container's element (null to let go) and tells the layers that wait for it. */
+  set: (el: HTMLElement | null) => void;
+  subscribe: (listener: () => void) => () => void;
+}
+
+function createScope(): Scope {
+  const listeners = new Set<() => void>();
+  const scope: Scope = {
+    el: null,
+    set: (el) => {
+      scope.el = el;
+      listeners.forEach((listener) => listener());
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+  return scope;
+}
+
+// Null outside any container. The value never changes: a context that changed as the container mounts would make React
+// throw away server-rendered content inside it that has not hydrated yet, and render it again. A layer that needs the
+// element subscribes to it instead.
+const LayerScope = createContext<Scope | null>(null);
+const noSubscribe = () => () => {};
 
 export interface LayerContainerProps extends HTMLAttributes<HTMLDivElement> {
   /** The container's element. */
@@ -26,12 +52,12 @@ export interface LayerContainerProps extends HTMLAttributes<HTMLDivElement> {
  * opened, and Escape or a press outside close a layer only when they happen inside the container.
  */
 export function LayerContainer({ ref, style, children, ...rest }: LayerContainerProps) {
-  const [own, setOwn] = useState<HTMLDivElement | null>(null);
-  const merged = useMergedRefs(setOwn, ref);
+  const [scope] = useState(createScope);
+  const merged = useMergedRefs(scope.set, ref);
   useEffect(() => trackPresses(), []);
   const box: CSSProperties = { contain: "layout paint", overflow: "clip", ...style };
   return (
-    <LayerScope.Provider value={own}>
+    <LayerScope.Provider value={scope}>
       <div {...rest} {...{ [LAYER_CONTAINER]: "" }} ref={merged} style={box}>
         {children}
       </div>
@@ -44,7 +70,12 @@ export function LayerContainer({ ref, style, children, ...rest }: LayerContainer
  * for the first commit of a container that mounts with it.
  */
 export function useLayerScope(): HTMLElement | null | undefined {
-  return useContext(LayerScope);
+  const scope = useContext(LayerScope);
+  return useSyncExternalStore(
+    scope?.subscribe ?? noSubscribe,
+    () => (scope ? scope.el : undefined),
+    () => (scope ? null : undefined),
+  );
 }
 
 /**
@@ -54,9 +85,9 @@ export function useLayerScope(): HTMLElement | null | undefined {
  */
 export function useLayerFocus(open: boolean): boolean {
   const scope = useContext(LayerScope);
-  const decided = useRef<boolean | null>(null);
   // Worked out while rendering, so a focus manager that acts on its first commit already knows.
-  if (!open) decided.current = null;
-  else if (decided.current === null) decided.current = scope === undefined || focusIsIn(scope);
-  return decided.current ?? true;
+  const decide = () => ({ open, may: !open || !scope || focusIsIn(scope.el) });
+  const [decided, setDecided] = useState(decide);
+  if (decided.open !== open) setDecided(decide());
+  return decided.may;
 }

@@ -81,14 +81,6 @@ export function useClearOnTapAway(ref: RefObject<Element | null>, on: boolean, c
   }, [on, ref]);
 }
 
-/**
- * A chart's own words with their blanks filled: `chartText("{name}: slices", { name: "Rain" })` is "Rain: slices".
- * A blank with no value stays as it is, so a missing one shows up instead of vanishing.
- */
-export function chartText(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
-}
-
 // Average glyph width of the 12 px caption face, for fitting axis labels without measuring them.
 const AXIS_CHAR = 6.6;
 const AXIS_GAP = 12;

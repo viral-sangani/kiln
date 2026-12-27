@@ -13,7 +13,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type RefObject } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { chartKey, chartText, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { chartKey, useClearOnTapAway } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings } from "../../../../core/motion.js";
 
@@ -195,9 +196,9 @@ export function FunnelChart({
   };
 
   const readout = (s: Stage, i: number) =>
-    `${s.label}: ${fmt(s.value)} ${unit}, ${chartText(text.ofStart, { percent: percent(s.ofStart) })}${
+    `${s.label}: ${fmt(s.value)} ${unit}, ${fillLabel(text.ofStart, { percent: percent(s.ofStart) })}${
       i > 0
-        ? `, ${chartText(text.ofPrevious, { percent: percent(s.ofPrevious) })}, ${chartText((s.change ?? 0) > 0 ? text.gained : text.dropped, { count: fmt(Math.abs(s.change ?? 0)) })}`
+        ? `, ${fillLabel(text.ofPrevious, { percent: percent(s.ofPrevious) })}, ${fillLabel((s.change ?? 0) > 0 ? text.gained : text.dropped, { count: fmt(Math.abs(s.change ?? 0)) })}`
         : ""
     }`;
   const summaryText = empty
@@ -301,7 +302,7 @@ export function FunnelChart({
                 {shape}
               </div>
               {chips}
-              <ol aria-label={chartText(text.stages, { name })} className="relative grid" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+              <ol aria-label={fillLabel(text.stages, { name })} className="relative grid" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
                 {rows.map((s, i) => (
                   <li
                     key={s.key}
@@ -346,7 +347,7 @@ export function FunnelChart({
               {shape}
             </div>
             {chips}
-            <ol aria-label={chartText(text.stages, { name })} className="relative flex flex-col">
+            <ol aria-label={fillLabel(text.stages, { name })} className="relative flex flex-col">
               {rows.map((s, i) => (
                 <li
                   key={s.key}
@@ -473,13 +474,13 @@ function FunnelTip({
           <div className="mt-1.5 flex flex-col gap-0.5 text-caption leading-4 tabular-nums">
             {index > 0 && (
               <>
-                <span className="text-on-contrast">{chartText(text.ofPrevious, { percent: percent(stage.ofPrevious) })}</span>
+                <span className="text-on-contrast">{fillLabel(text.ofPrevious, { percent: percent(stage.ofPrevious) })}</span>
                 <span className={tipMuted}>
-                  {chartText((stage.change ?? 0) > 0 ? text.gained : text.dropped, { count: fmt(Math.abs(stage.change ?? 0)) })}
+                  {fillLabel((stage.change ?? 0) > 0 ? text.gained : text.dropped, { count: fmt(Math.abs(stage.change ?? 0)) })}
                 </span>
               </>
             )}
-            <span className={tipMuted}>{chartText(text.ofStart, { percent: percent(stage.ofStart) })}</span>
+            <span className={tipMuted}>{fillLabel(text.ofStart, { percent: percent(stage.ofStart) })}</span>
           </div>
         </motion.div>
       )}

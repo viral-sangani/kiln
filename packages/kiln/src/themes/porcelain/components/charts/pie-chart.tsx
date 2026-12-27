@@ -16,7 +16,8 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { animate, motion, useInView } from "motion/react";
 import { useMergedRefs } from "../../../../core/refs.js";
-import { chartKey, chartText } from "../../../../core/charts-flow.js";
+import { chartKey } from "../../../../core/charts-flow.js";
+import { fillLabel } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -320,7 +321,7 @@ export function PieChart({
           )}
 
           {!empty && (
-            <ul aria-label={chartText(text.slices, { name })} className="flex w-full min-w-0 flex-col gap-0.5 @md:flex-1" style={{ maxWidth: Math.max(size, 320) }} onPointerLeave={() => setActive(pinned)}>
+            <ul aria-label={fillLabel(text.slices, { name })} className="flex w-full min-w-0 flex-col gap-0.5 @md:flex-1" style={{ maxWidth: Math.max(size, 320) }} onPointerLeave={() => setActive(pinned)}>
               {order.map((i, k) => {
                 const on = active === i;
                 return (
