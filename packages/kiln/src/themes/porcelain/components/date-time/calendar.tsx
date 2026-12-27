@@ -21,7 +21,7 @@ import {
   addMonths,
   clampDay,
   compareDays,
-  dateFormat,
+  formatDate,
   daysBetween,
   formatDayRange,
   formatNumber,
@@ -268,8 +268,8 @@ export function Calendar(props: CalendarProps) {
   }
   const months = view ? Array.from({ length: count }, (_, i) => addMonths(view, i)) : [];
 
-  const titleFormat = dateFormat(locale, { month: "long", year: "numeric" });
-  const fullFormat = dateFormat(locale, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  const titleFormat = { format: (date: Date) => formatDate(date, locale, { month: "long", year: "numeric" }) };
+  const fullFormat = { format: (date: Date) => formatDate(date, locale, { weekday: "long", year: "numeric", month: "long", day: "numeric" }) };
   const weekdays = weekdayNames(locale, weekStart);
   const [say, setSay] = useState("");
 

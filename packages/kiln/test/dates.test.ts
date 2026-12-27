@@ -7,7 +7,9 @@ import {
   compareDays,
   daysBetween,
   endOfMonth,
+  formatDate,
   formatDayRange,
+  formatRangeWith,
   formatTimeOfDay,
   localeHourCycle,
   dayPeriodNames,
@@ -21,6 +23,7 @@ import {
   parseISODate,
   rangeHasBlockedDay,
   rangeLength,
+  sameSpaces,
   startOfDay,
   timeOfDay,
   timeSlots,
@@ -210,11 +213,22 @@ describe("ranges", () => {
   });
 
   it("formats a range through Intl", () => {
-    // Intl puts thin spaces around the dash.
-    const text = (from: Date, to: Date) => formatDayRange({ from, to }, "en-US").replace(/\s/g, " ");
+    const text = (from: Date, to: Date) => formatDayRange({ from, to }, "en-US");
     expect(text(day(2026, 3, 3), day(2026, 3, 9))).toBe("Mar 3 – 9, 2026");
     expect(text(day(2026, 3, 3), day(2026, 3, 3))).toBe("Mar 3, 2026");
     expect(text(day(2026, 12, 28), day(2027, 1, 3))).toBe("Dec 28, 2026 – Jan 3, 2027");
+  });
+
+  it("writes only plain spaces, so a page built on a server matches the browser's", () => {
+    // Node puts thin spaces around the dash and a narrow no-break space before PM; Chrome writes plain ones.
+    expect(sameSpaces("Mar\u00A03\u2009–\u20099, 2026 4:30\u202FPM")).toBe("Mar 3 – 9, 2026 4:30 PM");
+    const plain = (text: string) => expect(text).not.toMatch(/[^\S ]/);
+    plain(formatDayRange({ from: day(2026, 3, 3), to: day(2026, 3, 9) }, "en-US"));
+    plain(formatDayRange({ from: day(2026, 3, 3), to: day(2026, 4, 2) }, "fr-FR", { day: "numeric", month: "long" }));
+    plain(formatRangeWith(new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "UTC" }), Date.UTC(2026, 2, 3, 9), Date.UTC(2026, 2, 3, 16, 30)));
+    plain(formatDate(day(2026, 3, 3), "en-US", { hour: "numeric", minute: "2-digit" }));
+    plain(formatTimeOfDay(990, "en-US", 12));
+    expect(formatRangeWith(new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }), Date.UTC(2026, 2, 3), Date.UTC(2026, 2, 9))).toBe("Mar 3 – 9");
   });
 });
 
