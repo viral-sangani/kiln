@@ -17,7 +17,7 @@ import { Activity as ActivityIcon, ArrowDown, ArrowUp, CalendarDays, ChevronDown
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { useControllableState } from "../../../core/state.js";
 import { sameDay, useNow } from "../../../core/panelo-blocks.js";
-import { fillLabel } from "../../../core/controls.js";
+import { fillLabel, fillNodes } from "../../../core/controls.js";
 import { daysBetween, formatDate, formatNumber, sameSpaces } from "../../../core/dates.js";
 import { Button } from "../components/actions/button.js";
 import { IconButton } from "../components/actions/icon-button.js";
@@ -784,7 +784,6 @@ function Delivery({ groups, goal, Sub, words }: { groups: WeekDashboardDeliveryG
   const rows = [...group.rows].sort((a, b) => b.value - a.value);
   const atGoal = rows.filter((r) => r.value >= goal).length;
   const grow = reduce ? "" : "transition-[width,background-color] duration-500 ease-glide";
-  const [summaryBefore, summaryAfter = ""] = t.deliverySummary.split("{figure}");
 
   return (
     <article aria-labelledby={`${id}-title`} className={card}>
@@ -794,9 +793,9 @@ function Delivery({ groups, goal, Sub, words }: { groups: WeekDashboardDeliveryG
             {t.delivery}
           </Sub>
           <p className={cardSub}>
-            {summaryBefore}
-            <span className="text-ink tabular-nums">{fillLabel(t.deliveryFigure, { count: num(atGoal), total: num(rows.length) })}</span>
-            {summaryAfter}
+            {fillNodes(t.deliverySummary, {
+              figure: <span className="text-ink tabular-nums">{fillLabel(t.deliveryFigure, { count: num(atGoal), total: num(rows.length) })}</span>,
+            })}
           </p>
         </div>
         {groups.length > 1 && (

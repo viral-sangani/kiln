@@ -1,5 +1,6 @@
 // Small helpers the controls share: Toast, Segmented control, Toggle group, Slider, File dropzone and the pickers. Pure
 // functions, apart from reading the writing direction, so they are tested on their own (packages/kiln/test/controls.test.ts).
+import { Fragment, createElement, type ReactNode } from "react";
 
 /** Keeps a number between two limits. */
 export const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
@@ -50,6 +51,19 @@ export function isFocusVisible(element: Element): boolean {
  */
 export function fillLabel(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+}
+
+/**
+ * `fillLabel` for a sentence that holds elements, such as a name in bold or a chip:
+ * fillNodes("{actor} added a note", { actor: <Actor /> }). The text around the slots keeps its spaces, and a slot without a
+ * value stays as written.
+ */
+export function fillNodes(template: string, values: Record<string, ReactNode>): ReactNode {
+  const parts = template.split(/(\{\w+\})/).map((part) => {
+    const key = /^\{(\w+)\}$/.exec(part)?.[1];
+    return key !== undefined && key in values ? values[key] : part;
+  });
+  return createElement(Fragment, null, ...parts);
 }
 
 /** True when `element` is laid out right to left, so horizontal arrow keys and swipes turn around. */

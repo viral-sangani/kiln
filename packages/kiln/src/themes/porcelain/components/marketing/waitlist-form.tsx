@@ -12,7 +12,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useAnimationControls } from "motion/react";
 import { Check, Copy, Loader2 } from "lucide-react";
-import { fillLabel } from "../../../../core/controls.js";
+import { fillLabel, fillNodes } from "../../../../core/controls.js";
 import { springs } from "../../../../core/motion.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { signupEmailProblem, signupMethod, useSignup, type SignupAction, type SignupStatus } from "../../../../core/signup.js";
@@ -254,8 +254,6 @@ export function WaitlistForm({
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
     : { initial: { opacity: 0, y: 10, filter: "blur(3px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)" }, exit: { opacity: 0, y: -10, filter: "blur(3px)" } };
   const sending = status === "sending";
-  const [beforeEmail, afterEmail] = text.joinedText.split("{email}");
-  const [beforePlace, afterPlace] = text.place.split("{position}");
 
   return (
     <section aria-labelledby={`${id}-title`} {...rest} className={`w-full max-w-[480px] rounded-panel bg-panel p-5 shadow-resting sm:p-6 ${className}`}>
@@ -281,17 +279,11 @@ export function WaitlistForm({
                 {position === undefined ? (
                   text.joined
                 ) : (
-                  <>
-                    {beforePlace}
-                    <Place value={position} reduce={reduce || !fresh} format={fmt} />
-                    {afterPlace}
-                  </>
+                  fillNodes(text.place, { position: <Place value={position} reduce={reduce || !fresh} format={fmt} /> })
                 )}
               </h3>
               <p className="mt-2 text-pretty text-body leading-5 text-ink-muted">
-                {beforeEmail}
-                {afterEmail !== undefined && <span className="break-all font-medium text-ink">{joinedAs}</span>}
-                {afterEmail} {joinedNote}
+                {fillNodes(text.joinedText, { email: <span className="break-all font-medium text-ink">{joinedAs}</span> })} {joinedNote}
               </p>
               {link && (
                 <div className="mt-5 flex h-11 items-center gap-1 rounded-full bg-inset p-1 ps-4 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_8%,transparent)]">
@@ -394,7 +386,7 @@ export function WaitlistForm({
                     </span>
                   )}
                   <span className="text-label leading-5 text-ink-muted">
-                    <Counted text={text.waiting} count={fmt(count)} />
+                    {fillNodes(text.waiting, { count: <span className="font-medium tabular-nums text-ink">{fmt(count)}</span> })}
                   </span>
                 </div>
               )}
@@ -403,17 +395,5 @@ export function WaitlistForm({
         </AnimatePresence>
       </AutoHeight>
     </section>
-  );
-}
-
-/** The waiting line, with the number set in ink. */
-function Counted({ text, count }: { text: string; count: string }) {
-  const [before, after] = text.split("{count}");
-  return (
-    <>
-      {before}
-      {after !== undefined && <span className="font-medium tabular-nums text-ink">{count}</span>}
-      {after}
-    </>
   );
 }

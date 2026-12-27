@@ -20,8 +20,8 @@ import { ArrowDown, ArrowUp, ArrowUpRight, BadgeCheck, Check, ChevronLeft, Chevr
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { durations, easings } from "../../../core/motion.js";
 import { useControllableState } from "../../../core/state.js";
-import { crmAbsoluteUrl, crmCopy, crmFillNodes, useCrmNotice } from "../../../core/crm-pages.js";
-import { fillLabel } from "../../../core/controls.js";
+import { crmAbsoluteUrl, crmCopy, useCrmNotice } from "../../../core/crm-pages.js";
+import { fillLabel, fillNodes } from "../../../core/controls.js";
 import { Button } from "../components/actions/button.js";
 import { IconButton } from "../components/actions/icon-button.js";
 import { Checkbox } from "../components/choice/checkbox.js";
@@ -1057,7 +1057,7 @@ export function DesignerProfile({
                 {about.map((p) => (
                   <p key={p}>{p}</p>
                 ))}
-                {featured && featured.length > 0 && <p>{crmFillNodes(t.featured, { links: joinLinks(featured, locale) })}</p>}
+                {featured && featured.length > 0 && <p>{fillNodes(t.featured, { links: joinLinks(featured, locale) })}</p>}
               </div>
               {more.length > 0 && (
                 <>

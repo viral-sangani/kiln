@@ -13,7 +13,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion, type Transition, type Variants } from "motion/react";
 import { ArrowLeft, Check, Loader2 } from "lucide-react";
-import { fillLabel } from "../../../../core/controls.js";
+import { fillLabel, fillNodes } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, springs } from "../../../../core/motion.js";
 import { signupEmailProblem, signupMethod, useSignup, type SignupAction, type SignupStatus } from "../../../../core/signup.js";
@@ -338,7 +338,7 @@ export function NewsletterSignup({
                 {text.doneTitle}
               </h3>
               <p className="mt-1 text-pretty text-body leading-5 text-ink-muted">
-                <Filled text={text.doneText} email={sent} />
+                {fillNodes(text.doneText, { email: <span className="break-all font-medium text-ink">{sent}</span> })}
               </p>
               <button
                 type="button"
@@ -434,17 +434,5 @@ export function NewsletterSignup({
         </AnimatePresence>
       </AutoHeight>
     </section>
-  );
-}
-
-/** A sentence with the address in it, set in ink so it stands out. */
-function Filled({ text, email }: { text: string; email: string }) {
-  const [before, after] = text.split("{email}");
-  return (
-    <>
-      {before}
-      {after !== undefined && <span className="break-all font-medium text-ink">{email}</span>}
-      {after}
-    </>
   );
 }

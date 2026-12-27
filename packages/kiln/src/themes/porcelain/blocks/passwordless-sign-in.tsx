@@ -17,7 +17,7 @@ import { Check, KeyRound, Mail } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../core/motion.js";
 import { useControllableState } from "../../../core/state.js";
-import { fillLabel } from "../../../core/controls.js";
+import { fillLabel, fillNodes } from "../../../core/controls.js";
 import {
   AuthRollingTime,
   authEmailError,
@@ -25,7 +25,6 @@ import {
   authErrorMessage,
   authFirstName,
   authNameFromEmail,
-  fillNode,
   useAuthCountdown,
   useAuthStepHeight,
   useAuthTask,
@@ -605,22 +604,22 @@ export function PasswordlessSignIn({
                               transition={reduce ? { duration: 0 } : { height: springs.glide, opacity: { duration: durations.fast } }}
                             >
                               <p className="pt-2 text-label leading-5 text-ink-muted [overflow-wrap:anywhere]">
-                                {fillNode(
-                                  t.didYouMean,
-                                  "email",
-                                  <button
-                                    type="button"
-                                    className={textButton}
-                                    aria-label={fillLabel(t.useEmail, { email: fix })}
-                                    onClick={() => {
-                                      setEmail(fix);
-                                      setStatus(fillLabel(t.emailChanged, { email: fix }));
-                                      emailRef.current?.focus();
-                                    }}
-                                  >
-                                    {fix}
-                                  </button>,
-                                )}
+                                {fillNodes(t.didYouMean, {
+                                  email: (
+                                    <button
+                                      type="button"
+                                      className={textButton}
+                                      aria-label={fillLabel(t.useEmail, { email: fix })}
+                                      onClick={() => {
+                                        setEmail(fix);
+                                        setStatus(fillLabel(t.emailChanged, { email: fix }));
+                                        emailRef.current?.focus();
+                                      }}
+                                    >
+                                      {fix}
+                                    </button>
+                                  ),
+                                })}
                               </p>
                             </motion.div>
                           )}
@@ -734,7 +733,7 @@ export function PasswordlessSignIn({
                           {busy === "resend" ? (
                             t.resending
                           ) : resendIn > 0 ? (
-                            fillNode(t.resendIn, "time", <AuthRollingTime seconds={resendIn} reduce={reduce} />)
+                            fillNodes(t.resendIn, { time: <AuthRollingTime seconds={resendIn} reduce={reduce} /> })
                           ) : (
                             t.resend
                           )}

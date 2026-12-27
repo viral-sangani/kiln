@@ -8,27 +8,13 @@
  */
 "use client";
 
-import { Fragment, createElement, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 
 // Tested in packages/kiln/test/crm-pages.test.ts.
 
 /** "1 item", "3 items"; `other` defaults to `one` + "s". */
 export function crmPlural(count: number, one: string, other = `${one}s`, locale = "en-US"): string {
   return `${count.toLocaleString(locale)} ${count === 1 ? one : other}`;
-}
-
-/**
- * Fills `{name}` slots in a sentence template with nodes, for a sentence that holds chips or links:
- * crmFillNodes("{actor} added a note", { actor: <Actor /> }). The text between the slots keeps its spaces (a flex row
- * drops them at its items' edges anyway), and a slot without a node stays as written.
- */
-export function crmFillNodes(template: string, nodes: Record<string, ReactNode>): ReactNode {
-  const parts = template.split(/(\{\w+\})/).flatMap((part): ReactNode[] => {
-    const slot = /^\{(\w+)\}$/.exec(part);
-    if (slot && slot[1]! in nodes) return [nodes[slot[1]!]];
-    return part ? [part] : [];
-  });
-  return createElement(Fragment, null, ...parts);
 }
 
 /** A group of records under one label, such as "Upcoming" or "Last week". */

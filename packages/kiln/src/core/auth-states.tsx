@@ -17,7 +17,7 @@
 // Shared by Porcelain's Passwordless sign in, Sign up and Empty scenes blocks. The pure
 // parts are tested in packages/kiln/test/auth-states.test.ts.
 
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, type Transition, type Variants } from "motion/react";
 import { durations, easings, springs } from "./motion.js";
 import { isThenable } from "./buttons.js";
@@ -45,21 +45,6 @@ export const AUTH_EMAIL_WORDS: AuthEmailWords = {
 export function authEmailError(value: string, words: AuthEmailWords = AUTH_EMAIL_WORDS): string {
   if (!value.trim()) return words.emailRequired;
   return looksLikeEmail(value) ? "" : words.emailInvalid;
-}
-
-/**
- * A label template with one slot filled by a node, so the value can carry its own look:
- * fillNode("We sent a confirmation to {email}.", "email", <b>…</b>). Without the slot, the template alone.
- */
-export function fillNode(template: string, slot: string, node: ReactNode): ReactNode {
-  const parts = template.split(`{${slot}}`);
-  if (parts.length < 2) return template;
-  return parts.map((part, index) => (
-    <Fragment key={index}>
-      {index > 0 && node}
-      {part}
-    </Fragment>
-  ));
 }
 
 /** Common domain typos and what was meant. */

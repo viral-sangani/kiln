@@ -13,7 +13,7 @@
 import { useEffect, useId, useReducer, useRef, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent, type Transition } from "motion/react";
 import { ArrowRight, ChevronUp } from "lucide-react";
-import { fillLabel } from "../../../../core/controls.js";
+import { fillLabel, fillNodes } from "../../../../core/controls.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../../core/motion.js";
 import { useControllableState } from "../../../../core/state.js";
@@ -84,12 +84,6 @@ export const onboardingChecklistLabels = {
 };
 
 export type OnboardingChecklistLabels = typeof onboardingChecklistLabels;
-
-/** A template with one live number in it, e.g. "{done} of {total} done": the text around it, split at the number. */
-function around(text: string, key: string, values: Record<string, string | number>): [string, string] {
-  const [before = "", after = ""] = text.split(`{${key}}`);
-  return [fillLabel(before, values), fillLabel(after, values)];
-}
 
 /** How long a checked step stays in place, struck through, before it folds into the completed group. */
 const SETTLE_MS = 720;
@@ -524,8 +518,6 @@ export function OnboardingChecklist({
   const bodyId = `${baseId}-body`;
   const groupId = `${baseId}-completed`;
   const Heading = `h${headingLevel}` as "h3";
-  const countParts = around(text.count, "done", { total });
-  const completedParts = around(text.completed, "count", {});
   const bodyTransition: Transition = reduce
     ? { duration: 0 }
     : hidden
@@ -552,10 +544,8 @@ export function OnboardingChecklist({
           </Heading>
           <p className="m-0 text-label leading-5 text-ink-muted">
             <span className="sr-only">{fillLabel(text.count, { done: doneCount, total })}</span>
-            <span aria-hidden className="inline-flex items-baseline whitespace-pre tabular-nums">
-              {countParts[0]}
-              <MicroActionsRoll text={String(doneCount)} align="end" reduce={reduce} />
-              {countParts[1]}
+            <span aria-hidden dir="auto" className="inline-flex items-baseline whitespace-pre tabular-nums">
+              {fillNodes(text.count, { done: <MicroActionsRoll text={String(doneCount)} align="end" reduce={reduce} />, total })}
             </span>
           </p>
         </div>
@@ -609,10 +599,8 @@ export function OnboardingChecklist({
                   className="mt-0.5 grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-panel ps-16 pe-3 text-start text-label font-medium text-ink-muted outline-none transition-colors duration-150 [-webkit-tap-highlight-color:transparent] hover:bg-tint/60 hover:text-ink focus-visible:ring-2 focus-visible:ring-signal"
                 >
                   <span className="sr-only">{fillLabel(text.completed, { count: finished.length })}</span>
-                  <span aria-hidden className="inline-flex items-baseline whitespace-pre tabular-nums">
-                    {completedParts[0]}
-                    <MicroActionsRoll text={String(finished.length)} align="end" reduce={reduce} />
-                    {completedParts[1]}
+                  <span aria-hidden dir="auto" className="inline-flex items-baseline whitespace-pre tabular-nums">
+                    {fillNodes(text.completed, { count: <MicroActionsRoll text={String(finished.length)} align="end" reduce={reduce} /> })}
                   </span>
                   <motion.span aria-hidden className="grid place-items-center" initial={false} animate={{ rotate: state.groupOpen ? 0 : 180 }} transition={chevron}>
                     <ChevronUp size={16} strokeWidth={1.75} />

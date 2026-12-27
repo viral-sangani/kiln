@@ -18,7 +18,7 @@ import { Kbd } from "../data-display/kbd.js";
 import { IconButton } from "../actions/icon-button.js";
 import { FormValue, useFormReset } from "../../../../core/form-fields.js";
 import { useMergedRefs } from "../../../../core/refs.js";
-import { fillLabel } from "../../../../core/controls.js";
+import { fillLabel, fillNodes } from "../../../../core/controls.js";
 
 /* A shortcut is a string such as "mod+shift+k". `mod` is ⌘ on Apple platforms and Ctrl elsewhere, so one binding reads
    right everywhere. Keys come from the physical key where it matters, so ⌥K records as "alt+k", not "˚". */
@@ -389,18 +389,6 @@ const DEFAULT_LABELS: ShortcutRecorderLabels = {
   keptPrevious: "Kept the previous shortcut",
 };
 
-/** A label with `{name}` drawn bold, and its other slots filled in. */
-function withName(template: string, name: ReactNode, values: Record<string, string>, className: string): ReactNode {
-  const [before, ...after] = template.split("{name}");
-  return (
-    <>
-      {fillLabel(before ?? "", values)}
-      {after.length > 0 && <strong className={className}>{name}</strong>}
-      {fillLabel(after.join("{name}"), values)}
-    </>
-  );
-}
-
 export interface ShortcutRecorderProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children" | "ref" | "id"> {
   /** The visible label, e.g. "Open command menu". It also names the recorder. */
   label: ReactNode;
@@ -632,13 +620,16 @@ export function ShortcutRecorder({
     ? {
         tone: "warning",
         key: `c-${pending.shortcut}`,
-        body: withName(text.alreadyUsed, pending.conflict.label, {}, "font-medium text-ink"),
+        body: fillNodes(text.alreadyUsed, { name: <strong className="font-medium text-ink">{pending.conflict.label}</strong> }),
       }
     : refused
       ? {
           tone: "error",
           key: `r-${refused.shortcut}`,
-          body: withName(text.reserved, refused.conflict.label, { shortcut: shortcutRecorderFormat(refused.shortcut, platform, text).text }, "font-medium"),
+          body: fillNodes(text.reserved, {
+            shortcut: shortcutRecorderFormat(refused.shortcut, platform, text).text,
+            name: <strong className="font-medium">{refused.conflict.label}</strong>,
+          }),
         }
       : nudge
         ? { tone: "hint", key: `n-${nudge}`, body: nudge }

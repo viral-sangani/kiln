@@ -49,8 +49,8 @@ import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { springs } from "../../../core/motion.js";
 import { useControllableState } from "../../../core/state.js";
 import { useNarrowerThan } from "../../../core/panelo-blocks.js";
-import { crmCountKinds, crmFillNodes, crmFilterGroups } from "../../../core/crm-pages.js";
-import { fillLabel } from "../../../core/controls.js";
+import { crmCountKinds, crmFilterGroups } from "../../../core/crm-pages.js";
+import { fillLabel, fillNodes } from "../../../core/controls.js";
 import { Button } from "../components/actions/button.js";
 import { IconButton } from "../components/actions/icon-button.js";
 import { Avatar, AvatarGroup } from "../components/data-display/avatar.js";
@@ -637,9 +637,9 @@ function Sentence({ item, ctx }: { item: CompanyRecordActivity; ctx: TimelineCon
   const { t } = ctx;
   switch (item.kind) {
     case "meeting":
-      return crmFillNodes(item.status === "scheduled" ? t.invited(item.guests.length) : t.met, { guests: <Guests item={item} ctx={ctx} /> });
+      return fillNodes(item.status === "scheduled" ? t.invited(item.guests.length) : t.met, { guests: <Guests item={item} ctx={ctx} /> });
     case "task":
-      return crmFillNodes(item.done ? t.completedTask : t.hasTask, {
+      return fillNodes(item.done ? t.completedTask : t.hasTask, {
         actor: <Actor person={item.actor} />,
         task: (
           <span className={`${token} ${item.done ? "text-ink-muted line-through decoration-ink-faint" : ""}`}>
@@ -650,7 +650,7 @@ function Sentence({ item, ctx }: { item: CompanyRecordActivity; ctx: TimelineCon
         ),
       });
     case "file":
-      return crmFillNodes(t.addedFile, {
+      return fillNodes(t.addedFile, {
         actor: <Actor person={item.actor} />,
         file: (
           <Token href={item.href} icon={<FileText aria-hidden strokeWidth={1.75} />}>
@@ -665,7 +665,7 @@ function Sentence({ item, ctx }: { item: CompanyRecordActivity; ctx: TimelineCon
         ),
       });
     case "list":
-      return crmFillNodes(t.addedToList, {
+      return fillNodes(t.addedToList, {
         actor: <Actor person={item.actor} />,
         company: <Token href={ctx.company.href}>{ctx.company.name}</Token>,
         list: (
@@ -675,13 +675,13 @@ function Sentence({ item, ctx }: { item: CompanyRecordActivity; ctx: TimelineCon
         ),
       });
     case "comment":
-      return crmFillNodes(t.leftComment, { actor: <Actor person={item.actor} /> });
+      return fillNodes(t.leftComment, { actor: <Actor person={item.actor} /> });
     case "note":
-      return crmFillNodes(t.addedNote, { actor: <Actor person={item.actor} /> });
+      return fillNodes(t.addedNote, { actor: <Actor person={item.actor} /> });
     case "email":
-      return crmFillNodes(t.sentEmail, { actor: <Actor person={item.actor} /> });
+      return fillNodes(t.sentEmail, { actor: <Actor person={item.actor} /> });
     case "stage":
-      return crmFillNodes(t.movedDeal, {
+      return fillNodes(t.movedDeal, {
         actor: <Actor person={item.actor} />,
         deal: <span className="font-medium text-ink">{item.deal}</span>,
         from: <Stage stage={item.from} tones={ctx.stageTones} />,

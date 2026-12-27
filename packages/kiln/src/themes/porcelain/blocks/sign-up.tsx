@@ -18,8 +18,8 @@ import { CircleAlert, Mail, User } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
 import { durations, easings, springs } from "../../../core/motion.js";
 import { useControllableState } from "../../../core/state.js";
-import { fillLabel } from "../../../core/controls.js";
-import { AuthSuccessMark, authEmailError, authErrorMessage, authFirstName, fillNode, useAuthStepHeight, useAuthTask } from "../../../core/auth-states.js";
+import { fillLabel, fillNodes } from "../../../core/controls.js";
+import { AuthSuccessMark, authEmailError, authErrorMessage, authFirstName, useAuthStepHeight, useAuthTask } from "../../../core/auth-states.js";
 import { Button } from "../components/actions/button.js";
 import { Checkbox } from "../components/choice/checkbox.js";
 import { BrandMark } from "../components/data-display/brand-mark.js";
@@ -610,7 +610,7 @@ export function SignUp({
                       {values.email.trim() && (
                         <>
                           {" "}
-                          {fillNode(t.confirmationSent, "email", <span className="text-ink [overflow-wrap:anywhere]">{values.email.trim()}</span>)}
+                          {fillNodes(t.confirmationSent, { email: <span className="text-ink [overflow-wrap:anywhere]">{values.email.trim()}</span> })}
                         </>
                       )}
                     </p>

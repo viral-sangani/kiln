@@ -49,7 +49,7 @@ import { useLayerDismiss } from "../../../core/layer-dismiss.js";
 import { useControllableState } from "../../../core/state.js";
 import { addDays, dayKey, eventLanes, minutesOf, sameDay, startOfDay, useNow } from "../../../core/panelo-blocks.js";
 import { workClash, workNextFree } from "../../../core/work-pages.js";
-import { fillLabel, isRtl, logicalKey } from "../../../core/controls.js";
+import { fillLabel, fillNodes, isRtl, logicalKey } from "../../../core/controls.js";
 import { formatDate, formatNumber, localeHourCycle, sameSpaces, weekStartOf, type Weekday } from "../../../core/dates.js";
 import { formatBareClock, formatClock, formatClockRange, formatHourMark, formatShortClock, startOfWeekOn, type ClockCycle } from "../../../core/calendar-times.js";
 import { Button } from "../components/actions/button.js";
@@ -1401,7 +1401,6 @@ function TimeGrid({ ctx, columns, minColumn }: { ctx: GridCtx; columns: Column[]
   const showNow = now ? columns.some((c) => sameDay(c.day, now)) : false;
   const zone = useZoneOffset(now);
   // The words around the offset ("GMT" before it in English).
-  const [zoneBefore, zoneAfter = ""] = w.t.timeZone.split("{offset}");
   return (
     <div style={{ minWidth: GUTTER + columns.length * minColumn }}>
       <div className="sticky top-0 z-20 flex h-[52px] border-b border-line-soft bg-panel">
@@ -1409,10 +1408,14 @@ function TimeGrid({ ctx, columns, minColumn }: { ctx: GridCtx; columns: Column[]
           {/* Long offsets ("+5:30") go on a second line so they fit the gutter. */}
           {zone && zone.length > 2 ? (
             <span className="text-end leading-4">
-              {zoneBefore}
-              <br />
-              <bdi dir="ltr">{zone}</bdi>
-              {zoneAfter}
+              {fillNodes(w.t.timeZone, {
+                offset: (
+                  <>
+                    <br />
+                    <bdi dir="ltr">{zone}</bdi>
+                  </>
+                ),
+              })}
             </span>
           ) : (
             zone && fillLabel(w.t.timeZone, { offset: zone })
