@@ -1,9 +1,11 @@
-// Run each demo list once. Token themes share Porcelain's actual list, and jsdom does not paint their CSS.
+// Glass shares the examples but adds hosts, canvases and moving selections. Exercise both trees.
+// Pure token themes share Porcelain's list and markup, and jsdom does not paint their CSS.
 // Every demo must mount in Light and in Dark, with full and with reduced motion, without a runtime
 // error or a React warning, and pass axe's WCAG 2.2 A/AA rules (colour contrast is checked separately
 // by `pnpm check:contrast`, since jsdom cannot paint).
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { GlassSurfaces } from "@kilnui/react/glass";
 import { render } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,18 +23,17 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 function mount(id: string, demo: Demo, theme: "light" | "dark", reduced: boolean) {
+  const example = <Example theme={id} demo={demo} />;
   return render(
     <MotionConfig reducedMotion={reduced ? "always" : "never"}>
       <div className={theme === "dark" ? "dark" : undefined}>
-        <main>
-          <Example theme={id} demo={demo} />
-        </main>
+        <main>{id === "glass" ? <GlassSurfaces>{example}</GlassSurfaces> : example}</main>
       </div>
     </MotionConfig>,
   );
 }
 
-const lists = THEMES.filter((theme, i) => THEMES.findIndex((t) => t.demos === theme.demos) === i);
+const lists = THEMES.filter((theme, i) => theme.id === "glass" || THEMES.findIndex((t) => t.demos === theme.demos) === i);
 const ALL = lists.flatMap((theme) => theme.demos.map((demo) => [`${theme.id}/${demo.category}/${demo.slug}`, theme.id, demo] as const));
 
 // `pnpm check` runs the demos in parts at the same time: KILN_DEMOS="2/3" is every third demo, from the second. For one
@@ -53,6 +54,11 @@ describe.each(PART)("%s", (_, id, demo) => {
 
   it("passes axe (WCAG 2.2 A and AA)", async () => {
     const { container } = mount(id, demo, "light", true);
+    if (id === "glass" && demo.category === "blocks") {
+      expect(container.querySelector("[data-kiln-glass]")).toBeTruthy();
+      expect(container.querySelector(":is(.bg-page,.bg-backdrop):not(.kiln-glass-canvas,.kiln-glass-panel,.kiln-glass-bar,.kiln-glass-rail)")).toBeNull();
+    }
+    if (id === "porcelain") expect(container.querySelector("[data-kiln-glass]")).toBeNull();
     expect(await violations(container)).toEqual([]);
   });
 });

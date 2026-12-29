@@ -6,6 +6,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, animate, motion } from "motion/react";
 import { ArrowDown, ArrowUp, Minus } from "lucide-react";
@@ -205,6 +206,7 @@ export function Leaderboard({
   className = "",
   ...rest
 }: LeaderboardProps) {
+  const cardSkin = useSkin("card", "raised");
   const text = { ...leaderboardLabels, ...labels };
   const numbers = useMemo(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }), [locale]);
   const format = formatProp ?? ((v: number) => numbers.format(Math.round(v)));
@@ -255,7 +257,8 @@ export function Leaderboard({
   const jump = () => yourRef.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
 
   return (
-    <div {...rest} className={`@container w-full min-w-0 rounded-panel bg-panel p-5 shadow-resting ${className}`}>
+    <div {...cardSkin?.host} {...rest} className={`@container w-full min-w-0 rounded-panel bg-panel p-5 shadow-resting ${className}`}>
+      {cardSkin?.layer}
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
           {title && <p className="truncate text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>}

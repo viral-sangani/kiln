@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import {
   useCallback,
   useEffect,
@@ -223,6 +224,7 @@ function SheetFrame({
   onKeyDown,
   ...rest
 }: FrameProps) {
+  const dialogSkin = useSkin("dialog", "panel");
   const [isPresent, safeToRemove] = usePresence();
   const reduced = useReduceMotion();
   const uid = useId();
@@ -617,6 +619,8 @@ function SheetFrame({
     >
       <motion.div aria-hidden className="absolute inset-0 bg-scrim" style={{ opacity: backdrop }} onPointerDown={backdropDown} onClick={backdropClick} />
       <motion.div
+        {...dialogSkin?.host}
+        onUpdate={dialogSkin?.moved && (() => sheetRef.current && dialogSkin.moved?.(sheetRef.current))}
         ref={sheetRef}
         tabIndex={-1}
         style={{ ...style, y, opacity: presence }}
@@ -624,6 +628,7 @@ function SheetFrame({
         onKeyDown={sheetKey}
         className={`group/sheet absolute inset-x-0 mx-auto flex w-full max-w-xl flex-col overflow-hidden rounded-t-panel-lg bg-panel text-start text-body leading-5 text-ink shadow-floating outline-none will-change-transform dark:bg-float ${className}`}
       >
+        {dialogSkin?.layer}
         {/* The whole header is the handle, so a drag can start anywhere above the content. */}
         <div
           className="relative shrink-0 cursor-grab touch-none select-none px-4 pb-4 pt-1 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line-soft after:opacity-0 after:transition-opacity after:duration-150 group-data-[dragging]/sheet:cursor-grabbing group-data-[scrolled]/sheet:after:opacity-100 sm:px-5"

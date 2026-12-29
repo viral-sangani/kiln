@@ -45,12 +45,13 @@ export type ButtonIcon = ReactNode | "none";
 
 describe("a component's catalog page", () => {
   it("uses the chosen theme in shared code and keeps the source pointing to the implementation", async () => {
-    const doc = await loadDoc("celadon", "card");
-    expect(doc?.importLine).toContain("@kilnui/react/celadon");
-    expect(doc?.example).toContain("@kilnui/react/celadon");
+    const doc = await loadDoc("glass", "card");
+    expect(doc?.importLine).toContain("@kilnui/react/glass");
+    expect(doc?.example).toContain("@kilnui/react/glass");
     expect(doc?.example).not.toMatch(/porcelain/i);
+    expect(await loadDoc("unknown-theme", "card")).toBeNull();
     expect(doc?.source).toContain("themes/porcelain/");
-    expect(doc?.api[0].props.find((prop) => prop.name === "variant")?.doc).toContain("Celadon's card");
+    expect(doc?.api[0].props.find((prop) => prop.name === "variant")?.doc).toContain("Liquid Glass's card");
     expect((await loadDoc("porcelain", "card"))?.api[0].props.find((prop) => prop.name === "variant")?.doc).toContain("Porcelain's card");
   });
 

@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { isValidElement, useEffect, useRef, useState, type ComponentProps, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, type TargetAndTransition } from "motion/react";
 import { ChevronDown } from "lucide-react";
@@ -160,6 +161,7 @@ export function ButtonGroup({
   ref,
   ...rest
 }: ButtonGroupProps) {
+  const groupSkin = useSkin("group", variant === "outline" ? "control" : "plain");
   const reduce = useReduceMotion();
   const root = useRef<HTMLDivElement>(null);
   const merged = useMergedRefs(root, ref);
@@ -291,6 +293,7 @@ export function ButtonGroup({
 
   return (
     <div
+      {...groupSkin?.host}
       {...rest}
       ref={merged}
       role="group"
@@ -338,6 +341,7 @@ export function ButtonGroup({
       }}
       className={`relative isolate inline-flex max-w-full items-stretch rounded-control border align-middle ${vertical ? "flex-col" : "overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"} ${disabled ? "opacity-[0.52]" : ""} ${v.group} ${className}`}
     >
+      {groupSkin?.layer}
       <motion.span
         aria-hidden="true"
         data-pressed={pressed && pressed === active ? "" : undefined}

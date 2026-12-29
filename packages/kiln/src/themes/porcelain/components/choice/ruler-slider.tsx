@@ -10,6 +10,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -120,6 +121,7 @@ export function RulerSlider({
   ref,
   ...rest
 }: RulerSliderProps) {
+  const fieldSkin = useSkin("field", "control");
   const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const labelId = useId();
@@ -325,6 +327,7 @@ export function RulerSlider({
         {unit && <span className="text-body font-normal leading-5 tracking-normal text-ink-muted">{unit}</span>}
       </div>
       <div
+        {...fieldSkin?.host}
         ref={viewportRef}
         role="slider"
         tabIndex={disabled ? -1 : 0}
@@ -346,6 +349,7 @@ export function RulerSlider({
           disabled ? "cursor-not-allowed" : dragging ? "cursor-grabbing" : "cursor-grab"
         }`}
       >
+        {fieldSkin?.layer}
         {/* Ticks fade toward the edges, so the eye stays on the needle and the tape reads as running on past view. */}
         <div aria-hidden className="absolute inset-0 [mask-image:linear-gradient(to_right,transparent,var(--kiln-ink)_22%,var(--kiln-ink)_78%,transparent)]">
           {/* The tape starts at the needle, offset half a pixel so a one pixel tick centres exactly under it. */}

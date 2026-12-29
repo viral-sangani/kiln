@@ -7,6 +7,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useId, useRef, type ComponentProps, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -75,6 +76,7 @@ export function Switch({
   labels,
   ...rest
 }: SwitchProps) {
+  const lensSkin = useSkin("lens", "thumb");
   const t = { ...DEFAULT_LABELS, ...labels };
   const autoId = useId();
   const switchId = id ?? autoId;
@@ -113,13 +115,16 @@ export function Switch({
         {...rest}
       >
         <motion.span
+          {...lensSkin?.host}
+          onAnimationStart={lensSkin?.moved && (() => button.current && lensSkin.moved?.(button.current))}
           aria-hidden
           // Mirrored right to left, which turns its travel around.
           className={`block rounded-full bg-white rtl:-scale-x-100 shadow-[0_0_0_1px_color-mix(in_srgb,var(--kiln-shade)_6%,transparent),0_1px_2px_color-mix(in_srgb,var(--kiln-shade)_14%,transparent),0_2px_6px_-2px_color-mix(in_srgb,var(--kiln-shade)_12%,transparent)] ${md ? "size-4" : "size-3"}`}
           initial={false}
           animate={{ x: on ? (md ? 16 : 12) : 0 }}
+          whileTap={lensSkin && !reduce && !disabled ? { scale: 1.18 } : undefined}
           transition={reduce ? { duration: 0 } : spring}
-        />
+        >{lensSkin?.layer}</motion.span>
       </button>
       <FormValue name={name} value={on ? value : null} form={form} disabled={disabled} required={required} onMissing={() => button.current?.focus()} />
     </span>

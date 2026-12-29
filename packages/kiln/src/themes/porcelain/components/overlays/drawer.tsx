@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useCallback, useRef, useState, type ComponentProps, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, type PanInfo } from "motion/react";
@@ -179,6 +180,7 @@ function DrawerFrame({
   onKeyDown,
   ...rest
 }: FrameProps) {
+  const dialogSkin = useSkin("dialog", "panel");
   const present = useIsPresent();
   const reduce = useReduceMotion();
   const dialog = useRef<HTMLDialogElement | null>(null);
@@ -286,6 +288,8 @@ function DrawerFrame({
       {/* Clipped, not hidden: a hidden overflow can be scrolled, and focus moving in scrolled the panel off its edge. */}
       <div className="absolute inset-0 overflow-clip" onPointerDown={down} onClick={click}>
         <motion.div
+          {...dialogSkin?.host}
+          onUpdate={dialogSkin?.moved && (() => panel.current && dialogSkin.moved?.(panel.current))}
           ref={panel}
           data-side={side}
           style={reduce ? undefined : axis === "x" ? { x: offset } : { y: offset }}
@@ -295,6 +299,7 @@ function DrawerFrame({
           transition={reduce ? fadeIn : springs.glide}
           className={`group/panel absolute flex flex-col bg-panel text-start text-body leading-5 text-ink shadow-floating after:absolute after:bg-panel dark:bg-float dark:after:bg-float ${SIDES[side]} ${across} ${className}`}
         >
+          {dialogSkin?.layer}
           <motion.header
             onPanStart={panStart}
             onPan={panMove}

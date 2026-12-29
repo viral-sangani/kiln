@@ -107,7 +107,7 @@ export default function TabsDemo() {
 
 ### Tabs
 
-`Tabs(props: TabsProps)`. Defaults: `variant = "underline"`, `size = "md"`, `layout = "hug"`, `className = ""`.
+`Tabs(props: TabsProps)`. Defaults: `size = "md"`, `layout = "hug"`, `className = ""`.
 
 ```ts
 /** Other props, such as `style`, `id`, `data-*` and handlers, go on the root. */
@@ -120,7 +120,7 @@ export interface TabsProps extends NativeDiv {
   defaultValue?: string;
   /** Called with a tab's value when it is selected. */
   onValueChange?: (value: string) => void;
-  /** Underline for page sections, pill for compact view switches, vertical for settings. */
+  /** Underline for page sections, pill for compact view switches, vertical for settings. Defaults to pill with GlassSurfaces and underline otherwise. */
   variant?: TabsVariant;
   /** Tab height: sm 32 px, md 36 px. */
   size?: "sm" | "md";

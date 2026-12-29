@@ -90,7 +90,7 @@ describe("the glass skin", () => {
     expect(card.firstElementChild?.tagName).toBe("CANVAS");
   });
 
-  it("keeps the looks that are not glass in CSS: a primary fill, a ghost, a sunken card", () => {
+  it("tints primary actions and leaves ghosts and recessed wells in CSS", () => {
     const { getByRole, getByText } = glass(
       <>
         <Button>Save</Button>
@@ -98,7 +98,7 @@ describe("the glass skin", () => {
         <Card variant="muted">Well</Card>
       </>,
     );
-    expect(host(getByRole("button", { name: "Save" }))).toBeNull();
+    expect(host(getByRole("button", { name: "Save" }))?.getAttribute("data-kiln-look")).toBe("primary");
     expect(host(getByRole("button", { name: "Cancel" }))).toBeNull();
     expect(getByText("Well").closest("[data-glass-host]")).toBeNull();
   });

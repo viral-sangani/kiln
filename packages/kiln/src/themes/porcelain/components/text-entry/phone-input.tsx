@@ -8,6 +8,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown, CircleCheck, Search } from "lucide-react";
@@ -188,6 +189,8 @@ export function PhoneInput({
   labels,
   className = "",
 }: PhoneInputProps) {
+  const fieldSkin = useSkin("field", "control");
+  const menuSkin = useSkin("menu", "float");
   const words = { ...phoneInputLabels, ...labels };
   const uid = useId();
   const inputId = id ?? `${uid}-input`;
@@ -420,6 +423,7 @@ export function PhoneInput({
       )}
       <div className="relative">
         <div
+          {...fieldSkin?.host}
           onMouseDown={(e) => {
             // a press on the padding focuses the number
             if (disabled || e.target !== e.currentTarget) return;
@@ -430,6 +434,7 @@ export function PhoneInput({
             disabled ? "cursor-not-allowed opacity-50" : "cursor-text hover:not-focus-within:bg-inset"
           }`}
         >
+          {fieldSkin?.layer}
           <button
             ref={trigger}
             type="button"
@@ -505,12 +510,14 @@ export function PhoneInput({
         <AnimatePresence>
           {open && (
             <motion.div
+              {...menuSkin?.host}
               initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4, transition: { duration: 0.12 } }}
               transition={spring}
               className="absolute start-0 top-[calc(100%+6px)] z-30 flex w-full min-w-[260px] origin-top-left rtl:origin-top-right flex-col gap-1.5 rounded-menu bg-panel p-1.5 shadow-resting dark:shadow-hairline"
             >
+              {menuSkin?.layer}
               <label className="flex h-9 shrink-0 items-center gap-2 rounded-control-sm bg-inset px-2.5">
                 <Search aria-hidden size={16} strokeWidth={1.5} className="shrink-0 text-ink-faint" />
                 <input

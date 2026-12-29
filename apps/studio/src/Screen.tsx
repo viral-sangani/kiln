@@ -49,7 +49,7 @@ export type Placement = {
 const spans = { full: "@xl:col-span-6", half: "@xl:col-span-3", third: "@xl:col-span-2", wide: "@xl:col-span-4" };
 const skins = {
   plain: "",
-  panel: "rounded-panel bg-panel p-5 shadow-resting",
+  panel: "kiln-glass-panel rounded-panel bg-panel p-5 shadow-resting",
   tint: "rounded-panel bg-signal-wash p-5",
 };
 

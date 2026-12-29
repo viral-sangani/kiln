@@ -10,6 +10,7 @@
  * Badge, Avatar, Skeleton and Empty state; the content lays itself out with container queries.
  */
 
+import { useSkin } from "../../../core/skin.js";
 import { useId, useMemo, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode, type Ref } from "react";
 import { ArrowDownRight, ArrowUpRight, Columns3, Minus } from "lucide-react";
 import { useNarrowerThan } from "../../../core/panelo-blocks.js";
@@ -381,6 +382,7 @@ export function AnalyticsDashboard<T>({
   const t = { ...DEFAULT_LABELS, ...labelsProp };
   const Heading = `h${headingLevel}` as const;
   const SubHeading = `h${Math.min(headingLevel + 1, 6)}` as "h3";
+  const selectedTile = useSkin("lens", "selection");
   const chartId = useId();
   const chartHeadingId = useId();
   const tableId = useId();
@@ -494,6 +496,7 @@ export function AnalyticsDashboard<T>({
     return (
       <button
         type="button"
+        {...(picked && selectedTile?.host)}
         aria-pressed={picked}
         aria-controls={chartId}
         onClick={() => {
@@ -504,6 +507,7 @@ export function AnalyticsDashboard<T>({
           picked ? "bg-panel shadow-resting" : "hover:bg-tint"
         }`}
       >
+        {picked && selectedTile?.layer}
         {picked && <span aria-hidden className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-signal" />}
         {body}
       </button>
@@ -599,7 +603,7 @@ export function AnalyticsDashboard<T>({
       </Sidebar>
 
       <SidebarInset as={embedded ? "div" : "main"} className="min-h-0 overflow-hidden">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line-soft px-3 @container/head">
+        <header className="kiln-glass-bar flex h-14 shrink-0 items-center gap-2 border-b border-line-soft px-3 @container/head">
           <SidebarTrigger />
           <span aria-hidden className="h-4 w-px shrink-0 bg-line" />
           <div className="flex min-w-0 flex-1 items-baseline gap-2">

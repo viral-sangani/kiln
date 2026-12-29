@@ -321,9 +321,6 @@ const swap = (reduce: boolean) => ({
 });
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
-/** The primary button's look on a link, for the signed-in step's Continue. */
-const primaryLink =
-  "relative isolate inline-flex h-10 items-center justify-center rounded-control bg-[image:var(--kiln-button-primary-fill)] px-4 text-body-lg font-medium leading-5 text-on-contrast shadow-button-primary before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-on-contrast before:opacity-0 before:transition-opacity hover:before:opacity-[0.08]";
 const textButton = `rounded-chip font-medium text-ink underline decoration-rail-strong underline-offset-[3px] hover:decoration-current ${focusRing}`;
 
 /**
@@ -554,7 +551,7 @@ export function PasswordlessSignIn({
 
   return (
     <section aria-labelledby={`${id}-${step}`} className={`@container w-full ${className}`} {...rest}>
-      <div className="mx-auto w-full max-w-[432px] overflow-hidden rounded-panel-lg bg-panel text-ink shadow-resting">
+      <div className="mx-auto w-full max-w-[432px] overflow-hidden rounded-panel-lg bg-panel kiln-glass-panel text-ink shadow-resting">
         <LayoutGroup id={id}>
           {/* Clips the leaving step while the height glides. Steps carry their own padding, so focus rings never reach the clip. */}
           <motion.div className="overflow-hidden" style={{ height }}>
@@ -790,12 +787,9 @@ export function PasswordlessSignIn({
                     {(continueHref || onContinue || onSignOut) && (
                       <div className="grid gap-2">
                         {continueHref ? (
-                          <a
-                            href={continueHref}
-                            className={`${primaryLink} ${focusRing}`}
-                          >
+                          <Button size="lg" shape="rounded" className="w-full" href={continueHref}>
                             {continueLabel}
-                          </a>
+                          </Button>
                         ) : onContinue ? (
                           <Button size="lg" shape="rounded" className="w-full" onClick={onContinue}>
                             {continueLabel}

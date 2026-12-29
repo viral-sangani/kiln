@@ -10,6 +10,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../core/skin.js";
 import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
@@ -348,6 +349,7 @@ export function DualSidebar({
     setWidth(clamp(next, minWidth, maxWidth));
   };
 
+  const selection = useSkin("lens", "selection");
   const moreActive = more.flat().find((item) => item.id === active);
   const moreEntries: DropdownMenuEntry[] = more.flatMap((group, i) => [
     ...(i > 0 ? [{ type: "separator" as const, id: `more-${i}` }] : []),
@@ -399,9 +401,11 @@ export function DualSidebar({
                         <button
                           type="button"
                           aria-label={moreActive ? fillLabel(t.moreSelected, { more: moreLabel, page: moreActive.label }) : moreLabel}
+                          {...(moreActive && selection?.host)}
                           aria-current={moreActive ? "page" : undefined}
                           className={`${rowLook} data-[state=open]:bg-tint ${moreActive ? "bg-tint" : "hover:bg-tint/60"}`}
                         >
+                          {moreActive && selection?.layer}
                           <DualSidebarGlyph>{moreActive ? moreActive.icon : <MoreHorizontal />}</DualSidebarGlyph>
                           <span className="truncate">{moreActive ? moreActive.label : moreLabel}</span>
                         </button>
@@ -478,7 +482,7 @@ export function DualSidebar({
     </>
   );
 
-  const panelSurface = "flex flex-col bg-panel text-ink";
+  const panelSurface = "flex flex-col bg-panel kiln-glass-rail text-ink";
   const railEdge = hasRail ? "rounded-s-panel border-s border-line-soft shadow-[-8px_0_20px_-8px_var(--kiln-shade)]" : "";
   const slide = reduce ? "" : "transition-[translate,opacity] duration-200 ease-out";
 
@@ -561,8 +565,10 @@ function DualSidebarGlyph({ children }: { children: ReactNode }) {
 }
 
 function DualSidebarRow({ look, icon, label, count, current, onSelect }: { look: string; icon: ReactNode; label: string; count?: number; current: boolean; onSelect: () => void }) {
+  const selection = useSkin("lens", "selection");
   return (
-    <button type="button" aria-current={current ? "page" : undefined} onClick={onSelect} className={`${look} ${current ? "bg-tint" : "hover:bg-tint/60"}`}>
+    <button {...(current && selection?.host)} type="button" aria-current={current ? "page" : undefined} onClick={onSelect} className={`${look} ${current ? "bg-tint" : "hover:bg-tint/60"}`}>
+      {current && selection?.layer}
       <DualSidebarGlyph>{icon}</DualSidebarGlyph>
       <span className="flex-1 truncate">{label}</span>
       {count !== undefined && <span className="text-caption tabular-nums text-ink-muted">{count}</span>}
@@ -571,15 +577,18 @@ function DualSidebarRow({ look, icon, label, count, current, onSelect }: { look:
 }
 
 function DualSidebarRailButton({ item, current, unread, onSelect }: { item: DualSidebarRailItem; current: boolean; unread: string; onSelect: () => void }) {
+  const selection = useSkin("lens", "selection");
   return (
     <Tooltip content={item.label} side="right">
       <button
         type="button"
+        {...(current && selection?.host)}
         aria-label={item.dot ? fillLabel(unread, { label: item.label }) : item.label}
         aria-current={current ? "page" : undefined}
         onClick={onSelect}
         className={`group/rail relative grid size-10 place-items-center rounded-control transition-colors ${current ? "bg-tint text-ink" : `text-ink-muted hover:text-ink ${item.action ? "" : "hover:bg-tint/60"}`} ${focusRing}`}
       >
+        {current && selection?.layer}
         {item.action ? (
           <span aria-hidden className="grid size-[22px] place-items-center rounded-full bg-tint text-ink transition-colors group-hover/rail:bg-rail [&_svg]:size-3.5 [&_svg]:stroke-[2.25]">
             {item.icon}

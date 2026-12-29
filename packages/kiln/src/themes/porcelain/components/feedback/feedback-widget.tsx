@@ -13,6 +13,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
 import { AlertCircle, MessageSquare, X } from "lucide-react";
@@ -130,6 +131,7 @@ export function FeedbackWidget({
   onKeyDown: onKeyDownProp,
   ...rest
 }: FeedbackWidgetProps) {
+  const popoverSkin = useSkin("popover", "panel");
   const labels = { ...LABELS, ...overrides };
   const reduce = useReduceMotion();
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
@@ -269,9 +271,11 @@ export function FeedbackWidget({
     <div {...rest} ref={setRoot} onKeyDown={onKeyDown} className={`pointer-events-none bottom-4 z-30 ${strategy === "absolute" ? "absolute" : "fixed"} ${left ? "left-4" : "right-4"} ${className}`}>
       {/* One shell grows out of the corner button; the contents keep their own size and slide in from that corner. */}
       <motion.div
+        {...popoverSkin?.host}
         style={{ width: size.width, height: size.height, borderRadius }}
         className={`pointer-events-auto absolute bottom-0 overflow-hidden bg-panel text-ink shadow-floating dark:bg-float ${corner}`}
       >
+        {popoverSkin?.layer}
         <AnimatePresence initial={false} mode="popLayout">
           {open ? (
             <motion.div

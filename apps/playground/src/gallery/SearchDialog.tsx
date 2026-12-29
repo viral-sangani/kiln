@@ -34,9 +34,9 @@ export default function SearchDialog({ theme, open, onOpenChange }: { theme: The
 
   const items = useMemo<CommandPaletteItem[]>(() => {
     const pages: CommandPaletteItem[] = [
-      { id: hrefOf({ page: "home" }, theme), label: "Home", description: "Copy the prompt for your coding agent", group: "Pages", icon: <House />, keywords: ["start", "prompt", "copy"] },
-      { id: hrefOf({ page: "components" }, theme), label: "Components", description: "Every category", group: "Pages", icon: <LayoutGrid />, keywords: ["catalog", "browse", "index"] },
-      { id: hrefOf({ page: "tokens" }, theme), label: "Tokens", description: "Colour, radius, shadow, type and motion", group: "Pages", icon: <Palette />, keywords: ["colors", "theme"] },
+      { id: hrefOf({ page: "home" }, theme), label: "UI SDK", description: "Install Kiln", group: "Pages", icon: <House />, keywords: ["home", "start", "prompt", "copy", "coding agent"] },
+      { id: hrefOf({ page: "components" }, theme), label: "Components", group: "Pages", icon: <LayoutGrid />, keywords: ["catalog", "browse", "index", "category"] },
+      { id: hrefOf({ page: "tokens" }, theme), label: "Tokens", group: "Pages", icon: <Palette />, keywords: ["colors", "theme", "colour", "radius", "shadow", "type", "motion"] },
     ];
     const categories = CATEGORIES.filter((c) => demosIn(theme, c.id).length > 0).map((c): CommandPaletteItem => {
       const Icon = CATEGORY_ICONS[c.id];
@@ -51,10 +51,10 @@ export default function SearchDialog({ theme, open, onOpenChange }: { theme: The
         // The palette needs unique ids even for the same destination inside a nested list.
         id: inLayer ? `layer:${href}` : href,
         label: d.name,
-        description: inLayer ? `· ${d.summary}` : `· ${layer.label} · ${d.summary}`,
+        description: inLayer ? undefined : layer.label,
         group: category,
         icon: <Icon />,
-        keywords: [...wordsOf(d, theme.id), layer.plural, category],
+        keywords: [...wordsOf(d, theme.id), layer.plural, category, d.summary],
       };
     };
     const layers = layersIn(theme.demos).map((layer): CommandPaletteItem => {
@@ -80,9 +80,9 @@ export default function SearchDialog({ theme, open, onOpenChange }: { theme: The
       shortcut={false}
       aria-label="Search components"
       className={SHELL_LAYER}
-      placeholder="Search components, categories and pages"
+      placeholder="Search components and pages"
       labels={{ searchIn: (page) => `Search ${page.toLowerCase()}` }}
-      emptyMessage="Nothing matches. Try a plainer word, such as upload or chart."
+      emptyMessage="No results"
       recent={recent}
       recentLimit={RECENT_LIMIT}
       onSelect={({ id }) => {

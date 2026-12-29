@@ -1,4 +1,4 @@
-import { Button, CodeBlock, IconButton, SegmentedControl, Skeleton } from "@kilnui/react/porcelain";
+import { CodeBlock, IconButton, SegmentedControl, Skeleton } from "@kilnui/react/porcelain";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Code, Eye, Maximize2, Minimize2, Monitor, RotateCcw, Smartphone, Tablet } from "lucide-react";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Demo, ThemeDemos } from "../demos";
@@ -7,7 +7,7 @@ import { useDoc } from "./docs";
 import { FullScreen, trapTab } from "./full-screen";
 import { useHydrated } from "./hydrated";
 import { Live } from "./Live";
-import { countLabel, neighbours } from "./meta";
+import { neighbours } from "./meta";
 import { ModeControl } from "./ModeControl";
 import { hrefOf } from "./route";
 import { stageProps } from "./stage";
@@ -82,23 +82,11 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
 
   return (
     <>
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pt-8 lg:pt-10">
-        <div className="min-w-0">
-          <h1 id="page-title" tabIndex={-1} className="text-display font-semibold leading-10 tracking-[-0.02em] text-ink outline-none">
-            Blocks
-          </h1>
-          <p className="mt-1 text-label leading-5 text-ink-muted">
-            {countLabel("blocks", blocks.length)} · {theme.meta.name}
-          </p>
-        </div>
-        {selection.group !== "all" && (
-          <Button size="sm" variant="secondary" onClick={() => chooseGroup("all")}>
-            Browse all blocks
-          </Button>
-        )}
-      </header>
+      <h1 id="page-title" tabIndex={-1} className="pt-8 text-display font-semibold leading-10 tracking-[-0.02em] text-ink outline-none lg:pt-10">
+        Blocks
+      </h1>
 
-      <div role="group" aria-label="Block groups" className="-mx-1 mt-5 flex gap-1 overflow-x-auto px-1 py-1">
+      <div role="group" aria-label="Block groups" className="-mx-1 mt-3 flex gap-1 overflow-x-auto px-1 py-1">
         {groups.map((group) => {
           const current = group.id === selection.group;
           return (
@@ -127,7 +115,7 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
                 type="button"
                 aria-pressed={current}
                 onClick={() => choose(demo)}
-                className={`h-7 rounded-chip border px-2.5 text-caption font-medium leading-5 transition-colors ${focusRing} ${
+                className={`min-h-7 rounded-chip border px-2.5 text-caption font-medium leading-5 transition-colors ${focusRing} ${
                   current ? "border-line bg-tint text-ink" : "border-line-faint text-ink-muted hover:bg-tint/70 hover:text-ink"
                 }`}
               >
@@ -146,51 +134,13 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
         <>
           {/* One preview, two places: rendered in the page, and moved into the full-screen dialog while that is on. The
               holder is the section's only child, so React never needs it to be there. */}
-          <section aria-labelledby="block-title" className={`mt-6 flex flex-col gap-1.5 rounded-panel bg-panel p-1.5 shadow-resting ${expanded ? "min-h-[36rem]" : ""}`}>
+          <section aria-labelledby="block-title" className={`mt-4 flex flex-col gap-1.5 rounded-panel bg-panel p-1.5 shadow-resting ${expanded ? "min-h-[36rem]" : ""}`}>
             <div ref={holder} className="contents" onKeyDown={(event) => trapTab(event, expanded ? dialog.current : null)}>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-1 pt-0.5">
-                <SegmentedControl
-                  size="sm"
-                  aria-label="View"
-                  value={view}
-                  onValueChange={(value) => setView(value as View)}
-                  options={[
-                    { value: "preview", label: "Preview", icon: <Eye /> },
-                    { value: "code", label: "Code", icon: <Code /> },
-                  ]}
-                />
-                <div className="min-w-0 flex-1 basis-56">
-                  <h2 id="block-title" className="truncate text-body font-medium leading-5 text-ink">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-1 py-0.5">
+                <div className="me-auto flex min-w-0 items-center gap-1 max-lg:w-full">
+                  <h2 id="block-title" className="ps-1.5 pe-2 text-body font-medium leading-5 wrap-anywhere text-ink max-lg:me-auto">
                     {block.name}
                   </h2>
-                  <p className="line-clamp-2 text-caption leading-4 text-ink-muted">
-                    {block.summary}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-1">
-                  <SegmentedControl
-                    size="sm"
-                    aria-label="Preview width"
-                    value={viewport}
-                    onValueChange={(value) => {
-                      setViewport(value as Viewport);
-                      setView("preview");
-                    }}
-                    options={[
-                      { value: "desktop", label: "Desktop, full width", icon: <Monitor />, hideLabel: true },
-                      { value: "tablet", label: "Tablet, 768 px", icon: <Tablet />, hideLabel: true },
-                      { value: "mobile", label: "Mobile, 390 px", icon: <Smartphone />, hideLabel: true },
-                    ]}
-                  />
-                  <ThemeControl theme={theme} route={{ page: "category", category: "blocks" }} />
-                  <ModeControl compact />
-                  <IconButton size="sm" variant="ghost" aria-label="Reload the preview" onClick={() => setRun((n) => n + 1)}>
-                    <RotateCcw strokeWidth={1.75} />
-                  </IconButton>
-                  <IconButton ref={toggle} size="sm" variant="ghost" aria-label={expanded ? "Exit full screen" : "Full screen"} onClick={() => setExpanded((on) => !on)}>
-                    {expanded ? <Minimize2 strokeWidth={1.75} /> : <Maximize2 strokeWidth={1.75} />}
-                  </IconButton>
-                  <span aria-hidden className="mx-0.5 h-5 w-px bg-line-faint" />
                   <IconButton size="sm" variant="ghost" aria-label={previous ? `Previous block: ${previous.name}` : "Previous block"} disabled={!previous} onClick={() => previous && choose(previous)}>
                     <ChevronLeft strokeWidth={1.75} />
                   </IconButton>
@@ -205,6 +155,43 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
                     Details
                     <ArrowUpRight aria-hidden strokeWidth={1.75} className="size-3.5" />
                   </a>
+                </div>
+                <SegmentedControl
+                  size="sm"
+                  aria-label="View"
+                  className="max-[359px]:[&_svg]:hidden"
+                  value={view}
+                  onValueChange={(value) => setView(value as View)}
+                  options={[
+                    { value: "preview", label: "Preview", icon: <Eye /> },
+                    { value: "code", label: "Code", icon: <Code /> },
+                  ]}
+                />
+                <SegmentedControl
+                  size="sm"
+                  aria-label="Preview width"
+                  value={viewport}
+                  onValueChange={(value) => {
+                    setViewport(value as Viewport);
+                    setView("preview");
+                  }}
+                  options={[
+                    { value: "desktop", label: "Desktop, full width", icon: <Monitor />, hideLabel: true },
+                    { value: "tablet", label: "Tablet, 768 px", icon: <Tablet />, hideLabel: true },
+                    { value: "mobile", label: "Mobile, 390 px", icon: <Smartphone />, hideLabel: true },
+                  ]}
+                />
+                <div className={`flex items-center gap-1 ${expanded ? "" : "lg:hidden"}`}>
+                  <ThemeControl theme={theme} route={{ page: "category", category: "blocks" }} />
+                  <ModeControl compact />
+                </div>
+                <div className="flex items-center gap-1 max-sm:ms-auto">
+                  <IconButton size="sm" variant="ghost" aria-label="Reload the preview" onClick={() => setRun((n) => n + 1)}>
+                    <RotateCcw strokeWidth={1.75} />
+                  </IconButton>
+                  <IconButton ref={toggle} size="sm" variant="ghost" aria-label={expanded ? "Exit full screen" : "Full screen"} onClick={() => setExpanded((on) => !on)}>
+                    {expanded ? <Minimize2 strokeWidth={1.75} /> : <Maximize2 strokeWidth={1.75} />}
+                  </IconButton>
                 </div>
               </div>
 
@@ -243,7 +230,7 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
           )}
         </>
       ) : (
-        <p className="mt-6 rounded-panel bg-panel p-6 text-label leading-5 text-ink-muted">This theme has no blocks yet.</p>
+        <p className="mt-6 rounded-panel bg-panel p-6 text-label leading-5 text-ink-muted">No blocks available.</p>
       )}
     </>
   );
@@ -263,7 +250,7 @@ function CodeLoading() {
 /** The block's usage example: one self-contained file, with a Copy button. */
 function BlockCode({ theme, demo }: { theme: ThemeDemos; demo: Demo }) {
   const doc = useDoc(theme.id, demo.slug);
-  if (!doc?.example) return <p className="rounded-nested bg-inset p-4 text-label leading-5 text-ink-muted">This block has no example yet.</p>;
+  if (!doc?.example) return <p className="rounded-nested bg-inset p-4 text-label leading-5 text-ink-muted">No example available.</p>;
   return (
     <CodeBlock
       code={doc.example}

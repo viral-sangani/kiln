@@ -32,12 +32,11 @@ export function Variations({ theme, demo }: { theme: ThemeDemos; demo: Demo }) {
             if (!expanded) event.currentTarget.scrollIntoView({ block: "start" });
             setExpanded(!expanded);
           }}
-          className="flex min-h-14 w-full cursor-pointer items-center gap-2.5 rounded-panel px-4 py-3 text-start text-body font-medium text-ink outline-none hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal"
+          className="flex min-h-14 w-full scroll-mt-20 cursor-pointer items-center gap-2.5 rounded-panel px-4 py-3 text-start text-body font-medium text-ink outline-none hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal"
         >
           <LayoutGrid aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-ink-muted" />
           Explore variations
-          <span aria-hidden className="ms-auto text-label font-normal text-ink-muted @max-sm:sr-only">{preview.meta.name}</span>
-          <ChevronDown aria-hidden strokeWidth={1.75} className={`size-4 shrink-0 text-ink-muted @max-sm:ms-auto ${expanded ? "rotate-180" : ""}`} />
+          <ChevronDown aria-hidden strokeWidth={1.75} className={`ms-auto size-4 shrink-0 text-ink-muted ${expanded ? "rotate-180" : ""}`} />
         </button>
       </h2>
       <div id={`${id}-panel`}>

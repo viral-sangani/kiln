@@ -2,6 +2,19 @@ import { Buffer } from "node:buffer";
 import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { makeBoard, type NewBoard, type Project, type User, type Access } from "../src/model.ts";
+import { knownTheme } from "./source.ts";
+
+// A saved board may outlive its theme. Upgrade the working copy on read, leaving
+// the historical revisions and the frozen React handoff exactly as approved.
+function readBoard(doc: unknown): Project {
+  const board = JSON.parse(String(doc)) as Project;
+  const current = (theme: string) => knownTheme(theme) ? theme : "porcelain";
+  board.defaultTheme = current(board.defaultTheme);
+  board.design.theme = current(board.design.theme);
+  if (board.task) board.task.design.theme = current(board.task.design.theme);
+  for (const [index, theme] of Object.entries(board.overrides)) board.overrides[Number(index)] = current(theme);
+  return board;
+}
 
 export class Problem extends Error {
   status: number;
@@ -154,13 +167,13 @@ export class Store {
       )
       .get(id, owner);
     requireThat(data, "Board not found.", 404);
-    return JSON.parse(String(data.doc)) as Project;
+    return readBoard(data.doc);
   }
   list(project: string) {
     return this.db
       .prepare("SELECT id,doc FROM boards WHERE project=? ORDER BY updated DESC")
       .all(project)
-      .map((row) => JSON.parse(String(row.doc)) as Project);
+      .map((row) => readBoard(row.doc));
   }
   workspace(user: User, tag?: string) {
     const rows = this.db

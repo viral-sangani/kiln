@@ -8,6 +8,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown } from "lucide-react";
@@ -249,6 +250,8 @@ export function CurrencyInput({
   "aria-describedby": describedBy,
   ...rest
 }: CurrencyInputProps) {
+  const fieldSkin = useSkin("field", "control");
+  const menuSkin = useSkin("menu", "float");
   const words = { ...currencyInputLabels, ...labels };
   const sz = SIZES[size];
   const reduce = useReduceMotion();
@@ -394,6 +397,7 @@ export function CurrencyInput({
 
       <div ref={root} className="relative">
       <div
+        {...fieldSkin?.host}
         className={`flex items-center gap-2 bg-panel ps-1 pe-3 ${sz.box} transition-[background-color,box-shadow] duration-150 ${edge} ${ring} ${
           disabled ? "cursor-not-allowed opacity-50" : "cursor-text hover:not-focus-within:bg-inset"
         }`}
@@ -404,6 +408,7 @@ export function CurrencyInput({
           }
         }}
       >
+        {fieldSkin?.layer}
         <button
           ref={trigger}
           type="button"
@@ -491,6 +496,7 @@ export function CurrencyInput({
       <AnimatePresence>
         {open && (
           <motion.div
+            {...menuSkin?.host}
             initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4, transition: { duration: 0.12 } }}
@@ -499,6 +505,7 @@ export function CurrencyInput({
             onMouseDown={(e) => e.preventDefault()}
             className="absolute start-0 top-[calc(100%+6px)] z-30 w-full min-w-[260px] origin-top rounded-menu bg-panel p-1.5 shadow-floating"
           >
+            {menuSkin?.layer}
             <div
               id={`${uid}-list`}
               role="listbox"

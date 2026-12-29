@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import {
   createContext,
   useContext,
@@ -106,6 +107,7 @@ const SIZES: Record<ToggleGroupSize, { group: string; item: string; text: string
  * Tab enters the group once, the arrow keys, Home and End move between items, and Space or Enter toggles.
  */
 export function ToggleGroup(props: ToggleGroupProps) {
+  const groupSkin = useSkin("group", "control");
   const { type: typeProp, value: valueProp, defaultValue, onValueChange, deselectable = true, children, size = "md", disabled = false, className = "", onKeyDown, ref, ...rest } = props;
   const type = typeProp ?? "single";
   const id = useId();
@@ -168,6 +170,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
   return (
     <GroupContext.Provider value={{ type, pressed, order, toggle, tabStop, setFocused, disabled, reduce, size }}>
       <div
+        {...groupSkin?.host}
         {...rest}
         ref={setRoot}
         role="group"
@@ -176,6 +179,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
         onKeyDown={keyDown}
         className={`relative isolate inline-flex max-w-full shrink-0 items-center gap-0.5 rounded-control bg-panel shadow-control transition-opacity duration-200 ${SIZES[size].group} ${disabled ? "opacity-50" : ""} ${className}`}
       >
+        {groupSkin?.layer}
         <LayoutGroup id={id}>{children}</LayoutGroup>
       </div>
     </GroupContext.Provider>

@@ -8,6 +8,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -71,6 +72,7 @@ export function SlideToConfirm({
   ref,
   ...rest
 }: SlideToConfirmProps) {
+  const lensSkin = useSkin("lens", "selection");
   const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const hintId = useId();
@@ -139,6 +141,8 @@ export function SlideToConfirm({
         {completeLabel}
       </motion.span>
       <motion.button
+        {...lensSkin?.host}
+        onUpdate={lensSkin?.moved && (() => thumb.current && lensSkin.moved?.(thumb.current))}
         ref={thumb}
         type="button"
         aria-label={label}
@@ -162,8 +166,9 @@ export function SlideToConfirm({
         }}
         whileTap={reduce || done || disabled ? undefined : { scale: 0.94 }}
         transition={springs.snap}
-        className={`relative z-10 grid size-12 cursor-grab touch-none place-items-center rounded-[calc(var(--kiln-radius-panel)-4px)] outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-inset active:cursor-grabbing disabled:cursor-not-allowed ${done ? "cursor-default bg-panel text-ink shadow-button" : "bg-contrast text-on-contrast shadow-button-primary"}`}
+        className={`relative z-10 grid size-12 cursor-grab touch-none place-items-center rounded-[calc(var(--kiln-radius-panel)-4px)] outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-inset active:cursor-grabbing disabled:cursor-not-allowed ${done ? "cursor-default bg-panel text-ink shadow-button" : lensSkin ? "bg-panel text-ink shadow-button" : "bg-contrast text-on-contrast shadow-button-primary"}`}
       >
+        {lensSkin?.layer}
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="size-5">
           <motion.path d={path} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
         </svg>

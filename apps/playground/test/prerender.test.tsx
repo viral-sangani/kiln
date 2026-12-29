@@ -56,15 +56,11 @@ describe("pages built ahead of time", () => {
     const button = list.find((page) => page.path === "/glass/actions/button")!;
     expect(button.head.canonical).toBe("https://kiln.sidemaxx.ing/glass/actions/button");
     expect(button.head.title).toContain("Liquid Glass");
-    for (const id of ["stoneware", "terracotta", "raku", "celadon", "enamel"]) {
-      const inherited = list.find((page) => page.path === `/${id}/actions/button`)!;
-      expect(inherited.head.canonical).toBe(`https://kiln.sidemaxx.ing/${id}/actions/button`);
-      expect(inherited.demos).toEqual(["porcelain/actions/button.tsx"]);
-    }
+    expect(button.demos).toEqual(["porcelain/actions/button.tsx"]);
     expect(list.find((page) => page.path === "/404")!.head.canonical).toBeNull();
   });
 
-  it.each(["/", "/sdk", "/actions/button", "/glass/charts/line-chart", "/glass/blocks", "/raku/actions/button", "/tokens"])("hydrates %s without a mismatch", async (path) => {
+  it.each(["/", "/sdk", "/actions/button", "/glass/charts/line-chart", "/glass/blocks", "/tokens"])("hydrates %s without a mismatch", async (path) => {
     const { container, before, mismatches } = await hydrate(path);
     expect(mismatches).toEqual([]);
     expect(container.querySelector("#page-title")).not.toBeNull();

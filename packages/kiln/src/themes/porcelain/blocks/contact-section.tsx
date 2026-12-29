@@ -610,7 +610,7 @@ export function ContactSection({
   const form = variant === "form";
 
   return (
-    <section {...rest} aria-labelledby={`${id}-title`} className={`@container bg-page text-ink ${className}`}>
+    <section {...rest} aria-labelledby={`${id}-title`} className={`@container bg-page kiln-glass-canvas text-ink ${className}`}>
       <div className={`mx-auto grid max-w-[1120px] gap-10 px-8 py-20 @max-[520px]:px-4 @max-[520px]:py-12 ${form ? "items-start @min-[821px]:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] @min-[821px]:gap-12" : ""}`}>
         <div className="grid max-w-[520px] content-start gap-3">
           <Heading id={`${id}-title`} className="m-0 text-balance text-[clamp(1.75rem,1rem+3cqi,2.25rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-ink">

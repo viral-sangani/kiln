@@ -77,9 +77,9 @@ describe("the registry", () => {
     history.replaceState(null, "", "/actions/button");
     const { App } = await import("../src/App");
     render(<App />);
-    fireEvent.click(await screen.findByRole("button", { name: "Compare with UI Stacks’s original" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Compare with UI Stacks" }));
     expect((await screen.findByText(/UI Stacks stand-in/)).textContent).toBe("UI Stacks stand-in, light");
-    expect(screen.getByText("UI Stacks’s original")).toBeTruthy();
+    expect(screen.getByText("UI Stacks original")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Show code" }));
     await waitFor(() => expect(document.getElementById("example-code")!.textContent).toContain('from "@kilnui/react/porcelain"'));
     fireEvent.click(screen.getByRole("button", { name: `Back to ${THEMES[0]!.meta.name}` }));

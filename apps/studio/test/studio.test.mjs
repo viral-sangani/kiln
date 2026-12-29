@@ -4,10 +4,12 @@ import { randomUUID } from "node:crypto";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
+import { DatabaseSync } from "node:sqlite";
+import kiln from "@kilnui/react/package.json" with { type: "json" };
 import { studio } from "../server/http.ts";
 import { connect, call, controls, example } from "./helpers.mjs";
 
-const boardForm = { kind: "agent", name: "Cedar", screen: "Data", theme: "stoneware" };
+const boardForm = { kind: "agent", name: "Cedar", screen: "Data", theme: "porcelain" };
 const patch = (changes) => ({ action: "patch", changes });
 const approval = { action: "snapshot", approve: true, dark: true };
 
@@ -125,8 +127,8 @@ test("private board, idempotent eight-up publish, review, reply, locks, pinned a
   p = await change(p, approval);
   const pinned = await call(client, "kiln_handoff", { board });
   assert.equal(pinned.notes[0].region, "intro");
-  assert.equal(pinned.theme, "stoneware");
-  assert.match(pinned.source, /@kilnui\/react\/stoneware/);
+  assert.equal(pinned.theme, "porcelain");
+  assert.match(pinned.source, /@kilnui\/react\/porcelain/);
   p = await change(p, patch({ pick: [8] }));
   p = await change(p, { ...approval, approve: false });
   assert.deepEqual(await call(client, "kiln_handoff", { board }), pinned);
@@ -143,6 +145,37 @@ test("private board, idempotent eight-up publish, review, reply, locks, pinned a
   assert.equal((await request("/api/workspace", undefined, { "If-None-Match": tag })).status, 304);
 });
 
+test("retired themes reopen in Porcelain without rewriting approved files or historical designs", async (t) => {
+  const { dir, create, api, change, current, grant } = await fixture(t);
+  await api("boards", { ...boardForm, theme: "raku" }, 400);
+  let p = await create({ kind: "buttons" });
+  p = await change(p, approval);
+  p = await change(p, { action: "request", prompt: "Adjust spacing" });
+  const { client } = await grant(p);
+  // Simulate a board persisted by an earlier release. The current API rejects retired IDs.
+  const db = new DatabaseSync(join(dir, "test.db"));
+  try {
+    p.defaultTheme = "terracotta";
+    p.design.theme = "raku";
+    p.overrides = { 0: "celadon", 1: "glass" };
+    p.task.design.theme = "stoneware";
+    p.versions[0].design.theme = "enamel";
+    db.prepare("UPDATE boards SET doc=? WHERE id=?").run(JSON.stringify(p), p.key);
+    db.prepare("UPDATE approvals SET artifact=? WHERE board=?").run(JSON.stringify({ theme: "enamel", source: "frozen" }), p.key);
+  } finally {
+    db.close();
+  }
+  const reopened = await current(p);
+  assert.equal(reopened.defaultTheme, "porcelain");
+  assert.equal(reopened.design.theme, "porcelain");
+  assert.deepEqual(reopened.overrides, { 0: "porcelain", 1: "glass" });
+  assert.equal(reopened.task.design.theme, "porcelain");
+  assert.equal((await call(client, "kiln_project")).boards[0].theme, "porcelain");
+  const saved = await change(reopened, patch({ kept: [0] }));
+  assert.equal(saved.versions[0].design.theme, "enamel");
+  assert.deepEqual(await api("boards/" + p.key + "/handoff/1"), { theme: "enamel", source: "frozen" });
+});
+
 test("a token stays within one project and a session stays within one account", async (t) => {
   const { api, create, grant, request, account } = await fixture(t);
   const p = await create();
@@ -150,10 +183,11 @@ test("a token stays within one project and a session stays within one account", 
   const { client, token } = await grant(p);
   const { boards, themes } = await call(client, "kiln_project");
   assert.equal(boards.length, 1);
-  assert.ok(themes.length >= 7);
+  const exported = Object.keys(kiln.exports).filter((key) => key.endsWith("/theme.json")).map((key) => key.split("/")[1]);
+  assert.deepEqual(themes.map((t) => t.id), exported);
   await assert.rejects(call(client, "kiln_board", { board: other.key }), /not found/);
   await assert.rejects(call(client, "kiln_publish", example(other.key)), /not found/);
-  const newBoard = await call(client, "kiln_create_board", { screen: "Billing", theme: "enamel" });
+  const newBoard = await call(client, "kiln_create_board", { screen: "Billing", theme: "glass" });
   assert.equal(newBoard.project, p.name);
   assert.equal((await call(client, "kiln_project")).boards.length, 2);
   const res = await request(
@@ -213,10 +247,10 @@ test("strict input, diagnostics, cancellation and real catalog pages", async (t)
     message: "Please clarify.",
   });
   assert.equal((await current(p)).task.status, "failed");
-  const { items } = await call(client, "kiln_catalog", { theme: "stoneware", query: "button", layer: "primitive" });
+  const { items } = await call(client, "kiln_catalog", { theme: "porcelain", query: "button", layer: "primitive" });
   assert.equal(items[0].slug, "button");
-  const { markdown } = await call(client, "kiln_catalog", { theme: "stoneware", slug: "button" });
-  assert.match(markdown, /@kilnui\/react\/stoneware/);
+  const { markdown } = await call(client, "kiln_catalog", { theme: "porcelain", slug: "button" });
+  assert.match(markdown, /@kilnui\/react\/porcelain/);
 });
 
 test("all three approved exports compile as independent TSX in a consuming app", async (t) => {
@@ -224,8 +258,8 @@ test("all three approved exports compile as independent TSX in a consuming app",
   const files = [];
   for (const [kind, theme] of [
     ["folio", "glass"],
-    ["coast", "terracotta"],
-    ["agent", "raku"],
+    ["coast", "porcelain"],
+    ["agent", "glass"],
   ]) {
     let p = await create({ kind, theme });
     if (kind === "agent") {
@@ -289,11 +323,11 @@ test("partial publishes, individual themes, locked controls and combined review 
   assert.equal(p.task.first, 0);
   assert.equal(p.task.status, "ready");
   assert.equal(p.directions.length, 8);
-  p = await change(p, patch({ design: { ...p.design, theme: "enamel" } }));
+  p = await change(p, patch({ design: { ...p.design, theme: "glass" } }));
   p = await change(p, patch({ pick: [1] }));
-  assert.equal(p.design.theme, "stoneware");
+  assert.equal(p.design.theme, "porcelain");
   p = await change(p, patch({ pick: [0] }));
-  assert.equal(p.design.theme, "enamel");
+  assert.equal(p.design.theme, "glass");
   p = await change(p, patch({ defaultTheme: "glass", locks: ["Button"] }));
   assert.deepEqual(p.overrides, {});
   assert.equal(p.design.theme, "glass");
@@ -342,7 +376,7 @@ test("eight different treatments share one layout and the approved TSX keeps the
     assert.equal(data.design.elements.Button.choice, layout);
   }
   p = await change(p, patch({ pick: [5] }));
-  p = await change(p, patch({ defaultTheme: "celadon", locks: ["Button"] }));
+  p = await change(p, patch({ defaultTheme: "glass", locks: ["Button"] }));
   const batch = controls(board);
   await assert.rejects(
     call(client, "kiln_publish", {
@@ -357,7 +391,7 @@ test("eight different treatments share one layout and the approved TSX keeps the
   assert.equal(p.design.elements.Button.choice, 5);
   await change(p, approval);
   const file = await call(client, "kiln_handoff", { board });
-  assert.match(file.source, /celadon/);
+  assert.match(file.source, /glass/);
   assert.match(file.source, /"label": "Start free",\s*"choice": 5/);
 });
 

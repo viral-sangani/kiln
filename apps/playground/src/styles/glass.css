@@ -36,3 +36,11 @@
   /* The calm water and the moon's path sit behind most previews; the shoreline and the sky show on taller ones. */
   background-position: center 62%;
 }
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  [data-kiln-stage="glass"]:not([data-kiln-stage-mode]),
+  [data-kiln-stage="glass"]:not([data-kiln-stage-mode]):is(.dark, .dark *) {
+    background-color: var(--kiln-page);
+    background-image: none;
+  }
+}

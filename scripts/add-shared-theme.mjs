@@ -19,7 +19,7 @@ const read = (path) => readFileSync(path, "utf8");
 const json = (value) => JSON.stringify(value, null, 2) + "\n";
 const kiln = JSON.parse(read(manifest));
 // A theme ID takes precedence over a category or page at the same URL in the playground.
-if (["all", "components", "tokens"].includes(id) || existsSync(join(pkg, "../../apps/playground/src/demos/porcelain", id))) {
+if (["all", "components", "tokens", "sdk", "studio"].includes(id) || existsSync(join(pkg, "../../apps/playground/src/demos/porcelain", id))) {
   console.error(`The playground already uses /${id}. Choose another theme ID.`);
   process.exit(1);
 }

@@ -117,7 +117,10 @@ export function serve({ dir, port = 0 } = {}) {
     };
     const moved = redirects.find((rule) => patternOf(rule.from).test(pathname));
     if (moved) {
-      response.writeHead(moved.code, { location: moved.to });
+      const pattern = moved.from.split("/");
+      const parts = url.pathname.split("/");
+      const to = moved.to.replace(/:\w+/g, (part) => parts[pattern.indexOf(part)] ?? part);
+      response.writeHead(moved.code, { location: to + url.search });
       return response.end();
     }
     const found = resolve(root, pathname);

@@ -10,6 +10,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../core/skin.js";
 import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type ComponentProps } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -41,7 +42,7 @@ import { Kbd } from "../components/data-display/kbd.js";
 import { Badge } from "../components/feedback/badge.js";
 import { Input } from "../components/text-entry/input.js";
 import { Tooltip } from "../components/overlays/tooltip.js";
-import type { HeadingLevel } from "./parts.js";
+import { useFloatingPanel, type HeadingLevel } from "./parts.js";
 
 export interface WorkspaceSidebarWorkspace {
   id: string;
@@ -296,7 +297,7 @@ export function WorkspaceSidebar({
       transition={reduce ? { duration: 0 } : springs.glide}
       style={{ width }}
       data-collapsed={collapsed || undefined}
-      className={`flex h-full min-h-0 shrink-0 flex-col overflow-hidden rounded-panel bg-panel text-ink shadow-resting ${className}`}
+      className={`flex h-full min-h-0 shrink-0 flex-col overflow-hidden rounded-panel bg-panel kiln-glass-rail text-ink shadow-resting ${className}`}
     >
       <Heading id={`${id}-title`} className="sr-only">
         {title}
@@ -473,11 +474,13 @@ interface TreeProps {
 }
 
 function Tree({ items, labelledBy, depth, idBase, active, activePath, folded, searching, query, collapsed, reduce, t, onNavigate, onToggle, onUnfold }: TreeProps) {
+  const selection = useSkin("lens", "selection");
   return (
     <ul aria-labelledby={labelledBy} className={`flex flex-col gap-0.5 ${collapsed ? "items-center" : ""}`}>
       {items.map((item) => {
         const kids = item.children;
         const isActive = !kids && item.id === active;
+        const skin = isActive ? selection : null;
         const groupId = `${idBase}-${item.id}-group`;
 
         // The rail: top-level icons only, named by a tooltip and aria-label. A group unfolds the sidebar. The tooltip
@@ -487,7 +490,8 @@ function Tree({ items, labelledBy, depth, idBase, active, activePath, folded, se
           const look = `relative grid size-9 place-items-center rounded-control-sm transition-colors [&_svg]:size-4 ${focusRing} ${
             isActive || holdsActive ? "bg-tint text-ink" : "text-ink-muted hover:bg-tint hover:text-ink"
           }`;
-          const glyph = item.icon ?? <BrandMark name={item.label} size={16} />;
+          const current = holdsActive ? selection : skin;
+          const glyph = <>{current?.layer}{item.icon ?? <BrandMark name={item.label} size={16} />}</>;
           const dot = item.badge !== undefined && item.badge !== null && item.badge !== 0 && (
             <span aria-hidden className="absolute end-1.5 top-1.5 size-1.5 rounded-full bg-signal ring-2 ring-panel" />
           );
@@ -496,16 +500,16 @@ function Tree({ items, labelledBy, depth, idBase, active, activePath, folded, se
             <li key={item.id}>
               <Tooltip content={item.label} side="right">
                 {kids ? (
-                  <button type="button" data-sidebar-row="" aria-label={fillLabel(t.openGroup, { label: item.label })} aria-current={holdsActive ? "true" : undefined} onClick={() => onUnfold(item.id)} className={look}>
+                  <button {...current?.host} type="button" data-sidebar-row="" aria-label={fillLabel(t.openGroup, { label: item.label })} aria-current={holdsActive ? "true" : undefined} onClick={() => onUnfold(item.id)} className={look}>
                     {glyph}
                   </button>
                 ) : item.href ? (
-                  <a href={item.href} data-sidebar-row="" aria-label={name} aria-current={isActive ? "page" : undefined} onClick={(e) => onNavigate(item, e)} className={look}>
+                  <a {...current?.host} href={item.href} data-sidebar-row="" aria-label={name} aria-current={isActive ? "page" : undefined} onClick={(e) => onNavigate(item, e)} className={look}>
                     {glyph}
                     {dot}
                   </a>
                 ) : (
-                  <button type="button" data-sidebar-row="" aria-label={name} aria-current={isActive ? "page" : undefined} onClick={(e) => onNavigate(item, e)} className={look}>
+                  <button {...current?.host} type="button" data-sidebar-row="" aria-label={name} aria-current={isActive ? "page" : undefined} onClick={(e) => onNavigate(item, e)} className={look}>
                     {glyph}
                     {dot}
                   </button>
@@ -518,6 +522,7 @@ function Tree({ items, labelledBy, depth, idBase, active, activePath, folded, se
         const open = Boolean(kids) && (searching || activePath.includes(item.id) || !folded.has(item.id));
         const inner = (
           <>
+            {skin?.layer}
             {item.icon ? <span className={`flex ${isActive ? "text-ink" : "text-ink-muted group-hover/row:text-ink"}`}>{item.icon}</span> : depth > 0 ? null : <BrandMark name={item.label} size={16} />}
             <span className="min-w-0 flex-1 truncate">
               <Highlight text={item.label} query={query} />
@@ -559,11 +564,11 @@ function Tree({ items, labelledBy, depth, idBase, active, activePath, folded, se
                 {inner}
               </button>
             ) : item.href ? (
-              <a href={item.href} data-sidebar-row="" aria-current={isActive ? "page" : undefined} onClick={(e) => onNavigate(item, e)} style={pad} className={look}>
+              <a {...skin?.host} href={item.href} data-sidebar-row="" aria-current={isActive ? "page" : undefined} onClick={(e) => onNavigate(item, e)} style={pad} className={look}>
                 {inner}
               </a>
             ) : (
-              <button type="button" data-sidebar-row="" aria-current={isActive ? "page" : undefined} onClick={(e) => onNavigate(item, e)} style={pad} className={look}>
+              <button {...skin?.host} type="button" data-sidebar-row="" aria-current={isActive ? "page" : undefined} onClick={(e) => onNavigate(item, e)} style={pad} className={look}>
                 {inner}
               </button>
             )}
@@ -701,6 +706,7 @@ function WorkspaceMenu({
     useListNavigation(context, { listRef, activeIndex, selectedIndex, onNavigate: setActiveIndex, loop: true }),
     useTypeahead(context, { listRef: labelsRef, activeIndex, selectedIndex, onMatch: open ? setActiveIndex : undefined }),
   ]);
+  const surface = useFloatingPanel("menu", floatingStyles);
   const host = useLayerHost(refs.domReference, open);
 
   const choose = (id: string) => {
@@ -743,11 +749,13 @@ function WorkspaceMenu({
           <FloatingFocusManager context={context} modal={false}>
             <div ref={refs.setFloating} style={floatingStyles} {...getFloatingProps()} className={`z-50 w-60 outline-none ${host.dark ? "dark" : ""}`}>
               <motion.div
+                {...surface.props}
                 initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -4 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={reduce ? { duration: 0.1 } : springs.snap}
                 className="rounded-menu bg-float p-1 text-ink shadow-floating"
               >
+                {surface.layer}
                 <p aria-hidden className="px-2 pb-1 pt-1.5 text-caption font-medium leading-4 text-ink-muted">
                   {t.workspaces}
                 </p>

@@ -7,6 +7,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { springs } from "../../../../core/motion.js";
@@ -73,6 +74,7 @@ export function FeatureTabs({
   onBlur,
   ...rest
 }: FeatureTabsProps) {
+  const cardSkin = useSkin("card", "raised");
   const prefers = useReducedMotion();
   const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
   const reduce = mounted && Boolean(prefers);
@@ -141,6 +143,7 @@ export function FeatureTabs({
 
   return (
     <div
+      {...cardSkin?.host}
       {...rest}
       onPointerEnter={(e) => {
         onPointerEnter?.(e);
@@ -160,6 +163,7 @@ export function FeatureTabs({
       }}
       className={`@container w-full rounded-panel bg-panel p-3 shadow-resting ${className}`}
     >
+      {cardSkin?.layer}
       <div className="flex flex-col gap-3 @3xl:flex-row">
         <div role="tablist" aria-label={label} aria-orientation="vertical" onKeyDown={onKey} className="flex shrink-0 flex-col gap-1 @3xl:w-[300px] @3xl:justify-center">
           {items.map((t, i) => {

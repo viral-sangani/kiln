@@ -62,16 +62,15 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
         <div className="min-w-0 max-w-2xl">
           <a
             href={hrefOf({ page: "category", category: demo.category }, theme)}
-            className={`inline-flex min-h-6 items-center rounded-chip text-label font-medium leading-5 text-ink-muted transition-colors hover:text-ink ${focusRing}`}
+            className={`inline-flex min-h-7 items-center rounded-chip text-label font-medium leading-5 text-ink-muted transition-colors hover:text-ink ${focusRing}`}
           >
             {category.label}
           </a>
           <h1 id="page-title" tabIndex={-1} className="mt-1 text-display font-semibold leading-10 tracking-[-0.02em] text-balance text-ink outline-none">
             {demo.name}
           </h1>
-          <p className="mt-2 text-body-lg leading-6 text-pretty text-ink-muted">{demo.summary}</p>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <a
             href={sourceUrl(theme, demo)}
             target="_blank"
@@ -83,25 +82,23 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
             <span className="sr-only">(GitHub, opens in a new tab)</span>
           </a>
           <Button size="sm" variant="secondary" leadingIcon={state === "copied" ? <Check strokeWidth={2} /> : <Copy strokeWidth={1.75} />} onClick={copyForAgent}>
-            {state === "copied" ? "Copied" : "Copy for your agent"}
+            {state === "copied" ? "Copied" : "Copy agent prompt"}
           </Button>
-          <p role="status" className="sr-only">
-            {state === "copied" ? "A prompt for this component is on the clipboard" : state === "failed" ? FAILED_MESSAGE : ""}
+          <p role="status" className={state === "failed" ? "w-full text-end text-label text-ink-muted" : "sr-only"}>
+            {state === "copied" ? "Prompt copied" : state === "failed" ? FAILED_MESSAGE : ""}
           </p>
         </div>
       </header>
 
-      <section aria-labelledby="preview-title" className="mt-6 rounded-panel bg-panel p-1.5 shadow-resting">
+      <section aria-labelledby="preview-title" aria-description={demo.summary} className="mt-5 rounded-panel bg-panel p-1.5 shadow-resting">
         <h2 id="preview-title" className="sr-only">
           Preview
         </h2>
         <div className="flex flex-wrap items-center gap-2 px-1 pt-0.5 pb-1.5">
-          <label className="flex min-w-0 items-center gap-2">
-            <span className="ps-1.5 text-label font-medium text-ink-muted max-[359px]:sr-only">Theme</span>
-            <ThemeControl theme={theme} route={{ page: "component", category: demo.category, slug: demo.slug }} />
-          </label>
+          <ThemeControl theme={theme} route={{ page: "component", category: demo.category, slug: demo.slug }} />
+          {original && <span className="text-label font-medium text-ink-muted">{original.label} original</span>}
           <div className="ms-auto flex flex-wrap items-center gap-1">
-            <ModeControl />
+            <ModeControl compact />
             <SegmentedControl
               size="sm"
               aria-label="Preview width"
@@ -127,11 +124,6 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
             block ? "p-2 sm:p-4" : fills && width === "full" ? "" : "items-center justify-center p-4 sm:p-10"
           }`}
         >
-          {original && (
-            <p className="absolute start-3 top-3 z-10 rounded-chip bg-panel px-2 py-0.5 text-caption font-medium text-ink-muted shadow-hairline">
-              {original.label}&rsquo;s original
-            </p>
-          )}
           <div
             key={`${original?.id ?? theme.id}-${run}`}
             className={`@container min-w-0 ${
@@ -139,7 +131,7 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
             } ${block ? "" : "flex justify-center"}`}
           >
             {original ? (
-              <PreviewBoundary name={`${original.label}’s original`}>
+              <PreviewBoundary name={`${original.label} original`}>
                 <original.Preview dark={mode === "dark"} />
               </PreviewBoundary>
             ) : (
@@ -167,13 +159,13 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
                 </Button>
               ) : originals.length === 1 ? (
                 <Button size="sm" variant="ghost" onClick={() => setComparing(originals[0]!.id)}>
-                  Compare with {originals[0]!.label}&rsquo;s original
+                  Compare with {originals[0]!.label}
                 </Button>
               ) : (
                 <>
                   <span className="ps-2 text-label font-medium text-ink-muted">Compare with</span>
                   {originals.map((o) => (
-                    <Button key={o.id} size="sm" variant="ghost" aria-label={`Compare with ${o.label}’s original`} onClick={() => setComparing(o.id)}>
+                    <Button key={o.id} size="sm" variant="ghost" aria-label={`Compare with ${o.label}`} onClick={() => setComparing(o.id)}>
                       {o.label}
                     </Button>
                   ))}
@@ -220,11 +212,11 @@ function CodeSkeleton({ label, className = "" }: { label: string; className?: st
 /** The usage example: the demo as one file, ready to copy. */
 function ExampleCode({ theme, demo }: { theme: ThemeDemos; demo: Demo }) {
   const doc = useDoc(theme.id, demo.slug);
-  if (!doc?.example) return <p className="rounded-nested bg-inset p-4 text-label leading-5 text-ink-muted">This one has no example yet.</p>;
+  if (!doc?.example) return <p className="rounded-nested bg-inset p-4 text-label leading-5 text-ink-muted">No example available.</p>;
   return <CodeBlock code={doc.example} language="tsx" title={`${demo.slug}.tsx`} maxHeight={640} className="max-w-none! p-0! shadow-none!" />;
 }
 
-/** "Use it" and "Props", from the component's catalog page. */
+/** Import and props from the component's catalog page. */
 function Reference({ theme, demo }: { theme: ThemeDemos; demo: Demo }) {
   const doc = useDoc(theme.id, demo.slug);
   if (!doc) return null;
@@ -234,7 +226,7 @@ function Reference({ theme, demo }: { theme: ThemeDemos; demo: Demo }) {
       {doc.importLine && (
         <section aria-labelledby="use-title" className="mt-10">
           <h2 id="use-title" className="text-title-sm font-semibold leading-7 text-ink">
-            Use it
+            Import
           </h2>
           <CodeBlock code={doc.importLine} language="tsx" lineNumbers={false} wrap className="mt-3 max-w-none!" />
         </section>
@@ -285,7 +277,7 @@ function PropsTable({ entry, named }: { entry: ApiEntry; named: boolean }) {
         <table role="table" aria-labelledby={named ? id : "props-title"} className="w-full text-start text-label leading-5 max-sm:block">
           <thead role="rowgroup" className="text-ink-muted max-sm:sr-only">
             <tr role="row" className="border-b border-line-faint">
-              {["Name", "Type", "Default", "What it does"].map((heading) => (
+              {["Name", "Type", "Default", "Description"].map((heading) => (
                 <th key={heading} role="columnheader" scope="col" className="px-4 py-2.5 text-start font-medium">
                   {heading}
                 </th>
@@ -301,7 +293,7 @@ function PropsTable({ entry, named }: { entry: ApiEntry; named: boolean }) {
       </div>
       {native && (
         <p className="mt-2 text-label leading-5 text-ink-muted">
-          Also takes <code className="font-mono text-ink">ref</code> and the props of <code className="font-mono text-ink">&lt;{native}&gt;</code>.
+          Supports <code className="font-mono text-ink">ref</code> and native <code className="font-mono text-ink">&lt;{native}&gt;</code> props.
         </p>
       )}
     </div>

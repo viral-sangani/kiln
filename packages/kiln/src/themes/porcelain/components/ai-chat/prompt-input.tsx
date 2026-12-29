@@ -11,6 +11,7 @@
  */
 "use client";
 
+import { SkinFrame, useSkin } from "../../../../core/skin.js";
 import {
   useEffect,
   useId,
@@ -176,6 +177,7 @@ export function PromptInput({
   className = "",
   ...rest
 }: PromptInputProps) {
+  const fieldSkin = useSkin("field", "control");
   const reduce = useReduceMotion();
   const words = { ...promptInputLabels, ...labels };
   const autoId = useId();
@@ -341,6 +343,7 @@ export function PromptInput({
   return (
     <div ref={root} data-status={status} className={`flex w-full flex-col ${className}`}>
       <form
+        {...fieldSkin?.host}
         onSubmit={submit}
         className={`relative flex flex-col gap-1 rounded-panel-lg bg-panel p-2 transition-[box-shadow] duration-150 ${edge} ${focusRing} ${
           disabled ? "cursor-not-allowed opacity-50" : "cursor-text"
@@ -367,6 +370,7 @@ export function PromptInput({
           add(event.dataTransfer.files);
         }}
       >
+        {fieldSkin?.layer}
         <AnimatePresence initial={false}>
           {files.length > 0 && (
             <motion.ul
@@ -596,6 +600,7 @@ export function PromptInputModelPicker({
   ref,
   ...rest
 }: PromptInputModelPickerProps) {
+  const menuSkin = useSkin("menu", "float");
   const reduce = useReduceMotion();
   const [own, setOwn] = useState(defaultValue ?? models[0]?.value);
   const current = value ?? own;
@@ -680,46 +685,48 @@ export function PromptInputModelPicker({
               {...getFloatingProps()}
               className={`z-50 w-64 max-w-[calc(100vw-16px)] outline-none ${host.dark ? "dark" : ""}`}
             >
-              <motion.div
-                className="max-h-72 overflow-y-auto rounded-menu bg-float p-1 text-ink shadow-floating"
-                initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: side === "top" ? 4 : -4 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={reduce ? { duration: 0 } : { duration: durations.fast, ease: easings.out }}
-              >
-                {models.map((m, i) => (
-                  <div
-                    key={m.value}
-                    ref={(node) => {
-                      listRef.current[i] = node;
-                    }}
-                    role="option"
-                    aria-selected={i === selectedIndex}
-                    aria-disabled={m.disabled || undefined}
-                    tabIndex={i === activeIndex ? 0 : -1}
-                    {...getItemProps({
-                      onClick: () => pick(i),
-                      onKeyDown: (event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          pick(i);
-                        }
-                      },
-                    })}
-                    className="flex cursor-default items-start gap-2.5 rounded-control-sm px-2.5 py-2 outline-none focus:bg-ink/[0.06] aria-disabled:opacity-45 [&_svg]:shrink-0"
-                  >
-                    {m.icon && (
-                      <span aria-hidden className="mt-0.5 grid size-4 place-items-center text-ink-muted [&>svg]:size-4">
-                        {m.icon}
+              <SkinFrame skin={menuSkin} className="w-full max-h-72 rounded-menu bg-float shadow-floating">
+                <motion.div
+                  className={`max-h-72 overflow-y-auto rounded-menu p-1 text-ink ${menuSkin ? "" : "bg-float shadow-floating"}`}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: side === "top" ? 4 : -4 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  transition={reduce ? { duration: 0 } : { duration: durations.fast, ease: easings.out }}
+                >
+                  {models.map((m, i) => (
+                    <div
+                      key={m.value}
+                      ref={(node) => {
+                        listRef.current[i] = node;
+                      }}
+                      role="option"
+                      aria-selected={i === selectedIndex}
+                      aria-disabled={m.disabled || undefined}
+                      tabIndex={i === activeIndex ? 0 : -1}
+                      {...getItemProps({
+                        onClick: () => pick(i),
+                        onKeyDown: (event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            pick(i);
+                          }
+                        },
+                      })}
+                      className="flex cursor-default items-start gap-2.5 rounded-control-sm px-2.5 py-2 outline-none focus:bg-ink/[0.06] aria-disabled:opacity-45 [&_svg]:shrink-0"
+                    >
+                      {m.icon && (
+                        <span aria-hidden className="mt-0.5 grid size-4 place-items-center text-ink-muted [&>svg]:size-4">
+                          {m.icon}
+                        </span>
+                      )}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-label font-medium leading-5 text-ink">{m.label}</span>
+                        {m.description && <span className="block text-caption leading-4 text-ink-muted">{m.description}</span>}
                       </span>
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-label font-medium leading-5 text-ink">{m.label}</span>
-                      {m.description && <span className="block text-caption leading-4 text-ink-muted">{m.description}</span>}
-                    </span>
-                    <Check size={16} strokeWidth={2} aria-hidden className={`mt-0.5 text-signal-ink ${i === selectedIndex ? "" : "invisible"}`} />
-                  </div>
-                ))}
-              </motion.div>
+                      <Check size={16} strokeWidth={2} aria-hidden className={`mt-0.5 text-signal-ink ${i === selectedIndex ? "" : "invisible"}`} />
+                    </div>
+                  ))}
+                </motion.div>
+              </SkinFrame>
             </div>
           </FloatingFocusManager>
         </FloatingPortal>

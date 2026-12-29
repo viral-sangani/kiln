@@ -10,6 +10,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import {
   useCallback,
   useEffect,
@@ -974,6 +975,7 @@ export function RichTextEditor({
   "aria-describedby": describedBy,
   ...rest
 }: RichTextEditorProps) {
+  const fieldSkin = useSkin("field", readOnly ? "plain" : "control");
   const text = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const uid = useId();
@@ -1817,7 +1819,8 @@ export function RichTextEditor({
           {label}
         </span>
       )}
-      <div className="rounded-control bg-panel shadow-control transition-shadow has-[[data-editor]:focus-visible]:ring-2 has-[[data-editor]:focus-visible]:ring-signal has-[[data-editor]:focus-visible]:ring-offset-2 has-[[data-editor]:focus-visible]:ring-offset-page">
+      <div {...fieldSkin?.host} className="rounded-control bg-panel shadow-control transition-shadow has-[[data-editor]:focus-visible]:ring-2 has-[[data-editor]:focus-visible]:ring-signal has-[[data-editor]:focus-visible]:ring-offset-2 has-[[data-editor]:focus-visible]:ring-offset-page">
+        {fieldSkin?.layer}
         {toolbar && (
           <div className="border-b border-line-soft">
             <div

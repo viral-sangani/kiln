@@ -4,6 +4,9 @@ export * from "./model";
 
 export const themes = meta.themes;
 export const themeName = (id: string) => themes.find((t) => t.id === id)?.name ?? id;
+export function previewDesign(design: Revision["design"]) {
+  return themes.some((t) => t.id === design.theme) ? design : { ...design, theme: "porcelain" };
+}
 export function promptFor(p: Project, r?: Revision) {
   const name = p.name + " / " + p.screen;
   if (r)

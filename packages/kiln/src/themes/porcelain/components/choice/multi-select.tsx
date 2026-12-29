@@ -11,6 +11,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, CircleAlert, Search, X } from "lucide-react";
@@ -197,6 +198,8 @@ export function MultiSelect({
   className = "",
   ...rest
 }: MultiSelectProps) {
+  const fieldSkin = useSkin("field", "control");
+  const menuSkin = useSkin("menu", "float");
   const uid = useId();
   const triggerId = id ?? `${uid}-trigger`;
   const labelId = `${uid}-label`;
@@ -357,7 +360,8 @@ export function MultiSelect({
         </label>
       )}
 
-      <div className={`relative flex items-center bg-panel transition-[background-color,box-shadow] duration-150 ${s.field} ${edge} ${disabled ? "cursor-not-allowed opacity-50" : "hover:bg-inset"}`}>
+      <div {...fieldSkin?.host} className={`relative flex items-center bg-panel transition-[background-color,box-shadow] duration-150 ${s.field} ${edge} ${disabled ? "cursor-not-allowed opacity-50" : "hover:bg-inset"}`}>
+        {fieldSkin?.layer}
         {/* The whole field is the button; the chips and their remove buttons sit on top of it. */}
         <button
           {...getReferenceProps(rest)}
@@ -458,6 +462,7 @@ export function MultiSelect({
             <FloatingFocusManager context={context} modal={false} guards={false} initialFocus={searchable ? searchRef : listRef} returnFocus disabled={!mayFocus}>
               <div ref={refs.setFloating} style={floatingStyles} {...getFloatingProps()} className={`z-50 flex ${host.dark ? "dark" : ""}`}>
                 <motion.div
+                  {...menuSkin?.host}
                   ref={panelRef}
                   id={panelId}
                   role="dialog"
@@ -470,6 +475,7 @@ export function MultiSelect({
                   transition={springs.snap}
                   className="flex max-h-[inherit] w-full origin-top flex-col overflow-hidden rounded-menu bg-float shadow-floating"
                 >
+                  {menuSkin?.layer}
                   {searchable && (
                     <div className="flex h-10 shrink-0 items-center gap-2 border-b border-line px-3">
                       <Search aria-hidden size={16} strokeWidth={1.75} className="shrink-0 text-ink-muted" />

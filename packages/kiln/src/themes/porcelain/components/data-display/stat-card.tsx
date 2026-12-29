@@ -6,6 +6,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useInView } from "motion/react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
@@ -104,6 +105,7 @@ export function StatCard({
   ref,
   ...rest
 }: StatCardProps) {
+  const cardSkin = useSkin("card", "raised");
   const text = { ...statCardLabels, ...labels };
   const whole = useMemo(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }), [locale]);
   const tenths = useMemo(() => new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), [locale]);
@@ -215,7 +217,8 @@ export function StatCard({
   const at = active ?? last;
 
   return (
-    <div {...rest} ref={useMergedRefs(rootRef, ref)} className={`flex w-full min-w-0 flex-col rounded-panel bg-panel p-5 shadow-resting ${className}`}>
+    <div {...cardSkin?.host} {...rest} ref={useMergedRefs(rootRef, ref)} className={`flex w-full min-w-0 flex-col rounded-panel bg-panel p-5 shadow-resting ${className}`}>
+      {cardSkin?.layer}
       <p className="truncate text-label leading-5 text-ink-muted">{label}</p>
       {/* While scrubbing, the big number follows the solid line. */}
       <p className="mt-1 text-display-sm font-medium leading-9 tracking-[-0.02em] text-ink tabular-nums">

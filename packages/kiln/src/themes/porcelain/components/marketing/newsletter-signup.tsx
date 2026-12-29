@@ -10,6 +10,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion, type Transition, type Variants } from "motion/react";
 import { ArrowLeft, Check, Loader2 } from "lucide-react";
@@ -262,6 +263,7 @@ export function NewsletterSignup({
   className = "",
   ...rest
 }: NewsletterSignupProps) {
+  const cardSkin = useSkin("card", "raised");
   const text = { ...newsletterSignupLabels, ...labels };
   const reduce = useReduceMotion();
   const id = useId();
@@ -308,10 +310,12 @@ export function NewsletterSignup({
 
   return (
     <section
+      {...cardSkin?.host}
       aria-labelledby={`${id}-title`}
       {...rest}
       className={`w-full max-w-[480px] rounded-panel bg-panel p-5 shadow-resting sm:p-6 ${issues ? "@container overflow-hidden" : ""} ${className}`}
     >
+      {cardSkin?.layer}
       {issues && (
         <div className="-mx-5 -mt-5 mb-5 h-[232px] overflow-hidden border-b border-line bg-inset px-8 pt-5 @max-[26rem]:h-[216px] @max-[26rem]:px-5 sm:-mx-6 sm:-mt-6 sm:mb-6">
           <IssueStack publication={issues} to={status === "done" ? sent : ""} reduce={reduce} text={text} />

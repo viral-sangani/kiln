@@ -14,6 +14,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { isValidElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { ArrowDownToLine, ArrowLeft, ArrowLeftToLine, ArrowRight, ArrowRightToLine, ArrowUp, ArrowUpToLine, GripVertical, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
@@ -229,6 +230,7 @@ export function DataGrid<T>({
   className = "",
   ...rest
 }: DataGridProps<T>) {
+  const cardSkin = useSkin("card", "raised");
   const text = { ...dataGridLabels, ...labels };
   const reduce = useReduceMotion();
   const id = useId();
@@ -515,7 +517,8 @@ export function DataGrid<T>({
   const head = "sticky top-0 z-10 border-b border-line bg-panel p-0 text-caption font-medium leading-4 text-ink-muted";
 
   return (
-    <div {...rest} className={`relative min-w-0 overflow-hidden rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <div {...cardSkin?.host} {...rest} className={`relative min-w-0 overflow-hidden rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+      {cardSkin?.layer}
       <div
         ref={scroller}
         role="region"

@@ -6,6 +6,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { animate, motion, useInView } from "motion/react";
 import { Check } from "lucide-react";
@@ -84,6 +85,7 @@ function Rolling({ value, run, format, reduce }: { value: number; run: boolean; 
 const keyAt = chartKey;
 
 export function RingStats({ rings, title, description, center, size = 148, thickness = 12, gap = 4, labels, locale = "en-US", className = "", ref: forwarded, ...rest }: RingStatsProps) {
+  const cardSkin = useSkin("card", "raised");
   const plain = useCallback((v: number) => Math.round(v).toLocaleString(locale), [locale]);
   const percent = useCallback((v: number) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(Math.round(v) / 100), [locale]);
   const text = { ...ringStatsLabels, ...labels };
@@ -98,7 +100,8 @@ export function RingStats({ rings, title, description, center, size = 148, thick
   const summary = rings.length === 0 ? text.empty : rings.map((r) => `${r.label}: ${fillLabel(text.progress, { value: (r.format ?? plain)(r.value), goal: (r.format ?? plain)(r.goal) })}`).join(", ");
 
   return (
-    <div ref={useMergedRefs(ref, forwarded)} {...rest} className={`w-full min-w-0 rounded-panel bg-panel p-5 shadow-resting ${className}`}>
+    <div {...cardSkin?.host} ref={useMergedRefs(ref, forwarded)} {...rest} className={`w-full min-w-0 rounded-panel bg-panel p-5 shadow-resting ${className}`}>
+      {cardSkin?.layer}
       {(title || description) && (
         <div className="mb-4 min-w-0">
           {title && <p className="truncate text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>}

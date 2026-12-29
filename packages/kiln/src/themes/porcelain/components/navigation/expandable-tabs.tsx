@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -61,6 +62,7 @@ const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-
  * a second press, Escape or a press outside. For quick panels over a page: a mini inbox, a player, filters.
  */
 export function ExpandableTabs({ items, value, defaultValue = null, onValueChange, "aria-label": label = "Tabs", className = "", onKeyDown, ref, ...rest }: ExpandableTabsProps) {
+  const groupSkin = useSkin("group", "control");
   const id = useId();
   const reduce = useReduceMotion();
   const root = useRef<HTMLDivElement>(null);
@@ -113,6 +115,7 @@ export function ExpandableTabs({ items, value, defaultValue = null, onValueChang
   return (
     <LayoutGroup id={id}>
       <motion.div
+        {...groupSkin?.host}
         {...rest}
         ref={rootRef}
         onKeyDown={onRootKeyDown}
@@ -122,6 +125,7 @@ export function ExpandableTabs({ items, value, defaultValue = null, onValueChang
         data-state={active ? "open" : "closed"}
         className={`relative flex max-w-full flex-col justify-end overflow-hidden rounded-panel-lg bg-panel shadow-floating ${className}`}
       >
+        {groupSkin?.layer}
         {/* Every panel stacked, invisible, to find the largest. Hidden from focus and screen readers. */}
         <div ref={sizer} aria-hidden className="pointer-events-none invisible absolute left-0 top-0 grid w-max px-4 pt-4" style={{ paddingBottom: GAP }}>
           {items.map((item) => (

@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../core/skin.js";
 import { useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { ArrowRight, Plus, Search } from "lucide-react";
@@ -182,7 +183,7 @@ function Question({ item, domId, open, onToggle, query, level, reduce, listed }:
       animate={{ opacity: 1, height: "auto" }}
       exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, height: 0, transition: { height, opacity: { duration: durations.instant } } }}
       transition={{ height, opacity: { duration: reduce ? 0 : durations.fast }, layout: height }}
-      className="overflow-hidden border-b border-line"
+      className="kiln-glass-accordion overflow-hidden border-b border-line"
     >
       <Heading className="m-0">
         <button
@@ -251,8 +252,10 @@ function Question({ item, domId, open, onToggle, query, level, reduce, listed }:
 }
 
 function Contact({ contact }: { contact: FaqSectionContact }) {
+  const skin = useSkin("panel", "panel");
   const inner = (
     <>
+      {skin?.layer}
       <span className="grid min-w-0 gap-0.5">
         <span className="text-body font-medium leading-5 text-ink">{contact.label}</span>
         {contact.description && <span className="text-body leading-5 text-ink-muted">{contact.description}</span>}
@@ -262,11 +265,11 @@ function Contact({ contact }: { contact: FaqSectionContact }) {
   );
   const box = `group flex w-full items-center justify-between gap-4 rounded-panel bg-panel px-5 py-4 text-start shadow-resting transition-[background-color,scale] hover:bg-inset active:scale-[0.99] motion-reduce:active:scale-100 dark:shadow-hairline ${focusRing}`;
   return contact.href ? (
-    <a href={contact.href} onClick={contact.onClick} className={box}>
+    <a {...skin?.host} href={contact.href} onClick={contact.onClick} className={box}>
       {inner}
     </a>
   ) : (
-    <button type="button" onClick={contact.onClick} className={box}>
+    <button {...skin?.host} type="button" onClick={contact.onClick} className={box}>
       {inner}
     </button>
   );
@@ -302,6 +305,7 @@ export function FaqSection({
   ...rest
 }: FaqSectionProps) {
   const t = { ...DEFAULT_LABELS, ...labels };
+  const topicLens = useSkin("lens", "selection");
   const id = useId();
   const reduce = useReduceMotion();
   const Heading = `h${headingLevel}` as "h2";
@@ -409,11 +413,14 @@ export function FaqSection({
                     >
                       {selected && (
                         <motion.span
+                          {...topicLens?.host}
                           layoutId="faq-topic"
                           aria-hidden
                           transition={reduce ? { duration: 0 } : springs.glide}
                           className="absolute inset-0 -z-10 rounded-[inherit] bg-tint"
-                        />
+                        >
+                          {topicLens?.layer}
+                        </motion.span>
                       )}
                       <span>{entry}</span>
                       <span className="text-caption tabular-nums text-ink-muted">{count}</span>

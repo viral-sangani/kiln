@@ -2,19 +2,9 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 
-/*
- * Skins: a theme's own material, drawn inside a shared component. Most themes restyle the shared components with
- * tokens alone. A theme whose material is drawn rather than styled (Liquid Glass, whose glass is a WebGL canvas that
- * bends the backdrop) provides a Skin; the components that wear one (Button, IconButton, Card, and the floating
- * surfaces of Dropdown menu, Popover and Dialog) ask it for a layer to render as their first child, plus the attributes
- * their root needs. With no Skin above them they render as before.
- */
-
-/**
- * The components that can wear a skin, and the look each asks for: a Button's or Card's variant, "float" for a
- * dropdown menu's panel, "panel" for a popover's and a dialog's.
- */
-export type SkinPart = "button" | "icon-button" | "card" | "menu" | "popover" | "dialog";
+// A skin adds material to selected surfaces without coupling shared components to a renderer.
+// It follows React context through portals. Outside a provider, useSkin returns null.
+export type SkinPart = "button" | "icon-button" | "card" | "menu" | "popover" | "dialog" | "field" | "group" | "lens" | "panel";
 
 export interface SkinLayer {
   /** Rendered as the component root's first child. */
@@ -39,4 +29,17 @@ export const SkinContext = createContext<Skin | null>(null);
 export function useSkin(part: SkinPart, look: string, disabled = false): SkinLayer | null {
   const skin = useContext(SkinContext);
   return skin ? skin.wear(part, look, { disabled }) : null;
+}
+
+/** Keep the material still while a list scrolls inside it. No extra element without a skin. */
+export function SkinFrame({ skin, children, className }: {
+  /** The layer for the outer frame. */
+  skin: SkinLayer | null;
+  /** The scrollable control, with its existing role and ref. */
+  children: ReactNode;
+  /** The frame's size, corners and fallback surface. */
+  className: string;
+}) {
+  if (!skin) return children;
+  return <div {...skin.host} className={className}>{skin.layer}{children}</div>;
 }

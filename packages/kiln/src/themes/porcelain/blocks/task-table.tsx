@@ -588,7 +588,7 @@ export function TaskTable({
     );
 
   return (
-    <section {...rest} aria-labelledby={`${id}-title`} className={`@container flex min-h-0 min-w-0 flex-col rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <section {...rest} aria-labelledby={`${id}-title`} className={`@container flex min-h-0 min-w-0 flex-col rounded-panel bg-panel kiln-glass-panel text-ink shadow-resting ${className}`}>
       <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-3">
         <nav aria-label={t.breadcrumb} className="flex min-w-0 items-center gap-2 text-body font-medium leading-5">
           <ClipboardCheck aria-hidden className="size-4 shrink-0 text-ink-muted" />

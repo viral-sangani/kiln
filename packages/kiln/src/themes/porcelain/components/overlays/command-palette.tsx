@@ -12,6 +12,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import {
   useCallback,
   useEffect,
@@ -345,6 +346,7 @@ interface Group {
 }
 
 function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeholder, emptyMessage, recentLimit, recentLabel, ariaLabel, labels, className, close, returnFocus }: FrameProps) {
+  const dialogSkin = useSkin("dialog", "panel");
   const present = useIsPresent();
   const reduce = useReduceMotion();
   const uid = useId();
@@ -521,12 +523,15 @@ function PaletteFrame({ id, dark, items, recent, onChoose, closeOnSelect, placeh
         }}
       >
         <motion.div
+          {...dialogSkin?.host}
+          onUpdate={dialogSkin?.moved && (() => dialog.current && dialogSkin.moved?.(dialog.current))}
           initial={from}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={reduce ? { opacity: 0, transition: fadeOut } : { opacity: 0, y: 4, scale: 0.98, transition: fadeOut }}
           transition={enter}
           className={`flex max-h-[76cqh] w-full max-w-xl origin-top flex-col overflow-hidden rounded-panel-lg bg-panel text-start text-body leading-5 text-ink shadow-floating dark:bg-float ${className}`}
         >
+          {dialogSkin?.layer}
           <div className="flex min-h-14 shrink-0 items-center gap-2.5 border-b border-line-soft px-4">
             <Search aria-hidden size={18} strokeWidth={1.75} className="shrink-0 text-ink-muted" />
             {page && (

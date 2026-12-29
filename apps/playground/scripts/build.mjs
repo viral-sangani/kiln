@@ -22,6 +22,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { brotliCompressSync, constants } from "node:zlib";
 import { build } from "vite";
 import { catalogPage } from "../../../packages/kiln/bin/catalog-page.mjs";
+import retiredThemes from "../src/gallery/retired-themes.json" with { type: "json" };
 import { pageCss } from "./page-css.mjs";
 
 // The pages must not depend on the computer that builds them; this makes a slip show up the same everywhere.
@@ -264,7 +265,17 @@ const redirects = renamed.flatMap(({ from, to }) => {
     return [`${root}/${from} ${root}/${to} 301`, `/catalog/${theme}/${fromSlug}.md /catalog/${theme}/${toSlug}.md 301`].filter(() => toCategory && toSlug);
   });
 });
-writeFileSync(join(DIST, "_redirects"), `# Written by scripts/build.mjs from packages/kiln/renamed.json.\n${redirects.join("\n")}\n`);
+// Retired token themes used the same category, component and catalog paths as Porcelain.
+for (const id of retiredThemes.filter((name) => !server.THEME_IDS.includes(name))) {
+  redirects.push(
+    `/${id} /sdk 301`,
+    `/${id}/ /sdk 301`,
+    `/${id}/:category /:category 301`,
+    `/${id}/:category/:slug /:category/:slug 301`,
+    `/catalog/${id}/:file /catalog/${server.BASE_THEME}/:file 301`,
+  );
+}
+writeFileSync(join(DIST, "_redirects"), `# Written by scripts/build.mjs for renamed components and retired themes.\n${redirects.join("\n")}\n`);
 
 const indexed = pages.filter((page) => page.head.canonical);
 writeFileSync(

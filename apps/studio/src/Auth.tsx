@@ -40,7 +40,7 @@ export function Auth({
   );
   const footer = registration ? (
     <Button type="button" size="sm" variant="ghost" onClick={() => change(!signup)}>
-      {signup ? "Sign in instead" : "Create an account"}
+      {signup ? "Sign in" : "Create an account"}
     </Button>
   ) : undefined;
   return (
@@ -51,13 +51,9 @@ export function Auth({
           <SignUp
             className="[&_div:has(>_[data-invitation])]:w-full"
             brand={signupBrand}
-            title="Create your workspace"
+            title="Create an account"
             updatesLabel={null}
-            description={
-              invited
-                ? "Use your one-time invitation to join Kiln Studio."
-                : "Your account and boards stay on this Studio server."
-            }
+            description={invited ? "Invitation codes work once." : "This server stores your account and boards."}
             confirmPassword
             footer={footer}
             passwordRules={[{ label: "At least 12 characters", test: (v) => v.length >= 12 }]}
@@ -70,8 +66,7 @@ export function Auth({
         ) : (
           <SignIn
             brand={brand}
-            title="Sign in to Studio"
-            description="Open your projects, review designs and pick up where you left off."
+            title="Sign in"
             footer={footer}
             onSubmit={async (values) => {
               await api("login", values);
@@ -80,7 +75,7 @@ export function Auth({
           />
         )}
         <Button size="sm" variant="ghost" href={base === "/studio/" ? "/sdk" : "https://kiln.sidemaxx.ing/sdk"}>
-          Kiln UI documentation ↗
+          Kiln docs ↗
         </Button>
       </div>
     </main>
@@ -96,8 +91,8 @@ export function Welcome({ create, logout, name }: { create: () => void; logout: 
         </div>
         <div className="rounded-panel bg-panel p-7 shadow-resting">
           <EmptyState
-            title="Start your first project"
-            description="Connect your coding agent to a blank board, or explore eight directions with a ready-made Kiln example."
+            title="No projects yet"
+            description="Start with a blank board or an example."
           >
             <Button onClick={create}>New project</Button>
           </EmptyState>

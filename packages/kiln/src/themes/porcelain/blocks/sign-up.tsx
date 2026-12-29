@@ -271,9 +271,6 @@ const swap = (reduce: boolean) => ({
   transition: (reduce ? { duration: durations.instant } : { duration: durations.base, ease: easings.out }) as Transition,
 });
 
-const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
-const primaryLink =
-  "relative isolate inline-flex h-10 items-center justify-center rounded-control bg-[image:var(--kiln-button-primary-fill)] px-4 text-body-lg font-medium leading-5 text-on-contrast shadow-button-primary before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-on-contrast before:opacity-0 before:transition-opacity hover:before:opacity-[0.08]";
 
 /** The built-in checks, then the caller's own; a built-in message wins for the same field. */
 function errorsOf(
@@ -430,7 +427,7 @@ export function SignUp({
 
   return (
     <section aria-labelledby={`${id}-${step}`} className={`@container w-full ${className}`} {...rest}>
-      <div className="mx-auto w-full max-w-[432px] overflow-hidden rounded-panel-lg bg-panel text-ink shadow-resting">
+      <div className="mx-auto w-full max-w-[432px] overflow-hidden rounded-panel-lg bg-panel kiln-glass-panel text-ink shadow-resting">
         <motion.div className="overflow-hidden" style={{ height }}>
           <div ref={track} className="relative">
             <AnimatePresence mode="popLayout" initial={false} custom={custom}>
@@ -628,9 +625,9 @@ export function SignUp({
                     )}
                   </dl>
                   {continueHref ? (
-                    <a href={continueHref} className={`${primaryLink} ${focusRing}`}>
+                    <Button size="lg" shape="rounded" className="w-full" href={continueHref}>
                       {continueLabel}
-                    </a>
+                    </Button>
                   ) : onContinue ? (
                     <Button size="lg" shape="rounded" className="w-full" onClick={onContinue}>
                       {continueLabel}

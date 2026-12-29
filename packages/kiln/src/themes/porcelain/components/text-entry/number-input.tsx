@@ -11,6 +11,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { Minus, Plus, Trash2 } from "lucide-react";
@@ -132,6 +133,7 @@ export function NumberInput({
   className = "",
   ...rest
 }: NumberInputProps) {
+  const fieldSkin = useSkin("field", "control");
   const text = { ...numberInputLabels, ...labels };
   const uid = useId();
   const inputId = id ?? `${uid}-input`;
@@ -376,6 +378,7 @@ export function NumberInput({
         </label>
       )}
       <div
+        {...fieldSkin?.host}
         onPointerUp={stopHold}
         onPointerLeave={stopHold}
         onPointerCancel={stopHold}
@@ -391,6 +394,7 @@ export function NumberInput({
           disabled ? "cursor-not-allowed opacity-50" : `cursor-text ${pill ? "" : "hover:not-focus-within:bg-inset"}`
         }`}
       >
+        {fieldSkin?.layer}
         {variant === "end" ? (
           <>
             {field}

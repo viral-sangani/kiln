@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, useSpring, useTransform, type AnimationPlaybackControls, type Transition } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -83,6 +84,7 @@ export function DownloadButton({
   className = "",
   ...rest
 }: DownloadButtonProps) {
+  const buttonSkin = useSkin("button", "outline", disabled);
   const reduce = useReduceMotion();
   const { phase, run } = useMicroActionsTask({ minBusy: 0, doneFor: DONE_MS });
   const [percent, setPercent] = useState(0);
@@ -188,6 +190,7 @@ export function DownloadButton({
   return (
     <span className="relative inline-flex shrink-0">
       <motion.button
+        {...buttonSkin?.host}
         {...rest}
         type={type}
         disabled={disabled}
@@ -208,6 +211,7 @@ export function DownloadButton({
           phase === "idle" ? "hover:before:opacity-[0.04]" : ""
         } ${className}`}
       >
+        {buttonSkin?.layer}
         {content(false)}
 
         {/* The fill, clipped to the progress, with the light copy of the content on it. */}

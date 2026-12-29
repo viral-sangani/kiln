@@ -14,6 +14,7 @@
  */
 "use client";
 
+import { SkinFrame, useSkin } from "../../../../core/skin.js";
 import { useId, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type ComponentProps, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { FloatingFocusManager, FloatingPortal } from "@floating-ui/react";
@@ -151,6 +152,7 @@ interface TimeListProps {
 
 /** The list view: a listbox that holds focus and moves a highlight, which screen readers follow. */
 function TimeList({ id, label, slots, allowed, selected, name, every, onPick, motionProps, emptyText }: TimeListProps) {
+  const menuSkin = useSkin("menu", "float");
   const uid = useId();
   const list = useRef<HTMLDivElement>(null);
   const enabled = slots.filter(allowed);
@@ -214,51 +216,53 @@ function TimeList({ id, label, slots, allowed, selected, name, every, onPick, mo
   };
 
   return (
-    <motion.div
-      ref={list}
-      id={id}
-      role="listbox"
-      aria-label={label}
-      aria-activedescendant={active == null ? undefined : `${uid}-${active}`}
-      tabIndex={0}
-      onKeyDown={onKeyDown}
-      initial={motionProps.initial}
-      animate={motionProps.animate}
-      exit={motionProps.exit}
-      style={motionProps.style}
-      className="group relative min-h-0 max-h-72 overflow-y-auto overscroll-contain rounded-menu bg-panel p-1 text-ink shadow-floating outline-none dark:bg-float"
-    >
-      {slots.length === 0 && (
-        <div role="option" aria-selected={false} aria-disabled className="px-2.5 py-2 text-label text-ink-muted">
-          {emptyText}
-        </div>
-      )}
-      {slots.map((t) => {
-        const on = t === selected;
-        const off = !allowed(t);
-        const hot = t === active;
-        return (
-          <div
-            key={t}
-            id={`${uid}-${t}`}
-            role="option"
-            data-key={t}
-            aria-selected={on}
-            aria-disabled={off || undefined}
-            onPointerMove={() => !off && t !== active && setActive(t)}
-            onClick={() => !off && onPick(t)}
-            className={`flex h-9 items-center gap-2.5 rounded-control-sm pl-2 pr-3 text-body leading-5 tabular-nums transition-colors duration-75 ${
-              off ? "cursor-not-allowed opacity-50" : "cursor-pointer"
-            } ${hot ? "bg-ink/[0.06] group-focus-visible:outline-solid group-focus-visible:outline-2 group-focus-visible:-outline-offset-2 group-focus-visible:outline-signal" : ""}`}
-          >
-            <span aria-hidden className="flex size-4 shrink-0 text-ink">
-              {on && <Check size={16} strokeWidth={2} />}
-            </span>
-            <span className={`whitespace-nowrap ${off ? "line-through" : ""} ${on ? "font-medium" : ""}`}>{name(t)}</span>
+    <SkinFrame skin={menuSkin} className="min-h-0 max-h-72 rounded-menu bg-panel shadow-floating dark:bg-float">
+      <motion.div
+        ref={list}
+        id={id}
+        role="listbox"
+        aria-label={label}
+        aria-activedescendant={active == null ? undefined : `${uid}-${active}`}
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        initial={motionProps.initial}
+        animate={motionProps.animate}
+        exit={motionProps.exit}
+        style={motionProps.style}
+        className={`group relative min-h-0 max-h-72 overflow-y-auto overscroll-contain rounded-menu p-1 text-ink outline-none ${menuSkin ? "" : "bg-panel shadow-floating dark:bg-float"}`}
+      >
+        {slots.length === 0 && (
+          <div role="option" aria-selected={false} aria-disabled className="px-2.5 py-2 text-label text-ink-muted">
+            {emptyText}
           </div>
-        );
-      })}
-    </motion.div>
+        )}
+        {slots.map((t) => {
+          const on = t === selected;
+          const off = !allowed(t);
+          const hot = t === active;
+          return (
+            <div
+              key={t}
+              id={`${uid}-${t}`}
+              role="option"
+              data-key={t}
+              aria-selected={on}
+              aria-disabled={off || undefined}
+              onPointerMove={() => !off && t !== active && setActive(t)}
+              onClick={() => !off && onPick(t)}
+              className={`flex h-9 items-center gap-2.5 rounded-control-sm pl-2 pr-3 text-body leading-5 tabular-nums transition-colors duration-75 ${
+                off ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+              } ${hot ? "bg-ink/[0.06] group-focus-visible:outline-solid group-focus-visible:outline-2 group-focus-visible:-outline-offset-2 group-focus-visible:outline-signal" : ""}`}
+            >
+              <span aria-hidden className="flex size-4 shrink-0 text-ink">
+                {on && <Check size={16} strokeWidth={2} />}
+              </span>
+              <span className={`whitespace-nowrap ${off ? "line-through" : ""} ${on ? "font-medium" : ""}`}>{name(t)}</span>
+            </div>
+          );
+        })}
+      </motion.div>
+    </SkinFrame>
   );
 }
 
@@ -721,6 +725,7 @@ export function TimePicker({
   className = "",
   ...rest
 }: TimePickerProps) {
+  const menuSkin = useSkin("menu", "float");
   const uid = useId();
   const panelId = `${uid}-panel`;
   const hourId = `${uid}-hour`;
@@ -859,6 +864,7 @@ export function TimePicker({
                     />
                   ) : (
                     <motion.div
+                      {...menuSkin?.host}
                       id={panelId}
                       role="dialog"
                       aria-label={fillLabel(words.panel, { label: named })}
@@ -868,6 +874,7 @@ export function TimePicker({
                       style={panel.style}
                       className="flex min-h-0 flex-col overflow-hidden rounded-menu bg-panel text-ink shadow-floating dark:bg-float"
                     >
+                      {menuSkin?.layer}
                       <TimeColumns label={named} selected={minutes} allowed={allowed} every={every} cycle={cycle} locale={locale} onSet={pick} onCancel={() => close(true)} words={words} />
                     </motion.div>
                   )}

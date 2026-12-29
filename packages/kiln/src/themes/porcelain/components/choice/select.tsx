@@ -16,6 +16,7 @@
  */
 "use client";
 
+import { SkinFrame, useSkin } from "../../../../core/skin.js";
 import {
   useCallback,
   useEffect,
@@ -216,6 +217,8 @@ function PopoverSelect({
   className = "",
   ...rest
 }: SelectProps) {
+  const menuSkin = useSkin("menu", "float");
+  const fieldSkin = useSkin("field", "control");
   const uid = useId();
   const triggerId = id ?? `${uid}-trigger`;
   const labelId = `${uid}-label`;
@@ -350,6 +353,7 @@ function PopoverSelect({
       )}
 
       <button
+        {...fieldSkin?.host}
         {...getReferenceProps({
           ...rest,
           onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -428,6 +432,7 @@ function PopoverSelect({
           disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-inset"
         }`}
       >
+        {fieldSkin?.layer}
         {selected?.icon && <span className="flex shrink-0 text-ink-muted [&_svg]:size-4">{selected.icon}</span>}
         <span className={`min-w-0 flex-1 truncate ${s.text} ${selected ? "text-ink" : "text-ink-faint"}`}>{selected ? selected.label : (placeholder ?? words.placeholder)}</span>
         <AnimatePresence initial={false}>
@@ -461,59 +466,61 @@ function PopoverSelect({
               // The pointer picks without taking focus from the field.
               onMouseDown={(e) => e.preventDefault()}
             >
-              <motion.div
-                id={listId}
-                role="listbox"
-                aria-labelledby={label ? labelId : undefined}
-                aria-label={label ? undefined : rest["aria-label"]}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -4 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.97, y: -4, transition: { duration: 0.12 } }}
-                transition={springs.snap}
-                className="flex max-h-[inherit] w-full origin-top flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-menu bg-float p-1.5 shadow-floating"
-              >
-                {sections.map((section, si) => {
-                  const rows = section.options.map(({ option, index }) => {
-                    const on = index === selectedIndex;
-                    const hot = index === activeIndex && !option.disabled;
-                    return (
-                      <div
-                        key={option.value}
-                        {...getItemProps({
-                          ref: (node: HTMLDivElement | null) => {
-                            elementsRef.current[index] = node;
-                          },
-                          onClick: () => pick(index),
-                        })}
-                        id={optionId(index)}
-                        role="option"
-                        aria-selected={on}
-                        aria-disabled={option.disabled || undefined}
-                        className={`flex min-h-9 shrink-0 select-none items-center gap-2.5 rounded-control-sm px-2.5 py-2 transition-colors ${option.disabled ? "opacity-50" : "cursor-pointer"} ${
-                          on ? (hot ? "bg-ink/[0.07]" : "bg-ink/[0.045]") : hot ? "bg-ink/[0.035]" : ""
-                        }`}
-                      >
-                        <span className="flex size-4 shrink-0 text-ink">{on && <Check reduce={reduce} />}</span>
-                        {option.icon && <span className="flex shrink-0 text-ink-muted [&_svg]:size-4">{option.icon}</span>}
-                        <span className="min-w-0 flex-1">
-                          <span className={`block truncate text-body leading-5 text-ink ${on ? "font-medium" : ""}`}>{option.label}</span>
-                          {option.description && <span className="block text-label leading-[18px] text-ink-muted">{option.description}</span>}
-                        </span>
+              <SkinFrame skin={menuSkin} className="w-full min-w-0 max-h-[inherit] rounded-menu bg-float shadow-floating">
+                <motion.div
+                  id={listId}
+                  role="listbox"
+                  aria-labelledby={label ? labelId : undefined}
+                  aria-label={label ? undefined : rest["aria-label"]}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -4 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.97, y: -4, transition: { duration: 0.12 } }}
+                  transition={springs.snap}
+                  className={`flex max-h-[inherit] w-full origin-top flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-menu p-1.5 ${menuSkin ? "" : "bg-float shadow-floating"}`}
+                >
+                  {sections.map((section, si) => {
+                    const rows = section.options.map(({ option, index }) => {
+                      const on = index === selectedIndex;
+                      const hot = index === activeIndex && !option.disabled;
+                      return (
+                        <div
+                          key={option.value}
+                          {...getItemProps({
+                            ref: (node: HTMLDivElement | null) => {
+                              elementsRef.current[index] = node;
+                            },
+                            onClick: () => pick(index),
+                          })}
+                          id={optionId(index)}
+                          role="option"
+                          aria-selected={on}
+                          aria-disabled={option.disabled || undefined}
+                          className={`flex min-h-9 shrink-0 select-none items-center gap-2.5 rounded-control-sm px-2.5 py-2 transition-colors ${option.disabled ? "opacity-50" : "cursor-pointer"} ${
+                            on ? (hot ? "bg-ink/[0.07]" : "bg-ink/[0.045]") : hot ? "bg-ink/[0.035]" : ""
+                          }`}
+                        >
+                          <span className="flex size-4 shrink-0 text-ink">{on && <Check reduce={reduce} />}</span>
+                          {option.icon && <span className="flex shrink-0 text-ink-muted [&_svg]:size-4">{option.icon}</span>}
+                          <span className="min-w-0 flex-1">
+                            <span className={`block truncate text-body leading-5 text-ink ${on ? "font-medium" : ""}`}>{option.label}</span>
+                            {option.description && <span className="block text-label leading-[18px] text-ink-muted">{option.description}</span>}
+                          </span>
+                        </div>
+                      );
+                    });
+                    return section.label ? (
+                      <div key={`${section.label}-${si}`} role="group" aria-labelledby={`${uid}-group-${si}`} className={`flex flex-col gap-0.5 ${si > 0 ? "mt-1 border-t border-line pt-1" : ""}`}>
+                        <div role="presentation" id={`${uid}-group-${si}`} className="px-2.5 pb-1 pt-1.5 text-caption font-medium leading-4 text-ink-faint">
+                          {section.label}
+                        </div>
+                        {rows}
                       </div>
+                    ) : (
+                      rows
                     );
-                  });
-                  return section.label ? (
-                    <div key={`${section.label}-${si}`} role="group" aria-labelledby={`${uid}-group-${si}`} className={`flex flex-col gap-0.5 ${si > 0 ? "mt-1 border-t border-line pt-1" : ""}`}>
-                      <div role="presentation" id={`${uid}-group-${si}`} className="px-2.5 pb-1 pt-1.5 text-caption font-medium leading-4 text-ink-faint">
-                        {section.label}
-                      </div>
-                      {rows}
-                    </div>
-                  ) : (
-                    rows
-                  );
-                })}
-              </motion.div>
+                  })}
+                </motion.div>
+              </SkinFrame>
             </div>
           </FloatingPortal>
         )}
@@ -623,6 +630,7 @@ function MorphSelect({
   onKeyDown,
   ...rest
 }: SelectProps) {
+  const fieldSkin = useSkin("field", "control");
   const reduce = useReduceMotion();
   const words = { ...selectLabels, ...labels };
   const named = typeof label === "string" ? label : (ariaLabel ?? "");
@@ -1013,6 +1021,7 @@ function MorphSelect({
         </span>
 
         <motion.div
+          {...fieldSkin?.host}
           className={`absolute top-0 overflow-clip transition-[background-color,box-shadow,border-radius] duration-200 ${align === "end" ? "end-0" : "start-0"} ${
             open
               ? "rounded-menu bg-float shadow-floating"
@@ -1021,6 +1030,7 @@ function MorphSelect({
           }`}
           style={{ width: shapeW, height: shapeH }}
         >
+          {fieldSkin?.layer}
           {/* The lid is the trigger row: it stays at the top in both states and above the list, so a lifted label
               passes over it. */}
           <div ref={lidRef} className={`absolute inset-x-0 top-0 z-[1] ${s.h}`}>

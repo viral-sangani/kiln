@@ -40,14 +40,15 @@ function finished(page: Document, root: Element): HTMLElement {
 }
 
 describe("the HTML a server builds", () => {
-  it("has a component's summary, import line and props", async () => {
+  it("describes the preview without a summary paragraph and includes the import line and props", async () => {
     const page = await built("/actions/button");
     const main = finished(page, page.getElementById("content")!);
     const demo = THEMES[0]!.demos.find((d) => d.slug === "button")!;
-    expect(main.textContent).toContain(demo.summary);
+    expect(main.textContent).not.toContain(demo.summary);
+    expect(main.querySelector('[aria-labelledby="preview-title"]')?.getAttribute("aria-description")).toBe(demo.summary);
     expect(main.textContent).toContain('import { Button } from "@kilnui/react/porcelain";');
     const table = main.querySelector("table")!;
-    expect(table.textContent).toContain("What it does");
+    expect(table.textContent).toContain("Description");
     expect(table.querySelectorAll("tbody tr").length).toBeGreaterThan(3);
   }, 60_000);
 
@@ -57,6 +58,7 @@ describe("the HTML a server builds", () => {
     expect(frame).not.toBeNull();
     const block = blocksInGroup(blocksOf(THEMES[0]!), "featured")[0]!;
     expect(page.getElementById("block-title")?.textContent).toBe(block.name);
+    expect(page.body.textContent).not.toContain(block.summary);
     // The Featured group's first block, whole: its own text is there, not a placeholder.
     expect(finished(page, frame!).textContent!.trim().length, block.slug).toBeGreaterThan(40);
   }, 60_000);

@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { SkinFrame, useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { FloatingFocusManager, FloatingPortal } from "@floating-ui/react";
@@ -115,6 +116,7 @@ export function DatePickerField({
   className = "",
   ...rest
 }: DatePickerFieldProps) {
+  const fieldSkin = useSkin("field", "control");
   const uid = useId();
   const triggerId = id ?? `${uid}-trigger`;
   const labelId = `${uid}-label`;
@@ -133,12 +135,14 @@ export function DatePickerField({
         </label>
       )}
       <div
+        {...fieldSkin?.host}
         ref={layer.setAnchor}
         {...layer.getReferenceProps()}
         className={`relative flex w-full items-center bg-panel transition-[background-color,box-shadow] duration-150 ${s.field} ${
           error ? "shadow-[0_0_0_1px_var(--kiln-critical)]" : "shadow-control"
         } ${disabled ? "cursor-not-allowed opacity-50" : open ? "bg-inset" : "hover:bg-inset"}`}
       >
+        {fieldSkin?.layer}
         {control ? (
           <div
             role="group"
@@ -378,6 +382,7 @@ export function DatePicker({
   className = "",
   ...rest
 }: DatePickerProps) {
+  const menuSkin = useSkin("menu", "float");
   const words = { ...calendarLabels, ...datePickerLabels, ...labels };
   const uid = useId();
   const panelId = `${uid}-panel`;
@@ -475,33 +480,35 @@ export function DatePicker({
                   })}
                   className={`z-50 flex outline-none ${layer.host.dark ? "dark" : ""}`}
                 >
-                  <motion.div
-                    id={panelId}
-                    role="dialog"
-                    aria-label={named ? fillLabel(words.panel, { label: named }) : words.panelUnnamed}
-                    initial={panel.initial}
-                    animate={panel.animate}
-                    exit={panel.exit}
-                    style={panel.style}
-                    className="max-h-[inherit] overflow-y-auto overscroll-contain rounded-menu bg-panel p-3 text-ink shadow-floating dark:bg-float"
-                  >
-                    <Calendar
-                      mode="single"
-                      value={current}
-                      onValueChange={pick}
-                      min={min}
-                      max={max}
-                      isDateDisabled={isDateDisabled}
-                      weekStartsOn={weekStartsOn}
-                      locale={locale}
-                      showToday={showToday}
-                      monthYearPicker={monthYearPicker}
-                      today={today}
-                      autoFocus={layer.mayFocus}
-                      aria-label={named ?? words.calendar}
-                      labels={words}
-                    />
-                  </motion.div>
+                  <SkinFrame skin={menuSkin} className="min-w-0 max-h-[inherit] rounded-menu bg-panel shadow-floating dark:bg-float">
+                    <motion.div
+                      id={panelId}
+                      role="dialog"
+                      aria-label={named ? fillLabel(words.panel, { label: named }) : words.panelUnnamed}
+                      initial={panel.initial}
+                      animate={panel.animate}
+                      exit={panel.exit}
+                      style={panel.style}
+                      className={`max-h-[inherit] overflow-y-auto overscroll-contain rounded-menu p-3 text-ink ${menuSkin ? "" : "bg-panel shadow-floating dark:bg-float"}`}
+                    >
+                      <Calendar
+                        mode="single"
+                        value={current}
+                        onValueChange={pick}
+                        min={min}
+                        max={max}
+                        isDateDisabled={isDateDisabled}
+                        weekStartsOn={weekStartsOn}
+                        locale={locale}
+                        showToday={showToday}
+                        monthYearPicker={monthYearPicker}
+                        today={today}
+                        autoFocus={layer.mayFocus}
+                        aria-label={named ?? words.calendar}
+                        labels={words}
+                      />
+                    </motion.div>
+                  </SkinFrame>
                 </div>
               </FloatingFocusManager>
             )}

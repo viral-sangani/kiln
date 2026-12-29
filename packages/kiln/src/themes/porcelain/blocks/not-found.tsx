@@ -15,6 +15,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../core/skin.js";
 import { useEffect, useId, useState, type ComponentProps, type MouseEvent, type ReactNode } from "react";
 import { motion, useMotionTemplate, useMotionValue } from "motion/react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
@@ -244,21 +245,24 @@ function Terminal({ code, path, cwd, reduce, noSuchPath }: { code: string; path:
 function ActionLink({ action, primary }: { action: NotFoundAction; primary: boolean }) {
   const reduce = useReduceMotion();
   const hover = useHoverCapable();
+  const skin = useSkin("button", primary ? "primary" : "secondary");
   const look = primary
     ? "bg-[image:var(--kiln-button-primary-fill)] text-on-contrast shadow-button-primary hover:before:bg-on-contrast hover:before:opacity-[0.08]"
     : "bg-panel text-ink shadow-button dark:bg-float after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 hover:before:bg-ink hover:before:opacity-[0.04]";
   const className = `relative isolate inline-flex h-10 select-none items-center justify-center whitespace-nowrap rounded-full px-5 text-body font-medium leading-5 before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:transition-opacity ${look} ${focusRing}`;
   const press = {
-    whileTap: reduce ? undefined : { scale: 0.96 },
-    whileHover: reduce || !hover ? undefined : { scale: 1.02 },
+    whileTap: reduce || skin ? undefined : { scale: 0.96 },
+    whileHover: reduce || !hover || skin ? undefined : { scale: 1.02 },
     transition: springs.snap,
   };
   return action.href ? (
-    <motion.a href={action.href} onClick={action.onClick} className={className} {...press}>
+    <motion.a href={action.href} onClick={action.onClick} className={className} {...skin?.host} {...press}>
+      {skin?.layer}
       {action.label}
     </motion.a>
   ) : (
-    <motion.button type="button" onClick={action.onClick} className={className} {...press}>
+    <motion.button type="button" onClick={action.onClick} className={className} {...skin?.host} {...press}>
+      {skin?.layer}
       {action.label}
     </motion.button>
   );
@@ -295,7 +299,7 @@ export function NotFound({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className={`@container w-full min-w-0 text-ink ${fullScreen ? "min-h-dvh bg-page" : "rounded-panel-lg bg-panel shadow-resting"} ${className}`}
+      className={`@container w-full min-w-0 text-ink ${fullScreen ? "min-h-dvh bg-page kiln-glass-canvas" : "rounded-panel-lg bg-panel kiln-glass-panel shadow-resting"} ${className}`}
       {...rest}
     >
       <div

@@ -8,6 +8,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { animate, motion, useMotionValue, type Transition } from "motion/react";
 import { ChevronDown } from "lucide-react";
@@ -76,6 +77,7 @@ export function ExpandableCard({
   ref,
   ...rest
 }: ExpandableCardProps) {
+  const cardSkin = useSkin("card", "raised");
   const [expanded, setExpanded] = useControllableState(expandedProp, defaultExpanded, onExpandedChange);
   const [hold, setHold] = useState(true);
   const lastToggle = useRef(0);
@@ -141,6 +143,7 @@ export function ExpandableCard({
   return (
     <div ref={trackRef} className="flex w-full min-w-0 justify-center">
       <motion.article
+        {...cardSkin?.host}
         {...rest}
         ref={ref as Ref<HTMLElement>}
         data-expanded={expanded || undefined}
@@ -148,6 +151,7 @@ export function ExpandableCard({
         onKeyDown={keyDown}
         className={`group/expandable w-full overflow-hidden rounded-panel bg-panel text-ink shadow-resting ${className}`}
       >
+        {cardSkin?.layer}
         <Heading className="m-0">
           <button
             ref={triggerRef}

@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useState, type ComponentProps } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -118,11 +119,13 @@ export function FollowButton({
 
   const active = on && !reduce ? beat : null;
   const face: Face = active ?? (on ? (canHover && hovered && armed ? "unfollow" : "following") : "follow");
+  const buttonSkin = useSkin("button", face === "unfollow" ? "plain" : face === "following" ? "outline" : "primary", disabled);
   const glyph = face === "follow" ? GLYPHS.plus : face === "unfollow" ? GLYPHS.cross : GLYPHS.check;
   const word = face === "follow" ? label : face === "following" ? followingLabel : face === "unfollow" ? unfollowLabel : "";
 
   return (
     <motion.button
+      {...buttonSkin?.host}
       {...rest}
       type={type}
       disabled={disabled}
@@ -151,6 +154,7 @@ export function FollowButton({
         FACES[face === "following" ? "following" : face === "unfollow" ? "unfollow" : "primary"]
       } ${className}`}
     >
+      {buttonSkin?.layer}
       <span aria-hidden className="relative inline-flex size-4 shrink-0">
         <AnimatePresence initial={false}>
           {face === "loading" ? (

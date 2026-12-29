@@ -127,10 +127,10 @@ export function Coast({ design }: { design: Design }) {
     (row.question + " " + row.answer).toLowerCase().includes(query.toLowerCase()),
   );
   return (
-    <div className="@container bg-page text-ink" data-screen="">
+    <div className="@container kiln-glass-canvas bg-page text-ink" data-screen="">
       <header
         data-region="Header"
-        className="flex items-center justify-between gap-2 border-b border-line-soft bg-panel px-6 py-4"
+        className="flex items-center justify-between gap-2 border-b border-line-soft kiln-glass-bar bg-panel px-6 py-4"
       >
         <div className="flex min-w-0 items-center gap-2">
           <Waves size={24} />

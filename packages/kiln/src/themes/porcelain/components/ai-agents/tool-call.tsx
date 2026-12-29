@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, type ComponentProps, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Ban, Braces, ChevronDown, CircleAlert, CircleCheck, CircleDashed, CircleX, FileText, LoaderCircle, RotateCcw, Search, SquareTerminal, Wrench } from "lucide-react";
@@ -206,6 +207,7 @@ export function ToolCall({
   className = "",
   ...rest
 }: ToolCallProps) {
+  const cardSkin = useSkin("card", "raised");
   const reduce = useReduceMotion();
   const id = useId();
   const triggerId = `${id}-trigger`;
@@ -251,11 +253,13 @@ export function ToolCall({
 
   return (
     <div
+      {...cardSkin?.host}
       {...rest}
       data-status={status}
       aria-busy={running || undefined}
       className={`@container w-full max-w-[560px] rounded-panel bg-panel shadow-resting ${className}`}
     >
+      {cardSkin?.layer}
       <button
         id={triggerId}
         type="button"

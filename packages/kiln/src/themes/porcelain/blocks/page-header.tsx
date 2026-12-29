@@ -226,9 +226,9 @@ export function PageHeader({
       {...rest}
       aria-labelledby={`${id}-title`}
       data-measured={layout.measured || undefined}
-      className={`@container group/page relative flex min-w-0 flex-col overflow-hidden bg-panel text-ink dark:bg-float ${className}`}
+      className={`@container group/page relative flex min-w-0 flex-col overflow-hidden bg-panel kiln-glass-panel text-ink dark:bg-float ${className}`}
     >
-      <header className="relative z-[1] flex-none px-7 pt-4 shadow-[inset_0_-1px_0_var(--kiln-line)] @max-[559px]:px-[18px]">
+      <header className="kiln-glass-bar relative z-[1] flex-none px-7 pt-4 shadow-[inset_0_-1px_0_var(--kiln-line)] @max-[559px]:px-[18px]">
         <div ref={bar} className="grid min-h-8 grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
           {/* The breadcrumbs and the compact title share one cell and trade places when the header condenses. */}
           <div className="grid min-w-0 items-center [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:min-w-0">

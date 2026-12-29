@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useId, type ComponentProps } from "react";
 import { motion } from "motion/react";
 import { Heart } from "lucide-react";
@@ -96,6 +97,7 @@ export function LikeButton({
   className = "",
   ...rest
 }: LikeButtonProps) {
+  const buttonSkin = useSkin("button", variant, disabled);
   const reduce = useReduceMotion();
   const { on, toggle, turnedOn } = useMicroActionsToggle(liked, defaultLiked, onLikedChange);
   const countId = useId();
@@ -105,6 +107,7 @@ export function LikeButton({
 
   return (
     <motion.button
+      {...buttonSkin?.host}
       {...rest}
       type={type}
       disabled={disabled}
@@ -122,6 +125,7 @@ export function LikeButton({
         total === undefined ? s.round : s.pill
       } ${on ? look.on : look.rest} ${className}`}
     >
+      {buttonSkin?.layer}
       <span aria-hidden className={`relative inline-flex shrink-0 items-center justify-center ${s.icon}`}>
         {turnedOn > 0 && !reduce && (
           <span key={turnedOn} className="pointer-events-none absolute inset-0">

@@ -7,6 +7,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useId, useRef, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CircleAlert, CircleCheck, X } from "lucide-react";
@@ -96,6 +97,7 @@ export function Input({
   labels,
   ...rest
 }: InputProps) {
+  const fieldSkin = useSkin("field", readOnly ? "plain" : "control");
   const words = { ...inputLabels, ...labels };
   const autoId = useId();
   const inputId = id ?? autoId;
@@ -144,6 +146,7 @@ export function Input({
       )}
 
       <div
+        {...fieldSkin?.host}
         className={`flex items-center transition-[background-color,box-shadow] duration-150 ${s.field} ${fill} ${edge} ${ring} ${
           disabled ? "cursor-not-allowed opacity-50" : "cursor-text"
         }`}
@@ -155,6 +158,7 @@ export function Input({
           }
         }}
       >
+        {fieldSkin?.layer}
         {leadingIcon && <span className={`pointer-events-none flex shrink-0 text-ink-muted ${s.icon}`}>{leadingIcon}</span>}
         {prefix && <span className={`pointer-events-none shrink-0 text-ink-faint ${s.text}`}>{prefix}</span>}
 

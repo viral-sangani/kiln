@@ -28,6 +28,7 @@ import {
   direction,
   placements,
   type Changes,
+  previewDesign,
   promptFor,
   titleOf,
   themeName,
@@ -120,10 +121,12 @@ export function WorkingCopy({
         <div className="canvas flex min-w-0 flex-1 flex-col p-4 sm:p-5">
           <h2 className="mx-auto mb-3 flex w-full max-w-[1040px] flex-wrap items-center justify-between gap-2 text-label font-medium">
             {titleOf(p)}
-            <span className="flex items-center gap-1 text-caption font-normal text-ink-muted">
-              <MessageCircle size={14} />
-              {open} open
-            </span>
+            {open > 0 && (
+              <span className="flex items-center gap-1 text-caption font-normal text-ink-muted">
+                <MessageCircle size={14} />
+                {open} open
+              </span>
+            )}
           </h2>
           {custom?.note && (
             <p className="mx-auto mb-3 w-full max-w-[1040px] wrap-anywhere text-label text-ink-muted">
@@ -138,7 +141,7 @@ export function WorkingCopy({
                 <Button size="xs" variant="secondary" onClick={() => compare(undefined)}>
                   Revision {previous.id} · Close comparison
                 </Button>
-                <Live project={p} design={previous.design} device={device} className="min-h-0 flex-1" />
+                <Live project={p} design={previewDesign(previous.design)} device={device} className="min-h-0 flex-1" />
               </div>
             )}
             <Live
@@ -207,6 +210,7 @@ export function WorkingCopy({
                 onResolvedChange={(resolved) => edit({ resolved })}
                 onCommentsChange={(comments) => edit({ comments })}
                 placeholder="Add a note"
+                labels={{ empty: "No comments yet." }}
               />
               <div className="mt-auto grid gap-2 border-t border-line pt-4">
                 <RequestPanel p={p} commit={commit} />
@@ -215,7 +219,7 @@ export function WorkingCopy({
           ) : (
             <div className="flex flex-col">
               {p.versions.length === 0 && (
-                <EmptyState size="sm" title="No revisions yet" description="Save a revision to return to it later." />
+                <EmptyState size="sm" title="No revisions yet" />
               )}
               {[...p.versions].reverse().map((v) => (
                 <div key={v.id} className="border-b border-line-soft py-4">
@@ -235,7 +239,7 @@ export function WorkingCopy({
                     onClick={async () => {
                       const saved = await commit({
                         action: "patch",
-                        changes: { design: v.design, draftThreads: v.threads, pick: [v.design.primary] },
+                        changes: { design: previewDesign(v.design), draftThreads: v.threads, pick: [v.design.primary] },
                       });
                       if (!saved) return;
                       compare(undefined);
@@ -255,7 +259,7 @@ export function WorkingCopy({
       <Dialog
         open={confirm}
         title="Approve this design?"
-        description="Save a fixed copy of this revision for implementation. Further edits stay in your draft."
+        description="Approval saves this revision for handoff. Later edits stay in the draft."
         onOpenChange={ask}
         footer={
           <>
@@ -273,7 +277,7 @@ export function WorkingCopy({
         </p>
         {open > 0 && (
           <p className="mt-3 text-label text-ink-muted">
-            {open} open {open === 1 ? "thread will" : "threads will"} be included in your handoff.
+            The handoff includes {open} open {open === 1 ? "thread" : "threads"}.
           </p>
         )}
       </Dialog>
@@ -320,8 +324,8 @@ export function Handoff({ p, review }: { p: Project; review: () => void }) {
       <div className="canvas grid min-h-0 flex-1 place-items-center p-6">
         <div className="w-full max-w-md rounded-panel bg-panel p-6 shadow-resting">
           <EmptyState
-            title="Choose a design to hand off"
-            description="Review a draft and approve it to freeze the layout, theme and React source."
+            title="No approved design"
+            description="Approve a draft to get the React source."
           >
             <Button onClick={review} leadingIcon={<Eye />}>
               Review draft
@@ -377,7 +381,7 @@ export function Handoff({ p, review }: { p: Project; review: () => void }) {
               {(["desktop", "mobile"] as const).map((size) => (
                 <div key={size} className="flex min-h-0 min-w-0 flex-col gap-2">
                   <p className="text-label font-medium">{size === "mobile" ? "Phone" : "Desktop"}</p>
-                  <Live project={p} design={snap.design} device={size} className="min-h-0 flex-1" />
+                  <Live project={p} design={previewDesign(snap.design)} device={size} className="min-h-0 flex-1" />
                 </div>
               ))}
             </div>

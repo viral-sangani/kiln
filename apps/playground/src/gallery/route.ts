@@ -1,4 +1,5 @@
 import { CATEGORIES, THEMES, themeOf, type CategoryId, type ThemeDemos } from "../demos";
+import retiredThemes from "./retired-themes.json";
 
 /**
  * A page of the site. "home" is the start page: the Copy prompt hero with the catalog's index below it; "components" is
@@ -84,6 +85,14 @@ export function movedTo({ pathname, search, hash }: Pick<Location, "pathname" | 
   const query = new URLSearchParams(search);
   const named = query.get("theme");
   let path = pathname;
+  // The static host redirects these old theme URLs. Match that behaviour during
+  // development and when a bookmarked page is opened from a cached copy.
+  const prefix = pathname.split("/")[1];
+  const retired = prefix && retiredThemes.includes(prefix) && themeOf(prefix).id !== prefix;
+  if (retired) {
+    const rest = pathname.slice(prefix.length + 1);
+    path = !rest || rest === "/" ? "/sdk" : rest;
+  }
   if (pathname === "/" && hash.length > 1) {
     const old = decode(hash.slice(1));
     if (old.startsWith("/")) path = old;
@@ -97,5 +106,5 @@ export function movedTo({ pathname, search, hash }: Pick<Location, "pathname" | 
   query.delete("theme");
   const { theme, route } = addressOf(path);
   const at = hrefOf(route.page === "start" && named !== null ? { page: "home" } : route, named === null ? theme : themeOf(named));
-  return `${at}${query.size ? `?${query}` : ""}`;
+  return `${at}${query.size ? `?${query}` : ""}${retired ? hash : ""}`;
 }

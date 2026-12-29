@@ -127,7 +127,7 @@ describe("layers in previews", () => {
     document.body.innerHTML = "";
   });
 
-  it.each(["porcelain", "celadon"])("opens a preview's layers inside its %s stage and the shell's palette outside every stage", async (id) => {
+  it.each(["porcelain", "glass"])("opens a preview's layers inside its %s stage and the shell's palette outside every stage", async (id) => {
     const theme = THEMES.find((t) => t.id === id)!;
     const demo = theme.demos.find((d) => d.category === "overlays" && d.slug === "dialog")!;
     await loadExample(id, demo);

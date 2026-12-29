@@ -150,7 +150,7 @@ function Studio() {
       icon: <Folder />,
     })),
     { type: "separator" },
-    { id: "appearance", label: "Design systems", icon: <Palette /> },
+    { id: "appearance", label: "Themes", icon: <Palette /> },
     { id: "connections", label: "Project agent", icon: <Plug /> },
     { id: "logout", label: "Sign out", icon: <LogOut /> },
   ];
@@ -265,7 +265,7 @@ function Studio() {
                 }
                 items={[
                   { id: "projects", label: "Your projects", icon: <Files /> },
-                  { id: "appearance", label: "Design systems", icon: <Palette /> },
+                  { id: "appearance", label: "Themes", icon: <Palette /> },
                   { id: "logout", label: "Sign out", icon: <LogOut /> },
                 ]}
                 onAction={route}
@@ -285,8 +285,8 @@ function Studio() {
               {
                 {
                   waiting: "Waiting for your agent",
-                  acknowledged: "Agent acknowledged",
-                  ready: "New designs ready",
+                  acknowledged: "Request received",
+                  ready: "Designs ready",
                   failed: "Request failed",
                 }[p.task.status]
               }
@@ -333,10 +333,10 @@ function Studio() {
                   title={p.screen}
                   description={
                     data.assistant
-                      ? "Open Design chat to generate layouts, or connect your project agent."
+                      ? "Ask for layouts in Design chat or connect your agent."
                       : access.length
-                        ? "Copy the prompt into your project conversation. Layouts will appear here as your agent publishes them."
-                        : "Connect your coding agent to this project, then ask for eight variations of the same screen."
+                        ? "Paste the prompt into your agent’s chat to create layouts."
+                        : "Connect your agent, then send it the prompt."
                   }
                 >
                   <Button onClick={() => go("connections")} leadingIcon={<Plug />}>

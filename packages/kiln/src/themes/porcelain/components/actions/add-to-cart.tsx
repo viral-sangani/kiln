@@ -8,6 +8,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ShoppingBag } from "lucide-react";
@@ -73,6 +74,7 @@ export function AddToCart({
   className = "",
   ...rest
 }: AddToCartProps) {
+  const buttonSkin = useSkin("button", "primary", disabled);
   const reduce = useReduceMotion();
   const [count, setCount] = useControllableState(quantity, defaultQuantity, onQuantityChange);
   const inCart = count > 0;
@@ -164,6 +166,7 @@ export function AddToCart({
           </motion.div>
         ) : (
           <motion.button
+            {...buttonSkin?.host}
             key="add"
             ref={(node: HTMLButtonElement | null) => {
               addRef.current = node;
@@ -179,6 +182,7 @@ export function AddToCart({
               morphWidth ? "" : "w-full"
             }`}
           >
+            {buttonSkin?.layer}
             <ShoppingBag aria-hidden strokeWidth={1.75} />
             {label}
           </motion.button>

@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { isValidElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUp, ChevronRight, ChevronsDownUp, ChevronsUpDown } from "lucide-react";
@@ -158,6 +159,7 @@ export function TreeTable<T>({
   ref,
   ...rest
 }: TreeTableProps<T>) {
+  const cardSkin = useSkin("card", variant === "card" ? "raised" : "plain");
   const text = { ...treeTableLabels, ...labels };
   const uid = useId();
   const labelId = `${uid}-label`;
@@ -452,6 +454,7 @@ export function TreeTable<T>({
 
   return (
     <div
+      {...cardSkin?.host}
       ref={(node) => {
         root.current = node;
         if (typeof ref === "function") ref(node);
@@ -460,6 +463,7 @@ export function TreeTable<T>({
       {...rest}
       className={`relative min-w-0 text-ink ${frame} ${className}`}
     >
+      {cardSkin?.layer}
       <span id={labelId} className="sr-only">
         {label}
       </span>

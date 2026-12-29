@@ -8,6 +8,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useId, useRef, type ComponentProps, type MouseEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, type Transition, type Variants } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -65,11 +66,13 @@ const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-
 export function ExpandableControl({ icon, label, pressed, defaultPressed = false, onPressedChange, onClick, disabled, type = "button", className = "", style, ...rest }: ExpandableControlProps) {
   const reduce = useReduceMotion();
   const [on, setOn] = useControllableState(pressed, defaultPressed, onPressedChange);
+  const buttonSkin = useSkin("button", on ? "primary" : "secondary", disabled);
   const transition = reduce ? { duration: 0 } : CONTINUITY;
 
   return (
     <motion.span layout transition={transition} className="inline-flex">
       <motion.button
+        {...buttonSkin?.host}
         {...rest}
         layout
         type={type}
@@ -85,6 +88,7 @@ export function ExpandableControl({ icon, label, pressed, defaultPressed = false
         style={{ ...style, borderRadius: 9999 }}
         className={`relative inline-flex h-11 min-w-11 items-center overflow-hidden border p-1 text-body font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-[0.45] ${on ? "border-transparent bg-contrast text-on-contrast" : "border-line bg-panel text-ink hover:bg-[color-mix(in_srgb,var(--kiln-ink)_5%,var(--kiln-panel))] dark:bg-float"} ${ring} ${className}`}
       >
+        {buttonSkin?.layer}
         <motion.span layout="position" aria-hidden="true" transition={transition} className="grid size-9 shrink-0 place-items-center [&_svg]:size-4">
           {icon}
         </motion.span>
@@ -128,6 +132,7 @@ export function ExpandableControlChip({
   style,
   ...rest
 }: ExpandableControlChipProps) {
+  const groupSkin = useSkin("group", "control");
   const reduce = useReduceMotion();
   const actionId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -137,12 +142,14 @@ export function ExpandableControlChip({
   return (
     <motion.span layout transition={transition} className="inline-flex">
       <motion.div
+        {...groupSkin?.host}
         {...rest}
         layout
         transition={transition}
         style={{ ...style, borderRadius: 9999 }}
         className={`inline-flex h-10 items-center overflow-hidden border border-line bg-panel text-body text-ink has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-signal has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-page dark:bg-float ${disabled ? "opacity-[0.45]" : ""} ${className}`}
       >
+        {groupSkin?.layer}
         <motion.button
           ref={trigger}
           layout="position"

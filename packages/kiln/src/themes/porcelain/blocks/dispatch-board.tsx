@@ -35,7 +35,7 @@ import { Badge, type BadgeTone } from "../components/feedback/badge.js";
 import { Dialog, type DialogLabels } from "../components/overlays/dialog.js";
 import { Input, type InputLabels } from "../components/text-entry/input.js";
 import { Textarea, type TextareaLabels } from "../components/text-entry/textarea.js";
-import type { HeadingLevel } from "./parts.js";
+import { useFloatingPanel, type HeadingLevel } from "./parts.js";
 
 /** Where a visit stands: booked, under way, done, not done, or late enough to need a call. */
 export type DispatchBoardStatus = "confirmed" | "in-progress" | "completed" | "missed" | "at-risk";
@@ -719,7 +719,7 @@ export function DispatchBoard({
   const SummaryIcon = tone.icon;
 
   return (
-    <section aria-labelledby={`${id}-title`} className={`@container min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`} {...rest}>
+    <section aria-labelledby={`${id}-title`} className={`@container min-w-0 rounded-panel bg-panel kiln-glass-panel text-ink shadow-resting ${className}`} {...rest}>
       <header className="flex flex-col gap-4 px-4 pt-5 @2xl:px-6 @5xl:flex-row @5xl:items-end @5xl:justify-between">
         <div className="min-w-0">
           <Heading id={`${id}-title`} className="text-heading font-semibold leading-8 tracking-[-0.02em] text-ink">
@@ -1189,6 +1189,7 @@ function VisitCard({
     useLayerDismiss(context, { outsidePress: (event) => !anchor.contains(event.target as Node) }),
     useRole(context, { role: "dialog" }),
   ]);
+  const surface = useFloatingPanel("popover", floatingStyles);
   const host = useLayerHost(anchor, true);
   if (!host.root) return null;
 
@@ -1233,11 +1234,13 @@ function VisitCard({
       <FloatingFocusManager context={context} modal={false}>
         <div ref={refs.setFloating} style={floatingStyles} aria-labelledby={`${id}-title`} {...getFloatingProps()} className={`z-50 w-[340px] max-w-[calc(100vw-16px)] outline-none ${host.dark ? "dark" : ""}`}>
           <motion.div
+            {...surface.props}
             initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -4 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={reduce ? { duration: 0.1 } : springs.snap}
             className="rounded-menu bg-float p-3.5 text-ink shadow-floating"
           >
+            {surface.layer}
             <div className="flex items-start gap-2.5">
               <Avatar name={visit.client} size="md" shape="square" aria-hidden className="shrink-0" />
               <div className="min-w-0 flex-1">

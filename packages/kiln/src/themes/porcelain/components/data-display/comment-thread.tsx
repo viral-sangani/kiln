@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, type Transition } from "motion/react";
 import { Check, ChevronRight, CornerDownRight, RotateCcw, X } from "lucide-react";
@@ -357,6 +358,7 @@ export function CommentThread({
   ref,
   ...rest
 }: CommentThreadProps) {
+  const cardSkin = useSkin("card", "raised");
   const t: Required<CommentThreadLabels> = { ...LABELS, ...Object.fromEntries(Object.entries(labels ?? {}).filter(([, value]) => value !== undefined)) };
   const reduce = useReduceMotion();
   const headingId = useId();
@@ -614,7 +616,8 @@ export function CommentThread({
   };
 
   return (
-    <section aria-labelledby={title ? headingId : undefined} aria-label={title ? undefined : t.thread} {...rest} ref={useMergedRefs(root, ref)} className={`w-full min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <section {...cardSkin?.host} aria-labelledby={title ? headingId : undefined} aria-label={title ? undefined : t.thread} {...rest} ref={useMergedRefs(root, ref)} className={`w-full min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+      {cardSkin?.layer}
       <AutoHeight reduce={reduce} morphKey={isResolved ? "resolved" : "thread"} className="rounded-[inherit]">
         <AnimatePresence mode="popLayout" initial={false}>
           {isResolved ? (

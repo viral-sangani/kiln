@@ -8,6 +8,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
@@ -75,6 +76,7 @@ const SIZE = {
 };
 
 export function Accordion({ items, variant = "plain", size = "md", type = "single", value, defaultValue = [], onValueChange, headingLevel = 3, className = "" }: AccordionProps) {
+  const cardSkin = useSkin("card", variant === "separated" ? "raised" : "plain");
   const id = useId();
   const Heading = `h${headingLevel}` as const;
   const reduce = useReduceMotion();
@@ -132,12 +134,14 @@ export function Accordion({ items, variant = "plain", size = "md", type = "singl
 
         return (
           <motion.div
+            {...cardSkin?.host}
             key={item.value}
             className={wrapper}
             initial={false}
             animate={variant === "split" ? { marginTop: apart ? s.split : 0 } : undefined}
             transition={reduce ? { duration: 0 } : spring}
           >
+            {cardSkin?.layer}
             <Heading>
               <button
                 type="button"

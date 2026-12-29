@@ -6,6 +6,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Copy } from "lucide-react";
@@ -191,6 +192,7 @@ export function CodeBlock({
   className = "",
   ...rest
 }: CodeBlockProps) {
+  const cardSkin = useSkin("card", "raised");
   const text = { ...codeBlockLabels, ...labels };
   const reduce = useReduceMotion();
   const id = useId();
@@ -272,7 +274,8 @@ export function CodeBlock({
   const gutter = Math.max(2, String(lines.length).length);
 
   return (
-    <div {...rest} className={`@container w-full max-w-[640px] rounded-panel bg-panel p-1.5 shadow-resting ${className}`}>
+    <div {...cardSkin?.host} {...rest} className={`@container w-full max-w-[640px] rounded-panel bg-panel p-1.5 shadow-resting ${className}`}>
+      {cardSkin?.layer}
       {/* The header lines up with the code panel's edges, so the frame is 6 px on every side. */}
       <div className="flex items-center gap-3 pb-1.5">
         {multi ? (

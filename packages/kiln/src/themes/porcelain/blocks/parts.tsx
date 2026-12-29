@@ -4,8 +4,9 @@
  * Kiln blocks: shared parts. Original Kiln work (not ported).
  */
 
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { useSkin } from "../../../core/skin.js";
 import { EmptyState } from "../components/feedback/empty-state.js";
 import { Skeleton, SkeletonGroup } from "../components/feedback/skeleton.js";
 
@@ -14,6 +15,8 @@ import { Skeleton, SkeletonGroup } from "../components/feedback/skeleton.js";
 /* ---------------------------------------------------------------------------------------------- */
 
 export interface PanelProps extends Omit<ComponentProps<"section">, "title"> {
+  /** A long scrolling surface keeps its own material. The smaller data cards can refract their backdrop. */
+  sheet?: boolean;
   /** The panel's heading. It also names the section for assistive tech. */
   title?: ReactNode;
   /** Muted line under the title, e.g. the period. */
@@ -48,17 +51,20 @@ export type PanelStateProps = Pick<PanelProps, "loading" | "error" | "onRetry" |
 const PANEL_STATE_LABELS: PanelStateLabels = { loading: "Loading", retry: "Try again" };
 
 /** The card every block sits in: a panel surface, the resting shadow and the panel radius. */
-export function Panel({ title, description, action, level = 2, padding = "md", loading, error, onRetry, stateLabels, className = "", children, ...rest }: PanelProps) {
+export function Panel({ title, description, action, level = 2, padding = "md", sheet = false, loading, error, onRetry, stateLabels, className = "", children, ...rest }: PanelProps) {
   const Heading = `h${level}` as const;
   const t = { ...PANEL_STATE_LABELS, ...stateLabels };
   const sub = `h${Math.min(level + 1, 4)}` as "h3" | "h4";
   const headingId = useId();
+  const skin = useSkin("panel", sheet ? "sheet" : "panel");
   return (
     <section
+      {...skin?.host}
       aria-labelledby={title ? headingId : undefined}
-      className={`@container min-w-0 rounded-panel bg-panel text-ink shadow-resting ${padding === "md" ? "p-5" : padding === "lg" ? "p-6" : ""} ${className}`}
+      className={`@container min-w-0 rounded-panel bg-panel text-ink shadow-resting ${sheet ? "kiln-glass-panel" : ""} ${padding === "md" ? "p-5" : padding === "lg" ? "p-6" : ""} ${className}`}
       {...rest}
     >
+      {skin?.layer}
       {(title || action) && (
         <header className={`flex items-start justify-between gap-3 ${padding === "none" ? "px-5 pt-5" : ""}`}>
           <div className="min-w-0">
@@ -85,6 +91,20 @@ export function Panel({ title, description, action, level = 2, padding = "md", l
       )}
     </section>
   );
+}
+
+/** A custom Floating UI layer follows its anchor and its own entrance animation, just like Popover. */
+export function useFloatingPanel(kind: "menu" | "popover", { transform, top, left }: CSSProperties) {
+  const skin = useSkin(kind, kind === "menu" ? "float" : "panel");
+  const ref = useRef<HTMLDivElement>(null);
+  const moved = skin?.moved;
+  useLayoutEffect(() => {
+    if (moved && ref.current) moved(ref.current);
+  }, [moved, transform, top, left]);
+  return {
+    props: { ...skin?.host, ref, onAnimationStart: moved && (() => { if (ref.current) moved(ref.current); }) },
+    layer: skin?.layer,
+  };
 }
 
 /* ---------------------------------------------------------------------------------------------- */

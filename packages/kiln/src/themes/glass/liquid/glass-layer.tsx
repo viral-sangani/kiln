@@ -295,8 +295,7 @@ const GROW_WIDE = 128
 /** The CSS the glass relies on. Rendered once per page by <GlassStyles /> (React 19 dedupes it). */
 export const GLASS_CSS = `
 ${TEMPO_CSS}
-/* Layered, so a utility class on the host (absolute, fixed) still wins over relative. */
-@layer components{:where([data-glass-host]){position:relative;isolation:isolate}}
+/* Kiln: material.css positions hosts. React may hoist this style before Tailwind's layer order. */
 /* Unlayered on purpose: once the glass draws, it must beat the host's own fill utilities. */
 /* No grey flash on a tap: the glass answers the press itself. */
 [data-glass-host],[data-glass-anchor]{-webkit-tap-highlight-color:transparent}
@@ -900,8 +899,11 @@ export function GlassLayer({
         const outward = bezel && bezel.bend < 0 ? Math.ceil(-bezel.bend) + 2 : 0
         const besideFor = (stretch: number) => Math.max(8, Math.ceil(reach * (1 + stretch) - w / 2 + 2), melt, swing, beside, outward, budSide ? Math.ceil(Math.abs(budSide)) + 10 : 0)
         const aboveFor = (stretch: number) => Math.max(10, Math.ceil(hy * (1 + stretch) - h / 2 + 2), melt, Math.ceil(beside / 3), outward, budRise ? Math.ceil(budRise) + 10 : 0)
-        const padX = besideFor(most)
-        const above = aboveFor(most)
+        // Kiln: static, shadowless glass never leaves its box. Extra canvas padding on
+        // a field or slider at the edge of a scroll container would create scrollbars.
+        const exact = !swell && !cast && !hasDroplet && !outward && !roomX && !roomY
+        const padX = exact ? 0 : besideFor(most)
+        const above = exact ? 0 : aboveFor(most)
         // Below the glass the canvas keeps room for its drop shadow. Glass that casts none (a card:
         // its shadow is CSS) needs no more there than above it, and a canvas that much smaller is
         // that much less to paint, upload, shade and copy on every frame.
@@ -1287,8 +1289,15 @@ export function GlassLayer({
     // scrolls under the glass is read as the page behind still glass is, and one that scrolls
     // elsewhere on the page is nothing to the glass: it draws nothing. (What the rim mirrors of a
     // box that scrolls beside it is the engine's to take again: see `around` on GlassView.)
+    // Kiln: narrow toolbars scroll their actions inside a stationary glass tray.
+    const pinTray = host.dataset.kilnGlass === 'group'
+    if (pinTray) canvas.style.translate = host.scrollLeft + 'px 0'
     const onScroll = (e: Event) => {
       const box = e.target instanceof Element ? e.target : null
+      if (pinTray && box === host) {
+        canvas.style.translate = host.scrollLeft + 'px 0'
+        return
+      }
       if (!box) page.scrolled = true
       else if (box.contains(host)) page.stale = true
       else {
@@ -1321,6 +1330,7 @@ export function GlassLayer({
       host.style.removeProperty('--glass-bend')
       for (const b of buds) for (const name of ['--glass-drop-x', '--glass-drop-size', '--glass-drop-out']) b.el.style.removeProperty(name)
       canvas.style.scale = ''
+      if (pinTray) canvas.style.translate = '' // Kiln: release the tray's scroll offset
       pokeRef.current = null
       pulseRef.current = null
       nodRef.current = null

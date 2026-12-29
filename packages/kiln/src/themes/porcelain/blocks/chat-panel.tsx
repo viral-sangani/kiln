@@ -213,11 +213,11 @@ export function ChatPanel({
   return (
     <section {...rest}
       aria-labelledby={headingId}
-      className={`@container/chat flex h-full min-h-[480px] w-full min-w-0 flex-col overflow-hidden bg-panel text-ink ${
+      className={`@container/chat flex h-full min-h-[480px] w-full min-w-0 flex-col overflow-hidden bg-panel kiln-glass-panel text-ink ${
         pane ? "rounded-panel shadow-resting" : "border-s border-line"
       } ${className}`}
     >
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line-faint px-3 @lg/chat:px-4">
+      <header className="kiln-glass-bar flex h-14 shrink-0 items-center gap-2 border-b border-line-faint px-3 @lg/chat:px-4">
         <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-control-xs bg-ai-wash text-ai-ink">
           <AiSparkle size={16} tone="text-ai-ink" />
         </span>

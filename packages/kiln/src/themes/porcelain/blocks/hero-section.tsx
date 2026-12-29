@@ -12,6 +12,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../core/skin.js";
 import { type ComponentProps, type ElementType, type MouseEvent, type ReactNode } from "react";
 import { motion, type Transition, type Variants } from "motion/react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -124,6 +125,7 @@ const BACKDROPS: Record<Exclude<HeroSectionBackdrop, "plain">, string> = {
 };
 
 function Action({ action, kind, opensInNewTab }: { action: HeroSectionAction; kind: "primary" | "secondary"; opensInNewTab: string }) {
+  const skin = useSkin("button", kind);
   const icon = action.external ? (
     <ArrowUpRight aria-hidden size={16} strokeWidth={1.75} />
   ) : kind === "primary" ? (
@@ -137,11 +139,13 @@ function Action({ action, kind, opensInNewTab }: { action: HeroSectionAction; ki
     );
   return (
     <SiteLink
+      {...skin?.host}
       href={action.href}
       external={action.external}
       onClick={action.onClick}
       className={`group/action inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-body-lg font-medium leading-5 transition-[opacity,background-color,transform] duration-150 motion-safe:active:scale-[0.97] @max-[560px]:flex-1 ${focusRing} ${LINK_LOOK[kind]}`}
     >
+      {skin?.layer}
       {action.label}
       {icon}
       {action.external && <span className="sr-only"> {opensInNewTab}</span>}
@@ -156,7 +160,7 @@ function Action({ action, kind, opensInNewTab }: { action: HeroSectionAction; ki
 export function HeroSectionWindow({ url, label, children, className = "", ...rest }: HeroSectionWindowProps) {
   return (
     <div {...rest} role={label ? "group" : undefined} aria-label={label} className={`@container overflow-hidden rounded-panel bg-panel text-start shadow-floating dark:bg-float ${className}`}>
-      <div aria-hidden className="relative flex h-10 items-center justify-center border-b border-line-soft bg-inset">
+      <div aria-hidden className="kiln-glass-bar relative flex h-10 items-center justify-center border-b border-line-soft bg-inset">
         <span className="absolute start-4 flex gap-1.5">
           <i className="size-2.5 rounded-full bg-rail" />
           <i className="size-2.5 rounded-full bg-rail" />
@@ -270,7 +274,7 @@ export function HeroSection({
   return (
     <section
       {...rest}
-      className={`@container relative isolate overflow-clip bg-page text-ink ${fullHeight ? "flex min-h-svh flex-col" : ""} ${className}`}
+      className={`@container relative isolate overflow-clip bg-page kiln-glass-canvas text-ink ${fullHeight ? "flex min-h-svh flex-col" : ""} ${className}`}
     >
       {backdrop !== "plain" && <div aria-hidden className={`pointer-events-none absolute inset-0 -z-10 ${BACKDROPS[backdrop]}`} />}
 

@@ -593,8 +593,8 @@ export function WeekDashboard({
   ];
 
   return (
-    <section ref={rootRefs} aria-labelledby={`${id}-title`} className={`@container min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`} {...rest}>
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line-faint px-4 py-3 @2xl:px-6">
+    <section ref={rootRefs} aria-labelledby={`${id}-title`} className={`@container min-w-0 rounded-panel bg-panel kiln-glass-panel text-ink shadow-resting ${className}`} {...rest}>
+      <header className="kiln-glass-bar flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line-faint px-4 py-3 @2xl:px-6">
         <Heading id={`${id}-title`} className="flex min-w-0 items-center gap-2 text-title-sm font-semibold leading-6 tracking-[-0.01em] text-ink">
           <CalendarDays aria-hidden size={18} strokeWidth={1.75} className="shrink-0 text-ink-muted" />
           <span className="truncate">{title}</span>
@@ -640,7 +640,7 @@ export function WeekDashboard({
           <Tabs items={items} value={tab} onValueChange={(v) => setTab(v as WeekDashboardTab)} label={t.sections} />
         </div>
         {aside ? (
-          <aside aria-label={asideLabel} className="hidden min-w-0 border-s border-line-faint p-5 @5xl:block">
+          <aside aria-label={asideLabel} className="kiln-glass-rail hidden min-w-0 border-s border-line-faint p-5 @5xl:block">
             {aside}
           </aside>
         ) : null}

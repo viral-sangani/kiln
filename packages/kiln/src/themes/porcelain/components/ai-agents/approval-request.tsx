@@ -7,6 +7,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CircleAlert, Landmark, ShieldCheck, Timer, TriangleAlert } from "lucide-react";
@@ -109,6 +110,7 @@ export function ApprovalRequest({
   className = "",
   ...rest
 }: ApprovalRequestProps) {
+  const cardSkin = useSkin("card", "raised");
   const [inner, setInnerState] = useState<ApprovalStatus>(defaultStatus);
   const status = statusProp ?? inner;
   const setInner = (next: ApprovalStatus) => {
@@ -151,6 +153,7 @@ export function ApprovalRequest({
 
   return (
     <motion.div
+      {...cardSkin?.host}
       {...rest}
       layout={!reduce}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98 }}
@@ -159,6 +162,7 @@ export function ApprovalRequest({
       // transform-none: a server-rendered card carries the slide-in offset before the preference can be read.
       className={`@container motion-reduce:transform-none! w-full max-w-[460px] rounded-panel bg-panel p-5 shadow-resting ${className}`}
     >
+      {cardSkin?.layer}
       <div className="flex items-start gap-3">
         {/* The app tile stays neutral grey at every risk; the pill and the red line carry the warning . */}
         <div className="grid size-10 shrink-0 place-items-center rounded-control bg-inset text-ink">

@@ -7,6 +7,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls } from "motion/react";
 import { ChevronRight, CircleAlert, FileText, LoaderCircle, Pause, Play } from "lucide-react";
@@ -213,6 +214,7 @@ export function AudioPlayer({
   className = "",
   ...rest
 }: AudioPlayerProps) {
+  const cardSkin = useSkin("card", "raised");
   const text = { ...audioPlayerLabels, ...labels };
   const uid = useId().replace(/[^\w-]/g, "");
   const reduce = useReduceMotion();
@@ -616,7 +618,8 @@ export function AudioPlayer({
   }
 
   return (
-    <div role="group" aria-label={label} {...rest} className={`flex w-full min-w-0 flex-col gap-4 rounded-panel-lg bg-panel p-5 shadow-resting ${className}`}>
+    <div {...cardSkin?.host} role="group" aria-label={label} {...rest} className={`flex w-full min-w-0 flex-col gap-4 rounded-panel-lg bg-panel p-5 shadow-resting ${className}`}>
+      {cardSkin?.layer}
       {(title || meta || actions) && (
         <div className="flex min-w-0 items-start gap-3">
           <div className={`flex min-w-0 flex-1 flex-col gap-0.5 ${actions ? "pt-[7px]" : ""}`}>

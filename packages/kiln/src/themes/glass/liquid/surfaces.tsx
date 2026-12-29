@@ -1,88 +1,80 @@
 "use client";
 
 /*
- * Kiln · Liquid Glass · GlassSurfaces: the theme's skin (core/skin.tsx). Under it, Button, IconButton, Card and the
- * floating panels draw Liquid Glass UI's WebGL2 glass (glass-layer.tsx, engine.ts, vendored, MIT): the backdrop is
- * painted into a texture (dom-snapshot.ts), bent at the rounded rim, frosted and tinted, lit along the rim towards the
- * pointer, and the glass swells under the pointer and grows when pressed on springs; a held button stretches after the
- * pointer like gel.
- *
- * Without WebGL2, under reduced transparency or forced colours, or before the first frame is drawn, each component
- * keeps its own CSS look (the frosted material in material.css), which is AA on its own.
- *
- * The card's tint, frost and saturation are Liquid Glass UI's GlassCard values (glass-card.tsx @ ce60ac1, Copyright (c)
- * 2026 Bilal Abdullah Gürşen, MIT), which take theirs from Glisse (github.com/0kzh/glisse, Copyright (c) 2026 Kelvin
- * Zhang, MIT). Changed for Kiln: the card bends with the engine's `bezel` mode, Glisse's rounded bezel, instead of
- * GlassCard's `radial` mode (see docs/liquid-glass-license-review.md), with a faint rim shine lit from the top left;
- * and the dark card's tint covers 70% instead of 62%, so Kiln's muted and faint inks stay AA over the darkest
- * backdrops the theme supports (scripts/check-contrast.mjs checks --kiln-glass-clear-fill-card).
- *
- * Dropdown menu, Popover and Dialog panels wear the card's glass, denser (FLOAT_TINT), still under the pointer, over
- * whatever their portal covers: the page, or a dialog's scrim. Their CSS drop shadow stays (material.css), and they
- * report their entrance and exit transforms and their positioner's moves (`moved`), so the glass is measured on every
- * frame while they travel and idles a quarter second after they rest (followGlass).
+ * Uses the MIT-licensed Liquid Glass UI engine (Bilal Abdullah Gürşen) and Glisse's rounded
+ * bezel (Kelvin Zhang). The original card and button optics were adapted for Kiln's theme
+ * tokens, text contrast and moving selections. See THIRD_PARTY_NOTICES.md.
  */
 
 import { useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { SkinContext, type Skin, type SkinPart } from "../../../core/skin.js";
 import { GlassLayer, followGlass, type GlassOptics } from "./glass-layer.js";
 
-/** Which looks of each part are glass. The rest (a primary fill, a ghost, a sunken well) keep their CSS look. */
+// No glass over plain content or semantic fills. Pressable primary actions use the
+// host's own colour and a shaded bevel. Text-bearing panels use the denser frosted lens.
 const GLASS_LOOKS: Record<SkinPart, ReadonlySet<string>> = {
-  button: new Set(["secondary", "outline"]),
-  "icon-button": new Set(["outline", "soft"]),
+  button: new Set(["primary", "danger", "secondary", "outline"]),
+  "icon-button": new Set(["solid", "outline", "soft"]),
   card: new Set(["raised", "outlined"]),
   menu: new Set(["float"]),
   popover: new Set(["panel"]),
   dialog: new Set(["panel"]),
+  field: new Set(["control"]),
+  group: new Set(["control"]),
+  lens: new Set(["selection", "thumb"]),
+  panel: new Set(["panel", "bar", "rail"]),
 };
 
-/** The floating surfaces: menus, popovers and dialogs. */
 const FLOATING: ReadonlySet<SkinPart> = new Set(["menu", "popover", "dialog"]);
 
-/**
- * A control's glass. Dark: black over 60% of the backdrop, Liquid Glass UI's button. Light: white over 80%, so a
- * secondary button over a dark photo reads as a light, enabled control and not a grey, disabled one
- * (--kiln-glass-clear-fill, checked in both modes).
- */
-const CONTROL_TINT = 0.8;
-const CONTROL_OPTICS: GlassOptics = { dark: { tint: 0.6 } };
-const CARD_TINT = 0.85;
-/**
- * Menus, popovers and dialogs: white over 90% in Light, as dense as their CSS look, so small labels, shortcuts and
- * group headings stay AA; a dialog's glass also covers its scrim (--kiln-glass-clear-fill-float, checked over both).
- */
+// Tint floors are mirrored by the glass-clear-fill tokens for the contrast checks.
+const CONTROL_TINT = 0.59;
+const CARD_TINT = 0.62;
 const FLOAT_TINT = 0.9;
+
+const CONTROL_OPTICS: GlassOptics = {
+  refraction: 1.12,
+  dispersion: 0.18,
+  saturation: 1.45,
+  frostEdge: 0.32,
+  rim: 1.15,
+  dark: { tint: 0.48 },
+};
+const FIXED_OPTICS: GlassOptics = { ...CONTROL_OPTICS, shadow: 0 };
 const CARD_OPTICS: GlassOptics = {
   bendMode: "bezel",
-  // The bevel: 0.3 of the shorter half-side, 36 px at most (the engine's default when left out); a gentle bend with a
-  // little colour split, and a rim shine from the upper left with its echo lower right.
-  refraction: 1.4,
-  dispersion: 0.3,
-  zoom: 1,
-  rimShine: 0.55,
-  borderColor: "#000000",
-  borderAlpha: 0,
-  borderWidth: 0.95,
-  outlineColor: "#000000",
-  outlineAlpha: 0,
-  outlineWidth: 0.1,
-  frostMix: 1,
-  frostEdge: 1,
+  refraction: 1.75,
+  dispersion: 0.38,
+  rimShine: 0.8,
+  frostEdge: 0.28,
   saturation: 1.5,
-  light: 0,
-  cursorLight: false,
+  light: 0.45,
+  cursorLight: true,
   shadow: 0,
-  dark: { tintColor: "#282828", tint: 0.7, borderColor: "#ffffff", borderAlpha: 0.45, outlineColor: "#000000", outlineAlpha: 0.17 },
+  dark: { tintColor: "#282828", tint: 0.6, borderColor: "#ffffff", borderAlpha: 0.3, outlineColor: "#000000", outlineAlpha: 0.16 },
 };
-/**
- * How far a floating surface travels as it opens and closes (Kiln's entrances slide 4 to 8 px), in px each way. Its
- * glass pictures that much more of the page once and reads from it while it slides, instead of picturing the page
- * on every frame of the move, then takes one picture where it comes to rest.
- */
-const FLOAT_TRAVEL = 8;
-/** A floating surface: the card's bezel and rim, with Dark's tint as dense as its CSS look (#282828 over 78%). */
-const FLOAT_OPTICS: GlassOptics = { ...CARD_OPTICS, dark: { ...CARD_OPTICS.dark, tint: 0.78 } };
+// A lens refracts the rail, the control stays still. Selection text needs a
+// stronger backing than the small, unlabelled knobs on switches and sliders.
+const LENS_OPTICS: GlassOptics = {
+  ...FIXED_OPTICS,
+  bendMode: "bezel",
+  zoom: 1.05,
+  rimShine: 0.94,
+  refraction: 2,
+  dispersion: 0.48,
+  frostEdge: 0.18,
+  dark: { tint: 0.68 },
+};
+const THUMB_OPTICS: GlassOptics = {
+  ...LENS_OPTICS,
+  zoom: 1.18,
+  borderColor: "#ffffff",
+  borderAlpha: 0.85,
+  outlineColor: "#000000",
+  outlineAlpha: 0.34,
+  dark: { tint: 0.34, borderColor: "#ffffff", borderAlpha: 0.8, outlineColor: "#000000", outlineAlpha: 0.5 },
+};
+const FLOAT_OPTICS: GlassOptics = { ...CARD_OPTICS, light: 0.24, dark: { ...CARD_OPTICS.dark, tint: 0.78 } };
 
 const QUIET = "(prefers-reduced-transparency: reduce), (forced-colors: active)";
 const subscribe = (change: () => void) => {
@@ -99,33 +91,53 @@ function useQuiet(): boolean {
 }
 
 export interface GlassSurfacesProps {
+  /** Components and blocks that share this glass renderer. */
   children?: ReactNode;
   /** Keep every component under it in its CSS look, e.g. on a page that scrolls heavy media. Default false. */
   disabled?: boolean;
 }
 
-/**
- * Makes Button (secondary, outline), IconButton (outline, soft), Card (raised, outlined) and the panels of Dropdown
- * menu, Context menu, Popover and Dialog under it liquid glass, in blocks and your own markup alike. Render it once
- * near the root of the app; without it they keep the frosted CSS look.
- */
+/** Enables liquid material for the controls, panels and overlays beneath this provider. */
 export function GlassSurfaces({ children, disabled = false }: GlassSurfacesProps) {
   const quiet = useQuiet();
   const off = disabled || quiet;
   const skin = useMemo<Skin>(
     () => ({
-      wear(part, look) {
+      wear(part, look, options) {
         if (!GLASS_LOOKS[part].has(look)) return null;
-        const host = { "data-glass-host": "", "data-kiln-glass": part };
-        if (part === "card") return { host, layer: <GlassLayer material="clear" tint={CARD_TINT} blur={3} swell={false} disabled={off} optics={CARD_OPTICS} /> };
-        if (FLOATING.has(part)) {
+        const host = { "data-glass-host": "", "data-kiln-glass": part, "data-kiln-look": look };
+        const moved = off ? undefined : followGlass;
+        if (part === "lens") {
+          const thumb = look === "thumb";
           return {
             host,
-            layer: <GlassLayer material="clear" tint={FLOAT_TINT} blur={3} swell={false} slack={FLOAT_TRAVEL} disabled={off} optics={FLOAT_OPTICS} />,
-            moved: off ? undefined : followGlass,
+            moved,
+            layer: (
+              <GlassLayer
+                material="clear"
+                tint={thumb ? 0.3 : 0.78}
+                blur={thumb ? 0 : 3}
+                optics={thumb ? THUMB_OPTICS : LENS_OPTICS}
+                swell={false}
+                disabled={off}
+              />
+            ),
           };
         }
-        return { host, layer: <GlassLayer material="clear" tint={CONTROL_TINT} disabled={off} optics={CONTROL_OPTICS} /> };
+        if (part === "field" || part === "group") {
+          return { host, moved, layer: <GlassLayer material="clear" tint={CONTROL_TINT} blur={4} swell={false} disabled={off} optics={FIXED_OPTICS} /> };
+        }
+        if (part === "card" || part === "panel") {
+          return { host, moved, layer: <GlassLayer material="clear" tint={CARD_TINT} blur={5} swell={false} disabled={off} optics={CARD_OPTICS} /> };
+        }
+        if (FLOATING.has(part)) {
+          return { host, moved, layer: <GlassLayer material="clear" tint={FLOAT_TINT} blur={6} swell={false} slack={8} disabled={off} optics={FLOAT_OPTICS} /> };
+        }
+        const tinted = look === "primary" || look === "solid" || look === "danger";
+        return {
+          host,
+          layer: <GlassLayer material={tinted ? "tinted" : "clear"} tint={CONTROL_TINT} blur={2} swell={!options.disabled} disabled={off} optics={CONTROL_OPTICS} />,
+        };
       },
     }),
     [off],

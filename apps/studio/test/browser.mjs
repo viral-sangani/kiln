@@ -218,6 +218,8 @@ try {
   await click("Revision 1 · Close comparison");
   await click("Load as draft");
   await click("Components");
+  assert.equal(await evaluate("document.querySelectorAll('.elementsgrid input[type=radio]').length"), 8);
+  assert.equal(await evaluate("document.body.innerText.includes('Eight treatments in the same theme.')"), false);
   await click("Signal");
   await typeText('input[aria-label="Element text"]', "Export CSV");
   await wait(120);
@@ -243,9 +245,18 @@ try {
   await click("Kiln Studio projects");
   await shot("projects");
   await audit("Projects");
-  await click("Design systems");
-  await shot("design-systems");
-  await audit("Design systems");
+  assert.equal(await evaluate("document.querySelector('main h1').innerText"), "Projects");
+  assert.equal(await evaluate("document.querySelectorAll('main h2:not([inert] *)').length"), 1);
+  await typeText('input[aria-label="Search projects"]', "Cedar");
+  await until("document.querySelector('main h2 button')?.innerText === 'Cedar'");
+  await click("Themes");
+  await shot("themes");
+  await audit("Themes");
+  assert.deepEqual(
+    await evaluate("Array.from(document.querySelectorAll('main h2 button[aria-pressed]'), b => b.innerText)"),
+    ["Porcelain", "Liquid Glass"],
+  );
+  assert.equal(await evaluate("document.querySelectorAll('main h2 + p').length"), 0);
   await click("Open board");
   await width(390);
   await shot("phone-layouts");
@@ -270,13 +281,13 @@ try {
   await click("Open Outline");
   await css(".toolrow [role=combobox]");
   await wait(240);
-  await click("Celadon");
-  await until("!!document.querySelector('.sheet [data-kiln-stage=celadon]')");
+  await click("Liquid Glass");
+  await until("!!document.querySelector('.sheet [data-kiln-stage=glass]')");
   await click("Approve");
   await click("Approve and view code");
   await until("document.body.innerText.includes('Screen.tsx')");
   const picked = await call(client, "kiln_handoff", { board: study.board });
-  assert.equal(picked.theme, "celadon");
+  assert.equal(picked.theme, "glass");
   assert.match(picked.source, /"label": "Start free",\s*"choice": 5/);
   await click("Project agent");
   await click("Revoke");

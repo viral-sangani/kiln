@@ -11,6 +11,7 @@
  */
 "use client";
 
+import { SkinFrame, useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { FloatingFocusManager, FloatingPortal } from "@floating-ui/react";
@@ -184,6 +185,7 @@ export function DateRangePicker({
   className = "",
   ...rest
 }: DateRangePickerProps) {
+  const menuSkin = useSkin("menu", "float");
   const words = { ...calendarLabels, ...dateRangePickerLabels, ...labels };
   const uid = useId();
   const panelId = `${uid}-panel`;
@@ -348,95 +350,97 @@ export function DateRangePicker({
                   })}
                   className={`z-50 flex max-w-[calc(100vw-16px)] outline-none ${layer.host.dark ? "dark" : ""}`}
                 >
-                  <motion.div
-                    id={panelId}
-                    role="dialog"
-                    aria-label={fillLabel(words.panel, { label: named })}
-                    initial={panel.initial}
-                    animate={panel.animate}
-                    exit={panel.exit}
-                    style={panel.style}
-                    className="flex max-h-[inherit] min-w-0 flex-col overflow-y-auto overscroll-contain rounded-menu bg-panel text-ink shadow-floating dark:bg-float"
-                  >
-                    <div className={count > 1 ? "flex" : "flex min-w-0 flex-col"}>
-                      {presets.length > 0 && (
-                        <div
-                          role="toolbar"
-                          aria-label={words.presets}
-                          aria-orientation={count > 1 ? "vertical" : "horizontal"}
-                          onKeyDown={onRailKey}
-                          className={
-                            count > 1
-                              ? "flex w-40 shrink-0 flex-col gap-0.5 border-e border-line p-2"
-                              : "flex min-w-0 gap-1 overflow-x-auto overscroll-x-contain border-b border-line p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                          }
-                        >
-                          {presets.map((p, i) => {
-                            const on = i === active;
-                            return (
-                              <button
-                                key={p.label}
-                                type="button"
-                                aria-pressed={on}
-                                disabled={!usable[i]}
-                                tabIndex={i === railStop ? 0 : -1}
-                                onFocus={() => setRailFocus(i)}
-                                onClick={() => choosePreset(i)}
-                                className={`relative flex h-8 shrink-0 items-center whitespace-nowrap rounded-control-sm px-2.5 text-start text-label leading-5 outline-none transition-colors duration-150 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-signal disabled:cursor-not-allowed disabled:opacity-45 ${
-                                  on ? "font-medium text-ink" : "text-ink-muted hover:bg-ink/[0.04] hover:text-ink"
-                                }`}
-                              >
-                                {on && (
-                                  <motion.span
-                                    layoutId={`${uid}-preset`}
-                                    aria-hidden
-                                    transition={reduce ? { duration: 0 } : springs.glide}
-                                    className="absolute inset-0 rounded-[inherit] bg-ink/[0.07]"
-                                  />
-                                )}
-                                <span className="relative">{p.label}</span>
-                              </button>
-                            );
-                          })}
+                  <SkinFrame skin={menuSkin} className="min-w-0 max-h-[inherit] rounded-menu bg-panel shadow-floating dark:bg-float">
+                    <motion.div
+                      id={panelId}
+                      role="dialog"
+                      aria-label={fillLabel(words.panel, { label: named })}
+                      initial={panel.initial}
+                      animate={panel.animate}
+                      exit={panel.exit}
+                      style={panel.style}
+                      className={`flex max-h-[inherit] min-w-0 flex-col overflow-y-auto overscroll-contain rounded-menu text-ink ${menuSkin ? "" : "bg-panel shadow-floating dark:bg-float"}`}
+                    >
+                      <div className={count > 1 ? "flex" : "flex min-w-0 flex-col"}>
+                        {presets.length > 0 && (
+                          <div
+                            role="toolbar"
+                            aria-label={words.presets}
+                            aria-orientation={count > 1 ? "vertical" : "horizontal"}
+                            onKeyDown={onRailKey}
+                            className={
+                              count > 1
+                                ? "flex w-40 shrink-0 flex-col gap-0.5 border-e border-line p-2"
+                                : "flex min-w-0 gap-1 overflow-x-auto overscroll-x-contain border-b border-line p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                            }
+                          >
+                            {presets.map((p, i) => {
+                              const on = i === active;
+                              return (
+                                <button
+                                  key={p.label}
+                                  type="button"
+                                  aria-pressed={on}
+                                  disabled={!usable[i]}
+                                  tabIndex={i === railStop ? 0 : -1}
+                                  onFocus={() => setRailFocus(i)}
+                                  onClick={() => choosePreset(i)}
+                                  className={`relative flex h-8 shrink-0 items-center whitespace-nowrap rounded-control-sm px-2.5 text-start text-label leading-5 outline-none transition-colors duration-150 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-signal disabled:cursor-not-allowed disabled:opacity-45 ${
+                                    on ? "font-medium text-ink" : "text-ink-muted hover:bg-ink/[0.04] hover:text-ink"
+                                  }`}
+                                >
+                                  {on && (
+                                    <motion.span
+                                      layoutId={`${uid}-preset`}
+                                      aria-hidden
+                                      transition={reduce ? { duration: 0 } : springs.glide}
+                                      className="absolute inset-0 rounded-[inherit] bg-ink/[0.07]"
+                                    />
+                                  )}
+                                  <span className="relative">{p.label}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                        <div className="flex justify-center p-3">
+                          <Calendar
+                            mode="range"
+                            numberOfMonths={count}
+                            value={draft}
+                            onValueChange={onDraft}
+                            month={view}
+                            onMonthChange={setView}
+                            min={min}
+                            max={max}
+                            isDateDisabled={isDateDisabled}
+                            weekStartsOn={weekStartsOn}
+                            locale={locale}
+                            today={todayProp}
+                            autoFocus={layer.mayFocus}
+                            aria-label={named}
+                            labels={words}
+                          />
+                        </div>
+                      </div>
+                      {confirm && (
+                        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line px-3 py-2.5">
+                          <div className="min-w-0">
+                            <p className="truncate text-label font-medium leading-5 tabular-nums text-ink">{summary}</p>
+                            <p className="text-caption leading-4 tabular-nums text-ink-muted">{detail}</p>
+                          </div>
+                          <div className="ms-auto flex shrink-0 gap-2">
+                            <Button size="sm" variant="ghost" onClick={() => close(true)}>
+                              {words.cancel}
+                            </Button>
+                            <Button size="sm" variant="primary" disabled={!draft?.to} onClick={() => apply(draft)}>
+                              {words.apply}
+                            </Button>
+                          </div>
                         </div>
                       )}
-                      <div className="flex justify-center p-3">
-                        <Calendar
-                          mode="range"
-                          numberOfMonths={count}
-                          value={draft}
-                          onValueChange={onDraft}
-                          month={view}
-                          onMonthChange={setView}
-                          min={min}
-                          max={max}
-                          isDateDisabled={isDateDisabled}
-                          weekStartsOn={weekStartsOn}
-                          locale={locale}
-                          today={todayProp}
-                          autoFocus={layer.mayFocus}
-                          aria-label={named}
-                          labels={words}
-                        />
-                      </div>
-                    </div>
-                    {confirm && (
-                      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line px-3 py-2.5">
-                        <div className="min-w-0">
-                          <p className="truncate text-label font-medium leading-5 tabular-nums text-ink">{summary}</p>
-                          <p className="text-caption leading-4 tabular-nums text-ink-muted">{detail}</p>
-                        </div>
-                        <div className="ms-auto flex shrink-0 gap-2">
-                          <Button size="sm" variant="ghost" onClick={() => close(true)}>
-                            {words.cancel}
-                          </Button>
-                          <Button size="sm" variant="primary" disabled={!draft?.to} onClick={() => apply(draft)}>
-                            {words.apply}
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-                  </motion.div>
+                    </motion.div>
+                  </SkinFrame>
                 </div>
               </FloatingFocusManager>
             )}

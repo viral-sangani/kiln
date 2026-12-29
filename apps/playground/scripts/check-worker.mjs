@@ -38,7 +38,7 @@ try {
   await call("api/register", { ...account, invite: "invalid" }, 403);
   await call("api/register", { ...account, invite });
   await call("api/register", { ...account, email: "second@example.com", invite }, 403);
-  const p = await call("api/boards", { name: "Samples", kind: "buttons", theme: "enamel", screen: "Study" }, 201);
+  const p = await call("api/boards", { name: "Samples", kind: "buttons", theme: "glass", screen: "Study" }, 201);
   assert.equal(p.directions.length, 8);
   const { token } = await call("api/boards/" + p.key + "/grant", { client: "Claude Code" });
   const rpc = {

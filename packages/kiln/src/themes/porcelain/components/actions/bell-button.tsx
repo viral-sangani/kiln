@@ -6,6 +6,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useCallback, useEffect, useEffectEvent, useId, useImperativeHandle, useRef, useState, type ComponentProps, type FocusEvent, type MouseEvent, type ReactNode, type Ref } from "react";
 import { animate, AnimatePresence, motion } from "motion/react";
 import { Bell } from "lucide-react";
@@ -160,6 +161,7 @@ export function BellButton({
   style,
   ...rest
 }: BellButtonProps) {
+  const menuSkin = useSkin("menu", "float");
   const reduce = useReduceMotion();
   const panelId = useId();
   const s = SIZES[size];
@@ -416,6 +418,7 @@ export function BellButton({
       <AnimatePresence onExitComplete={restore}>
         {open && (
           <motion.div
+            {...menuSkin?.host}
             ref={panelRef}
             id={panelId}
             role="dialog"
@@ -434,6 +437,7 @@ export function BellButton({
             }}
             className="absolute z-50 rounded-menu bg-panel text-start text-body leading-5 text-ink shadow-floating outline-none dark:bg-float"
           >
+            {menuSkin?.layer}
             {typeof panel === "function" ? panel({ close: () => close(true) }) : panel}
           </motion.div>
         )}

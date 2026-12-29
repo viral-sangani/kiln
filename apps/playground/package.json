@@ -8,6 +8,7 @@
     "build:dist": "KILN_FROM=dist node scripts/build.mjs && node scripts/verify-css.mjs",
     "preview": "node scripts/serve.mjs",
     "check:pages": "node scripts/check-pages.mjs",
+    "check:glass": "node scripts/check-glass.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "build:worker": "node scripts/worker.mjs",

@@ -12,6 +12,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type TargetAndTransition, type Transition, type Variants } from "motion/react";
 import { CircleAlert } from "lucide-react";
@@ -259,6 +260,7 @@ export function ActionSwap({
   ref,
   ...rest
 }: ActionSwapProps) {
+  const neutralSkin = useSkin("button", variant, disabled);
   const reduce = useReduceMotion();
   const own = useRef<HTMLButtonElement | null>(null);
   const mergedRef = useMergedRefs(own, ref);
@@ -351,12 +353,14 @@ export function ActionSwap({
         : { key: `state:${active.id}`, label: active.label, icon: active.icon, tone: active.tone ?? "neutral" };
   const label = iconOnly ? "" : view.label;
   const tone = view.tone === "neutral" ? null : TONES[view.tone];
+  const buttonSkin = tone ? null : neutralSkin;
   const draw = view.tone === "success" && !reduce;
   const name = view.label || (phase.kind === "working" ? `${active.label}, working` : active.label);
 
   return (
     <>
       <motion.button
+        {...buttonSkin?.host}
         {...rest}
         ref={mergedRef}
         type={type}
@@ -378,6 +382,7 @@ export function ActionSwap({
         style={{ ...style, paddingLeft: pad, paddingRight: pad }}
         className={`relative isolate inline-flex shrink-0 select-none items-center justify-center overflow-clip whitespace-nowrap rounded-full font-medium leading-5 outline-none transition-[background-color,color,box-shadow,opacity] duration-200 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-current before:opacity-0 before:transition-opacity before:duration-150 hover:before:opacity-[0.06] active:before:opacity-[0.1] focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-[0.45] aria-busy:cursor-progress ${s.box} ${tone ? tone.box : BASE[variant]} ${className}`}
       >
+        {buttonSkin?.layer}
         <motion.span
           aria-hidden="true"
           className="relative grid h-4 shrink-0 place-items-center justify-start overflow-visible [&>*]:[grid-area:1/1] [&_svg]:size-4"

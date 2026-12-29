@@ -1869,8 +1869,8 @@ export function ContactRecord({
   const subline = [contact.role && contact.company ? fillLabel(t.roleAt, { role: contact.role, company: contact.company }) : contact.role || contact.company, contact.city].filter(Boolean).join(" · ");
 
   return (
-    <section {...rest} ref={rootRefs} aria-labelledby={`${id}-name`} className={`@container min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`}>
-      <header className="flex min-h-13 items-center gap-2 border-b border-line-faint px-3 py-2 @md:px-4">
+    <section {...rest} ref={rootRefs} aria-labelledby={`${id}-name`} className={`@container min-w-0 rounded-panel bg-panel kiln-glass-panel text-ink shadow-resting ${className}`}>
+      <header className="kiln-glass-bar flex min-h-13 items-center gap-2 border-b border-line-faint px-3 py-2 @md:px-4">
         <div className="min-w-0 flex-1">
           {breadcrumbs && breadcrumbs.length > 0 && (
             <>

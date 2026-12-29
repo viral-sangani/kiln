@@ -217,6 +217,7 @@ export function readDoc(markdown: string): ComponentDoc {
 /** A theme's own page wins. Rewrite shared Markdown before parsing so the example and API both name the chosen
  * theme, while paths under packages/kiln/src still point at the implementation. */
 async function readPage(theme: string, slug: string): Promise<ComponentDoc | null> {
+  if (themeOf(theme).id !== theme) return null;
   const own = PAGES[`../../../../packages/kiln/catalog/${theme}/${slug}.md`];
   if (own) return readDoc(await own());
   const shared = PAGES[`../../../../packages/kiln/catalog/porcelain/${slug}.md`];

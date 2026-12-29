@@ -201,9 +201,9 @@ describe("kiln CLI", () => {
   });
 
   it("renders the shared API with each inherited theme's project imports, links and example", () => {
-    const catalog = JSON.parse(readFileSync(join(PKG, "catalog/catalog.json"), "utf8")) as { items: Item[]; themes: {id: string; extends?: string}[] };
-    const themes = catalog.themes.filter((t) => t.extends === "porcelain").map((t) => t.id);
-    expect(themes).toEqual(expect.arrayContaining(["stoneware", "terracotta", "raku", "celadon", "enamel"]));
+    const catalog = JSON.parse(readFileSync(join(PKG, "catalog/catalog.json"), "utf8")) as { items: Item[]; themes: { id: string; base?: { id: string } }[] };
+    const themes = catalog.themes.filter((t) => t.base?.id === "porcelain").map((t) => t.id);
+    expect(themes).toContain("glass");
     const base = catalog.items.filter((i) => i.theme === "porcelain");
     for (const theme of themes) {
       const items = catalog.items.filter((i) => i.theme === theme);
@@ -301,9 +301,9 @@ describe("kiln CLI", () => {
     const primitives = kilnJson<Item[]>(["list", "--layer", "primitives", "--category", "actions", "--theme", "glass"]);
     expect(primitives.map((item) => item.id)).toContain("glass/button");
     expect(primitives.every((item) => item.category === "actions" && item.layer === "primitive")).toBe(true);
-    const recipes = kilnJson<Item[]>(["search", "button", "--layer=recipe", "--theme", "celadon"]);
+    const recipes = kilnJson<Item[]>(["search", "button", "--layer=recipe", "--theme", "porcelain"]);
     expect(recipes.length).toBeGreaterThan(0);
-    expect(recipes.every((item) => item.layer === "recipe" && item.theme === "celadon")).toBe(true);
+    expect(recipes.every((item) => item.layer === "recipe" && item.theme === "porcelain")).toBe(true);
     expect(kiln(["list", "--layer", "foo"]).code).toBe(1);
     expect(kiln(["search", "button", "--layer", "foo"]).err).toContain("--layer");
   });

@@ -7,6 +7,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Copy } from "lucide-react";
@@ -66,6 +67,7 @@ export function CopyPromptBox({
   className = "",
   ...rest
 }: CopyPromptBoxProps) {
+  const cardSkin = useSkin("card", "raised");
   const words = { ...copyPromptBoxLabels, ...labels };
   const reduce = useReduceMotion();
   const id = useId();
@@ -98,7 +100,8 @@ export function CopyPromptBox({
     : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -10 } };
 
   return (
-    <div {...rest} className={`@container w-full max-w-[560px] rounded-panel bg-inset p-5 dark:shadow-resting dark:bg-panel ${className}`}>
+    <div {...cardSkin?.host} {...rest} className={`@container w-full max-w-[560px] rounded-panel bg-inset p-5 dark:shadow-resting dark:bg-panel ${className}`}>
+      {cardSkin?.layer}
       {/* Narrow boxes tighten the gap and the assistant stack, so the default label stays on one line at a 390 px screen. */}
       <div className="flex items-center justify-between gap-2 @sm:gap-3">
         <p id={`${id}-label`} className="min-w-0 text-pretty text-label leading-5 tracking-[-0.003em] text-ink-muted">

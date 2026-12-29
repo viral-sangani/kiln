@@ -14,6 +14,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import {
   useCallback,
   useEffect,
@@ -383,6 +384,7 @@ interface ItemProps {
 }
 
 function ToastItem({ toast: record, target, expanded, front, hidden, paused, reduce, dir, swipeDir, base, closeButton, dismissLabel, onMeasure, onDragChange, onTap, onHandOff }: ItemProps) {
+  const menuSkin = useSkin("menu", front || expanded ? "float" : "plain");
   const { id } = record;
   const [isPresent, safeToRemove] = usePresence();
   const itemRef = useRef<HTMLLIElement>(null);
@@ -584,6 +586,7 @@ function ToastItem({ toast: record, target, expanded, front, hidden, paused, red
   return (
     <motion.li
       ref={itemRef}
+      onUpdate={menuSkin?.moved && (() => itemRef.current && menuSkin.moved?.(itemRef.current))}
       tabIndex={hidden ? -1 : 0}
       inert={hidden || undefined}
       onKeyDown={onKeyDown}
@@ -594,6 +597,8 @@ function ToastItem({ toast: record, target, expanded, front, hidden, paused, red
       }`}
     >
       <motion.div
+        {...menuSkin?.host}
+        onUpdate={menuSkin?.moved && (() => itemRef.current && menuSkin.moved?.(itemRef.current))}
         style={{ x, opacity: swipeFade }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -604,6 +609,7 @@ function ToastItem({ toast: record, target, expanded, front, hidden, paused, red
           front || expanded ? "bg-float shadow-floating" : "bg-inset shadow-resting"
         }`}
       >
+        {menuSkin?.layer}
         <motion.div ref={contentRef} style={{ opacity: contentOpacity }} className="flex items-start gap-3 py-3 ps-4 pe-3 @max-[21rem]:flex-wrap @max-[21rem]:gap-y-2">
           {hasIcon && (
             // A new tone morphs its icon in place: the old glyph shrinks away while the new one grows.

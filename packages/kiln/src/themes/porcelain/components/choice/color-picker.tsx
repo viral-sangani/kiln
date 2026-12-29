@@ -12,6 +12,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import {
   useEffect,
   useId,
@@ -523,6 +524,7 @@ export function ColorPicker({
   ref,
   ...rest
 }: ColorPickerProps) {
+  const cardSkin = useSkin("card", "raised");
   const rootRef = useRef<HTMLDivElement>(null);
   const disabled = useFieldsetDisabled(rootRef) || disabledProp;
   const t = { ...DEFAULT_LABELS, ...labels };
@@ -826,12 +828,14 @@ export function ColorPicker({
   if (inline) {
     return (
       <div
+        {...cardSkin?.host}
         {...rest}
         ref={setRoot}
         role="group"
         aria-label={rest["aria-label"] ?? label}
         className={`w-full max-w-80 rounded-panel bg-panel p-3 text-ink shadow-resting ${className}`}
       >
+        {cardSkin?.layer}
         {renderBody()}
         <FormValue name={name} value={hex} form={form} disabled={disabled} />
       </div>

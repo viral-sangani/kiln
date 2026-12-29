@@ -17,15 +17,45 @@
  *   bg-scrim (behind dialogs and drawers)                                          --kiln-glass-blur-scrim
  *   bg-page and bg-backdrop paint --kiln-glass-ambient                             (none: a flat page)
  *
- * Button, IconButton, Card and the panels of menus, popovers and dialogs also draw Liquid Glass UI's WebGL2 glass
- * (liquid/surfaces.tsx). Until its first frame, and for good without WebGL2, under reduced transparency or in forced
- * colours, they keep the look above. Once the
- * glass draws, the engine marks the host data-glass-ready and clears its fill, border and shadow (its own CSS,
- * GLASS_CSS in liquid/glass-layer.tsx); the rules at the end of this file give back what Kiln needs on top of that:
- * the focus ring, and the drop shadows of cards and floating panels.
+ * GlassSurfaces adds the optical layer to selected controls and panels. The CSS material stays until the first
+ * frame. Large reading surfaces and rails intentionally use CSS only.
  */
 
 @layer components {
+  /* A utility such as absolute on a moving thumb must still win. Keeping this
+     here stops React's hoisted renderer styles from reordering Tailwind layers. */
+  :where([data-glass-host]) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Primary actions are lit in their own colour. A gradient would hide the tinted shader.
+     Utility fills on individual actions still override this default. */
+  :is([data-kiln-glass="button"], [data-kiln-glass="icon-button"]):is([data-kiln-look="primary"], [data-kiln-look="solid"]) {
+    --kiln-button-primary-fill: none;
+    background-color: var(--kiln-contrast);
+  }
+
+  .kiln-glass-panel,
+  .kiln-glass-rail,
+  .kiln-glass-bar,
+  .kiln-glass-accordion,
+  [data-kiln-glass="panel"] {
+    background-color: var(--kiln-panel);
+    background-image: var(--kiln-glass-sheen);
+    box-shadow: var(--kiln-shadow-hairline);
+  }
+
+  .kiln-glass-accordion {
+    border-radius: var(--kiln-radius-control);
+    padding-inline: 1rem;
+  }
+
+  .kiln-glass-panel,
+  .kiln-glass-rail,
+  .kiln-glass-bar,
+  .kiln-glass-accordion,
+  [data-kiln-glass="panel"],
   .shadow-resting,
   .sticky:is(.bg-panel, .bg-page, .bg-float, .bg-inset) {
     -webkit-backdrop-filter: blur(var(--kiln-glass-blur)) saturate(var(--kiln-glass-saturate));
@@ -38,6 +68,9 @@
     backdrop-filter: blur(var(--kiln-glass-blur-float)) saturate(var(--kiln-glass-saturate));
   }
 
+  [data-kiln-glass="lens"],
+  [data-kiln-glass="field"],
+  [data-kiln-glass="group"],
   .shadow-button,
   .shadow-control {
     -webkit-backdrop-filter: blur(var(--kiln-glass-blur-control)) saturate(var(--kiln-glass-saturate));
@@ -66,16 +99,43 @@
 /* A glyph cut out of a fill (a check on a green dot) must stay solid: the panel colour without its alpha. A utility,
    so it sits with text-panel and a state variant such as hover:text-ink still overrides it. */
 @layer utilities {
+  /* A page shell can stand over a photo or an application's own chosen backdrop. */
+  .kiln-glass-canvas:is(.bg-page, .bg-backdrop) {
+    background-color: transparent;
+    background-image: none;
+  }
+
+  :is(.kiln-glass-panel, .kiln-glass-rail, .kiln-glass-bar):is(.bg-page, .bg-backdrop, .bg-panel, .bg-float) {
+    background-color: var(--kiln-panel);
+    background-image: var(--kiln-glass-sheen);
+  }
+
   .text-panel {
     color: var(--kiln-sheet);
   }
 
 }
 
+/* A solid reading surface and unfiltered controls in either accessibility mode. */
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .kiln-glass-canvas:is(.bg-page, .bg-backdrop) {
+    background-color: var(--kiln-page);
+  }
+  :is(.kiln-glass-panel, .kiln-glass-bar, .kiln-glass-rail, .kiln-glass-accordion),
+  [data-kiln-glass="panel"] {
+    background-image: none;
+  }
+}
+
 /* Reduced transparency: tokens.css makes the fills opaque; here the blur, sheen and ambient light go. The blur rules
    are unlayered, so they also beat a blur a component asks for (a dialog's backdrop-blur-xs scrim): the reader's
    setting wins. The sheen and ambient light stay in the layer, so a caller's own gradient still shows. */
 @media (prefers-reduced-transparency: reduce) {
+  .kiln-glass-panel,
+  .kiln-glass-bar,
+  .kiln-glass-rail,
+  .kiln-glass-accordion,
+  [data-kiln-glass],
   .shadow-resting,
   .shadow-floating,
   .shadow-button,
@@ -101,6 +161,11 @@
 /* Forced colours (Windows High Contrast): the system draws the colours, so the blur, sheen and ambient light go.
    core/theme.css gives every theme the system-coloured edges and focus outlines that replace the box-shadows. */
 @media (forced-colors: active) {
+  .kiln-glass-panel,
+  .kiln-glass-bar,
+  .kiln-glass-rail,
+  .kiln-glass-accordion,
+  [data-kiln-glass],
   .shadow-resting,
   .shadow-floating,
   .shadow-button,
@@ -130,14 +195,40 @@
 /* The WebGL glass (liquid/). Once it draws, the engine's own rule clears the host's box-shadow with !important, and
    Kiln's focus ring is a box-shadow: an outline takes its place, so focus stays visible on glass. A card gets its
    drop shadow back as an outer shadow, which never paints inside the glass. */
-[data-kiln-glass]:is([data-kiln-glass="button"], [data-kiln-glass="icon-button"], [data-kiln-glass="card"])[data-glass-ready]:focus-visible,
+[data-kiln-glass][data-glass-ready]:focus-visible,
+[data-kiln-glass="field"][data-glass-ready]:has(:focus-visible),
+[data-kiln-glass="lens"][data-glass-ready][data-keyboard],
+[role="slider"]:focus-visible > [data-kiln-glass="lens"][data-glass-ready],
+[data-kiln-glass="card"][data-glass-ready][data-selected],
 [data-kiln-glass="card"][data-glass-ready]:has(.kiln-card-target:focus-visible) {
   outline: 2px solid var(--kiln-signal);
   outline-offset: 2px;
 }
 
-[data-kiln-glass="card"][data-glass-host][data-glass-ready] {
+[data-kiln-glass="field"][data-glass-ready]:is([aria-invalid="true"], :has([aria-invalid="true"])) {
+  outline: 2px solid var(--kiln-critical);
+  outline-offset: 2px;
+}
+
+/* The engine clears fallback shadows. Keep the measured boundary of the control. */
+:is([data-kiln-glass="field"], [data-kiln-glass="group"])[data-glass-host][data-glass-ready] {
+  box-shadow: var(--kiln-shadow-control) !important;
+}
+
+[data-kiln-glass="lens"][data-glass-host][data-glass-ready] {
+  box-shadow: var(--kiln-shadow-button) !important;
+}
+
+:is([data-kiln-glass="card"], [data-kiln-glass="panel"])[data-glass-host][data-glass-ready] {
   box-shadow: var(--kiln-glass-card-drop) !important;
+}
+
+/* Resolve ink and frost in the control's own theme, including nested layers. */
+[data-kiln-glass] {
+  --glass-tint: var(--kiln-glass-control-tint);
+}
+:is([data-kiln-glass="card"], [data-kiln-glass="panel"]) {
+  --glass-tint: var(--kiln-glass-float-tint);
 }
 
 /* Menus, popovers and dialogs: their glass takes its tint colour from the theme, not from the page behind the portal

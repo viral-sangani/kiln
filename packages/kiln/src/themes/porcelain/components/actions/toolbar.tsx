@@ -13,6 +13,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { AnimatePresence, animate, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -187,6 +188,7 @@ export function Toolbar({
   onPointerEnter,
   ...rest
 }: ToolbarProps) {
+  const groupSkin = useSkin("group", "control");
   const reduce = useReduceMotion();
   const tray = useRef<HTMLDivElement>(null);
   const merged = useMergedRefs(tray, ref);
@@ -351,6 +353,7 @@ export function Toolbar({
 
   return (
     <div
+      {...groupSkin?.host}
       {...rest}
       ref={merged}
       role="toolbar"
@@ -378,6 +381,7 @@ export function Toolbar({
         vertical ? "flex-col items-stretch" : "items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
       } ${s.tray} ${shape === "pill" ? "rounded-full" : s.trayRounded} ${VARIANTS[variant]} ${className}`}
     >
+      {groupSkin?.layer}
       {/* Above the buttons' own fill (a pressed tint) and below their content. */}
       <motion.span
         aria-hidden="true"

@@ -11,6 +11,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../core/skin.js";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, LayoutGroup, motion, useIsPresent, type Transition, type Variants } from "motion/react";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
@@ -165,6 +166,7 @@ function Face({ direction, reduce, onHeight, children }: { direction: number; re
 }
 
 function Action({ action, kind, onNavigate, className = "" }: { action: SiteHeaderAction; kind: "primary" | "secondary"; onNavigate: (event: MouseEvent<HTMLElement>) => void; className?: string }) {
+  const skin = useSkin("button", kind === "primary" ? "primary" : "ghost");
   const onClick = (event: MouseEvent<HTMLElement>) => {
     action.onClick?.(event);
     if (action.href) onNavigate(event);
@@ -180,7 +182,8 @@ function Action({ action, kind, onNavigate, className = "" }: { action: SiteHead
       ? "bg-[image:var(--kiln-button-primary-fill)] text-on-contrast shadow-button-primary hover:opacity-90"
       : "text-ink hover:bg-ink/[0.06]";
   return (
-    <SiteLink href={action.href} data-header-action="" onClick={onClick} className={`inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3 text-label font-medium leading-[18px] transition-[opacity,background-color] motion-safe:active:scale-[0.97] ${focusRing} ${look} ${className}`}>
+    <SiteLink {...skin?.host} href={action.href} data-header-action="" onClick={onClick} className={`inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3 text-label font-medium leading-[18px] transition-[opacity,background-color] motion-safe:active:scale-[0.97] ${focusRing} ${look} ${className}`}>
+      {skin?.layer}
       {action.label}
     </SiteLink>
   );
@@ -239,6 +242,8 @@ export function SiteHeader({
   const navRef = useRef<HTMLElement>(null);
   const triggers = useRef(new Map<string, HTMLElement>());
   const panelRef = useRef<HTMLDivElement>(null);
+  const panelSkin = useSkin("popover", "panel");
+  const marker = useSkin("lens", "selection");
   const openTimer = useRef<number | undefined>(undefined);
   const closeTimer = useRef<number | undefined>(undefined);
   const focusFirst = useRef(false);
@@ -464,7 +469,7 @@ export function SiteHeader({
       {...rest}
       data-variant={variant}
       data-solid={solid || undefined}
-      className={`@container z-20 w-full border-b text-ink transition-[background-color,border-color] duration-200 motion-reduce:transition-none ${sticky ? "sticky top-0" : "relative"} ${solid ? "border-line bg-page" : "border-transparent bg-transparent"} ${className}`}
+      className={`@container z-20 w-full border-b text-ink transition-[background-color,border-color] duration-200 motion-reduce:transition-none ${sticky ? "sticky top-0" : "relative"} ${solid ? "border-line bg-page kiln-glass-bar" : "border-transparent bg-transparent"} ${className}`}
     >
       <div className="relative mx-auto max-w-[1200px] px-6 @max-[759px]:px-4" onPointerLeave={onRegionPointerLeave} onPointerEnter={onRegionPointerEnter} onBlur={onRegionBlur}>
         <div className={`h-16 items-center gap-2 ${centered ? "flex @min-[760px]:grid @min-[760px]:grid-cols-[1fr_auto_1fr]" : "flex"}`}>
@@ -487,11 +492,14 @@ export function SiteHeader({
                       )}
                       {isCurrent && (
                         <motion.span
+                          {...(centered && marker?.host)}
                           layoutId={`${id}-current`}
                           transition={glide}
                           aria-hidden
                           className={centered ? "absolute inset-0 -z-10 rounded-full bg-panel shadow-button dark:bg-float" : `absolute bottom-1 start-3 h-0.5 rounded-full bg-signal ${withPanel ? "end-[30px]" : "end-3"}`}
-                        />
+                        >
+                          {centered && marker?.layer}
+                        </motion.span>
                       )}
                     </>
                   );
@@ -579,6 +587,8 @@ export function SiteHeader({
             {openItem?.links && (
               <motion.div
                 key="panel"
+                {...panelSkin?.host}
+                onAnimationStart={panelSkin?.moved && (() => { if (panelRef.current) panelSkin.moved?.(panelRef.current); })}
                 id={panelId}
                 ref={panelRef}
                 role="region"
@@ -591,6 +601,7 @@ export function SiteHeader({
                 transition={reduce ? { duration: 0 } : { height: panel.grow ? springs.glide : { ...springs.glide, damping: 40 }, y: springs.glide, scale: springs.glide, opacity: { duration: durations.fast } }}
                 className="absolute inset-x-6 top-[calc(100%-4px)] origin-top overflow-hidden rounded-panel bg-float shadow-floating @max-[759px]:hidden"
               >
+                {panelSkin?.layer}
                 <AnimatePresence initial={false} custom={open?.direction ?? 0}>
                   <Face key={openItem.value} direction={open?.direction ?? 0} reduce={reduce} onHeight={onHeight}>
                     <div className={`grid gap-2 ${openItem.feature ? "grid-cols-[minmax(0,1fr)_minmax(200px,260px)]" : ""}`}>
@@ -661,7 +672,7 @@ export function SiteHeader({
               animate={reduce ? { opacity: 1 } : { height: "auto" }}
               exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { height: 0, transition: { ...springs.glide, damping: 40 } }}
               transition={reduce ? { duration: 0 } : springs.glide}
-              className="absolute inset-x-0 top-full overflow-hidden border-b border-line bg-page @min-[760px]:hidden"
+              className="absolute inset-x-0 top-full overflow-hidden border-b border-line bg-page kiln-glass-rail @min-[760px]:hidden"
             >
               <nav aria-label={navLabel} className="max-h-[var(--site-header-sheet-max,calc(100dvh-65px))] overflow-y-auto overscroll-contain px-4 pb-5 pt-2">
                 <ul className="m-0 list-none p-0">

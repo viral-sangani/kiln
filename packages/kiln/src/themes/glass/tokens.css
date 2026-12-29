@@ -134,8 +134,9 @@
 
   /* The WebGL glass (liquid/surfaces.tsx): the least cover its tint gives, mirrored here so scripts/check-contrast.mjs
      checks Kiln's inks on it, and the drop shadows a glass card and a glass menu, popover or dialog keep. */
-  --kiln-glass-clear-fill: oklch(1 0 0 / 0.8); /* a glass control: white over 80% of the backdrop */
-  --kiln-glass-clear-fill-card: oklch(1 0 0 / 0.85); /* a glass card: white over 85% */
+  --kiln-glass-control-tint: oklch(1 0 0);
+  --kiln-glass-clear-fill: oklch(1 0 0 / 0.59);
+  --kiln-glass-clear-fill-card: oklch(1 0 0 / 0.62);
   --kiln-glass-card-drop: 0 16px 36px -10px oklch(0.3 0.04 262 / 0.14), 0 26px 56px -20px oklch(0.3 0.04 262 / 0.12); /* a glass card's drop shadow */
   --kiln-glass-clear-fill-float: oklch(1 0 0 / 0.9); /* a glass menu, popover or dialog: white over 90% */
   --kiln-glass-float-tint: oklch(1 0 0); /* the colour of that tint, set on the glass itself: a portal may sit outside the dark scope's page */
@@ -205,8 +206,9 @@
   --kiln-shadow-button-primary: inset 0 1px 0 oklch(1 0 0), inset 0 -1px 1px oklch(0 0 0 / 0.14), 0 0 0 0.5px oklch(0 0 0 / 0.4), 0 8px 20px -8px oklch(0 0 0 / 0.6);
 
   --kiln-glass-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.06) 0%, oklch(1 0 0 / 0) 40%), radial-gradient(120% 70% at 100% 100%, oklch(1 0 0 / 0.03) 0%, oklch(1 0 0 / 0) 60%);
-  --kiln-glass-clear-fill: oklch(0 0 0 / 0.6); /* dark glass: black over 60% */
-  --kiln-glass-clear-fill-card: oklch(0.2768 0 0 / 0.7); /* #282828 over 70% */
+  --kiln-glass-control-tint: oklch(0 0 0);
+  --kiln-glass-clear-fill: oklch(0 0 0 / 0.48);
+  --kiln-glass-clear-fill-card: oklch(0.2768 0 0 / 0.6);
   --kiln-glass-card-drop: 0 16px 36px -10px oklch(0 0 0 / 0.5), 0 26px 56px -20px oklch(0 0 0 / 0.45);
   --kiln-glass-clear-fill-float: oklch(0.2768 0 0 / 0.78); /* #282828 over 78% */
   --kiln-glass-float-tint: oklch(0.2768 0 0);

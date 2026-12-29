@@ -145,7 +145,7 @@ export function Board({ p, update, device, setDevice, review, planned }: Editor 
         <div key={view + device} className="boardview scroll min-h-0 flex-1 overflow-auto px-4 pt-5 pb-5 sm:px-6">
           {showing.length === 0 ? (
             <div className="grid min-h-80 place-items-center">
-              <EmptyState title="Nothing kept yet" description="Use the bookmark beside a layout to keep it here.">
+              <EmptyState title="No saved layouts" description="Bookmark a layout to keep it here.">
                 <Button size="sm" onClick={() => viewAs("all")}>
                   See all layouts
                 </Button>
@@ -234,7 +234,7 @@ export function Board({ p, update, device, setDevice, review, planned }: Editor 
         <div className="resultbar relative flex shrink-0 flex-col items-center gap-1.5 px-2 pb-4 pt-2">
           {!pair && (
             <span className="rounded-control bg-backdrop px-2 text-caption text-ink-muted">
-              Select a second layout to compare or combine.
+              Select another layout to compare or combine.
             </span>
           )}
           <div className="floatbar flex items-center gap-2 rounded-full bg-float py-1.5 pr-1.5 pl-3 shadow-floating">
@@ -277,8 +277,8 @@ export function Board({ p, update, device, setDevice, review, planned }: Editor 
         title="Combine two layouts"
         description={
           mix
-            ? "Choose which sections to keep from each layout. The selected lead comes first."
-            : "Choose the lead section. The other follows it in a new draft. Your original designs stay on the board."
+            ? "Choose the sections and which layout comes first."
+            : "Choose which layout comes first. Both originals stay on the board."
         }
         footer={
           <>
@@ -391,14 +391,9 @@ export function ElementsPanel({ p, update, device, setDevice, review }: Editor) 
       <div className="canvas scroll grid min-h-0 flex-1 overflow-auto p-4 sm:p-6">
         <div className="mx-auto my-auto flex min-w-0 w-full max-w-[1250px] flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-title-sm font-semibold tracking-tight">
-                {context ? p.screen : kind + " variations"}
-              </h2>
-              <p className="mt-1 text-label text-ink-muted">
-                {context ? "Preview the current draft." : "Eight treatments in the same theme."}
-              </p>
-            </div>
+            <h2 className="text-title-sm font-semibold tracking-tight">
+              {context ? p.screen : kind + " variations"}
+            </h2>
             <div className="flex items-center gap-2">
               {context ? (
                 <Devices value={device} change={setDevice} />
@@ -441,20 +436,20 @@ export function ElementsPanel({ p, update, device, setDevice, review }: Editor) 
                 return (
                   <div
                     key={name}
-                    className={`relative isolate overflow-hidden rounded-nested shadow-resting ${picked ? "outline-2 outline-signal outline-offset-2" : ""}`}
+                    className={`relative isolate flex min-w-0 flex-col overflow-hidden rounded-nested bg-panel shadow-resting ${picked ? "outline-2 outline-signal outline-offset-2" : ""}`}
                   >
+                    <span className="flex items-center justify-between gap-2 px-3 pt-2.5 text-caption font-medium text-ink-muted">
+                      {name}
+                      {picked && <CheckCircle2 aria-hidden className="shrink-0 text-signal-ink" size={16} />}
+                    </span>
                     <Skin
                       theme={design.theme}
-                      className="flex min-h-32 items-center justify-center bg-panel px-3 pt-4 lg:min-h-44"
+                      className="flex min-h-24 flex-1 items-center justify-center bg-panel px-3 pb-3 lg:min-h-36"
                     >
                       <div inert className="flex w-full min-w-0 justify-center [&>*]:max-w-full">
                         <Element kind={kind} elements={{ ...effective, [kind]: { ...effective[kind], choice: i } }} />
                       </div>
                     </Skin>
-                    <span className="absolute top-2.5 left-3 flex items-center gap-2 rounded-chip bg-panel/95 px-1 py-0.5 text-caption font-medium text-ink-muted">
-                      {name}
-                    </span>
-                    {picked && <CheckCircle2 className="absolute top-3 right-3 text-signal-ink" size={16} />}
                     <input
                       className="absolute inset-0 z-10 size-full cursor-pointer appearance-none rounded-nested focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
                       type="radio"

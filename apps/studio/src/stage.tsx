@@ -56,7 +56,7 @@ export function Devices({ value, change }: { value: Device; change: (v: Device) 
 export function Skin({
   theme,
   children,
-  live = false,
+  live = true,
   className = "",
 }: {
   theme: string;
@@ -103,7 +103,7 @@ export function Thumb({ project, design, device = "desktop" }: ScreenProps) {
       >
         {scale > 0 && (
           <MotionConfig reducedMotion="always">
-            <Skin theme={design.theme} className="stage">
+            <Skin theme={design.theme} live={false} className="stage">
               {direction(project, design.primary) ? (
                 <Screen key={design.primary + "-" + design.secondary} design={design} sections={sections} />
               ) : project.kind === "folio" ? (
@@ -137,12 +137,12 @@ export function Live({
   useLayoutEffect(() => {
     const host = ref.current;
     if (!host) return;
-    const resize = () => fit(device === "desktop" && host.clientWidth > 0 ? Math.min(1, host.clientWidth / 664) : 1);
+    const resize = () => fit(device === "desktop" && host.clientWidth > 0 ? Math.min(1, (host.clientWidth - (onPin ? 30 : 0)) / 664) : 1);
     const observer = new ResizeObserver(resize);
     observer.observe(host);
     resize();
     return () => observer.disconnect();
-  }, [device]);
+  }, [device, !!onPin]);
   const [pins, setPins] = useState<{ region: string; y: number; x: number }[]>([]);
   useLayoutEffect(() => {
     const node = ref.current;
@@ -165,10 +165,10 @@ export function Live({
     <div
       className={`sheet relative mx-auto w-full min-w-0 overflow-hidden bg-page ${device === "mobile" ? "max-w-[390px]" : "max-w-[1040px]"} ${className}`}
     >
-      <LayerContainer className="size-full">
-        <div className="scroll size-full overflow-auto">
-          <Skin theme={design.theme} live className="min-h-full">
-            <div ref={ref} className="relative">
+      <Skin theme={design.theme} className="size-full">
+        <LayerContainer className="size-full">
+          <div className="scroll size-full overflow-auto">
+            <div ref={ref} className={onPin ? "relative pl-[30px]" : "relative"}>
               <div style={{ zoom: factor }}>
                 {direction(project, design.primary) ? (
                   <Screen
@@ -209,9 +209,9 @@ export function Live({
                   );
                 })}
             </div>
-          </Skin>
-        </div>
-      </LayerContainer>
+          </div>
+        </LayerContainer>
+      </Skin>
     </div>
   );
 }

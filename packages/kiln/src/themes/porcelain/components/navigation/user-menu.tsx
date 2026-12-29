@@ -10,6 +10,7 @@
  */
 "use client";
 
+import { SkinFrame, useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import { FloatingPortal } from "@floating-ui/react";
@@ -170,6 +171,8 @@ interface SwitchRowProps<T extends string> {
 
 /** A compact inline switch: one stop in the menu; up and down pass over it, left and right choose within it. */
 function SwitchRow<T extends string>({ label, shown, icon, value, options, onChange, large, keyboard, reduce }: SwitchRowProps<T>) {
+  const lensSkin = useSkin("lens", "selection");
+  const lens = useRef<HTMLSpanElement>(null);
   const index = Math.max(
     0,
     options.findIndex((option) => option.value === value),
@@ -187,12 +190,15 @@ function SwitchRow<T extends string>({ label, shown, icon, value, options, onCha
         {/* Mirrored in right to left, so the same x moves the highlight toward the inline end either way. */}
         <span aria-hidden className="absolute inset-0.5 -z-10 rtl:-scale-x-100">
           <motion.span
+            {...lensSkin?.host}
+            ref={lens}
+            onAnimationStart={lensSkin?.moved && (() => lens.current && lensSkin.moved?.(lens.current))}
             className="absolute inset-y-0 left-0 rounded-control-xs bg-panel shadow-button dark:bg-float"
             style={{ width: seg }}
             initial={false}
             animate={{ x: index * seg }}
             transition={reduce ? { duration: 0 } : springs.glide}
-          />
+          >{lensSkin?.layer}</motion.span>
         </span>
         {options.map((option) => (
           <button
@@ -255,6 +261,7 @@ export function UserMenu({
   onKeyDown: onTriggerKeyDownProp,
   ...rest
 }: UserMenuProps) {
+  const menuSkin = useSkin("menu", "float");
   const uid = useId();
   const menuId = `${uid}-menu`;
   const triggerId = `${uid}-trigger`;
@@ -590,23 +597,25 @@ export function UserMenu({
           <AnimatePresence>
             {open && (
               <div ref={layer.setFloating} style={layer.floatingStyles} {...layer.getFloatingProps()} className={`z-50 flex ${layer.host.dark ? "dark" : ""}`}>
-                <motion.div
-                  ref={surface}
-                  {...menuProps}
-                  variants={{
-                    closed: from,
-                    open: { opacity: 1, scale: 1, x: 0, y: 0, transition: reduce ? { duration: durations.fast } : { ...springs.snap, opacity: { duration: durations.fast }, delayChildren: 0.03, staggerChildren: 0.016 } },
-                    exit: reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.97, transition: { duration: 0.12 } },
-                  }}
-                  initial="closed"
-                  animate="open"
-                  exit="exit"
-                  style={{ transformOrigin: originOf(layer.placement) }}
-                  className="w-62 max-w-[calc(100vw-24px)] overflow-y-auto overscroll-contain rounded-menu bg-float p-1.5 text-start text-ink shadow-floating outline-none"
-                >
-                  {header}
-                  {body}
-                </motion.div>
+                <SkinFrame skin={menuSkin} className="w-62 max-w-[calc(100vw-24px)] max-h-[inherit] rounded-menu bg-float shadow-floating">
+                  <motion.div
+                    ref={surface}
+                    {...menuProps}
+                    variants={{
+                      closed: from,
+                      open: { opacity: 1, scale: 1, x: 0, y: 0, transition: reduce ? { duration: durations.fast } : { ...springs.snap, opacity: { duration: durations.fast }, delayChildren: 0.03, staggerChildren: 0.016 } },
+                      exit: reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.97, transition: { duration: 0.12 } },
+                    }}
+                    initial="closed"
+                    animate="open"
+                    exit="exit"
+                    style={{ transformOrigin: originOf(layer.placement) }}
+                    className={`w-62 max-w-[calc(100vw-24px)] overflow-y-auto overscroll-contain rounded-menu p-1.5 text-start text-ink outline-none ${menuSkin ? "" : "bg-float shadow-floating"}`}
+                  >
+                    {header}
+                    {body}
+                  </motion.div>
+                </SkinFrame>
               </div>
             )}
           </AnimatePresence>

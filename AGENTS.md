@@ -2,7 +2,7 @@
 
 Kiln (`@kilnui/react`) is an open source (MIT) React component kit, built almost entirely by agents. Its job is to let an agent in any project find a ready-made component fast, so the catalog must always match the code. The repository is public (github.com/viral-sangani/kiln). The package is not on npm yet: keep `"private": true` until the owner says to publish. It was called `@kiln/ui` before, and `kiln install` moves a project off that name. People install it from a GitHub Release with one command, `npx -y https://github.com/viral-sangani/kiln/releases/latest/download/kiln-ui.tgz install <theme>`; the owner also runs `kiln install` from a checkout.
 
-Components come in **themes**. A project uses one theme. Porcelain, Liquid Glass (`glass`), Stoneware, Terracotta, Raku, Celadon and Enamel share the same component API.
+Components come in **themes**. A project uses one theme. Porcelain and Liquid Glass (`glass`) share the same component API.
 
 Liquid Glass wears Porcelain's components: one implementation, two looks. Each of its modules is an `export * from` Porcelain's, written by `packages/kiln/scripts/glass-modules.mjs`, so it has no code or demos of its own to keep up to date.
 
@@ -99,7 +99,7 @@ The owner will name libraries they like. For each one:
    - Free and permissive (MIT, Apache-2.0, ISC, BSD): port the code, with attribution.
    - Anything else: rebuild from observed behaviour, without copying source.
    - Paid tiers: leave them out entirely. List their patterns as ideas for originals in `docs/local/`, which git ignores because the repo is public.
-2. **Pick the theme.** Compare the library's look with each `theme.json` `look`: surfaces, colour, shape, depth, type and motion. Same visual language: add to that theme, restyled onto its tokens. A distinct one, such as translucent "liquid glass": create a new theme. Themes are named after materials that go through a kiln: Porcelain, Glass, Stoneware, Terracotta, Raku, Celadon, Enamel. If the fit is unclear, ask the owner.
+2. **Pick the theme.** Compare the library's look with each `theme.json` `look`: surfaces, colour, shape, depth, type and motion. Same visual language: add to that theme, restyled onto its tokens. A distinct one, such as translucent "liquid glass": create a new theme. Name themes after materials that go through a kiln. If the fit is unclear, ask the owner.
 3. **For a theme that needs its own modules**, copy Porcelain's skeleton:
    - `src/themes/<id>/`: `tokens.css` (every vocabulary token, Light and Dark), `styles.css`, `theme.json`, `components/index.ts`, and `blocks/index.ts` if it has blocks.
    - `packages/kiln/package.json` exports: `./<id>`, `./<id>/blocks`, `./<id>/components/*`, `./<id>/styles.css`, `./<id>/theme.json`.

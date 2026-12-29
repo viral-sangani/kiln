@@ -342,7 +342,7 @@ export function AppearanceSettings({
   const fade = reduce ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0 } } } : { initial: { opacity: 0, y: 4 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -4 } };
 
   return (
-    <section {...rest} aria-labelledby={`${id}-title`} className={`@container w-full rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <section {...rest} aria-labelledby={`${id}-title`} className={`@container w-full rounded-panel bg-panel kiln-glass-panel text-ink shadow-resting ${className}`}>
       <header className="flex items-start justify-between gap-3 border-b border-line-faint px-5 py-5 @2xl:px-8">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">

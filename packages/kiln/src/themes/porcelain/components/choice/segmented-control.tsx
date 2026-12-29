@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useId, useRef, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { LayoutGroup, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -96,6 +97,7 @@ export function SegmentedControl({
   ref,
   ...rest
 }: SegmentedControlProps) {
+  const lensSkin = useSkin("lens", "selection");
   const id = useId();
   const reduce = useReduceMotion();
   const s = SIZES[size];
@@ -162,12 +164,14 @@ export function SegmentedControl({
               {on && (
                 // One thumb shared by every segment: Motion slides it from the old segment to the new one.
                 <motion.span
+                  {...lensSkin?.host}
+                  onLayoutAnimationStart={lensSkin?.moved && (() => root.current && lensSkin.moved?.(root.current))}
                   aria-hidden
                   layoutId="thumb"
                   layoutDependency={current}
                   transition={reduce ? { duration: 0 } : springs.glide}
                   className={`absolute inset-0 -z-10 bg-panel shadow-button dark:bg-float ${radius.item}`}
-                />
+                >{lensSkin?.layer}</motion.span>
               )}
               {o.icon && <span className={`flex shrink-0 ${on ? "" : "opacity-90"}`}>{o.icon}</span>}
               {!o.hideLabel && <span className="min-w-0 truncate">{o.label}</span>}

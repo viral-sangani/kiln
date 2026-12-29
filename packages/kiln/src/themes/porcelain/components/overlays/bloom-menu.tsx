@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Plus, X } from "lucide-react";
@@ -89,6 +90,8 @@ export function BloomMenu({
   ref,
   ...rest
 }: BloomMenuProps) {
+  const menuSkin = useSkin("menu", "float");
+  const fieldSkin = useSkin("field", "control");
   const reduce = useReduceMotion();
   const uid = useId();
   const menuId = `${uid}-menu`;
@@ -176,6 +179,7 @@ export function BloomMenu({
         <AnimatePresence initial={false} mode="popLayout">
           {open ? (
             <motion.div
+              {...menuSkin?.host}
               key="panel"
               layoutId={reduce ? undefined : uid}
               transition={morph}
@@ -194,6 +198,7 @@ export function BloomMenu({
               style={{ width, borderRadius: PANEL * roundness }}
               className="overflow-hidden bg-float shadow-floating"
             >
+              {menuSkin?.layer}
               {/* `layout` undoes the box's scaling while it morphs, so the content stays crisp. */}
               <motion.div layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduce ? 0 : 0.12, duration: reduce ? 0 : 0.2 }}>
                 <div className="flex h-12 items-center justify-between border-b border-line-soft ps-4 pe-2">
@@ -262,6 +267,7 @@ export function BloomMenu({
             </motion.div>
           ) : (
             <motion.button
+              {...fieldSkin?.host}
               key="trigger"
               ref={trigger}
               type="button"
@@ -279,6 +285,7 @@ export function BloomMenu({
               style={{ ...TRIGGER, borderRadius: PILL * roundness }}
               className="inline-flex items-center justify-center bg-panel text-body font-medium text-ink shadow-control outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page"
             >
+              {fieldSkin?.layer}
               {/* Its own `layout` keeps the label crisp while the box morphs. */}
               <motion.span layout className="inline-flex items-center gap-2 whitespace-nowrap [&_svg]:size-4">
                 {label}

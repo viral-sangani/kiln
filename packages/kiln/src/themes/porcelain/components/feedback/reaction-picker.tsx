@@ -12,6 +12,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion, useSpring, useTransform, useVelocity } from "motion/react";
 import { FloatingFocusManager, FloatingPortal, type Placement } from "@floating-ui/react";
@@ -95,6 +96,7 @@ export interface ReactionPickerTrayProps {
  * names it. ←/→ (or ↑/↓), Home and End move; Enter or Space picks; Escape closes and returns focus to the anchor.
  */
 export function ReactionPickerTray({ open, onOpenChange, anchor, options, isChosen, onPick, side = "top", label = "Reactions", id }: ReactionPickerTrayProps) {
+  const menuSkin = useSkin("menu", "float");
   const reduce = useReduceMotion();
   const placement: Placement = side;
   const layer = usePickerLayer({ open, onOpenChange, trigger: anchor, placement });
@@ -172,6 +174,7 @@ export function ReactionPickerTray({ open, onOpenChange, anchor, options, isChos
           <FloatingFocusManager key="tray" context={layer.context} modal={false} initialFocus={0} returnFocus={false}>
             <div ref={layer.setFloating} style={layer.floatingStyles} {...layer.getFloatingProps()} className={`z-50 outline-none ${layer.host.dark ? "dark" : ""}`}>
               <motion.div
+                {...menuSkin?.host}
                 id={id}
                 initial={from}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -180,6 +183,7 @@ export function ReactionPickerTray({ open, onOpenChange, anchor, options, isChos
                 style={{ transformOrigin: originOf(layer.placement) }}
                 className="flex flex-col items-stretch gap-0.5 rounded-menu bg-float p-1.5 text-ink shadow-floating"
               >
+                {menuSkin?.layer}
                 <div
                   ref={toolbar}
                   role="toolbar"

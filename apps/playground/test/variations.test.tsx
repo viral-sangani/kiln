@@ -93,15 +93,15 @@ describe("Explore variations", () => {
     choose("Next step");
     edit("Continue");
     const switcher = editor().getByRole("combobox", { name: "Preview theme" });
-    await act(async () => { fireEvent.change(switcher, { target: { value: "raku" } }); });
+    await act(async () => { fireEvent.change(switcher, { target: { value: "glass" } }); });
     const group = await editor().findByRole("radiogroup", { name: "Button variations" });
-    expect(group.querySelectorAll('[data-kiln-stage="raku"]')).toHaveLength(8);
+    expect(group.querySelectorAll('[data-kiln-stage="glass"]')).toHaveLength(8);
     expect(within(group).getByRole("radio", { checked: true, name: "Next step" })).toBeTruthy();
     expect(field().value).toBe("Continue");
     expect(location.pathname).toBe("/actions/button");
     press("Copy TSX");
     await waitFor(() => expect(write).toHaveBeenCalledOnce());
-    expect(write.mock.calls[0][0]).toContain("@kilnui/react/raku");
+    expect(write.mock.calls[0][0]).toContain("@kilnui/react/glass");
     expect(write.mock.calls[0][0]).toContain("Continue");
   });
 

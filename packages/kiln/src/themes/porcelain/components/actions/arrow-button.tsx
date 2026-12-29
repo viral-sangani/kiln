@@ -8,6 +8,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -71,6 +72,7 @@ export function ArrowButton({
   className = "",
   ...rest
 }: ArrowButtonProps) {
+  const buttonSkin = useSkin("button", variant, disabled);
   const reduce = useReduceMotion();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -82,6 +84,7 @@ export function ArrowButton({
 
   return (
     <motion.button
+      {...buttonSkin?.host}
       {...rest}
       type={type}
       disabled={disabled}
@@ -107,6 +110,7 @@ export function ArrowButton({
       transition={springs.snap}
       className={`relative isolate inline-flex shrink-0 select-none items-center overflow-hidden rounded-full font-medium tracking-[-0.01em] outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-[0.45] ${s.box} ${v.box} ${className}`}
     >
+      {buttonSkin?.layer}
       <motion.span
         aria-hidden="true"
         initial={false}

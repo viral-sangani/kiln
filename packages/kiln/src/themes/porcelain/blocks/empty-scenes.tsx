@@ -292,7 +292,7 @@ export function EmptyScenes({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className={`@container w-full min-w-0 rounded-panel-lg bg-panel text-ink shadow-resting ${className}`}
+      className={`@container w-full min-w-0 rounded-panel-lg bg-panel kiln-glass-panel text-ink shadow-resting ${className}`}
       {...rest}
     >
       <div className="flex flex-col items-center gap-6 px-4 py-6 @md:gap-7 @md:px-10 @md:py-10">

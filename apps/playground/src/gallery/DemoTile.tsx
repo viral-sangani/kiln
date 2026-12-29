@@ -7,12 +7,12 @@ import { hrefOf } from "./route";
 import { stageProps } from "./stage";
 
 /**
- * One live demo on a tile, as on the category pages and the hidden /all page: its name, which links to its own page,
- * what it does in a sentence, and the demo. Its id, "<category>-<slug>", is what `pnpm shoot --demos` looks for. The
+ * One live demo on a tile, as on the category pages and the hidden /all page. The name links to the demo's page.
+ * Its id, "<category>-<slug>", is what `pnpm shoot --demos` looks for. The
  * tile is the shell's (Porcelain); the box the demo renders in is a stage in the page's theme (gallery/stage.ts).
  * `span` is the tile's width at two and three columns, from `packTiles`.
  */
-export function DemoTile({ theme, demo, headingLevel = 3, span = "" }: { theme: ThemeDemos; demo: Demo; headingLevel?: 2 | 3; span?: string }) {
+export function DemoTile({ theme, demo, headingLevel = 3, showLayer, span = "" }: { theme: ThemeDemos; demo: Demo; headingLevel?: 2 | 3; showLayer?: boolean; span?: string }) {
   const block = demo.category === "blocks";
   // A demo that opens a layer fills the stage, padding and all: see Live's `inset`.
   const fills = roomFor(demo.category, demo.slug, "tile") > 0;
@@ -20,20 +20,18 @@ export function DemoTile({ theme, demo, headingLevel = 3, span = "" }: { theme: 
   const Heading = `h${headingLevel}` as const;
   return (
     <article id={`${demo.category}-${demo.slug}`} aria-labelledby={titleId} className={`flex min-w-0 flex-col rounded-panel bg-panel p-1.5 shadow-resting ${span}`}>
-      <div className="px-2.5 pt-1.5 pb-3">
-        <div className="flex flex-wrap items-center justify-between gap-x-2">
-          <Heading id={titleId} className="text-body font-medium leading-5 text-ink">
-            <a
-              href={hrefOf({ page: "component", category: demo.category, slug: demo.slug }, theme)}
-              className="group/title inline-flex min-h-6 items-center gap-1 rounded-chip outline-none hover:underline hover:decoration-ink-faint hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-signal"
-            >
-              {demo.name}
-              <ArrowUpRight aria-hidden strokeWidth={1.75} className="size-3.5 shrink-0 text-ink-faint transition-colors group-hover/title:text-ink" />
-            </a>
-          </Heading>
-          <span className="rounded-chip bg-tint px-2 py-0.5 text-caption leading-4 text-ink-muted">{layerOf(demo).label}</span>
-        </div>
-        <p className="text-label leading-5 text-pretty text-ink-muted">{demo.summary}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 pt-1 pb-2">
+        <Heading id={titleId} className="text-body font-medium leading-5 text-ink">
+          <a
+            href={hrefOf({ page: "component", category: demo.category, slug: demo.slug }, theme)}
+            aria-description={demo.summary}
+            className="group/title inline-flex min-h-7 items-center gap-1 rounded-chip outline-none hover:underline hover:decoration-ink-faint hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-signal"
+          >
+            {demo.name}
+            <ArrowUpRight aria-hidden strokeWidth={1.75} className="size-3.5 shrink-0 text-ink-faint transition-colors group-hover/title:text-ink" />
+          </a>
+        </Heading>
+        {showLayer && <span className="rounded-chip bg-tint px-2 py-0.5 text-caption leading-4 text-ink-muted">{layerOf(demo).label}</span>}
       </div>
       <div
         {...stageProps(theme)}
@@ -83,12 +81,12 @@ export function packTiles(demos: readonly Demo[]): string[] {
 }
 
 /** A category's demos on tiles, in a grid with no holes. */
-export function TileGrid({ theme, demos, headingLevel }: { theme: ThemeDemos; demos: readonly Demo[]; headingLevel?: 2 | 3 }) {
+export function TileGrid({ theme, demos, headingLevel, showLayer = true }: { theme: ThemeDemos; demos: readonly Demo[]; headingLevel?: 2 | 3; showLayer?: boolean }) {
   const spans = packTiles(demos);
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
       {demos.map((demo, i) => (
-        <DemoTile key={demo.slug} theme={theme} demo={demo} headingLevel={headingLevel} span={spans[i]} />
+        <DemoTile key={demo.slug} theme={theme} demo={demo} headingLevel={headingLevel} showLayer={showLayer} span={spans[i]} />
       ))}
     </div>
   );

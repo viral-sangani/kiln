@@ -12,6 +12,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../core/skin.js";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type ComponentProps } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { FloatingFocusManager, FloatingPortal, autoUpdate, flip, offset, shift, useFloating, useInteractions, useRole } from "@floating-ui/react";
@@ -62,7 +63,7 @@ import { Checkbox } from "../components/choice/checkbox.js";
 import { RadioGroup } from "../components/choice/radio-group.js";
 import { Avatar } from "../components/data-display/avatar.js";
 import { Tabs } from "../components/navigation/tabs.js";
-import type { HeadingLevel } from "./parts.js";
+import { useFloatingPanel, type HeadingLevel } from "./parts.js";
 import { useMergedRefs } from "../../../core/refs.js";
 
 /** Opens a meeting link in a new tab. Calendar data often comes from other people, so only web addresses open. */
@@ -545,7 +546,7 @@ export function PlannerCalendar({
   );
 
   return (
-    <section {...rest} ref={rootRefs} aria-labelledby={`${id}-period`} className={`@container relative flex h-full min-h-[560px] w-full overflow-hidden rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <section {...rest} ref={rootRefs} aria-labelledby={`${id}-period`} className={`@container relative flex h-full min-h-[560px] w-full overflow-hidden rounded-panel bg-panel kiln-glass-panel text-ink shadow-resting ${className}`}>
       {hasSidebar && !drawerMode && (
         <TodoSidebar
           w={w}
@@ -559,7 +560,7 @@ export function PlannerCalendar({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex shrink-0 flex-col gap-2 border-b border-line-faint px-4 py-3 @3xl:px-5">
+        <header className="kiln-glass-bar flex shrink-0 flex-col gap-2 border-b border-line-faint px-4 py-3 @3xl:px-5">
           {/* Narrow: the period with paging, then the view switch with Today. Wide: one row. */}
           <div className="flex min-w-0 items-center gap-3">
             {showDrawerToggle && (
@@ -821,7 +822,7 @@ function TimeGrid({ w, label, days, date, now, view, events, startHour, hourHeig
           {w.t.gridHint}
         </p>
         {/* Day headers: sticky, in the same scroller so the columns stay lined up sideways. */}
-        <div className="sticky top-0 z-20 flex h-12 border-b border-line-faint bg-panel">
+        <div className="kiln-glass-bar sticky top-0 z-20 flex h-12 border-b border-line-faint bg-panel">
           <div className="sticky start-0 z-10 shrink-0 bg-panel" style={{ width: GUTTER }} />
           {days.map((d, i) => {
             const isToday = i === todayIndex;
@@ -1234,6 +1235,7 @@ function EventCard({
     useLayerDismiss(context, { outsidePress: (event) => !anchor.contains(event.target as Node) }),
     useRole(context, { role: "dialog" }),
   ]);
+  const surface = useFloatingPanel("popover", floatingStyles);
   const host = useLayerHost(anchor, true);
   if (!host.root) return null;
 
@@ -1252,12 +1254,14 @@ function EventCard({
       <FloatingFocusManager context={context} modal={false}>
         <div ref={refs.setFloating} style={floatingStyles} aria-labelledby={`${id}-title`} {...getFloatingProps()} className={`z-50 w-[340px] max-w-[calc(100vw-16px)] outline-none ${host.dark ? "dark" : ""}`}>
           <motion.div
+            {...surface.props}
             initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, x: -4 }}
             animate={{ opacity: 1, scale: 1, x: 0 }}
             transition={reduce ? { duration: 0.1 } : springs.snap}
             style={swatch(e)}
             className="overflow-hidden rounded-menu bg-float text-ink shadow-floating"
           >
+            {surface.layer}
             <div className="flex items-center justify-end gap-0.5 px-2 pt-2">
               {onEdit && (
                 <IconButton aria-label={t.editEvent} variant="ghost" size="xs" onClick={() => onEdit(e)}>
@@ -1396,11 +1400,13 @@ function NextUp({
   onJoin?: (event: PlannerEvent) => void;
   onDismiss: () => void;
 }) {
+  const alert = useSkin("popover", "panel");
   const started = +e.start <= +now;
   const minutes = Math.max(1, Math.round(((started ? +e.end : +e.start) - +now) / 60_000));
   const when = started ? w.t.minutesLeft(minutes) : w.t.startsIn(minutes);
   return (
     <motion.section
+      {...alert?.host}
       aria-label={w.t.nextUp}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
@@ -1409,6 +1415,7 @@ function NextUp({
       style={swatch(e)}
       className={`flex items-center gap-3 rounded-nested bg-float p-3 text-ink shadow-floating ${className}`}
     >
+      {alert?.layer}
       <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--event-wash)] text-[var(--event-ink)]">
         {e.meetingUrl ? <Video size={16} strokeWidth={1.75} /> : <CalendarClock size={16} strokeWidth={1.75} />}
       </span>
@@ -1465,7 +1472,7 @@ function TodoSidebar({
   const left = todos.filter((todo) => !todo.done).length;
 
   return (
-    <aside aria-labelledby={`${id}-title`} className={`flex min-h-0 flex-col bg-panel ${className}`}>
+    <aside aria-labelledby={`${id}-title`} className={`flex min-h-0 flex-col bg-panel kiln-glass-rail ${className}`}>
       <div className="flex h-[61px] shrink-0 items-center gap-1 border-b border-line-faint ps-5 pe-3">
         <SidebarHeading id={`${id}-title`} className="min-w-0 flex-1 truncate text-body-lg font-semibold leading-6 text-ink">
           {t.todos} <span className="ms-1 text-label font-medium text-ink-muted tabular-nums">{t.left(left)}</span>

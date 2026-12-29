@@ -10,6 +10,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion, useAnimate, type Transition } from "motion/react";
 import { Pin } from "lucide-react";
@@ -387,6 +388,7 @@ export function IconToggle({
   className = "",
   ...rest
 }: IconToggleProps) {
+  const iconButtonSkin = useSkin("icon-button", variant, disabled);
   const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const { on, toggle, turnedOff } = useMicroActionsToggle(pressed, defaultPressed, onPressedChange);
@@ -401,6 +403,7 @@ export function IconToggle({
 
   const button = (
     <motion.button
+      {...iconButtonSkin?.host}
       {...rest}
       type={type}
       disabled={disabled}
@@ -417,6 +420,7 @@ export function IconToggle({
         showLabel ? s.pill : s.round
       } ${accent ? look.on : look.rest} ${className}`}
     >
+      {iconButtonSkin?.layer}
       <span aria-hidden className={`relative inline-flex shrink-0 ${s.icon}`}>
         {Glyph ? <Glyph on={on} reduce={reduce} turnedOff={turnedOff} /> : <SwapGlyph on={on} reduce={reduce} turnedOff={turnedOff} icons={icon as IconToggleIcons} />}
       </span>

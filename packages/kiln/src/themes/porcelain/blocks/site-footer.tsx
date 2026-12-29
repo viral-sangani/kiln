@@ -349,7 +349,7 @@ export function SiteFooter({
   if (variant === "minimal") {
     const rowLinks = links ?? columns.flatMap((column) => column.links.slice(0, 1)).concat(legal.slice(0, 2));
     return (
-      <footer {...rest} className={`@container relative overflow-hidden border-t border-line bg-page px-6 pb-6 pt-8 text-ink ${className}`}>
+      <footer {...rest} className={`@container relative overflow-hidden border-t border-line bg-page kiln-glass-canvas px-6 pb-6 pt-8 text-ink ${className}`}>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           {brandRow}
           {rowLinks.length > 0 && (
@@ -376,7 +376,7 @@ export function SiteFooter({
   }
 
   return (
-    <footer {...rest} className={`@container relative overflow-hidden border-t border-line bg-page px-6 pt-12 text-ink ${variant === "wordmark" ? "pb-0" : "pb-6"} ${className}`}>
+    <footer {...rest} className={`@container relative overflow-hidden border-t border-line bg-page kiln-glass-canvas px-6 pt-12 text-ink ${variant === "wordmark" ? "pb-0" : "pb-6"} ${className}`}>
       <div className={`grid grid-cols-1 gap-10 ${columns.length ? "@min-[761px]:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] @min-[761px]:gap-12" : ""}`}>
         <div className="grid min-w-0 content-start gap-3">
           {brandRow}

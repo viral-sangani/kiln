@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useId, type ComponentProps } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowBigUp } from "lucide-react";
@@ -81,6 +82,7 @@ export function UpvoteButton({
 }: UpvoteButtonProps) {
   const reduce = useReduceMotion();
   const { on, toggle, turnedOn, turnedOff } = useMicroActionsToggle(voted, defaultVoted, onVotedChange);
+  const buttonSkin = useSkin("button", on ? "plain" : "outline", disabled);
   const countId = useId();
   const vertical = orientation === "vertical";
   const total = count + (on ? 1 : 0);
@@ -105,6 +107,7 @@ export function UpvoteButton({
         )}
       </AnimatePresence>
       <motion.button
+        {...buttonSkin?.host}
         {...rest}
         type={type}
         disabled={disabled}
@@ -126,6 +129,7 @@ export function UpvoteButton({
             : "bg-panel text-ink shadow-[0_0_0_1px_var(--kiln-line-soft)] hover:before:opacity-[0.04] dark:bg-transparent dark:shadow-[0_0_0_1px_var(--kiln-line)]"
         } ${className}`}
       >
+        {buttonSkin?.layer}
         {/* The fill: rises from the bottom on a vote and drains back down. */}
         <motion.span
           aria-hidden

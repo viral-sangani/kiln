@@ -3,7 +3,6 @@
 import { Avatar, Badge, Button, Card, Progress, Switch } from "@kilnui/react/porcelain";
 import { ArrowRight, ArrowUpRight, Check, Plus, Sparkle } from "lucide-react";
 import type { ReactNode } from "react";
-import { THEMES, type ThemeDemos } from "../demos";
 import { REPO } from "../install";
 import { GitHubMark, KilnLogo } from "./KilnLogo";
 import { ModeControl } from "./ModeControl";
@@ -99,7 +98,7 @@ function Choice({
       >
         {children}
       </div>
-      <div className="px-4 pt-4 pb-5 max-sm:order-first sm:px-6 sm:pt-7 sm:pb-6">
+      <div className="px-4 pt-4 pb-5 max-sm:order-first sm:px-6 sm:pt-5">
         <h2 className="text-heading font-semibold tracking-tight">
           <a
             href={href}
@@ -114,48 +113,40 @@ function Choice({
             />
           </a>
         </h2>
-        <p className="mt-2 max-w-sm text-pretty text-body-lg leading-6 text-ink-muted">{description}</p>
+        <p className="mt-1 text-pretty text-body-lg leading-6 text-ink-muted">{description}</p>
       </div>
     </section>
   );
 }
 
-export function Start({ theme }: { theme: ThemeDemos }) {
+export function Start() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 sm:px-8">
       <header className="flex h-20 items-center gap-4">
-        <a
-          href="/"
-          className="mr-auto flex items-center gap-2.5 rounded-control text-title font-semibold tracking-tight"
-        >
-          <KilnLogo className="size-9" />
-          Kiln
-        </a>
+        <h1 id="page-title" tabIndex={-1} className="me-auto text-title font-semibold tracking-tight outline-none">
+          <a href="/" className="flex items-center gap-2.5 rounded-control outline-none focus-visible:ring-2 focus-visible:ring-signal">
+            <KilnLogo className="size-9" />
+            Kiln
+          </a>
+        </h1>
         <a href={REPO} className="rounded-full p-1 text-ink-muted hover:text-ink" aria-label="Kiln on GitHub">
           <GitHubMark className="size-5" />
         </a>
         <ModeControl compact />
       </header>
       <main className="my-auto py-7 sm:pb-24">
-        <h1
-          id="page-title"
-          tabIndex={-1}
-          className="mb-7 text-balance text-3xl font-semibold tracking-[-0.045em] outline-none sm:mb-10 sm:text-5xl"
-        >
-          Where do you want to start?
-        </h1>
         <div className="grid gap-5 min-[920px]:grid-cols-2">
           <Choice
             name="UI SDK"
             href="/sdk"
-            description={`Browse ${theme.demos.length} React components and blocks in ${THEMES.length} themes. Copy code or get a prompt for your agent.`}
+            description="Browse and copy React components and blocks."
           >
             <CatalogSample />
           </Choice>
           <Choice
             name="Studio"
             href="/studio/"
-            description="Explore layouts with your agent, compare variations and approve a design before you build."
+            description="Compare layouts and approve a design."
           >
             <StudioSample />
           </Choice>

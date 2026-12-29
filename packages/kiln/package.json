@@ -80,77 +80,7 @@
     "./glass/styles.css": "./dist/themes/glass/styles.css",
     "./glass/theme.json": "./dist/themes/glass/theme.json",
     "./catalog.json": "./catalog/catalog.json",
-    "./package.json": "./package.json",
-    "./stoneware": {
-      "types": "./dist/themes/porcelain/index.d.ts",
-      "default": "./dist/themes/porcelain/index.js"
-    },
-    "./stoneware/blocks": {
-      "types": "./dist/themes/porcelain/blocks/index.d.ts",
-      "default": "./dist/themes/porcelain/blocks/index.js"
-    },
-    "./stoneware/components/*": {
-      "types": "./dist/themes/porcelain/components/*.d.ts",
-      "default": "./dist/themes/porcelain/components/*.js"
-    },
-    "./stoneware/styles.css": "./dist/themes/stoneware/styles.css",
-    "./stoneware/theme.json": "./dist/themes/stoneware/theme.json",
-    "./terracotta": {
-      "types": "./dist/themes/porcelain/index.d.ts",
-      "default": "./dist/themes/porcelain/index.js"
-    },
-    "./terracotta/blocks": {
-      "types": "./dist/themes/porcelain/blocks/index.d.ts",
-      "default": "./dist/themes/porcelain/blocks/index.js"
-    },
-    "./terracotta/components/*": {
-      "types": "./dist/themes/porcelain/components/*.d.ts",
-      "default": "./dist/themes/porcelain/components/*.js"
-    },
-    "./terracotta/styles.css": "./dist/themes/terracotta/styles.css",
-    "./terracotta/theme.json": "./dist/themes/terracotta/theme.json",
-    "./raku": {
-      "types": "./dist/themes/porcelain/index.d.ts",
-      "default": "./dist/themes/porcelain/index.js"
-    },
-    "./raku/blocks": {
-      "types": "./dist/themes/porcelain/blocks/index.d.ts",
-      "default": "./dist/themes/porcelain/blocks/index.js"
-    },
-    "./raku/components/*": {
-      "types": "./dist/themes/porcelain/components/*.d.ts",
-      "default": "./dist/themes/porcelain/components/*.js"
-    },
-    "./raku/styles.css": "./dist/themes/raku/styles.css",
-    "./raku/theme.json": "./dist/themes/raku/theme.json",
-    "./celadon": {
-      "types": "./dist/themes/porcelain/index.d.ts",
-      "default": "./dist/themes/porcelain/index.js"
-    },
-    "./celadon/blocks": {
-      "types": "./dist/themes/porcelain/blocks/index.d.ts",
-      "default": "./dist/themes/porcelain/blocks/index.js"
-    },
-    "./celadon/components/*": {
-      "types": "./dist/themes/porcelain/components/*.d.ts",
-      "default": "./dist/themes/porcelain/components/*.js"
-    },
-    "./celadon/styles.css": "./dist/themes/celadon/styles.css",
-    "./celadon/theme.json": "./dist/themes/celadon/theme.json",
-    "./enamel": {
-      "types": "./dist/themes/porcelain/index.d.ts",
-      "default": "./dist/themes/porcelain/index.js"
-    },
-    "./enamel/blocks": {
-      "types": "./dist/themes/porcelain/blocks/index.d.ts",
-      "default": "./dist/themes/porcelain/blocks/index.js"
-    },
-    "./enamel/components/*": {
-      "types": "./dist/themes/porcelain/components/*.d.ts",
-      "default": "./dist/themes/porcelain/components/*.js"
-    },
-    "./enamel/styles.css": "./dist/themes/enamel/styles.css",
-    "./enamel/theme.json": "./dist/themes/enamel/theme.json"
+    "./package.json": "./package.json"
   },
   "engines": {
     "node": ">=20"

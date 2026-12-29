@@ -8,6 +8,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, motion, useSpring, useTransform } from "motion/react";
 import { ChevronDown, CircleAlert, Copy, Check, RotateCw } from "lucide-react";
@@ -325,6 +326,7 @@ export function GenerationProgress({
   className = "",
   ...rest
 }: GenerationProgressProps) {
+  const cardSkin = useSkin("card", "raised");
   const reduce = useReduceMotion();
   const words = { ...generationProgressLabels, ...labels };
   const percent = (n: number) => (n / 100).toLocaleString(locale, { style: "percent", maximumFractionDigits: 0 });
@@ -394,12 +396,14 @@ export function GenerationProgress({
 
   return (
     <motion.section
+      {...cardSkin?.host}
       {...rest}
       layout={!reduce}
       transition={spring}
       aria-labelledby={`${id}-t`}
       className={`@container w-full max-w-[480px] overflow-hidden rounded-panel bg-panel shadow-resting ${className}`}
     >
+      {cardSkin?.layer}
       <style>{KEYFRAMES}</style>
       <motion.div layout={!reduce ? "position" : false} className={`flex items-center gap-3 px-4 pt-4 @[400px]:px-5 @[400px]:pt-5 ${status === "done" && !(open && output) ? "pb-4 @[400px]:pb-5" : "pb-2"}`}>
         {/* The mark: a sparkle while working, a drawn check when done, the alert when it failed. */}

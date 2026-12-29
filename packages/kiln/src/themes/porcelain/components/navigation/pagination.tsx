@@ -7,6 +7,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
@@ -101,6 +102,8 @@ function pageSlots(page: number, count: number, siblings: number): Slot[] {
 
 /** “Rows per page” as a small listbox: arrows, Home / End, Enter, Escape and type a digit. */
 function PageSizeSelect({ value, options, onChange, disabled, reduce, nf, label }: { value: number; options: number[]; onChange: (n: number) => void; disabled: boolean; reduce: boolean; label: string; nf: Intl.NumberFormat }) {
+  const fieldSkin = useSkin("field", "control");
+  const menuSkin = useSkin("menu", "float");
   const uid = useId();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -156,6 +159,7 @@ function PageSizeSelect({ value, options, onChange, disabled, reduce, nf, label 
   return (
     <div ref={wrap} className="relative">
       <button
+        {...fieldSkin?.host}
         type="button"
         role="combobox"
         aria-haspopup="listbox"
@@ -173,6 +177,7 @@ function PageSizeSelect({ value, options, onChange, disabled, reduce, nf, label 
         onKeyDown={onKeyDown}
         className={`inline-flex h-8 items-center gap-1 rounded-full bg-panel ps-3 pe-2 dark:bg-float text-label font-medium leading-5 text-ink shadow-button relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_18%,transparent)] dark:after:opacity-100 transition-[scale] active:scale-[0.97] disabled:opacity-50 ${focusRing}`}
       >
+        {fieldSkin?.layer}
         <span id={`${uid}-label`} className="sr-only">
           {label}
         </span>
@@ -186,6 +191,7 @@ function PageSizeSelect({ value, options, onChange, disabled, reduce, nf, label 
       <AnimatePresence>
         {open && (
           <motion.div
+            {...menuSkin?.host}
             initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 4 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 4, transition: { duration: 0.12 } }}
@@ -193,6 +199,7 @@ function PageSizeSelect({ value, options, onChange, disabled, reduce, nf, label 
             onMouseDown={(e) => e.preventDefault()}
             className="absolute bottom-[calc(100%+6px)] start-0 z-30 w-[96px] origin-bottom-left rtl:origin-bottom-right rounded-menu bg-panel p-1.5 shadow-resting dark:shadow-hairline"
           >
+            {menuSkin?.layer}
             <div role="listbox" id={`${uid}-list`} aria-label={label} className="flex flex-col gap-0.5">
               {options.map((o, i) => (
                 <div

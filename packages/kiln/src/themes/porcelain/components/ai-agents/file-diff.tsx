@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown, ChevronsUpDown, FileCode2, LoaderCircle, X } from "lucide-react";
@@ -276,6 +277,7 @@ export function FileDiff({
   className = "",
   ...rest
 }: FileDiffProps) {
+  const cardSkin = useSkin("card", "raised");
   const reduce = useReduceMotion();
   const words = { ...fileDiffLabels, ...labels };
   const id = useId();
@@ -332,12 +334,14 @@ export function FileDiff({
 
   return (
     <div
+      {...cardSkin?.host}
       {...rest}
       data-status={status}
       data-decision={decidable ? decision : undefined}
       aria-busy={streaming || undefined}
       className={`@container w-full max-w-[640px] overflow-hidden rounded-panel bg-panel shadow-resting ${className}`}
     >
+      {cardSkin?.layer}
       <div className="flex items-center gap-1.5 p-1.5">
         <button
           type="button"

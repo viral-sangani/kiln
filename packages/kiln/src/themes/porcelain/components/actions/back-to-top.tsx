@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useState, type ComponentProps, type RefObject } from "react";
 import { AnimatePresence, motion, useAnimate, useIsPresent, useMotionValueEvent, useScroll, type MotionValue, type Transition } from "motion/react";
 import { ArrowUp } from "lucide-react";
@@ -87,6 +88,7 @@ interface BackToTopButtonProps extends Omit<BackToTopProps, "threshold" | "class
 }
 
 function BackToTopButton({ target, progress, label = "Back to top", tooltip = "left", size = "md", type = "button", disabled, onClick, style, ...rest }: BackToTopButtonProps) {
+  const buttonSkin = useSkin("button", "secondary", disabled);
   const reduce = useReduceMotion();
   // Once leaving, it can no longer be pressed or focused.
   const present = useIsPresent();
@@ -110,6 +112,7 @@ function BackToTopButton({ target, progress, label = "Back to top", tooltip = "l
 
   const button = (
     <motion.button
+      {...buttonSkin?.host}
       {...rest}
       type={type}
       disabled={disabled}
@@ -131,6 +134,7 @@ function BackToTopButton({ target, progress, label = "Back to top", tooltip = "l
       }}
       className={`relative inline-flex shrink-0 select-none items-center justify-center rounded-full bg-float text-ink-muted shadow-floating transition-colors duration-200 hover:text-ink disabled:pointer-events-none disabled:opacity-[0.45] ${focusRing} ${SIZES[size]}`}
     >
+      {buttonSkin?.layer}
       <svg viewBox="0 0 40 40" fill="none" aria-hidden className="absolute inset-0 size-full -rotate-90">
         <circle cx="20" cy="20" r={RADIUS} strokeWidth={2} className="stroke-rail" />
         <motion.circle cx="20" cy="20" r={RADIUS} strokeWidth={2} strokeLinecap="round" className="stroke-signal" style={{ pathLength: progress }} />

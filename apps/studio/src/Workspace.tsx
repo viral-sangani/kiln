@@ -9,10 +9,9 @@ import {
   RadioGroup,
   SearchInput,
   Select,
-  Switch,
   toast,
 } from "@kilnui/react/porcelain";
-import { AppShell, PageHeader } from "@kilnui/react/porcelain/blocks";
+import { AppShell } from "@kilnui/react/porcelain/blocks";
 import { ArrowRight, FolderOpen, Grid2X2, Moon, Palette, Plug, Plus, LogOut, Sun } from "lucide-react";
 import {
   alternative,
@@ -76,7 +75,6 @@ export function NewProject({
         if (!o) close();
       }}
       title={parent ? "New board in " + parent.name : "New project"}
-      description="Start with your agent or explore a Kiln example."
       footer={
         <>
           <Button variant="ghost" onClick={close}>
@@ -92,7 +90,6 @@ export function NewProject({
         {!parent && (
           <Input
             label="Project name"
-            placeholder="Your project"
             maxLength={28}
             value={name}
             onValueChange={set}
@@ -117,18 +114,10 @@ export function NewProject({
           value={kind}
           onValueChange={(s) => choose(s as NewBoard["kind"])}
           options={[
-            {
-              label: "Blank board",
-              value: "agent",
-              description: "Design with Claude Code, Codex or another MCP client",
-            },
-            { label: "Button study", value: "buttons", description: "Eight treatments for the same call to action" },
-            { label: "Portfolio dashboard", value: "folio", description: "Charts, accounts and a holdings table" },
-            {
-              label: "Retreat landing page",
-              value: "coast",
-              description: "Photography, typography and a travel guide",
-            },
+            { label: "Blank board", value: "agent" },
+            { label: "Button study", value: "buttons" },
+            { label: "Portfolio dashboard", value: "folio" },
+            { label: "Retreat landing page", value: "coast" },
           ]}
         />
         <div className="flex items-center justify-between gap-4 text-body font-medium">
@@ -157,171 +146,162 @@ type WorkspaceProps = {
   refresh: () => Promise<void>;
   commit: Commit;
 };
-function Projects({ projects, p, open, create, go, addBoard }: WorkspaceProps) {
+function Projects({ projects, p, open, go, addBoard }: WorkspaceProps) {
   const [search, filter] = useState("");
-  const shown = projects.filter((p) => (p.name + " " + p.screen).toLowerCase().includes(search.toLowerCase()));
+  const query = search.trim().toLowerCase();
+  // The current board already has a preview with its own actions. Search covers every board.
+  const shown = projects.filter((board) =>
+    query ? (board.name + " " + board.screen).toLowerCase().includes(query) : board.key !== p.key,
+  );
+  const layouts = namesOf(p);
   return (
-    <PageHeader
-      className="rounded-panel shadow-resting"
-      breadcrumbs={[{ label: "Personal workspace" }, { label: "Projects" }]}
-      title="Projects"
-      condense={false}
-      headingLevel={1}
-      primaryAction={{ id: "new", icon: <Plus />, label: "New project", onSelect: create }}
-    >
-      <div className="grid gap-5">
-        {!search && (
-          <div className="mb-1 grid items-stretch overflow-hidden rounded-panel bg-inset @2xl:grid-cols-[1.15fr_1fr]">
-            <div className="canvas grid grid-cols-2 gap-3 px-5 py-5">
-              {!namesOf(p).length ? (
-                <div className="col-span-2 grid min-h-32 place-items-center">
-                  <Plug size={32} className="text-ink-muted" />
-                </div>
+    <div className="grid gap-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-display-sm font-semibold tracking-tight">Projects</h1>
+        <div className="max-w-52">
+          <SearchInput
+            size="sm"
+            aria-label="Search projects"
+            placeholder="Search projects"
+            onValueChange={filter}
+          />
+        </div>
+      </header>
+      {!query && (
+        <div className="mb-1 grid items-stretch overflow-hidden rounded-panel bg-inset @2xl:grid-cols-[1.15fr_1fr]">
+          <div className="canvas grid grid-cols-2 gap-3 px-5 py-5">
+            {!layouts.length ? (
+              <div className="col-span-2 grid min-h-32 place-items-center">
+                <Plug size={32} className="text-ink-muted" />
+              </div>
+            ) : (
+              [0, 2, 1, 5]
+                .filter((n) => layouts[n])
+                .map((n) => (
+                  <div
+                    key={n}
+                    className="relative isolate aspect-[1.51] overflow-hidden rounded-control-sm bg-page shadow-resting"
+                  >
+                    <Thumb project={p} design={alternative(p, n)} />
+                  </div>
+                ))
+            )}
+          </div>
+          <div className="flex flex-col items-start justify-center gap-3 px-6 py-5">
+            <span className="wrap-anywhere text-label font-medium text-ink-muted">{p.name}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="wrap-anywhere text-heading font-semibold leading-7 tracking-tight">{p.screen}</h2>
+              {p.approved && <Badge tone="success">v{p.approved} approved</Badge>}
+            </div>
+            {layouts.length > 0 && (
+              <p className="text-label text-ink-muted">
+                {layouts.length} {layouts.length === 1 ? "layout" : "layouts"}
+                {p.kept.length > 0 && ` · ${p.kept.length} kept`}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button size="sm" trailingIcon={<ArrowRight />} onClick={() => open(p.key)}>
+                Open board
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => go(p.approved ? "handoff" : layouts.length ? "review" : "connections")}
+              >
+                {p.approved ? "View handoff" : layouts.length ? "Review draft" : "Connect agent"}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={addBoard}>
+                New board
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+      <div className="grid grid-cols-1 gap-5 @xl:grid-cols-2 @5xl:grid-cols-3">
+        {shown.map((project) => (
+          <Card interactive key={project.key} size="sm" className="group p-3!">
+            <div className="relative isolate aspect-[1.6] overflow-hidden rounded-nested bg-backdrop ring-1 ring-line-soft">
+              {namesOf(project).length ? (
+                <Thumb project={project} design={project.design} />
               ) : (
-                [0, 2, 1, 5]
-                  .filter((n) => namesOf(p)[n])
-                  .map((n) => (
-                    <div
-                      key={n}
-                      className="relative isolate aspect-[1.51] overflow-hidden rounded-control-sm bg-page shadow-resting"
-                    >
-                      <Thumb project={p} design={alternative(p, n)} />
-                    </div>
-                  ))
+                <span className="absolute inset-0 grid place-items-center text-label text-ink-muted">
+                  Waiting for layouts
+                </span>
               )}
             </div>
-            <div className="flex flex-col items-start justify-center gap-3 px-6 py-5">
-              <span className="text-label font-medium text-ink-muted">Continue in {p.name}</span>
-              <h2 className="text-heading font-semibold leading-7 tracking-tight">{p.screen}</h2>
-              <p className="text-label text-ink-muted">
-                {namesOf(p).length} layouts · {p.kept.length} kept · {themeName(p.design.theme)}
-              </p>
-              <div className="flex flex-wrap gap-2 pt-1">
-                <Button size="sm" trailingIcon={<ArrowRight />} onClick={() => open(p.key)}>
-                  Open board
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => go(p.approved ? "handoff" : namesOf(p).length ? "review" : "connections")}
-                >
-                  {p.approved ? "View handoff" : namesOf(p).length ? "Review draft" : "Connect agent"}
-                </Button>
-                <Button size="sm" variant="ghost" onClick={addBoard}>
-                  New board
-                </Button>
+            <div className="flex items-center justify-between gap-1 px-1">
+              <div className="min-w-0">
+                <h2 className="wrap-anywhere text-body-lg font-semibold">
+                  <button
+                    onClick={() => open(project.key)}
+                    className="kiln-card-target text-start after:absolute after:inset-0 hover:underline"
+                  >
+                    {project.name}
+                  </button>
+                </h2>
+                <p className="mt-1 wrap-anywhere text-label text-ink-muted">
+                  {project.screen} · {themeName(project.design.theme)}
+                </p>
               </div>
+              {project.approved ? (
+                <Badge tone="success">v{project.approved} approved</Badge>
+              ) : (
+                <ArrowRight size={17} />
+              )}
             </div>
-          </div>
+          </Card>
+        ))}
+        {query && !shown.length && (
+          <p role="status" className="col-span-full py-10 text-center text-ink-muted">
+            No matching projects.
+          </p>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lead font-semibold">All projects</h2>
-          <div className="max-w-52">
-            <SearchInput size="sm" aria-label="Search projects" placeholder="Find a project" onValueChange={filter} />
-          </div>
-        </div>
-        <div className="grid grid-cols-1 gap-5 @xl:grid-cols-2 @5xl:grid-cols-3">
-          {shown.map((project) => (
-            <Card interactive key={project.key} size="sm" className="group p-3!">
-              <div className="relative isolate aspect-[1.6] overflow-hidden rounded-nested bg-backdrop ring-1 ring-line-soft">
-                {namesOf(project).length ? (
-                  <Thumb project={project} design={project.design} />
-                ) : (
-                  <span className="absolute inset-0 grid place-items-center text-label text-ink-muted">
-                    Waiting for layouts
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center justify-between gap-1 px-1">
-                <div className="min-w-0">
-                  <h3 className="truncate text-body-lg font-semibold">
-                    <button
-                      onClick={() => open(project.key)}
-                      className="kiln-card-target after:absolute after:inset-0 hover:underline"
-                    >
-                      {project.name}
-                    </button>
-                  </h3>
-                  <p className="mt-1 truncate text-label text-ink-muted">
-                    {project.screen} · {themeName(project.design.theme)}
-                  </p>
-                </div>
-                {project.approved ? (
-                  <Badge tone="success">v{project.approved} approved</Badge>
-                ) : (
-                  <ArrowRight size={17} />
-                )}
-              </div>
-            </Card>
-          ))}
-          {!search && (
-            <button
-              className="flex min-h-32 items-center justify-center gap-2 rounded-panel border border-dashed border-rail-strong text-body font-medium text-ink-muted hover:bg-inset hover:text-ink"
-              onClick={create}
-            >
-              <Plus size={16} />
-              Create another project
-            </button>
-          )}
-        </div>
-        {!shown.length && <p className="py-10 text-center text-ink-muted">No projects match your search.</p>}
       </div>
-    </PageHeader>
+    </div>
   );
 }
 
-function Appearance({ p, dark, toggle, update, go }: WorkspaceProps) {
+function Appearance({ p, update }: WorkspaceProps) {
   return (
-    <PageHeader
-      className="rounded-panel shadow-resting"
-      breadcrumbs={[{ label: p.name }, { label: "Settings" }]}
-      title="Design systems"
-      description="Set a theme for every layout on this board. Your approved revision stays unchanged."
-      headingLevel={1}
-      condense={false}
-      primaryAction={{ id: "return", label: "Open board", icon: <ArrowRight />, onSelect: () => go("layouts") }}
-    >
-      <div className="grid gap-5">
-        <Switch checked={dark} onCheckedChange={toggle} label="Dark mode" />
-        <div className="grid grid-cols-1 gap-4 @lg:grid-cols-2 @5xl:grid-cols-3">
-          {themes.map(({ id, name, summary }) => (
-            <div
-              key={id}
-              className={`relative rounded-panel bg-panel p-3 shadow-resting ${id === p.design.theme ? "ring-2 ring-signal" : ""}`}
-            >
-              <Skin theme={id} className="grid h-32 place-items-center rounded-nested bg-backdrop p-3">
-                <Card size="sm" className="w-full max-w-[224px] gap-1! px-4">
-                  <h3 className="text-title font-semibold">{p.name}</h3>
-                  <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
-                    <Badge tone="accent" dot>
-                      Draft
-                    </Badge>
-                    <span inert>
-                      <Button size="xs" shape="rounded">
-                        Continue
-                      </Button>
-                    </span>
-                  </div>
-                </Card>
-              </Skin>
-              <h2 className="mt-3 text-body font-semibold">
-                <button
-                  className="after:absolute after:inset-0"
-                  aria-pressed={p.design.theme === id}
-                  onClick={() => {
-                    update({ defaultTheme: id });
-                    toast.success(name + " applied to all layouts");
-                  }}
-                >
-                  {name}
-                </button>
-              </h2>
-              <p className="mt-1 text-label leading-5 text-ink-muted">{summary}</p>
-            </div>
-          ))}
-        </div>
+    <div className="grid gap-4">
+      <p className="text-label text-ink-muted">
+        Applies to all layouts on this board. Approved revisions stay unchanged.
+      </p>
+      <div className="grid grid-cols-1 gap-4 @lg:grid-cols-2">
+        {themes.map(({ id, name }) => (
+          <div
+            key={id}
+            className={`relative rounded-panel bg-panel p-3 shadow-resting ${id === p.design.theme ? "ring-2 ring-signal" : ""}`}
+          >
+            <Skin theme={id} className="grid min-h-44 place-items-center rounded-nested bg-backdrop p-3">
+              <Card size="sm" inert aria-hidden className="w-full max-w-[224px] gap-1! px-4">
+                <span className="wrap-anywhere text-title font-semibold">{p.name}</span>
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                  <Badge tone="accent" dot>
+                    Draft
+                  </Badge>
+                  <Button size="xs" shape="rounded">
+                    Continue
+                  </Button>
+                </div>
+              </Card>
+            </Skin>
+            <h2 className="mt-3 text-body font-semibold">
+              <button
+                className="after:absolute after:inset-0"
+                aria-pressed={p.design.theme === id}
+                onClick={() => {
+                  update({ defaultTheme: id });
+                  toast.success(name + " applied to all layouts");
+                }}
+              >
+                {name}
+              </button>
+            </h2>
+          </div>
+        ))}
       </div>
-    </PageHeader>
+    </div>
   );
 }
 
@@ -329,7 +309,7 @@ export function Workspace(props: WorkspaceProps) {
   const { page, p, projects, create, open, go, dark, toggle } = props;
   const dest = [
     { id: "projects", label: "Projects", icon: <Grid2X2 /> },
-    { id: "appearance", label: "Design systems", icon: <Palette /> },
+    { id: "appearance", label: "Themes", icon: <Palette /> },
     { id: "connections", label: "Project agent", icon: <Plug /> },
   ];
   return (
@@ -350,10 +330,6 @@ export function Workspace(props: WorkspaceProps) {
       ]}
       activeId={page}
       onNavigate={(item) => {
-        if (item.id === "new") {
-          create();
-          return;
-        }
         if (dest.some((d) => d.id === item.id)) go(item.id as Page);
         else open(item.id);
       }}
@@ -363,32 +339,43 @@ export function Workspace(props: WorkspaceProps) {
           <LogOut />
         </IconButton>
       }
-      breadcrumbs={[{ label: "Studio" }, { label: dest.find((d) => d.id === page)?.label ?? "Projects" }]}
       actions={
         <>
           <IconButton aria-label={dark ? "Light mode" : "Dark mode"} size="sm" variant="ghost" onClick={toggle}>
             {dark ? <Sun /> : <Moon />}
           </IconButton>
-          <Button size="sm" variant="secondary" onClick={() => open(p.key)}>
-            Open {p.name}
-          </Button>
+          {page === "projects" ? (
+            <Button size="sm" leadingIcon={<Plus />} onClick={create}>
+              New project
+            </Button>
+          ) : (
+            <Button size="sm" trailingIcon={<ArrowRight />} onClick={() => open(p.key)}>
+              Open board
+            </Button>
+          )}
         </>
       }
     >
       <div className="@container mx-auto max-w-[1150px]">
         {page !== "projects" && (
-          <div className="mb-4 max-w-56">
-            <Select
-              label="Board"
-              value={p.key}
-              size="sm"
-              onValueChange={(key) => {
-                open(key);
-                go(page);
-              }}
-              options={projects.map((s) => ({ value: s.key, label: s.name + " / " + s.screen }))}
-            />
-          </div>
+          <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-display-sm font-semibold tracking-tight">
+              {dest.find((d) => d.id === page)?.label}
+            </h1>
+            <div className="w-56 max-w-full">
+              <Select
+                label="Board"
+                hideLabel
+                value={p.key}
+                size="sm"
+                onValueChange={(key) => {
+                  open(key);
+                  go(page);
+                }}
+                options={projects.map((s) => ({ value: s.key, label: s.name + " / " + s.screen }))}
+              />
+            </div>
+          </header>
         )}
         {page === "projects" ? (
           <Projects {...props} />

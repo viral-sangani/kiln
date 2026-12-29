@@ -10,6 +10,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type TargetAndTransition } from "motion/react";
 import { Trash2 } from "lucide-react";
@@ -147,6 +148,7 @@ export function HoldToConfirm({
   locale = "en-US",
   ...rest
 }: HoldToConfirmProps) {
+  const fieldSkin = useSkin("field", "control");
   const words = { ...holdToConfirmLabels, ...labels };
   const reduce = useReduceMotion();
   const hintId = useId();
@@ -193,6 +195,7 @@ export function HoldToConfirm({
   return (
     <>
       <motion.button
+        {...fieldSkin?.host}
         {...rest}
         ref={mergedRef}
         type="button"
@@ -241,6 +244,7 @@ export function HoldToConfirm({
         }}
         className={`relative inline-flex h-9 touch-manipulation select-none items-center justify-center rounded-control border bg-panel px-5 text-body font-medium outline-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] transition-[background-color,border-color,opacity] duration-150 focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-default aria-disabled:hover:bg-panel ${t.surface} ${className}`}
       >
+        {fieldSkin?.layer}
         <Face icon={icon} text={text} done={done} reduce={reduce} />
         {/* Covers the border too and keeps its own corners; the clip only ever cuts one straight edge. */}
         <motion.span aria-hidden="true" style={{ clipPath }} className={`pointer-events-none absolute -inset-px flex items-center justify-center rounded-control ${t.fill}`}>

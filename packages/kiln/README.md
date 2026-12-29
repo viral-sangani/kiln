@@ -47,14 +47,9 @@ Components come from `@kilnui/react/<theme>`, page sections from `@kilnui/react/
 | Theme | Import | Look |
 | --- | --- | --- |
 | Porcelain | `@kilnui/react/porcelain` | Calm product UI: white panels on a warm page, hairline borders, soft shadows, one accent colour |
-| Liquid Glass | `@kilnui/react/glass` | Translucent panels, and WebGL glass buttons, cards, menus and dialogs that bend what is behind them |
-| Stoneware | `@kilnui/react/stoneware` | Compact, technical panels with restrained corners and monospaced figures |
-| Terracotta | `@kilnui/react/terracotta` | Warm paper, serif headings and clay accents |
-| Raku | `@kilnui/react/raku` | Strong contrast, square corners, raspberry accents and offset shadows |
-| Celadon | `@kilnui/react/celadon` | Soft sage surfaces, jade accents and broad curves |
-| Enamel | `@kilnui/react/enamel` | Glossy buttons, violet accents and polished periwinkle surfaces |
+| Liquid Glass | `@kilnui/react/glass` | Refracting controls, moving lenses and frosted panels |
 
-A project uses one theme. All seven have the same component names and props. Switch the import path and stylesheet together. Liquid Glass needs one wrapper at the root of the app.
+A project uses one theme. Both have the same component names and props. Switch the import path and stylesheet together. Liquid Glass needs one wrapper at the root of the app.
 
 ```tsx
 import { GlassSurfaces } from "@kilnui/react/glass";
@@ -64,7 +59,7 @@ import { GlassSurfaces } from "@kilnui/react/glass";
 </body>
 ```
 
-Without it, or without WebGL2, under reduced transparency or in forced colours, the glass falls back to a frosted CSS look.
+Place the controls over content or a photo to see refraction. Fields, grouped controls, moving selections, compact cards and overlays use WebGL2. Long reading surfaces use CSS frost. The CSS fallback also works without the wrapper or WebGL2. Reduced transparency keeps surfaces opaque.
 
 ## Styles
 

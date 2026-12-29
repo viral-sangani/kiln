@@ -16,113 +16,96 @@ Search words: sidebar, dual sidebar, icon rail, navigation rail, collections sid
 "use client";
 
 import { Avatar, IconButton } from "@kilnui/react/porcelain";
-import {
-  DualSidebar,
-  type DualSidebarRailItem,
-  type DualSidebarSection,
-} from "@kilnui/react/porcelain/blocks";
-import {
-  Archive,
-  BookOpen,
-  Bookmark,
-  CalendarDays,
-  FileText,
-  House,
-  Image,
-  Inbox,
-  Layers,
-  Link2,
-  Pin,
-  Plus,
-  Search,
-  Settings,
-  Trash2,
-  Upload,
-} from "lucide-react";
+import { DualSidebar, type DualSidebarRailItem, type DualSidebarSection } from "@kilnui/react/porcelain/blocks";
+import { BookOpen, Bookmark, Camera, FileText, Image, Layers, Link2, Map, Pin, Tent } from "lucide-react";
 import { useState } from "react";
 
-const RESOURCE_RAIL: DualSidebarRailItem[][] = [
-  [
-    { id: "home", label: "Home", icon: <House /> },
-    { id: "inbox", label: "Inbox", icon: <Inbox />, dot: true },
-    { id: "resources", label: "Resources", icon: <Layers /> },
-    { id: "calendar", label: "Calendar", icon: <CalendarDays /> },
-  ],
-  [{ id: "new", label: "New", icon: <Plus />, action: true }],
+const SPACES: DualSidebarRailItem[] = [
+  { id: "studio", label: "Studio", icon: <Camera /> },
+  { id: "trail", label: "Field trips", icon: <Tent /> },
 ];
 
-const RESOURCE_SECTIONS: DualSidebarSection[] = [
+const FILES = [
+  { name: "Lookbook selects", type: "images", folder: "ideas", space: "studio", icon: <Image /> },
+  { name: "Camera hire", type: "links", folder: "reading", space: "studio", icon: <Link2 /> },
+  { name: "Location shortlist", type: "notes", folder: "ideas", space: "studio", icon: <Map /> },
+  { name: "Lighting diagrams", type: "images", folder: "reading", space: "studio", icon: <Image /> },
+  { name: "Shoot schedule", type: "notes", folder: "reading", space: "studio", icon: <FileText /> },
+  { name: "Ridge walk", type: "images", folder: "ideas", space: "trail", icon: <Image /> },
+  { name: "Route map", type: "links", folder: "reading", space: "trail", icon: <Map /> },
+  { name: "Packing list", type: "notes", folder: "reading", space: "trail", icon: <FileText /> },
+];
+
+const SECTIONS: DualSidebarSection[] = [
   {
     id: "collections",
     label: "Collections",
-    addLabel: "New collection",
     items: [
-      { id: "col-reading", label: "Reading list", emoji: "📚", count: 18 },
-      { id: "col-moodboard", label: "Moodboard", emoji: "🎨", count: 42 },
-      { id: "col-recipes", label: "Weeknight recipes", emoji: "🥘", count: 9 },
-    ],
-  },
-  {
-    id: "shared",
-    label: "Shared with me",
-    items: [
-      { id: "sh-handbook", label: "Team handbook", icon: <BookOpen /> },
-      { id: "sh-roadmap", label: "Q3 roadmap", icon: <FileText /> },
+      { id: "reading", label: "Reading list", icon: <BookOpen /> },
+      { id: "ideas", label: "Inspiration", icon: <Bookmark /> },
     ],
   },
 ];
 
+const FORMATS = [
+  { id: "images", label: "Images", icon: <Image /> },
+  { id: "links", label: "Links", icon: <Link2 /> },
+  { id: "notes", label: "Notes", icon: <FileText /> },
+];
+
 export default function DualSidebarDemo() {
-  const [sections, setSections] = useState(RESOURCE_SECTIONS);
-  const [active, setActive] = useState("everything");
+  const [space, setSpace] = useState("studio");
+  const [active, setActive] = useState("all");
+  const [pinned, setPinned] = useState(["Location shortlist", "Shoot schedule", "Route map"]);
+  const files = FILES.filter((file) => file.space === space);
+  const nav = [
+    { id: "all", label: "Everything", icon: <Layers />, count: files.length },
+    { id: "pinned", label: "Pinned", icon: <Pin />, count: files.filter((file) => pinned.includes(file.name)).length },
+  ];
+  const title = [...nav, ...FORMATS, ...SECTIONS.flatMap((section) => section.items)].find((item) => item.id === active)?.label;
+  const visible = files.filter((file) => active === "all" || active === file.type || active === file.folder || (active === "pinned" && pinned.includes(file.name)));
+
   return (
-    <div className="flex h-[560px] gap-3 rounded-nested bg-page p-2 ring-1 ring-line-soft">
+    <div className="kiln-glass-canvas flex h-[560px] gap-3 rounded-nested bg-page p-2 ring-1 ring-line-soft">
       <DualSidebar
         headingLevel={3}
-        rail={RESOURCE_RAIL}
-        railFooter={[{ id: "settings", label: "Settings", icon: <Settings /> }]}
-        defaultSpace="resources"
+        title={SPACES.find((item) => item.id === space)?.label}
+        rail={[SPACES]}
+        space={space}
+        onSpaceChange={setSpace}
         brand={<span aria-hidden className="size-3.5 rounded-full border-[2.5px] border-ink" />}
         account={<Avatar name="Tomás Ibarra" size="sm" />}
-        action={
-          <IconButton aria-label="Search resources" size="xs" variant="ghost">
-            <Search />
-          </IconButton>
-        }
-        nav={[
-          { id: "everything", label: "Everything", icon: <Layers />, count: 214 },
-          { id: "pinned", label: "Pinned", icon: <Pin />, count: 6 },
-          { id: "bookmarks", label: "Bookmarks", icon: <Bookmark /> },
-        ]}
-        more={[
-          [
-            { id: "images", label: "Images", icon: <Image /> },
-            { id: "links", label: "Links", icon: <Link2 /> },
-          ],
-          [
-            { id: "archive", label: "Archive", icon: <Archive /> },
-            { id: "trash", label: "Trash", icon: <Trash2 /> },
-          ],
-        ]}
-        sections={sections}
-        onSectionAdd={(sectionId) =>
-          setSections((list) =>
-            list.map((section) => (section.id === sectionId ? { ...section, items: [...section.items, { id: `${sectionId}-${section.items.length + 1}`, label: `Untitled ${section.items.length + 1}`, emoji: "📁" }] } : section)),
-          )
-        }
-        footer={{ id: "import", label: "Import", icon: <Upload /> }}
+        nav={nav}
+        more={[FORMATS]}
+        sections={SECTIONS}
         active={active}
         onActiveChange={setActive}
         resizable
         shortcut="["
       />
-      <div className="flex min-w-0 flex-1 flex-col gap-3 rounded-panel bg-panel p-5 shadow-resting">
-        <p className="text-body font-medium text-ink">Showing: {active}</p>
-        <div className="grid flex-1 grid-cols-2 gap-3 md:grid-cols-3">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="rounded-nested bg-inset" />
-          ))}
-        </div>
+      <div className="kiln-glass-panel min-w-0 flex-1 overflow-y-auto rounded-panel bg-panel p-4 shadow-resting">
+        <h3 className="mb-3 truncate text-title font-medium leading-7 text-ink">{title}</h3>
+        <ul className="divide-y divide-line-soft">
+          {visible.map((file) => {
+            const selected = pinned.includes(file.name);
+            return (
+              <li key={file.name} className="flex items-center gap-2 py-3 text-body text-ink">
+                <span aria-hidden className="shrink-0 text-ink-muted [&_svg]:size-4">{file.icon}</span>
+                <span className="min-w-0 flex-1 truncate">{file.name}</span>
+                <IconButton
+                  size="sm"
+                  variant={selected ? "soft" : "ghost"}
+                  aria-label={`Pin ${file.name}`}
+                  aria-pressed={selected}
+                  onClick={() => setPinned(selected ? pinned.filter((name) => name !== file.name) : [...pinned, file.name])}
+                >
+                  <Pin />
+                </IconButton>
+              </li>
+            );
+          })}
+        </ul>
+        {!visible.length && <p className="text-body text-ink-muted">No pinned files</p>}
       </div>
     </div>
   );

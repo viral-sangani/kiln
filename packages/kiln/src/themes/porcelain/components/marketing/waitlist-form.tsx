@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useAnimationControls } from "motion/react";
 import { Check, Copy, Loader2 } from "lucide-react";
@@ -185,6 +186,7 @@ export function WaitlistForm({
   className = "",
   ...rest
 }: WaitlistFormProps) {
+  const cardSkin = useSkin("card", "raised");
   const text = { ...waitlistFormLabels, ...labels };
   const reduce = useReduceMotion();
   const id = useId();
@@ -256,7 +258,8 @@ export function WaitlistForm({
   const sending = status === "sending";
 
   return (
-    <section aria-labelledby={`${id}-title`} {...rest} className={`w-full max-w-[480px] rounded-panel bg-panel p-5 shadow-resting sm:p-6 ${className}`}>
+    <section {...cardSkin?.host} aria-labelledby={`${id}-title`} {...rest} className={`w-full max-w-[480px] rounded-panel bg-panel p-5 shadow-resting sm:p-6 ${className}`}>
+      {cardSkin?.layer}
       <p role="status" aria-live="polite" className="sr-only">
         {sending ? text.sending : status === "done" ? (position === undefined ? text.joinedStatusPlain : fillLabel(text.joinedStatus, { position: fmt(position) })) : ""}
         {copied ? ` ${text.copiedStatus}` : ""}

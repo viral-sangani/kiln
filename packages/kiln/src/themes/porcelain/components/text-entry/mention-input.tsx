@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import {
   useCallback,
   useId,
@@ -277,6 +278,8 @@ export function MentionInput({
   onKeyDown: onKeyDownProp,
   ...rest
 }: MentionInputProps) {
+  const fieldSkin = useSkin("field", "control");
+  const menuSkin = useSkin("menu", "float");
   const text = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const uid = useId();
@@ -567,11 +570,13 @@ export function MentionInput({
         </label>
       )}
       <div
+        {...fieldSkin?.host}
         style={{ minHeight: LINE * minRows + PAD_Y * 2, maxHeight: LINE * Math.max(minRows, maxRows) + PAD_Y * 2 }}
         className={`relative overflow-hidden rounded-control bg-panel shadow-control transition-[background-color,box-shadow] duration-150 has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-signal has-[textarea:focus-visible]:ring-offset-2 has-[textarea:focus-visible]:ring-offset-page ${
           disabled ? `bg-inset ${dim}` : "hover:not-focus-within:bg-inset"
         }`}
       >
+        {fieldSkin?.layer}
         <div ref={backdropRef} aria-hidden className={`${metrics} pointer-events-none text-ink`} style={{ minHeight: LINE * minRows + PAD_Y * 2 }}>
           {mirror}
           {"​"}
@@ -622,6 +627,7 @@ export function MentionInput({
             {open && (
               <div key="suggestions" ref={refs.setFloating} style={floatingStyles} className={`z-50 w-[272px] max-w-[calc(100vw-16px)] ${host.dark ? "dark" : ""}`}>
                 <motion.div
+                  {...menuSkin?.host}
                   initial={popIn}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ ...popIn, transition: reduce ? { duration: 0 } : { duration: durations.fast } }}
@@ -631,6 +637,7 @@ export function MentionInput({
                   onMouseDown={(event) => event.preventDefault()}
                   className="overflow-hidden rounded-menu bg-panel p-1.5 text-ink shadow-floating dark:bg-float"
                 >
+                  {menuSkin?.layer}
                   {suggestions.length ? (
                     <ul id={listId} role="listbox" aria-label={trigger?.kind === "person" ? text.people : text.channels} className="m-0 grid list-none gap-0.5 p-0">
                       {suggestions.map((suggestion, index) => {

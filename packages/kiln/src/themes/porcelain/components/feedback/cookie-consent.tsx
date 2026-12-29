@@ -12,6 +12,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useTransform, type Variants } from "motion/react";
 import { Cookie, X } from "lucide-react";
@@ -259,6 +260,7 @@ export function CookieConsent({
   ref,
   ...rest
 }: CookieConsentProps) {
+  const popoverSkin = useSkin("popover", "panel");
   const labels = { ...LABELS, ...overrides };
   const reduce = useReduceMotion();
   const hydrated = useGuidanceHydrated();
@@ -485,6 +487,7 @@ export function CookieConsent({
       <AnimatePresence>
         {mode && (
           <motion.div
+            {...popoverSkin?.host}
             key="surface"
             style={{ x, width, height, borderRadius }}
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.98 }}
@@ -492,6 +495,7 @@ export function CookieConsent({
             exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: 12, scale: 0.96, transition: { duration: durations.base, ease: easings.out } }}
             className="pointer-events-auto absolute bottom-0 left-0 origin-bottom overflow-hidden bg-panel text-ink shadow-floating dark:bg-float"
           >
+            {popoverSkin?.layer}
             <AnimatePresence initial={false}>
               {mode === "bar" && (
                 <Face

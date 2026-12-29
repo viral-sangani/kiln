@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, ListTodo } from "lucide-react";
@@ -168,6 +169,7 @@ export function TodoList({
   className = "",
   ...rest
 }: TodoListProps) {
+  const cardSkin = useSkin("card", "raised");
   const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const id = useId();
@@ -212,7 +214,8 @@ export function TodoList({
   }, [current, reduce]);
 
   return (
-    <div {...rest} data-complete={complete || undefined} className={`@container w-full max-w-[420px] rounded-panel bg-panel shadow-resting ${className}`}>
+    <div {...cardSkin?.host} {...rest} data-complete={complete || undefined} className={`@container w-full max-w-[420px] rounded-panel bg-panel shadow-resting ${className}`}>
+      {cardSkin?.layer}
       <button
           type="button"
           aria-expanded={isOpen}

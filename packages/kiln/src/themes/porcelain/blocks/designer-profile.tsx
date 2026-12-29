@@ -955,7 +955,7 @@ export function DesignerProfile({
     );
 
   return (
-    <section {...rest} aria-labelledby={`${id}-name`} className={`@container relative min-w-0 overflow-hidden rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <section {...rest} aria-labelledby={`${id}-name`} className={`@container relative min-w-0 overflow-hidden rounded-panel bg-panel kiln-glass-panel text-ink shadow-resting ${className}`}>
       <div aria-hidden className="relative h-32 overflow-hidden bg-inset @xl:h-44">
         {coverSrc ? <img src={coverSrc} alt="" draggable={false} className="absolute inset-0 size-full object-cover" /> : <CoverPattern />}
       </div>

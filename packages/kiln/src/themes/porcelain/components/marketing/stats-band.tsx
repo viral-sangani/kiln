@@ -13,6 +13,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useMemo, useRef, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
 import { animate, motion, useInView } from "motion/react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
@@ -244,6 +245,7 @@ export function StatsBand({
   ref,
   ...rest
 }: StatsBandProps) {
+  const cardSkin = useSkin("card", "raised");
   const reduce = useReduceMotion();
   const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
   const root = useRef<HTMLElement>(null);
@@ -287,7 +289,8 @@ export function StatsBand({
 
   if (strip)
     return (
-      <section {...rest} ref={setRoot} className={`@container w-full overflow-hidden rounded-panel bg-panel shadow-resting ${className}`}>
+      <section {...cardSkin?.host} {...rest} ref={setRoot} className={`@container w-full overflow-hidden rounded-panel bg-panel shadow-resting ${className}`}>
+        {cardSkin?.layer}
         {heading}
         <dl className={`grid ${cols}`}>
           {stats.map((s, i) => (
@@ -314,7 +317,8 @@ export function StatsBand({
     );
 
   return (
-    <section {...rest} ref={setRoot} className={`@container w-full rounded-panel bg-panel p-6 shadow-resting @3xl:p-8 ${className}`}>
+    <section {...cardSkin?.host} {...rest} ref={setRoot} className={`@container w-full rounded-panel bg-panel p-6 shadow-resting @3xl:p-8 ${className}`}>
+      {cardSkin?.layer}
       <div className={`flex flex-col gap-8 ${head ? "@5xl:flex-row @5xl:items-end @5xl:gap-12" : ""}`}>
         {heading}
         <dl className={`grid min-w-0 flex-1 gap-x-8 gap-y-8 ${cols}`}>

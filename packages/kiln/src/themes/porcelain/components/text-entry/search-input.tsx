@@ -10,6 +10,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type FocusEvent, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Clock, LoaderCircle, Search, X } from "lucide-react";
@@ -189,6 +190,8 @@ export function SearchInput({
   className = "",
   ...rest
 }: SearchInputProps) {
+  const fieldSkin = useSkin("field", variant === "ghost" ? "plain" : "control");
+  const menuSkin = useSkin("menu", "float");
   const text = { ...searchInputLabels, ...labels };
   const uid = useId();
   const inputId = id ?? `${uid}-input`;
@@ -396,6 +399,7 @@ export function SearchInput({
         className={`relative ${collapsible ? "h-full max-w-full shrink-0" : "w-full"}`}
       >
         <div
+          {...fieldSkin?.host}
           onMouseDown={(e) => {
             if (disabled || !expanded || e.target === input.current || (e.target as HTMLElement).closest("button")) return;
             e.preventDefault();
@@ -406,6 +410,7 @@ export function SearchInput({
             expanded && collapsible ? look.open : look.rest
           } ${disabled ? "cursor-not-allowed opacity-50" : expanded ? "cursor-text hover:not-focus-within:bg-inset" : reduce ? "" : "has-[>button:active]:scale-[0.94]"}`}
         >
+          {fieldSkin?.layer}
           <span aria-hidden className={`relative grid shrink-0 place-items-center ${expanded && collapsible ? "text-ink-faint" : variant === "ghost" ? "text-ink-muted" : collapsible ? "text-ink" : "text-ink-muted"}`}>
             <AnimatePresence initial={false} mode="popLayout">
               {loading ? (
@@ -543,6 +548,7 @@ export function SearchInput({
         <AnimatePresence>
           {showList && (
             <motion.div
+              {...menuSkin?.host}
               initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4, transition: { duration: 0.12 } }}
@@ -551,6 +557,7 @@ export function SearchInput({
               onMouseDown={(e) => e.preventDefault()}
               className="absolute inset-x-0 top-[calc(100%+6px)] z-30 min-w-56 origin-top rounded-menu bg-panel p-1.5 shadow-resting dark:shadow-hairline"
             >
+              {menuSkin?.layer}
               <div id={`${uid}-heading`} className="px-2.5 pb-1 pt-1.5 text-caption font-medium leading-4 text-ink-faint">
                 {text.recent}
               </div>

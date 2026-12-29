@@ -12,6 +12,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import {
   createContext,
   useCallback,
@@ -209,7 +210,7 @@ export function SidebarProvider({
         {...rest}
         data-state={open ? "expanded" : "collapsed"}
         style={{ "--sidebar-width": width, "--sidebar-width-icon": railWidth, ...style } as CSSProperties}
-        className={`group/sidebar-wrapper flex w-full min-w-0 bg-page text-ink has-[>[data-variant=inset]]:bg-backdrop ${className}`}
+        className={`group/sidebar-wrapper kiln-glass-canvas flex w-full min-w-0 bg-page text-ink has-[>[data-variant=inset]]:bg-backdrop ${className}`}
       >
         {children}
       </div>
@@ -239,7 +240,7 @@ export interface SidebarProps extends Omit<ComponentProps<"aside">, MotionClash>
 const PANEL: Record<SidebarVariant, string> = {
   sidebar: "inset-y-0 bg-panel group-data-[side=left]/sidebar:left-0 group-data-[side=left]/sidebar:border-r group-data-[side=right]/sidebar:right-0 group-data-[side=right]/sidebar:border-l border-line-soft",
   floating: "inset-y-2 rounded-panel bg-panel shadow-resting group-data-[side=left]/sidebar:left-2 group-data-[side=right]/sidebar:right-2",
-  inset: "inset-y-0 bg-transparent group-data-[side=left]/sidebar:left-0 group-data-[side=right]/sidebar:right-0",
+  inset: "inset-y-0 group-data-[side=left]/sidebar:left-0 group-data-[side=right]/sidebar:right-0",
 };
 
 /**
@@ -247,6 +248,7 @@ const PANEL: Record<SidebarVariant, string> = {
  * `mobileBelow` it becomes a sheet that the trigger slides over the page.
  */
 export function Sidebar({ side = "left", variant = "sidebar", collapsible = "icon", label = "Sidebar", panelClassName = "", className = "", children, ...rest }: SidebarProps) {
+  const panelSkin = useSkin("panel", variant === "floating" ? "rail" : "plain");
   const context = useSidebarContext("Sidebar");
   const { reduce } = context;
   const collapsed = collapsible !== "none" && !context.open;
@@ -276,14 +278,16 @@ export function Sidebar({ side = "left", variant = "sidebar", collapsible = "ico
       className={`group/sidebar peer relative shrink-0 ${side === "right" ? "order-last" : ""} ${className}`}
     >
       <motion.div
+        {...panelSkin?.host}
         initial={false}
         inert={offcanvas}
         animate={{ opacity: offcanvas ? 0 : 1, x: offcanvas ? (side === "left" ? "-100%" : "100%") : "0%" }}
         transition={reduce ? { duration: 0 } : { duration: durations.slow, ease: easings.out }}
         // An off-canvas panel keeps its full width while the column narrows, so it slides out rather than squashing.
         style={{ width: `calc(${collapsible === "offcanvas" ? "var(--sidebar-width)" : "100%"}${variant === "floating" ? " - 1rem" : ""})` }}
-        className={`absolute flex flex-col overflow-hidden ${PANEL[variant]} ${panelClassName}`}
+        className={`absolute kiln-glass-rail flex flex-col overflow-hidden ${PANEL[variant]} ${panelClassName}`}
       >
+        {panelSkin?.layer}
         <PanelContext.Provider value={{ collapsed, side }}>{children}</PanelContext.Provider>
       </motion.div>
     </motion.aside>
@@ -309,6 +313,7 @@ function SidebarSheet({ label, side, className, children }: { label: string; sid
 }
 
 function SheetFrame({ label, side, dark, className, children }: { label: string; side: SidebarSide; dark: boolean; className: string; children: ReactNode }) {
+  const dialogSkin = useSkin("dialog", "panel");
   const context = useSidebarContext("Sidebar");
   const { reduce, setOpenMobile } = context;
   const present = useIsPresent();
@@ -348,6 +353,8 @@ function SheetFrame({ label, side, dark, className, children }: { label: string;
         }}
       >
         <motion.div
+          {...dialogSkin?.host}
+          onUpdate={dialogSkin?.moved && (() => dialog.current && dialogSkin.moved?.(dialog.current))}
           data-side={side}
           initial={reduce ? { opacity: 0 } : { x: offscreen }}
           animate={reduce ? { opacity: 1 } : { x: 0 }}
@@ -356,6 +363,7 @@ function SheetFrame({ label, side, dark, className, children }: { label: string;
           style={{ width: context.mobileWidth }}
           className={`absolute inset-y-0 flex h-full max-w-[85%] flex-col overflow-hidden bg-panel shadow-floating dark:bg-float ${side === "left" ? "left-0 rounded-r-panel-lg" : "right-0 rounded-l-panel-lg"} ${className}`}
         >
+          {dialogSkin?.layer}
           <PanelContext.Provider value={{ collapsed: false, side }}>{children}</PanelContext.Provider>
         </motion.div>
       </div>
@@ -452,7 +460,7 @@ export function SidebarInset({ as = "main", className = "", ...rest }: SidebarIn
   return (
     <Tag
       {...(rest as ComponentProps<"div">)}
-      className={`relative flex min-w-0 flex-1 flex-col bg-page peer-data-[variant=inset]:m-2 peer-data-[variant=inset]:rounded-panel peer-data-[variant=inset]:bg-panel peer-data-[variant=inset]:shadow-resting peer-data-[variant=inset]:peer-data-[side=left]:ms-0 peer-data-[variant=inset]:peer-data-[side=right]:me-0 ${className}`}
+      className={`relative kiln-glass-panel flex min-w-0 flex-1 flex-col bg-page peer-data-[variant=inset]:m-2 peer-data-[variant=inset]:rounded-panel peer-data-[variant=inset]:bg-panel peer-data-[variant=inset]:shadow-resting peer-data-[variant=inset]:peer-data-[side=left]:ms-0 peer-data-[variant=inset]:peer-data-[side=right]:me-0 ${className}`}
     />
   );
 }

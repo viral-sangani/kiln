@@ -1,0 +1,268 @@
+Demo,Layer,Material choice,Surfaces in the desktop example,Desktop light ready/visible,Desktop dark ready/visible,Phone light ready/visible,Phone dark ready/visible,Mobile CSS fallback light painted/visible,Mobile CSS fallback dark painted/visible,Blocks gallery ready/visible,Open state ready/visible,Offscreen controls activated after scrolling,Page or stage overflow (pixels)
+actions/button,primitive,Primary and danger faces use their own tint. Secondary and outline faces refract the background. Ghost and metallic keep their original treatments.,"button-primary 2, button-secondary 1, button-outline 1, button-danger 1",5/5,5/5,5/5,5/5,5/5,5/5,,,0,0
+actions/icon-button,primitive,"Solid, soft and outlined icons can wear a lens. Ghost icons stay clear when placed on another control.","icon-button-outline 2, icon-button-soft 1, icon-button-solid 1",4/4,4/4,4/4,4/4,4/4,4/4,,,0,0
+actions/toolbar,primitive,One tray groups actions. Hover and focus state stay on the individual actions.,group-control 2,2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+actions/icon-toggle,recipe,Use the icon button material on compatible faces and keep the toggle glyph on top.,icon-button-outline 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+actions/split-button,primitive,The main action and menu trigger share one press surface. The scrollable menu has its own CSS float.,"button-primary 1, button-secondary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+actions/bell-button,recipe,The notification menu is a floating surface. Keep the count visible on its trigger.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+actions/copy-button,primitive,Rest and confirmation share one control. The check remains foreground content.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+actions/action-button,primitive,Inherit Button and ActionSwap surfaces across the action states.,"button-primary 1, button-secondary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+actions/action-swap,recipe,Apply a lens to the neutral face. Preserve explicit status colours during work or failure.,"button-secondary 2, button-primary 1",3/3,3/3,3/3,3/3,3/3,3/3,,,0,0
+actions/arrow-button,recipe,Keep the moving arrow above one surface on the button.,"button-primary 1, button-secondary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+actions/button-group,primitive,Outlined segments share one group surface.,group-control 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+actions/confirm-button,recipe,Keep CSS on the expanding prompt so its confirmation and danger areas can change shape independently.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+actions/expandable-control,recipe,The opening action changes its tint and the compound chip uses a shared tray.,"button-primary 1, button-secondary 2, group-control 4",7/7,7/7,7/7,7/7,7/7,7/7,,,0,0
+actions/hold-to-confirm,recipe,Keep the hold progress fill above a fixed control surface.,field-control 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+actions/slide-to-confirm,recipe,Put the lens on the moving confirmation handle and retain a readable icon.,lens-selection 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+actions/like-button,recipe,The outline variant gets a lens. The ghost example stays flat around the heart.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+actions/upvote-button,recipe,Keep the selected vote colour and apply glass to the neutral face.,button-outline 3,3/3,3/3,3/3,3/3,3/3,3/3,,,0,0
+actions/follow-button,recipe,"Use separate primary and following faces, retaining the warning colour for Unfollow.","button-primary 2, button-outline 1",3/3,3/3,3/3,3/3,3/3,3/3,,,0,0
+actions/clap-button,recipe,Apply the button treatment without filtering the count animation.,button-outline 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+actions/share-button,recipe,The sharing trigger switches from tinted to neutral when opened. Individual destinations keep their own colours.,button-primary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+actions/send-button,recipe,Keep the send animation and disabled state on the action. Surrounding controls can supply the material.,field-control 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+actions/download-button,recipe,A steady neutral control carries the progress and completion icons.,button-outline 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+actions/refresh-button,recipe,Apply glass to the outline face. The ghost example has no raised surface.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+actions/add-to-cart,recipe,The cart action uses a tinted primary face and leaves its changing quantity readable.,button-primary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+actions/resend-button,recipe,Leave the inline action and countdown at text level.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+actions/back-to-top,recipe,The floating scroll control gets a lens when visible.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+actions/overflow-actions,recipe,Compose Button and IconButton for the visible actions. Preserve each menu item's own state.,"button-secondary 2, icon-button-solid 1",3/3,3/3,3/3,3/3,3/3,3/3,,,0,0
+text-entry/chip-input,primitive,Use one field around the chip collection and a separate menu for suggestions.,"field-control 1, button-primary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+text-entry/copy-field,recipe,Use a shared field behind the value and copy affordance.,field-control 2,2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+text-entry/currency-input,recipe,Keep currency text on a stable field and the selector menu on a separate surface.,field-control 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+text-entry/inline-edit,primitive,Keep text in place and use the existing CSS field while editing.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+text-entry/input,primitive,Apply a fixed field surface. Preserve the native input and the read-only presentation.,"field-control 4, button-primary 1",5/5,5/5,5/5,5/5,5/5,5/5,,,0,0
+text-entry/number-input,primitive,Put one surface around the numeric entry and step controls.,field-control 4,4/4,4/4,4/4,4/4,4/4,4/4,,,0,0
+text-entry/otp-input,recipe,"Keep separate CSS cells so the caret, selection and errors remain distinguishable.",,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+text-entry/password-input,recipe,Keep the password input and reveal control on one field.,"field-control 1, button-primary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+text-entry/phone-input,recipe,Apply an independent surface to the country list over the phone field.,"field-control 1, button-secondary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+text-entry/search-input,primitive,Keep ghost search clear. Standard search uses a field with a separate floating results list.,field-control 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+text-entry/textarea,primitive,"Place the surface behind the editable area, keeping scrolling and read-only content independent.","field-control 1, button-primary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+text-entry/file-dropzone,primitive,Preserve drop-state borders and file previews. Modal content uses Dialog.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+text-entry/scrub-input,recipe,Keep the numeric readout and scrub gesture clear of any extra interactive layer.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+text-entry/mention-input,recipe,Put text and highlights above a field. The suggestions use a floating menu.,field-control 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+text-entry/shortcut-recorder,recipe,Keep shortcut keys above one field so each recorded key stays distinct.,field-control 2,2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+text-entry/signature-pad,recipe,Preserve the drawing canvas and use shared tabs and fields for supporting controls.,"lens-selection 1, button-primary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+text-entry/rich-text-editor,primitive,Use one surface behind the editable frame. Preserve the document's styles and read-only mode.,field-control 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+text-entry/morphing-search,recipe,Keep field and results as separate surfaces during expansion.,field-control 2,2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+choice/checkbox,primitive,"Preserve the small checked, mixed and invalid state marks with semantic tokens.",,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+choice/combobox,primitive,Keep a fixed field below the floating options menu.,field-control 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+choice/filter-chips,primitive,Keep individual pressed states and counts in CSS to avoid a lens per filter.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+choice/radio-group,primitive,Keep radio indicators on their semantic fills and selected borders.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+choice/rating,primitive,Stars retain their own fill and partial values.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+choice/step-slider,recipe,Place a lens on the active thumb and leave tick marks legible.,lens-thumb 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+choice/switch,primitive,Refract the track through a movable thumb. Preserve on and off track colours.,lens-thumb 4,4/4,4/4,4/4,4/4,4/4,4/4,,,0,0
+choice/theme-toggle,recipe,Use the shared icon button treatment for its controls.,"lens-selection 1, icon-button-soft 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+choice/segmented-control,primitive,The active choice has one moving lens. Labels remain above it.,lens-selection 3,3/3,3/3,3/3,3/3,3/3,3/3,,,0,0
+choice/toggle-group,primitive,One tray supports multiple independently pressed items.,group-control 3,3/3,3/3,3/3,3/3,3/3,3/3,,,0,0
+choice/slider,primitive,Each thumb uses a movable lens. Respect reduced motion while changing the value.,lens-thumb 3,3/3,3/3,3/3,3/3,3/3,3/3,,,0,0
+choice/select,primitive,A stationary frame wraps the scrolling options. The morph variant expands in place.,"field-control 4, button-primary 1",5/5,5/5,5/5,5/5,5/5,5/5,,6/6,0,0
+choice/multi-select,primitive,Keep selected items on a single field and results on an independent menu.,field-control 1,1/1,1/1,1/1,1/1,1/1,1/1,,2/2,0,0
+choice/color-picker,primitive,The outer card carries the material. Swatches and colour controls keep their actual values.,card-raised 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+choice/poll,recipe,Keep each result bar and its selected state in CSS.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+choice/task-check,recipe,Leave completion and strike-through states on the foreground.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+choice/ruler-slider,recipe,Keep the scale moving over one fixed field surface.,field-control 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+choice/wheel-picker,recipe,Draw the drum over a stationary field. Its option rows keep their original transforms.,field-control 3,3/3,3/3,3/3,3/3,3/3,3/3,,,0,0
+choice/arc-picker,recipe,Preserve tick geometry and the arc's active value.,button-primary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+choice/color-swatches,recipe,Use the exact sample colours. Indicate selection with the existing outline.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+choice/billing-toggle,recipe,Use the segmented control's moving lens while keeping price and discount legible.,"lens-selection 1, button-primary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+date-time/calendar,primitive,"Preserve selected dates, ranges and today markers. Navigation uses shared buttons.",,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+date-time/date-picker,primitive,The date entry and stationary calendar frame get separate surfaces.,field-control 2,2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+date-time/date-range-picker,primitive,Frame the scrolling calendars together and preserve the range colours.,field-control 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+date-time/time-picker,primitive,Keep the scrolling list inside a stationary frame. The alternative picker gets a floating panel.,field-control 2,2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+navigation/accordion,primitive,Separate cards use individual surfaces. Plain and split rows keep their shared CSS edges.,lens-selection 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+navigation/tree-view,primitive,"Preserve hierarchy, keyboard focus and selection on each row without repeated rendering layers.",,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+navigation/breadcrumbs,primitive,Use a floating surface on the collapsed path menu. Keep visible links inline.,button-outline 3,3/3,3/3,3/3,3/3,3/3,3/3,,,0,0
+navigation/tabs,primitive,Glass defaults to a moving pill lens. Explicit underlines and the default Porcelain underline remain available.,lens-selection 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+navigation/pagination,primitive,Keep the page field and option menu distinct. Page targets retain their selection treatment.,field-control 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+navigation/user-menu,recipe,Frame the scrolling menu and put a movable lens on the embedded switch.,,0/0,0/0,0/0,0/0,0/0,0/0,,3/3,0,0
+navigation/scroll-to-button,recipe,Inherit the Button surface and keep the destination link readable.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+navigation/collapsible,primitive,Retain the CSS disclosure and let the revealed content choose its own surface.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+navigation/resizable-panels,primitive,"Keep split panes and the draggable divider in CSS, allowing independent content inside.",,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+navigation/expandable-tabs,recipe,One tray holds all expanding labels and icons.,group-control 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+navigation/morphing-tabs,recipe,Keep the overlapping shapes and dragged state on their existing CSS layers.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+navigation/dock,recipe,The dock gets one shared surface beneath the magnifying icons.,group-control 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+navigation/preview-rail,recipe,The default preview floats above the rail on hover.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+navigation/bounce-nav,recipe,Keep the bouncing marker and individual labels free of additional transforms.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+navigation/stepper,primitive,Preserve step numbers and progress connections. Navigation actions use their own controls.,"button-secondary 1, button-primary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+navigation/sidebar,primitive,"Use frosted desktop rails and inset content, a separate floating rail when requested and a modal sheet on phones.",,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+overlays/popover,primitive,Keep the anchored panel and arrow coordinated as a single floating surface.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,4/4,0,0
+overlays/tooltip,primitive,Keep the small label on its high-contrast CSS fill.,icon-button-soft 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+overlays/dialog,primitive,Use a dense floating panel over the scrim. Retain native modal semantics.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,5/5,0,0
+overlays/alert-dialog,primitive,Inherit Dialog and Button treatments and preserve the destructive action's colour.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,4/4,0,0
+overlays/drawer,primitive,Follow the sliding panel over the scrim and keep scrolling inside.,button-secondary 3,3/3,3/3,3/3,3/3,3/3,3/3,,6/6,0,0
+overlays/bottom-sheet,primitive,"Track the moving sheet, keeping the drag handle and body in front.",button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,4/4,0,0
+overlays/command-palette,primitive,Frame the command list and search area as one floating dialog.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,2/2,0,0
+overlays/dropdown-menu,primitive,Use a floating menu surface and retain row highlights and shortcuts.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,2/2,0,0
+overlays/context-menu,primitive,Inherit DropdownMenu for both pointer and keyboard invocation.,icon-button-soft 3,3/3,3/3,3/3,3/3,3/3,3/3,,,0,0
+overlays/hover-card,primitive,Draw a separate floating card only while the preview is visible.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+overlays/lightbox,recipe,Leave image pixels and the scrim unfiltered. Use existing icon controls for navigation.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+overlays/bloom-menu,recipe,Use a compact trigger surface and a larger floating panel as the grid opens.,field-control 1,1/1,1/1,1/1,1/1,1/1,1/1,,1/1,0,0
+feedback/alert-banner,primitive,Preserve the semantic tone of the alert and its inline actions.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+feedback/badge,primitive,Keep status colours and a small CSS silhouette.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+feedback/date-chip,recipe,Keep the day and month in a compact token-based date tile.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+feedback/empty-state,primitive,Leave space for the content and apply material to any supplied actions.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+feedback/priority-icon,recipe,Keep the priority indicator's distinct colours and shape.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+feedback/progress,primitive,"Leave fill length, track and completion colour independent of the background.",button-primary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+feedback/skeleton,primitive,Retain CSS placeholders and their reduced-motion behaviour.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+feedback/status-icon,recipe,Keep the glyph and status colour intact.,"button-primary 1, button-secondary 2",3/3,3/3,3/3,3/3,3/3,3/3,,,0,0
+feedback/toast,primitive,Give the front toast and expanded items individual surfaces. Tucked items keep CSS to limit rendering work.,button-secondary 4,4/4,4/4,4/4,4/4,4/4,4/4,,,0,0
+feedback/reactions,recipe,Keep counters flat and inherit the floating ReactionPicker when opened.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+feedback/reaction-picker,recipe,The open reaction palette uses one menu surface behind the emoji.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+feedback/notification-stack,recipe,"Keep the overlapping stack in CSS, with independent gestures for each item.",,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+feedback/notification-center,recipe,Compose the BellButton panel and SegmentedControl lens instead of duplicating a container.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+feedback/spinner,primitive,Retain the standalone activity glyph and reduced-motion fallback.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+feedback/pull-to-refresh,recipe,Keep the circular refresh indicator in CSS while it follows the pull distance.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+feedback/dynamic-island,recipe,Keep the dark silhouette and internal state transitions legible.,"button-primary 1, button-secondary 3",4/4,4/4,4/4,4/4,4/4,4/4,,,0,0
+feedback/feedback-widget,recipe,Frame the open feedback form as a floating panel.,"lens-thumb 1, popover-panel 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+feedback/cookie-consent,recipe,Use a floating surface behind the consent copy and options.,"button-secondary 3, popover-panel 1",4/4,4/4,4/4,4/4,4/4,4/4,,,0,0
+feedback/onboarding-checklist,recipe,One card groups tasks. Individual completion marks retain their state colours.,"card-raised 1, button-primary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+data-display/audio-player,recipe,"A shared card supports the waveform, time and playback actions.",card-raised 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+data-display/avatar,primitive,Keep image pixels and presence colours unfiltered.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+data-display/code-block,primitive,Use one card with syntax highlighting and scrolling inside.,card-raised 2,2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+data-display/kbd,primitive,Use CSS edges on keycaps to preserve compact labels.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+data-display/brand-mark,recipe,Preserve exact brand colours and proportions.,button-secondary 2,2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+data-display/stat-card,recipe,The metric and trend share a card. Keep the trend's own colour.,"card-raised 2, button-secondary 1",3/3,3/3,3/3,3/3,3/3,3/3,,,0,0
+data-display/rolling-number,recipe,Animate the digits without adding a separate optical layer.,"button-primary 1, button-secondary 3",4/4,4/4,4/4,4/4,4/4,4/4,,,0,0
+data-display/leaderboard,recipe,"Keep the ranking on a shared card, with no effect per row.",card-raised 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+data-display/usage-meter,recipe,"Keep the amount, thresholds and track on their semantic fills.",lens-selection 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+data-display/sortable-list,primitive,Retain the CSS lift for a row being dragged and avoid a canvas per record.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+data-display/timeline,primitive,"Keep event markers, connectors and times on the foreground.",button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+data-display/data-table,primitive,Use one surface for the card variant. Preserve the plain table and its row highlights.,"lens-selection 1, card-raised 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+data-display/filter-toolbar,recipe,"Inherit Input and Popover surfaces, leaving individual filters lightweight.",field-control 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+data-display/tree-table,primitive,Use a single card for framed trees. Keep nested rows and connectors clear.,card-raised 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+data-display/json-viewer,recipe,The editor shell is a card. The structured values and expansion controls stay in front.,"card-raised 1, field-control 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+data-display/expandable-text,primitive,"Preserve text selection, truncation and disclosure without an added surface.",,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+data-display/swipe-actions,recipe,Preserve action colours and use the shared menu for alternate actions.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+data-display/comment-thread,recipe,Put the shared comment surface behind the conversation rather than rendering a canvas per message.,"card-raised 1, button-outline 1, field-control 1, button-primary 1",4/4,4/4,4/4,4/4,4/4,4/4,,,0,0
+data-display/expandable-card,recipe,The expanding shell carries the material while its content stays readable.,card-raised 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+data-display/aspect-ratio,primitive,Keep this layout wrapper neutral so images and video retain their original appearance.,lens-selection 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+data-display/card,primitive,Apply the card material on supported variants. Keep the flat variant unraised.,"card-raised 2, card-outlined 1",3/3,3/3,3/3,3/3,3/3,3/3,,,0,0
+data-display/scroll-area,primitive,Leave the scroll viewport transparent and preserve native input and scrollbar behaviour.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+data-display/qr-code,recipe,Keep modules and quiet zone at their intended contrast for scanning.,"lens-selection 1, button-secondary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+data-display/carousel,primitive,Use shared icon controls over the media and preserve image detail.,"lens-selection 1, icon-button-outline 2",3/3,3/3,3/3,3/3,3/3,3/3,,,0,0
+data-display/swipe-deck,recipe,Keep the gesture transforms and photo cards in CSS. Use shared action buttons.,"button-secondary 1, button-primary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+data-display/image-compare,recipe,Move the handle lens with the divider. Both images keep their original colours.,lens-selection 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+data-display/bookshelf,recipe,"Leave covers, shadows and page depth on their existing layers.",,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+data-display/project-folder,recipe,Keep the folder's overlapping tabs and contents on separate CSS layers.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+data-display/card-folder,recipe,Preserve the nested card stack and original transforms.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+data-display/masonry,primitive,Keep the image grid unfiltered. Any additional controls use the supplied buttons.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+data-display/timeline-scrubber,recipe,"Preserve thumbnail colours, playhead and selected time.",,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+data-display/data-grid,primitive,Use one surface around the grid rather than repeating effects for every cell.,card-raised 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+data-display/bracket,recipe,Keep match labels and connections on the same visual plane.,lens-selection 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+data-display/seat-map,recipe,Frame the map as a card and preserve the colour legend for individual seats.,card-raised 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+charts/line-chart,primitive,"Preserve line colours, point positions and the CSS readout above the plot.",,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+charts/bar-chart,primitive,Keep individual series and baseline values readable. Use the existing tooltip surface.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+charts/pie-chart,primitive,Leave slice colour and area untouched for reliable comparison.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+charts/sparkline,primitive,Keep the narrow trend line and marker clear at small sizes.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+charts/gauge,primitive,Preserve arc thresholds and the central value.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+charts/ring-stats,recipe,Put the comparison in one card. Keep each ring and its legend on their original colours.,card-raised 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+charts/compare-bars,recipe,Keep the bars on a common scale without distorting their lengths.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+charts/status-bar,recipe,Preserve the relative width and colour of each status segment.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+charts/contribution-chart,recipe,Keep the cell colour scale exact and use the shared segmented selector.,lens-selection 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+charts/hour-heatmap,recipe,Leave the heatmap grid on its own scale and inherit the selection and filter surfaces.,"lens-selection 1, field-control 1, button-secondary 1",3/3,3/3,3/3,3/3,3/3,3/3,,,0,0
+charts/treemap,recipe,"Keep proportional rectangles, labels and category colours intact.",,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+charts/funnel-chart,recipe,Preserve stage widths and drop-off values on the same plane.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+charts/waffle-chart,recipe,Keep the small repeated cells flat and directly comparable.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+charts/sankey-chart,recipe,Preserve the thickness and colour of flows and nodes.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+charts/slope-chart,recipe,Retain the endpoint labels and unfiltered changes in slope.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+charts/bump-chart,recipe,Preserve the rank paths and direct labels.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+charts/streamgraph,recipe,Keep the stacked shapes and colour boundaries legible.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+charts/ridgeline,recipe,Preserve the spacing and outlines of the overlapping series.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+charts/composition-chart,recipe,Leave category proportions and comparison labels untouched.,lens-selection 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+charts/brush-chart,recipe,Preserve the exact brush range and pointer positions.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+charts/pixel-chart,recipe,Keep the pixel grid and its palette precise.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+charts/link-graph,recipe,Preserve node positions and edge weight. Use shared zoom and search controls.,"lens-selection 1, icon-button-outline 3, field-control 1",5/5,5/5,5/5,5/5,5/5,5/5,,,0,0
+ai-chat/generation-progress,recipe,Use a shared card for the generation status and progress.,"card-raised 1, button-secondary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+ai-chat/prompt-input,recipe,Keep the composer on one field and its model menu on a separate floating frame.,field-control 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+ai-chat/message,recipe,Inherit shared buttons and progress components. Preserve message text and role cues.,"icon-button-soft 1, button-secondary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+ai-chat/message-list,recipe,Keep scrolling messages on the same plane without one surface per message.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+ai-chat/streaming-response,recipe,Leave changing text and code unfiltered as tokens arrive.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+ai-chat/reasoning,recipe,Retain the disclosure and thinking text as inline content.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+ai-chat/citations,recipe,Use CSS for compact references and source details.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+ai-chat/context-meter,recipe,Preserve the token count and limit indicator.,button-secondary 2,2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+ai-chat/voice-orb,recipe,Keep the voice waveform and reactive shading independent of the surface material.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+ai-chat/message-status,recipe,Preserve the small delivery and status marks.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+ai-chat/image-generation,recipe,Keep the generated media untouched and inherit its actions.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+ai-chat/voice-note,recipe,Retain waveform detail and played state within the existing CSS surface.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+ai-agents/approval-request,recipe,Frame the request once and leave each decision button distinct.,"card-raised 1, button-secondary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+ai-agents/tool-call,recipe,Place expandable tool details on one card and preserve the status indicator.,card-raised 3,3/3,3/3,3/3,3/3,3/3,3/3,,,0,0
+ai-agents/file-diff,recipe,One card carries code and semantic addition and deletion colours.,"card-raised 2, button-secondary 1, button-primary 1",4/4,4/4,4/4,4/4,4/4,4/4,,,0,0
+ai-agents/agent-activity,recipe,Keep the event stream and its status changes in the foreground.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+ai-agents/todo-list,recipe,A single card surrounds the task list. Preserve individual completion indicators.,"card-raised 1, button-secondary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+ai-agents/ai-sidebar,recipe,Inherit the action menu and icon controls while keeping the conversation list lightweight.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+marketing/announcement-pill,recipe,Keep the compact announcement on its CSS surface.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+marketing/changelog-entry,recipe,"Preserve the entry's date, copy and media in the document flow.",,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+marketing/cta-banner,recipe,Keep the banner composition flexible and let its actions carry the material.,lens-selection 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+marketing/feature-tabs,recipe,Use one card around the changing feature content.,card-raised 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+marketing/copy-prompt-box,recipe,One card supports selectable prompt text and its copy action.,card-raised 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+marketing/newsletter-signup,recipe,Frame the signup as a single card and retain field feedback.,card-raised 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+marketing/stats-band,recipe,Group related metrics on the enclosing card surfaces.,card-raised 2,2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+marketing/sticky-signup,recipe,Retain the CSS sticky backdrop and shared actions.,button-secondary 1,0/0,0/0,0/0,0/0,0/0,0/0,,,2,0
+marketing/testimonial-wall,recipe,Use CSS on repeated quote cards to avoid a render layer for every testimonial.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+marketing/waitlist-form,recipe,Put the form on a shared card and retain submission feedback.,card-raised 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+marketing/announcement-bar,recipe,Preserve the announcement's contrast and any inline controls.,lens-selection 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+marketing/countdown,recipe,Keep the changing digits and units in compact CSS slots.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+effects/confetti,recipe,Keep particle colours and motion independent of the underlying button.,button-primary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+effects/content-resolve,recipe,Preserve the progressive reveal and reduced-motion fallback.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+effects/icon-morph,recipe,Keep icon paths and interpolation on the foreground.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+effects/magnetic,recipe,Let the supplied control provide its material while the effect controls movement.,button-primary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+effects/click-burst,recipe,Keep particles separate from the pressed element.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+effects/text-reveal,recipe,Keep text and reveal masks on their original layers.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+effects/scroll-reveal,recipe,Preserve the scroll-linked entrance on the supplied content.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+effects/text-morph,recipe,Retain character shape transitions and legibility.,button-primary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+effects/text-shimmer,recipe,Keep the moving highlight clipped to text.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+effects/text-scramble,recipe,Preserve text substitutions and final copy.,button-secondary 1,1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+effects/chromatic-text,recipe,Keep the RGB separation confined to the glyphs.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+effects/slot-text,recipe,Preserve the rolling text's clipping and alignment.,"lens-selection 1, button-secondary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+effects/wave-reveal,recipe,Keep the reveal wave independent of the surrounding surface.,"button-primary 1, button-secondary 1",1/1,1/1,1/1,1/1,1/1,1/1,,,0,0
+effects/parallax,recipe,Preserve the independent motion of supplied layers.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+effects/scroll-progress,recipe,Keep the progress position and fill exact.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+effects/tilt-card,recipe,"Keep the card's independent tilt, light and depth effects.",,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+effects/marquee,recipe,Keep the scrolling strip lightweight and allow its contents to supply material.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+effects/hover-highlight,recipe,Keep the transient highlight under the pointer target.,,0/0,0/0,0/0,0/0,0/0,0/0,,,0,0
+effects/shader-background,recipe,Keep the shader as the background and let overlaid controls supply glass.,"button-primary 1, button-secondary 1, lens-selection 1",3/3,3/3,3/3,3/3,3/3,3/3,,,0,0
+effects/card-dealer,recipe,Let the supplied cards control their material and preserve the deal animation.,"button-primary 1, button-secondary 1",2/2,2/2,2/2,2/2,2/2,2/2,,,0,0
+blocks/app-shell,block,Selected navigation and metric cards render above a translucent rail and sticky bar. The invoice preview supports search and sorting.,"field-control 1, lens-selection 1, button-secondary 1, card-raised 2",5/5,5/5,3/3,3/3,3/3,3/3,5/5,,0,0
+blocks/approval-with-history,block,The outer shared panel carries history. The live approval request keeps its independent card.,"panel-panel 1, card-raised 1",2/2,2/2,2/2,2/2,2/2,2/2,2/2,,0,0
+blocks/kpi-row,block,Each metric inherits a StatCard surface. The enclosing grid stays clear.,card-raised 4,4/4,4/4,4/4,4/4,4/4,4/4,4/4,,0,0
+blocks/top-customers,block,One shared panel groups the ranking. Rows remain plain.,panel-panel 1,1/1,1/1,1/1,1/1,1/1,1/1,1/1,,0,0
+blocks/profit-and-loss,block,One shared panel groups the figures so the chart stays readable.,panel-panel 1,1/1,1/1,1/1,1/1,1/1,1/1,1/1,,0,0
+blocks/prompt-cache,block,One shared panel frames cache totals and chart labels.,panel-panel 1,1/1,1/1,1/1,1/1,1/1,1/1,1/1,,0,0
+blocks/error-budget,block,One shared panel frames the budget figures and gauge.,panel-panel 1,1/1,1/1,1/1,1/1,1/1,1/1,1/1,,0,0
+blocks/build-health,block,One shared panel groups the build graph and status labels.,panel-panel 1,1/1,1/1,1/1,1/1,1/1,1/1,1/1,,0,0
+blocks/data-tests,block,One shared panel groups test outcomes and the grid.,panel-panel 1,1/1,1/1,1/1,1/1,1/1,1/1,1/1,,0,0
+blocks/chat-panel,block,A translucent conversation sheet and header keep the composer distinct from message history.,field-control 1,1/1,1/1,1/1,1/1,1/1,1/1,1/1,,0,0
+blocks/sign-in,block,"The form sheet supports individual fields, provider buttons and submit controls.","field-control 2, button-primary 1, button-secondary 2",5/5,5/5,5/5,5/5,5/5,5/5,5/5,,0,0
+blocks/workspace-sign-up,block,"The form sheet supports fields and primary actions throughout setup, including the final link.","field-control 3, button-primary 1",4/4,4/4,4/4,4/4,4/4,4/4,4/4,,0,0
+blocks/appearance-settings,block,The settings sheet keeps the moving switch thumbs and form controls distinct.,"button-secondary 2, field-control 1, lens-thumb 3, button-primary 1",7/7,7/7,1/1,1/1,1/1,1/1,7/7,,6,0
+blocks/workspace-sidebar,block,"The selected navigation item, workspace menu and search field use glass above a rail. The demo shows actionable tasks.","field-control 1, lens-selection 1",2/2,2/2,2/2,2/2,2/2,2/2,2/2,,0,0
+blocks/planner-calendar,block,Lightweight calendar panels and bars separate the agenda from event and alert popovers.,"lens-selection 1, button-secondary 1, popover-panel 1, button-primary 1",4/4,4/4,4/4,4/4,4/4,4/4,4/4,,0,0
+blocks/records-table,block,A CSS sheet keeps the long table off the renderer. Filtering controls use optical surfaces.,"button-secondary 1, field-control 1, button-outline 1",3/3,3/3,3/3,3/3,3/3,3/3,3/3,,0,0
+blocks/dual-sidebar,block,The two selected items have independent lenses. Two spaces and a working pin action replace the blank preview.,"lens-selection 2, icon-button-soft 2",4/4,4/4,3/3,3/3,3/3,3/3,4/4,,0,0
+blocks/task-table,block,The scrolling task grid uses one sheet. Filters and action controls use optical surfaces.,"field-control 1, button-outline 3, lens-selection 3, icon-button-outline 2, button-primary 1",9/9,9/9,9/9,9/9,9/9,9/9,10/10,,2,0
+blocks/revenue-card,block,A shared panel frames the chart and period selection.,"panel-panel 1, lens-selection 1",2/2,2/2,2/2,2/2,2/2,2/2,2/2,,0,0
+blocks/trends-card,block,A shared panel frames the trend graph and field.,"panel-panel 1, field-control 1",2/2,2/2,2/2,2/2,2/2,2/2,2/2,,0,0
+blocks/balance-card,block,A shared panel frames the balance and period selection.,"panel-panel 1, lens-selection 1",2/2,2/2,2/2,2/2,2/2,2/2,2/2,,0,0
+blocks/company-record,block,"A sheet, bar and inspector rail keep dense customer details separate from actions.","lens-selection 1, button-outline 1",2/2,2/2,1/1,1/1,1/1,1/1,2/2,,0,0
+blocks/contact-record,block,The sheet and toolbar keep contact details readable under the selected tab and actions.,"button-primary 1, icon-button-outline 2, button-outline 3, lens-selection 1",7/7,7/7,1/1,1/1,1/1,1/1,7/7,,0,0
+blocks/designer-profile,block,A translucent sheet supports action controls while portfolio images remain unobscured.,"icon-button-outline 3, button-outline 2, button-primary 2",7/7,7/7,5/5,5/5,5/5,5/5,7/7,,2,0
+blocks/week-dashboard,block,"The week sheet, toolbar and side rail preserve contrast under the active view lens.","lens-selection 2, button-outline 1, button-secondary 2",5/5,5/5,3/3,3/3,3/3,3/3,5/5,,0,0
+blocks/dispatch-board,block,A dispatch sheet supports independent filters and a floating detail panel.,"icon-button-outline 2, button-secondary 1, lens-selection 2, field-control 2, button-primary 1",8/8,8/8,8/8,8/8,8/8,8/8,8/8,,0,0
+blocks/appointment-calendar,block,A calendar sheet and sticky headers support booking controls and the appointment popover.,"button-secondary 2, lens-selection 1, button-outline 3, button-primary 1, icon-button-soft 1",8/8,8/8,8/8,8/8,8/8,8/8,8/8,,0,0
+blocks/social-dashboard,block,"Metric groups share five panel surfaces, with separate controls for the filters.","button-secondary 2, button-primary 1, panel-panel 5, field-control 5",13/13,13/13,3/3,3/3,3/3,3/3,13/13,,10,0
+blocks/command-hero,block,The palette and primary action float above the hero.,"panel-panel 1, button-primary 1",2/2,2/2,2/2,2/2,2/2,2/2,2/2,,0,0
+blocks/site-header,block,The active marker and primary link sit above the backdrop. Dropdown panels follow their entrance motion.,"lens-selection 1, button-primary 1",2/2,2/2,2/2,2/2,2/2,2/2,2/2,,0,0
+blocks/site-footer,block,A clear page wrapper lets newsletter controls show the page backdrop.,"lens-selection 1, field-control 1, button-primary 1",3/3,3/3,3/3,3/3,3/3,3/3,3/3,,0,0
+blocks/hero-section,block,The page wrapper exposes the backdrop. Both action links and the window toolbar receive material.,"lens-selection 1, button-primary 1, button-secondary 1",3/3,3/3,3/3,3/3,3/3,3/3,3/3,,0,0
+blocks/page-header,block,The page title and action bar share a readable backing.,"button-secondary 2, icon-button-outline 1, button-primary 1, lens-selection 1",5/5,5/5,3/3,3/3,3/3,3/3,5/5,,0,0
+blocks/contact-section,block,The page wrapper exposes the backdrop behind the contact fields and submit button.,"lens-selection 1, field-control 3, button-primary 1",5/5,5/5,5/5,5/5,5/5,5/5,5/5,,0,0
+blocks/faq-section,block,A CSS accordion stack limits rendering cost. The contact panel and active topic use optical surfaces.,"lens-selection 1, panel-panel 1",2/2,2/2,2/2,2/2,2/2,2/2,2/2,,0,0
+blocks/comparison-table,block,A sticky header and switch thumb keep comparisons legible while the table scrolls.,"lens-thumb 1, button-primary 1",2/2,2/2,2/2,2/2,2/2,2/2,2/2,,1,0
+blocks/plan-comparison,block,A CSS sheet frames prices and feature rows under the billing and selection controls.,"lens-selection 1, lens-thumb 1, button-secondary 2",4/4,4/4,4/4,4/4,4/4,4/4,4/4,,0,0
+blocks/blog-grid,block,The load-more control inherits the button surface. Article covers and copy remain clear.,button-secondary 1,1/1,1/1,0/0,0/0,0/0,0/0,1/1,,0,0
+blocks/changelog-feed,block,The date lens and expanding subscription control sit above a readable archive.,"button-primary 1, lens-selection 1",2/2,2/2,2/2,2/2,2/2,2/2,2/2,,0,0
+blocks/passwordless-sign-in,block,"The form sheet supports email, provider and sign-in controls through the final continue link.","field-control 1, button-primary 1, button-secondary 2",4/4,4/4,4/4,4/4,4/4,4/4,4/4,,0,0
+blocks/sign-up,block,"The form sheet supports independent fields, submit actions and the final continue link.","button-secondary 1, field-control 3, button-primary 1",5/5,5/5,5/5,5/5,5/5,5/5,5/5,,0,0
+blocks/empty-scenes,block,A translucent backing lets the scene remain clear beneath the selector and primary action.,"lens-selection 1, button-primary 1",2/2,2/2,2/2,2/2,2/2,2/2,2/2,,0,0
+blocks/not-found,block,Recovery links receive primary and secondary surfaces. The full-page state preserves the backdrop.,"lens-selection 1, button-primary 1, button-secondary 1",3/3,3/3,3/3,3/3,3/3,3/3,3/3,,0,0
+blocks/analytics-dashboard,block,The selected metric has a lens. The fixed bar and inherited controls stay separate from the chart.,"button-secondary 2, lens-selection 3, field-control 1, card-raised 1",7/7,7/7,6/6,6/6,6/6,6/6,7/7,,1,0

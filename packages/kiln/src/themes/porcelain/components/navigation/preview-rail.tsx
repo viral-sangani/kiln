@@ -8,6 +8,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useId, useRef, useState, type ComponentProps, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -65,8 +66,10 @@ const REACH = [1, 0.68, 0.44, 0.25] as const;
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page";
 
 function DefaultPreview({ item }: { item: PreviewRailItem }) {
+  const popoverSkin = useSkin("popover", "panel");
   return (
-    <div className="rounded-panel bg-float p-4 shadow-floating">
+    <div {...popoverSkin?.host} className="rounded-panel bg-float p-4 shadow-floating">
+      {popoverSkin?.layer}
       <p className="text-body font-medium text-ink">{item.label}</p>
       {item.description ? <div className="mt-1 text-label leading-5 text-ink-muted">{item.description}</div> : null}
     </div>

@@ -1,11 +1,18 @@
 import { useState } from "react";
 import { Badge, Button, Card, CopyButton, RadioGroup, Textarea, toast } from "@kilnui/react/porcelain";
-import { PageHeader } from "@kilnui/react/porcelain/blocks";
-import { ArrowRight, Check, CodeXml, Keyboard, LockKeyhole, Plug, Terminal } from "lucide-react";
+import { Check, CodeXml, Keyboard, LockKeyhole, Plug, Terminal } from "lucide-react";
 import { api, base, report, type Commit } from "./client";
-import { namesOf, promptFor, type Access, type Page, type Project } from "./data";
+import { namesOf, promptFor, type Access, type Project } from "./data";
 
-export function RequestPanel({ p, commit }: { p: Project; commit: Commit }) {
+export function RequestPanel({
+  p,
+  commit,
+  showStatus = false,
+}: {
+  p: Project;
+  commit: Commit;
+  showStatus?: boolean;
+}) {
   const [message, write] = useState(p.request);
   const task = p.task;
   const active = task?.status === "waiting" || task?.status === "acknowledged";
@@ -28,13 +35,13 @@ export function RequestPanel({ p, commit }: { p: Project; commit: Commit }) {
   };
   return (
     <div className="grid min-w-0 gap-3">
-      {task && (
+      {showStatus && task && (
         <div role="status" className="grid gap-2 text-label">
           <strong>
             {
               {
                 waiting: "Waiting for your agent",
-                acknowledged: "Agent acknowledged",
+                acknowledged: "Request received",
                 ready: "Ready to review",
                 failed: "Request failed",
               }[task.status]
@@ -47,15 +54,13 @@ export function RequestPanel({ p, commit }: { p: Project; commit: Commit }) {
         <p className="wrap-anywhere text-label">{task.prompt}</p>
       ) : (
         <Textarea
-          label={namesOf(p).length ? "What should change?" : "What should your agent design?"}
+          label={namesOf(p).length ? "Requested changes" : "Design request"}
           value={message}
           onValueChange={write}
           maxLength={4000}
           minRows={2}
           maxRows={5}
-          placeholder={
-            namesOf(p).length ? "Keep the chart. Try a tighter header." : "Explore eight layouts for this screen."
-          }
+          placeholder={namesOf(p).length ? "Make the header smaller" : "Design a sales dashboard"}
         />
       )}
       <Button disabled={saving} size="sm" onClick={submit} variant={active ? "secondary" : "primary"}>
@@ -68,8 +73,7 @@ export function RequestPanel({ p, commit }: { p: Project; commit: Commit }) {
         size="sm"
       />
       <p className="text-caption text-ink-muted">
-        Your agent reads requests and comments on its next tool call. Paste the prompt into {p.agent} to resume an
-        idle conversation.
+        Your agent reads requests and comments on its next tool call. Paste the prompt to resume an idle chat.
       </p>
     </div>
   );
@@ -78,14 +82,12 @@ export function RequestPanel({ p, commit }: { p: Project; commit: Commit }) {
 export function Connections({
   p,
   update,
-  go,
   access,
   refresh,
   commit,
 }: {
   p: Project;
   update: (v: { agent: Project["agent"] }) => void;
-  go: (page: Page) => void;
   access: Access[];
   refresh: () => Promise<void>;
   commit: Commit;
@@ -126,27 +128,20 @@ export function Connections({
     }
   };
   return (
-    <PageHeader
-      className="rounded-panel shadow-resting"
-      breadcrumbs={[{ label: p.name }, { label: "Connections" }]}
-      title="Project agent"
-      headingLevel={1}
-      condense={false}
-      description={"Grant access to the boards in " + p.name + " only."}
-      status={
-        access.some((a) => a.used) ? (
+    <div className="grid gap-5">
+      <div className="flex flex-wrap items-center gap-2">
+        {access.some((a) => a.used) ? (
           <Badge tone="success">Agent verified</Badge>
         ) : (
           <Badge>{access.length ? "Awaiting first call" : "No connection"}</Badge>
-        )
-      }
-      primaryAction={{ id: "open", label: "Open board", onSelect: () => go("layouts"), icon: <ArrowRight /> }}
-    >
+        )}
+        <p className="wrap-anywhere text-label text-ink-muted">Access is limited to the boards in {p.name}.</p>
+      </div>
       <div className="grid items-start gap-5 @3xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="grid min-w-0 gap-4">
           <RadioGroup
             layout="cards"
-            label="Coding client"
+            label="MCP client"
             value={p.agent}
             onValueChange={(agent) => update({ agent: agent as Project["agent"] })}
             options={[
@@ -156,13 +151,13 @@ export function Connections({
             ]}
           />
           <Card className="min-w-0 gap-4! px-5">
-            <h2 className="text-lead font-semibold">Connect {p.agent}</h2>
-            <p className="text-label text-ink-muted">
-              Create a token for this project. Keep it private and out of version control.
-            </p>
+            <h2 className="text-lead font-semibold">
+              {p.agent === "Other MCP client" ? "Connect a client" : `Connect ${p.agent}`}
+            </h2>
+            <p className="text-label text-ink-muted">Keep the token private and out of version control.</p>
             {secret ? (
               <div className="grid min-w-0 gap-2 rounded-control bg-inset p-3">
-                <strong className="text-label">Copy now. This token is shown once.</strong>
+                <strong className="text-label">Copy this token now. It appears only once.</strong>
                 <code data-token="" className="break-all select-all text-caption">
                   {secret}
                 </code>
@@ -180,12 +175,8 @@ export function Connections({
             )}
             <p className="wrap-anywhere text-label leading-5 text-ink-muted">
               {p.agent === "Other MCP client"
-                ? "Set up Streamable HTTP with the token as the Authorization bearer header."
-                : "Set " +
-                  variable +
-                  " in the shell where you start " +
-                  p.agent +
-                  ". Run this command from the project folder and reopen the conversation."}
+                ? "Use Streamable HTTP. Send the bearer token in the Authorization header."
+                : `Set ${variable} to the token in the shell you use for ${p.agent}. Run this in the project folder and reopen the chat.`}
             </p>
             <pre
               tabIndex={0}
@@ -221,7 +212,7 @@ export function Connections({
         <div className="grid min-w-0 gap-4">
           <Card className="min-w-0 px-5">
             <h2 className="text-lead font-semibold">{p.screen}</h2>
-            <RequestPanel p={p} commit={commit} />
+            <RequestPanel p={p} commit={commit} showStatus />
           </Card>
           <Card className="px-5">
             <h2 className="text-lead font-semibold">Project access</h2>
@@ -243,6 +234,6 @@ export function Connections({
           </Card>
         </div>
       </div>
-    </PageHeader>
+    </div>
   );
 }

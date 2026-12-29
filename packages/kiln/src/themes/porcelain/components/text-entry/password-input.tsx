@@ -13,6 +13,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, animate, motion } from "motion/react";
 import { Lock, Minus } from "lucide-react";
@@ -154,6 +155,7 @@ export function PasswordInput({
   labels,
   ...rest
 }: PasswordInputProps) {
+  const fieldSkin = useSkin("field", "control");
   const words = { ...passwordInputLabels, ...labels };
   const s = SIZES[size];
   const autoId = useId();
@@ -218,6 +220,7 @@ export function PasswordInput({
       )}
 
       <motion.div
+        {...fieldSkin?.host}
         style={{ x: shake }}
         className={`flex items-center gap-2 bg-panel ${s.field} transition-[background-color,box-shadow] duration-150 ${edge} ${ring} ${
           disabled ? "cursor-not-allowed opacity-50" : "cursor-text hover:not-focus-within:bg-inset"
@@ -229,6 +232,7 @@ export function PasswordInput({
           }
         }}
       >
+        {fieldSkin?.layer}
         <Lock size={16} strokeWidth={1.5} aria-hidden className="pointer-events-none shrink-0 text-ink-muted" />
         <input
           ref={refs}

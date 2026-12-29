@@ -8,6 +8,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { createContext, useContext, useId, useMemo, useRef, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -44,6 +45,7 @@ export interface DockProps extends Omit<ComponentProps<"nav">, "children"> {
 
 /** A floating bar of icon buttons or links, with a highlight that glides to the active one. */
 export function Dock({ children, size = "md", magnify = false, "aria-label": label = "Dock", onKeyDown, onPointerMove, onPointerLeave, style, className = "", ...rest }: DockProps) {
+  const groupSkin = useSkin("group", "control");
   const reduce = useReduceMotion();
   const pill = useId();
   const pointerX = useMotionValue(Number.POSITIVE_INFINITY);
@@ -67,6 +69,7 @@ export function Dock({ children, size = "md", magnify = false, "aria-label": lab
   return (
     <DockContext.Provider value={value}>
       <nav
+        {...groupSkin?.host}
         {...rest}
         aria-label={label}
         onKeyDown={move}
@@ -82,6 +85,7 @@ export function Dock({ children, size = "md", magnify = false, "aria-label": lab
         style={{ height: px + 12, ...style }}
         className={`inline-flex max-w-full items-end gap-1.5 max-sm:gap-0.5 rounded-full bg-float px-1.5 py-1.5 shadow-floating ${className}`}
       >
+        {groupSkin?.layer}
         {children}
       </nav>
     </DockContext.Provider>

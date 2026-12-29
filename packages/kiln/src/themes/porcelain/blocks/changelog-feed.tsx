@@ -10,6 +10,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../core/skin.js";
 import {
   useCallback,
   useEffect,
@@ -297,12 +298,14 @@ function Subscribe({ onSubscribe, reduce, t }: { onSubscribe: (email: string) =>
   const enter = { initial: { opacity: 0, scale: 0.96, filter: "blur(2px)" }, animate: { opacity: 1, scale: 1, filter: "blur(0px)" }, exit: { opacity: 0, scale: 0.96, filter: "blur(2px)", transition: { duration: reduce ? 0 : durations.instant } }, transition: swap };
   const note = error || (state === "done" ? fillLabel(t.subscribedTo, { email: email.trim() }) : "");
   const editing = state === "editing" || state === "sending";
+  const skin = useSkin(editing ? "field" : "button", editing ? "control" : state === "idle" ? "primary" : "secondary");
 
   return (
     <div className="relative shrink-0">
       <div ref={shake}>
         <motion.div
           initial={false}
+          {...skin?.host}
           animate={{ width: width ?? "auto" }}
           transition={reduce ? instant : springs.glide}
           className={`h-10 overflow-hidden rounded-full transition-[background-color,box-shadow] ${
@@ -315,6 +318,7 @@ function Subscribe({ onSubscribe, reduce, t }: { onSubscribe: (email: string) =>
                   : "bg-panel text-ink shadow-control focus-within:shadow-[inset_0_0_0_1px_var(--kiln-signal)]"
           }`}
         >
+          {skin?.layer}
           <div ref={inner} className="relative flex h-full w-max">
             <AnimatePresence mode="popLayout" initial={false}>
               {state === "idle" && (
@@ -514,6 +518,7 @@ export function ChangelogFeed({
   className = "",
   ...rest
 }: ChangelogFeedProps) {
+  const monthLens = useSkin("lens", "selection");
   const uid = useId();
   const t = { ...DEFAULT_LABELS, ...labelsProp };
   const reduce = useReduceMotion();
@@ -593,7 +598,7 @@ export function ChangelogFeed({
   return (
     <section
       aria-labelledby={`${uid}-title`}
-      className={`@container w-full min-w-0 overflow-hidden rounded-panel bg-panel text-ink shadow-resting dark:shadow-hairline ${className}`}
+      className={`@container w-full min-w-0 overflow-hidden rounded-panel bg-panel kiln-glass-panel text-ink shadow-resting dark:shadow-hairline ${className}`}
       {...rest}
     >
       <header className="flex flex-col gap-x-6 gap-y-5 px-5 pb-6 pt-6 @[40rem]:flex-row @[40rem]:items-start @[40rem]:justify-between @[40rem]:px-7 @[40rem]:pb-5 @[40rem]:pt-8">
@@ -674,7 +679,11 @@ export function ChangelogFeed({
                   onClick={() => jumpTo(group.key)}
                   className={`relative h-7 min-w-7 rounded-full px-2.5 text-caption font-medium transition-colors @[30rem]:min-w-[42px] ${selected ? "text-ink" : "text-ink-muted hover:text-ink"} ${focusRing}`}
                 >
-                  {selected && <motion.span layoutId={`${uid}-month`} transition={reduce ? instant : springs.glide} className="absolute inset-0 rounded-full bg-panel shadow-button" />}
+                  {selected && (
+                    <motion.span {...monthLens?.host} layoutId={`${uid}-month`} transition={reduce ? instant : springs.glide} className="absolute inset-0 rounded-full bg-panel shadow-button">
+                      {monthLens?.layer}
+                    </motion.span>
+                  )}
                   <span className="relative">{monthFormat.short(group.key)}</span>
                 </button>
               );

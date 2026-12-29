@@ -79,11 +79,15 @@ describe("the Blocks page", () => {
   it("shows the featured block, live and wide, with the groups the reference asks for", async () => {
     await open("/blocks");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Blocks");
-    expect(screen.getByText(`${blocks.length} blocks · ${porcelain.meta.name}`)).toBeTruthy();
+    expect(screen.queryByText(`${blocks.length} blocks · ${porcelain.meta.name}`)).toBeNull();
+    expect(groupButton("All").textContent).toContain(String(blocks.length));
+    expect(within(groupBar()).getAllByRole("button").slice(0, 2)).toEqual([groupButton("Featured"), groupButton("All")]);
     for (const label of ["Featured", "Sidebar", "Sign in", "Sign up", "All"]) expect(groupButton(label)).toBeTruthy();
     expect(groupButton("Featured").getAttribute("aria-pressed")).toBe("true");
     const first = blocksInGroup(blocks, "featured")[0]!;
     expect(blockTitle()).toBe(first.name);
+    expect(toolbar().textContent).not.toContain(first.summary);
+    expect(document.getElementById("block-title")!.classList.contains("truncate")).toBe(false);
     expect(within(blockList()).getByRole("button", { name: first.name }).getAttribute("aria-pressed")).toBe("true");
     expect(stage().hidden).toBe(false);
     // One block at a time: no tiles, and none of /all's tile ids, on this page.
@@ -105,7 +109,7 @@ describe("the Blocks page", () => {
     expect(query().get("debug")).toBe("1");
     expect(location.pathname).toBe("/blocks");
 
-    await press(screen.getByRole("button", { name: "Browse all blocks" }));
+    await press(groupButton("All"));
     expect(groupButton("All").getAttribute("aria-pressed")).toBe("true");
     expect(within(blockList()).getAllByRole("button")).toHaveLength(blocks.length);
     expect(blockTitle()).toBe("Passwordless sign in");
@@ -271,7 +275,8 @@ describe("the Blocks page", () => {
     const glass = THEMES.find((t) => t.id === "glass");
     if (!glass) return;
     await open("/glass/blocks?block=sign-up");
-    expect(screen.getByText(`${blocksOf(glass).length} blocks · ${glass.meta.name}`)).toBeTruthy();
+    expect(screen.queryByText(`${blocksOf(glass).length} blocks · ${glass.meta.name}`)).toBeNull();
+    expect(within(toolbar()).getByRole<HTMLSelectElement>("combobox", { name: "Theme" }).value).toBe(glass.id);
     await press(within(screen.getByRole("radiogroup", { name: "View" })).getByRole("radio", { name: "Code" }));
     await waitFor(() => expect(screen.getByText("sign-up.tsx")).toBeTruthy());
     expect(document.body.textContent).toContain("@kilnui/react/glass");

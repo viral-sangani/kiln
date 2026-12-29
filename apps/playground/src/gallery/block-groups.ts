@@ -19,6 +19,7 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
     label: "Featured",
     slugs: ["analytics-dashboard", "app-shell", "social-dashboard", "week-dashboard", "sign-in", "planner-calendar", "records-table", "hero-section"],
   },
+  { id: "all", label: "All", slugs: [] },
   {
     id: "dashboards",
     label: "Dashboards",
@@ -54,7 +55,6 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   },
   { id: "calendars", label: "Calendars", slugs: ["planner-calendar", "appointment-calendar"] },
   { id: "app", label: "App screens", slugs: ["chat-panel", "appearance-settings", "empty-scenes", "not-found"] },
-  { id: "all", label: "All", slugs: [] },
 ];
 
 export const DEFAULT_GROUP = "featured";
@@ -84,7 +84,7 @@ export function initialSelection(blocks: readonly Demo[], search: string): { gro
   let group = groups.find((g) => g.id === asked)?.id ?? (groups.some((g) => g.id === DEFAULT_GROUP) ? DEFAULT_GROUP : (groups[0]?.id ?? "all"));
   const wanted = blocks.find((b) => b.slug === params.get("block"));
   if (wanted && !blocksInGroup(blocks, group).includes(wanted)) {
-    group = (asked ? undefined : groups.find((g) => blocksInGroup(blocks, g.id).includes(wanted))?.id) ?? "all";
+    group = (asked ? undefined : groups.find((g) => g.slugs.includes(wanted.slug))?.id) ?? "all";
   }
   return { group, slug: (wanted ?? blocksInGroup(blocks, group)[0])?.slug };
 }

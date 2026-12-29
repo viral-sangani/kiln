@@ -18,12 +18,7 @@ Version 0.2.0. Generated from the source by scripts/catalog.mjs; do not edit by 
 ## Themes
 
 - `porcelain` Porcelain: Clean, calm product UI: white panels on a warm off-white page, hairline borders, soft layered shadows and one accent colour. Best for: SaaS apps and dashboards; internal tools and admin screens; AI chat and agent interfaces; forms, settings and onboarding; marketing pages for software products. 223 components and 44 blocks. Rules and tokens: catalog/porcelain/README.md.
-- `glass` Liquid Glass: Translucent, light-bending product UI: buttons, cards, menus, popovers and dialogs of real WebGL glass that bend, frost and tint the backdrop at their rounded rims and swell on springs under the pointer, over frosted panels, lit edges and one clear blue accent. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 223 components and 44 blocks. Rules and tokens: catalog/glass/README.md.
-- `stoneware` Stoneware: A compact, technical look with blue-grey panels, precise corners, monospaced figures and a cyan-blue accent. Best for: developer tools and API consoles; monitoring and incident dashboards; dense tables and admin workspaces; financial and operational reports. 223 components and 44 blocks. Rules and tokens: catalog/stoneware/README.md.
-- `terracotta` Terracotta: Warm editorial pages with cream paper, serif titles, clay accents and soft shadows in the colour of walnut. Best for: publications and newsletters; journals and writing tools; portfolios and case studies; independent shops and catalogues. 223 components and 44 blocks. Rules and tokens: catalog/terracotta/README.md.
-- `raku` Raku: Bold black and ivory surfaces with hard offset shadows, nearly square corners and an electric raspberry accent. Best for: graphic portfolios; event and campaign pages; creative tools and music dashboards; interfaces with strong visual contrast. 223 components and 44 blocks. Rules and tokens: catalog/raku/README.md.
-- `celadon` Celadon: Soft botanical surfaces with sage wells, forest ink, a jade accent and generous rounded corners. Best for: wellness and habit trackers; personal planners; community spaces; health and lifestyle onboarding. 223 components and 44 blocks. Rules and tokens: catalog/celadon/README.md.
-- `enamel` Enamel: Polished periwinkle panels with violet accents, glossy buttons, bright rims and colourful charts. Best for: consumer apps and subscriptions; media libraries and creative dashboards; education and learning tools; product launches and onboarding. 223 components and 44 blocks. Rules and tokens: catalog/enamel/README.md.
+- `glass` Liquid Glass: Glass controls and panels that refract the content behind them. Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion. 223 components and 44 blocks. Rules and tokens: catalog/glass/README.md.
 
 ## Porcelain: `@kilnui/react/porcelain`
 
@@ -341,26 +336,6 @@ Each line: slug (exports): what it is for. `kiln show <slug>` for the rest.
 ## Liquid Glass: `@kilnui/react/glass`
 
 267 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`. Find them in Porcelain's list, and import from `@kilnui/react/glass` or `@kilnui/react/glass/blocks`. `kiln show <slug> --theme glass` prints the example with those imports.
-
-## Stoneware: `@kilnui/react/stoneware`
-
-267 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet. Find them in Porcelain's list, and import from `@kilnui/react/stoneware` or `@kilnui/react/stoneware/blocks`. `kiln show <slug> --theme stoneware` prints the example with those imports.
-
-## Terracotta: `@kilnui/react/terracotta`
-
-267 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet. Find them in Porcelain's list, and import from `@kilnui/react/terracotta` or `@kilnui/react/terracotta/blocks`. `kiln show <slug> --theme terracotta` prints the example with those imports.
-
-## Raku: `@kilnui/react/raku`
-
-267 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet. Find them in Porcelain's list, and import from `@kilnui/react/raku` or `@kilnui/react/raku/blocks`. `kiln show <slug> --theme raku` prints the example with those imports.
-
-## Celadon: `@kilnui/react/celadon`
-
-267 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet. Find them in Porcelain's list, and import from `@kilnui/react/celadon` or `@kilnui/react/celadon/blocks`. `kiln show <slug> --theme celadon` prints the example with those imports.
-
-## Enamel: `@kilnui/react/enamel`
-
-267 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet. Find them in Porcelain's list, and import from `@kilnui/react/enamel` or `@kilnui/react/enamel/blocks`. `kiln show <slug> --theme enamel` prints the example with those imports.
 
 ## Core: `@kilnui/react`
 

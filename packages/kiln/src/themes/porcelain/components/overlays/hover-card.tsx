@@ -11,6 +11,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { cloneElement, useEffect, useId, useRef, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import {
@@ -102,6 +103,7 @@ export function HoverCard({
   className = "",
   ...rest
 }: HoverCardProps) {
+  const popoverSkin = useSkin("popover", "panel");
   const id = useId();
   const reduce = useReduceMotion();
   const [isOpen, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
@@ -183,6 +185,7 @@ export function HoverCard({
               dark={host.dark}
             >
               <motion.div
+                {...popoverSkin?.host}
                 {...rest}
                 ref={ref}
                 initial={{ opacity: 0, ...fromTravel }}
@@ -192,6 +195,7 @@ export function HoverCard({
                 style={{ ...style, width, transformOrigin: originOf(placement) }}
                 className={`max-w-full rounded-menu bg-float p-4 text-start text-body leading-5 text-ink shadow-floating ${className}`}
               >
+                {popoverSkin?.layer}
                 {content}
               </motion.div>
             </Card>

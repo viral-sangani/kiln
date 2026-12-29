@@ -6,6 +6,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Copy } from "lucide-react";
@@ -98,6 +99,7 @@ export function CopyButton({
   onClick,
   ...rest
 }: CopyButtonProps) {
+  const buttonSkin = useSkin("button", variant, disabled);
   const text = { ...LABELS, ...labels };
   const reduce = useReduceMotion();
   const [state, setState] = useState<State>("idle");
@@ -165,6 +167,7 @@ export function CopyButton({
   return (
     <span className={`relative inline-flex shrink-0 ${className}`} style={style}>
       <button
+        {...buttonSkin?.host}
         {...rest}
         ref={buttonRef}
         type="button"
@@ -178,6 +181,7 @@ export function CopyButton({
           label ? `${s.box} ${s.text}` : s.icon
         } ${VARIANTS[variant]} ${copied ? "text-positive-ink" : variant === "ghost" ? "text-ink-muted hover:text-ink" : "text-ink"} ${focusRing}`}
       >
+        {buttonSkin?.layer}
         {/* Idle (icon + label) and Copied (check + Copied, 4 px apart) are two centred groups in one cell, with no popLayout:
             the button keeps the wider group's width so nothing beside it moves, and fast clicks can't knock an icon out of place. */}
         <span aria-hidden className="grid place-items-center">

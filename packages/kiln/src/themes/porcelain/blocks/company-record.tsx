@@ -1244,9 +1244,9 @@ export function CompanyRecord({
       {...rest}
       ref={rootRefs}
       aria-labelledby={`${id}-name`}
-      className={`@container min-w-0 rounded-panel bg-panel text-ink shadow-resting ${className}`}
+      className={`@container min-w-0 rounded-panel bg-panel kiln-glass-panel text-ink shadow-resting ${className}`}
     >
-      <header className="flex min-h-13 items-center gap-2 border-b border-line-faint px-3 py-2 @md:px-4">
+      <header className="kiln-glass-bar flex min-h-13 items-center gap-2 border-b border-line-faint px-3 py-2 @md:px-4">
         <div className="min-w-0 flex-1">
           {breadcrumbs && breadcrumbs.length > 0 && (
             <>
@@ -1332,7 +1332,7 @@ export function CompanyRecord({
         </div>
 
         {!narrow && (
-          <aside aria-labelledby={`${id}-details`} className="min-w-0 border-s border-line-faint">
+          <aside aria-labelledby={`${id}-details`} className="kiln-glass-rail min-w-0 border-s border-line-faint">
             <div className="flex h-13 items-center px-5">
               {(() => {
                 const Sub = sub;

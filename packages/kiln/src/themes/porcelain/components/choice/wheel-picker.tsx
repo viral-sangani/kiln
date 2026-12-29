@@ -10,6 +10,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -97,6 +98,7 @@ export function WheelPicker({
   ref,
   ...rest
 }: WheelPickerProps) {
+  const fieldSkin = useSkin("field", "control");
   const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const uid = useId();
@@ -356,6 +358,7 @@ export function WheelPicker({
         </span>
       )}
       <div
+        {...fieldSkin?.host}
         ref={rootRef}
         role="listbox"
         tabIndex={disabled ? -1 : 0}
@@ -374,6 +377,7 @@ export function WheelPicker({
         }`}
         style={{ height, perspective: 1000 }}
       >
+        {fieldSkin?.layer}
         {/* The drum of dimmed rows. Its rows are the listbox's options; rows past the horizon only lose their paint. */}
         <motion.ul ref={drumRef} role="presentation" className={drum} style={{ transform }}>
           {rows.map((row, index) => (

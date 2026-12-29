@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, motion, type Transition } from "motion/react";
 import { ChevronDown, ChevronRight, ChevronUp, ChevronsDownUp, ChevronsUpDown, Search } from "lucide-react";
@@ -266,6 +267,7 @@ export function JsonViewer({
   className = "",
   ...rest
 }: JsonViewerProps) {
+  const cardSkin = useSkin("card", "raised");
   const reduce = useReduceMotion();
   const uid = useId();
   const text = { ...jsonViewerLabels, ...labels };
@@ -528,7 +530,8 @@ export function JsonViewer({
   const toolButton = "text-ink-muted";
 
   return (
-    <div {...rest} className={`@container flex min-w-0 flex-col rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+    <div {...cardSkin?.host} {...rest} className={`@container flex min-w-0 flex-col rounded-panel bg-panel text-ink shadow-resting ${className}`}>
+      {cardSkin?.layer}
       <div className="flex items-center gap-1 border-b border-line p-1.5">
         {searchable ? (
           <Input

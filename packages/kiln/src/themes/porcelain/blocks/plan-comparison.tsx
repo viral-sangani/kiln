@@ -237,7 +237,7 @@ export function PlanComparison({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className={`@container w-full min-w-0 overflow-hidden rounded-panel bg-panel text-body leading-5 text-ink shadow-resting dark:shadow-hairline ${className}`}
+      className={`@container w-full min-w-0 overflow-hidden rounded-panel bg-panel kiln-glass-panel text-body leading-5 text-ink shadow-resting dark:shadow-hairline ${className}`}
       style={grid}
       {...rest}
     >

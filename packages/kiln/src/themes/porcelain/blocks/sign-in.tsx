@@ -346,14 +346,14 @@ export function SignIn({
   if (!split) {
     return (
       <section aria-labelledby={`${id}-title`} className={`@container w-full ${className}`} {...rest}>
-        <div className="mx-auto w-full max-w-[440px] rounded-panel-lg bg-panel p-6 text-ink shadow-resting @md:p-8">{form}</div>
+        <div className="mx-auto w-full max-w-[440px] rounded-panel-lg bg-panel kiln-glass-panel p-6 text-ink shadow-resting @md:p-8">{form}</div>
       </section>
     );
   }
 
   return (
     <section aria-labelledby={`${id}-title`} className={`@container w-full ${className}`} {...rest}>
-      <div className="grid w-full overflow-hidden rounded-panel-lg bg-panel text-ink shadow-resting @3xl:min-h-[600px] @3xl:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)]">
+      <div className="grid w-full overflow-hidden rounded-panel-lg bg-panel kiln-glass-panel text-ink shadow-resting @3xl:min-h-[600px] @3xl:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)]">
         <div className="flex px-6 py-8 @md:px-10 @3xl:py-10">{form}</div>
         <div className="relative hidden p-2.5 @3xl:block">
           <div className="relative h-full min-h-[420px] overflow-hidden rounded-panel bg-spotlight">

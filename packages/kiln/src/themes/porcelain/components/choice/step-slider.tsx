@@ -6,6 +6,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
 import { CircleHelp } from "lucide-react";
@@ -95,6 +96,7 @@ export function StepSlider({
   ref,
   ...rest
 }: StepSliderProps) {
+  const lensSkin = useSkin("lens", "thumb");
   const t = { ...DEFAULT_LABELS, ...labels };
   const id = useId();
   const reduce = useReduceMotion();
@@ -306,6 +308,7 @@ export function StepSlider({
             )}
             <motion.span
               ref={thumb}
+              onUpdate={lensSkin?.moved && (() => thumb.current && lensSkin.moved?.(thumb.current))}
               role="slider"
               tabIndex={disabled ? -1 : 0}
               aria-valuemin={1}
@@ -322,12 +325,13 @@ export function StepSlider({
               className="group/thumb absolute top-0 grid size-7 -translate-x-1/2 place-items-center rounded-full outline-none"
             >
               <span
+                {...lensSkin?.host}
                 className={`block size-5 rounded-full bg-on-spotlight transition-shadow duration-150 group-focus-visible/thumb:ring-2 group-focus-visible/thumb:ring-signal group-focus-visible/thumb:ring-offset-2 group-focus-visible/thumb:ring-offset-page ${
                   dragging
                     ? "shadow-[0_0_0_4px_var(--kiln-rail-strong),0_0_0_0.5px_color-mix(in_srgb,var(--kiln-shade)_16%,transparent),0_1px_2px_color-mix(in_srgb,var(--kiln-shade)_8%,transparent),0_4px_14px_color-mix(in_srgb,var(--kiln-shade)_10%,transparent)]"
                     : "shadow-[0_0_0_0.5px_color-mix(in_srgb,var(--kiln-shade)_16%,transparent),0_1px_2px_color-mix(in_srgb,var(--kiln-shade)_8%,transparent),0_4px_14px_color-mix(in_srgb,var(--kiln-shade)_10%,transparent)] group-hover/thumb:shadow-[0_0_0_4px_var(--kiln-line-faint),0_0_0_0.5px_color-mix(in_srgb,var(--kiln-shade)_16%,transparent),0_1px_2px_color-mix(in_srgb,var(--kiln-shade)_8%,transparent),0_4px_14px_color-mix(in_srgb,var(--kiln-shade)_10%,transparent)]"
                 }`}
-              />
+              >{lensSkin?.layer}</span>
             </motion.span>
           </div>
         </div>

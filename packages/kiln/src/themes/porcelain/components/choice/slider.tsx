@@ -15,6 +15,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import {
   useEffect,
   useId,
@@ -214,6 +215,8 @@ const bubbleOut = { opacity: 0, scale: 0.8, y: 4, transition: { duration: durati
 
 /** A thumb rides a layer as wide as the track, so a percentage transform places it without measuring. */
 function Thumb({ shown, over, value, text, aria, active, lifted, bubble, guide, elastic, disabled, reduce }: ThumbProps) {
+  const lensSkin = useSkin("lens", "thumb");
+  const lens = useRef<HTMLDivElement>(null);
   const x = useTransform(shown, (at) => `${at - 100}%`);
   // While the elastic band stretches, a thumb rides the point of the band it sits on.
   const shift = useTransform(() => {
@@ -232,7 +235,7 @@ function Thumb({ shown, over, value, text, aria, active, lifted, bubble, guide, 
   const scaleY = useTransform(lean, (v) => 1 - Math.abs(v) * 0.1);
   return (
     <>
-      <motion.div className="absolute inset-0" style={{ x, zIndex: active ? 2 : 1 }}>
+      <motion.div className="absolute inset-0" style={{ x, zIndex: active ? 2 : 1 }} onUpdate={lensSkin?.moved && (() => lens.current && lensSkin.moved?.(lens.current))}>
         <motion.div className="absolute inset-0" style={elastic ? { x: shift } : undefined}>
           {/* While a thumb is held over a histogram, a hairline rises from it to show exactly where the range cuts. */}
           {guide && (
@@ -244,15 +247,17 @@ function Thumb({ shown, over, value, text, aria, active, lifted, bubble, guide, 
             />
           )}
           <motion.div
+            {...lensSkin?.host}
+            ref={lens}
             {...aria}
             data-thumb=""
             initial={false}
-            animate={{ scale: lifted ? (elastic ? 1.28 : 1.16) : 1 }}
+            animate={lensSkin && !reduce ? { scaleX: lifted ? 1.55 : 1, scaleY: lifted ? 1.24 : 1 } : { scale: lifted ? (elastic ? 1.28 : 1.16) : 1 }}
             transition={reduce ? { duration: 0 } : springs.snap}
             className={`pointer-events-auto absolute right-0 top-1/2 size-5 -translate-y-1/2 translate-x-1/2 rounded-full bg-on-spotlight shadow-button outline-none ring-1 ring-ink/15 after:absolute after:-inset-1 after:rounded-full after:content-[''] focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page data-keyboard:ring-2 data-keyboard:ring-signal data-keyboard:ring-offset-2 data-keyboard:ring-offset-page ${
               disabled ? "cursor-not-allowed" : lifted ? "cursor-grabbing" : "cursor-grab"
             }`}
-          />
+          >{lensSkin?.layer}</motion.div>
         </motion.div>
       </motion.div>
       {/* The bubble centres on the thumb until it would pass the slider's edge, then holds there: --at is the thumb's

@@ -7,6 +7,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useCallback, useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -41,7 +42,7 @@ export interface TabsProps extends NativeDiv {
   defaultValue?: string;
   /** Called with a tab's value when it is selected. */
   onValueChange?: (value: string) => void;
-  /** Underline for page sections, pill for compact view switches, vertical for settings. */
+  /** Underline for page sections, pill for compact view switches, vertical for settings. Defaults to pill with GlassSurfaces and underline otherwise. */
   variant?: TabsVariant;
   /** Tab height: sm 32 px, md 36 px. */
   size?: "sm" | "md";
@@ -63,7 +64,11 @@ const SIZES = {
   md: { h: "h-9", text: "text-body/5", gap: "gap-2", box: "h-7 px-2.5", pill: "h-7 px-3", row: "px-3" },
 };
 
-export function Tabs({ items, value, defaultValue, onValueChange, variant = "underline", size = "md", layout = "hug", label, className = "", ref, ...rest }: TabsProps) {
+export function Tabs({ items, value, defaultValue, onValueChange, variant: requestedVariant, size = "md", layout = "hug", label, className = "", ref, ...rest }: TabsProps) {
+  const lensSkin = useSkin("lens", "selection");
+  const variant = requestedVariant ?? (lensSkin ? "pill" : "underline");
+  const lens = useRef<HTMLSpanElement>(null);
+  const followLens = lensSkin?.moved && (() => lens.current && lensSkin.moved?.(lens.current));
   const id = useId();
   const reduce = useReduceMotion();
   const [inner, setInner] = useState(defaultValue ?? items.find((t) => !t.disabled)?.value);
@@ -227,10 +232,13 @@ export function Tabs({ items, value, defaultValue, onValueChange, variant = "und
             >
               {on && (
                 <motion.span
+                  {...lensSkin?.host}
+                  ref={lens}
+                  onLayoutAnimationStart={followLens}
                   layoutId={`${id}-indicator`}
                   transition={move}
                   className="absolute inset-0 rounded-full bg-panel shadow-button dark:bg-[color-mix(in_srgb,var(--kiln-ink)_16%,var(--kiln-panel))]"
-                />
+                >{lensSkin?.layer}</motion.span>
               )}
               <span className={`relative flex items-center ${s.gap}`}>{inside}</span>
             </button>
@@ -245,7 +253,7 @@ export function Tabs({ items, value, defaultValue, onValueChange, variant = "und
               on ? "text-ink" : "text-ink-muted enabled:hover:bg-ink/5"
             }`}
           >
-            {on && <motion.span layoutId={`${id}-indicator`} transition={move} className="absolute inset-0 rounded-control-sm bg-float shadow-hairline" />}
+            {on && <motion.span {...lensSkin?.host} ref={lens} onLayoutAnimationStart={followLens} layoutId={`${id}-indicator`} transition={move} className="absolute inset-0 rounded-control-sm bg-float shadow-hairline">{lensSkin?.layer}</motion.span>}
             <span className={`relative flex min-w-0 flex-1 items-center ${s.gap}`}>{inside}</span>
           </button>
         );

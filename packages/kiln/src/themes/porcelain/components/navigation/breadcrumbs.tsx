@@ -6,6 +6,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronRight, Ellipsis } from "lucide-react";
@@ -82,6 +83,7 @@ function FoldMenu({
   separator: "chevron" | "slash";
   reduce: boolean;
 }) {
+  const menuSkin = useSkin("menu", "float");
   const uid = useId();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -167,12 +169,14 @@ function FoldMenu({
       <AnimatePresence>
         {open && (
           <motion.div
+            {...menuSkin?.host}
             initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4, transition: { duration: 0.12 } }}
             transition={spring}
             className="absolute start-0 top-[calc(100%+6px)] z-40 w-max min-w-[180px] max-w-[260px] origin-top-left rtl:origin-top-right rounded-menu bg-panel p-1.5 shadow-floating"
           >
+            {menuSkin?.layer}
             <div
               ref={list}
               id={`${uid}-menu`}

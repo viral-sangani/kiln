@@ -30,15 +30,11 @@ export function CategoryPage({ theme, category }: { theme: ThemeDemos; category:
 
   return (
     <>
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pt-8 lg:pt-10">
-        <div>
-          <h1 id="page-title" tabIndex={-1} className="text-display font-semibold leading-10 tracking-[-0.02em] text-ink outline-none">
-            {label}
-          </h1>
-          <p role="status" className="mt-1 text-label leading-5 text-ink-muted">
-            {count} · {theme.meta.name}
-          </p>
-        </div>
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-8 lg:pt-10">
+        <h1 id="page-title" tabIndex={-1} className="text-display font-semibold leading-10 tracking-[-0.02em] text-ink outline-none">
+          {label}
+        </h1>
+        <p role="status" className="sr-only">{count}</p>
         {layers.length > 1 && (
           <SegmentedControl
             size="sm"
@@ -54,7 +50,7 @@ export function CategoryPage({ theme, category }: { theme: ThemeDemos; category:
         )}
       </header>
       <div className="mt-6">
-        <TileGrid theme={theme} demos={shown} headingLevel={2} />
+        <TileGrid theme={theme} demos={shown} headingLevel={2} showLayer={!layer} />
       </div>
     </>
   );

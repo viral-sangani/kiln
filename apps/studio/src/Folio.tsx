@@ -266,10 +266,10 @@ export function Folio({ design }: { design: Design }) {
   const csv = ["Symbol,Value (USD)", ...stocks.map((s) => s.symbol + "," + s.value)].join("\n");
   const sections = [...new Set([design.primary, design.secondary, 1])];
   return (
-    <div className="@container bg-page text-ink" data-screen="">
+    <div className="@container kiln-glass-canvas bg-page text-ink" data-screen="">
       <header
         data-region="Header"
-        className="flex items-center justify-between gap-3 border-b border-line-soft bg-panel px-5 py-4"
+        className="flex items-center justify-between gap-3 border-b border-line-soft kiln-glass-bar bg-panel px-5 py-4"
       >
         <div className="flex min-w-0 items-center gap-2">
           <span className="grid size-7 shrink-0 place-items-center rounded-control-xs bg-contrast text-on-contrast">

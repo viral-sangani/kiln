@@ -8,6 +8,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, motion, useAnimate, type Transition } from "motion/react";
 import { Hand } from "lucide-react";
@@ -143,6 +144,7 @@ export function ClapButton({
   className = "",
   ...rest
 }: ClapButtonProps) {
+  const buttonSkin = useSkin("button", variant, disabled);
   const t = { ...DEFAULT_LABELS, ...labels };
   const ariaLabel = ariaLabelProp ?? t.clap;
   const describeCount = describeCountProp ?? ((total: number, mine: number) => t.count(total, mine, microActionsFormatCount(total, locale), microActionsFormatCount(mine, locale)));
@@ -238,6 +240,7 @@ export function ClapButton({
   return (
     <span className="relative inline-flex shrink-0">
       <motion.button
+        {...buttonSkin?.host}
         {...rest}
         type={type}
         disabled={disabled}
@@ -286,6 +289,7 @@ export function ClapButton({
           mine > 0 ? s.on : s.rest
         } ${className}`}
       >
+        {buttonSkin?.layer}
         <span aria-hidden className="relative inline-flex size-4 shrink-0 items-center justify-center">
           {burst > 0 && !reduce && (
             <span key={burst} className="pointer-events-none absolute inset-0">

@@ -71,10 +71,7 @@ export function Conversation({
           )}
           {!studio && !connected ? (
             <div className="my-auto">
-              <EmptyState
-                title="Connect your project agent"
-                description="Give your coding conversation access to this project to exchange messages and designs."
-              >
+              <EmptyState title="No agent connected" description="Connect an agent to share messages and layouts.">
                 <Button
                   onClick={() => {
                     show(false);
@@ -118,20 +115,19 @@ export function Conversation({
                 status={sending ? "submitted" : "ready"}
                 allowAttachments={false}
                 onSend={ask}
-                emptyTitle="What should we explore?"
-                emptyDescription="Start with a layout, a single control or a question about the current draft."
+                emptyTitle="What do you want to design?"
                 suggestions={[
                   {
                     prompt: "Design eight layouts for " + p.screen + " with the same sample data.",
-                    label: "Explore eight layouts",
+                    label: "Try eight layouts",
                   },
                   { prompt: "Compare eight treatments of the same primary button.", label: "Try button variants" },
                 ]}
-                placeholder="Describe a design or ask for a change…"
+                placeholder="Describe a layout or change…"
                 footnote={
                   studio
-                    ? "Sends this conversation, board details and review notes to Cloudflare Workers AI."
-                    : "Your agent can read this chat on its next MCP call."
+                    ? "Cloudflare Workers AI receives this chat, board details and review notes."
+                    : "Your agent reads this chat on its next MCP call."
                 }
               />
               {!studio && history.at(-1)?.from === "user" && (

@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { RotateCcw, X } from "lucide-react";
@@ -460,6 +461,7 @@ export function ShortcutRecorder({
   className = "",
   ...rest
 }: ShortcutRecorderProps) {
+  const fieldSkin = useSkin("field", "control");
   const text = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const detected = useSyncExternalStore(noSubscribe, shortcutRecorderPlatform, () => "mac" as ShortcutRecorderPlatform);
@@ -661,11 +663,13 @@ export function ShortcutRecorder({
         {label}
       </span>
       <div
+        {...fieldSkin?.host}
         data-state={state}
         className={`flex h-9 min-w-0 items-center rounded-control bg-panel transition-[box-shadow,background-color] duration-150 has-[[data-recorder]:focus-visible]:ring-2 has-[[data-recorder]:focus-visible]:ring-signal has-[[data-recorder]:focus-visible]:ring-offset-2 has-[[data-recorder]:focus-visible]:ring-offset-page ${edge} ${
           disabled ? `bg-inset ${dim}` : ""
         }`}
       >
+        {fieldSkin?.layer}
         <button
           ref={buttonRefs}
           id={buttonId}

@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { isValidElement, useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { ArrowUp, ChevronsUpDown } from "lucide-react";
@@ -213,6 +214,7 @@ export function DataTable<T>({
   ref,
   ...rest
 }: DataTableProps<T>) {
+  const cardSkin = useSkin("card", variant === "card" ? "raised" : "plain");
   const text = { ...dataTableLabels, ...labels };
   const uid = useId();
   const captionId = `${uid}-caption`;
@@ -371,6 +373,7 @@ export function DataTable<T>({
 
   return (
     <div
+      {...cardSkin?.host}
       ref={setRoot}
       {...rest}
       onKeyDown={(e) => {
@@ -379,6 +382,7 @@ export function DataTable<T>({
       }}
       className={`@container relative min-w-0 text-ink ${frame} ${className}`}
     >
+      {cardSkin?.layer}
       <div className={`relative overflow-hidden ${round}`}>
         {/* The region is named by the caption and takes focus only while it scrolls, so keyboard users can scroll it. */}
         <div

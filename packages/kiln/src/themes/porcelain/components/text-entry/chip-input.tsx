@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useId, useRef, useState, type ClipboardEvent, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CircleAlert, X } from "lucide-react";
@@ -117,6 +118,8 @@ export function ChipInput({
   className = "",
   ...rest
 }: ChipInputProps) {
+  const fieldSkin = useSkin("field", "control");
+  const menuSkin = useSkin("menu", "float");
   const words = { ...chipInputLabels, ...labels };
   const sz = SIZES[size];
   const uid = useId();
@@ -276,6 +279,7 @@ export function ChipInput({
 
       <div className={`relative ${dim}`}>
         <div
+          {...fieldSkin?.host}
           onMouseDown={(e) => {
             // a press on the padding focuses the text
             if (e.target === e.currentTarget && !disabled) {
@@ -287,6 +291,7 @@ export function ChipInput({
             red ? "shadow-[0_0_0_1px_var(--kiln-critical)] has-[input:focus-visible]:ring-critical" : "shadow-control has-[input:focus-visible]:ring-signal"
           } ${disabled ? "cursor-not-allowed" : "cursor-text"}`}
         >
+          {fieldSkin?.layer}
           <AnimatePresence initial={false} mode="popLayout">
             {chips.map((c, i) => {
               const name = nameOf(c);
@@ -374,6 +379,7 @@ export function ChipInput({
         <AnimatePresence>
           {showMenu && (
             <motion.div
+              {...menuSkin?.host}
               initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4, transition: { duration: 0.12 } }}
@@ -382,6 +388,7 @@ export function ChipInput({
               onMouseDown={(e) => e.preventDefault()}
               className="absolute inset-x-0 top-[calc(100%+6px)] z-30 origin-top rounded-menu bg-panel p-1.5 shadow-floating"
             >
+              {menuSkin?.layer}
               <div role="listbox" id={listId} aria-label={words.suggestions} className="flex flex-col gap-0.5">
                 {matches.map((s, i) => (
                   <div

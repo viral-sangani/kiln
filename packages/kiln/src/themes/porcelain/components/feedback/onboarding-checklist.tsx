@@ -10,6 +10,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useReducer, useRef, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent, type Transition } from "motion/react";
 import { ArrowRight, ChevronUp } from "lucide-react";
@@ -401,6 +402,7 @@ export function OnboardingChecklist({
   ref,
   ...rest
 }: OnboardingChecklistProps) {
+  const cardSkin = useSkin("card", "raised");
   const text = { ...onboardingChecklistLabels, ...labels };
   const baseId = useId();
   const reduce = useReduceMotion();
@@ -527,6 +529,7 @@ export function OnboardingChecklist({
 
   return (
     <section
+      {...cardSkin?.host}
       aria-labelledby={titleId}
       {...rest}
       ref={setRoot}
@@ -534,6 +537,7 @@ export function OnboardingChecklist({
       data-hidden={hidden || undefined}
       className={`@container w-full min-w-0 rounded-panel-lg bg-panel text-ink shadow-resting dark:bg-float ${className}`}
     >
+      {cardSkin?.layer}
       {/* The card has no padding of its own: the header pads itself, so a hidden body leaves an evenly padded bar. */}
       <div className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3 p-5">
         <ProgressRing done={doneCount} total={total} reduce={reduce} label={text.progress} valueText={fillLabel(text.progressValue, { done: doneCount, total })} />

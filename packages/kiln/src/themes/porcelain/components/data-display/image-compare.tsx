@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from "react";
 import { animate, motion, useInView, useMotionValue, useTransform, type AnimationPlaybackControls } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -122,6 +123,7 @@ export function ImageCompare({
   ref,
   ...rest
 }: ImageCompareProps) {
+  const lensSkin = useSkin("lens", "selection");
   const reduce = useReduceMotion();
   const vertical = orientation === "vertical";
   const [internal, setInternal] = useState(() => clamp(defaultValue, 0, 100));
@@ -458,13 +460,14 @@ export function ImageCompare({
         </>
       )}
       {/* The pivot is a frame-sized layer moved by a share of itself; its top-left corner is the divider's centre. */}
-      <motion.div style={{ x: pivotX, y: pivotY }} className="pointer-events-none absolute inset-0 z-[2]">
+      <motion.div onUpdate={lensSkin?.moved && (() => handleRef.current && lensSkin.moved?.(handleRef.current))} style={{ x: pivotX, y: pivotY }} className="pointer-events-none absolute inset-0 z-[2]">
         <motion.span style={{ rotate: theta }} className="absolute left-0 top-0 size-0">
           {/* The line sits on photography, not on the page, so it stays light in Dark too. */}
           <span className="absolute -left-px top-[calc((100cqw+100cqh)*-1)] h-[calc((100cqw+100cqh)*2)] w-0.5 bg-glint shadow-[0_0_0_0.5px_color-mix(in_oklab,var(--kiln-shade)_18%,transparent)]" />
         </motion.span>
-        <motion.span style={{ x: handleX, y: handleY }} className="absolute left-0 top-0">
+        <motion.span onUpdate={lensSkin?.moved && (() => handleRef.current && lensSkin.moved?.(handleRef.current))} style={{ x: handleX, y: handleY }} className="absolute left-0 top-0">
           <motion.div
+            {...lensSkin?.host}
             ref={handleRef}
             data-handle=""
             data-quiet={quiet || undefined}
@@ -484,6 +487,7 @@ export function ImageCompare({
             onBlur={() => setQuiet(false)}
             className="pointer-events-auto absolute left-0 top-0 box-border grid size-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-line bg-float text-ink shadow-floating outline-none transition-[border-color,box-shadow] duration-150 after:absolute after:-inset-2 after:rounded-[inherit] group-hover/compare:border-rail-strong focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel data-[quiet]:ring-0 data-[quiet]:ring-offset-0"
           >
+            {lensSkin?.layer}
             <motion.span aria-hidden dir="ltr" style={{ rotate: theta }} className="flex items-center">
               <motion.span initial={false} animate={{ x: dragging && !reduce ? -4 : 0 }} transition={morph} className="-mx-[2.5px] grid place-items-center">
                 <ChevronLeft className="size-4" strokeWidth={1.75} />

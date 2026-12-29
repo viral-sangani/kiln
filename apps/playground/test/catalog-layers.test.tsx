@@ -43,7 +43,8 @@ describe("catalog layers", () => {
     expect(tiles()).toEqual(expected("primitive"));
     fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
     expect(tiles()).toEqual(expected("recipe"));
-    expect(screen.getByRole("status").textContent).toBe(`${expected("recipe").length} recipes · Porcelain`);
+    expect(screen.getByRole("status").textContent).toBe(`${expected("recipe").length} recipes`);
+    expect(screen.queryByText("Recipe")).toBeNull();
     expect(location.search).toBe("?debug=1&layer=recipe");
     expect(location.hash).toBe("#top");
     expect(history.state).toEqual({ scroll: 10 });
@@ -68,7 +69,8 @@ describe("catalog layers", () => {
     const primitives = porcelain.demos.filter((demo) => demo.category === "actions" && byDemo[keyOf(demo)] === "primitive");
     render(<CategoryPage theme={{ ...porcelain, demos: primitives }} category="actions" />);
     expect(screen.queryByRole("radiogroup")).toBeNull();
-    expect(screen.getByRole("status").textContent).toBe(`${primitives.length} primitives · Porcelain`);
+    expect(screen.getByRole("status").textContent).toBe(`${primitives.length} primitives`);
+    expect(screen.queryByText("Primitive")).toBeNull();
     expect(screen.getAllByRole("article")).toHaveLength(primitives.length);
   });
 
@@ -80,6 +82,10 @@ describe("catalog layers", () => {
     fireEvent.change(field, { target: { value: "primitive button" } });
     expect(within(dialog).getByRole("option", { selected: true }).textContent).toMatch(/^Button.*Primitive/);
     expect(within(dialog).queryByRole("option", { name: /^Follow button/ })).toBeNull();
+    // Words that appear only in the summary still match, without filling each row with the summary.
+    fireEvent.change(field, { target: { value: "folding sidebar" } });
+    const result = within(dialog).getByRole("option", { name: /^Analytics dashboard/ });
+    expect(result.textContent).not.toContain("folding sidebar");
     fireEvent.change(field, { target: { value: "blocks" } });
     fireEvent.keyDown(field, { key: "Enter" });
     expect(location.pathname).toBe("/blocks");
@@ -103,7 +109,7 @@ describe("catalog layers", () => {
       fireEvent.click(within(group).getByRole("option", { name: new RegExp(`^${label}.* ${demos.length} `) }));
       const list = within(dialog).getByRole("listbox", { name: label });
       const rows = Array.from(list.querySelectorAll('[role="option"]'), (option) => option.textContent);
-      expect(rows).toEqual(demos.map((demo) => `${demo.name}· ${demo.summary}`));
+      expect(rows).toEqual(demos.map((demo) => demo.name));
       expect(document.activeElement).toBe(field);
       if (id !== "recipe") key("Backspace");
     }

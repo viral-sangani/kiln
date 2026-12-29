@@ -8,6 +8,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useId, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CircleAlert, CircleCheck } from "lucide-react";
@@ -93,6 +94,7 @@ export function Textarea({
   labels,
   ...rest
 }: TextareaProps) {
+  const fieldSkin = useSkin("field", readOnly ? "plain" : "control");
   const words = { ...textareaLabels, ...labels };
   const autoId = useId();
   const fieldId = id ?? autoId;
@@ -160,6 +162,7 @@ export function Textarea({
       )}
 
       <div
+        {...fieldSkin?.host}
         className={`flex flex-col rounded-control transition-[background-color,box-shadow] duration-150 ${s.box} ${fill} ${edge} ${ring} ${
           disabled ? "cursor-not-allowed opacity-50" : "cursor-text"
         }`}
@@ -171,6 +174,7 @@ export function Textarea({
           }
         }}
       >
+        {fieldSkin?.layer}
         <textarea
           ref={refs}
           id={fieldId}

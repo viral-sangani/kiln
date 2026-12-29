@@ -7,6 +7,7 @@
  * window's), the sidebar turns into a drawer behind a menu button.
  */
 
+import { useSkin } from "../../../core/skin.js";
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode, type ComponentProps } from "react";
 import { Menu, X } from "lucide-react";
 import { ESCAPE_LAYER } from "../../../core/layer.js";
@@ -145,13 +146,13 @@ export function AppShell({
   }, [open]);
 
   return (
-    <div {...rest} className={`@container/shell relative flex h-full min-h-[480px] w-full overflow-hidden bg-backdrop text-ink ${className}`}>
+    <div {...rest} className={`@container/shell relative flex h-full min-h-[480px] w-full overflow-hidden bg-backdrop kiln-glass-canvas text-ink ${className}`}>
       {open && <div aria-hidden className="absolute inset-0 z-10 bg-scrim @3xl/shell:hidden" onClick={() => close(true)} />}
 
       <div
         id={sidebarId}
         {...(open && { [ESCAPE_LAYER]: "" })}
-        className={`${open ? "flex" : "hidden"} absolute inset-y-0 start-0 z-20 w-64 max-w-[85%] flex-col gap-3 bg-float p-3 shadow-floating @3xl/shell:static @3xl/shell:z-auto @3xl/shell:flex @3xl/shell:w-60 @3xl/shell:max-w-none @3xl/shell:bg-transparent @3xl/shell:shadow-none`}
+        className={`${open ? "flex" : "hidden"} absolute inset-y-0 start-0 z-20 w-64 max-w-[85%] flex-col gap-3 bg-float kiln-glass-rail p-3 shadow-floating @3xl/shell:static @3xl/shell:z-auto @3xl/shell:flex @3xl/shell:w-60 @3xl/shell:max-w-none @3xl/shell:bg-transparent @3xl/shell:shadow-none`}
       >
         <div className="flex h-9 shrink-0 items-center justify-between gap-2 px-1">
           <div className="flex min-w-0 items-center gap-2 text-body font-semibold">{brand}</div>
@@ -190,8 +191,8 @@ export function AppShell({
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-page @3xl/shell:my-2 @3xl/shell:me-2 @3xl/shell:rounded-panel @3xl/shell:shadow-resting">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line-faint px-3 @3xl/shell:px-5">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-page kiln-glass-panel @3xl/shell:my-2 @3xl/shell:me-2 @3xl/shell:rounded-panel @3xl/shell:shadow-resting">
+        <header className="kiln-glass-bar flex h-14 shrink-0 items-center gap-2 border-b border-line-faint px-3 @3xl/shell:px-5">
           <IconButton
             ref={menuRef}
             aria-label={t.openMenu}
@@ -223,6 +224,7 @@ function NavSection({
   onNavigate: (item: AppShellNavItem, event: MouseEvent<HTMLElement>) => void;
 }) {
   const labelId = useId();
+  const selection = useSkin("lens", "selection");
   return (
     <div>
       {section.label && (
@@ -233,9 +235,11 @@ function NavSection({
       <ul aria-labelledby={section.label ? labelId : undefined} className="flex flex-col gap-0.5">
         {section.items.map((item) => {
           const active = item.id === activeId;
+          const skin = active ? selection : null;
           const look = `${itemBase} ${active ? "bg-tint text-ink" : "text-ink-muted hover:bg-tint/70 hover:text-ink"}`;
           const inner = (
             <>
+              {skin?.layer}
               {item.icon}
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
               {item.badge !== undefined && <span className="shrink-0 text-caption tabular-nums text-ink-faint">{item.badge}</span>}
@@ -244,11 +248,11 @@ function NavSection({
           return (
             <li key={item.id}>
               {item.href ? (
-                <a href={item.href} aria-current={active ? "page" : undefined} className={look} onClick={(event) => onNavigate(item, event)}>
+                <a {...skin?.host} href={item.href} aria-current={active ? "page" : undefined} className={look} onClick={(event) => onNavigate(item, event)}>
                   {inner}
                 </a>
               ) : (
-                <button type="button" aria-current={active ? "page" : undefined} className={look} onClick={(event) => onNavigate(item, event)}>
+                <button {...skin?.host} type="button" aria-current={active ? "page" : undefined} className={look} onClick={(event) => onNavigate(item, event)}>
                   {inner}
                 </button>
               )}

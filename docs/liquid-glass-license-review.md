@@ -80,6 +80,27 @@ Kiln component reaches the `radial` path; the code stays in the vendored file, u
 - **Out of date upstream:** `llms.txt` says the slider, switch and checkbox need `three`. The pinned source draws them
   with plain WebGL2 and `package.json` has no `three`.
 
+## Kiln integration
+
+Kiln uses the existing pinned renderer with its own control, selection and panel settings.
+The [layout guidance](https://liquidglass.onemorethink.dev/docs/layout) informed the split between
+optical controls and CSS frost on large reading surfaces. No additional upstream component code is included.
+Changes in `glass-layer.tsx` keep stationary canvases within their hosts, pin the glass when a toolbar
+scrolls horizontally and move host positioning to `material.css` so React's style injection cannot
+change the order of Tailwind layers.
+
+### Coverage on 29 December 2026
+
+The [per-demo audit](liquid-glass-audit.csv) covers all 223 controls and recipes and 44 blocks.
+Each row gives the material choice and the number of surfaces ready out of those visible in Chrome
+at 1440 and 390 px. A value of `0/0` means the initial view had no visible optical surface. An empty
+interaction column means that interaction was outside the check. Counts include controls used in the demo.
+The phone fallback run disabled WebGL2 and checked paints and borders. Measurements check rendering,
+overflow and activation. Visual review sampled the layouts.
+
+Run `pnpm check` for the theme tests, including the browser checks for real canvas pixels,
+reduced transparency and scrolling. Set `KILN_GLASS_SHOTS` to a directory to capture those examples.
+
 ## How the glass works, and what it needs behind it
 
 - **One context:** a single WebGL2 context draws every surface and copies each result into that surface's own 2D

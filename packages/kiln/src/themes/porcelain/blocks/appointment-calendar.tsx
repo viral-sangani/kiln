@@ -68,7 +68,7 @@ import { Popover } from "../components/overlays/popover.js";
 import { Tooltip } from "../components/overlays/tooltip.js";
 import { Input } from "../components/text-entry/input.js";
 import { Textarea } from "../components/text-entry/textarea.js";
-import type { HeadingLevel } from "./parts.js";
+import { useFloatingPanel, type HeadingLevel } from "./parts.js";
 import { useMergedRefs } from "../../../core/refs.js";
 
 export type AppointmentCalendarView = "day" | "week" | "month" | "staff";
@@ -951,7 +951,7 @@ export function AppointmentCalendar({
   };
 
   return (
-    <section ref={rootRefs} aria-labelledby={`${id}-title`} className={`@container relative flex h-full min-h-[600px] min-w-0 flex-col overflow-hidden rounded-panel bg-panel text-ink shadow-resting ${className}`} {...rest}>
+    <section ref={rootRefs} aria-labelledby={`${id}-title`} className={`@container relative flex h-full min-h-[600px] min-w-0 flex-col overflow-hidden rounded-panel bg-panel kiln-glass-panel text-ink shadow-resting ${className}`} {...rest}>
       {/* Header ------------------------------------------------------------------------------------ */}
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-4 @2xl:px-6">
         <div className="min-w-0 flex-1">
@@ -1403,7 +1403,7 @@ function TimeGrid({ ctx, columns, minColumn }: { ctx: GridCtx; columns: Column[]
   // The words around the offset ("GMT" before it in English).
   return (
     <div style={{ minWidth: GUTTER + columns.length * minColumn }}>
-      <div className="sticky top-0 z-20 flex h-[52px] border-b border-line-soft bg-panel">
+      <div className="kiln-glass-bar sticky top-0 z-20 flex h-[52px] border-b border-line-soft bg-panel">
         <div className="sticky start-0 z-10 flex shrink-0 items-center justify-end bg-inset pe-2 text-caption leading-4 text-ink-muted tabular-nums" style={{ width: GUTTER }}>
           {/* Long offsets ("+5:30") go on a second line so they fit the gutter. */}
           {zone && zone.length > 2 ? (
@@ -1747,6 +1747,7 @@ function AppointmentCard({
     useLayerDismiss(context, { outsidePress: (event) => !anchor.contains(event.target as Node) }),
     useRole(context, { role: "dialog" }),
   ]);
+  const surface = useFloatingPanel("popover", floatingStyles);
   const host = useLayerHost(anchor, true);
   if (!host.root) return null;
 
@@ -1767,11 +1768,13 @@ function AppointmentCard({
       <FloatingFocusManager context={context} modal={false}>
         <div ref={refs.setFloating} style={floatingStyles} aria-labelledby={`${id}-title`} {...getFloatingProps()} className={`z-50 w-[360px] max-w-[calc(100vw-24px)] outline-none ${host.dark ? "dark" : ""}`}>
           <motion.div
+            {...surface.props}
             initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, x: -4 }}
             animate={{ opacity: 1, scale: 1, x: 0 }}
             transition={reduce ? { duration: 0.1 } : springs.snap}
             className="overflow-hidden rounded-menu bg-float text-ink shadow-floating"
           >
+            {surface.layer}
             <div style={swatch(staffIndex.get(a.staff) ?? 0)} className="flex items-start gap-2.5 bg-[var(--staff-wash)] py-3 ps-4 pe-2">
               <span aria-hidden className="mt-0.5 h-9 w-1 shrink-0 rounded-full bg-[var(--staff)]" />
               <div className="min-w-0 flex-1">
@@ -2107,7 +2110,7 @@ function WaitlistPanel({
           onClose();
         }
       }}
-      className="absolute inset-y-0 end-0 z-30 flex w-[320px] max-w-full flex-col border-s border-line-soft bg-panel shadow-floating @4xl:static @4xl:shadow-none"
+      className="absolute inset-y-0 end-0 z-30 flex w-[320px] max-w-full flex-col border-s border-line-soft bg-panel kiln-glass-rail shadow-floating @4xl:static @4xl:shadow-none"
     >
       <div className="flex h-[52px] shrink-0 items-center gap-1 border-b border-line-soft ps-4 pe-2">
         <Sub id={headingId} className="flex-1 text-body-lg font-semibold text-ink">

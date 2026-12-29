@@ -13,6 +13,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useInView, useSpring } from "motion/react";
 import { X } from "lucide-react";
@@ -270,6 +271,7 @@ export function SeatMap({
   style,
   ...rest
 }: SeatMapProps) {
+  const cardSkin = useSkin("card", "raised");
   const text = { ...DEFAULT_LABELS, ...labels };
   const TYPE_NAME = (type: SeatMapSeatType) => text[TYPE_KEY[type]];
   const POSITION_NAME = (position: SeatCabinSeat["position"]) => text[position];
@@ -565,7 +567,8 @@ export function SeatMap({
         </div>
 
         <div className="min-w-0 @3xl:sticky @3xl:top-4 @3xl:col-start-2 @3xl:row-start-1">
-          <div className="overflow-hidden rounded-panel bg-panel shadow-resting">
+          <div {...cardSkin?.host} className="overflow-hidden rounded-panel bg-panel shadow-resting">
+            {cardSkin?.layer}
             <ul aria-label={text.passengers} className="divide-y divide-line-soft">
               {passengers.map((p) => {
                 const id = selection[p.id];

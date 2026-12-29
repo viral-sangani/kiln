@@ -55,7 +55,9 @@ export function TokensPage({ theme }: { theme: ThemeDemos }) {
         <h1 id="page-title" tabIndex={-1} className="text-display font-semibold leading-10 tracking-[-0.02em] text-ink outline-none">
           Tokens
         </h1>
-        <p className="mt-1 text-label leading-5 text-ink-muted">What every {theme.meta.name} component is drawn with. Use them as utilities: bg-panel, text-ink-muted, rounded-panel.</p>
+        <p className="mt-1 text-label leading-5 text-ink-muted">
+          Use Tailwind classes like <code>bg-panel</code>, <code>text-ink-muted</code> and <code>rounded-panel</code>.
+        </p>
       </header>
       <TokenCards theme={theme} headingLevel={2} />
     </>
@@ -124,7 +126,7 @@ export function TokenCards({ theme, headingLevel = 3 }: { theme: ThemeDemos; hea
         </ul>
       </TokenCard>
 
-      <TokenCard level={headingLevel} title="Motion" note="The springs every theme moves on. With reduced motion, things jump instead.">
+      <TokenCard level={headingLevel} title="Motion" note="Reduced motion skips the animation.">
         <SpringDemo />
       </TokenCard>
     </div>
@@ -157,7 +159,7 @@ function SpringDemo() {
         </div>
       ))}
       <Button size="sm" variant="secondary" className="self-start" onClick={() => setMoved((m) => !m)}>
-        {moved ? "Send them back" : "Play the springs"}
+        {moved ? "Reverse" : "Play"}
       </Button>
     </div>
   );

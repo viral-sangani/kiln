@@ -8,6 +8,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, type AnimationPlaybackControls } from "motion/react";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
@@ -96,6 +97,7 @@ export function RefreshButton({
   className = "",
   ...rest
 }: RefreshButtonProps) {
+  const buttonSkin = useSkin("button", variant, disabled);
   const reduce = useReduceMotion();
   const [said, say] = useMicroActionsAnnounce();
   const { phase, run } = useMicroActionsTask({ minBusy: REFRESHING_MS, doneFor: UPDATED_MS, status, onStatusChange, onDone: () => say(updatedLabel) });
@@ -144,6 +146,7 @@ export function RefreshButton({
   return (
     <span className="relative inline-flex shrink-0">
       <motion.button
+        {...buttonSkin?.host}
         {...rest}
         type={type}
         disabled={disabled}
@@ -161,6 +164,7 @@ export function RefreshButton({
           phase === "idle" ? look.rest : phase === "done" ? look.done : look.busy
         } ${className}`}
       >
+        {buttonSkin?.layer}
         <span aria-hidden className="relative inline-flex size-4 shrink-0">
           <AnimatePresence initial={false}>
             {phase === "done" ? (

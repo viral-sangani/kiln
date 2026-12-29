@@ -26,7 +26,7 @@ Kiln is an open source React component kit built for agents to search. When a pr
    ```
 
    It installs Kiln with the project's package manager, pinned to that release (adding `motion` and `lucide-react` if the project does not declare them), sets up Tailwind CSS 4 in a Vite or Next.js app that lacks it, records the theme in package.json, imports the theme's stylesheet right after Tailwind, and adds a Kiln section to AGENTS.md (or CLAUDE.md). Kiln needs React 19 and Tailwind CSS 4; the command stops and says what is missing before changing anything. On a machine with the Kiln repo, `kiln install <theme>` does the same from the checkout, packing it into `vendor/` (commit that folder, as deploys install from it).
-3. Liquid Glass only: wrap the app once, at its root (Next.js: around `{children}` in `app/layout.tsx`), and put `bg-page text-ink min-h-dvh` on `<body>`. `kiln install` does not edit app code, so do this yourself. Without it, buttons, cards, menus and dialogs keep a frosted CSS look instead of the WebGL glass the gallery shows.
+3. Liquid Glass only: wrap the app once, at its root (Next.js: around `{children}` in `app/layout.tsx`), and put `bg-page text-ink min-h-dvh` on `<body>`. `kiln install` does not edit app code, so do this yourself. Use real content or a photo behind controls, moving lenses, cards and menus to make refraction visible. Without the wrapper they keep their CSS fallback.
 
    ```tsx
    import { GlassSurfaces } from "@kilnui/react/glass";

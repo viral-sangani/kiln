@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion, useIsPresent, type HTMLMotionProps } from "motion/react";
 import { Check, Link, Mail, MessageCircle, Share2, X } from "lucide-react";
@@ -129,6 +130,7 @@ export function ShareButton({
   const t = { ...DEFAULT_LABELS, ...labels };
   const reduce = useReduceMotion();
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
+  const buttonSkin = useSkin("button", open ? "secondary" : "primary");
   const [active, setActive] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [said, say] = useMicroActionsAnnounce();
@@ -214,6 +216,7 @@ export function ShareButton({
       className={`relative inline-flex shrink-0 ${className}`}
     >
       <motion.button
+        {...buttonSkin?.host}
         ref={triggerRef}
         type="button"
         aria-label={label}
@@ -231,6 +234,7 @@ export function ShareButton({
           open ? "bg-tint text-ink before:bg-ink hover:before:opacity-[0.04]" : "bg-[image:var(--kiln-button-primary-fill)] text-on-contrast shadow-button-primary before:bg-on-contrast hover:before:opacity-[0.08]"
         }`}
       >
+        {buttonSkin?.layer}
         {/* The share mark turns a quarter as it gives way to the close mark. */}
         <AnimatePresence initial={false} mode="popLayout">
           <motion.span

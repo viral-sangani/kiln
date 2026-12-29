@@ -90,7 +90,7 @@ export function NotFoundPage({ theme }: { theme: ThemeDemos }) {
   return (
     <div className="pt-8 lg:pt-10">
       <h1 id="page-title" tabIndex={-1} className="text-display font-semibold leading-10 tracking-[-0.02em] text-ink outline-none">
-        {moved ? `${moved.name} has moved` : "Nothing at this address"}
+        {moved ? `${moved.name} has moved` : "Page not found"}
       </h1>
 
       {moved && movedTo ? (
@@ -137,7 +137,7 @@ export function NotFoundPage({ theme }: { theme: ThemeDemos }) {
           href={category ? hrefOf({ page: "category", category: category.id }, theme) : hrefOf({ page: "components" }, theme)}
           className="inline-flex h-9 items-center rounded-control px-3.5 text-body font-medium text-ink-muted outline-none transition-colors hover:bg-tint hover:text-ink focus-visible:ring-2 focus-visible:ring-signal"
         >
-          {category ? `All of ${category.label}` : "Browse the components"}
+          {category ? `Browse ${category.label}` : "Browse components"}
         </a>
       </div>
     </div>

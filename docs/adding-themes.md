@@ -1,10 +1,10 @@
 # Add a Kiln theme
 
-Use a shared theme when the components, props and interactions already fit. Stoneware, Terracotta, Raku, Celadon and Enamel all use Porcelain's components, blocks and demos. Each provides its own appearance in Light and Dark.
+Kiln ships Porcelain and Liquid Glass. A new theme should have a distinct visual treatment. For a colour change, use the existing theme’s tokens.
 
 ## Start from Porcelain
 
-Choose a kiln material with a short, unused ID. The ID becomes a package path and a site address, so avoid category names and the routes `all`, `components` and `tokens`. For example, run this from the repository root.
+Choose a kiln material with a short, unused ID. The ID becomes a package path and a site address, so avoid category names and the routes `all`, `components`, `tokens`, `sdk` and `studio`. For example, run this from the repository root.
 
 ```sh
 pnpm theme:add ash-glaze "Ash Glaze"
@@ -18,7 +18,7 @@ The display name is optional. The [scaffold script](../scripts/add-shared-theme.
 | `tokens.css` | Set the complete palette, shapes, shadows and easing in `:root`. Set the Dark values and `color-scheme: dark` in `.dark`. |
 | `styles.css` | Keep the shared Tailwind mapping, the local tokens and `@config "../porcelain/sources.mjs"`. Import any extra local stylesheet after the tokens. |
 
-The catalog and playground discover the new theme automatically. Restart a running playground after adding the theme. Its previews and the layers they open get the theme's local CSS. For a typography treatment, see [Terracotta's headline rules](../packages/kiln/src/themes/terracotta/type.css). Use Kiln utility selectors inside `@layer components` so a caller's utilities can override them.
+The catalog and playground discover the new theme automatically. Restart a running playground after adding the theme. Its previews and the layers they open get the theme's local CSS. Use Kiln utility selectors inside `@layer components` so a caller's utilities can override them.
 
 ## Design both modes
 

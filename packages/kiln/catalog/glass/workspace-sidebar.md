@@ -16,8 +16,8 @@ Search words: sidebar, side nav, navigation, nav menu, team switcher, collapsibl
 // Liquid Glass: render <GlassSurfaces> once, around your whole app. import { GlassSurfaces } from "@kilnui/react/glass";
 "use client";
 
-import { IconButton } from "@kilnui/react/glass";
-import { CircleDot, Code, FolderKanban, GitPullRequest, House, Inbox, Palette, Receipt, Settings, Smartphone } from "lucide-react";
+import { TaskCheck } from "@kilnui/react/glass";
+import { CircleDot, Code, FolderKanban, GitPullRequest, House, Inbox, Palette, Receipt, Smartphone } from "lucide-react";
 import { useState } from "react";
 import {
   WorkspaceSidebar,
@@ -52,7 +52,7 @@ const WORKSPACE_SECTIONS: WorkspaceSidebarSection[] = [
         icon: <FolderKanban strokeWidth={1.5} />,
         children: [
           { id: "website-roadmap", label: "Roadmap", href: "#website-roadmap" },
-          { id: "website-backlog", label: "Backlog", href: "#website-backlog", badge: 12 },
+          { id: "website-backlog", label: "Backlog", href: "#website-backlog", badge: 1 },
           { id: "website-specs", label: "Specs", href: "#website-specs" },
         ],
       },
@@ -86,15 +86,29 @@ const WORKSPACE_SECTIONS: WorkspaceSidebarSection[] = [
   },
 ];
 
+const TASKS = [
+  { id: "site", title: "Map the new navigation", owner: "Lucía", views: ["website-roadmap", "my-issues", "design-system", "reviews"] },
+  { id: "search", title: "Test search on small screens", owner: "Kai", views: ["website-roadmap", "inbox", "engineering"] },
+  { id: "cta", title: "Review the checkout flow", owner: "Tara", views: ["website-roadmap", "inbox", "billing", "design-critiques"] },
+  { id: "copy", title: "Sign off on launch copy", owner: "Lucía", views: ["website-roadmap", "my-issues", "website-specs"] },
+  { id: "push", title: "Fix duplicate push alerts", owner: "Kai", views: ["mobile-releases", "mobile-board", "inbox", "engineering"] },
+  { id: "beta", title: "Send the beta to testers", owner: "Tara", views: ["mobile-releases", "mobile-board", "inbox"] },
+  { id: "redirect", title: "Redirect the old landing page", owner: "Lucía", views: ["website-backlog", "my-issues", "engineering"] },
+];
+
 export default function WorkspaceSidebarDemo() {
   const [sections, setSections] = useState(WORKSPACE_SECTIONS);
   const [active, setActive] = useState({ id: "website-roadmap", label: "Roadmap" });
+  const [workspace, setWorkspace] = useState("copperline");
+  const [done, setDone] = useState<Record<string, boolean>>({ "copperline/site": true });
+  const tasks = TASKS.filter((task) => active.id === "home" || task.views.includes(active.id));
   return (
-    <div className="flex h-[620px] gap-3 rounded-nested bg-page p-2 ring-1 ring-line-soft">
+    <div className="flex h-[620px] gap-3 rounded-nested bg-page kiln-glass-canvas p-2 ring-1 ring-line-soft">
       <WorkspaceSidebar
         headingLevel={3}
         workspaces={WORKSPACES}
-        defaultWorkspaceId="copperline"
+        workspaceId={workspace}
+        onWorkspaceChange={setWorkspace}
         sections={sections}
         activeId={active.id}
         onNavigate={(item, event) => {
@@ -105,23 +119,27 @@ export default function WorkspaceSidebarDemo() {
           setSections((list) =>
             list.map((section) =>
               section.id === sectionId
-                ? { ...section, items: [...section.items, { id: `${sectionId}-${Date.now()}`, label, icon: <FolderKanban strokeWidth={1.5} />, href: "#new" }] }
+                ? { ...section, items: [...section.items, { id: `${sectionId}-${section.items.length + 1}`, label, icon: <FolderKanban strokeWidth={1.5} />, href: "#new" }] }
                 : section,
             ),
           )
         }
         user={{ name: "Lucía Ferrer", detail: "lucia@copperline.studio" }}
-        userAction={
-          <IconButton aria-label="Account settings" size="xs" variant="ghost">
-            <Settings strokeWidth={1.5} />
-          </IconButton>
-        }
       />
-      <div className="hidden min-w-0 flex-1 flex-col gap-3 p-4 sm:flex">
-        <p className="text-title font-medium leading-7 text-ink">{active.label}</p>
-        <p className="max-w-prose text-body leading-6 text-ink-muted">Press / to search the sidebar. Every item filters, groups included, and the matches open.</p>
-        <div className="mt-2 h-40 rounded-nested bg-inset" />
-        <div className="h-24 rounded-nested bg-inset" />
+      <div className="kiln-glass-panel min-w-0 flex-1 overflow-y-auto rounded-panel bg-panel p-4 shadow-resting">
+        <p className="truncate text-caption text-ink-muted">{WORKSPACES.find((item) => item.id === workspace)?.name}</p>
+        <h3 className="mb-4 truncate text-title font-medium leading-7 text-ink">{active.label}</h3>
+        <div className="flex flex-col gap-2">
+          {tasks.map((task) => {
+            const key = workspace + "/" + task.id;
+            return (
+              <TaskCheck key={key} description={task.owner} checked={done[key] ?? false} onCheckedChange={(next) => setDone((current) => ({ ...current, [key]: next }))}>
+                {task.title}
+              </TaskCheck>
+            );
+          })}
+          {!tasks.length && <p className="text-body text-ink-muted">No tasks yet</p>}
+        </div>
       </div>
     </div>
   );

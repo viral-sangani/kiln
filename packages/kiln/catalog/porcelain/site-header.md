@@ -71,7 +71,7 @@ export default function SiteHeaderDemo() {
   return (
     <div className="flex w-full flex-col gap-3">
       <SegmentedControl className="self-start" aria-label="Header layout" size="sm" options={HEADER_VARIANTS} value={variant} onValueChange={(next) => setVariant(next as SiteHeaderVariant)} />
-      <div ref={scroller} className="relative h-[440px] overflow-y-auto overflow-x-hidden rounded-panel bg-page shadow-[inset_0_0_0_1px_var(--kiln-line)]">
+      <div ref={scroller} className="relative h-[440px] overflow-y-auto overflow-x-hidden rounded-panel bg-page kiln-glass-canvas shadow-[inset_0_0_0_1px_var(--kiln-line)]">
         <SiteHeader
           variant={variant}
           brand={{ name: "Fieldnote", href: "/", mark: <NotebookPen className="size-5" /> }}

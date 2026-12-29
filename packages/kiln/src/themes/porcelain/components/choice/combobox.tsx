@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, CircleAlert } from "lucide-react";
@@ -170,6 +171,8 @@ export function Combobox({
   onBlur,
   ...rest
 }: ComboboxProps) {
+  const fieldSkin = useSkin("field", "control");
+  const menuSkin = useSkin("menu", "float");
   const uid = useId();
   const inputId = id ?? `${uid}-input`;
   const listId = `${uid}-list`;
@@ -340,6 +343,7 @@ export function Combobox({
 
       <div className="relative">
         <div
+          {...fieldSkin?.host}
           ref={setField}
           className={`flex items-center bg-panel ${s.field} transition-[background-color,box-shadow] duration-150 ${edge} ${ring} ${
             disabled ? "cursor-not-allowed opacity-50" : "cursor-text hover:not-focus-within:bg-inset"
@@ -352,6 +356,7 @@ export function Combobox({
             }
           }}
         >
+          {fieldSkin?.layer}
           {(icon ?? selected?.icon) && <span className="pointer-events-none flex shrink-0 text-ink-muted [&_svg]:size-4">{icon ?? selected?.icon}</span>}
           <input
             {...rest}
@@ -426,6 +431,7 @@ export function Combobox({
             <FloatingPortal key="list" root={host.root} preserveTabOrder={false}>
             <div ref={refs.setFloating} style={floatingStyles} className={`z-50 ${host.dark ? "dark" : ""}`}>
             <motion.div
+              {...menuSkin?.host}
               initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4, transition: { duration: 0.12 } }}
@@ -434,6 +440,7 @@ export function Combobox({
               onMouseDown={(e) => e.preventDefault()}
               className="w-full max-w-[calc(100vw-32px)] origin-top rounded-menu bg-panel p-1.5 shadow-floating dark:bg-float"
             >
+              {menuSkin?.layer}
               <div
                 ref={list}
                 role="listbox"

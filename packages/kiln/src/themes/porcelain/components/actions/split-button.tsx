@@ -6,6 +6,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
@@ -140,6 +141,8 @@ export function SplitButton({
   className = "",
   ...rest
 }: SplitButtonProps) {
+  // The pair shares one surface and the outer motion element handles the press.
+  const buttonSkin = useSkin("button", variant, true);
   const uid = useId();
   const chevronId = `${uid}-chevron`;
   const menuId = `${uid}-menu`;
@@ -317,12 +320,14 @@ export function SplitButton({
   return (
     <div {...rest} ref={rootRef} className={`relative inline-flex shrink-0 ${className}`}>
       <motion.div
+        {...buttonSkin?.host}
         // whileTap would add tabindex="0" here; -1 keeps Tab on the two buttons only.
         tabIndex={-1}
         whileTap={reduce || disabled ? undefined : { scale: 0.98 }}
         transition={spring}
         className={`inline-flex items-stretch rounded-full ${s.h} ${v.pill} ${disabled ? "opacity-[0.45]" : ""}`}
       >
+        {buttonSkin?.layer}
         <button type="button" disabled={disabled} onClick={onClick} onKeyDown={onMainKey} className={`${half} ${v.half} rounded-s-full ${s.main}`}>
           {icon && <span className="flex shrink-0">{icon}</span>}
           <span>{children}</span>

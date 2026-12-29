@@ -332,7 +332,7 @@ export function ComparisonTable({
           className={`relative overscroll-contain [scrollbar-width:thin] ${scrolls ? `rounded-control ${focusRing}` : ""}`}
         >
           <div ref={table} role="table" aria-labelledby={`${id}-title`} style={grid}>
-            <div ref={head} role="rowgroup" className={`sticky top-[var(--sticky-top)] z-[3] transition-colors duration-200 ${stuck ? "bg-page/90 backdrop-blur-md" : ""}`}>
+            <div ref={head} role="rowgroup" className={`sticky top-[var(--sticky-top)] z-[3] transition-colors duration-200 ${stuck ? "bg-page/90 kiln-glass-bar backdrop-blur-md" : ""}`}>
               <div role="row" className={`${row} border-b border-line`}>
                 <div role="columnheader" className="min-h-[72px] @[40rem]:min-h-[84px]">
                   <span className="sr-only">{t.feature}</span>

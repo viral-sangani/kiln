@@ -329,7 +329,7 @@ export function RecordsTable<T>({
   const filtered = search.trim() !== "" || Object.values(filters).some((v) => v.length > 0);
 
   return (
-    <Panel {...rest} error={error} onRetry={onRetry} stateLabels={stateLabels} title={title} description={description} action={action} level={headingLevel} padding="none" className={`overflow-hidden ${className}`}>
+    <Panel {...rest} error={error} onRetry={onRetry} stateLabels={stateLabels} title={title} description={description} action={action} level={headingLevel} padding="none" sheet className={`overflow-hidden ${className}`}>
       {views.length > 0 && (
         <div className="mt-3 border-b border-line px-5">
           <Tabs

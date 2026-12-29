@@ -12,6 +12,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../../core/skin.js";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, type Transition } from "motion/react";
 import { Clock, LoaderCircle, Search, X } from "lucide-react";
@@ -225,6 +226,8 @@ export function MorphingSearch({
   className = "",
   ...rest
 }: MorphingSearchProps) {
+  const fieldSkin = useSkin("field", "control");
+  const menuSkin = useSkin("menu", "float");
   const words = { ...morphingSearchLabels, ...labels };
   const hintText = placeholder ?? words.placeholder;
   const reduce = useReduceMotion();
@@ -483,6 +486,7 @@ export function MorphingSearch({
             {/* The surface starts as a small pill at the bar's edge and springs out to the size of what it holds.
                 Width and height animate rather than scale, so the corners stay true. */}
             <motion.div
+              {...menuSkin?.host}
               aria-hidden
               initial={reduce ? { opacity: 0 } : { ...seed, opacity: 0 }}
               animate={{ width: panelSize.width || "100%", height: panelSize.height || "auto", y: 0, opacity: 1 }}
@@ -490,7 +494,7 @@ export function MorphingSearch({
               transition={reduce ? { duration: 0 } : MORPH_IN}
               style={{ x: "-50%" }}
               className={`absolute left-1/2 rounded-panel-lg bg-float shadow-floating ${below ? "top-0" : "bottom-0"}`}
-            />
+            >{menuSkin?.layer}</motion.div>
             {/* The content waits for the shape and leaves before it goes. */}
             <motion.div
               ref={measurePanel}
@@ -571,11 +575,13 @@ export function MorphingSearch({
       </AnimatePresence>
 
       <motion.div
+        {...fieldSkin?.host}
         layout
         transition={layout}
         onPointerDown={focusField}
         className={`relative z-20 flex h-12 min-w-0 items-center gap-2 rounded-full bg-panel ps-4 shadow-control ${actions ? "pe-1.5" : "pe-4"} ${disabled ? "cursor-not-allowed" : "cursor-text"} ${open ? "w-full" : "w-fit max-w-full"}`}
       >
+        {fieldSkin?.layer}
         <Search aria-hidden className="size-5 shrink-0 text-ink-muted" />
         {!picking && (
           <div

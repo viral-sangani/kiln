@@ -15,8 +15,8 @@ import { StageSkin } from "./StageSkin";
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal";
 
 /**
- * The SDK home (/sdk), which is also the catalog's index. The top is the Copy prompt hero, about 70% of the first screen
- * with the header: the same small interface in every theme, and the prompt for the chosen one.
+ * The SDK home (/sdk), which is also the catalog's index. The top shows the same small interface in every theme
+ * and the prompt for the chosen one.
  * Below it, every category with a live cover in that theme, then how to add Kiln to a project by hand. /components is
  * the same page, scrolled to the categories (see page-change.ts).
  */
@@ -27,14 +27,9 @@ export function Overview({ theme }: { theme: ThemeDemos }) {
       <Hero theme={theme} />
 
       <section aria-labelledby="catalog-title">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h2 id="catalog-title" tabIndex={-1} className="scroll-mt-20 text-heading font-semibold leading-8 tracking-[-0.01em] text-ink outline-none">
-            Components
-          </h2>
-          <p className="text-label leading-5 text-ink-muted">
-            {theme.demos.length} in {categories.length} categories, shown in {theme.meta.name}
-          </p>
-        </div>
+        <h2 id="catalog-title" tabIndex={-1} className="scroll-mt-20 text-heading font-semibold leading-8 tracking-[-0.01em] text-ink outline-none">
+          Components
+        </h2>
         <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {categories.map((category) => {
             const cover = coverOf(theme, category.id);
@@ -63,28 +58,24 @@ export function Overview({ theme }: { theme: ThemeDemos }) {
   );
 }
 
-/**
- * The main call to action: pick a theme, copy its prompt, give it to a coding agent. With the 56 px header it fills about
- * 70% of the first screen. Its status line always takes its space, so nothing below jumps when it speaks.
- */
+/** Pick a theme and copy its prompt. Keep the catalog in reach on tall screens. */
 function Hero({ theme }: { theme: ThemeDemos }) {
   const { state, copy } = useCopyPrompt(theme);
   return (
-    <section aria-labelledby="page-title" className="mb-12 flex min-h-[calc(70dvh-3.5rem)] flex-col items-center justify-center pt-10 pb-6 text-center sm:mb-16">
+    <section aria-labelledby="page-title" className="flex flex-col items-center py-10 text-center sm:py-14">
       <h1 id="page-title" tabIndex={-1} className="max-w-2xl text-display-lg font-semibold leading-11 tracking-[-0.025em] text-balance text-ink outline-none">
-        UI your coding agent can find
+        React components and blocks
       </h1>
-      <p className="mt-4 max-w-md text-lead leading-6 text-pretty text-ink-muted">Pick a theme, copy the prompt, and ask your agent for what you’re building.</p>
+      <p className="mt-2 text-body-lg leading-6 text-balance text-ink-muted">Choose a theme and paste the prompt into your coding agent.</p>
 
       {THEMES.length > 1 && (
-        <nav aria-label="Theme" className="mt-8 flex w-full max-w-3xl flex-wrap justify-center gap-2 sm:gap-3 xl:max-w-full">
+        <nav aria-label="Theme" className="mt-6 flex w-full flex-wrap justify-center gap-2 sm:gap-3">
           {THEMES.map((t) => (
             <ThemeChoice key={t.id} theme={t} chosen={t.id === theme.id} />
           ))}
         </nav>
       )}
 
-      <p className="mt-5 max-w-xl text-body leading-5 text-balance text-ink-muted">{theme.meta.summary}</p>
       <Button
         variant="primary"
         size="lg"
@@ -93,9 +84,9 @@ function Hero({ theme }: { theme: ThemeDemos }) {
         leadingIcon={state === "copied" ? <Check strokeWidth={2} /> : <Copy strokeWidth={1.75} />}
         onClick={copy}
       >
-        {state === "copied" ? "Copied" : `Copy the ${theme.meta.name} prompt`}
+        {state === "copied" ? "Copied" : `Copy ${theme.meta.name} prompt`}
       </Button>
-      <p role="status" className="mt-3 min-h-5 text-label leading-5 text-ink-muted">
+      <p role="status" className={state === "failed" ? "mt-2 text-label leading-5 text-ink-muted" : "sr-only"}>
         {state === "copied" ? "Prompt copied to the clipboard" : state === "failed" ? FAILED_MESSAGE : null}
       </p>
     </section>
@@ -106,7 +97,7 @@ function Hero({ theme }: { theme: ThemeDemos }) {
 function ThemeChoice({ theme, chosen }: { theme: ThemeDemos; chosen: boolean }) {
   return (
     <div
-      className={`relative w-[calc(50%-0.25rem)] max-w-48 rounded-panel bg-panel p-1.5 text-start shadow-resting transition-shadow md:w-[calc(25%-0.5625rem)] xl:w-40 ${
+      className={`relative w-[calc(50%-0.25rem)] max-w-48 rounded-panel bg-panel p-1.5 text-start shadow-resting transition-shadow sm:w-48 ${
         chosen ? "ring-2 ring-ink" : "hover:shadow-floating"
       }`}
     >
@@ -173,7 +164,7 @@ function Install({ theme }: { theme: ThemeDemos }) {
     <section aria-labelledby="install-title" className="mt-16">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <h2 id="install-title" className="text-heading font-semibold leading-8 tracking-[-0.01em] text-ink">
-          Add it yourself
+          Install Kiln
         </h2>
         <a
           href={REPO}
@@ -187,7 +178,8 @@ function Install({ theme }: { theme: ThemeDemos }) {
           <span className="sr-only">(opens in a new tab)</span>
         </a>
       </div>
-      <ol className="mt-5 flex flex-col gap-3">
+      <p className="mt-2 text-label leading-5 text-ink-muted">Run the install command in your project root. Requires React 19 and Tailwind CSS 4.</p>
+      <ol className="mt-4 flex flex-col gap-3">
         {steps.map((step, i) => (
           <li key={step.command} className="rounded-panel bg-panel p-1.5 shadow-resting">
             <p className="flex items-center gap-2 px-2.5 pt-1.5 pb-2.5 text-body font-medium leading-5 text-ink">
@@ -203,7 +195,6 @@ function Install({ theme }: { theme: ThemeDemos }) {
           </li>
         ))}
       </ol>
-      <p className="mt-3 text-label leading-5 text-ink-muted">Run them in your project’s root. Kiln needs React 19 and Tailwind CSS 4.</p>
     </section>
   );
 }

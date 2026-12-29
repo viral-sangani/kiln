@@ -82,10 +82,10 @@ const heading = () => screen.getByRole("heading", { level: 1 });
 const preview = () => screen.getByRole("region", { name: "Preview" });
 const isDark = () => document.documentElement.classList.contains("dark");
 
-const HERO = "UI your coding agent can find";
+const HERO = "React components and blocks";
 const catalogHeading = () => screen.getByRole("heading", { level: 2, name: "Components" });
 const catalog = () => screen.getByRole("region", { name: "Components" });
-const copyPrompt = (name = theme.meta.name) => screen.getByRole("button", { name: `Copy the ${name} prompt` });
+const copyPrompt = (name = theme.meta.name) => screen.getByRole("button", { name: `Copy ${name} prompt` });
 /** The site header; some blocks have a header of their own. */
 const header = () => screen.getAllByRole("banner")[0]!;
 const picker = (parent: HTMLElement) => within(parent).getByRole<HTMLSelectElement>("combobox", { name: "Theme" });
@@ -111,6 +111,7 @@ describe("the SDK overview", () => {
     expect(document.title).toBe("Kiln: UI your coding agent can find");
     const hero = screen.getByRole("region", { name: HERO });
     expect(within(hero).getAllByRole("button")).toEqual([copyPrompt()]);
+    expect(hero.textContent).not.toContain(theme.meta.summary);
     // The themes, each a way to the site in that theme, the chosen one marked.
     const themes = within(hero).getByRole("navigation", { name: "Theme" });
     for (const t of THEMES) {
@@ -135,7 +136,7 @@ describe("the SDK overview", () => {
     // One search: the header's. The catalog follows the hero, then how to add Kiln by hand.
     expect(screen.getAllByRole("combobox")).toEqual([picker(header())]);
     expect(hero.compareDocumentPosition(catalogHeading()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    const install = screen.getByRole("region", { name: "Add it yourself" });
+    const install = screen.getByRole("region", { name: "Install Kiln" });
     for (const step of installSteps(theme)) {
       expect(install.textContent).toContain(step.command);
       expect(within(install).getByRole("button", { name: `Copy: ${step.label}` })).toBeTruthy();
@@ -155,7 +156,7 @@ describe("the SDK overview", () => {
     const covers = catalog().querySelectorAll("[data-kiln-stage]");
     expect(covers.length).toBeGreaterThan(0);
     for (const cover of covers) expect(cover.getAttribute("data-kiln-stage")).toBe("glass");
-    expect(screen.getByRole("region", { name: "Add it yourself" }).textContent).toContain("install glass");
+    expect(screen.getByRole("region", { name: "Install Kiln" }).textContent).toContain("install glass");
   });
 
   it("keeps the page when the hero moves the site to the other theme", async () => {
@@ -196,7 +197,7 @@ describe("the catalog (/components)", () => {
     await open("/components");
     expect(document.title).toBe("Components · Kiln");
     expect(document.activeElement).toBe(catalogHeading());
-    expect(screen.getByText(`${demos.length} in ${withDemos.length} categories, shown in ${theme.meta.name}`)).toBeTruthy();
+    expect(catalog().textContent).not.toContain("categories, shown in");
 
     const links = within(catalog()).getAllByRole("link");
     expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual(withDemos.map((c) => [c.label, `/${c.id}`]));
@@ -240,7 +241,7 @@ describe("copying the prompt", () => {
 
     it.each([
       { works: true, button: "Copied", message: "Prompt copied to the clipboard" },
-      { works: false, button: "Copy the Porcelain prompt", message: "Couldn’t copy. Check clipboard permissions." },
+      { works: false, button: "Copy Porcelain prompt", message: "Couldn’t copy. Check clipboard permissions." },
     ])("falls back to a text area (copy works: $works) and reports the outcome", async ({ works, button, message }) => {
       vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
       let selected = "";
@@ -314,20 +315,21 @@ describe("moving between pages", () => {
     expect(screen.queryByRole("link", { name: /everything|all demos/i })).toBeNull();
   });
 
-  it("says what a component is and how to use it: summary, source, import line and props", async () => {
+  it("keeps the summary as the preview description alongside source, import and props", async () => {
     await open("/charts/line-chart");
     const demo = demos.find((d) => d.slug === "line-chart")!;
-    expect(screen.getByText(demo.summary)).toBeTruthy();
+    expect(screen.queryByText(demo.summary)).toBeNull();
+    expect(preview().getAttribute("aria-description")).toBe(demo.summary);
     expect(within(screen.getByRole("main")).getByRole("link", { name: "Charts" }).getAttribute("href")).toBe("/charts");
     expect(screen.getByRole("link", { name: /^Source/ }).getAttribute("href")).toBe(
       "https://github.com/viral-sangani/kiln/blob/main/packages/kiln/src/themes/porcelain/components/charts/line-chart.tsx",
     );
-    const use = await screen.findByRole("region", { name: "Use it" });
+    const use = await screen.findByRole("region", { name: "Import" });
     expect(use.textContent).toContain('import { LineChart } from "@kilnui/react/porcelain";');
     const props = screen.getByRole("table", { name: /Props|LineChart/ });
     const rows = within(props).getAllByRole("row").slice(1);
     expect(rows.length).toBeGreaterThan(3);
-    expect(within(props).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Name", "Type", "Default", "What it does"]);
+    expect(within(props).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Name", "Type", "Default", "Description"]);
     // A required prop says so.
     expect(rows.some((row) => row.textContent!.includes("required"))).toBe(true);
     expect(screen.getByRole("navigation", { name: "Charts: before and after" })).toBeTruthy();
@@ -336,10 +338,11 @@ describe("moving between pages", () => {
   it("copies a prompt for this component: its name, import line and catalog page", async () => {
     const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
     await open("/glass/charts/line-chart");
-    await press(screen.getByRole("button", { name: "Copy for your agent" }));
+    await press(screen.getByRole("button", { name: "Copy agent prompt" }));
     await waitFor(() => expect(writeText).toHaveBeenCalledOnce());
     const prompt = writeText.mock.calls[0]![0];
     expect(prompt).toContain("Line chart");
+    expect(prompt).toContain(demos.find((demo) => demo.slug === "line-chart")!.summary);
     expect(prompt).toContain("Liquid Glass");
     expect(prompt).toContain('import { LineChart } from "@kilnui/react/glass";');
     expect(prompt).toContain("https://kiln.sidemaxx.ing/catalog/glass/line-chart.md");
@@ -365,11 +368,11 @@ describe("moving between pages", () => {
 
   it("offers the nearest components for an address that names nothing, and a search", async () => {
     await open("/charts/line-chrt");
-    expect(heading().textContent).toBe("Nothing at this address");
+    expect(heading().textContent).toBe("Page not found");
     expect(document.title).toBe("Page not found · Kiln");
     const near = screen.getByRole("region", { name: "Did you mean" });
     expect(within(near).getAllByRole("link")[0]!.getAttribute("href")).toBe("/charts/line-chart");
-    expect(within(screen.getByRole("main")).getByRole("link", { name: "All of Charts" }).getAttribute("href")).toBe("/charts");
+    expect(within(screen.getByRole("main")).getByRole("link", { name: "Browse Charts" }).getAttribute("href")).toBe("/charts");
     await press(within(screen.getByRole("main")).getByRole("button", { name: "Search components" }));
     expect(await screen.findByRole("dialog", { name: "Search components" })).toBeTruthy();
     expect(errors).toEqual([]);
@@ -408,12 +411,13 @@ describe("moving between pages", () => {
     await waitFor(() => expect(heading().textContent).toBe(title));
   });
 
-  it("shows what each component on a category page does, with no holes in the grid", async () => {
+  it("keeps descriptions on the category links without adding a paragraph to each tile", async () => {
     await open("/effects");
     for (const demo of demos.filter((d) => d.category === "effects")) {
       const tile = document.getElementById(`effects-${demo.slug}`)!;
       expect(within(tile).getByRole("heading", { level: 2, name: demo.name })).toBeTruthy();
-      expect(tile.textContent, demo.slug).toContain(demo.summary);
+      expect(tile.textContent, demo.slug).not.toContain(demo.summary);
+      expect(within(tile).getByRole("link", { name: demo.name }).getAttribute("aria-description")).toBe(demo.summary);
     }
   });
 
@@ -449,7 +453,7 @@ describe("a component's preview", () => {
     within(picker(preview()))
       .getAllByRole("option")
       .map((r) => r.textContent);
-  const compare = (name: string) => within(preview()).getByRole("button", { name: `Compare with ${name}’s original` });
+  const compare = (name: string) => within(preview()).getByRole("button", { name: `Compare with ${name}` });
   const back = () => within(preview()).getByRole("button", { name: `Back to ${theme.meta.name}` });
 
   it("switches between Kiln's themes only, and offers each original apart, to compare with", async () => {
@@ -473,7 +477,8 @@ describe("a component's preview", () => {
 
     await press(compare("UI Stacks"));
     expect(original("UI Stacks")).not.toBeNull();
-    expect(within(preview()).getByText("UI Stacks’s original")).toBeTruthy();
+    const label = within(preview()).getByText("UI Stacks original");
+    expect(screen.getByTestId("preview-stage").contains(label)).toBe(false);
     expect(own()).toBeNull();
     // Comparing doesn't change the theme.
     expect(picker(preview()).value).toBe(theme.id);
@@ -522,7 +527,7 @@ describe("a component's preview", () => {
   it("keeps the page working when an original throws", async () => {
     await open("/actions/icon-button");
     await press(compare("UI Stacks"));
-    expect(within(preview()).getByText("UI Stacks’s original failed to render.")).toBeTruthy();
+    expect(within(preview()).getByText("UI Stacks original failed to render.")).toBeTruthy();
     expect(heading().textContent).toBe("Icon button");
 
     await press(back());
@@ -552,7 +557,6 @@ describe("the themes", () => {
   it.each([
     ["/actions/button", "porcelain"],
     ["/glass/actions/button", "glass"],
-    ["/stoneware/actions/button", "stoneware"],
   ])("previews the theme the address names: %s", async (address, id) => {
     await open(address);
     expect(picker(preview()).value).toBe(id);
@@ -582,7 +586,7 @@ describe("the themes", () => {
     expect(stage().classList.contains("bg-none")).toBe(false);
 
     // An original keeps to itself: shown on a flat stage, not the theme's.
-    await press(within(preview()).getByRole("button", { name: "Compare with UI Stacks’s original" }));
+    await press(within(preview()).getByRole("button", { name: "Compare with UI Stacks" }));
     expect(within(preview()).getByRole("button", { name: /^UI Stacks fixture/ })).toBeTruthy();
     expect(stage().classList.contains("bg-none")).toBe(true);
     expect(stage().hasAttribute("data-kiln-stage")).toBe(false);
@@ -609,7 +613,7 @@ describe("the themes", () => {
     const code = document.getElementById("example-code")!.textContent!;
     expect(code).toContain("@kilnui/react/glass");
     expect(code).not.toContain("@kilnui/react/porcelain");
-    expect(screen.getByRole("region", { name: "Use it" }).textContent).toContain('from "@kilnui/react/glass"');
+    expect(screen.getByRole("region", { name: "Import" }).textContent).toContain('from "@kilnui/react/glass"');
     expect(screen.getByRole("link", { name: /^Source/ }).getAttribute("href")).toContain("/themes/porcelain/components/actions/button.tsx");
   });
 

@@ -9,6 +9,7 @@
  */
 "use client";
 
+import { useSkin } from "../../../core/skin.js";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { Check, Command, CornerDownLeft, LoaderCircle, Search, TriangleAlert } from "lucide-react";
 import { useReduceMotion } from "../../../core/use-reduce-motion.js";
@@ -132,6 +133,7 @@ export function CommandHero({
 }: CommandHeroProps) {
   const t = { ...DEFAULT_LABELS, ...labels };
   const Heading = `h${headingLevel}` as const;
+  const palette = useSkin("panel", "panel");
   const id = useId();
   const reduce = useReduceMotion();
   const input = useRef<HTMLInputElement>(null);
@@ -213,7 +215,8 @@ export function CommandHero({
 
   return (
     <section aria-labelledby={`${id}-title`} className={`@container flex w-full min-w-0 flex-col items-center gap-10 px-2 py-10 text-ink @xl:py-14 ${className}`} {...rest}>
-      <div className="w-full max-w-xl overflow-hidden rounded-panel-lg bg-panel shadow-floating">
+      <div {...palette?.host} className="w-full max-w-xl overflow-hidden rounded-panel-lg bg-panel shadow-floating">
+        {palette?.layer}
         <div className="flex h-14 items-center gap-3 border-b border-line-soft px-4">
           <Search aria-hidden className="size-4 shrink-0 text-ink-muted" strokeWidth={1.75} />
           <input
