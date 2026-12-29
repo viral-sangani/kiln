@@ -240,6 +240,7 @@ export function context(p: Project) {
     design: p.design,
     kept: p.kept,
     picks: p.pick,
+    chat: p.chat?.slice(-12),
     locks: p.locks,
     frozen: p.frozen,
     request: p.task,

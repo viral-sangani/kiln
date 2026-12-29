@@ -5,6 +5,7 @@ import { CATEGORIES, THEMES, themeOf, type CategoryId, type ThemeDemos } from ".
  * the same page, scrolled to the catalog. "not-found" is any address that names no page, component or block.
  */
 export type Route =
+  | { page: "start" }
   | { page: "home" }
   | { page: "components" }
   | { page: "tokens" }
@@ -37,7 +38,10 @@ const decode = (text: string) => {
 export function hrefOf(route: Route, theme: Pick<ThemeDemos, "id">): string {
   const root = theme.id === THEMES[0]!.id ? "" : `/${theme.id}`;
   switch (route.page) {
+    case "start":
+      return "/";
     case "home":
+      return root || "/sdk";
     case "not-found":
       return root || "/";
     case "components":
@@ -60,7 +64,8 @@ export function addressOf(pathname: string): Address {
   const [first, second, ...rest] = parts;
   const route = ((): Route => {
     if (rest.length) return { page: "not-found" };
-    if (first === undefined) return { page: "home" };
+    if (first === undefined) return { page: other ? "home" : "start" };
+    if (!other && first === "sdk" && second === undefined) return { page: "home" };
     if (second === undefined) {
       if (first === "components" || first === "tokens" || first === "all") return { page: first };
       return isCategory(first) ? { page: "category", category: first } : { page: "not-found" };
@@ -91,6 +96,6 @@ export function movedTo({ pathname, search, hash }: Pick<Location, "pathname" | 
   if (named === null && path === pathname && !hash.startsWith("#/")) return null;
   query.delete("theme");
   const { theme, route } = addressOf(path);
-  const at = hrefOf(route, named === null ? theme : themeOf(named));
+  const at = hrefOf(route.page === "start" && named !== null ? { page: "home" } : route, named === null ? theme : themeOf(named));
   return `${at}${query.size ? `?${query}` : ""}`;
 }

@@ -35,6 +35,7 @@ export const THEME_IDS = THEMES.map((theme) => theme.id);
 
 /** Each kind of page's module (gallery/pages.tsx loads them). */
 const MODULES: Record<string, string> = {
+  start: "src/gallery/Start.tsx",
   home: "src/gallery/Overview.tsx",
   components: "src/gallery/Overview.tsx",
   category: "src/gallery/CategoryPage.tsx",

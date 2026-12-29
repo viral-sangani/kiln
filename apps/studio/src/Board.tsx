@@ -105,7 +105,7 @@ export function Board({ p, update, device, setDevice, review, planned }: Editor 
             ...(compare ? [{ value: "compare", label: "Compare" }] : []),
           ]}
         />
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Checkbox size="sm" label="All layouts" checked={allThemes} onCheckedChange={all} />
           <ThemeChooser
             value={allThemes ? p.defaultTheme : themeFor(p, active)}

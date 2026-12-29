@@ -3,7 +3,6 @@ import { namesOf, titleOf, type Project, type Revision } from "./model";
 export * from "./model";
 
 export const themes = meta.themes;
-export const version = meta.version;
 export const themeName = (id: string) => themes.find((t) => t.id === id)?.name ?? id;
 export function promptFor(p: Project, r?: Revision) {
   const name = p.name + " / " + p.screen;

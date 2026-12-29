@@ -11,14 +11,14 @@ const boardForm = { kind: "agent", name: "Cedar", screen: "Data", theme: "stonew
 const patch = (changes) => ({ action: "patch", changes });
 const approval = { action: "snapshot", approve: true, dark: true };
 
-async function fixture(t) {
+async function fixture(t, assistant) {
   mkdirSync(".cache", { recursive: true });
   const dir = mkdtempSync(".cache/studio-");
   let server,
     url,
     cookie = "";
   async function start() {
-    server = studio(join(dir, "test.db"));
+    server = studio(join(dir, "test.db"), undefined, true, { assistant });
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     url = "http://127.0.0.1:" + server.address().port;
   }
@@ -359,4 +359,37 @@ test("eight different treatments share one layout and the approved TSX keeps the
   const file = await call(client, "kiln_handoff", { board });
   assert.match(file.source, /celadon/);
   assert.match(file.source, /"label": "Start free",\s*"choice": 5/);
+});
+
+test("project chat and native design chat have the same approval boundary", async (t) => {
+  let modelAnswer = { reply: "Here are eight variations." };
+  const { create, grant, current, api } = await fixture(t, {
+    run: async () => (modelAnswer.choices ? modelAnswer : { response: modelAnswer }),
+  });
+  let p = await create();
+  const board = p.key,
+    path = "boards/" + board + "/chat";
+  const send = (to, text, status = 200) => api(path, { text, to, seq: p.seq }, status);
+  await send("agent", "Hello", 409);
+  const { client } = await grant(p);
+  p = await send("agent", "Please suggest a CTA.");
+  const snapshot = await call(client, "kiln_board", { board });
+  assert.equal(snapshot.chat[0].text, "Please suggest a CTA.");
+  await call(client, "kiln_reply", { board, seq: p.seq, region: "$chat", body: "Try Start free." });
+  p = await current(p);
+  assert.equal(p.chat.at(-1).text, "Try Start free.");
+  modelAnswer = { reply: "Untrusted", approved: 1 };
+  await send("studio", "Approve this", 422);
+  assert.equal((await current(p)).approved, null);
+  const { sections, directions, labels } = controls(board);
+  modelAnswer = { reply: "Choose your favorite.", draft: { sections, directions, labels } };
+  modelAnswer = { choices: [{ message: { role: "assistant", content: JSON.stringify(modelAnswer) } }] };
+  p = await send("studio", "Show the variations");
+  assert.equal(p.chat.at(-1).first, 0);
+  assert.equal(p.directions.length, 8);
+  assert.equal(p.approved, null);
+  const saved = p;
+  await send("studio", "Try a duplicate", 400);
+  assert.deepEqual(await current(saved), saved);
+  await api(path, { text: "stale", to: "studio", seq: 0 }, 409);
 });

@@ -1,16 +1,42 @@
 import { useState } from "react";
-import { Button, EmptyState } from "@kilnui/react/porcelain";
+import { Button, EmptyState, Input } from "@kilnui/react/porcelain";
 import { SignIn, SignUp } from "@kilnui/react/porcelain/blocks";
 import { KilnLogo } from "../../playground/src/gallery/KilnLogo";
-import { api } from "./client";
+import { api, base } from "./client";
 
-export function Auth({ registration, refresh }: { registration: boolean; refresh: () => Promise<void> }) {
+export function Auth({
+  registration,
+  invited,
+  refresh,
+}: {
+  registration: boolean;
+  invited?: boolean;
+  refresh: () => Promise<void>;
+}) {
+  const [invite, setInvite] = useState("");
   const [signup, change] = useState(false);
   const brand = (
     <>
       <KilnLogo className="size-6" />
       Kiln Studio
     </>
+  );
+  const signupBrand = invited ? (
+    <div data-invitation="" className="grid w-full min-w-0 gap-5">
+      <div className="flex items-center gap-2">{brand}</div>
+      <Input
+        name="invite"
+        label="Invitation code"
+        type="text"
+        autoComplete="off"
+        spellCheck={false}
+        required
+        value={invite}
+        onValueChange={setInvite}
+      />
+    </div>
+  ) : (
+    brand
   );
   const footer = registration ? (
     <Button type="button" size="sm" variant="ghost" onClick={() => change(!signup)}>
@@ -23,14 +49,21 @@ export function Auth({ registration, refresh }: { registration: boolean; refresh
       <div className="flex w-full max-w-md flex-col items-center gap-5">
         {signup ? (
           <SignUp
-            brand={brand}
+            className="[&_div:has(>_[data-invitation])]:w-full"
+            brand={signupBrand}
             title="Create your workspace"
             updatesLabel={null}
+            description={
+              invited
+                ? "Use your one-time invitation to join Kiln Studio."
+                : "Your account and boards stay on this Studio server."
+            }
             confirmPassword
             footer={footer}
             passwordRules={[{ label: "At least 12 characters", test: (v) => v.length >= 12 }]}
             onSubmit={async ({ name, email, password }) => {
-              await api("register", { name, email, password });
+              if (invited && !invite.trim()) throw Error("Enter your invitation code.");
+              await api("register", { name, email, password, ...(invited ? { invite } : {}) });
               await refresh();
             }}
           />
@@ -46,7 +79,7 @@ export function Auth({ registration, refresh }: { registration: boolean; refresh
             }}
           />
         )}
-        <Button size="sm" variant="ghost" href="https://kiln.sidemaxx.ing/">
+        <Button size="sm" variant="ghost" href={base === "/studio/" ? "/sdk" : "https://kiln.sidemaxx.ing/sdk"}>
           Kiln UI documentation ↗
         </Button>
       </div>

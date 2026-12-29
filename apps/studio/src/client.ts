@@ -3,9 +3,10 @@ import { toast } from "@kilnui/react/porcelain";
 import { apply, type Changes, type Project, type WorkspaceData } from "./model";
 import type { Operation } from "../server/schema";
 
+export const base = import.meta.env.BASE_URL;
 export async function api<T>(path: string, value?: unknown): Promise<T> {
   const response = await fetch(
-    "/api/" + path,
+    base + "api/" + path,
     value === undefined
       ? {}
       : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) },
@@ -15,7 +16,7 @@ export async function api<T>(path: string, value?: unknown): Promise<T> {
   return data;
 }
 export const report = (error: unknown) => toast.error(error instanceof Error ? error.message : "Request failed.");
-type State = WorkspaceData | { user: null; registration: boolean };
+type State = WorkspaceData | { user: null; registration: boolean; invited?: boolean };
 export type Commit = (op: Operation) => Promise<boolean>;
 
 // Serialize edits and only accept a poll that started after the last write. The server also compares
@@ -37,7 +38,7 @@ export function useWorkspace() {
     if (count.current && !force) return;
     const stamp = ++clock.current;
     try {
-      const response = await fetch("/api/workspace", {
+      const response = await fetch(base + "api/workspace", {
         headers: tag.current && !force ? { "If-None-Match": tag.current } : {},
       });
       const body = response.status === 304 ? undefined : await response.json();

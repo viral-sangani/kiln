@@ -1,8 +1,7 @@
-import type { IncomingMessage, ServerResponse } from "node:http";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { context, pending, publish } from "./boards.ts";
 import { alternative, keyOf, namesOf, sectionsFor } from "../src/model.ts";
@@ -55,7 +54,7 @@ const example = {
   ],
 };
 
-export async function serveMcp(db: Store, token: string, req: IncomingMessage, res: ServerResponse, body: unknown) {
+export async function serveMcp(db: Store, token: string, request: Request, body: unknown) {
   db.authorize(token);
   const server = new McpServer(
     { name: "kiln-studio", version: sdk },
@@ -211,7 +210,7 @@ export async function serveMcp(db: Store, token: string, req: IncomingMessage, r
     "kiln_reply",
     {
       description:
-        "Reply to an existing comment thread on the current draft. Read kiln_board first and pass its sequence to avoid replying to a different layout.",
+        "Reply to an existing comment thread on the current draft or use region $chat to answer a board message. Read kiln_board first and pass its sequence to avoid replying to a different layout.",
       inputSchema: z.strictObject({
         board,
         seq: z.int().nonnegative(),
@@ -225,6 +224,18 @@ export async function serveMcp(db: Store, token: string, req: IncomingMessage, r
         db.transaction(() => {
           const p = load(board),
             g = db.authorize(token);
+          if (region === "$chat") {
+            requireThat(
+              p.seq === seq && p.chat?.at(-1)?.from === "user",
+              "Refresh kiln_board and choose an unanswered chat message.",
+            );
+            p.chat = [
+              ...p.chat,
+              { id: randomUUID(), from: "assistant" as const, text: body, when: Date.now(), by: g.client },
+            ].slice(-60);
+            db.save(p);
+            return { region, seq: p.seq };
+          }
           requireThat(
             p.seq === seq && Object.hasOwn(p.draftThreads, region) && p.draftThreads[region].comments.length,
             "Refresh kiln_board and choose a current thread.",
@@ -283,10 +294,14 @@ export async function serveMcp(db: Store, token: string, req: IncomingMessage, r
         return { ...info, source: chunk, next: start + chunk.length < source.length ? start + chunk.length : null };
       }),
   );
-  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
-  res.on("close", () => {
-    void server.close();
+  const transport = new WebStandardStreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+    enableJsonResponse: true,
   });
   await server.connect(transport);
-  await transport.handleRequest(req, res, body);
+  try {
+    return await transport.handleRequest(request, { parsedBody: body });
+  } finally {
+    await server.close();
+  }
 }

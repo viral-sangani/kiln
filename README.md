@@ -9,7 +9,7 @@ Themed React components and page blocks for React 19, Tailwind CSS 4 and Motion,
   <img alt="Kiln's home page with previews in Porcelain and Liquid Glass and a button that copies the prompt for a coding agent." src="assets/screenshot-light.png">
 </picture>
 
-Every component, live: [kiln.sidemaxx.ing](https://kiln.sidemaxx.ing)
+[Kiln](https://kiln.sidemaxx.ing/) has two entry points. Browse the public [UI SDK](https://kiln.sidemaxx.ing/sdk) or sign in to [Studio](https://kiln.sidemaxx.ing/studio/) to explore designs.
 
 ## Install
 
@@ -45,7 +45,7 @@ Kiln is built to be found by a coding agent:
 
 - `node_modules/@kilnui/react/llms.txt` is the whole index in one read. Each `catalog/<theme>/README.md` links to the implementation's API pages. Use `kiln list --layer primitive` to browse essentials or `kiln search "send" --layer recipe` to find a ready-made interaction.
 - The CLI: `kiln search "searchable dropdown"` ranks matches, `kiln show combobox` prints the import, a working example and the props. Run the project's copy (`pnpm exec kiln`, `npx --no -- kiln` with npm, `yarn kiln`, `bun run kiln`), never a bare `npx kiln`.
-- The home page's **Copy prompt** gives any chat model or agent what it needs to pick the right component, even without a shell.
+- The SDK overview’s **Copy prompt** gives any chat model or agent what it needs to pick the right component, even without a shell.
 - [skills/kiln/SKILL.md](skills/kiln/SKILL.md) is a skill for Claude Code and Codex.
 
 ## Kiln Studio
@@ -54,11 +54,11 @@ Run `pnpm studio` after installing dependencies in a checkout with Node 24. Open
 
 ## Working on Kiln
 
-Node 22+ and pnpm 10:
+Use Node 24 and pnpm 10 for the site and Studio.
 
 ```bash
 pnpm install
-pnpm dev        # the site, on the package's source
+pnpm dev        # homepage, SDK and Studio at one local origin
 pnpm theme:add <id>  # scaffold a theme with the shared component API
 pnpm check      # types, contrast, catalog, tests and builds
 ```

@@ -94,8 +94,19 @@ const inPreview = (group: string, name: string) => within(within(preview()).getB
 const checkedInPreview = (group: string, name: string) => inPreview(group, name).getAttribute("aria-checked") === "true";
 
 describe("the home page", () => {
+  it("offers the public SDK and the private Studio on this origin", async () => {
+    const { container } = await open("/");
+    expect(screen.getByRole("link", { name: "UI SDK" }).getAttribute("href")).toBe("/sdk");
+    expect(screen.getByRole("link", { name: "Studio" }).getAttribute("href")).toBe("/studio/");
+    expect(await violations(container)).toEqual([]);
+    await act(async () => setMode("dark"));
+    expect(await violations(container)).toEqual([]);
+  });
+});
+
+describe("the SDK overview", () => {
   it("opens on the Copy prompt hero with every theme, then the catalog and the install steps, and no footer", async () => {
-    await open("/");
+    await open("/sdk");
     expect(heading().textContent).toBe(HERO);
     expect(document.title).toBe("Kiln: UI your coding agent can find");
     const hero = screen.getByRole("region", { name: HERO });
@@ -104,7 +115,7 @@ describe("the home page", () => {
     const themes = within(hero).getByRole("navigation", { name: "Theme" });
     for (const t of THEMES) {
       const link = within(themes).getByRole("link", { name: new RegExp(`^${t.meta.name}`) });
-      expect(link.getAttribute("href")).toBe(t === theme ? "/" : `/${t.id}`);
+      expect(link.getAttribute("href")).toBe(t === theme ? "/sdk" : `/${t.id}`);
       expect(link.getAttribute("aria-current")).toBe(t === theme ? "page" : null);
     }
     // Each shows the same small interface, in its own theme, out of the way of assistive tech and the keyboard.
@@ -148,7 +159,7 @@ describe("the home page", () => {
   });
 
   it("keeps the page when the hero moves the site to the other theme", async () => {
-    await open("/");
+    await open("/sdk");
     const hero = screen.getByRole("region", { name: HERO });
     await go("/glass");
     expect(screen.getByRole("region", { name: HERO })).toBe(hero);
@@ -160,20 +171,20 @@ describe("the home page", () => {
     vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) {
       scrolled.push(this);
     });
-    await open("/");
+    await open("/sdk");
     await go("/components");
     expect(document.title).toBe("Components · Kiln");
     expect(heading().textContent).toBe(HERO);
     expect(document.activeElement).toBe(catalogHeading());
     expect(scrolled).toContain(catalogHeading());
 
-    await go("/");
+    await go("/sdk");
     expect(document.title).toBe("Kiln: UI your coding agent can find");
     expect(document.activeElement).toBe(heading());
   });
 
   it("passes axe in Light and Dark (WCAG 2.2 A and AA)", async () => {
-    const { container } = await open("/");
+    const { container } = await open("/sdk");
     expect(await violations(container)).toEqual([]);
     await act(async () => setMode("dark"));
     expect(await violations(container)).toEqual([]);
@@ -208,7 +219,7 @@ describe("copying the prompt", () => {
 
   it("puts the whole prompt on the clipboard and says so, then goes back to offering it", async () => {
     const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
-    await open("/");
+    await open("/sdk");
     vi.useFakeTimers();
     await press(copyPrompt());
     expect(writeText).toHaveBeenCalledExactlyOnceWith(kilnPrompt(theme));
@@ -238,7 +249,7 @@ describe("copying the prompt", () => {
         return works;
       });
       Object.defineProperty(document, "execCommand", { value: execCommand, configurable: true });
-      await open("/");
+      await open("/sdk");
       await press(copyPrompt());
       expect(execCommand).toHaveBeenCalledWith("copy");
       expect(selected).toBe(kilnPrompt(theme));
@@ -270,7 +281,7 @@ describe("copying the prompt", () => {
 
 describe("moving between pages", () => {
   it("follows the address, gives each page its title and puts focus on its heading", async () => {
-    await open("/");
+    await open("/sdk");
     await go("/charts");
     expect(heading().textContent).toBe("Charts");
     expect(document.activeElement).toBe(heading());
@@ -291,12 +302,12 @@ describe("moving between pages", () => {
     await go("#inbox");
     expect(heading().textContent).toBe("Line chart");
     // Back to the start.
-    await go("/");
+    await go("/sdk");
     expect(heading().textContent).toBe(HERO);
     expect(errors).toEqual([]);
   });
 
-  it.each(["/", "/components", "/actions", "/actions/button", "/tokens"])("offers no way to an everything page and no token dials from %s", async (path) => {
+  it.each(["/sdk", "/components", "/actions", "/actions/button", "/tokens"])("offers no way to an everything page and no token dials from %s", async (path) => {
     const { container } = await open(path);
     expect(container.querySelector('a[href="/all"]')).toBeNull();
     expect(screen.queryByRole("button", { name: "Tune the tokens" })).toBeNull();
@@ -671,7 +682,7 @@ describe("the header's links", () => {
 
 describe("the Kiln logo", () => {
   it("links home from the header in both themes, named once, with the drawn mark hidden from assistive tech", async () => {
-    for (const [address, start] of [["/charts", "/"], ["/glass/charts", "/glass"]] as const) {
+    for (const [address, start] of [["/charts", "/"], ["/glass/charts", "/"]] as const) {
       const { unmount } = await open(address);
       const home = within(screen.getAllByRole("banner")[0]!).getByRole("link", { name: "Kiln home" });
       expect(home.getAttribute("href")).toBe(start);

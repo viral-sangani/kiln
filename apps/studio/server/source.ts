@@ -1,12 +1,8 @@
-import { readFileSync } from "node:fs";
+import { pieces, read, screens, versions } from "./files.ts";
 import { direction, sectionsFor, type Project, type Revision } from "../src/model.ts";
 // @ts-expect-error The package CLI shares its JavaScript catalog reader with Studio.
 import { catalogPage } from "../../../packages/kiln/bin/catalog-page.mjs";
 
-const root = new URL("../../../packages/kiln/", import.meta.url);
-function read(path: string) {
-  return readFileSync(new URL(path, root), "utf8");
-}
 type Item = {
   theme: string;
   name: string;
@@ -50,25 +46,6 @@ export function reference(theme: string, slug: string): string | undefined {
       item,
     );
 }
-
-const source = (name: string) => readFileSync(new URL("../src/" + name + ".tsx", import.meta.url), "utf8");
-const photo = (name: string) =>
-  "data:image/webp;base64," +
-  readFileSync(new URL("../../playground/src/styles/backdrop/" + name + ".webp", import.meta.url)).toString("base64");
-const versions: Record<string, string> = {};
-for (const lib of ["react", "react-dom", "motion", "lucide-react", "tailwindcss"]) {
-  versions[lib] = JSON.parse(
-    readFileSync(new URL("../node_modules/" + lib + "/package.json", import.meta.url), "utf8"),
-  ).version;
-}
-const pieces = source("Pieces");
-const screens = {
-  Folio: source("Folio"),
-  Screen: source("Screen"),
-  Coast: source("Coast")
-    .replace(/^import light from .*$/m, "const light = " + JSON.stringify(photo("brofjorden-fog")) + ";")
-    .replace(/^import night from .*$/m, "const night = " + JSON.stringify(photo("brofjorden")) + ";"),
-};
 
 // Freeze the file when the revision is approved. Retrieval never rebuilds against a newer SDK.
 export function handoff(p: Project, r: Revision) {

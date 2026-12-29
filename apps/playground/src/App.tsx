@@ -16,7 +16,7 @@ import { SHELL_LAYER } from "./gallery/stage";
 import { ThemeControl } from "./gallery/ThemeControl";
 
 /*
- * The site. The home page (/) opens on the Copy prompt hero, with both themes side by side, then the catalog's
+ * The site. The home page opens the SDK or Studio. The SDK overview (/sdk) shows the theme choices, then the catalog's
  * categories and how to add Kiln by hand (/components is the same page, scrolled to the catalog). A category page shows
  * its components live; a component page shows one live preview in one of Kiln's themes, with the original library's
  * version to compare, the code on request, the import line and the props. The shell is Porcelain in every theme; the
@@ -29,6 +29,13 @@ import { ThemeControl } from "./gallery/ThemeControl";
 export function App() {
   const { theme, route, pending } = useAddress();
   usePageChange(route, theme);
+  if (route.page === "start") return (
+    <MotionConfig reducedMotion="user">
+      <Suspense fallback={null}>
+        <Page route={route} theme={theme} />
+      </Suspense>
+    </MotionConfig>
+  );
   // The blocks page is a gallery of whole sections: it takes the full width, without the category column. So do the home
   // page, whose catalog already lists the categories, and the page for an address that names nothing.
   const blocksPage = route.page === "category" && route.category === "blocks";
@@ -61,7 +68,7 @@ export function App() {
         <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-2 px-3 sm:gap-3 sm:px-6">
           <SiteMenu route={route} theme={theme} componentsCurrent={componentsCurrent} blocksCurrent={blocksCurrent} />
           <a
-            href={hrefOf({ page: "home" }, theme)}
+            href="/"
             aria-label="Kiln home"
             className="flex shrink-0 items-center gap-2 rounded-control-sm outline-none focus-visible:ring-2 focus-visible:ring-signal"
           >
@@ -69,6 +76,7 @@ export function App() {
             <span className="text-body-lg font-semibold tracking-[-0.01em] text-ink max-[359px]:sr-only">Kiln</span>
           </a>
           <nav aria-label="Site" className="flex min-w-0 items-center gap-1 max-md:hidden sm:ms-2">
+            <HeaderLink href={hrefOf({ page: "home" }, theme)} current={route.page === "home" ? "page" : undefined} label="UI SDK" />
             <HeaderLink href={hrefOf({ page: "components" }, theme)} current={componentsCurrent} label="Components" />
             <HeaderLink href={hrefOf({ page: "category", category: "blocks" }, theme)} current={blocksCurrent} label="Blocks" />
           </nav>

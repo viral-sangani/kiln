@@ -40,11 +40,13 @@ const PARTS = [
   // The package's build rewrites Glass's modules when they are out of date: the catalog check has to see that first.
   { name: "build-package", run: ui("build"), after: "catalog" },
   { name: "studio", run: ["--filter", "@kiln/studio", "check"], after: "build-package" },
-  { name: "build-site", run: site("build"), after: "build-package" },
+  // Both Studio checks invoke Vite in the same project. Keep them on one dependency chain, even for a partial run.
+  { name: "build-site", run: site("build"), after: "studio" },
   // Every page of that build in Chrome: hydration, console errors, failed requests, sideways scrolling.
   { name: "pages-site", run: site("check:pages"), after: "build-site" },
   // The site again, on the compiled package, the way an app installs it. It writes the same dist/, so after the pages.
   { name: "build-site-dist", run: site("build:dist"), after: "pages-site" },
+  { name: "hosted", run: ["check:hosted"], after: "build-site-dist" },
 ];
 
 if (process.argv.includes("--groups")) {

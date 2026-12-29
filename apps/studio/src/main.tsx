@@ -38,7 +38,8 @@ import { Board, ElementsPanel } from "./Board";
 import { Handoff, WorkingCopy } from "./Review";
 import { Workspace, NewProject } from "./Workspace";
 import { namesOf, promptFor, type Changes, type NewBoard, type Device, type Page, type Project } from "./data";
-import { api, report, useWorkspace, type Commit } from "./client";
+import { api, base, report, useWorkspace, type Commit } from "./client";
+import { Conversation } from "./Conversation";
 import { Auth, Welcome } from "./Auth";
 import type { Design } from "./Pieces";
 
@@ -76,7 +77,8 @@ function Studio() {
         )}
       </div>
     );
-  if (!data.user) return <Auth registration={data.registration} refresh={() => refresh(true)} />;
+  if (!data.user)
+    return <Auth registration={data.registration} invited={data.invited} refresh={() => refresh(true)} />;
   const user = data.user;
   const projects = data.boards;
   const p = projects.find((b) => b.key === selected) ?? projects[0];
@@ -87,7 +89,7 @@ function Studio() {
     try {
       await flush();
       await api("logout", {});
-      history.replaceState(null, "", "/");
+      history.replaceState(null, "", base);
       await refresh(true);
     } catch (error) {
       report(error);
@@ -229,6 +231,18 @@ function Studio() {
             </div>
             <div className="editoractions flex items-center justify-end gap-1.5">
               <span className="disclosure mr-1 text-caption text-ink-muted">{status}</span>
+              <Conversation
+                key={key}
+                p={p}
+                assistant={!!data.assistant}
+                connected={!!access.length}
+                refresh={() => refresh(true)}
+                connect={() => go("connections")}
+                openLayout={(index) => {
+                  update({ pick: [index] });
+                  go("review");
+                }}
+              />
               <IconButton
                 variant="ghost"
                 size="sm"
@@ -318,9 +332,11 @@ function Studio() {
                 <EmptyState
                   title={p.screen}
                   description={
-                    access.length
-                      ? "Copy the prompt into your project conversation. Layouts will appear here as your agent publishes them."
-                      : "Connect your coding agent to this project, then ask for eight variations of the same screen."
+                    data.assistant
+                      ? "Open Design chat to generate layouts, or connect your project agent."
+                      : access.length
+                        ? "Copy the prompt into your project conversation. Layouts will appear here as your agent publishes them."
+                        : "Connect your coding agent to this project, then ask for eight variations of the same screen."
                   }
                 >
                   <Button onClick={() => go("connections")} leadingIcon={<Plug />}>

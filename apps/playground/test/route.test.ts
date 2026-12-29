@@ -24,7 +24,8 @@ describe("addresses", () => {
   });
 
   it("keeps the first theme at the root and the others under their id, each address used once", () => {
-    expect(hrefOf({ page: "home" }, porcelain)).toBe("/");
+    expect(hrefOf({ page: "home" }, porcelain)).toBe("/sdk");
+    expect(addressOf("/").route).toEqual({ page: "start" });
     expect(hrefOf({ page: "component", category: "charts", slug: "line-chart" }, porcelain)).toBe("/charts/line-chart");
     for (const theme of others) expect(hrefOf({ page: "category", category: "charts" }, theme)).toBe(`/${theme.id}/charts`);
     const all = THEMES.flatMap((theme) => routes.map((route) => hrefOf(route, theme)));

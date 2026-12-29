@@ -18,7 +18,8 @@ export async function chrome() {
   const profile = mkdtempSync(join(tmpdir(), "kiln-check-pages-"));
   const child = spawn(
     CHROME,
-    ["--headless=new", "--remote-debugging-port=0", "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--mute-audio", `--user-data-dir=${profile}`, "about:blank"],
+    // The page sweep opens several isolated tabs. Keep its scroll and first-paint timers running in background tabs.
+    ["--headless=new", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--remote-debugging-port=0", "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--mute-audio", `--user-data-dir=${profile}`, "about:blank"],
     { stdio: ["ignore", "ignore", "pipe"] },
   );
   const url = await new Promise((done, fail) => {
@@ -55,6 +56,8 @@ export async function chrome() {
     on: (listener) => (listeners.add(listener), () => listeners.delete(listener)),
     close() {
       child.kill("SIGKILL");
+      // Crash reporters and the browser updater can inherit this pipe and outlive the test browser.
+      child.stderr.destroy();
       setTimeout(() => rmSync(profile, { recursive: true, force: true }), 300);
     },
   };

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Badge, Button, Card, CopyButton, RadioGroup, Textarea, toast } from "@kilnui/react/porcelain";
 import { PageHeader } from "@kilnui/react/porcelain/blocks";
 import { ArrowRight, Check, CodeXml, Keyboard, LockKeyhole, Plug, Terminal } from "lucide-react";
-import { api, report, type Commit } from "./client";
+import { api, base, report, type Commit } from "./client";
 import { namesOf, promptFor, type Access, type Page, type Project } from "./data";
 
 export function RequestPanel({ p, commit }: { p: Project; commit: Commit }) {
@@ -92,7 +92,7 @@ export function Connections({
 }) {
   const [secret, reveal] = useState("");
   const [busy, set] = useState(false);
-  const endpoint = location.origin + "/mcp";
+  const endpoint = location.origin + base + "mcp";
   const variable = "KILN_" + p.projectId.slice(0, 8).toUpperCase() + "_TOKEN";
   const alias = "kiln-" + p.projectId.slice(0, 8);
   const command =

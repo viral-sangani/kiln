@@ -16,6 +16,8 @@ export function titleOf(route: Route, theme: ThemeDemos): string {
   // Another theme's pages say which theme, so two tabs of the same page can be told apart.
   const own = theme.id === THEMES[0]!.id ? "" : ` · ${theme.meta.name}`;
   switch (route.page) {
+    case "start":
+      return "Kiln · UI SDK and Studio";
     case "home":
       return own ? `Kiln${own}` : "Kiln: UI your coding agent can find";
     case "components":
@@ -42,6 +44,8 @@ const HOME =
 export function descriptionOf(route: Route, theme: ThemeDemos): string {
   const look = theme.id === THEMES[0]!.id ? "" : ` In ${theme.meta.name}.`;
   switch (route.page) {
+    case "start":
+      return "Browse Kiln’s React components and page blocks, or explore design variations with your agent in Kiln Studio.";
     case "home":
       return theme.id === THEMES[0]!.id ? HOME : `${theme.meta.summary} ${HOME}`;
     case "components":
@@ -104,6 +108,7 @@ export function applyHead(head: Head) {
 export function everyRoute(): { theme: ThemeDemos; route: Route }[] {
   return THEMES.flatMap((theme) => {
     const routes: Route[] = [
+      ...(theme === THEMES[0] ? [{ page: "start" } as const] : []),
       { page: "home" },
       { page: "components" },
       { page: "tokens" },

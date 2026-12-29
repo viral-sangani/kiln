@@ -10,7 +10,8 @@
     "start": "node server/index.ts",
     "typecheck": "node prepare.mjs && tsc -p tsconfig.json --noEmit",
     "test": "node prepare.mjs && node --test test/*.test.mjs",
-    "check": "pnpm typecheck && pnpm build && node --test test/*.test.mjs && node test/browser.mjs"
+    "check": "pnpm typecheck && pnpm build && node --test test/*.test.mjs && node test/browser.mjs",
+    "build:hosted": "node prepare.mjs && vite build --base=/studio/ --outDir .cache/hosted --emptyOutDir && node notices.mjs .cache/hosted"
   },
   "dependencies": {
     "@kilnui/react": "workspace:*",

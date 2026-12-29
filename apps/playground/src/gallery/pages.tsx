@@ -14,6 +14,7 @@ type PageProps = { theme: ThemeDemos } & Record<string, unknown>;
 
 /** Loaders by page, each returning the page's component. Calling one again costs nothing. */
 const LOADERS = {
+  start: () => import("./Start").then((m) => m.Start),
   overview: () => import("./Overview").then((m) => m.Overview),
   category: () => import("./CategoryPage").then((m) => m.CategoryPage),
   blocks: () => import("./BlocksPage").then((m) => m.BlocksPage),
@@ -52,6 +53,7 @@ function pageOf(load: () => Promise<unknown>) {
     return <Picked {...props} />;
   };
 }
+const Start = pageOf(LOADERS.start);
 const Overview = pageOf(LOADERS.overview);
 const CategoryPage = pageOf(LOADERS.category);
 const BlocksPage = pageOf(LOADERS.blocks);
@@ -63,6 +65,8 @@ const NotFoundPage = pageOf(LOADERS.notFound);
 /** The loader of the page an address names. */
 function loaderOf(route: Route, theme: ThemeDemos) {
   switch (route.page) {
+    case "start":
+      return LOADERS.start;
     case "home":
     case "components":
       return LOADERS.overview;
@@ -128,6 +132,8 @@ export async function loadPage(path: string) {
 /** The page an address names. Suspends until its code is there. */
 export function Page({ route, theme }: { route: Route; theme: ThemeDemos }) {
   switch (route.page) {
+    case "start":
+      return <Start theme={theme} />;
     case "home":
     case "components":
       return <Overview theme={theme} />;

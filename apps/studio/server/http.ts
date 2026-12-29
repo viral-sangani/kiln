@@ -1,31 +1,11 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
-import { z } from "zod";
-import { Store, requireThat, Problem } from "./store.ts";
-import { board, client, mutation } from "./schema.ts";
-import { edit, buttonStudy, publish } from "./boards.ts";
-import { serveMcp } from "./mcp.ts";
+import { DatabaseSync } from "node:sqlite";
+import { Readable } from "node:stream";
+import { Store, requireThat } from "./store.ts";
+import { failure, handle, type Options } from "./api.ts";
 
-async function json(req: IncomingMessage): Promise<unknown> {
-  requireThat(req.headers["content-type"]?.split(";")[0] === "application/json", "Expected JSON.", 415);
-  let bytes = 0;
-  const chunks: Buffer[] = [];
-  for await (const chunk of req) {
-    bytes += chunk.length;
-    requireThat(bytes <= 512 * 1024, "Request too large. Submit a smaller batch.", 413);
-    chunks.push(chunk);
-  }
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  } catch {
-    throw new Problem(400, "Invalid JSON.");
-  }
-}
-function send(res: ServerResponse, value: unknown, status = 200) {
-  res.writeHead(status, { "content-type": "application/json; charset=utf-8" });
-  res.end(JSON.stringify(value));
-}
 const mime: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -35,7 +15,7 @@ const mime: Record<string, string> = {
   ".txt": "text/plain",
   ".md": "text/plain",
 };
-async function staticFile(path: string, res: ServerResponse) {
+async function staticFile(path: string, res: ServerResponse, mounted: boolean) {
   if (path === "/") path = "/index.html";
   const type = mime[extname(path)];
   requireThat(
@@ -43,7 +23,9 @@ async function staticFile(path: string, res: ServerResponse) {
     "Not found.",
     404,
   );
-  const file = await readFile(new URL("../dist" + path, import.meta.url)).catch(() => null);
+  const file = await readFile(new URL((mounted ? "../.cache/hosted" : "../dist") + path, import.meta.url)).catch(
+    () => null,
+  );
   requireThat(file, "Not found. Run pnpm studio to build the client.", 404);
   res.writeHead(200, {
     "content-type": type,
@@ -52,20 +34,29 @@ async function staticFile(path: string, res: ServerResponse) {
   res.end(file);
 }
 
-export function studio(file: string, origin?: string, registration = true) {
+export function studio(
+  file: string,
+  origin?: string,
+  registration = true,
+  settings: Pick<Options, "assistant" | "inviteDigest"> = {},
+) {
+  const { serve, close } = studioHandler(file, origin, registration, settings);
+  return createServer(serve).on("close", close);
+}
+
+export function studioHandler(
+  file: string,
+  origin?: string,
+  registration = true,
+  settings: Pick<Options, "assistant" | "inviteDigest"> = {},
+) {
   const publicUrl = origin ? new URL(origin) : null;
   if (publicUrl && (publicUrl.protocol !== "https:" || publicUrl.origin !== origin))
     throw Error("STUDIO_ORIGIN must be an HTTPS origin with no trailing slash.");
-  const db = new Store(file);
-  const cookieName = publicUrl ? "__Host-kiln_studio" : "kiln_studio";
-  const cookie = (value: string, seconds?: number) =>
-    cookieName +
-    "=" +
-    value +
-    "; HttpOnly; Path=/; SameSite=Strict" +
-    (publicUrl ? "; Secure" : "") +
-    (seconds === undefined ? "" : "; Max-Age=" + seconds);
-  const server = createServer(async (req, res) => {
+  const sql = new DatabaseSync(file);
+  sql.exec("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=3000;");
+  const db = new Store(sql);
+  async function serve(req: IncomingMessage, res: ServerResponse) {
     res.setHeader("Cache-Control", "private, no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "no-referrer");
@@ -78,110 +69,41 @@ export function studio(file: string, origin?: string, registration = true) {
       const local = ["localhost:" + req.socket.localPort, "127.0.0.1:" + req.socket.localPort];
       requireThat(host && (publicUrl ? host === publicUrl.host : local.includes(host)), "Unrecognized host.", 403);
       const base = publicUrl?.origin ?? "http://" + host;
-      const path = new URL(req.url ?? "/", base).pathname;
+      const url = new URL(req.url ?? "/", base);
+      const mounted = url.pathname.startsWith("/studio/");
+      const path = mounted ? url.pathname.slice(7) : url.pathname;
       requireThat(!req.headers.origin || req.headers.origin === base, "Unrecognized origin.", 403);
-      if (path === "/mcp") {
-        const token = req.headers.authorization?.match(/^Bearer (kiln_[\w-]+)$/i)?.[1];
-        if (!token) res.setHeader("WWW-Authenticate", "Bearer");
-        requireThat(token, "Send a Studio project token.", 401);
-        db.authorize(token);
-        if (req.method !== "POST") {
-          res.setHeader("Allow", "POST");
-          return send(res, { error: "Use a Streamable HTTP POST." }, 405);
-        }
-        await serveMcp(db, token, req, res, await json(req));
-        return;
-      }
-      if (!path.startsWith("/api/")) {
+
+      if (!path.startsWith("/api/") && path !== "/mcp") {
         requireThat(req.method === "GET" || req.method === "HEAD", "Method not allowed.", 405);
-        await staticFile(path, res);
+        await staticFile(path, res, mounted);
         return;
       }
-      const post = req.method === "POST";
-      requireThat(post || req.method === "GET", "Method not allowed.", 405);
-      if (post) requireThat(req.headers.origin === base, "Submit from the Studio origin.", 403);
-      const value = post ? await json(req) : undefined;
-      const session =
-        req.headers.cookie
-          ?.split(/;\s*/)
-          .find((c) => c.startsWith(cookieName + "="))
-          ?.slice(cookieName.length + 1) ?? "";
-      if (post && (path === "/api/register" || path === "/api/login")) {
-        requireThat(path !== "/api/register" || registration, "Registration is closed.", 403);
-        const { token, seconds } = await db.login(
-          path === "/api/register",
-          value,
-          req.socket.remoteAddress ?? "local",
-        );
-        db.logout(session);
-        res.setHeader("Set-Cookie", cookie(token, seconds));
-        return send(res, { ok: true });
+      const headers = new Headers();
+      for (const [name, value] of Object.entries(req.headers))
+        if (value) headers.set(name, Array.isArray(value) ? value.join(", ") : value);
+      const init: RequestInit & { duplex?: "half" } = { method: req.method, headers };
+      if (req.method === "POST") {
+        init.body = Readable.toWeb(req) as ReadableStream;
+        init.duplex = "half";
       }
-      if (post && path === "/api/logout") {
-        db.logout(session);
-        res.setHeader("Set-Cookie", cookie("", 0));
-        return send(res, { ok: true });
-      }
-      const user = db.session(session);
-      if (!user && !post && path === "/api/workspace") return send(res, { user: null, registration });
-      requireThat(user, "Sign in again to continue.", 401);
-      if (!post && path === "/api/workspace") {
-        const { data, etag } = db.workspace(user, req.headers["if-none-match"]);
-        res.setHeader("ETag", etag);
-        if (!data) {
-          res.writeHead(304);
-          res.end();
-          return;
-        }
-        return send(res, data);
-      }
-      if (post && path === "/api/boards")
-        return send(
-          res,
-          db.transaction(() => {
-            const form = board.parse(value);
-            const p = db.create(user.id, form);
-            if (form.kind === "buttons") publish(db, p, buttonStudy(p.key));
-            return p;
-          }),
-          201,
-        );
-      const match = path.match(/^\/api\/boards\/([\w-]+)(?:\/(grant|revoke|handoff)(?:\/(\d+))?)?$/);
-      requireThat(match, "Route not found.", 404);
-      const [, key, action, id] = match;
-      const response = db.transaction(() => {
-        const p = db.owned(user.id, key);
-        if (!post && action === "handoff" && id) return db.artifact(key, Number(id));
-        requireThat(post && !id, "Route not found.", 404);
-        if (action === "grant")
-          return { token: db.grant(p.projectId, z.strictObject({ client }).parse(value).client) };
-        if (action === "revoke") {
-          db.revoke(p.projectId, z.strictObject({ id: z.uuid() }).parse(value).id);
-          return { ok: true };
-        }
-        requireThat(!action, "Route not found.", 404);
-        const change = mutation.parse(value);
-        return edit(db, p, change.seq, change.operation);
+      const response = await handle(db, new Request(url, init), {
+        origin: base,
+        registration,
+        ...settings,
+        ip: req.socket.remoteAddress ?? "local",
       });
-      send(res, response);
+      res.writeHead(response.status, Object.fromEntries(response.headers));
+      res.end(new Uint8Array(await response.arrayBuffer()));
     } catch (error) {
       if (res.headersSent) {
         res.end();
         return;
       }
-      if (error instanceof Problem) {
-        send(res, { error: error.message }, error.status);
-        return;
-      }
-      if (error instanceof z.ZodError) {
-        const issue = error.issues[0];
-        send(res, { error: issue.path.join(".") + " " + issue.message }, 400);
-        return;
-      }
-      console.error(error);
-      send(res, { error: "Studio could not complete the request." }, 500);
+      const r = failure(error);
+      res.writeHead(r.status, Object.fromEntries(r.headers));
+      res.end(await r.text());
     }
-  });
-  server.on("close", () => db.db.close());
-  return server;
+  }
+  return { serve, close: () => sql.close() };
 }

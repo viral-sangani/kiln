@@ -37,7 +37,16 @@ export type Request = {
   locks: Piece[];
   regions: string[];
 };
+export type Message = {
+  id: string;
+  from: "user" | "assistant";
+  text: string;
+  when: number;
+  by: string;
+  first?: number;
+};
 export type Project = {
+  chat?: Message[];
   key: string;
   projectId: string;
   seq: number;
@@ -63,7 +72,7 @@ export type Project = {
   frozen: string[];
   issues: { name: string; message: string }[];
 };
-export type WorkspaceData = { user: User; boards: Project[]; access: Record<string, Access[]> };
+export type WorkspaceData = { assistant?: boolean; user: User; boards: Project[]; access: Record<string, Access[]> };
 export type NewBoard = { name: string; kind: Kind | "buttons"; theme: string; screen: string; projectId?: string };
 export const layouts: Record<Kind, string[]> = {
   folio: [

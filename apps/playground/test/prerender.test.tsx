@@ -52,7 +52,7 @@ describe("pages built ahead of time", () => {
     const list = pages([]);
     const paths = list.map((page) => page.path);
     expect(new Set(paths).size).toBe(paths.length);
-    expect(paths).toEqual(expect.arrayContaining(["/", "/charts", "/charts/line-chart", "/glass", "/glass/charts/line-chart", "/blocks", "/404"]));
+    expect(paths).toEqual(expect.arrayContaining(["/", "/sdk", "/charts", "/charts/line-chart", "/glass", "/glass/charts/line-chart", "/blocks", "/404"]));
     const button = list.find((page) => page.path === "/glass/actions/button")!;
     expect(button.head.canonical).toBe("https://kiln.sidemaxx.ing/glass/actions/button");
     expect(button.head.title).toContain("Liquid Glass");
@@ -64,7 +64,7 @@ describe("pages built ahead of time", () => {
     expect(list.find((page) => page.path === "/404")!.head.canonical).toBeNull();
   });
 
-  it.each(["/", "/actions/button", "/glass/charts/line-chart", "/glass/blocks", "/raku/actions/button", "/tokens"])("hydrates %s without a mismatch", async (path) => {
+  it.each(["/", "/sdk", "/actions/button", "/glass/charts/line-chart", "/glass/blocks", "/raku/actions/button", "/tokens"])("hydrates %s without a mismatch", async (path) => {
     const { container, before, mismatches } = await hydrate(path);
     expect(mismatches).toEqual([]);
     expect(container.querySelector("#page-title")).not.toBeNull();

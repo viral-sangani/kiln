@@ -1,4 +1,4 @@
-import { DatabaseSync } from "node:sqlite";
+import { Buffer } from "node:buffer";
 import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { makeBoard, type NewBoard, type Project, type User, type Access } from "../src/model.ts";
@@ -15,10 +15,16 @@ export function requireThat(value: unknown, message: string, status = 400): asse
 }
 export const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 const random = () => randomBytes(32).toString("base64url");
-const passwordHash = (password: string, salt: string) =>
+const passwordHash = (password: string, salt: string, compact: boolean) =>
   new Promise<Buffer>((resolve, reject) =>
-    scrypt(password, salt, 64, { N: 131072, r: 8, p: 1, maxmem: 192 * 1024 * 1024 }, (err, key) =>
-      err ? reject(err) : resolve(key),
+    scrypt(
+      password,
+      salt,
+      64,
+      compact
+        ? { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 }
+        : { N: 131072, r: 8, p: 1, maxmem: 192 * 1024 * 1024 },
+      (err, key) => (err ? reject(err) : resolve(key)),
     ),
   );
 const credentials = z.strictObject({
@@ -30,15 +36,22 @@ const credentials = z.strictObject({
 type Owner = User & { salt: string; password: string };
 type Grant = { project: string; owner: string; client: string; id: string };
 
+type Value = string | number | null;
+export interface Database {
+  exec(sql: string): void;
+  prepare(sql: string): {
+    run(...args: Value[]): { changes: number | bigint };
+    get(...args: Value[]): Record<string, unknown> | undefined;
+    all(...args: Value[]): Record<string, unknown>[];
+  };
+  transactionSync?<T>(fn: () => T): T;
+}
 export class Store {
-  db: DatabaseSync;
+  db: Database;
   busy = 0;
-  constructor(file: string) {
-    this.db = new DatabaseSync(file);
+  constructor(db: Database) {
+    this.db = db;
     this.db.exec(`
-      PRAGMA journal_mode=WAL;
-      PRAGMA foreign_keys=ON;
-      PRAGMA busy_timeout=3000;
       CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, name TEXT, email TEXT UNIQUE, salt TEXT, password TEXT);
       CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, owner TEXT REFERENCES users, expires INTEGER);
       CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, owner TEXT REFERENCES users, name TEXT);
@@ -46,10 +59,13 @@ export class Store {
       CREATE TABLE IF NOT EXISTS grants (id TEXT PRIMARY KEY, project TEXT REFERENCES projects, hash TEXT UNIQUE, client TEXT, used INTEGER);
       CREATE TABLE IF NOT EXISTS approvals (board TEXT REFERENCES boards, revision INTEGER, artifact TEXT, PRIMARY KEY(board,revision));
       CREATE TABLE IF NOT EXISTS batches (board TEXT REFERENCES boards, batch TEXT, hash TEXT, response TEXT, PRIMARY KEY(board,batch));
+      CREATE TABLE IF NOT EXISTS assistant_usage (owner TEXT REFERENCES users, day TEXT, calls INTEGER, PRIMARY KEY(owner,day));
+      CREATE TABLE IF NOT EXISTS invitations (digest TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS attempts (key TEXT PRIMARY KEY, start INTEGER, count INTEGER);
     `);
   }
   transaction<T>(fn: () => T): T {
+    if (this.db.transactionSync) return this.db.transactionSync(fn);
     this.db.exec("BEGIN IMMEDIATE");
     try {
       const value = fn();
@@ -60,7 +76,7 @@ export class Store {
       throw error;
     }
   }
-  async login(register: boolean, input: unknown, ip: string) {
+  async login(register: boolean, input: unknown, ip: string, invitation?: string) {
     const { email, password, name, remember } = credentials.parse(input);
     if (register) requireThat(name && password.length >= 12, "Use a name and a password of at least 12 characters.");
     const now = Date.now();
@@ -74,22 +90,31 @@ export class Store {
         .get(key, now)!;
       requireThat(Number(row.count) <= limit, "Too many attempts. Try again in 15 minutes.", 429);
     }
-    requireThat(this.busy < 4, "Sign-in is busy. Try again shortly.", 429);
+    requireThat(this.busy < (this.db.transactionSync ? 1 : 4), "Sign-in is busy. Try again shortly.", 429);
     const account = this.db.prepare("SELECT * FROM users WHERE email=?").get(email) as Owner | undefined;
-    const salt = account?.salt ?? random();
+    // Workers share a bounded isolate. Use the lower-memory scrypt profile there.
+    const salt = account?.salt ?? (this.db.transactionSync ? "s3:" : "") + random();
     this.busy++;
     let key: Buffer;
     try {
-      key = await passwordHash(password, salt);
+      key = await passwordHash(password, salt, salt.startsWith("s3:"));
     } finally {
       this.busy--;
     }
     const user = account?.id ?? randomUUID();
     if (register) {
-      const result = this.db
-        .prepare("INSERT OR IGNORE INTO users VALUES(?,?,?,?,?)")
-        .run(user, name!, email, salt, key.toString("hex"));
-      requireThat(result.changes, "Could not create this account. Try signing in.", 409);
+      this.transaction(() => {
+        if (invitation)
+          requireThat(
+            this.db.prepare("INSERT OR IGNORE INTO invitations VALUES(?)").run(invitation).changes,
+            "That invitation has already been used.",
+            403,
+          );
+        const result = this.db
+          .prepare("INSERT OR IGNORE INTO users VALUES(?,?,?,?,?)")
+          .run(user, name!, email, salt, key.toString("hex"));
+        requireThat(result.changes, "Could not create this account. Try signing in.", 409);
+      });
     } else
       requireThat(
         account && timingSafeEqual(Buffer.from(account.password, "hex"), key),

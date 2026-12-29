@@ -1,10 +1,14 @@
 import { chrome } from "../../playground/scripts/chrome.mjs";
 import { readFileSync as read, writeFileSync as write, mkdirSync } from "node:fs";
 import { strict as assert } from "node:assert";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { studio } from "../server/http.ts";
 import { connect, call, controls, example } from "./helpers.mjs";
-const server = studio(":memory:");
+const invitation = randomUUID();
+const server = studio(":memory:", undefined, true, {
+  inviteDigest: createHash("sha256").update(invitation).digest("hex"),
+  assistant: { run: async () => ({ response: { reply: "Focus keeps the chart first." } }) },
+});
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const origin = "http://127.0.0.1:" + server.address().port;
 let client;
@@ -124,6 +128,7 @@ try {
   await shot("signup");
   await audit("Sign up");
   const password = randomUUID();
+  await set("input[name=invite]", invitation);
   await set("input[name=name]", "Sam Rivera");
   await set("input[name=email]", "sam@example.com");
   await set("input[name=password]", password);
@@ -152,6 +157,17 @@ try {
   await until("document.querySelectorAll('[data-frame]').length===8");
   await shot("board");
   await audit("Board");
+  await click("Design chat");
+  await until("!!document.querySelector('dialog textarea')");
+  await set("dialog textarea", "Which layout leads with the chart?");
+  await wait(160);
+  await css("dialog button[type=submit]");
+  await until("document.body.innerText.includes('Focus keeps the chart first.')");
+  await shot("chat");
+  await audit("Design chat");
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await until("!document.querySelector('dialog[open]')");
   await click("Keep Focus");
   await click("Select Focus");
   await click("Compare");

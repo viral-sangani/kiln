@@ -300,6 +300,7 @@ log(`headers, ${redirects.length} redirects, a sitemap of ${indexed.length} page
  */
 const BUDGETS = [
   { name: "the home page", path: "/", html: 38, scripts: 185, styles: 45 },
+  { name: "the SDK overview", path: "/sdk", html: 38, scripts: 185, styles: 45 },
   { name: "a component page", path: "/actions/button", html: 22, scripts: 210, styles: 45 },
   { name: "a category page", path: "/charts", html: 70, scripts: 205, styles: 45 },
   { name: "a Liquid Glass component page", path: "/glass/actions/button", html: 25, scripts: 250, styles: 50 },

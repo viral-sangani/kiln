@@ -15,7 +15,7 @@ import { StageSkin } from "./StageSkin";
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal";
 
 /**
- * The home page (/), which is also the catalog's index. The top is the Copy prompt hero, about 70% of the first screen
+ * The SDK home (/sdk), which is also the catalog's index. The top is the Copy prompt hero, about 70% of the first screen
  * with the header: the same small interface in every theme, and the prompt for the chosen one.
  * Below it, every category with a live cover in that theme, then how to add Kiln to a project by hand. /components is
  * the same page, scrolled to the categories (see page-change.ts).
