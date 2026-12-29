@@ -265,4 +265,4 @@ blocks/passwordless-sign-in,block,"The form sheet supports email, provider and s
 blocks/sign-up,block,"The form sheet supports independent fields, submit actions and the final continue link.","button-secondary 1, field-control 3, button-primary 1",5/5,5/5,5/5,5/5,5/5,5/5,5/5,,0,0
 blocks/empty-scenes,block,A translucent backing lets the scene remain clear beneath the selector and primary action.,"lens-selection 1, button-primary 1",2/2,2/2,2/2,2/2,2/2,2/2,2/2,,0,0
 blocks/not-found,block,Recovery links receive primary and secondary surfaces. The full-page state preserves the backdrop.,"lens-selection 1, button-primary 1, button-secondary 1",3/3,3/3,3/3,3/3,3/3,3/3,3/3,,0,0
-blocks/analytics-dashboard,block,The selected metric has a lens. The fixed bar and inherited controls stay separate from the chart.,"button-secondary 2, lens-selection 3, field-control 1, card-raised 1",7/7,7/7,6/6,6/6,6/6,6/6,7/7,,1,0
+blocks/analytics-dashboard,block,The selected metric has a lens. The fixed bar and inherited controls stay separate from the chart.,"button-secondary 2, lens-selection 2, lens-metric 1, field-control 1, card-raised 1",7/7,7/7,6/6,6/6,6/6,6/6,7/7,,1,0

@@ -382,7 +382,7 @@ export function AnalyticsDashboard<T>({
   const t = { ...DEFAULT_LABELS, ...labelsProp };
   const Heading = `h${headingLevel}` as const;
   const SubHeading = `h${Math.min(headingLevel + 1, 6)}` as "h3";
-  const selectedTile = useSkin("lens", "selection");
+  const selectedTile = useSkin("lens", "metric");
   const chartId = useId();
   const chartHeadingId = useId();
   const tableId = useId();
@@ -476,23 +476,28 @@ export function AnalyticsDashboard<T>({
     const picked = pickable && chartMetric?.id === m.id;
     const body = (
       <>
-        <span className="block truncate text-label leading-5 text-ink-muted">{m.label}</span>
-        <span className="mt-1 block truncate text-title font-semibold leading-7 tracking-tight tabular-nums text-ink @lg/dash:text-display-sm @lg/dash:leading-9">{value}</span>
+        <span className="col-span-full flex w-full min-w-0 items-center justify-between gap-2 text-label leading-5 text-ink-muted">
+          <span className="truncate">{m.label}</span>
+          {picked && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-signal" />}
+        </span>
+        <span className="mt-1 block truncate text-title font-semibold leading-7 tracking-tight tabular-nums text-ink @max-sm/dash:mt-0 @max-sm/dash:self-center @lg/dash:text-display-sm @lg/dash:leading-9">{value}</span>
         {(delta !== undefined || detail) && (
-          <span className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="mt-1.5 flex min-w-0 flex-col items-start gap-x-2 gap-y-1 @max-sm/dash:mt-0 @max-sm/dash:items-end @sm/dash:@min-[12rem]/metric:flex-row @sm/dash:@min-[12rem]/metric:items-center">
             {delta !== undefined && (
               <span className="shrink-0">
                 <span className="sr-only">{t.change}</span>
                 <DeltaPill value={delta} goodDirection={m.goodDirection} unit={unit} locale={locale} />
               </span>
             )}
-            {detail && <span className="min-w-0 truncate text-caption leading-4 text-ink-muted tabular-nums">{detail}</span>}
+            {detail && <span className="min-w-0 max-w-full truncate text-caption leading-4 text-ink-muted tabular-nums">{detail}</span>}
           </span>
         )}
       </>
     );
-    const box = "relative flex w-full min-w-0 flex-col rounded-nested p-3 text-start @lg/dash:p-4";
-    if (!pickable) return <div className={`${box} bg-inset`}>{body}</div>;
+    // On narrow screens put the change beside the figure to give the label a full row.
+    const box = "@container/metric relative flex w-full min-w-0 flex-col p-3 text-start @max-sm/dash:grid @max-sm/dash:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] @lg/dash:p-4";
+    if (!pickable) return <div className={`${box} rounded-nested bg-inset`}>{body}</div>;
+    // The selected tile shares a corner centre with the panel around its 8px inset.
     return (
       <button
         type="button"
@@ -503,12 +508,11 @@ export function AnalyticsDashboard<T>({
           setActive(null);
           setMetricId(m.id);
         }}
-        className={`${box} outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal ${
-          picked ? "bg-panel shadow-resting" : "hover:bg-tint"
+        className={`${box} rounded-[max(0px,calc(var(--kiln-radius-panel)-0.5rem))] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal ${
+          picked ? "bg-panel shadow-hairline" : "hover:bg-tint"
         }`}
       >
         {picked && selectedTile?.layer}
-        {picked && <span aria-hidden className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-signal" />}
         {body}
       </button>
     );
@@ -518,7 +522,7 @@ export function AnalyticsDashboard<T>({
     metrics.length > 0 && (
       <ul
         aria-label={t.metrics}
-        className={`grid gap-1 ${metrics.length === 1 ? "grid-cols-1" : "grid-cols-2"} ${metrics.length >= 4 ? "@3xl/dash:grid-cols-4" : metrics.length === 3 ? "@3xl/dash:grid-cols-3" : ""}`}
+        className={`grid grid-cols-1 gap-2 ${metrics.length > 1 ? "@sm/dash:grid-cols-2" : ""} ${metrics.length >= 4 ? "@3xl/dash:grid-cols-4" : metrics.length === 3 ? "@3xl/dash:grid-cols-3" : ""}`}
       >
         {metrics.map((m) => (
           <li key={m.id} className="flex min-w-0">
@@ -603,14 +607,14 @@ export function AnalyticsDashboard<T>({
       </Sidebar>
 
       <SidebarInset as={embedded ? "div" : "main"} className="min-h-0 overflow-hidden">
-        <header className="kiln-glass-bar flex h-14 shrink-0 items-center gap-2 border-b border-line-soft px-3 @container/head">
-          <SidebarTrigger />
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line-soft px-3 @container/head">
+          <SidebarTrigger className="@lg/head:ms-1" />
           <span aria-hidden className="h-4 w-px shrink-0 bg-line" />
           <div className="flex min-w-0 flex-1 items-baseline gap-2">
             <Heading className="truncate text-body font-semibold leading-5 text-ink">{title}</Heading>
             {description && <p className="hidden truncate text-label leading-5 text-ink-muted @md/head:block">{description}</p>}
           </div>
-          {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
+          {action && <div className="flex shrink-0 items-center gap-2 @lg/head:pe-3">{action}</div>}
         </header>
 
         <div className="@container/dash min-h-0 flex-1 overflow-y-auto overscroll-contain">
@@ -645,7 +649,7 @@ export function AnalyticsDashboard<T>({
             ) : (
               <>
                 {pickable ? (
-                  <section aria-labelledby={chartHeadingId} className="min-w-0 rounded-nested bg-inset p-1">
+                  <section aria-labelledby={chartHeadingId} className="min-w-0 rounded-panel bg-inset p-2">
                     {metricList(true)}
                     {chartMetric && chart && (
                       <div id={chartId} className="px-3 pb-3 pt-4 @lg/dash:px-4">

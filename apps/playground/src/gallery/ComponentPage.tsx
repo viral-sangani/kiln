@@ -90,11 +90,11 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
         </div>
       </header>
 
-      <section aria-labelledby="preview-title" aria-description={demo.summary} className="mt-5 rounded-panel bg-panel p-1.5 shadow-resting">
+      <section aria-labelledby="preview-title" aria-description={demo.summary} className="preview-frame mt-5 bg-panel shadow-resting">
         <h2 id="preview-title" className="sr-only">
           Preview
         </h2>
-        <div className="flex flex-wrap items-center gap-2 px-1 pt-0.5 pb-1.5">
+        <div className="flex flex-wrap items-center gap-2 px-1 pt-0.5 pb-2.5">
           <ThemeControl theme={theme} route={{ page: "component", category: demo.category, slug: demo.slug }} />
           {original && <span className="text-label font-medium text-ink-muted">{original.label} original</span>}
           <div className="ms-auto flex flex-wrap items-center gap-1">
@@ -120,8 +120,8 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
         <div
           data-testid="preview-stage"
           {...(original ? {} : stageProps(theme))}
-          className={`relative flex min-h-96 rounded-nested bg-backdrop ${original ? "bg-none" : ""} ${
-            block ? "p-2 sm:p-4" : fills && width === "full" ? "" : "items-center justify-center p-4 sm:p-10"
+          className={`relative flex min-h-96 preview-stage bg-backdrop ${original ? "bg-none" : ""} ${
+            block ? "p-2 sm:p-3" : fills && width === "full" ? "" : "items-center justify-center p-4 sm:p-10"
           }`}
         >
           <div

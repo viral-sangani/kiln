@@ -19,8 +19,8 @@ export function DemoTile({ theme, demo, headingLevel = 3, showLayer, span = "" }
   const titleId = `${demo.category}-${demo.slug}-title`;
   const Heading = `h${headingLevel}` as const;
   return (
-    <article id={`${demo.category}-${demo.slug}`} aria-labelledby={titleId} className={`flex min-w-0 flex-col rounded-panel bg-panel p-1.5 shadow-resting ${span}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 pt-1 pb-2">
+    <article id={`${demo.category}-${demo.slug}`} aria-labelledby={titleId} className={`preview-frame flex min-w-0 flex-col bg-panel shadow-resting ${span}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-2 pt-0.5 pb-2.5">
         <Heading id={titleId} className="text-body font-medium leading-5 text-ink">
           <a
             href={hrefOf({ page: "component", category: demo.category, slug: demo.slug }, theme)}
@@ -35,7 +35,7 @@ export function DemoTile({ theme, demo, headingLevel = 3, showLayer, span = "" }
       </div>
       <div
         {...stageProps(theme)}
-        className={`@container relative flex min-h-48 flex-1 rounded-nested bg-backdrop ${block ? "p-2 sm:p-4" : fills ? "" : "items-center justify-center p-4 sm:p-8"}`}
+        className={`@container relative flex min-h-48 flex-1 preview-stage bg-backdrop ${block ? "p-2 sm:p-3" : fills ? "" : "items-center justify-center p-4 sm:p-8"}`}
       >
         <div className={`w-full min-w-0 ${block ? "" : "flex justify-center"}`}>
           <Live theme={theme} demo={demo} place="tile" inset="p-4 sm:p-8" />

@@ -21,7 +21,7 @@ const GLASS_LOOKS: Record<SkinPart, ReadonlySet<string>> = {
   dialog: new Set(["panel"]),
   field: new Set(["control"]),
   group: new Set(["control"]),
-  lens: new Set(["selection", "thumb"]),
+  lens: new Set(["selection", "thumb", "metric"]),
   panel: new Set(["panel", "bar", "rail"]),
 };
 
@@ -64,6 +64,18 @@ const LENS_OPTICS: GlassOptics = {
   dispersion: 0.48,
   frostEdge: 0.18,
   dark: { tint: 0.68 },
+};
+// The large metric selector sits on an already frosted sheet. Keep the
+// background visible without the magnification of a small moving thumb.
+const METRIC_OPTICS: GlassOptics = {
+  ...FIXED_OPTICS,
+  bendMode: "bezel",
+  zoom: 1,
+  refraction: 0.7,
+  rimShine: 0.32,
+  dispersion: 0.1,
+  light: 0.2,
+  dark: { tint: 0.6, tintColor: "#282828" },
 };
 const THUMB_OPTICS: GlassOptics = {
   ...LENS_OPTICS,
@@ -108,6 +120,9 @@ export function GlassSurfaces({ children, disabled = false }: GlassSurfacesProps
         const host = { "data-glass-host": "", "data-kiln-glass": part, "data-kiln-look": look };
         const moved = off ? undefined : followGlass;
         if (part === "lens") {
+          if (look === "metric") {
+            return { host, moved, layer: <GlassLayer material="clear" tint={CARD_TINT} blur={5} optics={METRIC_OPTICS} swell={false} disabled={off} /> };
+          }
           const thumb = look === "thumb";
           return {
             host,

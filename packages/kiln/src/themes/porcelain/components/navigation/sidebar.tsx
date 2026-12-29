@@ -210,7 +210,7 @@ export function SidebarProvider({
         {...rest}
         data-state={open ? "expanded" : "collapsed"}
         style={{ "--sidebar-width": width, "--sidebar-width-icon": railWidth, ...style } as CSSProperties}
-        className={`group/sidebar-wrapper kiln-glass-canvas flex w-full min-w-0 bg-page text-ink has-[>[data-variant=inset]]:bg-backdrop ${className}`}
+        className={`group/sidebar-wrapper kiln-glass-canvas flex w-full min-w-0 bg-page text-ink has-[>[data-variant=inset]]:bg-backdrop has-[>[data-variant=inset]]:p-2 ${className}`}
       >
         {children}
       </div>
@@ -240,7 +240,7 @@ export interface SidebarProps extends Omit<ComponentProps<"aside">, MotionClash>
 const PANEL: Record<SidebarVariant, string> = {
   sidebar: "inset-y-0 bg-panel group-data-[side=left]/sidebar:left-0 group-data-[side=left]/sidebar:border-r group-data-[side=right]/sidebar:right-0 group-data-[side=right]/sidebar:border-l border-line-soft",
   floating: "inset-y-2 rounded-panel bg-panel shadow-resting group-data-[side=left]/sidebar:left-2 group-data-[side=right]/sidebar:right-2",
-  inset: "inset-y-0 group-data-[side=left]/sidebar:left-0 group-data-[side=right]/sidebar:right-0",
+  inset: "inset-y-0 rounded-nested bg-panel shadow-resting group-data-[side=left]/sidebar:left-0 group-data-[side=right]/sidebar:right-0",
 };
 
 /**
@@ -253,6 +253,8 @@ export function Sidebar({ side = "left", variant = "sidebar", collapsible = "ico
   const { reduce } = context;
   const collapsed = collapsible !== "none" && !context.open;
   const offcanvas = collapsed && collapsible === "offcanvas";
+  // The provider owns the perimeter. The inset rail contributes just the inner gutter, even on the right.
+  const gutter = variant === "inset" && !offcanvas ? (side === "left" ? "me-2" : "ms-2") : "";
   const width = offcanvas ? "0px" : collapsed ? "var(--sidebar-width-icon)" : "var(--sidebar-width)";
 
   if (context.mobile) {
@@ -275,7 +277,7 @@ export function Sidebar({ side = "left", variant = "sidebar", collapsible = "ico
       initial={false}
       animate={{ width }}
       transition={reduce ? { duration: 0 } : springs.glide}
-      className={`group/sidebar peer relative shrink-0 ${side === "right" ? "order-last" : ""} ${className}`}
+      className={`group/sidebar peer relative shrink-0 ${gutter} ${side === "right" ? "order-last" : ""} ${className}`}
     >
       <motion.div
         {...panelSkin?.host}
@@ -460,7 +462,7 @@ export function SidebarInset({ as = "main", className = "", ...rest }: SidebarIn
   return (
     <Tag
       {...(rest as ComponentProps<"div">)}
-      className={`relative kiln-glass-panel flex min-w-0 flex-1 flex-col bg-page peer-data-[variant=inset]:m-2 peer-data-[variant=inset]:rounded-panel peer-data-[variant=inset]:bg-panel peer-data-[variant=inset]:shadow-resting peer-data-[variant=inset]:peer-data-[side=left]:ms-0 peer-data-[variant=inset]:peer-data-[side=right]:me-0 ${className}`}
+      className={`relative kiln-glass-panel flex min-w-0 flex-1 flex-col rounded-[inherit] bg-page peer-data-[variant=inset]:rounded-nested peer-data-[variant=inset]:bg-panel peer-data-[variant=inset]:shadow-resting ${className}`}
     />
   );
 }
@@ -471,7 +473,7 @@ export function SidebarInset({ as = "main", className = "", ...rest }: SidebarIn
 
 /** The top of the sidebar: a logo, a workspace switcher or a search. It stays put while the content scrolls. */
 export function SidebarHeader({ className = "", ...rest }: ComponentProps<"div">) {
-  return <div {...rest} className={`flex shrink-0 flex-col gap-2 p-2 ${className}`} />;
+  return <div {...rest} className={`flex shrink-0 flex-col gap-2 p-2 group-data-[variant=inset]/sidebar:min-h-14 group-data-[variant=inset]/sidebar:justify-center ${className}`} />;
 }
 
 /** The scrolling middle, which holds the groups. */

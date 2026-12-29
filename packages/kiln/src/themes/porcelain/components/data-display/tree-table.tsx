@@ -482,7 +482,7 @@ export function TreeTable<T>({
           style={{ minWidth, "--tree-columns": template } as CSSProperties}
           className="flex flex-col pb-1.5 text-label leading-5"
         >
-          <div role="row" className="sticky top-0 z-10 grid items-center border-b border-line bg-panel [grid-template-columns:var(--tree-columns)]">
+          <div role="row" className="sticky top-0 z-10 grid items-center border-b border-line bg-sheet [grid-template-columns:var(--tree-columns)]">
             {selectable && (
               <div role="columnheader" className="flex h-10 items-center ps-4">
                 <Checkbox size="sm" aria-label={text.selectAll} checked={allOn ? true : someOn ? "mixed" : false} disabled={rows.length === 0} onCheckedChange={toggleAll} />

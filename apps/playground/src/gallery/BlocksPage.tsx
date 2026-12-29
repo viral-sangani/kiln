@@ -134,11 +134,11 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
         <>
           {/* One preview, two places: rendered in the page, and moved into the full-screen dialog while that is on. The
               holder is the section's only child, so React never needs it to be there. */}
-          <section aria-labelledby="block-title" className={`mt-4 flex flex-col gap-1.5 rounded-panel bg-panel p-1.5 shadow-resting ${expanded ? "min-h-[36rem]" : ""}`}>
+          <section aria-labelledby="block-title" className={`preview-frame mt-4 flex flex-col gap-2 bg-panel shadow-resting ${expanded ? "min-h-[36rem]" : ""}`}>
             <div ref={holder} className="contents" onKeyDown={(event) => trapTab(event, expanded ? dialog.current : null)}>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-1 py-0.5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-1 py-0.5 max-[359px]:gap-x-1 max-[359px]:px-0">
                 <div className="me-auto flex min-w-0 items-center gap-1 max-lg:w-full">
-                  <h2 id="block-title" className="ps-1.5 pe-2 text-body font-medium leading-5 wrap-anywhere text-ink max-lg:me-auto">
+                  <h2 id="block-title" className="ps-1 pe-2 text-body font-medium leading-5 wrap-anywhere text-ink max-lg:me-auto">
                     {block.name}
                   </h2>
                   <IconButton size="sm" variant="ghost" aria-label={previous ? `Previous block: ${previous.name}` : "Previous block"} disabled={!previous} onClick={() => previous && choose(previous)}>
@@ -152,7 +152,7 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
                     aria-label={`Details for ${block.name}`}
                     className={`inline-flex h-8 items-center gap-1 rounded-control-sm px-2 text-label font-medium text-ink-muted transition-colors hover:bg-tint hover:text-ink ${focusRing}`}
                   >
-                    Details
+                    <span className="max-[359px]:sr-only">Details</span>
                     <ArrowUpRight aria-hidden strokeWidth={1.75} className="size-3.5" />
                   </a>
                 </div>
@@ -200,7 +200,7 @@ export function BlocksPage({ theme }: { theme: ThemeDemos }) {
                 data-testid="block-stage"
                 {...stageProps(theme)}
                 hidden={view !== "preview"}
-                className={`overflow-auto rounded-nested bg-backdrop p-2 sm:p-4 ${expanded ? "min-h-0 flex-1" : "min-h-[32rem]"}`}
+                className={`overflow-auto preview-stage bg-backdrop p-2 sm:p-3 ${expanded ? "min-h-0 flex-1" : "min-h-[32rem]"}`}
               >
                 <div data-testid="block-frame" data-viewport={viewport} className={`mx-auto min-w-0 ${FRAME[viewport]}`}>
                   <div key={`${block.slug}-${run}`} className="@container w-full min-w-0">

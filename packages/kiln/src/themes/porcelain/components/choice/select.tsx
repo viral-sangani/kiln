@@ -197,7 +197,7 @@ function PopoverSelect({
   name,
   form,
   required = false,
-  listMaxHeight = 300,
+  listMaxHeight = 336,
   disabled = false,
   id,
   ref,
@@ -261,7 +261,7 @@ function PopoverSelect({
   // A node in the tree of the layer around it (core/layer-tree.tsx), so a popover holding this one counts it as inside.
   const layerNode = useFloatingNodeId();
 
-  const { refs, floatingStyles, context } = useFloating<HTMLButtonElement>({
+  const { refs, floatingStyles, context, placement } = useFloating<HTMLButtonElement>({
     nodeId: layerNode,
     open,
     onOpenChange: (next, event, reason) => {
@@ -271,16 +271,15 @@ function PopoverSelect({
     placement: "bottom-start",
     strategy: "fixed",
     middleware: [
-      offset(6),
+      offset(8),
       flip({ padding: 8 }),
       shift({ padding: 8 }),
       fitSize({
         padding: 8,
         apply({ rects, availableWidth, availableHeight, elements }) {
-          elements.floating.style.minWidth = `${Math.max(rects.reference.width, 200)}px`;
-          // Long descriptions wrap on a phone instead of running past its edge.
-          elements.floating.style.maxWidth = `${Math.max(rects.reference.width, 200, availableWidth)}px`;
-          elements.floating.style.maxHeight = `${Math.max(120, Math.min(availableHeight, listMaxHeight))}px`;
+          // Keep both edges aligned with the trigger. Only compact triggers need extra width for the options.
+          elements.floating.style.width = `${Math.min(availableWidth, Math.max(rects.reference.width, 200))}px`;
+          elements.floating.style.maxHeight = `${Math.min(availableHeight, listMaxHeight)}px`;
         },
       }),
     ],
@@ -476,7 +475,7 @@ function PopoverSelect({
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.97, y: -4, transition: { duration: 0.12 } }}
                   transition={springs.snap}
-                  className={`flex max-h-[inherit] w-full origin-top flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-menu p-1.5 ${menuSkin ? "" : "bg-float shadow-floating"}`}
+                  className={`flex max-h-[inherit] w-full origin-top flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-menu p-2 ${menuSkin ? "" : "bg-float shadow-floating"}`}
                 >
                   {sections.map((section, si) => {
                     const rows = section.options.map(({ option, index }) => {
@@ -495,22 +494,22 @@ function PopoverSelect({
                           role="option"
                           aria-selected={on}
                           aria-disabled={option.disabled || undefined}
-                          className={`flex min-h-9 shrink-0 select-none items-center gap-2.5 rounded-control-sm px-2.5 py-2 transition-colors ${option.disabled ? "opacity-50" : "cursor-pointer"} ${
+                          className={`flex min-h-9 shrink-0 select-none items-center gap-2 rounded-[max(0px,calc(var(--kiln-radius-menu)-0.5rem))] px-2 py-1.5 transition-colors ${option.disabled ? "opacity-50" : "cursor-pointer"} ${
                             on ? (hot ? "bg-ink/[0.07]" : "bg-ink/[0.045]") : hot ? "bg-ink/[0.035]" : ""
                           }`}
                         >
-                          <span className="flex size-4 shrink-0 text-ink">{on && <Check reduce={reduce} />}</span>
                           {option.icon && <span className="flex shrink-0 text-ink-muted [&_svg]:size-4">{option.icon}</span>}
                           <span className="min-w-0 flex-1">
                             <span className={`block truncate text-body leading-5 text-ink ${on ? "font-medium" : ""}`}>{option.label}</span>
                             {option.description && <span className="block text-label leading-[18px] text-ink-muted">{option.description}</span>}
                           </span>
+                          {on && <span className="flex size-4 shrink-0 text-ink"><Check reduce={reduce} /></span>}
                         </div>
                       );
                     });
                     return section.label ? (
-                      <div key={`${section.label}-${si}`} role="group" aria-labelledby={`${uid}-group-${si}`} className={`flex flex-col gap-0.5 ${si > 0 ? "mt-1 border-t border-line pt-1" : ""}`}>
-                        <div role="presentation" id={`${uid}-group-${si}`} className="px-2.5 pb-1 pt-1.5 text-caption font-medium leading-4 text-ink-faint">
+                      <div key={`${section.label}-${si}`} role="group" aria-labelledby={`${uid}-group-${si}`} className={`flex shrink-0 flex-col gap-0.5 ${si > 0 ? "mt-1 border-t border-line pt-1" : ""}`}>
+                        <div role="presentation" id={`${uid}-group-${si}`} className="px-2 pb-1 pt-1.5 text-caption font-medium leading-4 text-ink-muted">
                           {section.label}
                         </div>
                         {rows}
@@ -541,7 +540,7 @@ function PopoverSelect({
             className="overflow-hidden"
           >
             {/* Keyed so an error mounts fresh as an alert and is read out when it appears. */}
-            <p key={invalid ? "error" : "hint"} id={msgId} role={invalid ? "alert" : undefined} className={`pt-1.5 ${size === "sm" ? "text-caption leading-4" : "text-label leading-5"} ${invalid ? "text-critical-ink" : "text-ink-muted"}`}>
+            <p key={invalid ? "error" : "hint"} id={msgId} role={invalid ? "alert" : undefined} className={`pt-1.5 ${open && placement.startsWith("bottom") ? "opacity-0" : ""} ${size === "sm" ? "text-caption leading-4" : "text-label leading-5"} ${invalid ? "text-critical-ink" : "text-ink-muted"}`}>
               {message}
             </p>
           </motion.div>

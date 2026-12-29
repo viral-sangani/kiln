@@ -407,7 +407,7 @@ export function DataTable<T>({
             <thead>
               <tr>
                 {selectable && (
-                  <th scope="col" className={`sticky top-0 z-10 border-b border-line bg-panel ps-4 ${d.head}`}>
+                  <th scope="col" className={`sticky top-0 z-10 border-b border-line bg-sheet ps-4 text-start ${d.head}`}>
                     <Checkbox
                       size="sm"
                       aria-label={text.selectAll}
@@ -428,7 +428,7 @@ export function DataTable<T>({
                       key={c.key}
                       scope="col"
                       aria-sort={active ? sortWord(active) : undefined}
-                      className={`sticky top-0 z-10 whitespace-nowrap border-b border-line bg-panel text-caption font-medium leading-4 ${active ? "text-ink" : "text-ink-muted"} ${ALIGN[align]} ${d.head} ${
+                      className={`sticky top-0 z-10 whitespace-nowrap border-b border-line bg-sheet text-caption font-medium leading-4 ${active ? "text-ink" : "text-ink-muted"} ${ALIGN[align]} ${d.head} ${
                         c.sortable ? (i === 0 && selectable ? "ps-0 pe-2" : "px-2") : cellPad(i)
                       }`}
                     >

@@ -514,7 +514,7 @@ export function DataGrid<T>({
     </tr>
   );
 
-  const head = "sticky top-0 z-10 border-b border-line bg-panel p-0 text-caption font-medium leading-4 text-ink-muted";
+  const head = "sticky top-0 z-10 border-b border-line bg-sheet p-0 text-caption font-medium leading-4 text-ink-muted";
 
   return (
     <div {...cardSkin?.host} {...rest} className={`relative min-w-0 overflow-hidden rounded-panel bg-panel text-ink shadow-resting ${className}`}>

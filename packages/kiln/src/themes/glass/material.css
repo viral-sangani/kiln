@@ -219,6 +219,10 @@
   box-shadow: var(--kiln-shadow-button) !important;
 }
 
+[data-kiln-glass="lens"][data-kiln-look="metric"][data-glass-ready] {
+  box-shadow: var(--kiln-shadow-hairline) !important;
+}
+
 :is([data-kiln-glass="card"], [data-kiln-glass="panel"])[data-glass-host][data-glass-ready] {
   box-shadow: var(--kiln-glass-card-drop) !important;
 }
@@ -227,7 +231,7 @@
 [data-kiln-glass] {
   --glass-tint: var(--kiln-glass-control-tint);
 }
-:is([data-kiln-glass="card"], [data-kiln-glass="panel"]) {
+:is([data-kiln-glass="card"], [data-kiln-glass="panel"], [data-kiln-look="metric"]) {
   --glass-tint: var(--kiln-glass-float-tint);
 }
 

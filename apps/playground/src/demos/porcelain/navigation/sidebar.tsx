@@ -1,5 +1,6 @@
 "use client";
 
+import { LayerContainer } from "@kilnui/react";
 import {
   Avatar,
   IconButton,
@@ -33,8 +34,8 @@ export default function SidebarDemo() {
   const [page, setPage] = useState("Overview");
   const go = (label: string) => () => setPage(label);
   return (
-    <div className="h-[540px] w-full overflow-hidden rounded-nested ring-1 ring-line-soft">
-      <SidebarProvider className="h-full" mobileBelow={640}>
+    <LayerContainer className="h-[540px] w-full rounded-control has-[aside[data-variant=inset]]:rounded-panel-lg">
+      <SidebarProvider className="h-full overflow-hidden rounded-[inherit]" mobileBelow={640}>
         <Sidebar variant="inset" label="Workspace">
           <SidebarHeader>
             <SidebarMenu>
@@ -130,6 +131,6 @@ export default function SidebarDemo() {
           </div>
         </SidebarInset>
       </SidebarProvider>
-    </div>
+    </LayerContainer>
   );
 }

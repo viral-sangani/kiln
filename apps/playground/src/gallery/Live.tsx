@@ -43,7 +43,7 @@ export const Live = memo(function Live({ theme, demo, place = "page", fallback =
     overflow: "visible",
     ...(demo.category === "blocks" ? {} : { display: "flex", alignItems: hangs(demo.category, demo.slug) ? "flex-start" : "center", justifyContent: "center" }),
     // A preview that opens a dialog, a sheet or a list gets room for it, and clips it to its rounded box.
-    ...(room ? { minHeight: room, overflow: "clip", borderRadius: "var(--kiln-radius-nested)" } : {}),
+    ...(room ? { minHeight: room, overflow: "clip", borderRadius: "var(--preview-radius, var(--kiln-radius-nested))" } : {}),
   };
   // The mark is for tools and tests, which wait until nothing on the page has it.
   const waiting = (

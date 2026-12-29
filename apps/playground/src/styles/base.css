@@ -16,3 +16,18 @@ body {
     color: var(--kiln-ink);
   }
 }
+
+/* Compute the preview corner on the shell. A stage can switch themes, so its
+   own panel radius may be larger than that of the frame around it. */
+@layer components {
+  .preview-frame {
+    --preview-inset: 0.5rem;
+    --preview-radius: max(0px, calc(var(--kiln-radius-panel-lg) - var(--preview-inset)));
+    padding: var(--preview-inset);
+    border-radius: var(--kiln-radius-panel-lg);
+  }
+
+  .preview-stage {
+    border-radius: var(--preview-radius, var(--kiln-radius-nested));
+  }
+}

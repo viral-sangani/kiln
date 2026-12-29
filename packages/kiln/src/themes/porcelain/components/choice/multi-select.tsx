@@ -136,10 +136,10 @@ export interface MultiSelectProps extends NativeButton {
 }
 
 const SIZES: Record<MultiSelectSize, { field: string; text: string; chip: string }> = {
-  sm: { field: "min-h-8 gap-1.5 rounded-control-sm ps-1 pe-1", text: "text-label leading-5", chip: "h-6" },
-  md: { field: "min-h-9 gap-1.5 rounded-control ps-1.5 pe-1", text: "text-body leading-5", chip: "h-6" },
-  lg: { field: "min-h-10 gap-2 rounded-control ps-2 pe-1.5", text: "text-body-lg leading-[22px]", chip: "h-7" },
-  xl: { field: "min-h-12 gap-2 rounded-control ps-2.5 pe-2", text: "text-lead leading-6", chip: "h-8" },
+  sm: { field: "min-h-8 gap-1.5 rounded-control-sm ps-1 pe-2", text: "text-label leading-5", chip: "h-6 rounded-[max(0px,calc(var(--kiln-radius-control-sm)-0.25rem))]" },
+  md: { field: "min-h-9 gap-1.5 rounded-control ps-1.5 pe-2.5", text: "text-body leading-5", chip: "h-6 rounded-[max(0px,calc(var(--kiln-radius-control)-0.375rem))]" },
+  lg: { field: "min-h-10 gap-2 rounded-control ps-1.5 pe-2.5", text: "text-body-lg leading-[22px]", chip: "h-7 rounded-[max(0px,calc(var(--kiln-radius-control)-0.375rem))]" },
+  xl: { field: "min-h-12 gap-2 rounded-control ps-2 pe-3", text: "text-lead leading-6", chip: "h-8 rounded-[max(0px,calc(var(--kiln-radius-control)-0.5rem))]" },
 };
 
 const matches = (o: MultiSelectOption, q: string) => [o.label, o.description, ...(o.keywords ?? [])].some((t) => t?.toLowerCase().includes(q));
@@ -257,7 +257,7 @@ export function MultiSelect({
   // A node in the tree of the layer around it (core/layer-tree.tsx), so a popover holding this one counts it as inside.
   const layerNode = useFloatingNodeId();
 
-  const { refs, floatingStyles, context } = useFloating<HTMLButtonElement>({
+  const { refs, floatingStyles, context, placement } = useFloating<HTMLButtonElement>({
     nodeId: layerNode,
     open,
     onOpenChange: (next, event, reason) => {
@@ -267,14 +267,14 @@ export function MultiSelect({
     placement: "bottom-start",
     strategy: "fixed",
     middleware: [
-      offset(6),
+      offset(8),
       flip({ padding: 8 }),
       shift({ padding: 8 }),
       fitSize({
         padding: 8,
-        apply({ rects, availableHeight, elements }) {
-          elements.floating.style.width = `${Math.max(rects.reference.width, 260)}px`;
-          elements.floating.style.maxHeight = `${Math.max(180, availableHeight)}px`;
+        apply({ rects, availableHeight, availableWidth, elements }) {
+          elements.floating.style.width = `${Math.min(availableWidth, Math.max(rects.reference.width, 260))}px`;
+          elements.floating.style.maxHeight = `${availableHeight}px`;
         },
       }),
     ],
@@ -309,15 +309,24 @@ export function MultiSelect({
     for (let i = from + dir; i >= 0 && i < flat.length; i += dir) if (!flat[i].disabled) return i;
     return from;
   };
+  // Focus stays on the input or listbox, so the browser won't scroll the active descendant for us.
+  const moveTo = (next: number) => {
+    setActive(next);
+    const list = listRef.current;
+    if (!list || next < 0) return;
+    if (next === 0) list.scrollTop = 0;
+    else list.querySelectorAll<HTMLElement>('[role="option"]')[next]?.scrollIntoView({ block: "nearest" });
+  };
   // The keys of the list, read from the search field or, without one, from the list itself. Home and End and Space
   // belong to the text in a search field.
   const onListKeys = (e: KeyboardEvent<HTMLElement>, inList: boolean) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      setActive((a) => (a < 0 ? step(e.key === "ArrowDown" ? -1 : flat.length, e.key === "ArrowDown" ? 1 : -1) : step(a, e.key === "ArrowDown" ? 1 : -1)));
+      const down = e.key === "ArrowDown";
+      moveTo(step(active < 0 && !down ? flat.length : active, down ? 1 : -1));
     } else if (inList && (e.key === "Home" || e.key === "End")) {
       e.preventDefault();
-      setActive(e.key === "Home" ? step(-1, 1) : step(flat.length, -1));
+      moveTo(e.key === "Home" ? step(-1, 1) : step(flat.length, -1));
     } else if (e.key === "Enter" || (inList && e.key === " ")) {
       e.preventDefault();
       if (active >= 0 && flat[active] && !blocked(flat[active])) toggle(flat[active]);
@@ -397,7 +406,7 @@ export function MultiSelect({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.85, transition: { duration: 0.12 } }}
                 transition={springs.snap}
-                className={`inline-flex min-w-0 max-w-40 shrink items-center gap-0.5 rounded-chip bg-tint ps-2 pe-0.5 text-label leading-5 text-ink ${s.chip}`}
+                className={`inline-flex min-w-0 max-w-40 shrink items-center gap-0.5 bg-tint ps-2 pe-0.5 text-label leading-5 text-ink ${s.chip}`}
               >
                 <span className="truncate" aria-hidden>
                   {labelOf(v)}
@@ -417,7 +426,7 @@ export function MultiSelect({
             ))}
           </AnimatePresence>
           {more > 0 && (
-            <span aria-hidden dir="ltr" className={`inline-flex shrink-0 items-center rounded-chip bg-tint px-2 text-label font-medium leading-5 tabular-nums text-ink-muted ${s.chip}`}>
+            <span aria-hidden dir="ltr" className={`inline-flex shrink-0 items-center bg-tint px-2 text-label font-medium leading-5 tabular-nums text-ink-muted ${s.chip}`}>
               +{more}
             </span>
           )}
@@ -451,7 +460,7 @@ export function MultiSelect({
             <X />
           </IconButton>
         )}
-        <motion.span aria-hidden initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : springs.snap} className="pointer-events-none relative flex shrink-0 pe-1.5 text-ink-faint">
+        <motion.span aria-hidden initial={false} animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : springs.snap} className="pointer-events-none relative flex shrink-0 text-ink-faint">
           <ChevronDown size={size === "sm" ? 16 : 18} strokeWidth={1.5} />
         </motion.span>
       </div>
@@ -477,7 +486,7 @@ export function MultiSelect({
                 >
                   {menuSkin?.layer}
                   {searchable && (
-                    <div className="flex h-10 shrink-0 items-center gap-2 border-b border-line px-3">
+                    <div className="mx-2 flex h-10 shrink-0 items-center gap-2 border-b border-line px-2">
                       <Search aria-hidden size={16} strokeWidth={1.75} className="shrink-0 text-ink-muted" />
                       <input
                         ref={searchRef}
@@ -495,6 +504,7 @@ export function MultiSelect({
                         onChange={(e) => {
                           setQuery(e.target.value);
                           setActive(-1);
+                          if (listRef.current) listRef.current.scrollTop = 0;
                         }}
                         onKeyDown={onSearchKey}
                         className="h-full min-w-0 flex-1 bg-transparent text-body leading-5 text-ink outline-none placeholder:text-ink-faint"
@@ -516,7 +526,7 @@ export function MultiSelect({
                     // The pointer picks without taking focus from the search field.
                     onMouseDown={(e) => e.preventDefault()}
                     style={{ maxHeight: listMaxHeight }}
-                    className={`flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain p-1.5 outline-none ${searchable ? "" : "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"} ${flat.length === 0 ? "hidden" : ""}`}
+                    className={`my-2 flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain px-2 outline-none ${searchable ? "" : "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"} ${flat.length === 0 ? "hidden" : ""}`}
                   >
                     {sections.map((section, si) => {
                       const rows = section.options.map(({ option, index }) => {
@@ -532,7 +542,7 @@ export function MultiSelect({
                             aria-disabled={off || undefined}
                             onPointerMove={() => !option.disabled && index !== active && setActive(index)}
                             onClick={() => !off && toggle(option)}
-                            className={`flex min-h-9 shrink-0 select-none items-center gap-2.5 rounded-control-sm px-2.5 py-2 transition-colors ${off ? "opacity-50" : "cursor-pointer"} ${hot && !off ? "bg-ink/[0.06]" : ""}`}
+                            className={`flex min-h-9 shrink-0 select-none items-center gap-2 rounded-[max(0px,calc(var(--kiln-radius-menu)-0.5rem))] px-2 py-1.5 transition-colors ${off ? "opacity-50" : "cursor-pointer"} ${hot && !off ? "bg-ink/[0.06]" : ""}`}
                           >
                             <Check on={on} reduce={reduce} />
                             {option.icon && <span className="flex shrink-0 text-ink-muted [&_svg]:size-4">{option.icon}</span>}
@@ -544,8 +554,8 @@ export function MultiSelect({
                         );
                       });
                       return section.label ? (
-                        <div key={`${section.label}-${si}`} role="group" aria-labelledby={`${uid}-group-${si}`} className={`flex flex-col gap-0.5 ${si > 0 ? "mt-1 border-t border-line pt-1" : ""}`}>
-                          <div role="presentation" id={`${uid}-group-${si}`} className="px-2.5 pb-1 pt-1.5 text-caption font-medium leading-4 text-ink-faint">
+                        <div key={`${section.label}-${si}`} role="group" aria-labelledby={`${uid}-group-${si}`} className={`flex shrink-0 flex-col gap-0.5 ${si > 0 ? "mt-1 border-t border-line pt-1" : ""}`}>
+                          <div role="presentation" id={`${uid}-group-${si}`} className="px-2 pb-1 pt-1.5 text-caption font-medium leading-4 text-ink-muted">
                             {section.label}
                           </div>
                           {rows}
@@ -558,14 +568,14 @@ export function MultiSelect({
                   {/* Outside the listbox, which may only hold options and groups. */}
                   {flat.length === 0 && <div className="px-3 py-6 text-center text-label leading-5 text-ink-muted">{emptyText ? emptyText(query) : fillLabel(text.noMatches, { query })}</div>}
                   {bulkActions && (
-                    <div className="flex shrink-0 items-center gap-1 border-t border-line px-1.5 py-1.5">
+                    <div className="mx-2 flex shrink-0 items-center gap-1 border-t border-line py-1.5">
                       <Button size="xs" variant="ghost" onClick={selectAll} disabled={full || flat.every((o) => o.disabled || picked.has(o.value))}>
                         {text.selectAll}
                       </Button>
                       <Button size="xs" variant="ghost" onClick={clearAll} disabled={picks.length === 0}>
                         {text.clear}
                       </Button>
-                      <span className="ms-auto pe-1.5 text-caption leading-4 tabular-nums text-ink-muted">
+                      <span className="ms-auto pe-2 text-caption leading-4 tabular-nums text-ink-muted">
                         {max !== undefined ? fillLabel(text.countOfMax, { count: picks.length, max }) : fillLabel(text.count, { count: picks.length })}
                       </span>
                     </div>
@@ -595,7 +605,7 @@ export function MultiSelect({
             transition={springs.snap}
             className="overflow-hidden"
           >
-            <p key={invalid ? "error" : "hint"} id={msgId} role={invalid ? "alert" : undefined} className={`pt-1.5 ${size === "sm" ? "text-caption leading-4" : "text-label leading-5"} ${invalid ? "text-critical-ink" : "text-ink-muted"}`}>
+            <p key={invalid ? "error" : "hint"} id={msgId} role={invalid ? "alert" : undefined} className={`pt-1.5 ${open && placement.startsWith("bottom") ? "opacity-0" : ""} ${size === "sm" ? "text-caption leading-4" : "text-label leading-5"} ${invalid ? "text-critical-ink" : "text-ink-muted"}`}>
               {message}
             </p>
           </motion.div>

@@ -41,7 +41,7 @@ const media = (mode, quiet = false) => send("Emulation.setEmulatedMedia", {
   ],
 });
 
-async function visit(path, mode, width) {
+async function visit(path, mode, width, theme = "glass") {
   await send("Emulation.setDeviceMetricsOverride", { width, height: 856, deviceScaleFactor: 1, mobile: width < 500 });
   await media(mode);
   const loaded = Promise.withResolvers();
@@ -50,13 +50,13 @@ async function visit(path, mode, width) {
   });
   const timeout = setTimeout(() => loaded.reject(Error("Page load failed " + path)), 20_000);
   try {
-    await send("Page.navigate", { url: "http://127.0.0.1:" + server.port + "/glass/" + path });
+    await send("Page.navigate", { url: "http://127.0.0.1:" + server.port + (theme === "glass" ? "/glass/" : "/") + path });
     await loaded.promise;
   } finally {
     clearTimeout(timeout);
     off();
   }
-  await until(`document.querySelector('[data-kiln-stage="glass"] [data-kiln-glass]') !== null`, path + " has no glass");
+  if (theme === "glass") await until(`document.querySelector('[data-kiln-stage="glass"] [data-kiln-glass]') !== null`, path + " has no glass");
   assert.equal(await evaluate("document.documentElement.classList.contains('dark')"), mode === "dark", path);
   assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"), true, path + " overflows");
 }
@@ -117,10 +117,96 @@ async function check(path, role, look, width = 1280) {
   }
 }
 
+/** Runs in Chrome. Check the actual curved edges, including the shell outside the themed area. */
+function measureCorners(selector) {
+  const outer = document.querySelector(selector);
+  const inner = outer.querySelector(".preview-stage");
+  const radius = (node) => parseFloat(getComputedStyle(node).borderTopLeftRadius);
+  const bounds = (node) => node.getBoundingClientRect();
+  const gutter = (a, b) => bounds(b).left - bounds(a).left;
+  const checks = [];
+  function corners(name, a, b) {
+    const inset = gutter(a, b);
+    const opposite = bounds(a).right - bounds(b).right;
+    if (inset < 7.5 || Math.abs(inset - opposite) > 1 || Math.abs(radius(a) - radius(b) - inset) > 1) {
+      checks.push({ name, inset, opposite, outer: radius(a), inner: radius(b) });
+    }
+  }
+  corners("preview", outer, inner);
+  const metric = inner.querySelector('button[aria-pressed="true"][aria-controls]');
+  if (metric) {
+    const tray = metric.closest("section");
+    for (const text of tray.querySelectorAll("li .truncate")) {
+      if (text.scrollWidth > text.clientWidth + 1) checks.push("clipped metric " + text.textContent);
+    }
+    const inset = gutter(tray, metric);
+    if (inset < 7.5 || Math.abs(bounds(metric).top - bounds(tray).top - inset) > 1 || Math.abs(radius(tray) - radius(metric) - inset) > 1) {
+      checks.push({ name: "metric", inset, outer: radius(tray), inner: radius(metric) });
+    }
+    const rail = inner.querySelector('aside[data-variant="inset"] > div');
+    if (innerWidth > 1000) {
+      const panel = inner.querySelector(".kiln-glass-panel");
+      const gap = bounds(panel).left - bounds(rail).right;
+      if (gap < 7.5 || radius(rail) !== radius(panel) || bounds(rail).top !== bounds(panel).top || bounds(rail).bottom !== bounds(panel).bottom) {
+        checks.push({ name: "sidebar", gap });
+      }
+    }
+    const header = inner.querySelector("th.sticky");
+    if (getComputedStyle(header).backdropFilter !== "none") checks.push("double blur on sticky header");
+    const all = header.querySelector('input[type="checkbox"]');
+    const first = header.closest("table").querySelector('tbody input[type="checkbox"]');
+    if (Math.abs(bounds(all).left - bounds(first).left) > 1) checks.push("selection column alignment");
+  } else {
+    const trigger = inner.querySelector('button[aria-expanded="true"]');
+    const panel = document.getElementById(trigger.getAttribute("aria-controls"));
+    const dialog = panel.matches('[role="dialog"]') ? panel : null;
+    const list = dialog ? dialog.querySelector('[role="listbox"]') : panel;
+    const rows = list.querySelectorAll('[role="option"]');
+    corners("menu", dialog ?? list, rows[0]);
+    if (dialog) {
+      if (bounds(rows[3]).bottom > bounds(list).bottom + 1) checks.push("Multi-select clips the fourth option");
+    } else {
+      const label = [...rows[0].querySelectorAll("span")].find((span) => span.firstChild?.nodeType === Node.TEXT_NODE);
+      if (Math.abs(gutter(list, label) - 16) > 1) checks.push("Room label indent");
+    }
+  }
+  return checks;
+}
+
+async function checkSpacing(theme, mode, width) {
+  const name = [theme, mode, width].join(" ");
+  const measure = async (selector) =>
+    assert.deepEqual(await evaluate(`(${measureCorners})(${JSON.stringify(selector)})`), [], name + " " + selector);
+  await visit("blocks?play=off", mode, width, theme);
+  await until(`!!document.querySelector('button[aria-pressed="true"][aria-controls]') && !!document.querySelector('th.sticky')`, "dashboard missing");
+  // The prerender includes the desktop sidebar. On phones it becomes a drawer after the first measurement.
+  if (width < 500) await until(`!document.querySelector('aside[data-variant="inset"]')`, "sidebar did not collapse");
+  await measure('section[aria-labelledby="block-title"]');
+  if (width === 320) return;
+  await visit("choice?play=off", mode, width, theme);
+  for (const [tile, button] of [["#choice-select", 'button[role="combobox"]'], ["#choice-multi-select", 'button[aria-haspopup="dialog"]']]) {
+    await evaluate(`document.querySelector("${tile}").scrollIntoView({block:"center"})`);
+    await until(`(() => {
+      const trigger = document.querySelectorAll('${tile} ${button}')[${tile === "#choice-select" ? 1 : 0}];
+      if (trigger?.getAttribute('aria-expanded') === 'false') trigger.click();
+      const panel = document.getElementById(trigger?.getAttribute('aria-controls'));
+      return trigger?.getAttribute('aria-expanded') === 'true' && panel?.querySelector('[role=option]')?.getBoundingClientRect().width > 0;
+    })()`, name + " did not open " + tile);
+    await evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))");
+    await measure(tile);
+  }
+  console.log(name, "dashboard and menu spacing");
+}
+
 try {
   await send("Page.enable");
   await send("Runtime.enable");
   for (const sample of cases) await check(...sample);
+  for (const theme of ["porcelain", "glass"]) {
+    await checkSpacing(theme, "dark", 1440);
+    await checkSpacing(theme, "light", 390);
+    await checkSpacing(theme, "dark", 320);
+  }
   assert.deepEqual(issues, []);
 } finally {
   browser.close();

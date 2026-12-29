@@ -1,5 +1,6 @@
 "use client";
 
+import { LayerContainer } from "@kilnui/react";
 import { Badge, Button, toast, type DataTableColumn } from "@kilnui/react/porcelain";
 import {
   AnalyticsDashboard,
@@ -142,15 +143,16 @@ export default function AnalyticsDashboardDemo() {
   const [page, setPage] = useState("overview");
   const label = [...NAV.flatMap((s) => s.items), ...FOOTER].find((i) => i.id === page)?.label ?? "Overview";
   return (
-    <div className="h-[920px] w-full overflow-hidden rounded-nested ring-1 ring-line-soft">
+    <LayerContainer className="h-[920px] w-full rounded-control has-[aside[data-variant=inset]]:rounded-panel-lg">
       <AnalyticsDashboard
+        className="rounded-[inherit]"
         embedded
         brand={
           <>
-            <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-mini bg-contrast text-micro font-semibold text-on-contrast">
+            <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-mini bg-contrast text-micro font-semibold text-on-contrast group-data-[state=collapsed]/sidebar:mx-auto">
               N
             </span>
-            Northbound
+            <span className="group-data-[state=collapsed]/sidebar:sr-only">Northbound</span>
           </>
         }
         brandName="Northbound"
@@ -176,6 +178,6 @@ export default function AnalyticsDashboardDemo() {
         defaultHiddenColumns={["clicked"]}
         onRowOpen={(row) => toast(`Opened “${row.title}”`)}
       />
-    </div>
+    </LayerContainer>
   );
 }
