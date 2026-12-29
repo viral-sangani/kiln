@@ -53,19 +53,20 @@ async function check(browser, origin, path) {
   const { targetId } = await browser.send("Target.createTarget", { url: "about:blank", browserContextId });
   const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
   const send = (method, params) => browser.send(method, params, sessionId);
-  const inflight = new Set();
+  const inflight = new Map();
   let lastNetwork = Date.now();
   let loaded = false;
   const expect404 = path.startsWith("/404") || path.includes("no-such-page");
   const off = browser.on(({ method, params, sessionId: from }) => {
     if (from !== sessionId) return;
     if (method === "Network.requestWillBeSent") {
-      inflight.add(params.requestId);
+      inflight.set(params.requestId, params.request.url.replace(origin, ""));
       lastNetwork = Date.now();
     } else if (method === "Network.loadingFinished" || method === "Network.loadingFailed") {
+      const url = inflight.get(params.requestId) ?? params.requestId;
       inflight.delete(params.requestId);
       lastNetwork = Date.now();
-      if (method === "Network.loadingFailed" && !params.canceled) problems.push(`request failed: ${params.errorText}${params.blockedReason ? ` (${params.blockedReason})` : ""}`);
+      if (method === "Network.loadingFailed" && !params.canceled) problems.push(`request failed: ${params.errorText} for ${url}${params.blockedReason ? ` (${params.blockedReason})` : ""}`);
     } else if (method === "Network.responseReceived") {
       const { status, url } = params.response;
       const document = params.type === "Document";
@@ -213,41 +214,49 @@ async function checkPaint(browser, origin, path, mode) {
 const started = Date.now();
 const sitemap = readFileSync(join(DIST, "sitemap.xml"), "utf8");
 const site = /<loc>(https?:\/\/[^/<]+)/.exec(sitemap)?.[1] ?? "";
-const addresses = [
-  ...[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace(site, "") || "/"),
-  "/no-such-page",
-  "/glass/no-such-page",
-].filter((path) => !ONLY || path === ONLY || path.startsWith(`${ONLY}/`));
+const indexed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace(site, "") || "/");
+// Each theme has a /components page. Keep the root theme's empty prefix, too.
+const roots = new Set(indexed.filter((path) => path.endsWith("/components")).map((path) => path.slice(0, -"/components".length)));
+const addresses = [...indexed, ...[...roots].map((root) => `${root}/no-such-page`)].filter((path) => !ONLY || path === ONLY || path.startsWith(`${ONLY}/`));
 
-/** The first paint is checked on the pages people land on: home, every category, a component, and an unknown address. */
-const paints = addresses
-  .filter((path) => path.replace(/^\/glass(?=\/|$)/, "").split("/").length <= 2 || path.endsWith("/actions/button"))
-  .filter((path) => !path.endsWith("/all"))
-  .flatMap((path) => [{ path, mode: "light" }, { path, mode: "dark" }]);
-
-const server = await serve({ dir: DIST });
-const origin = `http://localhost:${server.port}`;
-const browser = await chrome();
 const found = new Map();
-let next = 0;
 let done = 0;
-await Promise.all(
-  Array.from({ length: JOBS }, async () => {
-    while (paints.length) {
-      const { path, mode } = paints.shift();
-      const problems = await checkPaint(browser, origin, path, mode);
-      if (problems.length) found.set(path, [...(found.get(path) ?? []), ...problems]);
-    }
-    while (next < addresses.length) {
-      const path = addresses[next++];
-      const problems = await check(browser, origin, path);
-      if (problems.length) found.set(path, [...new Set([...(found.get(path) ?? []), ...problems])]);
-      if (++done % 50 === 0) console.log(`check-pages: ${done} of ${addresses.length} (${Math.round((Date.now() - started) / 1000)}s)`);
-    }
-  }),
-);
-browser.close();
-server.close();
+// Give each theme a fresh browser and loopback port. A single browser running thousands of
+// isolated contexts started losing HTTP responses after about 1,200 pages on macOS.
+const byTheme = Map.groupBy(addresses, (path) => {
+  const prefix = `/${path.split("/", 2)[1]}`;
+  return roots.has(prefix) ? prefix : "";
+});
+for (const [root, pages] of byTheme) {
+  // Check first paint on home, every category, a component, and an unknown address in both modes.
+  const paints = pages
+    .filter((path) => !path.slice(root.length + 1).includes("/") || path.endsWith("/actions/button"))
+    .filter((path) => !path.endsWith("/all"))
+    .flatMap((path) => [{ path, mode: "light" }, { path, mode: "dark" }]);
+  const server = await serve({ dir: DIST });
+  const origin = `http://127.0.0.1:${server.port}`;
+  let browser;
+  try {
+    browser = await chrome();
+    let next = 0;
+    await Promise.all(Array.from({ length: JOBS }, async () => {
+      while (paints.length) {
+        const { path, mode } = paints.shift();
+        const problems = await checkPaint(browser, origin, path, mode);
+        if (problems.length) found.set(path, [...(found.get(path) ?? []), ...problems]);
+      }
+      while (next < pages.length) {
+        const path = pages[next++];
+        const problems = await check(browser, origin, path);
+        if (problems.length) found.set(path, [...new Set([...(found.get(path) ?? []), ...problems])]);
+        if (++done % 50 === 0) console.log(`check-pages: ${done} of ${addresses.length} (${Math.round((Date.now() - started) / 1000)}s)`);
+      }
+    }));
+  } finally {
+    browser?.close();
+    server.close();
+  }
+}
 
 const used = new Set();
 const failing = [];

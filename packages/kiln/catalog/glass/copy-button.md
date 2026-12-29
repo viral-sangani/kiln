@@ -1,6 +1,6 @@
 # Copy button
 
-Liquid Glass theme · Actions · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Actions · primitive · ported from UI Stacks (MIT)
 
 Puts a value on the clipboard and confirms it in place, as a bare icon in a row or as a labelled button.
 

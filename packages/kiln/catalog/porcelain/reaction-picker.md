@@ -1,6 +1,6 @@
 # Reaction picker
 
-Porcelain theme · Feedback · component · ported from beUI (MIT)
+Porcelain theme · Feedback · recipe · ported from beUI (MIT)
 
 One reaction button that opens a tray of choices and flies the picked one back into the button, Facebook style.
 

@@ -1,6 +1,6 @@
 # Alert banner
 
-Porcelain theme · Feedback · component · based on UI Stacks (MIT)
+Porcelain theme · Feedback · primitive · based on UI Stacks (MIT)
 
 A full-width notice that can carry an action, switch tone as things resolve, and fold away when dismissed.
 

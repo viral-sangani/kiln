@@ -1,6 +1,6 @@
 # Kbd
 
-Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Data display · primitive · ported from UI Stacks (MIT)
 
 Draws keys and shortcuts, and can show a key held down as the person presses it.
 

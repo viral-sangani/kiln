@@ -1,6 +1,6 @@
 # OTP input
 
-Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
+Porcelain theme · Text entry · recipe · ported from UI Stacks (MIT)
 
 One cell per character for a one-time code, with paste support, a split layout and a shake when it is wrong.
 

@@ -1,6 +1,6 @@
 # Pie chart
 
-Liquid Glass theme · Charts · component · ported from Panelo UI (MIT)
+Liquid Glass theme · Charts · primitive · ported from Panelo UI (MIT)
 
 Shares of a whole as a pie, or a donut with the total in the middle, with a legend that lifts and pins a slice.
 

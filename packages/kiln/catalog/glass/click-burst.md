@@ -1,6 +1,6 @@
 # Click burst
 
-Liquid Glass theme · Effects · component · ported from beUI (MIT)
+Liquid Glass theme · Effects · recipe · ported from beUI (MIT)
 
 Pops a small burst of sparks from a control as it is clicked; use it for small wins like ticking off a task or liking a post.
 

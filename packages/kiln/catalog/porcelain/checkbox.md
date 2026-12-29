@@ -1,6 +1,6 @@
 # Checkbox
 
-Porcelain theme · Choice · component · ported from UI Stacks (MIT)
+Porcelain theme · Choice · primitive · ported from UI Stacks (MIT)
 
 On or off choices, with a dash on a parent box when only some of its items are on.
 

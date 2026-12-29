@@ -76,5 +76,13 @@ it("asks for the root wrapper in Liquid Glass's prompt alone, with its import", 
 
 it("tells a theme that shares components where else its API is documented, and no other theme", () => {
   const fallback = "take the API from that";
-  for (const theme of THEMES) expect(kilnPrompt(theme).includes(fallback), theme.id).toBe(theme.id === "glass");
+  const base = THEMES[0]!;
+  for (const theme of THEMES) {
+    const shared = theme !== base && theme.demos.every((demo, i) => demo === base.demos[i]);
+    const prompt = kilnPrompt(theme);
+    expect(prompt.includes(fallback), theme.id).toBe(shared);
+    expect(prompt).toContain(`catalog/${theme.id}/README.md`);
+    expect(prompt).toContain(`https://kiln.sidemaxx.ing/catalog/${theme.id}/<slug>.md`);
+    expect(prompt).toContain("--layer recipe");
+  }
 });

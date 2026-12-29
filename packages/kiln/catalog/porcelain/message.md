@@ -1,6 +1,6 @@
 # Message
 
-Porcelain theme · AI chat · component · ported from beUI (MIT)
+Porcelain theme · AI chat · recipe · ported from beUI (MIT)
 
 One chat message: a bubble for the person, flowing text for the assistant, with avatar, name, time, attachments, actions and an error state.
 

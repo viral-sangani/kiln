@@ -10,7 +10,7 @@
 // range the theme supports (a grid of OKLCH colours, plus its own page and its ambient light), and the worst one
 // counts. Blur only averages the backdrop, so the worst single colour is a safe bound; saturate() pushes colours
 // toward the gamut edge, which the grid's high-chroma, gamut-clipped samples cover.
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,7 +19,11 @@ const arg = (flag) => {
   const at = process.argv.indexOf(flag);
   return at > 0 ? process.argv[at + 1] : undefined;
 };
-const THEME_IDS = arg("--theme") ? [arg("--theme")] : ["porcelain", "glass"];
+const themes = join(here, "../src/themes");
+const available = readdirSync(themes).filter((id) => existsSync(join(themes, id, "theme.json")));
+const requested = arg("--theme");
+if (process.argv.includes("--theme") && !available.includes(requested)) throw new Error(`--theme takes one of ${available.join(", ")}`);
+const THEME_IDS = requested ? [requested] : available;
 const hueArg = arg("--hue");
 const hueOverride = hueArg === undefined ? undefined : Number(hueArg);
 if (hueArg !== undefined && !Number.isFinite(hueOverride)) throw new Error("--hue takes a number of degrees, e.g. --hue 160");
@@ -32,7 +36,7 @@ const BACKDROPS = {
 };
 
 function loadTheme(id) {
-  const css = readFileSync(join(here, `../src/themes/${id}/tokens.css`), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const css = readFileSync(join(themes, id, "tokens.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   const block = (selector) => {
     const body = css.match(new RegExp(`${selector.replace(".", "\\.")}\\s*\\{([\\s\\S]*?)\\n\\}`))?.[1] ?? "";
     return Object.fromEntries([...body.matchAll(/--kiln-([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
@@ -136,14 +140,14 @@ const toLabColour = ({ L, C, h }) => toSrgb({ L, C, h });
 // panel.
 const DIRECT = new Set(["page", "backdrop", "panel", "float", "contrast", "spotlight", "signal", "critical"]);
 const PAIRS = [
-  ...["page", "panel", "sheet", "float", "inset", "tint"].flatMap((bg) => [["ink", bg, 4.5], ["ink-muted", bg, 4.5]]),
-  ...["page", "panel", "sheet", "float", "inset"].map((bg) => ["ink-faint", bg, 4.5]),
+  ...["page", "backdrop", "panel", "sheet", "float", "inset", "tint"].flatMap((bg) => [["ink", bg, 4.5], ["ink-muted", bg, 4.5]]),
+  ...["page", "backdrop", "panel", "sheet", "float", "inset"].map((bg) => ["ink-faint", bg, 4.5]),
   ["signal-ink", "signal-wash", 4.5], ["signal-ink", "panel", 4.5],
   ["positive-ink", "positive-wash", 4.5], ["positive-ink", "panel", 4.5],
   ["caution-ink", "caution-wash", 4.5], ["caution-ink", "panel", 4.5],
   ["critical-ink", "critical-wash", 4.5], ["critical-ink", "panel", 4.5],
   ["ai-ink", "ai-wash", 4.5], ["ai-ink", "panel", 4.5],
-  ["on-contrast", "contrast", 4.5],
+  ["on-contrast", "contrast", 4.5], ["on-spotlight", "spotlight", 4.5],
   ["code-keyword", "panel", 4.5], ["code-string", "panel", 4.5], ["code-keyword", "inset", 4.5], ["code-string", "inset", 4.5],
   // Non-text: focus rings, selected outlines, the critical icon, white glyphs on the signal fill.
   ["signal", "page", 3], ["signal", "panel", 3], ["signal", "float", 3], ["critical", "panel", 3], ["white", "signal", 3],
@@ -210,9 +214,18 @@ function measure(theme, mode, B, glass) {
   check("planner event, plum", mixOklab(toSrgb(color("viz-5")), ink, 0.4), mixOklab(toSrgb(color("viz-5")), panel, 0.16), 4.5);
   check("book, clay", mixOklab(toSrgb(color("viz-2")), ink, 0.4), mixOklab(toSrgb(color("viz-2")), onContrast, 0.22), 4.5);
 
+  // Primary button. An upper layer (such as Porcelain's sheen in Dark) sits on the lower gradient.
+  // Check each stop against every stop beneath it, with the backdrop under the bottom layer.
+  const layers = resolve(theme, theme["button-primary-fill"]).split(/,\s*(?=linear-gradient\()/);
+  const fills = layers.reduceRight((under, layer) => stops(layer).flatMap((stop) => under.map((bg) => over(stop, bg))), [B]);
+  if (!fills.length) throw new Error("Expected an OKLCH gradient for --kiln-button-primary-fill");
+  fills.forEach((fill, i) => {
+    check(`on-contrast on primary fill stop ${i + 1}`, onContrast, fill, 4.5);
+    // Button's active state tints the fill with 14% on-contrast (8% on hover).
+    check(`pressed primary fill stop ${i + 1}`, onContrast, srgbMix(onContrast, fill, 0.14), 4.5);
+  });
+
   if (glass) {
-    // The primary button's fill: every stop of the gradient, over the backdrop, under on-contrast.
-    stops(theme["button-primary-fill"]).forEach((stop, i) => check(`on-contrast on primary fill stop ${i + 1}`, onContrast, over(stop, B), 4.5));
     // The sheen material.css lays on glass faces, at its brightest (the top edge), over panel and float.
     const sheen = stops(theme["glass-sheen"] ?? "")[0];
     if (sheen) {

@@ -1,6 +1,6 @@
 # Status bar
 
-Porcelain theme · Charts · component · ported from beUI (MIT)
+Porcelain theme · Charts · recipe · ported from beUI (MIT)
 
 One bar per day coloured by status, like an uptime history on a status page, with a legend and incident notes.
 

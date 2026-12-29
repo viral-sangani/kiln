@@ -1,6 +1,6 @@
 # Notification center
 
-Liquid Glass theme · Feedback · component · ported from Arc (MIT)
+Liquid Glass theme · Feedback · recipe · ported from Arc (MIT)
 
 A bell with an unread count that opens an inbox of updates with All and Unread views, mark read and dismiss.
 

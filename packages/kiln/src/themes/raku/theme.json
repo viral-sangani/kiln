@@ -1,0 +1,79 @@
+{
+  "id": "raku",
+  "name": "Raku",
+  "extends": "porcelain",
+  "summary": "Bold black and ivory surfaces with hard offset shadows, nearly square corners and an electric raspberry accent.",
+  "bestFor": [
+    "graphic portfolios",
+    "event and campaign pages",
+    "creative tools and music dashboards",
+    "interfaces with strong visual contrast"
+  ],
+  "look": {
+    "surfaces": "White cards on chalk in Light, near-black cards on carbon in Dark. Opaque surfaces keep the edges crisp.",
+    "colour": "Black and ivory trade places between modes. A saturated raspberry signal marks focus and selection against both.",
+    "shape": "Tight 1 to 4 px control corners and 4 to 6 px panel corners keep long edges straight.",
+    "depth": "Solid ink outlines and hard offset shadows give cards, buttons and popovers a print-like edge. The offsets turn pale in Dark.",
+    "type": "System sans in near-black or ivory, with the strongest contrast reserved for headings and actions.",
+    "motion": "A short ease settles quickly alongside Kiln's shared springs. Components respect reduced motion."
+  },
+  "modes": [
+    "light",
+    "dark"
+  ],
+  "dials": [
+    {
+      "token": "--kiln-signal-hue",
+      "default": "356",
+      "about": "Set the accent hue in OKLCH degrees from 0 to 360 without a unit. Selection, focus and the first chart series follow it in both modes."
+    },
+    {
+      "token": "--kiln-roundness",
+      "default": "1",
+      "about": "Multiply every radius by this number. Use 0 for square corners, 1 for the theme default or 1.4 for softer corners."
+    }
+  ],
+  "guidance": [
+    "Give the page bg-page text-ink. Use bg-panel rounded-panel shadow-resting for a featured card and leave a gap around it for the hard shadow.",
+    "Use font-bold text-display for a headline and text-body for copy. A single bg-contrast text-on-contrast band can carry the main action.",
+    "Choose rounded controls to show their tight corners. Set the current choice in bg-signal-wash text-signal-ink. Menus take bg-float rounded-menu shadow-floating.",
+    "Keep status to positive, caution and critical, pairing each wash with its matching ink. AI uses plain ink. Use viz-1 through viz-5 in order for data only.",
+    "Give keyboard focus a two-pixel ring with focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 and match the ring offset to the page or panel.",
+    "Use Kiln token utilities for both modes. Check useReduceMotion() before adding movement with Kiln's springs."
+  ],
+  "sources": [
+    {
+      "name": "UI Stacks free components",
+      "url": "https://github.com/nazmijavier/uistacks",
+      "license": "MIT",
+      "copyright": "© 2026 UI Stacks (Meya Lab)",
+      "commit": "71248f2",
+      "usedFor": "the first component set, from buttons and fields to marketing parts and effects (ported by scripts/port-uistacks.mjs)"
+    },
+    {
+      "name": "Arc free components and blocks",
+      "url": "https://github.com/kuratlielia/uiarc",
+      "license": "MIT",
+      "copyright": "© 2026 Elia Kuratli",
+      "commit": "8302b52",
+      "usedFor": "dialogs, drawers, sheets, menus and the command palette; calendars and pickers; tables, filters and the JSON viewer; editors, file drops and other inputs; sliders and toggles; toasts; most charts; text effects; comments, reactions and notifications; steppers, countdowns and onboarding; marketing, content and sign-in blocks. Restyled onto Porcelain tokens"
+    },
+    {
+      "name": "beUI free components",
+      "url": "https://github.com/starc007/ui-components",
+      "license": "MIT",
+      "copyright": "© 2026 Saurabh Chauhan",
+      "commit": "76c1804",
+      "usedFor": "the AI chat and agent components; buttons and micro-interactions; media, gesture and container components; text effects, sidebars, the data grid and social pieces; parts of the menus, selects, command palette, colour picker and several charts. Restyled onto Porcelain tokens"
+    },
+    {
+      "name": "Panelo UI free blocks",
+      "url": "https://github.com/raycanvas-ai/paneloui",
+      "license": "MIT",
+      "copyright": "© 2026 Raycanvas",
+      "commit": "e619cf0",
+      "usedFor": "blocks rebuilt from Porcelain components (sign-in and sign-up, settings, sidebars, planner, tables, dashboards, work, CRM and profile pages) and a few chart components"
+    }
+  ],
+  "originals": "Raku's palette, typography, shapes and shadows are original Kiln work. Components and blocks share Porcelain's implementations and retain their attribution headers. App shell, the dashboard blocks, Chat panel and Alert dialog are original Kiln work, built from this theme's components."
+}

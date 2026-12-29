@@ -1,6 +1,6 @@
 # Billing toggle
 
-Liquid Glass theme · Choice · component · ported from Arc (MIT)
+Liquid Glass theme · Choice · recipe · ported from Arc (MIT)
 
 A Monthly and Yearly switch for pricing, with a savings note and a price that counts to its new amount.
 

@@ -1,6 +1,6 @@
 # Pixel chart
 
-Porcelain theme · Charts · component · ported from Panelo UI (MIT)
+Porcelain theme · Charts · recipe · ported from Panelo UI (MIT)
 
 Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
 

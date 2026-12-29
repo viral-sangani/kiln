@@ -1,6 +1,6 @@
 # Like button
 
-Porcelain theme · Actions · component · ported from beUI (MIT)
+Porcelain theme · Actions · recipe · ported from beUI (MIT)
 
 A heart that says you like something: on or off, one per person, with an optional count.
 

@@ -1,6 +1,6 @@
 // Reading a component's catalog page for its page on the site (gallery/docs.ts).
 import { describe, expect, it } from "vitest";
-import { readDoc } from "../src/gallery/docs";
+import { loadDoc, readDoc } from "../src/gallery/docs";
 
 const PAGE = `# Button
 
@@ -44,6 +44,16 @@ export type ButtonIcon = ReactNode | "none";
 `;
 
 describe("a component's catalog page", () => {
+  it("uses the chosen theme in shared code and keeps the source pointing to the implementation", async () => {
+    const doc = await loadDoc("celadon", "card");
+    expect(doc?.importLine).toContain("@kilnui/react/celadon");
+    expect(doc?.example).toContain("@kilnui/react/celadon");
+    expect(doc?.example).not.toMatch(/porcelain/i);
+    expect(doc?.source).toContain("themes/porcelain/");
+    expect(doc?.api[0].props.find((prop) => prop.name === "variant")?.doc).toContain("Celadon's card");
+    expect((await loadDoc("porcelain", "card"))?.api[0].props.find((prop) => prop.name === "variant")?.doc).toContain("Porcelain's card");
+  });
+
   it("spells out a type that is only a list of choices, and leaves every other type as written", () => {
     const [button] = readDoc(PAGE).api;
     expect(button!.props.map((prop) => [prop.name, prop.type])).toEqual([

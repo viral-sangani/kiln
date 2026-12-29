@@ -1,6 +1,6 @@
 # Collapsible
 
-Porcelain theme · Navigation · component · ported from beUI (MIT)
+Porcelain theme · Navigation · primitive · ported from beUI (MIT)
 
 One trigger that shows and hides a section with a smooth height animation, for advanced options or extra detail.
 

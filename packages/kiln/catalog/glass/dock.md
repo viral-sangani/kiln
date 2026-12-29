@@ -1,6 +1,6 @@
 # Dock
 
-Liquid Glass theme · Navigation · component · ported from beUI (MIT)
+Liquid Glass theme · Navigation · recipe · ported from beUI (MIT)
 
 A floating bar of tool or app icons with tooltips, a gliding highlight on the open one, and optional magnification, for switching between a few main tools.
 

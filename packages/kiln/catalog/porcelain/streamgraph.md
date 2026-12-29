@@ -1,6 +1,6 @@
 # Streamgraph
 
-Porcelain theme · Charts · component · ported from Arc (MIT)
+Porcelain theme · Charts · recipe · ported from Arc (MIT)
 
 Stacked areas flowing around a centre line, showing how the mix of several parts changes over time.
 

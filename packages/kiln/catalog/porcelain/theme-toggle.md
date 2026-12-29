@@ -1,6 +1,6 @@
 # Theme toggle
 
-Porcelain theme · Choice · component · ported from UI Stacks (MIT)
+Porcelain theme · Choice · recipe · ported from UI Stacks (MIT)
 
 A Light and Dark picker with a sliding thumb or a single icon button, that can repaint the page with a reveal, eclipse, split or rise.
 

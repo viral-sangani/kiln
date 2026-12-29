@@ -1,6 +1,6 @@
 # Arc picker
 
-Porcelain theme · Choice · component · ported from beUI (MIT)
+Porcelain theme · Choice · recipe · ported from beUI (MIT)
 
 Picks one option from a short list laid along a curve that you drag or scroll like a dial, with brackets around the choice.
 

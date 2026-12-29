@@ -1,6 +1,6 @@
 # Cookie consent
 
-Liquid Glass theme · Feedback · component · ported from Arc (MIT)
+Liquid Glass theme · Feedback · recipe · ported from Arc (MIT)
 
 A cookie banner that opens into a preferences panel and folds into a small button that reopens it, with refusing as easy as accepting and an optional server action for each choice.
 

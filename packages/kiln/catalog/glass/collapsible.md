@@ -1,6 +1,6 @@
 # Collapsible
 
-Liquid Glass theme · Navigation · component · ported from beUI (MIT)
+Liquid Glass theme · Navigation · primitive · ported from beUI (MIT)
 
 One trigger that shows and hides a section with a smooth height animation, for advanced options or extra detail.
 

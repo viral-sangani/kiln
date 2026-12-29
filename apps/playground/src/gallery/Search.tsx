@@ -47,6 +47,8 @@ export function SearchPalette({ theme }: { theme: ThemeDemos }) {
     <>
       <button
         type="button"
+        title="Search components or browse by layer"
+        aria-keyshortcuts="/"
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={show}

@@ -1,6 +1,6 @@
 # Compare bars
 
-Porcelain theme · Charts · component · ported from UI Stacks (MIT)
+Porcelain theme · Charts · recipe · ported from UI Stacks (MIT)
 
 Daily bars for one period at a time, with the period before drawn as dashed outlines to compare against.
 

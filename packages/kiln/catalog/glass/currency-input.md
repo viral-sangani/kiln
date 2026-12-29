@@ -1,6 +1,6 @@
 # Currency input
 
-Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Text entry · recipe · ported from UI Stacks (MIT)
 
 An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
 

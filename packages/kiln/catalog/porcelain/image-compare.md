@@ -1,6 +1,6 @@
 # Image compare
 
-Porcelain theme · Data display · component · ported from Arc (MIT)
+Porcelain theme · Data display · recipe · ported from Arc (MIT)
 
 Two images stacked with a divider you drag, or move with the arrow keys, to compare before and after.
 

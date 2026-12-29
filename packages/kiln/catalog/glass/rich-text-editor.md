@@ -1,6 +1,6 @@
 # Rich text editor
 
-Liquid Glass theme · Text entry · component · ported from Arc (MIT)
+Liquid Glass theme · Text entry · primitive · ported from Arc (MIT)
 
 A small WYSIWYG editor with a formatting toolbar, Markdown shortcuts and clean HTML or Markdown output.
 

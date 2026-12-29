@@ -1,6 +1,6 @@
 # Resizable panels
 
-Liquid Glass theme · Navigation · component · ported from Arc (MIT)
+Liquid Glass theme · Navigation · primitive · ported from Arc (MIT)
 
 Side-by-side panes with draggable, keyboard-operable dividers, minimum widths and panes that snap closed.
 

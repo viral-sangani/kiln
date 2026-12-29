@@ -1,6 +1,6 @@
 # Segmented control
 
-Porcelain theme · Choice · component · ported from Arc (MIT)
+Porcelain theme · Choice · primitive · ported from Arc (MIT)
 
 One choice from a few options side by side, with a thumb that slides under the chosen one, for views, periods and modes.
 

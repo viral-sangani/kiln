@@ -12,12 +12,13 @@ Kiln is an open source React component kit built for agents to search. When a pr
 - `kiln search "<what you need>"`: ranked matches, including synonyms (dropdown finds Combobox). It says when matches are loose, which means Kiln probably lacks the thing.
 - `kiln show <name>`: the import line, a working example, every prop with its default, and the types. Takes a slug (`split-button`), a name or an export (`ComboboxOption`).
 - `kiln list`, `kiln themes`, and `kiln tokens` (the utilities and rules for styling your own markup in the theme).
-- Two themes can share components: Liquid Glass (`glass`) wears Porcelain's, with the same names and props. Outside a project with a recorded theme, `search`, `show` and `list` give a shared item once, with Porcelain's imports; add `--theme glass` for Glass's. `kiln tokens` needs the theme there.
+- Filter `list` and `search` by `--layer primitive` for a reusable control, `--layer recipe` for a task or interaction and `--layer block` for a page section. With an older release, check `kiln --help` for supported options.
+- Shared items appear once in `search`, `show` and `list`. Add `--theme <id>` to use a particular theme's imports. `catalog/<theme>/README.md` links to the API reference, which can be shared across themes.
 - Inside a project that has Kiln, `kiln` describes the installed copy and warns when the repo has newer things. The whole index in one read: `node_modules/@kilnui/react/llms.txt`.
 
 ## Use it in a project
 
-1. Pick the theme with `kiln themes`: match the project's look and purpose (Porcelain: calm, opaque product UI; Liquid Glass: translucent panels over a vivid backdrop). If it is unclear, ask the user.
+1. Match the project's existing theme. For a new project, use `kiln themes` to compare available looks and check the installed release supports your choice.
 2. Install it in the project root:
 
    ```bash
@@ -35,7 +36,7 @@ Kiln is an open source React component kit built for agents to search. When a pr
 
 4. Import components from `@kilnui/react/<theme>`, page blocks from `@kilnui/react/<theme>/blocks`, and `springs` and `useReduceMotion` from `@kilnui/react`.
 5. Style your own markup only with Kiln's token utilities (`bg-page`, `bg-panel`, `text-ink`, `text-ink-muted`, `border-line`, `rounded-panel`, `shadow-resting`, `text-body`...). Never use hex, rgb or palette classes such as `bg-gray-100`. Dark mode is the `dark` class on `<html>`.
-6. To update Kiln in a project, run the install command there again (the Kiln section in AGENTS.md has it). To switch between Porcelain and Liquid Glass, run `kiln install <other theme>`, change the imports from `@kilnui/react/<old>` to `@kilnui/react/<new>` (names and props stay), and add or remove `GlassSurfaces`.
+6. To update Kiln in a project, run the install command there again (the Kiln section in AGENTS.md has it). To switch themes, run `kiln install <other theme>`, change the imports from `@kilnui/react/<old>` to `@kilnui/react/<new>` and keep `GlassSurfaces` only for Liquid Glass.
 
 ## When Kiln lacks something
 

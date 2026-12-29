@@ -1,6 +1,6 @@
 # Date chip
 
-Porcelain theme · Feedback · component · based on UI Stacks (MIT)
+Porcelain theme · Feedback · recipe · based on UI Stacks (MIT)
 
 A due date that reads as upcoming, due soon, overdue or done, worked out from today's date.
 

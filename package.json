@@ -14,6 +14,7 @@
     "check:contrast": "pnpm --filter @kilnui/react check:contrast",
     "catalog": "node scripts/catalog.mjs",
     "catalog:check": "node scripts/catalog.mjs --check",
+    "theme:add": "node scripts/add-shared-theme.mjs",
     "shoot": "node scripts/shoot.mjs",
     "check": "node scripts/check.mjs",
     "build:dist": "pnpm --filter @kilnui/react build && pnpm --filter @kiln/playground build:dist",

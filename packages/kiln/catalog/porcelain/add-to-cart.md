@@ -1,6 +1,6 @@
 # Add to cart
 
-Porcelain theme · Actions · component · ported from beUI (MIT)
+Porcelain theme · Actions · recipe · ported from beUI (MIT)
 
 An add-to-cart button that morphs into a quantity stepper once the item is in the cart.
 

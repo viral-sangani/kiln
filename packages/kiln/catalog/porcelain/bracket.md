@@ -1,6 +1,6 @@
 # Bracket
 
-Porcelain theme · Data display · component · ported from beUI (MIT)
+Porcelain theme · Data display · recipe · ported from beUI (MIT)
 
 A knockout tournament as columns of match cards you page through, or as a wheel around the final.
 

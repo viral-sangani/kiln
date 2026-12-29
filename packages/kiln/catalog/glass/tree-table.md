@@ -1,6 +1,6 @@
 # Tree table
 
-Liquid Glass theme · Data display · component · ported from Arc (MIT)
+Liquid Glass theme · Data display · primitive · ported from Arc (MIT)
 
 A table whose rows nest, with expand and collapse, indentation guides, sorting within each level and selection that cascades.
 

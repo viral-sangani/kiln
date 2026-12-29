@@ -1,6 +1,6 @@
 # Filter chips
 
-Liquid Glass theme · Choice · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Choice · primitive · ported from UI Stacks (MIT)
 
 Pill toggles with counts that narrow a list, several at a time or just one, with extras folded behind “+N more”.
 

@@ -1,6 +1,6 @@
 # Message list
 
-Porcelain theme · AI chat · component · ported from beUI (MIT)
+Porcelain theme · AI chat · recipe · ported from beUI (MIT)
 
 The scrolling conversation: it follows a streaming reply, lets go when you scroll up, offers Jump to latest with a count, and holds its place when older messages load.
 

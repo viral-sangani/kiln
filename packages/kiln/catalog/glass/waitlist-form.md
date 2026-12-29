@@ -1,6 +1,6 @@
 # Waitlist form
 
-Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
+Liquid Glass theme · Marketing · recipe · based on UI Stacks (MIT)
 
 A waitlist signup that posts like a form and then shows the place in line, with an optional share link to copy.
 

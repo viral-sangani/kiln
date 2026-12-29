@@ -1,6 +1,6 @@
 # Data grid
 
-Porcelain theme · Data display · component · ported from beUI (MIT)
+Porcelain theme · Data display · primitive · ported from beUI (MIT)
 
 A spreadsheet-like table that draws only the rows in view and loads more as you scroll, with editable cells, renamable, resizable and reorderable columns, and row and column menus; Data table is lighter for a page of records.
 

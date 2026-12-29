@@ -1,6 +1,6 @@
 # Icon toggle
 
-Liquid Glass theme · Actions · component · ported from beUI (MIT)
+Liquid Glass theme · Actions · recipe · ported from beUI (MIT)
 
 An on/off button whose glyph moves between its states, ready-made for save, pin, lock and mute, or with your own pair of icons.
 

@@ -37,7 +37,8 @@ const arrived = () =>
 export async function open(href: string) {
   await preload(href);
   history.replaceState(null, "", href);
-  const view = render(<App />);
+  // A page whose code is already loaded can still suspend on its first preview in a new theme.
+  const view = await act(async () => render(<App />));
   await arrived();
   return view;
 }

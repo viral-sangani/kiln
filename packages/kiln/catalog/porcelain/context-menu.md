@@ -1,6 +1,6 @@
 # Context menu
 
-Porcelain theme · Overlays · component · ported from Arc (MIT)
+Porcelain theme · Overlays · primitive · ported from Arc (MIT)
 
 A menu that opens where you right-click or long-press an item, or on Shift+F10, with the same rows as Dropdown menu.
 

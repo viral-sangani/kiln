@@ -1,6 +1,6 @@
 # Tree view
 
-Liquid Glass theme · Navigation · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Navigation · primitive · ported from UI Stacks (MIT)
 
 Nested folders and files that open, close and select by pointer or keyboard, with status badges.
 

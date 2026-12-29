@@ -1,6 +1,6 @@
 # Color picker
 
-Liquid Glass theme · Choice · component · ported from Arc (MIT)
+Liquid Glass theme · Choice · primitive · ported from Arc (MIT)
 
 Picks a colour on a saturation area with hue and opacity sliders, hex, RGB or HSL fields, swatches and an eyedropper.
 

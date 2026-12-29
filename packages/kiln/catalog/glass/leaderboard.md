@@ -1,6 +1,6 @@
 # Leaderboard
 
-Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Data display · recipe · ported from UI Stacks (MIT)
 
 Ranks people by score for a chosen period, shows who moved, and keeps your own row in sight.
 

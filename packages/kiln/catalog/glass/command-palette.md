@@ -1,6 +1,6 @@
 # Command palette
 
-Liquid Glass theme · Overlays · component · ported from Arc (MIT)
+Liquid Glass theme · Overlays · primitive · ported from Arc (MIT)
 
 A searchable list of commands that opens with ⌘K, with groups, shortcuts, recent picks and nested pages.
 

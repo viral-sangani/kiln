@@ -1,6 +1,6 @@
 # Pagination
 
-Liquid Glass theme · Navigation · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Navigation · primitive · ported from UI Stacks (MIT)
 
 Steps through a long list a page at a time, with a rows-per-page picker and the visible range.
 

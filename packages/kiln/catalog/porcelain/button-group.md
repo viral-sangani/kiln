@@ -1,6 +1,6 @@
 # Button group
 
-Porcelain theme · Actions · component · ported from Arc (MIT)
+Porcelain theme · Actions · primitive · ported from Arc (MIT)
 
 Two to four labelled actions joined into one pill, like Copy and Share, with a chevron for more.
 

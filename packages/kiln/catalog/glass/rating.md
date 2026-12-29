@@ -1,6 +1,6 @@
 # Rating
 
-Liquid Glass theme · Choice · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Choice · primitive · ported from UI Stacks (MIT)
 
 Stars that show an average score or let someone leave their own, with a word for each level.
 

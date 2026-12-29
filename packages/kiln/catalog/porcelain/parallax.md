@@ -1,6 +1,6 @@
 # Parallax
 
-Porcelain theme · Effects · component · ported from beUI (MIT)
+Porcelain theme · Effects · recipe · ported from beUI (MIT)
 
 Moves layers at different speeds as the page scrolls; use it for depth in a hero image or between sections.
 

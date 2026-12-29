@@ -1,6 +1,6 @@
 # Expandable text
 
-Porcelain theme · Data display · component · ported from Arc (MIT)
+Porcelain theme · Data display · primitive · ported from Arc (MIT)
 
 Long text clamped to a few lines with a soft fade, and a Read more toggle that opens it smoothly to its full height.
 

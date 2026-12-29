@@ -1,6 +1,6 @@
 # Brush chart
 
-Liquid Glass theme · Charts · component · ported from Arc (MIT)
+Liquid Glass theme · Charts · recipe · ported from Arc (MIT)
 
 A detail line chart over an overview of the whole series, with a window you drag or resize to zoom.
 

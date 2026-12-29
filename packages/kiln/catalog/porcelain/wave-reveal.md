@@ -1,6 +1,6 @@
 # Wave reveal
 
-Porcelain theme · Effects · component · ported from beUI (MIT)
+Porcelain theme · Effects · recipe · ported from beUI (MIT)
 
 Carries in a second screen on a wave from the pressed button; use it to go from an action to its confirmation, such as pay to booked.
 

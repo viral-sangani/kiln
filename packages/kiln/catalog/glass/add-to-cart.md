@@ -1,6 +1,6 @@
 # Add to cart
 
-Liquid Glass theme · Actions · component · ported from beUI (MIT)
+Liquid Glass theme · Actions · recipe · ported from beUI (MIT)
 
 An add-to-cart button that morphs into a quantity stepper once the item is in the cart.
 

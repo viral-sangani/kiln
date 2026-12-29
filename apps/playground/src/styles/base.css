@@ -9,3 +9,10 @@ html {
 body {
   margin: 0;
 }
+
+/* Children without an explicit text colour inherit the ink of the stage around them. */
+@layer base {
+  :where([data-kiln-stage], [data-kiln-stage-layer]) {
+    color: var(--kiln-ink);
+  }
+}

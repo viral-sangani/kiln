@@ -1,6 +1,6 @@
 # Overflow actions
 
-Porcelain theme · Actions · component · ported from beUI (MIT)
+Porcelain theme · Actions · recipe · ported from beUI (MIT)
 
 A few main actions as buttons, with the rest sliding out of a More button in the same row instead of a menu.
 

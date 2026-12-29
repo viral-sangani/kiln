@@ -1,6 +1,6 @@
 # Select
 
-Porcelain theme · Choice · component · ported from Arc (MIT)
+Porcelain theme · Choice · primitive · ported from Arc (MIT)
 
 A field that opens a list of options and shows the one picked, with groups, descriptions and form support; it can also grow into its own list in place, with search for long lists.
 

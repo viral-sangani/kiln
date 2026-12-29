@@ -4,7 +4,7 @@ Themed React components and page blocks for React 19, Tailwind CSS 4 and Motion,
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/viral-sangani/kiln/main/assets/screenshot-dark.png">
-  <img alt="Kiln's home page: the same small card in its two themes, Porcelain and Liquid Glass, above a button that copies the prompt for your coding agent." src="https://raw.githubusercontent.com/viral-sangani/kiln/main/assets/screenshot-light.png">
+  <img alt="Kiln's home page with previews in Porcelain and Liquid Glass and a button that copies the prompt for a coding agent." src="https://raw.githubusercontent.com/viral-sangani/kiln/main/assets/screenshot-light.png">
 </picture>
 
 Every component, live: [kiln.sidemaxx.ing](https://kiln.sidemaxx.ing)
@@ -48,8 +48,13 @@ Components come from `@kilnui/react/<theme>`, page sections from `@kilnui/react/
 | --- | --- | --- |
 | Porcelain | `@kilnui/react/porcelain` | Calm product UI: white panels on a warm page, hairline borders, soft shadows, one accent colour |
 | Liquid Glass | `@kilnui/react/glass` | Translucent panels, and WebGL glass buttons, cards, menus and dialogs that bend what is behind them |
+| Stoneware | `@kilnui/react/stoneware` | Compact, technical panels with restrained corners and monospaced figures |
+| Terracotta | `@kilnui/react/terracotta` | Warm paper, serif headings and clay accents |
+| Raku | `@kilnui/react/raku` | Strong contrast, square corners, raspberry accents and offset shadows |
+| Celadon | `@kilnui/react/celadon` | Soft sage surfaces, jade accents and broad curves |
+| Enamel | `@kilnui/react/enamel` | Glossy buttons, violet accents and polished periwinkle surfaces |
 
-A project uses one theme. Both have the same components with the same names and props, so switching means changing the import path and the stylesheet. Liquid Glass needs one wrapper at the root of the app:
+A project uses one theme. All seven have the same component names and props. Switch the import path and stylesheet together. Liquid Glass needs one wrapper at the root of the app.
 
 ```tsx
 import { GlassSurfaces } from "@kilnui/react/glass";
@@ -68,7 +73,7 @@ Without it, or without WebGL2, under reduced transparency or in forced colours, 
 @import "@kilnui/react/porcelain/styles.css";
 ```
 
-A production build (`vite build`, `next build`) gets only the CSS of the components your code imports: about 6 KB compressed for a Button, against 44 KB for the whole theme. A dev server gets the whole theme, so nothing you just imported is ever unstyled. If you import Kiln in a way the build can't follow (a dynamic import path made of variables), set `KILN_STYLES=all`.
+A production build (`vite build`, `next build`) gets the CSS of the components your code imports. In a small Vite app, Porcelain's Button and the Tailwind base styles use about 6.5 kB of gzipped CSS. A dev server gets the whole theme, so newly imported components have their styles straight away. If you import Kiln in a way the build can't follow (a dynamic import path made of variables), set `KILN_STYLES=all`.
 
 For your own markup, use the theme's token utilities (`bg-panel`, `text-ink-muted`, `border-line`, `rounded-panel`, `shadow-resting`), not raw colours: they follow Dark mode and the theme's dials. `kiln tokens` lists them. To retheme, override any `--kiln-*` variable after the import, or turn a dial such as `--kiln-signal-hue`.
 
@@ -88,6 +93,8 @@ Under a strict Content Security Policy, allow inline styles (`style-src 'unsafe-
 
 ## Find components
 
+Use **primitives** for reusable controls and layout elements. Choose a **recipe** when a component already handles a specific task or effect. Both import from `@kilnui/react/<theme>`. **Blocks** are complete sections and screens imported from `@kilnui/react/<theme>/blocks`. Existing import paths still work.
+
 Run the project's own copy of the CLI: `pnpm exec kiln`, `npx --no -- kiln` with npm, `yarn kiln`, or `bun run kiln`. Never a bare `npx kiln`: if the project's copy is missing, npx downloads whatever package is called `kiln` on npm and runs it.
 
 | Command | What it does |
@@ -95,10 +102,12 @@ Run the project's own copy of the CLI: `pnpm exec kiln`, `npx --no -- kiln` with
 | `kiln search <words>` | Ranked matches, synonyms included (dropdown finds Combobox) |
 | `kiln show <name>` | Import line, a working example, props with defaults, types; for a removed component, what replaced it |
 | `kiln list` | Every component and block, one line each |
+| `kiln list --layer primitive` | Reusable controls, optionally filtered with `--category` |
+| `kiln search "send" --layer recipe` | Specialized interactions matching a query. Both list and search accept `primitive`, `recipe` or `block`. |
 | `kiln themes` | The themes, and what each is best for |
 | `kiln tokens` | The utilities and styling rules for your own markup |
 
-Each item's page is also in `catalog/<theme>/<slug>.md`.
+Each `catalog/<theme>/README.md` links to the relevant API pages. Themes that extend Porcelain reuse its Markdown files. `kiln show <slug> --theme <id>` prints the example with the selected theme's imports.
 
 ## Browsers
 

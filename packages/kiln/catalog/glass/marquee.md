@@ -1,6 +1,6 @@
 # Marquee
 
-Liquid Glass theme · Effects · component · ported from beUI (MIT)
+Liquid Glass theme · Effects · recipe · ported from beUI (MIT)
 
 Scrolls a strip of logos or short items without end, with a pause button; use it for a logo wall or a live ticker.
 

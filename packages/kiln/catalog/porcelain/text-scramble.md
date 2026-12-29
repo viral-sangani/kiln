@@ -1,6 +1,6 @@
 # Text scramble
 
-Porcelain theme · Effects · component · ported from beUI (MIT)
+Porcelain theme · Effects · recipe · ported from beUI (MIT)
 
 Scrambles text through random letters before it settles; use it for codes, keys and short nav labels that should feel technical.
 

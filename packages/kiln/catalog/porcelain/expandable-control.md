@@ -1,6 +1,6 @@
 # Expandable control
 
-Porcelain theme · Actions · component · ported from beUI (MIT)
+Porcelain theme · Actions · recipe · ported from beUI (MIT)
 
 A filter chip that grows to show its label while on, like Vegetarian, and a chip that reveals remove.
 

@@ -1,6 +1,6 @@
 # Password input
 
-Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Text entry · recipe · ported from UI Stacks (MIT)
 
 A password field with an animated show toggle, a four-step strength meter and rules that tick off as you type.
 

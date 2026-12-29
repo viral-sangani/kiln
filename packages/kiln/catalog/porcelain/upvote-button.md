@@ -1,6 +1,6 @@
 # Upvote button
 
-Porcelain theme · Actions · component · ported from beUI (MIT)
+Porcelain theme · Actions · recipe · ported from beUI (MIT)
 
 One vote up for ranking a list, with its count, stacked or as a pill.
 

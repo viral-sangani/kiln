@@ -1,6 +1,6 @@
 # Inline edit
 
-Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Text entry · primitive · ported from UI Stacks (MIT)
 
 Text that becomes an input when clicked and saves on Enter or blur, with Saving and Saved feedback.
 

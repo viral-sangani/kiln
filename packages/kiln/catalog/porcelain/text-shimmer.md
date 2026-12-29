@@ -1,6 +1,6 @@
 # Text shimmer
 
-Porcelain theme · Effects · component · ported from Arc (MIT)
+Porcelain theme · Effects · recipe · ported from Arc (MIT)
 
 Sweeps a soft light across a status line while work goes on, then settles to plain text; use it for thinking and generating steps.
 

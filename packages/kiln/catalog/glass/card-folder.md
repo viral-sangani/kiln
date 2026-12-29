@@ -1,6 +1,6 @@
 # Card folder
 
-Liquid Glass theme · Data display · component · ported from beUI (MIT)
+Liquid Glass theme · Data display · recipe · ported from beUI (MIT)
 
 A payment card in a sleeve that lifts out when pressed, with an eye button to show the full number and code.
 

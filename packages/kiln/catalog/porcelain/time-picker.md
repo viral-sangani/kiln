@@ -1,6 +1,6 @@
 # Time picker
 
-Porcelain theme · Date and time · component · ported from Arc (MIT)
+Porcelain theme · Date and time · primitive · ported from Arc (MIT)
 
 A field for one time of day: pick it from a list or hour and minute columns, or type it into hour and minute boxes, with a step, limits and times that are taken.
 

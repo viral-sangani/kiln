@@ -1,6 +1,6 @@
 # Reasoning
 
-Liquid Glass theme · AI chat · component · ported from beUI (MIT)
+Liquid Glass theme · AI chat · recipe · ported from beUI (MIT)
 
 A fold for a model's reasoning: “Thinking…” with a shimmer while it works, then “Thought for 12 s” with the steps inside.
 

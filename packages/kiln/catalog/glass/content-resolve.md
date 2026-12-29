@@ -1,6 +1,6 @@
 # Content resolve
 
-Liquid Glass theme · Effects · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Effects · recipe · ported from UI Stacks (MIT)
 
 Holds generated content as skeleton bars in its real layout, then wipes each piece in; use it when an AI writes or refreshes a section.
 

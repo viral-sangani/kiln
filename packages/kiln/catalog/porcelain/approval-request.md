@@ -1,6 +1,6 @@
 # Approval request
 
-Porcelain theme · AI agents · component · ported from UI Stacks (MIT)
+Porcelain theme · AI agents · recipe · ported from UI Stacks (MIT)
 
 Asks a person to allow or deny an action an AI agent wants to take, with its risk and the details.
 

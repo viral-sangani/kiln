@@ -1,6 +1,6 @@
 # Avatar
 
-Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Data display · primitive · ported from UI Stacks (MIT)
 
 A person's photo or initial, or a workspace logo, with a presence dot, and AvatarGroup for overlapping faces with name tags and a count for the rest.
 

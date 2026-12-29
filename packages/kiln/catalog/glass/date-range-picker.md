@@ -1,6 +1,6 @@
 # Date range picker
 
-Liquid Glass theme · Date and time · component · ported from Arc (MIT)
+Liquid Glass theme · Date and time · primitive · ported from Arc (MIT)
 
 A field for a start and end date, such as a trip or a report period: two months side by side, optional presets, then Apply.
 

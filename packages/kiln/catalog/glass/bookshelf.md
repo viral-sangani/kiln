@@ -1,6 +1,6 @@
 # Bookshelf
 
-Liquid Glass theme · Data display · component · ported from beUI (MIT)
+Liquid Glass theme · Data display · recipe · ported from beUI (MIT)
 
 A row of book spines where picking one slides it off the shelf and turns it to show its cover.
 

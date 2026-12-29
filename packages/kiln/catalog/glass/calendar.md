@@ -1,6 +1,6 @@
 # Calendar
 
-Liquid Glass theme · Date and time · component · ported from Arc (MIT)
+Liquid Glass theme · Date and time · primitive · ported from Arc (MIT)
 
 A month grid for picking one day, several days or a range, with unavailable days, locales and full keyboard support.
 

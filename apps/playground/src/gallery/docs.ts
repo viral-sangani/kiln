@@ -1,4 +1,5 @@
 import { use } from "react";
+import { themeOf } from "../demos";
 
 /*
  * A component's catalog page, packages/kiln/catalog/<theme>/<slug>.md, read for the component pages. scripts/catalog.mjs
@@ -180,7 +181,7 @@ export function readDoc(markdown: string): ComponentDoc {
       continue;
     }
     if (block.kind === "para") {
-      const source = /^Source in the Kiln repo: `([^`]+)`/.exec(block.text);
+      const source = /\bSource in the Kiln repo: `([^`]+)`/.exec(block.text);
       if (source) doc.source = source[1];
       else if (!section) {
         // The facts line: "Porcelain theme · Actions · component · ported from UI Stacks (MIT)".
@@ -213,37 +214,29 @@ export function readDoc(markdown: string): ComponentDoc {
   return doc;
 }
 
-const cache = new Map<string, Promise<ComponentDoc | null>>();
-
-/** Loads and reads one catalog page once; null when the catalog has none. */
-function loadPage(key: string): Promise<ComponentDoc | null> {
-  let pending = cache.get(key);
-  if (!pending) {
-    const load = PAGES[`../../../../packages/kiln/catalog/${key}.md`];
-    pending = load ? load().then(readDoc) : Promise.resolve(null);
-    cache.set(key, pending);
-  }
-  return pending;
+/** A theme's own page wins. Rewrite shared Markdown before parsing so the example and API both name the chosen
+ * theme, while paths under packages/kiln/src still point at the implementation. */
+async function readPage(theme: string, slug: string): Promise<ComponentDoc | null> {
+  const own = PAGES[`../../../../packages/kiln/catalog/${theme}/${slug}.md`];
+  if (own) return readDoc(await own());
+  const shared = PAGES[`../../../../packages/kiln/catalog/porcelain/${slug}.md`];
+  if (!shared) return null;
+  const markdown = (await shared())
+    .replaceAll(/@kilnui\/react\/porcelain(?![\w-])/g, () => `@kilnui/react/${theme}`)
+    .replaceAll(/\bPorcelain\b/g, () => themeOf(theme).meta.name);
+  return readDoc(markdown);
 }
 
 const themed = new Map<string, Promise<ComponentDoc | null>>();
 
 /**
- * A component's catalog page for a theme. A theme that wears Porcelain's components may not have a page of its own
- * for one yet: then it reads Porcelain's, with the imports rewritten to the theme, as the catalog itself does. The same
- * promise comes back each time, so a component can read it with `use`.
+ * A component's catalog page for a theme. The same promise comes back each time, so a component can read it with `use`.
  */
 export function loadDoc(theme: string, slug: string): Promise<ComponentDoc | null> {
   const key = `${theme}/${slug}`;
   let pending = themed.get(key);
   if (!pending) {
-    pending = loadPage(key).then(async (doc) => {
-      if (doc || theme === "porcelain") return doc;
-      const base = await loadPage(`porcelain/${slug}`);
-      if (!base) return null;
-      const to = (text: string) => text.replaceAll("@kilnui/react/porcelain", `@kilnui/react/${theme}`);
-      return { ...base, importLine: to(base.importLine), example: to(base.example) };
-    });
+    pending = readPage(theme, slug);
     // Marked as React marks a promise it has read, so `use` returns a page that has arrived at once, without suspending.
     const marked = pending as Promise<ComponentDoc | null> & { status?: string; value?: ComponentDoc | null };
     marked.status = "pending";

@@ -1,6 +1,6 @@
 # Sparkline chart
 
-Porcelain theme · Charts · component · ported from Arc (MIT)
+Porcelain theme · Charts · primitive · ported from Arc (MIT)
 
 A tiny inline trend as a line, an area or bars, with a dot on the latest point and a text alternative.
 

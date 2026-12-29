@@ -4,12 +4,22 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
-import { ownImports, scopeCss, stageScope } from "./src/styles/scope-css.ts";
+import { ownImports, sampleTokens, scopeCss, stageScope } from "./src/styles/scope-css.ts";
 
 // By default the playground runs on the package source for instant reloads. KILN_FROM=dist builds it
 // against the compiled package instead, the way an app installs it.
 const fromDist = process.env.KILN_FROM === "dist";
 const src = (path: string) => fileURLToPath(new URL(`../../packages/kiln/src/${path}`, import.meta.url));
+
+// Token themes have their own styles and descriptor, and no modules or demo list. Use the package's export order
+// for the picker, so adding a theme with scripts/add-shared-theme.mjs needs no parallel list here.
+const pkg = JSON.parse(readFileSync(new URL("../../packages/kiln/package.json", import.meta.url), "utf8"));
+const inherited = Object.keys(pkg.exports).flatMap((key) => {
+  const id = /^\.\/([\w-]+)\/theme\.json$/.exec(key)?.[1];
+  if (!id) return [];
+  const descriptor = JSON.parse(readFileSync(src(`themes/${id}/theme.json`), "utf8"));
+  return descriptor.extends === "porcelain" ? [id] : [];
+});
 
 // The licences of the code this site ships require their notices to travel with it, and minifying drops the
 // source headers. The build gathers them into one text file, linked from the page's <head> so nothing shows:
@@ -68,21 +78,41 @@ const thirdPartyNotices = (): Plugin => ({
 // playground's preview stages, so the shell stays Porcelain and the theme shows only where a preview is
 // (src/styles/scope-css.ts). Read from the package as it resolves, so KILN_FROM=dist scopes the compiled files.
 const STAGE_PREFIX = "virtual:kiln-stage/";
+const INHERITED = "virtual:kiln-inherited-themes";
+const SAMPLES = "virtual:kiln-samples.css";
 const kilnStages = (): Plugin => ({
   name: "kiln-stages",
   enforce: "pre",
   resolveId(id) {
-    if (id.startsWith(STAGE_PREFIX) && id.endsWith(".css")) return `\0${id}`;
+    if (id === INHERITED || id === SAMPLES || (id.startsWith(STAGE_PREFIX) && id.endsWith(".css"))) return `\0${id}`;
   },
   async load(id) {
-    if (!id.startsWith(`\0${STAGE_PREFIX}`)) return;
-    const theme = id.slice(STAGE_PREFIX.length + 1, -".css".length);
-    const styles = await this.resolve(`@kilnui/react/${theme}/styles.css`);
-    if (!styles) this.error(`kiln-stages: no stylesheet for the theme "${theme}".`);
-    const stylesPath = styles.id.split("?")[0];
-    const files = ownImports(readFileSync(stylesPath, "utf8")).map((file) => join(dirname(stylesPath), file));
-    files.forEach((file) => this.addWatchFile(file));
-    return files.map((file) => scopeCss(readFileSync(file, "utf8"), stageScope(theme))).join("\n");
+    if (id === `\0${INHERITED}`) {
+      // Named imports keep the rest of each descriptor (sources, licences, guidance) out of the shell.
+      const imports = inherited.map((theme, i) => `import { name as n${i}, summary as s${i} } from "@kilnui/react/${theme}/theme.json";`);
+      const themes = inherited.map((theme, i) =>
+        `{ id: "${theme}", meta: { name: n${i}, summary: s${i} }, stylesheet: () => import("${STAGE_PREFIX}${theme}.css") }`,
+      );
+      return `${imports.join("\n")}\nexport default [${themes.join(",\n")}];`;
+    }
+    const samples = id === `\0${SAMPLES}`;
+    if (!samples && !id.startsWith(`\0${STAGE_PREFIX}`)) return;
+    const themes = samples ? inherited : [id.slice(STAGE_PREFIX.length + 1, -".css".length)];
+    const scoped: string[] = [];
+    for (const theme of themes) {
+      const styles = await this.resolve(`@kilnui/react/${theme}/styles.css`);
+      if (!styles) this.error(`kiln-stages: no stylesheet for the theme "${theme}".`);
+      const stylesPath = styles.id.split("?")[0];
+      this.addWatchFile(stylesPath);
+      const files = ownImports(readFileSync(stylesPath, "utf8")).map((file) => join(dirname(stylesPath), file));
+      const scope = samples ? `[data-kiln-sample][data-kiln-stage="${theme}"]` : stageScope(theme);
+      for (const file of files) {
+        this.addWatchFile(file);
+        scoped.push(scopeCss(readFileSync(file, "utf8"), scope));
+      }
+    }
+    const css = scoped.join("\n");
+    return samples ? sampleTokens(css) : css;
   },
 });
 
@@ -119,12 +149,12 @@ export default defineConfig({
   build: { chunkSizeWarningLimit: 4000 },
   resolve: {
     // "@kilnui/react" is the shared core; "@kilnui/react/<theme>[/blocks|/components/<group>/<name>|/styles.css|/theme.json]"
-    // maps onto src/themes/<theme>/..., so a new theme needs no change here. Component modules resolve without an
-    // extension: Porcelain's are .tsx, Liquid Glass's are .ts shims that re-export Porcelain's.
+    // maps onto src/themes/<theme>/... . Inherited themes point just their JS imports to Porcelain, like the package.
     alias: fromDist
       ? []
       : [
           { find: /^@kilnui\/react$/, replacement: src("index.ts") },
+          ...inherited.map((id) => ({ find: new RegExp(`^@kilnui/react/${id}(?=$|/blocks$|/components/)`), replacement: src("themes/porcelain") })),
           { find: /^@kilnui\/react\/([\w-]+)\/components\/(.+)$/, replacement: src("themes/$1/components/$2") },
           { find: /^@kilnui\/react\/([\w-]+)\/blocks$/, replacement: src("themes/$1/blocks/index.ts") },
           { find: /^@kilnui\/react\/([\w-]+)\/(styles\.css|theme\.json)$/, replacement: src("themes/$1/$2") },

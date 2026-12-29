@@ -1,6 +1,6 @@
 # Popover
 
-Liquid Glass theme · Overlays · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Overlays · primitive · ported from UI Stacks (MIT)
 
 A small panel anchored to a button, for a quick choice or a short form, that pops in from its arrow or is revealed from the corner nearest the button, and hands focus back when it closes.
 

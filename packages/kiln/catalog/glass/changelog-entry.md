@@ -1,6 +1,6 @@
 # Changelog entry
 
-Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
+Liquid Glass theme · Marketing · recipe · based on UI Stacks (MIT)
 
 One release with its version, date, tagged changes and longer notes behind Read more.
 

@@ -1,6 +1,6 @@
 # Voice orb
 
-Liquid Glass theme · AI chat · component · ported from beUI (MIT)
+Liquid Glass theme · AI chat · recipe · ported from beUI (MIT)
 
 An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
 

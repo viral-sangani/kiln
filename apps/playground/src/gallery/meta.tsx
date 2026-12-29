@@ -18,7 +18,7 @@ const COVERS: Record<CategoryId, { slug: string; scale: number }> = {
   charts: { slug: "line-chart", scale: 0.48 },
   "ai-chat": { slug: "prompt-input", scale: 0.52 },
   "ai-agents": { slug: "tool-call", scale: 0.52 },
-  marketing: { slug: "stats-band", scale: 0.45 },
+  marketing: { slug: "announcement-pill", scale: 0.78 },
   effects: { slug: "content-resolve", scale: 0.55 },
   blocks: { slug: "kpi-row", scale: 0.4 },
 };
@@ -46,8 +46,7 @@ export function countLabel(category: CategoryId, count: number) {
 }
 
 /**
- * A component's or block's source file on GitHub. A theme that wears Porcelain's components (the very same demos) has
- * only a one-line re-export of its own, so this points at Porcelain's file, as the catalog does.
+ * A component's or block's source file on GitHub. For a shared demo, link directly to Porcelain's implementation.
  */
 export function sourceUrl(theme: ThemeDemos, demo: Demo): string {
   const base = THEMES[0]!;

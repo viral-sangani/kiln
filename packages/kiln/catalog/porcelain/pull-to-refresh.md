@@ -1,6 +1,6 @@
 # Pull to refresh
 
-Porcelain theme · Feedback · component · ported from beUI (MIT)
+Porcelain theme · Feedback · recipe · ported from beUI (MIT)
 
 A scroll area that reloads its content when pulled down from the top, with a Refresh button for keyboards.
 

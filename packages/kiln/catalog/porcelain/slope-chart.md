@@ -1,6 +1,6 @@
 # Slope chart
 
-Porcelain theme · Charts · component · ported from Arc (MIT)
+Porcelain theme · Charts · recipe · ported from Arc (MIT)
 
 Before and after values for several items joined by lines, showing who rose, who fell and how ranks changed.
 

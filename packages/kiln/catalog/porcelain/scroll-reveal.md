@@ -1,6 +1,6 @@
 # Scroll reveal
 
-Porcelain theme · Effects · component · ported from Arc (MIT)
+Porcelain theme · Effects · recipe · ported from Arc (MIT)
 
 Lifts sections and their titles into place as they scroll into view; use it on long pages so content arrives as the reader gets there.
 

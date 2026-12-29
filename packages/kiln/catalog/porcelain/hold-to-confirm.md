@@ -1,6 +1,6 @@
 # Hold to confirm
 
-Porcelain theme · Actions · component · ported from Arc (MIT)
+Porcelain theme · Actions · recipe · ported from Arc (MIT)
 
 Commits only after it is pressed and held, with a fill that rewinds if let go early; no question asked.
 

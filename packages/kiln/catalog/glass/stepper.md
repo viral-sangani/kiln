@@ -1,6 +1,6 @@
 # Stepper
 
-Liquid Glass theme · Navigation · component · ported from Arc (MIT)
+Liquid Glass theme · Navigation · primitive · ported from Arc (MIT)
 
 Numbered steps joined by a line that fills as you go, for a checkout or setup flow, with finished steps you can go back to.
 

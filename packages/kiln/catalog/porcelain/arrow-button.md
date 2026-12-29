@@ -1,6 +1,6 @@
 # Arrow button
 
-Porcelain theme · Actions · component · ported from beUI (MIT)
+Porcelain theme · Actions · recipe · ported from beUI (MIT)
 
 A large pill call to action whose knob of chevrons stretches across it on hover or focus.
 

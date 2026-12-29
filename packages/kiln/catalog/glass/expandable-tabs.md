@@ -1,6 +1,6 @@
 # Expandable tabs
 
-Liquid Glass theme · Navigation · component · ported from beUI (MIT)
+Liquid Glass theme · Navigation · recipe · ported from beUI (MIT)
 
 A bottom tab bar whose tabs open a panel that grows out of the bar, as on a phone.
 

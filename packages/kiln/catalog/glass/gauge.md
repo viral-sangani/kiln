@@ -1,6 +1,6 @@
 # Gauge
 
-Liquid Glass theme · Charts · component · ported from Arc (MIT)
+Liquid Glass theme · Charts · primitive · ported from Arc (MIT)
 
 A reading on a half or three-quarter arc, with status bands, a target tick and a label.
 

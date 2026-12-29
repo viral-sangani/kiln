@@ -1,6 +1,6 @@
 # Download button
 
-Porcelain theme · Actions · component · ported from beUI (MIT)
+Porcelain theme · Actions · recipe · ported from beUI (MIT)
 
 A download button that fills with real progress and its percentage, then settles on Downloaded.
 

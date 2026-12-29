@@ -1,6 +1,6 @@
 # Send button
 
-Porcelain theme · Actions · component · ported from beUI (MIT)
+Porcelain theme · Actions · recipe · ported from beUI (MIT)
 
 A send button whose paper plane flies off while the message sends, then lands a check with Sent.
 

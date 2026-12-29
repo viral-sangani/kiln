@@ -1,6 +1,6 @@
 # Ruler slider
 
-Porcelain theme · Choice · component · ported from Arc (MIT)
+Porcelain theme · Choice · recipe · ported from Arc (MIT)
 
 Picks a precise number on a tape measure that slides under a fixed needle, with momentum, a rolling readout and a unit.
 

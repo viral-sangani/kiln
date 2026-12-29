@@ -8,9 +8,8 @@
 "use client";
 
 import type { ComponentProps, ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useButtonMark, useEnterPress } from "../../../../core/button-effects.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
-import { springs } from "../../../../core/motion.js";
 import { useSkin } from "../../../../core/skin.js";
 
 export type IconButtonVariant = "solid" | "outline" | "ghost" | "soft";
@@ -33,7 +32,6 @@ export interface IconButtonProps extends NativeButton {
   indicator?: boolean;
 }
 
-const spring = springs.glide;
 // A caller's absolute, fixed or sticky (in `className`) replaces the button's own `relative`.
 const POSITIONED = /(?:^|\s)(?:absolute|fixed|sticky)(?=\s|$)/;
 
@@ -69,33 +67,25 @@ export function IconButton({
   const reduce = useReduceMotion();
   // A theme that draws its material (Liquid Glass) puts it here; it then answers the press itself.
   const skin = useSkin("icon-button", variant, disabled);
+  const keyboard = useEnterPress(!reduce && !skin && !disabled, rest);
+  const press = keyboard
+    ? "transition-[box-shadow,color,opacity,scale] ease-glide motion-safe:active:scale-[0.92] motion-safe:data-[kiln-enter]:scale-[0.92]"
+    : "transition-[box-shadow,color,opacity]";
+  const dot = useButtonMark(indicator, reduce, "indicator");
   const s = SIZES[size];
 
   return (
-    <motion.button
+    <button
       {...rest}
       {...skin?.host}
+      {...keyboard}
       type={type}
       disabled={disabled}
-      whileTap={reduce || skin ? undefined : { scale: disabled ? 1 : 0.92 }}
-      transition={spring}
-      className={`${POSITIONED.test(className) ? "" : "relative "}isolate inline-grid shrink-0 select-none place-items-center outline-none transition-[box-shadow,color,opacity] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:transition-opacity before:duration-150 focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-[0.45] ${s.box} ${shape === "circle" ? "rounded-full" : s.round} ${VARIANTS[variant]} ${className}`}
+      className={`${POSITIONED.test(className) ? "" : "relative "}isolate inline-grid shrink-0 select-none place-items-center outline-none before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:transition-opacity before:duration-150 focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-[0.45] ${press} ${s.box} ${shape === "circle" ? "rounded-full" : s.round} ${VARIANTS[variant]} ${className}`}
     >
       {skin?.layer}
       {children}
-      <AnimatePresence initial={false}>
-        {indicator && (
-          <motion.span
-            key="indicator"
-            aria-hidden
-            className={`absolute rounded-full bg-critical ring-2 ring-panel ${s.dot}`}
-            initial={reduce ? { opacity: 0 } : { scale: 0 }}
-            animate={reduce ? { opacity: 1 } : { scale: 1 }}
-            exit={reduce ? { opacity: 0 } : { scale: 0 }}
-            transition={{ type: "spring", stiffness: 520, damping: 22 }}
-          />
-        )}
-      </AnimatePresence>
-    </motion.button>
+      {dot && <span ref={dot} aria-hidden className={`absolute rounded-full bg-critical ring-2 ring-panel ${s.dot}`} />}
+    </button>
   );
 }

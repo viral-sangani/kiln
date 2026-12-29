@@ -1,6 +1,6 @@
 # Treemap
 
-Porcelain theme · Charts · component · ported from Arc (MIT)
+Porcelain theme · Charts · recipe · ported from Arc (MIT)
 
 Nested values as tiles sized by their share, with detail on hover and focus and zooming into a branch.
 

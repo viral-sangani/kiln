@@ -1,6 +1,6 @@
 # Bar chart
 
-Liquid Glass theme · Charts · component · ported from Arc (MIT)
+Liquid Glass theme · Charts · primitive · ported from Arc (MIT)
 
 Bars for one or more series, side by side or stacked, vertical or horizontal, for comparing amounts across categories.
 

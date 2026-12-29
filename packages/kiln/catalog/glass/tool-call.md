@@ -1,6 +1,6 @@
 # Tool call
 
-Liquid Glass theme · AI agents · component · ported from beUI (MIT)
+Liquid Glass theme · AI agents · recipe · ported from beUI (MIT)
 
 One call an AI agent makes to a tool, with its status and timing, and its arguments and result folded underneath.
 

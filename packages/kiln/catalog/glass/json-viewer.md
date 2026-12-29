@@ -1,6 +1,6 @@
 # JSON viewer
 
-Liquid Glass theme · Data display · component · ported from Arc (MIT)
+Liquid Glass theme · Data display · recipe · ported from Arc (MIT)
 
 A collapsible tree of a JSON value with search, values coloured by type, long arrays folded into pages, and copy value or path.
 

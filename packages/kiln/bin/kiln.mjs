@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpath
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { catalogPage } from "./catalog-page.mjs";
 
 const SELF = realpathSync(fileURLToPath(new URL("..", import.meta.url)));
 const REPO = existsSync(join(SELF, "src")) && existsSync(join(SELF, "../../pnpm-workspace.yaml")) ? resolve(SELF, "../..") : null;
@@ -141,6 +142,17 @@ function chosenTheme({ required = false } = {}) {
 }
 const themeById = (id) => catalog.themes.find((t) => t.id === id);
 const itemsFor = (theme) => catalog.items.filter((i) => !theme || i.theme === theme);
+
+/** A layer describes how an item is used. A recipe still imports from its original component module. */
+function discoveryItems(theme) {
+  const layer = flags.layer?.replace(/s$/, "");
+  if (layer === undefined) return itemsFor(theme);
+  if (!["primitive", "recipe", "block"].includes(layer)) die("choose --layer primitive, recipe or block");
+  if (layer !== "block" && !catalog.items.some((item) => item.layer)) {
+    die("this project's Kiln catalog predates layers. Update Kiln or omit --layer");
+  }
+  return itemsFor(theme).filter((item) => (item.layer ?? item.kind) === layer);
+}
 /**
  * Themes can share implementations. With no theme chosen, a shared item is listed once, as the theme that holds its
  * code has it; `alsoIn` names the others.
@@ -225,7 +237,7 @@ function score(item, query) {
 const STRONG = 15;
 
 function search(query, theme) {
-  const results = itemsFor(theme)
+  const results = discoveryItems(theme)
     .map((item) => ({ item, score: score(item, query) }))
     .filter((r) => r.score >= 4)
     .sort((a, b) => b.score - a.score);
@@ -252,7 +264,7 @@ Finding things
   kiln search <words...>        ranked matches for what you need: kiln search "date picker"
   kiln show <name>              one item: import, a working example, props with defaults, types
                                 (a slug like split-button, a name like "Split button", or an export like SplitButtonAction)
-  kiln list [--category <id>]   every component and block, one line each
+  kiln list [--category <id>]   every primitive, recipe and block, one line each
   kiln themes                   the themes: what each looks like and is best for
   kiln tokens                   the utilities and rules for styling your own markup
 
@@ -266,6 +278,7 @@ Using Kiln in a project
 Options
   --theme <id>   limit to one theme. Default: the project's package.json "kiln": { "theme" }, else every theme,
                  with a component two themes share listed once
+  --layer <id>   filter list or search by primitive, recipe or block
   --json         JSON output, for themes, list, search, show and tokens
   --dir <path>   the project for install and setup (default: the nearest package.json)
   --no-write     install only: install the packages but leave package.json, CSS and AGENTS.md alone
@@ -295,18 +308,20 @@ function cmdList() {
   const theme = chosenTheme();
   const category = flags.category;
   if (category && !catalog.categories.some((c) => c.id === category)) die(`no category "${category}". Categories: ${catalog.categories.map((c) => c.id).join(", ")}`);
-  const items = itemsFor(theme).filter((i) => !category || i.category === category);
+  const items = discoveryItems(theme).filter((i) => !category || i.category === category);
   const listed = once(items);
   if (flags.json) return json(listed.map((i) => withAlsoIn(i, theme)));
   for (const t of catalog.themes.filter((t) => !theme || t.id === theme)) {
     const own = listed.filter((i) => i.theme === t.id);
-    say(`${t.name}: ${t.counts.components} components and ${t.counts.blocks} blocks. import from "${t.imports.components}" (blocks: "${t.imports.blocks}")`);
+    if (flags.layer && !own.length) continue;
+    if (flags.layer) say(`${t.name} · ${own.length} matches`);
+    else say(`${t.name}: ${t.counts.components} components and ${t.counts.blocks} blocks. import from "${t.imports.components}" (blocks: "${t.imports.blocks}")`);
     if (!theme && t.base) say(`  ${t.base.count} are ${t.base.name}'s, listed above, with the same names and props (--theme ${t.id} lists them here).`);
     for (const c of catalog.categories) {
       const inCategory = own.filter((i) => i.category === c.id);
       if (!inCategory.length) continue;
       say(`\n${c.label}: ${c.about}`);
-      for (const i of inCategory) say(`  ${i.slug} (${i.exports.values.join(", ")}): ${i.summary}`);
+      for (const i of inCategory) say(`  ${i.slug} (${i.exports.values.join(", ")}) · ${i.layer ?? i.kind} · ${i.summary}`);
     }
     say();
   }
@@ -333,7 +348,7 @@ function cmdSearch() {
   if (results[0].score < STRONG) say(`Only loose matches for "${query}": Kiln may not have it. Check the summaries before using one.\n`);
   results.forEach(({ item }, n) => {
     const themes = [item.theme, ...(item.alsoIn ?? [])].join(", ");
-    say(`${n + 1}. ${item.name} (${item.slug}) · ${categoryLabel(item.category)}${catalog.themes.length > 1 ? ` · ${themes}` : ""}`);
+    say(`${n + 1}. ${item.name} (${item.slug}) · ${categoryLabel(item.category)} · ${item.layer ?? item.kind}${catalog.themes.length > 1 ? ` · ${themes}` : ""}`);
     say(`   ${item.summary}`);
     say(`   ${item.import}`);
   });
@@ -408,7 +423,7 @@ function readDoc(item) {
   if (!real.startsWith(realpathSync(join(base, "catalog")) + sep)) {
     die(`refusing to read ${doc} for ${item.id}: it leads outside the catalog folder. Reinstall Kiln here: kiln install`);
   }
-  return readFileSync(real, "utf8");
+  return catalogPage(readFileSync(real, "utf8"), themeById(item.theme), item);
 }
 
 function cmdTokens() {

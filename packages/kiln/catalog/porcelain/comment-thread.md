@@ -1,6 +1,6 @@
 # Comment thread
 
-Porcelain theme · Data display · component · ported from Arc (MIT)
+Porcelain theme · Data display · recipe · ported from Arc (MIT)
 
 A threaded discussion with nested replies, reactions, mentions, edit and delete, that folds away when resolved.
 

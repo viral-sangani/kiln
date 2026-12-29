@@ -21,6 +21,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { brotliCompressSync, constants } from "node:zlib";
 import { build } from "vite";
+import { catalogPage } from "../../../packages/kiln/bin/catalog-page.mjs";
 import { pageCss } from "./page-css.mjs";
 
 // The pages must not depend on the computer that builds them; this makes a slip show up the same everywhere.
@@ -92,6 +93,10 @@ function themeParts(theme) {
   }
   return { styles: [...styles], modules: [...modules] };
 }
+// Resolve manifest entries once per theme, not once for each of its hundreds of pages. Both addresses of the
+// overview need the skins' styles too. Its CSS-only samples have their own small stylesheet in Overview.tsx.
+const parts = new Map(server.THEME_IDS.map((id) => [id, themeParts(id)]));
+const sampleStyles = [...parts.values()].flatMap(({ styles, modules }) => modules.length ? styles : []);
 
 /** How many of a category's previews to preload: what a phone brings to life at once (gallery/near.ts), so that takes no
  * further trip. The rest load as they near the screen. */
@@ -108,13 +113,14 @@ const escape = (text) => text.replaceAll("&", "&amp;").replaceAll('"', "&quot;")
 
 function documentOf(page, body) {
   const { head } = page;
-  const theme = themeParts(page.theme);
+  const theme = parts.get(page.theme);
+  const stageStyles = page.kind === "home" || page.kind === "components" ? [...theme.styles, ...sampleStyles] : theme.styles;
   const demos = page.kind === "category" ? page.demos.slice(0, CATEGORY_PRELOADS) : page.demos;
   // A page that opens with a preview needs the list of example files first (demos/example-files.ts).
   const opensWithPreview = demos.length > 0 || page.path.endsWith("/blocks");
   const keys = [page.module, ...(opensWithPreview ? ["src/demos/example-files.ts"] : []), ...demos.map((file) => `src/demos/${file}`)];
   const preload = new Set([...keys.flatMap((key) => [...filesOf(key)]), ...theme.modules].filter((file) => !onEveryPage.has(file)));
-  const styles = new Set([...keys.flatMap((key) => [...stylesOf(key)]), ...theme.styles].filter((file) => !stylesOnEveryPage.has(file)));
+  const styles = new Set([...keys.flatMap((key) => [...stylesOf(key)]), ...stageStyles].filter((file) => !stylesOnEveryPage.has(file)));
   const tags = [
     head.canonical ? `<link rel="canonical" href="${escape(head.canonical)}" />` : `<meta name="robots" content="noindex" />`,
     `<meta property="og:type" content="website" />`,
@@ -271,9 +277,17 @@ writeFileSync(join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${S
 
 // The catalog, as text an agent can read without installing anything: /llms.txt and /catalog/<theme>/<slug>.md.
 cpSync(join(PACKAGE, "llms.txt"), join(DIST, "llms.txt"));
+const catalog = JSON.parse(readFileSync(join(PACKAGE, "catalog/catalog.json"), "utf8"));
 for (const theme of server.THEME_IDS) {
   const from = join(PACKAGE, "catalog", theme);
   if (existsSync(from)) cpSync(from, join(DIST, "catalog", theme), { recursive: true });
+  // Publish direct URLs even for themes that reuse the base theme's Markdown in the SDK.
+  const meta = catalog.themes.find((t) => t.id === theme);
+  if (!meta?.extends) continue;
+  for (const item of catalog.items.filter((i) => i.theme === theme && i.doc !== `catalog/${theme}/${i.slug}.md`)) {
+    const page = catalogPage(readFileSync(join(PACKAGE, item.doc), "utf8"), meta, item);
+    writeFileSync(join(DIST, "catalog", theme, `${item.slug}.md`), page);
+  }
 }
 log(`headers, ${redirects.length} redirects, a sitemap of ${indexed.length} pages, llms.txt and the catalog written`);
 

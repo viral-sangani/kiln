@@ -1,6 +1,6 @@
 # Sankey chart
 
-Porcelain theme · Charts · component · ported from beUI (MIT)
+Porcelain theme · Charts · recipe · ported from beUI (MIT)
 
 Weighted flows from sources through stages to outcomes, such as rain through soil and river to the sea, with each node's in and out.
 

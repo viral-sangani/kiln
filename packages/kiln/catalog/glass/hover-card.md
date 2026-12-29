@@ -1,6 +1,6 @@
 # Hover card
 
-Liquid Glass theme · Overlays · component · ported from Arc (MIT)
+Liquid Glass theme · Overlays · primitive · ported from Arc (MIT)
 
 A rich preview of a person, a link or a repository that opens after a short hover or on keyboard focus.
 

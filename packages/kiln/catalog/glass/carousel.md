@@ -1,6 +1,6 @@
 # Carousel
 
-Liquid Glass theme · Data display · component · ported from Arc (MIT)
+Liquid Glass theme · Data display · primitive · ported from Arc (MIT)
 
 A slideshow you can swipe, flick or step through, as a row of slides or a turning 3D cylinder, with dots and optional autoplay.
 

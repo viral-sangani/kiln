@@ -1,6 +1,6 @@
 # Ridgeline
 
-Porcelain theme · Charts · component · ported from Arc (MIT)
+Porcelain theme · Charts · recipe · ported from Arc (MIT)
 
 Overlapping distribution curves, one per category, to compare the shape of many groups at a glance.
 

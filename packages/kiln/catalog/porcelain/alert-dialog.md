@@ -1,6 +1,6 @@
 # Alert dialog
 
-Porcelain theme · Overlays · component · original Kiln work
+Porcelain theme · Overlays · primitive · original Kiln work
 
 A confirmation that interrupts before a destructive or important action, with a spinner while it runs.
 

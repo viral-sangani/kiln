@@ -1,6 +1,6 @@
 # Scroll-to button
 
-Porcelain theme · Navigation · component · ported from beUI (MIT)
+Porcelain theme · Navigation · recipe · ported from beUI (MIT)
 
 A button that glides the page or a panel to a section, such as Jump to pricing, and moves keyboard focus there.
 

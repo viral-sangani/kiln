@@ -33,7 +33,7 @@ describe("addresses", () => {
 
   it("takes a trailing slash, and calls everything else not found", () => {
     expect(addressOf("/charts/line-chart/").route).toEqual({ page: "component", category: "charts", slug: "line-chart" });
-    for (const path of ["/nope", "/charts/nope", "/overlays/line-chart", "/charts/line-chart/more", "/glass/nope", "/stoneware/charts", "/%E0%A4%A"])
+    for (const path of ["/nope", "/charts/nope", "/overlays/line-chart", "/charts/line-chart/more", "/glass/nope", "/unknown-theme/charts", "/%E0%A4%A"])
       expect(addressOf(path).route, path).toEqual({ page: "not-found" });
   });
 });
@@ -50,7 +50,8 @@ describe("addresses from before the site had pages", () => {
     ["/?theme=glass#/charts/line-chart", "/glass/charts/line-chart"],
     ["/?theme=glass", "/glass"],
     ["/?theme=porcelain#/tokens", "/tokens"],
-    ["/?theme=stoneware#/charts", "/charts"],
+    ["/?theme=stoneware#/charts", "/stoneware/charts"],
+    ["/?theme=unknown-theme#/charts", "/charts"],
     ["/?theme=glass&group=login&block=sign-in#/blocks", "/glass/blocks?group=login&block=sign-in"],
     ["/#overlays-popover", "/overlays/popover"],
     ["/#tokens", "/tokens"],

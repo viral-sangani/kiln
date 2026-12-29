@@ -1,6 +1,6 @@
 # Accordion
 
-Porcelain theme · Navigation · component · ported from UI Stacks (MIT)
+Porcelain theme · Navigation · primitive · ported from UI Stacks (MIT)
 
 Stacked headers that open to show their content, one at a time or several together.
 

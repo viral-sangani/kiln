@@ -1,6 +1,6 @@
 # Bump chart
 
-Porcelain theme · Charts · component · ported from beUI (MIT)
+Porcelain theme · Charts · recipe · ported from beUI (MIT)
 
 How items rank against each other over time, one line per item, with rank changes and a pinnable highlight.
 

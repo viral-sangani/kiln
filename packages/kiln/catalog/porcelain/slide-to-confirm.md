@@ -1,6 +1,6 @@
 # Slide to confirm
 
-Porcelain theme · Actions · component · ported from beUI (MIT)
+Porcelain theme · Actions · recipe · ported from beUI (MIT)
 
 Commits when its handle is dragged to the end, a deliberate gesture for touch screens, like paying.
 

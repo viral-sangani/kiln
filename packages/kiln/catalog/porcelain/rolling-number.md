@@ -1,6 +1,6 @@
 # Rolling number
 
-Porcelain theme · Data display · component · ported from UI Stacks (MIT)
+Porcelain theme · Data display · recipe · ported from UI Stacks (MIT)
 
 A figure that counts or rolls its digits to a new value, counts up in view, can hide behind dots, and shows the change in a chip.
 

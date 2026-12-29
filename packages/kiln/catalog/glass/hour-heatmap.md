@@ -1,6 +1,6 @@
 # Hour heatmap
 
-Liquid Glass theme · Charts · component · ported from Panelo UI (MIT)
+Liquid Glass theme · Charts · recipe · ported from Panelo UI (MIT)
 
 Counts per hour of each day as a grid, by day, week, month or year, with a forecast for hours still to come and a table view.
 

@@ -1,6 +1,6 @@
 # Bell button
 
-Porcelain theme · Actions · component · ported from UI Stacks (MIT)
+Porcelain theme · Actions · recipe · ported from UI Stacks (MIT)
 
 A notification bell that rings when the unread count goes up and opens a panel of recent activity.
 

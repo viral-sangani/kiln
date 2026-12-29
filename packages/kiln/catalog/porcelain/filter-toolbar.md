@@ -1,6 +1,6 @@
 # Filter toolbar
 
-Porcelain theme · Data display · component · ported from Arc (MIT)
+Porcelain theme · Data display · recipe · ported from Arc (MIT)
 
 The bar above a list or table with search, filter chips, an add-filter menu, sort and view controls and a result count.
 

@@ -1,6 +1,6 @@
 # Rich text editor
 
-Porcelain theme · Text entry · component · ported from Arc (MIT)
+Porcelain theme · Text entry · primitive · ported from Arc (MIT)
 
 A small WYSIWYG editor with a formatting toolbar, Markdown shortcuts and clean HTML or Markdown output.
 

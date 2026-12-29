@@ -1,6 +1,6 @@
 # Notification stack
 
-Porcelain theme · Feedback · component · ported from beUI (MIT)
+Porcelain theme · Feedback · recipe · ported from beUI (MIT)
 
 Recent notifications stacked like cards that fan out into a list on hover or tap, with an optional View all link.
 

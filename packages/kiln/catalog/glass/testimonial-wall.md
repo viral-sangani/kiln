@@ -1,6 +1,6 @@
 # Testimonial wall
 
-Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
+Liquid Glass theme · Marketing · recipe · based on UI Stacks (MIT)
 
 Columns of short quotes from real customers drifting at their own pace, held while pointed at, with a pause button.
 

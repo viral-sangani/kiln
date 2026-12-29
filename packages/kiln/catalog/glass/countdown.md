@@ -1,6 +1,6 @@
 # Countdown
 
-Liquid Glass theme · Marketing · component · ported from Arc (MIT)
+Liquid Glass theme · Marketing · recipe · ported from Arc (MIT)
 
 A countdown to a date with rolling digits, in large type, as a compact pill, or inline in a sentence, that says when it reaches zero.
 

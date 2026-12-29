@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { THEMES } from "../src/demos";
@@ -13,7 +13,7 @@ import { stageProps } from "../src/gallery/stage";
 import { Live } from "../src/gallery/Live";
 import { Stopped, createHand, text } from "../src/gallery/play/engine";
 import { loadExample } from "../src/demos";
-import { ownImports, scopeCss, scopeSelectors, stageScope } from "../src/styles/scope-css";
+import { ownImports, sampleTokens, scopeCss, scopeSelectors, stageScope } from "../src/styles/scope-css";
 
 const glassDir = join(dirname(fileURLToPath(import.meta.url)), "../../../packages/kiln/src/themes/glass");
 const read = (file: string) => readFileSync(join(glassDir, file), "utf8");
@@ -26,6 +26,16 @@ const selectorsOf = (css: string) =>
     .filter((sel) => !sel.startsWith("@"));
 
 describe("scopeCss", () => {
+  it("keeps all of the tokens the homepage sample depends on in either mode", () => {
+    const samples = sampleTokens(`
+      :root { --kiln-panel: var(--kiln-sheet); --kiln-sheet: var(--kiln-page); --kiln-page: white; --kiln-viz-5: red; }
+      .dark { --kiln-panel: var(--kiln-float); --kiln-float: black; }
+    `);
+    expect(samples).toContain("--kiln-page: white");
+    expect(samples).toContain("--kiln-float: black");
+    expect(samples).not.toContain("--kiln-viz-5");
+  });
+
   it("finds the theme's own stylesheets in its styles.css, not core's", () => {
     expect(ownImports(read("styles.css"))).toEqual(expect.arrayContaining(["./tokens.css", "./material.css"]));
     expect(ownImports(read("styles.css")).some((file) => file.includes("core"))).toBe(false);
@@ -117,22 +127,22 @@ describe("layers in previews", () => {
     document.body.innerHTML = "";
   });
 
-  it("opens a preview's layers inside its stage, so they wear its theme, and the shell's palette outside every stage", async () => {
-    const porcelain = THEMES.find((t) => t.id === "porcelain")!;
-    const demo = porcelain.demos.find((d) => d.category === "overlays" && d.slug === "dialog")!;
-    await loadExample("porcelain", demo);
+  it.each(["porcelain", "celadon"])("opens a preview's layers inside its %s stage and the shell's palette outside every stage", async (id) => {
+    const theme = THEMES.find((t) => t.id === id)!;
+    const demo = theme.demos.find((d) => d.category === "overlays" && d.slug === "dialog")!;
+    await loadExample(id, demo);
     render(
       <MotionConfig reducedMotion="always">
-        <SearchPalette theme={porcelain} />
-        <div {...stageProps(porcelain)} data-testid="stage">
-          <Live theme={porcelain} demo={demo} place="page" />
+        <SearchPalette theme={theme} />
+        <div {...stageProps(theme)} data-testid="stage">
+          <Live theme={theme} demo={demo} place="page" />
         </div>
       </MotionConfig>,
     );
     const stage = screen.getByTestId("stage");
+    const open = await within(stage).findByRole("button");
     // Every preview is a layer container.
     expect(stage.querySelector("[data-kiln-layer-container]")).not.toBeNull();
-    const open = stage.querySelector<HTMLButtonElement>("button")!;
     await act(async () => {
       open.focus();
       fireEvent.click(open);

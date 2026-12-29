@@ -1,6 +1,6 @@
 # Mention input
 
-Porcelain theme · Text entry · component · ported from Arc (MIT)
+Porcelain theme · Text entry · recipe · ported from Arc (MIT)
 
 A comment box where @ suggests people and # suggests channels, turning picks into tokens with a structured value.
 

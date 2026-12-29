@@ -12,7 +12,7 @@
 "use client";
 
 // Shared by Porcelain's buttons: Action swap (and its ActionSwapText, which Action button, Hold to confirm and the
-// Toolbar and Button group use), Button group, Toolbar, Hold to confirm, Confirm button and Button's ripple.
+// Toolbar and Button group use), Button group, Toolbar, Hold to confirm, and Confirm button.
 // The pure parts are tested in packages/kiln/test/buttons.test.ts.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
@@ -346,33 +346,8 @@ export function useHold({ duration, disabled, reduced, onComplete, onHoldChange 
   return { progress, holding, handlers, settle };
 }
 
-/* Ripple --------------------------------------------------------------------------------------------------------- */
-
-export interface Ripple {
-  id: number;
-  /** Centre, in px from the button's top left corner. */
-  x: number;
-  y: number;
-  /** Diameter in px: twice the button's longer side, so it covers every corner. */
-  size: number;
-}
-
-/** Ripples spawned from where a pointer pressed: spawn on pointerdown, and drop each one when its animation ends. */
-export function useRipples(enabled: boolean): readonly [Ripple[], (event: PointerEvent<HTMLElement>) => void, (id: number) => void] {
-  const [ripples, setRipples] = useState<Ripple[]>([]);
-  const next = useRef(0);
-  const spawn = useCallback(
-    (event: PointerEvent<HTMLElement>) => {
-      if (!enabled || event.button !== 0) return;
-      const rect = event.currentTarget.getBoundingClientRect();
-      const id = next.current++;
-      setRipples((list) => [...list, { id, x: event.clientX - rect.left, y: event.clientY - rect.top, size: Math.max(rect.width, rect.height) * 2 }]);
-    },
-    [enabled],
-  );
-  const done = useCallback((id: number) => setRipples((list) => list.filter((r) => r.id !== id)), []);
-  return [ripples, spawn, done] as const;
-}
+// The original port imports the ripple hook from here. The two basic controls import the lighter module directly.
+export { useRipples, type Ripple } from "./button-effects.js";
 
 /* Small marks ---------------------------------------------------------------------------------------------------- */
 

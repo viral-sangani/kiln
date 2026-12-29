@@ -1,6 +1,6 @@
 # Funnel chart
 
-Porcelain theme · Charts · component · ported from beUI (MIT)
+Porcelain theme · Charts · recipe · ported from beUI (MIT)
 
 Stages that narrow from the first to the last, with each stage's count and the share that carries on to the next.
 

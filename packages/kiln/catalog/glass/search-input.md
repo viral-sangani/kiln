@@ -1,6 +1,6 @@
 # Search input
 
-Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Text entry · primitive · ported from UI Stacks (MIT)
 
 A search field with a ⌘K shortcut, a spinner, a result count and recent searches, or a round button that opens into one.
 

@@ -1,6 +1,6 @@
 # Project folder
 
-Liquid Glass theme · Data display · component · ported from beUI (MIT)
+Liquid Glass theme · Data display · recipe · ported from beUI (MIT)
 
 A folder whose files fan out on hover and fly into an overlay showing them all when pressed.
 

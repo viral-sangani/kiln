@@ -1,6 +1,6 @@
 # Swipe deck
 
-Liquid Glass theme · Data display · component · ported from Arc (MIT)
+Liquid Glass theme · Data display · recipe · ported from Arc (MIT)
 
 A stack of cards you swipe left or right, or decide with buttons and arrow keys, with undo.
 

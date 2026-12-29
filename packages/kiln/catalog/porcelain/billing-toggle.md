@@ -1,6 +1,6 @@
 # Billing toggle
 
-Porcelain theme · Choice · component · ported from Arc (MIT)
+Porcelain theme · Choice · recipe · ported from Arc (MIT)
 
 A Monthly and Yearly switch for pricing, with a savings note and a price that counts to its new amount.
 

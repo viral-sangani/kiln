@@ -1,6 +1,6 @@
 # Confetti
 
-Porcelain theme · Effects · component · ported from UI Stacks (MIT)
+Porcelain theme · Effects · recipe · ported from UI Stacks (MIT)
 
 Throws confetti from a button or the corners of its box; use it once, for a real milestone such as a booking or a first sale.
 

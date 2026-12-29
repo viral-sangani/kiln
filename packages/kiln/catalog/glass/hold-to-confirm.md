@@ -1,6 +1,6 @@
 # Hold to confirm
 
-Liquid Glass theme · Actions · component · ported from Arc (MIT)
+Liquid Glass theme · Actions · recipe · ported from Arc (MIT)
 
 Commits only after it is pressed and held, with a fill that rewinds if let go early; no question asked.
 

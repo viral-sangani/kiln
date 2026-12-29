@@ -1,6 +1,6 @@
 # Reactions
 
-Liquid Glass theme · Feedback · component · ported from Arc (MIT)
+Liquid Glass theme · Feedback · recipe · ported from Arc (MIT)
 
 A row of reaction pills with counts under a post or comment, plus a button that opens a picker to add one.
 

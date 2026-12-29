@@ -1,6 +1,6 @@
 # Icon button
 
-Liquid Glass theme · Actions · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Actions · primitive · ported from UI Stacks (MIT)
 
 A glyph-only button in four styles, round or square, that can act as a toggle or carry an unread dot.
 

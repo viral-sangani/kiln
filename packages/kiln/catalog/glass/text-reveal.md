@@ -1,6 +1,6 @@
 # Text reveal
 
-Liquid Glass theme · Effects · component · ported from Arc (MIT)
+Liquid Glass theme · Effects · recipe · ported from Arc (MIT)
 
 Brings a heading in word by word or letter by letter out of a soft blur; use it for the opening line of a page or section.
 

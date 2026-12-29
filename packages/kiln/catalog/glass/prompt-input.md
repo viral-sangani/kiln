@@ -1,6 +1,6 @@
 # Prompt input
 
-Liquid Glass theme · AI chat · component · ported from beUI (MIT)
+Liquid Glass theme · AI chat · recipe · ported from beUI (MIT)
 
 The message box of an AI chat: it grows with the text, sends on Enter, takes files as chips, and turns Send into Stop while a reply streams.
 

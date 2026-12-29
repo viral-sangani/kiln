@@ -1,6 +1,6 @@
 # Clap button
 
-Porcelain theme · Actions · component · ported from beUI (MIT)
+Porcelain theme · Actions · recipe · ported from beUI (MIT)
 
 Applause one reader can give many times, by pressing or holding, up to a cap, with a running total.
 

@@ -15,6 +15,8 @@ interface Item {
   shares?: string;
   alsoIn?: string[];
   category: string;
+  layer: "primitive" | "recipe" | "block";
+  import: string;
   doc: string;
   exports: { values: string[]; types: string[] };
 }
@@ -93,7 +95,7 @@ function fakeRepo() {
   mkdirSync(join(root, "scripts"));
   writeFileSync(join(root, "pnpm-workspace.yaml"), "");
   writeFileSync(join(root, "scripts/catalog.mjs"), "");
-  for (const file of ["bin/kiln.mjs", "catalog/catalog.json", "package.json"]) copyFileSync(join(PKG, file), join(pkg, file));
+  for (const file of ["bin/kiln.mjs", "bin/catalog-page.mjs", "catalog/catalog.json", "package.json"]) copyFileSync(join(PKG, file), join(pkg, file));
   const pms = fakePackageManagers(root);
 
   /** Runs `kiln install` in an app. Returns the output and what it added besides Kiln itself. */
@@ -112,7 +114,7 @@ function releaseCopy() {
   const root = project({ name: "unpacked" });
   const pkg = join(root, "node_modules/@kilnui/react");
   for (const dir of ["bin", "catalog"]) mkdirSync(join(pkg, dir), { recursive: true });
-  for (const file of ["bin/kiln.mjs", "catalog/catalog.json", "package.json"]) copyFileSync(join(PKG, file), join(pkg, file));
+  for (const file of ["bin/kiln.mjs", "bin/catalog-page.mjs", "catalog/catalog.json", "package.json"]) copyFileSync(join(PKG, file), join(pkg, file));
   const pms = fakePackageManagers(root);
   const env = { ...pms.env, KILN_RELEASES: "http://127.0.0.1:9/releases", npm_config_user_agent: "" };
   const run = (app: string, args: string[], more: Record<string, string> = {}) => {
@@ -153,10 +155,11 @@ describe("kiln CLI", () => {
     expect(kiln(["search", "xylophone quartz"]).out).toMatch(/Nothing in Kiln matches/);
   });
 
-  it("lists a component two themes share once, until a theme is chosen", () => {
+  it("lists a shared component once and names every matching theme, until a theme is chosen", () => {
     const found = kilnJson<Item[]>(["search", "dropdown"]);
     expect(new Set(found.map((i) => i.slug)).size).toBe(found.length);
-    expect(found[0]).toMatchObject({ id: "porcelain/dropdown-menu", alsoIn: ["glass"] });
+    const others = kilnJson<{ id: string; base?: { id: string } }[]>(["themes"]).filter((t) => t.base?.id === "porcelain").map((t) => t.id);
+    expect(found[0]).toMatchObject({ id: "porcelain/dropdown-menu", alsoIn: others });
     expect(kiln(["search", "dropdown"]).out).toContain("· porcelain, glass");
 
     const inGlass = kilnJson<Item[]>(["search", "dropdown", "--theme", "glass"]);
@@ -195,6 +198,23 @@ describe("kiln CLI", () => {
     const index = readFileSync(join(PKG, "llms.txt"), "utf8");
     expect(index.match(/^- split-button \(/gm)).toHaveLength(1);
     expect(index).toContain("## Liquid Glass: `@kilnui/react/glass`");
+  });
+
+  it("renders the shared API with each inherited theme's project imports, links and example", () => {
+    const catalog = JSON.parse(readFileSync(join(PKG, "catalog/catalog.json"), "utf8")) as { items: Item[]; themes: {id: string; extends?: string}[] };
+    const themes = catalog.themes.filter((t) => t.extends === "porcelain").map((t) => t.id);
+    expect(themes).toEqual(expect.arrayContaining(["stoneware", "terracotta", "raku", "celadon", "enamel"]));
+    const base = catalog.items.filter((i) => i.theme === "porcelain");
+    for (const theme of themes) {
+      const items = catalog.items.filter((i) => i.theme === theme);
+      expect(items.map((i) => [i.shares, i.layer])).toEqual(base.map((i) => [i.id, i.layer]));
+      const item = kilnJson<Item & { markdown: string }>(["show", "button", "--theme", theme]);
+      expect(item.import).toBe(`import { Button } from "@kilnui/react/${theme}";`);
+      expect(item.markdown).toContain(`/${theme}/actions/button`);
+      expect(item.markdown).not.toContain("@kilnui/react/porcelain");
+      expect(item.markdown).toContain("src/themes/porcelain/components/actions/button.tsx");
+      expect(kiln(["show", "app-shell", "--theme", theme]).out).toContain(`from "@kilnui/react/${theme}/blocks";`);
+    }
   });
 
   it("flags loose matches", () => {
@@ -270,6 +290,22 @@ describe("kiln CLI", () => {
     const items = kilnJson<Item[]>(["list", "--category", "choice"]);
     expect(items.length).toBeGreaterThan(5);
     expect(items.every((i) => i.category === "choice")).toBe(true);
+  });
+
+  it("partitions the catalog by layer and combines layer with category, query and theme", () => {
+    const listed = kilnJson<Item[]>(["list"]);
+    const layers = ["primitive", "recipe", "block"];
+    const groups = layers.map((layer) => kilnJson<Item[]>(["list", "--layer", layer]));
+    expect(groups.every((group, i) => group.length > 0 && group.every((item) => item.layer === layers[i]))).toBe(true);
+    expect(groups.flat().map((item) => item.id).sort()).toEqual(listed.map((item) => item.id).sort());
+    const primitives = kilnJson<Item[]>(["list", "--layer", "primitives", "--category", "actions", "--theme", "glass"]);
+    expect(primitives.map((item) => item.id)).toContain("glass/button");
+    expect(primitives.every((item) => item.category === "actions" && item.layer === "primitive")).toBe(true);
+    const recipes = kilnJson<Item[]>(["search", "button", "--layer=recipe", "--theme", "celadon"]);
+    expect(recipes.length).toBeGreaterThan(0);
+    expect(recipes.every((item) => item.layer === "recipe" && item.theme === "celadon")).toBe(true);
+    expect(kiln(["list", "--layer", "foo"]).code).toBe(1);
+    expect(kiln(["search", "button", "--layer", "foo"]).err).toContain("--layer");
   });
 
   it("gives the token utilities and the theme's rules", () => {

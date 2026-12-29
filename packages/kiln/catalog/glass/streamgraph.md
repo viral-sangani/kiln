@@ -1,6 +1,6 @@
 # Streamgraph
 
-Liquid Glass theme · Charts · component · ported from Arc (MIT)
+Liquid Glass theme · Charts · recipe · ported from Arc (MIT)
 
 Stacked areas flowing around a centre line, showing how the mix of several parts changes over time.
 

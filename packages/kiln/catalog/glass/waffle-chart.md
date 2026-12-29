@@ -1,6 +1,6 @@
 # Waffle chart
 
-Liquid Glass theme · Charts · component · ported from Arc (MIT)
+Liquid Glass theme · Charts · recipe · ported from Arc (MIT)
 
 A 10 × 10 grid of cells where each part of a whole fills its share, one cell per percent.
 

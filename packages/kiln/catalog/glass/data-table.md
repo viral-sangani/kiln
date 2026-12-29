@@ -1,6 +1,6 @@
 # Data table
 
-Liquid Glass theme · Data display · component · ported from Arc (MIT)
+Liquid Glass theme · Data display · primitive · ported from Arc (MIT)
 
 A table of records to read, sort and select a page at a time, with a sticky header, columns that drop out on narrow screens, and loading, empty and error states.
 

@@ -1,6 +1,6 @@
 # Color swatches
 
-Liquid Glass theme · Choice · component · ported from beUI (MIT)
+Liquid Glass theme · Choice · recipe · ported from beUI (MIT)
 
 Picks one colour from a small palette of swatches, such as a product's finishes, with a ring that hops to the choice.
 

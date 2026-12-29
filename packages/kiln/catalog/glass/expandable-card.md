@@ -1,6 +1,6 @@
 # Expandable card
 
-Liquid Glass theme · Data display · component · ported from Arc (MIT)
+Liquid Glass theme · Data display · recipe · ported from Arc (MIT)
 
 A compact summary card that springs open in width and height to show its details, and closes on Escape.
 

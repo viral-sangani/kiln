@@ -1,6 +1,6 @@
 # Usage meter
 
-Liquid Glass theme · Data display · component · ported from Arc (MIT)
+Liquid Glass theme · Data display · recipe · ported from Arc (MIT)
 
 Shows how much of a fixed allowance, such as storage, seats or bench space, each category takes, what is left and how far over the limit it has gone.
 

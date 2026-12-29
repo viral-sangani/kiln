@@ -1,6 +1,6 @@
 # Task check
 
-Liquid Glass theme · Choice · component · ported from beUI (MIT)
+Liquid Glass theme · Choice · recipe · ported from beUI (MIT)
 
 A round to-do checkbox whose label is struck through with a drawn line when the task is done.
 

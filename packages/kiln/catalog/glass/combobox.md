@@ -1,6 +1,6 @@
 # Combobox
 
-Liquid Glass theme · Choice · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Choice · primitive · ported from UI Stacks (MIT)
 
 A searchable select that filters grouped options as you type, matching details and keywords too.
 

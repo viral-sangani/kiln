@@ -1,6 +1,6 @@
 # Action button
 
-Porcelain theme · Actions · component · ported from Arc (MIT)
+Porcelain theme · Actions · primitive · ported from Arc (MIT)
 
 Runs one async task, like Save or Publish, and reports it in place: working, then done or failed, then back to rest.
 

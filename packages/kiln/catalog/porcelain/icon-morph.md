@@ -1,6 +1,6 @@
 # Icon morph
 
-Porcelain theme · Effects · component · ported from Arc (MIT)
+Porcelain theme · Effects · recipe · ported from Arc (MIT)
 
 Turns one icon into another, such as menu into close or play into pause; use it on toggle buttons so the change reads as one control.
 

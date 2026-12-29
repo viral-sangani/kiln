@@ -1,6 +1,6 @@
 # Chip input
 
-Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Text entry · primitive · ported from UI Stacks (MIT)
 
 Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
 

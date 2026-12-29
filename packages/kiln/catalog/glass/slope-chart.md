@@ -1,6 +1,6 @@
 # Slope chart
 
-Liquid Glass theme · Charts · component · ported from Arc (MIT)
+Liquid Glass theme · Charts · recipe · ported from Arc (MIT)
 
 Before and after values for several items joined by lines, showing who rose, who fell and how ranks changed.
 

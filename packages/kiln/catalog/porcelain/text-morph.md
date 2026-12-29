@@ -1,6 +1,6 @@
 # Text morph
 
-Porcelain theme · Effects · component · ported from Arc (MIT)
+Porcelain theme · Effects · recipe · ported from Arc (MIT)
 
 Changes a short label into the next in place, keeping the letters they share; use it for buttons and statuses that change as work goes on.
 

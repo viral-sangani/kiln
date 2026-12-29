@@ -1,6 +1,6 @@
 # Copy field
 
-Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Text entry · recipe · ported from UI Stacks (MIT)
 
 A read-only field for a link or a secret key, with a copy button and an eye that reveals the secret.
 

@@ -1,5 +1,6 @@
 import { CATEGORIES, THEMES, type ThemeDemos } from "./demos";
 import { LATEST, REPO, installCommand } from "./install";
+import { SITE } from "./gallery/head";
 
 /*
  * The prompt the overview's "Copy prompt" button hands to any coding agent or chat model. Paste it, write the need under
@@ -10,8 +11,6 @@ import { LATEST, REPO, installCommand } from "./install";
  * The copy online can be behind or ahead of the project's, so the prompt never promises that a theme, a page or a
  * slug is there.
  */
-
-const RAW = "https://raw.githubusercontent.com/viral-sangani/kiln/main/packages/kiln";
 
 /** "Porcelain (`porcelain`) and Liquid Glass (`glass`)". */
 const themeList = () => {
@@ -44,13 +43,13 @@ Use the project's own theme: \`"kiln": { "theme" }\` in its package.json, or the
 
 ## 1. Search by need
 
-Work out the job, the data and interaction, and the constraints (one choice or many, inline or in a layer, phone or desktop). Search for those in a few short phrases with synonyms, "searchable select", "autocomplete", not for a guessed name. A whole page or section may be a block.
+Work out the job, data, interaction and constraints. Search for those in a few short phrases with synonyms like "searchable select" and "autocomplete". Use \`--layer primitive\` for reusable controls, \`--layer recipe\` for a specific task or effect and \`--layer block\` for a whole section.
 
 Use the first of these you can:
 
-1. The project's copy, if node_modules/@kilnui/react exists: its CLI (\`pnpm exec kiln\`; npm: \`npx --no -- kiln\`; Yarn: \`yarn kiln\`; Bun: \`bun run kiln\`), or node_modules/@kilnui/react/llms.txt and node_modules/@kilnui/react/catalog/${id}/<slug>.md. This is what the code can import.
+1. In projects with node_modules/@kilnui/react, use the installed CLI (\`pnpm exec kiln\`, \`npx --no -- kiln\`, \`yarn kiln\` or \`bun run kiln\`), or read its llms.txt and catalog/${id}/README.md. Follow that index to the shared or theme-specific API page.
 2. With Node, the newest release's CLI, without installing it: \`npx -y ${LATEST}\` followed by the command.
-3. The web: the index is ${RAW}/llms.txt and one item's page is ${RAW}/catalog/${id}/<slug>.md
+3. On the web, read ${SITE}/llms.txt and ${SITE}/catalog/${id}/<slug>.md.
 4. None of these: shortlist from the inventory below, then ask me to paste the page of your first choice.
 
 The commands, after whichever CLI you use:

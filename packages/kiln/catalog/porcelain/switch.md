@@ -1,6 +1,6 @@
 # Switch
 
-Porcelain theme · Choice · component · ported from UI Stacks (MIT)
+Porcelain theme · Choice · primitive · ported from UI Stacks (MIT)
 
 A setting that turns on or off the moment it is flipped, with a label and a hint.
 

@@ -1,6 +1,6 @@
 # Dynamic island
 
-Liquid Glass theme · Feedback · component · ported from beUI (MIT)
+Liquid Glass theme · Feedback · recipe · ported from beUI (MIT)
 
 A dark pill that springs open into the live activity that is running, such as a call, a timer or a download.
 

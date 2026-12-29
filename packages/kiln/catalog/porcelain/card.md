@@ -1,6 +1,6 @@
 # Card
 
-Porcelain theme · Data display · component · ported from beUI (MIT)
+Porcelain theme · Data display · primitive · ported from beUI (MIT)
 
 A panel for one item, made of media, header, content and footer parts, that can lift as one target or open a quick look that grows out of it.
 

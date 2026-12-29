@@ -1,6 +1,6 @@
 # Badge
 
-Porcelain theme · Feedback · component · ported from UI Stacks (MIT)
+Porcelain theme · Feedback · primitive · ported from UI Stacks (MIT)
 
 A small label for a status, count or plan, with tone icons, a loading spinner, a live pulse and a mode that announces when its text changes.
 

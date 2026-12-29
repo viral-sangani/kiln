@@ -1,6 +1,6 @@
 # Phone input
 
-Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Text entry · recipe · ported from UI Stacks (MIT)
 
 A phone field that formats the number for the chosen country and reports it in E.164 form.
 

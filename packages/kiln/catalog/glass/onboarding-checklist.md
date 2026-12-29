@@ -1,6 +1,6 @@
 # Onboarding checklist
 
-Liquid Glass theme · Feedback · component · ported from Arc (MIT)
+Liquid Glass theme · Feedback · recipe · ported from Arc (MIT)
 
 A getting-started checklist with a progress ring, steps that strike through and fold into a completed group, and step actions that can fail.
 

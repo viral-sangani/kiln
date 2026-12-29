@@ -1,6 +1,6 @@
 # Timeline
 
-Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Data display · primitive · ported from UI Stacks (MIT)
 
 A record's history as dated events, grouped by day, with attachments and a fold for older entries.
 

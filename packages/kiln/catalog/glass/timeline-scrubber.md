@@ -1,6 +1,6 @@
 # Timeline scrubber
 
-Liquid Glass theme · Data display · component · ported from beUI (MIT)
+Liquid Glass theme · Data display · recipe · ported from beUI (MIT)
 
 A horizontal timeline of event cards around a fixed playhead that you drag, flick, swipe or step through with the arrow keys.
 

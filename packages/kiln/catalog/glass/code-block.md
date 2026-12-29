@@ -1,6 +1,6 @@
 # Code block
 
-Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Data display · primitive · ported from UI Stacks (MIT)
 
 Displays code with light syntax colour, line numbers, highlighted lines, language tabs and a copy button.
 

@@ -1,6 +1,6 @@
 # Resizable panels
 
-Porcelain theme · Navigation · component · ported from Arc (MIT)
+Porcelain theme · Navigation · primitive · ported from Arc (MIT)
 
 Side-by-side panes with draggable, keyboard-operable dividers, minimum widths and panes that snap closed.
 

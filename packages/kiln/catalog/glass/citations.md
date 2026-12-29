@@ -1,6 +1,6 @@
 # Citations
 
-Liquid Glass theme · AI chat · component · ported from beUI (MIT)
+Liquid Glass theme · AI chat · recipe · ported from beUI (MIT)
 
 Numbered source markers for an AI answer that preview their source, with the list of sources underneath.
 

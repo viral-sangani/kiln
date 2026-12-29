@@ -1,6 +1,6 @@
 # Number input
 
-Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Text entry · primitive · ported from UI Stacks (MIT)
 
 A number field with steppers, limits and a unit that reads numbers in the locale's own way; its pill look is a cart line's quantity.
 

@@ -1,6 +1,6 @@
 # Sortable list
 
-Liquid Glass theme · Data display · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Data display · primitive · ported from UI Stacks (MIT)
 
 A list people can put in their own order by dragging or with the keyboard, and remove rows from.
 

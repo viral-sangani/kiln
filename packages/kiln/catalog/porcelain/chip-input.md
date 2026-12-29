@@ -1,6 +1,6 @@
 # Chip input
 
-Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
+Porcelain theme · Text entry · primitive · ported from UI Stacks (MIT)
 
 Turns typed or pasted emails into removable chips, suggests teammates as you type and marks bad addresses in red.
 

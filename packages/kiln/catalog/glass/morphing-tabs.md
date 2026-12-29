@@ -1,6 +1,6 @@
 # Morphing tabs
 
-Liquid Glass theme · Navigation · component · ported from beUI (MIT)
+Liquid Glass theme · Navigation · recipe · ported from beUI (MIT)
 
 Tabs that join their panel in one liquid shape, and can be dragged to reorder or closed like browser tabs.
 

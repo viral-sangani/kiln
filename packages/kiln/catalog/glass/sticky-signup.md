@@ -1,6 +1,6 @@
 # Sticky signup
 
-Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
+Liquid Glass theme · Marketing · recipe · based on UI Stacks (MIT)
 
 A floating email signup that slides up once the hero has scrolled away, tucks back near the footer, and posts like a form.
 

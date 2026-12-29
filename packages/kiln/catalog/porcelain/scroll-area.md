@@ -1,6 +1,6 @@
 # Scroll area
 
-Porcelain theme · Data display · component · ported from Arc (MIT)
+Porcelain theme · Data display · primitive · ported from Arc (MIT)
 
 A scrolling box with soft faded edges and a thin overlay scrollbar that appears while you scroll.
 

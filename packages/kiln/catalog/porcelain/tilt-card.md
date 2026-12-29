@@ -1,6 +1,6 @@
 # Tilt card
 
-Porcelain theme · Effects · component · ported from beUI (MIT)
+Porcelain theme · Effects · recipe · ported from beUI (MIT)
 
 Leans a card toward the pointer in 3D with a soft glare; use it for a ticket, pass or product card worth picking up.
 

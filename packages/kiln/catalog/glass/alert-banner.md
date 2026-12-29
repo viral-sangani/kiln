@@ -1,6 +1,6 @@
 # Alert banner
 
-Liquid Glass theme · Feedback · component · based on UI Stacks (MIT)
+Liquid Glass theme · Feedback · primitive · based on UI Stacks (MIT)
 
 A full-width notice that can carry an action, switch tone as things resolve, and fold away when dismissed.
 

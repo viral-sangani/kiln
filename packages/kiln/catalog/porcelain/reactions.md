@@ -1,6 +1,6 @@
 # Reactions
 
-Porcelain theme · Feedback · component · ported from Arc (MIT)
+Porcelain theme · Feedback · recipe · ported from Arc (MIT)
 
 A row of reaction pills with counts under a post or comment, plus a button that opens a picker to add one.
 

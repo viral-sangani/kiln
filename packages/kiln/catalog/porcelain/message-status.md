@@ -1,6 +1,6 @@
 # Message status
 
-Porcelain theme · AI chat · component · ported from beUI (MIT)
+Porcelain theme · AI chat · recipe · ported from beUI (MIT)
 
 The ticks under a chat message that go from sending to sent, delivered and read, with an optional word.
 

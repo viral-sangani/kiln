@@ -1,6 +1,6 @@
 # Step slider
 
-Porcelain theme · Choice · component · ported from UI Stacks (MIT)
+Porcelain theme · Choice · recipe · ported from UI Stacks (MIT)
 
 A slider that snaps to a few named levels, with a recommended stop and labelled ends.
 

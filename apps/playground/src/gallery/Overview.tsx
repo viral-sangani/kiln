@@ -1,6 +1,7 @@
-import { Button, Card, CopyButton, SegmentedControl, Switch } from "@kilnui/react/porcelain";
+import { Button, Card, CopyButton, Switch } from "@kilnui/react/porcelain";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { Suspense } from "react";
+import "virtual:kiln-samples.css";
 import { CATEGORIES, THEMES, type Demo, type ThemeDemos } from "../demos";
 import { installSteps, REPO } from "../install";
 import { FAILED_MESSAGE, useCopyPrompt } from "./CopyPrompt";
@@ -15,7 +16,7 @@ const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal";
 
 /**
  * The home page (/), which is also the catalog's index. The top is the Copy prompt hero, about 70% of the first screen
- * with the header: the two themes side by side, the same small interface in each, and the prompt for the chosen one.
+ * with the header: the same small interface in every theme, and the prompt for the chosen one.
  * Below it, every category with a live cover in that theme, then how to add Kiln to a project by hand. /components is
  * the same page, scrolled to the categories (see page-change.ts).
  */
@@ -76,18 +77,19 @@ function Hero({ theme }: { theme: ThemeDemos }) {
       <p className="mt-4 max-w-md text-lead leading-6 text-pretty text-ink-muted">Pick a theme, copy the prompt, and ask your agent for what you’re building.</p>
 
       {THEMES.length > 1 && (
-        <nav aria-label="Theme" className="mt-8 grid w-full max-w-3xl grid-cols-2 gap-2 sm:gap-3">
+        <nav aria-label="Theme" className="mt-8 flex w-full max-w-3xl flex-wrap justify-center gap-2 sm:gap-3 xl:max-w-full">
           {THEMES.map((t) => (
             <ThemeChoice key={t.id} theme={t} chosen={t.id === theme.id} />
           ))}
         </nav>
       )}
 
+      <p className="mt-5 max-w-xl text-body leading-5 text-balance text-ink-muted">{theme.meta.summary}</p>
       <Button
         variant="primary"
         size="lg"
         shape="pill"
-        className="mt-8 min-w-48"
+        className="mt-5 min-w-48"
         leadingIcon={state === "copied" ? <Check strokeWidth={2} /> : <Copy strokeWidth={1.75} />}
         onClick={copy}
       >
@@ -100,69 +102,46 @@ function Hero({ theme }: { theme: ThemeDemos }) {
   );
 }
 
-/** What each theme is, in a few words, under its sample. */
-const LOOKS: Record<string, string> = {
-  porcelain: "Calm panels, hairlines and soft shadows.",
-  glass: "Real glass that bends what’s behind it.",
-};
-
-/** One theme as a choice: the sample in that theme, its name, and its look. Choosing moves the whole site to it. */
+/** The link covers the sample, keeping the inert demo controls out of the link itself. */
 function ThemeChoice({ theme, chosen }: { theme: ThemeDemos; chosen: boolean }) {
   return (
-    <a
-      href={hrefOf({ page: "home" }, theme)}
-      aria-current={chosen ? "page" : undefined}
-      className={`group flex min-w-0 flex-col rounded-panel bg-panel p-1.5 text-start shadow-resting transition-shadow ${focusRing} ${
+    <div
+      className={`relative w-[calc(50%-0.25rem)] max-w-48 rounded-panel bg-panel p-1.5 text-start shadow-resting transition-shadow md:w-[calc(25%-0.5625rem)] xl:w-40 ${
         chosen ? "ring-2 ring-ink" : "hover:shadow-floating"
       }`}
     >
-      <div {...stageProps(theme)} aria-hidden inert className="pointer-events-none flex h-36 items-center justify-center overflow-hidden rounded-nested bg-backdrop select-none sm:h-60">
-        <Suspense fallback={null}>
-          <StageSkin theme={theme.id}>
-            <ThemeSample />
-          </StageSkin>
-        </Suspense>
+      <div {...stageProps(theme)} data-kiln-sample="" aria-hidden inert className="pointer-events-none flex h-28 items-center justify-center overflow-hidden rounded-nested bg-backdrop px-2 select-none sm:h-32">
+        {theme.meta.wrapper ? (
+          <Suspense fallback={null}>
+            <StageSkin theme={theme.id}>
+              <ThemeSample />
+            </StageSkin>
+          </Suspense>
+        ) : <ThemeSample />}
       </div>
-      <span className="flex items-start justify-between gap-2 px-2 pt-2.5 pb-1.5 sm:gap-3 sm:px-2.5">
-        <span className="min-w-0">
-          <span className="block text-body font-medium leading-5 text-ink">{theme.meta.name}</span>
-          <span className="block text-label leading-5 text-ink-muted max-sm:sr-only">{LOOKS[theme.id] ?? theme.meta.summary}</span>
-        </span>
+      <a
+        href={hrefOf({ page: "home" }, theme)}
+        aria-current={chosen ? "page" : undefined}
+        className="flex items-center justify-between gap-1.5 px-1.5 pt-2 pb-1 text-label font-medium leading-5 text-ink outline-none after:absolute after:inset-0 after:rounded-panel focus-visible:after:ring-2 focus-visible:after:ring-signal focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-page"
+      >
+        {theme.meta.name}
         <span
           aria-hidden
-          className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full ${chosen ? "bg-contrast text-on-contrast" : "shadow-[inset_0_0_0_1.5px_var(--kiln-line)]"}`}
+          className={`flex size-4 shrink-0 items-center justify-center rounded-full ${chosen ? "bg-contrast text-on-contrast" : "shadow-[inset_0_0_0_1.5px_var(--kiln-line)]"}`}
         >
           {chosen && <Check strokeWidth={2.5} className="size-3" />}
         </span>
-      </span>
-    </a>
+      </a>
+    </div>
   );
 }
 
 /** The same small interface in every theme, so the difference is the theme alone. */
 function ThemeSample() {
   return (
-    <Card className="w-64 shrink-0 p-4 text-start max-sm:scale-50">
-      <Switch label="Focus session" description="Mutes alerts until 11:30" defaultChecked size="sm" />
-      <SegmentedControl
-        size="sm"
-        fullWidth
-        aria-label="Length"
-        className="mt-4"
-        defaultValue="50"
-        options={[
-          { value: "25", label: "25 min" },
-          { value: "50", label: "50 min" },
-        ]}
-      />
-      <div className="mt-4 flex gap-2">
-        <Button size="sm" variant="primary">
-          Start
-        </Button>
-        <Button size="sm" variant="secondary">
-          Later
-        </Button>
-      </div>
+    <Card size="sm" className="w-full max-w-32 px-2.5 sm:px-3">
+      <Switch label="Focus" side="left" defaultChecked size="sm" />
+      <Button size="xs" shape="rounded" variant="primary" className="w-full">Start 25 min</Button>
     </Card>
   );
 }

@@ -1,6 +1,6 @@
 # Split button
 
-Liquid Glass theme · Actions · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Actions · primitive · ported from UI Stacks (MIT)
 
 One main action with a chevron beside it for its variants, like Print with Save as PDF or Email a copy.
 

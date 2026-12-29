@@ -1,6 +1,6 @@
 # Dialog
 
-Porcelain theme · Overlays · component · ported from Arc (MIT)
+Porcelain theme · Overlays · primitive · ported from Arc (MIT)
 
 A modal window with a title, a scrolling body and footer actions, for a focused task such as a short form or a few steps in one panel.
 

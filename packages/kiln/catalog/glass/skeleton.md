@@ -1,6 +1,6 @@
 # Skeleton
 
-Liquid Glass theme · Feedback · component · based on UI Stacks (MIT)
+Liquid Glass theme · Feedback · primitive · based on UI Stacks (MIT)
 
 Placeholder shapes that hold the layout while content loads and tell screen readers it is on its way.
 

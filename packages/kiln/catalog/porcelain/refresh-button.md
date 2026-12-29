@@ -1,6 +1,6 @@
 # Refresh button
 
-Porcelain theme · Actions · component · ported from beUI (MIT)
+Porcelain theme · Actions · recipe · ported from beUI (MIT)
 
 Reloads data on demand: the arrows spin while it loads and it says Updated.
 

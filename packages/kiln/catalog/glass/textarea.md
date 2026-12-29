@@ -1,6 +1,6 @@
 # Textarea
 
-Liquid Glass theme · Text entry · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Text entry · primitive · ported from UI Stacks (MIT)
 
 A multi-line field that grows with its text, with a character counter and room for a formatting toolbar.
 

@@ -1,6 +1,6 @@
 # Confirm button
 
-Liquid Glass theme · Actions · component · ported from Arc (MIT)
+Liquid Glass theme · Actions · recipe · ported from Arc (MIT)
 
 Asks a yes-or-no question in place before a destructive action, then shows the result with Undo; no dialog needed.
 

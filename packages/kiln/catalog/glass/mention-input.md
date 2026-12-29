@@ -1,6 +1,6 @@
 # Mention input
 
-Liquid Glass theme · Text entry · component · ported from Arc (MIT)
+Liquid Glass theme · Text entry · recipe · ported from Arc (MIT)
 
 A comment box where @ suggests people and # suggests channels, turning picks into tokens with a structured value.
 

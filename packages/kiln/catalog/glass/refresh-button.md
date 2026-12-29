@@ -1,6 +1,6 @@
 # Refresh button
 
-Liquid Glass theme · Actions · component · ported from beUI (MIT)
+Liquid Glass theme · Actions · recipe · ported from beUI (MIT)
 
 Reloads data on demand: the arrows spin while it loads and it says Updated.
 

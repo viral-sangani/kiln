@@ -1,6 +1,6 @@
 # Poll
 
-Porcelain theme · Choice · component · ported from beUI (MIT)
+Porcelain theme · Choice · recipe · ported from beUI (MIT)
 
 A question with options to vote on that turns into result bars with percentages once you vote.
 

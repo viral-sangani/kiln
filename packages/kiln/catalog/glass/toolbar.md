@@ -1,6 +1,6 @@
 # Toolbar
 
-Liquid Glass theme · Actions · component · ported from Arc (MIT)
+Liquid Glass theme · Actions · primitive · ported from Arc (MIT)
 
 A row of related actions with one tab stop and arrow keys: labels always shown, slid out on hover, or one at a time, and actions that confirm in place.
 

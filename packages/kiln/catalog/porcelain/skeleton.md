@@ -1,6 +1,6 @@
 # Skeleton
 
-Porcelain theme · Feedback · component · based on UI Stacks (MIT)
+Porcelain theme · Feedback · primitive · based on UI Stacks (MIT)
 
 Placeholder shapes that hold the layout while content loads and tell screen readers it is on its way.
 

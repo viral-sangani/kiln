@@ -5,7 +5,7 @@
  * Writes into packages/kiln, so it ships inside the package:
  *   llms.txt                    the short index an agent reads first: how to use Kiln, the themes, one line per item
  *   catalog/<theme>/README.md   one theme: look, setup, how to style your own markup, tokens, contents
- *   catalog/<theme>/<slug>.md   one component or block: import line, a working example, props with defaults, types
+ *   catalog/<theme>/<slug>.md   import line, example, props and types. Token themes reuse the base page.
  *   catalog/catalog.json        the index as data, for the `kiln` CLI (packages/kiln/bin/kiln.mjs)
  *
  * It reads each theme's theme.json and index files, the token vocabulary in src/core/theme.css, each module's
@@ -30,6 +30,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseAst } from "rolldown/parseAst";
+import { catalogPage } from "../packages/kiln/bin/catalog-page.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const KILN = join(ROOT, "packages/kiln");
@@ -363,7 +364,7 @@ const inline = (code) => (code.includes("`") ? `\`\` ${code} \`\`` : `\`${code}\
 
 function itemMarkdown(item, theme, category, api, example) {
   const out = [`# ${item.name}`, ""];
-  out.push(`${theme.name} theme · ${category.label} · ${item.kind} · ${item.origin}`, "");
+  out.push(`${theme.name} theme · ${category.label} · ${item.layer} · ${item.origin}`, "");
   out.push(item.summary, "");
   out.push(fence("tsx", item.import), "");
   out.push(`Search words: ${item.keywords.join(", ")}.`, "");
@@ -431,11 +432,12 @@ function themeMarkdown(theme, categories, items, tokens) {
   out.push("## Styling your own markup", "", ...theme.guidance.map((g) => `- ${g}`), "");
   out.push("## Tokens", "", ...tokensMarkdown(tokens));
   out.push("## Contents", "");
+  if (theme.extends) out.push(`The links below open the shared API reference. Run \`kiln show <slug> --theme ${theme.id}\` for the example with ${theme.name} imports.`, "");
   for (const category of categories) {
     const inCategory = items.filter((i) => i.category === category.id);
     if (!inCategory.length) continue;
     out.push(`### ${category.label}`, "", category.about, "");
-    out.push(...inCategory.map((i) => `- [${i.name}](${i.slug}.md) (${named(i)}): ${i.summary}`), "");
+    out.push(...inCategory.map((i) => `- [${i.name}](${relative(`catalog/${theme.id}`, i.doc).split(sep).join("/")}) (${named(i)}) · ${i.layer} · ${i.summary}`), "");
   }
   out.push("## Sources", "");
   out.push(...theme.sources.map((s) => `- ${s.name} (${s.url}), ${s.license}, ${s.copyright}${s.commit ? `, commit ${s.commit}` : ""}: ${s.usedFor}.`));
@@ -457,7 +459,8 @@ function llmsTxt(pkg, themes, categories, items, core, tokens) {
     "- Components: `import { Button } from \"@kilnui/react/<theme>\";`. Blocks: `@kilnui/react/<theme>/blocks`. Motion springs and `useReduceMotion`: `@kilnui/react`.",
     "- Dark mode: the `dark` class on `<html>`.",
     ...themes.filter((t) => t.wrapper).map((t) => `- ${t.name} only: render \`<${t.wrapper}>\` (\`${wrapperImport(t)}\`) once at the app root, around everything, and put \`bg-page text-ink min-h-dvh\` on \`<body>\`. Without it there is no WebGL glass, only the CSS look.`),
-    "- Before writing any UI, look for it here. `kiln search \"<what you need>\"` ranks matches; `kiln show <name>` prints one item's props, defaults and a working example (also in `catalog/<theme>/<slug>.md`). `kiln tokens` lists the utilities for your own markup.",
+    "- Search with `kiln search \"<what you need>\"`. Run `kiln show <name>` for props, defaults and an example with your theme's imports. `kiln tokens` lists the utilities for your own markup.",
+    "- Start with `kiln list --layer primitive` for reusable controls. Use `--layer recipe` for specialized interactions and `--layer block` for page sections. The same filters work with `kiln search`.",
     "- Style your own markup only with token utilities (`bg-panel`, `text-ink-muted`, `border-line`, `rounded-panel`, `shadow-resting`, `text-body`...), never raw colours, and follow the theme's rules in `catalog/<theme>/README.md`.",
     "",
   );
@@ -483,7 +486,7 @@ function llmsTxt(pkg, themes, categories, items, core, tokens) {
       if (!inCategory.length) continue;
       const where = category.id === "blocks" ? ` (\`${theme.imports.blocks}\`)` : "";
       out.push(`### ${category.label}${where}`, "");
-      out.push(...inCategory.map((i) => `- ${i.slug} (${named(i)}): ${i.summary}`), "");
+      out.push(...inCategory.map((i) => `- ${i.slug} (${named(i)}) · ${i.layer} · ${i.summary}`), "");
     }
   }
   out.push("## Core: `@kilnui/react`", "", "Shared by every theme.", "");
@@ -506,9 +509,17 @@ function typecheck(examples) {
     mkdirSync(dirname(join(dir, path)), { recursive: true });
     writeFileSync(join(dir, path), code);
   }
+  // Typecheck the public paths even on a clean checkout, before building dist/. A token theme
+  // exports the base theme's modules directly, so there are no local proxy files to resolve.
+  const source = posix(relative(dir, SRC));
+  const paths = { "@kilnui/react": [`${source}/index.ts`], "@kilnui/react/*": [`${source}/themes/*`] };
+  for (const theme of themes.filter((t) => t.extends)) {
+    paths[theme.imports.components] = [`${source}/themes/${theme.extends}/index.ts`];
+    paths[theme.imports.blocks] = [`${source}/themes/${theme.extends}/blocks/index.ts`];
+  }
   writeFileSync(
     join(dir, "tsconfig.json"),
-    JSON.stringify({ extends: "../../tsconfig.json", compilerOptions: { noEmit: true, types: ["node", "vite/client"] }, include: ["**/*.tsx"] }, null, 2),
+    JSON.stringify({ extends: "../../tsconfig.json", compilerOptions: { noEmit: true, types: ["node", "vite/client"], paths }, include: ["**/*.tsx"] }, null, 2),
   );
   const tsc = join(PLAYGROUND, "node_modules/.bin/tsc");
   try {
@@ -542,6 +553,17 @@ function sourceHash() {
 const pkg = JSON.parse(read(join(KILN, "package.json")));
 const categories = readCategories();
 const categoryById = new Map(categories.map((c) => [c.id, c]));
+const layers = JSON.parse(read(join(DEMOS, "layers.json")));
+const unusedLayers = new Set(Object.keys(layers));
+
+function layerOf(category, slug) {
+  const key = `${category}/${slug}`;
+  const layer = layers[key];
+  const allowed = category === "blocks" ? ["block"] : ["primitive", "recipe"];
+  if (!allowed.includes(layer)) fail(`demos/layers.json: assign "${key}" to ${allowed.join(" or ")}`);
+  unusedLayers.delete(key);
+  return layer;
+}
 // Before anything reads the themes' modules.
 try {
   execFileSync(process.execPath, [join(KILN, "scripts/glass-modules.mjs"), ...(CHECK ? ["--check"] : [])], { stdio: "inherit" });
@@ -552,11 +574,17 @@ const themeIds = readdirSync(join(SRC, "themes"))
   .filter((id) => existsSync(join(SRC, "themes", id, "theme.json")))
   .sort();
 if (!themeIds.length) fail("no themes in packages/kiln/src/themes");
+const descriptors = new Map(themeIds.map((id) => [id, JSON.parse(read(join(SRC, "themes", id, "theme.json")))]));
 
 /** Each theme's public modules, and the themes whose code it re-exports. */
 const modules = new Map(
   themeIds.map((id) => {
     const dir = join(SRC, "themes", id);
+    const base = descriptors.get(id).extends;
+    if (base !== undefined) {
+      if (base !== ROOT_THEME || id === ROOT_THEME) fail(`theme "${id}" can only inherit from ${ROOT_THEME}`);
+      return [id, { bases: [base] }];
+    }
     const index = (folder) => (existsSync(join(dir, folder, "index.ts")) ? reExports(join(dir, folder, "index.ts")) : new Map());
     const publicNames = new Map([...index("components"), ...index("blocks")]);
     const bases = new Set();
@@ -569,7 +597,8 @@ const modules = new Map(
   }),
 );
 // Themes with their own code come first: they are the default the CLI shows, and their demos are inherited.
-themeIds.sort((a, b) => modules.get(a).bases.length - modules.get(b).bases.length || a.localeCompare(b));
+const exportOrder = Object.keys(pkg.exports);
+themeIds.sort((a, b) => modules.get(a).bases.length - modules.get(b).bases.length || exportOrder.indexOf(`./${a}`) - exportOrder.indexOf(`./${b}`));
 
 const files = new Map(); // package-relative path → content
 const examples = new Map(); // <theme>/<slug>.tsx → code
@@ -580,20 +609,22 @@ let tokens = null;
 
 for (const id of themeIds) {
   const dir = join(SRC, "themes", id);
-  const meta = JSON.parse(read(join(dir, "theme.json")));
+  const meta = descriptors.get(id);
   if (!KEBAB.test(id)) fail(`theme folder "${id}": use lowercase letters, digits and hyphens`);
   if (meta.id !== id) fail(`${fromRoot(join(dir, "theme.json"))}: id "${meta.id}" should be "${id}"`);
   const theme = {
     ...meta,
     imports: { components: `@kilnui/react/${id}`, blocks: `@kilnui/react/${id}/blocks`, styles: `@kilnui/react/${id}/styles.css` },
   };
-  const { publicNames, bases } = modules.get(id);
+  const { bases } = modules.get(id);
+  const { publicNames } = modules.get(meta.extends ?? id);
+  const moduleDir = join(SRC, "themes", meta.extends ?? id);
   // The theme's own values come first, so they win over the ones it takes from the theme it builds on.
   const themeTokens = readTokens([id, ...bases].map((t) => read(join(SRC, "themes", t, "tokens.css"))).join("\n"));
   tokens ??= themeTokens;
 
   const demoDir = join(DEMOS, id);
-  if (!existsSync(demoDir)) fail(`no demos for theme "${id}": add apps/playground/src/demos/${id}/`);
+  if (!meta.extends && !existsSync(demoDir)) fail(`no demos for theme "${id}": add apps/playground/src/demos/${id}/`);
   const own = readDemos(demoDir);
   const ownSlugs = new Set(own.map((d) => d.slug));
   const inherited = bases.flatMap((base) =>
@@ -612,7 +643,7 @@ for (const id of themeIds) {
     const category = categoryById.get(demo.category);
     if (!category) fail(`demo "${demo.slug}" has unknown category "${demo.category}"`);
     const kind = demo.category === "blocks" ? "block" : "component";
-    const path = kind === "block" ? join(dir, "blocks", demo.slug) : join(dir, "components", demo.category, demo.slug);
+    const path = kind === "block" ? join(moduleDir, "blocks", demo.slug) : join(moduleDir, "components", demo.category, demo.slug);
     const file = moduleFile(path);
     if (!file) fail(`demo "${id}/${demo.slug}" has no module at ${fromRoot(path)}.tsx or .ts`);
     const names = publicNames.get(path);
@@ -637,6 +668,7 @@ for (const id of themeIds) {
       slug: demo.slug,
       name: demo.name,
       kind,
+      layer: layerOf(demo.category, demo.slug),
       ...(shares ? { shares } : {}),
       category: demo.category,
       origin,
@@ -650,7 +682,12 @@ for (const id of themeIds) {
     };
     themeItems.push(item);
     examples.set(`${id}/${demo.slug}.tsx`, example);
-    files.set(item.doc, reword(itemMarkdown(item, theme, category, api, example)));
+    const page = reword(itemMarkdown(item, theme, category, api, example));
+    if (meta.extends && demo.from) {
+      // Verify the shared page yields the complete, theme-specific text, not just a compiling example.
+      item.doc = `catalog/${meta.extends}/${demo.slug}.md`;
+      if (catalogPage(files.get(item.doc), theme, item) !== page) fail(`shared example for ${item.id} differs from its source`);
+    } else files.set(item.doc, page);
   }
   const duplicates = themeItems.map((i) => i.slug).filter((s, i, all) => all.indexOf(s) !== i);
   if (duplicates.length) fail(`theme "${id}" has two demos for: ${duplicates.join(", ")}`);
@@ -658,9 +695,13 @@ for (const id of themeIds) {
   if (base) theme.base = { id: base, name: themes.find((t) => t.id === base).name, count: themeItems.filter((i) => i.shares?.startsWith(`${base}/`)).length };
   files.set(`catalog/${id}/README.md`, themeMarkdown(theme, categories, themeItems, themeTokens));
   const blocks = themeItems.filter((i) => i.kind === "block").length;
-  themes.push({ ...theme, counts: { components: themeItems.length - blocks, blocks }, readme: `catalog/${id}/README.md`, tokens: themeTokens });
+  const primitives = themeItems.filter((i) => i.layer === "primitive").length;
+  const counts = { components: themeItems.length - blocks, primitives, recipes: themeItems.length - blocks - primitives, blocks };
+  themes.push({ ...theme, counts, readme: `catalog/${id}/README.md`, tokens: themeTokens });
   items.push(...themeItems);
 }
+
+if (unusedLayers.size) fail(`demos/layers.json has no matching demos for ${[...unusedLayers].join(", ")}`);
 
 const coreApi = [
   ...moduleApi(join(SRC, "core/motion.ts"), reExports(join(SRC, "index.ts")).get(join(SRC, "core/motion")) ?? new Set()).others,

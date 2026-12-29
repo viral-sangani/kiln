@@ -1,6 +1,6 @@
 # Card dealer
 
-Liquid Glass theme · Effects · component · ported from beUI (MIT)
+Liquid Glass theme · Effects · recipe · ported from beUI (MIT)
 
 Deals cards between a deck, a fanned hand and a pile with arcing moves; use it for flashcards, card games or picking from a set.
 

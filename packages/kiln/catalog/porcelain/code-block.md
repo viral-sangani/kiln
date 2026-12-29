@@ -1,6 +1,6 @@
 # Code block
 
-Porcelain theme · Data display · component · ported from UI Stacks (MIT)
+Porcelain theme · Data display · primitive · ported from UI Stacks (MIT)
 
 Displays code with light syntax colour, line numbers, highlighted lines, language tabs and a copy button.
 

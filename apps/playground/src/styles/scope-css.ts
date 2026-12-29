@@ -1,8 +1,9 @@
+import postcss from "postcss";
+
 /*
  * Scopes a theme's stylesheet to part of a page. The playground's shell is always Porcelain: neutral, so the chrome
  * never competes with what it shows. A theme like Liquid Glass then applies only inside a preview stage
- * ([data-kiln-stage="<theme>"]) and inside the layers a preview opens (menus, dialogs, tooltips, which portal to
- * <body>; src/gallery/stage.ts marks them [data-kiln-stage-layer="<theme>"]).
+ * ([data-kiln-stage="<theme>"]) and the layers a preview opens inside its LayerContainer.
  *
  * vite.config.ts runs this on the theme's own files (the ones its styles.css imports with "./": tokens.css,
  * material.css ...) when the playground imports `virtual:kiln-stage/<theme>.css`. The rewrite is small because those
@@ -113,3 +114,23 @@ export function ownImports(stylesCss: string): string[] {
 
 /** The selector that a theme's stage CSS is scoped to: its preview stages and the layers they open. */
 export const stageScope = (theme: string) => `[data-kiln-stage="${theme}"], [data-kiln-stage-layer="${theme}"]`;
+
+/** The homepage's inert ThemeSample uses only a card, a checked switch and a rounded primary button. Keep those
+ * tokens, including anything their Light and Dark values reference, in one small stylesheet for all the samples. */
+export function sampleTokens(css: string) {
+  const sheet = postcss.parse(css);
+  const used = new Set([
+    "backdrop", "panel", "ink", "shade", "signal", "on-contrast", "button-primary-fill",
+    "radius-panel", "radius-nested", "radius-control-xs", "shadow-resting", "shadow-button-primary", "text-label", "text-caption",
+  ]);
+  // A Set's iterator visits newly added names too, once each, including references through other tokens.
+  for (const name of used) {
+    sheet.walkDecls(`--kiln-${name}`, ({ value }) => {
+      for (const [, dependency] of value.matchAll(/var\(\s*--kiln-([\w-]+)/g)) used.add(dependency);
+    });
+  }
+  sheet.walkDecls(/^--kiln-/, (decl) => {
+    if (!used.has(decl.prop.slice("--kiln-".length))) decl.remove();
+  });
+  return sheet.toString();
+}

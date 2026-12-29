@@ -1,6 +1,6 @@
 # Link graph
 
-Porcelain theme · Charts · component · ported from Panelo UI (MIT)
+Porcelain theme · Charts · recipe · ported from Panelo UI (MIT)
 
 A network of nodes around a few hubs, such as stations on a rail map, with zoom, a 3D view, search, filters and a selection card.
 

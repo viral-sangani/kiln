@@ -1,6 +1,6 @@
 # Icon button
 
-Porcelain theme · Actions · component · ported from UI Stacks (MIT)
+Porcelain theme · Actions · primitive · ported from UI Stacks (MIT)
 
 A glyph-only button in four styles, round or square, that can act as a toggle or carry an unread dot.
 

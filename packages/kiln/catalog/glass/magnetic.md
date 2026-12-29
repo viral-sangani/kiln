@@ -1,6 +1,6 @@
 # Magnetic
 
-Liquid Glass theme · Effects · component · ported from beUI (MIT)
+Liquid Glass theme · Effects · recipe · ported from beUI (MIT)
 
 Pulls a button a little toward the pointer and springs it back; use it on the one call to action of a landing page.
 

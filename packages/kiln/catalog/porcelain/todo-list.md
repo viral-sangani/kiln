@@ -1,6 +1,6 @@
 # Todo list
 
-Porcelain theme · AI agents · component · ported from beUI (MIT)
+Porcelain theme · AI agents · recipe · ported from beUI (MIT)
 
 An agent's plan as a checklist whose tasks move from to do to in progress to done, with a running count.
 

@@ -1,6 +1,6 @@
 # Action swap
 
-Liquid Glass theme · Actions · component · ported from Arc (MIT)
+Liquid Glass theme · Actions · recipe · ported from Arc (MIT)
 
 Steps through states you name, like Follow then Following, each press moving to the next, with a morph, blur, roll or cascade.
 

@@ -1,6 +1,6 @@
 # Multi-select
 
-Porcelain theme · Choice · component · ported from Arc (MIT)
+Porcelain theme · Choice · primitive · ported from Arc (MIT)
 
 A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.
 

@@ -1,6 +1,6 @@
 # Command palette
 
-Porcelain theme · Overlays · component · ported from Arc (MIT)
+Porcelain theme · Overlays · primitive · ported from Arc (MIT)
 
 A searchable list of commands that opens with ⌘K, with groups, shortcuts, recent picks and nested pages.
 

@@ -1,6 +1,6 @@
 # Drawer
 
-Porcelain theme · Overlays · component · ported from Arc (MIT)
+Porcelain theme · Overlays · primitive · ported from Arc (MIT)
 
 A panel that slides in from the side or top of the screen, for details or settings beside the page.
 

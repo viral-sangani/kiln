@@ -1,6 +1,6 @@
 # File diff
 
-Liquid Glass theme · AI agents · component · ported from beUI (MIT)
+Liquid Glass theme · AI agents · recipe · ported from beUI (MIT)
 
 An agent's change to one file as a unified diff, with line numbers, folded unchanged lines and accept or reject.
 

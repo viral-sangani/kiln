@@ -1,6 +1,6 @@
 # Generation progress
 
-Liquid Glass theme · AI chat · component · ported from UI Stacks (MIT)
+Liquid Glass theme · AI chat · recipe · ported from UI Stacks (MIT)
 
 A status card for a long AI job: its place in the queue, the stages, live output, then the result.
 

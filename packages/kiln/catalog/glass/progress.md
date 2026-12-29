@@ -1,6 +1,6 @@
 # Progress
 
-Liquid Glass theme · Feedback · component · based on UI Stacks (MIT)
+Liquid Glass theme · Feedback · primitive · based on UI Stacks (MIT)
 
 Shows how far a task has got, as a bar, a row of steps or a ring, with an indeterminate mode for unknown lengths.
 

@@ -1,6 +1,6 @@
 # AI sidebar
 
-Porcelain theme · AI agents · component · ported from beUI (MIT)
+Porcelain theme · AI agents · recipe · ported from beUI (MIT)
 
 A tree of an agent's projects, folders, files and bookmarks that you can drag into place, move with the keyboard, rename in place and act on from a row menu.
 

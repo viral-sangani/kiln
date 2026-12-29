@@ -1,6 +1,6 @@
 # Contribution chart
 
-Porcelain theme · Charts · component · ported from Panelo UI (MIT)
+Porcelain theme · Charts · recipe · ported from Panelo UI (MIT)
 
 A year of daily counts as a calendar grid, or 3D towers, with active days, the busiest day and streaks.
 

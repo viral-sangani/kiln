@@ -1,6 +1,6 @@
 # Agent activity
 
-Porcelain theme · AI agents · component · ported from beUI (MIT)
+Porcelain theme · AI agents · recipe · ported from beUI (MIT)
 
 What an AI agent is doing, step by step and as it happens, that folds into a one-line summary when the run ends.
 

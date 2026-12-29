@@ -1,7 +1,7 @@
 import { Button, CodeBlock, IconButton, SegmentedControl, Skeleton } from "@kilnui/react/porcelain";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Code, Copy, Monitor, RotateCcw, Smartphone } from "lucide-react";
 import { Suspense, useState, type ReactNode } from "react";
-import { THEMES, themeOf, type Demo, type ThemeDemos } from "../demos";
+import type { Demo, ThemeDemos } from "../demos";
 import { useOriginals } from "../originals";
 import { componentPrompt, FAILED_MESSAGE, useCopy } from "./CopyPrompt";
 import { loadDoc, useDoc, type ApiEntry, type PropDoc } from "./docs";
@@ -9,10 +9,11 @@ import { Live, PreviewBoundary } from "./Live";
 import { categoryOf, demosIn, neighbours, sourceUrl } from "./meta";
 import { useMode } from "./mode";
 import { ModeControl } from "./ModeControl";
-import { navigate } from "./navigate";
 import { roomFor } from "./play";
 import { hrefOf } from "./route";
 import { stageProps } from "./stage";
+import { ThemeControl } from "./ThemeControl";
+import { Variations } from "./variations";
 
 type Width = "full" | "phone";
 
@@ -30,10 +31,6 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
   const { previous, next } = neighbours(siblings, siblings.indexOf(demo));
   const block = demo.category === "blocks";
   const mode = useMode();
-  const href = (t: ThemeDemos) => hrefOf({ page: "component", category: demo.category, slug: demo.slug }, t);
-
-  // Kiln's themes that ship this component. Another library's version is not a theme: it sits apart, under "Compare".
-  const themes = THEMES.filter((t) => t.demos.some((d) => d.category === demo.category && d.slug === demo.slug));
   const [comparing, setComparing] = useState<string>();
   const originals = useOriginals(demo.slug, comparing);
   const original = originals.find((o) => o.id === comparing);
@@ -99,22 +96,10 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
           Preview
         </h2>
         <div className="flex flex-wrap items-center gap-2 px-1 pt-0.5 pb-1.5">
-          {themes.length > 1 ? (
-            <div className="flex min-w-0 items-center gap-2">
-              <span id="theme-label" className="ps-1.5 text-label font-medium text-ink-muted max-[359px]:sr-only">
-                Theme
-              </span>
-              <SegmentedControl
-                size="sm"
-                aria-labelledby="theme-label"
-                value={theme.id}
-                onValueChange={(id) => navigate(`${href(themeOf(id))}${location.search}`)}
-                options={themes.map((t) => ({ value: t.id, label: t.meta.name }))}
-              />
-            </div>
-          ) : (
-            <span className="ps-1.5 text-label font-medium leading-5 text-ink-muted">{theme.meta.name}</span>
-          )}
+          <label className="flex min-w-0 items-center gap-2">
+            <span className="ps-1.5 text-label font-medium text-ink-muted max-[359px]:sr-only">Theme</span>
+            <ThemeControl theme={theme} route={{ page: "component", category: demo.category, slug: demo.slug }} />
+          </label>
           <div className="ms-auto flex flex-wrap items-center gap-1">
             <ModeControl />
             <SegmentedControl
@@ -205,6 +190,8 @@ export function ComponentPage({ theme, demo }: { theme: ThemeDemos; demo: Demo }
           </div>
         )}
       </section>
+
+      <Variations theme={theme} demo={demo} />
 
       <Suspense fallback={<CodeSkeleton label="Loading the props" className="mt-10" />}>
         <Reference theme={theme} demo={demo} />

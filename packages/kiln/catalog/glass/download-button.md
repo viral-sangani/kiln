@@ -1,6 +1,6 @@
 # Download button
 
-Liquid Glass theme · Actions · component · ported from beUI (MIT)
+Liquid Glass theme · Actions · recipe · ported from beUI (MIT)
 
 A download button that fills with real progress and its percentage, then settles on Downloaded.
 

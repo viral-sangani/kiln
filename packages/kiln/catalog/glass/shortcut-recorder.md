@@ -1,6 +1,6 @@
 # Shortcut recorder
 
-Liquid Glass theme · Text entry · component · ported from Arc (MIT)
+Liquid Glass theme · Text entry · recipe · ported from Arc (MIT)
 
 Records a key combination for a settings page, shows it as key caps and warns about clashes and reserved keys.
 

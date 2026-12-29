@@ -1,6 +1,6 @@
 # Swipe actions
 
-Porcelain theme · Data display · component · ported from Arc (MIT)
+Porcelain theme · Data display · recipe · ported from Arc (MIT)
 
 A list whose rows slide sideways to reveal actions such as archive and delete, with a menu for keyboards.
 

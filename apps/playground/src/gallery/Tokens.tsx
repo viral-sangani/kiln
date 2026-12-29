@@ -69,7 +69,7 @@ export function TokenCards({ theme, headingLevel = 3 }: { theme: ThemeDemos; hea
   // The cards show the theme's values without wearing its skin, so they ask for its stylesheet themselves.
   useEffect(() => void theme.stylesheet?.(), [theme]);
   return (
-    <div {...stageProps(theme, "follow")} className={`grid grid-cols-1 gap-4 xl:grid-cols-2 ${theme.id === "porcelain" ? "" : "rounded-panel p-2 sm:p-4"}`}>
+    <div {...stageProps(theme, "follow")} className={`grid grid-cols-1 gap-4 xl:grid-cols-2 ${theme.id === "porcelain" ? "" : "rounded-panel bg-backdrop p-2 sm:p-4"}`}>
       <TokenCard level={headingLevel} title="Colour" className="xl:col-span-2">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 2xl:grid-cols-3">
           {COLOR_GROUPS.map((group) => (

@@ -1,6 +1,6 @@
 # Feature tabs
 
-Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
+Liquid Glass theme · Marketing · recipe · based on UI Stacks (MIT)
 
 A list of features beside a large preview that moves on by itself until someone picks a tab.
 

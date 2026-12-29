@@ -1,6 +1,6 @@
 # Scrub input
 
-Liquid Glass theme · Text entry · component · ported from Arc (MIT)
+Liquid Glass theme · Text entry · recipe · ported from Arc (MIT)
 
 A number field you change by dragging its label, as in design tools, that still takes typing, sums and arrow keys.
 

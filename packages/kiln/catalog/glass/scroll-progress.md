@@ -1,6 +1,6 @@
 # Scroll progress
 
-Liquid Glass theme · Effects · component · ported from beUI (MIT)
+Liquid Glass theme · Effects · recipe · ported from beUI (MIT)
 
 Shows how far the reader is through a page or article as a thin bar or a small ring; use it on long reads and guides.
 

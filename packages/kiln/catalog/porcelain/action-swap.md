@@ -1,6 +1,6 @@
 # Action swap
 
-Porcelain theme · Actions · component · ported from Arc (MIT)
+Porcelain theme · Actions · recipe · ported from Arc (MIT)
 
 Steps through states you name, like Follow then Following, each press moving to the next, with a morph, blur, roll or cascade.
 

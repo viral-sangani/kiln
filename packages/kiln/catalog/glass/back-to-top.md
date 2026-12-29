@@ -1,6 +1,6 @@
 # Back to top
 
-Liquid Glass theme · Actions · component · ported from beUI (MIT)
+Liquid Glass theme · Actions · recipe · ported from beUI (MIT)
 
 A round scroll-to-top button with a progress ring that shows once the reader is partway down.
 

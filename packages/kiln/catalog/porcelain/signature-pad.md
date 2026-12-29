@@ -1,6 +1,6 @@
 # Signature pad
 
-Porcelain theme · Text entry · component · ported from Arc (MIT)
+Porcelain theme · Text entry · recipe · ported from Arc (MIT)
 
 Sign with a mouse, pen or finger in smooth ink, or type your name instead, with undo, clear and PNG or SVG export.
 

@@ -1,6 +1,6 @@
 # Bookshelf
 
-Porcelain theme · Data display · component · ported from beUI (MIT)
+Porcelain theme · Data display · recipe · ported from beUI (MIT)
 
 A row of book spines where picking one slides it off the shelf and turns it to show its cover.
 

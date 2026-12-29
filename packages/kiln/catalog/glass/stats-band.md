@@ -1,6 +1,6 @@
 # Stats band
 
-Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
+Liquid Glass theme · Marketing · recipe · based on UI Stacks (MIT)
 
 Big numbers that count up once in view, as a wide band beside a heading or a compact strip, each with an optional change line and small chart.
 

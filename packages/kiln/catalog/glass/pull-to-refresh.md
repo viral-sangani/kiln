@@ -1,6 +1,6 @@
 # Pull to refresh
 
-Liquid Glass theme · Feedback · component · ported from beUI (MIT)
+Liquid Glass theme · Feedback · recipe · ported from beUI (MIT)
 
 A scroll area that reloads its content when pulled down from the top, with a Refresh button for keyboards.
 

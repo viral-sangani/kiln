@@ -1,6 +1,6 @@
 # Filter chips
 
-Porcelain theme · Choice · component · ported from UI Stacks (MIT)
+Porcelain theme · Choice · primitive · ported from UI Stacks (MIT)
 
 Pill toggles with counts that narrow a list, several at a time or just one, with extras folded behind “+N more”.
 

@@ -1,6 +1,6 @@
 # Aspect ratio
 
-Porcelain theme · Data display · component · ported from beUI (MIT)
+Porcelain theme · Data display · primitive · ported from beUI (MIT)
 
 A frame that holds its content to a width-to-height ratio and glides when the ratio changes.
 

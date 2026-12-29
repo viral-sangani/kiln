@@ -1,6 +1,6 @@
 # Hover highlight
 
-Liquid Glass theme · Effects · component · ported from beUI (MIT)
+Liquid Glass theme · Effects · recipe · ported from beUI (MIT)
 
 Glides one soft pill between the items of a list or nav under the pointer and keyboard focus; use it for menus and side navs.
 

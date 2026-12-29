@@ -1,6 +1,6 @@
 # Spinner
 
-Liquid Glass theme · Feedback · component · ported from beUI (MIT)
+Liquid Glass theme · Feedback · primitive · ported from beUI (MIT)
 
 A loading indicator in five styles: a ring, dots, bars, a dot matrix, or the braille glyphs of a command line, announced as a status.
 

@@ -1,6 +1,6 @@
 # Toggle group
 
-Liquid Glass theme · Choice · component · ported from Arc (MIT)
+Liquid Glass theme · Choice · primitive · ported from Arc (MIT)
 
 A toolbar of toggle buttons, either several on at once (bold, italic) or one at a time (alignment), with arrow-key navigation.
 

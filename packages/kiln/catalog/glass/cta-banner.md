@@ -1,6 +1,6 @@
 # CTA banner
 
-Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
+Liquid Glass theme · Marketing · recipe · based on UI Stacks (MIT)
 
 The closing call to action of a page, on a card with a soft light travelling around its edge, aligned to the start or centred.
 

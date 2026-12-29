@@ -1,0 +1,151 @@
+/* Kiln · Terracotta. Cream paper and walnut ink, warmed by fired clay. */
+:root {
+  /* Surfaces, ink and rules */
+  --kiln-page: oklch(0.974 0.018 77);
+  --kiln-backdrop: oklch(0.936 0.03 70);
+  --kiln-panel: oklch(0.993 0.008 83);
+  --kiln-sheet: oklch(0.997 0.004 83);
+  --kiln-float: oklch(0.997 0.004 83);
+  --kiln-inset: oklch(0.966 0.018 75);
+  --kiln-tint: oklch(0.957 0.032 69);
+  --kiln-rail: oklch(0.879 0.037 68);
+  --kiln-rail-strong: oklch(0.594 0.046 56);
+  --kiln-ink: oklch(0.257 0.044 42);
+  --kiln-ink-muted: oklch(0.409 0.041 47);
+  --kiln-ink-faint: oklch(0.481 0.04 50);
+  --kiln-line: oklch(0.842 0.035 63);
+  --kiln-line-soft: oklch(0.318 0.055 43 / 0.18);
+  --kiln-line-faint: oklch(0.318 0.055 43 / 0.12);
+
+  /* Signal, then the three status colours */
+  --kiln-signal-hue: 41;
+  --kiln-signal: oklch(0.523 0.155 var(--kiln-signal-hue));
+  --kiln-signal-wash: oklch(0.93 0.041 var(--kiln-signal-hue));
+  --kiln-signal-ink: oklch(0.414 0.13 var(--kiln-signal-hue));
+  --kiln-positive: oklch(0.588 0.118 144);
+  --kiln-positive-wash: oklch(0.588 0.118 144 / 0.11);
+  --kiln-positive-ink: oklch(0.42 0.1 144);
+  --kiln-caution: oklch(0.642 0.144 66);
+  --kiln-caution-wash: oklch(0.642 0.144 66 / 0.12);
+  --kiln-caution-ink: oklch(0.45 0.112 61);
+  --kiln-critical: oklch(0.552 0.198 12);
+  --kiln-critical-wash: oklch(0.552 0.198 12 / 0.1);
+  --kiln-critical-ink: oklch(0.467 0.18 12);
+  --kiln-critical-solid: oklch(0.521 0.19 12);
+
+  /* Primary actions, feature bands and overlays */
+  --kiln-contrast: oklch(0.327 0.079 42);
+  --kiln-on-contrast: oklch(1 0 0);
+  --kiln-button-primary-fill: linear-gradient(180deg, oklch(0.395 0.097 43), var(--kiln-contrast));
+  --kiln-spotlight: oklch(0.224 0.037 42);
+  --kiln-on-spotlight: oklch(1 0 0);
+  --kiln-scrim: oklch(0.175 0.03 42 / 0.48);
+  --kiln-shade: oklch(0.227 0.041 42);
+  --kiln-glint: oklch(1 0 0);
+
+  /* AI uses the text colour on a neutral wash. */
+  --kiln-ai: var(--kiln-ink);
+  --kiln-ai-wash: oklch(0.935 0.025 72);
+  --kiln-ai-ink: var(--kiln-ink);
+
+  /* Use the deep Light or pale Dark signal ink to keep series 1 distinct as the hue changes. */
+  --kiln-viz-1: var(--kiln-signal-ink);
+  --kiln-viz-2: oklch(0.605 0.105 34);
+  --kiln-viz-3: oklch(0.584 0.103 193);
+  --kiln-viz-4: oklch(0.635 0.11 102);
+  --kiln-viz-5: oklch(0.56 0.105 345);
+  --kiln-code-keyword: oklch(0.47 0.135 349);
+  --kiln-code-string: oklch(0.431 0.087 157);
+
+  /* Elevation */
+  --kiln-shadow-resting: 0 0 0 1px var(--kiln-line-faint), 0 2px 4px -1px oklch(0.32 0.059 47 / 0.09), 0 9px 22px -8px oklch(0.32 0.059 47 / 0.16);
+  --kiln-shadow-floating: 0 0 0 1px var(--kiln-line-faint), 0 4px 10px -2px oklch(0.32 0.059 47 / 0.13), 0 20px 42px -10px oklch(0.32 0.059 47 / 0.22);
+  --kiln-shadow-control: 0 0 0 1px oklch(0.593 0.045 54);
+  --kiln-shadow-hairline: 0 0 0 1px var(--kiln-line-faint);
+  --kiln-shadow-button: 0 0 0 1px var(--kiln-line-soft), 0 2px 4px -1px oklch(0.32 0.059 47 / 0.13);
+  --kiln-shadow-button-primary: inset 0 1px 0 oklch(1 0 0 / 0.1), 0 2px 3px oklch(0.3 0.06 42 / 0.15), 0 5px 10px -3px oklch(0.3 0.06 42 / 0.15);
+
+  /* Shape and CSS motion */
+  --kiln-roundness: 1;
+  --kiln-radius-micro: calc(1px * var(--kiln-roundness));
+  --kiln-radius-mini: calc(3px * var(--kiln-roundness));
+  --kiln-radius-key: calc(4px * var(--kiln-roundness));
+  --kiln-radius-chip: calc(5px * var(--kiln-roundness));
+  --kiln-radius-control-xs: calc(5px * var(--kiln-roundness));
+  --kiln-radius-control-sm: calc(6px * var(--kiln-roundness));
+  --kiln-radius-control: calc(8px * var(--kiln-roundness));
+  --kiln-radius-control-lg: calc(10px * var(--kiln-roundness));
+  --kiln-radius-menu: calc(10px * var(--kiln-roundness));
+  --kiln-radius-nested: calc(11px * var(--kiln-roundness));
+  --kiln-radius-panel: calc(13px * var(--kiln-roundness));
+  --kiln-radius-panel-lg: calc(16px * var(--kiln-roundness));
+
+  --kiln-duration-instant: 100ms;
+  --kiln-duration-fast: 150ms;
+  --kiln-duration-base: 200ms;
+  --kiln-duration-slow: 300ms;
+  --kiln-ease-out: cubic-bezier(0.25, 0.84, 0.29, 1);
+  --kiln-ease-in-out: cubic-bezier(0.58, 0, 0.38, 1);
+}
+
+.dark {
+  --kiln-page: oklch(0.188 0.019 42);
+  --kiln-backdrop: oklch(0.166 0.017 42);
+  --kiln-panel: oklch(0.247 0.024 44);
+  --kiln-sheet: oklch(0.286 0.026 44);
+  --kiln-float: oklch(0.291 0.027 44);
+  --kiln-inset: oklch(0.212 0.022 44);
+  --kiln-tint: oklch(0.331 0.029 44);
+  --kiln-rail: oklch(0.365 0.032 44);
+  --kiln-rail-strong: oklch(0.606 0.05 55);
+  --kiln-ink: oklch(0.955 0.018 77);
+  --kiln-ink-muted: oklch(0.823 0.031 67);
+  --kiln-ink-faint: oklch(0.742 0.036 62);
+  --kiln-line: oklch(0.395 0.033 48);
+  --kiln-line-soft: oklch(0.93 0.042 72 / 0.18);
+  --kiln-line-faint: oklch(0.93 0.042 72 / 0.13);
+
+  --kiln-signal: oklch(0.613 0.148 var(--kiln-signal-hue));
+  --kiln-signal-wash: oklch(0.329 0.058 var(--kiln-signal-hue));
+  --kiln-signal-ink: oklch(0.865 0.088 var(--kiln-signal-hue));
+  --kiln-positive: oklch(0.789 0.123 144);
+  --kiln-positive-wash: oklch(0.789 0.123 144 / 0.14);
+  --kiln-positive-ink: oklch(0.861 0.102 144);
+  --kiln-caution: oklch(0.809 0.143 75);
+  --kiln-caution-wash: oklch(0.809 0.143 75 / 0.14);
+  --kiln-caution-ink: oklch(0.875 0.105 75);
+  --kiln-critical: oklch(0.71 0.167 12);
+  --kiln-critical-wash: oklch(0.71 0.167 12 / 0.15);
+  --kiln-critical-ink: oklch(0.79 0.122 12);
+  --kiln-critical-solid: oklch(0.534 0.195 12);
+
+  --kiln-contrast: oklch(0.906 0.054 66);
+  --kiln-on-contrast: oklch(0.198 0.023 42);
+  --kiln-button-primary-fill: linear-gradient(180deg, oklch(0.957 0.033 68), var(--kiln-contrast));
+  --kiln-spotlight: oklch(0.19 0.024 42);
+  --kiln-on-spotlight: oklch(1 0 0);
+  --kiln-scrim: oklch(0.099 0.014 42 / 0.71);
+  --kiln-shade: oklch(0.098 0.016 42);
+  --kiln-glint: oklch(0.992 0.006 83);
+
+  --kiln-ai: var(--kiln-ink);
+  --kiln-ai-wash: oklch(0.319 0.024 45);
+  --kiln-ai-ink: var(--kiln-ink);
+
+  --kiln-viz-1: var(--kiln-signal-ink);
+  --kiln-viz-2: oklch(0.667 0.111 50);
+  --kiln-viz-3: oklch(0.652 0.102 193);
+  --kiln-viz-4: oklch(0.69 0.11 93);
+  --kiln-viz-5: oklch(0.651 0.108 345);
+  --kiln-code-keyword: oklch(0.813 0.105 349);
+  --kiln-code-string: oklch(0.833 0.104 155);
+
+  --kiln-shadow-resting: 0 0 0 1px var(--kiln-line-faint), 0 5px 14px -3px oklch(0.09 0.014 42 / 0.37);
+  --kiln-shadow-floating: 0 0 0 1px var(--kiln-line-soft), 0 4px 10px oklch(0.09 0.014 42 / 0.4), 0 24px 46px -8px oklch(0.09 0.014 42 / 0.55);
+  --kiln-shadow-control: 0 0 0 1px oklch(0.62 0.04 55);
+  --kiln-shadow-hairline: 0 0 0 1px var(--kiln-line-faint);
+  --kiln-shadow-button: inset 0 1px 0 oklch(0.97 0.018 75 / 0.08), 0 3px 5px -2px oklch(0 0 0 / 0.38);
+  --kiln-shadow-button-primary: inset 0 1px 0 oklch(1 0 0 / 0.67), inset 0 -1px 0 oklch(0.29 0.043 42 / 0.18), 0 3px 8px -2px oklch(0 0 0 / 0.3);
+
+  color-scheme: dark;
+}

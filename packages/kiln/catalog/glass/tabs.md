@@ -1,6 +1,6 @@
 # Tabs
 
-Liquid Glass theme · Navigation · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Navigation · primitive · ported from UI Stacks (MIT)
 
 Switches between sibling views in one spot, with a sliding indicator and optional counts.
 

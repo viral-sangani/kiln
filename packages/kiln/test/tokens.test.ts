@@ -8,7 +8,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "../src");
-const THEMES = readdirSync(join(SRC, "themes")).filter((t) => existsSync(join(SRC, "themes", t, "tokens.css")));
+const THEMES = readdirSync(join(SRC, "themes")).filter((t) => existsSync(join(SRC, "themes", t, "theme.json")));
+const exportsMap = JSON.parse(readFileSync(join(SRC, "../package.json"), "utf8")).exports;
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -41,6 +42,8 @@ it("finds at least one theme", () => {
 });
 
 describe.each(THEMES)("theme %s", (theme) => {
+  const dir = join(SRC, "themes", theme);
+  const meta = JSON.parse(readFileSync(join(dir, "theme.json"), "utf8"));
   const files = themeSources(theme);
   // Its own tokens.css and any it imports from another theme.
   const tokenFiles = files.filter((file) => file.endsWith("tokens.css"));
@@ -55,6 +58,37 @@ describe.each(THEMES)("theme %s", (theme) => {
   it("only overrides tokens in Dark that Light defines", () => {
     expect([...darkDefined].filter((name) => !defined.has(name))).toEqual([]);
   });
+
+  it("ships its own CSS and descriptor with the documented dial defaults", () => {
+    expect(meta.id).toBe(theme);
+    for (const file of ["styles.css", "theme.json"]) {
+      expect(exportsMap[`./${theme}/${file}`]).toBe(`./dist/themes/${theme}/${file}`);
+    }
+    const css = uncommented(join(dir, "tokens.css"));
+    const root = block(css, /:root/);
+    for (const dial of meta.dials) expect(root).toContain(`${dial.token}: ${dial.default};`);
+    for (const [, name] of css.matchAll(/var\((--kiln-[\w-]+)/g)) expect(defined.has(name), name).toBe(true);
+  });
+
+  if (meta.extends) {
+    // Checking the base vocabulary once covers every module and computed token name tested under the base.
+    it("provides the base theme's full token vocabulary in both modes", () => {
+      const base = uncommented(join(SRC, "themes", meta.extends, "tokens.css"));
+      expect([...names(block(base, /:root/))].filter((key) => !defined.has(key))).toEqual([]);
+      expect([...names(block(base, /\.dark/))].filter((key) => !darkDefined.has(key))).toEqual([]);
+    });
+
+    it("shares the base modules and their types, with the matching Tailwind config", () => {
+      for (const suffix of ["", "/blocks", "/components/*"]) {
+        const base = exportsMap[`./${meta.extends}${suffix}`];
+        expect(base).toBeDefined();
+        expect(exportsMap[`./${theme}${suffix}`]).toEqual(base);
+      }
+      const styles = uncommented(join(dir, "styles.css"));
+      expect(styles).toContain('@import "./tokens.css";');
+      expect(styles).toContain(`@config "../${meta.extends}/sources.mjs";`);
+    });
+  }
 
   it.each(sources.map((file) => [relative(SRC, file), file]))("%s reads only defined tokens", (_, file) => {
     const code = readFileSync(file, "utf8");

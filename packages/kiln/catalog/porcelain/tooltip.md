@@ -1,6 +1,6 @@
 # Tooltip
 
-Porcelain theme · Overlays · component · based on UI Stacks (MIT)
+Porcelain theme · Overlays · primitive · based on UI Stacks (MIT)
 
 A short hint with an optional shortcut that appears on hover or keyboard focus.
 

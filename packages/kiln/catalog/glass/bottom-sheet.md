@@ -1,6 +1,6 @@
 # Bottom sheet
 
-Liquid Glass theme · Overlays · component · ported from Arc (MIT)
+Liquid Glass theme · Overlays · primitive · ported from Arc (MIT)
 
 A mobile sheet that rises from the bottom, rests at snap points and closes with a flick down.
 

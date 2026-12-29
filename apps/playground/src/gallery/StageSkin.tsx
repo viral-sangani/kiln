@@ -1,5 +1,5 @@
 import { lazy, type ComponentType, type ReactNode } from "react";
-import { themeOf } from "../demos";
+import { THEMES } from "../demos";
 
 type Skin = ComponentType<{ children: ReactNode }>;
 
@@ -10,15 +10,22 @@ type Skin = ComponentType<{ children: ReactNode }>;
  * Dialog inside it (portalled panels too, as the skin travels through React context), blocks included, then draw the
  * theme's WebGL glass. The shell around the stage stays Porcelain and never wears it.
  */
-const SKINS: Record<string, Skin> = {
-  glass: lazy(async () => {
-    const [skin] = await Promise.all([import("./glass-surfaces"), themeOf("glass").stylesheet?.()]);
-    return skin;
-  }),
-};
+const Plain: Skin = ({ children }) => <>{children}</>;
+const SKINS = new Map<string, Skin>();
+for (const { id, stylesheet } of THEMES) {
+  if (!stylesheet) continue;
+  // One boundary per theme, shared by all of its previews. Even a CSS-only theme waits for its tokens.
+  SKINS.set(
+    id,
+    lazy<Skin>(async () => {
+      const [skin] = await Promise.all([id === "glass" ? import("./glass-surfaces") : { default: Plain }, stylesheet()]);
+      return skin;
+    }),
+  );
+}
 
 /** Dresses a stage's contents in its theme. Suspends while the theme loads, so render it inside a <Suspense>. */
 export function StageSkin({ theme, children }: { theme: string; children: ReactNode }) {
-  const Skin = SKINS[theme];
-  return Skin ? <Skin>{children}</Skin> : <>{children}</>;
+  const Skin = SKINS.get(theme) ?? Plain;
+  return <Skin>{children}</Skin>;
 }

@@ -1,6 +1,6 @@
 # Hover card
 
-Porcelain theme · Overlays · component · ported from Arc (MIT)
+Porcelain theme · Overlays · primitive · ported from Arc (MIT)
 
 A rich preview of a person, a link or a repository that opens after a short hover or on keyboard focus.
 

@@ -1,6 +1,6 @@
 # Shader background
 
-Porcelain theme · Effects · component · original Kiln work
+Porcelain theme · Effects · recipe · original Kiln work
 
 Draws a quiet animated WebGL background of colour, ribbons or dots from the theme; use it behind a hero or a banner, with a way to pause it.
 

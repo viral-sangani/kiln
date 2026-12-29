@@ -2,9 +2,11 @@
 
 Kiln (`@kilnui/react`) is an open source (MIT) React component kit, built almost entirely by agents. Its job is to let an agent in any project find a ready-made component fast, so the catalog must always match the code. The repository is public (github.com/viral-sangani/kiln). The package is not on npm yet: keep `"private": true` until the owner says to publish. It was called `@kiln/ui` before, and `kiln install` moves a project off that name. People install it from a GitHub Release with one command, `npx -y https://github.com/viral-sangani/kiln/releases/latest/download/kiln-ui.tgz install <theme>`; the owner also runs `kiln install` from a checkout.
 
-Components come in **themes**. A theme is one visual language: Porcelain and Liquid Glass (`glass`) today; more will follow as the owner names component libraries they like. A project uses one theme.
+Components come in **themes**. A project uses one theme. Porcelain, Liquid Glass (`glass`), Stoneware, Terracotta, Raku, Celadon and Enamel share the same component API.
 
 Liquid Glass wears Porcelain's components: one implementation, two looks. Each of its modules is an `export * from` Porcelain's, written by `packages/kiln/scripts/glass-modules.mjs`, so it has no code or demos of its own to keep up to date.
+
+Themes with `"extends": "porcelain"` share Porcelain's exports, examples and API reference directly. To create one, run `pnpm theme:add <id> [display name]` and follow [the theme guide](docs/adding-themes.md). The full skeleton below is for a theme that needs its own implementation.
 
 ## Layout
 
@@ -28,6 +30,7 @@ apps/playground/                      Vite app, the public site: a gallery of ev
                                       Porcelain's pages are at the root (/charts, /charts/line-chart), another theme's under
                                       its id (/glass/charts/line-chart). /all has every demo on one page, for tools
   src/demos/types.ts                  the shared categories, the Demo and ThemeMeta types
+  src/demos/layers.json               category/slug → primitive, recipe or block, shared by all themes
   src/demos/<theme>/<category>/       index.ts lists the category's demos in display order: name, summary, keywords.
                                       <slug>.tsx is one demo's live example, loaded when something shows it
   src/gallery/                        the pages. route.ts has the addresses, navigate.ts moves between them, Live.tsx shows a
@@ -72,6 +75,7 @@ pnpm shoot --url http://localhost:5173/<category> --out <folder outside the repo
 - **Liquid Glass follows Porcelain's list by itself.** `pnpm catalog` and the package build run `packages/kiln/scripts/glass-modules.mjs` first; `pnpm catalog:check` only reports drift.
 - **A theme that re-exports another's modules inherits their demos.** The catalog rewrites the import paths and theme name in each example, and marks the item as shared, so the CLI and llms.txt list it once. A demo of the theme's own with the same slug wins.
 - **Every component and block needs a demo** in `apps/playground/src/demos/<theme>/<category>/`, the component's own category folder:
+  - one shared entry in `apps/playground/src/demos/layers.json`. Use `primitive` for a general control, `recipe` for a specific task or effect and `block` for a page section under blocks. Update this entry on rename or removal.
   - an entry in that folder's `index.ts`, where it should show: `slug`, `name`, `origin`, a plain one-sentence `summary`, and at least three `keywords`, what people would search for instead of the name, such as synonyms and other libraries' names;
   - `<slug>.tsx`, whose default export is the live example.
 - **The example file is what people copy:** the catalog prints it as it is. Keep it realistic and self-contained: `"use client"` first, state in the component, data in top-level constants, imports only from `@kilnui/react/...`, `react`, `motion/react` and `lucide-react`. Never read the clock, the time zone or a random number while rendering: a page built ahead of time would not match the reader's.
@@ -96,7 +100,7 @@ The owner will name libraries they like. For each one:
    - Anything else: rebuild from observed behaviour, without copying source.
    - Paid tiers: leave them out entirely. List their patterns as ideas for originals in `docs/local/`, which git ignores because the repo is public.
 2. **Pick the theme.** Compare the library's look with each `theme.json` `look`: surfaces, colour, shape, depth, type and motion. Same visual language: add to that theme, restyled onto its tokens. A distinct one, such as translucent "liquid glass": create a new theme. Themes are named after materials that go through a kiln: Porcelain, Glass, Stoneware, Terracotta, Raku, Celadon, Enamel. If the fit is unclear, ask the owner.
-3. **For a new theme**, copy Porcelain's skeleton:
+3. **For a theme that needs its own modules**, copy Porcelain's skeleton:
    - `src/themes/<id>/`: `tokens.css` (every vocabulary token, Light and Dark), `styles.css`, `theme.json`, `components/index.ts`, and `blocks/index.ts` if it has blocks.
    - `packages/kiln/package.json` exports: `./<id>`, `./<id>/blocks`, `./<id>/components/*`, `./<id>/styles.css`, `./<id>/theme.json`.
    - The playground:

@@ -1,6 +1,6 @@
 # Ring stats
 
-Porcelain theme · Charts · component · ported from UI Stacks (MIT)
+Porcelain theme · Charts · recipe · ported from UI Stacks (MIT)
 
 Progress towards two or three goals as nested rings, with a check once a goal is met.
 

@@ -1,0 +1,8 @@
+/* Use the same fixed pitch for shortcuts and aligned figures. Explicit font utilities still win. */
+@layer components {
+  .rounded-key,
+  .tabular-nums:is(.text-micro, .text-caption, .text-label, .text-body, .text-body-lg, .text-lead),
+  .tabular-nums:is(.text-title-sm, .text-title, .text-heading, .text-display-sm, .text-display, .text-display-lg) {
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+}

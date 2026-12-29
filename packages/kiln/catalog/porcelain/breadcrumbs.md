@@ -1,6 +1,6 @@
 # Breadcrumbs
 
-Porcelain theme · Navigation · component · ported from UI Stacks (MIT)
+Porcelain theme · Navigation · primitive · ported from UI Stacks (MIT)
 
 The trail from the root to the current page, folding its middle into a menu when it runs long.
 

@@ -1,6 +1,6 @@
 # Slot text
 
-Porcelain theme · Effects · component · ported from Arc (MIT)
+Porcelain theme · Effects · recipe · ported from Arc (MIT)
 
 Rolls prices, counts and short words to their new value on reels; use it where a value changes after a choice, such as a ticket price.
 

@@ -1,6 +1,6 @@
 # Voice orb
 
-Porcelain theme · AI chat · component · ported from beUI (MIT)
+Porcelain theme · AI chat · recipe · ported from beUI (MIT)
 
 An animated orb for voice mode that shows whether the assistant is idle, listening, thinking or speaking.
 

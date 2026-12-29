@@ -1,6 +1,6 @@
 # Inline edit
 
-Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
+Porcelain theme · Text entry · primitive · ported from UI Stacks (MIT)
 
 Text that becomes an input when clicked and saves on Enter or blur, with Saving and Saved feedback.
 

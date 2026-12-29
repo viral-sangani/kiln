@@ -1,6 +1,6 @@
 # Announcement bar
 
-Liquid Glass theme · Marketing · component · ported from Arc (MIT)
+Liquid Glass theme · Marketing · recipe · ported from Arc (MIT)
 
 A slim band across the top of a page that rotates short announcements, with a call to action, an optional countdown and a dismissal it can remember.
 

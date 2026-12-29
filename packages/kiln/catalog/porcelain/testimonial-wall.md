@@ -1,6 +1,6 @@
 # Testimonial wall
 
-Porcelain theme · Marketing · component · based on UI Stacks (MIT)
+Porcelain theme · Marketing · recipe · based on UI Stacks (MIT)
 
 Columns of short quotes from real customers drifting at their own pace, held while pointed at, with a pause button.
 

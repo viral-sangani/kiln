@@ -1,6 +1,6 @@
 # Segmented control
 
-Liquid Glass theme · Choice · component · ported from Arc (MIT)
+Liquid Glass theme · Choice · primitive · ported from Arc (MIT)
 
 One choice from a few options side by side, with a thumb that slides under the chosen one, for views, periods and modes.
 

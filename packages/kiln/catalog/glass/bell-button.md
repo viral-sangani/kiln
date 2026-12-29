@@ -1,6 +1,6 @@
 # Bell button
 
-Liquid Glass theme · Actions · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Actions · recipe · ported from UI Stacks (MIT)
 
 A notification bell that rings when the unread count goes up and opens a panel of recent activity.
 

@@ -1,0 +1,6 @@
+/* Serif headlines without changing the surrounding page or a caller's explicit font utility. */
+@layer components {
+  :is(.text-title-sm, .text-title, .text-heading, .text-display-sm, .text-display, .text-display-lg) {
+    font-family: var(--font-serif, ui-serif, Georgia, serif);
+  }
+}

@@ -1,6 +1,6 @@
 # Button
 
-Liquid Glass theme · Actions · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Actions · primitive · ported from UI Stacks (MIT)
 
 The everyday button: primary, secondary, outline, ghost, danger or metallic, in five sizes, with icons, a loading state, or as a link.
 

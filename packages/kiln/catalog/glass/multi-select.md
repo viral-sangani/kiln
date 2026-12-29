@@ -1,6 +1,6 @@
 # Multi-select
 
-Liquid Glass theme · Choice · component · ported from Arc (MIT)
+Liquid Glass theme · Choice · primitive · ported from Arc (MIT)
 
 A field for picking several options, shown as removable chips, with search, select all, clear and a maximum.
 

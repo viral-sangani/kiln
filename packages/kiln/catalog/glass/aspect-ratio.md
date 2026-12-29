@@ -1,6 +1,6 @@
 # Aspect ratio
 
-Liquid Glass theme · Data display · component · ported from beUI (MIT)
+Liquid Glass theme · Data display · primitive · ported from beUI (MIT)
 
 A frame that holds its content to a width-to-height ratio and glides when the ratio changes.
 

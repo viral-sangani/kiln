@@ -1,6 +1,6 @@
 # Action button
 
-Liquid Glass theme · Actions · component · ported from Arc (MIT)
+Liquid Glass theme · Actions · primitive · ported from Arc (MIT)
 
 Runs one async task, like Save or Publish, and reports it in place: working, then done or failed, then back to rest.
 

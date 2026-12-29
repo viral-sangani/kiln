@@ -1,6 +1,6 @@
 # Morphing search
 
-Liquid Glass theme · Text entry · component · ported from beUI (MIT)
+Liquid Glass theme · Text entry · recipe · ported from beUI (MIT)
 
 A search bar that widens when focused and grows a panel of results, or turns search terms into filter chips.
 

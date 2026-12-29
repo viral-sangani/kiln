@@ -1,6 +1,6 @@
 # Announcement pill
 
-Liquid Glass theme · Marketing · component · based on UI Stacks (MIT)
+Liquid Glass theme · Marketing · recipe · based on UI Stacks (MIT)
 
 A small tagged line above a hero that links to the news; change its text and the new line rolls in as the pill resizes.
 

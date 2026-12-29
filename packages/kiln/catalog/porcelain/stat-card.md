@@ -1,6 +1,6 @@
 # Stat card
 
-Porcelain theme · Data display · component · ported from UI Stacks (MIT)
+Porcelain theme · Data display · recipe · ported from UI Stacks (MIT)
 
 One headline number with its change and a small trend line you can scrub point by point.
 

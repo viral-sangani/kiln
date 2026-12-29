@@ -1,6 +1,6 @@
 # Audio player
 
-Porcelain theme · Data display · component · ported from UI Stacks (MIT)
+Porcelain theme · Data display · recipe · ported from UI Stacks (MIT)
 
 Plays recordings like talks, calls and voice notes, with a waveform you can click or drag to seek.
 

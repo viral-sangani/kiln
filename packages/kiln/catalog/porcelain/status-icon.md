@@ -1,6 +1,6 @@
 # Status icon
 
-Porcelain theme · Feedback · component · ported from UI Stacks (MIT)
+Porcelain theme · Feedback · recipe · ported from UI Stacks (MIT)
 
 A distinct shape for each step of an issue workflow, plus sync states that morph from a spinning arc into done, warning or failed, so status reads without relying on colour.
 

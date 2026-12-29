@@ -1,6 +1,6 @@
 # Feedback widget
 
-Liquid Glass theme · Feedback · component · ported from beUI (MIT)
+Liquid Glass theme · Feedback · recipe · ported from beUI (MIT)
 
 A corner button that grows into a short feedback form that posts like a real form, shows the server's error, and thanks the person before closing.
 

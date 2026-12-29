@@ -1,6 +1,6 @@
 # Swipe deck
 
-Porcelain theme · Data display · component · ported from Arc (MIT)
+Porcelain theme · Data display · recipe · ported from Arc (MIT)
 
 A stack of cards you swipe left or right, or decide with buttons and arrow keys, with undo.
 

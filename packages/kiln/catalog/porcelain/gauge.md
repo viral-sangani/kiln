@@ -1,6 +1,6 @@
 # Gauge
 
-Porcelain theme · Charts · component · ported from Arc (MIT)
+Porcelain theme · Charts · primitive · ported from Arc (MIT)
 
 A reading on a half or three-quarter arc, with status bands, a target tick and a label.
 

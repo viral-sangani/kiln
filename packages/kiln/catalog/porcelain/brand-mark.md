@@ -1,6 +1,6 @@
 # Brand mark
 
-Porcelain theme · Data display · component · ported from UI Stacks (MIT)
+Porcelain theme · Data display · recipe · ported from UI Stacks (MIT)
 
 Shows a company or tool's logo from your own set, and a neutral letter tile when you haven't added one.
 

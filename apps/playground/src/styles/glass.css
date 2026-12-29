@@ -17,11 +17,6 @@
  * picture of the page, photo included.
  */
 
-/* Text that only inherits its colour takes the stage's ink, not the shell's. */
-[data-kiln-stage="glass"] {
-  color: var(--kiln-ink);
-}
-
 [data-kiln-stage="glass"] {
   background-color: var(--kiln-backdrop);
 }

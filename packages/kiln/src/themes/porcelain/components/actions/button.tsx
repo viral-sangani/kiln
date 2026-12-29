@@ -11,11 +11,10 @@
  */
 "use client";
 
-import { isValidElement, useState, type ComponentProps, type MouseEvent, type PointerEvent, type ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { isValidElement, useLayoutEffect, useRef, type ComponentProps, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { useButtonMark, useEnterPress, useRipples, type Ripple } from "../../../../core/button-effects.js";
 import { useReduceMotion } from "../../../../core/use-reduce-motion.js";
-import { easings, springs } from "../../../../core/motion.js";
-import { useRipples } from "../../../../core/buttons.js";
+import { easings } from "../../../../core/motion.js";
 import { useSkin } from "../../../../core/skin.js";
 
 /** `destructive` is the old name of `danger` and still works. */
@@ -54,7 +53,6 @@ export interface ButtonProps extends NativeButton {
   download?: boolean | string;
 }
 
-const spring = springs.glide;
 // A caller's absolute, fixed or sticky (in `className`) replaces the button's own `relative`.
 const POSITIONED = /(?:^|\s)(?:absolute|fixed|sticky)(?=\s|$)/;
 
@@ -79,57 +77,82 @@ const VARIANTS: Record<ButtonVariant, string> = {
   danger:
     "bg-[color-mix(in_srgb,var(--kiln-critical)_85%,black)] text-white shadow-[0_0_0_1px_color-mix(in_srgb,var(--kiln-shade)_8%,transparent)] before:bg-black hover:before:opacity-[0.08] active:before:opacity-[0.16] dark:bg-[color-mix(in_srgb,var(--kiln-critical)_72%,black)]",
   // The chrome layers (Chrome below) draw the rim and the face; the button itself is a quiet lifted shape.
-  metallic: "group overflow-hidden text-ink shadow-button",
+  metallic: "group group/metallic overflow-hidden text-ink shadow-button",
   destructive: "",
 };
 
 const mix = (shade: number) => `color-mix(in srgb, var(--kiln-shade) ${shade}%, var(--kiln-glint))`;
 // Dark and bright bands alternate like polished metal catching a room's light.
 const CHROME = `linear-gradient(105deg, var(--kiln-shade) 0%, ${mix(55)} 14%, var(--kiln-glint) 26%, ${mix(68)} 38%, var(--kiln-shade) 50%, ${mix(36)} 64%, var(--kiln-glint) 75%, ${mix(75)} 87%, var(--kiln-shade) 100%)`;
-const DRIFT = { duration: 8, ease: easings.inOut, repeat: Infinity };
-// One quick sweep on hover. Leaving resets it at once: both ends sit outside the button, so the jump can't be seen.
-const SWEEP = { duration: 0.9, ease: easings.out };
+
+// One eight-second round trip. A stable callback ref keeps the rim moving across renders and stops it on removal.
+function drift(node: HTMLSpanElement | null) {
+  const animation = node?.animate?.(
+    { transform: ["translateX(0%)", "translateX(13%)"] },
+    { duration: 4000, direction: "alternate", iterations: Infinity, easing: `cubic-bezier(${easings.inOut})` },
+  );
+  return () => animation?.cancel();
+}
 
 /** Metallic's rim, which drifts slowly, the sweep of light on hover, and the face, all behind the label. */
-function Chrome({ hovered, still, round }: { hovered: boolean; still: boolean; round: string }) {
+function Chrome({ still, round }: { still: boolean; round: string }) {
   return (
     <>
-      <motion.span
+      <span
+        ref={still ? undefined : drift}
         aria-hidden="true"
         className={`pointer-events-none absolute inset-y-0 -left-[18%] -z-30 w-[136%] ${round}`}
         style={{ backgroundImage: CHROME }}
-        animate={still ? { x: "0%" } : { x: ["0%", "13%", "0%"] }}
-        transition={still ? { duration: 0 } : DRIFT}
       />
-      <motion.span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 -left-[58%] -z-20 w-[52%] -skew-x-12 bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-glint)_50%,transparent)_48%,transparent)] opacity-50 blur-[3px] mix-blend-screen"
-        initial={false}
-        animate={{ x: hovered && !still ? "310%" : "0%" }}
-        transition={hovered && !still ? SWEEP : { duration: 0 }}
-      />
+      {/* Only transition into hover. Both ends of the sweep are off the button, so it resets unseen on leave. */}
+      {!still && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 -left-[58%] -z-20 w-[52%] -skew-x-12 bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--kiln-glint)_50%,transparent)_48%,transparent)] opacity-50 blur-[3px] mix-blend-screen motion-safe:group-hover/metallic:translate-x-[310%] group-hover/metallic:transition-transform group-hover/metallic:duration-[900ms] group-hover/metallic:ease-glide"
+        />
+      )}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-[2px] -z-10 bg-panel shadow-[inset_0_1px_0_color-mix(in_srgb,var(--kiln-glint)_28%,transparent),inset_0_-1px_0_color-mix(in_srgb,var(--kiln-shade)_16%,transparent)] transition-colors duration-150 group-hover:bg-[color-mix(in_srgb,var(--kiln-ink)_4%,var(--kiln-panel))] group-active:bg-[color-mix(in_srgb,var(--kiln-ink)_8%,var(--kiln-panel))] dark:bg-float dark:group-hover:bg-[color-mix(in_srgb,var(--kiln-ink)_6%,var(--kiln-float))] ${round}`}
+        className={`pointer-events-none absolute inset-[2px] -z-10 bg-panel shadow-[inset_0_1px_0_color-mix(in_srgb,var(--kiln-glint)_28%,transparent),inset_0_-1px_0_color-mix(in_srgb,var(--kiln-shade)_16%,transparent)] transition-colors duration-150 group-hover/metallic:bg-[color-mix(in_srgb,var(--kiln-ink)_4%,var(--kiln-panel))] group-active/metallic:bg-[color-mix(in_srgb,var(--kiln-ink)_8%,var(--kiln-panel))] dark:bg-float dark:group-hover/metallic:bg-[color-mix(in_srgb,var(--kiln-ink)_6%,var(--kiln-float))] ${round}`}
       />
     </>
   );
 }
 
-function Spinner() {
-  const reduce = useReduceMotion();
+function RippleWave({ wave, done }: { wave: Ripple; done: (id: number) => void }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const animation = ref.current?.animate?.(
+      { transform: ["scale(0.05)", "scale(1)"], opacity: [0.24, 0] },
+      { duration: 800, easing: `cubic-bezier(${easings.out})` },
+    );
+    if (!animation) {
+      const timer = setTimeout(() => done(wave.id), 800);
+      return () => clearTimeout(timer);
+    }
+    animation.onfinish = () => done(wave.id);
+    return () => animation.cancel();
+  }, [wave, done]);
   return (
-    <motion.svg
+    <span
+      ref={ref}
+      className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-current opacity-0"
+      style={{ left: wave.x, top: wave.y, width: wave.size, height: wave.size }}
+    />
+  );
+}
+
+function Spinner({ reduce }: { reduce: boolean }) {
+  return (
+    <svg
       viewBox="0 0 20 20"
       fill="none"
       aria-hidden
-      className="size-5"
-      animate={reduce ? { opacity: [1, 0.4, 1] } : { rotate: 360 }}
-      transition={reduce ? { duration: 1.4, repeat: Infinity, ease: "easeInOut" } : { duration: 0.75, repeat: Infinity, ease: "linear" }}
+      className={`size-5 ${reduce ? "animate-pulse [animation-duration:1.4s]" : "motion-safe:animate-spin motion-safe:[animation-duration:0.75s]"}`}
     >
       <circle cx="10" cy="10" r="7.25" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
       <path d="M17.25 10A7.25 7.25 0 0 0 10 2.75" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </motion.svg>
+    </svg>
   );
 }
 
@@ -150,8 +173,6 @@ export function Button({
   download,
   onClick,
   onPointerDown,
-  onPointerEnter,
-  onPointerLeave,
   children,
   className = "",
   ...rest
@@ -161,80 +182,61 @@ export function Button({
   // A theme that draws its material (Liquid Glass) puts it here; it then answers the press itself.
   const skin = useSkin("button", variant, disabled);
   const [ripples, spawnRipple, dropRipple] = useRipples(ripple && !reduce);
-  const [hovered, setHovered] = useState(false);
+  const mark = useButtonMark(loading, reduce, "spinner");
   const s = SIZES[size];
   // Text for screen readers alone is out of flow: it needs no label box, so it adds no gap beside the icon.
   const unseen = isValidElement<{ className?: string }>(children) && /(?:^|\s)sr-only(?=\s|$)/.test(children.props.className ?? "");
   const hasLabel = !unseen && children !== undefined && children !== null && children !== false && children !== "";
-  const pop = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.5 };
-  const shown = { opacity: 1, scale: 1 };
   const round = shape === "pill" ? "rounded-full" : s.round;
   const isLink = href !== undefined;
   const inactive = Boolean(disabled) || loading;
+  const keyboard = useEnterPress(!reduce && !skin && !inactive, rest);
+  const press = keyboard
+    ? "transition-[box-shadow,color,opacity,scale] ease-glide motion-safe:active:scale-[0.97] motion-safe:data-[kiln-enter]:scale-[0.97]"
+    : "transition-[box-shadow,color,opacity]";
 
   const shared = {
     ...skin?.host,
+    ...keyboard,
     "aria-busy": loading || rest["aria-busy"] || undefined,
     "data-loading": loading || undefined,
     onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {
-      spawnRipple(e);
+      if (!inactive) spawnRipple(e);
       onPointerDown?.(e);
     },
-    onPointerEnter: (e: PointerEvent<HTMLButtonElement>) => {
-      if (e.pointerType !== "touch") setHovered(true);
-      onPointerEnter?.(e);
-    },
-    onPointerLeave: (e: PointerEvent<HTMLButtonElement>) => {
-      setHovered(false);
-      onPointerLeave?.(e);
-    },
-    // Keep whileTap mounted: removing it mid-press (Enter starts loading) would leave the button scaled down.
-    whileTap: reduce || skin ? undefined : { scale: inactive ? 1 : 0.97 },
-    transition: spring,
-    className: `${POSITIONED.test(className) ? "" : "relative "}isolate inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-medium tracking-[-0.006em] outline-none transition-[box-shadow,color,opacity] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:transition-opacity before:duration-150 focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-[0.45] aria-disabled:pointer-events-none aria-disabled:opacity-[0.45] data-[loading]:pointer-events-none ${s.box} ${round} ${VARIANTS[variant]} ${className}`,
+    className: `${POSITIONED.test(className) ? "" : "relative "}isolate inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-medium tracking-[-0.006em] outline-none before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:transition-opacity before:duration-150 focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-[0.45] aria-disabled:pointer-events-none aria-disabled:opacity-[0.45] data-[loading]:pointer-events-none ${press} ${s.box} ${round} ${VARIANTS[variant]} ${className}`,
   };
 
+  // A loading button keeps the label in flow. The spinner shares the leading icon's cell or covers the whole label.
+  const spinner = mark && (
+    <span ref={mark} aria-hidden className={`pointer-events-none grid place-items-center ${leadingIcon ? "" : `absolute inset-0 ${s.icon}`}`}>
+      <Spinner reduce={reduce} />
+    </span>
+  );
   const content = (
     <>
-      {variant === "metallic" && <Chrome hovered={hovered} still={reduce} round={round} />}
+      {variant === "metallic" && <Chrome still={reduce} round={round} />}
       {skin?.layer}
       {ripples.length > 0 && (
         <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
           {ripples.map((r) => (
-            <motion.span
-              key={r.id}
-              className="absolute rounded-full bg-current"
-              style={{ left: r.x, top: r.y, width: r.size, height: r.size, x: "-50%", y: "-50%" }}
-              initial={{ scale: 0.05, opacity: 0.24 }}
-              animate={{ scale: 1, opacity: 0 }}
-              transition={{ duration: 0.8, ease: easings.out }}
-              onAnimationComplete={() => dropRipple(r.id)}
-            />
+            <RippleWave key={r.id} wave={r} done={dropRipple} />
           ))}
         </span>
       )}
       {leadingIcon && (
         <span className={`grid shrink-0 place-items-center [&>*]:[grid-area:1/1] ${s.icon}`}>
-          <motion.span className="grid place-items-center" initial={false} animate={loading ? pop : shown} transition={spring}>
+          <span className={`grid place-items-center transition-[opacity,scale] duration-200 ease-glide ${loading ? "opacity-0" : ""} ${loading && !reduce ? "motion-safe:scale-50" : ""}`}>
             {leadingIcon}
-          </motion.span>
-          <AnimatePresence initial={false}>
-            {loading && (
-              <motion.span key="spinner" className="grid place-items-center" initial={pop} animate={shown} exit={pop} transition={spring}>
-                <Spinner />
-              </motion.span>
-            )}
-          </AnimatePresence>
+          </span>
+          {spinner}
         </span>
       )}
       {/* An icon-only button has no label box: an empty one would still take the gap and push the icon off centre. */}
       {hasLabel || trailingIcon || (shortcut && shortcut.length > 0) ? (
-        <motion.span
+        <span
           // min-w-0, so a label given `truncate` shortens inside a narrow button instead of spilling out of it.
-          className="inline-flex min-w-0 items-center gap-[inherit]"
-          initial={false}
-          animate={{ opacity: loading && !leadingIcon ? 0 : 1 }}
-          transition={{ duration: 0.15 }}
+          className={`inline-flex min-w-0 items-center gap-[inherit] transition-opacity duration-150 ${loading && !leadingIcon ? "opacity-0" : ""}`}
         >
           {children}
           {trailingIcon && <span className={`grid shrink-0 place-items-center ${s.icon}`}>{trailingIcon}</span>}
@@ -251,27 +253,20 @@ export function Button({
               ))}
             </kbd>
           )}
-        </motion.span>
+        </span>
       ) : unseen ? (
         children
       ) : null}
-      <AnimatePresence>
-        {loading && !leadingIcon && (
-          <motion.span key="cover" className={`absolute inset-0 grid place-items-center ${s.icon}`} initial={pop} animate={shown} exit={pop} transition={spring}>
-            <Spinner />
-          </motion.span>
-        )}
-      </AnimatePresence>
+      {!leadingIcon && spinner}
     </>
   );
 
   if (isLink) {
     // A link can't be disabled: while disabled or loading it loses its address, so it can't be followed or focused.
-    const anchor = rest as unknown as ComponentProps<typeof motion.a>;
+    const anchor = { ...rest, ...shared } as unknown as ComponentProps<"a">;
     return (
-      <motion.a
+      <a
         {...anchor}
-        {...(shared as unknown as ComponentProps<typeof motion.a>)}
         href={inactive ? undefined : href}
         target={target}
         rel={rel}
@@ -283,12 +278,12 @@ export function Button({
         }}
       >
         {content}
-      </motion.a>
+      </a>
     );
   }
 
   return (
-    <motion.button
+    <button
       {...rest}
       {...shared}
       type={type}
@@ -299,6 +294,6 @@ export function Button({
       }}
     >
       {content}
-    </motion.button>
+    </button>
   );
 }

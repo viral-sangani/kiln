@@ -1,6 +1,6 @@
 # Drawer
 
-Liquid Glass theme · Overlays · component · ported from Arc (MIT)
+Liquid Glass theme · Overlays · primitive · ported from Arc (MIT)
 
 A panel that slides in from the side or top of the screen, for details or settings beside the page.
 

@@ -1,6 +1,6 @@
 # Hover highlight
 
-Porcelain theme · Effects · component · ported from beUI (MIT)
+Porcelain theme · Effects · recipe · ported from beUI (MIT)
 
 Glides one soft pill between the items of a list or nav under the pointer and keyboard focus; use it for menus and side navs.
 

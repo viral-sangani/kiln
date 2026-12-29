@@ -1,6 +1,6 @@
 # Masonry
 
-Porcelain theme · Data display · component · ported from beUI (MIT)
+Porcelain theme · Data display · primitive · ported from beUI (MIT)
 
 A feed of cards in columns that loads more as you near the end, with loading, error and empty states.
 

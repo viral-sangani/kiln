@@ -1,6 +1,6 @@
 # Bounce nav
 
-Liquid Glass theme · Navigation · component · ported from beUI (MIT)
+Liquid Glass theme · Navigation · recipe · ported from beUI (MIT)
 
 A short vertical list of sections whose small dot hops along an arc to the current one, for a sidebar with a handful of places.
 

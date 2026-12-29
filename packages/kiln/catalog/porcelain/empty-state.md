@@ -1,6 +1,6 @@
 # Empty state
 
-Porcelain theme · Feedback · component · based on UI Stacks (MIT)
+Porcelain theme · Feedback · primitive · based on UI Stacks (MIT)
 
 Explains why a view is empty and offers the next step, for a first visit, a search with no hits or a failed load.
 

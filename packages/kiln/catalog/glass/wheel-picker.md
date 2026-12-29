@@ -1,6 +1,6 @@
 # Wheel picker
 
-Liquid Glass theme · Choice · component · ported from beUI (MIT)
+Liquid Glass theme · Choice · recipe · ported from beUI (MIT)
 
 Picks one option on a turning 3D drum, like a phone's date wheels, by flick, scroll, tap, keys or typing.
 

@@ -5,9 +5,9 @@
  * build when the look changes, and commit the images. Porcelain's preview is in Light; another theme's is in Dark, so
  * the two cards can be told apart at a glance. The card itself is always the site's Light.
  *
- *   node scripts/share-images.mjs [--page /blocks/sales-kpi-row]
+ *   node scripts/share-images.mjs [--page /blocks/kpi-row] [--missing]
  */
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chrome } from "./chrome.mjs";
@@ -30,6 +30,7 @@ const browser = await chrome();
 mkdirSync(join(ROOT, "public/share"), { recursive: true });
 
 for (const theme of themes) {
+  if (process.argv.includes("--missing") && existsSync(join(ROOT, `public/share/${theme}.png`))) continue;
   const { browserContextId } = await browser.send("Target.createBrowserContext");
   const { targetId } = await browser.send("Target.createTarget", { url: "about:blank", browserContextId });
   const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });

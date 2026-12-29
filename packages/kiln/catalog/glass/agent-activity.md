@@ -1,6 +1,6 @@
 # Agent activity
 
-Liquid Glass theme · AI agents · component · ported from beUI (MIT)
+Liquid Glass theme · AI agents · recipe · ported from beUI (MIT)
 
 What an AI agent is doing, step by step and as it happens, that folds into a one-line summary when the run ends.
 

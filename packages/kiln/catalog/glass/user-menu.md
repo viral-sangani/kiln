@@ -1,6 +1,6 @@
 # User menu
 
-Liquid Glass theme · Navigation · component · ported from Arc (MIT)
+Liquid Glass theme · Navigation · recipe · ported from Arc (MIT)
 
 The account menu behind a person's photo, with their status, theme switch, shortcuts and sign out.
 

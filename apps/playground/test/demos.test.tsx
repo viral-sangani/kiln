@@ -1,8 +1,8 @@
-// Every theme's demos run here, Porcelain's and Liquid Glass's alike (glass reuses Porcelain's under its own id).
+// Run each demo list once. Token themes share Porcelain's actual list, and jsdom does not paint their CSS.
 // Every demo must mount in Light and in Dark, with full and with reduced motion, without a runtime
 // error or a React warning, and pass axe's WCAG 2.2 A/AA rules (colour contrast is checked separately
 // by `pnpm check:contrast`, since jsdom cannot paint).
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { render } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
@@ -32,7 +32,8 @@ function mount(id: string, demo: Demo, theme: "light" | "dark", reduced: boolean
   );
 }
 
-const ALL = THEMES.flatMap((theme) => theme.demos.map((demo) => [`${theme.id}/${demo.category}/${demo.slug}`, theme.id, demo] as const));
+const lists = THEMES.filter((theme, i) => THEMES.findIndex((t) => t.demos === theme.demos) === i);
+const ALL = lists.flatMap((theme) => theme.demos.map((demo) => [`${theme.id}/${demo.category}/${demo.slug}`, theme.id, demo] as const));
 
 // `pnpm check` runs the demos in parts at the same time: KILN_DEMOS="2/3" is every third demo, from the second. For one
 // category or demo, use the name: vitest run test/demos.test.tsx -t "porcelain/charts/".
@@ -58,8 +59,15 @@ describe.each(PART)("%s", (_, id, demo) => {
 
 // Each demo is also the source of its component's catalog entry (scripts/catalog.mjs), so every component and
 // block needs one, with search keywords.
+const themesDir = join(__dirname, "../../../packages/kiln/src/themes");
+it("registers every theme the SDK ships", () => {
+  const ids = readdirSync(themesDir).filter((id) => existsSync(join(themesDir, id, "theme.json")));
+  expect(THEMES.map((theme) => theme.id).sort()).toEqual(ids.sort());
+});
+
 describe.each(THEMES.map((theme) => [theme.id, theme] as const))("coverage: %s", (id, theme) => {
-  const root = join(__dirname, `../../../packages/kiln/src/themes/${id}`);
+  const descriptor = JSON.parse(readFileSync(join(themesDir, id, "theme.json"), "utf8"));
+  const root = join(themesDir, descriptor.extends ?? id);
   const files = (dir: string, skip: string[] = []) =>
     readdirSync(dir)
       .filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".d.ts") && f !== "index.ts" && !skip.includes(f))

@@ -1,6 +1,6 @@
 # Resend button
 
-Porcelain theme · Actions · component · ported from beUI (MIT)
+Porcelain theme · Actions · recipe · ported from beUI (MIT)
 
 Resend code: waits out a cooldown before it can send again, as on a sign-in screen.
 

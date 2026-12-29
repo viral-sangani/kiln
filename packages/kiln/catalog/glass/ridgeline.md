@@ -1,6 +1,6 @@
 # Ridgeline
 
-Liquid Glass theme · Charts · component · ported from Arc (MIT)
+Liquid Glass theme · Charts · recipe · ported from Arc (MIT)
 
 Overlapping distribution curves, one per category, to compare the shape of many groups at a glance.
 

@@ -1,6 +1,6 @@
 # Seat map
 
-Liquid Glass theme · Data display · component · ported from beUI (MIT)
+Liquid Glass theme · Data display · recipe · ported from beUI (MIT)
 
 A 3D aircraft cabin for choosing a seat for each passenger on a booking, with prices, taken seats and a total.
 

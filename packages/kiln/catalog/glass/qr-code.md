@@ -1,6 +1,6 @@
 # QR code
 
-Liquid Glass theme · Data display · component · ported from beUI (MIT)
+Liquid Glass theme · Data display · recipe · ported from beUI (MIT)
 
 A scannable QR code drawn on a canvas that can build itself piece by piece in one of four styles.
 

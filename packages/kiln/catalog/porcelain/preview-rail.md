@@ -1,6 +1,6 @@
 # Preview rail
 
-Porcelain theme · Navigation · component · ported from beUI (MIT)
+Porcelain theme · Navigation · recipe · ported from beUI (MIT)
 
 A rail of thin ticks for jumping between sections, which previews each section in a card as you point at it.
 

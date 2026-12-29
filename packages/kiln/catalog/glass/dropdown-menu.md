@@ -1,6 +1,6 @@
 # Dropdown menu
 
-Liquid Glass theme · Overlays · component · ported from Arc (MIT)
+Liquid Glass theme · Overlays · primitive · ported from Arc (MIT)
 
 A menu of actions behind a button, with icons, shortcuts, checkbox and radio rows, submenus and a danger row.
 

@@ -1,4 +1,4 @@
-// The playground as a whole: the home page, its "Copy prompt" hero with the two themes, the catalog and the install
+// The playground as a whole: the home page, its "Copy prompt" hero with the themes, the catalog and the install
 // steps below it, the pages a reader moves between (a category, a component, the tokens, a missing address), the search
 // and the menu that lead to them, a component's page with its one live preview, its original to compare with, its import
 // line and props, and axe on each kind of page. The registry of original libraries is a fixture here, so these
@@ -88,18 +88,19 @@ const catalog = () => screen.getByRole("region", { name: "Components" });
 const copyPrompt = (name = theme.meta.name) => screen.getByRole("button", { name: `Copy the ${name} prompt` });
 /** The site header; some blocks have a header of their own. */
 const header = () => screen.getAllByRole("banner")[0]!;
+const picker = (parent: HTMLElement) => within(parent).getByRole<HTMLSelectElement>("combobox", { name: "Theme" });
 /** A radio group inside the component page's preview, apart from the header's. */
 const inPreview = (group: string, name: string) => within(within(preview()).getByRole("radiogroup", { name: group })).getByRole("radio", { name });
 const checkedInPreview = (group: string, name: string) => inPreview(group, name).getAttribute("aria-checked") === "true";
 
 describe("the home page", () => {
-  it("opens on the Copy prompt hero with both themes side by side, then the catalog and the install steps, and no footer", async () => {
+  it("opens on the Copy prompt hero with every theme, then the catalog and the install steps, and no footer", async () => {
     await open("/");
     expect(heading().textContent).toBe(HERO);
     expect(document.title).toBe("Kiln: UI your coding agent can find");
     const hero = screen.getByRole("region", { name: HERO });
     expect(within(hero).getAllByRole("button")).toEqual([copyPrompt()]);
-    // The two themes, each a way to the site in that theme, the chosen one marked.
+    // The themes, each a way to the site in that theme, the chosen one marked.
     const themes = within(hero).getByRole("navigation", { name: "Theme" });
     for (const t of THEMES) {
       const link = within(themes).getByRole("link", { name: new RegExp(`^${t.meta.name}`) });
@@ -118,10 +119,10 @@ describe("the home page", () => {
     expect(within(header()).getByRole("link", { name: "Blocks" }).getAttribute("href")).toBe("/blocks");
     expect(within(header()).getByRole("button", { name: "Search components" })).toBeTruthy();
     expect(within(header()).getByRole("link", { name: /GitHub/ }).getAttribute("href")).toBe("https://github.com/viral-sangani/kiln");
-    expect(within(header()).getByRole("radiogroup", { name: "Theme" })).toBeTruthy();
+    expect(picker(header()).value).toBe(theme.id);
     expect(within(header()).getByRole("radiogroup", { name: "Mode" })).toBeTruthy();
     // One search: the header's. The catalog follows the hero, then how to add Kiln by hand.
-    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.getAllByRole("combobox")).toEqual([picker(header())]);
     expect(hero.compareDocumentPosition(catalogHeading()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const install = screen.getByRole("region", { name: "Add it yourself" });
     for (const step of installSteps(theme)) {
@@ -434,8 +435,8 @@ describe("a component's preview", () => {
   const own = () => within(preview()).queryByRole("button", { name: "Start cooking" });
   const original = (name: string) => within(preview()).queryByRole("button", { name: new RegExp(`^${name} fixture`) });
   const themes = () =>
-    within(within(preview()).getByRole("radiogroup", { name: "Theme" }))
-      .getAllByRole("radio")
+    within(picker(preview()))
+      .getAllByRole("option")
       .map((r) => r.textContent);
   const compare = (name: string) => within(preview()).getByRole("button", { name: `Compare with ${name}’s original` });
   const back = () => within(preview()).getByRole("button", { name: `Back to ${theme.meta.name}` });
@@ -443,7 +444,7 @@ describe("a component's preview", () => {
   it("switches between Kiln's themes only, and offers each original apart, to compare with", async () => {
     await open("/actions/button");
     expect(themes()).toEqual(THEMES.map((t) => t.meta.name));
-    expect(checkedInPreview("Theme", theme.meta.name)).toBe(true);
+    expect(picker(preview()).value).toBe(theme.id);
     expect(compare("UI Stacks")).toBeTruthy();
     expect(compare("Panelo")).toBeTruthy();
   });
@@ -464,7 +465,7 @@ describe("a component's preview", () => {
     expect(within(preview()).getByText("UI Stacks’s original")).toBeTruthy();
     expect(own()).toBeNull();
     // Comparing doesn't change the theme.
-    expect(checkedInPreview("Theme", theme.meta.name)).toBe(true);
+    expect(picker(preview()).value).toBe(theme.id);
 
     await press(back());
     expect(own()).not.toBeNull();
@@ -540,16 +541,17 @@ describe("the themes", () => {
   it.each([
     ["/actions/button", "porcelain"],
     ["/glass/actions/button", "glass"],
+    ["/stoneware/actions/button", "stoneware"],
   ])("previews the theme the address names: %s", async (address, id) => {
     await open(address);
-    expect(checkedInPreview("Theme", THEMES.find((t) => t.id === id)!.meta.name)).toBe(true);
+    expect(picker(preview()).value).toBe(id);
+    expect(stage().getAttribute("data-kiln-stage")).toBe(id);
   });
 
   it.each(["/components", "/charts", "/actions/button", "/blocks", "/tokens"])("moves %s to the other theme from the header's switch", async (path) => {
     await open(`/glass${path}`);
-    const themes = within(header()).getByRole("radiogroup", { name: "Theme" });
-    expect(within(themes).getByRole("radio", { name: "Liquid Glass" }).getAttribute("aria-checked")).toBe("true");
-    await press(within(themes).getByRole("radio", { name: "Porcelain" }));
+    expect(picker(header()).value).toBe("glass");
+    await type(picker(header()), "porcelain");
     await waitFor(() => expect(location.pathname).toBe(path));
   });
 
@@ -563,7 +565,7 @@ describe("the themes", () => {
 
   it("keeps an original apart from the theme's stage, and moves between themes on a component page", async () => {
     await open("/glass/actions/button");
-    expect(checkedInPreview("Theme", "Liquid Glass")).toBe(true);
+    expect(picker(preview()).value).toBe("glass");
     expect(within(preview()).getByRole("button", { name: "Start cooking" })).toBeTruthy();
     expect(stage().getAttribute("data-kiln-stage")).toBe("glass");
     expect(stage().classList.contains("bg-none")).toBe(false);
@@ -577,15 +579,15 @@ describe("the themes", () => {
     expect(stage().classList.contains("bg-none")).toBe(false);
     expect(location.pathname).toBe("/glass/actions/button");
 
-    await press(inPreview("Theme", "Porcelain"));
+    await type(picker(preview()), "porcelain");
     expect(location.pathname).toBe("/actions/button");
-    expect(checkedInPreview("Theme", "Porcelain")).toBe(true);
+    expect(picker(preview()).value).toBe("porcelain");
     expect(errors).toEqual([]);
   });
 
   it("goes from Porcelain to Liquid Glass on the same component, keeping the address's other settings", async () => {
     await open("/charts/line-chart?debug=1");
-    await press(inPreview("Theme", "Liquid Glass"));
+    await type(picker(preview()), "glass");
     expect(`${location.pathname}${location.search}`).toBe("/glass/charts/line-chart?debug=1");
   });
 
@@ -650,7 +652,7 @@ describe("the header's links", () => {
     await press(menu);
     const drawer = await screen.findByRole("dialog", { name: "Kiln" });
     expect(menu.getAttribute("aria-expanded")).toBe("true");
-    expect(within(drawer).getByRole("radiogroup", { name: "Theme" })).toBeTruthy();
+    expect(picker(drawer).value).toBe(theme.id);
     expect(within(drawer).getByRole("radiogroup", { name: "Mode" })).toBeTruthy();
     expect(within(drawer).getByRole("link", { name: "Blocks" }).getAttribute("href")).toBe("/blocks");
     const categories = within(drawer).getByRole("navigation", { name: "Categories" });

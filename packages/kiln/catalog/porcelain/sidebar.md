@@ -1,6 +1,6 @@
 # Sidebar
 
-Porcelain theme · Navigation · component · ported from beUI (MIT)
+Porcelain theme · Navigation · primitive · ported from beUI (MIT)
 
 A composable app sidebar that folds to an icon rail with tooltips (⌘B), has folding groups and a gliding highlight, and becomes a slide-over sheet on phones.
 

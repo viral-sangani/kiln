@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import type { Demo, ThemeDemos } from "../demos";
 import { Live } from "./Live";
+import { layerOf } from "./layers";
 import { roomFor } from "./play";
 import { hrefOf } from "./route";
 import { stageProps } from "./stage";
@@ -20,15 +21,18 @@ export function DemoTile({ theme, demo, headingLevel = 3, span = "" }: { theme: 
   return (
     <article id={`${demo.category}-${demo.slug}`} aria-labelledby={titleId} className={`flex min-w-0 flex-col rounded-panel bg-panel p-1.5 shadow-resting ${span}`}>
       <div className="px-2.5 pt-1.5 pb-3">
-        <Heading id={titleId} className="text-body font-medium leading-5 text-ink">
-          <a
-            href={hrefOf({ page: "component", category: demo.category, slug: demo.slug }, theme)}
-            className="group/title inline-flex min-h-6 items-center gap-1 rounded-chip outline-none hover:underline hover:decoration-ink-faint hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-signal"
-          >
-            {demo.name}
-            <ArrowUpRight aria-hidden strokeWidth={1.75} className="size-3.5 text-ink-faint transition-colors group-hover/title:text-ink" />
-          </a>
-        </Heading>
+        <div className="flex flex-wrap items-center justify-between gap-x-2">
+          <Heading id={titleId} className="text-body font-medium leading-5 text-ink">
+            <a
+              href={hrefOf({ page: "component", category: demo.category, slug: demo.slug }, theme)}
+              className="group/title inline-flex min-h-6 items-center gap-1 rounded-chip outline-none hover:underline hover:decoration-ink-faint hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-signal"
+            >
+              {demo.name}
+              <ArrowUpRight aria-hidden strokeWidth={1.75} className="size-3.5 shrink-0 text-ink-faint transition-colors group-hover/title:text-ink" />
+            </a>
+          </Heading>
+          <span className="rounded-chip bg-tint px-2 py-0.5 text-caption leading-4 text-ink-muted">{layerOf(demo).label}</span>
+        </div>
         <p className="text-label leading-5 text-pretty text-ink-muted">{demo.summary}</p>
       </div>
       <div

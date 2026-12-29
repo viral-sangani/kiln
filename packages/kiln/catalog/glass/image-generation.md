@@ -1,6 +1,6 @@
 # Image generation
 
-Liquid Glass theme · AI chat · component · ported from beUI (MIT)
+Liquid Glass theme · AI chat · recipe · ported from beUI (MIT)
 
 A placeholder for an image a model is making, with a moving dot field, a status line and the prompt.
 

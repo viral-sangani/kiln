@@ -1,6 +1,6 @@
 # QR code
 
-Porcelain theme · Data display · component · ported from beUI (MIT)
+Porcelain theme · Data display · recipe · ported from beUI (MIT)
 
 A scannable QR code drawn on a canvas that can build itself piece by piece in one of four styles.
 

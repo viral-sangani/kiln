@@ -1,6 +1,6 @@
 # Share button
 
-Porcelain theme · Actions · component · ported from beUI (MIT)
+Porcelain theme · Actions · recipe · ported from beUI (MIT)
 
 A share button that fans out a few round options, like copy link or email, and confirms the one you pick.
 

@@ -1,6 +1,6 @@
 # Lightbox
 
-Liquid Glass theme · Overlays · component · ported from beUI (MIT)
+Liquid Glass theme · Overlays · recipe · ported from beUI (MIT)
 
 A grid of thumbnails that grow into a full-screen viewer with captions, paging, swipes and zoom.
 

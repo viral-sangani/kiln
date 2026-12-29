@@ -1,6 +1,6 @@
 # Composition chart
 
-Liquid Glass theme · Charts · component · ported from beUI (MIT)
+Liquid Glass theme · Charts · recipe · ported from beUI (MIT)
 
 Each part's share of a whole over time, as 100% stacked bars or areas, with a crosshair and a share legend.
 

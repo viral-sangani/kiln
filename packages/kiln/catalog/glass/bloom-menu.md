@@ -1,6 +1,6 @@
 # Bloom menu
 
-Liquid Glass theme · Overlays · component · ported from beUI (MIT)
+Liquid Glass theme · Overlays · recipe · ported from beUI (MIT)
 
 A button that blooms into a grid of actions from its own centre, such as a Create menu.
 

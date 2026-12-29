@@ -1,6 +1,6 @@
 # Alert dialog
 
-Liquid Glass theme · Overlays · component · original Kiln work
+Liquid Glass theme · Overlays · primitive · original Kiln work
 
 A confirmation that interrupts before a destructive or important action, with a spinner while it runs.
 

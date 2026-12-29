@@ -1,6 +1,6 @@
 # Radio group
 
-Liquid Glass theme · Choice · component · ported from UI Stacks (MIT)
+Liquid Glass theme · Choice · primitive · ported from UI Stacks (MIT)
 
 Exactly one pick from a short list, as plain radios, as cards with a price, or as icon tiles with a gliding ring.
 

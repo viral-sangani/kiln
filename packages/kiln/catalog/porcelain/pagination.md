@@ -1,6 +1,6 @@
 # Pagination
 
-Porcelain theme · Navigation · component · ported from UI Stacks (MIT)
+Porcelain theme · Navigation · primitive · ported from UI Stacks (MIT)
 
 Steps through a long list a page at a time, with a rows-per-page picker and the visible range.
 

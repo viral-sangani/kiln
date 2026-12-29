@@ -1,6 +1,6 @@
 # Currency input
 
-Porcelain theme · Text entry · component · ported from UI Stacks (MIT)
+Porcelain theme · Text entry · recipe · ported from UI Stacks (MIT)
 
 An amount field that groups digits as you type, with a currency menu that switches the symbol and decimals.
 

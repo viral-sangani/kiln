@@ -1,6 +1,6 @@
 # Chromatic text
 
-Liquid Glass theme · Effects · component · ported from beUI (MIT)
+Liquid Glass theme · Effects · recipe · ported from beUI (MIT)
 
 Cycles the last word of a headline through several words behind an edge of colour; use it for a hero that names several audiences or uses.
 

@@ -1,6 +1,6 @@
 # Dynamic island
 
-Porcelain theme · Feedback · component · ported from beUI (MIT)
+Porcelain theme · Feedback · recipe · ported from beUI (MIT)
 
 A dark pill that springs open into the live activity that is running, such as a call, a timer or a download.
 

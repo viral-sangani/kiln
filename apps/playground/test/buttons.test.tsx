@@ -4,7 +4,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { createRef, useState, type ReactNode, type RefObject } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Archive, Bell, Copy, Link, Trash2, X } from "lucide-react";
 import {
   ActionButton,
@@ -54,29 +54,105 @@ const deferred = () => {
   return { promise, resolve, reject };
 };
 
-describe("Button ripple", () => {
-  it("spreads a decorative ripple from a press only when asked, and never under reduced motion", () => {
-    const { container, rerender } = render(
-      <MotionConfig reducedMotion="never">
-        <Button ripple>Add to cart</Button>
-      </MotionConfig>,
+describe("Button and IconButton effects", () => {
+  // jsdom has no Web Animations. Let each effect finish independently, including after a second press.
+  const effects = new Map<Element, { cancel: () => void; onfinish?: () => void }>();
+  beforeEach(() => {
+    Element.prototype.animate = function () {
+      const effect = { cancel: vi.fn() };
+      effects.set(this, effect);
+      return effect as unknown as Animation;
+    };
+  });
+  afterEach(() => {
+    delete (Element.prototype as Partial<Element>).animate;
+    effects.clear();
+  });
+
+  it("releases Enter on keyup, blur or loading without swallowing the caller's handlers", () => {
+    const onKeyDown = vi.fn();
+    const onKeyUp = vi.fn();
+    const onBlur = vi.fn();
+    const controls = (loading: boolean) => (
+      <>
+        <Button loading={loading} onKeyDown={onKeyDown}>Save</Button>
+        <IconButton aria-label="Add" onKeyUp={onKeyUp} onBlur={onBlur}>+</IconButton>
+      </>
     );
+    const { rerender } = render(controls(false));
+    const save = screen.getByRole("button", { name: "Save" });
+    const add = screen.getByRole("button", { name: "Add" });
+    fireEvent.keyDown(save, { key: "Enter" });
+    expect(save.hasAttribute("data-kiln-enter")).toBe(true);
+    rerender(controls(true));
+    rerender(controls(false));
+    expect(save.hasAttribute("data-kiln-enter")).toBe(false);
+    fireEvent.keyDown(add, { key: "Enter" });
+    expect(add.hasAttribute("data-kiln-enter")).toBe(true);
+    fireEvent.keyUp(add, { key: "Enter" });
+    expect(add.hasAttribute("data-kiln-enter")).toBe(false);
+    fireEvent.keyDown(add, { key: "Enter" });
+    fireEvent.blur(add);
+    expect(add.hasAttribute("data-kiln-enter")).toBe(false);
+    expect(onKeyDown).toHaveBeenCalledOnce();
+    expect(onKeyUp).toHaveBeenCalledOnce();
+    expect(onBlur).toHaveBeenCalledOnce();
+  });
+
+  it("clears each ripple after it spreads and stops outstanding ripples when motion is reduced", () => {
+    const control = (ripple: boolean, reduce = false) => (
+      <MotionConfig reducedMotion={reduce ? "always" : "never"}>
+        <Button ripple={ripple}>Add to cart</Button>
+      </MotionConfig>
+    );
+    const { rerender } = render(control(false));
     const button = screen.getByRole("button", { name: "Add to cart" });
-    fireEvent.pointerDown(button, { clientX: 10, clientY: 10 });
-    expect(container.querySelectorAll("button > span[aria-hidden] > span")).toHaveLength(1);
-    rerender(
-      <MotionConfig reducedMotion="never">
-        <Button>Add to cart</Button>
-      </MotionConfig>,
-    );
+    const waves = () => button.querySelectorAll<HTMLElement>(":scope > span[aria-hidden] > span");
     fireEvent.pointerDown(button);
-    rerender(
-      <MotionConfig reducedMotion="always">
-        <Button ripple>Add to cart</Button>
-      </MotionConfig>,
-    );
+    expect(waves()).toHaveLength(0);
+    rerender(control(true));
+    fireEvent.pointerDown(button, { clientX: 10, clientY: 15 });
+    fireEvent.pointerDown(button, { clientX: 20, clientY: 30 });
+    expect(waves()).toHaveLength(2);
+    const [first, second] = waves();
+    expect(first.style.left).toBe("10px");
+    expect(first.style.top).toBe("15px");
+    act(() => effects.get(first)!.onfinish!());
+    expect(Array.from(waves())).toEqual([second]);
+    rerender(control(true, true));
+    expect(effects.get(second)!.cancel).toHaveBeenCalledOnce();
     fireEvent.pointerDown(button);
-    expect(container.querySelectorAll("button > span[aria-hidden] > span").length).toBeLessThanOrEqual(1);
+    expect(waves()).toHaveLength(0);
+  });
+
+  it("keeps a spinner and a dot only until their exits finish, with immediate changes under reduced motion", () => {
+    const controls = (show: boolean, reduce = false) => (
+      <MotionConfig reducedMotion={reduce ? "always" : "never"}>
+        <Button loading={show}>Save</Button>
+        <IconButton indicator={show} aria-label="Updates">+</IconButton>
+      </MotionConfig>
+    );
+    const { rerender } = render(controls(true));
+    const save = screen.getByRole("button", { name: "Save" });
+    const updates = screen.getByRole("button", { name: "Updates" });
+    const spinner = save.querySelector("svg")!.parentElement!;
+    const dot = updates.querySelector("[aria-hidden]")!;
+    rerender(controls(false));
+    expect(save.hasAttribute("aria-busy")).toBe(false);
+    expect(spinner.isConnected && dot.isConnected).toBe(true);
+    act(() => {
+      effects.get(spinner)!.onfinish!();
+      effects.get(dot)!.onfinish!();
+    });
+    expect(spinner.isConnected || dot.isConnected).toBe(false);
+    effects.clear();
+    rerender(controls(true, true));
+    expect(save.querySelector("svg")!.classList.contains("animate-pulse")).toBe(true);
+    expect(updates.querySelector("[aria-hidden]")).toBeTruthy();
+    rerender(controls(false, true));
+    expect(save.querySelector("svg")).toBeNull();
+    expect(updates.querySelector("[aria-hidden]")).toBeNull();
+    expect(effects.size).toBe(0);
   });
 });
 
@@ -430,6 +506,27 @@ describe("Bell and split buttons", () => {
 });
 
 describe("Button", () => {
+  it("keeps the busy button focusable and named, blocks clicks and takes the busy link's address away", async () => {
+    const onClick = vi.fn();
+    const { container } = still(
+      <>
+        <Button loading leadingIcon={<Archive />} onClick={onClick}>Archive</Button>
+        <Button loading href="/reports" onClick={onClick}>View reports</Button>
+      </>,
+    );
+    const button = screen.getByRole("button", { name: "Archive" });
+    const link = screen.getByText("View reports").closest("a")!;
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    expect(link.getAttribute("aria-busy")).toBe("true");
+    expect(link.hasAttribute("href")).toBe(false);
+    expect(fireEvent.click(button)).toBe(false);
+    expect(fireEvent.click(link)).toBe(false);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("danger is the new name of destructive, and both draw the same", () => {
     still(
       <>

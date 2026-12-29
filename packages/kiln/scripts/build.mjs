@@ -69,16 +69,19 @@ if (missing.length) {
   console.error(`"use client" missing in:\n${missing.join("\n")}`);
   process.exit(1);
 }
-const themes = readdirSync(join(pkg, "src/themes")).filter((t) => existsSync(join(pkg, "src/themes", t, "index.ts")));
-// Count modules, not client modules: a theme that re-exports another's implementations has no directives of its own.
+// A theme can map its package exports straight to another theme's modules and have no index.ts of its own.
+const themes = readdirSync(join(pkg, "src/themes")).filter((t) => existsSync(join(pkg, "src/themes", t, "theme.json")));
 const modules = walk(join(pkg, "src/themes")).filter((f) => /\.tsx?$/.test(f) && !f.endsWith("/index.ts"));
 const count = (theme, dir) => modules.filter((f) => f.includes(`/src/themes/${theme}/${dir}/`)).length;
-const summary = themes.map((t) => `${t}: ${count(t, "components")} components, ${count(t, "blocks")} block modules`).join("; ");
-// Each theme's styles.css, and every stylesheet it imports by relative path, must ship.
+const summary = themes.map((t) => {
+  const base = JSON.parse(readFileSync(join(dist, "themes", t, "theme.json"), "utf8")).extends;
+  return base ? `${t}: shares ${base}` : `${t}: ${count(t, "components")} components, ${count(t, "blocks")} block modules`;
+}).join("; ");
+// Each theme's styles.css, every stylesheet it imports and its Tailwind config must ship.
 const broken = themes.flatMap((t) => {
   const entry = join(dist, "themes", t, "styles.css");
   if (!existsSync(entry)) return [`${t}: styles.css`];
-  return [...readFileSync(entry, "utf8").matchAll(/@import\s+"(\.[^"]+)"/g)]
+  return [...readFileSync(entry, "utf8").matchAll(/@(?:import|config)\s+"(\.[^"]+)"/g)]
     .map((m) => m[1])
     .filter((spec) => !existsSync(join(dirname(entry), spec)))
     .map((spec) => `${t}: styles.css imports ${spec}`);

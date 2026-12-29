@@ -1,6 +1,6 @@
 # Date picker
 
-Liquid Glass theme · Date and time · component · ported from Arc (MIT)
+Liquid Glass theme · Date and time · primitive · ported from Arc (MIT)
 
 A form field that opens a calendar to pick one day, with limits, days that can't be picked, a hint and a clear button.
 

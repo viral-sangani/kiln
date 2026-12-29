@@ -1,6 +1,6 @@
 # Combobox
 
-Porcelain theme · Choice · component · ported from UI Stacks (MIT)
+Porcelain theme · Choice · primitive · ported from UI Stacks (MIT)
 
 A searchable select that filters grouped options as you type, matching details and keywords too.
 

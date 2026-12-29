@@ -1,6 +1,6 @@
 // core/tailwind-sources.mjs: which theme files Tailwind scans. A file left out means a component ships unstyled, so
 // these check that it follows imports far enough, and that it falls back to everything whenever it can't be sure.
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -17,13 +17,9 @@ function write(root: string, files: Record<string, string>) {
   }
 }
 
-const EXPORTS = {
-  ".": "./dist/index.js",
-  "./porcelain": "./dist/themes/porcelain/index.js",
-  "./porcelain/blocks": "./dist/themes/porcelain/blocks/index.js",
-  "./porcelain/components/*": "./dist/themes/porcelain/components/*.js",
-  "./porcelain/styles.css": "./dist/themes/porcelain/styles.css",
-};
+// Use the package's real conditional exports, including aliases that share the same physical modules.
+const EXPORTS = JSON.parse(readFileSync(join(__dirname, "../package.json"), "utf8")).exports;
+const shared = Object.keys(EXPORTS).filter((key) => key !== "./porcelain" && EXPORTS[key].default === EXPORTS["./porcelain"].default);
 
 /** A project with a tiny built Kiln in node_modules: Button uses Spinner, Card stands alone, AppShell uses Button. */
 function fixture(app: Record<string, string>) {
@@ -65,6 +61,14 @@ const SPINNER = "themes/porcelain/components/feedback/spinner.js";
 const CARD = "themes/porcelain/components/surfaces/card.js";
 
 describe("which theme files a project uses", () => {
+  it.each(shared)("resolves %s imports to just the Porcelain modules in use", (key) => {
+    const entry = `@kilnui/react${key.slice(1)}`;
+    const filesFor = (statement: string) => fixture({ "src/main.tsx": `import "${entry}/styles.css";\n${statement}` }).pick().files;
+    expect(filesFor(`import { Button } from "${entry}";`)).toEqual([BUTTON, SPINNER]);
+    expect(filesFor(`import { AppShell } from "${entry}/blocks";`)).toEqual(["themes/porcelain/blocks/app-shell.js", BUTTON, SPINNER]);
+    expect(filesFor(`import { Spinner } from "${entry}/components/feedback/spinner";`)).toEqual([SPINNER]);
+  });
+
   it("follows a named import from the theme entry to its module and that module's own imports", () => {
     const { pick } = fixture({ "src/main.tsx": `import { Button } from "@kilnui/react/porcelain";\nexport const x = <Button />;` });
     const result = pick();

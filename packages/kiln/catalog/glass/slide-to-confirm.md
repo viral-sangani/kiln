@@ -1,6 +1,6 @@
 # Slide to confirm
 
-Liquid Glass theme · Actions · component · ported from beUI (MIT)
+Liquid Glass theme · Actions · recipe · ported from beUI (MIT)
 
 Commits when its handle is dragged to the end, a deliberate gesture for touch screens, like paying.
 

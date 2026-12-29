@@ -1,6 +1,6 @@
 # Context meter
 
-Liquid Glass theme · AI chat · component · ported from beUI (MIT)
+Liquid Glass theme · AI chat · recipe · ported from beUI (MIT)
 
 Shows how full an AI chat's context window is, what fills it, and warns with an offer to compact near the limit.
 
